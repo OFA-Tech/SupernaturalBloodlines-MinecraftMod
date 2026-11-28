@@ -1,0 +1,34 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Calculating task graph as configuration cache cannot be reused because file 'gradle.properties' has changed.
+
+1 problem was found storing the configuration cache.
+- Task `:compileJava` of type `org.gradle.api.tasks.compile.JavaCompile`: error writing value of type 'org.gradle.api.internal.artifacts.configurations.DefaultResolvableConfiguration'
+
+See the complete report at file:///D:/Development/OFA-TECH/SupernaturalBloodlines-MinecraftMod/build/reports/configuration-cache/4auv6ggvye4sr169tx47xegw3/9q3c553xljee0mkwxf1bq812q/configuration-cache-report.html
+
+[Incubating] Problems report is available at: file:///D:/Development/OFA-TECH/SupernaturalBloodlines-MinecraftMod/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Configuration cache state could not be cached: field `classpath` of task `:compileJava` of type `org.gradle.api.tasks.compile.JavaCompile`: error writing value of type 'org.gradle.api.internal.artifacts.configurations.DefaultResolvableConfiguration'
+> Could not resolve all files for configuration ':compileClasspath'.
+   > Could not find accessories-neoforge-1.1.0-beta.54+1.21.1-api.jar (io.wispforest:accessories-neoforge:1.1.0-beta.54+1.21.1).
+     Searched in the following locations:
+         https://maven.wispforest.io/releases/io/wispforest/accessories-neoforge/1.1.0-beta.54+1.21.1/accessories-neoforge-1.1.0-beta.54+1.21.1-api.jar
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+> Get more help at https://help.gradle.org.
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 4s
+Configuration cache entry discarded due to serialization error.
