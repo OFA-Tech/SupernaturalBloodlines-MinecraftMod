@@ -314,8 +314,9 @@ public final class BookSkillsPage implements HubPageView {
         }
         List<String> labels = new ArrayList<>();
         for (SkillsPage.Tab tab : shown) {
-            labels.add(tab == SkillsPage.Tab.FACTION ? faction.orElseThrow().getName().getString()
-                    : Component.translatable(KEY + "tab." + tab.name().toLowerCase(java.util.Locale.ROOT)).getString());
+            Component label = tab == SkillsPage.Tab.FACTION ? SkillsPage.factionName(faction.orElseThrow())
+                    : Component.translatable(KEY + "tab." + tab.name().toLowerCase(java.util.Locale.ROOT));
+            labels.add(label.getString());
         }
         return moon ? BookKit.pillRow(f, labels, 0, s.x(), y, s.w(), i -> legacy.tab(shown.get(i)))
                 : BookKit.filterRow(f, labels, 0, s.x(), y, s.w(), i -> legacy.tab(shown.get(i)));

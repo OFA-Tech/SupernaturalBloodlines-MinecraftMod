@@ -200,6 +200,9 @@ public final class DevShots {
 
     /** The kind the server and the client see, side by side in the log (plan 23 Task 4). */
     private static void logKind(Minecraft mc) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+            return;
+        }
         var server = mc.getSingleplayerServer();
         var client = mc.player;
         var cf = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(client);
