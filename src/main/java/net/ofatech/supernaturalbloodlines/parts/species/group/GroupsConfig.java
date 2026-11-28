@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.species.group;
 
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.group.brotherhood.BrotherhoodSwitches;
 import net.ofatech.supernaturalbloodlines.core.group.clan.CharterCost;
@@ -172,11 +173,7 @@ public final class GroupsConfig {
             T t = (T) pinned;
             return t;
         }
-        try {
-            return v.get();
-        } catch (IllegalStateException notLoaded) {
-            return v.getDefault();
-        }
+        return ConfigAccess.get(v);
     }
 
     public static boolean groupsEnabled() {

@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.parts.bosses;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import net.ofatech.supernaturalbloodlines.core.boss.BossId;
 import net.ofatech.supernaturalbloodlines.core.boss.RewardRules;
 
@@ -148,11 +149,7 @@ public final class BossesConfig {
     }
 
     private static <T> T read(ModConfigSpec.ConfigValue<T> v) {
-        try {
-            return v.get();
-        } catch (IllegalStateException notLoaded) {
-            return v.getDefault();
-        }
+        return ConfigAccess.get(v);
     }
 
     private static final java.util.Map<String, Object> OVERRIDES = new java.util.concurrent.ConcurrentHashMap<>();

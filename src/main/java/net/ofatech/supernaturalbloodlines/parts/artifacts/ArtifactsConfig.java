@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import net.ofatech.supernaturalbloodlines.core.ward.WardRules;
 import org.jetbrains.annotations.VisibleForTesting;
 
@@ -92,11 +93,7 @@ public final class ArtifactsConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return COMPASS_DOPPELGANGER_RANGE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_COMPASS_DOPPELGANGER_RANGE;
-        }
+        return ConfigAccess.get(COMPASS_DOPPELGANGER_RANGE);
     }
 
     private static boolean bool(String key, ModConfigSpec.BooleanValue value, boolean fallback) {
@@ -104,11 +101,7 @@ public final class ArtifactsConfig {
         if (pinned instanceof Boolean b) {
             return b;
         }
-        try {
-            return value.get();
-        } catch (IllegalStateException notLoaded) {
-            return fallback;
-        }
+        return ConfigAccess.get(value);
     }
 
     private static int number(String key, ModConfigSpec.IntValue value, int fallback) {
@@ -116,11 +109,7 @@ public final class ArtifactsConfig {
         if (pinned instanceof Integer i) {
             return i;
         }
-        try {
-            return value.get();
-        } catch (IllegalStateException notLoaded) {
-            return fallback;
-        }
+        return ConfigAccess.get(value);
     }
 
     public static boolean wardEnabled() {

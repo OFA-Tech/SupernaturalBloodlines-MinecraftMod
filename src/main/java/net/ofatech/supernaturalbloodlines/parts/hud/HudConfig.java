@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.hud;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 
 /** The part's common config. The three mixin switches are reserved: each guards a mixin that is only added when its task shows no event or API works. */
 public final class HudConfig {
@@ -48,75 +49,39 @@ public final class HudConfig {
     private HudConfig() {}
 
     public static int rateLimitPerSecond() {
-        try {
-            return RATE_LIMIT_PER_SECOND.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_RATE_LIMIT;
-        }
+        return ConfigAccess.get(RATE_LIMIT_PER_SECOND);
     }
 
     /** The switch of reserved mixin (1); read when a check runs, since the mixin is applied before the config loads. */
     public static boolean nextPresetActive() {
-        try {
-            return NEXT_PRESET_ACTIVE.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(NEXT_PRESET_ACTIVE);
     }
 
     public static boolean tensuraFeedFillsBlood() {
-        try {
-            return TENSURA_FEED_FILLS_BLOOD.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(TENSURA_FEED_FILLS_BLOOD);
     }
 
     public static boolean wheelEnabled() {
-        try {
-            return WHEEL_ENABLED.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(WHEEL_ENABLED);
     }
 
     public static int wheelCatalogueIntervalTicks() {
-        try {
-            return WHEEL_CATALOGUE_INTERVAL_TICKS.get();
-        } catch (IllegalStateException notLoaded) {
-            return 5;
-        }
+        return ConfigAccess.get(WHEEL_CATALOGUE_INTERVAL_TICKS);
     }
 
     public static boolean wheelDedupEnabled() {
-        try {
-            return WHEEL_DEDUP_ENABLED.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(WHEEL_DEDUP_ENABLED);
     }
 
     public static boolean wheelStackGuardEnabled() {
-        try {
-            return WHEEL_STACK_GUARD_ENABLED.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(WHEEL_STACK_GUARD_ENABLED);
     }
 
     public static boolean wheelUnslottedTensura() {
-        try {
-            return WHEEL_UNSLOTTED_TENSURA.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(WHEEL_UNSLOTTED_TENSURA);
     }
 
     public static double biteReach() {
-        try {
-            return BITE_REACH.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_BITE_REACH;
-        }
+        return ConfigAccess.get(BITE_REACH);
     }
 }

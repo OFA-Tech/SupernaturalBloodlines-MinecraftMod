@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import org.jetbrains.annotations.VisibleForTesting;
 
 /** The Vampirism and Enchanted part's own config file: the two curses (R320 to R324). */
@@ -51,22 +52,14 @@ public final class VampirismEnchantedConfig {
         if (OVERRIDES.get(key) instanceof Boolean pinned) {
             return pinned;
         }
-        try {
-            return value.get();
-        } catch (IllegalStateException notLoaded) {
-            return fallback;
-        }
+        return ConfigAccess.get(value);
     }
 
     private static int number(String key, ModConfigSpec.IntValue value, int fallback) {
         if (OVERRIDES.get(key) instanceof Integer pinned) {
             return pinned;
         }
-        try {
-            return value.get();
-        } catch (IllegalStateException notLoaded) {
-            return fallback;
-        }
+        return ConfigAccess.get(value);
     }
 
     public static boolean insanityEnabled() {

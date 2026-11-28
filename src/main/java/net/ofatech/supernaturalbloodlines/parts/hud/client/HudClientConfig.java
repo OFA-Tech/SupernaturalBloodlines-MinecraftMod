@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.hud.client;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import net.ofatech.supernaturalbloodlines.core.hud.HudVisibility;
 
 /** The HUD's client settings. Each player picks their own. */
@@ -51,73 +52,53 @@ public final class HudClientConfig {
     }
 
     public static boolean infinityCompat() {
-        return read(INFINITY_COMPAT, true);
+        return ConfigAccess.get(INFINITY_COMPAT);
     }
 
     public static int wheelTapMs() {
-        try {
-            return WHEEL_TAP_MS.get();
-        } catch (IllegalStateException notLoaded) {
-            return 200;
-        }
+        return ConfigAccess.get(WHEEL_TAP_MS);
     }
 
     public static boolean wheelRememberLast() {
-        return read(WHEEL_REMEMBER_LAST, true);
+        return ConfigAccess.get(WHEEL_REMEMBER_LAST);
     }
 
     private HudClientConfig() {}
 
     public static boolean hudEnabled() {
-        return read(HUD_ENABLED, true);
+        return ConfigAccess.get(HUD_ENABLED);
     }
 
     public static HudVisibility visibility() {
-        try {
-            return VISIBILITY.get();
-        } catch (IllegalStateException notLoaded) {
-            return HudVisibility.AUTO;
-        }
+        return ConfigAccess.get(VISIBILITY);
     }
 
     public static boolean sprintLeap() {
-        return read(SPRINT_LEAP, true);
+        return ConfigAccess.get(SPRINT_LEAP);
     }
 
     public static boolean hideCoveredKeys() {
-        return read(HIDE_COVERED_KEYS, true);
+        return ConfigAccess.get(HIDE_COVERED_KEYS);
     }
 
     public static boolean hideTensuraSkillHud() {
-        return read(HIDE_TENSURA_SKILL_HUD, true);
+        return ConfigAccess.get(HIDE_TENSURA_SKILL_HUD);
     }
 
     public static boolean bloodInFoodSpot() {
-        return read(BLOOD_IN_FOOD_SPOT, true);
+        return ConfigAccess.get(BLOOD_IN_FOOD_SPOT);
     }
 
     public static net.ofatech.supernaturalbloodlines.core.hud.TrackerAnchor trackerAnchor() {
-        try {
-            return TRACKER_ANCHOR.get();
-        } catch (IllegalStateException notLoaded) {
-            return net.ofatech.supernaturalbloodlines.core.hud.TrackerAnchor.TOP_CENTER;
-        }
+        return ConfigAccess.get(TRACKER_ANCHOR);
     }
 
     public static net.ofatech.supernaturalbloodlines.core.hud.TrackerAnchor toastAnchor() {
-        try {
-            return TOAST_ANCHOR.get();
-        } catch (IllegalStateException notLoaded) {
-            return net.ofatech.supernaturalbloodlines.core.hud.TrackerAnchor.TOP_LEFT;
-        }
+        return ConfigAccess.get(TOAST_ANCHOR);
     }
 
     public static Mode mode() {
-        try {
-            return MODE.get();
-        } catch (IllegalStateException notLoaded) {
-            return Mode.AUTO;
-        }
+        return ConfigAccess.get(MODE);
     }
 
     /** Remembers the mode the player chose with the mode key, for the next session. */
@@ -130,11 +111,4 @@ public final class HudClientConfig {
         }
     }
 
-    private static boolean read(ModConfigSpec.BooleanValue v, boolean fallback) {
-        try {
-            return v.get();
-        } catch (IllegalStateException notLoaded) {
-            return fallback;
-        }
     }
-}

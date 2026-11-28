@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.celestials;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import net.ofatech.supernaturalbloodlines.core.moon.LunarMoods;
 
 /** The part's common config: how much an Enhanced Celestials event changes. A factor of 1 turns that effect off. */
@@ -35,10 +36,6 @@ public final class CelestialsConfig {
 
     /** The numbers as the lunar mood reads them. Before the config loads the defaults are used. */
     public static LunarMoods.Tuning tuning() {
-        try {
-            return new LunarMoods.Tuning(BLUE_MOON_RITE_COST.get(), SUPER_MOON_RITE_COST.get(), BLOOD_MOON_BITE_BONUS.get(), SUPER_BLUE_SKIPS_FORCED_SHIFT.get(), BLOOD_MOON_PACK_CHANCE_FACTOR.get());
-        } catch (IllegalStateException notLoaded) {
-            return new LunarMoods.Tuning(BLUE_MOON_RITE_COST.getDefault(), SUPER_MOON_RITE_COST.getDefault(), BLOOD_MOON_BITE_BONUS.getDefault(), SUPER_BLUE_SKIPS_FORCED_SHIFT.getDefault(), BLOOD_MOON_PACK_CHANCE_FACTOR.getDefault());
-        }
+        return new LunarMoods.Tuning(ConfigAccess.get(BLUE_MOON_RITE_COST), ConfigAccess.get(SUPER_MOON_RITE_COST), ConfigAccess.get(BLOOD_MOON_BITE_BONUS), ConfigAccess.get(SUPER_BLUE_SKIPS_FORCED_SHIFT), ConfigAccess.get(BLOOD_MOON_PACK_CHANCE_FACTOR));
     }
 }

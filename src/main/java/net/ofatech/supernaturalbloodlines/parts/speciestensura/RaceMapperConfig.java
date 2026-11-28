@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.parts.speciestensura;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 
 /**
  * Plan 23 Task 10: config switches for race mapping from Tensura reincarnation picks to supernatural kinds.
@@ -64,20 +65,11 @@ public final class RaceMapperConfig {
     }
 
     public static List<String> bloodfiendLevelFloors() {
-        try {
-            return BLOODFIEND_LEVEL_FLOORS.get().stream().map(String.class::cast).toList();
-        } catch (IllegalStateException notLoaded) {
-            return List.of("ascension:fledgling_bloodfiend=1", "ascension:kindred_bloodfiend=4",
-                    "ascension:blood_noble=7", "ascension:elder_bloodfiend=10", "ascension:progenitor_bloodfiend=-1");
-        }
+        return ConfigAccess.get(BLOODFIEND_LEVEL_FLOORS).stream().map(String.class::cast).toList();
     }
 
     private static boolean read(ModConfigSpec.BooleanValue value) {
-        try {
-            return value.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(value);
     }
 
     /** For tests: null goes back to the config. */
