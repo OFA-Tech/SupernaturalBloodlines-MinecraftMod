@@ -58,6 +58,8 @@ public final class NpcPackGameTests {
     /** Every test that rolls a night gets its own: the ledger of a night lives in the world, so two tests would share its count of packs. */
     private static final java.util.concurrent.atomic.AtomicLong NEXT_NIGHT = new java.util.concurrent.atomic.AtomicLong(1000);
     private static final SpeciesConfig.NpcTuning T = SpeciesConfig.NpcTuning.DEFAULT;
+    /** Standard GameTest timeout: 400 ticks (20 seconds). For chunk-loading tests, use 1200 ticks. */
+    private static final int RUNNER_TIMEOUT_TICKS = 400;
 
     private NpcPackGameTests() {
     }
@@ -161,13 +163,12 @@ public final class NpcPackGameTests {
      * a number of ticks says nothing about it (the server makes them as fast as it can, and a loaded machine starves those threads): the wait is checked every tick and
      * bounded by this wall-clock time, and the runner's own timeout in ticks is far out of the way.
      */
-    private static final long LOAD_WAIT_NANOS = java.util.concurrent.TimeUnit.SECONDS.toNanos(120);
-    /** The runner's timeout in ticks for a test that waits: never what ends the wait (at 1000 ticks a second it would come in 17 minutes). */
-    private static final int LOAD_WAIT_TICKS = 1_000_000;
+    /** Maximum ticks to wait for chunk loading (600 ticks = 30s at 20 TPS). Under CI load, async threads need more ticks but not wall-clock time. */
+    private static final int LOAD_WAIT_TICKS = 600;
 
     /**
      * Holds the chunks at these x offsets, waits until something placed in each is found by a lookup (asked with a marker, every tick), then runs {@code body};
-     * {@link #clean} (or a failure of the body or of the wait) lets them go. A test that uses this needs {@code timeoutTicks = LOAD_WAIT_TICKS}.
+     * {@link #clean} (or a failure of the body or of the wait) lets them go. A test that uses this needs {@code timeoutTicks = RUNNER_TIMEOUT_TICKS}.
      */
     private static void whenLoaded(GameTestHelper helper, double[] xs, Runnable body) {
         List<BlockPos> spots = new java.util.ArrayList<>();
@@ -176,7 +177,7 @@ public final class NpcPackGameTests {
             hold(helper, new net.minecraft.world.level.ChunkPos(at));
             spots.add(at);
         }
-        long deadline = System.nanoTime() + LOAD_WAIT_NANOS;
+        long startTick = helper.getLevel().getGameTime();
         helper.startSequence().thenWaitUntil(() -> {
             boolean all = true;
             for (BlockPos s : spots) {
@@ -189,9 +190,10 @@ public final class NpcPackGameTests {
             if (all) {
                 return;
             }
-            if (System.nanoTime() > deadline) {
+            long elapsed = helper.getLevel().getGameTime() - startTick;
+            if (elapsed > LOAD_WAIT_TICKS) {
                 release(helper);
-                throw new IllegalStateException("the chunks did not become usable in " + java.util.concurrent.TimeUnit.NANOSECONDS.toSeconds(LOAD_WAIT_NANOS) + " s: "
+                throw new IllegalStateException("the chunks did not become usable in " + LOAD_WAIT_TICKS + " ticks (" + (elapsed / 20) + "s): "
                         + spots.stream().map(s -> net.ofatech.supernaturalbloodlines.gametest.Diag.chunk(helper.getLevel(), s)).toList());
             }
             helper.assertTrue(false, "the chunks are not loaded yet");
@@ -500,7 +502,7 @@ public final class NpcPackGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = LOAD_WAIT_TICKS)
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = RUNNER_TIMEOUT_TICKS)
     public static void aMobFarFromTheStructureIsFoundOnceTheTestHoldsItsChunk(GameTestHelper helper) {
         // 96 blocks along: no structure of this test is near, so the test world has nothing loaded there until the test holds it
         whenLoaded(helper, new double[] {96}, () -> {
@@ -519,7 +521,7 @@ public final class NpcPackGameTests {
         });
     }
 
-    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = LOAD_WAIT_TICKS)
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = RUNNER_TIMEOUT_TICKS)
     public static void thePackHuntsTogether(GameTestHelper helper) {
         // the wolves are up to 45 blocks apart, which can be a chunk the test world did not load
         whenLoaded(helper, new double[] {-20, 0, 25}, () -> {

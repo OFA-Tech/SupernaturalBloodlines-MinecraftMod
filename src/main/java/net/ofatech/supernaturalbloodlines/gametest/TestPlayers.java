@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.gametest;
 
 import com.mojang.authlib.GameProfile;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
@@ -221,5 +222,17 @@ public final class TestPlayers {
             throw new IllegalStateException(e);
         }
         return p;
+    }
+
+    /** Runs {@code body} with PvP set to {@code enabled}, guaranteeing restoration via try/finally even if body throws. */
+    public static void withPvp(ServerLevel level, boolean enabled, Runnable body) {
+        var server = level.getServer();
+        boolean was = server.isPvpAllowed();
+        try {
+            server.setPvpAllowed(enabled);
+            body.run();
+        } finally {
+            server.setPvpAllowed(was);
+        }
     }
 }

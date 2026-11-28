@@ -36,6 +36,7 @@ public final class CelestialsEclipseNoticeGameTests {
         List<Component> sent = new ArrayList<>();
         LunarEclipse.overridePlayers(s -> List.of());
         LunarEclipse.overrideNotice((s, line) -> sent.add(line));
+        long savedTime = helper.getLevel().getDayTime();
         try {
             CelestialsPart.install(ec);
             helper.assertTrue(LunarEclipse.start(server), "the eclipse did not start");
@@ -48,6 +49,7 @@ public final class CelestialsEclipseNoticeGameTests {
             CelestialsPart.install(null);
             LunarEclipse.overrideNotice(null);
             LunarEclipse.overridePlayers(null);
+            helper.getLevel().setDayTime(savedTime);
         }
     }
 
