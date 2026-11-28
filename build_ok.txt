@@ -1,0 +1,47 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Calculating task graph as configuration cache cannot be reused because file 'gradle.properties' has changed.
+> Task :generateModMetadata UP-TO-DATE
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :extractManascoreModules UP-TO-DATE
+> Task :processResources UP-TO-DATE
+
+> Task :compileJava
+D:\Development\OFA-TECH\SupernaturalBloodlines-MinecraftMod\src\main\java\net\ofatech\supernaturalbloodlines\parts\bosses\client\ShiftRenderer.java:47: error: cannot find symbol
+        if (!BossesConfig.bossTransformAnimations() || ReduceMotion.on()) {
+                         ^
+  symbol:   method bossTransformAnimations()
+  location: class BossesConfig
+Note: D:\Development\OFA-TECH\SupernaturalBloodlines-MinecraftMod\src\main\java\net\ofatech\supernaturalbloodlines\parts\bosses\director\BossDirector.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error
+
+> Task :compileJava FAILED
+
+[Incubating] Problems report is available at: file:///D:/Development/OFA-TECH/SupernaturalBloodlines-MinecraftMod/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  D:\Development\OFA-TECH\SupernaturalBloodlines-MinecraftMod\src\main\java\net\ofatech\supernaturalbloodlines\parts\bosses\client\ShiftRenderer.java:47: error: cannot find symbol
+          if (!BossesConfig.bossTransformAnimations() || ReduceMotion.on()) {
+                           ^
+    symbol:   method bossTransformAnimations()
+    location: class BossesConfig
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+
+> Run with --scan to generate a Build Scan (powered by Develocity).
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+BUILD FAILED in 8s
+5 actionable tasks: 1 executed, 4 up-to-date
+Configuration cache entry stored.
