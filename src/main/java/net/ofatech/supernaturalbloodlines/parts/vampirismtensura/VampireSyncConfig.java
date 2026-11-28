@@ -6,6 +6,7 @@ import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 
 /** The part's own config file. Values are readable once the config has loaded. */
 public final class VampireSyncConfig {
@@ -47,27 +48,18 @@ public final class VampireSyncConfig {
 
     /** Needs a loaded config; falls back to defaults before that. Each rejected entry is warned about once. */
     public static VampireMapping mapping(int maxLevel) {
-        try {
-            VampireMapping.Parsed p = VampireMapping.parse(
-                    CURE_RACE.get(), RACE_LEVEL_FLOOR.get().stream().map(String.class::cast).toList(), maxLevel);
-            for (String bad : p.rejected()) {
-                if (WARNED.add(bad)) {
-                    SupernaturalBloodlines.LOGGER.warn("{}: ignoring invalid race_level_floor entry '{}' (want race=level, level >= 1 or -1)", FILE, bad);
-                }
+        VampireMapping.Parsed p = VampireMapping.parse(
+                ConfigAccess.get(CURE_RACE), ConfigAccess.get(RACE_LEVEL_FLOOR).stream().map(String.class::cast).toList(), maxLevel);
+        for (String bad : p.rejected()) {
+            if (WARNED.add(bad)) {
+                SupernaturalBloodlines.LOGGER.warn("{}: ignoring invalid race_level_floor entry '{}' (want race=level, level >= 1 or -1)", FILE, bad);
             }
-            return p.mapping();
-        } catch (IllegalStateException notLoaded) {
-            return VampireMapping.defaults(maxLevel);
         }
+        return p.mapping();
     }
 
     public static List<SkillGrantSpec> werewolfSkillGrants() {
-        List<String> entries;
-        try {
-            entries = WEREWOLF_SKILL_GRANTS.get().stream().map(String.class::cast).toList();
-        } catch (IllegalStateException notLoaded) {
-            entries = SkillGrantSpec.DEFAULTS;
-        }
+        List<String> entries = ConfigAccess.get(WEREWOLF_SKILL_GRANTS).stream().map(String.class::cast).toList();
         SkillGrantSpec.Parsed p = SkillGrantSpec.parse(entries);
         for (String bad : p.rejected()) {
             if (WARNED.add(bad)) {
@@ -78,18 +70,10 @@ public final class VampireSyncConfig {
     }
 
     public static boolean werewolfBeastfolkEnabled() {
-        try {
-            return WEREWOLF_BEASTFOLK_ENABLED.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(WEREWOLF_BEASTFOLK_ENABLED);
     }
 
     public static double holyVsVampire() {
-        try {
-            return TENSURA_HOLY_VS_VAMPIRE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_HOLY_VS_VAMPIRE;
-        }
+        return ConfigAccess.get(TENSURA_HOLY_VS_VAMPIRE);
     }
 }

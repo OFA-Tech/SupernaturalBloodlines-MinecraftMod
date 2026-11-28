@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import net.ofatech.supernaturalbloodlines.core.evolution.Tier;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries;
 
@@ -79,11 +80,7 @@ public final class EvolutionRitesConfig {
     }
 
     private static <T> T read(ModConfigSpec.ConfigValue<T> v) {
-        try {
-            return v.get();
-        } catch (IllegalStateException notLoaded) {
-            return v.getDefault();
-        }
+        return ConfigAccess.get(v);
     }
 
     @SuppressWarnings("unchecked")

@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.parts.species;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import org.jetbrains.annotations.VisibleForTesting;
 
 /** The part's own config file. Values are readable once the config has loaded. */
@@ -151,47 +152,27 @@ public final class SpeciesConfig {
 
     /** {@code hybrid_leap_range}. */
     public static double hybridLeapRange() {
-        try {
-            return HYBRID_LEAP_RANGE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_HYBRID_LEAP_RANGE;
-        }
+        return ConfigAccess.get(HYBRID_LEAP_RANGE);
     }
 
     /** {@code hybrid_leap_damage}. */
     public static double hybridLeapDamage() {
-        try {
-            return HYBRID_LEAP_DAMAGE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_HYBRID_LEAP_DAMAGE;
-        }
+        return ConfigAccess.get(HYBRID_LEAP_DAMAGE);
     }
 
     /** {@code hybrid_leap_weakness_ticks}. */
     public static int hybridLeapWeaknessTicks() {
-        try {
-            return HYBRID_LEAP_WEAKNESS_TICKS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_HYBRID_LEAP_WEAKNESS_TICKS;
-        }
+        return ConfigAccess.get(HYBRID_LEAP_WEAKNESS_TICKS);
     }
 
     /** {@code hybrid_leap_cooldown_seconds}. */
     public static int hybridLeapCooldownSeconds() {
-        try {
-            return HYBRID_LEAP_COOLDOWN_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_HYBRID_LEAP_COOLDOWN_SECONDS;
-        }
+        return ConfigAccess.get(HYBRID_LEAP_COOLDOWN_SECONDS);
     }
 
     /** {@code neck_snap_grace_seconds}. */
     public static int neckSnapGraceSeconds() {
-        try {
-            return NECK_SNAP_GRACE_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_NECK_SNAP_GRACE_SECONDS;
-        }
+        return ConfigAccess.get(NECK_SNAP_GRACE_SECONDS);
     }
     public static final int DEFAULT_BOTTLE_BLOOD_COOLDOWN_SECONDS = 60;
     public static final double DEFAULT_BOTTLE_BLOOD_HEALTH_COST = 3.0;
@@ -249,11 +230,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return VENOM_SICK_AFTER_TICKS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_VENOM_SICK_AFTER_TICKS;
-        }
+        return ConfigAccess.get(VENOM_SICK_AFTER_TICKS);
     }
 
     /** The numbers of the pack's NPC members (plan 15d, R148). */
@@ -273,12 +250,8 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return new MemberTuning(NPC_RECRUIT_ENABLED.get(), MAX_NPC_MEMBERS_PER_PLAYER.get(), MAX_NPC_MEMBERS_PER_PACK.get(), NPC_HUNT_TRIPS.get(),
-                    NPC_HUNT_PERIOD_MINUTES.get(), NPC_CHEST_SORT.get(), NPC_WEIGHT_BROTHER.get(), NPC_WEIGHT_TENSURA.get(), NPC_BONUS_SHARE.get());
-        } catch (IllegalStateException notLoaded) {
-            return MemberTuning.DEFAULT;
-        }
+        return new MemberTuning(ConfigAccess.get(NPC_RECRUIT_ENABLED), ConfigAccess.get(MAX_NPC_MEMBERS_PER_PLAYER), ConfigAccess.get(MAX_NPC_MEMBERS_PER_PACK), ConfigAccess.get(NPC_HUNT_TRIPS),
+                ConfigAccess.get(NPC_HUNT_PERIOD_MINUTES), ConfigAccess.get(NPC_CHEST_SORT), ConfigAccess.get(NPC_WEIGHT_BROTHER), ConfigAccess.get(NPC_WEIGHT_TENSURA), ConfigAccess.get(NPC_BONUS_SHARE));
     }
 
     private static final ModConfigSpec.BooleanValue ALPHA_TRIAL_ENABLED;
@@ -303,11 +276,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return HYBRID_PACK_MOON_CONTROL.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(HYBRID_PACK_MOON_CONTROL);
     }
 
     /** For tests: pins one locator setting by its key ({@code locator_range}, ...); null clears it. */
@@ -324,22 +293,14 @@ public final class SpeciesConfig {
         if (LOCATOR_OVERRIDES.get(key) instanceof Boolean pinned) {
             return pinned;
         }
-        try {
-            return value.get();
-        } catch (IllegalStateException notLoaded) {
-            return fallback;
-        }
+        return ConfigAccess.get(value);
     }
 
     private static int locatorInt(String key, ModConfigSpec.IntValue value, int fallback) {
         if (LOCATOR_OVERRIDES.get(key) instanceof Integer pinned) {
             return pinned;
         }
-        try {
-            return value.get();
-        } catch (IllegalStateException notLoaded) {
-            return fallback;
-        }
+        return ConfigAccess.get(value);
     }
 
     public static boolean locatorEnabled() {
@@ -373,11 +334,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return new TrialTuning(ALPHA_TRIAL_ENABLED.get(), ALPHA_TRIAL_MIN_LEVEL.get(), ALPHA_TRIAL_HP_FACTOR.get());
-        } catch (IllegalStateException notLoaded) {
-            return TrialTuning.DEFAULT;
-        }
+        return new TrialTuning(ConfigAccess.get(ALPHA_TRIAL_ENABLED), ConfigAccess.get(ALPHA_TRIAL_MIN_LEVEL), ConfigAccess.get(ALPHA_TRIAL_HP_FACTOR));
     }
 
     static {
@@ -597,11 +554,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return OPAC_LINK_ENABLED.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_OPAC_LINK;
-        }
+        return ConfigAccess.get(OPAC_LINK_ENABLED);
     }
 
     /** For tests: pins {@link #maxStackedSparks()}; null clears it. */
@@ -614,11 +567,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return MAX_STACKED_SPARKS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_MAX_STACKED_SPARKS;
-        }
+        return ConfigAccess.get(MAX_STACKED_SPARKS);
     }
 
     /** For tests: pins {@link #duelReconnectSeconds()}; null clears it. */
@@ -631,11 +580,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return DUEL_RECONNECT_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_DUEL_RECONNECT_SECONDS;
-        }
+        return ConfigAccess.get(DUEL_RECONNECT_SECONDS);
     }
 
     /** For tests: pins {@link #leftPackGraceMinutes()}; null clears it. */
@@ -648,11 +593,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return LEFT_PACK_GRACE_MINUTES.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_LEFT_PACK_GRACE_MINUTES;
-        }
+        return ConfigAccess.get(LEFT_PACK_GRACE_MINUTES);
     }
 
     /** For tests: pins {@link #absentLeaderDays()}; null clears it. */
@@ -665,11 +606,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return ABSENT_LEADER_DAYS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_ABSENT_LEADER_DAYS;
-        }
+        return ConfigAccess.get(ABSENT_LEADER_DAYS);
     }
 
     public static boolean onlyAlphasTurn() {
@@ -677,11 +614,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return ONLY_ALPHAS_TURN.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_ONLY_ALPHAS_TURN;
-        }
+        return ConfigAccess.get(ONLY_ALPHAS_TURN);
     }
 
     public static boolean witchBonusEnabled() {
@@ -689,11 +622,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return WITCH_BONUS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_WITCH_BONUS;
-        }
+        return ConfigAccess.get(WITCH_BONUS);
     }
 
     public static double siphonerChance() {
@@ -701,11 +630,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return SIPHONER_CHANCE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_SIPHONER_CHANCE;
-        }
+        return ConfigAccess.get(SIPHONER_CHANCE);
     }
 
     private static volatile Double latentGeneChanceOverride;
@@ -721,11 +646,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return LATENT_GENE_CHANCE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_LATENT_GENE_CHANCE;
-        }
+        return ConfigAccess.get(LATENT_GENE_CHANCE);
     }
 
     private static volatile Double doppelgangerGeneChanceOverride;
@@ -741,11 +662,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return DOPPELGANGER_GENE_CHANCE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_DOPPELGANGER_GENE_CHANCE;
-        }
+        return ConfigAccess.get(DOPPELGANGER_GENE_CHANCE);
     }
 
     private static volatile Double doppelgangerVillagerChanceOverride;
@@ -761,11 +678,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return DOPPELGANGER_VILLAGER_CHANCE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_DOPPELGANGER_VILLAGER_CHANCE;
-        }
+        return ConfigAccess.get(DOPPELGANGER_VILLAGER_CHANCE);
     }
 
     private static volatile net.ofatech.supernaturalbloodlines.core.moon.SleepRules.Mode fullMoonSleepOverride;
@@ -791,14 +704,10 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return new NpcTuning(NPC_PACKS_ENABLED.get(), new net.ofatech.supernaturalbloodlines.core.bloodline.NpcSpawnRules.Tuning(NPC_PACK_CHANCE.get(),
-                    NPC_LONE_WOLF_CHANCE.get(), NPC_PACK_ALPHA_CHANCE.get(), NPC_PACK_MIN_SIZE.get(), NPC_PACK_MAX_SIZE.get(), NPC_MAX_PACKS_PER_NIGHT.get()),
-                    NPC_PACK_DAWN_DESPAWN.get(), FERAL_ATTACK_FACTOR.get(), FERAL_SPEED_FACTOR.get(), NPC_ALPHA_SPARK_ENABLED.get(), WEAK_SPARK_GROW_DAYS.get(),
-                    WEAK_SPARK_MAX_HELD.get(), WEAK_SPARK_COOLDOWN_DAYS.get(), MOONBLOOD_SURGE_ENABLED.get(), WOLF_SPIRITS_ENABLED.get());
-        } catch (IllegalStateException notLoaded) {
-            return NpcTuning.DEFAULT;
-        }
+        return new NpcTuning(ConfigAccess.get(NPC_PACKS_ENABLED), new net.ofatech.supernaturalbloodlines.core.bloodline.NpcSpawnRules.Tuning(ConfigAccess.get(NPC_PACK_CHANCE),
+                ConfigAccess.get(NPC_LONE_WOLF_CHANCE), ConfigAccess.get(NPC_PACK_ALPHA_CHANCE), ConfigAccess.get(NPC_PACK_MIN_SIZE), ConfigAccess.get(NPC_PACK_MAX_SIZE), ConfigAccess.get(NPC_MAX_PACKS_PER_NIGHT)),
+                ConfigAccess.get(NPC_PACK_DAWN_DESPAWN), ConfigAccess.get(FERAL_ATTACK_FACTOR), ConfigAccess.get(FERAL_SPEED_FACTOR), ConfigAccess.get(NPC_ALPHA_SPARK_ENABLED), ConfigAccess.get(WEAK_SPARK_GROW_DAYS),
+                ConfigAccess.get(WEAK_SPARK_MAX_HELD), ConfigAccess.get(WEAK_SPARK_COOLDOWN_DAYS), ConfigAccess.get(MOONBLOOD_SURGE_ENABLED), ConfigAccess.get(WOLF_SPIRITS_ENABLED));
     }
 
     /** For tests: pins {@link #fullMoonSleep()}; null clears it. */
@@ -813,11 +722,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return net.ofatech.supernaturalbloodlines.core.moon.SleepRules.Mode.parse(FULL_MOON_SLEEP.get());
-        } catch (IllegalStateException notLoaded) {
-            return net.ofatech.supernaturalbloodlines.core.moon.SleepRules.Mode.OFF;
-        }
+        return net.ofatech.supernaturalbloodlines.core.moon.SleepRules.Mode.parse(ConfigAccess.get(FULL_MOON_SLEEP));
     }
 
     /** For tests: pins {@link #delayedAwakeningNights()}; null clears it. */
@@ -832,11 +737,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return DELAYED_AWAKENING_NIGHTS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_DELAYED_AWAKENING_NIGHTS;
-        }
+        return ConfigAccess.get(DELAYED_AWAKENING_NIGHTS);
     }
 
     private static volatile Boolean genesAlwaysVisibleOverride;
@@ -853,11 +754,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return GENES_ALWAYS.equals(GENE_VISIBILITY.get());
-        } catch (IllegalStateException notLoaded) {
-            return false;
-        }
+        return GENES_ALWAYS.equals(ConfigAccess.get(GENE_VISIBILITY));
     }
 
     private static volatile Boolean humanTaglockOverride;
@@ -874,11 +771,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return TAGLOCK_HUMAN.equals(DOPPELGANGER_RITE_TAGLOCK.get());
-        } catch (IllegalStateException notLoaded) {
-            return false;
-        }
+        return TAGLOCK_HUMAN.equals(ConfigAccess.get(DOPPELGANGER_RITE_TAGLOCK));
     }
 
     private static volatile Boolean transitionBloodAnyOriginalOverride;
@@ -895,11 +788,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return TRANSITION_BLOOD_ORIGINAL.equals(HYBRID_TRANSITION_BLOOD.get());
-        } catch (IllegalStateException notLoaded) {
-            return false;
-        }
+        return TRANSITION_BLOOD_ORIGINAL.equals(ConfigAccess.get(HYBRID_TRANSITION_BLOOD));
     }
 
     private static volatile Double alphaBiteDeathChanceOverride;
@@ -915,18 +804,10 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return ALPHA_BITE_DEATH_CHANCE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_ALPHA_BITE_DEATH_CHANCE;
-        }
+        return ConfigAccess.get(ALPHA_BITE_DEATH_CHANCE);
     }
     public static double lunarEclipseChance() {
-        try {
-            return LUNAR_ECLIPSE_CHANCE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_LUNAR_ECLIPSE_CHANCE;
-        }
+        return ConfigAccess.get(LUNAR_ECLIPSE_CHANCE);
     }
 
     private static volatile Boolean originalLineDeathOverride;
@@ -942,11 +823,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return ORIGINAL_LINE_DEATH.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_ORIGINAL_LINE_DEATH;
-        }
+        return ConfigAccess.get(ORIGINAL_LINE_DEATH);
     }
 
     private static volatile Boolean originalVisibilityAlwaysOverride;
@@ -963,11 +840,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return LINE_ALWAYS.equals(ORIGINAL_VISIBILITY.get());
-        } catch (IllegalStateException notLoaded) {
-            return false;
-        }
+        return LINE_ALWAYS.equals(ConfigAccess.get(ORIGINAL_VISIBILITY));
     }
 
     private static volatile Boolean lineRitesOverride;
@@ -983,11 +856,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return LINE_RITES_ENABLED.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_LINE_RITES;
-        }
+        return ConfigAccess.get(LINE_RITES_ENABLED);
     }
 
     private static volatile List<String> npcLineWeightsOverride;
@@ -1003,11 +872,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return List.copyOf(NPC_LINE_WEIGHTS.get());
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_NPC_LINE_WEIGHTS;
-        }
+        return List.copyOf(ConfigAccess.get(NPC_LINE_WEIGHTS));
     }
 
     private static volatile Integer ringRadiusOverride;
@@ -1023,11 +888,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return RING_MAX_RADIUS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_RING_RADIUS;
-        }
+        return ConfigAccess.get(RING_MAX_RADIUS);
     }
 
     private static volatile Integer imprisonmentSecondsOverride;
@@ -1043,11 +904,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return IMPRISONMENT_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_IMPRISONMENT_SECONDS;
-        }
+        return ConfigAccess.get(IMPRISONMENT_SECONDS);
     }
 
     private static volatile Integer maxOriginalsOverride;
@@ -1063,11 +920,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return MAX_ORIGINALS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_MAX_ORIGINALS;
-        }
+        return ConfigAccess.get(MAX_ORIGINALS);
     }
 
     private static volatile Integer maxFiveOverride;
@@ -1083,54 +936,30 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return MAX_FIVE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_MAX_FIVE;
-        }
+        return ConfigAccess.get(MAX_FIVE);
     }
 
     public static long transitionTicks() {
-        try {
-            return TRANSITION_TICKS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_TRANSITION_TICKS;
-        }
+        return ConfigAccess.get(TRANSITION_TICKS);
     }
 
     public static long vampireBloodTicks() {
-        try {
-            return VAMPIRE_BLOOD_TICKS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_VAMPIRE_BLOOD_TICKS;
-        }
+        return ConfigAccess.get(VAMPIRE_BLOOD_TICKS);
     }
 
     /** {@code bottle_blood_cooldown_seconds}. */
     public static int bottleBloodCooldownSeconds() {
-        try {
-            return BOTTLE_BLOOD_COOLDOWN_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_BOTTLE_BLOOD_COOLDOWN_SECONDS;
-        }
+        return ConfigAccess.get(BOTTLE_BLOOD_COOLDOWN_SECONDS);
     }
 
     /** {@code give_blood_cooldown_seconds}. */
     public static int giveBloodCooldownSeconds() {
-        try {
-            return GIVE_BLOOD_COOLDOWN_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_GIVE_BLOOD_COOLDOWN_SECONDS;
-        }
+        return ConfigAccess.get(GIVE_BLOOD_COOLDOWN_SECONDS);
     }
 
     /** {@code force_feed_health_limit}. */
     public static double forceFeedHealthLimit() {
-        try {
-            return FORCE_FEED_HEALTH_LIMIT.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_FORCE_FEED_HEALTH_LIMIT;
-        }
+        return ConfigAccess.get(FORCE_FEED_HEALTH_LIMIT);
     }
 
     private static volatile Boolean bloodBuffOverride;
@@ -1146,11 +975,7 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return VAMPIRE_BLOOD_REGEN_COOLDOWN_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_VAMPIRE_BLOOD_REGEN_COOLDOWN_SECONDS;
-        }
+        return ConfigAccess.get(VAMPIRE_BLOOD_REGEN_COOLDOWN_SECONDS);
     }
 
     private static volatile Integer regenCooldownOverride;
@@ -1166,146 +991,82 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return VAMPIRE_BLOOD_BUFF_ENABLED.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_VAMPIRE_BLOOD_BUFF_ENABLED;
-        }
+        return ConfigAccess.get(VAMPIRE_BLOOD_BUFF_ENABLED);
     }
 
     /** {@code bottle_blood_daily_limit}. */
     public static int bottleBloodDailyLimit() {
-        try {
-            return BOTTLE_BLOOD_DAILY_LIMIT.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_BOTTLE_BLOOD_DAILY_LIMIT;
-        }
+        return ConfigAccess.get(BOTTLE_BLOOD_DAILY_LIMIT);
     }
 
     /** {@code augustine_attack_bonus}. */
     public static double augustineAttackBonus() {
-        try {
-            return AUGUSTINE_ATTACK_BONUS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_AUGUSTINE_ATTACK_BONUS;
-        }
+        return ConfigAccess.get(AUGUSTINE_ATTACK_BONUS);
     }
 
     /** {@code augustine_extra_health}. */
     public static double augustineExtraHealth() {
-        try {
-            return AUGUSTINE_EXTRA_HEALTH.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_AUGUSTINE_EXTRA_HEALTH;
-        }
+        return ConfigAccess.get(AUGUSTINE_EXTRA_HEALTH);
     }
 
     /** {@code augustine_blood_from_vampire_factor}. */
     public static double augustineBloodFromVampire() {
-        try {
-            return AUGUSTINE_BLOOD_FROM_VAMPIRE.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_AUGUSTINE_BLOOD_FROM_VAMPIRE;
-        }
+        return ConfigAccess.get(AUGUSTINE_BLOOD_FROM_VAMPIRE);
     }
 
     /** {@code augustine_blood_from_other_factor}. */
     public static double augustineBloodFromOther() {
-        try {
-            return AUGUSTINE_BLOOD_FROM_OTHER.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_AUGUSTINE_BLOOD_FROM_OTHER;
-        }
+        return ConfigAccess.get(AUGUSTINE_BLOOD_FROM_OTHER);
     }
 
     /** {@code rip_heart_health}. */
     public static double ripHeartHealth() {
-        try {
-            return RIP_HEART_HEALTH.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_RIP_HEART_HEALTH;
-        }
+        return ConfigAccess.get(RIP_HEART_HEALTH);
     }
 
     /** {@code rip_heart_cooldown_seconds}. */
     public static int ripHeartCooldownSeconds() {
-        try {
-            return RIP_HEART_COOLDOWN_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_RIP_HEART_COOLDOWN_SECONDS;
-        }
+        return ConfigAccess.get(RIP_HEART_COOLDOWN_SECONDS);
     }
 
     /** {@code neck_snap_cooldown_seconds}. */
     public static int neckSnapCooldownSeconds() {
-        try {
-            return NECK_SNAP_COOLDOWN_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_NECK_SNAP_COOLDOWN_SECONDS;
-        }
+        return ConfigAccess.get(NECK_SNAP_COOLDOWN_SECONDS);
     }
 
     /** {@code neck_snap_kill_health}. */
     public static double neckSnapKillHealth() {
-        try {
-            return NECK_SNAP_KILL_HEALTH.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_NECK_SNAP_KILL_HEALTH;
-        }
+        return ConfigAccess.get(NECK_SNAP_KILL_HEALTH);
     }
 
     /** {@code neck_snap_stagger_ticks}. */
     public static int neckSnapStaggerTicks() {
-        try {
-            return NECK_SNAP_STAGGER_TICKS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_NECK_SNAP_STAGGER_TICKS;
-        }
+        return ConfigAccess.get(NECK_SNAP_STAGGER_TICKS);
     }
 
     /** {@code neck_snap_vampire_seconds}. */
     public static int neckSnapVampireSeconds() {
-        try {
-            return NECK_SNAP_VAMPIRE_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_NECK_SNAP_VAMPIRE_SECONDS;
-        }
+        return ConfigAccess.get(NECK_SNAP_VAMPIRE_SECONDS);
     }
 
     /** {@code neck_snap_augustine_seconds}. */
     public static int neckSnapAugustineSeconds() {
-        try {
-            return NECK_SNAP_AUGUSTINE_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_NECK_SNAP_AUGUSTINE_SECONDS;
-        }
+        return ConfigAccess.get(NECK_SNAP_AUGUSTINE_SECONDS);
     }
 
     /** {@code neck_snap_hybrid_seconds}. */
     public static int neckSnapHybridSeconds() {
-        try {
-            return NECK_SNAP_HYBRID_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_NECK_SNAP_HYBRID_SECONDS;
-        }
+        return ConfigAccess.get(NECK_SNAP_HYBRID_SECONDS);
     }
 
     /** {@code neck_snap_original_seconds}. */
     public static int neckSnapOriginalSeconds() {
-        try {
-            return NECK_SNAP_ORIGINAL_SECONDS.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_NECK_SNAP_ORIGINAL_SECONDS;
-        }
+        return ConfigAccess.get(NECK_SNAP_ORIGINAL_SECONDS);
     }
 
     /** {@code bottle_blood_health_cost}. */
     public static double bottleBloodHealthCost() {
-        try {
-            return BOTTLE_BLOOD_HEALTH_COST.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_BOTTLE_BLOOD_HEALTH_COST;
-        }
+        return ConfigAccess.get(BOTTLE_BLOOD_HEALTH_COST);
     }
 
     private static volatile Integer biteVampireCostOverride;
@@ -1321,10 +1082,6 @@ public final class SpeciesConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return BITE_VAMPIRE_COST.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_BITE_VAMPIRE_COST;
-        }
+        return ConfigAccess.get(BITE_VAMPIRE_COST);
     }
 }

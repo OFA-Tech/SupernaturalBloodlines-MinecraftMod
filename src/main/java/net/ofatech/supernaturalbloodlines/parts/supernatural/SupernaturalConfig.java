@@ -4,6 +4,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 
 /** The part's own config file. The ladders and skills are datapack JSON, not config. */
 public final class SupernaturalConfig {
@@ -57,19 +58,11 @@ public final class SupernaturalConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return RITE_COMPLETE_SIGNAL.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(RITE_COMPLETE_SIGNAL);
     }
 
     public static int vampireFeedBlood() {
-        try {
-            return VAMPIRE_FEED_BLOOD.get();
-        } catch (IllegalStateException notLoaded) {
-            return DEFAULT_VAMPIRE_FEED_BLOOD;
-        }
+        return ConfigAccess.get(VAMPIRE_FEED_BLOOD);
     }
 
     /** For tests: pins {@link #riteCompleteSignal()}; null clears it. */
@@ -83,11 +76,7 @@ public final class SupernaturalConfig {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return TWEAKS.get(t).get();
-        } catch (IllegalStateException notLoaded) {
-            return false;
-        }
+        return ConfigAccess.get(TWEAKS.get(t));
     }
 
     /** What applies here: the altar tweak is the server's value on a client that was told it; the others are this side's own file (they run on the server only). */

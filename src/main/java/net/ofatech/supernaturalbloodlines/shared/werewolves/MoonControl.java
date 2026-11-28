@@ -11,6 +11,7 @@ import java.util.function.Predicate;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.core.Config;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import org.jetbrains.annotations.VisibleForTesting;
 
 /**
@@ -120,11 +121,7 @@ public final class MoonControl {
     }
 
     public static int fullFormLevel() {
-        try {
-            return Config.FULL_FORM_LEVEL.get();
-        } catch (IllegalStateException notLoaded) {
-            return Config.DEFAULT_FULL_FORM_LEVEL;
-        }
+        return ConfigAccess.get(Config.FULL_FORM_LEVEL);
     }
 
     /** The {@code moon_bound_werewolves} config: false means nobody needs control to shift. */
@@ -133,11 +130,7 @@ public final class MoonControl {
         if (pinned != null) {
             return pinned;
         }
-        try {
-            return Config.MOON_BOUND.get();
-        } catch (IllegalStateException notLoaded) {
-            return Config.DEFAULT_MOON_BOUND;
-        }
+        return ConfigAccess.get(Config.MOON_BOUND);
     }
 
     /** For tests: pins {@link #moonBound()}; null clears it. */

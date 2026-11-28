@@ -6,6 +6,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 
 /**
  * The part's own config file. Values are readable once the config has loaded; before that the defaults count.
@@ -160,11 +161,7 @@ public final class SpeciesTensuraConfig {
 
     /** What this side's own config says for the three keys clients also read, ignoring anything pushed: what a server sends its clients. */
     public static List<String> localLayers() {
-        try {
-            return LAYERS.get().stream().map(String.class::cast).toList();
-        } catch (IllegalStateException notLoaded) {
-            return LayerTable.DEFAULTS;
-        }
+        return ConfigAccess.get(LAYERS).stream().map(String.class::cast).toList();
     }
 
     public static boolean localUndeadTreatment() {
@@ -213,11 +210,7 @@ public final class SpeciesTensuraConfig {
 
     public static int maxTensuraMembers() {
         Integer forced = maxTensuraMembersOverride;
-        try {
-            return forced != null ? forced : MAX_TENSURA_MEMBERS.get();
-        } catch (IllegalStateException notLoaded) {
-            return 6;
-        }
+        return forced != null ? forced : ConfigAccess.get(MAX_TENSURA_MEMBERS);
     }
 
     /** For tests: null goes back to the config. */
@@ -261,11 +254,7 @@ public final class SpeciesTensuraConfig {
     }
 
     private static boolean read(ModConfigSpec.BooleanValue value) {
-        try {
-            return value.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(value);
     }
 
     public static boolean apexEnabled() {
@@ -276,19 +265,11 @@ public final class SpeciesTensuraConfig {
         if (pushedApex != null) {
             return pushedApex;
         }
-        try {
-            return APEX_ENABLED.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(APEX_ENABLED);
     }
 
     public static double evolutionMultiplier() {
-        try {
-            return EVOLUTION_MULTIPLIER.get();
-        } catch (IllegalStateException notLoaded) {
-            return 1.25;
-        }
+        return ConfigAccess.get(EVOLUTION_MULTIPLIER);
     }
 
     public static boolean undeadTreatment() {
@@ -299,10 +280,6 @@ public final class SpeciesTensuraConfig {
         if (pushedUndead != null) {
             return pushedUndead;
         }
-        try {
-            return UNDEAD_TREATMENT.get();
-        } catch (IllegalStateException notLoaded) {
-            return true;
-        }
+        return ConfigAccess.get(UNDEAD_TREATMENT);
     }
 }
