@@ -204,7 +204,10 @@ final class TensuraSides {
         }
         if (TensuraProvider.kindOf(inst.get(), p) == PowerKind.HELD) {
             // held: on while it ticks; a spell that was already over by now still started its cooldown
-            return held(p, id) ? SideEvent.ON : inst.get().onCoolDown(mode) ? SideEvent.FIRED : null;
+            if (held(p, id)) {
+                return SideEvent.ON;
+            }
+            return inst.get().onCoolDown(mode) ? SideEvent.FIRED : null;
         }
         return inst.get().isToggled() ? SideEvent.ON : null;
     }
