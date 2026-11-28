@@ -197,10 +197,10 @@ public final class SkillTable {
     private static List<SkillTree.Entry> prune(List<SkillTree.Entry> entries, Set<String> visible) {
         List<SkillTree.Entry> out = new ArrayList<>();
         Set<String> kept = new HashSet<>();
-        for (SkillTree.Entry e : entries) {
-            if (visible.contains(e.skill()) && (e.after() == null || kept.contains(e.after()))) {
-                out.add(e);
-                kept.add(e.skill());
+        for (SkillTree.Entry treeEntry : entries) {
+            if (visible.contains(treeEntry.skill()) && (treeEntry.after() == null || kept.contains(treeEntry.after()))) {
+                out.add(treeEntry);
+                kept.add(treeEntry.skill());
             }
         }
         return out;

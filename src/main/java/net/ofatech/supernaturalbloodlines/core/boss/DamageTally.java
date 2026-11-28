@@ -42,10 +42,10 @@ public final class DamageTally {
     public Optional<UUID> top() {
         UUID best = null;
         Entry bestEntry = null;
-        for (Map.Entry<UUID, Entry> e : entries.entrySet()) {
-            Entry v = e.getValue();
+        for (Map.Entry<UUID, Entry> entry : entries.entrySet()) {
+            Entry v = entry.getValue();
             if (bestEntry == null || v.amount() > bestEntry.amount() || v.amount() == bestEntry.amount() && v.seq() > bestEntry.seq()) {
-                best = e.getKey();
+                best = entry.getKey();
                 bestEntry = v;
             }
         }

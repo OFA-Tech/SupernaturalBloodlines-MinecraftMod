@@ -68,8 +68,8 @@ public final class ManPoseTable {
         }
         List<Integer> at = new ArrayList<>();
         List<float[]> keys = new ArrayList<>();
-        for (JsonElement e : array) {
-            JsonObject o = e.getAsJsonObject();
+        for (JsonElement element : array) {
+            JsonObject o = element.getAsJsonObject();
             int tick = o.get("tick").getAsInt();
             if (at.isEmpty() ? tick != 0 : tick <= at.get(at.size() - 1)) {
                 throw new IllegalArgumentException("key ticks must start at 0 and go up: " + tick);

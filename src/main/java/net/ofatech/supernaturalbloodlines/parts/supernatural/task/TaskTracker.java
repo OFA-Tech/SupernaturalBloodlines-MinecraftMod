@@ -140,8 +140,8 @@ public final class TaskTracker {
         SupernaturalState before = SupernaturalAccess.get(p);
         List<SupernaturalRace> races = races(p);
         SupernaturalState s = stamped(before, races, p.level().getGameTime());
-        for (TaskEvent e : eventsFor.apply(s)) {
-            s = QuestRules.apply(skills, LadderRules.apply(table, s, races, e), races, e);
+        for (TaskEvent event : eventsFor.apply(s)) {
+            s = QuestRules.apply(skills, LadderRules.apply(table, s, races, event), races, event);
         }
         s = QuestRules.settle(skills, LadderRules.refreshTotals(table, s, races), races);
         // a rung left with no tasks (its mod or part is missing) is reached on its own, with its reward

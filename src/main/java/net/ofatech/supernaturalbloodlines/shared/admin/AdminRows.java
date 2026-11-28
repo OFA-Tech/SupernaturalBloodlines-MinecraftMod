@@ -21,11 +21,11 @@ public final class AdminRows {
     /** The rows of the entries that are shown and whose config is loaded (a part that is off has none). */
     public static List<Row> of(List<SettingEntry> entries) {
         List<Row> out = new ArrayList<>();
-        for (SettingEntry e : entries) {
-            if (e.isHidden() || e.kind().isRule()) {
+        for (SettingEntry entry : entries) {
+            if (entry.isHidden() || entry.kind().isRule()) {
                 continue;
             }
-            AdminSpecs.value(e).ifPresent(v -> out.add(row(e, v)));
+            AdminSpecs.value(entry).ifPresent(v -> out.add(row(entry, v)));
         }
         return out;
     }

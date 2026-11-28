@@ -173,12 +173,12 @@ public final class SubordinateLink {
 
     /** Clears the owner only while it still equals the sire this mod linked; forgets the stored sire either way. */
     static void unlink(LivingEntity child) {
-        CompoundTag data = child.getPersistentData();
-        if (!data.hasUUID(KEY)) {
+        CompoundTag persistentData = child.getPersistentData();
+        if (!persistentData.hasUUID(KEY)) {
             return;
         }
-        UUID linked = data.getUUID(KEY);
-        data.remove(KEY);
+        UUID linked = persistentData.getUUID(KEY);
+        persistentData.remove(KEY);
         IExistence existence = TensuraStorages.getExistenceFrom(child);
         if (linked.equals(existence.getPermanentOwner())) {
             existence.setPermanentOwner(null);

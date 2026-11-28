@@ -69,11 +69,11 @@ public final class LinkedMods {
     /** Warns once per linked mod that is installed in an untested version; {@code versionOf} answers null for a mod that is not installed. */
     public static int warnUntested(Function<String, String> versionOf, Logger log) {
         int warned = 0;
-        for (Map.Entry<String, String> e : TESTED.entrySet()) {
-            String actual = versionOf.apply(e.getKey());
-            if (actual != null && untested(actual, e.getValue())) {
+        for (Map.Entry<String, String> testedEntry : TESTED.entrySet()) {
+            String actual = versionOf.apply(testedEntry.getKey());
+            if (actual != null && untested(actual, testedEntry.getValue())) {
                 log.warn("{} {} is not a version this build was tested with ({}); it loads, but a hook may be missing (see the log lines about mixins)",
-                        e.getKey(), actual, e.getValue());
+                        testedEntry.getKey(), actual, testedEntry.getValue());
                 warned++;
             }
         }

@@ -110,8 +110,8 @@ public final class RipHeartAction implements ExtraActions.Action {
             return Component.translatable(REFUSED);
         }
         // from here on the answer for an Original (or a boss) and for anyone else is the same line, the same cooldown and the same checks
-        RipHeartRules.Result result = RipHeartRules.decide(target.getHealth(), (float) SpeciesConfig.ripHeartHealth(), TargetChecks.isOriginal(target) || TargetChecks.isBoss(target));
-        if (result == RipHeartRules.Result.TOO_STRONG) {
+        RipHeartRules.Result outcome = RipHeartRules.decide(target.getHealth(), (float) SpeciesConfig.ripHeartHealth(), TargetChecks.isOriginal(target) || TargetChecks.isBoss(target));
+        if (outcome == RipHeartRules.Result.TOO_STRONG) {
             return Component.translatable(TOO_STRONG); // the same for everyone, an Original at full health too
         }
         if (!TargetChecks.mayAttack(p, target)) {
@@ -120,7 +120,7 @@ public final class RipHeartAction implements ExtraActions.Action {
         DamageSource source = new DamageSource(p.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DAMAGE), p);
         float blow = target.getHealth() + target.getAbsorptionAmount() + 1.0F;
         boolean inDying = TargetChecks.inVampirismDying(target);
-        if (result == RipHeartRules.Result.NO_EFFECT) {
+        if (outcome == RipHeartRules.Result.NO_EFFECT) {
             // nothing is done, but the damage is asked about all the same (a duel, an invulnerability, a claim), with a probe that deals nothing and counts nothing:
             // the answer must not say what the target is
             if (!inDying && !TargetChecks.damageWouldLand(target, source, TargetChecks.PROBE)) {
@@ -132,7 +132,7 @@ public final class RipHeartAction implements ExtraActions.Action {
         p.level().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.8f, 0.5f);
         p.displayClientMessage(Component.translatable(DONE, target.getDisplayName()), true);
         ActionClock.start(p, id(), cooldownTicks(p));
-        if (result == RipHeartRules.Result.FINISH && !target.isAlive()) {
+        if (outcome == RipHeartRules.Result.FINISH && !target.isAlive()) {
             TaskSignals.fire(p, "rip_heart", 1);
         }
         return null;

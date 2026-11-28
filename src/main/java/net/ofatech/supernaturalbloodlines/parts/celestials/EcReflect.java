@@ -60,8 +60,8 @@ final class EcReflect implements EcAdapter {
     private static <T> T call(Method m, Object on, Object... args) {
         try {
             @SuppressWarnings("unchecked")
-            T result = (T) m.invoke(on, args);
-            return result;
+            T invoked = (T) m.invoke(on, args);
+            return invoked;
         } catch (InvocationTargetException e) {
             throw new IllegalStateException(m.getName() + " threw " + e.getCause(), e.getCause());
         } catch (ReflectiveOperationException e) {

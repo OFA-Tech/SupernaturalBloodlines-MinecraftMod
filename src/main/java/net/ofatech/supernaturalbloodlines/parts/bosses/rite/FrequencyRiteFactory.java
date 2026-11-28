@@ -66,8 +66,8 @@ public record FrequencyRiteFactory() implements RiteFactory {
             };
             if (!done) {
                 // a refusal tells the caster why and gives everything back: a Host with no ground to stand on has its own answer, one that could not be reached is "silent"
-                FrequencyRules.Result why = result == FrequencyRules.Result.MAKE_HOST ? FrequencyRules.Result.NO_GROUND : result == FrequencyRules.Result.FORCE_CHANGE ? FrequencyRules.Result.BUSY : result;
-                RiteTell.refuse(caster, FrequencyRules.messageKey(why));
+                FrequencyRules.Result refusalReason = result == FrequencyRules.Result.MAKE_HOST ? FrequencyRules.Result.NO_GROUND : result == FrequencyRules.Result.FORCE_CHANGE ? FrequencyRules.Result.BUSY : result;
+                RiteTell.refuse(caster, FrequencyRules.messageKey(refusalReason));
                 return cancel();
             }
             // the pike is a key, not an ingredient: it goes back to the circle
