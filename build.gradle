@@ -215,7 +215,6 @@ dependencies {
     compileOnly("net.favouriteless.modopedia:modopedia-neoforge-1.21.1:${modopedia_version}") { transitive = false }
     compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}:api") { transitive = false }
     compileOnly("curse.maven:accessories-938917:7583320") { transitive = false }
-
     // Tensura and ManasCore (CurseForge only)
     compileOnly("curse.maven:tensura-reincarnated-643695:${tensura_file_id}") { transitive = false }
     manascoreOuter("curse.maven:manascore-619025:${manascore_file_id}")
@@ -254,7 +253,7 @@ dependencies {
         localRuntime("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
     }
     if (accessoriesRuntime) {
-localRuntime("curse.maven:accessories-938917:7583320") { transitive = false }
+        localRuntime("curse.maven:accessories-938917:7583320") { transitive = false }
     }
     if (werewolvesRuntime) {
         localRuntime("de.teamlapen.werewolves:Werewolves:${werewolves_version}") { transitive = false }
@@ -370,21 +369,6 @@ tasks.named('test') {
     if (project.hasProperty('infinityJar')) {
         systemProperty 'infinity.jar', project.property('infinityJar').toString()
         systemProperty 'infinity.jar.required', 'true'
-    }
-}
-
-// perfCheck: CI-integrated performance gate for Phase 4 optimization benchmarks.
-// Runs TickSchedulerOrderingTest and FightLedgerPruneDistributionTest; fails if any threshold is exceeded.
-tasks.register('perfCheck', Test) {
-    description = 'Run performance benchmark gate tests'
-    group = 'verification'
-    useJUnitPlatform()
-    include 'net/ofatech/supernaturalbloodlines/core/TickSchedulerOrderingTest.class'
-    include 'net/ofatech/supernaturalbloodlines/parts/species/pack/FightLedgerPruneDistributionTest.class'
-    // Fail the build if any test fails (default JUnit behavior), providing CI gating
-    testLogging {
-        events 'passed', 'skipped', 'failed'
-        showStandardStreams = true
     }
 }
 
