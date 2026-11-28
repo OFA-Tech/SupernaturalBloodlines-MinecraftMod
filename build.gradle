@@ -75,7 +75,7 @@ repositories {
     maven {
         name = 'Wispforest'
         url = 'https://maven.wispforest.io/releases'
-        content { includeGroup 'io.wispforest.accessories' }
+        content { includeGroupAndSubgroups 'io.wispforest' }
     }
 }
 
@@ -190,6 +190,7 @@ configurations {
 def linkedRuntime = !project.hasProperty('noLinkedMods')
 def werewolvesRuntime = linkedRuntime && !project.hasProperty('noWerewolves')
 def curiosRuntime = linkedRuntime && !project.hasProperty('noCurios')
+def accessoriesRuntime = linkedRuntime && !project.hasProperty('noAccessories')
 
 // ManasCore ships its real modules as jar-in-jar; FML unpacks them at runtime, but Gradle only sees the outer jar.
 configurations.create('manascoreOuter') { transitive = false }
@@ -213,6 +214,7 @@ dependencies {
     // the book page that says a rite is off (extends Enchanted's rite page); the jar is only needed when Enchanted is there
     compileOnly("net.favouriteless.modopedia:modopedia-neoforge-1.21.1:${modopedia_version}") { transitive = false }
     compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}:api") { transitive = false }
+    compileOnly("curse.maven:accessories-938917:${accessories_curse_file_id}") { transitive = false }
     // Tensura and ManasCore (CurseForge only)
     compileOnly("curse.maven:tensura-reincarnated-643695:${tensura_file_id}") { transitive = false }
     manascoreOuter("curse.maven:manascore-619025:${manascore_file_id}")
@@ -249,6 +251,9 @@ dependencies {
     }
     if (curiosRuntime) {
         localRuntime("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
+    }
+    if (accessoriesRuntime) {
+        localRuntime("curse.maven:accessories-938917:${accessories_curse_file_id}") { transitive = false }
     }
     if (werewolvesRuntime) {
         localRuntime("de.teamlapen.werewolves:Werewolves:${werewolves_version}") { transitive = false }
