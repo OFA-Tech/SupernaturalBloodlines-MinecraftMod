@@ -89,8 +89,8 @@ public final class ItemShots {
     private static List<Cell> allItems() {
         List<Cell> cells = new ArrayList<>();
         BuiltInRegistries.ITEM.keySet().stream().filter(k -> k.getNamespace().equals(SupernaturalBloodlines.MODID)).sorted().forEach(k -> {
-            Item item = BuiltInRegistries.ITEM.get(k);
-            cells.add(new Cell(k.getPath(), new ItemStack(item)));
+            Item modItem = BuiltInRegistries.ITEM.get(k);
+            cells.add(new Cell(k.getPath(), new ItemStack(modItem)));
         });
         return cells;
     }

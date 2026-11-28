@@ -45,8 +45,8 @@ public final class SkillOwners {
 
     /** Some registered source other than {@code self} wants the skill. */
     public static boolean wantedByAnother(ServerPlayer p, ResourceLocation skill, String self) {
-        for (Map.Entry<String, Wants> e : SOURCES.entrySet()) {
-            if (!e.getKey().equals(self) && e.getValue().wants(p, skill)) {
+        for (Map.Entry<String, Wants> sourceEntry : SOURCES.entrySet()) {
+            if (!sourceEntry.getKey().equals(self) && sourceEntry.getValue().wants(p, skill)) {
                 return true;
             }
         }

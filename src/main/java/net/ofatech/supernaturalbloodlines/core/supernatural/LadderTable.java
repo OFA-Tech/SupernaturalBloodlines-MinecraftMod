@@ -221,16 +221,16 @@ public final class LadderTable {
                 .orElseThrow(() -> new BadData("task " + id + ": unknown detector " + detectorId));
         long n = number(o, "n", 1, 1, 1_000_000_000L);
         Map<String, String> args = new HashMap<>();
-        for (Map.Entry<String, JsonElement> e : o.entrySet()) {
-            if (!RESERVED.contains(e.getKey())) {
-                if (!e.getValue().isJsonPrimitive()) {
-                    throw new BadData("task " + id + ": arg " + e.getKey() + " is not a plain value");
+        for (Map.Entry<String, JsonElement> entry : o.entrySet()) {
+            if (!RESERVED.contains(entry.getKey())) {
+                if (!entry.getValue().isJsonPrimitive()) {
+                    throw new BadData("task " + id + ": arg " + entry.getKey() + " is not a plain value");
                 }
-                if (!detector.allows(e.getKey())) {
+                if (!detector.allows(entry.getKey())) {
                     // kept, so a datapack that adds an arg for a newer event still loads; it just may never match
-                    warnings.add("task " + id + ": " + detectorId + " has no arg " + e.getKey());
+                    warnings.add("task " + id + ": " + detectorId + " has no arg " + entry.getKey());
                 }
-                args.put(e.getKey(), e.getValue().getAsString());
+                args.put(entry.getKey(), entry.getValue().getAsString());
             }
         }
         for (String required : detector.required()) {

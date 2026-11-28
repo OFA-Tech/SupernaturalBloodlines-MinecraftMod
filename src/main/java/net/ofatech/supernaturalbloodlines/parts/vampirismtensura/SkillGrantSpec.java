@@ -19,11 +19,11 @@ public record SkillGrantSpec(int level, String skill) {
     public static Parsed parse(List<String> entries) {
         List<SkillGrantSpec> grants = new ArrayList<>();
         List<String> rejected = new ArrayList<>();
-        for (String e : entries) {
-            int eq = e.indexOf('=');
-            String skill = eq > 0 ? e.substring(eq + 1).trim() : "";
+        for (String specEntry : entries) {
+            int eq = specEntry.indexOf('=');
+            String skill = eq > 0 ? specEntry.substring(eq + 1).trim() : "";
             try {
-                int level = eq > 0 ? Integer.parseInt(e.substring(0, eq).trim()) : 0;
+                int level = eq > 0 ? Integer.parseInt(specEntry.substring(0, eq).trim()) : 0;
                 if ((level == -1 || level > 0) && skill.indexOf(':') > 0 && !skill.endsWith(":")) {
                     grants.add(new SkillGrantSpec(level, skill));
                     continue;
@@ -31,7 +31,7 @@ public record SkillGrantSpec(int level, String skill) {
             } catch (NumberFormatException ignored) {
                 // falls through to rejected
             }
-            rejected.add(e);
+            rejected.add(specEntry);
         }
         return new Parsed(List.copyOf(grants), List.copyOf(rejected));
     }

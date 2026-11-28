@@ -124,8 +124,8 @@ public final class BakedTexture {
 
     /** Drops every texture: a resource reload (the pictures may differ with a new pack) or a new game. */
     public static void clear() {
-        for (Entry e : CACHE.values()) {
-            Minecraft.getInstance().getTextureManager().release(e.id());
+        for (Entry cached : CACHE.values()) {
+            Minecraft.getInstance().getTextureManager().release(cached.id());
         }
         CACHE.clear();
         FAILED.clear();

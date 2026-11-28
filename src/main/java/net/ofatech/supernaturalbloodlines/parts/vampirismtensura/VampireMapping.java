@@ -53,11 +53,11 @@ public record VampireMapping(String cureRace, Map<String, Integer> floors, int m
     public static Parsed parse(String cureRace, List<String> entries, int maxLevel) {
         Map<String, Integer> floors = new LinkedHashMap<>();
         List<String> rejected = new ArrayList<>();
-        for (String e : entries) {
-            int eq = e.lastIndexOf('=');
-            String race = eq > 0 ? e.substring(0, eq).trim() : "";
+        for (String mappingEntry : entries) {
+            int eq = mappingEntry.lastIndexOf('=');
+            String race = eq > 0 ? mappingEntry.substring(0, eq).trim() : "";
             try {
-                int level = eq > 0 ? Integer.parseInt(e.substring(eq + 1).trim()) : 0;
+                int level = eq > 0 ? Integer.parseInt(mappingEntry.substring(eq + 1).trim()) : 0;
                 if (!race.isEmpty() && (level == -1 || level > 0)) {
                     floors.put(race, level);
                     continue;
@@ -65,7 +65,7 @@ public record VampireMapping(String cureRace, Map<String, Integer> floors, int m
             } catch (NumberFormatException ignored) {
                 // falls through to rejected
             }
-            rejected.add(e);
+            rejected.add(mappingEntry);
         }
         return new Parsed(new VampireMapping(cureRace, Map.copyOf(floors), maxLevel), List.copyOf(rejected));
     }

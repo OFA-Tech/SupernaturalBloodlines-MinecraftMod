@@ -110,9 +110,9 @@ public final class MikaelEntity extends NpcOriginalBoss {
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data) {
-        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
+        SpawnGroupData parentData = super.finalizeSpawn(level, difficulty, reason, data);
         populateDefaultEquipmentSlots(level.getRandom(), difficulty);
-        return result;
+        return parentData;
     }
 
     @Override
