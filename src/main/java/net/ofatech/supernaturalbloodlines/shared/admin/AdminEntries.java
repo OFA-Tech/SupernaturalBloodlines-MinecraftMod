@@ -237,6 +237,7 @@ public final class AdminEntries {
         all.add(SettingEntry.of(BOSSES_FILE, bo, "beast_roar_range", INT));
         all.add(SettingEntry.of(BOSSES_FILE, bo, "beast_roar_seconds", INT));
         all.add(SettingEntry.of(BOSSES_FILE, bo, "beast_roar_cooldown_seconds", INT));
+        all.add(SettingEntry.of(BOSSES_FILE, bo, "boss_transform_animations", BOOL));
         String er = "evolutionRites";
         for (String key : List.of("rites_enabled", "ultimate_rites_enabled", "announce_ultimates", "mastery_enabled")) {
             all.add(SettingEntry.of(EVOLUTION_RITES_FILE, er, key, BOOL));

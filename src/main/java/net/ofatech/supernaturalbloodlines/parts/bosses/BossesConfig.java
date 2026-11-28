@@ -55,6 +55,7 @@ public final class BossesConfig {
     private static final ModConfigSpec.IntValue BEAST_ROAR_RANGE;
     private static final ModConfigSpec.IntValue BEAST_ROAR_SECONDS;
     private static final ModConfigSpec.IntValue BEAST_ROAR_COOLDOWN_SECONDS;
+    private static final ModConfigSpec.BooleanValue BOSS_TRANSFORM_ANIMATIONS;
     private static final java.util.Map<BossId, ModConfigSpec.BooleanValue> ENABLED = new java.util.EnumMap<>(BossId.class);
 
     static {
@@ -142,6 +143,8 @@ public final class BossesConfig {
                 .defineInRange("beast_roar_seconds", 6, 1, 60);
         BEAST_ROAR_COOLDOWN_SECONDS = b.comment("Seconds between two Roars of the Beast.")
                 .defineInRange("beast_roar_cooldown_seconds", 20, 5, 300);
+        BOSS_TRANSFORM_ANIMATIONS = b.comment("Show boss transformation animations. Turn off for reduced motion.")
+                .define("boss_transform_animations", true);
         SPEC = b.build();
     }
 
@@ -307,6 +310,10 @@ public final class BossesConfig {
 
     public static boolean beastRespectsAsh() {
         return pick("beast_respects_ash", BEAST_RESPECTS_ASH);
+    }
+
+    public static boolean bossTransformAnimations() {
+        return pick("boss_transform_animations", BOSS_TRANSFORM_ANIMATIONS);
     }
 
     public static boolean beastReturnsOnce() {
