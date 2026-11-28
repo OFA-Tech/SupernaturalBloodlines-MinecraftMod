@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.accessories.AccessoriesRingRenderer;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.client.ItemShots;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.client.RingRenderers;
 
@@ -18,6 +19,9 @@ final class ArtifactsClient {
     /** Vanilla gives the {@code angle} property to its own compasses only; ours reads the same tracker the server fills. */
     static void onClientSetup(FMLClientSetupEvent event) {
         ItemShots.registerIfRequested(); // development only: a no-op unless the JVM property is set
+        if (ModList.get().isLoaded("accessories")) {
+            event.enqueueWork(AccessoriesRingRenderer::register);
+        }
         if (ModList.get().isLoaded("curios")) {
             event.enqueueWork(RingRenderers::register);
         }

@@ -7,9 +7,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.accessories.AccessoriesSlots;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.curios.CuriosSlots;
 
-/** "Is this artifact worn": Curios slots first (when Curios is loaded), then inventory, armor and offhand. */
+/** "Is this artifact worn": Accessories first, then Curios, then inventory, armor and offhand. */
 public final class ArtifactSlots {
     private ArtifactSlots() {
     }
@@ -18,8 +19,11 @@ public final class ArtifactSlots {
         return findWorn(p, item).isPresent();
     }
 
-    /** Any worn item of a tag: Curios first, then the inventory. */
+    /** Any worn item of a tag: Accessories first, then Curios, then the inventory. */
     public static boolean isWorn(Player p, TagKey<Item> tag) {
+        if (ModList.get().isLoaded("accessories") && AccessoriesSlots.isEquipped(p, tag)) {
+            return true;
+        }
         if (ModList.get().isLoaded("curios") && CuriosSlots.isEquipped(p, tag)) {
             return true;
         }
@@ -33,6 +37,12 @@ public final class ArtifactSlots {
 
     /** The first worn stack of {@code item} that passes {@code filter}: one copy that fails it must not hide another. */
     public static Optional<ItemStack> findWorn(Player p, Item item, Predicate<ItemStack> filter) {
+        if (ModList.get().isLoaded("accessories")) {
+            Optional<ItemStack> acc = AccessoriesSlots.find(p, item, filter);
+            if (acc.isPresent()) {
+                return acc;
+            }
+        }
         if (ModList.get().isLoaded("curios")) {
             Optional<ItemStack> curio = CuriosSlots.find(p, item, filter);
             if (curio.isPresent()) {
