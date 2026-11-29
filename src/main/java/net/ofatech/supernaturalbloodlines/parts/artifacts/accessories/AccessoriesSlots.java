@@ -22,12 +22,26 @@ public final class AccessoriesSlots {
             CAPABILITY_CLASS = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
             GET_METHOD = CAPABILITY_CLASS.getMethod("get", LivingEntity.class);
             GET_FIRST_EQUIPPED_METHOD = CAPABILITY_CLASS.getMethod("getFirstEquipped", Item.class);
-            IS_EQUIPPED_TAG_METHOD = CAPABILITY_CLASS.getMethod("isEquipped", TagKey.class);
-            Class<?> slotEntryClass = Class.forName("io.wispforest.accessories.api.slot.SlotEntryReference");
-            SLOT_ENTRY_STACK_METHOD = slotEntryClass.getMethod("stack");
         } catch (ClassNotFoundException | NoSuchMethodException e) {
             throw new RuntimeException("Failed to initialize Accessories reflection", e);
         }
+        // isEquipped(TagKey) may not exist in all Accessories versions; fall back gracefully
+        Method tagMethod = null;
+        try {
+            tagMethod = CAPABILITY_CLASS.getMethod("isEquipped", TagKey.class);
+        } catch (NoSuchMethodException ignored) {
+            // older or different Accessories API — tag check unavailable
+        }
+        IS_EQUIPPED_TAG_METHOD = tagMethod;
+        // SlotEntryReference.stack() may also differ across versions
+        Method stackMethod = null;
+        try {
+            Class<?> slotEntryClass = Class.forName("io.wispforest.accessories.api.slot.SlotEntryReference");
+            stackMethod = slotEntryClass.getMethod("stack");
+        } catch (ClassNotFoundException | NoSuchMethodException ignored) {
+            // fallback: stack retrieval unavailable
+        }
+        SLOT_ENTRY_STACK_METHOD = stackMethod;
     }
 
     private AccessoriesSlots() {
