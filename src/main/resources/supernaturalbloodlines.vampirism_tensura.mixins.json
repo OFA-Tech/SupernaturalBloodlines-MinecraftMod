@@ -9,6 +9,9 @@
     "VampirePlayerBiteMixin",
     "VampireRaceSunMixin"
   ],
+  "client": [
+    "SunOverlayMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }
