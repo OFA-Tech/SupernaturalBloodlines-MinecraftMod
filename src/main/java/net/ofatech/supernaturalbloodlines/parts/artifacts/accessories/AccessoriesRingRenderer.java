@@ -35,10 +35,17 @@ public final class AccessoriesRingRenderer {
             REGISTRY_CLASS = Class.forName("io.wispforest.accessories.api.client.AccessoriesRendererRegistry");
             REGISTER_METHOD = REGISTRY_CLASS.getMethod("registerRenderer", net.minecraft.world.item.Item.class, java.util.function.Supplier.class);
             SLOT_REF_CLASS = Class.forName("io.wispforest.accessories.api.slot.SlotReference");
-            SLOT_NAME_METHOD = SLOT_REF_CLASS.getMethod("name");
         } catch (ClassNotFoundException | NoSuchMethodException e) {
             throw new RuntimeException("Failed to initialize Accessories renderer reflection", e);
         }
+        // SlotReference.name() may not exist in all Accessories versions; fall back to right arm
+        Method nameMethod = null;
+        try {
+            nameMethod = SLOT_REF_CLASS.getMethod("name");
+        } catch (NoSuchMethodException ignored) {
+            // older or different Accessories API — default to right arm
+        }
+        SLOT_NAME_METHOD = nameMethod;
     }
 
     private AccessoriesRingRenderer() {}
