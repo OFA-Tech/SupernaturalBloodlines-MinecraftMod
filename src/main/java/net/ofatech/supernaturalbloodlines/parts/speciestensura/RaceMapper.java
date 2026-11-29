@@ -39,7 +39,7 @@ public final class RaceMapper {
  return;
  }
  if (GHOUL.equals(raceId)) {
- joinVampire(p, raceId);
+	startGhoulTurning(p);
  } else if (BLOODFIENDS.contains(raceId) && RaceMapperConfig.bloodfiendToVampire()) {
  joinVampire(p, raceId);
  } else if (BEASTFOLK.equals(raceId) && ModList.get().isLoaded("werewolves")) {
@@ -101,4 +101,12 @@ public final class RaceMapper {
  }
  handler.setFactionAndLevel(werewolves, 1);
  }
+
+	/**
+	 * Ghoul race pick: give vampire blood so the player enters our turning state.
+	 * They must drink human-like blood to complete the transition (per BloodlineRules).
+	 */
+	private static void startGhoulTurning(ServerPlayer p) {
+		net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler.drankVampireBlood(p);
+	}
 }
