@@ -80,6 +80,31 @@ public final class HubScreen extends Screen {
     private boolean dragEmblem;
     private Runnable dialogAction = () -> { };
 
+    // Task 3.1: Layout cache — only recalculate when dimensions or content count changes
+    private int lastLayoutWidth;
+    private int lastLayoutHeight;
+    private int lastVisibleCount;
+    private int lastLauncherCount;
+    @Nullable
+    private HubLayout cachedLayout;
+
+    // Task 3.2: HubView cache with invalidation on bloodline/group/permission/version change
+    @Nullable
+    private HubView cachedView;
+    private long cachedBloodlineVersion;
+    private long cachedGroupVersion;
+    private boolean cachedOp;
+
+    // Task 3.3: Tooltip list pooling — reuse per-tab-slot lists across frames
+    private static final int MAX_TAB_SLOTS = 16;
+    @SuppressWarnings("unchecked")
+    private final ArrayList<Component>[] pooledTooltips = new ArrayList[MAX_TAB_SLOTS];
+    {
+        for (int i = 0; i < MAX_TAB_SLOTS; i++) {
+            pooledTooltips[i] = new ArrayList<>(4);
+        }
+    }
+
     HubScreen(HubPage page) {
         super(Component.translatable("supernaturalbloodlines.hub.title"));
         this.page = page;
@@ -90,6 +115,49 @@ public final class HubScreen extends Screen {
         themeId = HubClientConfig.theme();
         // the themes are registered by the parts that bring them (HubHooks.addTheme); a missing one, or one of the wrong type, is the Grimoire
         theme = HubClient.themeFor(themeId.id()).orElseThrow();
+        cachedLayout = null;
+        cachedView = null;
+    }
+
+    /** Get a pooled tooltip list for the given tab index, cleared and ready for use. */
+    private ArrayList<Component> getTooltipPool(int index) {
+        if (index < 0 || index >= MAX_TAB_SLOTS) {
+            return new ArrayList<>(4);
+        }
+        ArrayList<Component> pool = pooledTooltips[index];
+        pool.clear();
+        return pool;
+    }
+
+    /** Build or retrieve the cached HubView, invalidated on bloodline/group/permission/version change. */
+    private HubView getCachedView() {
+        if (minecraft == null || minecraft.player == null) {
+            return null;
+        }
+        long bv = net.ofatech.supernaturalbloodlines.core.BloodlineAccess.version(minecraft.player);
+        long gv = net.ofatech.supernaturalbloodlines.parts.supernatural.client.GroupClient.version();
+        boolean op = minecraft.player.hasPermissions(2);
+        if (cachedView == null || cachedBloodlineVersion != bv || cachedGroupVersion != gv || cachedOp != op) {
+            cachedView = HubView.of(minecraft.player);
+            cachedBloodlineVersion = bv;
+            cachedGroupVersion = gv;
+            cachedOp = op;
+        }
+        return cachedView;
+    }
+
+    /** Build or retrieve the cached layout, invalidating when dimensions or content counts change. */
+    private HubLayout getCachedLayout(int width, int height, List<HubPage> visible, int launcherCount) {
+        if (cachedLayout != null && lastLayoutWidth == width && lastLayoutHeight == height
+                && lastVisibleCount == visible.size() && lastLauncherCount == launcherCount) {
+            return cachedLayout;
+        }
+        cachedLayout = theme.layout(width, height, visible, launcherCount);
+        lastLayoutWidth = width;
+        lastLayoutHeight = height;
+        lastVisibleCount = visible.size();
+        lastLauncherCount = launcherCount;
+        return cachedLayout;
     }
 
     @Override
@@ -195,7 +263,8 @@ public final class HubScreen extends Screen {
         if (minecraft == null || minecraft.player == null) {
             return;
         }
-        HubView view = HubView.of(minecraft.player);
+        // Task 3.2: Use cached HubView instead of rebuilding every frame
+        HubView view = getCachedView();
         lastView = view; // the key and click handlers between two frames read this one, not a rebuild
         visible = HubPage.visiblePages(view.context());
         if (page != HubPage.LOADOUT || !view.context().loadout()) {
@@ -206,7 +275,8 @@ public final class HubScreen extends Screen {
         }
         HubPage navPage = profile != null ? profile.origin() : page == HubPage.LOADOUT ? HubPage.SKILLS : page;
         List<HubHooks.Launcher> launchers = HubHooks.launchers();
-        layout = theme.layout(width, height, visible, launchers.size());
+        // Task 3.1: Use cached layout instead of recalculating every frame
+        layout = getCachedLayout(width, height, visible, launchers.size());
         theme.drawFrame(g, layout);
         maxScroll.clear();
         reserved.clear();
@@ -217,7 +287,8 @@ public final class HubScreen extends Screen {
             HubPage p = visible.get(i);
             Rect r = layout.tabs().get(i);
             boolean locked = p.locked(view.context());
-            List<Component> tabTip = new ArrayList<>();
+            // Task 3.3: Use pooled tooltip list instead of allocating new ArrayList each frame
+ List<Component> tabTip = getTooltipPool(i);
             tabTip.add(Component.translatable(p.langKey()));
             if (p.group() != HubPage.Group.NONE) {
                 tabTip.add(Component.translatable(p.group().langKey()).withStyle(net.minecraft.ChatFormatting.GRAY));

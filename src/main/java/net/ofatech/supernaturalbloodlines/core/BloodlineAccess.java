@@ -50,6 +50,7 @@ public final class BloodlineAccess {
     public static void set(ServerPlayer p, BloodlineState s) {
         BloodlineState before = get(p);
         p.setData(ModAttachments.BLOODLINE, s);
+        bumpVersion();
         // fake/mock players have no connection channel; sending to them would throw
         if (canReceive(p)) {
             PacketDistributor.sendToPlayer(p, new BloodlineSyncPayload(p.getId(), ownView(p, s)));
@@ -136,6 +137,18 @@ public final class BloodlineAccess {
     /** The species part tells the core whether {@code gene_visibility} is {@code always}; without it (or with the part off) genes stay secret until discovered. */
     public static void useGeneVisibility(BooleanSupplier always) {
         genesAlwaysVisible = always;
+    }
+
+    // Cache invalidation: monotonically increasing counter changed on every meaningful bloodline mutation
+    private static volatile long version = 0;
+
+    /** Returns the current bloodline version. Callers can skip rebuild if their cached version matches. */
+    public static long version(Player p) {
+        return version;
+    }
+
+    private static void bumpVersion() {
+        version++;
     }
 
     /** Marks these genes as discovered by {@code p} (synced); nothing changes, and nothing is sent, when they already were. */
