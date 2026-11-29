@@ -347,5 +347,4 @@ public final class BossesConfig {
     public static double mikaelNightChance() {
         return pick("mikael_night_chance", MIKAEL_NIGHT_CHANCE);
     }
-
-    }
+}

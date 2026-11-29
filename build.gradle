@@ -254,7 +254,7 @@ dependencies {
         localRuntime("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
     }
     if (accessoriesRuntime) {
-        localRuntime("curse.maven:accessories-938917:7583320") { transitive = false }
+localRuntime("curse.maven:accessories-938917:7583320") { transitive = false }
     }
     if (werewolvesRuntime) {
         localRuntime("de.teamlapen.werewolves:Werewolves:${werewolves_version}") { transitive = false }
