@@ -19,11 +19,12 @@ final class ArtifactsClient {
     /** Vanilla gives the {@code angle} property to its own compasses only; ours reads the same tracker the server fills. */
     static void onClientSetup(FMLClientSetupEvent event) {
         ItemShots.registerIfRequested(); // development only: a no-op unless the JVM property is set
-        if (ModList.get().isLoaded("accessories")) {
-            event.enqueueWork(AccessoriesRingRenderer::register);
-        }
+        // Only register one ring renderer: prefer Curios (has proper slot-index-based left/right hand),
+        // fall back to Accessories only when Curios is not loaded (avoids double-rendering on both hands)
         if (ModList.get().isLoaded("curios")) {
             event.enqueueWork(RingRenderers::register);
+        } else if (ModList.get().isLoaded("accessories")) {
+            event.enqueueWork(AccessoriesRingRenderer::register);
         }
         event.enqueueWork(() -> ItemProperties.register(ArtifactItems.VAMPIRE_COMPASS.get(), ResourceLocation.withDefaultNamespace("angle"),
                 new CompassItemPropertyFunction((level, stack, entity) -> {
