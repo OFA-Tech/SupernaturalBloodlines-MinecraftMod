@@ -34,20 +34,42 @@ public final class WheelCatalogue {
     private static final Set<Class<?>> WARNED = new HashSet<>();
     /** How many times {@link #build} ran: a test seam to prove a closed wheel is never built. */
     private static volatile int builds;
+    // Task 3.4: Revision counter for dirty tracking — incremented only when providers install/remove
+    private static volatile int revision;
+    // Reusable Cand list to avoid allocation on every build
+    private static final ThreadLocal<List<Cand>> CAND_POOL = ThreadLocal.withInitial(ArrayList::new);
 
     private WheelCatalogue() {
     }
 
     public static void install(PowerProvider p) {
         PROVIDERS.add(p);
+        revision++;
     }
 
     public static void remove(PowerProvider p) {
         PROVIDERS.remove(p);
+        revision++;
+    }
+
+    /** Returns the current revision. Callers can skip rebuild if their cached revision matches. */
+    public static int getRevision() {
+        return revision;
     }
 
     public static int builds() {
         return builds;
+    }
+
+    /**
+     * Build the catalogue only if the revision has changed since the last call. Returns null if no rebuild was needed.
+     * The caller should pass their last-known revision; if it matches the current one, no work is done.
+     */
+    public static List<WheelEntry> buildIfChanged(ServerPlayer p, int lastKnownRevision) {
+        if (lastKnownRevision == revision) {
+            return null; // No change, skip build entirely
+        }
+        return build(p);
     }
 
     public static List<WheelEntry> build(ServerPlayer p) {
@@ -83,7 +105,9 @@ public final class WheelCatalogue {
         }
         GroupClock clock = WheelGate.clock(p);
         long now = WheelClocks.now(p);
-        List<Cand> cands = new ArrayList<>(entries.size());
+        // Task 3.4: Reuse Cand list instead of allocating new ArrayList each build
+        List<Cand> cands = CAND_POOL.get();
+        cands.clear();
         for (WheelEntry e : entries) {
             cands.add(new Cand(e, e.modeCount() <= 1 && WheelGate.groupable(p, e.ref())));
         }

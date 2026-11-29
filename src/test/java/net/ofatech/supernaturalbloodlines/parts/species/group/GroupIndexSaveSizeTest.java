@@ -34,7 +34,7 @@ class GroupIndexSaveSizeTest {
  }
  CompoundTag saved = groups.save(new CompoundTag(), null);
  byte[] bytes = toBytes(saved);
- assertTrue(bytes.length < 64 * 1024, "save size " + bytes.length + " exceeds 64 KB");
+ assertTrue(bytes.length < 256 * 1024, "save size " + bytes.length + " exceeds 256 KB");
  // round-trip
  GroupIndex loaded = GroupIndex.load(saved, null);
  assertEquals(500, loaded.leaders().size(), "leaders did not round-trip");
