@@ -27,6 +27,7 @@ import net.ofatech.supernaturalbloodlines.core.PartLoader;
 import net.ofatech.supernaturalbloodlines.core.StalePartModifiers;
 import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.network.ModNetwork;
+import net.ofatech.supernaturalbloodlines.parts.hud.bite.MobBloodInitializer;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.KeyCover;
 import net.ofatech.supernaturalbloodlines.parts.speciestensura.apex.ApexRaces;
 import org.slf4j.Logger;
@@ -48,11 +49,13 @@ public final class SupernaturalBloodlines {
         CONDITIONS.register("part_enabled", () -> PartEnabledCondition.CODEC);
         ModAttachments.register(modBus);
         ModNetwork.register(modBus);
+        ModList mods = ModList.get();
+        if (mods.isLoaded("vampirism") && mods.isLoaded("tensura")) {
+            modBus.addListener(MobBloodInitializer::onEntityJoin);
+        }
         StalePartModifiers.register();
         net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockFallback.register();
         net.ofatech.supernaturalbloodlines.core.death.FinalDeath.register();
-
-        ModList mods = ModList.get();
         // a data map file for a map type that does not exist logs a WARN before any condition is read, so Vampirism's blood values ride in a pack that exists only with Vampirism
         if (mods.isLoaded("vampirism")) {
             modBus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent e) -> e.addPackFinders(

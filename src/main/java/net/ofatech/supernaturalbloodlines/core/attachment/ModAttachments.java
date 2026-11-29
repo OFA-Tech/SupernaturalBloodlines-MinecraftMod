@@ -70,6 +70,12 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> CLOAK_UNTIL =
             ATTACHMENTS.register("cloak_until", () -> AttachmentType.builder(() -> 0L).serialize(com.mojang.serialization.Codec.LONG).build());
 
+    /** Blood storage for non-player mobs that Vampirism can drain from (e.g., Tensura mobs). Based on max health. Not kept on death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<MobBloodStorage>> MOB_BLOOD =
+            ATTACHMENTS.register("mob_blood", () -> AttachmentType.builder(() -> MobBloodStorage.NONE)
+                    .serialize(MobBloodStorage.CODEC)
+                    .build());
+
     private ModAttachments() {
     }
 
