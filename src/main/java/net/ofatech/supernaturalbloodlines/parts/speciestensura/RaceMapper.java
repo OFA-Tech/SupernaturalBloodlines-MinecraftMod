@@ -107,6 +107,14 @@ public final class RaceMapper {
 	 * They must drink human-like blood to complete the transition (per BloodlineRules).
 	 */
 	private static void startGhoulTurning(ServerPlayer p) {
+		// Step 1: Give vampire blood so the player has it in their system
 		net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler.drankVampireBlood(p);
+		// Step 2: Immediately trigger DIED_WITH_VAMPIRE_BLOOD to start the turning timer
+		// This puts the player in the "dead with vampire blood, needs human blood" state
+		var outcome = net.ofatech.supernaturalbloodlines.core.BloodlineAccess.applyEvent(
+			p,
+			net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineEvent.DIED_WITH_VAMPIRE_BLOOD,
+			net.ofatech.supernaturalbloodlines.parts.species.SpeciesContext.of(p, null));
+		net.ofatech.supernaturalbloodlines.parts.species.OutcomeExecutor.run(p, outcome);
 	}
 }
