@@ -51,7 +51,7 @@ public final class SupernaturalBloodlines {
         ModNetwork.register(modBus);
         ModList mods = ModList.get();
         if (mods.isLoaded("vampirism") && mods.isLoaded("tensura")) {
-            modBus.addListener(MobBloodInitializer::onEntityJoin);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MobBloodInitializer::onEntityJoin);
         }
         StalePartModifiers.register();
         net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockFallback.register();
