@@ -735,6 +735,28 @@ public final class PackIndex extends SavedData {
         }
     }
 
+    /** Removes stale entries for UUIDs not in any active pack. */
+    public void deepPrune(long now) {
+        Set<UUID> validPlayers = new HashSet<>();
+        for (UUID leader : leaders()) {
+            validPlayers.add(leader);
+            validPlayers.addAll(betasOf(leader));
+        }
+        boolean changed = false;
+        changed |= emissaryOf.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= anchorOf.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= strengths.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= mirrors.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= lastSeen.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= joinedAt.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= hybridLike.removeIf(k -> !validPlayers.contains(k));
+        changed |= notices.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= sparks.keySet().removeIf(k -> !validPlayers.contains(k));
+        if (changed) {
+            setDirty();
+        }
+    }
+
     public Optional<UUID> emissaryOf(UUID alpha) {
         return Optional.ofNullable(emissaryOf.get(alpha));
     }

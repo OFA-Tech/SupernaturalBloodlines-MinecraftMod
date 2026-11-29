@@ -86,7 +86,10 @@ public final class GroupSwitcher {
                 refresh(p);
             }
         }
-        GroupIndex.get(server.overworld()).prune(packs);
+        GroupIndex groups = GroupIndex.get(server.overworld());
+        groups.prune(packs);
+        groups.deepPrune(packs, PackIndex.now());
+        packs.deepPrune(PackIndex.now());
     }
 
     /** @return the switch made, empty when the group is the type its leader's kind says (or the player leads nobody) */

@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.species.group;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -614,6 +615,36 @@ public final class GroupIndex extends SavedData {
             changed |= m.values().removeIf(until -> until <= now);
         }
         return changed | bans.values().removeIf(Map::isEmpty);
+    }
+
+    /** Removes stale entries from channel, consent, marks, curses, breakers for UUIDs not in packs and not in ids.values(), plus expired cooldowns. */
+    public void deepPrune(PackIndex packs, long now) {
+        Set<UUID> validPlayers = new HashSet<>();
+        for (UUID leader : packs.leaders()) {
+            validPlayers.add(leader);
+            validPlayers.addAll(packs.betasOf(leader));
+        }
+        validPlayers.addAll(ids.values());
+        boolean changed = false;
+        changed |= channel.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= consent.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= marks.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= curses.keySet().removeIf(k -> !validPlayers.contains(k));
+        changed |= breakers.keySet().removeIf(k -> !validPlayers.contains(k));
+        for (Iterator<Map.Entry<UUID, Map<String, Long>>> it = cooldowns.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<UUID, Map<String, Long>> entry = it.next();
+            Map<String, Long> keys = entry.getValue();
+            keys.entrySet().removeIf(e -> e.getValue() <= now);
+            if (keys.isEmpty()) {
+                it.remove();
+                changed = true;
+            } else if (!keys.equals(entry.getValue())) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            setDirty();
+        }
     }
 
     /** The id goes to the new leader; when that leader already has a group, the old leader's group is gone (its members joined theirs). */
