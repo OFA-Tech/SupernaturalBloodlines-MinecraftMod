@@ -26,10 +26,44 @@ public final class RiteLinks {
         return ModList.get().isLoaded("modopedia") && ModList.get().isLoaded("enchanted");
     }
 
-    /** The Art of Witchcraft is in the inventory: Modopedia's own rule, the one its study feature uses. */
+    /** The Art of Witchcraft is in the inventory or equipped in an Accessories/Curios charm slot. */
     public static boolean hasBook() {
         Minecraft mc = Minecraft.getInstance();
-        return available() && mc.player != null && InventoryUtils.hasBook(mc.player, EnchantedBook.BOOK);
+        if (!available() || mc.player == null) return false;
+        if (InventoryUtils.hasBook(mc.player, EnchantedBook.BOOK)) return true;
+        // Also check Accessories/Curios charm slots via reflection (avoids hard dependency)
+        net.minecraft.world.item.ItemStack bookStack = new net.minecraft.world.item.ItemStack(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.get(EnchantedBook.BOOK));
+        if (bookStack.isEmpty()) return false;
+        if (net.neoforged.fml.ModList.get().isLoaded("accessories")) {
+            try {
+                Class<?> capClass = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
+                Object cap = capClass.getMethod("get", net.minecraft.world.entity.LivingEntity.class).invoke(null, mc.player);
+                if (cap != null) {
+                    java.lang.reflect.Method isEquipped = capClass.getMethod("isEquipped", net.minecraft.world.item.Item.class);
+                    if ((Boolean) isEquipped.invoke(cap, bookStack.getItem())) return true;
+                }
+            } catch (Exception ignored) {}
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            try {
+                Class<?> curiosApi = Class.forName("top.theillusivec4.curios.api.CuriosApi");
+                Object invCap = curiosApi.getMethod("getCuriosInventory", net.minecraft.world.entity.LivingEntity.class).invoke(null, mc.player);
+                if (invCap instanceof java.util.Optional<?> opt && opt.isPresent()) {
+                    Object handler = opt.get();
+                    java.util.Map<?, ?> curios = (java.util.Map<?, ?>) handler.getClass().getMethod("getCurios").invoke(handler);
+                    for (Object entry : curios.values()) {
+                        Object stacks = entry.getClass().getMethod("getStacks").invoke(entry);
+                        int slots = (Integer) stacks.getClass().getMethod("getSlots").invoke(stacks);
+                        for (int i = 0; i < slots; i++) {
+                            net.minecraft.world.item.ItemStack slotStack = (net.minecraft.world.item.ItemStack) stacks.getClass().getMethod("getStackInSlot", int.class).invoke(stacks, i);
+                            if (net.minecraft.world.item.ItemStack.isSameItem(slotStack, bookStack)) return true;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        return false;
     }
 
     /** Whether the player has learned the rite, as the book itself sees it (the client's advancements). A rite that is not gated is known. */

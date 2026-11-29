@@ -22,6 +22,8 @@ public final class RaceMapper {
  private static final Set<String> BLOODFIENDS = Set.of(
  "ascension:fledgling_bloodfiend", "ascension:kindred_bloodfiend", "ascension:blood_noble",
  "ascension:elder_bloodfiend", "ascension:progenitor_bloodfiend");
+ private static final String GHOUL = "tensura:ghoul";
+ private static final String BEASTFOLK = "tensura:beastfolk";
  private static final String DIREWOLF = "mysticism:direwolf";
  private static final Map<String, Integer> DEFAULT_FLOORS = Map.of(
  "ascension:fledgling_bloodfiend", 1,
@@ -36,8 +38,12 @@ public final class RaceMapper {
  if (p.level().isClientSide || BloodlineAccess.get(p).species() != Species.NONE) {
  return;
  }
- if (BLOODFIENDS.contains(raceId) && RaceMapperConfig.bloodfiendToVampire()) {
+ if (GHOUL.equals(raceId)) {
  joinVampire(p, raceId);
+ } else if (BLOODFIENDS.contains(raceId) && RaceMapperConfig.bloodfiendToVampire()) {
+ joinVampire(p, raceId);
+ } else if (BEASTFOLK.equals(raceId) && ModList.get().isLoaded("werewolves")) {
+ joinWerewolf(p);
  } else if (isWolf(raceId) && ModList.get().isLoaded("werewolves")) {
  joinWerewolf(p);
  }
