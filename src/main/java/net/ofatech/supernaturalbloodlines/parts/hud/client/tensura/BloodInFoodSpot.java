@@ -69,6 +69,7 @@ public final class BloodInFoodSpot {
 
     public static void register() {
         VampireBlood.registerBarHiding(BloodInFoodSpot::hidesVampirismBar);
+        VampireBlood.registerAllOverlayHiding();
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             LocalPlayer p = Minecraft.getInstance().player;
             show = p == null ? BloodSpotRule.Show.TENSURA_FOOD

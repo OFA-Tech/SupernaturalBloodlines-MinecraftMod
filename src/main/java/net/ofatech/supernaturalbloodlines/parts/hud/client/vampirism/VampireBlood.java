@@ -3,18 +3,36 @@ package net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism;
 import de.teamlapen.vampirism.api.VampirismAPI;
 import de.teamlapen.vampirism.api.client.VIngameOverlays;
 import de.teamlapen.vampirism.api.entity.factions.IPlayableFaction;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
 
 /**
- * The one blood value, read from Vampirism, and the hiding of Vampirism's own blood bar while it is shown elsewhere. Linked to Vampirism: reached only
- * after {@code ModList.isLoaded("vampirism")}.
+ * The one blood value, read from Vampirism, and the hiding of Vampirism's own HUD overlays while they are shown in our Hub.
+ * Linked to Vampirism: reached only after {@code ModList.isLoaded("vampirism")}.
  */
 public final class VampireBlood {
     private static final ResourceLocation VAMPIRE = ResourceLocation.parse("vampirism:vampire");
+
+    /** All Vampirism HUD overlay IDs to suppress (redirected to our Hub). */
+    private static final Set<ResourceLocation> HIDDEN_OVERLAYS = Set.of(
+            VIngameOverlays.BLOOD_BAR_ID,
+            VIngameOverlays.FACTION_LEVEL_ID,
+            VIngameOverlays.ACTION_COOLDOWN_ID,
+            VIngameOverlays.ACTION_DURATION_ID,
+            VIngameOverlays.RAGE,
+            VIngameOverlays.BAT,
+            VIngameOverlays.DISGUISE,
+            VIngameOverlays.NEARBY_VAMPIRE,
+            VIngameOverlays.SUN
+    );
 
     private VampireBlood() {
     }
@@ -34,12 +52,45 @@ public final class VampireBlood {
         return VampirismAPI.vampirePlayer(p).getBloodStats().getBloodLevel();
     }
 
-    /** Cancels Vampirism's blood bar layer while {@code hideBar} says so (the layer is a NeoForge GUI layer, so no mixin). It is never removed, only skipped. */
+    /**
+     * Cancels Vampirism's blood bar layer while {@code hideBar} says so (the layer is a NeoForge GUI layer, so no mixin).
+     * It is never removed, only skipped.
+     */
     public static void registerBarHiding(BooleanSupplier hideBar) {
         NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre e) -> {
             if (VIngameOverlays.BLOOD_BAR_ID.equals(e.getName()) && hideBar.getAsBoolean()) {
                 e.setCanceled(true);
             }
+        });
+    }
+
+    /**
+     * Suppresses all Vampirism HUD overlays (sun vignette, faction level, rage, nearby vampire,
+     * action cooldown/duration, disguise, bat) — these are redirected to our Hub's Other Mods tab.
+     * The sun overlay is additionally suppressed when the player has the Sun Ring equipped or is Hybrid/Tribrid.
+     */
+    public static void registerAllOverlayHiding() {
+        NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre e) -> {
+            ResourceLocation name = e.getName();
+            if (!HIDDEN_OVERLAYS.contains(name)) return;
+
+            // Sun overlay: also suppress when Sun Ring is equipped or player is Hybrid/Tribrid
+            if (VIngameOverlays.SUN.equals(name)) {
+                Player p = Minecraft.getInstance().player;
+                if (p != null) {
+                    boolean hasSunRing = ArtifactItems.isBoundWorn(p, ArtifactItems.SUN_RING.get());
+                    Species species = BloodlineAccess.get(p).species();
+                    boolean isHybridOrTribrid = species == Species.HYBRID || species == Species.TRIBRID
+                            || species == Species.ORIGINAL_HYBRID;
+                    if (hasSunRing || isHybridOrTribrid) {
+                        e.setCanceled(true);
+                        return;
+                    }
+                }
+            }
+
+            // All other Vampirism overlays: always suppress (redirected to Hub)
+            e.setCanceled(true);
         });
     }
 }
