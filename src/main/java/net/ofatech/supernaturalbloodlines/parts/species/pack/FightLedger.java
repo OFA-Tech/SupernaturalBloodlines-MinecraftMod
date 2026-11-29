@@ -1,5 +1,9 @@
 package net.ofatech.supernaturalbloodlines.parts.species.pack;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,7 +31,8 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  */
 public final class FightLedger {
     public static final long WINDOW_MILLIS = 10_000L;
-    private static final int PRUNE_AT = 4096;
+    private static final int BUCKET_COUNT = 10;
+    private static final long BUCKET_MILLIS = 1_000L;
 
     private record Key(UUID attacker, UUID target) {
     }
@@ -40,6 +45,20 @@ public final class FightLedger {
 
     private record Fight(long first, long last) {
     }
+
+    private static final class Bucket {
+        final long startMillis;
+        final List<Key> lastKeys = new ArrayList<>();
+        final List<Key> aggroKeys = new ArrayList<>();
+        final List<UUID> meleeUuids = new ArrayList<>();
+
+        Bucket(long startMillis) {
+            this.startMillis = startMillis;
+        }
+    }
+
+    private static final Deque<Bucket> PRUNE_BUCKETS = new ArrayDeque<>();
+    private static long nextBucketStartMillis = -1;
 
     private static final Map<Key, Long> LAST = new ConcurrentHashMap<>();
     private static final Map<Key, Fight> AGGRO = new ConcurrentHashMap<>();
@@ -120,12 +139,66 @@ public final class FightLedger {
     }
 
     public static void record(UUID attacker, UUID target, long now) {
-        if (LAST.size() >= PRUNE_AT) {
-            LAST.values().removeIf(at -> now - at > WINDOW_MILLIS);
-            AGGRO.values().removeIf(f -> now - f.last() > WINDOW_MILLIS);
-            MELEE.values().removeIf(h -> now - h.at() > WINDOW_MILLIS);
-        }
+        prune(now);
+        addToBucket(new Key(attacker, target), now);
         LAST.put(new Key(attacker, target), now);
+    }
+
+    private static synchronized void prune(long nowMillis) {
+        if (nextBucketStartMillis < 0) {
+            nextBucketStartMillis = ((nowMillis / BUCKET_MILLIS) + 1) * BUCKET_MILLIS;
+            return;
+        }
+        if (nowMillis < nextBucketStartMillis) {
+            return;
+        }
+        if (!PRUNE_BUCKETS.isEmpty()) {
+            Bucket oldest = PRUNE_BUCKETS.pollFirst();
+            for (Key k : oldest.lastKeys) {
+                LAST.remove(k);
+            }
+            for (Key k : oldest.aggroKeys) {
+                AGGRO.remove(k);
+            }
+            for (UUID u : oldest.meleeUuids) {
+                MELEE.remove(u);
+            }
+        }
+        nextBucketStartMillis += BUCKET_MILLIS;
+        while (nowMillis >= nextBucketStartMillis) {
+            if (!PRUNE_BUCKETS.isEmpty()) {
+                Bucket skipped = PRUNE_BUCKETS.pollFirst();
+                for (Key k : skipped.lastKeys) {
+                    LAST.remove(k);
+                }
+                for (Key k : skipped.aggroKeys) {
+                    AGGRO.remove(k);
+                }
+                for (UUID u : skipped.meleeUuids) {
+                    MELEE.remove(u);
+                }
+            }
+            nextBucketStartMillis += BUCKET_MILLIS;
+        }
+    }
+
+    private static synchronized void addToBucket(Key key, long nowMillis) {
+        long bucketStart = (nowMillis / BUCKET_MILLIS) * BUCKET_MILLIS;
+        Bucket bucket = null;
+        for (Bucket b : PRUNE_BUCKETS) {
+            if (b.startMillis == bucketStart) {
+                bucket = b;
+                break;
+            }
+        }
+        if (bucket == null) {
+            bucket = new Bucket(bucketStart);
+            PRUNE_BUCKETS.addLast(bucket);
+            while (PRUNE_BUCKETS.size() > BUCKET_COUNT) {
+                PRUNE_BUCKETS.pollFirst();
+            }
+        }
+        bucket.lastKeys.add(key);
     }
 
     /** Whether {@code attacker} deliberately damaged {@code target} within the last 10 seconds. */
