@@ -43,8 +43,29 @@ public final class RiteLinks {
                 Class<?> capClass = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
                 Object cap = capClass.getMethod("get", net.minecraft.world.entity.LivingEntity.class).invoke(null, mc.player);
                 if (cap != null) {
-                    java.lang.reflect.Method isEquipped = capClass.getMethod("isEquipped", net.minecraft.world.item.Item.class);
-                    if ((Boolean) isEquipped.invoke(cap, bookStack.getItem())) return true;
+                    // Try isEquipped(Item) first
+                    try {
+                        java.lang.reflect.Method isEquipped = capClass.getMethod("isEquipped", net.minecraft.world.item.Item.class);
+                        if ((Boolean) isEquipped.invoke(cap, bookStack.getItem())) return true;
+                    } catch (NoSuchMethodException ignored) {}
+                    // Fallback: iterate all equipped stacks and match by registry name
+                    try {
+                        java.lang.reflect.Method getAllEquipped = capClass.getMethod("getAllEquipped");
+                        @SuppressWarnings("unchecked")
+                        java.util.List<Object> refs = (java.util.List<Object>) getAllEquipped.invoke(cap);
+                        if (refs != null) {
+                            Class<?> refClass = Class.forName("io.wispforest.accessories.api.slot.SlotEntryReference");
+                            java.lang.reflect.Method stackMethod = refClass.getMethod("stack");
+                            for (Object ref : refs) {
+                                net.minecraft.world.item.ItemStack slotStack = (net.minecraft.world.item.ItemStack) stackMethod.invoke(ref);
+                                if (slotStack != null && !slotStack.isEmpty()
+                                        && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(slotStack.getItem())
+                                                .equals(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("modopedia", "book"))) {
+                                    return true;
+                                }
+                            }
+                        }
+                    } catch (NoSuchMethodException ignored) {}
                 }
             } catch (Exception ignored) {}
         }
