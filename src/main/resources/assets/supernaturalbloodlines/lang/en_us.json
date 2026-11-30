@@ -452,6 +452,7 @@
   "supernaturalbloodlines.supernatural.modskill.refuse.other_node_skill": "You chose another skill in that node.",
   "supernaturalbloodlines.supernatural.modskill.refuse.locked_by_other_node": "Another node locks that skill.",
   "supernaturalbloodlines.supernatural.modskill.refuse.locked_by_player_state": "Your state locks that skill.",
+  "supernaturalbloodlines.supernatural.modskill.refuse.no_vampirism": "Vampirism is not installed.",
   "supernaturalbloodlines.supernatural.modskill.unlocked": "Skill unlocked: %s.",
   "supernaturalbloodlines.supernatural.skill.refuse.ghoul_frozen": "A Ghoul cannot learn skills. Finish the turning first.",
   "supernaturalbloodlines.supernatural.skill.refuse.unknown_skill": "There is no such skill.",

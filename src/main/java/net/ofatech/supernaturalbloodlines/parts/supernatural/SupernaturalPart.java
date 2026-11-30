@@ -60,7 +60,9 @@ public final class SupernaturalPart {
         Detectors.register();
         LadderNet.register(modBus);
         net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.TweakSync.register();
-        net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.VampirismTweaks.register();
+        if (ModList.get().isLoaded("vampirism")) {
+            net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.VampirismTweaks.register();
+        }
         if (FMLEnvironment.dist == Dist.CLIENT) {
             net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.TweakClient.register();
             container.registerConfig(ModConfig.Type.CLIENT, HubClientConfig.SPEC, HubClientConfig.FILE);

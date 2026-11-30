@@ -31,12 +31,15 @@ public final class ModSkillService {
     /** Never throws for bad input: a refusal comes back as a message to the player and in the result. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Outcome unlock(ServerPlayer p, String skillId) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+            return refused(p, "no_vampirism");
+        }
         Outcome refused = check(p, skillId);
         if (refused != null) {
             return refused(p, refused.reason());
         }
-        ISkill skill = VampirismRegistries.SKILL.get().get(ResourceLocation.parse(skillId));
-        IFactionPlayer<?> fp = VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().orElseThrow();
+        ISkill skill = de.teamlapen.vampirism.api.VampirismRegistries.SKILL.get().get(ResourceLocation.parse(skillId));
+        IFactionPlayer<?> fp = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().orElseThrow();
         ISkillHandler handler = fp.getSkillHandler();
         ISkillHandler.Result result = handler.canSkillBeEnabled(skill);
         if (result != ISkillHandler.Result.OK) {
@@ -53,11 +56,11 @@ public final class ModSkillService {
             return new Outcome("ghoul");
         }
         ResourceLocation id = ResourceLocation.tryParse(skillId);
-        ISkill<?> skill = id == null ? null : VampirismRegistries.SKILL.get().getOptional(id).orElse(null);
+        ISkill<?> skill = id == null ? null : de.teamlapen.vampirism.api.VampirismRegistries.SKILL.get().getOptional(id).orElse(null);
         if (skill == null) {
             return new Outcome("unknown_skill");
         }
-        IFactionPlayer<?> fp = VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().orElse(null);
+        IFactionPlayer<?> fp = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().orElse(null);
         if (fp == null) {
             return new Outcome("no_faction");
         }

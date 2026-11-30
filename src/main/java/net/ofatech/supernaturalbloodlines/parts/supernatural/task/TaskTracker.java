@@ -100,10 +100,12 @@ public final class TaskTracker {
 
     private static List<TaskEvent> readings(ServerPlayer p, SupernaturalState s) {
         List<TaskEvent> events = new ArrayList<>();
-        var handler = VampirismAPI.factionPlayerHandler(p);
-        IPlayableFaction<?> faction = handler.getCurrentFaction();
-        if (faction != null) {
-            events.add(TaskEvent.of(Detector.LEVEL, handler.getCurrentLevel(), "faction", faction.getID().toString()));
+        if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+            var handler = VampirismAPI.factionPlayerHandler(p);
+            IPlayableFaction<?> faction = handler.getCurrentFaction();
+            if (faction != null) {
+                events.add(TaskEvent.of(Detector.LEVEL, handler.getCurrentLevel(), "faction", faction.getID().toString()));
+            }
         }
         BloodlineState b = BloodlineAccess.get(p);
         long now = p.level().getGameTime();
