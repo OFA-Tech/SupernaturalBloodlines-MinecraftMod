@@ -19,7 +19,6 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
-import net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottleItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.DoppelgangerBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.HybridBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.HybridVenomEffect;
@@ -41,10 +40,6 @@ public final class SpeciesRegistries {
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SupernaturalBloodlines.MODID);
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, SupernaturalBloodlines.MODID);
-
-    /** Unified blood bottle replacing KlausBloodItem, HybridBloodItem, OriginalBloodItem. */
-    public static final DeferredItem<BloodBottleItem> BLOOD_BOTTLE =
-            ITEMS.register("supernatural_blood_bottle", () -> new BloodBottleItem(new Item.Properties().stacksTo(1)));
 
     public static final DeferredItem<OriginalBloodItem> ORIGINAL_BLOOD =
             ITEMS.register("original_blood", () -> new OriginalBloodItem(new Item.Properties().stacksTo(16)));

@@ -2912,13 +2912,5 @@
   "supernaturalbloodlines.hub.home.hours": "%s h",
   "supernaturalbloodlines.hub.coven.vote_tip": "%s %s",
   "supernaturalbloodlines.coven.err.covens_off": "Covens are switched off on this server.",
-  "supernaturalbloodlines.rite.grand.night_watch_day": "The Night Watch can only be raised at night (dusk to dawn), in the Overworld.",
-  "item.supernaturalbloodlines.blood_bottle": "Blood Bottle",
-  "tooltip.supernaturalbloodlines.blood_type.original": "Original's Blood",
-  "tooltip.supernaturalbloodlines.blood_type.hybrid": "Hybrid's Blood",
-  "tooltip.supernaturalbloodlines.blood_type.klaus": "Klaus's Blood",
-  "tooltip.supernaturalbloodlines.blood_type.player": "Player's Blood",
-  "tooltip.supernaturalbloodlines.blood_type.npc": "NPC's Blood",
-  "tooltip.supernaturalbloodlines.blood_source": "From: %s",
-  "tooltip.supernaturalbloodlines.original_blood": "Original: %s"
+  "supernaturalbloodlines.rite.grand.night_watch_day": "The Night Watch can only be raised at night (dusk to dawn), in the Overworld."
 }

@@ -35,17 +35,10 @@ public final class VampirismTensuraPart {
         net.ofatech.supernaturalbloodlines.shared.vampirism.BloodlessPlayers.set(FactionRaceRules::isBloodless);
         VampireSync.register();
         HolyDamageBridge.register();
-        // Invalidate bloodline cache on faction change so the Hub shows the correct rank after curing/transforming
+        // Bump bloodline version on faction change so the Hub re-reads the latest rank
         NeoForge.EVENT_BUS.addListener((PlayerFactionEvent.FactionLevelChanged e) -> {
             if (e.getPlayer().getPlayer() instanceof ServerPlayer p && !p.level().isClientSide) {
-                // Rebuild state from current faction to clear stale ranks (e.g., Omega Human after cure)
-                BloodlineState current = BloodlineAccess.get(p);
-                BloodlineState rebuilt = current.toBuilder().build(); // Trigger any lazy updates if they existed, otherwise just ensure sync
-                // For now, we just force a sync of the existing state which triggers listeners and UI updates
-                // A more complex rebuild would require a full context, but for rank display, the existing state's wolf/vampire fields are what matter.
-                // If the faction changed, the parts (WerewolfRaceSync, VampireSync) have already updated the race.
-                // We just need to ensure the Hub sees the latest state.
-                BloodlineAccess.set(p, current);
+                BloodlineAccess.set(p, BloodlineAccess.get(p));
             }
         });
         boolean werewolves = ModList.get().isLoaded("werewolves");

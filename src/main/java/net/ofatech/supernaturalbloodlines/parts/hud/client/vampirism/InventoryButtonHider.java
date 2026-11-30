@@ -11,21 +11,19 @@ import net.neoforged.neoforge.common.NeoForge;
  * These are redirected to our Hub's Profile page actions instead.
  */
 public final class InventoryButtonHider {
-    private InventoryButtonHider() {}
+ private InventoryButtonHider() {}
 
-    public static void register() {
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Init.Post.class, e -> {
-            if (!(e.getScreen() instanceof InventoryScreen inv)) return;
-            inv.children().removeIf(child -> {
-                if (!(child instanceof AbstractWidget widget)) return false;
-                String className = child.getClass().getName();
-                if (className.contains("teamlapen") || className.contains("vampirism") || className.contains("werewolves")) {
-                    return true;
-                }
-                // Fallback: match by tooltip/message text
-                String msg = widget.getMessage() != null ? widget.getMessage().getString() : "";
-                return msg.contains("Skill") || msg.contains("Appearance") || msg.contains("vampirism") || msg.contains("werewolf");
-            });
-        });
-    }
+ public static void register() {
+ NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Init.Post.class, e -> {
+ if (!(e.getScreen() instanceof InventoryScreen inv)) return;
+ // Move matched widgets off-screen so they neither draw nor receive clicks
+ inv.children().removeIf(child -> {
+ if (!(child instanceof AbstractWidget widget)) return false;
+ String className = child.getClass().getName();
+ if (!className.contains("de.teamlapen")) return false;
+ widget.setPosition(-9999, -9999);
+ return true;
+ });
+ });
+ }
 }
