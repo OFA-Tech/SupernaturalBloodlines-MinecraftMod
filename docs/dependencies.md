@@ -52,6 +52,7 @@ Pass on the Gradle command line, e.g. `.\gradlew.bat runClient -PnoLinkedMods`. 
 | `./gradlew -q linkedMods` | prints the linked mods the run classpath will have under the flags given |
 | `-PnoWerewolves` | drops only Werewolves from runtime |
 | `-PnoCurios` | drops only Curios from runtime. The artifacts GameTests that need Curios are then not registered, and the inventory path must still pass |
+| `-PnoAccessories` | drops only Accessories from runtime |
 | `-PaddonJars=<folder>`, `-PtensuraSlotsJar=<jar>`, `-PecJars=<folder>` | add those jars to the dev run classpath **regardless of `-PkeepOnly`** (Tensura addons, Tensura Slots, Enhanced Celestials 2): do not combine them with a `keepOnly` set that is meant to leave Tensura out |
 
 ## `neoforge.mods.toml`

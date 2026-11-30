@@ -59,5 +59,5 @@ Bad species or event names give a normal command error and change nothing.
 - `./gradlew runClient -PnoLinkedMods` starts the game with no linked mod: the log must show every part as `disabled (missing: …)` and no ERROR from `supernaturalbloodlines`.
 - `-PnoWerewolves` drops only Werewolves from the run classpath.
 - `-PkeepOnly=<id>[,<id>...]` keeps only those linked mods (and the mods they need) on the run classpath, e.g. `./gradlew runGameTestServer -PkeepOnly=vampirism,enchanted`; `none` keeps nothing. `./gradlew -q linkedMods` prints what a run will have. `-PaddonJars`, `-PtensuraSlotsJar` and `-PecJars` add jars regardless of `keepOnly`. `tools/gating-matrix.ps1` runs a list of sets and saves the logs; see `docs/superpowers/specs/required-mods-rule.md` for the rule, the gating scans and the sets a plan runs.
-- A part is done when the gating scans are green and its `keepOnly` sets boot clean (`docs/superpowers/plans/PLAN.md`, "Definition of done").
 - `-PpartsOff=<configKey>[,<configKey>]` runs `runGameTestServer` with those parts switched off in the config (restored afterwards).
+- A part is done when the gating scans are green and its `keepOnly` sets boot clean (`docs/superpowers/plans/PLAN.md`, "Definition of done").
