@@ -4,8 +4,12 @@
 #   (with pwsh -File a comma list arrives as ONE set, so use -Command for several)
 #   A set may carry extra Gradle flags after a bar, e.g. 'all|-PnoAccessories'.
 # Per set, under build/gating/<set>/: latest.log, gradle.log, crash-reports (if any), result.txt.
-# result.txt says "ran" or "boot-failed" (no GameTest summary line), the exit code, the seconds and the failed tests.
-# The exit code alone is not enough: a mod-loading crash exits 0.
+# result.txt: state=<ran|boot-failed|build-failed|timeout>, exit, seconds, the GameTest summary lines, the failed tests, and notes.
+#   ran           a "GAME TESTS COMPLETE" line was printed
+#   build-failed  Gradle never started the server task (compile or configuration error)
+#   boot-failed   the server task started and printed no completion line (mod loading or world load failed)
+#   timeout       the run was killed after -TimeoutMinutes
+# The exit code alone is not enough: an FML dependency stop and a mod-loading exception exit 0.
 # Then read the logs with:  ./gradlew test --tests '*LogCheckMatrixTest' --rerun -i   (writes problems.txt per set)
 # The test world (run/world) is deleted before every set: a reused world grows until the run runs out of memory.
 param(
@@ -16,15 +20,27 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
+
+# Deletes a path, retrying while a dying JVM still holds it; returns an empty string on success or a note.
+function Remove-WithRetry([string]$path) {
+    if (-not (Test-Path $path)) { return '' }
+    for ($try = 1; $try -le 5; $try++) {
+        try { Remove-Item $path -Recurse -Force -ErrorAction Stop; return '' } catch { Start-Sleep -Seconds 3 }
+    }
+    return "could not delete $path (still in use): this run may have started from an old world or log"
+}
+
 $summary = @()
 foreach ($entry in $Sets) {
     $set, $extra = $entry -split '\|', 2
     $name = ($entry -replace ',', '+') -replace '\|-P', '-' -replace '\|', '-'
     $out = Join-Path $root "build/gating/$name"
-    if (Test-Path $out) { Remove-Item $out -Recurse -Force }
-    New-Item -ItemType Directory -Path $out | Out-Null
+    [void](Remove-WithRetry $out)
+    New-Item -ItemType Directory -Path $out -Force | Out-Null
+    $notes = @()
     foreach ($p in 'run/world', 'run/logs/latest.log', 'run/crash-reports') {
-        if (Test-Path $p) { Remove-Item $p -Recurse -Force }
+        $note = Remove-WithRetry $p
+        if ($note) { $notes += $note; Write-Warning $note }
     }
     $gradleArgs = @('runGameTestServer', '--console=plain')
     if ($set -ne 'all') { $gradleArgs += "-PkeepOnly=$set" }
@@ -33,22 +49,31 @@ foreach ($entry in $Sets) {
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $proc = Start-Process -FilePath (Join-Path $root 'gradlew.bat') -ArgumentList $gradleArgs -WorkingDirectory $root `
         -RedirectStandardOutput (Join-Path $out 'gradle.log') -RedirectStandardError (Join-Path $out 'gradle.err.log') -PassThru -NoNewWindow
-    if (-not $proc.WaitForExit($TimeoutMinutes * 60 * 1000)) {
-        Stop-Process -Id $proc.Id -Force
+    $timedOut = -not $proc.WaitForExit($TimeoutMinutes * 60 * 1000)
+    if ($timedOut) {
+        # gradlew.bat, the Gradle daemon and the game JVM are separate processes: kill the tree, stop the daemon, then any game JVM of this checkout
+        & taskkill /T /F /PID $proc.Id 2>&1 | Out-Null
+        & (Join-Path $root 'gradlew.bat') --stop 2>&1 | Out-Null
+        Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" | Where-Object { $_.CommandLine -like "*$root*" } |
+            ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
         $code = 'timeout'
+        $notes += "killed after $TimeoutMinutes minutes"
     } else {
         $code = $proc.ExitCode
     }
     $clock.Stop()
     if (Test-Path 'run/logs/latest.log') { Copy-Item 'run/logs/latest.log' $out }
     if (Test-Path 'run/crash-reports') { Copy-Item 'run/crash-reports' (Join-Path $out 'crash-reports') -Recurse }
-    $gradleLog = Get-Content (Join-Path $out 'gradle.log')
-    $complete = $gradleLog | Select-String 'GAME TESTS COMPLETE'
-    $state = if ($complete) { 'ran' } else { 'boot-failed' }
-    $failed = @($gradleLog | Select-String '^\[[^\]]+\] \[[^\]]+\] \[[^\]]+\]:\s+- \S+$' | ForEach-Object { ($_.Line -split ']: ', 2)[1].Trim() })
+    $gradleLog = @(Get-Content (Join-Path $out 'gradle.log'))
+    $complete = @($gradleLog | Select-String 'GAME TESTS COMPLETE')
+    $started = @($gradleLog | Select-String '^> Task :runGameTestServer').Count -gt 0
+    $state = if ($timedOut) { 'timeout' } elseif ($complete.Count) { 'ran' } elseif ($started) { 'boot-failed' } else { 'build-failed' }
+    # "[17:08:40] [Server thread/INFO] [minecraft/GameTestServer]:    - testname", under "N required tests failed :(" or "N optional tests failed"
+    $summaryLines = @($gradleLog | Select-String '\[minecraft/GameTestServer\]: (\d+ (required|optional) tests failed.*)$' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+    $failed = @($gradleLog | Select-String '\[Server thread/INFO\] \[minecraft/GameTestServer\]:    - (\S+)$' | ForEach-Object { '- ' + $_.Matches[0].Groups[1].Value })
     $seconds = [int]$clock.Elapsed.TotalSeconds
-    @("state=$state", "exit=$code", "seconds=$seconds", ($complete | ForEach-Object { ($_.Line -split ']: ', 2)[1] }), $failed) |
-        Set-Content (Join-Path $out 'result.txt')
+    @("state=$state", "exit=$code", "seconds=$seconds", ($complete | ForEach-Object { ($_.Line -split ']: ', 2)[1] }), $summaryLines, $failed, ($notes | ForEach-Object { "note: $_" })) |
+        ForEach-Object { $_ } | Set-Content (Join-Path $out 'result.txt')
     $summary += "$name,$state,$code,$seconds"
     Write-Host "   $state exit=$code seconds=$seconds"
 }

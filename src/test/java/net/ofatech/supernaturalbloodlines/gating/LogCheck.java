@@ -14,34 +14,56 @@ public final class LogCheck {
             "NoClassDefFoundError|ClassNotFoundException|Failed to load|Failed to parse|Parsing error|Couldn't parse|Unbound values in registry|Unknown registry key");
     private static final Pattern OURS = Pattern.compile("net[./]ofatech[./]supernaturalbloodlines|supernaturalbloodlines:");
     private static final Pattern PART_FAILED = Pattern.compile("Part \\S+ failed to initialise");
+    /** The mod logs under its package name in most places and under the bare mod id (LogUtils in Probes, FoxAblazeProbe, RaphaelMerge, SupernaturalState) in some. */
     private static final String OUR_LOGGER = "net.ofatech.supernaturalbloodlines";
+    private static final String OUR_BARE_LOGGER = "supernaturalbloodlines";
 
-    /** Warnings the mod prints on purpose (a version it was not tested with); matched by fixed text, not by regex. */
-    static final List<String> ALLOWED = List.of("is not a version this build was tested with");
+    /**
+     * Warnings the mod prints on purpose, as the whole message with {} for each argument (see LinkedMods.warnUntested). A message must match one of
+     * them from its first to its last character.
+     */
+    static final List<String> ALLOWED = List.of(
+            "{} {} is not a version this build was tested with ({}); it loads, but a hook may be missing (see the log lines about mixins)");
 
-    /** The GameTests provoke our own warnings and errors on purpose; their failures are reported by the tests, so the check stops here. */
+    /** The GameTests provoke our own warnings and errors on purpose; after this line only the trigger and part-failed rules apply. */
     static final String TESTS_START = "tests are now running at position";
 
+    private static final List<Pattern> ALLOWED_PATTERNS = ALLOWED.stream().map(LogCheck::template).toList();
+
     private LogCheck() {}
+
+    private static Pattern template(String text) {
+        StringBuilder regex = new StringBuilder();
+        for (String piece : text.split("\\{}", -1)) {
+            if (regex.length() > 0) {
+                regex.append(".+?");
+            }
+            regex.append(Pattern.quote(piece));
+        }
+        return Pattern.compile(regex.toString());
+    }
 
     public static List<String> problems(List<String> lines) {
         Set<String> found = new LinkedHashSet<>();
         List<String> record = new ArrayList<>();
+        boolean testsStarted = false;
+        boolean recordAfterStart = false;
         for (String line : lines) {
-            if (line.contains(TESTS_START)) {
-                break;
-            }
             if (HEADER.matcher(line).matches()) {
-                check(record, found);
+                check(record, recordAfterStart, found);
                 record.clear();
+                recordAfterStart = testsStarted;
             }
             record.add(line);
+            if (line.contains(TESTS_START)) {
+                testsStarted = true;
+            }
         }
-        check(record, found);
+        check(record, recordAfterStart, found);
         return new ArrayList<>(found);
     }
 
-    private static void check(List<String> record, Set<String> found) {
+    private static void check(List<String> record, boolean afterTestsStarted, Set<String> found) {
         if (record.isEmpty()) {
             return;
         }
@@ -53,9 +75,10 @@ public final class LogCheck {
         String logger = header.group(2);
         String message = header.group(3);
         boolean problemLevel = level.equals("WARN") || level.equals("ERROR") || level.equals("FATAL");
+        boolean ourLogger = logger.startsWith(OUR_LOGGER) || logger.equals(OUR_BARE_LOGGER);
         if (PART_FAILED.matcher(message).find()) {
             found.add(record.get(0));
-        } else if (problemLevel && logger.startsWith(OUR_LOGGER) && ALLOWED.stream().noneMatch(message::contains)) {
+        } else if (!afterTestsStarted && problemLevel && ourLogger && ALLOWED_PATTERNS.stream().noneMatch(p -> p.matcher(message).matches())) {
             found.add(record.get(0));
         }
         if (OURS.matcher(String.join("\n", record)).find()) {

@@ -38,8 +38,55 @@ class LogCheckTest {
     @Test
     void untestedVersionWarningIsAllowed() {
         List<String> lines = List.of(ours("WARN", "core.LinkedMods",
-                "tensura 2.0.2.0 is not a version this build was tested with (2.0.1.5); it loads, but a hook may be missing"));
+                "tensura 2.0.2.0 is not a version this build was tested with (2.0.1.5); it loads, but a hook may be missing (see the log lines about mixins)"));
         assertEquals(List.of(), LogCheck.problems(lines));
+    }
+
+    @Test
+    void aWarningThatOnlyContainsTheAllowedWordsIsReported() {
+        String line = ours("WARN", "core.LinkedMods", "tensura 2.0.2.0 is not a version this build was tested with (2.0.1.5); and it will crash");
+        assertEquals(List.of(line), LogCheck.problems(List.of(line)));
+    }
+
+    @Test
+    void warningFromTheBareModLoggerIsReported() {
+        String line = "[30Nov2026 16:00:00.000] [Server thread/WARN] [supernaturalbloodlines/]: An evolution rite names the probe \"no.such\"";
+        assertEquals(List.of(line), LogCheck.problems(List.of(line)));
+    }
+
+    @Test
+    void warningFromAnotherLoggerThatEndsInOurNameIsNotReported() {
+        String line = "[30Nov2026 16:00:00.000] [main/WARN] [some.mod.supernaturalbloodlines/]: unrelated";
+        assertEquals(List.of(), LogCheck.problems(List.of(line)));
+    }
+
+    private static final String MARKER = "[30Nov2026 16:00:01.000] [Server thread/INFO] [minecraft/GameTestServer/]: 17 tests are now running at position 1, -59, 2!";
+
+    @Test
+    void aTriggerAfterTheTestsStartedIsReported() {
+        List<String> lines = List.of(MARKER,
+                ours("ERROR", "parts.Late", "a lazily loaded class broke"),
+                "java.lang.NoClassDefFoundError: de/teamlapen/vampirism/api/VampirismAPI",
+                "\tat net.ofatech.supernaturalbloodlines.parts.Late.run(Late.java:1)");
+        assertEquals(List.of("java.lang.NoClassDefFoundError: de/teamlapen/vampirism/api/VampirismAPI"), LogCheck.problems(lines));
+    }
+
+    @Test
+    void aPartThatFailedAfterTheTestsStartedIsReported() {
+        String line = ours("ERROR", "core.PartLoader", "Part HUD failed to initialise, skipping it");
+        assertEquals(List.of(line), LogCheck.problems(List.of(MARKER, line)));
+    }
+
+    @Test
+    void anOrdinaryWarningAfterTheTestsStartedIsNotReported() {
+        assertEquals(List.of(), LogCheck.problems(List.of(MARKER, ours("WARN", "SupernaturalBloodlines", "a test provoked this"))));
+    }
+
+    @Test
+    void aLogWithoutTheMarkerIsCheckedToTheEnd() {
+        String early = ours("WARN", "SupernaturalBloodlines", "first");
+        String late = ours("ERROR", "SupernaturalBloodlines", "last");
+        assertEquals(List.of(early, late), LogCheck.problems(List.of(early, ours("INFO", "SupernaturalBloodlines", "between"), late)));
     }
 
     @Test

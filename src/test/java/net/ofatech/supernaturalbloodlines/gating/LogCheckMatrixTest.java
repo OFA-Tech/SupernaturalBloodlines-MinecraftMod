@@ -20,13 +20,23 @@ class LogCheckMatrixTest {
         Assumptions.assumeTrue(root != null, "no build/gating: run tools/gating-matrix.ps1 first");
         try (Stream<Path> sets = Files.list(root)) {
             for (Path set : sets.sorted().toList()) {
+                if (!Files.isDirectory(set)) {
+                    continue;
+                }
+                Path result = set.resolve("result.txt");
+                String state = "no result.txt";
+                if (Files.isRegularFile(result)) {
+                    state = Files.readAllLines(result, java.nio.charset.StandardCharsets.UTF_8).stream()
+                            .filter(l -> l.startsWith("state=")).findFirst().orElse("state=?");
+                }
                 Path log = set.resolve("latest.log");
                 if (!Files.isRegularFile(log)) {
+                    System.out.println("[LogCheck] " + set.getFileName() + " [" + state + "]: no latest.log, nothing checked");
                     continue;
                 }
                 List<String> problems = LogCheck.problems(Files.readAllLines(log, java.nio.charset.StandardCharsets.UTF_8));
                 Files.write(set.resolve("problems.txt"), problems);
-                System.out.println("[LogCheck] " + set.getFileName() + ": " + problems.size() + " problem(s)");
+                System.out.println("[LogCheck] " + set.getFileName() + " [" + state + "]: " + problems.size() + " problem(s)");
                 problems.stream().limit(8).forEach(p -> System.out.println("[LogCheck]   " + p));
             }
         }
