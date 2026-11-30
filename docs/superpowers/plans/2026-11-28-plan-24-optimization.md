@@ -7,6 +7,12 @@
 
 ---
 
+## Global Constraints
+
+- **Required mods:** follows `docs/superpowers/specs/required-mods-rule.md`; the gating scans (`./gradlew test --tests '*gating*'`) must stay green, with no new line in a known list. A save-format change (`GroupIndex`, `PackIndex`) keeps the rows of a type whose mod is missing.
+
+---
+
 ## 1. Profiling Methodology
 
 ### 1.1 Environment
@@ -254,6 +260,7 @@ Tasks are ordered by expected impact on the acceptance criteria. Each task is in
 | 4.1 | Full spark profile: before/after all fixes | Small | Validation | Docs update |
 | 4.2 | Perf-check Gradle task for CI | Small | Gate | `build.gradle` |
 | 4.3 | Update acceptance criteria with actual numbers | Small | Docs | This document |
+| 4.4 | `keepOnly` boots (`tools/gating-matrix.ps1`; each set `state=ran`, no new `LogCheck` problem, then the gating scans green): `none`, `vampirism` (hunter listeners, the hub and wheel with one mod), `tensura` (the wheel catalogue, no Vampirism), `vampirism,enchanted` (`GroupIndex`), `vampirism,werewolves,enchanted` (`PackIndex`) | Small | Gate | Docs, report |
 
 ---
 

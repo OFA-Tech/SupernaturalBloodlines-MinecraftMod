@@ -30,5 +30,6 @@ One NeoForge 1.21.1 mod (`supernaturalbloodlines`, package `net.ofatech.supernat
 - `./gradlew build` and `./gradlew test` are green.
 - The part's GameTests pass: `./gradlew runGameTestServer`.
 - The game starts with the part's mods **missing**, with no errors from this mod in `logs/latest.log`.
+- The gating scans are green (`./gradlew test --tests '*gating*'`, no new line in a known list) and the part's `keepOnly` sets boot clean (`tools/gating-matrix.ps1`). See `docs/superpowers/specs/required-mods-rule.md`.
 - Every feature has been checked in game. The part's checklist in `docs/parts/<part>.md` is ticked.
 - `CHANGELOG.md` is updated.

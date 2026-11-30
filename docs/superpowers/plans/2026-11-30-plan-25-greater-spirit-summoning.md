@@ -189,10 +189,11 @@ Admin UI entries added to `AdminEntries.java` under section `"spiritCommunion"`.
 - **Task 9:** Add "Spirit Contracts" section to Hub Bloodline page with 2×3 grid display
 - **Task 10:** Wire sealed book entry with Finn's Notes lore gate + generate book pages from JSON
 
-### Phase 25d: Testing & Polish (Tasks 11–13)
+### Phase 25d: Testing & Polish (Tasks 11–14)
 - **Task 11:** GameTests for each spirit's summoning conditions, contract drop, cooldown, and refusal messages
 - **Task 12:** GameTests for altar forging, Hub display states, and book entry sealing/unsealing
 - **Task 13:** Screenshots at scale 4 for all 3 themes (Grimoire, Blood Moon, Tensura) showing contracts grid, rite circle, and arena
+- **Task 14 (close):** the `keepOnly` boots (`tools/gating-matrix.ps1`; each set `state=ran`, no new `LogCheck` problem, then the gating scans green): `enchanted,tensura` (the rite works), `tensura` and `enchanted` (no rite, no contract, no grid, nothing throws), `vampirism,enchanted` (the contract items live in the species registry: they must name no Tensura class), `vampirism,enchanted,tensura`, `none`. A world saved with contracts and a cooldown loads with each of those and keeps them.
 
 ---
 
@@ -216,6 +217,10 @@ Admin UI entries added to `AdminEntries.java` under section `"spiritCommunion"`.
 - `src/main/java/net/ofatech/supernaturalbloodlines/core/rite/RiteUnlockTable.java` (add communion lore ID)
 
 ---
+
+## Global Constraints
+
+- **Required mods:** follows `docs/superpowers/specs/required-mods-rule.md`; the gating scans (`./gradlew test --tests '*gating*'`) must stay green, with no new line in a known list. The rite, its data and its Tensura classes need Enchanted and Tensura (its part's `requiredMods`); anything placed outside that part (the contract items in `SpeciesRegistries`, the Hub grid) is gated for the mods it touches. The saved cooldown and the contract components stay dormant when a mod or part is missing.
 
 ## Rules Reserved
 

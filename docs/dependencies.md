@@ -43,13 +43,16 @@ so `io.github.manasmods.manascore.race.api.RaceAPI` is not visible from the Curs
 
 ## Run switches
 
-Pass on the Gradle command line, e.g. `.\gradlew.bat runClient -PnoLinkedMods`. **CI does not run `-PnoLinkedMods`** (`.github/workflows/build.yml` runs the default, `-PnoWerewolves -PnoCurios`, `-PpartsOff=species` and `-PpartsOff=artifacts`); it is a local check before a merge.
+Pass on the Gradle command line, e.g. `.\gradlew.bat runClient -PnoLinkedMods`. CI runs `-PnoLinkedMods` (the zero-mod baseline in `.github/workflows/build.yml` and `build-no-mods.yml`) next to the default, `-PnoWerewolves -PnoCurios`, the `-PpartsOff=` runs and the `-PkeepOnly` sets `vampirism`, `tensura`, `enchanted`, `vampirism,werewolves` and `vampirism,enchanted`. The rule for which sets a plan runs is `docs/superpowers/specs/required-mods-rule.md`.
 
 | Property | Effect |
 |---|---|
 | `-PnoLinkedMods` | no linked mod on the runtime classpath (compile classpath unchanged). Use to prove the game starts with every part "disabled (missing mods)" |
+| `-PkeepOnly=<id>[,<id>...]` | only these linked mods on the runtime classpath, plus what they need (Werewolves brings Vampirism; Tensura and Enchanted bring GeckoLib). Ids: `vampirism`, `werewolves`, `tensura`, `enchanted`, `geckolib`, `curios`, `accessories`; `none` keeps nothing; an unknown id fails the build. A `-Pno*` flag drops on top of it. `tools/gating-matrix.ps1` runs it per set |
+| `./gradlew -q linkedMods` | prints the linked mods the run classpath will have under the flags given |
 | `-PnoWerewolves` | drops only Werewolves from runtime |
 | `-PnoCurios` | drops only Curios from runtime. The artifacts GameTests that need Curios are then not registered, and the inventory path must still pass |
+| `-PaddonJars=<folder>`, `-PtensuraSlotsJar=<jar>`, `-PecJars=<folder>` | add those jars to the dev run classpath **regardless of `-PkeepOnly`** (Tensura addons, Tensura Slots, Enhanced Celestials 2): do not combine them with a `keepOnly` set that is meant to leave Tensura out |
 
 ## `neoforge.mods.toml`
 
