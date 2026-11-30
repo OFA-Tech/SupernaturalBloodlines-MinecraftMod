@@ -134,6 +134,20 @@ public final class BloodlineGameTests {
         helper.succeed();
     }
 
+    // always registered, so it fails when the artifacts part is enabled but its init threw (PartLoader logs and skips it)
+    @GameTest(template = "empty")
+    public static void artifactsItemsFollowThePart(GameTestHelper helper) {
+        boolean on = EnabledParts.isEnabled("artifacts");
+        for (String id : new String[] {"sun_ring", "vervain", "white_oak_ash_dagger"}) {
+            boolean there = net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, id));
+            helper.assertTrue(on == there, "artifacts enabled=" + on + " but item " + id + " registered=" + there);
+        }
+        // the mountain ash worldgen JSONs name this block (boot matrix B2)
+        boolean log = net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "mountain_ash_log"));
+        helper.assertTrue(on == log, "artifacts enabled=" + on + " but block mountain_ash_log registered=" + log);
+        helper.succeed();
+    }
+
     private static void checkPartRites(GameTestHelper helper, RegistryAccess access, String part, Set<String> ids) {
         long count = access.registries().filter(e -> e.key().location().getPath().equals("circle_magic/rite"))
                 .mapToLong(e -> e.value().keySet().stream()

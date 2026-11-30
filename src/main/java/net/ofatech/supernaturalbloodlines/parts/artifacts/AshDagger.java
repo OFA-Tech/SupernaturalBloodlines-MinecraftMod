@@ -138,8 +138,11 @@ public final class AshDagger {
         }
         // the Cure wins over a pull: the feeder drinks it for the victim, the dagger drops either way
         Player feeder = e.getEntity();
-        InteractionHand cureHand = !TheCureItem.usable() ? null : feeder.getMainHandItem().is(ArtifactItems.THE_CURE.get()) ? InteractionHand.MAIN_HAND
+        InteractionHand cureHand = feeder.getMainHandItem().is(ArtifactItems.THE_CURE.get()) ? InteractionHand.MAIN_HAND
                 : feeder.getOffhandItem().is(ArtifactItems.THE_CURE.get()) ? InteractionHand.OFF_HAND : null;
+        if (!TheCureItem.usable()) {
+            cureHand = null; // without Enchanted the Cure does nothing, so it is not used up
+        }
         if (cureHand != null) {
             TheCureItem.cure(victim);
             feeder.setItemInHand(cureHand, ItemUtils.createFilledResult(feeder.getItemInHand(cureHand), feeder, new ItemStack(Items.GLASS_BOTTLE)));

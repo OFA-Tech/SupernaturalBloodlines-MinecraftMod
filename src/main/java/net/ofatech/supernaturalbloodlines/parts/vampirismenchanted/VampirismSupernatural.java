@@ -11,8 +11,8 @@ import net.ofatech.supernaturalbloodlines.core.Supernatural;
 
 /**
  * What the Vampirism factions tell {@link Supernatural}: vampires and werewolves, players and mobs, are supernatural and
- * prey. Hunters are not. Registered by this part (artifacts, species and hunters all rely on it, and any of them can be
- * off). Factions are matched by id, so no Werewolves class is linked.
+ * prey. Hunters are not. Registered once by this part and by the artifacts part, which needs only Vampirism (artifacts,
+ * species and hunters all rely on it, and any of them can be off). Factions are matched by id, so no Werewolves class is linked.
  */
 public final class VampirismSupernatural {
     private static final ResourceLocation VAMPIRE = ResourceLocation.parse("vampirism:vampire");
