@@ -51,8 +51,15 @@ class DataConditionsTest {
      */
     private static final Map<String, String> PACK_MODS = Map.of("resourcepacks/vampirism_blood/", "vampirism",
             "data/supernaturalbloodlines/wheel/tensura_kinds.json", "tensura");
-    /** Our own loaders ({@code LadderTable}, {@code SkillTable}) drop a rung, task or skill whose {@code mod}/{@code mods}/{@code part}/{@code parts} is missing, or a {@code tensura} skill without Tensura. */
+    /** Our own loaders ({@code LadderTable}, {@code SkillTable}) drop a rung, task or skill whose {@code mod}/{@code mods}/{@code part}/{@code parts} is missing, or a {@code tensura} skill without Tensura; see {@link #loaderGuard}. */
     private static final String LOADER_FOLDER = "data/supernaturalbloodlines/supernatural/";
+    /**
+     * Files whose other-mod ids are harmless data, with the reason. {@code overlaps.json}: {@code OverlapTable.parse} only splits each key into a {@code PowerRef} (no registry or mod
+     * lookup); {@code Dedup}, {@code WheelGate} and {@code WheelCatalogue} match a group only against powers actually on the player's wheel, and skip a group with fewer than two
+     * sides present, so a member of a missing mod never matches anything.
+     */
+    private static final Map<String, String> PASS_FILES = Map.of("data/supernaturalbloodlines/wheel/overlaps.json",
+            "power keys compared only against the powers on the wheel; an absent mod's key never matches");
     /** Folders (the segment after {@code data/<ns>/}) only one mod reads, whatever the namespace. */
     private static final Map<String, String> FOLDER_MODS = Map.of("enchanted", "enchanted", "curios", "curios", "accessories", "accessories",
             "enhancedcelestials2core", "enhancedcelestials2core");
@@ -170,60 +177,88 @@ class DataConditionsTest {
         }
     }
 
-    static boolean isId(String s) {
-        return ID.matcher(s).matches();
+    /**
+     * The id a string holds, {@code <ns>:<path>}, or empty for a plain string. A leading {@code #} (a tag reference) and a leading {@code <source>/} (the composite
+     * power key of {@code wheel/overlaps.json}, {@code vampirism/vampirism:bat}) are stripped first.
+     */
+    static Optional<String> idOf(String s) {
+        String id = s.startsWith("#") ? s.substring(1) : s;
+        int colon = id.indexOf(':');
+        int slash = id.lastIndexOf('/', Math.max(colon, 0));
+        if (colon > 0 && slash >= 0 && slash < colon) {
+            id = id.substring(slash + 1);
+        }
+        return ID.matcher(id).matches() ? Optional.of(id) : Optional.empty();
     }
 
     /** The mod an id string names, or empty for ours, vanilla, {@code c}, {@code neoforge}, non-ids and namespaces no table knows. */
     static Optional<String> foreignMod(String s) {
-        if (!isId(s)) {
-            return Optional.empty();
-        }
-        return GatingScan.modOfNamespace(s.substring(0, s.indexOf(':')));
+        return idOf(s).flatMap(id -> GatingScan.modOfNamespace(id.substring(0, id.indexOf(':'))));
     }
 
-    /** {@code mod -> first id seen} of every id in {@code e} that names a mod this subtree is not guaranteed. */
-    static void collectUnguarded(JsonElement e, Set<String> ok, boolean loaderKeys, Map<String, String> out) {
+    /** {@code mod -> first id seen} of every id in {@code e} that names a mod this subtree is not guaranteed. {@code file} and {@code path} place {@code e} for {@link #loaderGuard}. */
+    static void collectUnguarded(JsonElement e, Set<String> ok, String file, List<String> path, Map<String, String> out) {
         if (e.isJsonArray()) {
-            e.getAsJsonArray().forEach(v -> collectUnguarded(v, ok, loaderKeys, out));
+            List<String> inner = append(path, "[]");
+            e.getAsJsonArray().forEach(v -> collectUnguarded(v, ok, file, inner, out));
         } else if (e.isJsonObject()) {
             JsonObject o = e.getAsJsonObject();
-            Set<String> here = union(ok, guaranteed(o.get("neoforge:conditions")));
-            if (loaderKeys) {
-                here = union(here, loaderGuard(o));
-            }
+            Set<String> here = union(union(ok, guaranteed(o.get("neoforge:conditions"))), loaderGuard(file, path, o));
             for (Map.Entry<String, JsonElement> m : o.entrySet()) {
                 if (m.getKey().equals("neoforge:conditions")) {
                     continue;
                 }
                 Set<String> forKey = m.getValue().isJsonObject() ? union(here, guaranteed(m.getValue().getAsJsonObject().get("neoforge:conditions"))) : here;
                 note(m.getKey(), forKey, out);
-                collectUnguarded(m.getValue(), here, loaderKeys, out);
+                collectUnguarded(m.getValue(), here, file, append(path, m.getKey()), out);
             }
         } else if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isString()) {
             note(e.getAsString(), ok, out);
         }
     }
 
-    /** What our own ladder and skill loaders guarantee for an object: its {@code mod}, {@code mods}, the mods of its {@code part}/{@code parts}, and Tensura for a {@code tensura} skill. */
-    static Set<String> loaderGuard(JsonObject o) {
+    private static List<String> append(List<String> path, String step) {
+        List<String> out = new ArrayList<>(path);
+        out.add(step);
+        return out;
+    }
+
+    /**
+     * What our own loaders guarantee for the object at {@code path} of {@code file}, only in the shapes they read: a ladder rung's {@code mods}/{@code parts}
+     * ({@code LadderTable} :141, :179-180), a leaf task's {@code mod}/{@code part} (a rung task or an {@code any_of} member, :150, :254-255; a quest task,
+     * {@code SkillTable} :181), and a skill file's {@code kinds} holding {@code tensura} ({@code SkillSpec.mod()}, {@code SkillTable} :135). Not a rung's {@code mod}/{@code part},
+     * not an {@code any_of} group's own, not a tree file, not a skill file's {@code mod}/{@code part}.
+     */
+    static Set<String> loaderGuard(String file, List<String> path, JsonObject o) {
         Set<String> mods = new LinkedHashSet<>();
-        if (o.has("mod") && o.get("mod").isJsonPrimitive()) {
-            mods.add(o.get("mod").getAsString());
-        }
-        if (o.has("mods") && o.get("mods").isJsonArray()) {
-            o.getAsJsonArray("mods").forEach(m -> mods.add(m.getAsString()));
-        }
-        if (o.has("part") && o.get("part").isJsonPrimitive()) {
-            part(o.get("part").getAsString()).ifPresent(p -> mods.addAll(p.requiredMods()));
-        }
-        if (o.has("parts") && o.get("parts").isJsonArray()) {
-            o.getAsJsonArray("parts").forEach(n -> part(n.getAsString()).ifPresent(p -> mods.addAll(p.requiredMods())));
-        }
-        if (o.has("kinds") && o.get("kinds").isJsonArray() && o.getAsJsonArray("kinds").contains(new com.google.gson.JsonPrimitive("tensura"))) {
+        String p = String.join("/", path);
+        if (file.startsWith(LOADER_FOLDER + "ladder/") && p.equals("rungs/[]")) {
+            addAll(mods, o.get("mods"), false);
+            addAll(mods, o.get("parts"), true);
+        } else if (file.startsWith(LOADER_FOLDER + "ladder/") && p.matches("rungs/\\[\\]/tasks/\\[\\](/any_of/\\[\\])?") && !o.has("any_of")
+                || file.startsWith(LOADER_FOLDER + "quest/") && p.equals("tasks/[]")) {
+            addAll(mods, o.get("mod"), false);
+            addAll(mods, o.get("part"), true);
+        } else if (file.startsWith(LOADER_FOLDER + "skill/") && p.isEmpty() && o.has("kinds") && o.get("kinds").isJsonArray()
+                && o.getAsJsonArray("kinds").contains(new com.google.gson.JsonPrimitive("tensura"))) {
             mods.add("tensura");
         }
         return mods;
+    }
+
+    /** Adds the mod id (or, for {@code parts}, the {@code requiredMods} of the part) named by a string or an array of strings. */
+    private static void addAll(Set<String> mods, JsonElement names, boolean parts) {
+        if (names == null) {
+            return;
+        }
+        Stream<JsonElement> each = names.isJsonArray() ? names.getAsJsonArray().asList().stream() : Stream.of(names);
+        each.filter(n -> n.isJsonPrimitive()).map(JsonElement::getAsString).forEach(n -> {
+            if (parts) {
+                part(n).ifPresent(part -> mods.addAll(part.requiredMods()));
+            } else {
+                mods.add(n);
+            }
+        });
     }
 
     private static void note(String s, Set<String> ok, Map<String, String> out) {
@@ -251,25 +286,25 @@ class DataConditionsTest {
     }
 
     private static void unknown(String s, Set<String> out) {
-        if (isId(s)) {
-            String ns = s.substring(0, s.indexOf(':')).replaceFirst("^#", "");
+        idOf(s).ifPresent(id -> {
+            String ns = id.substring(0, id.indexOf(':'));
             if (!NO_MOD_NAMESPACES.contains(ns) && GatingScan.modOfNamespace(ns).isEmpty()) {
                 out.add(ns);
             }
-        }
+        });
     }
 
     // Rule 1: ids of another mod in a file with no matching condition.
 
-    /** {@code foreignId | <file> | <mod>} -> the first id seen. */
-    static Map<String, String> foreignIdOffenders() {
+    /** {@code foreignId | <file> | <mod>} -> the first id seen; {@code withPass} leaves out the files of {@link #PASS_FILES}. */
+    static Map<String, String> foreignIdOffenders(boolean withPass) {
         Map<String, String> out = new TreeMap<>();
         for (String file : dataFiles()) {
-            if (isTag(file)) {
+            if (isTag(file) || withPass && PASS_FILES.containsKey(file)) {
                 continue;
             }
             Map<String, String> found = new TreeMap<>();
-            collectUnguarded(json(file), folderMods(file), file.startsWith(LOADER_FOLDER), found);
+            collectUnguarded(json(file), folderMods(file), file, List.of(), found);
             found.forEach((mod, id) -> out.put("foreignId | " + file + " | " + mod, id));
         }
         return out;
@@ -290,7 +325,7 @@ class DataConditionsTest {
             for (JsonElement v : values) {
                 boolean optional = v.isJsonObject() && v.getAsJsonObject().has("required") && !v.getAsJsonObject().get("required").getAsBoolean();
                 String id = v.isJsonObject() ? v.getAsJsonObject().get("id").getAsString() : v.getAsString();
-                foreignMod(id.replaceFirst("^#", "")).filter(mod -> !ok.contains(mod) && !optional).ifPresent(mod -> out.putIfAbsent("tagEntry | " + file + " | " + mod, id));
+                foreignMod(id).filter(mod -> !ok.contains(mod) && !optional).ifPresent(mod -> out.putIfAbsent("tagEntry | " + file + " | " + mod, id));
             }
         }
         return out;
@@ -403,7 +438,7 @@ class DataConditionsTest {
 
     @Test
     void foreignIdsHaveAMatchingCondition() {
-        String fresh = fresh(foreignIdOffenders(), "foreignId");
+        String fresh = fresh(foreignIdOffenders(true), "foreignId");
         assertTrue(fresh.isEmpty(), "a data file names another mod's ids with no neoforge:mod_loaded, no part_enabled for a part that needs the mod, and not in a folder only that mod"
                 + " reads (add the condition, or the file's path/folder to this test's tables if only that mod reads it):\n" + fresh);
     }
@@ -424,7 +459,7 @@ class DataConditionsTest {
     @Test
     void knownListHasNoFixedEntries() {
         Set<String> now = new TreeSet<>();
-        now.addAll(foreignIdOffenders().keySet());
+        now.addAll(foreignIdOffenders(true).keySet());
         now.addAll(tagOffenders().keySet());
         now.addAll(riteOffenders().keySet());
         List<String> fixed = knownList().stream().filter(k -> !now.contains(k)).toList();
@@ -503,16 +538,67 @@ class DataConditionsTest {
                  "enchanted:key":{"neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"enchanted"}],"v":"enchanted:z"},
                  "inner":{"neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"tensura"}],"w":"tensura:q"},
                  "plain":"not an id: x"}
-                """), Set.of(), false, found);
+                """), Set.of(), "data/x.json", List.of(), found);
         assertEquals(Map.of("tensura", "tensura:y"), found);
+    }
 
-        Map<String, String> own = new TreeMap<>();
-        collectUnguarded(JsonParser.parseString("""
-                {"rungs":[{"id":"a","mods":["tensura"],"tasks":[{"faction":"vampirism:hunter"},{"mod":"vampirism","faction":"vampirism:vampire"}]},
-                          {"id":"b","parts":["species"],"tasks":[{"x":"enchanted:y"}]},
-                          {"kinds":["tensura"],"tensura_skill":"tensura:z"},{"kinds":["rule"],"w":"werewolves:q"}]}
-                """), Set.of(), true, own);
-        assertEquals(Map.of("vampirism", "vampirism:hunter", "werewolves", "werewolves:q"), own);
+    private static Map<String, String> scanLoaderFile(String file, String json) {
+        Map<String, String> found = new TreeMap<>();
+        collectUnguarded(JsonParser.parseString(json), Set.of(), LOADER_FOLDER + file, List.of(), found);
+        return found;
+    }
+
+    @Test
+    void loaderKeysExcuseOnlyWhereTheLoadersReadThem() {
+        // honoured: rung mods/parts, leaf task mod/part, any_of member mod, quest task part, tensura skill kind
+        assertEquals(Map.of(), scanLoaderFile("ladder/x.json", """
+                {"rungs":[{"id":"a","mods":["vampirism"],"tasks":[{"faction":"vampirism:hunter"}]},
+                          {"id":"b","parts":["species"],"tasks":[{"x":"enchanted:y","mod":"enchanted"},
+                                                                 {"id":"g","any_of":[{"mod":"werewolves","w":"werewolves:q"}]}]}]}"""));
+        assertEquals(Map.of(), scanLoaderFile("quest/x.json", """
+                {"tasks":[{"part":"species","x":"enchanted:y"}]}"""));
+        assertEquals(Map.of(), scanLoaderFile("skill/x.json", """
+                {"kinds":["tensura"],"tensura_skill":"tensura:z"}"""));
+        // misplaced: a rung's own mod/part, a group's mod, a mod key on a sibling task or deeper, a skill file's mod/part, a tree file, a non-tensura kind, kinds off the root
+        assertEquals(Map.of("vampirism", "vampirism:a"), scanLoaderFile("ladder/x.json", """
+                {"rungs":[{"id":"a","mod":"vampirism","part":"species","tasks":[{"faction":"vampirism:a"}]}]}"""));
+        assertEquals(Map.of("vampirism", "vampirism:a"), scanLoaderFile("ladder/x.json", """
+                {"rungs":[{"id":"a","tasks":[{"id":"g","mod":"vampirism","any_of":[{"faction":"vampirism:a"}]}]}]}"""));
+        assertEquals(Map.of("vampirism", "vampirism:b"), scanLoaderFile("ladder/x.json", """
+                {"rungs":[{"id":"a","tasks":[{"mod":"vampirism","faction":"vampirism:a"},{"faction":"vampirism:b"}]}]}"""));
+        assertEquals(Map.of("tensura", "tensura:z"), scanLoaderFile("skill/x.json", """
+                {"mod":"tensura","part":"supernaturalTensura","kinds":["rule"],"tensura_skill":"tensura:z"}"""));
+        assertEquals(Map.of("tensura", "tensura:z"), scanLoaderFile("skill/x.json", """
+                {"other":{"kinds":["tensura"]},"tensura_skill":"tensura:z"}"""));
+        assertEquals(Map.of("vampirism", "vampirism:a"), scanLoaderFile("tree/x.json", """
+                {"skills":[{"mod":"vampirism","skill":"vampirism:a"}]}"""));
+        assertEquals(Map.of("vampirism", "vampirism:a"), scanLoaderFile("quest/x.json", """
+                {"mod":"vampirism","tasks":[{"x":"vampirism:a"}]}"""));
+    }
+
+    @Test
+    void idsAreFoundThroughHashAndSourcePrefix() {
+        assertEquals(Optional.of("vampirism:bat"), idOf("vampirism/vampirism:bat"));
+        assertEquals(Optional.of("ascension:angel_wings"), idOf("tensura/ascension:angel_wings"));
+        assertEquals(Optional.of("greatsage:assess"), idOf("great_sage/greatsage:assess"));
+        assertEquals(Optional.of("foreign:tag"), idOf("#foreign:tag"));
+        assertEquals(Optional.of("minecraft:a/b"), idOf("minecraft:a/b"), "a slash in the path is not a source prefix");
+        assertEquals(Optional.empty(), idOf("not an id: x"));
+        assertEquals(Optional.of("werewolves"), foreignMod("werewolves/werewolves:rage"));
+        assertEquals(Optional.of("tensura"), foreignMod("#tensura:some_tag"));
+        assertEquals(Optional.empty(), foreignMod("bloodline/supernaturalbloodlines:bite"));
+        Map<String, String> found = new TreeMap<>();
+        collectUnguarded(JsonParser.parseString("{\"members\":[\"vampirism/vampirism:bat\",\"tensura/tensura:race_ability\"],\"t\":\"#werewolves:x\"}"), Set.of(), "data/x.json", List.of(), found);
+        assertEquals(Map.of("vampirism", "vampirism/vampirism:bat", "tensura", "tensura/tensura:race_ability", "werewolves", "#werewolves:x"), found);
+    }
+
+    @Test
+    void passTableFilesStillNeedThePass() {
+        Map<String, String> all = foreignIdOffenders(false);
+        for (String file : PASS_FILES.keySet()) {
+            assertTrue(dataFiles().contains(file), file + ": no such data file");
+            assertTrue(all.keySet().stream().anyMatch(k -> k.contains(" | " + file + " | ")), file + " names no other mod's id any more: drop it from PASS_FILES");
+        }
     }
 
     @Test
