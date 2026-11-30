@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.ofatech.supernaturalbloodlines.SourceTree;
 import net.ofatech.supernaturalbloodlines.core.Part;
@@ -69,26 +72,84 @@ class ModRefsSourceTest {
     }
 
     /**
-     * Why an allow line's guard does not hold, or null when it does: {@code caller#member} must exist (a method, constructor or {@code boolean} field), and
-     * either the caller sits where {@code mod} is sure (its part needs it, or its mixin is applied only with it) or a body of that member checks {@code mod}
-     * ({@link GatingScan#gates}). The one rule both {@link #allowed} and {@link #allowListEntriesStillExist} use.
+     * Why the allow line {@code file | mod | caller#member} does not hold, or null when it does. The one rule both {@link #allowed} and
+     * {@link #allowListEntriesStillExist} use. {@code caller#member} must exist: a method, a constructor, or a top-level {@code static boolean} flag
+     * ({@link GatingScan#flagInitializers}).
+     * <ul>
+     * <li>{@code caller} is {@code file} itself: a body of the member checks {@code mod} ({@link GatingScan#gates}, or a call to a gate helper).</li>
+     * <li>Otherwise the member's body (for a flag: the caller file) must name {@code file}'s class, and one of: a body checks {@code isLoaded("<mod>")} or
+     * calls a gate helper ({@link #callsAGate}); a non-negated check of a part that needs {@code mod} comes before that name; the caller sits where
+     * {@code mod} is sure (its part needs it, its mixin is applied only with it); or the caller is itself an allowed file for {@code mod} (its own line holds).</li>
+     * </ul>
+     * shortcut: a guard is read in the member, not proved to sit before the call; the reasons say which branch.
      */
-    static String guardProblem(String caller, String member, String mod) {
+    static String guardProblem(String file, String caller, String member, String mod, List<Allow> allow, Set<String> seen) {
         if (!GatingScan.exists(caller)) {
             return caller + ": no such caller file";
         }
         List<String> bodies = GatingScan.memberBodies(caller, member);
         if (bodies.isEmpty()) {
-            return caller + "#" + member + ": no such method or boolean field";
+            return caller + "#" + member + ": no such method or top-level static boolean flag";
         }
-        if (!ownMods(caller).contains(mod) && bodies.stream().noneMatch(b -> GatingScan.gates(b, mod))) {
-            return caller + "#" + member + ": does not check isLoaded(\"" + mod + "\") (nor a part that needs it), and " + caller + " is not in such a part";
+        if (caller.equals(file)) {
+            return bodies.stream().anyMatch(b -> GatingScan.gates(b, mod) || callsAGate(caller, b, mod)) ? null
+                    : caller + "#" + member + ": does not check isLoaded(\"" + mod + "\") (nor a part that needs it, nor a gate helper)";
         }
-        return null;
+        String name = file.substring(file.lastIndexOf('/') + 1, file.length() - ".java".length());
+        boolean flag = GatingScan.methodBodies(caller, member).isEmpty();
+        boolean sure = ownMods(caller).contains(mod) || allowedCaller(caller, mod, allow, seen);
+        boolean named = false;
+        for (String b : bodies) {
+            int at = flag ? (GatingScan.mentionAt(GatingScan.mask(SourceTree.read(GatingScan.ROOT + caller), true), name) < 0 ? -1 : b.length()) : GatingScan.mentionAt(b, name);
+            if (at < 0) {
+                continue;
+            }
+            named = true;
+            if (sure || GatingScan.guards(b, mod) || callsAGate(caller, b, mod) || GatingScan.partCheckBefore(b, mod, at)) {
+                return null;
+            }
+        }
+        return named ? caller + "#" + member + ": names " + name + " but does not check isLoaded(\"" + mod + "\") (nor a part that needs it before the name, nor a gate helper),"
+                + " and " + caller + " is neither in such a part nor allowed for " + mod
+                : caller + "#" + member + ": does not name " + name + (flag ? " anywhere in " + caller : "") + ", so it is no way into it";
+    }
+
+    static String guardProblem(String file, String caller, String member, String mod) {
+        return guardProblem(file, caller, member, mod, allowList(), new HashSet<>());
+    }
+
+    /** Whether {@code caller} is itself an allowed file for {@code mod} (a Werewolves line counts for Vampirism), its own line holding; cycles do not count. */
+    private static boolean allowedCaller(String caller, String mod, List<Allow> allow, Set<String> seen) {
+        for (Allow a : allow) {
+            if (a.file().equals(caller) && (a.mod().equals(mod) || mod.equals("vampirism") && a.mod().equals("werewolves"))) {
+                Set<String> path = new HashSet<>(seen);
+                if (path.add(a.file() + " | " + a.mod()) && guardProblem(a.file(), a.caller(), a.method(), a.mod(), allow, path) == null) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether {@code body} calls a gate helper for {@code mod}: a no-argument method of {@code caller} itself ({@code loaded()}) or of a class in the same folder
+     * ({@code VampirismGate.loaded()}) whose whole body is {@code return <expression with isLoaded("<mod>")>;} with no negation.
+     */
+    static boolean callsAGate(String caller, String body, String mod) {
+        String dir = caller.substring(0, caller.lastIndexOf('/') + 1);
+        Matcher m = Pattern.compile("(?<![\\w$.])(?:(\\w+)\\.)?(\\w+)\\(\\s*\\)").matcher(body);
+        while (m.find()) {
+            String file = m.group(1) == null ? caller : dir + m.group(1) + ".java";
+            if (GatingScan.exists(file) && GatingScan.methodBodies(file, m.group(2)).stream()
+                    .anyMatch(b -> b.matches("(?s)\\{\\s*return\\s[^;!]*;\\s*}") && GatingScan.guards(b, mod))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean allowed(String file, String mod, List<Allow> allow) {
-        return allow.stream().anyMatch(a -> a.file().equals(file) && a.mod().equals(mod) && guardProblem(a.caller(), a.method(), mod) == null);
+        return allow.stream().anyMatch(a -> a.file().equals(file) && a.mod().equals(mod) && guardProblem(file, a.caller(), a.method(), mod, allow, new HashSet<>()) == null);
     }
 
     /** {@code <file> | <mod>} -> the lines, for every ungated reference in the code and every mixin whose target mod its plugin does not check. */
@@ -137,13 +198,14 @@ class ModRefsSourceTest {
     @Test
     void allowListEntriesStillExist() {
         List<String> bad = new ArrayList<>();
-        for (Allow a : allowList()) {
+        List<Allow> allow = allowList();
+        for (Allow a : allow) {
             if (!GatingScan.exists(a.file())) {
                 bad.add(a.file() + ": no such file");
             } else if (GatingScan.refs(a.file()).stream().noneMatch(r -> r.mod().equals(a.mod())) || ownMods(a.file()).contains(a.mod())) {
                 bad.add(a.file() + " | " + a.mod() + ": not needed (no reference, or the file's part already needs the mod)");
             }
-            String problem = guardProblem(a.caller(), a.method(), a.mod());
+            String problem = guardProblem(a.file(), a.caller(), a.method(), a.mod(), allow, new HashSet<>());
             if (problem != null) {
                 bad.add(problem);
             }
@@ -212,15 +274,45 @@ class ModRefsSourceTest {
         assertTrue(GatingScan.gates("{ if (EnabledParts.snapshot().contains(Part.VAMPIRISM_TENSURA)) x(); }", "tensura"));
         assertTrue(!GatingScan.gates("{ if (EnabledParts.isEnabled(\"hud\")) x(); }", "vampirism"), "the hud part needs no mod");
         assertTrue(!GatingScan.gates("{ if (EnabledParts.isEnabled(\"species\")) x(); }", "werewolves"));
+        assertTrue(!GatingScan.gates("{ if (!EnabledParts.isEnabled(\"species\")) return; x(); }", "enchanted"), "a negated part check never counts");
+        assertTrue(!GatingScan.gates("{ if (!EnabledParts.snapshot().contains(Part.SPECIES)) return; x(); }", "enchanted"));
+        assertTrue(!GatingScan.partCheckBefore("{ Foo.x(); if (EnabledParts.isEnabled(\"species\")) y(); }", "enchanted", "{ ".length()), "a part check after the name");
+    }
+
+    @Test
+    void flagsAreTopLevelStaticFieldsWithAPlainInitializer() {
+        String src = "class A {\n static final boolean F = ModList.get().isLoaded(\"vampirism\");\n static final boolean N = !ModList.get().isLoaded(\"vampirism\");\n"
+                + " final boolean I = ModList.get().isLoaded(\"vampirism\");\n void m() { boolean L = ModList.get().isLoaded(\"vampirism\"); }\n"
+                + " static class B { static final boolean G = ModList.get().isLoaded(\"vampirism\"); }\n}";
+        assertEquals(1, GatingScan.flagInitializers(src, "F").size());
+        assertEquals(0, GatingScan.flagInitializers(src, "N").size(), "a negated initializer");
+        assertEquals(0, GatingScan.flagInitializers(src, "I").size(), "not static");
+        assertEquals(0, GatingScan.flagInitializers(src, "L").size(), "a local variable");
+        assertEquals(0, GatingScan.flagInitializers(src, "G").size(), "a nested class's field");
     }
 
     @Test
     void theGuardRuleReadsFlagsPartsAndMixins() {
-        assertEquals(null, guardProblem("parts/hud/client/ClientLoadout.java", "VAMPIRISM", "vampirism"), "a boolean flag field is a guard");
-        assertEquals(null, guardProblem("mixin/hud/VampireRaceFeedMixin.java", "supernaturalbloodlines$needsFood", "vampirism"), "a mixin applied only with the mod");
-        assertEquals(null, guardProblem("parts/speciestensura/RankSkills.java", "register", "tensura"), "a caller in a part that needs the mod");
-        assertTrue(guardProblem("parts/hud/client/ClientLoadout.java", "VAMPIRISM", "tensura") != null, "a flag for another mod");
-        assertTrue(guardProblem("parts/hud/HudPart.java", "nope", "vampirism") != null, "a missing member");
+        String actions = "parts/hud/client/vampirism/ClientActions.java";
+        assertEquals(null, guardProblem(actions, "parts/hud/client/ClientLoadout.java", "VAMPIRISM", "vampirism"), "a flag field of a file that names the class");
+        assertEquals(null, guardProblem("parts/hud/tensura/FeedContext.java", "mixin/hud/VampireRaceFeedMixin.java", "supernaturalbloodlines$needsFood", "vampirism"),
+                "a mixin applied only with the mod");
+        assertEquals(null, guardProblem("shared/tensura/SkillOwners.java", "parts/speciestensura/RankSkills.java", "register", "tensura"), "a caller in a part that needs the mod");
+        assertEquals(null, guardProblem("parts/hud/wheel/TensuraUse.java", "parts/hud/wheel/TensuraGate.java", "press", "tensura"), "a call of the file's own gate helper");
+        assertEquals(null, guardProblem("parts/hud/wheel/TensuraModes.java", "parts/hud/wheel/TensuraProvider.java", "entry", "tensura"),
+                "a caller that is itself allowed for the mod");
+        assertTrue(guardProblem(actions, "parts/hud/client/ClientLoadout.java", "VAMPIRISM", "tensura") != null, "a flag for another mod");
+        assertTrue(guardProblem(actions, "parts/hud/HudPart.java", "nope", "vampirism") != null, "a missing member");
+        // local variables are no flags (the review's counter-examples)
+        assertTrue(guardProblem("parts/hud/client/vampirism/VampireBlood.java", "parts/hud/client/LiveHud.java", "vampirism", "vampirism") != null, "a local of LiveHud.tick");
+        assertTrue(guardProblem("parts/artifacts/werewolves/WolfsbaneRules.java", "parts/artifacts/ArtifactsPart.java", "werewolves", "werewolves") != null, "a local of init");
+        assertTrue(guardProblem("parts/hud/bite/WerewolfBite.java", "parts/hud/bite/BiteService.java", "wolfForm", "werewolves") != null, "a local of context");
+        // the guarding member must name the file it lets in
+        assertTrue(guardProblem("parts/hud/Foo.java", "parts/speciestensura/RankSkills.java", "register", "tensura") != null, "a part caller that never names the file");
+        assertTrue(guardProblem("parts/hud/Foo.java", "parts/hud/HudPart.java", "init", "enchanted") != null, "HudPart.init's species checks let no unnamed file in");
+        assertTrue(guardProblem("parts/hud/Foo.java", "parts/hud/HudPart.java", "init", "vampirism") != null, "an isLoaded check lets no unnamed file in");
+        assertTrue(guardProblem("parts/hud/client/tensura/TensuraSlots.java", "parts/hud/client/HudModeState.java", "TENSURA", "tensura") != null,
+                "a flag of a file that never names the class");
     }
 
     @Test

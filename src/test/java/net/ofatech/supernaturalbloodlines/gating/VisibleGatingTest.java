@@ -261,8 +261,8 @@ class VisibleGatingTest {
             "key.supernaturalbloodlines.hub", List.<String>of(),
             "key.supernaturalbloodlines.answer_request", List.<String>of());
 
-    /** Wheel provider class -> the mod it reads: the GameTest's table, so the two checks cannot disagree. */
-    private static final Map<String, String> PROVIDERS = net.ofatech.supernaturalbloodlines.gametest.PartOffVisibilityGameTests.PROVIDER_MODS;
+    /** Wheel provider class -> the mod it reads: the table PartOffVisibilityGameTests reads too. */
+    private static final Map<String, String> PROVIDERS = net.ofatech.supernaturalbloodlines.core.wheel.ProviderMods.BY_PROVIDER;
 
     /** Hub page -> the mod its visibility rests on (a pack page shows for a werewolf type only with Werewolves; Admin is for operators). */
     private static final Map<HubPage, String> PAGE_MODS = Map.of(HubPage.PACK, "werewolves");

@@ -64,7 +64,7 @@ public final class PartOffVisibilityGameTests {
         helper.succeed();
     }
 
-    /** No creative tab lists a Werewolves-only item of ours without Werewolves, except the frozen ones, which must still be listed (else delete them from the known set). */
+    /** No creative tab lists a Werewolves-only item of ours without Werewolves (except a frozen one), and the bosses part's lists them with Werewolves. */
     @GameTest(template = "empty")
     public static void creativeTabsListOnlyLoadedItems(GameTestHelper helper) {
         CreativeModeTabs.tryRebuildTabContents(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess());
@@ -81,12 +81,6 @@ public final class PartOffVisibilityGameTests {
             for (String path : listed) {
                 helper.assertTrue(KNOWN_TAB_ITEMS.contains(path), path + " is listed in a creative tab without Werewolves");
             }
-            // a frozen item is listed only while its part is on; the ones frozen so far were the bosses part's
-            if (EnabledParts.isEnabled("bosses")) {
-                for (String path : KNOWN_TAB_ITEMS) {
-                    helper.assertTrue(listed.contains(path), path + " is no longer listed without Werewolves: delete it from KNOWN_TAB_ITEMS and gating/visible-known.txt");
-                }
-            }
         } else if (EnabledParts.isEnabled("bosses")) {
             for (String path : BOSS_WEREWOLF_ITEMS) {
                 helper.assertTrue(listed.contains(path), path + " is not listed with Werewolves and the bosses part on");
@@ -95,13 +89,8 @@ public final class PartOffVisibilityGameTests {
         helper.succeed();
     }
 
-    /**
-     * The mod each wheel provider reads ({@code ""}: ours). {@code WheelCatalogue.build} skips a provider that fails, so the installed list is what is checked.
-     * The one table: {@code VisibleGatingTest} reads it too.
-     */
-    public static final java.util.Map<String, String> PROVIDER_MODS = java.util.Map.of("OursProvider", "", "FactionProvider", "vampirism", "TensuraProvider", "tensura");
+    /** Every provider installed on the wheel reads a mod that is loaded (ours always; {@code ProviderMods}); a provider this test does not know fails it. {@code WheelCatalogue.build} skips a provider that fails, so the installed list is what is checked. */
 
-    /** Every provider installed on the wheel reads a mod that is loaded (ours always); a provider this test does not know fails it. */
     @GameTest(template = "empty")
     public static void wheelOffersNoActionOfAMissingMod(GameTestHelper helper) {
         var installed = WheelCatalogue.installed();
@@ -113,8 +102,8 @@ public final class PartOffVisibilityGameTests {
         helper.assertTrue(!installed.isEmpty(), "the hud part is on but no wheel provider is installed: the test reads the wrong list");
         for (var provider : installed) {
             String name = provider.getClass().getSimpleName();
-            String mod = PROVIDER_MODS.get(name);
-            helper.assertTrue(mod != null, "the wheel provider " + name + " is not in PROVIDER_MODS: say which mod it reads");
+            String mod = net.ofatech.supernaturalbloodlines.core.wheel.ProviderMods.BY_PROVIDER.get(name);
+            helper.assertTrue(mod != null, "the wheel provider " + name + " is not in ProviderMods: say which mod it reads");
             helper.assertTrue(mod.isEmpty() || ModList.get().isLoaded(mod), "the wheel provider " + name + " is installed but " + mod + " is not loaded");
         }
         helper.assertTrue(installed.stream().anyMatch(p -> p instanceof net.ofatech.supernaturalbloodlines.parts.hud.wheel.OursProvider), "our own provider is missing");

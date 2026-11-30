@@ -16,6 +16,8 @@ import net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.ActionSlots
  * through its own adapter class, only when its mod is installed and its mode is the current one.
  */
 public final class HudSlots {
+    /** Supernatural mode is offered only with Vampirism (HudModeState); checked again here because ActionSlots links Vampirism. */
+    private static final boolean VAMPIRISM = net.neoforged.fml.ModList.get().isLoaded("vampirism");
     private static final SlotView[] VIEWS = new SlotView[Loadout.SLOTS];
 
     static {
@@ -47,8 +49,10 @@ public final class HudSlots {
             otherAt = now;
             if (other == SlotMode.TENSURA) {
                 TensuraSlots.refresh(p, OTHER);
-            } else {
+            } else if (VAMPIRISM) {
                 ActionSlots.refresh(p, OTHER);
+            } else {
+                Arrays.fill(OTHER, SlotView.EMPTY);
             }
         }
         return OTHER;
@@ -65,8 +69,10 @@ public final class HudSlots {
         }
         if (mode == SlotMode.TENSURA) {
             TensuraSlots.refresh(p, VIEWS);
-        } else {
+        } else if (VAMPIRISM) {
             ActionSlots.refresh(p, VIEWS);
+        } else {
+            Arrays.fill(VIEWS, SlotView.EMPTY);
         }
     }
 }

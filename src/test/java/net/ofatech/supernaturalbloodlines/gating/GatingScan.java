@@ -209,16 +209,43 @@ public final class GatingScan {
         return bodies;
     }
 
-    /** {@link #methodBodies}, plus the initializer of a {@code boolean} field named {@code member} (a flag such as {@code VAMPIRISM = ModList.get().isLoaded(..)}). */
+    /** {@link #methodBodies}, plus {@link #flagInitializers} of the file. */
     public static List<String> memberBodies(String file, String member) {
         List<String> bodies = new ArrayList<>(methodBodies(file, member));
-        String source = SourceTree.read(ROOT + file);
-        String code = mask(source, false);
-        Matcher f = Pattern.compile("\\bboolean\\s+" + Pattern.quote(member) + "\\s*=([^;]*);").matcher(code);
-        while (f.find()) {
-            bodies.add(mask(source, true).substring(f.start(1), f.end(1)));
-        }
+        bodies.addAll(flagInitializers(SourceTree.read(ROOT + file), member));
         return bodies;
+    }
+
+    /**
+     * The initializer of a {@code static boolean} field named {@code member} declared in the top-level class body (a flag such as
+     * {@code VAMPIRISM = ModList.get().isLoaded(..)}): not a local variable, not a field of a nested class, and not one whose initializer negates anything.
+     */
+    static List<String> flagInitializers(String source, String member) {
+        String code = mask(source, false);
+        String text = mask(source, true);
+        List<String> out = new ArrayList<>();
+        Matcher f = Pattern.compile("\\bstatic\\s+(?:final\\s+)?boolean\\s+" + Pattern.quote(member) + "\\s*=([^;]*);").matcher(code);
+        while (f.find()) {
+            String init = text.substring(f.start(1), f.end(1));
+            if (depthAt(code, f.start()) == 1 && !init.contains("!")) {
+                out.add(init);
+            }
+        }
+        return out;
+    }
+
+    private static int depthAt(String code, int index) {
+        int depth = 0;
+        for (int i = 0; i < index; i++) {
+            depth += code.charAt(i) == '{' ? 1 : code.charAt(i) == '}' ? -1 : 0;
+        }
+        return depth;
+    }
+
+    /** Whether {@code body} names the class {@code simpleName} (a word, not part of a longer name); {@code -1} when not, else the first index. */
+    public static int mentionAt(String body, String simpleName) {
+        Matcher m = Pattern.compile("(?<![\\w$])" + Pattern.quote(simpleName) + "(?![\\w$])").matcher(body);
+        return m.find() ? m.start() : -1;
     }
 
     private static int matching(String code, int open, char in, char out) {
@@ -243,14 +270,29 @@ public final class GatingScan {
         return code.contains("isLoaded(\"" + mod + "\")") || mod.equals("vampirism") && code.contains("isLoaded(\"werewolves\")");
     }
 
-    /**
-     * {@link #guards}, or a check that a part needing {@code mod} is on ({@code EnabledParts.isEnabled("<configKey>")}, {@code ...contains(Part.<NAME>)}):
-     * {@code PartLoader} turns a part on only when all its required mods are loaded.
-     */
+    /** {@link #guards}, or {@link #partCheckBefore} anywhere in the body. */
     public static boolean gates(String body, String mod) {
-        String code = body.replaceAll("\\s+", "");
-        return guards(body, mod) || Arrays.stream(Part.values()).filter(p -> p.requiredMods().contains(mod))
-                .anyMatch(p -> code.contains("isEnabled(\"" + p.configKey() + "\")") || code.contains("contains(Part." + p.name() + ")"));
+        return guards(body, mod) || partCheckBefore(body, mod, body.length());
+    }
+
+    /**
+     * Whether {@code body} checks, before index {@code before} and not negated, that a part needing {@code mod} is on ({@code EnabledParts.isEnabled("<configKey>")},
+     * {@code ...contains(Part.<NAME>)}): {@code PartLoader} turns a part on only when all its required mods are loaded. A negated check ({@code !EnabledParts...})
+     * never counts, not even as an early return.
+     */
+    public static boolean partCheckBefore(String body, String mod, int before) {
+        for (Part p : Part.values()) {
+            if (!p.requiredMods().contains(mod)) {
+                continue;
+            }
+            Matcher m = Pattern.compile("isEnabled\\(\\s*\"" + Pattern.quote(p.configKey()) + "\"\\s*\\)|contains\\(\\s*Part\\." + p.name() + "\\s*\\)").matcher(body);
+            while (m.find() && m.start() < before) {
+                if (!body.substring(0, m.start()).replaceAll("[\\w.()\\s]*$", "").endsWith("!")) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** One mixin class of one of our {@code *.mixins.json} configs: the mods its {@code @Mixin} targets, and the mods its config plugin makes sure of. */
