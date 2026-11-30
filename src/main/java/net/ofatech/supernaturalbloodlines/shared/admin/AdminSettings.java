@@ -55,8 +55,14 @@ public final class AdminSettings {
         return apply(AdminEntries.ALL, AdminEntries.RULES, permissionLevel, id, value, writer);
     }
 
-    @SuppressWarnings("unchecked")
     public static Result apply(List<SettingEntry> keys, List<SettingEntry> rules, int permissionLevel, String id, SettingValue value, Writer writer) {
+        return apply(keys, rules, permissionLevel, id, value, writer, AdminEntries::modLoaded);
+    }
+
+    /** A key that needs a mod {@code modLoaded} does not know is refused as hidden, the same as it is left out of {@link AdminRows#of}. */
+    @SuppressWarnings("unchecked")
+    public static Result apply(List<SettingEntry> keys, List<SettingEntry> rules, int permissionLevel, String id, SettingValue value, Writer writer,
+                               java.util.function.Predicate<String> modLoaded) {
         if (!AdminAccess.allowed(permissionLevel)) {
             return Result.of(Status.NOT_OP);
         }
@@ -68,7 +74,7 @@ public final class AdminSettings {
         if (AdminSpecs.isClient(entry.file())) {
             return Result.of(Status.UNKNOWN); // a CLIENT file is the player's own, never an operator's to write
         }
-        if (entry.isHidden()) {
+        if (entry.isHidden() || !entry.isAvailable(modLoaded)) {
             return Result.of(Status.HIDDEN);
         }
         if (entry.kind().isRule()) {

@@ -147,7 +147,7 @@ public final class AdminPage implements HubPageView {
         y = PageKit.title(f, Component.translatable(KEY + "title"), r.x(), y, r.w(), t.accent());
         t.drawRule(f.g, r.x(), y + 2, r.w());
         y += 6;
-        y = chips(f, r, y);
+        y = chips(f, r, y, snap);
         y = searchBox(f, r, y + 3);
         if (snap == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "loading"), r.x(), y + 4, r.w(), t.muted());
@@ -167,8 +167,10 @@ public final class AdminPage implements HubPageView {
         f.end(sy);
     }
 
-    private int chips(HubScreen.Frame f, Rect r, int y) {
-        List<String> ids = new ArrayList<>(AdminEntries.SECTIONS);
+    /** A section is offered when the server sent a row of it: the rows of a part that is off, or of a mod that is missing, never arrive. Until the snapshot comes, all of them. */
+    private int chips(HubScreen.Frame f, Rect r, int y, @Nullable AdminSnapshotPayload snap) {
+        List<String> ids = new ArrayList<>(AdminEntries.SECTIONS.stream().filter(s -> snap == null
+                || snap.rows().stream().anyMatch(row -> AdminEntries.find(row.id()).map(e -> e.section().equals(s)).orElse(false))).toList());
         ids.add(DEBUG);
         ids.add(PARTS);
         if (!AdminEntries.RULES.isEmpty()) {

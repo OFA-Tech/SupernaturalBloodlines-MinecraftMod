@@ -35,12 +35,13 @@ import net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions;
 public final class SettingsPage implements HubPageView {
     static final String KEY = PageKit.HUB + "settings.";
 
-    /** Whether a key belongs on this player's page: the Tensura ones need Tensura (and the blood spot Vampirism too). */
+    /** Whether a key belongs on this player's page: the Tensura ones need Tensura (and the blood spot Vampirism too), the Infinity one needs Infinity. */
     static boolean applies(SettingEntry e) {
         return switch (e.dottedPath()) {
             case "hide_tensura_skill_hud" -> ModList.get().isLoaded("tensura");
             case "sprint_leap" -> ModList.get().isLoaded("werewolves") && ModList.get().isLoaded("vampirism");
             case "blood_in_food_spot" -> ModList.get().isLoaded("tensura") && ModList.get().isLoaded("vampirism");
+            case "infinity_compat_enabled" -> ModList.get().isLoaded("infinity");
             default -> true;
         };
     }

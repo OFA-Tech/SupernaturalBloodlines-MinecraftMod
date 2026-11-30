@@ -18,11 +18,16 @@ public final class AdminRows {
 
     private AdminRows() {}
 
-    /** The rows of the entries that are shown and whose config is loaded (a part that is off has none). */
+    /** The rows of the entries that are shown and whose config is loaded (a part that is off has none), for the mods that are installed. */
     public static List<Row> of(List<SettingEntry> entries) {
+        return of(entries, AdminEntries::modLoaded);
+    }
+
+    /** Also drops the entries that need a mod {@code modLoaded} does not know. */
+    public static List<Row> of(List<SettingEntry> entries, java.util.function.Predicate<String> modLoaded) {
         List<Row> out = new ArrayList<>();
         for (SettingEntry entry : entries) {
-            if (entry.isHidden() || entry.kind().isRule()) {
+            if (entry.isHidden() || entry.kind().isRule() || !entry.isAvailable(modLoaded)) {
                 continue;
             }
             AdminSpecs.value(entry).ifPresent(v -> out.add(row(entry, v)));

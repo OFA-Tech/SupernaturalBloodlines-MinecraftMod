@@ -39,6 +39,25 @@ public final class AdminEntries {
 
     public static final String RESERVED = "reserved: the key does nothing";
 
+    private static final String WEREWOLVES = "werewolves";
+    private static final String VAMPIRISM = "vampirism";
+    private static final String TENSURA = "tensura";
+    private static final String ENCHANTED = "enchanted";
+    private static final String OPAC = "openpartiesandclaims";
+
+    /**
+     * Species keys that only Werewolves-gated code reads (the pack, NPC pack, spark, Alpha Trial and gene-awakening classes SpeciesPart registers behind
+     * {@code isLoaded("werewolves")}, or rank and pack-bonus code that acts only on a werewolf). Keys that other code also reads stay out: absent_leader_days
+     * (clan charters), the doppelganger and locator keys, full_moon_sleep (everyone mode), venom_sick_after_ticks (the command can give the venom) and the hybrid ones.
+     */
+    private static final java.util.Set<String> WEREWOLF_ONLY = java.util.Set.of("npc_packs_enabled", "npc_pack_chance", "npc_lone_wolf_chance", "npc_pack_alpha_chance",
+            "npc_pack_min_size", "npc_pack_max_size", "npc_max_packs_per_night", "npc_pack_dawn_despawn", "feral_attack_factor", "feral_speed_factor", "npc_alpha_spark_enabled",
+            "weak_spark_grow_days", "weak_spark_max_held", "weak_spark_cooldown_days", "moonblood_surge_enabled", "wolf_spirits_enabled", "hybrid_pack_moon_control",
+            "alpha_trial_enabled", "alpha_trial_min_level", "alpha_trial_hp_factor", "npc_recruit_enabled", "max_npc_members_per_player", "max_npc_members_per_pack",
+            "npc_hunt_trips", "npc_hunt_period_minutes", "npc_chest_sort", "npc_weight_brother", "npc_weight_tensura", "npc_bonus_share", "only_alphas_turn",
+            "max_stacked_sparks", "duel_reconnect_seconds", "left_pack_grace_minutes", "alpha_bite_death_chance", "lunar_eclipse_chance", "delayed_awakening_nights",
+            "latent_gene_chance");
+
     public static final List<SettingEntry> ALL;
     public static final List<SettingEntry> RULES = List.of();
 
@@ -47,38 +66,43 @@ public final class AdminEntries {
         for (Part p : Part.values()) {
             all.add(SettingEntry.of(CORE_FILE, "core", "parts." + p.configKey(), BOOL).needsRestart());
         }
-        all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.full_form_level", INT));
-        all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.moon_bound_werewolves", BOOL));
+        all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.full_form_level", INT).needs(WEREWOLVES));
+        all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.moon_bound_werewolves", BOOL).needs(WEREWOLVES));
 
         String vt = "vampirismTensura";
         all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "cure_race", TEXT));
         all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "race_level_floor", LIST));
-        all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "werewolf_skill_grants", LIST));
-        all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "werewolf_beastfolk_enabled", BOOL));
+        all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "werewolf_skill_grants", LIST).needs(WEREWOLVES));
+        all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "werewolf_beastfolk_enabled", BOOL).needs(WEREWOLVES));
         all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "tensura_holy_vs_vampire", DOUBLE));
 
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "rite_complete_signal", BOOL));
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "vampire_feed_blood", INT));
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_sunlight_ignites_vampires", BOOL));
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_cleansing_altar_disabled", BOOL).withClientCopy());
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_hostile_mobs_attack_vampires", BOOL));
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_skeletons_attack_werewolves", BOOL));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "rite_complete_signal", BOOL).needs(ENCHANTED));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "vampire_feed_blood", INT).needs(VAMPIRISM));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_sunlight_ignites_vampires", BOOL).needs(VAMPIRISM));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_cleansing_altar_disabled", BOOL).withClientCopy().needs(VAMPIRISM));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_hostile_mobs_attack_vampires", BOOL).needs(VAMPIRISM));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_skeletons_attack_werewolves", BOOL).needs(WEREWOLVES));
 
         all.add(SettingEntry.of(HUD_FILE, "hud", "rate_limit_per_second", INT));
-        all.add(SettingEntry.of(HUD_FILE, "hud", "bite_reach", DOUBLE));
+        all.add(SettingEntry.of(HUD_FILE, "hud", "bite_reach", DOUBLE).needs(VAMPIRISM));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_enabled", BOOL));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_catalogue_interval_ticks", INT));
-        all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_unslotted_tensura", BOOL));
+        all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_unslotted_tensura", BOOL).needs(TENSURA));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_dedup_enabled", BOOL));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_stack_guard_enabled", BOOL));
-        all.add(SettingEntry.of(HUD_FILE, "hud", "mixins.next_preset_active", BOOL));
-        all.add(SettingEntry.of(HUD_FILE, "hud", "mixins.tensura_feed_fills_blood", BOOL));
+        all.add(SettingEntry.of(HUD_FILE, "hud", "mixins.next_preset_active", BOOL).needs(TENSURA));
+        all.add(SettingEntry.of(HUD_FILE, "hud", "mixins.tensura_feed_fills_blood", BOOL).needs(VAMPIRISM, TENSURA));
         all.add(SettingEntry.of(HUD_FILE, "hud", "mixins.hide_in_controls_mixin", BOOL).hide(RESERVED));
 
         all.add(SettingEntry.of(ARTIFACTS_FILE, "artifacts", "artifacts.compass_doppelganger_range", INT));
         for (String ward : new String[] {"ward_enabled", "ward_falls_on_owner_death", "ward_affects_mobs", "ward_blocks_werewolves", "ward_expel_on_revoke",
                 "ward_spoken_invites", "ward_door_enabled", "ward_alert_owner", "ward_use_claims"}) {
-            all.add(SettingEntry.of(ARTIFACTS_FILE, "artifacts", "artifacts." + ward, BOOL));
+            SettingEntry row = SettingEntry.of(ARTIFACTS_FILE, "artifacts", "artifacts." + ward, BOOL);
+            all.add(switch (ward) {
+                case "ward_blocks_werewolves" -> row.needs(WEREWOLVES);
+                case "ward_use_claims" -> row.needs(OPAC);
+                default -> row;
+            });
         }
         for (String ward : new String[] {"ward_radius", "ward_max_per_owner", "ward_max_invites", "ward_expel_seconds"}) {
             all.add(SettingEntry.of(ARTIFACTS_FILE, "artifacts", "artifacts." + ward, INT));
@@ -316,7 +340,14 @@ public final class AdminEntries {
     private AdminEntries() {}
 
     private static void species(List<SettingEntry> all, String key, SettingKind kind) {
-        all.add(SettingEntry.of(SPECIES_FILE, "species", "species." + key, kind));
+        SettingEntry row = SettingEntry.of(SPECIES_FILE, "species", "species." + key, kind);
+        all.add(key.equals("opac_link_enabled") ? row.needs(OPAC) : WEREWOLF_ONLY.contains(key) ? row.needs(WEREWOLVES) : row);
+    }
+
+    /** Whether a mod is installed; before the mod list exists (a plain unit test) every mod counts as installed. */
+    public static boolean modLoaded(String id) {
+        net.neoforged.fml.ModList mods = net.neoforged.fml.ModList.get();
+        return mods == null || mods.isLoaded(id);
     }
 
     /** A config key or a game rule by id; hidden rows are found too (the caller refuses them). */

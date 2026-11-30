@@ -16,7 +16,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
-import net.ofatech.supernaturalbloodlines.core.Config;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminNet;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminSetPayload;
@@ -35,12 +34,14 @@ import net.ofatech.supernaturalbloodlines.shared.admin.SettingValue;
 
 /**
  * The server side of the Admin page, with the real config files of the test run (every test that writes puts the old value back). The key
- * used is {@code werewolves.full_form_level} of the core file (1 to 100): it is always loaded, so no part has to be on.
+ * used is {@code werewolves.full_form_level} of the core file (1 to 100), or the HUD's {@code rate_limit_per_second} (also 1 to 100) without Werewolves.
  */
 @PrefixGameTestTemplate(false)
 public final class AdminGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;
-    private static final String KEY = AdminEntries.CORE_FILE + ":werewolves.full_form_level";
+    /** An integer key of 1 to 100 that is offered on this install: the Werewolves one with Werewolves, else the HUD's rate limit. */
+    private static final String KEY = net.neoforged.fml.ModList.get().isLoaded("werewolves")
+            ? AdminEntries.CORE_FILE + ":werewolves.full_form_level" : AdminEntries.HUD_FILE + ":rate_limit_per_second";
 
     private AdminGameTests() {}
 
@@ -74,7 +75,7 @@ public final class AdminGameTests {
     }
 
     private static int level() {
-        return Config.FULL_FORM_LEVEL.get();
+        return (Integer) AdminSpecs.value(AdminEntries.find(KEY).orElseThrow()).orElseThrow().get();
     }
 
     private static AdminSettings.Result set(ServerPlayer p, int permission, String id, SettingValue v, Counting w, List<AdminSnapshotPayload> replies) {
@@ -345,7 +346,7 @@ public final class AdminGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aSavedClientCopyKeyIsBroadcastAtOnce(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);
-        SettingEntry e = AdminEntries.ALL.stream().filter(SettingEntry::clientCopy).filter(x -> x.kind() == SettingKind.BOOL).findFirst().orElseThrow();
+        SettingEntry e = AdminEntries.ALL.stream().filter(SettingEntry::clientCopy).filter(x -> x.kind() == SettingKind.BOOL).filter(x -> x.isAvailable(AdminEntries::modLoaded)).findFirst().orElseThrow();
         if (AdminSpecs.value(e).isEmpty()) {
             helper.succeed(); // the part that owns it is off
             return;

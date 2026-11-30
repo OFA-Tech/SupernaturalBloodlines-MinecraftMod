@@ -410,10 +410,24 @@ class VisibleGatingTest {
 
     /**
      * Admin rows whose setting acts on another mod, by the key's dotted path: the mods it needs. A row of a part that is off is already dropped by
-     * {@code AdminRows.of}; what remains is a row that needs a mod the part (or core) does not guarantee. Rows of Werewolves-only features inside the species
-     * part (npc packs, alpha trial, sparks) are not listed: the table is the extension point.
+     * {@code AdminRows.of}; what remains is a row that needs a mod the part (or core) does not guarantee, and such a row must carry it in
+     * {@code SettingEntry.needs}, which {@code AdminRows.of} and {@code AdminSettings.apply} both check. The species keys only Werewolves-gated code reads
+     * are listed below ({@link #WOLF_SPECIES_KEYS}); a species key read by shared code (absent_leader_days, the doppelganger and locator keys) is not.
      */
-    private static final Map<String, List<String>> ADMIN_ROW_MODS = new TreeMap<>(Map.ofEntries(
+    private static final List<String> WOLF_SPECIES_KEYS = List.of("npc_packs_enabled", "npc_pack_chance", "npc_lone_wolf_chance", "npc_pack_alpha_chance", "npc_pack_min_size",
+            "npc_pack_max_size", "npc_max_packs_per_night", "npc_pack_dawn_despawn", "feral_attack_factor", "feral_speed_factor", "npc_alpha_spark_enabled", "weak_spark_grow_days",
+            "weak_spark_max_held", "weak_spark_cooldown_days", "moonblood_surge_enabled", "wolf_spirits_enabled", "hybrid_pack_moon_control", "alpha_trial_enabled",
+            "alpha_trial_min_level", "alpha_trial_hp_factor", "npc_recruit_enabled", "max_npc_members_per_player", "max_npc_members_per_pack", "npc_hunt_trips",
+            "npc_hunt_period_minutes", "npc_chest_sort", "npc_weight_brother", "npc_weight_tensura", "npc_bonus_share", "only_alphas_turn", "max_stacked_sparks",
+            "duel_reconnect_seconds", "left_pack_grace_minutes", "alpha_bite_death_chance", "lunar_eclipse_chance", "delayed_awakening_nights", "latent_gene_chance");
+
+    private static Map<String, List<String>> adminRowMods() {
+        Map<String, List<String>> table = new TreeMap<>(ADMIN_ROW_BASE);
+        WOLF_SPECIES_KEYS.forEach(key -> table.put("species." + key, List.of("werewolves")));
+        return table;
+    }
+
+    private static final Map<String, List<String>> ADMIN_ROW_BASE = new TreeMap<>(Map.ofEntries(
             Map.entry("werewolves.full_form_level", List.of("werewolves")),
             Map.entry("werewolves.moon_bound_werewolves", List.of("werewolves")),
             Map.entry("werewolf_skill_grants", List.of("werewolves")),
@@ -441,35 +455,29 @@ class VisibleGatingTest {
     }
 
     static Set<String> adminOffenders() {
-        // Task 6 gate: a mod filter in the row path would make this table stale; re-derive it from that filter then
-        for (String file : List.of("shared/admin/AdminRows.java", "parts/supernatural/net/AdminNet.java")) {
-            assertTrue(!GatingScan.mask(SourceTree.read(GatingScan.ROOT + file), false).contains("isLoaded"),
-                    file + " now checks a mod: read the filter and rewrite adminOffenders() to use it");
-        }
+        // the filter must really sit in the row path (the server list) and in the write path (a modified client can send any id)
+        assertTrue(GatingScan.mask(SourceTree.read(GatingScan.ROOT + "shared/admin/AdminRows.java"), false).contains(".isAvailable("), "AdminRows.of no longer filters by SettingEntry.needs");
+        assertTrue(GatingScan.mask(SourceTree.read(GatingScan.ROOT + "shared/admin/AdminSettings.java"), false).contains(".isAvailable("), "AdminSettings.apply no longer refuses a key whose mods are missing");
+        Map<String, List<String>> table = adminRowMods();
         Set<String> out = new TreeSet<>();
         Set<String> seen = new LinkedHashSet<>();
         for (SettingEntry e : AdminEntries.ALL) {
             Part part = partOfSection(e.section());
             if (e.dottedPath().startsWith("parts.")) {
-                Part toggled = java.util.Arrays.stream(Part.values()).filter(p -> ("parts." + p.configKey()).equals(e.dottedPath())).findFirst().orElseThrow();
-                if (!toggled.requiredMods().isEmpty()) {
-                    out.add("admin-row | " + e.dottedPath() + " | " + String.join(",", toggled.requiredMods()));
-                } else if (!toggled.anyOfMods().isEmpty()) {
-                    out.add("admin-row | " + e.dottedPath() + " | any(" + String.join(",", toggled.anyOfMods()) + ")");
-                }
+                // ruling R9: the 12 parts.* toggles stay visible, they are how an admin sees that a part exists and is off for a missing mod; the Admin page has no reason line per row to name the mods
                 continue;
             }
-            List<String> mods = ADMIN_ROW_MODS.get(e.dottedPath());
+            List<String> mods = table.get(e.dottedPath());
             if (mods == null) {
                 continue;
             }
             seen.add(e.dottedPath());
-            List<String> missing = mods.stream().filter(m -> part == null || !part.requiredMods().contains(m)).toList();
+            List<String> missing = mods.stream().filter(m -> (part == null || !part.requiredMods().contains(m)) && !e.needs().contains(m)).toList();
             if (!missing.isEmpty()) {
                 out.add("admin-row | " + e.dottedPath() + " | " + String.join(",", missing));
             }
         }
-        assertEquals(ADMIN_ROW_MODS.keySet(), new TreeSet<>(seen), "ADMIN_ROW_MODS names a key that is not an Admin row (renamed or removed?)");
+        assertEquals(table.keySet(), new TreeSet<>(seen), "the table names a key that is not an Admin row (renamed or removed?)");
         return out;
     }
 
