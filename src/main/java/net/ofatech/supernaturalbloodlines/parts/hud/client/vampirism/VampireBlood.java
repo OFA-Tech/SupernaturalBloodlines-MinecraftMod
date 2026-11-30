@@ -74,7 +74,8 @@ public final class VampireBlood {
             ResourceLocation name = e.getName();
             if (!HIDDEN_OVERLAYS.contains(name)) return;
 
-            // Sun overlay: also suppress when Sun Ring is equipped or player is Hybrid/Tribrid
+            // Sun overlay: only suppress when Sun Ring is equipped or player is Hybrid/Tribrid;
+            // otherwise let Vampirism render it normally (vampire without protection sees the vignette)
             if (VIngameOverlays.SUN.equals(name)) {
                 Player p = Minecraft.getInstance().player;
                 if (p != null) {
@@ -84,9 +85,9 @@ public final class VampireBlood {
                             || species == Species.ORIGINAL_HYBRID;
                     if (hasSunRing || isHybridOrTribrid) {
                         e.setCanceled(true);
-                        return;
                     }
                 }
+                return; // never unconditionally cancel the sun overlay
             }
 
             // All other Vampirism overlays: always suppress (redirected to Hub)
