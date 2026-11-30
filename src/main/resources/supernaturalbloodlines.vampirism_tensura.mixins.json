@@ -9,7 +9,6 @@
     "VampirePlayerBiteMixin",
     "VampireRaceSunMixin"
   ],
-  </newString>
   "injectors": {
     "defaultRequire": 0
   }
