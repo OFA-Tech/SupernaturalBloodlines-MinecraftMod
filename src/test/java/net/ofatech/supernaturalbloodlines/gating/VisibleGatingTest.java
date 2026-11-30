@@ -41,19 +41,34 @@ class VisibleGatingTest {
      * also guards Vampirism (Werewolves cannot load without it).
      */
     private static final Map<String, List<String>> GATES = Map.of(
-            "vampirism", List.of("isLoaded(\"vampirism\")", "isLoaded(\"werewolves\")", "VampirismGate.loaded()"),
-            "tensura", List.of("isLoaded(\"tensura\")", "TensuraGate.loaded()"),
-            "werewolves", List.of("isLoaded(\"werewolves\")", ".werewolves()"),
-            "enchanted", List.of("isLoaded(\"enchanted\")", ".enchanted()", "RiteLinks.hasBook()"),
-            "modopedia", List.of("isLoaded(\"modopedia\")", "RiteLinks.hasBook()"));
+            "vampirism", List.of("isLoaded\\(\"vampirism\"\\)", "isLoaded\\(\"werewolves\"\\)", "\\bVampirismGate\\.loaded\\(\\)"),
+            "tensura", List.of("isLoaded\\(\"tensura\"\\)", "\\bTensuraGate\\.loaded\\(\\)"),
+            "werewolves", List.of("isLoaded\\(\"werewolves\"\\)", "(?<=[\\w)])\\.werewolves\\(\\)"),
+            "enchanted", List.of("isLoaded\\(\"enchanted\"\\)", "(?<=[\\w)])\\.enchanted\\(\\)", "\\bRiteLinks\\.hasBook\\(\\)"),
+            "modopedia", List.of("isLoaded\\(\"modopedia\"\\)", "\\bRiteLinks\\.hasBook\\(\\)"));
 
+    /** The gates of a mod as regular expressions over whitespace-free text (the table above is the only place that says what a gate is). */
     static List<String> gates(String mod) {
-        return GATES.getOrDefault(mod, List.of("isLoaded(\"" + mod + "\")"));
+        return GATES.getOrDefault(mod, List.of("isLoaded\\(\"" + mod + "\"\\)"));
     }
 
+    /** Whether {@code s} (whitespace removed) is negated just before {@code at}: {@code !gate}, {@code !ModList.get().isLoaded(..)}, {@code !(gate}. */
+    private static boolean negated(String s, int at) {
+        return Pattern.compile("!\\(*[\\w.()]*$").matcher(s.substring(0, at)).find();
+    }
+
+    /** Whether the text holds a gate for {@code mod} that is not negated. */
     static boolean guardIn(String text, String mod) {
         String stripped = text.replaceAll("\\s+", "");
-        return gates(mod).stream().anyMatch(stripped::contains);
+        for (String g : gates(mod)) {
+            Matcher m = Pattern.compile(g).matcher(stripped);
+            while (m.find()) {
+                if (!negated(stripped, m.start())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // ---- the known list -------------------------------------------------------------------------------------------------------------------------------
@@ -163,11 +178,35 @@ class VisibleGatingTest {
                     return true;
                 }
             }
+            return earlyReturn(index, mod);
+        }
+
+        /** An {@code if (!gate...) return...;} at the top level of the method body, before {@code index}. A return inside a closed block guards nothing after it. */
+        private boolean earlyReturn(int index, String mod) {
             int m = methodBlock(index);
-            if (m >= 0) {
-                String before = text.substring(m, index).replaceAll("\\s+", "");
-                for (String g : gates(mod)) {
-                    if (Pattern.compile("if\\(![\\w.()]*?" + Pattern.quote(g) + "\\)\\{?return").matcher(before).find()) {
+            if (m < 0) {
+                return false;
+            }
+            StringBuilder s = new StringBuilder();
+            List<Integer> depths = new ArrayList<>();
+            int depth = 0;
+            for (int i = m + 1; i < index; i++) {
+                char c = code.charAt(i);
+                if (c == '}') {
+                    depth--;
+                }
+                if (!Character.isWhitespace(text.charAt(i))) {
+                    s.append(text.charAt(i));
+                    depths.add(depth);
+                }
+                if (c == '{') {
+                    depth++;
+                }
+            }
+            for (String g : gates(mod)) {
+                Matcher r = Pattern.compile("if\\(!\\(*[\\w.()]*?" + g + "[^;{}]*?\\)\\{?return\\b").matcher(s);
+                while (r.find()) {
+                    if (depths.get(r.start()) == 0) {
                         return true;
                     }
                 }
@@ -175,10 +214,10 @@ class VisibleGatingTest {
             return false;
         }
 
-        /** Whether the whole method around {@code index} mentions a guard for {@code mod} (a button handed {@code hasBook()} as its enabled flag, say). */
+        /** Whether a gate for {@code mod} stands in the method before {@code index} (a button handed {@code hasBook()} as its enabled flag, say); one after the call does not count. */
         boolean guardedInMethod(int index, String mod) {
             int m = methodBlock(index);
-            return guardedAt(index, mod) || m >= 0 && guardIn(text.substring(m, blockEnd(m)), mod);
+            return guardedAt(index, mod) || m >= 0 && guardIn(text.substring(m, index), mod);
         }
 
         private static boolean anyGuard(String segment, String mod, String... extra) {
@@ -627,6 +666,35 @@ class VisibleGatingTest {
         assertTrue(!src.guardedAt(source.indexOf("w()"), "tensura"));
         assertTrue(src.guardedAt(source.indexOf("q()"), "werewolves"));
         assertTrue(src.guardedAt(source.indexOf("x()"), "vampirism") == false);
+    }
+
+    @Test
+    void theStricterGuardEngineRejectsNegatedClosedAndLateGates() {
+        String source = "class A {\n"
+                + " void neg() { if (!ModList.get().isLoaded(\"tensura\")) { n1(); } }\n"
+                + " void negParen() { if (!(ModList.get().isLoaded(\"tensura\"))) { n2(); } }\n"
+                + " void sibling(boolean a) { if (a) { if (!ModList.get().isLoaded(\"tensura\")) return; } s1(); }\n"
+                + " void sibling2() { if (!ModList.get().isLoaded(\"tensura\")) { return; } s2(); }\n"
+                + " void late() { l1(); if (ModList.get().isLoaded(\"tensura\")) { l2(); } }\n"
+                + " void early() { boolean b = ModList.get().isLoaded(\"tensura\"); e1(); }\n"
+                + " void tail() { if (!ModList.get().isLoaded(\"tensura\") || x == null) return; t1(); }\n"
+                + " void nested() { Runnable r = () -> { if (!ModList.get().isLoaded(\"tensura\")) return; }; m1(); }\n"
+                + " void tokens(Ctx c) { c.werewolves() ? k1() : null; werewolves() ? k2() : null; c.werewolvesX() ? k3() : null; !c.werewolves() ? k4() : null; }\n"
+                + "}";
+        Src src = new Src("A.java", GatingScan.mask(source, false), GatingScan.mask(source, true));
+        assertTrue(!src.guardedAt(source.indexOf("n1()"), "tensura"), "a negated header is not a guard");
+        assertTrue(!src.guardedAt(source.indexOf("n2()"), "tensura"), "a negated, parenthesised header is not a guard");
+        assertTrue(!src.guardedAt(source.indexOf("s1()"), "tensura"), "an early return in a closed sibling block guards nothing after it");
+        assertTrue(src.guardedAt(source.indexOf("s2()"), "tensura"), "a braced early return at the method's top level is a guard");
+        assertTrue(!src.guardedAt(source.indexOf("l1()"), "tensura") && !src.guardedInMethod(source.indexOf("l1()"), "tensura"), "a gate after the call is no guard");
+        assertTrue(src.guardedAt(source.indexOf("l2()"), "tensura"));
+        assertTrue(!src.guardedAt(source.indexOf("e1()"), "tensura") && src.guardedInMethod(source.indexOf("e1()"), "tensura"), "a gate before the call counts at method level only");
+        assertTrue(src.guardedAt(source.indexOf("t1()"), "tensura"), "if (!gate || ...) return; is an early return");
+        assertTrue(!src.guardedAt(source.indexOf("m1()"), "tensura"), "an early return inside a lambda is not at the method's top level");
+        assertTrue(src.guardedAt(source.indexOf("k1()"), "werewolves"), "c.werewolves() is the Context flag");
+        assertTrue(!src.guardedAt(source.indexOf("k2()"), "werewolves"), "a bare werewolves() is not the flag");
+        assertTrue(!src.guardedAt(source.indexOf("k3()"), "werewolves"), "werewolvesX() is not the flag");
+        assertTrue(!src.guardedAt(source.indexOf("k4()"), "werewolves"), "!c.werewolves() is negated");
     }
 
     @Test

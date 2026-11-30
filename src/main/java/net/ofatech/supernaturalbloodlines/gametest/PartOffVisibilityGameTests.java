@@ -7,7 +7,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +16,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.core.Part;
-import net.ofatech.supernaturalbloodlines.parts.hud.net.WheelEntry;
 import net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelCatalogue;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminNet;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries;
@@ -86,15 +84,26 @@ public final class PartOffVisibilityGameTests {
         helper.succeed();
     }
 
-    /** The wheel offers a power only of a mod that is loaded (ours always). */
+    /** The mod each wheel provider reads ({@code ""}: ours). {@code WheelCatalogue.build} skips a provider that fails, so the installed list is what is checked. */
+    private static final java.util.Map<String, String> PROVIDER_MODS = java.util.Map.of("OursProvider", "", "FactionProvider", "vampirism", "TensuraProvider", "tensura");
+
+    /** Every provider installed on the wheel reads a mod that is loaded (ours always); a provider this test does not know fails it. */
     @GameTest(template = "empty")
     public static void wheelOffersNoActionOfAMissingMod(GameTestHelper helper) {
-        ServerPlayer player = TestPlayers.create(helper);
-        for (WheelEntry entry : WheelCatalogue.build(player)) {
-            var source = entry.ref().source();
-            boolean ours = source == net.ofatech.supernaturalbloodlines.core.wheel.PowerSource.BLOODLINE;
-            helper.assertTrue(ours || ModList.get().isLoaded(source.modId()), "the wheel offers " + entry.ref() + " of " + source.modId() + ", which is not loaded");
+        var installed = WheelCatalogue.installed();
+        if (!EnabledParts.isEnabled("hud")) {
+            helper.assertTrue(installed.isEmpty(), "the hud part is off but a wheel provider is installed");
+            helper.succeed();
+            return;
         }
+        helper.assertTrue(!installed.isEmpty(), "the hud part is on but no wheel provider is installed: the test reads the wrong list");
+        for (var provider : installed) {
+            String name = provider.getClass().getSimpleName();
+            String mod = PROVIDER_MODS.get(name);
+            helper.assertTrue(mod != null, "the wheel provider " + name + " is not in PROVIDER_MODS: say which mod it reads");
+            helper.assertTrue(mod.isEmpty() || ModList.get().isLoaded(mod), "the wheel provider " + name + " is installed but " + mod + " is not loaded");
+        }
+        helper.assertTrue(installed.stream().anyMatch(p -> p instanceof net.ofatech.supernaturalbloodlines.parts.hud.wheel.OursProvider), "our own provider is missing");
         helper.succeed();
     }
 }
