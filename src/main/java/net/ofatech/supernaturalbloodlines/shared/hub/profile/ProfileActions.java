@@ -37,7 +37,7 @@ public final class ProfileActions {
         }
     }
 
-    public enum Kind { COMMAND, OPEN_RITES, OPEN_ADMIN, OPEN_VAMPIRISM_APPEARANCE }
+    public enum Kind { COMMAND, OPEN_RITES, OPEN_ADMIN, OPEN_VAMPIRISM_APPEARANCE, OPEN_WEREWOLF_APPEARANCE }
 
     /**
      * @param id        the lang key suffix of its label and reasons ({@code supernaturalbloodlines.hub.profile.action.<id>})
@@ -88,6 +88,10 @@ public final class ProfileActions {
             // Vampirism appearance customization: only for vampires with Vampirism loaded
             if (net.neoforged.fml.ModList.get().isLoaded("vampirism") && v.vampire()) {
                 out.add(new Action("appearance", Kind.OPEN_VAMPIRISM_APPEARANCE, "", false, false, true, null, false));
+            }
+            // Werewolves appearance customization: only for werewolves with Werewolves loaded
+            if (net.neoforged.fml.ModList.get().isLoaded("werewolves") && v.werewolf()) {
+                out.add(new Action("werewolf_appearance", Kind.OPEN_WEREWOLF_APPEARANCE, "", false, false, true, null, false));
             }
             return out;
         }

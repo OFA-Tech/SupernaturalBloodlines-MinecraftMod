@@ -288,6 +288,15 @@ public final class ProfilePage implements HubPageView {
                         } catch (Exception ignored) {}
                     }
                 };
+                case OPEN_WEREWOLF_APPEARANCE -> () -> {
+                    if (net.neoforged.fml.ModList.get().isLoaded("werewolves")) {
+                        try {
+                            Class<?> screenClass = Class.forName("de.teamlapen.werewolves.client.gui.WerewolfPlayerAppearanceScreen");
+                            var screen = screenClass.getDeclaredConstructor(net.minecraft.client.gui.screens.Screen.class).newInstance(f.screen());
+                            net.minecraft.client.Minecraft.getInstance().setScreen((net.minecraft.client.gui.screens.Screen) screen);
+                        } catch (Exception ignored) {}
+                    }
+                };
                 case OPEN_ADMIN -> () -> {
                     // only where Admin can be reached: an offer to a page that is not there would wait for a later visit
                     if (HubPage.visiblePages(f.view.context()).contains(HubPage.ADMIN)) {
