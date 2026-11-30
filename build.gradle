@@ -291,6 +291,8 @@ dependencies {
     }
     if (accessoriesRuntime) {
         localRuntime("curse.maven:accessories-938917:7583320") { transitive = false }
+        // required by Accessories (its neoforge.mods.toml asks for owo 0.12.15.0+1.21 or above)
+        localRuntime("io.wispforest:owo-lib-neoforge:0.12.15.1-beta.6+1.21") { transitive = false }
     }
     if (werewolvesRuntime) {
         localRuntime("de.teamlapen.werewolves:Werewolves:${werewolves_version}") { transitive = false }
