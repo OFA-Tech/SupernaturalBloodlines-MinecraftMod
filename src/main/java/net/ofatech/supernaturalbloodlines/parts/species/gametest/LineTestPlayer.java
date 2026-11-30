@@ -59,6 +59,18 @@ public final class LineTestPlayer extends FakePlayer {
         return p;
     }
 
+    /** Writes the advancements to their file and reads them back, as a log out and in does; the file is deleted after. */
+    public void reloadAdvancements() throws java.io.IOException {
+        var server = serverLevel().getServer();
+        java.nio.file.Path file = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(getUUID() + ".json");
+        try {
+            realAdvancements.save();
+            realAdvancements = new net.minecraft.server.PlayerAdvancements(server.getFixerUpper(), server.getPlayerList(), server.getAdvancements(), file, this);
+        } finally {
+            java.nio.file.Files.deleteIfExists(file);
+        }
+    }
+
     @Override
     public net.minecraft.server.PlayerAdvancements getAdvancements() {
         return realAdvancements != null ? realAdvancements : super.getAdvancements();

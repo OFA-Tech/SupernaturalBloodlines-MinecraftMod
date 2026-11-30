@@ -358,13 +358,11 @@ final class RitesBook {
         entry.add("pages", pages);
         return entry;
     }
-    /** The unlock advancements of a rite carry the same load conditions as the rite file, so nothing is known or sealed for a rite that is not there. */
-    static JsonArray conditions(Path root, String path) throws IOException {
-        JsonObject rite = rite(root, path);
-        return rite.has("neoforge:conditions") ? rite.getAsJsonArray("neoforge:conditions") : null;
-    }
-
-    static String advancementJson(JsonArray conditions) {
+    /**
+     * The unlock advancements carry no load conditions: an advancement that is not loaded loses every player's progress on the next save. A rite that is
+     * not loaded is kept out of view in code ({@code RiteUnlocks.present}).
+     */
+    static String advancementJson() {
         JsonObject criterion = new JsonObject();
         criterion.addProperty("trigger", "minecraft:impossible");
         JsonObject criteria = new JsonObject();
@@ -377,9 +375,6 @@ final class RitesBook {
         all.add(RiteAdvancements.CRITERION);
         requirements.add(all);
         adv.add("requirements", requirements);
-        if (conditions != null) {
-            adv.add("neoforge:conditions", conditions);
-        }
         return GSON.toJson(adv) + "\n";
     }
 
@@ -458,9 +453,8 @@ final class RitesBook {
             out.put(BOOK + "/entries/" + TOP + "/" + path + ".json", GSON.toJson(entry(root, lang, path)) + "\n");
             if (RiteUnlockTable.isGated(path)) {
                 out.put(BOOK + "/entries/" + RiteAdvancements.sealedEntry(path) + ".json", GSON.toJson(sealedEntry(lang, path, titles.get(path))) + "\n");
-                JsonArray conds = conditions(root, path);
-                out.put(ADV + "/known/" + path + ".json", advancementJson(conds));
-                out.put(ADV + "/sealed/" + path + ".json", advancementJson(conds));
+                out.put(ADV + "/known/" + path + ".json", advancementJson());
+                out.put(ADV + "/sealed/" + path + ".json", advancementJson());
             }
         }
         return out;

@@ -57,13 +57,40 @@ public final class RiteUnlockGameTests {
     public static void theAdvancementsAreLoaded(GameTestHelper helper) {
         ServerPlayer p = player(helper, Species.NONE);
         for (String rite : RiteUnlockTable.GATED.keySet()) {
-            // the two advancements of a rite come and go together: a rite of a part that is off or an addon that is not there ships neither
-            boolean known = holder(p, RiteAdvancements.known(rite)) != null;
-            helper.assertTrue(known == (holder(p, RiteAdvancements.sealed(rite)) != null), rite + ": only one of its advancements is in the datapack");
-            // the advancements carry the rite's own load conditions: they are there if and only if the rite is
+            // both advancements are always loaded, whatever is off: an advancement that is not loaded drops the players' progress on the next save
+            helper.assertTrue(holder(p, RiteAdvancements.known(rite)) != null && holder(p, RiteAdvancements.sealed(rite)) != null, rite + ": an advancement is not loaded");
+            // what decides whether the rite is there is the rite itself
             boolean riteLoaded = RiteTestSupport.type(helper, rite) != null;
-            helper.assertTrue(known == riteLoaded, rite + ": known advancement " + known + " but rite loaded " + riteLoaded);
+            helper.assertTrue(RiteUnlocks.present(p, rite) == (riteLoaded && !RiteUnlockTable.dormant.test(rite)), rite + ": present " + RiteUnlocks.present(p, rite) + " but rite loaded " + riteLoaded);
         }
+        helper.succeed();
+    }
+
+    /** A known rite whose part goes off for a while (here: its rite counts as not there) is out of view, its progress is saved and loaded, and it is back after. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aKnownRiteSurvivesItsPartBeingOff(GameTestHelper helper) throws java.io.IOException {
+        LineTestPlayer p = player(helper, Species.NONE);
+        RiteUnlocks.reconcile(p);
+        if (RiteUnlocks.presentRites(p).isEmpty()) {
+            helper.succeed();
+            return;
+        }
+        String rite = RiteUnlocks.presentRites(p).get(0);
+        helper.assertTrue(RiteUnlocks.learn(p, rite, false) && known(p, rite), "control: " + rite + " was not learned");
+        var before = RiteUnlockTable.dormant;
+        try {
+            RiteUnlockTable.dormant = r -> r.equals(rite) || before.test(r);
+            RiteUnlocks.reconcile(p);
+            helper.assertTrue(!RiteUnlocks.present(p, rite) && !RiteUnlocks.known(p).contains(rite) && !sealed(p, rite), rite + " is still in view while it is off");
+            helper.assertTrue(!RiteUnlocks.learn(p, rite, false), "a rite that is off was learnable");
+            p.reloadAdvancements();
+            helper.assertTrue(known(p, rite), "the progress of a known rite was dropped while its part was off");
+        } finally {
+            RiteUnlockTable.dormant = before;
+        }
+        RiteUnlocks.reconcile(p);
+        helper.assertTrue(RiteUnlocks.known(p).contains(rite) && !sealed(p, rite), rite + " did not come back known");
+        helper.assertTrue(broken(p) == null, "known and sealed disagree: " + broken(p));
         helper.succeed();
     }
 

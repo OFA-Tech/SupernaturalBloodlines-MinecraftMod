@@ -271,16 +271,15 @@ class EvolutionRitesDataTest {
     }
 
     @Test
-    void everyRiteHasATableRowAndBothAdvancementsThatCarryItsConditions() throws IOException {
+    void everyRiteHasATableRowAndBothAdvancementsWithNoConditions() throws IOException {
         for (String name : mine()) {
             assertTrue(RiteUnlockTable.isGated(name), name + " is not in RiteUnlockTable.GATED: D5 says these start sealed in the book");
             RiteUnlockTable.Gate gate = RiteUnlockTable.GATED.get(name);
             assertFalse(gate.kinds().isEmpty() && gate.lore().isEmpty(), name + ": unlocked by kind (the owner's rule), or by lore for an Ultimate evolution (E7)");
-            JsonObject rite = read(ROOT.resolve(RITES).resolve(name + ".json"));
             for (String kind : List.of("known", "sealed")) {
                 JsonObject adv = read(ROOT.resolve(ADV).resolve(kind).resolve(name + ".json"));
-                assertEquals(rite.getAsJsonArray("neoforge:conditions"), adv.getAsJsonArray("neoforge:conditions"),
-                        name + " " + kind + ": the advancement must load exactly when the rite does, or a book shows an entry for a rite that is not there");
+                assertFalse(adv.has("neoforge:conditions"),
+                        name + " " + kind + ": the advancement must always load, or a player's progress is dropped while the rite is off (RiteUnlocks.present hides the rite)");
             }
         }
         assertEquals(RiteAdvancements.known("evolve_great_sage"), "supernaturalbloodlines:rites/known/evolve_great_sage");

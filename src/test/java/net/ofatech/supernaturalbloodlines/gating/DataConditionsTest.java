@@ -500,69 +500,21 @@ class DataConditionsTest {
         assertTrue(bad.isEmpty(), "a data file names a namespace GatingScan.modOfNamespace does not know (add the mod to GatingScan, or it is not checked): " + bad);
     }
 
-    // Rule 4: a rite's known/sealed advancement carries the rite's part and mod conditions.
+    // Rule 4: a rite's known/sealed advancement carries no load condition. An advancement that is not loaded loses every player's progress on the next
+    // save (PlayerAdvancements drops it), so a rite of a part or mod that is off is kept out of view in code (RiteUnlocks.present), not by its advancement.
 
     private static final String RITE_ADVANCEMENTS = "data/supernaturalbloodlines/advancement/rites/";
 
-    /** The {@code part_enabled} and {@code mod_loaded} conditions of {@code rite} that {@code advancement}'s {@code neoforge:conditions} lack. */
-    static List<JsonElement> missingRiteConditions(JsonObject rite, JsonObject advancement) {
-        List<JsonElement> have = new ArrayList<>();
-        if (advancement.has("neoforge:conditions")) {
-            advancement.getAsJsonArray("neoforge:conditions").forEach(have::add);
-        }
-        List<JsonElement> missing = new ArrayList<>();
-        if (rite.has("neoforge:conditions")) {
-            for (JsonElement c : rite.getAsJsonArray("neoforge:conditions")) {
-                String type = c.getAsJsonObject().get("type").getAsString();
-                if ((type.equals("supernaturalbloodlines:part_enabled") || type.equals("neoforge:mod_loaded")) && !have.contains(c)) {
-                    missing.add(c);
-                }
-            }
-        }
-        return missing;
-    }
-
-    /** {@code <advancement file> -> the rite conditions it lacks}. */
-    static Map<String, String> riteAdvancementOffenders() {
-        Map<String, String> out = new TreeMap<>();
-        List<String> files = dataFiles();
-        for (String file : files) {
-            if (!file.startsWith(RITE_ADVANCEMENTS)) {
-                continue;
-            }
-            String rite = RITES + file.substring(file.lastIndexOf('/') + 1);
-            assertTrue(files.contains(rite), file + ": no rite file " + rite);
-            List<JsonElement> missing = missingRiteConditions(json(rite).getAsJsonObject(), json(file).getAsJsonObject());
-            if (!missing.isEmpty()) {
-                out.put(file, missing.toString());
-            }
-        }
-        return out;
-    }
-
     @Test
-    void riteAdvancementsShareTheRiteConditions() {
+    void riteAdvancementsCarryNoConditions() {
         List<String> files = dataFiles();
         long expected = files.stream().filter(f -> f.startsWith(RITES)).map(f -> f.substring(f.lastIndexOf('/') + 1))
                 .filter(rite -> files.contains(RITE_ADVANCEMENTS + "known/" + rite) || files.contains(RITE_ADVANCEMENTS + "sealed/" + rite)).count() * 2;
         assertTrue(expected > 0 && files.stream().filter(f -> f.startsWith(RITE_ADVANCEMENTS)).count() == expected,
                 "every rite with an advancement has both a known and a sealed one (and the scan sees them): expected " + expected);
-        Map<String, String> bad = riteAdvancementOffenders();
-        assertTrue(bad.isEmpty(), "a rite advancement (known/sealed) must carry every part_enabled and mod_loaded condition of its rite, or it loads when the rite does not"
-                + " (its criteria and the unlock triggers name a rite that is not there):\n" + bad.entrySet().stream().map(e -> e.getKey() + "   missing " + e.getValue()).collect(Collectors.joining("\n")));
-    }
-
-    @Test
-    void missingRiteConditionsAreFound() {
-        JsonObject rite = JsonParser.parseString("""
-                {"neoforge:conditions":[{"type":"supernaturalbloodlines:part_enabled","part":"species"},{"type":"neoforge:mod_loaded","modid":"werewolves"},
-                                        {"type":"neoforge:not","value":{"type":"neoforge:mod_loaded","modid":"x"}}]}""").getAsJsonObject();
-        assertEquals(2, missingRiteConditions(rite, JsonParser.parseString("{}").getAsJsonObject()).size(), "the not condition is no part or mod condition");
-        assertEquals(1, missingRiteConditions(rite, JsonParser.parseString("""
-                {"neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"werewolves"}]}""").getAsJsonObject()).size());
-        assertEquals(0, missingRiteConditions(rite, JsonParser.parseString("""
-                {"neoforge:conditions":[{"modid":"werewolves","type":"neoforge:mod_loaded"},{"part":"species","type":"supernaturalbloodlines:part_enabled"}]}""").getAsJsonObject()).size());
-        assertEquals(0, missingRiteConditions(JsonParser.parseString("{}").getAsJsonObject(), JsonParser.parseString("{}").getAsJsonObject()).size());
+        List<String> bad = files.stream().filter(f -> f.startsWith(RITE_ADVANCEMENTS) && json(f).getAsJsonObject().has("neoforge:conditions")).toList();
+        assertTrue(bad.isEmpty(), "a rite advancement (known/sealed) must not carry load conditions: when it is not loaded the players' progress is dropped:\n"
+                + String.join("\n", bad));
     }
 
     // The helpers and the tables, on fixed input and on the real sources.

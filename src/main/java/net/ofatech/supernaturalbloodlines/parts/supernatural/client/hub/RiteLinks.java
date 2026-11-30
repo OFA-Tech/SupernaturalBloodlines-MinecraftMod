@@ -90,9 +90,14 @@ public final class RiteLinks {
         return false;
     }
 
-    /** Whether the player has learned the rite, as the book itself sees it (the client's advancements). A rite that is not gated is known. */
+    /**
+     * Whether the player has learned the rite, as the book itself sees it (the client's advancements). A rite that is not gated is known, and so is one
+     * that is not loaded: its entry shows the book's "switched off" note, never a "???" for a rite that is not there.
+     */
     public static boolean known(String rite) {
-        if (!RiteUnlockTable.isGated(rite) || !available() || Minecraft.getInstance().getConnection() == null) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!RiteUnlockTable.isGated(rite) || !available() || mc.getConnection() == null || mc.level == null
+                || !net.ofatech.supernaturalbloodlines.core.rite.LoadedRites.loaded(mc.level.registryAccess(), rite)) {
             return true;
         }
         return AdvancementHelper.hasAdvancement(ResourceLocation.parse(RiteAdvancements.known(rite)));

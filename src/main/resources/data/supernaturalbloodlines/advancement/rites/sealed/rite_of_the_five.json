@@ -8,15 +8,5 @@
     [
       "unlock"
     ]
-  ],
-  "neoforge:conditions": [
-    {
-      "type": "supernaturalbloodlines:part_enabled",
-      "part": "species"
-    },
-    {
-      "type": "supernaturalbloodlines:part_enabled",
-      "part": "vampirismEnchanted"
-    }
   ]
 }
