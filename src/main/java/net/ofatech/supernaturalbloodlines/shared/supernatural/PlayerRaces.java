@@ -15,6 +15,9 @@ public final class PlayerRaces {
     }
 
     public static List<SupernaturalRace> of(Player p) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+            return of(BloodlineAccess.get(p), null);
+        }
         IPlayableFaction<?> f = VampirismAPI.factionPlayerHandler(p).getCurrentFaction();
         return of(BloodlineAccess.get(p), f == null ? null : f.getID().toString());
     }
