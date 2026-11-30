@@ -44,7 +44,7 @@ public final class SpeciesRegistries {
 
     /** Unified blood bottle replacing KlausBloodItem, HybridBloodItem, OriginalBloodItem. */
     public static final DeferredItem<BloodBottleItem> BLOOD_BOTTLE =
-            ITEMS.register("blood_bottle", () -> new BloodBottleItem(new Item.Properties().stacksTo(1)));
+            ITEMS.register("supernatural_blood_bottle", () -> new BloodBottleItem(new Item.Properties().stacksTo(1)));
 
     public static final DeferredItem<OriginalBloodItem> ORIGINAL_BLOOD =
             ITEMS.register("original_blood", () -> new OriginalBloodItem(new Item.Properties().stacksTo(16)));
