@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Every mod but NeoForge is optional (#1236): our Java may reach another mod's classes only inside a part that requires that mod, in a mixin whose config
- * plugin applies it only with that mod, or in a file the allow-list names together with a caller whose method checks {@code isLoaded("<mod>")}. Today's
+ * plugin applies it only with that mod, or in a file the allow-list names together with a guard that holds ({@link #guardProblem}). Today's
  * offenders are frozen in {@code gating/mod-refs-known.txt}; fixing one means deleting its line. A source scan: the other mods are not on the test runtime
  * classpath.
  */
@@ -68,9 +68,27 @@ class ModRefsSourceTest {
         return mods;
     }
 
+    /**
+     * Why an allow line's guard does not hold, or null when it does: {@code caller#member} must exist (a method, constructor or {@code boolean} field), and
+     * either the caller sits where {@code mod} is sure (its part needs it, or its mixin is applied only with it) or a body of that member checks {@code mod}
+     * ({@link GatingScan#gates}). The one rule both {@link #allowed} and {@link #allowListEntriesStillExist} use.
+     */
+    static String guardProblem(String caller, String member, String mod) {
+        if (!GatingScan.exists(caller)) {
+            return caller + ": no such caller file";
+        }
+        List<String> bodies = GatingScan.memberBodies(caller, member);
+        if (bodies.isEmpty()) {
+            return caller + "#" + member + ": no such method or boolean field";
+        }
+        if (!ownMods(caller).contains(mod) && bodies.stream().noneMatch(b -> GatingScan.gates(b, mod))) {
+            return caller + "#" + member + ": does not check isLoaded(\"" + mod + "\") (nor a part that needs it), and " + caller + " is not in such a part";
+        }
+        return null;
+    }
+
     static boolean allowed(String file, String mod, List<Allow> allow) {
-        return allow.stream().anyMatch(a -> a.file().equals(file) && a.mod().equals(mod) && GatingScan.exists(a.caller())
-                && GatingScan.methodBodies(a.caller(), a.method()).stream().anyMatch(b -> GatingScan.guards(b, mod)));
+        return allow.stream().anyMatch(a -> a.file().equals(file) && a.mod().equals(mod) && guardProblem(a.caller(), a.method(), mod) == null);
     }
 
     /** {@code <file> | <mod>} -> the lines, for every ungated reference in the code and every mixin whose target mod its plugin does not check. */
@@ -88,7 +106,7 @@ class ModRefsSourceTest {
         for (GatingScan.Mixin m : GatingScan.mixins()) {
             for (String mod : m.targetMods()) {
                 if (!m.gatedMods().contains(mod)) {
-                    out.computeIfAbsent(m.file() + " | " + mod, k -> new ArrayList<>()).add(0);
+                    out.computeIfAbsent(m.file() + " | " + mod, k -> new ArrayList<>()).add(GatingScan.mixinLine(m.file()));
                 }
             }
         }
@@ -125,12 +143,9 @@ class ModRefsSourceTest {
             } else if (GatingScan.refs(a.file()).stream().noneMatch(r -> r.mod().equals(a.mod())) || ownMods(a.file()).contains(a.mod())) {
                 bad.add(a.file() + " | " + a.mod() + ": not needed (no reference, or the file's part already needs the mod)");
             }
-            if (!GatingScan.exists(a.caller())) {
-                bad.add(a.caller() + ": no such caller file");
-            } else if (GatingScan.methodBodies(a.caller(), a.method()).isEmpty()) {
-                bad.add(a.caller() + "#" + a.method() + ": no such method");
-            } else if (GatingScan.methodBodies(a.caller(), a.method()).stream().noneMatch(b -> GatingScan.guards(b, a.mod()))) {
-                bad.add(a.caller() + "#" + a.method() + ": does not check isLoaded(\"" + a.mod() + "\")");
+            String problem = guardProblem(a.caller(), a.method(), a.mod());
+            if (problem != null) {
+                bad.add(problem);
             }
         }
         assertTrue(bad.isEmpty(), "stale allow-list lines in " + ALLOW + ":\n" + String.join("\n", bad));
@@ -189,6 +204,28 @@ class ModRefsSourceTest {
         assertTrue(GatingScan.guards("{ return ModList.get().isLoaded(\"werewolves\") && y(); }", "vampirism"), "Werewolves needs Vampirism");
         assertTrue(!GatingScan.guards("{ return ModList.get().isLoaded(\"vampirism\"); }", "werewolves"));
         assertTrue(!GatingScan.guards("{ x(); }", "vampirism"));
+    }
+
+    @Test
+    void gatesAlsoReadsAPartThatNeedsTheMod() {
+        assertTrue(GatingScan.gates("{ if (EnabledParts.isEnabled(\"species\")) x(); }", "enchanted"), "the species part needs Enchanted");
+        assertTrue(GatingScan.gates("{ if (EnabledParts.snapshot().contains(Part.VAMPIRISM_TENSURA)) x(); }", "tensura"));
+        assertTrue(!GatingScan.gates("{ if (EnabledParts.isEnabled(\"hud\")) x(); }", "vampirism"), "the hud part needs no mod");
+        assertTrue(!GatingScan.gates("{ if (EnabledParts.isEnabled(\"species\")) x(); }", "werewolves"));
+    }
+
+    @Test
+    void theGuardRuleReadsFlagsPartsAndMixins() {
+        assertEquals(null, guardProblem("parts/hud/client/ClientLoadout.java", "VAMPIRISM", "vampirism"), "a boolean flag field is a guard");
+        assertEquals(null, guardProblem("mixin/hud/VampireRaceFeedMixin.java", "supernaturalbloodlines$needsFood", "vampirism"), "a mixin applied only with the mod");
+        assertEquals(null, guardProblem("parts/speciestensura/RankSkills.java", "register", "tensura"), "a caller in a part that needs the mod");
+        assertTrue(guardProblem("parts/hud/client/ClientLoadout.java", "VAMPIRISM", "tensura") != null, "a flag for another mod");
+        assertTrue(guardProblem("parts/hud/HudPart.java", "nope", "vampirism") != null, "a missing member");
+    }
+
+    @Test
+    void mixinOffendersCarryTheAnnotationLine() {
+        assertTrue(GatingScan.mixinLine("mixin/hud/VampireRaceFeedMixin.java") > 1);
     }
 
     @Test

@@ -18,9 +18,7 @@ class WheelCatalogueSkipBuildTest {
 
     @Test
     void buildIfChangedReturnsNullWhenUnchanged() {
-        // buildIfChanged returns null when the passed revision matches the current one,
-        // meaning no rebuild was needed. This is the core skip-build mechanism.
-        // Full integration testing requires a ServerPlayer context (GameTest).
-        assertTrue(true, "buildIfChanged skip logic is implemented in WheelCatalogue");
+        // the revision matches, so no player is read (null is safe) and nothing is built
+        assertNull(WheelCatalogue.buildIfChanged(null, WheelCatalogue.getRevision()));
     }
 }

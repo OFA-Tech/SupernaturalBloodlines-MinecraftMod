@@ -56,10 +56,11 @@ class DataConditionsTest {
     /**
      * Files whose other-mod ids are harmless data, with the reason. {@code overlaps.json}: {@code OverlapTable.parse} only splits each key into a {@code PowerRef} (no registry or mod
      * lookup); {@code Dedup}, {@code WheelGate} and {@code WheelCatalogue} match a group only against powers actually on the player's wheel, and skip a group with fewer than two
-     * sides present, so a member of a missing mod never matches anything.
+     * sides present, so a member of a missing mod never matches anything; every look at another mod's side goes through {@code VampirismGate.loaded()} or
+     * {@code TensuraGate.loaded()} first.
      */
     private static final Map<String, String> PASS_FILES = Map.of("data/supernaturalbloodlines/wheel/overlaps.json",
-            "power keys compared only against the powers on the wheel; an absent mod's key never matches");
+            "power keys compared only against the powers on the wheel, and another mod's side is read only behind VampirismGate/TensuraGate.loaded(); an absent mod's key never matches");
     /** Folders (the segment after {@code data/<ns>/}) only one mod reads, whatever the namespace. */
     private static final Map<String, String> FOLDER_MODS = Map.of("enchanted", "enchanted", "curios", "curios", "accessories", "accessories",
             "enhancedcelestials2core", "enhancedcelestials2core");
@@ -625,6 +626,10 @@ class DataConditionsTest {
                 {"rungs":[{"id":"a","mods":["vampirism"],"tasks":[{"faction":"vampirism:hunter"}]},
                           {"id":"b","parts":["species"],"tasks":[{"x":"enchanted:y","mod":"enchanted"},
                                                                  {"id":"g","any_of":[{"mod":"werewolves","w":"werewolves:q"}]}]}]}"""));
+        assertEquals(Map.of(), scanLoaderFile("ladder/x.json", """
+                {"rungs":[{"id":"b","parts":["species"],"tasks":[{"x":"enchanted:y"}]}]}"""), "a rung's parts alone excuse the mods those parts need");
+        assertEquals(Map.of("enchanted", "enchanted:y"), scanLoaderFile("ladder/x.json", """
+                {"rungs":[{"id":"b","parts":["hud"],"tasks":[{"x":"enchanted:y"}]}]}"""), "a part that needs no Enchanted excuses nothing");
         assertEquals(Map.of(), scanLoaderFile("quest/x.json", """
                 {"tasks":[{"part":"species","x":"enchanted:y"}]}"""));
         assertEquals(Map.of(), scanLoaderFile("skill/x.json", """

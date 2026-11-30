@@ -95,8 +95,11 @@ public final class PartOffVisibilityGameTests {
         helper.succeed();
     }
 
-    /** The mod each wheel provider reads ({@code ""}: ours). {@code WheelCatalogue.build} skips a provider that fails, so the installed list is what is checked. */
-    private static final java.util.Map<String, String> PROVIDER_MODS = java.util.Map.of("OursProvider", "", "FactionProvider", "vampirism", "TensuraProvider", "tensura");
+    /**
+     * The mod each wheel provider reads ({@code ""}: ours). {@code WheelCatalogue.build} skips a provider that fails, so the installed list is what is checked.
+     * The one table: {@code VisibleGatingTest} reads it too.
+     */
+    public static final java.util.Map<String, String> PROVIDER_MODS = java.util.Map.of("OursProvider", "", "FactionProvider", "vampirism", "TensuraProvider", "tensura");
 
     /** Every provider installed on the wheel reads a mod that is loaded (ours always); a provider this test does not know fails it. */
     @GameTest(template = "empty")

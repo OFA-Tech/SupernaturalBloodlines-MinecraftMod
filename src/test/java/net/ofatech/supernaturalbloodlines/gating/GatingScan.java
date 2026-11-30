@@ -209,6 +209,18 @@ public final class GatingScan {
         return bodies;
     }
 
+    /** {@link #methodBodies}, plus the initializer of a {@code boolean} field named {@code member} (a flag such as {@code VAMPIRISM = ModList.get().isLoaded(..)}). */
+    public static List<String> memberBodies(String file, String member) {
+        List<String> bodies = new ArrayList<>(methodBodies(file, member));
+        String source = SourceTree.read(ROOT + file);
+        String code = mask(source, false);
+        Matcher f = Pattern.compile("\\bboolean\\s+" + Pattern.quote(member) + "\\s*=([^;]*);").matcher(code);
+        while (f.find()) {
+            bodies.add(mask(source, true).substring(f.start(1), f.end(1)));
+        }
+        return bodies;
+    }
+
     private static int matching(String code, int open, char in, char out) {
         int depth = 0;
         for (int i = open; i < code.length(); i++) {
@@ -229,6 +241,16 @@ public final class GatingScan {
     public static boolean guards(String body, String mod) {
         String code = body.replaceAll("\\s+", "");
         return code.contains("isLoaded(\"" + mod + "\")") || mod.equals("vampirism") && code.contains("isLoaded(\"werewolves\")");
+    }
+
+    /**
+     * {@link #guards}, or a check that a part needing {@code mod} is on ({@code EnabledParts.isEnabled("<configKey>")}, {@code ...contains(Part.<NAME>)}):
+     * {@code PartLoader} turns a part on only when all its required mods are loaded.
+     */
+    public static boolean gates(String body, String mod) {
+        String code = body.replaceAll("\\s+", "");
+        return guards(body, mod) || Arrays.stream(Part.values()).filter(p -> p.requiredMods().contains(mod))
+                .anyMatch(p -> code.contains("isEnabled(\"" + p.configKey() + "\")") || code.contains("contains(Part." + p.name() + ")"));
     }
 
     /** One mixin class of one of our {@code *.mixins.json} configs: the mods its {@code @Mixin} targets, and the mods its config plugin makes sure of. */
@@ -303,23 +325,37 @@ public final class GatingScan {
         return mods;
     }
 
+    /** The line of {@code file}'s {@code @Mixin(} annotation (1 when it has none). */
+    public static int mixinLine(String file) {
+        String code = mask(SourceTree.read(ROOT + file), false);
+        int at = code.indexOf("@Mixin(");
+        return at < 0 ? 1 : lineAt(code, at);
+    }
+
     /**
      * What a config plugin makes sure of before it applies {@code mixin}: the {@code requiredMods} of the part it passes to {@code super(Part.X)}, every
-     * {@code getModFileById("<mod>")} it checks, and the mod ids on a line that names the mixin (a per-mixin table such as HudMixinPlugin's).
+     * {@code getModFileById("<mod>")} it checks in {@code shouldApplyMixin} or {@code onLoad} (shortcut: a check there counts for every mixin of the config,
+     * not only the one it is about; split the plugin if two mixins ever need different mods), and the mod ids on a line that names the mixin (a per-mixin
+     * table such as HudMixinPlugin's).
      */
     static Set<String> gatedMods(String plugin, String mixin) {
         if (plugin == null) {
             return Set.of();
         }
-        String text = mask(SourceTree.read(ROOT + fileOf(plugin)), true);
+        String pluginFile = fileOf(plugin);
+        String text = mask(SourceTree.read(ROOT + pluginFile), true);
         Set<String> mods = new LinkedHashSet<>();
         Matcher part = Pattern.compile("super\\(\\s*Part\\.(\\w+)\\s*\\)").matcher(text);
         if (part.find()) {
             mods.addAll(Part.valueOf(part.group(1)).requiredMods());
         }
-        Matcher byId = Pattern.compile("getModFileById\\(\\s*\"(\\w+)\"\\s*\\)").matcher(text);
-        while (byId.find()) {
-            mods.add(byId.group(1));
+        for (String hook : List.of("shouldApplyMixin", "onLoad")) {
+            for (String body : methodBodies(pluginFile, hook)) {
+                Matcher byId = Pattern.compile("getModFileById\\(\\s*\"(\\w+)\"\\s*\\)").matcher(body);
+                while (byId.find()) {
+                    mods.add(byId.group(1));
+                }
+            }
         }
         for (String line : text.split("\n")) {
             if (line.contains("\"" + mixin + "\"")) {

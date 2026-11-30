@@ -204,9 +204,11 @@ class VisibleGatingTest {
                 }
             }
             for (String g : gates(mod)) {
-                Matcher r = Pattern.compile("if\\(!\\(*[\\w.()]*?" + g + "[^;{}]*?\\)\\{?return\\b").matcher(s);
+                Matcher r = Pattern.compile("if\\(!(\\(*)[\\w.()]*?" + g + "([^;{}]*?)\\)\\{?return\\b").matcher(s);
                 while (r.find()) {
-                    if (depths.get(r.start()) == 0) {
+                    // if (!gate && x) returns only when x holds too; inside !( ... ) the && is part of what is negated.
+                    // shortcut: also rejects if (!gate || (a && b)) return; (a false alarm, never a missed guard)
+                    if (depths.get(r.start()) == 0 && (!r.group(1).isEmpty() || !r.group(2).contains("&&"))) {
                         return true;
                     }
                 }
@@ -259,8 +261,8 @@ class VisibleGatingTest {
             "key.supernaturalbloodlines.hub", List.<String>of(),
             "key.supernaturalbloodlines.answer_request", List.<String>of());
 
-    /** Wheel provider class -> the mod it reads. */
-    private static final Map<String, String> PROVIDERS = Map.of("OursProvider", "", "FactionProvider", "vampirism", "TensuraProvider", "tensura");
+    /** Wheel provider class -> the mod it reads: the GameTest's table, so the two checks cannot disagree. */
+    private static final Map<String, String> PROVIDERS = net.ofatech.supernaturalbloodlines.gametest.PartOffVisibilityGameTests.PROVIDER_MODS;
 
     /** Hub page -> the mod its visibility rests on (a pack page shows for a werewolf type only with Werewolves; Admin is for operators). */
     private static final Map<HubPage, String> PAGE_MODS = Map.of(HubPage.PACK, "werewolves");
@@ -687,6 +689,8 @@ class VisibleGatingTest {
                 + " void early() { boolean b = ModList.get().isLoaded(\"tensura\"); e1(); }\n"
                 + " void tail() { if (!ModList.get().isLoaded(\"tensura\") || x == null) return; t1(); }\n"
                 + " void nested() { Runnable r = () -> { if (!ModList.get().isLoaded(\"tensura\")) return; }; m1(); }\n"
+                + " void both() { if (!ModList.get().isLoaded(\"tensura\") && x == null) return; a1(); }\n"
+                + " void grouped() { if (!(ModList.get().isLoaded(\"tensura\") && x != null)) return; g1(); }\n"
                 + " void tokens(Ctx c) { c.werewolves() ? k1() : null; werewolves() ? k2() : null; c.werewolvesX() ? k3() : null; !c.werewolves() ? k4() : null; }\n"
                 + "}";
         Src src = new Src("A.java", GatingScan.mask(source, false), GatingScan.mask(source, true));
@@ -699,6 +703,8 @@ class VisibleGatingTest {
         assertTrue(!src.guardedAt(source.indexOf("e1()"), "tensura") && src.guardedInMethod(source.indexOf("e1()"), "tensura"), "a gate before the call counts at method level only");
         assertTrue(src.guardedAt(source.indexOf("t1()"), "tensura"), "if (!gate || ...) return; is an early return");
         assertTrue(!src.guardedAt(source.indexOf("m1()"), "tensura"), "an early return inside a lambda is not at the method's top level");
+        assertTrue(!src.guardedAt(source.indexOf("a1()"), "tensura"), "if (!gate && ...) return; returns only when both hold: no guard");
+        assertTrue(src.guardedAt(source.indexOf("g1()"), "tensura"), "if (!(gate && ...)) return; is an early return");
         assertTrue(src.guardedAt(source.indexOf("k1()"), "werewolves"), "c.werewolves() is the Context flag");
         assertTrue(!src.guardedAt(source.indexOf("k2()"), "werewolves"), "a bare werewolves() is not the flag");
         assertTrue(!src.guardedAt(source.indexOf("k3()"), "werewolves"), "werewolvesX() is not the flag");
