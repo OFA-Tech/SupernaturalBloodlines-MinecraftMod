@@ -242,6 +242,9 @@ public final class EnchantedTensuraRiteGameTests {
         RecordingPlayer caster = RecordingPlayer.create(helper);
         place(level, caster, near(helper, 0));
         try {
+            // the rite signals the ladder, and a new player's first ladder run pays the rungs left with no task in this mod set (EP, which moves
+            // magicules): let that run happen before the count
+            net.ofatech.supernaturalbloodlines.shared.supernatural.TaskSignals.fire(caster, "settle", 0);
             IExistence ex = TensuraStorages.getExistenceFrom(caster);
             ex.setMagicule(6000);
             helper.assertTrue(ex.getMagicule() == 6000, "could not give the test player 6000 magicules: " + ex.getMagicule());

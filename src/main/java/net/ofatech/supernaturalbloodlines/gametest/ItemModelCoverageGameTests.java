@@ -48,9 +48,9 @@ public final class ItemModelCoverageGameTests {
                 noName.add(item.getDescriptionId());
             }
         }
-        // if no item-registering part is enabled, an empty registry is the right answer
+        // the parts that register items (an items DeferredRegister); with none of them on, an empty registry is the right answer
         boolean anyItemPart = EnabledParts.snapshot().stream()
-                .anyMatch(p -> p == Part.ARTIFACTS || p == Part.SPECIES || p == Part.BOSSES || p == Part.SUPERNATURAL);
+                .anyMatch(p -> p == Part.ARTIFACTS || p == Part.SPECIES || p == Part.BOSSES || p == Part.ENCHANTED_TENSURA || p == Part.VAMPIRISM_ENCHANTED);
         helper.assertTrue(seen > 0 || !anyItemPart, "no item of ours is registered, so the check proved nothing");
         helper.assertTrue(noModel.isEmpty(), "registered items with no models/item file: " + noModel);
         helper.assertTrue(noName.isEmpty(), "registered items with no lang key: " + noName);
