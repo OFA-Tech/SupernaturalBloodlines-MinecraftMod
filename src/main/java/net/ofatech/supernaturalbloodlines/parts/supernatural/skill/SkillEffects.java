@@ -106,6 +106,7 @@ public final class SkillEffects {
      * (SkillRuleGameTests.eldersSkinEnablesVampirismsLessSundamageSkill): the ladder skill's own cost is what the player paid.
      */
     private static void enableVampirismSkills(ServerPlayer p, SkillTable table, Set<String> active) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("vampirism")) return;
         Set<String> wanted = new HashSet<>();
         for (String id : active) {
             table.skill(id).filter(s -> s.vampirismSkill() != null).ifPresent(spec -> {

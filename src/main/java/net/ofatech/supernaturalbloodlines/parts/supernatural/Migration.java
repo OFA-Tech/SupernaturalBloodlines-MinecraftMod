@@ -38,11 +38,18 @@ public final class Migration {
 
     private static void migrate(ServerPlayer p) {
         List<SupernaturalRace> races = TaskTracker.races(p);
-        IPlayableFaction<?> faction = VampirismAPI.factionPlayerHandler(p).getCurrentFaction();
         boolean moon = TaskTracker.earnedMoonControl(p);
+        String factionId = null;
+        int factionLevel = 0;
+        if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+            var handler = VampirismAPI.factionPlayerHandler(p);
+            IPlayableFaction<?> faction = handler.getCurrentFaction();
+            factionId = faction == null ? null : faction.getID().toString();
+            factionLevel = handler.getCurrentLevel();
+        }
         MigrationRules.Facts facts = new MigrationRules.Facts(races.get(0), races.size() > 1 ? Optional.of(races.get(1)) : Optional.empty(),
-                BloodlineAccess.get(p), p.level().getGameTime(), faction == null ? null : faction.getID().toString(),
-                VampirismAPI.factionPlayerHandler(p).getCurrentLevel(), EmissaryLines.isEmissary(p), moon, SireCount.of(p),
+                BloodlineAccess.get(p), p.level().getGameTime(), factionId,
+                factionLevel, EmissaryLines.isEmissary(p), moon, SireCount.of(p),
                 ApexRaceQuery.pathOf(p));
         MigrationRules.Result result = MigrationRules.migrate(LadderTable.current(), SupernaturalAccess.get(p), facts);
         SupernaturalAccess.set(p, result.state());

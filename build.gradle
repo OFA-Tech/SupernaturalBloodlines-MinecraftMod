@@ -372,6 +372,21 @@ tasks.named('test') {
     }
 }
 
+// perfCheck: CI-integrated performance gate for Phase 4 optimization benchmarks.
+// Runs TickSchedulerOrderingTest and FightLedgerPruneDistributionTest; fails if any threshold is exceeded.
+tasks.register('perfCheck', Test) {
+    description = 'Run performance benchmark gate tests'
+    group = 'verification'
+    useJUnitPlatform()
+    include 'net/ofatech/supernaturalbloodlines/core/TickSchedulerOrderingTest.class'
+    include 'net/ofatech/supernaturalbloodlines/parts/species/pack/FightLedgerPruneDistributionTest.class'
+    // Fail the build if any test fails (default JUnit behavior), providing CI gating
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        showStandardStreams = true
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }

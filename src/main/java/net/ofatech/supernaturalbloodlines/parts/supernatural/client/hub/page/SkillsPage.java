@@ -295,8 +295,8 @@ public final class SkillsPage implements HubPageView {
         List<ModSkill> skills = cached;
         ModSkill chosen = skills.stream().filter(s -> s.id().equals(selected)).findFirst().orElse(skills.isEmpty() ? null : skills.get(0));
         for (ModSkill s : skills) {
-            RungStatus mark = VampHelper.isResultOk(s.result()) ? RungStatus.REACHED
-                    : VampHelper.isResultAlreadyEnabled(s.result()) ? RungStatus.REACHED : RungStatus.LOCKED;
+            RungStatus mark = VampHelper.isResultAlreadyEnabled(s.result()) ? RungStatus.REACHED
+                    : VampHelper.isResultOk(s.result()) ? RungStatus.CURRENT : RungStatus.LOCKED;
             Component note = VampHelper.isResultAlreadyEnabled(s.result()) ? Component.translatable(KEY + "owned") : Component.translatable(KEY + "cost_mod", s.cost());
             y = line(f, r, y, "modskill:" + s.id(), mark, s.name(), note, s == chosen, List.of(s.name(), reason(s)), () -> selected = s.id());
         }

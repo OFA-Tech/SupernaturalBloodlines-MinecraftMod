@@ -134,15 +134,17 @@ public final class Detectors {
             return;
         }
         LivingEntity victim = e.getEntity();
-        var faction = VampirismAPI.factionRegistry().getFaction(victim);
         if (Supernatural.isPrey(victim)) {
             TaskTracker.emit(killer, TaskEvent.of(Detector.KILL, 1, "category", "prey"));
         }
-        if (faction == VReference.VAMPIRE_FACTION) {
-            TaskTracker.emit(killer, TaskEvent.of(Detector.KILL, 1, "category", "vampire"));
-        }
-        if (faction == VReference.HUNTER_FACTION) {
-            TaskTracker.emit(killer, TaskEvent.of(Detector.KILL, 1, "category", "hunter"));
+        if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+            var faction = VampirismAPI.factionRegistry().getFaction(victim);
+            if (faction == VReference.VAMPIRE_FACTION) {
+                TaskTracker.emit(killer, TaskEvent.of(Detector.KILL, 1, "category", "vampire"));
+            }
+            if (faction == VReference.HUNTER_FACTION) {
+                TaskTracker.emit(killer, TaskEvent.of(Detector.KILL, 1, "category", "hunter"));
+            }
         }
         if (victim instanceof AbstractVillager) {
             TaskTracker.emit(killer, TaskEvent.of(Detector.KILL, 1, "category", "villager"));
