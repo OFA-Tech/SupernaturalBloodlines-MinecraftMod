@@ -18,11 +18,11 @@ public final class ProfileActions {
      * @param leader the viewer leads their pack; {@code coalpha} is a second Alpha of it; {@code trueAlpha} cannot give up the spark;
      *               {@code pathOpen} their path to True Alpha is still open and {@code protecting} they chose to protect it
      */
-    public record Viewer(boolean inPack, boolean leader, boolean coalpha, boolean alphaRank, boolean trueAlpha, boolean werewolf, boolean pathOpen, boolean protecting) {
-        public static final Viewer NONE = new Viewer(false, false, false, false, false, false);
+    public record Viewer(boolean inPack, boolean leader, boolean coalpha, boolean alphaRank, boolean trueAlpha, boolean werewolf, boolean pathOpen, boolean protecting, boolean vampire) {
+        public static final Viewer NONE = new Viewer(false, false, false, false, false, false, false, false, false);
 
         public Viewer(boolean inPack, boolean leader, boolean coalpha, boolean alphaRank, boolean trueAlpha, boolean werewolf) {
-            this(inPack, leader, coalpha, alphaRank, trueAlpha, werewolf, false, false);
+            this(inPack, leader, coalpha, alphaRank, trueAlpha, werewolf, false, false, false);
         }
     }
 
@@ -37,7 +37,7 @@ public final class ProfileActions {
         }
     }
 
-    public enum Kind { COMMAND, OPEN_RITES, OPEN_ADMIN }
+    public enum Kind { COMMAND, OPEN_RITES, OPEN_ADMIN, OPEN_VAMPIRISM_APPEARANCE }
 
     /**
      * @param id        the lang key suffix of its label and reasons ({@code supernaturalbloodlines.hub.profile.action.<id>})
@@ -84,6 +84,10 @@ public final class ProfileActions {
             }
             if (v.pathOpen()) {
                 out.add(protectAction(v.protecting()));
+            }
+            // Vampirism appearance customization: only for vampires with Vampirism loaded
+            if (net.neoforged.fml.ModList.get().isLoaded("vampirism") && v.vampire()) {
+                out.add(new Action("appearance", Kind.OPEN_VAMPIRISM_APPEARANCE, "", false, false, true, null, false));
             }
             return out;
         }
