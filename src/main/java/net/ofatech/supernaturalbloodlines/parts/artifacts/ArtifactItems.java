@@ -163,7 +163,9 @@ public final class ArtifactItems {
                 e.accept(WHITE_OAK_ASH);
             } else if (e.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
                 e.accept(VERVAIN_TEA);
-                e.accept(THE_CURE);
+                if (TheCureItem.usable()) {
+                    e.accept(THE_CURE);
+                }
             }
         });
     }

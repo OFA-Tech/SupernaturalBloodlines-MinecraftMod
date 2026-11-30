@@ -111,6 +111,9 @@ public final class MoonRingGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void wardOfTheMoonBindsTarget(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         ServerPlayer target = werewolf(helper, 1);
         RiteTestSupport.place(helper, target);
         try {
@@ -128,6 +131,9 @@ public final class MoonRingGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void wardOfTheMoonRefusesAVampire(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         ServerPlayer target = TestPlayers.createVulnerable(helper);
         helper.assertTrue(VampirismAPI.factionPlayerHandler(target).setFactionAndLevel(de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION, 1), "no vampire");
         RiteTestSupport.place(helper, target);

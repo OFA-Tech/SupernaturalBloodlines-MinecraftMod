@@ -138,7 +138,7 @@ public final class AshDagger {
         }
         // the Cure wins over a pull: the feeder drinks it for the victim, the dagger drops either way
         Player feeder = e.getEntity();
-        InteractionHand cureHand = feeder.getMainHandItem().is(ArtifactItems.THE_CURE.get()) ? InteractionHand.MAIN_HAND
+        InteractionHand cureHand = !TheCureItem.usable() ? null : feeder.getMainHandItem().is(ArtifactItems.THE_CURE.get()) ? InteractionHand.MAIN_HAND
                 : feeder.getOffhandItem().is(ArtifactItems.THE_CURE.get()) ? InteractionHand.OFF_HAND : null;
         if (cureHand != null) {
             TheCureItem.cure(victim);

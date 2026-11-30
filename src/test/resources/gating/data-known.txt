@@ -5,7 +5,6 @@
 # foreignId    | <file> | <modid>       the file names <modid>'s ids with no neoforge:mod_loaded, no part_enabled for a part that needs it, and no folder/pack/loader gate
 # tagEntry     | <file> | <modid>       a tag lists <modid>'s entry without "required": false
 # riteFactory  | <file> | <factory id>  the rite's factory codec is registered by a part the rite's part_enabled conditions do not require
-foreignId | data/supernaturalbloodlines/recipe/kettle/vervain_tea.json | enchanted
 foreignId | data/supernaturalbloodlines/supernatural/ladder/augustine.json | vampirism
 foreignId | data/supernaturalbloodlines/supernatural/ladder/heretic.json | vampirism
 foreignId | data/supernaturalbloodlines/supernatural/ladder/hunter.json | vampirism

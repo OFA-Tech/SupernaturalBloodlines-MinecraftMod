@@ -287,6 +287,9 @@ public final class ResurrectionVervainGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void wardOfReturnMakesTheRing(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         ServerPlayer caster = vampire(helper);
         try {
             RiteTestSupport.start(helper, "ward_of_return", caster, List.of(new ItemStack(Items.TOTEM_OF_UNDYING)));
@@ -443,6 +446,9 @@ public final class ResurrectionVervainGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void vervainTeaHasAKettleRecipe(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         var recipes = helper.getLevel().getServer().getRecipeManager();
         helper.assertTrue(recipes.byKey(ResourceLocation.fromNamespaceAndPath(NS, "kettle/vervain_tea")).isPresent(), "no kettle recipe for the tea");
         helper.succeed();

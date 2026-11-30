@@ -21,7 +21,14 @@ public final class VampirismSupernatural {
     private VampirismSupernatural() {
     }
 
-    public static void register() {
+    private static boolean registered;
+
+    /** Once, whichever caller comes first: this part, or the artifacts part when this one is off (no Enchanted). */
+    public static synchronized void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
         Supernatural.register(e -> isVampire(e) || isWerewolf(e), VampirismSupernatural::isVampire, e -> isVampire(e) || isWerewolf(e));
     }
 

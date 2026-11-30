@@ -4,5 +4,12 @@
 # <file path> | <modid> | <guarding caller file>#<method> | <reason>
 client/EyeColorClient.java | vampirism | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves") (Werewolves needs Vampirism)
 client/EyeColorClient.java | werewolves | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves")
+parts/artifacts/gametest/LocatorGameTests.java | enchanted | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only after isLoaded("enchanted")
+parts/artifacts/rite/ArtifactRites.java | enchanted | parts/artifacts/ArtifactsPart.java#init | the part's only call, ArtifactRites.register(), comes after isLoaded("enchanted")
+parts/artifacts/rite/BindItemRiteFactory.java | enchanted | parts/artifacts/ArtifactsPart.java#init | registered with Enchanted by ArtifactRites, which init calls only after isLoaded("enchanted"); only Enchanted's rite runner reaches it after that
+parts/artifacts/rite/CovenForgeRiteFactory.java | enchanted | parts/artifacts/ArtifactsPart.java#init | as BindItemRiteFactory; its GameTest is registered only with Enchanted (string constants elsewhere are inlined)
+parts/artifacts/rite/LocatorRiteFactory.java | enchanted | parts/artifacts/ArtifactsPart.java#init | as BindItemRiteFactory; LocatorNotices only names its string constants, which javac inlines
+parts/artifacts/rite/RequiresDesiccatedRiteFactory.java | enchanted | parts/artifacts/ArtifactsPart.java#init | as BindItemRiteFactory
+parts/artifacts/ward/WardRiteFactory.java | enchanted | parts/artifacts/ArtifactsPart.java#init | as BindItemRiteFactory; WardHomeGameTests (registered only with Enchanted) names its string constants only
 parts/artifacts/curios/CuriosSlots.java | curios | parts/artifacts/ArtifactSlots.java#isWorn | ArtifactSlots is the only caller and checks isLoaded("curios") before each call (isWorn, findWorn)
 parts/hud/wheel/VampirismGate.java | vampirism | parts/hud/wheel/VampirismGate.java#loaded | gate helper: every method returns early unless loaded()

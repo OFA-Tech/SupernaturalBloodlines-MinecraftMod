@@ -146,6 +146,9 @@ public final class RingGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void wardOfDaylightBindsTarget(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         ServerPlayer target = vampire(helper);
         RiteTestSupport.place(helper, target);
         try {
@@ -161,6 +164,9 @@ public final class RingGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void wardOfDaylightRefundsOnWrongTarget(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         ServerPlayer notVampire = TestPlayers.createVulnerable(helper);
         RiteTestSupport.place(helper, notVampire);
         try {
@@ -176,6 +182,9 @@ public final class RingGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void wardOfDaylightRefundsWithoutTarget(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         // not placed in the level: the rite finds neither a player on the circle nor its caster
         ServerPlayer caster = vampire(helper);
         try {
@@ -191,6 +200,9 @@ public final class RingGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void wardOfDaylightDoesNotRebindABoundRing(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         ServerPlayer owner = vampire(helper);
         ServerPlayer thief = vampire(helper);
         RiteTestSupport.place(helper, thief);
@@ -207,6 +219,9 @@ public final class RingGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void bindRiteNeedsItsInput(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         ServerPlayer target = vampire(helper);
         RiteTestSupport.place(helper, target);
         try {

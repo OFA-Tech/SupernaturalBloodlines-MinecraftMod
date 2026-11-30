@@ -78,6 +78,9 @@ public final class CompassHearingGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void compassAndDeviceRitesLoad(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         var compass = net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport.type(helper, "vampire_compass");
         var device = net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport.type(helper, "hearing_device");
         helper.assertTrue(compass != null && compass.getPower() == 2000, "vampire_compass rite is missing or has the wrong power");

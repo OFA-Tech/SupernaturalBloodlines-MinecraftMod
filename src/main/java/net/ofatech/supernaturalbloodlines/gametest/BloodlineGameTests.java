@@ -138,7 +138,8 @@ public final class BloodlineGameTests {
         long count = access.registries().filter(e -> e.key().location().getPath().equals("circle_magic/rite"))
                 .mapToLong(e -> e.value().keySet().stream()
                         .filter(id -> id.getNamespace().equals(SupernaturalBloodlines.MODID) && ids.contains(id.getPath())).count()).sum();
-        boolean on = EnabledParts.isEnabled(part);
+        // rites are Enchanted data: a part that needs only Vampirism (artifacts) has none without Enchanted
+        boolean on = EnabledParts.isEnabled(part) && net.neoforged.fml.ModList.get().isLoaded("enchanted");
         helper.assertTrue(on == (count > 0), "part " + part + " enabled=" + on + " but " + count + " of its rites are in the registry");
     }
 

@@ -324,6 +324,9 @@ public final class AshDaggerGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void cursedDaggerHasOnlyTheRite(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         var level = helper.getLevel();
         boolean crafted = level.getRecipeManager().getRecipes().stream().anyMatch(h -> h.value().getResultItem(level.registryAccess()).is(ArtifactItems.CURSED_ASH_DAGGER.get()));
         helper.assertTrue(!crafted, "the cursed dagger has a crafting recipe");
@@ -337,6 +340,9 @@ public final class AshDaggerGameTests {
     /** R205: the rite makes an item and acts on nobody, so nobody on the centre needs to consent, and nobody on it is touched or told. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void riteCreatesTheCursedDaggerAndTouchesNobody(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         if (RiteTestSupport.type(helper, "cursed_dagger") == null) {
             helper.succeed(); // artifacts or species is off: the rite does not exist (cursedDaggerHasOnlyTheRite checks that)
             return;
@@ -617,6 +623,9 @@ public final class AshDaggerGameTests {
     /** Someone holding The Cure who clicks a desiccated Original feeds it to them; that wins over the plain pull. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void feedingTheCureCuresDesiccatedOriginal(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         BlockPos spot = new BlockPos(1, 1, 1);
         ServerPlayer victim = TestPlayers.createMortal(helper);
         helper.assertTrue(VampirismAPI.factionPlayerHandler(victim).setFactionAndLevel(VReference.VAMPIRE_FACTION, 2), "could not make a vampire");
@@ -658,6 +667,9 @@ public final class AshDaggerGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void cureRiteDataLoads(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         var type = RiteTestSupport.type(helper, "rite_of_the_cure");
         helper.assertTrue(type != null && type.getPower() == 20000, "rite_of_the_cure is missing or has the wrong power");
         var recipes = helper.getLevel().getRecipeManager();
@@ -671,6 +683,9 @@ public final class AshDaggerGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void cureRiteNeedsDesiccatedOriginal(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         RecordingPlayer caster = RecordingPlayer.create(helper);
         ServerPlayer plain = original(helper, Species.ORIGINAL);
         ServerPlayer wrongSpecies = TestPlayers.createMortal(helper);
@@ -706,6 +721,9 @@ public final class AshDaggerGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void cureRiteFiresTheCureMadeEventOnlyWhenItMakesACure(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         RecordingPlayer caster = RecordingPlayer.create(helper);
         ServerPlayer original = original(helper, Species.ORIGINAL);
         RiteTestSupport.place(helper, caster);
@@ -738,6 +756,9 @@ public final class AshDaggerGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theCureCuresOriginal(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
         for (Species s : List.of(Species.ORIGINAL, Species.ORIGINAL_HYBRID)) {
             ServerPlayer p = TestPlayers.createMortal(helper);
             helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 3), "could not make a vampire");

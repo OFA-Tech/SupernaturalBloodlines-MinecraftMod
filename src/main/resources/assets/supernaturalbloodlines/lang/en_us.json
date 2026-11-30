@@ -131,6 +131,7 @@
   "tooltip.supernaturalbloodlines.cursed_white_oak_ash_dagger": "Lodges in an Original or an Original hybrid",
   "rite.supernaturalbloodlines.cursed_dagger": "Rite of the Cursed Dagger",
   "item.supernaturalbloodlines.the_cure": "The Cure",
+  "supernaturalbloodlines.the_cure.needs_enchanted": "The Cure needs the Enchanted mod.",
   "effect.supernaturalbloodlines.desiccated": "Desiccated",
   "rite.supernaturalbloodlines.rite_of_the_cure": "Rite of the Cure",
   "supernaturalbloodlines.rite.needs_desiccated": "The rite needs a desiccated Original in the circle.",
