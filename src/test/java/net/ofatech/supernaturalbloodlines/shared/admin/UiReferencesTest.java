@@ -117,9 +117,9 @@ class UiReferencesTest {
         assertEquals("P16", on.rowId());
         assertTrue(!on.confirm(), "turning it on asks, which is only noise");
         var self = new net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions.Subject(java.util.UUID.randomUUID(), "Me", true, net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions.Role.NONE, false, false);
-        var profile = net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions.of(new net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions.Viewer(false, false, false, false, false, true, true, true), self, false);
+        var profile = net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions.of(new net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions.Viewer(false, false, false, false, false, true, true, true, false), self, false);
         assertTrue(profile.contains(off), "the Profile does not offer the confirmed action while the path is open and protected");
-        var closed = net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions.of(new net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions.Viewer(true, true, false, true, false, true, false, true), self, false);
+        var closed = net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions.of(new net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions.Viewer(true, true, false, true, false, true, false, true, false), self, false);
         assertTrue(closed.stream().noneMatch(a -> a.rowId().equals("P17") || a.rowId().equals("P16")), "an Alpha (a closed path) is offered the protection switch");
     }
 }
