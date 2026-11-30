@@ -128,4 +128,14 @@ class SkillTableTest {
         assertTrue(without.table().tree(SupernaturalRace.VAMPIRE).entries().isEmpty(), "a skill after a hidden one stays reachable");
         assertEquals(2, parse(s, t).table().tree(SupernaturalRace.VAMPIRE).entries().size());
     }
+
+    @Test
+    void withoutVampirismTheSkillIsHiddenAndWithItItStays() {
+        String vampirism = "{\"id\":\"S-D\",\"name\":\"D\",\"cost\":4,\"kinds\":[\"vampirism\"],\"vampirism_skill\":\"vampirism:less_sundamage\"}";
+        Map<String, JsonElement> s = skills("s-a", HEALTH, "s-d", vampirism);
+        assertFalse(SkillTable.parse(s, Map.of(), mod -> !mod.equals("vampirism")).table().skill("S-D").isPresent());
+        assertTrue(SkillTable.parse(s, Map.of(), mod -> !mod.equals("vampirism")).table().skill("S-A").isPresent());
+        assertTrue(SkillTable.parse(s, Map.of(), mod -> true).table().skill("S-D").isPresent());
+        assertEquals("vampirism", SkillTable.parse(s, Map.of(), mod -> true).table().skill("S-D").orElseThrow().mod());
+    }
 }

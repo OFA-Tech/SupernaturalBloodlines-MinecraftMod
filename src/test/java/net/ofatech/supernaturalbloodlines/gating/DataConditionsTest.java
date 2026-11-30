@@ -51,7 +51,7 @@ class DataConditionsTest {
      */
     private static final Map<String, String> PACK_MODS = Map.of("resourcepacks/vampirism_blood/", "vampirism",
             "data/supernaturalbloodlines/wheel/tensura_kinds.json", "tensura");
-    /** Our own loaders ({@code LadderTable}, {@code SkillTable}) drop a rung, task or skill whose {@code mod}/{@code mods}/{@code part}/{@code parts} is missing, or a {@code tensura} skill without Tensura; see {@link #loaderGuard}. */
+    /** Our own loaders ({@code LadderTable}, {@code SkillTable}) drop a rung, task or skill whose {@code mod}/{@code mods}/{@code part}/{@code parts} is missing, or a {@code tensura} or {@code vampirism} skill without that mod; see {@link #loaderGuard}. */
     private static final String LOADER_FOLDER = "data/supernaturalbloodlines/supernatural/";
     /**
      * Files whose other-mod ids are harmless data, with the reason. {@code overlaps.json}: {@code OverlapTable.parse} only splits each key into a {@code PowerRef} (no registry or mod
@@ -226,7 +226,7 @@ class DataConditionsTest {
     /**
      * What our own loaders guarantee for the object at {@code path} of {@code file}, only in the shapes they read: a ladder rung's {@code mods}/{@code parts}
      * ({@code LadderTable} :141, :179-180), a leaf task's {@code mod}/{@code part} (a rung task or an {@code any_of} member, :150, :254-255; a quest task,
-     * {@code SkillTable} :181), and a skill file's {@code kinds} holding {@code tensura} ({@code SkillSpec.mod()}, {@code SkillTable} :135). Not a rung's {@code mod}/{@code part},
+     * {@code SkillTable} :181), and a skill file's {@code kinds} holding {@code tensura}, else {@code vampirism} ({@code SkillSpec.mod()}, {@code SkillTable} :135). Not a rung's {@code mod}/{@code part},
      * not an {@code any_of} group's own, not a tree file, not a skill file's {@code mod}/{@code part}.
      */
     static Set<String> loaderGuard(String file, List<String> path, JsonObject o) {
@@ -239,9 +239,14 @@ class DataConditionsTest {
                 || file.startsWith(LOADER_FOLDER + "quest/") && p.equals("tasks/[]")) {
             addAll(mods, o.get("mod"), false);
             addAll(mods, o.get("part"), true);
-        } else if (file.startsWith(LOADER_FOLDER + "skill/") && p.isEmpty() && o.has("kinds") && o.get("kinds").isJsonArray()
-                && o.getAsJsonArray("kinds").contains(new com.google.gson.JsonPrimitive("tensura"))) {
-            mods.add("tensura");
+        } else if (file.startsWith(LOADER_FOLDER + "skill/") && p.isEmpty() && o.has("kinds") && o.get("kinds").isJsonArray()) {
+            // SkillSpec.mod(): tensura first, else vampirism
+            JsonArray kinds = o.getAsJsonArray("kinds");
+            if (kinds.contains(new com.google.gson.JsonPrimitive("tensura"))) {
+                mods.add("tensura");
+            } else if (kinds.contains(new com.google.gson.JsonPrimitive("vampirism"))) {
+                mods.add("vampirism");
+            }
         }
         return mods;
     }
@@ -494,6 +499,67 @@ class DataConditionsTest {
         assertTrue(bad.isEmpty(), "a data file names a namespace GatingScan.modOfNamespace does not know (add the mod to GatingScan, or it is not checked): " + bad);
     }
 
+    // Rule 4: a rite's known/sealed advancement carries the rite's part and mod conditions.
+
+    private static final String RITE_ADVANCEMENTS = "data/supernaturalbloodlines/advancement/rites/";
+
+    /** The {@code part_enabled} and {@code mod_loaded} conditions of {@code rite} that {@code advancement}'s {@code neoforge:conditions} lack. */
+    static List<JsonElement> missingRiteConditions(JsonObject rite, JsonObject advancement) {
+        List<JsonElement> have = new ArrayList<>();
+        if (advancement.has("neoforge:conditions")) {
+            advancement.getAsJsonArray("neoforge:conditions").forEach(have::add);
+        }
+        List<JsonElement> missing = new ArrayList<>();
+        if (rite.has("neoforge:conditions")) {
+            for (JsonElement c : rite.getAsJsonArray("neoforge:conditions")) {
+                String type = c.getAsJsonObject().get("type").getAsString();
+                if ((type.equals("supernaturalbloodlines:part_enabled") || type.equals("neoforge:mod_loaded")) && !have.contains(c)) {
+                    missing.add(c);
+                }
+            }
+        }
+        return missing;
+    }
+
+    /** {@code <advancement file> -> the rite conditions it lacks}. */
+    static Map<String, String> riteAdvancementOffenders() {
+        Map<String, String> out = new TreeMap<>();
+        List<String> files = dataFiles();
+        for (String file : files) {
+            if (!file.startsWith(RITE_ADVANCEMENTS)) {
+                continue;
+            }
+            String rite = RITES + file.substring(file.lastIndexOf('/') + 1);
+            assertTrue(files.contains(rite), file + ": no rite file " + rite);
+            List<JsonElement> missing = missingRiteConditions(json(rite).getAsJsonObject(), json(file).getAsJsonObject());
+            if (!missing.isEmpty()) {
+                out.put(file, missing.toString());
+            }
+        }
+        return out;
+    }
+
+    @Test
+    void riteAdvancementsShareTheRiteConditions() {
+        assertTrue(dataFiles().stream().filter(f -> f.startsWith(RITE_ADVANCEMENTS)).count() > 90, "the scan found too few rite advancements");
+        Map<String, String> bad = riteAdvancementOffenders();
+        assertTrue(bad.isEmpty(), "a rite advancement (known/sealed) must carry every part_enabled and mod_loaded condition of its rite, or it loads when the rite does not"
+                + " (its criteria and the unlock triggers name a rite that is not there):\n" + bad.entrySet().stream().map(e -> e.getKey() + "   missing " + e.getValue()).collect(Collectors.joining("\n")));
+    }
+
+    @Test
+    void missingRiteConditionsAreFound() {
+        JsonObject rite = JsonParser.parseString("""
+                {"neoforge:conditions":[{"type":"supernaturalbloodlines:part_enabled","part":"species"},{"type":"neoforge:mod_loaded","modid":"werewolves"},
+                                        {"type":"neoforge:not","value":{"type":"neoforge:mod_loaded","modid":"x"}}]}""").getAsJsonObject();
+        assertEquals(3 - 1, missingRiteConditions(rite, JsonParser.parseString("{}").getAsJsonObject()).size(), "the not condition is no part or mod condition");
+        assertEquals(1, missingRiteConditions(rite, JsonParser.parseString("""
+                {"neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"werewolves"}]}""").getAsJsonObject()).size());
+        assertEquals(0, missingRiteConditions(rite, JsonParser.parseString("""
+                {"neoforge:conditions":[{"modid":"werewolves","type":"neoforge:mod_loaded"},{"part":"species","type":"supernaturalbloodlines:part_enabled"}]}""").getAsJsonObject()).size());
+        assertEquals(0, missingRiteConditions(JsonParser.parseString("{}").getAsJsonObject(), JsonParser.parseString("{}").getAsJsonObject()).size());
+    }
+
     // The helpers and the tables, on fixed input and on the real sources.
 
     @Test
@@ -559,6 +625,8 @@ class DataConditionsTest {
                 {"tasks":[{"part":"species","x":"enchanted:y"}]}"""));
         assertEquals(Map.of(), scanLoaderFile("skill/x.json", """
                 {"kinds":["tensura"],"tensura_skill":"tensura:z"}"""));
+        assertEquals(Map.of(), scanLoaderFile("skill/x.json", """
+                {"kinds":["vampirism"],"vampirism_skill":"vampirism:z"}"""));
         // misplaced: a rung's own mod/part, a group's mod, a mod key on a sibling task or deeper, a skill file's mod/part, a tree file, a non-tensura kind, kinds off the root
         assertEquals(Map.of("vampirism", "vampirism:a"), scanLoaderFile("ladder/x.json", """
                 {"rungs":[{"id":"a","mod":"vampirism","part":"species","tasks":[{"faction":"vampirism:a"}]}]}"""));
@@ -570,6 +638,10 @@ class DataConditionsTest {
                 {"mod":"tensura","part":"supernaturalTensura","kinds":["rule"],"tensura_skill":"tensura:z"}"""));
         assertEquals(Map.of("tensura", "tensura:z"), scanLoaderFile("skill/x.json", """
                 {"other":{"kinds":["tensura"]},"tensura_skill":"tensura:z"}"""));
+        assertEquals(Map.of("vampirism", "vampirism:z"), scanLoaderFile("skill/x.json", """
+                {"kinds":["rule"],"vampirism_skill":"vampirism:z"}"""));
+        assertEquals(Map.of("vampirism", "vampirism:z"), scanLoaderFile("skill/x.json", """
+                {"other":{"kinds":["vampirism"]},"vampirism_skill":"vampirism:z"}"""));
         assertEquals(Map.of("vampirism", "vampirism:a"), scanLoaderFile("tree/x.json", """
                 {"skills":[{"mod":"vampirism","skill":"vampirism:a"}]}"""));
         assertEquals(Map.of("vampirism", "vampirism:a"), scanLoaderFile("quest/x.json", """

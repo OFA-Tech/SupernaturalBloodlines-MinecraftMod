@@ -1,4 +1,7 @@
 {
+  "neoforge:conditions": [
+    { "type": "supernaturalbloodlines:part_enabled", "part": "celestials" }
+  ],
   "modifiers": [
     "supernaturalbloodlines:lunar_eclipse_sky_light_color",
     "supernaturalbloodlines:lunar_eclipse_moon_texture_color",

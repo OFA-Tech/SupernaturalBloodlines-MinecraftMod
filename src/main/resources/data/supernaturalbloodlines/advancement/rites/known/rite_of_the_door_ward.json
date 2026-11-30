@@ -8,5 +8,11 @@
     [
       "unlock"
     ]
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "artifacts"
+    }
   ]
 }

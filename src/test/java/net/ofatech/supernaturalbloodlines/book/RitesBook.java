@@ -358,7 +358,7 @@ final class RitesBook {
         entry.add("pages", pages);
         return entry;
     }
-    /** Rites that exist only with a part or an addon: their unlock advancements carry the same load conditions as the rite file, so nothing is known or sealed for a rite that is not there. */
+    /** The unlock advancements of a rite carry the same load conditions as the rite file, so nothing is known or sealed for a rite that is not there. */
     static JsonArray conditions(Path root, String path) throws IOException {
         JsonObject rite = rite(root, path);
         return rite.has("neoforge:conditions") ? rite.getAsJsonArray("neoforge:conditions") : null;
@@ -458,7 +458,7 @@ final class RitesBook {
             out.put(BOOK + "/entries/" + TOP + "/" + path + ".json", GSON.toJson(entry(root, lang, path)) + "\n");
             if (RiteUnlockTable.isGated(path)) {
                 out.put(BOOK + "/entries/" + RiteAdvancements.sealedEntry(path) + ".json", GSON.toJson(sealedEntry(lang, path, titles.get(path))) + "\n");
-                JsonArray conds = path.startsWith("evolve_") || path.startsWith("mastery_") ? conditions(root, path) : null;
+                JsonArray conds = conditions(root, path);
                 out.put(ADV + "/known/" + path + ".json", advancementJson(conds));
                 out.put(ADV + "/sealed/" + path + ".json", advancementJson(conds));
             }

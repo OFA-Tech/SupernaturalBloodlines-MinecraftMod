@@ -1,6 +1,7 @@
 {
     "neoforge:conditions": [
-        { "type": "supernaturalbloodlines:part_enabled", "part": "species" }
+        { "type": "supernaturalbloodlines:part_enabled", "part": "species" },
+        { "type": "supernaturalbloodlines:part_enabled", "part": "vampirismEnchanted" }
     ],
     "items": [
         { "id": "minecraft:candle", "count": 5 },

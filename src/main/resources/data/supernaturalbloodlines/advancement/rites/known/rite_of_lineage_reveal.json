@@ -8,5 +8,15 @@
     [
       "unlock"
     ]
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "species"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "werewolves"
+    }
   ]
 }
