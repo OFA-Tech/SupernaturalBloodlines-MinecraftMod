@@ -1,0 +1,336 @@
+package net.ofatech.supernaturalbloodlines.gating;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.ofatech.supernaturalbloodlines.SourceTree;
+import net.ofatech.supernaturalbloodlines.core.Part;
+
+/**
+ * The source-text helpers of the required-mods sweep (batch A2): which mod a class name or a data namespace belongs to, which part a file sits in, and
+ * what our mixin configs gate on. Source text only: the other mods are not on the test runtime classpath, so nothing here loads their classes.
+ * Files are named relative to {@link #ROOT} with forward slashes, as in the inventory.
+ */
+public final class GatingScan {
+    public static final String ROOT = "src/main/java/net/ofatech/supernaturalbloodlines/";
+    private static final String PARTS_PACKAGE = "net.ofatech.supernaturalbloodlines.parts.";
+
+    /** Java package prefix -> the mod id whose {@code isLoaded} makes it safe. Longest prefix first where two share a root. */
+    private static final Map<String, String> PACKAGES = new LinkedHashMap<>();
+    /** Data namespace -> mod id. Our own and the vanilla/NeoForge/common namespaces are absent (they need no mod). */
+    private static final Map<String, String> NAMESPACES = new LinkedHashMap<>();
+
+    static {
+        PACKAGES.put("de.teamlapen.vampirism", "vampirism");
+        PACKAGES.put("de.teamlapen.werewolves", "werewolves");
+        PACKAGES.put("io.github.manasmods", "tensura"); // tensura and manascore (incl. manascore_race) ship together
+        PACKAGES.put("dev.architectury", "tensura"); // shortcut: Architectury reaches us only as Tensura's dependency; give it its own id if a part ever needs it alone
+        PACKAGES.put("net.favouriteless.enchanted", "enchanted");
+        PACKAGES.put("net.favouriteless.modopedia", "modopedia");
+        PACKAGES.put("top.theillusivec4.curios", "curios");
+        PACKAGES.put("io.wispforest.accessories", "accessories");
+        PACKAGES.put("software.bernie.geckolib", "geckolib");
+        PACKAGES.put("dev.corgitaco", "enhancedcelestials2core");
+        PACKAGES.put("xaero.pac", "openpartiesandclaims");
+        PACKAGES.put("dev.dedek.greatsage", "greatsage");
+        PACKAGES.put("com.simplygray.tensuraaddon", "ascension");
+        PACKAGES.put("com.foxablazeultimate", "foxablazeultimate");
+
+        for (String id : List.of("vampirism", "werewolves", "tensura", "enchanted", "modopedia", "curios", "accessories", "geckolib", "enhancedcelestials2core",
+                "openpartiesandclaims", "ascension", "mysticism", "stextras", "greatsage", "infinity", "foxablazeultimate", "tensurahorizons", "tensura_kumodesu",
+                "enhancedcelestials2defaultlunarevents")) {
+            NAMESPACES.put(id, id);
+        }
+        NAMESPACES.put("manascore", "tensura");
+        NAMESPACES.put("manascore_race", "tensura");
+    }
+
+    private static final Pattern FOREIGN = Pattern.compile("(?<![\\w.])("
+            + PACKAGES.keySet().stream().map(Pattern::quote).collect(Collectors.joining("|")) + ")(?!\\w)");
+
+    private GatingScan() {
+    }
+
+    /** The mod an import or fully-qualified name belongs to ({@code de.teamlapen.vampirism.api.VampirismAPI} -> vampirism). */
+    public static Optional<String> modOf(String importOrFqn) {
+        String name = importOrFqn.trim();
+        return PACKAGES.entrySet().stream().filter(e -> name.equals(e.getKey()) || name.startsWith(e.getKey() + ".")).map(Map.Entry::getValue).findFirst();
+    }
+
+    /** The mod a data namespace belongs to ({@code manascore_race} -> tensura); empty for ours, vanilla, {@code c} and {@code neoforge}. */
+    public static Optional<String> modOfNamespace(String ns) {
+        return Optional.ofNullable(NAMESPACES.get(ns));
+    }
+
+    /** Every mod id either table names. */
+    public static Set<String> modIds() {
+        Set<String> ids = new LinkedHashSet<>(PACKAGES.values());
+        ids.addAll(NAMESPACES.values());
+        return ids;
+    }
+
+    /** The part whose package holds this file ({@code parts/<pkg>/...} -> the part whose init class is in {@code parts.<pkg>}); empty outside parts. */
+    public static Optional<Part> partOf(Path javaFile) {
+        String path = javaFile.toString().replace('\\', '/');
+        int at = path.indexOf("net/ofatech/supernaturalbloodlines/parts/");
+        String rest = at >= 0 ? path.substring(at + "net/ofatech/supernaturalbloodlines/parts/".length())
+                : path.startsWith("parts/") ? path.substring("parts/".length()) : null;
+        if (rest == null || rest.indexOf('/') < 0) {
+            return Optional.empty();
+        }
+        String pkg = PARTS_PACKAGE + rest.substring(0, rest.indexOf('/')) + ".";
+        return Arrays.stream(Part.values()).filter(p -> p.initClass().startsWith(pkg) && p.initClass().indexOf('.', pkg.length()) < 0).findFirst();
+    }
+
+    /** The source with comments blanked (and string/char literal contents too unless {@code keepStrings}); same length and line breaks as the input. */
+    public static String mask(String source, boolean keepStrings) {
+        char[] out = source.toCharArray();
+        int i = 0;
+        int n = out.length;
+        while (i < n) {
+            char c = source.charAt(i);
+            if (c == '"' && source.startsWith("\"\"\"", i)) {
+                int end = source.indexOf("\"\"\"", i + 3);
+                end = end < 0 ? n : end;
+                if (!keepStrings) {
+                    blank(out, i + 3, end);
+                }
+                i = Math.min(n, end + 3);
+            } else if (c == '"' || c == '\'') {
+                int j = i + 1;
+                while (j < n && source.charAt(j) != c && source.charAt(j) != '\n') {
+                    j += source.charAt(j) == '\\' ? 2 : 1;
+                }
+                if (!keepStrings) {
+                    blank(out, i + 1, Math.min(j, n));
+                }
+                i = Math.min(n, j + 1);
+            } else if (c == '/' && i + 1 < n && source.charAt(i + 1) == '/') {
+                int end = source.indexOf('\n', i);
+                end = end < 0 ? n : end;
+                blank(out, i, end);
+                i = end;
+            } else if (c == '/' && i + 1 < n && source.charAt(i + 1) == '*') {
+                int end = source.indexOf("*/", i + 2);
+                end = end < 0 ? n : end + 2;
+                blank(out, i, end);
+                i = end;
+            } else {
+                i++;
+            }
+        }
+        return new String(out);
+    }
+
+    private static void blank(char[] out, int from, int to) {
+        for (int k = from; k < to && k < out.length; k++) {
+            if (out[k] != '\n') {
+                out[k] = ' ';
+            }
+        }
+    }
+
+    /** One use of another mod's package in code (an import or a fully-qualified name; comments and strings, i.e. reflection, do not count). */
+    public record Ref(String file, int line, String mod) {
+        @Override
+        public String toString() {
+            return file + ":" + line + " " + mod;
+        }
+    }
+
+    /** Every reference of {@code file} (relative to {@link #ROOT}) to another mod's classes. */
+    public static List<Ref> refs(String file) {
+        String code = mask(SourceTree.read(ROOT + file), false);
+        List<Ref> found = new ArrayList<>();
+        Matcher m = FOREIGN.matcher(code);
+        while (m.find()) {
+            found.add(new Ref(file, lineAt(code, m.start()), modOf(m.group(1)).orElseThrow()));
+        }
+        return found;
+    }
+
+    private static int lineAt(String text, int index) {
+        int line = 1;
+        for (int i = 0; i < index; i++) {
+            if (text.charAt(i) == '\n') {
+                line++;
+            }
+        }
+        return line;
+    }
+
+    /** Every .java under {@link #ROOT}, relative to it. */
+    public static List<String> javaFiles() {
+        return SourceTree.javaFiles("main").stream().filter(f -> f.startsWith(ROOT)).map(f -> f.substring(ROOT.length())).toList();
+    }
+
+    public static boolean exists(String file) {
+        return Files.isRegularFile(SourceTree.root().resolve(ROOT + file));
+    }
+
+    /**
+     * The bodies (comments removed, strings kept) of every method or constructor named {@code method} declared in {@code file}; empty when none is declared.
+     * A declaration is the name, its parameter list, an optional {@code throws} clause and a {@code {}.
+     */
+    public static List<String> methodBodies(String file, String method) {
+        String source = SourceTree.read(ROOT + file);
+        String code = mask(source, false);
+        String text = mask(source, true);
+        List<String> bodies = new ArrayList<>();
+        Matcher m = Pattern.compile("(?<![\\w.])" + Pattern.quote(method) + "\\s*\\(").matcher(code);
+        while (m.find()) {
+            int close = matching(code, m.end() - 1, '(', ')');
+            if (close < 0) {
+                continue;
+            }
+            Matcher after = Pattern.compile("\\G\\s*(throws\\s+[\\w.,\\s<>]+?)?\\s*\\{").matcher(code);
+            after.region(close + 1, code.length());
+            if (after.lookingAt()) {
+                int open = after.end() - 1;
+                int end = matching(code, open, '{', '}');
+                bodies.add(text.substring(open, end < 0 ? code.length() : end + 1));
+            }
+        }
+        return bodies;
+    }
+
+    private static int matching(String code, int open, char in, char out) {
+        int depth = 0;
+        for (int i = open; i < code.length(); i++) {
+            char c = code.charAt(i);
+            if (c == in) {
+                depth++;
+            } else if (c == out && --depth == 0) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Whether a method body checks {@code mod} with {@code isLoaded("<mod>")} (any {@code ModList.get().isLoaded} spelling, spaces ignored). A Werewolves
+     * check also counts for Vampirism: Werewolves cannot load without it.
+     */
+    public static boolean guards(String body, String mod) {
+        String code = body.replaceAll("\\s+", "");
+        return code.contains("isLoaded(\"" + mod + "\")") || mod.equals("vampirism") && code.contains("isLoaded(\"werewolves\")");
+    }
+
+    /** One mixin class of one of our {@code *.mixins.json} configs: the mods its {@code @Mixin} targets, and the mods its config plugin makes sure of. */
+    public record Mixin(String config, String file, Set<String> targetMods, Set<String> gatedMods) {
+    }
+
+    /** Every mixin listed in {@code src/main/resources/*.mixins.json}. */
+    public static List<Mixin> mixins() {
+        Path resources = SourceTree.root().resolve("src/main/resources");
+        List<Mixin> out = new ArrayList<>();
+        try (Stream<Path> configs = Files.list(resources)) {
+            for (Path config : configs.filter(p -> p.getFileName().toString().endsWith(".mixins.json")).sorted().toList()) {
+                JsonObject json = JsonParser.parseString(Files.readString(config)).getAsJsonObject();
+                String pkg = json.get("package").getAsString();
+                String plugin = json.has("plugin") ? json.get("plugin").getAsString() : null;
+                for (String list : List.of("mixins", "client", "server")) {
+                    JsonArray names = json.has(list) ? json.getAsJsonArray(list) : new JsonArray();
+                    for (JsonElement name : names) {
+                        String file = fileOf(pkg + "." + name.getAsString());
+                        out.add(new Mixin(config.getFileName().toString(), file, targetMods(file), gatedMods(plugin, simpleName(name.getAsString()))));
+                    }
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return out;
+    }
+
+    /** The mods a mixin class is applied only with, or empty when {@code file} is not one of our mixins. */
+    public static Optional<Set<String>> mixinGate(String file) {
+        return MixinCache.ALL.stream().filter(m -> m.file().equals(file)).findFirst().map(Mixin::gatedMods);
+    }
+
+    private static final class MixinCache {
+        static final List<Mixin> ALL = mixins();
+    }
+
+    private static String fileOf(String className) {
+        return className.substring("net.ofatech.supernaturalbloodlines.".length()).replace('.', '/') + ".java";
+    }
+
+    private static String simpleName(String className) {
+        return className.substring(className.lastIndexOf('.') + 1);
+    }
+
+    /** The mods named by the {@code @Mixin(...)} of a mixin source: class literals resolved through the imports, and {@code targets = "..."} strings. */
+    static Set<String> targetMods(String file) {
+        String source = SourceTree.read(ROOT + file);
+        String code = mask(source, false);
+        String text = mask(source, true);
+        int at = code.indexOf("@Mixin(");
+        if (at < 0) {
+            return Set.of();
+        }
+        int close = matching(code, at + "@Mixin".length(), '(', ')');
+        String annotation = text.substring(at, close + 1);
+        Set<String> mods = new LinkedHashSet<>();
+        Matcher strings = Pattern.compile("\"([^\"]+)\"").matcher(annotation);
+        while (strings.find()) {
+            modOf(strings.group(1)).ifPresent(mods::add);
+        }
+        Matcher classes = Pattern.compile("([\\w.]+)\\.class\\b").matcher(annotation);
+        while (classes.find()) {
+            String name = classes.group(1);
+            if (!name.contains(".")) {
+                Matcher imp = Pattern.compile("import\\s+([\\w.]+\\." + Pattern.quote(name) + ")\\s*;").matcher(code);
+                name = imp.find() ? imp.group(1) : name;
+            }
+            modOf(name).ifPresent(mods::add);
+        }
+        return mods;
+    }
+
+    /**
+     * What a config plugin makes sure of before it applies {@code mixin}: the {@code requiredMods} of the part it passes to {@code super(Part.X)}, every
+     * {@code getModFileById("<mod>")} it checks, and the mod ids on a line that names the mixin (a per-mixin table such as HudMixinPlugin's).
+     */
+    static Set<String> gatedMods(String plugin, String mixin) {
+        if (plugin == null) {
+            return Set.of();
+        }
+        String text = mask(SourceTree.read(ROOT + fileOf(plugin)), true);
+        Set<String> mods = new LinkedHashSet<>();
+        Matcher part = Pattern.compile("super\\(\\s*Part\\.(\\w+)\\s*\\)").matcher(text);
+        if (part.find()) {
+            mods.addAll(Part.valueOf(part.group(1)).requiredMods());
+        }
+        Matcher byId = Pattern.compile("getModFileById\\(\\s*\"(\\w+)\"\\s*\\)").matcher(text);
+        while (byId.find()) {
+            mods.add(byId.group(1));
+        }
+        for (String line : text.split("\n")) {
+            if (line.contains("\"" + mixin + "\"")) {
+                Matcher ids = Pattern.compile("\"(\\w+)\"").matcher(line);
+                while (ids.find()) {
+                    if (modIds().contains(ids.group(1))) {
+                        mods.add(ids.group(1));
+                    }
+                }
+            }
+        }
+        return mods;
+    }
+}

@@ -1,0 +1,8 @@
+# Files outside a part that requires <modid> but may still name <modid>'s classes, because every way in passes a caller that checks isLoaded("<modid>").
+# ModRefsSourceTest accepts a line only while <guarding caller file>#<method> still holds isLoaded("<modid>") in its body.
+# Paths are relative to src/main/java/net/ofatech/supernaturalbloodlines/.
+# <file path> | <modid> | <guarding caller file>#<method> | <reason>
+client/EyeColorClient.java | vampirism | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves") (Werewolves needs Vampirism)
+client/EyeColorClient.java | werewolves | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves")
+parts/artifacts/curios/CuriosSlots.java | curios | parts/artifacts/ArtifactSlots.java#isWorn | ArtifactSlots is the only caller and checks isLoaded("curios") before each call (isWorn, findWorn)
+parts/hud/wheel/VampirismGate.java | vampirism | parts/hud/wheel/VampirismGate.java#loaded | gate helper: every method returns early unless loaded()
