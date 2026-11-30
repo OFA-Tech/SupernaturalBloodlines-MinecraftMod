@@ -186,11 +186,41 @@ configurations {
 //   -PnoLinkedMods  drop every linked mod from the run classpath
 //   -PnoWerewolves  drop only Werewolves
 //   -PnoCurios      drop only Curios
+//   -PnoAccessories drop only Accessories
+//   -PkeepOnly=<id>[,<id>...]  keep only these linked mods (and the mods they require); ids: vampirism, werewolves,
+//                   tensura, enchanted, geckolib, curios, accessories; `none` keeps nothing. A no* flag drops on top of it.
+//   ./gradlew -q linkedMods  prints the linked mods the run classpath will have
 // transitive=false everywhere: published POMs point at repos/versions we do not use.
-def linkedRuntime = !project.hasProperty('noLinkedMods')
-def werewolvesRuntime = linkedRuntime && !project.hasProperty('noWerewolves')
-def curiosRuntime = linkedRuntime && !project.hasProperty('noCurios')
-def accessoriesRuntime = linkedRuntime && !project.hasProperty('noAccessories')
+def linkedModIds = ['vampirism', 'werewolves', 'tensura', 'enchanted', 'geckolib', 'curios', 'accessories']
+// mods that cannot load without another one (from their neoforge.mods.toml)
+def linkedModRequires = [werewolves: ['vampirism'], tensura: ['geckolib'], enchanted: ['geckolib']]
+def keptMods = new LinkedHashSet<String>(linkedModIds)
+if (project.hasProperty('keepOnly')) {
+    def requested = project.property('keepOnly').toString().split(',').collect { it.trim() }.findAll { it }
+    def unknown = requested.findAll { it != 'none' && !linkedModIds.contains(it) }
+    if (requested.isEmpty() || unknown || (requested.contains('none') && requested.size() > 1)) {
+        throw new GradleException("-PkeepOnly=${project.property('keepOnly')}: expected 'none' or a comma-separated list of: " +
+                "${linkedModIds.join(', ')}" + (unknown ? " (unknown: ${unknown.join(', ')})" : ''))
+    }
+    keptMods.retainAll(requested)
+    keptMods.addAll(requested.findAll { linkedModRequires.containsKey(it) }.collectMany { linkedModRequires[it] })
+}
+if (project.hasProperty('noLinkedMods')) keptMods.clear()
+if (project.hasProperty('noWerewolves')) keptMods.remove('werewolves')
+if (project.hasProperty('noCurios')) keptMods.remove('curios')
+if (project.hasProperty('noAccessories')) keptMods.remove('accessories')
+def vampirismRuntime = keptMods.contains('vampirism')
+def werewolvesRuntime = keptMods.contains('werewolves')
+def tensuraRuntime = keptMods.contains('tensura')
+def enchantedRuntime = keptMods.contains('enchanted')
+def geckolibRuntime = keptMods.contains('geckolib')
+def curiosRuntime = keptMods.contains('curios')
+def accessoriesRuntime = keptMods.contains('accessories')
+
+tasks.register('linkedMods') {
+    def kept = keptMods.toList()
+    doLast { kept.each { println it } }
+}
 
 // ManasCore ships its real modules as jar-in-jar; FML unpacks them at runtime, but Gradle only sees the outer jar.
 configurations.create('manascoreOuter') { transitive = false }
@@ -237,17 +267,24 @@ dependencies {
     if (project.hasProperty('addonJars')) {
         localRuntime(fileTree(dir: project.property('addonJars'), include: '*.jar'))
     }
-    if (linkedRuntime) {
+    if (vampirismRuntime) {
         localRuntime("de.teamlapen.vampirism:Vampirism:${vampirism_version}") { transitive = false }
+    }
+    if (enchantedRuntime) {
         localRuntime("net.favouriteless.enchanted:enchanted-neoforge-1.21.1:${enchanted_version}") { transitive = false }
         localRuntime("net.favouriteless.stateobserver:stateobserver-neoforge-1.21.1:${stateobserver_version}") { transitive = false }
         localRuntime("net.favouriteless.modopedia:modopedia-neoforge-1.21.1:${modopedia_version}") { transitive = false }
+    }
+    if (tensuraRuntime) {
         localRuntime("curse.maven:tensura-reincarnated-643695:${tensura_file_id}") { transitive = false }
         localRuntime("curse.maven:manascore-619025:${manascore_file_id}") { transitive = false }
         localRuntime("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
+        // required by Tensura only
+        localRuntime("com.github.glitchfiend:TerraBlender-neoforge:${terrablender_version}") { transitive = false }
+    }
+    if (geckolibRuntime) {
         localRuntime("software.bernie.geckolib:geckolib-neoforge-1.21.1:${geckolib_version}") { transitive = false }
         localRuntime("net.tslat.smartbrainlib:SmartBrainLib-neoforge-1.21.1:${smartbrainlib_version}") { transitive = false }
-        localRuntime("com.github.glitchfiend:TerraBlender-neoforge:${terrablender_version}") { transitive = false }
     }
     if (curiosRuntime) {
         localRuntime("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
