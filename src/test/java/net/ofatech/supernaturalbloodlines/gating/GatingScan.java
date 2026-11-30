@@ -218,7 +218,7 @@ public final class GatingScan {
 
     /**
      * The initializer of a {@code static boolean} field named {@code member} declared in the top-level class body (a flag such as
-     * {@code VAMPIRISM = ModList.get().isLoaded(..)}): not a local variable, not a field of a nested class, and not one whose initializer negates anything.
+     * {@code VAMPIRISM = ModList.get().isLoaded(..)}): not a local variable, not a field of a nested class, and only when the initializer is exactly one isLoaded call ({@link #isPlainIsLoaded}).
      */
     static List<String> flagInitializers(String source, String member) {
         String code = mask(source, false);
@@ -227,11 +227,16 @@ public final class GatingScan {
         Matcher f = Pattern.compile("\\bstatic\\s+(?:final\\s+)?boolean\\s+" + Pattern.quote(member) + "\\s*=([^;]*);").matcher(code);
         while (f.find()) {
             String init = text.substring(f.start(1), f.end(1));
-            if (depthAt(code, f.start()) == 1 && !init.contains("!")) {
+            if (depthAt(code, f.start()) == 1 && isPlainIsLoaded(init)) {
                 out.add(init);
             }
         }
         return out;
+    }
+
+    /** Whether {@code expr} is nothing but {@code [net.neoforged.fml.][ModList.get().]isLoaded("<id>")}: no negation, no {@code ||}, no comparison or ternary. */
+    public static boolean isPlainIsLoaded(String expr) {
+        return expr.replaceAll("\\s+", "").matches("(?:net\\.neoforged\\.fml\\.)?(?:ModList\\.get\\(\\)\\.)?isLoaded\\(\"\\w+\"\\)");
     }
 
     private static int depthAt(String code, int index) {

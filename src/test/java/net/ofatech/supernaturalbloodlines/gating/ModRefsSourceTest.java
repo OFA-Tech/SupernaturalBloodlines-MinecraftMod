@@ -121,7 +121,8 @@ class ModRefsSourceTest {
     /** Whether {@code caller} is itself an allowed file for {@code mod} (a Werewolves line counts for Vampirism), its own line holding; cycles do not count. */
     private static boolean allowedCaller(String caller, String mod, List<Allow> allow, Set<String> seen) {
         for (Allow a : allow) {
-            if (a.file().equals(caller) && (a.mod().equals(mod) || mod.equals("vampirism") && a.mod().equals("werewolves"))) {
+            // a self-guard line (caller == file) guards one member of a file that loads without the mod: it starts no chain
+            if (a.file().equals(caller) && !a.caller().equals(a.file()) && (a.mod().equals(mod) || mod.equals("vampirism") && a.mod().equals("werewolves"))) {
                 Set<String> path = new HashSet<>(seen);
                 if (path.add(a.file() + " | " + a.mod()) && guardProblem(a.file(), a.caller(), a.method(), a.mod(), allow, path) == null) {
                     return true;
@@ -133,7 +134,7 @@ class ModRefsSourceTest {
 
     /**
      * Whether {@code body} calls a gate helper for {@code mod}: a no-argument method of {@code caller} itself ({@code loaded()}) or of a class in the same folder
-     * ({@code VampirismGate.loaded()}) whose whole body is {@code return <expression with isLoaded("<mod>")>;} with no negation.
+     * ({@code VampirismGate.loaded()}) whose whole body is {@code return <one isLoaded call>;} ({@link GatingScan#isPlainIsLoaded}).
      */
     static boolean callsAGate(String caller, String body, String mod) {
         String dir = caller.substring(0, caller.lastIndexOf('/') + 1);
@@ -141,11 +142,16 @@ class ModRefsSourceTest {
         while (m.find()) {
             String file = m.group(1) == null ? caller : dir + m.group(1) + ".java";
             if (GatingScan.exists(file) && GatingScan.methodBodies(file, m.group(2)).stream()
-                    .anyMatch(b -> b.matches("(?s)\\{\\s*return\\s[^;!]*;\\s*}") && GatingScan.guards(b, mod))) {
+                    .anyMatch(b -> isGateBody(b) && GatingScan.guards(b, mod))) {
                 return true;
             }
         }
         return false;
+    }
+
+    static boolean isGateBody(String body) {
+        Matcher r = Pattern.compile("(?s)\\{\\s*return\\s([^;]*);\\s*}").matcher(body);
+        return r.matches() && GatingScan.isPlainIsLoaded(r.group(1));
     }
 
     static boolean allowed(String file, String mod, List<Allow> allow) {
@@ -286,6 +292,9 @@ class ModRefsSourceTest {
                 + " static class B { static final boolean G = ModList.get().isLoaded(\"vampirism\"); }\n}";
         assertEquals(1, GatingScan.flagInitializers(src, "F").size());
         assertEquals(0, GatingScan.flagInitializers(src, "N").size(), "a negated initializer");
+        for (String loose : List.of("ModList.get().isLoaded(\"vampirism\") || DEV", "ModList.get().isLoaded(\"vampirism\") ? false : true", "ModList.get().isLoaded(\"vampirism\") == false")) {
+            assertEquals(0, GatingScan.flagInitializers("class A {\n static final boolean X = " + loose + ";\n}", "X").size(), "not a plain isLoaded: " + loose);
+        }
         assertEquals(0, GatingScan.flagInitializers(src, "I").size(), "not static");
         assertEquals(0, GatingScan.flagInitializers(src, "L").size(), "a local variable");
         assertEquals(0, GatingScan.flagInitializers(src, "G").size(), "a nested class's field");
@@ -299,6 +308,15 @@ class ModRefsSourceTest {
                 "a mixin applied only with the mod");
         assertEquals(null, guardProblem("shared/tensura/SkillOwners.java", "parts/speciestensura/RankSkills.java", "register", "tensura"), "a caller in a part that needs the mod");
         assertEquals(null, guardProblem("parts/hud/wheel/TensuraUse.java", "parts/hud/wheel/TensuraGate.java", "press", "tensura"), "a call of the file's own gate helper");
+        assertTrue(isGateBody("{ return ModList.get().isLoaded(\"tensura\"); }"));
+        for (String loose : List.of("ModList.get().isLoaded(\"tensura\") || DEV", "ModList.get().isLoaded(\"tensura\") ? false : true", "ModList.get().isLoaded(\"tensura\") == false")) {
+            assertTrue(!isGateBody("{ return " + loose + "; }"), "a gate helper must return a plain isLoaded: " + loose);
+        }
+        // a self-guard line starts no chain: PlayerRaces#of guards PlayerRaces itself, not what another of its members calls
+        List<Allow> laundered = new ArrayList<>(allowList());
+        laundered.add(new Allow("shared/NewVampThing.java", "vampirism", "shared/supernatural/PlayerRaces.java", "of", "test"));
+        assertTrue(!allowedCaller("shared/supernatural/PlayerRaces.java", "vampirism", laundered, new HashSet<>()), "a self-guard line gave trusted-caller credit");
+        assertTrue(guardProblem("shared/supernatural/PlayerRaces.java", "shared/supernatural/PlayerRaces.java", "of", "vampirism") == null, "control: the self-guard itself holds");
         assertEquals(null, guardProblem("parts/hud/wheel/TensuraModes.java", "parts/hud/wheel/TensuraProvider.java", "entry", "tensura"),
                 "a caller that is itself allowed for the mod");
         assertTrue(guardProblem(actions, "parts/hud/client/ClientLoadout.java", "VAMPIRISM", "tensura") != null, "a flag for another mod");

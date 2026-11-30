@@ -90,7 +90,6 @@ public final class PartOffVisibilityGameTests {
     }
 
     /** Every provider installed on the wheel reads a mod that is loaded (ours always; {@code ProviderMods}); a provider this test does not know fails it. {@code WheelCatalogue.build} skips a provider that fails, so the installed list is what is checked. */
-
     @GameTest(template = "empty")
     public static void wheelOffersNoActionOfAMissingMod(GameTestHelper helper) {
         var installed = WheelCatalogue.installed();
