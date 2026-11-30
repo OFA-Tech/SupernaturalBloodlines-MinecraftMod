@@ -7,11 +7,6 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.VampirismSkillAcce
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubLayout;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
-import de.teamlapen.vampirism.api.VampirismAPI;
-import de.teamlapen.vampirism.api.VampirismRegistries;
-import de.teamlapen.vampirism.api.entity.factions.IPlayableFaction;
-import de.teamlapen.vampirism.api.entity.player.skills.ISkill;
-import de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -20,6 +15,7 @@ import java.util.Optional;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubModel;
@@ -40,7 +36,7 @@ public final class SkillsPage implements HubPageView {
     enum Tab { OURS, FACTION, LOADOUT, MASTERY }
 
     /** One skill of the faction's own tree, as the mod's client-side handler sees it. */
-    private record ModSkill(String id, Component name, Component description, int cost, ISkillHandler.Result result) {
+    private record ModSkill(String id, Component name, Component description, int cost, Object result) {
     }
 
     private final LoadoutTab loadout = new LoadoutTab();
@@ -49,7 +45,7 @@ public final class SkillsPage implements HubPageView {
     private List<ModSkill> cached = List.of();
     private long cachedAt = Long.MIN_VALUE;
     @Nullable
-    private IPlayableFaction<?> cachedFaction;
+    private Object cachedFaction; // IPlayableFaction<?> when Vampirism is loaded
     @Nullable
     private String selected;
 
@@ -74,7 +70,7 @@ public final class SkillsPage implements HubPageView {
 
     @Override
     public void render(HubScreen.Frame f) {
-        Optional<IPlayableFaction<?>> faction = faction(f.view.player());
+        Optional<Object> faction = faction(f.view.player());
         if (tab == Tab.FACTION && faction.isEmpty() || tab == Tab.LOADOUT && !LoadoutTab.available() || tab == Tab.MASTERY && !MasteryTab.available()) {
             tab = Tab.OURS;
         }
@@ -89,7 +85,7 @@ public final class SkillsPage implements HubPageView {
         }
     }
 
-    private int tabs(HubScreen.Frame f, Rect r, int y, Optional<IPlayableFaction<?>> faction) {
+    private int tabs(HubScreen.Frame f, Rect r, int y, Optional<Object> faction) {
         int x = r.x();
         List<Tab> shown = new ArrayList<>(List.of(Tab.OURS));
         faction.ifPresent(fa -> shown.add(Tab.FACTION));
@@ -100,7 +96,7 @@ public final class SkillsPage implements HubPageView {
             shown.add(Tab.MASTERY);
         }
         for (Tab t : shown) {
-            Component full = t == Tab.FACTION ? faction.orElseThrow().getName() : Component.translatable(KEY + "tab." + t.name().toLowerCase(Locale.ROOT));
+            Component full = t == Tab.FACTION ? factionName(faction.orElseThrow()) : Component.translatable(KEY + "tab." + t.name().toLowerCase(Locale.ROOT));
             // a long faction name is cut to the room left on the row, never drawn past the page
             int room = r.right() - x;
             if (room < 12) {
@@ -257,55 +253,51 @@ public final class SkillsPage implements HubPageView {
         return PageKit.centered(f, word, r, s.bottom() + 3, f.theme().accent());
     }
 
-    static Optional<IPlayableFaction<?>> faction(Player p) {
-        IPlayableFaction<?> fa = VampirismAPI.factionPlayerHandler(p).getCurrentFaction();
-        return Optional.ofNullable(fa);
+    static Optional<Object> faction(Player p) {
+        if (!ModList.get().isLoaded("vampirism")) {
+            return Optional.empty();
+        }
+        return VampHelper.faction(p);
+    }
+
+    static Component factionName(Object factionObj) {
+        return VampHelper.factionName(factionObj);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static List<ModSkill> modSkills(Player p, IPlayableFaction<?> faction) {
-        Optional<ISkillHandler> handler = VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().map(fp -> (ISkillHandler) fp.getSkillHandler());
-        List<ModSkill> out = new ArrayList<>();
-        if (handler.isEmpty()) {
-            return out;
+    private static List<ModSkill> modSkills(Player p, Object factionObj) {
+        if (!ModList.get().isLoaded("vampirism")) {
+            return List.of();
         }
-        for (var entry : VampirismRegistries.SKILL.get().entrySet()) {
-            ISkill skill = entry.getValue();
-            if (skill.getFaction().filter(fa -> fa == faction).isEmpty()) {
-                continue;
-            }
-            ISkillHandler.Result result = handler.get().canSkillBeEnabled(skill);
-            if (result == ISkillHandler.Result.NOT_FOUND) {
-                continue; // in a tree the player has not opened: the mod's own screen does not show it either
-            }
-            out.add(new ModSkill(entry.getKey().location().toString(), skill.getName(), skill.getDescription(), skill.getSkillPointCost(), result));
-        }
-        out.sort(Comparator.comparingInt(s -> s.result() == ISkillHandler.Result.OK ? 0 : s.result() == ISkillHandler.Result.ALREADY_ENABLED ? 2 : 1));
-        return out;
+        return VampHelper.modSkills(p, factionObj);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static int points(Player p) {
-        return VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().map(fp -> ((ISkillHandler) fp.getSkillHandler()).getLeftSkillPoints()).orElse(0);
+        if (!ModList.get().isLoaded("vampirism")) {
+            return 0;
+        }
+        return VampHelper.points(p);
     }
 
-    private void modSkills(HubScreen.Frame f, Rect r, int y, IPlayableFaction<?> faction) {
+    private void modSkills(HubScreen.Frame f, Rect r, int y, Object factionObj) {
         HubTheme t = f.theme();
         Player p = f.view.player();
-        y = PageKit.wrapped(f, Component.translatable(KEY + "mod_points", faction.getName(), points(p)), r.x(), y, r.w(), t.ink()) + 2;
+        Component factionName = factionName(factionObj);
+        y = PageKit.wrapped(f, Component.translatable(KEY + "mod_points", factionName, points(p)), r.x(), y, r.w(), t.ink()) + 2;
         long now = p.level().getGameTime();
-        if (cachedAt != now || cachedFaction != faction) {
+        if (cachedAt != now || cachedFaction != factionObj) {
             // the registry walk and the mod's checks run once per game tick, not once per frame
-            cached = modSkills(p, faction);
+            cached = modSkills(p, factionObj);
             cachedAt = now;
-            cachedFaction = faction;
+            cachedFaction = factionObj;
         }
         List<ModSkill> skills = cached;
         ModSkill chosen = skills.stream().filter(s -> s.id().equals(selected)).findFirst().orElse(skills.isEmpty() ? null : skills.get(0));
         for (ModSkill s : skills) {
-            RungStatus mark = s.result() == ISkillHandler.Result.ALREADY_ENABLED ? RungStatus.REACHED
-                    : s.result() == ISkillHandler.Result.OK ? RungStatus.CURRENT : RungStatus.LOCKED;
-            Component note = s.result() == ISkillHandler.Result.ALREADY_ENABLED ? Component.translatable(KEY + "owned") : Component.translatable(KEY + "cost_mod", s.cost());
+            RungStatus mark = VampHelper.isResultAlreadyEnabled(s.result()) ? RungStatus.REACHED
+                    : VampHelper.isResultOk(s.result()) ? RungStatus.CURRENT : RungStatus.LOCKED;
+            Component note = VampHelper.isResultAlreadyEnabled(s.result()) ? Component.translatable(KEY + "owned") : Component.translatable(KEY + "cost_mod", s.cost());
             y = line(f, r, y, "modskill:" + s.id(), mark, s.name(), note, s == chosen, List.of(s.name(), reason(s)), () -> selected = s.id());
         }
         if (skills.isEmpty()) {
@@ -319,9 +311,9 @@ public final class SkillsPage implements HubPageView {
             sy = PageKit.title(f, chosen.name(), side.x(), sy, side.w(), t.accent());
             t.drawRule(f.g, side.x(), sy + 2, side.w());
             sy = PageKit.wrapped(f, chosen.description(), side.x(), sy + 6, side.w(), t.ink()) + 3;
-            sy = PageKit.wrapped(f, Component.translatable(KEY + "cost_mod_line", chosen.cost(), faction.getName()), side.x(), sy, side.w(), t.ink());
-            sy = PageKit.wrapped(f, reason(chosen), side.x(), sy + 3, side.w(), chosen.result() == ISkillHandler.Result.OK ? t.good() : t.muted());
-            if (chosen.result() == ISkillHandler.Result.OK) {
+            sy = PageKit.wrapped(f, Component.translatable(KEY + "cost_mod_line", chosen.cost(), factionName), side.x(), sy, side.w(), t.ink());
+            sy = PageKit.wrapped(f, reason(chosen), side.x(), sy + 3, side.w(), VampHelper.isResultOk(chosen.result()) ? t.good() : t.muted());
+            if (VampHelper.isResultOk(chosen.result())) {
                 String id = chosen.id();
                 sy = stamp(f, side, sy, "unlock:" + id, Component.translatable(KEY + "unlock"),
                         () -> PacketDistributor.sendToServer(new UnlockModSkillPayload(id)));
@@ -331,7 +323,65 @@ public final class SkillsPage implements HubPageView {
     }
 
     private static Component reason(ModSkill s) {
-        return s.result() == ISkillHandler.Result.OK ? Component.translatable(KEY + "state.unlockable")
-                : Component.translatable("supernaturalbloodlines.supernatural.modskill.refuse." + s.result().name().toLowerCase(Locale.ROOT));
+        return VampHelper.isResultOk(s.result()) ? Component.translatable(KEY + "state.unlockable")
+                : Component.translatable("supernaturalbloodlines.supernatural.modskill.refuse." + VampHelper.resultName(s.result()));
+    }
+
+    /** All Vampirism API calls live here so the outer class compiles without Vampirism on the classpath. */
+    private static final class VampHelper {
+        private VampHelper() {}
+
+        static Optional<Object> faction(Player p) {
+            de.teamlapen.vampirism.api.entity.factions.IPlayableFaction<?> fa = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).getCurrentFaction();
+            return Optional.ofNullable((Object) fa);
+        }
+
+        static Component factionName(Object factionObj) {
+            de.teamlapen.vampirism.api.entity.factions.IPlayableFaction<?> fa = (de.teamlapen.vampirism.api.entity.factions.IPlayableFaction<?>) factionObj;
+            return fa.getName();
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        static List<ModSkill> modSkills(Player p, Object factionObj) {
+            de.teamlapen.vampirism.api.entity.factions.IPlayableFaction<?> faction = (de.teamlapen.vampirism.api.entity.factions.IPlayableFaction<?>) factionObj;
+            Optional<de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler> handler = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().map(fp -> (de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler) fp.getSkillHandler());
+            List<ModSkill> out = new ArrayList<>();
+            if (handler.isEmpty()) {
+                return out;
+            }
+            for (var entry : de.teamlapen.vampirism.api.VampirismRegistries.SKILL.get().entrySet()) {
+                de.teamlapen.vampirism.api.entity.player.skills.ISkill skill = entry.getValue();
+                if (skill.getFaction().filter(fa -> fa == faction).isEmpty()) {
+                    continue;
+                }
+                de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler.Result result = handler.get().canSkillBeEnabled(skill);
+                if (result == de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler.Result.NOT_FOUND) {
+                    continue;
+                }
+                out.add(new ModSkill(entry.getKey().location().toString(), skill.getName(), skill.getDescription(), skill.getSkillPointCost(), result));
+            }
+            out.sort(Comparator.comparingInt(s -> isResultOk(s.result()) ? 0 : isResultAlreadyEnabled(s.result()) ? 2 : 1));
+            return out;
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        static int points(Player p) {
+            return de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().map(fp -> ((de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler) fp.getSkillHandler()).getLeftSkillPoints()).orElse(0);
+        }
+
+        static boolean isResultOk(Object result) {
+            return result instanceof de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler.Result r && r == de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler.Result.OK;
+        }
+
+        static boolean isResultAlreadyEnabled(Object result) {
+            return result instanceof de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler.Result r && r == de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler.Result.ALREADY_ENABLED;
+        }
+
+        static String resultName(Object result) {
+            if (result instanceof de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler.Result r) {
+                return r.name().toLowerCase(Locale.ROOT);
+            }
+            return "unknown";
+        }
     }
 }

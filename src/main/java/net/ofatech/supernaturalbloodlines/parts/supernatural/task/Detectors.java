@@ -47,13 +47,9 @@ public final class Detectors {
             return;
         }
         registered = true;
-        // a level reached or lost, or a faction joined or left: the race may have changed too
-        NeoForge.EVENT_BUS.addListener((PlayerFactionEvent.FactionLevelChanged e) -> {
-            if (e.getPlayer().getPlayer() instanceof ServerPlayer p) {
-                TaskTracker.recheck(p);
-            }
-        });
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Detectors::onDrinkBlood);
+        if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+            registerVampirismListeners();
+        }
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Detectors::onDeath);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Detectors::onDamaged);
         NeoForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Finish e) -> {
@@ -83,6 +79,18 @@ public final class Detectors {
                 checkDyingEnded(p);
             }
         });
+        TaskSignals.addListener(Detectors::onSignal);
+    }
+
+    /** Vampirism-typed listeners: only registered when Vampirism is on the classpath. */
+    private static void registerVampirismListeners() {
+        // a level reached or lost, or a faction joined or left: the race may have changed too
+        NeoForge.EVENT_BUS.addListener((PlayerFactionEvent.FactionLevelChanged e) -> {
+            if (e.getPlayer().getPlayer() instanceof ServerPlayer p) {
+                TaskTracker.recheck(p);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Detectors::onDrinkBlood);
         // Vampirism has no event for the dying state, so a player is watched from the moment it starts (a cancelled death while
         // isDBNO) to the moment it ends: only those players are checked each tick, nobody else
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, (LivingDeathEvent e) -> {
@@ -91,7 +99,6 @@ public final class Detectors {
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> DYING.remove(e.getEntity().getUUID()));
-        TaskSignals.addListener(Detectors::onSignal);
     }
 
     /** What a login does, in this order: the migration (it knows when the player became their race), then the first read of the state. */
@@ -104,6 +111,7 @@ public final class Detectors {
 
     /** The dying state of a player in Vampirism's DBNO is over: if they are alive they came back (R32). */
     private static void checkDyingEnded(ServerPlayer p) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("vampirism")) return;
         if (!DYING.isEmpty() && DYING.contains(p.getUUID()) && !VampirismAPI.vampirePlayer(p).isDBNO()) {
             DYING.remove(p.getUUID());
             if (p.isAlive() && p.getHealth() > 0) {
@@ -126,11 +134,11 @@ public final class Detectors {
             return;
         }
         LivingEntity victim = e.getEntity();
-        var faction = VampirismAPI.factionRegistry().getFaction(victim);
         if (Supernatural.isPrey(victim)) {
             TaskTracker.emit(killer, TaskEvent.of(Detector.KILL, 1, "category", "prey"));
         }
         if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+            var faction = VampirismAPI.factionRegistry().getFaction(victim);
             if (faction == VReference.VAMPIRE_FACTION) {
                 TaskTracker.emit(killer, TaskEvent.of(Detector.KILL, 1, "category", "vampire"));
             }

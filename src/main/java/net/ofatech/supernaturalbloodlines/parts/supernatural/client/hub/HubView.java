@@ -39,6 +39,9 @@ public record HubView(Player player, BloodlineState bloodline, SupernaturalState
 
     /** The level of the current faction, from Vampirism's synced client data (Werewolves too: it uses Vampirism's faction API). */
     static Map<String, Integer> levels(Player p) {
+        if (!ModList.get().isLoaded("vampirism")) {
+            return Map.of();
+        }
         var h = VampirismAPI.factionPlayerHandler(p);
         IPlayableFaction<?> f = h.getCurrentFaction();
         return f == null ? Map.of() : Map.of(f.getID().toString(), h.getCurrentLevel());

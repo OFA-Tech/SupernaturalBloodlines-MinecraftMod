@@ -46,7 +46,9 @@ public final class BloodEffects {
     }
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BloodEffects::onDrinkBlood);
+        if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) { // the BLOOD skills only exist on Vampirism's feed event
+            NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BloodEffects::onDrinkBlood);
+        }
     }
 
     private static void onDrinkBlood(BloodDrinkEvent.PlayerDrinkBloodEvent e) {

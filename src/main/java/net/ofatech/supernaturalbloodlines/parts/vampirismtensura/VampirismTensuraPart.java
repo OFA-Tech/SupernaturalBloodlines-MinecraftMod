@@ -1,6 +1,12 @@
 package net.ofatech.supernaturalbloodlines.parts.vampirismtensura;
 
+import de.teamlapen.vampirism.api.event.PlayerFactionEvent;
 import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.common.NeoForge;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineRules;
+import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminSpecs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -29,6 +35,12 @@ public final class VampirismTensuraPart {
         net.ofatech.supernaturalbloodlines.shared.vampirism.BloodlessPlayers.set(FactionRaceRules::isBloodless);
         VampireSync.register();
         HolyDamageBridge.register();
+        // Bump bloodline version on faction change so the Hub re-reads the latest rank
+        NeoForge.EVENT_BUS.addListener((PlayerFactionEvent.FactionLevelChanged e) -> {
+            if (e.getPlayer().getPlayer() instanceof ServerPlayer p && !p.level().isClientSide) {
+                BloodlineAccess.set(p, BloodlineAccess.get(p));
+            }
+        });
         boolean werewolves = ModList.get().isLoaded("werewolves");
         if (werewolves) {
             WerewolfSkillGrants.register();

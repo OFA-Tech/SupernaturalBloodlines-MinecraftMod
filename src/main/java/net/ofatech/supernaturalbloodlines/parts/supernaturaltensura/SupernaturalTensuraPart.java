@@ -12,7 +12,9 @@ public final class SupernaturalTensuraPart {
     public static void init(IEventBus modBus, ModContainer container) {
         TensuraEpReward.register();
         ApexRaceReader.register();
-        PrimevalRoarGrant.register();
+        if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+            PrimevalRoarGrant.register();
+        }
         TensuraSkillEffects.register();
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             net.ofatech.supernaturalbloodlines.parts.supernaturaltensura.client.TensuraHubClient.register();
