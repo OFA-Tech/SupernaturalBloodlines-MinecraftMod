@@ -4,7 +4,7 @@
 # check isLoaded("<modid>") (a Werewolves check counts for Vampirism) or call a gate helper. Otherwise the member (for a flag: the guarding file) must name the
 # file's class, and either check isLoaded("<modid>"), call a gate helper (a no-argument method of the same file or folder whose body is only
 # "return <isLoaded check>;", e.g. loaded(), VampirismGate.loaded(), BiteService.usable()), check a part that needs <modid> (not negated, before the name), sit
-# where <modid> is sure (a part that requires it, a mixin applied only with it), or be an allowed file for <modid> itself (its own line holds; no cycles).
+# where <modid> is sure (a part that requires it, a mixin applied only with it), or be itself allowed for <modid> by a non-self-guard line (a line whose guarding file is not that file; no cycles).
 # A guard counts only once a line here names it: a guard written inside an offending file does not retire its known line by itself.
 # Overloads share a name: the line holds while any overload of <member> has the guard, so name the member whose guard the reason describes.
 # One line per (file, mod) is enough; a second line for the same pair (CuriosSlots) puts a second guard under watch.

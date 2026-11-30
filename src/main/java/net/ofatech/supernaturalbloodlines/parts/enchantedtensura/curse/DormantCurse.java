@@ -7,6 +7,10 @@ import net.favouriteless.enchanted.api.curses.Curse;
 import net.favouriteless.enchanted.api.curses.CurseManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.RawFields;
 
@@ -42,6 +46,17 @@ public final class DormantCurse implements Curse {
 
     public static void register() {
         IDS.forEach(id -> CurseManager.get().register(type(id)));
+        // a dormant curse ends at death like the real one (Curses.register)
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> {
+            if (e.getEntity() instanceof ServerPlayer p) {
+                endAtDeath(p);
+            }
+        });
+    }
+
+    /** Removes the stand-in of every one of our curse ids from the player (what a death does). */
+    public static void endAtDeath(ServerPlayer p) {
+        IDS.forEach(id -> CurseManager.get().removeCurse(CurseManager.get().getType(id), p.getUUID(), p.serverLevel()));
     }
 
     /** Whether Enchanted holds the stand-in for every one of our curse ids now. */

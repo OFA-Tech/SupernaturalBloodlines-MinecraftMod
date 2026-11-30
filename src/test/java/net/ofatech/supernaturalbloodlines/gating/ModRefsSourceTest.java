@@ -79,7 +79,7 @@ class ModRefsSourceTest {
      * <li>{@code caller} is {@code file} itself: a body of the member checks {@code mod} ({@link GatingScan#gates}, or a call to a gate helper).</li>
      * <li>Otherwise the member's body (for a flag: the caller file) must name {@code file}'s class, and one of: a body checks {@code isLoaded("<mod>")} or
      * calls a gate helper ({@link #callsAGate}); a non-negated check of a part that needs {@code mod} comes before that name; the caller sits where
-     * {@code mod} is sure (its part needs it, its mixin is applied only with it); or the caller is itself an allowed file for {@code mod} (its own line holds).</li>
+     * {@code mod} is sure (its part needs it, its mixin is applied only with it); or the caller is itself allowed by a non-self-guard line (one whose caller is not that file).</li>
      * </ul>
      * shortcut: a guard is read in the member, not proved to sit before the call; the reasons say which branch.
      */

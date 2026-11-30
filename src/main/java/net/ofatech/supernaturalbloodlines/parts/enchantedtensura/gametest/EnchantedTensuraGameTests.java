@@ -290,7 +290,11 @@ public final class EnchantedTensuraGameTests {
             helper.assertTrue(!SkillSealCurse.blocks(p, sealed), "a dormant seal blocks " + sealed);
             helper.assertTrue(ex.getMagicule() == start, "a dormant drain drained to " + ex.getMagicule());
             again = codec.encodeStart(NbtOps.INSTANCE, held).getOrThrow();
+            DormantCurse.endAtDeath(p);
+            // Enchanted marks a removed curse and drops it on its next tick
+            helper.assertTrue(held.stream().allMatch(CurseInstance::isRemoved), "a dormant curse survived death: " + held);
         } finally {
+            live.clear(); // a stand-in left in the saved data would not encode once its type is gone
             types.put(Curses.MAGICULE_DRAIN.id(), Curses.MAGICULE_DRAIN);
             types.put(Curses.SKILL_SEAL.id(), Curses.SKILL_SEAL);
         }

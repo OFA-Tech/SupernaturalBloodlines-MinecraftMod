@@ -31,6 +31,7 @@ function Remove-WithRetry([string]$path) {
 }
 
 $summary = @()
+Remove-Item (Join-Path $root 'build/gating/summary.csv') -ErrorAction SilentlyContinue
 foreach ($entry in $Sets) {
     $set, $extra = $entry -split '\|', 2
     $name = ($entry -replace ',', '+') -replace '\|-P', '-' -replace '\|', '-'
