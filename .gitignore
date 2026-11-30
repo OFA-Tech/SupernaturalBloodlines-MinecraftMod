@@ -48,3 +48,6 @@ __pycache__/
 *.pyc
 
 run-safeshots/
+
+.fast/
+graphify-out/

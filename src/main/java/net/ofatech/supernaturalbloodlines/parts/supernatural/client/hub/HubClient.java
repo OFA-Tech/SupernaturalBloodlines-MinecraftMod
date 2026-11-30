@@ -101,8 +101,10 @@ public final class HubClient {
         HubHooks.setCurrentTheme(HubClient::themeFor);
         HubHooks.addTheme(new HubHooks.Theme(HubClientConfig.ThemeId.GRIMOIRE.id(), () -> true, GrimoireTheme::new));
         HubHooks.addTheme(new HubHooks.Theme(HubClientConfig.ThemeId.BLOOD_MOON.id(), () -> true, BloodMoonTheme::new));
-        HubHooks.addLauncher(new HubHooks.Launcher("vampirism", "V", 0xFFf4c9c9, Component.translatable("supernaturalbloodlines.hub.launcher.vampirism"),
-                VAMPIRISM_SCREENS, () -> factionNamespace().equals("vampirism"), HubClient::openSkillScreen));
+        if (ModList.get().isLoaded("vampirism")) {
+            HubHooks.addLauncher(new HubHooks.Launcher("vampirism", "V", 0xFFf4c9c9, Component.translatable("supernaturalbloodlines.hub.launcher.vampirism"),
+                    VAMPIRISM_SCREENS, () -> factionNamespace().equals("vampirism"), HubClient::openSkillScreen));
+        }
         if (ModList.get().isLoaded("werewolves")) {
             HubHooks.addLauncher(new HubHooks.Launcher("werewolves", "W", 0xFFf0c890, Component.translatable("supernaturalbloodlines.hub.launcher.werewolves"),
                     VAMPIRISM_SCREENS, () -> factionNamespace().equals("werewolves"), HubClient::openSkillScreen));
@@ -131,6 +133,7 @@ public final class HubClient {
     private static final String VAMPIRISM_SCREENS = "de.teamlapen.";
 
     private static String factionNamespace() {
+        if (!ModList.get().isLoaded("vampirism")) return "";
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return "";
