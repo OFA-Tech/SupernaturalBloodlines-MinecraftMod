@@ -48,6 +48,7 @@ public final class VampirismSkillAccess {
 
     /** Whether the Vampirism skill exists in this Vampirism version. */
     public static boolean exists(String skillId) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("vampirism")) return false;
         return find(skillId) != null;
     }
 
@@ -57,6 +58,7 @@ public final class VampirismSkillAccess {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void apply(ServerPlayer p, Set<String> wanted) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("vampirism")) return;
         SupernaturalState s = SupernaturalAccess.get(p);
         Optional<ISkillHandler> handler = handler(p);
         if (handler.isEmpty()) {

@@ -68,6 +68,9 @@ public record LineageRiteFactory(Mode mode) implements RiteFactory {
     /** Awakens {@code target} by the rules of their faction. Returns the refusal key, null when it worked. */
     @Nullable
     public static String awaken(ServerPlayer target, long gameTime) {
+        if (!ModList.get().isLoaded("werewolves")) {
+            return RiteTell.NEEDS_WEREWOLVES;
+        }
         BaseFaction faction = FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(target));
         BloodlineState before = BloodlineAccess.get(target);
         switch (faction) {

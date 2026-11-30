@@ -2,7 +2,6 @@
 # ModRefsSourceTest fails on a new offender and on a line here that no longer offends: fix a file, then delete its line. Sorted, one line per (file, mod).
 # Paths are relative to src/main/java/net/ofatech/supernaturalbloodlines/.
 # <file path> | <modid>
-client/DyingShots.java | vampirism
 parts/artifacts/client/ItemShots.java | curios
 parts/artifacts/client/RingRenderers.java | curios
 parts/artifacts/gametest/ArtifactsWerewolfSkillRuleGameTests.java | werewolves
@@ -123,8 +122,6 @@ parts/supernatural/Migration.java | vampirism
 parts/supernatural/client/book/EnchantedBook.java | enchanted
 parts/supernatural/client/book/EnchantedBook.java | modopedia
 parts/supernatural/client/hub/DevBook.java | modopedia
-parts/supernatural/client/hub/DevShots.java | vampirism
-parts/supernatural/client/hub/HubClient.java | vampirism
 parts/supernatural/client/hub/HubView.java | vampirism
 parts/supernatural/client/hub/RiteLinks.java | modopedia
 parts/supernatural/client/hub/page/SkillsPage.java | vampirism
@@ -138,7 +135,6 @@ parts/supernatural/gametest/MigrationGameTests.java | vampirism
 parts/supernatural/gametest/ModSkillGameTests.java | vampirism
 parts/supernatural/gametest/ModSkillGameTests.java | werewolves
 parts/supernatural/gametest/PredatorsThirstGameTests.java | vampirism
-parts/supernatural/gametest/RiteSignalGameTests.java | enchanted
 parts/supernatural/gametest/SkillGameTests.java | vampirism
 parts/supernatural/gametest/SkillGameTests.java | werewolves
 parts/supernatural/gametest/TensuraEpGameTests.java | tensura
@@ -146,10 +142,8 @@ parts/supernatural/gametest/TweaksGameTests.java | vampirism
 parts/supernatural/gametest/TweaksWerewolfGameTests.java | vampirism
 parts/supernatural/gametest/TweaksWerewolfGameTests.java | werewolves
 parts/supernatural/skill/BloodEffects.java | vampirism
-parts/supernatural/skill/ModSkillService.java | vampirism
 parts/supernatural/skill/SkillEffects.java | vampirism
 parts/supernatural/task/Detectors.java | vampirism
-parts/supernatural/task/RiteSignal.java | enchanted
 parts/supernatural/task/TaskTracker.java | vampirism
 parts/supernatural/tweaks/VampirismTweaks.java | vampirism
 parts/supernaturaltensura/PrimevalRoarGrant.java | vampirism
@@ -159,7 +153,6 @@ parts/vampirismenchanted/gametest/VampirismEnchantedWerewolfGameTests.java | wer
 parts/vampirismenchanted/werewolves/WerewolfFaction.java | werewolves
 parts/vampirismtensura/gametest/WerewolvesGameTests.java | werewolves
 shared/supernatural/PlayerRaces.java | vampirism
-shared/supernatural/VampirismSkillAccess.java | vampirism
 shared/tensura/PrimevalAlpha.java | tensura
 shared/tensura/RaceTags.java | tensura
 shared/tensura/SkillOwners.java | tensura

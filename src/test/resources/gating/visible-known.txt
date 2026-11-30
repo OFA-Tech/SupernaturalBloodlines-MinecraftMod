@@ -31,7 +31,4 @@ admin-row | werewolves.full_form_level | werewolves
 admin-row | werewolves.moon_bound_werewolves | werewolves
 admin-row | wheel_unslotted_tensura | tensura
 admin-section | parts/supernatural/client/hub/page/AdminPage.java#chips | part
-creative-tab | parts/bosses/BossItems.java#MANTLE_OF_THE_BEAST | werewolves
-creative-tab | parts/bosses/BossItems.java#VALET_PIKE | werewolves
-payload | parts/supernatural/net/LadderNet.java#UnlockModSkillPayload | vampirism
 settings-key | infinity_compat_enabled | infinity

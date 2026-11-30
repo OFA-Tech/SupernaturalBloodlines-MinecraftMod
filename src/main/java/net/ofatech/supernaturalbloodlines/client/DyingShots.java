@@ -101,7 +101,9 @@ public final class DyingShots {
             server.execute(() -> {
                 ServerPlayer sp = server.getPlayerList().getPlayers().get(0);
                                 BloodlineAccess.set(sp, BloodlineState.NONE.toBuilder().vampireBloodUntil(sp.level().getGameTime() + 100000).build());
-                de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(sp).leaveFaction(true); // only a mortal (no faction) can be turned
+                if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+                    de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(sp).leaveFaction(true); // only a mortal (no faction) can be turned
+                }
                 sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); // a creative player cannot be hurt
                 sp.getAbilities().invulnerable = false;
                 sp.invulnerableTime = 0;

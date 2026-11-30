@@ -227,7 +227,9 @@ public final class DevShots {
         }
         server.execute(() -> {
             var p = server.getPlayerList().getPlayers().get(0);
-            de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION, 5);
+            if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+                de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION, 5);
+            }
             net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(p, net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState.NONE.toBuilder()
                     .species(net.ofatech.supernaturalbloodlines.core.bloodline.Species.valueOf(name)).build());
             String skills = System.getProperty(PROPERTY + ".skills");

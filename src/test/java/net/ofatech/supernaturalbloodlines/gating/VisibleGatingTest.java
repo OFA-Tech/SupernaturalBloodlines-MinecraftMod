@@ -699,9 +699,10 @@ class VisibleGatingTest {
 
     @Test
     void reachFollowsTwoLevelsAndStopsAtAGuard() {
-        // LadderNet's lambda -> ModSkillService.unlock -> Ghouls/VampirismAPI: the offender this test exists for
-        String lambda = "(payload, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) { ModSkillService.unlock(p, payload.skillId()); } })";
+        // a lambda -> ModSkillService.unlockSkill -> check -> VampirismRegistries: the path the offender took before unlock checked Vampirism
+        String lambda = "(payload, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) { ModSkillService.unlockSkill(p, payload.skillId()); } })";
         assertTrue(reach("parts/supernatural/net/LadderNet.java", lambda, 2).contains("vampirism"), "the scan no longer follows the handler into the service");
+        assertTrue(!reach("parts/supernatural/net/LadderNet.java", lambda.replace("unlockSkill", "unlock"), 2).contains("vampirism"), "unlock's isLoaded check no longer stops the scan");
         assertTrue(!reach("parts/supernatural/net/LadderNet.java", "(payload, ctx) -> { if (ModList.get().isLoaded(\"vampirism\")) { ModSkillService.unlock(null, null); } }", 2).contains("vampirism"));
     }
 

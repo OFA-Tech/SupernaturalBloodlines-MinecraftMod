@@ -33,11 +33,15 @@ public final class PartOffVisibilityGameTests {
      * Werewolves-only items the creative tabs list although their mod may be missing (today's offenders, frozen; fixing one means deleting its id here and its line in
      * {@code gating/visible-known.txt}, which {@code VisibleGatingTest} keeps equal to this set).
      */
-    static final Set<String> KNOWN_TAB_ITEMS = Set.of("mantle_of_the_beast", "valet_pike");
+    static final Set<String> KNOWN_TAB_ITEMS = Set.of();
 
-    /** Items that exist for Werewolves only: the two registered behind {@code isLoaded("werewolves")}, the Wolfsbane family, and the two frozen ones above. */
+    /** The bosses part's Werewolves items: registered whenever the part is on, listed in a tab only with Werewolves. */
+    private static final Set<String> BOSS_WEREWOLF_ITEMS = Set.of("mantle_of_the_beast", "valet_pike");
+
+    /** Items that exist for Werewolves only: the two registered behind {@code isLoaded("werewolves")}, the Wolfsbane family, the bosses' two, and the frozen ones above. */
     private static boolean werewolfOnly(String path) {
-        return path.equals("moon_ring") || path.equals("silver_poppet") || path.contains("wolfsbane") || path.contains("wolf_lichen") || KNOWN_TAB_ITEMS.contains(path);
+        return path.equals("moon_ring") || path.equals("silver_poppet") || path.contains("wolfsbane") || path.contains("wolf_lichen") || BOSS_WEREWOLF_ITEMS.contains(path)
+                || KNOWN_TAB_ITEMS.contains(path);
     }
 
     private PartOffVisibilityGameTests() {
@@ -77,8 +81,15 @@ public final class PartOffVisibilityGameTests {
             for (String path : listed) {
                 helper.assertTrue(KNOWN_TAB_ITEMS.contains(path), path + " is listed in a creative tab without Werewolves");
             }
-            for (String path : KNOWN_TAB_ITEMS) {
-                helper.assertTrue(listed.contains(path), path + " is no longer listed without Werewolves: delete it from KNOWN_TAB_ITEMS and gating/visible-known.txt");
+            // a frozen item is listed only while its part is on; the ones frozen so far were the bosses part's
+            if (EnabledParts.isEnabled("bosses")) {
+                for (String path : KNOWN_TAB_ITEMS) {
+                    helper.assertTrue(listed.contains(path), path + " is no longer listed without Werewolves: delete it from KNOWN_TAB_ITEMS and gating/visible-known.txt");
+                }
+            }
+        } else if (EnabledParts.isEnabled("bosses")) {
+            for (String path : BOSS_WEREWOLF_ITEMS) {
+                helper.assertTrue(listed.contains(path), path + " is not listed with Werewolves and the bosses part on");
             }
         }
         helper.succeed();
