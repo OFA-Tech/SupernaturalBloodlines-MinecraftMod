@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "supernaturalbloodlines:original_blood"
+    }
+  ],
+  "result": {
+    "id": "supernaturalbloodlines:blood_bottle",
+    "count": 1,
+    "components": {
+      "minecraft:nbt": "{blood_type:\"original\",discovered:false}"
+    }
+  }
+}

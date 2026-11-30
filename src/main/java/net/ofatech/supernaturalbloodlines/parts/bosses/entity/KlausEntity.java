@@ -96,7 +96,7 @@ public final class KlausEntity extends NpcOriginalBoss implements GeoEntity, Shi
 
     @Override
     protected ItemStack reward() {
-        return new ItemStack(BossItems.KLAUS_BLOOD.get());
+        return net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottleItem.createKlausBlood(false);
     }
 
     // ---- the form ----
