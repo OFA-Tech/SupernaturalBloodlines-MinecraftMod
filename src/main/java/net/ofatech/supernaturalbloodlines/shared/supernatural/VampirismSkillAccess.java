@@ -36,6 +36,7 @@ public final class VampirismSkillAccess {
 
     /** Whether the player has this Vampirism skill now (client or server); false for an unknown skill or a player outside its faction. */
     public static boolean has(Player p, String skillId) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("vampirism")) return false;
         ISkill<?> skill = find(skillId);
         return skill != null && handler(p).map(h -> h.isSkillEnabled(skill)).orElse(false);
     }
