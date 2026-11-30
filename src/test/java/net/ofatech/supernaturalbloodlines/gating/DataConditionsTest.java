@@ -541,7 +541,11 @@ class DataConditionsTest {
 
     @Test
     void riteAdvancementsShareTheRiteConditions() {
-        assertTrue(dataFiles().stream().filter(f -> f.startsWith(RITE_ADVANCEMENTS)).count() > 90, "the scan found too few rite advancements");
+        List<String> files = dataFiles();
+        long expected = files.stream().filter(f -> f.startsWith(RITES)).map(f -> f.substring(f.lastIndexOf('/') + 1))
+                .filter(rite -> files.contains(RITE_ADVANCEMENTS + "known/" + rite) || files.contains(RITE_ADVANCEMENTS + "sealed/" + rite)).count() * 2;
+        assertTrue(expected > 0 && files.stream().filter(f -> f.startsWith(RITE_ADVANCEMENTS)).count() == expected,
+                "every rite with an advancement has both a known and a sealed one (and the scan sees them): expected " + expected);
         Map<String, String> bad = riteAdvancementOffenders();
         assertTrue(bad.isEmpty(), "a rite advancement (known/sealed) must carry every part_enabled and mod_loaded condition of its rite, or it loads when the rite does not"
                 + " (its criteria and the unlock triggers name a rite that is not there):\n" + bad.entrySet().stream().map(e -> e.getKey() + "   missing " + e.getValue()).collect(Collectors.joining("\n")));
@@ -552,7 +556,7 @@ class DataConditionsTest {
         JsonObject rite = JsonParser.parseString("""
                 {"neoforge:conditions":[{"type":"supernaturalbloodlines:part_enabled","part":"species"},{"type":"neoforge:mod_loaded","modid":"werewolves"},
                                         {"type":"neoforge:not","value":{"type":"neoforge:mod_loaded","modid":"x"}}]}""").getAsJsonObject();
-        assertEquals(3 - 1, missingRiteConditions(rite, JsonParser.parseString("{}").getAsJsonObject()).size(), "the not condition is no part or mod condition");
+        assertEquals(2, missingRiteConditions(rite, JsonParser.parseString("{}").getAsJsonObject()).size(), "the not condition is no part or mod condition");
         assertEquals(1, missingRiteConditions(rite, JsonParser.parseString("""
                 {"neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"werewolves"}]}""").getAsJsonObject()).size());
         assertEquals(0, missingRiteConditions(rite, JsonParser.parseString("""

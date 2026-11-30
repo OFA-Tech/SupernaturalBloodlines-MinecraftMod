@@ -15,6 +15,7 @@ import net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockTable;
 import net.ofatech.supernaturalbloodlines.parts.species.unlock.RiteUnlockCommand;
 import net.ofatech.supernaturalbloodlines.parts.species.unlock.RitePageItem;
 import net.ofatech.supernaturalbloodlines.parts.species.unlock.RiteUnlocks;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport;
 import net.ofatech.supernaturalbloodlines.shared.species.RiteLearned;
 
 /** Plan rites-unlock: what a player knows of the rites is two advancements per rite, and exactly one of them is done. */
@@ -57,10 +58,11 @@ public final class RiteUnlockGameTests {
         ServerPlayer p = player(helper, Species.NONE);
         for (String rite : RiteUnlockTable.GATED.keySet()) {
             // the two advancements of a rite come and go together: a rite of a part that is off or an addon that is not there ships neither
-            helper.assertTrue((holder(p, RiteAdvancements.known(rite)) != null) == (holder(p, RiteAdvancements.sealed(rite)) != null), rite + ": only one of its advancements is in the datapack");
-            if (!rite.startsWith("evolve_") && !rite.startsWith("mastery_")) {
-                helper.assertTrue(holder(p, RiteAdvancements.known(rite)) != null, rite + ": no known advancement in the datapack");
-            }
+            boolean known = holder(p, RiteAdvancements.known(rite)) != null;
+            helper.assertTrue(known == (holder(p, RiteAdvancements.sealed(rite)) != null), rite + ": only one of its advancements is in the datapack");
+            // the advancements carry the rite's own load conditions: they are there if and only if the rite is
+            boolean riteLoaded = RiteTestSupport.type(helper, rite) != null;
+            helper.assertTrue(known == riteLoaded, rite + ": known advancement " + known + " but rite loaded " + riteLoaded);
         }
         helper.succeed();
     }
