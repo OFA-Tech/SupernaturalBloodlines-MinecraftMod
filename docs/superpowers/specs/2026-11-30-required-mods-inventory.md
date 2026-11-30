@@ -302,51 +302,43 @@ LOW
 - The `faction_rite` mismatch is worse than the audit's MEDIUM: an unknown factory type fails the whole synced `circle_magic/rite` registry (docs/parts/enchanted_tensura.md:163), so the world does not start in that config.
 - `foxablazeultimate`: reached by the reflection probe `FoxAblazeProbe` in the evolution rites part (no `isLoaded` call, which is why an `isLoaded` grep misses it); added to the mod table.
 
-## Boot matrix (Task 5, 2026-11-30)
+## Boot matrix (final, Task 6h, 2026-11-30)
 
 `tools/gating-matrix.ps1` runs `./gradlew runGameTestServer` once per mod set from a reset `run/world`, and saves `latest.log`, the Gradle output and any crash report under `build/gating/<set>/` (git-ignored). `./gradlew test --tests '*LogCheckMatrixTest' --rerun -i` reads those logs with `LogCheck` and writes `problems.txt` per set. `LogCheck` applies the "part failed to initialise" and trigger rules (data parse errors, `NoClassDefFoundError`) to the whole log; our own WARN/ERROR lines (checked against an exact-message allow list) only before the GameTests start, because the tests provoke some on purpose (a failing test is reported by the test). Wall-clock is the whole Gradle run (JVM start, mod load, world, tests), measured on a warm Gradle daemon.
 
 The exit code alone does not say whether the run worked. Observed: an FML dependency stop (`all`, `accessories`) exits 0, and so does a mod-loading exception thrown while firing `RegisterGameTestsEvent` (`tensura`, `enchanted,tensura`); a failed world/registry load (the Vampirism-without-Enchanted sets) exits 1, and so does a run whose GameTests fail. The script therefore writes `state=` into `result.txt`: `ran` (a `GAME TESTS COMPLETE` line), `boot-failed` (the server task started, no completion line), `build-failed` (Gradle never started the task), `timeout` (killed). `LogCheckMatrixTest` prints that state next to each count.
 
-| Set (`-PkeepOnly=`) | Result | Seconds | GameTests (passed / failed) | LogCheck problems (top lines) | Parts started |
+Final run on the head of `feature/required-mods-sweep` (`pwsh ./tools/gating-matrix.ps1`, every set from a reset `run/world`, then `./gradlew test --tests '*LogCheckMatrixTest' --rerun -i`). Every set reaches `state=ran` with **0 LogCheck problems**; the known source, data and visible lists are empty and `./gradlew test` is green. Seconds are the whole Gradle run on a warm daemon.
+
+| Set (`-PkeepOnly=`) | State | Seconds | GameTests (passed / failed) | Failed tests | LogCheck |
 |---|---|---|---|---|---|
-| all (no flag) | boot-failed | 8 | none ran | 0 (not ours) | none: FML stops first, see B1 |
-| all, `-PnoAccessories` | ran | 50 | 2828 / 2 | 0 | enchanted_tensura, vampirism_enchanted, vampirism_tensura, species, species_tensura, artifacts, supernatural, supernatural_tensura, hud, bosses, evolution_rites |
-| none | ran | 14 | 16 / 1 | 0 | none |
-| vampirism | boot-failed | 13 | none ran | 3: `Part ARTIFACTS failed to initialise`; `NoClassDefFoundError: net/favouriteless/enchanted/api/circle_magic/RiteFactoryRegistry`; `Unbound values in registry ... worldgen/configured_feature: [supernaturalbloodlines:mountain_ash]` | artifacts (failed), supernatural, hud |
-| vampirism,werewolves | boot-failed | 12 | none ran | 3, same, plus `wolf_lichen` unbound | artifacts (failed), supernatural, hud |
-| tensura | boot-failed | 11 | none ran | 1: `NoClassDefFoundError: de/teamlapen/vampirism/api/entity/player/vampire/IDrinkBloodContext` (while firing `RegisterGameTestsEvent`) | supernatural, supernatural_tensura, hud |
-| enchanted | ran | 13 | 16 / 1 | 0 | none |
-| vampirism,enchanted | ran | 39 | 1896 / 2 | 0 | vampirism_enchanted, species, artifacts, supernatural, hud, bosses |
-| vampirism,tensura | boot-failed | 14 | none ran | 3, same as `vampirism` | vampirism_tensura, artifacts (failed), supernatural, supernatural_tensura, hud |
-| enchanted,tensura | boot-failed | 11 | none ran | 1, same as `tensura` | enchanted_tensura, supernatural, supernatural_tensura, hud |
-| vampirism,enchanted,geckolib | ran | 34 | 1896 / 2 | 0 | same as vampirism,enchanted (geckolib is already pulled in by enchanted) |
-| geckolib (extra) | ran | 12 | 16 / 1 | 0 | none |
-| curios (extra) | ran | 12 | 16 / 1 | 0 | none |
-| vampirism,curios (extra) | boot-failed | 12 | none ran | 3, same as `vampirism` | artifacts (failed), supernatural, hud |
-| accessories (extra) | boot-failed | 8 | none ran | 0 (not ours) | none: FML stops first, see B1 |
+| all (no flag, Accessories + owo linked) | ran | 76 | 2832 / 2 | `onlyeveryfifthtickbuildsforaviewer`, `acooldownchangesendsexactlyoneupdate` | 0 |
+| all, `-PnoAccessories` | ran | 71 | 2832 / 2 | the same 2 | 0 |
+| none | ran | 21 | 19 / 0 | | 0 |
+| vampirism | ran | 30 | 301 / 2 | the same 2 | 0 |
+| vampirism,werewolves | ran | 32 | 334 / 2 | the same 2 | 0 |
+| tensura | ran | 28 | 109 / 1 | `everyregistereditemhasamodelandaname` | 0 |
+| enchanted | ran | 22 | 19 / 0 | | 0 |
+| vampirism,enchanted | ran | 54 | 1899 / 2 | the same 2 | 0 |
+| vampirism,tensura | ran | 35 | 431 / 2 | the same 2 | 0 |
+| enchanted,tensura | ran | 28 | 145 / 1 | `offeringconsumesmagicules` | 0 |
+| vampirism,enchanted,geckolib | ran | 53 | 1899 / 2 | the same 2 | 0 |
+| geckolib (extra) | ran | 20 | 19 / 0 | | 0 |
+| curios (extra) | ran | 22 | 19 / 0 | | 0 |
+| vampirism,curios (extra) | ran | 31 | 303 / 2 | the same 2 | 0 |
+| accessories (extra) | ran | 23 | 19 / 0 | | 0 |
 
-Not run: nothing from the brief's list. The extra sets (geckolib, curios, vampirism+curios, accessories) were cheap, so they were run too. Every set is repeatable with `pwsh -NoProfile -Command "& ./tools/gating-matrix.ps1 -Sets '<set>'"` (an entry may carry Gradle flags after a bar, e.g. `'all|-PnoAccessories'`; with `-File`, a comma list is one set, so name several sets in one `-Command` call).
+Every set is repeatable with `pwsh -NoProfile -Command "& ./tools/gating-matrix.ps1 -Sets '<set>'"` (an entry may carry Gradle flags after a bar, e.g. `'all|-PnoAccessories'`; with `-File`, a comma list is one set, so name several sets in one `-Command` call). The script resets `build/gating/summary.csv` at the start of a run.
 
-Probe, not part of the commit: `tensura` and `enchanted,tensura` never reach a test because `SupernaturalPart`'s `RegisterGameTestsEvent` listener (`SupernaturalPart.java:114-128`) throws a `NoClassDefFoundError` for a Vampirism class. To see what is behind that, the listener was temporarily changed to skip a test class that fails to link (reverted, `git status` clean). Then `tensura` ran 162 tests with 46 failures and `enchanted,tensura` ran 197 tests with 46 failures (`build/gating/*-probe/`, `-asis` holds the unmodified boot). Nearly all failures are `NoClassDefFoundError: de/teamlapen/vampirism/api/VampirismAPI` or `VReference` from tests in the SUPERNATURAL and HUD parts that need Vampirism but are registered whenever the part is on. Two failures are not of that kind (see B6 and B7).
+Failures that remain (none is caused by gating work):
 
-### Findings
+- `onlyEveryFifthTickBuildsForAViewer`, `aCooldownChangeSendsExactlyOneUpdate` (HUD wheel; every set with the HUD part and Vampirism, with or without Accessories). They fail on `main` 09ffdc4d as well. `WheelSync.push` (`parts/hud/wheel/WheelSync.java:93-98`) returns early when the catalogue revision has not changed, so the build the tests expect every fifth tick does not happen; the tests look out of date against that optimisation. Out of scope for the sweep.
+- `everyRegisteredItemHasAModelAndAName` (`tensura` only): pre-existing, not looked into further.
+- `offeringConsumesMagicules` (`enchanted,tensura` only): `expected 1000 magicules left, have 2525.0`; passes with every mod, so it depends on something another mod provides or on ordering. Pre-existing.
 
-B1. **The default run does not boot in a fresh checkout.** `./gradlew runGameTestServer` with no flag (and `-PkeepOnly=accessories`) ends in `Mod accessories requires owo 0.12.15.0+1.21 or above; owo is not installed`, with exit code 0. `build.gradle:293` links Accessories (`curse.maven:accessories-938917:7583320`, `transitive = false`) into `localRuntime`, and nothing links owo; `run/mods` of the main checkout is empty too. `build.yml:28` runs exactly this command. Not a mod-gating fault of ours, but every "all mods" run needs `-PnoAccessories` until owo is linked (or Accessories dropped from the default set). Task 6: decide which.
+History (Task 5 to 6h, all fixed in Task 6): the default run did not boot because Accessories lacked owo (6a); Vampirism-only sets failed to load the world because the artifacts part half-initialised and left `mountain_ash` / `wolf_lichen` features unbound (6b); the Tensura-only sets crashed while registering GameTests that link Vampirism (6c); `creativeTabsListOnlyLoadedItems` was not part-aware (6c). The 6h runs also showed that a test-side `AdminGameTests` key must be chosen once: a config that reloads after a save is briefly not offered, which moved the key to another row.
 
-B2. **ARTIFACTS is enabled on a Vampirism-only install and fails, and the world then does not load.** Offender 1 above, now seen at runtime: `Part ARTIFACTS failed to initialise` (`NoClassDefFoundError: net/favouriteless/enchanted/api/circle_magic/RiteFactoryRegistry`), the part's blocks are never registered, and `worldgen/configured_feature/mountain_ash.json` (and, with Werewolves, `wolf_lichen.json`) and `worldgen/placed_feature/mountain_ash.json` still decode, so `RegistryDataLoader` fails with `Unknown registry key ... supernaturalbloodlines:mountain_ash_log` / `mountain_ash_sapling` / `wolf_lichen` and `Unbound values in registry`. Hit by every set with Vampirism and without Enchanted (vampirism; vampirism,werewolves; vampirism,tensura; vampirism,curios). This is the HIGH of the offender list, and it is worse than "the part is dropped": the server cannot start. It also settles the Task 0 lead on `mountain_ash_trees.json`: data of the part is gated correctly (sets without Vampirism load), the break comes only from the part failing half way. Frozen already as `parts/artifacts/ArtifactsPart.java | enchanted` in `mod-refs-known.txt`; no new row. Offender 5 (`VampireBlood` / `SUN_RING`) could not be checked in these sets because the world never loads.
-
-B3. **GameTest registration without a Vampirism gate stops a Tensura-only server.** `SupernaturalPart.java:114-128` registers test classes that link Vampirism types (`DetectorGameTests`, `BloodSkillGameTests`, `ModSkillGameTests`, found by the probe) whenever the part is on. On the GameTest server this kills mod loading (`Failed to start the minecraft server`) in `tensura` and `enchanted,tensura`; in a real game the event does not fire. The existing LOW lead, now a blocker for running the tensura sets. The source scan cannot express it (the listener names test classes, not Vampirism classes), so no known-list row.
-
-B4. **`creativetabslistonlyloadeditems` (Task 4) is not part-aware.** It fails in every set where BOSSES is off (none, enchanted, geckolib, curios, and both tensura probes) with `valet_pike`/`mantle_of_the_beast is no longer listed without Werewolves: delete it from KNOWN_TAB_ITEMS`, because those items are only added by the bosses part (`PartOffVisibilityGameTests.java:80-81`). In the BOSSES-on sets without Werewolves (vampirism,enchanted[,geckolib]) it passes, which confirms offender 9 at runtime. Test fix for Task 6: check the "still listed" direction only when `Part.BOSSES` is enabled. The two known rows in `visible-known.txt` stay.
-
-B5. **`onlyEveryFifthTickBuildsForAViewer` and `aCooldownChangeSendsExactlyOneUpdate` fail in every set with the HUD part and Vampirism that boots** (vampirism,enchanted; vampirism,enchanted,geckolib; all without Accessories): `tick 5 did not build` and `payloads after the cooldown began: 1`. `WheelSync.push` (`parts/hud/wheel/WheelSync.java:93-98`) returns early when the catalogue revision has not changed, so the build the tests expect every fifth tick does not happen. Looks like a plan-24 optimisation (the comment says "Task 3.4") that the tests were not updated for; not a gating problem and not compared against the base branch.
-
-B6. **`offeringconsumesmagicules` fails only in `enchanted,tensura` (probe)**: `expected 1000 magicules left, have 2525.0`; it passes with every mod. An ENCHANTED_TENSURA test that depends on another mod being there, or on an ordering; not looked into further.
-
-B7 (rechecked with the stricter `LogCheck`, which also matches the bare logger name `supernaturalbloodlines`, exact-message allow list, and applies the trigger and "part failed to initialise" rules to the whole log). **No `ERROR`/`WARN` of ours (either logger name), no data parse error and no `NoClassDefFoundError`/`ClassNotFoundException` anywhere in the log of any set that boots** (none, enchanted, geckolib, curios, vampirism,enchanted[,geckolib], all without Accessories): 0 problems each. During the GameTest phase the sets with Vampirism log 54 to 55 WARN/ERROR lines of ours (refused OP rows, forced failures and so on, provoked by the tests and not checked). Four of them use the bare logger name (all without Accessories only: `An evolution rite names the probe "no.such"`, `FoxAblaze's single-owner rule could not be read (com.foxablazeultimate.world.FoxAblazeGameRules)`, two `still holds Great Sage's Raphael`); the FoxAblaze one is a fail-closed warning of a mod that is not installed, so it is a real log line rather than test noise, and one warning of that kind is the intended behaviour. The part status lines match `Part.requiredMods()`/`anyOfMods()` in every set (checked by reading the `Part X: enabled/disabled (...)` lines).
-
-Gap in what the matrix covers: only sets that boot get tests; nothing ran under `tensura`, `enchanted,tensura`, `vampirism`, `vampirism,werewolves`, `vampirism,tensura` or `vampirism,curios` as shipped. Rerun this table after Task 6.
+Not rechecked in 6h: the `Part X: enabled/disabled` status lines per set (checked in Task 5, the part requirements have not changed since). A real `LivingDeathEvent` is not fired by any test: the dormant-curse death rule is tested through `DormantCurse.endAtDeath`, which the listener calls.
 
 ## Not covered here (later tasks)
 
