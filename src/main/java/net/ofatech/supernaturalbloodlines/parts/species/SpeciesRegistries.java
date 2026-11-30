@@ -239,11 +239,16 @@ public final class SpeciesRegistries {
 
     private SpeciesRegistries() {}
 
+    /** The components and attachments alone: core registers them with the part off too, so what a world saved with them stays (no item, effect or rule). */
+    public static void registerSaved(IEventBus modBus) {
+        COMPONENTS.register(modBus);
+        ATTACHMENTS.register(modBus);
+    }
+
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         EFFECTS.register(modBus);
-        COMPONENTS.register(modBus);
-        ATTACHMENTS.register(modBus);
+        registerSaved(modBus);
         WhiteOak.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.COMBAT) {

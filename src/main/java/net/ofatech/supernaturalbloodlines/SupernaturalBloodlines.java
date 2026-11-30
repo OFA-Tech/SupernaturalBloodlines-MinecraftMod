@@ -84,5 +84,15 @@ public final class SupernaturalBloodlines {
             ApexRaces.register();
             LOGGER.info("Apex races registered without species_tensura (a saved player may still hold one)");
         }
+        // saved data of a part that is off stays as it was until the part is back: an unknown curse, attachment or component id is dropped on load
+        if (mods.isLoaded("enchanted") && !parts.contains(Part.ENCHANTED_TENSURA)) {
+            net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.register();
+        }
+        if (!parts.contains(Part.SPECIES)) {
+            net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.registerSaved(modBus);
+        }
+        if (!(parts.contains(Part.ARTIFACTS) && mods.isLoaded("werewolves"))) {
+            net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains.registerSaved(modBus);
+        }
     }
 }

@@ -49,6 +49,42 @@ public final class BloodlineGameTests {
         helper.succeed();
     }
 
+    // 6g: what a world saved for a part stays while the part (or its mod) is off, so it is there when the part is back. Core registers the ids
+    // anyway: Enchanted holds our curse ids with a stand-in, and the species attachments and components and the wolfsbane coating stay
+    // registered. Asserted in every set; the sets with the part off (no Vampirism: species, artifacts) are the ones that prove it.
+    @GameTest(template = "empty")
+    public static void savedDataOfAnOffPartStays(GameTestHelper helper) {
+        if (net.neoforged.fml.ModList.get().isLoaded("enchanted")) {
+            boolean off = !EnabledParts.snapshot().contains(Part.ENCHANTED_TENSURA);
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.standsIn() == off,
+                    off ? "our curse ids are not held while the part is off" : "the stand-in replaced our curses with the part on");
+        }
+        java.util.UUID sire = java.util.UUID.randomUUID();
+        ServerPlayer saved = TestPlayers.create(helper);
+        saved.setData(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.SIRE, sire);
+        saved.setData(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.LAST_CALL, 1234L);
+        CompoundTag nbt = new CompoundTag();
+        saved.saveWithoutId(nbt);
+        ServerPlayer loaded = TestPlayers.create(helper);
+        loaded.load(nbt);
+        helper.assertTrue(sire.equals(loaded.getData(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.SIRE))
+                && loaded.getData(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.LAST_CALL) == 1234L, "a species attachment was dropped");
+
+        RegistryAccess access = helper.getLevel().registryAccess();
+        net.minecraft.world.item.ItemStack bottle = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE);
+        bottle.set(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.BLOOD_SEAL_COMPONENT.get(), "sealed");
+        bottle.set(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.BLOOD_LABEL_COMPONENT.get(), "?");
+        net.minecraft.world.item.ItemStack sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+        sword.set(net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains.COATING.get(),
+                new net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains.Coating(
+                        net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains.Strain.YELLOW, 5));
+        for (net.minecraft.world.item.ItemStack s : java.util.List.of(bottle, sword)) {
+            net.minecraft.world.item.ItemStack back = net.minecraft.world.item.ItemStack.parse(access, s.save(access)).orElse(net.minecraft.world.item.ItemStack.EMPTY);
+            helper.assertTrue(net.minecraft.world.item.ItemStack.isSameItemSameComponents(s, back), "a component was dropped: " + s + " -> " + back);
+        }
+        helper.succeed();
+    }
+
     // a part that is switched off never runs, so core strips the saved modifiers it owns on login
     @GameTest(template = "empty")
     public static void disabledPartsLoseTheirSavedModifiers(GameTestHelper helper) {

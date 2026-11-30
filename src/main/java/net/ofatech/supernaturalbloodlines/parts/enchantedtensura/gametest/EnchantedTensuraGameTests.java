@@ -37,6 +37,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.Curses;
+import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.MagiculeDrainCurse;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.SkillSealCurse;
 
@@ -236,6 +237,73 @@ public final class EnchantedTensuraGameTests {
         Curse drain = Curse.codec().parse(NbtOps.INSTANCE,
                 Curse.codec().encodeStart(NbtOps.INSTANCE, new MagiculeDrainCurse()).getOrThrow()).getOrThrow();
         helper.assertTrue(drain instanceof MagiculeDrainCurse, "magicule drain did not survive saving");
+        helper.succeed();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static java.util.Map<ResourceLocation, Curse.Type<?>> curseTypes() {
+        try {
+            java.lang.reflect.Field f = CurseManagerImpl.class.getDeclaredField("types");
+            f.setAccessible(true);
+            return (java.util.Map<ResourceLocation, Curse.Type<?>>) f.get(CurseManagerImpl.INSTANCE);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * The part off (Enchanted present): core registers {@link DormantCurse} under our ids, so Enchanted's curse data keeps both curses, they do
+     * nothing, and they come back whole with the part. Simulated by swapping the registered type, which is all that decides it.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void cursesOfAnOffPartStayDormantAndReturn(GameTestHelper helper) {
+        helper.assertTrue(DormantCurse.IDS.equals(List.of(Curses.MAGICULE_DRAIN.id(), Curses.SKILL_SEAL.id())), "the dormant ids are not the curses' ids");
+        ServerPlayer p = TestPlayers.create(helper);
+        forgetAll(p);
+        learn(p, 3);
+        SkillSealCurse seal = applyCurse(p, Curses.SKILL_SEAL, 0);
+        seal.tick(p, 0, 1);
+        ResourceLocation sealed = seal.sealedSkill();
+        helper.assertTrue(sealed != null, "no skill sealed");
+        applyCurse(p, Curses.MAGICULE_DRAIN, 0);
+        IExistence ex = TensuraStorages.getExistenceFrom(p);
+        ex.setMagicule(1000);
+        double start = ex.getMagicule();
+        // Enchanted's curse saved data is a list of these per player
+        com.mojang.serialization.Codec<List<CurseInstance>> codec = CurseInstance.codec().listOf();
+        java.util.Collection<CurseInstance> live = CurseManager.get().getCurses(p.getUUID(), p.serverLevel());
+        net.minecraft.nbt.Tag saved = codec.encodeStart(NbtOps.INSTANCE, new ArrayList<>(live)).getOrThrow();
+
+        java.util.Map<ResourceLocation, Curse.Type<?>> types = curseTypes();
+        net.minecraft.nbt.Tag again;
+        try {
+            DormantCurse.IDS.forEach(id -> types.put(id, DormantCurse.type(id)));
+            helper.assertTrue(DormantCurse.standsIn(), "the stand-in is not registered");
+            List<CurseInstance> held = codec.parse(NbtOps.INSTANCE, saved).getOrThrow();
+            helper.assertTrue(held.size() == 2 && held.stream().allMatch(i -> i.getCurse() instanceof DormantCurse), "a curse was dropped or is not dormant: " + held);
+            live.clear();
+            live.addAll(held);
+            for (CurseInstance i : held) {
+                i.getCurse().onInitialise(p, 2, 0);
+                tickCurse(i.getCurse(), p, 2, 40);
+            }
+            helper.assertTrue(!SkillSealCurse.blocks(p, sealed), "a dormant seal blocks " + sealed);
+            helper.assertTrue(ex.getMagicule() == start, "a dormant drain drained to " + ex.getMagicule());
+            again = codec.encodeStart(NbtOps.INSTANCE, held).getOrThrow();
+        } finally {
+            types.put(Curses.MAGICULE_DRAIN.id(), Curses.MAGICULE_DRAIN);
+            types.put(Curses.SKILL_SEAL.id(), Curses.SKILL_SEAL);
+        }
+        helper.assertTrue(saved.equals(again), "the dormant form changed what was saved: " + saved + " -> " + again);
+
+        List<CurseInstance> back = codec.parse(NbtOps.INSTANCE, again).getOrThrow();
+        live.clear();
+        live.addAll(back);
+        helper.assertTrue(SkillSealCurse.blocks(p, sealed), "the returned seal does not block " + sealed);
+        MagiculeDrainCurse drain = curseOf(p, Curses.MAGICULE_DRAIN);
+        helper.assertTrue(drain != null, "magicule drain did not come back: " + back);
+        tickCurse(drain, p, 1, 20);
+        helper.assertTrue(ex.getMagicule() < start, "the returned drain does not drain");
         helper.succeed();
     }
 

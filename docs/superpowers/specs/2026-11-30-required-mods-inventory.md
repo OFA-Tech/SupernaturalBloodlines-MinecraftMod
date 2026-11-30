@@ -263,9 +263,14 @@ Pattern to copy: `SettingsPage.applies` (`parts/supernatural/client/hub/page/Set
 
 | Field | Owner | Status |
 |---|---|---|
-| Magicule Drain, Skill Seal curses | ENCHANTED_TENSURA, stored in Enchanted's saved data | MEDIUM: dropped when the part is off and not restored (docs/parts/enchanted_tensura.md:162) |
+| Magicule Drain, Skill Seal curses | ENCHANTED_TENSURA, stored in Enchanted's saved data | FIXED (6g): with Enchanted loaded and the part off, `DormantCurse` holds both ids and keeps the saved fields; without Enchanted its file is not loaded and stays as it was (docs/parts/enchanted_tensura.md) |
 | Apex races held by a saved player when SPECIES_TENSURA is off | | OK: `ApexRaces.register()` (`SupernaturalBloodlines.java:82-86`) |
-| Bottles, Ripper flag, group types, curses from a later-removed mod | | not checked (review focus 5, Task 6) |
+| Species attachments (sire, line, infection_sire, downed, pending_*, action_ready, last_call, npc_mark/bond, trial_mark, villager_discount, ...) on players and mobs | SPECIES | FIXED (6g): NeoForge dropped an unregistered attachment on load; `SpeciesRegistries.registerSaved` registers them with the part off |
+| Species components on stacks (blood_seal, blood_label, old blood_source*, on Vampirism bottles too; rite_lore, charter_*, blood_source_name) | SPECIES | FIXED (6g): same `registerSaved`; the ones on our own items still go with the item when the part is off (unknown item ids are dropped) |
+| Wolfsbane coating on any weapon | ARTIFACTS + Werewolves | FIXED (6g): `WolfsbaneStrains.registerSaved` whenever the strains are not registered |
+| Artifacts components (bound_to, charges, compass_mode, locator_*) and `lodged_dagger` | ARTIFACTS | not fixable here: they sit only on our artifact items (or hold one), which are dropped as unknown items with the part off |
+| Group types, rosters and other species/bosses/artifacts SavedData files | their part | OK: a part that is off never loads its SavedData, so the file stays as it was; group types are our own enum, not a registry |
+| Ripper flag | | does not exist yet (B2) |
 
 ## Offenders, ranked
 
@@ -281,7 +286,7 @@ MEDIUM
 7. `parts/artifacts/ArtifactsPart.java:58-60` / `accessories/AccessoriesRingRenderer.java:58`: Accessories ring models never baked (no caller).
 8. `shared/admin/AdminEntries.java` rows listed in "Admin rows"; `shared/admin/PlayerSettings.java:30`.
 9. `parts/bosses/BossItems.java:52-61,72,75` valet_pike and mantle_of_the_beast in the creative tab without Werewolves (new lead).
-10. Saved curses (above), global loot modifier list (unverified).
+10. Saved curses (above; fixed in 6g), global loot modifier list (unverified).
 
 LOW
 11. `shared/supernatural/VampirismSkillAccess.java:50-52,59-82`; `core/supernatural/SkillSpec.java:77-79` (vampirism kind has no mod); vampirism ladder tasks without `mod`; `parts/species/pack/LineageRiteFactory.java:87`; dev hooks (`client/DyingShots.java:104`, `DevShots`, `HubClient.java:62`); GameTest registrations (`SupernaturalPart.java:114-128`, `BossesPart.java:95-97`, `SpeciesPart.java:302`); lunar eclipse data; advancements; Admin section chips; `HubClient.openEnchantedBook` without Modopedia; dead `SpeciesRitesPart`.
