@@ -31,9 +31,12 @@ public final class RiteLinks {
         Minecraft mc = Minecraft.getInstance();
         if (!available() || mc.player == null) return false;
         if (InventoryUtils.hasBook(mc.player, EnchantedBook.BOOK)) return true;
-        // Also check Accessories/Curios charm slots via reflection (avoids hard dependency)
+        // Also check Accessories/Curios charm slots via reflection (avoids hard dependency).
+        // EnchantedBook.BOOK is a Modopedia book identifier (enchanted:art_of_witchcraft), not an item registry key.
+        // The actual item is modopedia:book — use that for slot matching.
         net.minecraft.world.item.ItemStack bookStack = new net.minecraft.world.item.ItemStack(
-                net.minecraft.core.registries.BuiltInRegistries.ITEM.get(EnchantedBook.BOOK));
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("modopedia", "book")));
         if (bookStack.isEmpty()) return false;
         if (net.neoforged.fml.ModList.get().isLoaded("accessories")) {
             try {

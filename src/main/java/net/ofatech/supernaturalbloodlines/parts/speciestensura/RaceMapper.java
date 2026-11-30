@@ -100,6 +100,10 @@ public final class RaceMapper {
  return;
  }
  handler.setFactionAndLevel(werewolves, 1);
+		// Set the werewolf gene in our bloodline state so the Rite of Revelation recognizes it
+		 var state = net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(p);
+		 var wolfWithGene = state.wolf().toBuilder().latentGene(true).geneRolled(true).build();
+		 net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(p, state.toBuilder().wolf(wolfWithGene).build());
  }
 
 	/**
