@@ -79,7 +79,7 @@ public final class HubClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System e) -> {
             if (Minecraft.getInstance().screen != null && e.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
                     && tc.getKey().equals(RITES_MOVED)) {
-                net.ofatech.supernaturalbloodlines.parts.supernatural.client.book.EnchantedBook.tell(e.getMessage());
+                tell(e.getMessage());
             }
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
@@ -157,6 +157,12 @@ public final class HubClient {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Vampirism's SkillsScreen(IFactionPlayer, Screen) is not there", e);
         }
+    }
+
+    /** A toast, because the action bar is behind a screen (the hub's, a book's). Here, not in {@code EnchantedBook}, so it never loads the book's class. */
+    public static void tell(Component text) {
+        net.minecraft.client.gui.components.toasts.SystemToast.add(Minecraft.getInstance().getToasts(),
+                net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION, text, null);
     }
 
     /**

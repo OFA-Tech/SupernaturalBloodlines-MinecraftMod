@@ -123,7 +123,7 @@ public final class RiteLinks {
     public static void open(String rite) {
         String path = rite.substring(rite.indexOf(':') + 1);
         switch (decide(path)) {
-            case NEED_BOOK -> EnchantedBook.tell(Component.translatable(NEEDS_BOOK));
+            case NEED_BOOK -> HubClient.tell(Component.translatable(NEEDS_BOOK)); // with no book (or no Enchanted/Modopedia) the book's class is never loaded
             case ENTRY -> EnchantedBook.openRite(path);
             case SEALED -> EnchantedBook.openEntry(RiteAdvancements.sealedEntry(path));
         }

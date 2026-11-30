@@ -90,7 +90,8 @@ public final class TargetChecks {
 
     /** A boss: any entity type of the bosses part (the tag), or the boss of the Alpha Trial. Neither Neck Snap nor Rip Heart moves one. */
     static boolean isBoss(LivingEntity target) {
-        return target.getType().is(SNAP_IMMUNE) || net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialBoss.isBoss(target);
+        // the trial boss exists only with Werewolves, and AlphaTrialBoss links it
+        return target.getType().is(SNAP_IMMUNE) || ModList.get().isLoaded("werewolves") && net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialBoss.isBoss(target);
     }
 
     /** Whether Vampirism's own dying state holds this player: no damage reaches it, so a heart-rip finishes it by the Original rules' kill. */
