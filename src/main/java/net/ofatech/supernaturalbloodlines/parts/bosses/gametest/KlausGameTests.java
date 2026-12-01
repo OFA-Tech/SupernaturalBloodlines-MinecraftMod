@@ -1469,11 +1469,16 @@ public final class KlausGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void klausRewardDoesNotBurnButPlainBottlesDo(GameTestHelper helper) {
+    public static void klausRewardAndPlainBottlesCarryTheSameComponents(GameTestHelper helper) {
+        // a component that only Klaus's bottle had would tell it apart (fire resistance did): every Vampire Blood is alike but for the seal
         ItemStack reward = net.ofatech.supernaturalbloodlines.parts.species.item.BloodMigration.klaus(1);
-        helper.assertTrue(reward.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT), "Klaus's reward burns (klaus_blood did not)");
         ItemStack plain = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
-        helper.assertTrue(!plain.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT), "an ordinary Vampire Blood does not burn");
+        net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.write(plain, new net.ofatech.supernaturalbloodlines.core.blood.BloodSource(java.util.UUID.randomUUID(), "x", false, net.ofatech.supernaturalbloodlines.core.blood.BloodKind.COMMON_VAMPIRE));
+        var kinds = new java.util.HashSet<>(reward.getComponents().keySet());
+        var plainKinds = new java.util.HashSet<>(plain.getComponents().keySet());
+        helper.assertTrue(kinds.equals(plainKinds), "Klaus's bottle and a plain one differ in components: " + kinds + " / " + plainKinds);
+        helper.assertTrue(reward.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT) && plain.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT), "a Vampire Blood burns");
+        helper.assertTrue(new ItemStack(BossItems.KLAUS_BLOOD.get()).has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT) && new ItemStack(SpeciesRegistries.HYBRID_BLOOD.get()).has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT), "a legacy item burns");
         helper.succeed();
     }
 

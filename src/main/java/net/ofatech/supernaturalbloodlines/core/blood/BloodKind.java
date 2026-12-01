@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.core.blood;
 
+import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,6 +18,11 @@ public enum BloodKind {
             case HERETIC -> HERETIC;
             default -> COMMON_VAMPIRE;
         };
+    }
+
+    /** Klaus is an Original hybrid; the other NPC Originals are Originals: the kind of every bottle of their blood. */
+    public static BloodKind ofNpc(NpcOriginal npc) {
+        return npc == NpcOriginal.KLAUS ? ORIGINAL_HYBRID : ORIGINAL;
     }
 
     /** From the {@code Species} name a bottle stores; a bottle that stored none, or a name nobody knows, counts as common vampire blood. */

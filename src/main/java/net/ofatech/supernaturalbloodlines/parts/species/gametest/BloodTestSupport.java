@@ -45,15 +45,15 @@ public final class BloodTestSupport {
         return stack;
     }
 
-    /**
-     * Two drinks in one game tick leave a marked human exactly as marked as before, so the second one would find nothing to mark (R364's canMark): a test that
-     * drinks twice calls this in between, as the game time passing would.
-     */
     /** What one drink of {@code source} would do to {@code p}, without doing it (a probe for tests). */
     public static net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Effect decide(ServerPlayer p, net.ofatech.supernaturalbloodlines.core.blood.BloodSource source) {
         return net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.drink(p.server, source));
     }
 
+    /**
+     * Two drinks in one game tick leave a marked human exactly as marked as before, so the second one would find nothing to mark (R364's canMark): a test that
+     * drinks twice calls this in between, as the game time passing would.
+     */
     public static void aTickLater(ServerPlayer p) {
         BloodlineState s = BloodlineAccess.get(p);
         if (s.vampireBloodUntil() != 0) {

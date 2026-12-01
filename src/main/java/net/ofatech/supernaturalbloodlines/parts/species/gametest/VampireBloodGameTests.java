@@ -209,10 +209,13 @@ public final class VampireBloodGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void tooltipIsOnlyTheName(GameTestHelper helper) {
         var ctx = net.minecraft.world.item.Item.TooltipContext.of(helper.getLevel());
-        for (ItemStack stack : List.of(new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get()), sealed(BloodKind.COMMON_VAMPIRE, UUID.randomUUID(), "Bob"), sealed(BloodKind.ORIGINAL, MIKAEL, "Mikael"))) {
+        for (ItemStack stack : List.of(new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get()), sealed(BloodKind.COMMON_VAMPIRE, UUID.randomUUID(), "Bob"), sealed(BloodKind.ORIGINAL, MIKAEL, "Mikael"),
+                sealed(BloodKind.ORIGINAL_HYBRID, NpcOriginal.KLAUS.uuid(), "Klaus"), sealed(BloodKind.HERETIC, UUID.randomUUID(), "Eve"), sealed(BloodKind.HYBRID, UUID.randomUUID(), "Hal"),
+                sealed(BloodKind.TRIBRID, UUID.randomUUID(), "Tri"), BloodMigration.klaus(1))) {
             var lines = stack.getTooltipLines(ctx, null, TooltipFlag.NORMAL);
             // the name line is an empty component wrapping the translated name
             var name = lines.isEmpty() ? null : lines.get(0).getSiblings().isEmpty() ? lines.get(0) : lines.get(0).getSiblings().get(0);
+            lines = lines.stream().filter(l -> !l.getString().isEmpty()).toList(); // an advanced tooltip is not ours
             helper.assertTrue(lines.size() == 1 && name.getContents() instanceof TranslatableContents t && t.getKey().equals(NAME_KEY), "the tooltip is not just the name: " + lines);
         }
         helper.succeed();

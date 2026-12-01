@@ -44,10 +44,10 @@ public final class SpeciesRegistries {
 
     /** The one bottle of vampire blood (R363); the old Original's and Hybrid's Blood ids are aliases of it (R367). */
     public static final DeferredItem<VampireBloodItem> VAMPIRE_BLOOD =
-            ITEMS.register("vampire_blood", () -> new VampireBloodItem(new Item.Properties().stacksTo(16)));
+            ITEMS.register("vampire_blood", () -> new VampireBloodItem(new Item.Properties().stacksTo(16).fireResistant())); // every bottle alike: a flag only some had would tell them apart
     /** The first release's Hybrid's Blood (D3): not an alias, because a bare one has no seal to say it is a hybrid's; it converts on its first touch. */
     public static final DeferredItem<LegacyHybridBloodItem> HYBRID_BLOOD =
-            ITEMS.register("hybrid_blood", () -> new LegacyHybridBloodItem(new Item.Properties().stacksTo(16)));
+            ITEMS.register("hybrid_blood", () -> new LegacyHybridBloodItem(new Item.Properties().stacksTo(16).fireResistant()));
 
     static {
         // aliases must exist before RegisterEvent: this runs when the class is first loaded, which is before it

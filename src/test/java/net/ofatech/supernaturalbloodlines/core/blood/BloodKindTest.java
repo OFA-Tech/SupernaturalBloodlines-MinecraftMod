@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import org.junit.jupiter.api.Test;
 
@@ -53,15 +54,15 @@ class BloodKindTest {
 
     @Test
     void curesVenomIsExactlyTheHybridTypesOfSpecies() {
-        for (net.ofatech.supernaturalbloodlines.core.bloodline.Species s : net.ofatech.supernaturalbloodlines.core.bloodline.Species.values()) {
+        for (Species s : Species.values()) {
             assertEquals(s.hybridType(), BloodKind.of(s).curesVenom(), s.name());
         }
     }
 
     @Test
     void anNpcOriginalsBloodIsTheirKind() {
-        for (net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal o : net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.values()) {
-            assertEquals(o == net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.KLAUS ? BloodKind.ORIGINAL_HYBRID : BloodKind.ORIGINAL, o.bloodKind(), o.name());
+        for (NpcOriginal o : NpcOriginal.values()) {
+            assertEquals(o == NpcOriginal.KLAUS ? BloodKind.ORIGINAL_HYBRID : BloodKind.ORIGINAL, BloodKind.ofNpc(o), o.name());
         }
     }
 

@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
@@ -25,7 +26,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
  */
 public final class BloodMigration {
     /** Klaus, an Original hybrid: the source of the Vampire Blood he drops and of an old Klaus's Blood. */
-    public static final BloodSource KLAUS = new BloodSource(NpcOriginal.KLAUS.uuid(), "Klaus", true, NpcOriginal.KLAUS.bloodKind());
+    public static final BloodSource KLAUS = new BloodSource(NpcOriginal.KLAUS.uuid(), "Klaus", true, BloodKind.ofNpc(NpcOriginal.KLAUS));
 
     private BloodMigration() {
     }
@@ -34,7 +35,6 @@ public final class BloodMigration {
     public static ItemStack klaus(int count) {
         ItemStack stack = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get(), count);
         BloodStamp.write(stack, KLAUS);
-        stack.set(net.minecraft.core.component.DataComponents.FIRE_RESISTANT, net.minecraft.util.Unit.INSTANCE); // his reward does not burn, as klaus_blood did; plain bottles do
         return stack;
     }
 
@@ -48,9 +48,6 @@ public final class BloodMigration {
         }
         BloodStamp.migrate(stack);
         ItemStack out = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get(), stack.getCount());
-        if (stack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) {
-            out.set(net.minecraft.core.component.DataComponents.FIRE_RESISTANT, net.minecraft.util.Unit.INSTANCE); // Klaus's Blood did not burn
-        }
         String seal = stack.get(SpeciesRegistries.BLOOD_SEAL_COMPONENT.get());
         if (seal != null) {
             out.set(SpeciesRegistries.BLOOD_SEAL_COMPONENT.get(), seal);

@@ -37,7 +37,7 @@ public final class BloodDrops {
         if (original.isEmpty()) {
             return;
         }
-        BloodSource source = new BloodSource(original.get().uuid(), victim.getName().getString(), true, original.get().bloodKind());
+        BloodSource source = new BloodSource(original.get().uuid(), victim.getName().getString(), true, BloodKind.ofNpc(original.get()));
         for (ItemEntity drop : e.getDrops()) {
             if (drop.getItem().is(TurningHandler.VAMPIRISM_VAMPIRE_BLOOD) && !BloodStamp.has(drop.getItem())) {
                 // Vampirism's bottle becomes ours, sealed, so a drink names them (R369)

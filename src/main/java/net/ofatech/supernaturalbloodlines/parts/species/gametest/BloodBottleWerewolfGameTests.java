@@ -65,6 +65,35 @@ public final class BloodBottleWerewolfGameTests {
         BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().inTransition(true).transitionTicksLeft(5000).build());
     }
 
+    /** A venomed werewolf who drinks a hybrid-kind bottle loses the venom and is told so, whatever the main effect says; a common kind keeps it. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aVenomedWerewolfIsToldWhenAHybridKindBottleCuresIt(GameTestHelper helper) {
+        RecordingPlayer cured = wolf(helper);
+        RecordingPlayer kept = wolf(helper);
+        RecordingPlayer ruined = wolf(helper);
+        try {
+            for (RecordingPlayer p : java.util.List.of(cured, kept, ruined)) {
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, 6000));
+            }
+            inTransition(ruined);
+            cured.setItemInHand(InteractionHand.MAIN_HAND, bottle(BloodKind.HYBRID, UUID.randomUUID()));
+            kept.setItemInHand(InteractionHand.MAIN_HAND, bottle(BloodKind.COMMON_VAMPIRE, UUID.randomUUID()));
+            ruined.setItemInHand(InteractionHand.MAIN_HAND, bottle(BloodKind.HYBRID, UUID.randomUUID()));
+            helper.assertTrue(click(cured) && click(kept) && click(ruined), "a bottle was not drunk");
+            helper.assertTrue(!cured.hasEffect(SpeciesRegistries.HYBRID_VENOM) && cured.receivedOnActionBar(BloodBottles.CURED) && cured.countInChat(BloodBottles.CURED) == 1, "the venom went silently: " + cured.heard());
+            helper.assertTrue(cured.receivedOnActionBar(BloodBottles.NO_EFFECT), "the main effect lost its line: " + cured.heard());
+            helper.assertTrue(kept.hasEffect(SpeciesRegistries.HYBRID_VENOM) && !kept.receivedOnActionBar(BloodBottles.CURED) && kept.receivedOnActionBar(BloodBottles.NO_EFFECT), "a common bottle cured or said so: " + kept.heard());
+            helper.assertTrue(!ruined.hasEffect(SpeciesRegistries.HYBRID_VENOM) && ruined.receivedOnActionBar(BloodBottles.CURED) && BloodlineAccess.get(ruined).unstable(), "an in-transition werewolf: " + ruined.heard());
+        } finally {
+            for (RecordingPlayer p : java.util.List.of(cured, kept, ruined)) {
+                p.removeAllEffects();
+                reset(p);
+                VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
+            }
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void werewolfDrinksAStampedCommonBottleForNothing(GameTestHelper helper) {
         RecordingPlayer p = wolf(helper);

@@ -97,7 +97,7 @@ public final class BloodBottles {
     private static boolean stillThatOriginal(MinecraftServer server, BloodSource s) {
         Optional<NpcOriginal> npc = NpcOriginal.byUuid(s.id());
         if (npc.isPresent()) {
-            return s.kind() == npc.get().bloodKind();
+            return s.kind() == BloodKind.ofNpc(npc.get());
         }
         ServerPlayer online = SireCall.player(server, s.id());
         if (online != null) {
@@ -197,6 +197,12 @@ public final class BloodBottles {
      * The one executor of an effect (R364); {@code source} is null for human blood. A consumed drink of a kind that cures venom also takes the venom (R366).
      * Using the bottle up is the caller's.
      */
+    /** The action bar, and chat too: the action bar fades in 3 seconds. */
+    private static void tell(ServerPlayer p, String key) {
+        p.displayClientMessage(Component.translatable(key), true);
+        p.sendSystemMessage(Component.translatable(key));
+    }
+
     public static void run(ServerPlayer p, @Nullable BloodSource source, Drink drink, Effect effect) {
         boolean cures = BloodBottleRules.cures(body(p), drink, effect);
         boolean warn = !BloodlineAccess.get(p).inTurning();
@@ -215,17 +221,15 @@ public final class BloodBottles {
             case UNSTABLE -> TransitionHandler.drankOtherBlood(p);
             case FEED_TURNING -> TurningHandler.drankHumanBlood(p);
             case THIRST -> BloodThirst.addThirst(p, BloodThirst.GAIN);
-            case DEAD_LINE -> p.displayClientMessage(Component.translatable(DEAD_LINE), true);
-            case NO_EFFECT -> p.displayClientMessage(Component.translatable(NO_EFFECT), true);
-            case CURE_VENOM -> {
-                p.displayClientMessage(Component.translatable(CURED), true);
-                p.sendSystemMessage(Component.translatable(CURED)); // the action bar fades in 3 seconds
-            }
-            case REFUSED, PASS -> {
+            case DEAD_LINE -> tell(p, DEAD_LINE);
+            case NO_EFFECT -> tell(p, NO_EFFECT);
+            case CURE_VENOM, REFUSED, PASS -> {
             }
         }
         if (cures) {
+            // whatever the main effect was, the venom leaving is told (once): a drinker who loses it silently learns the kind from it
             p.removeEffect(SpeciesRegistries.HYBRID_VENOM);
+            tell(p, CURED);
         }
     }
 

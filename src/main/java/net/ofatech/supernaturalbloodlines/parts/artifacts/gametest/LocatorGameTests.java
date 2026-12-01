@@ -187,6 +187,7 @@ public final class LocatorGameTests {
             helper.assertTrue(witch.countOnActionBar("supernaturalbloodlines.gene.refusal.owner_away") == 1, "the caster was not told the owner is away");
 
             fails(helper, witch, "rite_of_the_locator_original_blood", with(new ItemStack(RiteTestSupport.item(NS + ":vampire_blood"))), "a bottle with no blood in it");
+            fails(helper, witch, "rite_of_the_locator_original_blood", with(net.ofatech.supernaturalbloodlines.parts.species.item.BloodMigration.convert(new ItemStack(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.HYBRID_BLOOD.get()))), "a converted bare Hybrid's Blood has no source");
             net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig.overrideLocator("locator_enabled", false);
             fails(helper, witch, "rite_of_the_locator", with(taglock(human.getUUID())), "the switch off");
             net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig.overrideLocator("locator_enabled", null);
