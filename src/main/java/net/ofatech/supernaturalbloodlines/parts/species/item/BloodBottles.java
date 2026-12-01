@@ -2,7 +2,6 @@ package net.ofatech.supernaturalbloodlines.parts.species.item;
 
 import de.teamlapen.vampirism.api.VampirismAPI;
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,7 +45,7 @@ public final class BloodBottles {
     public static final String DEAD_LINE = "supernaturalbloodlines.blood.dead_line";
     public static final String CURED = "supernaturalbloodlines.bottle.cured";
     /** What a bottle with no readable source counts as. */
-    public static final BloodSource UNSTAMPED = new BloodSource(Util.NIL_UUID, "", true, BloodKind.COMMON_VAMPIRE);
+    public static final BloodSource UNSTAMPED = new BloodSource(BloodSource.NOBODY, "", true, BloodKind.COMMON_VAMPIRE);
 
     private BloodBottles() {
     }
@@ -161,14 +160,18 @@ public final class BloodBottles {
     public static Effect decideOrRefuse(ServerPlayer p, Drink drink) {
         Effect effect = decide(p, drink);
         if (effect == Effect.REFUSED) {
-            p.displayClientMessage(refusal(p), true);
+            tell(p, refusalKey(p));
         }
         return effect;
     }
 
     /** What the drinker is told when the bottle is kept: the same for every kind (R364), only the turning has its own line. */
     public static Component refusal(ServerPlayer p) {
-        return Component.translatable(drinkerOf(p) == Drinker.HUMAN_IN_TURNING ? TURNING_HAS_YOU : REFUSED);
+        return Component.translatable(refusalKey(p));
+    }
+
+    private static String refusalKey(ServerPlayer p) {
+        return drinkerOf(p) == Drinker.HUMAN_IN_TURNING ? TURNING_HAS_YOU : REFUSED;
     }
 
     /**
@@ -193,16 +196,16 @@ public final class BloodBottles {
         return effect;
     }
 
-    /**
-     * The one executor of an effect (R364); {@code source} is null for human blood. A consumed drink of a kind that cures venom also takes the venom (R366).
-     * Using the bottle up is the caller's.
-     */
     /** The action bar, and chat too: the action bar fades in 3 seconds. */
     private static void tell(ServerPlayer p, String key) {
         p.displayClientMessage(Component.translatable(key), true);
         p.sendSystemMessage(Component.translatable(key));
     }
 
+    /**
+     * The one executor of an effect (R364); {@code source} is null for human blood. A consumed drink of a kind that cures venom also takes the venom (R366).
+     * Using the bottle up is the caller's.
+     */
     public static void run(ServerPlayer p, @Nullable BloodSource source, Drink drink, Effect effect) {
         boolean cures = BloodBottleRules.cures(body(p), drink, effect);
         boolean warn = !BloodlineAccess.get(p).inTurning();
@@ -222,7 +225,11 @@ public final class BloodBottles {
             case FEED_TURNING -> TurningHandler.drankHumanBlood(p);
             case THIRST -> BloodThirst.addThirst(p, BloodThirst.GAIN);
             case DEAD_LINE -> tell(p, DEAD_LINE);
-            case NO_EFFECT -> tell(p, NO_EFFECT);
+            case NO_EFFECT -> {
+                if (!cures) { // the cure line says what happened: "does nothing" next to it would be false
+                    tell(p, NO_EFFECT);
+                }
+            }
             case CURE_VENOM, REFUSED, PASS -> {
             }
         }

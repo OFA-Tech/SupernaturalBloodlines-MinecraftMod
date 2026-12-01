@@ -81,8 +81,8 @@ public final class BloodBottleWerewolfGameTests {
             ruined.setItemInHand(InteractionHand.MAIN_HAND, bottle(BloodKind.HYBRID, UUID.randomUUID()));
             helper.assertTrue(click(cured) && click(kept) && click(ruined), "a bottle was not drunk");
             helper.assertTrue(!cured.hasEffect(SpeciesRegistries.HYBRID_VENOM) && cured.receivedOnActionBar(BloodBottles.CURED) && cured.countInChat(BloodBottles.CURED) == 1, "the venom went silently: " + cured.heard());
-            helper.assertTrue(cured.receivedOnActionBar(BloodBottles.NO_EFFECT), "the main effect lost its line: " + cured.heard());
-            helper.assertTrue(kept.hasEffect(SpeciesRegistries.HYBRID_VENOM) && !kept.receivedOnActionBar(BloodBottles.CURED) && kept.receivedOnActionBar(BloodBottles.NO_EFFECT), "a common bottle cured or said so: " + kept.heard());
+            helper.assertTrue(!cured.receivedOnActionBar(BloodBottles.NO_EFFECT) && cured.countInChat(BloodBottles.NO_EFFECT) == 0, "the cured wolf also heard it does nothing: " + cured.heard());
+            helper.assertTrue(kept.hasEffect(SpeciesRegistries.HYBRID_VENOM) && !kept.receivedOnActionBar(BloodBottles.CURED) && kept.receivedOnActionBar(BloodBottles.NO_EFFECT) && kept.countInChat(BloodBottles.NO_EFFECT) == 1, "a common bottle cured, or its line is not in both places: " + kept.heard());
             helper.assertTrue(!ruined.hasEffect(SpeciesRegistries.HYBRID_VENOM) && ruined.receivedOnActionBar(BloodBottles.CURED) && BloodlineAccess.get(ruined).unstable(), "an in-transition werewolf: " + ruined.heard());
         } finally {
             for (RecordingPlayer p : java.util.List.of(cured, kept, ruined)) {

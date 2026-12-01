@@ -215,7 +215,6 @@ public final class VampireBloodGameTests {
             var lines = stack.getTooltipLines(ctx, null, TooltipFlag.NORMAL);
             // the name line is an empty component wrapping the translated name
             var name = lines.isEmpty() ? null : lines.get(0).getSiblings().isEmpty() ? lines.get(0) : lines.get(0).getSiblings().get(0);
-            lines = lines.stream().filter(l -> !l.getString().isEmpty()).toList(); // an advanced tooltip is not ours
             helper.assertTrue(lines.size() == 1 && name.getContents() instanceof TranslatableContents t && t.getKey().equals(NAME_KEY), "the tooltip is not just the name: " + lines);
         }
         helper.succeed();
@@ -294,7 +293,7 @@ public final class VampireBloodGameTests {
             ItemStack bottle = vampirismVampireBlood(BloodKind.ORIGINAL, MIKAEL, "Mikael");
             p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
             helper.assertTrue(!click(p) && p.getMainHandItem() == bottle && bottle.getCount() == 1, "the bottle was used up");
-            helper.assertTrue(p.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU), "the player was not told the turning has them: " + p.heard());
+            helper.assertTrue(p.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU) && p.countInChat(BloodBottles.TURNING_HAS_YOU) == 1, "the player was not told the turning has them, in both places: " + p.heard());
             helper.assertTrue(before.equals(BloodlineAccess.get(p).pendingSire()) && !p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "the pending sire changed: " + BloodlineAccess.get(p));
         } finally {
             BloodlineAccess.set(p, BloodlineState.NONE);
@@ -445,6 +444,7 @@ public final class VampireBloodGameTests {
                 helper.assertTrue(drink(helper, p, sealed(BloodKind.ORIGINAL_HYBRID, klaus, "Klaus")), "the drink did not start");
                 helper.assertTrue(!p.hasEffect(SpeciesRegistries.HYBRID_VENOM) && p.receivedOnActionBar(BloodBottles.DEAD_LINE), "not cured, or not told the blood has gone still: " + p.heard());
                 helper.assertTrue(!p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && !p.hasData(SpeciesRegistries.BLOOD_SOURCE), "a dead line named a sire");
+                helper.assertTrue(p.countInChat(BloodBottles.DEAD_LINE) == 1 && p.countInChat(BloodBottles.CURED) == 1, "the dead-line and cure lines are not each in chat once: " + p.heard());
             }
             helper.assertTrue(BloodlineAccess.get(human).vampireBloodUntil() == 0, "a dead line marked the human");
         } finally {

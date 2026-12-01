@@ -2,7 +2,6 @@ package net.ofatech.supernaturalbloodlines.parts.species.item;
 
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.Util;
 import net.minecraft.world.item.ItemStack;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodSealCodec;
@@ -57,7 +56,7 @@ public final class BloodStamp {
 
     private static Optional<BloodSource> readPlain(ItemStack stack) {
         UUID id = stack.get(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get());
-        if (id == null || Util.NIL_UUID.equals(id)) {
+        if (id == null || BloodSource.NOBODY.equals(id)) {
             return Optional.empty();
         }
         String species = stack.get(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get());

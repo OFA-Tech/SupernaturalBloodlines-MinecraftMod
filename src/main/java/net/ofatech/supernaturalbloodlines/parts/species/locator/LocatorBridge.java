@@ -58,7 +58,7 @@ public final class LocatorBridge implements LocatorTargets.Source {
 
     @Override
     public Optional<UUID> bloodOf(ItemStack bottle) {
-        return BloodStamp.read(bottle).map(BloodSource::id).filter(id -> !net.minecraft.Util.NIL_UUID.equals(id)); // a source-less bottle (a converted bare Hybrid's Blood) is no one's
+        return BloodStamp.read(bottle).filter(BloodSource::hasPerson).map(BloodSource::id); // a source-less bottle (a converted bare Hybrid's Blood) is no one's
     }
 
     @Override
