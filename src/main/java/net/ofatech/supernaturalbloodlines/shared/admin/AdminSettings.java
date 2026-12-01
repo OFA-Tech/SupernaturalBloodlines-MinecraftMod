@@ -105,7 +105,7 @@ public final class AdminSettings {
         } catch (RuntimeException e) {
             // the file could not be written: the old value goes back so memory and file agree
             writer.set(cv, before);
-            return new Result(Status.SAVE_FAILED, false, "", String.valueOf(e.getMessage()));
+            return new Result(Status.SAVE_FAILED, false, "", e.getMessage() == null ? "" : e.getMessage());
         }
         return new Result(Status.OK, entry.restart() == SettingEntry.Restart.SERVER_RESTART, "", "");
     }

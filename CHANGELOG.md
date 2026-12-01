@@ -10,10 +10,11 @@ Every mod but NeoForge is optional: a feature loads and shows only when the mods
 - **Saved data of a part that is off stays dormant** and comes back with the part: the species attachments and components, the wolfsbane coating, the apex races, and our Enchanted curses (Magicule Drain, Skill Seal, Insanity, Susceptibility), which Enchanted holds with a stand-in that does nothing and ends at death.
 - **Known rites survive a part being off:** the rite advancements carry no load conditions any more.
 - **A part that is off because its mod is missing logs a warning at startup:** its items, blocks and entities are removed from a world on its next save, so back up the world before removing a mod (see the README).
+- **Hub channel changed: update client and server together** (LadderNet.PROTOCOL 21: the Admin snapshot carries the server's parts and mods). A client and server on different versions show a blank hub.
 
 ### Rolling back
 
-Revert the commits. A world saved with a part off keeps its dormant curses and rite advancements; an older build drops the curses of an off part on load (Enchanted does not know their ids) and the rite advancements whose conditions fail, as it did before. Back up the world before rolling back with a part off.
+Revert the commits, on the client and the server together: the hub channel goes back to protocol 20. A world saved with a part off keeps its dormant curses and rite advancements; an older build drops the curses of an off part on load (Enchanted does not know their ids) and the rite advancements whose conditions fail, as it did before. Back up the world before rolling back with a part off.
 
 ## Unreleased (plan 23 PR-1c: skills and HUD)
 

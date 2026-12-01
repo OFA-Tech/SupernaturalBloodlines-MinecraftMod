@@ -30,6 +30,7 @@ class AdminSettingsTest {
     private final class Recording implements AdminSettings.Writer {
         final List<String> calls = new ArrayList<>();
         boolean failSave;
+        String failMessage = "disk full";
 
         @Override
         @SuppressWarnings("unchecked")
@@ -42,7 +43,7 @@ class AdminSettingsTest {
         public void save(ModConfigSpec s) {
             calls.add("save");
             if (failSave) {
-                throw new IllegalStateException("disk full");
+                throw new IllegalStateException(failMessage);
             }
             saved++;
         }
@@ -198,6 +199,16 @@ class AdminSettingsTest {
         assertEquals(AdminSettings.Status.SAVE_FAILED, r.status());
         assertEquals("disk full", r.detail());
         assertEquals(5, value(), "memory and file agree again");
+    }
+
+    @Test
+    void aFailedSaveWithNoMessageSaysNoDetail() {
+        Recording w = new Recording();
+        w.failSave = true;
+        w.failMessage = null;
+        AdminSettings.Result r = AdminSettings.apply(KEYS, RULES, 2, N.id(), new SettingValue.Int(7), w);
+        assertEquals(AdminSettings.Status.SAVE_FAILED, r.status());
+        assertEquals("", r.detail(), "not \"null\"");
     }
 
     @Test
