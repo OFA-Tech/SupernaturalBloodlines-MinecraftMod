@@ -51,7 +51,7 @@ So switching **vampirism_enchanted** off also turns off **species**, **species_t
 ## vampirism_enchanted
 
 - **Config key:** `vampirismEnchanted`. **Mods:** Vampirism, Enchanted. Werewolves optional.
-- **Does:** altar power from Vampirism and Werewolves plants; Enchanted garlic works in Vampirism recipes; Rites of Cleansing Blood, the Silver Moon and Blood Offering; Blood Stone; Sun and Silver Poppets; wolfsbane conversion recipes; blood values for Enchanted mobs. It also holds the **faction rite** engine other parts use. See [Enchanted integration](Enchanted-Integration).
+- **Does:** altar power from Vampirism and Werewolves plants; Enchanted garlic works in Vampirism recipes and a grown Enchanted garlic crop hurts vampires; Rites of Cleansing Blood, the Silver Moon and Blood Offering; Blood Stone; Sun and Silver Poppets; wolfsbane conversion recipes; blood values for Enchanted mobs. It also holds the **faction rite** engine other parts use. See [Enchanted integration](Enchanted-Integration).
 - **Mixins:** none. **Config file:** none.
 - **Off:** turns off **species**, **species_tensura** and **artifacts** as well. Blood Stone and the poppets vanish from worlds.
 
