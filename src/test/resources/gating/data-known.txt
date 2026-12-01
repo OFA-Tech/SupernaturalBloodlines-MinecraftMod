@@ -1,0 +1,7 @@
+# Ratchet, empty since 2026-11-30: offenders allowed for now, data files that name another mod's ids without a condition (or a folder, pack or loader key) that guarantees that mod,
+# and rites whose factory codec is registered by a part their part_enabled conditions do not require.
+# DataConditionsTest fails on a new offender and on a line here that no longer offends: fix a file, then delete its line. Sorted, one line per (rule, file, detail).
+# Paths are relative to src/main/resources/.
+# foreignId    | <file> | <modid>       the file names <modid>'s ids with no neoforge:mod_loaded, no part_enabled for a part that needs it, and no folder/pack/loader gate
+# tagEntry     | <file> | <modid>       a tag lists <modid>'s entry without "required": false
+# riteFactory  | <file> | <factory id>  the rite's factory codec is registered by a part the rite's part_enabled conditions do not require

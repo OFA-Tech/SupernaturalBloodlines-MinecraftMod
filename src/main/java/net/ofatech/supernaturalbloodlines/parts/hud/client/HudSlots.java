@@ -10,6 +10,7 @@ import net.ofatech.supernaturalbloodlines.core.hud.SlotMode;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotView;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.TensuraSlots;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.ActionSlots;
+import net.ofatech.supernaturalbloodlines.parts.hud.wheel.VampirismGate;
 
 /**
  * The six {@link SlotView}s of the current mode, rebuilt once per client tick (what the renderer of 13b Task 4 reads each frame). Each source is reached
@@ -47,8 +48,10 @@ public final class HudSlots {
             otherAt = now;
             if (other == SlotMode.TENSURA) {
                 TensuraSlots.refresh(p, OTHER);
-            } else {
+            } else if (VampirismGate.loaded()) {
                 ActionSlots.refresh(p, OTHER);
+            } else {
+                Arrays.fill(OTHER, SlotView.EMPTY);
             }
         }
         return OTHER;
@@ -65,8 +68,10 @@ public final class HudSlots {
         }
         if (mode == SlotMode.TENSURA) {
             TensuraSlots.refresh(p, VIEWS);
-        } else {
+        } else if (VampirismGate.loaded()) { // Supernatural mode is offered only with Vampirism (HudModeState); checked again because ActionSlots links it
             ActionSlots.refresh(p, VIEWS);
+        } else {
+            Arrays.fill(VIEWS, SlotView.EMPTY);
         }
     }
 }

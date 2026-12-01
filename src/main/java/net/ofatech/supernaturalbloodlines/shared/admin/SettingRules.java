@@ -45,7 +45,7 @@ public final class SettingRules {
                     return type();
                 }
                 if (!Double.isFinite(d.value())) {
-                    return Optional.of(Refusal.of("range"));
+                    return type(); // NaN and Infinity are not numbers a setting takes, not numbers out of range
                 }
                 boxed = d.value();
             }

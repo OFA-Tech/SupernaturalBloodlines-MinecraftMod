@@ -29,7 +29,7 @@ import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.network.ModNetwork;
 import net.ofatech.supernaturalbloodlines.parts.hud.bite.MobBloodInitializer;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.KeyCover;
-import net.ofatech.supernaturalbloodlines.parts.speciestensura.apex.ApexRaces;
+
 import org.slf4j.Logger;
 
 @Mod(SupernaturalBloodlines.MODID)
@@ -69,20 +69,21 @@ public final class SupernaturalBloodlines {
         Set<Part> parts = PartLoader.enabledParts(mods::isLoaded, switches::contains);
         for (Part p : Part.values()) {
             LOGGER.info("Part {}: {}", p, PartLoader.status(p, mods::isLoaded, switches::contains));
+            String missing = PartLoader.missingMods(p, mods::isLoaded);
+            if (switches.contains(p) && !missing.isEmpty()) {
+                // the part's switch is on, so this is not a choice: its registry entries are gone, and Minecraft deletes them from a world it saves
+                LOGGER.warn("Part {} is off because a mod it needs is missing ({}): any items, blocks and entities of this part are removed from a world on its next save;"
+                        + " restore the mod or back up the world first", p, missing);
+            }
         }
         EnabledParts.set(parts);
-        PartLoader.initAll(parts, modBus, container);
+        AlwaysRegistered.register(modBus, parts, () -> PartLoader.initAll(parts, modBus, container));
         if (FMLEnvironment.dist == Dist.CLIENT) {
             net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitClient.register(modBus);
         }
         if (FMLEnvironment.dist == Dist.CLIENT && !parts.contains(Part.HUD)) {
             // with the HUD off nothing would give back the keys it covered
             KeyCover.registerRestoreOnly();
-        }
-        if (mods.isLoaded("tensura") && !parts.contains(Part.SPECIES_TENSURA)) {
-            // ManasCore throws when a saved race is not registered, which stops that player from loading at all
-            ApexRaces.register();
-            LOGGER.info("Apex races registered without species_tensura (a saved player may still hold one)");
         }
     }
 }

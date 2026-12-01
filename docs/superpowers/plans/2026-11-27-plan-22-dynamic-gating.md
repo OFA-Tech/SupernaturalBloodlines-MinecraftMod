@@ -5,6 +5,10 @@
 **Source audit:** `C:\Users\caiom\AppData\Local\Temp\opencode\optional-audit\REPORT.md` (main @ 4be03c3b)
 **Owner rule:** #1236 — every other mod is optional; this mod never forces one.
 
+## Global Constraints
+
+- **Required mods:** follows `docs/superpowers/specs/required-mods-rule.md`; the gating scans (`./gradlew test --tests '*gating*'`) must stay green, with no new line in a known list. The boot combos below are run with `-PkeepOnly` (see the build plan, Task 6.1).
+
 ## Audit summary
 
 The read-only audit ran static scans on 1316 Java files, inspected all 380 data JSONs, and booted a dedicated server under 11 mod combinations (including zero-mod, single-mod, and full). Findings:

@@ -33,6 +33,8 @@ Werewolves and Curios are optional extras inside parts. Each part also has a swi
 
 The startup log has one line per part (`Part SPECIES: enabled` or `disabled (missing: …)`).
 
+**Before removing a linked mod from a world:** a part that is off because its mod is missing registers none of its items, blocks or entities, and Minecraft deletes them from the world on its next save (putting the mod back does not bring them back). The startup log warns once per such part (`Part … is off because a mod it needs is missing`). Back up the world first. Saved player data (bloodlines, curses, known rites) stays and comes back with the mod.
+
 **Before removing this mod from a world:** reset every player on an apex race (`supernaturalbloodlines:primordial_vampire` and the other eight) with Tensura's race command. ManasCore cannot load a saved race that is no longer registered, so such a player could not join. Switching only the `speciesTensura` part off is safe: the races stay registered.
 
 **Rolling back to a build before `species_tensura`:** first reset apex-race players with Tensura's race command; back up the world before the first deploy. (An older build does not register the apex races, so a player still on one cannot load.)

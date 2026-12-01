@@ -1,0 +1,5 @@
+# Ratchet, empty since 2026-11-30: offenders allowed for now, files that name <modid>'s classes outside a part that requires it, with no allow-list line. Keep it empty: a new line is a debt, not a fix.
+# ModRefsSourceTest fails on a new offender and on a line here that no longer offends: fix a file, then delete its line. Sorted, one line per (file, mod), with how many references the file has today: a listed file that gains one fails too.
+# A guard written inside the offending file does not retire its line: the line goes only when mod-refs-allow.txt names the guarding <file>#<member>.
+# Paths are relative to src/main/java/net/ofatech/supernaturalbloodlines/.
+# <file path> | <modid> | <references>

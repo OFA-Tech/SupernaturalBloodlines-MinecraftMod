@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import net.ofatech.supernaturalbloodlines.gating.DataConditionsTest;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -95,39 +96,6 @@ class DataGatingTest {
         return owners;
     }
 
-    private static List<JsonObject> conditions(JsonObject file) {
-        List<JsonObject> out = new ArrayList<>();
-        JsonElement conds = file.get("neoforge:conditions");
-        if (conds != null) {
-            conds.getAsJsonArray().forEach(c -> out.add(c.getAsJsonObject()));
-        }
-        return out;
-    }
-
-    private static Set<Part> gatedBy(JsonObject file) {
-        Set<Part> gated = new HashSet<>();
-        for (JsonObject o : conditions(file)) {
-            if (o.get("type").getAsString().equals("supernaturalbloodlines:part_enabled")) {
-                for (Part p : Part.values()) {
-                    if (p.configKey().equals(o.get("part").getAsString())) {
-                        gated.add(p);
-                    }
-                }
-            }
-        }
-        return gated;
-    }
-
-    private static Set<String> modsRequiredBy(JsonObject file) {
-        Set<String> mods = new HashSet<>();
-        for (JsonObject o : conditions(file)) {
-            if (o.get("type").getAsString().equals("neoforge:mod_loaded")) {
-                mods.add(o.get("modid").getAsString());
-            }
-        }
-        return mods;
-    }
-
     /** A condition on {@code gate} also holds the owner when the gate's part cannot load without it. */
     private static boolean covers(Part gate, Part owner) {
         if (gate == owner) {
@@ -158,8 +126,9 @@ class DataGatingTest {
                     files++;
                     String text = Files.readString(file);
                     JsonObject json = JsonParser.parseString(text).getAsJsonObject();
-                    Set<Part> gated = gatedBy(json);
-                    Set<String> mods = modsRequiredBy(json);
+                    // the one condition engine (and/or included): DataConditionsTest's
+                    Set<Part> gated = DataConditionsTest.partsNamed(json.get("neoforge:conditions"));
+                    Set<String> mods = DataConditionsTest.guaranteed(json.get("neoforge:conditions"));
                     json.remove("neoforge:conditions"); // the condition types are ours too, and are not content
                     Matcher m = OURS.matcher(json.toString());
                     while (m.find()) {

@@ -49,6 +49,15 @@ class SkillPayloadTest {
     }
 
     @Test
+    void aVampirismSkillSurvivesTheWireOnlyWhereTheServerHasVampirism() {
+        SkillTable server = SkillDataTest.load(m -> true);
+        assertTrue(roundTrip(server, m -> true, p -> true).skill("S-VAM-7").isPresent(), "the client of a server with Vampirism keeps the vampirism skill");
+        SkillTable without = SkillDataTest.load(m -> !m.equals("vampirism"));
+        assertTrue(without.skill("S-VAM-7").isEmpty());
+        assertTrue(roundTrip(without, m -> !m.equals("vampirism"), p -> true).skill("S-VAM-7").isEmpty());
+    }
+
+    @Test
     void thePurchaseAndUnlockPayloadsCarryJustAName() {
         ByteBuf buf = Unpooled.buffer();
         BuySkillPayload.STREAM_CODEC.encode(buf, new BuySkillPayload("S-VAM-1"));

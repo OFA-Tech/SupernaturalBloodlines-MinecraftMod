@@ -18,6 +18,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState;
+import net.ofatech.supernaturalbloodlines.core.rite.LoadedRites;
 import net.ofatech.supernaturalbloodlines.core.rite.RiteAdvancements;
 import net.ofatech.supernaturalbloodlines.core.rite.RiteKind;
 import net.ofatech.supernaturalbloodlines.core.rite.RiteKinds;
@@ -107,12 +108,9 @@ public final class RiteUnlocks {
         return p.server.getAdvancements().get(ResourceLocation.parse(id));
     }
 
-    /**
-     * Whether a gated rite exists in the loaded datapacks: its {@code known} advancement is there. A rite of a part that is off, or of an addon that is not
-     * installed (plan 19), ships no advancements, so nothing is known or sealed for it and the book shows neither entry.
-     */
+    /** {@link LoadedRites#present}: whether a gated rite exists on the player's server. */
     public static boolean present(ServerPlayer p, String rite) {
-        return RiteUnlockTable.isGated(rite) && holder(p, RiteAdvancements.known(rite)) != null && !RiteUnlockTable.dormant.test(rite);
+        return LoadedRites.present(p.server, rite);
     }
 
     /** The gated rites that exist in the loaded datapacks, in table order. */
@@ -148,12 +146,15 @@ public final class RiteUnlocks {
         return holder(p, RiteAdvancements.known(rite)) == null || done(p, RiteAdvancements.known(rite));
     }
 
-    /** The invariant for one rite: known and sealed are never both done, and never both undone. */
+    /**
+     * The invariant for one rite: known and sealed are never both done, and never both undone. A rite that is not present is not sealed (the book shows no
+     * "???" for it); its known side is left as it is.
+     */
     static void fix(ServerPlayer p, String rite) {
         if (!RiteUnlockTable.isGated(rite)) {
             return;
         }
-        if (done(p, RiteAdvancements.known(rite))) {
+        if (!present(p, rite) || done(p, RiteAdvancements.known(rite))) {
             revoke(p, RiteAdvancements.sealed(rite));
         } else {
             award(p, RiteAdvancements.sealed(rite));
@@ -169,8 +170,8 @@ public final class RiteUnlocks {
     public static int reconcile(ServerPlayer p, boolean notify) {
         Set<String> byKind = RiteUnlockTable.knownByKinds(kindsOf(p));
         int fresh = 0;
-        for (String rite : presentRites(p)) {
-            if (byKind.contains(rite) && !done(p, RiteAdvancements.known(rite))) {
+        for (String rite : RiteUnlockTable.GATED.keySet()) {
+            if (byKind.contains(rite) && present(p, rite) && !done(p, RiteAdvancements.known(rite))) {
                 award(p, RiteAdvancements.known(rite));
                 fresh++;
             }
@@ -238,8 +239,8 @@ public final class RiteUnlocks {
         return true;
     }
 
-    /** The gated rites the player knows, in table order. */
+    /** The present gated rites the player knows, in table order (what they know of a rite that is not present is kept, not listed). */
     public static List<String> known(ServerPlayer p) {
-        return RiteUnlockTable.GATED.keySet().stream().filter(r -> done(p, RiteAdvancements.known(r))).toList();
+        return presentRites(p).stream().filter(r -> done(p, RiteAdvancements.known(r))).toList();
     }
 }

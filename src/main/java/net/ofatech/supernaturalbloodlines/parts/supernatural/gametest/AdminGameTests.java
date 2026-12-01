@@ -14,9 +14,10 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
-import net.ofatech.supernaturalbloodlines.core.Config;
+import net.ofatech.supernaturalbloodlines.core.Part;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminNet;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminSetPayload;
@@ -35,14 +36,25 @@ import net.ofatech.supernaturalbloodlines.shared.admin.SettingValue;
 
 /**
  * The server side of the Admin page, with the real config files of the test run (every test that writes puts the old value back). The key
- * used is {@code werewolves.full_form_level} of the core file (1 to 100): it is always loaded, so no part has to be on.
+ * used is the first integer row of 1 to 100 that the Admin page offers on this install ({@code werewolves.full_form_level} with Werewolves,
+ * else the HUD's {@code rate_limit_per_second}, else any other).
  */
 @PrefixGameTestTemplate(false)
 public final class AdminGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;
-    private static final String KEY = AdminEntries.CORE_FILE + ":werewolves.full_form_level";
 
     private AdminGameTests() {}
+
+    private static String key;
+
+    /** An integer key of 1 to 100 that is offered on this install: read once, when the first test runs (the configs are loaded by then; a config that reloads after a save is briefly not offered). */
+    private static String key() {
+        if (key == null) {
+            key = AdminRows.of(AdminEntries.ALL).stream().filter(r -> r.kind() == SettingKind.INT && r.ranged() && r.min() == 1 && r.max() == 100)
+                    .map(AdminRows.Row::id).findFirst().orElseThrow(() -> new IllegalStateException("no integer row of 1 to 100 is offered in this mod set"));
+        }
+        return key;
+    }
 
     /** Counts what reaches the real config. */
     private static final class Counting implements AdminSettings.Writer {
@@ -74,7 +86,7 @@ public final class AdminGameTests {
     }
 
     private static int level() {
-        return Config.FULL_FORM_LEVEL.get();
+        return (Integer) AdminSpecs.value(AdminEntries.find(key()).orElseThrow()).orElseThrow().get();
     }
 
     private static AdminSettings.Result set(ServerPlayer p, int permission, String id, SettingValue v, Counting w, List<AdminSnapshotPayload> replies) {
@@ -88,7 +100,7 @@ public final class AdminGameTests {
         for (int permission : new int[] {-1, 0, 1}) {
             Counting w = new Counting(p);
             List<AdminSnapshotPayload> replies = new ArrayList<>();
-            AdminSettings.Result r = set(p, permission, KEY, new SettingValue.Int(before == 50 ? 51 : 50), w, replies);
+            AdminSettings.Result r = set(p, permission, key(), new SettingValue.Int(before == 50 ? 51 : 50), w, replies);
             helper.assertTrue(r.status() == AdminSettings.Status.NOT_OP, "permission " + permission + " got " + r.status());
             helper.assertTrue(w.sets == 0 && w.saves == 0, "permission " + permission + " reached the config (" + w.sets + " sets, " + w.saves + " saves)");
             helper.assertTrue(replies.isEmpty(), "permission " + permission + " was answered: nothing may leak to a non-OP");
@@ -105,15 +117,15 @@ public final class AdminGameTests {
         Counting w = new Counting(p);
         List<AdminSnapshotPayload> replies = new ArrayList<>();
         try {
-            AdminSettings.Result r = set(p, 2, KEY, new SettingValue.Int(wanted), w, replies);
+            AdminSettings.Result r = set(p, 2, key(), new SettingValue.Int(wanted), w, replies);
             helper.assertTrue(r.ok() && !r.restartRequired(), "an OP change was " + r);
             helper.assertTrue(level() == wanted, "the value is " + level() + ", not " + wanted);
             helper.assertTrue(w.sets == 1 && w.saves == 1, "sets " + w.sets + ", saves " + w.saves);
-            helper.assertTrue(replies.size() == 1 && replies.get(0).outcome().map(o -> o.status().equals("OK") && o.id().equals(KEY)).orElse(false), "the reply is " + replies);
-            AdminRows.Row row = replies.get(0).rows().stream().filter(x -> x.id().equals(KEY)).findFirst().orElseThrow();
+            helper.assertTrue(replies.size() == 1 && replies.get(0).outcome().map(o -> o.status().equals("OK") && o.id().equals(key())).orElse(false), "the reply is " + replies);
+            AdminRows.Row row = replies.get(0).rows().stream().filter(x -> x.id().equals(key())).findFirst().orElseThrow();
             helper.assertTrue(row.current().equals(new SettingValue.Int(wanted)) && row.ranged() && row.min() == 1 && row.max() == 100, "the row is " + row);
         } finally {
-            set(p, 2, KEY, new SettingValue.Int(before), new Counting(p), new ArrayList<>());
+            set(p, 2, key(), new SettingValue.Int(before), new Counting(p), new ArrayList<>());
         }
         helper.assertTrue(level() == before, "the old value was not put back");
         helper.succeed();
@@ -126,7 +138,7 @@ public final class AdminGameTests {
         for (SettingValue bad : List.<SettingValue>of(new SettingValue.Int(0), new SettingValue.Int(101), new SettingValue.Int(1L << 33), new SettingValue.Text("5"), new SettingValue.Dbl(5))) {
             Counting w = new Counting(p);
             List<AdminSnapshotPayload> replies = new ArrayList<>();
-            AdminSettings.Result r = set(p, 2, KEY, bad, w, replies);
+            AdminSettings.Result r = set(p, 2, key(), bad, w, replies);
             helper.assertTrue(r.status() == AdminSettings.Status.INVALID, bad + " got " + r.status());
             helper.assertTrue(w.sets == 0 && w.saves == 0, bad + " reached the config");
             helper.assertTrue(replies.size() == 1 && replies.get(0).outcome().get().status().equals("INVALID"), "the refusal was not reported for " + bad);
@@ -183,7 +195,10 @@ public final class AdminGameTests {
             }
             helper.assertTrue(row.clientCopy() == e.clientCopy() && row.restart() == (e.restart() == SettingEntry.Restart.SERVER_RESTART), "flags of " + row.id());
         }
-        helper.assertTrue(seen.contains(KEY) && seen.stream().filter(id -> id.contains(":parts.")).count() == net.ofatech.supernaturalbloodlines.core.Part.values().length, "the core rows are missing: " + seen);
+        helper.assertTrue(seen.contains(key()) && seen.stream().filter(id -> id.contains(":parts.")).count() == Part.values().length, "the core rows are missing: " + seen);
+        // a row mod missing here would show a false "needs X" on the page
+        List<String> mods = AdminCommands.ALL.stream().flatMap(r -> r.mods().stream()).filter(ModList.get()::isLoaded).distinct().sorted().toList();
+        helper.assertTrue(s.mods().equals(mods), "the snapshot mods " + s.mods() + " are not the loaded command-row mods " + mods);
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         AdminSnapshotPayload.STREAM_CODEC.encode(buf, s);
         helper.assertTrue(AdminSnapshotPayload.STREAM_CODEC.decode(buf).equals(s), "the snapshot does not survive the wire");
@@ -345,7 +360,7 @@ public final class AdminGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aSavedClientCopyKeyIsBroadcastAtOnce(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);
-        SettingEntry e = AdminEntries.ALL.stream().filter(SettingEntry::clientCopy).filter(x -> x.kind() == SettingKind.BOOL).findFirst().orElseThrow();
+        SettingEntry e = AdminEntries.ALL.stream().filter(SettingEntry::clientCopy).filter(x -> x.kind() == SettingKind.BOOL).filter(x -> x.isAvailable(SettingEntry::modLoaded)).findFirst().orElseThrow();
         if (AdminSpecs.value(e).isEmpty()) {
             helper.succeed(); // the part that owns it is off
             return;
@@ -359,7 +374,12 @@ public final class AdminGameTests {
             helper.assertTrue(set(p, 2, e.id(), new SettingValue.Bool(!before), new Counting(p), replies).ok(), "the OP save failed");
             helper.assertTrue(pushed[0] == 1, "a saved client key was pushed " + pushed[0] + " times");
             int atKey = pushed[0];
-            helper.assertTrue(set(p, 2, KEY, new SettingValue.Int(level()), new Counting(p), replies).ok() && pushed[0] == atKey, "a key clients do not read was pushed");
+            // a key of the same file, so this test writes no file another test reads: FML's file watcher reloads a saved file about half a second
+            // later on its own thread, and a reload of key()'s file landing in opChangeIsAccepted's set put the old value back
+            SettingEntry other = AdminEntries.ALL.stream().filter(x -> x.file().equals(e.file()) && !x.clientCopy() && x.kind() == SettingKind.BOOL)
+                    .filter(x -> x.isAvailable(SettingEntry::modLoaded) && AdminSpecs.value(x).isPresent()).findFirst().orElseThrow();
+            boolean now = (Boolean) AdminSpecs.value(other).orElseThrow().get();
+            helper.assertTrue(set(p, 2, other.id(), new SettingValue.Bool(now), new Counting(p), replies).ok() && pushed[0] == atKey, "a key clients do not read was pushed");
         } finally {
             set(p, 2, e.id(), new SettingValue.Bool(before), new Counting(p), new ArrayList<>());
             AdminSettings.removeClientCopySaved(counter);

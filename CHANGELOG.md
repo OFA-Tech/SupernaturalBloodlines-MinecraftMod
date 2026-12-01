@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased (required-mods sweep)
+
+Every mod but NeoForge is optional: a feature loads and shows only when the mods it needs are installed.
+
+- **The Cure needs Enchanted.** Without Enchanted it is not there.
+- **The creative tab lists only items whose mods are installed.**
+- **Admin page:** a row, a section chip and a player setting show only when the mods it needs are installed and its part is on, as the server says. The Debug buttons of a part that is off on the server stay, off, with a line saying why.
+- **Saved data of a part that is off stays dormant** and comes back with the part: the species attachments and components, the wolfsbane coating, the apex races, and our Enchanted curses (Magicule Drain, Skill Seal, Insanity, Susceptibility), which Enchanted holds with a stand-in that does nothing and ends at death.
+- **Known rites survive a part being off:** the rite advancements carry no load conditions any more.
+- **A part that is off because its mod is missing logs a warning at startup:** its items, blocks and entities are removed from a world on its next save, so back up the world before removing a mod (see the README).
+- **Hub channel changed: update client and server together** (LadderNet.PROTOCOL 21: the Admin snapshot carries the server's parts and mods). A client and server on different versions show a blank hub.
+
+### Rolling back
+
+Revert the commits, on the client and the server together: the hub channel goes back to protocol 20. A world saved with a part off keeps its dormant curses and rite advancements; an older build drops the curses of an off part on load (Enchanted does not know their ids) and the rite advancements whose conditions fail, as it did before. Back up the world before rolling back with a part off.
+
 ## Unreleased (plan 23 PR-1c: skills and HUD)
 
 - **The Loadout page lists only what a slot can hold.** Vampirism's Vision is not listed (it is a one-key cycle the wheel runs), and a right click on it in the wheel no longer tries a slot. Bite is offered only to a player who can bite, and the server refuses it to anyone else. A grey row now says on the page why: "Can't use now: <reason>".
@@ -588,9 +604,9 @@ Downgrading loses stamped blood bottles. Rolling back drops the stamps (an old b
 - **Panel round of #57:** the study key opens no gated entry (no gated rite lists its item). Torn Pages are **not used up**: they teach every time, like the grimoires, and say what they teach in their tooltip; a blank page says it has nothing. Several rites learned at once are one chat line. A sealed entry's list line says how it is learned ("??? ┬╖ witch or Elijah's Letter") and its page says it in full, naming the Torn Page and the places it is found. The first login after the update says once that the rites moved into the book (seal E in the hub), and a world that already rewarded Kol, Finn or Elijah teaches each player that boss's lore once. A rite learned by being a kind says so on the action bar (not at login). The blocked E seal is dimmed and its click says why; every hub button that opens a sealed rite says it is sealed. A ladder rite task has an "Open in the book" link. With the `species` part off every rite counts as known.
 - **Species part off and on again:** with `species` off every learnable rite counts as known, and turning it on again keeps that (knowledge is only added); `/bloodline rites forget <player> all` resets a player. The "rites moved" notice and the lore backfill are once per player and survive death (they are kept under the persisted part of the player data). Sealed list labels carry a numeral when two lines of one list would read alike, and the Tensura-only pages say "with Tensura".
 - **The Beast's rites:** the Rite of the Frequency is a werewolf-type's rite (learned by being one); the Rite of the Valet Pike is a witch's, or learned from the **Valet's Notes**, a Torn Page the Beast of G├⌐vaudan leaves where it falls (once per fall; with the species part on). Both are in the book, sealed with hints until learned.
-- **Upgrading and rolling back:** old players' rites are **not grandfathered** (no public release has had the Rites page): a rite is learned by being its kind, by lore or by performing it. Rolling back to a build without this loses the rite knowledge (the advancements are ignored and kept in the player file); `/bloodline rites learn <player> all` gives a player every rite back, and `/bloodline rites forget <player> all` takes them away.
+- **Upgrading and rolling back:** old players' rites are **not grandfathered** (no public release has had the Rites page): a rite is learned by being its kind, by lore or by performing it. Rolling back to a build without this loses the rite knowledge (the game drops the progress of an advancement it does not have at the next save); `/bloodline rites learn <player> all` gives a player every rite back, and `/bloodline rites forget <player> all` takes them away.
 ### Rolling back
-Rolling back to a build without this loses the Torn Pages in inventories and chests, and the `rites/known` and `rites/sealed` advancement progress (it is ignored and kept in the player file). The hub Rites page comes back with the build.
+Rolling back to a build without this loses the Torn Pages in inventories and chests, and the `rites/known` and `rites/sealed` advancement progress (the game drops the progress of an advancement it does not have at the next save). The hub Rites page comes back with the build.
 
 ## Unreleased (fix: the hitbox of a body that lies)
 

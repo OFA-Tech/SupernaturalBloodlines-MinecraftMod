@@ -49,7 +49,8 @@ import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupe
 
 /**
  * R95: the wolfsbane strains and their effects on werewolf types. Needs Werewolves: nothing here is registered without
- * it ({@code ArtifactsPart} calls {@link #register} behind {@code isLoaded("werewolves")}). The common (purple) strain
+ * it ({@code ArtifactsPart} calls {@link #register} behind {@code isLoaded("werewolves")}) but the coating component, which
+ * core keeps registered so a coated weapon saved earlier keeps it ({@link #registerSaved}). The common (purple) strain
  * is the existing Werewolves and Enchanted plant; it has no effect or ash of its own. The rules live in
  * {@link WolfsbaneRules}.
  */
@@ -195,12 +196,16 @@ public final class WolfsbaneStrains {
     private WolfsbaneStrains() {
     }
 
+    /** The coating component alone: core registers it whether {@link #register} runs or not (after the parts), so a coated weapon keeps its coating. */
+    public static void registerSaved(IEventBus modBus) {
+        COMPONENTS.register(modBus);
+    }
+
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         BLOCKS.register(modBus);
         EFFECTS.register(modBus);
         POTIONS.register(modBus);
-        COMPONENTS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
                 e.accept(YELLOW_SEEDS);

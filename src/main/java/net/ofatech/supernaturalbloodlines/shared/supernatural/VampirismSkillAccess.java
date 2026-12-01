@@ -10,6 +10,7 @@ import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SkillSpec;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalAccess;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalState;
@@ -36,7 +37,7 @@ public final class VampirismSkillAccess {
 
     /** Whether the player has this Vampirism skill now (client or server); false for an unknown skill or a player outside its faction. */
     public static boolean has(Player p, String skillId) {
-        if (!net.neoforged.fml.ModList.get().isLoaded("vampirism")) return false;
+        if (!ModList.get().isLoaded("vampirism")) return false;
         ISkill<?> skill = find(skillId);
         return skill != null && handler(p).map(h -> h.isSkillEnabled(skill)).orElse(false);
     }
@@ -48,6 +49,7 @@ public final class VampirismSkillAccess {
 
     /** Whether the Vampirism skill exists in this Vampirism version. */
     public static boolean exists(String skillId) {
+        if (!ModList.get().isLoaded("vampirism")) return false;
         return find(skillId) != null;
     }
 
@@ -57,6 +59,7 @@ public final class VampirismSkillAccess {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void apply(ServerPlayer p, Set<String> wanted) {
+        if (!ModList.get().isLoaded("vampirism")) return;
         SupernaturalState s = SupernaturalAccess.get(p);
         Optional<ISkillHandler> handler = handler(p);
         if (handler.isEmpty()) {

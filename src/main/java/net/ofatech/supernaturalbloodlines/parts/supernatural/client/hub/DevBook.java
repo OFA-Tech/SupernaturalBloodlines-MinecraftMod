@@ -16,6 +16,9 @@ final class DevBook {
             DevModList.open(); // not a book: NeoForge's mod list (phase 8, the mod icon)
             return;
         }
+        if (!RiteLinks.available()) {
+            return; // no book to open: the shot shows whatever screen is up
+        }
         learn();
         String path = spec.endsWith("_last") ? spec.substring(0, spec.length() - 5) : spec;
         if (path.startsWith("category-")) {

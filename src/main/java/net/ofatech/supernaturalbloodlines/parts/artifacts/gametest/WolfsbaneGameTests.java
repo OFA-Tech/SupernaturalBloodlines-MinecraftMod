@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
@@ -100,13 +101,16 @@ public final class WolfsbaneGameTests {
         helper.assertTrue(weak != null && weak.getAmplifier() == 0 && weak.getDuration() > 590 && weak.getDuration() <= 600, "no Weakness I for 30 s: " + weak);
         helper.assertTrue(has(plain, MobEffects.CONFUSION), "no Nausea");
 
-        // Enchanted's flower counts as wolfsbane too
-        ServerPlayer other = werewolf(helper);
-        eat(other, item("enchanted:wolfsbane_flower"));
-        helper.assertTrue(has(other, MobEffects.WEAKNESS) && has(other, MobEffects.CONFUSION), "Enchanted's wolfsbane did nothing");
+        // Enchanted's flower counts as wolfsbane too (only when Enchanted is there)
+        boolean enchanted = ModList.get().isLoaded("enchanted");
+        if (enchanted) {
+            ServerPlayer other = werewolf(helper);
+            eat(other, item("enchanted:wolfsbane_flower"));
+            helper.assertTrue(has(other, MobEffects.WEAKNESS) && has(other, MobEffects.CONFUSION), "Enchanted's wolfsbane did nothing");
+        }
 
         TagKey<Item> common = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(NS, "wolfsbane/common"));
-        helper.assertTrue(new ItemStack(item("werewolves:wolfsbane")).is(common) && new ItemStack(item("enchanted:wolfsbane_flower")).is(common),
+        helper.assertTrue(new ItemStack(item("werewolves:wolfsbane")).is(common) && (!enchanted || new ItemStack(item("enchanted:wolfsbane_flower")).is(common)),
                 "the common tag lacks one of the two plants");
         helper.assertTrue(new ItemStack(item("werewolves:wolfsbane")).has(DataComponents.FOOD), "the common plant is not edible");
         helper.succeed();

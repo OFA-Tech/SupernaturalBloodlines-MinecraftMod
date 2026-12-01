@@ -1,5 +1,9 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural;
 
+import net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.HubKindGameTests;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.ModSkillNoVampirismGameTests;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.TweaksGameTests;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.TweaksWerewolfGameTests;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminSpecs;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.ModSkillGameTests;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.PredatorsThirstGameTests;
@@ -114,20 +118,24 @@ public final class SupernaturalPart {
         modBus.addListener((RegisterGameTestsEvent e) -> {
             SupernaturalAccess.trackFakePlayers(true); // this event only fires on the GameTest server, whose players are all FakePlayers
             e.register(SupernaturalStateGameTests.class);
-            e.register(LadderDataGameTests.class);
-            e.register(DetectorGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.HubKindGameTests.class);
-            e.register(ClaimGameTests.class);
-            e.register(MigrationGameTests.class);
-            e.register(SkillGameTests.class);
-            e.register(BloodSkillGameTests.class);
-            e.register(PredatorsThirstGameTests.class);
-            e.register(ModSkillGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.HubGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.AdminGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.TweaksGameTests.class);
-            if (ModList.get().isLoaded("werewolves")) {
-                e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.TweaksWerewolfGameTests.class);
+            if (ModList.get().isLoaded("vampirism")) { // these test classes import Vampirism: linking them without it stops the GameTest server
+                e.register(LadderDataGameTests.class);
+                e.register(DetectorGameTests.class);
+                e.register(HubKindGameTests.class);
+                e.register(ClaimGameTests.class);
+                e.register(MigrationGameTests.class);
+                e.register(SkillGameTests.class);
+                e.register(BloodSkillGameTests.class);
+                e.register(PredatorsThirstGameTests.class);
+                e.register(ModSkillGameTests.class);
+                e.register(TweaksGameTests.class);
+                if (ModList.get().isLoaded("werewolves")) {
+                    e.register(TweaksWerewolfGameTests.class);
+                }
+            } else {
+                e.register(ModSkillNoVampirismGameTests.class);
             }
             if (ModList.get().isLoaded("tensura") && EnabledParts.isEnabled("supernaturalTensura")) {
                 e.register(TensuraEpGameTests.class);

@@ -7,6 +7,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.component.Unbreakable;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -69,10 +70,14 @@ public final class BossItems {
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.COMBAT) {
                 e.accept(MIKAELS_STAKE);
-                e.accept(VALET_PIKE);
+                if (ModList.get().isLoaded("werewolves")) {
+                    e.accept(VALET_PIKE);
+                }
             }
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-                e.accept(MANTLE_OF_THE_BEAST);
+                if (ModList.get().isLoaded("werewolves")) {
+                    e.accept(MANTLE_OF_THE_BEAST);
+                }
                 e.accept(SEBASTIEN_TRICORN);
             }
             if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {

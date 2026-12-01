@@ -1,0 +1,35 @@
+# Required GameTests that are known to fail, per set (they fail on main too, in the sets with Vampirism: the HUD wheel tests). A matrix or
+# CI set whose only required failures are listed for it here still counts as ran; any other required failure fails it.
+# Read by tools/gating-matrix.ps1 and LogCheckMatrixTest.
+# <set> | <test>: the set as named under build/gating (CI: the name after tools/ci-gametest.sh; matrix: commas as +, |-P as -), and the
+# lower-case test name as the GameTest server prints it under "N required tests failed".
+all | acooldownchangesendsexactlyoneupdate
+all | onlyeveryfifthtickbuildsforaviewer
+all-noAccessories | acooldownchangesendsexactlyoneupdate
+all-noAccessories | onlyeveryfifthtickbuildsforaviewer
+all-noWerewolves-noCurios | acooldownchangesendsexactlyoneupdate
+all-noWerewolves-noCurios | onlyeveryfifthtickbuildsforaviewer
+partsOff-artifacts | acooldownchangesendsexactlyoneupdate
+partsOff-artifacts | onlyeveryfifthtickbuildsforaviewer
+partsOff-bosses | acooldownchangesendsexactlyoneupdate
+partsOff-bosses | onlyeveryfifthtickbuildsforaviewer
+partsOff-celestials | acooldownchangesendsexactlyoneupdate
+partsOff-celestials | onlyeveryfifthtickbuildsforaviewer
+partsOff-evolutionRites | acooldownchangesendsexactlyoneupdate
+partsOff-evolutionRites | onlyeveryfifthtickbuildsforaviewer
+partsOff-species | acooldownchangesendsexactlyoneupdate
+partsOff-species | onlyeveryfifthtickbuildsforaviewer
+partsOff-species+artifacts | acooldownchangesendsexactlyoneupdate
+partsOff-species+artifacts | onlyeveryfifthtickbuildsforaviewer
+vampirism | acooldownchangesendsexactlyoneupdate
+vampirism | onlyeveryfifthtickbuildsforaviewer
+vampirism+curios | acooldownchangesendsexactlyoneupdate
+vampirism+curios | onlyeveryfifthtickbuildsforaviewer
+vampirism+enchanted | acooldownchangesendsexactlyoneupdate
+vampirism+enchanted | onlyeveryfifthtickbuildsforaviewer
+vampirism+enchanted+geckolib | acooldownchangesendsexactlyoneupdate
+vampirism+enchanted+geckolib | onlyeveryfifthtickbuildsforaviewer
+vampirism+tensura | acooldownchangesendsexactlyoneupdate
+vampirism+tensura | onlyeveryfifthtickbuildsforaviewer
+vampirism+werewolves | acooldownchangesendsexactlyoneupdate
+vampirism+werewolves | onlyeveryfifthtickbuildsforaviewer

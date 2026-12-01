@@ -70,7 +70,7 @@ public final class EvolutionUnlockGameTests {
         helper.succeed();
     }
 
-    /** E10 / spec 10.3: a recipe whose addon is not loaded has neither its rite nor its book advancements, so nothing is known or sealed for it. */
+    /** E10 / spec 10.3: a recipe whose addon is not loaded has no rite, so nothing is known or sealed for it (its advancements stay loaded). */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void deusSanguisExistsOnlyWhereAscensionIs(GameTestHelper helper) {
         if (EvoTestSupport.skipped(helper, RITE)) {
@@ -78,10 +78,9 @@ public final class EvolutionUnlockGameTests {
         }
         boolean ascension = ModList.get().isLoaded("ascension");
         helper.assertTrue((type(helper, "evolve_deus_sanguis") != null) == ascension, "the rite is registered: " + (type(helper, "evolve_deus_sanguis") != null) + ", Ascension is loaded: " + ascension);
-        helper.assertTrue(advancementExists(helper, RiteAdvancements.known("evolve_deus_sanguis")) == ascension, "the known advancement follows Ascension");
-        helper.assertTrue(advancementExists(helper, RiteAdvancements.sealed("evolve_deus_sanguis")) == ascension, "the sealed advancement follows Ascension");
+        // the advancements are loaded whether or not the rite is (they hold the players' progress); the rite itself decides whether it is there
         for (String rite : new String[] {RITE, "mastery_common", "mastery_extra", "mastery_unique", "mastery_ultimate", "evolve_deus_sanguis", "evolve_raphael"}) {
-            helper.assertTrue(advancementExists(helper, RiteAdvancements.known(rite)) == (type(helper, rite) != null), rite + ": its advancements and its rite disagree");
+            helper.assertTrue(advancementExists(helper, RiteAdvancements.known(rite)) && advancementExists(helper, RiteAdvancements.sealed(rite)), rite + ": an advancement is not loaded");
         }
         if (!ascension) {
             var vampire = net.ofatech.supernaturalbloodlines.parts.species.gametest.LineTestPlayer.createWithAdvancements(helper);
@@ -104,8 +103,6 @@ public final class EvolutionUnlockGameTests {
         }
         boolean sage = ModList.get().isLoaded("greatsage");
         helper.assertTrue((type(helper, "evolve_raphael") != null) == sage, "the rite is registered: " + (type(helper, "evolve_raphael") != null) + ", Great Sage is loaded: " + sage);
-        helper.assertTrue(advancementExists(helper, RiteAdvancements.known("evolve_raphael")) == sage, "the known advancement follows Great Sage");
-        helper.assertTrue(advancementExists(helper, RiteAdvancements.sealed("evolve_raphael")) == sage, "the sealed advancement follows Great Sage");
         helper.succeed();
     }
 

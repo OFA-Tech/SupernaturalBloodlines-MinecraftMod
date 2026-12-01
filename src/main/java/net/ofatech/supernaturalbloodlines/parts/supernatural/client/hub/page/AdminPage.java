@@ -14,6 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineEvent;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
@@ -26,6 +27,7 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScree
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminRequestPayload;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminSetPayload;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminSnapshotPayload;
+import net.ofatech.supernaturalbloodlines.shared.admin.AdminCommands;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEdit;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminRows;
@@ -62,6 +64,11 @@ public final class AdminPage implements HubPageView {
     private final Map<String, String> why = new HashMap<>();
     @Nullable
     private AdminSnapshotPayload seen;
+    /** The sections the last snapshot sent a row of; null until one comes (then every section is offered). */
+    @Nullable
+    private Set<String> present;
+    /** The sections that were shown when a snapshot took them away (the page moved to the first one), oldest first; named above the page until each comes back or another section is picked. */
+    private List<String> sectionsGone = List.of();
     private long lastRender;
     private long lastSent;
     private UUID player;
@@ -84,6 +91,14 @@ public final class AdminPage implements HubPageView {
     /** What the page does with a snapshot that carries the outcome of an edit: saved, or refused with the server's words. */
     private void absorb(AdminSnapshotPayload snap) {
         seen = snap;
+        present = new HashSet<>();
+        snap.rows().forEach(row -> AdminEntries.find(row.id()).ifPresent(e -> present.add(e.section())));
+        List<String> ids = sectionIds(false);
+        sectionsGone = gone(sectionsGone, section, ids);
+        if (!ids.contains(section)) {
+            section = ids.get(0); // the chip of the section shown went away (its part or mod is off on this server)
+            editing = null;
+        }
         snap.outcome().ifPresent(o -> {
             if (o.status().equals("OK")) {
                 saved.add(o.id());
@@ -93,9 +108,20 @@ public final class AdminPage implements HubPageView {
             } else {
                 saved.remove(o.id());
                 refused.add(o.id());
-                why.put(o.id(), o.key().isEmpty() ? o.status() : o.key() + (o.detail().isEmpty() ? "" : "|" + o.detail()));
+                // a refusal with no rule key of its own (hidden, unknown, not loaded, save failed) is said by its status, with the server's detail
+                String key = o.key().isEmpty() ? KEY + "refused." + o.status().toLowerCase(Locale.ROOT) : o.key();
+                why.put(o.id(), key + (o.detail().isEmpty() ? "" : "|" + o.detail()));
             }
         });
+    }
+
+    /** The sections the "section off" note names after a snapshot that offers {@code offered}: the earlier ones still off, then the shown one if it went away. */
+    static List<String> gone(List<String> gone, String shown, List<String> offered) {
+        List<String> next = new ArrayList<>(gone.stream().filter(s -> !offered.contains(s)).toList());
+        if (!offered.contains(shown) && !next.contains(shown)) {
+            next.add(shown);
+        }
+        return List.copyOf(next);
     }
 
     private static void send(String id, SettingValue v) {
@@ -123,6 +149,7 @@ public final class AdminPage implements HubPageView {
             player = handed.get().id();
             playerName = handed.get().name();
             section = DEBUG;
+            sectionsGone = List.of();
         }
         String dev = devSection;
         if (dev != null) {
@@ -136,6 +163,7 @@ public final class AdminPage implements HubPageView {
                 }
             } else {
                 section = dev;
+                sectionsGone = List.of();
             }
         }
         AdminSnapshotPayload snap = AdminClient.snapshot();
@@ -147,8 +175,12 @@ public final class AdminPage implements HubPageView {
         y = PageKit.title(f, Component.translatable(KEY + "title"), r.x(), y, r.w(), t.accent());
         t.drawRule(f.g, r.x(), y + 2, r.w());
         y += 6;
-        y = chips(f, r, y);
+        y = chips(f, r, y, snap);
         y = searchBox(f, r, y + 3);
+        if (!sectionsGone.isEmpty()) {
+            Component names = ComponentUtils.formatList(sectionsGone, Component.literal(", "), s -> Component.translatable(KEY + "section." + s));
+            y = PageKit.wrapped(f, Component.translatable(KEY + (sectionsGone.size() == 1 ? "section_off" : "sections_off"), names), r.x(), y + 4, r.w(), PageWidgets.warn(t));
+        }
         if (snap == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "loading"), r.x(), y + 4, r.w(), t.muted());
         } else if (section.equals(DEBUG) && search.text().isEmpty()) {
@@ -167,13 +199,19 @@ public final class AdminPage implements HubPageView {
         f.end(sy);
     }
 
-    private int chips(HubScreen.Frame f, Rect r, int y) {
-        List<String> ids = new ArrayList<>(AdminEntries.SECTIONS);
+    /** A section is offered when the server sent a row of it: the rows of a part that is off, or of a mod that is missing, never arrive. Until the snapshot comes, all of them. */
+    private List<String> sectionIds(boolean all) {
+        List<String> ids = new ArrayList<>(AdminEntries.SECTIONS.stream().filter(s -> all || present == null || present.contains(s)).toList());
         ids.add(DEBUG);
         ids.add(PARTS);
         if (!AdminEntries.RULES.isEmpty()) {
             ids.add("gamerules");
         }
+        return ids;
+    }
+
+    private int chips(HubScreen.Frame f, Rect r, int y, @Nullable AdminSnapshotPayload snap) {
+        List<String> ids = sectionIds(snap == null);
         List<Component> labels = ids.stream().map(s -> (Component) Component.translatable(KEY + "section." + s)).toList();
         Flow.Result flow = Flow.wrap(new Rect(r.x(), y, r.w(), 0), labels.stream().map(c -> PageWidgets.widthOf(f.font(), c)).toList(), PageWidgets.H, 3);
         for (int i = 0; i < ids.size(); i++) {
@@ -181,6 +219,7 @@ public final class AdminPage implements HubPageView {
             PageWidgets.button(f, "stage:admin:section:" + id, flow.rects().get(i), labels.get(i), true, id.equals(section), null, () -> {
                 section = id;
                 editing = null;
+                sectionsGone = List.of();
             });
         }
         return flow.bottom();
@@ -331,9 +370,10 @@ public final class AdminPage implements HubPageView {
         return box.bottom();
     }
 
-    private void step(AdminRows.Row row, int dir) {
-        Optional<SettingValue> v = AdminEdit.parse(row.kind(), draftOf(row));
-        double now = v.map(x -> x instanceof SettingValue.Int i ? (double) i.value() : x instanceof SettingValue.Dbl d ? d.value() : 0.0).orElse(0.0);
+    void step(AdminRows.Row row, int dir) {
+        // a draft that does not parse (a type refusal keeps the typed text) or is NaN/Infinity steps from the saved value
+        SettingValue v = AdminEdit.parse(row.kind(), draftOf(row)).filter(x -> !(x instanceof SettingValue.Dbl d) || Double.isFinite(d.value())).orElse(row.current());
+        double now = v instanceof SettingValue.Int i ? i.value() : v instanceof SettingValue.Dbl d ? d.value() : 0.0;
         double delta = row.kind() == SettingKind.INT ? dir : dir * Math.max(0.01, (row.max() - row.min()) / 20.0);
         double next = AdminEdit.step(now, delta, row.min(), row.max());
         drafts.put(row.id(), row.kind() == SettingKind.INT ? String.valueOf((long) next) : AdminEdit.format(new SettingValue.Dbl(next)));
@@ -343,15 +383,39 @@ public final class AdminPage implements HubPageView {
 
     private void commit(AdminRows.Row row) {
         String text = row.id().equals(editing) ? editor.text() : draftOf(row);
-        Optional<SettingValue> v = AdminEdit.parse(row.kind(), text);
         editing = null;
+        accept(row.id(), row.kind(), text).ifPresent(v -> send(row.id(), v));
+    }
+
+    /** The typed text stays in the box either way, so a type refusal shows what was typed next to it; the value to send, if it parses. */
+    Optional<SettingValue> accept(String id, SettingKind kind, String text) {
+        drafts.put(id, text);
+        Optional<SettingValue> v = AdminEdit.parse(kind, text);
         if (v.isEmpty()) {
-            refused.add(row.id());
-            why.put(row.id(), "supernaturalbloodlines.admin.refused.type");
-            return;
+            refused.add(id);
+            why.put(id, "supernaturalbloodlines.admin.refused.type");
+        } else {
+            refused.remove(id);
+            why.remove(id);
         }
-        drafts.put(row.id(), text);
-        send(row.id(), v.get());
+        return v;
+    }
+
+    /** The text the box of {@code id} shows when it is not being edited, if a draft of it is kept. */
+    @Nullable
+    String draft(String id) {
+        return drafts.get(id);
+    }
+
+    /** Whether the box of {@code id} is marked refused. */
+    boolean refused(String id) {
+        return refused.contains(id);
+    }
+
+    /** The refusal text kept for {@code id}, if any. */
+    @Nullable
+    String why(String id) {
+        return why.get(id);
     }
 
     private int parts(HubScreen.Frame f, Rect r, int y, AdminSnapshotPayload snap) {
@@ -397,8 +461,7 @@ public final class AdminPage implements HubPageView {
         List<Species> species = List.of(Species.values());
         List<BloodlineEvent> events = List.of(BloodlineEvent.values());
         List<SupernaturalRace> races = List.of(SupernaturalRace.values());
-        record Act(String id, String rowId, List<String> extra) {
-        }
+        // a command whose part or mods (its AdminCommands row says which) the server lacks keeps its button, off, saying why
         List<Act> acts = new ArrayList<>();
         acts.add(new Act("get", "D1", List.of()));
         acts.add(new Act("show", "D4", List.of()));
@@ -417,9 +480,7 @@ public final class AdminPage implements HubPageView {
         acts.add(new Act("rites_list", "B8", List.of()));
         acts.add(new Act("rite_learn", "B9", List.of(riteNow)));
         acts.add(new Act("rite_forget", "B10", List.of(riteNow)));
-        if (net.neoforged.fml.ModList.get().isLoaded("werewolves")) {
-            acts.add(new Act("npc_release", "D13", List.of()));
-        }
+        acts.add(new Act("npc_release", "D13", List.of()));
         acts.add(new Act("ward_dropall", "W5", List.of()));
         y = PageKit.wrapped(f, Component.translatable(KEY + "params").withStyle(ChatFormatting.BOLD), r.x(), y, r.w(), t.accent());
         List<Component> pl = List.of(Component.literal(cycle(species, speciesAt).name()), Component.literal(cycle(events, eventAt).name()),
@@ -446,22 +507,76 @@ public final class AdminPage implements HubPageView {
                     HubClient.runCommand(a.rowId(), args);
                 }
             };
-            PageWidgets.button(f, "stage:admin:act:" + a.id(), af.rects().get(i), labels.get(i), picked, false, need, run);
+            Component off = offWhy(a);
+            PageWidgets.button(f, "stage:admin:act:" + a.id(), af.rects().get(i), labels.get(i), picked && off == null, false, off != null ? off : need, run);
         }
-        y = af.bottom() + 4;
-        // the pack command exists only with Werewolves (the species part registers it then), so the button does too
-        boolean npc = net.neoforged.fml.ModList.get().isLoaded("werewolves");
-        List<Component> eclipse = npc ? List.of(Component.translatable(KEY + "act.eclipse_start"), Component.translatable(KEY + "act.eclipse_stop"), Component.translatable(KEY + "act.npc_pack"), Component.translatable(KEY + "act.npc_list"))
-                : List.of(Component.translatable(KEY + "act.eclipse_start"), Component.translatable(KEY + "act.eclipse_stop"));
-        Flow.Result ef = Flow.wrap(new Rect(r.x(), y, r.w(), 0), eclipse.stream().map(c -> PageWidgets.widthOf(f.font(), c)).toList(), PageWidgets.H, 3);
-        PageWidgets.button(f, "stage:admin:act:eclipse_start", ef.rects().get(0), eclipse.get(0), true, false, null, () -> HubClient.runCommand("D9", List.of()));
-        PageWidgets.button(f, "stage:admin:act:eclipse_stop", ef.rects().get(1), eclipse.get(1), true, false, null, () -> HubClient.runCommand("D10", List.of()));
-        if (npc) {
-            PageWidgets.button(f, "stage:admin:act:npc_pack", ef.rects().get(2), eclipse.get(2), true, false, null, () -> HubClient.runCommand("D11", List.of()));
-            PageWidgets.button(f, "stage:admin:act:npc_list", ef.rects().get(3), eclipse.get(3), true, false, null, () -> HubClient.runCommand("D12", List.of()));
+        y = whyLines(f, r, af.bottom() + 1, acts) + 3;
+        // the world commands take no player: the eclipse and the NPC packs
+        List<Act> world = List.of(new Act("eclipse_start", "D9", List.of()), new Act("eclipse_stop", "D10", List.of()),
+                new Act("npc_pack", "D11", List.of()), new Act("npc_list", "D12", List.of()));
+        List<Component> worldLabels = world.stream().map(a -> (Component) Component.translatable(KEY + "act." + a.id())).toList();
+        Flow.Result ef = Flow.wrap(new Rect(r.x(), y, r.w(), 0), worldLabels.stream().map(c -> PageWidgets.widthOf(f.font(), c)).toList(), PageWidgets.H, 3);
+        for (int i = 0; i < world.size(); i++) {
+            Act a = world.get(i);
+            Component off = offWhy(a);
+            PageWidgets.button(f, "stage:admin:act:" + a.id(), ef.rects().get(i), worldLabels.get(i), off == null, false, off, () -> HubClient.runCommand(a.rowId(), List.of()));
         }
-        y = ef.bottom();
-        return net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("bosses") ? bosses(f, r, y + 4) : y;
+        y = whyLines(f, r, ef.bottom() + 1, world) - 1;
+        // the boss block follows its rows' gate (X1 to X6 share it; AdminCommandsTest checks that)
+        Component bossesOff = offWhy(new Act("boss_spawn", "X1", List.of()));
+        if (bossesOff == null) {
+            return bosses(f, r, y + 4);
+        }
+        y = PageKit.wrapped(f, Component.translatable(KEY + "bosses").withStyle(ChatFormatting.BOLD), r.x(), y + 4, r.w(), t.accent());
+        return PageKit.wrapped(f, bossesOff, r.x(), y, r.w(), t.muted());
+    }
+
+    /** A debug button: its command row and its arguments after the player. */
+    private record Act(String id, String rowId, List<String> extra) {
+        Optional<AdminCommands.Row> row() {
+            return AdminCommands.byId(rowId);
+        }
+    }
+
+    /** Why a debug button is off: the part or a mod its row needs is off or missing on the server (the snapshot says which); null when its command exists there. */
+    @Nullable
+    private Component offWhy(Act a) {
+        // AdminCommandsTest checks every row id here; a missing one still only turns its button off, never crashes the frame
+        AdminCommands.Row row = a.row().orElse(null);
+        if (row == null) {
+            return Component.translatable(KEY + "why.unknown");
+        }
+        if (row.part() != null && !partOn(row.part())) {
+            return partOff(row.part());
+        }
+        return row.mods().stream().filter(m -> !modOn(m)).findFirst().map(m -> (Component) Component.translatable(KEY + "why.needs_" + m)).orElse(null);
+    }
+
+    /** A part's name is its Admin section's: AdminCommandsTest checks every row's part has that key. */
+    private static Component partOff(String part) {
+        return Component.translatable(KEY + "why.part_off", Component.translatable(KEY + "section." + part));
+    }
+
+    /** Each distinct reason a button of {@code acts} is off, one line each. */
+    private int whyLines(HubScreen.Frame f, Rect r, int y, List<Act> acts) {
+        Set<String> said = new HashSet<>();
+        for (Act a : acts) {
+            Component off = offWhy(a);
+            if (off != null && said.add(off.getString())) {
+                y = PageKit.wrapped(f, off, r.x(), y, r.w(), f.theme().muted());
+            }
+        }
+        return y;
+    }
+
+    /** Whether a part is on on the server, as its last snapshot says (the debug section is drawn only once one came). */
+    private boolean partOn(String part) {
+        return seen != null && seen.parts().contains(part);
+    }
+
+    /** Whether a mod is loaded on the server, as its last snapshot says. */
+    private boolean modOn(String mod) {
+        return seen != null && seen.mods().contains(mod);
     }
 
     /** The bosses part's hands on the director (rows X1 to X6): pick a boss, then spawn it here, read its state, bring it down, bring it back, or forget it. */

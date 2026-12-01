@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
@@ -200,7 +201,7 @@ public final class DevShots {
 
     /** The kind the server and the client see, side by side in the log (plan 23 Task 4). */
     private static void logKind(Minecraft mc) {
-        if (!net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+        if (!ModList.get().isLoaded("vampirism")) {
             return;
         }
         var server = mc.getSingleplayerServer();
@@ -227,7 +228,10 @@ public final class DevShots {
         }
         server.execute(() -> {
             var p = server.getPlayerList().getPlayers().get(0);
-            de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION, 5);
+            if (ModList.get().isLoaded("vampirism")) {
+                // Vampirism's names stay inline: an import is a use of the whole file for the gate scan (ModRefsSourceTest), and this file loads without it
+                de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION, 5);
+            }
             net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(p, net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState.NONE.toBuilder()
                     .species(net.ofatech.supernaturalbloodlines.core.bloodline.Species.valueOf(name)).build());
             String skills = System.getProperty(PROPERTY + ".skills");

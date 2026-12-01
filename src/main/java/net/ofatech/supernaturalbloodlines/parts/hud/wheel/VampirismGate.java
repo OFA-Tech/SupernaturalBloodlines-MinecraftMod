@@ -9,11 +9,11 @@ import net.ofatech.supernaturalbloodlines.parts.hud.action.FactionActions;
 import org.jetbrains.annotations.Nullable;
 
 /** The only door from {@link WheelService} to Vampirism: every method checks {@code isLoaded} first, so the service loads on a server without it. */
-final class VampirismGate {
+public final class VampirismGate {
     private VampirismGate() {
     }
 
-    static boolean loaded() {
+    public static boolean loaded() {
         return ModList.get().isLoaded("vampirism");
     }
 

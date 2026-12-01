@@ -50,9 +50,9 @@ class SettingRulesTest {
     }
 
     @Test
-    void notANumberAndInfinityAreRefused() {
+    void notANumberAndInfinityAreRefusedAsTheWrongKindNotOutOfRange() {
         for (double bad : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
-            assertEquals(SettingRules.KEY + "range", refusal(D.getSpec(), SettingKind.DOUBLE, new SettingValue.Dbl(bad)), "value " + bad);
+            assertEquals(SettingRules.KEY + "type", refusal(D.getSpec(), SettingKind.DOUBLE, new SettingValue.Dbl(bad)), "value " + bad);
         }
     }
 

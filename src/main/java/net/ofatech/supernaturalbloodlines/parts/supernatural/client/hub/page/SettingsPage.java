@@ -9,7 +9,6 @@ import net.minecraft.client.resources.language.I18n;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit;
 import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.core.bloodline.PackRules;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClient;
@@ -35,14 +34,9 @@ import net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions;
 public final class SettingsPage implements HubPageView {
     static final String KEY = PageKit.HUB + "settings.";
 
-    /** Whether a key belongs on this player's page: the Tensura ones need Tensura (and the blood spot Vampirism too). */
+    /** Whether a key belongs on this player's page: the mods it needs ({@code PlayerSettings}) are installed. */
     static boolean applies(SettingEntry e) {
-        return switch (e.dottedPath()) {
-            case "hide_tensura_skill_hud" -> ModList.get().isLoaded("tensura");
-            case "sprint_leap" -> ModList.get().isLoaded("werewolves") && ModList.get().isLoaded("vampirism");
-            case "blood_in_food_spot" -> ModList.get().isLoaded("tensura") && ModList.get().isLoaded("vampirism");
-            default -> true;
-        };
+        return e.isAvailable(SettingEntry::modLoaded);
     }
 
     static Component label(SettingEntry e) {

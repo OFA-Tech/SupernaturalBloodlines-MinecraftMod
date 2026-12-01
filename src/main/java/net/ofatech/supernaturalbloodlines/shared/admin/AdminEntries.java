@@ -39,6 +39,20 @@ public final class AdminEntries {
 
     public static final String RESERVED = "reserved: the key does nothing";
 
+    private static final String WEREWOLVES = "werewolves";
+    private static final String VAMPIRISM = "vampirism";
+    private static final String TENSURA = "tensura";
+    private static final String ENCHANTED = "enchanted";
+    private static final String OPAC = "openpartiesandclaims";
+
+    // what a species key needs: every species(...) line names one, so a new key cannot be left unclassified
+    private static final String[] NO_MOD = {};
+    /** The pack, NPC pack, spark, Alpha Trial and gene-awakening keys: only Werewolves-gated code reads them. */
+    private static final String[] WOLF_ONLY = {WEREWOLVES};
+    private static final String[] OPAC_ONLY = {OPAC};
+
+
+
     public static final List<SettingEntry> ALL;
     public static final List<SettingEntry> RULES = List.of();
 
@@ -47,38 +61,43 @@ public final class AdminEntries {
         for (Part p : Part.values()) {
             all.add(SettingEntry.of(CORE_FILE, "core", "parts." + p.configKey(), BOOL).needsRestart());
         }
-        all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.full_form_level", INT));
-        all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.moon_bound_werewolves", BOOL));
+        all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.full_form_level", INT).needs(WEREWOLVES));
+        all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.moon_bound_werewolves", BOOL).needs(WEREWOLVES));
 
         String vt = "vampirismTensura";
         all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "cure_race", TEXT));
         all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "race_level_floor", LIST));
-        all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "werewolf_skill_grants", LIST));
-        all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "werewolf_beastfolk_enabled", BOOL));
+        all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "werewolf_skill_grants", LIST).needs(WEREWOLVES));
+        all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "werewolf_beastfolk_enabled", BOOL).needs(WEREWOLVES));
         all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "tensura_holy_vs_vampire", DOUBLE));
 
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "rite_complete_signal", BOOL));
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "vampire_feed_blood", INT));
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_sunlight_ignites_vampires", BOOL));
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_cleansing_altar_disabled", BOOL).withClientCopy());
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_hostile_mobs_attack_vampires", BOOL));
-        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_skeletons_attack_werewolves", BOOL));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "rite_complete_signal", BOOL).needs(ENCHANTED));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "vampire_feed_blood", INT).needs(VAMPIRISM));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_sunlight_ignites_vampires", BOOL).needs(VAMPIRISM));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_cleansing_altar_disabled", BOOL).withClientCopy().needs(VAMPIRISM));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_hostile_mobs_attack_vampires", BOOL).needs(VAMPIRISM));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_skeletons_attack_werewolves", BOOL).needs(WEREWOLVES));
 
         all.add(SettingEntry.of(HUD_FILE, "hud", "rate_limit_per_second", INT));
-        all.add(SettingEntry.of(HUD_FILE, "hud", "bite_reach", DOUBLE));
+        all.add(SettingEntry.of(HUD_FILE, "hud", "bite_reach", DOUBLE).needs(VAMPIRISM));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_enabled", BOOL));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_catalogue_interval_ticks", INT));
-        all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_unslotted_tensura", BOOL));
+        all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_unslotted_tensura", BOOL).needs(TENSURA));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_dedup_enabled", BOOL));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_stack_guard_enabled", BOOL));
-        all.add(SettingEntry.of(HUD_FILE, "hud", "mixins.next_preset_active", BOOL));
-        all.add(SettingEntry.of(HUD_FILE, "hud", "mixins.tensura_feed_fills_blood", BOOL));
+        all.add(SettingEntry.of(HUD_FILE, "hud", "mixins.next_preset_active", BOOL).needs(TENSURA));
+        all.add(SettingEntry.of(HUD_FILE, "hud", "mixins.tensura_feed_fills_blood", BOOL).needs(VAMPIRISM, TENSURA));
         all.add(SettingEntry.of(HUD_FILE, "hud", "mixins.hide_in_controls_mixin", BOOL).hide(RESERVED));
 
         all.add(SettingEntry.of(ARTIFACTS_FILE, "artifacts", "artifacts.compass_doppelganger_range", INT));
         for (String ward : new String[] {"ward_enabled", "ward_falls_on_owner_death", "ward_affects_mobs", "ward_blocks_werewolves", "ward_expel_on_revoke",
                 "ward_spoken_invites", "ward_door_enabled", "ward_alert_owner", "ward_use_claims"}) {
-            all.add(SettingEntry.of(ARTIFACTS_FILE, "artifacts", "artifacts." + ward, BOOL));
+            SettingEntry row = SettingEntry.of(ARTIFACTS_FILE, "artifacts", "artifacts." + ward, BOOL);
+            all.add(switch (ward) {
+                case "ward_blocks_werewolves" -> row.needs(WEREWOLVES);
+                case "ward_use_claims" -> row.needs(OPAC);
+                default -> row;
+            });
         }
         for (String ward : new String[] {"ward_radius", "ward_max_per_owner", "ward_max_invites", "ward_expel_seconds"}) {
             all.add(SettingEntry.of(ARTIFACTS_FILE, "artifacts", "artifacts." + ward, INT));
@@ -90,87 +109,87 @@ public final class AdminEntries {
             all.add(SettingEntry.of(VAMPIRISM_ENCHANTED_FILE, "vampirismEnchanted", "vampirism_enchanted." + curse, INT));
         }
 
-        species(all, "max_originals_per_world", INT);
-        species(all, "transition_ticks", INT);
-        species(all, "vampire_blood_ticks", INT);
-        species(all, "bite_vampire_cost", INT);
-        species(all, "max_five", INT);
-        species(all, "only_alphas_turn", BOOL);
-        species(all, "max_stacked_sparks", INT);
-        species(all, "duel_reconnect_seconds", INT);
-        species(all, "left_pack_grace_minutes", INT);
-        species(all, "absent_leader_days", INT);
-        species(all, "opac_link_enabled", BOOL);
-        species(all, "witch_bonus_enabled", BOOL);
-        species(all, "siphoner_chance", DOUBLE);
-        species(all, "original_line_death", BOOL);
-        species(all, "original_visibility", CHOICE);
-        species(all, "line_rites_enabled", BOOL);
-        species(all, "npc_line_weights", LIST);
-        species(all, "imprisonment_ring_max_radius", INT);
-        species(all, "imprisonment_rite_seconds", INT);
-        species(all, "latent_gene_chance", DOUBLE);
-        species(all, "alpha_bite_death_chance", DOUBLE);
-        species(all, "lunar_eclipse_chance", DOUBLE);
-        species(all, "doppelganger_gene_chance", DOUBLE);
-        species(all, "doppelganger_villager_chance", DOUBLE);
-        species(all, "gene_visibility", CHOICE);
-        species(all, "doppelganger_rite_taglock", CHOICE);
-        species(all, "hybrid_transition_blood", CHOICE);
-        species(all, "full_moon_sleep", CHOICE);
-        species(all, "delayed_awakening_nights", INT);
+        species(all, "max_originals_per_world", INT, NO_MOD);
+        species(all, "transition_ticks", INT, NO_MOD);
+        species(all, "vampire_blood_ticks", INT, NO_MOD);
+        species(all, "bite_vampire_cost", INT, NO_MOD);
+        species(all, "max_five", INT, NO_MOD);
+        species(all, "only_alphas_turn", BOOL, WOLF_ONLY);
+        species(all, "max_stacked_sparks", INT, WOLF_ONLY);
+        species(all, "duel_reconnect_seconds", INT, WOLF_ONLY);
+        species(all, "left_pack_grace_minutes", INT, WOLF_ONLY);
+        species(all, "absent_leader_days", INT, NO_MOD);
+        species(all, "opac_link_enabled", BOOL, OPAC_ONLY);
+        species(all, "witch_bonus_enabled", BOOL, NO_MOD);
+        species(all, "siphoner_chance", DOUBLE, NO_MOD);
+        species(all, "original_line_death", BOOL, NO_MOD);
+        species(all, "original_visibility", CHOICE, NO_MOD);
+        species(all, "line_rites_enabled", BOOL, NO_MOD);
+        species(all, "npc_line_weights", LIST, NO_MOD);
+        species(all, "imprisonment_ring_max_radius", INT, NO_MOD);
+        species(all, "imprisonment_rite_seconds", INT, NO_MOD);
+        species(all, "latent_gene_chance", DOUBLE, WOLF_ONLY);
+        species(all, "alpha_bite_death_chance", DOUBLE, WOLF_ONLY);
+        species(all, "lunar_eclipse_chance", DOUBLE, WOLF_ONLY);
+        species(all, "doppelganger_gene_chance", DOUBLE, NO_MOD);
+        species(all, "doppelganger_villager_chance", DOUBLE, NO_MOD);
+        species(all, "gene_visibility", CHOICE, NO_MOD);
+        species(all, "doppelganger_rite_taglock", CHOICE, NO_MOD);
+        species(all, "hybrid_transition_blood", CHOICE, NO_MOD);
+        species(all, "full_moon_sleep", CHOICE, NO_MOD);
+        species(all, "delayed_awakening_nights", INT, WOLF_ONLY);
         for (String key : List.of("npc_packs_enabled", "npc_pack_dawn_despawn", "npc_alpha_spark_enabled", "moonblood_surge_enabled", "wolf_spirits_enabled")) {
-            species(all, key, BOOL);
+            species(all, key, BOOL, WOLF_ONLY);
         }
         for (String key : List.of("npc_recruit_enabled", "npc_hunt_trips", "npc_chest_sort")) {
-            species(all, key, BOOL);
+            species(all, key, BOOL, WOLF_ONLY);
         }
         for (String key : List.of("max_npc_members_per_player", "max_npc_members_per_pack", "npc_hunt_period_minutes")) {
-            species(all, key, INT);
+            species(all, key, INT, WOLF_ONLY);
         }
         for (String key : List.of("npc_weight_brother", "npc_weight_tensura", "npc_bonus_share")) {
-            species(all, key, DOUBLE);
+            species(all, key, DOUBLE, WOLF_ONLY);
         }
-        species(all, "bottle_blood_cooldown_seconds", INT);
-        species(all, "bottle_blood_health_cost", DOUBLE);
-        species(all, "bottle_blood_daily_limit", INT);
-        species(all, "give_blood_cooldown_seconds", INT);
-        species(all, "force_feed_health_limit", DOUBLE);
-        species(all, "vampire_blood_buff_enabled", BOOL);
-        species(all, "vampire_blood_regen_cooldown_seconds", INT);
-        species(all, "rip_heart_health", DOUBLE);
-        species(all, "rip_heart_cooldown_seconds", INT);
-        species(all, "neck_snap_cooldown_seconds", INT);
-        species(all, "neck_snap_grace_seconds", INT);
-        species(all, "hybrid_leap_range", DOUBLE);
-        species(all, "hybrid_leap_damage", DOUBLE);
-        species(all, "hybrid_leap_weakness_ticks", INT);
-        species(all, "hybrid_leap_cooldown_seconds", INT);
-        species(all, "neck_snap_kill_health", DOUBLE);
-        species(all, "neck_snap_stagger_ticks", INT);
-        species(all, "neck_snap_vampire_seconds", INT);
-        species(all, "neck_snap_augustine_seconds", INT);
-        species(all, "neck_snap_hybrid_seconds", INT);
-        species(all, "neck_snap_original_seconds", INT);
-        species(all, "venom_sick_after_ticks", INT);
-        species(all, "augustine_attack_bonus", DOUBLE);
-        species(all, "augustine_extra_health", DOUBLE);
-        species(all, "augustine_blood_from_vampire_factor", DOUBLE);
-        species(all, "augustine_blood_from_other_factor", DOUBLE);
-        species(all, "hybrid_pack_moon_control", BOOL);
-        species(all, "locator_enabled", BOOL);
-        species(all, "locator_tell_target", BOOL);
-        species(all, "locator_minutes", INT);
-        species(all, "locator_range", INT);
-        species(all, "locator_blur", INT);
-        species(all, "alpha_trial_enabled", BOOL);
-        species(all, "alpha_trial_min_level", INT);
-        species(all, "alpha_trial_hp_factor", DOUBLE);
+        species(all, "bottle_blood_cooldown_seconds", INT, NO_MOD);
+        species(all, "bottle_blood_health_cost", DOUBLE, NO_MOD);
+        species(all, "bottle_blood_daily_limit", INT, NO_MOD);
+        species(all, "give_blood_cooldown_seconds", INT, NO_MOD);
+        species(all, "force_feed_health_limit", DOUBLE, NO_MOD);
+        species(all, "vampire_blood_buff_enabled", BOOL, NO_MOD);
+        species(all, "vampire_blood_regen_cooldown_seconds", INT, NO_MOD);
+        species(all, "rip_heart_health", DOUBLE, NO_MOD);
+        species(all, "rip_heart_cooldown_seconds", INT, NO_MOD);
+        species(all, "neck_snap_cooldown_seconds", INT, NO_MOD);
+        species(all, "neck_snap_grace_seconds", INT, NO_MOD);
+        species(all, "hybrid_leap_range", DOUBLE, NO_MOD);
+        species(all, "hybrid_leap_damage", DOUBLE, NO_MOD);
+        species(all, "hybrid_leap_weakness_ticks", INT, NO_MOD);
+        species(all, "hybrid_leap_cooldown_seconds", INT, NO_MOD);
+        species(all, "neck_snap_kill_health", DOUBLE, NO_MOD);
+        species(all, "neck_snap_stagger_ticks", INT, NO_MOD);
+        species(all, "neck_snap_vampire_seconds", INT, NO_MOD);
+        species(all, "neck_snap_augustine_seconds", INT, NO_MOD);
+        species(all, "neck_snap_hybrid_seconds", INT, NO_MOD);
+        species(all, "neck_snap_original_seconds", INT, NO_MOD);
+        species(all, "venom_sick_after_ticks", INT, NO_MOD);
+        species(all, "augustine_attack_bonus", DOUBLE, NO_MOD);
+        species(all, "augustine_extra_health", DOUBLE, NO_MOD);
+        species(all, "augustine_blood_from_vampire_factor", DOUBLE, NO_MOD);
+        species(all, "augustine_blood_from_other_factor", DOUBLE, NO_MOD);
+        species(all, "hybrid_pack_moon_control", BOOL, WOLF_ONLY);
+        species(all, "locator_enabled", BOOL, NO_MOD);
+        species(all, "locator_tell_target", BOOL, NO_MOD);
+        species(all, "locator_minutes", INT, NO_MOD);
+        species(all, "locator_range", INT, NO_MOD);
+        species(all, "locator_blur", INT, NO_MOD);
+        species(all, "alpha_trial_enabled", BOOL, WOLF_ONLY);
+        species(all, "alpha_trial_min_level", INT, WOLF_ONLY);
+        species(all, "alpha_trial_hp_factor", DOUBLE, WOLF_ONLY);
         for (String key : List.of("npc_pack_chance", "npc_lone_wolf_chance", "npc_pack_alpha_chance", "feral_attack_factor", "feral_speed_factor")) {
-            species(all, key, DOUBLE);
+            species(all, key, DOUBLE, WOLF_ONLY);
         }
         for (String key : List.of("npc_pack_min_size", "npc_pack_max_size", "npc_max_packs_per_night", "weak_spark_grow_days", "weak_spark_max_held", "weak_spark_cooldown_days")) {
-            species(all, key, INT);
+            species(all, key, INT, WOLF_ONLY);
         }
 
         String st = "speciesTensura";
@@ -315,8 +334,10 @@ public final class AdminEntries {
 
     private AdminEntries() {}
 
-    private static void species(List<SettingEntry> all, String key, SettingKind kind) {
-        all.add(SettingEntry.of(SPECIES_FILE, "species", "species." + key, kind));
+    /** A species key; {@code needs} ({@link #NO_MOD}, {@link #WOLF_ONLY}, {@link #OPAC_ONLY}) names the mods of the only code that reads it. */
+    private static void species(List<SettingEntry> all, String key, SettingKind kind, String[] needs) {
+        SettingEntry row = SettingEntry.of(SPECIES_FILE, "species", "species." + key, kind);
+        all.add(needs.length == 0 ? row : row.needs(needs));
     }
 
     /** A config key or a game rule by id; hidden rows are found too (the caller refuses them). */

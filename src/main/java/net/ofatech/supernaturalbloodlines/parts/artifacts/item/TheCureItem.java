@@ -4,7 +4,10 @@ import de.teamlapen.vampirism.api.VampirismAPI;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -12,11 +15,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineEvent;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Outcome;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionRiteHooks;
+import net.ofatech.supernaturalbloodlines.shared.rite.RiteTell;
 
 /**
  * One drink removes every vampire, werewolf and species layer ({@code DRANK_THE_CURE}). The faction side of the
@@ -24,6 +29,8 @@ import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionR
  * one otherwise. That runner is the only place the faction is left.
  */
 public class TheCureItem extends Item {
+    public static final String NEEDS_ENCHANTED = "supernaturalbloodlines.the_cure.needs_enchanted";
+
     public TheCureItem() {
         this(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).food(new FoodProperties.Builder()
                 .nutrition(0).saturationModifier(0f).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build()));
@@ -39,6 +46,20 @@ public class TheCureItem extends Item {
         return BloodlineEvent.DRANK_THE_CURE;
     }
 
+    /** The faction side runs through the Enchanted rites' code, so without Enchanted the Cure does nothing and cannot be drunk. */
+    public static boolean usable() {
+        return ModList.get().isLoaded("enchanted");
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!usable()) {
+            RiteTell.refuse(player, NEEDS_ENCHANTED); // the action bar and chat, from the server
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
+        }
+        return super.use(level, player, hand);
+    }
+
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack left = super.finishUsingItem(stack, level, entity);
@@ -48,15 +69,20 @@ public class TheCureItem extends Item {
         return left;
     }
 
-    /** What the drink does to {@code p}, whoever held the bottle. */
-    public static void cure(ServerPlayer p) {
-        apply(p, BloodlineEvent.DRANK_THE_CURE);
+    /** What the drink does to {@code p}, whoever held the bottle; false (nothing done, nothing to use up) without Enchanted. */
+    public static boolean cure(ServerPlayer p) {
+        return apply(p, BloodlineEvent.DRANK_THE_CURE);
     }
 
-    protected static void apply(ServerPlayer p, BloodlineEvent event) {
+    /** The one place the Enchanted rule holds for the effect: without Enchanted the faction side cannot run, so nothing happens. */
+    protected static boolean apply(ServerPlayer p, BloodlineEvent event) {
+        if (!usable()) {
+            return false;
+        }
         var ctx = FactionRiteHooks.context(p, FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(p)), p.level().getGameTime());
         Outcome out = BloodlineAccess.applyEvent(p, event, ctx);
         FactionRiteHooks.run(p, out);
+        return true;
     }
 
     @Override

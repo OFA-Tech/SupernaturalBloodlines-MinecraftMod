@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.shared.admin;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 
@@ -55,8 +56,14 @@ public final class AdminSettings {
         return apply(AdminEntries.ALL, AdminEntries.RULES, permissionLevel, id, value, writer);
     }
 
-    @SuppressWarnings("unchecked")
     public static Result apply(List<SettingEntry> keys, List<SettingEntry> rules, int permissionLevel, String id, SettingValue value, Writer writer) {
+        return apply(keys, rules, permissionLevel, id, value, writer, SettingEntry::modLoaded);
+    }
+
+    /** A key that needs a mod {@code modLoaded} does not know is refused as hidden, the same as it is left out of {@link AdminRows#of}. */
+    @SuppressWarnings("unchecked")
+    public static Result apply(List<SettingEntry> keys, List<SettingEntry> rules, int permissionLevel, String id, SettingValue value, Writer writer,
+                               Predicate<String> modLoaded) {
         if (!AdminAccess.allowed(permissionLevel)) {
             return Result.of(Status.NOT_OP);
         }
@@ -68,7 +75,10 @@ public final class AdminSettings {
         if (AdminSpecs.isClient(entry.file())) {
             return Result.of(Status.UNKNOWN); // a CLIENT file is the player's own, never an operator's to write
         }
-        if (entry.isHidden()) {
+        if (AdminEntries.RESERVED.equals(entry.hiddenReason())) {
+            return new Result(Status.HIDDEN, false, "supernaturalbloodlines.hub.admin.refused.reserved", ""); // not off: the key does nothing at all
+        }
+        if (entry.isHidden() || !entry.isAvailable(modLoaded)) {
             return Result.of(Status.HIDDEN);
         }
         if (entry.kind().isRule()) {
@@ -96,7 +106,7 @@ public final class AdminSettings {
         } catch (RuntimeException e) {
             // the file could not be written: the old value goes back so memory and file agree
             writer.set(cv, before);
-            return new Result(Status.SAVE_FAILED, false, "", String.valueOf(e.getMessage()));
+            return new Result(Status.SAVE_FAILED, false, "", e.getMessage() == null ? "" : e.getMessage());
         }
         return new Result(Status.OK, entry.restart() == SettingEntry.Restart.SERVER_RESTART, "", "");
     }

@@ -9,6 +9,7 @@ import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.shared.vampirism.Ghouls;
 
 /**
@@ -29,8 +30,13 @@ public final class ModSkillService {
     }
 
     /** Never throws for bad input: a refusal comes back as a message to the player and in the result. */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static Outcome unlock(ServerPlayer p, String skillId) {
+        // the payload is registered for Tensura-only installs too; only a modified client sends it there
+        return ModList.get().isLoaded("vampirism") ? unlockSkill(p, skillId) : refused(p, "no_vampirism");
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Outcome unlockSkill(ServerPlayer p, String skillId) {
         Outcome refused = check(p, skillId);
         if (refused != null) {
             return refused(p, refused.reason());

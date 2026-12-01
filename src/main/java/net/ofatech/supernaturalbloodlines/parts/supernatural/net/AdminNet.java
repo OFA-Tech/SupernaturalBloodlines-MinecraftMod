@@ -1,7 +1,14 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.net;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
 import java.util.function.Consumer;
+import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.core.EnabledParts;
+import net.ofatech.supernaturalbloodlines.core.Part;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
@@ -11,6 +18,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.hud.RateLimiter;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminAccess;
+import net.ofatech.supernaturalbloodlines.shared.admin.AdminCommands;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminRows;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminSettings;
@@ -33,7 +41,12 @@ public final class AdminNet {
     }
 
     public static AdminSnapshotPayload snapshot(Optional<AdminSnapshotPayload.Outcome> outcome) {
-        return new AdminSnapshotPayload(AdminRows.of(AdminEntries.ALL), outcome);
+        List<String> parts = EnabledParts.snapshot().stream().map(Part::configKey).sorted().toList();
+        // the mods a command row can need (the page reads nothing else of them); only the loaded ones are sent
+        Set<String> mods = new TreeSet<>();
+        AdminCommands.ALL.forEach(r -> mods.addAll(r.mods()));
+        mods.removeIf(m -> !ModList.get().isLoaded(m));
+        return new AdminSnapshotPayload(AdminRows.of(AdminEntries.ALL), outcome, parts, List.copyOf(mods));
     }
 
     /** The whole of an edit, for the real handler and for a test that gives its own level, writer and reply. */
@@ -73,7 +86,7 @@ public final class AdminNet {
     }
 
     /** A player left: their place in the rate limiter goes with them. */
-    public static void forget(java.util.UUID player) {
+    public static void forget(UUID player) {
         LIMITER.forget(player);
     }
 

@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.client.Toasts;
+import net.ofatech.supernaturalbloodlines.core.rite.LoadedRites;
 import net.ofatech.supernaturalbloodlines.core.rite.RiteAdvancements;
 import net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockTable;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.book.EnchantedBook;
@@ -22,7 +24,8 @@ public final class RiteLinks {
     private RiteLinks() {
     }
 
-    private static boolean available() {
+    /** Whether Enchanted and Modopedia are both installed: the book is a Modopedia book. */
+    public static boolean available() {
         return ModList.get().isLoaded("modopedia") && ModList.get().isLoaded("enchanted");
     }
 
@@ -90,9 +93,14 @@ public final class RiteLinks {
         return false;
     }
 
-    /** Whether the player has learned the rite, as the book itself sees it (the client's advancements). A rite that is not gated is known. */
+    /**
+     * Whether the player has learned the rite, as the book itself sees it (the client's advancements). A rite that is not gated is known, and so is one
+     * that is not loaded: its entry shows the book's "switched off" note, never a "???" for a rite that is not there.
+     */
     public static boolean known(String rite) {
-        if (!RiteUnlockTable.isGated(rite) || !available() || Minecraft.getInstance().getConnection() == null) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!available() || mc.getConnection() == null || mc.level == null
+                || !LoadedRites.presentOnClient(mc.level.registryAccess(), rite)) {
             return true;
         }
         return AdvancementHelper.hasAdvancement(ResourceLocation.parse(RiteAdvancements.known(rite)));
@@ -123,7 +131,13 @@ public final class RiteLinks {
     public static void open(String rite) {
         String path = rite.substring(rite.indexOf(':') + 1);
         switch (decide(path)) {
-            case NEED_BOOK -> EnchantedBook.tell(Component.translatable(NEEDS_BOOK));
+            case NEED_BOOK -> { // with no book (or no Enchanted/Modopedia) the book's class is never loaded
+                // the toast fades after a few seconds, so the line also goes to chat
+                Toasts.tell(Component.translatable(NEEDS_BOOK));
+                if (Minecraft.getInstance().player != null) {
+                    Minecraft.getInstance().player.displayClientMessage(Component.translatable(NEEDS_BOOK), false);
+                }
+            }
             case ENTRY -> EnchantedBook.openRite(path);
             case SEALED -> EnchantedBook.openEntry(RiteAdvancements.sealedEntry(path));
         }

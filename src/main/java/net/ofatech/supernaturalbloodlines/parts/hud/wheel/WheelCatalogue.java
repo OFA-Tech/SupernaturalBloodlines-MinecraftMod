@@ -47,6 +47,11 @@ public final class WheelCatalogue {
         revision++;
     }
 
+    /** The providers installed now, in install order (read-only; a test reads it to see which mods the wheel draws from). */
+    public static List<PowerProvider> installed() {
+        return List.copyOf(PROVIDERS);
+    }
+
     public static void remove(PowerProvider p) {
         PROVIDERS.remove(p);
         revision++;

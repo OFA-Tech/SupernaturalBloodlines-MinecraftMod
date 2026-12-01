@@ -30,6 +30,7 @@ class AdminSettingsTest {
     private final class Recording implements AdminSettings.Writer {
         final List<String> calls = new ArrayList<>();
         boolean failSave;
+        String failMessage = "disk full";
 
         @Override
         @SuppressWarnings("unchecked")
@@ -42,7 +43,7 @@ class AdminSettingsTest {
         public void save(ModConfigSpec s) {
             calls.add("save");
             if (failSave) {
-                throw new IllegalStateException("disk full");
+                throw new IllegalStateException(failMessage);
             }
             saved++;
         }
@@ -58,6 +59,7 @@ class AdminSettingsTest {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.push("grp");
         b.defineInRange("n", 5, 1, 10);
+        b.defineInRange("w", 5, 1, 10);
         b.define("switch", true);
         b.pop();
         b.defineListAllowEmpty("list", List.of("a=1"), () -> "", o -> o instanceof String);
@@ -104,7 +106,39 @@ class AdminSettingsTest {
         assertEquals(AdminSettings.Status.UNKNOWN, AdminSettings.apply(KEYS, RULES, 2, FILE + ":nope", new SettingValue.Int(7), w).status());
         assertEquals(AdminSettings.Status.UNKNOWN, AdminSettings.apply(KEYS, RULES, 2, "hud-client.toml:mode", new SettingValue.Text("AUTO"), w).status());
         assertEquals(AdminSettings.Status.HIDDEN, AdminSettings.apply(KEYS, RULES, 2, SECRET.id(), new SettingValue.Bool(false), w).status());
+        // a reserved key is not "off": it says so with its own words, a key whose mod is missing keeps the part-or-mod-off words
+        SettingEntry reserved = SettingEntry.of(FILE, "t", "grp.r", SettingKind.BOOL).hide(AdminEntries.RESERVED);
+        assertEquals("supernaturalbloodlines.hub.admin.refused.reserved",
+                AdminSettings.apply(List.of(reserved), RULES, 2, reserved.id(), new SettingValue.Bool(false), w).refusalKey());
+        assertEquals("", AdminSettings.apply(List.of(WOLF), RULES, 2, WOLF.id(), new SettingValue.Int(7), w, mod -> false).refusalKey());
         assertTrue(w.calls.isEmpty(), "writer calls " + w.calls);
+    }
+
+    private static final SettingEntry WOLF = SettingEntry.of(FILE, "t", "grp.w", SettingKind.INT).needs("werewolves");
+    private static final SettingEntry BOTH = SettingEntry.of(FILE, "t", "grp.w", SettingKind.INT).needs("vampirism", "tensura");
+
+    private int wolfValue() {
+        return ((ModConfigSpec.ConfigValue<Integer>) AdminSpecs.value(WOLF).orElseThrow()).get();
+    }
+
+    @Test
+    void aRowThatNeedsAModIsOfferedOnlyWhenEveryNeededModIsLoaded() {
+        List<SettingEntry> entries = List.of(N, WOLF);
+        assertEquals(List.of(N.id()), AdminRows.of(entries, mod -> false).stream().map(AdminRows.Row::id).toList());
+        assertEquals(List.of(N.id(), WOLF.id()), AdminRows.of(entries, mod -> mod.equals("werewolves")).stream().map(AdminRows.Row::id).toList());
+        assertEquals(List.of(N.id(), WOLF.id()), AdminRows.of(entries, mod -> true).stream().map(AdminRows.Row::id).toList());
+        assertEquals(List.of(N.id()), AdminRows.of(List.of(N, BOTH), mod -> mod.equals("vampirism")).stream().map(AdminRows.Row::id).toList(), "one of two needed mods is not enough");
+    }
+
+    @Test
+    void aKeyWhoseModIsMissingIsRefusedAsHiddenAndNeverReachesTheWriter() {
+        Recording w = new Recording();
+        assertEquals(AdminSettings.Status.HIDDEN, AdminSettings.apply(List.of(N, WOLF), RULES, 2, WOLF.id(), new SettingValue.Int(7), w, mod -> false).status());
+        assertTrue(w.calls.isEmpty(), "writer calls " + w.calls);
+        assertEquals(5, wolfValue());
+        assertTrue(AdminSettings.apply(List.of(N, WOLF), RULES, 2, WOLF.id(), new SettingValue.Int(7), w, mod -> mod.equals("werewolves")).ok());
+        assertEquals(7, wolfValue());
+        assertTrue(AdminSettings.apply(List.of(N, WOLF), RULES, 2, N.id(), new SettingValue.Int(8), w, mod -> false).ok(), "a key that needs no mod is never refused for one");
     }
 
     @Test
@@ -165,6 +199,16 @@ class AdminSettingsTest {
         assertEquals(AdminSettings.Status.SAVE_FAILED, r.status());
         assertEquals("disk full", r.detail());
         assertEquals(5, value(), "memory and file agree again");
+    }
+
+    @Test
+    void aFailedSaveWithNoMessageSaysNoDetail() {
+        Recording w = new Recording();
+        w.failSave = true;
+        w.failMessage = null;
+        AdminSettings.Result r = AdminSettings.apply(KEYS, RULES, 2, N.id(), new SettingValue.Int(7), w);
+        assertEquals(AdminSettings.Status.SAVE_FAILED, r.status());
+        assertEquals("", r.detail(), "not \"null\"");
     }
 
     @Test

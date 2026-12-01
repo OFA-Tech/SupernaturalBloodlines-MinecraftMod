@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub;
 
+import net.ofatech.supernaturalbloodlines.client.Toasts;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
 import de.teamlapen.vampirism.api.VampirismAPI;
 import net.minecraft.client.Minecraft;
@@ -79,7 +80,7 @@ public final class HubClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System e) -> {
             if (Minecraft.getInstance().screen != null && e.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
                     && tc.getKey().equals(RITES_MOVED)) {
-                net.ofatech.supernaturalbloodlines.parts.supernatural.client.book.EnchantedBook.tell(e.getMessage());
+                Toasts.tell(e.getMessage());
             }
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
@@ -112,7 +113,7 @@ public final class HubClient {
         if (ModList.get().isLoaded("enchanted")) {
             HubModel.ritesCountWhen(() -> net.ofatech.supernaturalbloodlines.parts.supernatural.task.RiteSignal.countable());
         }
-        if (ModList.get().isLoaded("enchanted") && ModList.get().isLoaded("modopedia")) {
+        if (RiteLinks.available()) {
             HubHooks.addLauncher(new HubHooks.Launcher("enchanted", "E", 0xFFb7f0c4, Component.translatable("supernaturalbloodlines.hub.launcher.enchanted"),
                     "net.favouriteless.", () -> true, HubClient::openEnchantedBook, RiteLinks::blocked));
             net.ofatech.supernaturalbloodlines.parts.supernatural.client.book.EnchantedBook.register();
