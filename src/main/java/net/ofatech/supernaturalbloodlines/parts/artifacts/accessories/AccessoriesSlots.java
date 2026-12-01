@@ -1,6 +1,7 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts.accessories;
 
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.tags.TagKey;
@@ -8,68 +9,44 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 
-/** Reflection-based accessor for Accessories API. Call only behind {@code ModList.isLoaded("accessories")}. */
+/**
+ * Reflection-based accessor for Accessories API. Call only behind {@code ModList.isLoaded("accessories")}.
+ * {@code AccessoriesCapability.getEquipped(Predicate)} lists every match (so a ring that fails the filter does not hide another), and the
+ * stack is read through its {@code SlotReference.getStack()}: the one in the slot, so a change to it (a ring's charge) is kept.
+ */
 public final class AccessoriesSlots {
-    private static final Class<?> CAPABILITY_CLASS;
     private static final Method GET_METHOD;
-    private static final Method GET_FIRST_EQUIPPED_METHOD;
-    private static final Method IS_EQUIPPED_TAG_METHOD;
-    private static final Method SLOT_ENTRY_STACK_METHOD;
+    private static final Method GET_EQUIPPED_METHOD;
+    private static final Method ENTRY_REFERENCE_METHOD;
+    private static final Method ENTRY_STACK_METHOD;
+    private static final Method REFERENCE_GET_STACK_METHOD;
+    private static boolean warned;
 
     static {
         try {
-            CAPABILITY_CLASS = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
-            GET_METHOD = CAPABILITY_CLASS.getMethod("get", LivingEntity.class);
-            GET_FIRST_EQUIPPED_METHOD = CAPABILITY_CLASS.getMethod("getFirstEquipped", Item.class);
+            Class<?> capability = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
+            GET_METHOD = capability.getMethod("get", LivingEntity.class);
+            GET_EQUIPPED_METHOD = capability.getMethod("getEquipped", Predicate.class);
+            Class<?> entry = Class.forName("io.wispforest.accessories.api.slot.SlotEntryReference");
+            ENTRY_REFERENCE_METHOD = entry.getMethod("reference");
+            ENTRY_STACK_METHOD = entry.getMethod("stack");
+            REFERENCE_GET_STACK_METHOD = Class.forName("io.wispforest.accessories.api.slot.SlotReference").getMethod("getStack");
         } catch (ClassNotFoundException | NoSuchMethodException e) {
             throw new RuntimeException("Failed to initialize Accessories reflection", e);
         }
-        // isEquipped(TagKey) may not exist in all Accessories versions; fall back gracefully
-        Method tagMethod = null;
-        try {
-            tagMethod = CAPABILITY_CLASS.getMethod("isEquipped", TagKey.class);
-        } catch (NoSuchMethodException ignored) {
-            // older or different Accessories API — tag check unavailable
-        }
-        IS_EQUIPPED_TAG_METHOD = tagMethod;
-        // SlotEntryReference.stack() may also differ across versions
-        Method stackMethod = null;
-        try {
-            Class<?> slotEntryClass = Class.forName("io.wispforest.accessories.api.slot.SlotEntryReference");
-            stackMethod = slotEntryClass.getMethod("stack");
-        } catch (ClassNotFoundException | NoSuchMethodException ignored) {
-            // fallback: stack retrieval unavailable
-        }
-        SLOT_ENTRY_STACK_METHOD = stackMethod;
     }
 
     private AccessoriesSlots() {
     }
 
     public static boolean isEquipped(Player p, Item item) {
-        try {
-            Object cap = GET_METHOD.invoke(null, p);
-            if (cap == null) {
-                return false;
-            }
-            Optional<?> ref = (Optional<?>) GET_FIRST_EQUIPPED_METHOD.invoke(cap, item);
-            return ref.isPresent();
-        } catch (Exception e) {
-            return false;
-        }
+        return find(p, item).isPresent();
     }
 
     public static boolean isEquipped(Player p, TagKey<Item> tag) {
-        try {
-            Object cap = GET_METHOD.invoke(null, p);
-            if (cap == null) {
-                return false;
-            }
-            return (boolean) IS_EQUIPPED_TAG_METHOD.invoke(cap, tag);
-        } catch (Exception e) {
-            return false;
-        }
+        return first(p, s -> s.is(tag)).isPresent();
     }
 
     public static Optional<ItemStack> find(Player p, Item item) {
@@ -77,18 +54,28 @@ public final class AccessoriesSlots {
     }
 
     public static Optional<ItemStack> find(Player p, Item item, Predicate<ItemStack> filter) {
+        return first(p, s -> s.is(item) && filter.test(s));
+    }
+
+    private static Optional<ItemStack> first(Player p, Predicate<ItemStack> match) {
         try {
             Object cap = GET_METHOD.invoke(null, p);
             if (cap == null) {
                 return Optional.empty();
             }
-            Optional<?> ref = (Optional<?>) GET_FIRST_EQUIPPED_METHOD.invoke(cap, item);
-            if (ref.isEmpty()) {
-                return Optional.empty();
+            for (Object entry : (List<?>) GET_EQUIPPED_METHOD.invoke(cap, match)) {
+                ItemStack live = (ItemStack) REFERENCE_GET_STACK_METHOD.invoke(ENTRY_REFERENCE_METHOD.invoke(entry));
+                ItemStack stack = live != null && !live.isEmpty() ? live : (ItemStack) ENTRY_STACK_METHOD.invoke(entry);
+                if (match.test(stack)) {
+                    return Optional.of(stack);
+                }
             }
-            ItemStack stack = (ItemStack) SLOT_ENTRY_STACK_METHOD.invoke(ref.get());
-            return filter.test(stack) ? Optional.of(stack) : Optional.empty();
-        } catch (Exception e) {
+            return Optional.empty();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            if (!warned) {
+                warned = true;
+                SupernaturalBloodlines.LOGGER.warn("Accessories lookup failed; artifacts in Accessories slots are not seen", e);
+            }
             return Optional.empty();
         }
     }
