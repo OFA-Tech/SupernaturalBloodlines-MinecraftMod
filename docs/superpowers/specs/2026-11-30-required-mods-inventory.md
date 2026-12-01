@@ -184,7 +184,7 @@ Not declared although used: accessories, modopedia, ascension, mysticism, stextr
 |---|---|---|---|---|---|
 | Enhanced Celestials link (`EcReflect`, adapter installed only when loaded, `CelestialsPart.java:49`) | enhancedcelestials2core | `isLoaded(EC_MOD)` + reflection with a failure counter | | | OK |
 | Blood Moon bite (`BloodMoonBite`), Super Blue Moon | vampirism / werewolves | `CelestialsPart.java:73,76` | n/a | n/a | OK |
-| Lunar eclipse event and 3 modifiers (`data/supernaturalbloodlines/enhancedcelestials2core/lunar/{event,event_modifier}/*`) | enhancedcelestials2core | n/a | folder gate only (Enhanced Celestials reads it); no `part_enabled celestials` | | LOW: with the part off and EC installed the event still loads. Add `part_enabled celestials` |
+| Lunar eclipse event and 3 modifiers (`data/supernaturalbloodlines/enhancedcelestials2core/lunar/{event,event_modifier}/*`) | enhancedcelestials2core | n/a | folder gate only (Enhanced Celestials reads it); no `part_enabled celestials`, on purpose | | Kept loaded with the part off (panel round 2, item 11; the Task 3 `part_enabled` was reverted). Evidence, EC 2 Core 2.0.3.4 and Data Anchor 2.0.0.18 decompiled: `LunarForecast.load` decodes the saved forecast with `LunarEventInstance.CODEC` (`RegistryFixedCodec` on `enhancedcelestials2core:lunar/event`) and `getOrThrow()`; it runs inside `TrackedLevelSavedData`'s constructor with no catch, so vanilla `DimensionDataStorage.readSavedData` logs "Error loading saved data" and drops all of Data Anchor's level data (EC's whole forecast). A forecast keeps past events of the current year and its neighbours (`removeLunarEvents` only removes from today on), so a world that mirrored one eclipse names ours. The event is in no probability table of ours, so with the part off nothing schedules it; only the mirror (`CelestialsPart`) is part-gated. `DataConditionsTest.theEnhancedCelestialsEclipseEventIsNotPartGated` keeps it so. |
 | Tag `enhancedcelestials2defaultlunarevents/tags/item/harvest_moon_crops.json` | enhancedcelestials2defaultlunarevents | n/a | `req:false` | | OK |
 | Admin section `celestials` | | the part's config | | listed only with the part | OK |
 
@@ -293,7 +293,7 @@ LOW
 
 ## Audit leads corrected
 
-- `ModSkillService` lines: the unguarded reach is at `:52` (`Ghouls`, a Vampirism-API class) and `:56`, `:60`, and again `:38-39` in `unlock`; the audit cited `:51-56`.
+- `ModSkillService` lines: the unguarded reach was at `:52` (`Ghouls`, a Vampirism-API class) and `:56`, `:60`, and again `:38-39` in `unlock`; the audit cited `:51-56`. Guarded since (`unlock` refuses with `no_vampirism` before any Vampirism call; allow line in `gating/mod-refs-allow.txt`).
 - Skills `s-hun-4`, `s-wit-5`, `s-wol-3` need no change: they are `kinds: ["tensura"]`, and `SkillSpec.mod()` (`:77`) returns `tensura` for them, so `SkillTable.java:135` already hides them. Only `s-vam-7` (the vampirism kind) is exposed, through `SkillSpec.mod()` returning null for that kind. `s-vam-5` is a tensura skill too (the audit grouped it with the missing-`mod` ones).
 - Werewolf ladder tasks already carry `"mod": "werewolves"`; the missing-`mod` tasks are the `vampirism:*` level tasks only.
 - `AccessoriesRingRenderer.registerModels` has no caller at all, not only in an Accessories-only world.
@@ -308,34 +308,39 @@ LOW
 
 The exit code alone does not say whether the run worked. Observed: an FML dependency stop (`all`, `accessories`) exits 0, and so does a mod-loading exception thrown while firing `RegisterGameTestsEvent` (`tensura`, `enchanted,tensura`); a failed world/registry load (the Vampirism-without-Enchanted sets) exits 1, and so does a run whose GameTests fail. The script therefore writes `state=` into `result.txt`: `ran` (a `GAME TESTS COMPLETE` line), `boot-failed` (the server task started, no completion line), `build-failed` (Gradle never started the task), `timeout` (killed). `LogCheckMatrixTest` prints that state next to each count.
 
-Final run on the head of `feature/required-mods-sweep` (`pwsh ./tools/gating-matrix.ps1`, every set from a reset `run/world`, then `./gradlew test --tests '*LogCheckMatrixTest' --rerun -i`). Every set reaches `state=ran` with **0 LogCheck problems**; the known source, data and visible lists are empty and `./gradlew test` is green. Seconds are the whole Gradle run on a warm daemon.
+Final run after panel round 2 (2026-11-30, `feature/required-mods-sweep` with the round-2 fixes; `pwsh ./tools/gating-matrix.ps1 -Sets ...`, every set from a reset world in `build/gating-run`, then `./gradlew test --tests '*LogCheckMatrixTest' --rerun -i`). The script now also has the state `tests-failed`: a required GameTest failed that is not in `tools/gametest-known-failures.txt` (the two HUD wheel tests below); `LogCheckMatrixTest` fails such a set, a set with no completion line, and a set with a LogCheck problem. Seconds are the whole Gradle run on a warm daemon.
 
 | Set (`-PkeepOnly=`) | State | Seconds | GameTests (passed / failed) | Failed tests | LogCheck |
 |---|---|---|---|---|---|
-| all (no flag, Accessories + owo linked) | ran | 76 | 2832 / 2 | `onlyeveryfifthtickbuildsforaviewer`, `acooldownchangesendsexactlyoneupdate` | 0 |
-| all, `-PnoAccessories` | ran | 71 | 2832 / 2 | the same 2 | 0 |
-| none | ran | 21 | 19 / 0 | | 0 |
-| vampirism | ran | 30 | 301 / 2 | the same 2 | 0 |
-| vampirism,werewolves | ran | 32 | 334 / 2 | the same 2 | 0 |
-| tensura | ran | 28 | 109 / 1 | `everyregistereditemhasamodelandaname` | 0 |
-| enchanted | ran | 22 | 19 / 0 | | 0 |
-| vampirism,enchanted | ran | 54 | 1899 / 2 | the same 2 | 0 |
-| vampirism,tensura | ran | 35 | 431 / 2 | the same 2 | 0 |
-| enchanted,tensura | ran | 28 | 145 / 1 | `offeringconsumesmagicules` | 0 |
-| vampirism,enchanted,geckolib | ran | 53 | 1899 / 2 | the same 2 | 0 |
-| geckolib (extra) | ran | 20 | 19 / 0 | | 0 |
-| curios (extra) | ran | 22 | 19 / 0 | | 0 |
-| vampirism,curios (extra) | ran | 31 | 303 / 2 | the same 2 | 0 |
-| accessories (extra) | ran | 23 | 19 / 0 | | 0 |
+| all (no flag) | ran | 53 | 2834 / 2 | `onlyeveryfifthtickbuildsforaviewer`, `acooldownchangesendsexactlyoneupdate` (known) | 0 |
+| none | ran | 15 | 19 / 0 | | 0 |
+| vampirism | ran | 20 | 301 / 2 | the same 2 | 0 |
+| vampirism,werewolves | ran | 20 | 334 / 2 | the same 2 | 0 |
+| tensura | ran | 17 | 110 / 0 | | 0 |
+| enchanted | ran | 14 | 19 / 0 | | 0 |
+| vampirism,enchanted | ran | 42 | 1901 / 2 | the same 2 | 0 |
+| enchanted,tensura | ran | 19 | 146 / 0 | | 0 |
+
+The CI steps that are not `keepOnly` sets, run the same way (`'all|<flags>'`):
+
+| Flags | State | Seconds | GameTests (passed / failed) | Failed tests beyond the known 2 | LogCheck |
+|---|---|---|---|---|---|
+| `-PnoWerewolves -PnoCurios` | ran | 44 | 2295 / 2 | | 0 |
+| `-PnoLinkedMods` | ran | 13 | 19 / 0 | | 0 |
+| `-PpartsOff=species` | tests-failed | 27 | 589 / 3 | `opchangeisaccepted` ("the value is 8, not 50") | 0 |
+| `-PpartsOff=artifacts` | tests-failed | 50 | 2664 / 7 | `atornpageteacheseverytimeandisneverusedup`, `becomingakindteachesitsrites`, `loreteachesitsritesonce`, `knowledgeiskeptwhenthekindislost`, `aplayerlearnstheloreofthebossesalreadyrewardedonceonly` | 0 |
+| `-PpartsOff=celestials` | ran | 51 | 2834 / 2 | | 0 |
+| `-PpartsOff=bosses` | tests-failed | 49 | 2460 / 5 | `becomingakindteachesitsrites`, `thecommandteachesandforgets`, `severalriteslearnedatonceareoneline` | 0 |
+| `-PpartsOff=evolutionRites` | ran | 50 | 2701 / 2 | | 0 |
+| `-PpartsOff=species,artifacts` | ran | 24 | 436 / 2 | | 0 |
 
 Every set is repeatable with `pwsh -NoProfile -Command "& ./tools/gating-matrix.ps1 -Sets '<set>'"` (an entry may carry Gradle flags after a bar, e.g. `'all|-PnoAccessories'`; with `-File`, a comma list is one set, so name several sets in one `-Command` call). The script resets `build/gating/summary.csv` at the start of a run.
 
-Failures that remain (none is caused by gating work):
+Failures that remain:
 
-- `onlyEveryFifthTickBuildsForAViewer`, `aCooldownChangeSendsExactlyOneUpdate` (HUD wheel; every set with the HUD part and Vampirism, with or without Accessories). They fail on `main` 09ffdc4d as well. `WheelSync.push` (`parts/hud/wheel/WheelSync.java:93-98`) returns early when the catalogue revision has not changed, so the build the tests expect every fifth tick does not happen; the tests look out of date against that optimisation. Out of scope for the sweep.
-- `everyRegisteredItemHasAModelAndAName` (`tensura` only): pre-existing, not looked into further.
-- `offeringConsumesMagicules` (`enchanted,tensura` only): `expected 1000 magicules left, have 2525.0`; passes with every mod, so it depends on something another mod provides or on ordering. Pre-existing.
-
+- `onlyEveryFifthTickBuildsForAViewer`, `aCooldownChangeSendsExactlyOneUpdate` (HUD wheel; every set with the HUD part and Vampirism). They fail on `main` 09ffdc4d as well. `WheelSync.push` (`parts/hud/wheel/WheelSync.java:93-98`) returns early when the catalogue revision has not changed, so the build the tests expect every fifth tick does not happen; the tests look out of date against that optimisation. Listed in `tools/gametest-known-failures.txt`.
+- The `-PpartsOff=` failures above (first seen in this run; the matrix never ran those flags before, and CI's exit code was 1 for every set because of the 2 known failures, so CI did not tell them apart). The rite-knowledge tests expect rites of the part that is off (the Cure, Esther's and Finn's rites) to be taught; `opchangeisaccepted` picks an Admin key the species part provides. Not looked into further in round 2: open for the next round.
+- `everyRegisteredItemHasAModelAndAName` (`tensura`) and `offeringConsumesMagicules` (`enchanted,tensura`), which failed in the 6h run, pass now (fixed in 4bc22ab7).
 History (Task 5 to 6h, all fixed in Task 6): the default run did not boot because Accessories lacked owo (6a); Vampirism-only sets failed to load the world because the artifacts part half-initialised and left `mountain_ash` / `wolf_lichen` features unbound (6b); the Tensura-only sets crashed while registering GameTests that link Vampirism (6c); `creativeTabsListOnlyLoadedItems` was not part-aware (6c). The 6h runs also showed that a test-side `AdminGameTests` key must be chosen once: a config that reloads after a save is briefly not offered, which moved the key to another row.
 
 Not rechecked in 6h: the `Part X: enabled/disabled` status lines per set (checked in Task 5, the part requirements have not changed since). A real `LivingDeathEvent` is not fired by any test: the dormant-curse death rule is tested through `DormantCurse.endAtDeath`, which the listener calls.

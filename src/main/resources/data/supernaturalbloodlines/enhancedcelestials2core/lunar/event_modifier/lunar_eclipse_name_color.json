@@ -1,7 +1,4 @@
 {
-  "neoforge:conditions": [
-    { "type": "supernaturalbloodlines:part_enabled", "part": "celestials" }
-  ],
   "type": "enhancedcelestials2core:name_color",
   "settings": {
     "color": "b4501e"

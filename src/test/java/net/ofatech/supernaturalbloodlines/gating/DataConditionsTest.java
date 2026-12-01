@@ -432,6 +432,22 @@ class DataConditionsTest {
         return offenders.entrySet().stream().filter(e -> !known.contains(e.getKey())).map(e -> e.getKey() + "   (" + e.getValue() + ")").collect(Collectors.joining("\n"));
     }
 
+    /**
+     * Our lunar eclipse event loads whenever Enhanced Celestials does, whatever the celestials part: EC saves its forecast with the event's id and decodes it
+     * with getOrThrow, and vanilla then drops all of Data Anchor's level data (EC's whole forecast) for a missing id. Only our mechanic (the mirror) is part-gated.
+     */
+    @Test
+    void theEnhancedCelestialsEclipseEventIsNotPartGated() throws IOException {
+        Path dir = SourceTree.root().resolve("src/main/resources/data/supernaturalbloodlines/enhancedcelestials2core/lunar");
+        try (Stream<Path> files = Files.walk(dir)) {
+            List<Path> json = files.filter(p -> p.toString().endsWith(".json")).toList();
+            assertEquals(4, json.size(), "the eclipse event and its 3 modifiers");
+            for (Path p : json) {
+                assertTrue(!JsonParser.parseString(Files.readString(p)).getAsJsonObject().has("neoforge:conditions"), p + " must load without the celestials part");
+            }
+        }
+    }
+
     @Test
     void foreignIdsHaveAMatchingCondition() {
         String fresh = fresh(foreignIdOffenders(true), "foreignId");
