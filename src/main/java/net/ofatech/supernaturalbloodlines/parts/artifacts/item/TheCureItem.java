@@ -21,6 +21,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineEvent;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Outcome;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionRiteHooks;
+import net.ofatech.supernaturalbloodlines.shared.rite.RiteTell;
 
 /**
  * One drink removes every vampire, werewolf and species layer ({@code DRANK_THE_CURE}). The faction side of the
@@ -53,7 +54,7 @@ public class TheCureItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (!usable()) {
-            net.ofatech.supernaturalbloodlines.shared.rite.RiteTell.refuse(player, NEEDS_ENCHANTED); // the action bar and chat, from the server
+            RiteTell.refuse(player, NEEDS_ENCHANTED); // the action bar and chat, from the server
             return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         return super.use(level, player, hand);

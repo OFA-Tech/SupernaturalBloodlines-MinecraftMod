@@ -29,6 +29,7 @@ import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.Supernatural;
 import net.ofatech.supernaturalbloodlines.core.boss.DaggerRules;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.item.AshDaggerItem;
+import net.ofatech.supernaturalbloodlines.shared.rite.RiteTell;
 
 /**
  * R33: a hit with the White Oak Ash Dagger leaves it in an Original, and with the Cursed one (R205) also in an Original hybrid
@@ -142,7 +143,7 @@ public final class AshDagger {
                 : feeder.getOffhandItem().is(ArtifactItems.THE_CURE.get()) ? InteractionHand.OFF_HAND : null;
         // without Enchanted the Cure does nothing (cure is false), so it is not used up, and the feeder is told why (as when drinking it)
         if (cureHand != null && !TheCureItem.usable()) {
-            net.ofatech.supernaturalbloodlines.shared.rite.RiteTell.refuse(feeder, TheCureItem.NEEDS_ENCHANTED);
+            RiteTell.refuse(feeder, TheCureItem.NEEDS_ENCHANTED);
         } else if (cureHand != null && TheCureItem.cure(victim)) {
             feeder.setItemInHand(cureHand, ItemUtils.createFilledResult(feeder.getItemInHand(cureHand), feeder, new ItemStack(Items.GLASS_BOTTLE)));
         }

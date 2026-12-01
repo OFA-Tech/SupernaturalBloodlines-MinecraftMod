@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
@@ -88,7 +89,7 @@ public final class AdminNet {
     }
 
     /** A player left: their place in the rate limiter goes with them. */
-    public static void forget(java.util.UUID player) {
+    public static void forget(UUID player) {
         LIMITER.forget(player);
     }
 

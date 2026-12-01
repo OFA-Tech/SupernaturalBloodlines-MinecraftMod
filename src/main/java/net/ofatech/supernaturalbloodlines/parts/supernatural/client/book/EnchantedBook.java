@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.Level;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.client.Toasts;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.RiteLayout;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.RitePlate;
 
@@ -49,7 +50,7 @@ public final class EnchantedBook {
         var content = BookContentRegistry.get().getContent(BOOK, Minecraft.getInstance().options.languageCode);
         // getContent(id, lang) is the language's own content, or en_us when the language has none: the entry must be in the one the book will open
         if (content == null || !content.hasEntry(entry)) {
-            net.ofatech.supernaturalbloodlines.client.Toasts.tell(Component.translatable(ENTRY_MISSING));
+            Toasts.tell(Component.translatable(ENTRY_MISSING));
             return false;
         }
         BookOpenHandler.tryOpenEntry(BOOK, entry);
