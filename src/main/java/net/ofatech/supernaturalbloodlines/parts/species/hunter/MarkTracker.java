@@ -251,7 +251,8 @@ public final class MarkTracker {
     public static void sync(ServerPlayer p) {
         BloodlineState s = BloodlineAccess.get(p);
         int kills = s.species() == Species.HUNTER_OF_THE_FIVE ? Math.min(s.markKills(), CAP) : 0;
-        apply(p, Attributes.ATTACK_DAMAGE, kills * perKill(p, "mark_attack", ATTACK_PER_KILL), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        // plan 07: multiply base (base plus every ADD_VALUE, a weapon too), added to other base multipliers instead of multiplied with them
+        apply(p, Attributes.ATTACK_DAMAGE, kills * perKill(p, "mark_attack", ATTACK_PER_KILL), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         apply(p, Attributes.MOVEMENT_SPEED, kills * perKill(p, "mark_other", SPEED_PER_KILL), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
@@ -265,7 +266,7 @@ public final class MarkTracker {
             if (current != null) {
                 a.removeModifier(MODIFIER_ID);
             }
-        } else if (current == null || current.amount() != amount) {
+        } else if (current == null || current.amount() != amount || current.operation() != operation) {
             a.removeModifier(MODIFIER_ID);
             a.addPermanentModifier(new AttributeModifier(MODIFIER_ID, amount, operation));
         }
