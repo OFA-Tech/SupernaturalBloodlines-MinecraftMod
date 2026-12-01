@@ -39,7 +39,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.augustine.AugustineRules
 @PrefixGameTestTemplate(false)
 public final class AugustineGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;
-    private static final ResourceLocation GARLIC = ResourceLocation.fromNamespaceAndPath("vampirism", "garlic");
+    private static final ResourceLocation GARLIC = net.ofatech.supernaturalbloodlines.shared.vampirism.VampirismIds.GARLIC_EFFECT;
 
     private AugustineGameTests() {
     }

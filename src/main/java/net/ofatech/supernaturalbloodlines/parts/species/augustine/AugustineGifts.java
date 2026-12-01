@@ -18,7 +18,7 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
 public final class AugustineGifts {
     public static final String GARLIC_WARD = "S-AUG-1";
     public static final String BLESSED_SKIN = "S-AUG-2";
-    private static final ResourceLocation GARLIC = ResourceLocation.fromNamespaceAndPath("vampirism", "garlic");
+    private static final ResourceLocation GARLIC = net.ofatech.supernaturalbloodlines.shared.vampirism.VampirismIds.GARLIC_EFFECT;
     private static final ResourceLocation HOLY_WATER = ResourceLocation.fromNamespaceAndPath("vampirism", "holy_water");
 
     private AugustineGifts() {

@@ -19,7 +19,7 @@ import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.EnchantedGarl
 @PrefixGameTestTemplate(false)
 public final class EnchantedGarlicGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;
-    private static final ResourceLocation GARLIC_EFFECT = ResourceLocation.fromNamespaceAndPath("vampirism", "garlic");
+    private static final ResourceLocation GARLIC_EFFECT = net.ofatech.supernaturalbloodlines.shared.vampirism.VampirismIds.GARLIC_EFFECT;
 
     private EnchantedGarlicGameTests() {
     }

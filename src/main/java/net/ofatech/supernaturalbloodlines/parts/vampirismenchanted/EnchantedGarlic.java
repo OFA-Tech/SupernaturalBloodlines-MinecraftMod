@@ -22,7 +22,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 public final class EnchantedGarlic {
     static final ResourceLocation GARLIC = ResourceLocation.fromNamespaceAndPath("enchanted", "garlic");
     static final int PERIOD = 20;
-    private static final ResourceLocation GARLIC_EFFECT = ResourceLocation.fromNamespaceAndPath("vampirism", "garlic");
+    private static final ResourceLocation GARLIC_EFFECT = net.ofatech.supernaturalbloodlines.shared.vampirism.VampirismIds.GARLIC_EFFECT;
     private static final ResourceLocation DISGUISE = ResourceLocation.fromNamespaceAndPath("vampirism", "disguise_vampire");
     private static final int HIT_TICKS = 20 * 20;
 
