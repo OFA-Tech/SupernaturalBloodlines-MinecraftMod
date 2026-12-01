@@ -26,6 +26,9 @@ public final class LinkedMods {
         m.put("stextras", "2.1");
         m.put("tensurahorizons", "0.31");
         m.put("tensura_kumodesu", "2.0.3");
+        // plan 19b: the Raphael merge and Great Sage's HUD entries were read at Great Sage 0.0.7.1 and FoxAblaze 1.0.6.8 (javap; reflection only)
+        m.put("greatsage", "0.0.7");
+        m.put("foxablazeultimate", "1.0.6");
         m.put("manascore_race", "4.0");
         m.put("vampirism", "1.10.13");
         m.put("werewolves", "2.0.3");

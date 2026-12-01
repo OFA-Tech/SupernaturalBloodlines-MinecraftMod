@@ -31,6 +31,14 @@ class LinkedModsTest {
     }
 
     @Test
+    void theRowsOfPlan19bAreTested() {
+        assertFalse(LinkedMods.untested("0.0.7.1", LinkedMods.TESTED.get("greatsage")));
+        assertTrue(LinkedMods.untested("0.0.8", LinkedMods.TESTED.get("greatsage")));
+        assertFalse(LinkedMods.untested("1.0.6.8", LinkedMods.TESTED.get("foxablazeultimate")));
+        assertTrue(LinkedMods.untested("1.0.7", LinkedMods.TESTED.get("foxablazeultimate")));
+    }
+
+    @Test
     void aLaterOrDifferentSeriesIsUntested() {
         assertTrue(LinkedMods.untested("2.0.2", "2.0.1"));
         assertTrue(LinkedMods.untested("2.0.10", "2.0.1"), "2.0.10 is not 2.0.1.x");
