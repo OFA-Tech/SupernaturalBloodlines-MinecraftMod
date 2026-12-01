@@ -9,9 +9,12 @@ import java.util.TreeSet;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.EnabledParts;
+import net.ofatech.supernaturalbloodlines.core.Part;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminCommands;
 
 /**
@@ -55,34 +58,23 @@ public final class CommandCoverageGameTests {
         noRow.removeAll(rows);
         helper.assertTrue(noRow.isEmpty(), "command forms with no row in AdminCommands.ALL (give each a hub button, an admin action or a reason): " + noRow);
 
-        // a row whose root is registered must have its form; a root that is off (no species part, no Werewolves) has none
+        // a row's declared part and mods (what the Admin page greys its button by) match the dispatcher: with them on every shape is
+        // registered, without them none is
+        Set<String> parts = new TreeSet<>(EnabledParts.snapshot().stream().map(Part::configKey).toList());
         List<String> noForm = new ArrayList<>();
+        List<String> undeclared = new ArrayList<>();
         for (AdminCommands.Row r : AdminCommands.ALL) {
-            if (root.getChild(r.root()) == null || (r.form().contains(" debug eclipse") && !has(root, r.root(), "debug", "eclipse"))
-                    || (r.form().contains(" debug npcpack") && !has(root, r.root(), "debug", "npcpack"))
-                    || (r.form().contains(" debug npcs ") && !has(root, r.root(), "debug", "npcs"))
-                    || (r.form().contains(" boss ") && !has(root, r.root(), "boss"))
-                    || (r.form().startsWith("bloodline mastery") && !has(root, "bloodline", "mastery"))) { // the evolution rites part (plan 19) registers it
-                continue;
-            }
+            boolean on = (r.part() == null || parts.contains(r.part())) && r.mods().stream().allMatch(ModList.get()::isLoaded);
             for (String shape : r.shapes()) {
-                if (!real.contains(shape)) {
+                if (on && !real.contains(shape)) {
                     noForm.add(r.id() + " '" + shape + "'");
+                } else if (!on && real.contains(shape)) {
+                    undeclared.add(r.id() + " '" + shape + "' (needs part " + r.part() + ", mods " + r.mods() + ")");
                 }
             }
         }
-        helper.assertTrue(noForm.isEmpty(), "rows in AdminCommands.ALL that no command has (renamed or removed?): " + noForm);
+        helper.assertTrue(noForm.isEmpty(), "rows in AdminCommands.ALL that no command has (renamed or removed, or a wrong part/mods?): " + noForm);
+        helper.assertTrue(undeclared.isEmpty(), "rows registered without the part or mods their AdminCommands row declares: " + undeclared);
         helper.succeed();
-    }
-
-    private static boolean has(CommandNode<CommandSourceStack> root, String... path) {
-        CommandNode<CommandSourceStack> at = root;
-        for (String word : path) {
-            at = at.getChild(word);
-            if (at == null) {
-                return false;
-            }
-        }
-        return true;
     }
 }

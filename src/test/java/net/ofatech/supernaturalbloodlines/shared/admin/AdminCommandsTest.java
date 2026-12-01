@@ -3,12 +3,17 @@ package net.ofatech.supernaturalbloodlines.shared.admin;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+import net.ofatech.supernaturalbloodlines.SourceTree;
+import net.ofatech.supernaturalbloodlines.core.Part;
 import org.junit.jupiter.api.Test;
 
 class AdminCommandsTest {
@@ -59,6 +64,25 @@ class AdminCommandsTest {
         assertEquals(5, AdminCommands.ALL.stream().filter(r -> r.root().equals("ward")).count());
         assertEquals(17, AdminCommands.ALL.stream().filter(r -> r.root().equals("group")).count());
         assertEquals(79, AdminCommands.ALL.size());
+    }
+
+    @Test
+    void aRowsPartAndModsAreRealAndTheAdminPageCanNameThem() {
+        Set<String> keys = Arrays.stream(Part.values()).map(Part::configKey).collect(Collectors.toSet());
+        String lang = SourceTree.read("src/main/resources/assets/supernaturalbloodlines/lang/en_us.json");
+        for (AdminCommands.Row r : AdminCommands.ALL) {
+            if (r.part() != null) {
+                assertTrue(keys.contains(r.part()), r.id() + ": no part " + r.part());
+                // AdminPage.partOff names the part by its Admin section's key
+                assertTrue(lang.contains("\"supernaturalbloodlines.hub.admin.section." + r.part() + "\""), r.id() + ": no section name for " + r.part());
+            }
+            for (String mod : r.mods()) {
+                assertTrue(lang.contains("\"supernaturalbloodlines.hub.admin.why.needs_" + mod + "\""), r.id() + ": no why.needs_" + mod);
+            }
+        }
+        assertEquals("species", row("D9").part());
+        assertEquals(List.of("werewolves"), row("D9").mods());
+        assertNull(row("D1").part());
     }
 
     @Test

@@ -17,6 +17,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.hud.RateLimiter;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminAccess;
+import net.ofatech.supernaturalbloodlines.shared.admin.AdminCommands;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminRows;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminSettings;
@@ -40,8 +41,9 @@ public final class AdminNet {
 
     public static AdminSnapshotPayload snapshot(Optional<AdminSnapshotPayload.Outcome> outcome) {
         List<String> parts = EnabledParts.snapshot().stream().map(Part::configKey).sorted().toList();
-        // the mods a part or a debug command can need (the pack and eclipse commands need Werewolves); only the loaded ones are sent
-        Set<String> mods = new TreeSet<>(List.of("werewolves"));
+        // the mods a part or a command row can need; only the loaded ones are sent
+        Set<String> mods = new TreeSet<>();
+        AdminCommands.ALL.forEach(r -> mods.addAll(r.mods()));
         for (Part p : Part.values()) {
             mods.addAll(p.requiredMods());
         }

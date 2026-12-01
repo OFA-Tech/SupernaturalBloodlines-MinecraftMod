@@ -26,6 +26,7 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScree
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminRequestPayload;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminSetPayload;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminSnapshotPayload;
+import net.ofatech.supernaturalbloodlines.shared.admin.AdminCommands;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEdit;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminRows;
@@ -415,29 +416,27 @@ public final class AdminPage implements HubPageView {
         List<Species> species = List.of(Species.values());
         List<BloodlineEvent> events = List.of(BloodlineEvent.values());
         List<SupernaturalRace> races = List.of(SupernaturalRace.values());
-        // /bloodline (B2, B7, B8 to B10) comes with the species part, /ward (W5) with the artifacts part, the pack and eclipse commands (D9 to D13) with
-        // the species part and Werewolves: with the server lacking them the button stays, off, and says why
-        String wolf = "werewolves";
+        // a command whose part or mods (its AdminCommands row says which) the server lacks keeps its button, off, saying why
         List<Act> acts = new ArrayList<>();
         acts.add(new Act("get", "D1", List.of()));
         acts.add(new Act("show", "D4", List.of()));
         acts.add(new Act("backfill", "D5", List.of()));
         acts.add(new Act("reset", "D6", List.of()));
-        acts.add(new Act("tree", "B2", List.of(), "species", null));
+        acts.add(new Act("tree", "B2", List.of()));
         acts.add(new Act("set", "D2", List.of(cycle(species, speciesAt).name())));
         acts.add(new Act("event", "D3", List.of(cycle(events, eventAt).name())));
         acts.add(new Act("sp", "D7", List.of(String.valueOf(number))));
         acts.add(new Act("rung", "D8", List.of(cycle(races, raceAt).id(), String.valueOf(Math.max(0, Math.min(20, number))))));
-        acts.add(new Act("gene_on", "B7", List.of("true"), "species", null));
-        acts.add(new Act("gene_off", "B7", List.of("false"), "species", null));
+        acts.add(new Act("gene_on", "B7", List.of("true")));
+        acts.add(new Act("gene_off", "B7", List.of("false")));
         // what the player knows of the rites (plan rites-unlock): the rite is the parameter picked below
         List<String> riteChoices = net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockTable.choices();
         String riteNow = cycle(riteChoices, riteAt);
-        acts.add(new Act("rites_list", "B8", List.of(), "species", null));
-        acts.add(new Act("rite_learn", "B9", List.of(riteNow), "species", null));
-        acts.add(new Act("rite_forget", "B10", List.of(riteNow), "species", null));
-        acts.add(new Act("npc_release", "D13", List.of(), "species", wolf));
-        acts.add(new Act("ward_dropall", "W5", List.of(), "artifacts", null));
+        acts.add(new Act("rites_list", "B8", List.of()));
+        acts.add(new Act("rite_learn", "B9", List.of(riteNow)));
+        acts.add(new Act("rite_forget", "B10", List.of(riteNow)));
+        acts.add(new Act("npc_release", "D13", List.of()));
+        acts.add(new Act("ward_dropall", "W5", List.of()));
         y = PageKit.wrapped(f, Component.translatable(KEY + "params").withStyle(ChatFormatting.BOLD), r.x(), y, r.w(), t.accent());
         List<Component> pl = List.of(Component.literal(cycle(species, speciesAt).name()), Component.literal(cycle(events, eventAt).name()),
                 Component.literal(cycle(races, raceAt).id()), Component.literal(String.valueOf(number)), Component.literal(riteNow));
@@ -468,8 +467,8 @@ public final class AdminPage implements HubPageView {
         }
         y = whyLines(f, r, af.bottom() + 1, acts) + 3;
         // the world commands take no player: the eclipse and the NPC packs
-        List<Act> world = List.of(new Act("eclipse_start", "D9", List.of(), "species", wolf), new Act("eclipse_stop", "D10", List.of(), "species", wolf),
-                new Act("npc_pack", "D11", List.of(), "species", wolf), new Act("npc_list", "D12", List.of(), "species", wolf));
+        List<Act> world = List.of(new Act("eclipse_start", "D9", List.of()), new Act("eclipse_stop", "D10", List.of()),
+                new Act("npc_pack", "D11", List.of()), new Act("npc_list", "D12", List.of()));
         List<Component> worldLabels = world.stream().map(a -> (Component) Component.translatable(KEY + "act." + a.id())).toList();
         Flow.Result ef = Flow.wrap(new Rect(r.x(), y, r.w(), 0), worldLabels.stream().map(c -> PageWidgets.widthOf(f.font(), c)).toList(), PageWidgets.H, 3);
         for (int i = 0; i < world.size(); i++) {
@@ -485,22 +484,24 @@ public final class AdminPage implements HubPageView {
         return PageKit.wrapped(f, partOff("bosses"), r.x(), y, r.w(), t.muted());
     }
 
-    /** A debug button: its command row, its arguments after the player, and the part and mod (null: none) the server needs for the command to exist. */
-    private record Act(String id, String rowId, List<String> extra, @Nullable String part, @Nullable String mod) {
-        Act(String id, String rowId, List<String> extra) {
-            this(id, rowId, extra, null, null);
+    /** A debug button: its command row and its arguments after the player. */
+    private record Act(String id, String rowId, List<String> extra) {
+        AdminCommands.Row row() {
+            return AdminCommands.byId(rowId).orElseThrow();
         }
     }
 
-    /** Why a debug button is off: its part is off or its mod is missing on the server (the snapshot says which); null when its command exists there. */
+    /** Why a debug button is off: the part or a mod its row needs is off or missing on the server (the snapshot says which); null when its command exists there. */
     @Nullable
     private Component offWhy(Act a) {
-        if (a.part() != null && !partOn(a.part())) {
-            return partOff(a.part());
+        AdminCommands.Row row = a.row();
+        if (row.part() != null && !partOn(row.part())) {
+            return partOff(row.part());
         }
-        return a.mod() != null && !modOn(a.mod()) ? Component.translatable(KEY + "why.needs_" + a.mod()) : null;
+        return row.mods().stream().filter(m -> !modOn(m)).findFirst().map(m -> (Component) Component.translatable(KEY + "why.needs_" + m)).orElse(null);
     }
 
+    /** A part's name is its Admin section's: AdminCommandsTest checks every row's part has that key. */
     private static Component partOff(String part) {
         return Component.translatable(KEY + "why.part_off", Component.translatable(KEY + "section." + part));
     }
