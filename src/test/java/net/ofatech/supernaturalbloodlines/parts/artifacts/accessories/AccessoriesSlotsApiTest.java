@@ -63,6 +63,15 @@ class AccessoriesSlotsApiTest {
         assertTrue(api.usable(), "missing: " + api.missing());
         assertSame(RING, AccessoriesSlots.first(api, null, s -> s.is(Items.GOLD_INGOT)).orElseThrow());
         assertTrue(AccessoriesSlots.first(api, null, s -> s.is(Items.STICK)).isEmpty());
+        // no live slot handle here: the entry's own stack is read, so the warning says charges may not be kept
+        assertFalse(api.live());
+        assertTrue(api.warning().contains("charges may not be kept"), api.warning());
+    }
+
+    @Test
+    void theWarningSaysNothingIsSeenWhenTheLookupIsGone() {
+        AccessoriesSlots.Api api = AccessoriesSlots.resolve("com.example.NoCapability", "com.example.NoEntry", "com.example.NoReference");
+        assertTrue(api.warning().endsWith("artifacts in Accessories slots are not seen"), api.warning());
     }
 
     @Test

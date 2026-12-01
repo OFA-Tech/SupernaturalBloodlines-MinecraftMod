@@ -33,7 +33,25 @@ public final class AccessoriesSlots {
     record Api(@Nullable Method get, @Nullable Method lookup, boolean listing, @Nullable Method entryReference, @Nullable Method entryStack,
                @Nullable Method referenceGetStack, List<String> missing) {
         boolean usable() {
-            return get != null && lookup != null && (entryStack != null || entryReference != null && referenceGetStack != null);
+            return get != null && lookup != null && (entryStack != null || live());
+        }
+
+        /** Whether the stack is read live from the slot; without it the entry's own stack is used, which may be a copy. */
+        boolean live() {
+            return entryReference != null && referenceGetStack != null;
+        }
+
+        /** The one startup warning, or null when nothing is missing. */
+        @Nullable
+        String warning() {
+            if (missing.isEmpty()) {
+                return null;
+            }
+            String head = "Accessories API differs from the build this mod was made for (missing: " + String.join(", ", missing) + "); ";
+            if (!usable()) {
+                return head + "artifacts in Accessories slots are not seen";
+            }
+            return head + (live() ? "using a fallback" : "using a fallback: a ring's charges may not be kept on this build (the stack read may be a copy)");
         }
     }
 
@@ -41,9 +59,9 @@ public final class AccessoriesSlots {
     private static boolean warned;
 
     static {
-        if (!API.missing().isEmpty()) {
-            warnOnce("Accessories API differs from the build this mod was made for (missing: " + String.join(", ", API.missing())
-                    + (API.usable() ? "); using a fallback" : "); artifacts in Accessories slots are not seen"), null);
+        String warning = API.warning();
+        if (warning != null) {
+            warnOnce(warning, null);
         }
     }
 
@@ -136,7 +154,7 @@ public final class AccessoriesSlots {
 
     @Nullable
     private static ItemStack stackOf(Api api, Object entry) throws ReflectiveOperationException {
-        if (api.entryReference() != null && api.referenceGetStack() != null) {
+        if (api.live()) {
             ItemStack live = (ItemStack) api.referenceGetStack().invoke(api.entryReference().invoke(entry));
             if (live != null && !live.isEmpty()) {
                 return live;
