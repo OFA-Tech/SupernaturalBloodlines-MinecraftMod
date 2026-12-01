@@ -150,10 +150,10 @@ public final class NpcHunt {
         Container chest = inReach ? findContainer(level, owner, post) : null; // no store and no sort when the check could not be made
         int killed = 0;
         if (hunt) {
-            // never inside a claim the owner is not part of (no claims mod: no check)
-            List<LivingEntity> prey = level.getEntitiesOfClass(LivingEntity.class, new AABB(post).inflate(RANGE),
-                            e -> isPrey(e) && ClaimGuard.allows(level, e.blockPosition(), bond.owner())).stream()
-                    .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(post.getX() + 0.5, post.getY(), post.getZ() + 0.5))).limit(MAX_PREY).toList();
+            // never inside a claim the owner is not part of (no claims mod: no check); asked of the nearest only, until MAX_PREY pass
+            List<LivingEntity> prey = level.getEntitiesOfClass(LivingEntity.class, new AABB(post).inflate(RANGE), NpcHunt::isPrey).stream()
+                    .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(post.getX() + 0.5, post.getY(), post.getZ() + 0.5)))
+                    .filter(e -> ClaimGuard.allows(level, e.blockPosition(), bond.owner())).limit(MAX_PREY).toList();
             CARRY.set(new Carry(m, chest));
             try {
                 for (LivingEntity p : prey) {

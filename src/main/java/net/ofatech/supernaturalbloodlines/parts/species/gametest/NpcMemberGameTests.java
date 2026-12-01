@@ -644,10 +644,13 @@ public final class NpcMemberGameTests {
         try {
             NpcBond hunting = bond(b).withOrder(NpcBond.Order.GUARD, helper.absolutePos(new BlockPos(4, 1, 4)).asLong()).withHunt(true);
             b.setData(SpeciesRegistries.NPC_BOND, hunting);
-            net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard.install((level, pos, who) -> !who.equals(owner.getUUID()));
-            helper.assertTrue(NpcHunt.go(b, hunting, true, false) == 0 && cows.stream().allMatch(Entity::isAlive), "it hunted inside a claim its owner is not part of");
-            net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard.install((level, pos, who) -> who.equals(owner.getUUID()));
-            helper.assertTrue(NpcHunt.go(b, hunting, true, false) == 2, "it did not hunt where its owner may");
+            // a claim the owner is not part of covers the block of the first cow only; the other cow stands outside it
+            BlockPos claimed = cows.get(0).blockPosition();
+            helper.assertTrue(!claimed.equals(cows.get(1).blockPosition()), "setup: both cows on one block");
+            net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard.install((level, pos, who) -> !(pos.equals(claimed) && who.equals(owner.getUUID())));
+            helper.assertTrue(NpcHunt.go(b, hunting, true, false) == 1, "not exactly the cow outside the claim was hunted");
+            helper.assertTrue(cows.get(0).isAlive(), "it hunted inside a claim its owner is not part of");
+            helper.assertTrue(!cows.get(1).isAlive(), "the cow outside the claim was not hunted");
         } finally {
             net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard.install(null);
             cows.forEach(Entity::discard);
