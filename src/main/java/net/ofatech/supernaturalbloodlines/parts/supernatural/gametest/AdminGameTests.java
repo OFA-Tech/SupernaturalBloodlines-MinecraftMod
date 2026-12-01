@@ -14,6 +14,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.Part;
@@ -195,6 +196,9 @@ public final class AdminGameTests {
             helper.assertTrue(row.clientCopy() == e.clientCopy() && row.restart() == (e.restart() == SettingEntry.Restart.SERVER_RESTART), "flags of " + row.id());
         }
         helper.assertTrue(seen.contains(key()) && seen.stream().filter(id -> id.contains(":parts.")).count() == Part.values().length, "the core rows are missing: " + seen);
+        // a row mod missing here would show a false "needs X" on the page
+        List<String> mods = AdminCommands.ALL.stream().flatMap(r -> r.mods().stream()).filter(ModList.get()::isLoaded).distinct().sorted().toList();
+        helper.assertTrue(s.mods().equals(mods), "the snapshot mods " + s.mods() + " are not the loaded command-row mods " + mods);
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         AdminSnapshotPayload.STREAM_CODEC.encode(buf, s);
         helper.assertTrue(AdminSnapshotPayload.STREAM_CODEC.decode(buf).equals(s), "the snapshot does not survive the wire");
