@@ -277,24 +277,36 @@ public final class GatingScan {
 
     /**
      * What counts as a guard for a mod, in one table for every scan: the plain {@code isLoaded} call and the codebase's own gate helpers, as regular
-     * expressions over whitespace-free text. A Werewolves check also guards Vampirism (Werewolves cannot load without it).
+     * expressions over whitespace-free text. A check for a mod also guards the mods it requires ({@link #REQUIRES}).
      */
     private static final Map<String, List<String>> GATES = Map.of(
-            "vampirism", List.of("isLoaded\\(\"vampirism\"\\)", "isLoaded\\(\"werewolves\"\\)", "\\bVampirismGate\\.loaded\\(\\)"),
+            "vampirism", List.of("isLoaded\\(\"vampirism\"\\)", "\\bVampirismGate\\.loaded\\(\\)"),
             "tensura", List.of("isLoaded\\(\"tensura\"\\)", "\\bTensuraGate\\.loaded\\(\\)"),
             "werewolves", List.of("isLoaded\\(\"werewolves\"\\)", "(?<=[\\w)])\\.werewolves\\(\\)"),
             "enchanted", List.of("isLoaded\\(\"enchanted\"\\)", "(?<=[\\w)])\\.enchanted\\(\\)", "\\bRiteLinks\\.hasBook\\(\\)", "\\bRiteLinks\\.available\\(\\)",
                     "\\bTheCureItem\\.usable\\(\\)"),
             "modopedia", List.of("isLoaded\\(\"modopedia\"\\)", "\\bRiteLinks\\.hasBook\\(\\)", "\\bRiteLinks\\.available\\(\\)"));
 
-    /** The gates of a mod (the table above is the only place that says what a gate is). */
+    /**
+     * Mods that cannot load without others (their neoforge.mods.toml), the one place every scan reads it: a check or line for a key also counts for
+     * its values. build.gradle's linkedModRequires is the run-classpath copy; it also has GeckoLib under Tensura and Enchanted, which no scan gates.
+     */
+    public static final Map<String, List<String>> REQUIRES = Map.of("werewolves", List.of("vampirism"));
+
+    /** The gates of a mod (the table above is the only place that says what a gate is), plus the plain check of each mod that requires it. */
     public static List<String> gatePatterns(String mod) {
-        return GATES.getOrDefault(mod, List.of("isLoaded\\(\"" + mod + "\"\\)"));
+        List<String> out = new ArrayList<>(GATES.getOrDefault(mod, List.of("isLoaded\\(\"" + mod + "\"\\)")));
+        REQUIRES.forEach((m, needs) -> {
+            if (needs.contains(mod)) {
+                out.add("isLoaded\\(\"" + m + "\"\\)");
+            }
+        });
+        return out;
     }
 
-    /** Whether a reference that needs {@code mod} is covered by a line or check for {@code have}: the same mod, or Werewolves for Vampirism. */
+    /** Whether a reference that needs {@code mod} is covered by a line or check for {@code have}: the same mod, or one that requires it. */
     public static boolean covers(String have, String mod) {
-        return have.equals(mod) || mod.equals("vampirism") && have.equals("werewolves");
+        return have.equals(mod) || REQUIRES.getOrDefault(have, List.of()).contains(mod);
     }
 
     /** Whether {@code s} (whitespace removed) is negated just before {@code at}: {@code !gate}, {@code !ModList.get().isLoaded(..)}, {@code !(gate}. */

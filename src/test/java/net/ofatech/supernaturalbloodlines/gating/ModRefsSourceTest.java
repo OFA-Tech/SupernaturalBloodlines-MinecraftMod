@@ -127,7 +127,7 @@ class ModRefsSourceTest {
         return guardProblem(file, caller, member, mod, allowList(), new HashSet<>());
     }
 
-    /** Whether {@code caller} is itself an allowed file for {@code mod} (a Werewolves line counts for Vampirism), its own line holding; cycles do not count. */
+    /** Whether {@code caller} is itself an allowed file for {@code mod} (a line for a mod that requires it counts, GatingScan.REQUIRES), its own line holding; cycles do not count. */
     private static boolean allowedCaller(String caller, String mod, List<Allow> allow, Set<String> seen) {
         for (Allow a : allow) {
             // a self-guard line (caller == file) guards one member of a file that loads without the mod: it starts no chain
@@ -297,7 +297,7 @@ class ModRefsSourceTest {
     @Test
     void guardsReadsIsLoaded() {
         assertTrue(GatingScan.guards("{ if (ModList.get().isLoaded( \"tensura\" )) x(); }", "tensura"));
-        assertTrue(GatingScan.guards("{ return ModList.get().isLoaded(\"werewolves\") && y(); }", "vampirism"), "Werewolves needs Vampirism");
+        assertTrue(GatingScan.guards("{ return ModList.get().isLoaded(\"werewolves\") && y(); }", "vampirism"), "GatingScan.REQUIRES: a Werewolves check guards Vampirism");
         assertTrue(!GatingScan.guards("{ return ModList.get().isLoaded(\"vampirism\"); }", "werewolves"));
         assertTrue(!GatingScan.guards("{ x(); }", "vampirism"));
         assertTrue(!GatingScan.guards("{ if (!ModList.get().isLoaded(\"tensura\")) { log(); } x(); }", "tensura"), "a negated check that does not leave");

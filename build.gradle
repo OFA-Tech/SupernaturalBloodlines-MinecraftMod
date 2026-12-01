@@ -196,7 +196,7 @@ configurations {
 //   ./gradlew -q linkedMods  prints the linked mods the run classpath will have
 // transitive=false everywhere: published POMs point at repos/versions we do not use.
 def linkedModIds = ['vampirism', 'werewolves', 'tensura', 'enchanted', 'geckolib', 'curios', 'accessories']
-// mods that cannot load without another one (from their neoforge.mods.toml)
+// mods that cannot load without another one (from their neoforge.mods.toml); the scans' copy is GatingScan.REQUIRES (src/test), keep the two in step
 def linkedModRequires = [werewolves: ['vampirism'], tensura: ['geckolib'], enchanted: ['geckolib']]
 def keptMods = new LinkedHashSet<String>(linkedModIds)
 if (project.hasProperty('keepOnly')) {

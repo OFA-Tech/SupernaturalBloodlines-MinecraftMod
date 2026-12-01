@@ -425,18 +425,15 @@ class VisibleGatingTest {
         matchesKnown(adminOffenders(), "admin-row");
     }
 
-    /** A species key names its classification in AdminEntries (no mod, Werewolves only, OPAC only), so a new key cannot be added without deciding it. */
+    /** A species key needs exactly what the table says: Werewolves for {@link #WOLF_SPECIES_KEYS}, OPAC for its link, nothing for the rest. */
     @Test
     void everySpeciesKeyIsClassified() {
-        String code = GatingScan.mask(SourceTree.read(GatingScan.ROOT + "shared/admin/AdminEntries.java"), false);
-        Matcher m = Pattern.compile("\\bspecies\\(all,[^;]*;").matcher(code);
-        int lines = 0;
-        while (m.find()) {
-            lines++;
-            assertTrue(m.group().matches("(?s).*,\\s*(NO_MOD|WOLF_ONLY|OPAC_ONLY)\\s*\\)\\s*;"), "a species key without its classification: " + m.group());
+        Map<String, List<String>> table = adminRowMods();
+        List<SettingEntry> species = AdminEntries.ALL.stream().filter(e -> e.dottedPath().startsWith("species.")).toList();
+        assertTrue(species.size() > 50, "only " + species.size() + " species keys: the filter is looking in the wrong place");
+        for (SettingEntry e : species) {
+            assertEquals(table.getOrDefault(e.dottedPath(), List.of()), e.needs(), e.dottedPath());
         }
-        assertTrue(lines > 50, "the scan found only " + lines + " species(...) lines: it is looking in the wrong place");
-        assertTrue(code.contains("String[] needs)") && !code.contains("String... needs)"), "species(...) must take its classification as a required argument");
     }
 
     @Test
@@ -453,7 +450,7 @@ class VisibleGatingTest {
     /** Client Settings keys that act on another mod: the mods each needs. Every {@code PlayerSettings} key is in here or in {@link #NO_MOD_SETTINGS}. */
     private static final Map<String, List<String>> SETTING_MODS = new TreeMap<>(Map.of(
             "hide_tensura_skill_hud", List.of("tensura"),
-            "sprint_leap", List.of("werewolves", "vampirism"),
+            "sprint_leap", List.of("werewolves"), // and so Vampirism (GatingScan.REQUIRES)
             "blood_in_food_spot", List.of("tensura", "vampirism"),
             "infinity_compat_enabled", List.of("infinity")));
 

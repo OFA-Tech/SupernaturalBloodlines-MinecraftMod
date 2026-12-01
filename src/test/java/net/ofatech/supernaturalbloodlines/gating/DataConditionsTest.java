@@ -133,9 +133,7 @@ public class DataConditionsTest {
             case "neoforge:mod_loaded" -> {
                 String mod = c.get("modid").getAsString();
                 mods.add(mod);
-                if (mod.equals("werewolves")) {
-                    mods.add("vampirism"); // Werewolves cannot load without Vampirism
-                }
+                mods.addAll(GatingScan.REQUIRES.getOrDefault(mod, List.of()));
             }
             case "supernaturalbloodlines:part_enabled" -> part(c.get("part").getAsString()).ifPresent(p -> mods.addAll(p.requiredMods()));
             case "neoforge:and" -> c.getAsJsonArray("values").forEach(v -> mods.addAll(guaranteedBy(v)));
