@@ -116,8 +116,9 @@ class LogCheckMatrixTest {
             Assertions.assertTrue(at > text.lastIndexOf("- name:") && at == text.lastIndexOf(REQUIRED_ENV),
                     wf + ": " + REQUIRED_ENV + " must be set once, on the last step (the log check)");
         }
-        List<String[]> rows = GatingScan.knownRows(KNOWN_FAILURES, 2);
-        Assertions.assertTrue(known(rows, "vampirism", "acooldownchangesendsexactlyoneupdate"));
-        Assertions.assertFalse(known(rows, "none", "acooldownchangesendsexactlyoneupdate"), "a known failure counts only for the sets it is listed for");
+        Assertions.assertTrue(GatingScan.knownRows(KNOWN_FAILURES, 2).isEmpty(), KNOWN_FAILURES + " lists known failures: fix the tests instead");
+        List<String[]> rows = List.<String[]>of(new String[] {"vampirism", "sometest"});
+        Assertions.assertTrue(known(rows, "vampirism", "sometest"));
+        Assertions.assertFalse(known(rows, "none", "sometest"), "a known failure counts only for the sets it is listed for");
     }
 }

@@ -91,15 +91,10 @@ public final class WheelSync {
     }
 
     private static void push(ServerPlayer p, Viewer v) {
-        // Task 3.4: Skip build entirely when catalogue revision hasn't changed
-        int currentRevision = WheelCatalogue.getRevision();
-        if (v.revision == currentRevision) {
-            return; // No providers added/removed, skip rebuild
-        }
+        // the provider revision cannot gate this: cooldowns, toggles and availability change with no provider added or removed
         List<WheelEntry> entries = WheelCatalogue.build(p);
         if (v.gate.offer(entries)) {
-            v.revision = currentRevision;
-            sink.accept(p, new WheelCataloguePayload(v.revision, entries));
+            sink.accept(p, new WheelCataloguePayload(++v.revision, entries));
         }
     }
 }
