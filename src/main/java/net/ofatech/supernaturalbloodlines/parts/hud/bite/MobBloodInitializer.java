@@ -28,8 +28,7 @@ public final class MobBloodInitializer {
                     try {
                         var existence = TensuraStorages.getExistenceFrom(living);
                         if (existence != null) {
-                            MobBloodStorage stored = living.hasData(ModAttachments.MOB_BLOOD) ? living.getData(ModAttachments.MOB_BLOOD) : null;
-                            living.setData(ModAttachments.MOB_BLOOD, MobBloodStorage.initial(stored, living.getMaxHealth()));
+                            living.setData(ModAttachments.MOB_BLOOD, MobBloodStorage.initial(living.getData(ModAttachments.MOB_BLOOD), living.getMaxHealth()));
                         }
                     } catch (Exception ignored) {
                         // Not a Tensura mob or Tensura not loaded

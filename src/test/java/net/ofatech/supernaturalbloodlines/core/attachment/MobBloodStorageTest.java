@@ -15,7 +15,12 @@ class MobBloodStorageTest {
 
     @Test
     void aMobWithNoStoreGetsAFullPool() {
-        assertEquals(new MobBloodStorage(40, 40), MobBloodStorage.initial(null, 20f));
         assertEquals(new MobBloodStorage(40, 40), MobBloodStorage.initial(MobBloodStorage.NONE, 20f));
+    }
+
+    @Test
+    void aChangedMaxHealthMovesThePoolAndCapsTheBlood() {
+        assertEquals(new MobBloodStorage(7, 60), MobBloodStorage.initial(new MobBloodStorage(7, 40), 30f), "more health: the blood stays, the pool grows");
+        assertEquals(new MobBloodStorage(20, 20), MobBloodStorage.initial(new MobBloodStorage(35, 40), 10f), "less health: the blood is capped at the new pool");
     }
 }
