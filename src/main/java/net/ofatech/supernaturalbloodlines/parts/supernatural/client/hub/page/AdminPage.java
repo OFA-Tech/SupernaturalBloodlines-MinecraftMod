@@ -406,43 +406,40 @@ public final class AdminPage implements HubPageView {
         y = flow.bottom() + 4;
         boolean picked = player != null;
         Component need = Component.translatable(KEY + "pick_first");
+        Component partOff = Component.translatable(KEY + "why.part_off");
         List<Species> species = List.of(Species.values());
         List<BloodlineEvent> events = List.of(BloodlineEvent.values());
         List<SupernaturalRace> races = List.of(SupernaturalRace.values());
-        record Act(String id, String rowId, List<String> extra) {
+        // on = the command exists on the server: a part that is off sends no row of its section (before the first snapshot, this client's parts)
+        record Act(String id, String rowId, List<String> extra, boolean on) {
+            Act(String id, String rowId, List<String> extra) {
+                this(id, rowId, extra, true);
+            }
         }
         List<Act> acts = new ArrayList<>();
         acts.add(new Act("get", "D1", List.of()));
         acts.add(new Act("show", "D4", List.of()));
         acts.add(new Act("backfill", "D5", List.of()));
         acts.add(new Act("reset", "D6", List.of()));
-        // each button is here only when its command is: /bloodline (B2, B7, B8 to B10) comes with the species part, /ward (W5) with the artifacts part
-        boolean speciesOn = net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("species");
-        if (speciesOn) {
-            acts.add(new Act("tree", "B2", List.of()));
-        }
+        // /bloodline (B2, B7, B8 to B10) comes with the species part, /ward (W5) with the artifacts part: with the part off the button stays, off, and says why
+        boolean speciesOn = partOn("species");
+        acts.add(new Act("tree", "B2", List.of(), speciesOn));
         acts.add(new Act("set", "D2", List.of(cycle(species, speciesAt).name())));
         acts.add(new Act("event", "D3", List.of(cycle(events, eventAt).name())));
         acts.add(new Act("sp", "D7", List.of(String.valueOf(number))));
         acts.add(new Act("rung", "D8", List.of(cycle(races, raceAt).id(), String.valueOf(Math.max(0, Math.min(20, number))))));
-        if (speciesOn) {
-            acts.add(new Act("gene_on", "B7", List.of("true")));
-            acts.add(new Act("gene_off", "B7", List.of("false")));
-        }
+        acts.add(new Act("gene_on", "B7", List.of("true"), speciesOn));
+        acts.add(new Act("gene_off", "B7", List.of("false"), speciesOn));
         // what the player knows of the rites (plan rites-unlock): the rite is the parameter picked below
         List<String> riteChoices = net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockTable.choices();
         String riteNow = cycle(riteChoices, riteAt);
-        if (speciesOn) {
-            acts.add(new Act("rites_list", "B8", List.of()));
-            acts.add(new Act("rite_learn", "B9", List.of(riteNow)));
-            acts.add(new Act("rite_forget", "B10", List.of(riteNow)));
-        }
+        acts.add(new Act("rites_list", "B8", List.of(), speciesOn));
+        acts.add(new Act("rite_learn", "B9", List.of(riteNow), speciesOn));
+        acts.add(new Act("rite_forget", "B10", List.of(riteNow), speciesOn));
         if (net.neoforged.fml.ModList.get().isLoaded("werewolves")) {
             acts.add(new Act("npc_release", "D13", List.of()));
         }
-        if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("artifacts")) {
-            acts.add(new Act("ward_dropall", "W5", List.of()));
-        }
+        acts.add(new Act("ward_dropall", "W5", List.of(), partOn("artifacts")));
         y = PageKit.wrapped(f, Component.translatable(KEY + "params").withStyle(ChatFormatting.BOLD), r.x(), y, r.w(), t.accent());
         List<Component> pl = List.of(Component.literal(cycle(species, speciesAt).name()), Component.literal(cycle(events, eventAt).name()),
                 Component.literal(cycle(races, raceAt).id()), Component.literal(String.valueOf(number)), Component.literal(riteNow));
@@ -468,9 +465,13 @@ public final class AdminPage implements HubPageView {
                     HubClient.runCommand(a.rowId(), args);
                 }
             };
-            PageWidgets.button(f, "stage:admin:act:" + a.id(), af.rects().get(i), labels.get(i), picked, false, need, run);
+            PageWidgets.button(f, "stage:admin:act:" + a.id(), af.rects().get(i), labels.get(i), picked && a.on(), false, a.on() ? need : partOff, run);
         }
-        y = af.bottom() + 4;
+        y = af.bottom() + 1;
+        if (acts.stream().anyMatch(a -> !a.on())) {
+            y = PageKit.wrapped(f, partOff, r.x(), y, r.w(), t.muted());
+        }
+        y += 3;
         // the pack command exists only with Werewolves (the species part registers it then), so the button does too
         boolean npc = net.neoforged.fml.ModList.get().isLoaded("werewolves");
         List<Component> eclipse = npc ? List.of(Component.translatable(KEY + "act.eclipse_start"), Component.translatable(KEY + "act.eclipse_stop"), Component.translatable(KEY + "act.npc_pack"), Component.translatable(KEY + "act.npc_list"))
@@ -483,7 +484,16 @@ public final class AdminPage implements HubPageView {
             PageWidgets.button(f, "stage:admin:act:npc_list", ef.rects().get(3), eclipse.get(3), true, false, null, () -> HubClient.runCommand("D12", List.of()));
         }
         y = ef.bottom();
-        return net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("bosses") ? bosses(f, r, y + 4) : y;
+        if (partOn("bosses")) {
+            return bosses(f, r, y + 4);
+        }
+        y = PageKit.wrapped(f, Component.translatable(KEY + "bosses").withStyle(ChatFormatting.BOLD), r.x(), y + 4, r.w(), t.accent());
+        return PageKit.wrapped(f, partOff, r.x(), y, r.w(), t.muted());
+    }
+
+    /** Whether a part is on on the server: its section sent a row (a part that is off sends none). Until the first snapshot, this client's switch. */
+    private boolean partOn(String part) {
+        return present != null ? present.contains(part) : net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled(part);
     }
 
     /** The bosses part's hands on the director (rows X1 to X6): pick a boss, then spawn it here, read its state, bring it down, bring it back, or forget it. */
