@@ -11,9 +11,10 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
 /**
- * What Open Parties and Claims decides for us: whether ground is open to this owner, that is unclaimed, claimed by the owner, or claimed by
- * somebody in the owner's party. A ward may be raised there (R301; it never defines the home), and a Brother may hunt animals there (R148). Reflection, as the pack-party link: every name below was
- * read from the 0.33.0 jar with javap, the mod is not a build dependency, and without it, or when its API is not the one read, there is no check.
+ * The claim check: what Open Parties and Claims decides for us, whether ground is open to an owner (unclaimed, claimed by the owner, or
+ * claimed by somebody in the owner's party). There a ward may be raised (R301; it never defines the home) and a Brother may hunt (R148).
+ * Reflection, as the pack-party link: every name below was read from the 0.33.0 jar with javap, the mod is not a build dependency, and
+ * without it, or when its API is not the one read, there is no check.
  * Five failed calls in a row turn the check off (fail open, one warning), one answer starts the count again.
  */
 public final class ClaimGuard {
@@ -36,7 +37,7 @@ public final class ClaimGuard {
         override = check;
     }
 
-    /** Whether {@code owner} may raise a ward at {@code pos}. True when there is no claims mod, the link is off, or the mod's API failed. */
+    /** Whether ground at {@code pos} is open to {@code owner}: a ward may be raised, a Brother may hunt. True when there is no claims mod, the link is off, or the mod's API failed. */
     public static boolean allows(ServerLevel level, BlockPos pos, UUID owner) {
         Check pinned = override;
         if (pinned != null) {
@@ -65,7 +66,7 @@ public final class ClaimGuard {
             } catch (ReflectiveOperationException | LinkageError missing) {
                 opac = null;
                 if (net.neoforged.fml.ModList.get().isLoaded("openpartiesandclaims")) {
-                    SupernaturalBloodlines.LOGGER.warn("The ward claim check is off: Open Parties and Claims hooks could not be loaded", missing);
+                    SupernaturalBloodlines.LOGGER.warn("The claim check is off: Open Parties and Claims hooks could not be loaded", missing);
                 }
             }
         }
@@ -116,7 +117,7 @@ public final class ClaimGuard {
                 return ok;
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
                 if (breaker.record(false)) {
-                    SupernaturalBloodlines.LOGGER.warn("The ward claim check is off: Open Parties and Claims failed {} calls in a row (last: {})", FAIL_LIMIT, e.toString());
+                    SupernaturalBloodlines.LOGGER.warn("The claim check is off: Open Parties and Claims failed {} calls in a row (last: {})", FAIL_LIMIT, e.toString());
                 }
                 return true;
             }
