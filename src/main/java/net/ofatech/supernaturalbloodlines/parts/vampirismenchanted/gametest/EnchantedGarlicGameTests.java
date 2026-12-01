@@ -38,6 +38,12 @@ public final class EnchantedGarlicGameTests {
         try {
             helper.getLevel().setBlock(at, crop.getStateForAge(0), 2);
             helper.assertTrue(!EnchantedGarlic.touch(vampire) && !garlicked(vampire), "a seedling hurt a vampire");
+            helper.getLevel().setBlock(at, crop.getStateForAge(crop.getMaxAge() - 2), 2);
+            helper.assertTrue(!EnchantedGarlic.touch(vampire) && !garlicked(vampire), "a crop three stages from ripe hurt a vampire");
+            // the last two stages hurt, as Vampirism's crop (age above 5 of 7)
+            helper.getLevel().setBlock(at, crop.getStateForAge(crop.getMaxAge() - 1), 2);
+            helper.assertTrue(EnchantedGarlic.touch(vampire) && garlicked(vampire), "a crop one stage from ripe did not hurt a vampire");
+            vampire.removeAllEffects();
             helper.getLevel().setBlock(at, crop.getStateForAge(crop.getMaxAge()), 2);
             helper.assertTrue(EnchantedGarlic.touch(vampire) && garlicked(vampire), "a grown Enchanted garlic crop did not hurt a vampire");
             human.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);

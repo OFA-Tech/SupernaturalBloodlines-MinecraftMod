@@ -380,7 +380,7 @@ public final class BrothersInArmsGameTests {
             double none = a.getValue();
             BloodlineAccess.set(all.get(0), BloodlineState.NONE.toBuilder().species(Species.HUNTER_OF_THE_FIVE).markKills(4).build());
             double marked = a.getValue(); // the mark multiplies the base (plan 07): the total multipliers below multiply this
-            helper.assertTrue(marked > none, "the mark gave " + marked + " from " + none);
+            helper.assertTrue(Math.abs(marked - none * HunterMarkGameTests.markFactor(a, 0.04)) < EPS, "the mark gave " + marked + " from " + none);
             a.addPermanentModifier(new AttributeModifier(pack, 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             a.addOrUpdateTransientModifier(new AttributeModifier(SirelineBonuses.MODIFIER_ID, 0.09, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             refresh(helper, arr(all));

@@ -170,7 +170,7 @@ public final class BrotherhoodHookGameTests {
             BloodlineAccess.set(p, HunterMarkGameTests.state(Species.HUNTER_OF_THE_FIVE, 4));
             double marked = a.getValue();
             // the mark multiplies the base (plan 07), so it is inside the total multipliers, which multiply the marked value
-            helper.assertTrue(marked > none, "the mark gave " + marked + " from " + none);
+            helper.assertTrue(Math.abs(marked - none * HunterMarkGameTests.markFactor(a, 0.04)) < EPS, "the mark gave " + marked + " from " + none);
             a.addPermanentModifier(new AttributeModifier(PACK, 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             a.addOrUpdateTransientModifier(new AttributeModifier(ARMS, 0.06, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             double all = a.getValue();

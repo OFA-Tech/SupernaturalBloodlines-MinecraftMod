@@ -120,6 +120,16 @@ public final class HunterMarkGameTests {
         return i == null ? null : i.getModifier(MarkTracker.MODIFIER_ID);
     }
 
+    /**
+     * What a multiply-base mark of {@code amount} does to the attack value: base multipliers add up, so the value grows by
+     * (1 + others + amount) / (1 + others), where others are the other ADD_MULTIPLIED_BASE modifiers on the attribute.
+     */
+    static double markFactor(AttributeInstance a, double amount) {
+        double others = a.getModifiers().stream().filter(m -> !m.id().equals(MarkTracker.MODIFIER_ID)
+                && m.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE).mapToDouble(AttributeModifier::amount).sum();
+        return (1 + others + amount) / (1 + others);
+    }
+
     // ---- mark ----
 
     @GameTest(template = "empty", templateNamespace = NS)
