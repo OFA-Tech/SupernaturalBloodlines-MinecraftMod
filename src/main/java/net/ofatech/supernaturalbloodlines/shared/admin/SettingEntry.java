@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.shared.admin;
 
 import java.util.List;
 import java.util.function.Predicate;
+import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -54,6 +55,11 @@ public record SettingEntry(String id, String file, List<String> path, String sec
     /** Whether every mod this setting needs is installed. */
     public boolean isAvailable(Predicate<String> modLoaded) {
         return needs.stream().allMatch(modLoaded);
+    }
+
+    /** Whether a mod is installed: the predicate the game passes to {@link #isAvailable} (a unit test passes its own). */
+    public static boolean modLoaded(String id) {
+        return ModList.get().isLoaded(id);
     }
 
     public String dottedPath() {

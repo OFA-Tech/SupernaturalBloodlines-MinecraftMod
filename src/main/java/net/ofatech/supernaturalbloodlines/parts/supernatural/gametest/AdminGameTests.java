@@ -356,7 +356,7 @@ public final class AdminGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aSavedClientCopyKeyIsBroadcastAtOnce(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);
-        SettingEntry e = AdminEntries.ALL.stream().filter(SettingEntry::clientCopy).filter(x -> x.kind() == SettingKind.BOOL).filter(x -> x.isAvailable(AdminEntries::modLoaded)).findFirst().orElseThrow();
+        SettingEntry e = AdminEntries.ALL.stream().filter(SettingEntry::clientCopy).filter(x -> x.kind() == SettingKind.BOOL).filter(x -> x.isAvailable(SettingEntry::modLoaded)).findFirst().orElseThrow();
         if (AdminSpecs.value(e).isEmpty()) {
             helper.succeed(); // the part that owns it is off
             return;
@@ -373,7 +373,7 @@ public final class AdminGameTests {
             // a key of the same file, so this test writes no file another test reads: FML's file watcher reloads a saved file about half a second
             // later on its own thread, and a reload of key()'s file landing in opChangeIsAccepted's set put the old value back
             SettingEntry other = AdminEntries.ALL.stream().filter(x -> x.file().equals(e.file()) && !x.clientCopy() && x.kind() == SettingKind.BOOL)
-                    .filter(x -> x.isAvailable(AdminEntries::modLoaded) && AdminSpecs.value(x).isPresent()).findFirst().orElseThrow();
+                    .filter(x -> x.isAvailable(SettingEntry::modLoaded) && AdminSpecs.value(x).isPresent()).findFirst().orElseThrow();
             boolean now = (Boolean) AdminSpecs.value(other).orElseThrow().get();
             helper.assertTrue(set(p, 2, other.id(), new SettingValue.Bool(now), new Counting(p), replies).ok() && pushed[0] == atKey, "a key clients do not read was pushed");
         } finally {

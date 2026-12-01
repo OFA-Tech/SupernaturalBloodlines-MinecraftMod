@@ -10,7 +10,6 @@ import static net.ofatech.supernaturalbloodlines.shared.admin.SettingKind.TEXT;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.Part;
 
@@ -339,11 +338,6 @@ public final class AdminEntries {
     private static void species(List<SettingEntry> all, String key, SettingKind kind, String[] needs) {
         SettingEntry row = SettingEntry.of(SPECIES_FILE, "species", "species." + key, kind);
         all.add(needs.length == 0 ? row : row.needs(needs));
-    }
-
-    /** Whether a mod is installed (a unit test passes its own predicate to AdminRows.of and AdminSettings.apply). */
-    public static boolean modLoaded(String id) {
-        return ModList.get().isLoaded(id);
     }
 
     /** A config key or a game rule by id; hidden rows are found too (the caller refuses them). */

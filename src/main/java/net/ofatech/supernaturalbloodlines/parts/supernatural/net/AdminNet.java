@@ -42,12 +42,9 @@ public final class AdminNet {
 
     public static AdminSnapshotPayload snapshot(Optional<AdminSnapshotPayload.Outcome> outcome) {
         List<String> parts = EnabledParts.snapshot().stream().map(Part::configKey).sorted().toList();
-        // the mods a part or a command row can need; only the loaded ones are sent
+        // the mods a command row can need (the page reads nothing else of them); only the loaded ones are sent
         Set<String> mods = new TreeSet<>();
         AdminCommands.ALL.forEach(r -> mods.addAll(r.mods()));
-        for (Part p : Part.values()) {
-            mods.addAll(p.requiredMods());
-        }
         mods.removeIf(m -> !ModList.get().isLoaded(m));
         return new AdminSnapshotPayload(AdminRows.of(AdminEntries.ALL), outcome, parts, List.copyOf(mods));
     }

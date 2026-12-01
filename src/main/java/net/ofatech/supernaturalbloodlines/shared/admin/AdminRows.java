@@ -21,7 +21,7 @@ public final class AdminRows {
 
     /** The rows of the entries that are shown and whose config is loaded (a part that is off has none), for the mods that are installed. */
     public static List<Row> of(List<SettingEntry> entries) {
-        return of(entries, AdminEntries::modLoaded);
+        return of(entries, SettingEntry::modLoaded);
     }
 
     /** Also drops the entries that need a mod {@code modLoaded} does not know. */

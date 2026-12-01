@@ -57,7 +57,7 @@ public final class AdminSettings {
     }
 
     public static Result apply(List<SettingEntry> keys, List<SettingEntry> rules, int permissionLevel, String id, SettingValue value, Writer writer) {
-        return apply(keys, rules, permissionLevel, id, value, writer, AdminEntries::modLoaded);
+        return apply(keys, rules, permissionLevel, id, value, writer, SettingEntry::modLoaded);
     }
 
     /** A key that needs a mod {@code modLoaded} does not know is refused as hidden, the same as it is left out of {@link AdminRows#of}. */
