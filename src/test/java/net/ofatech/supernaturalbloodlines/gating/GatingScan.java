@@ -274,8 +274,8 @@ public final class GatingScan {
             "vampirism", List.of("isLoaded\\(\"vampirism\"\\)", "isLoaded\\(\"werewolves\"\\)", "\\bVampirismGate\\.loaded\\(\\)"),
             "tensura", List.of("isLoaded\\(\"tensura\"\\)", "\\bTensuraGate\\.loaded\\(\\)"),
             "werewolves", List.of("isLoaded\\(\"werewolves\"\\)", "(?<=[\\w)])\\.werewolves\\(\\)"),
-            "enchanted", List.of("isLoaded\\(\"enchanted\"\\)", "(?<=[\\w)])\\.enchanted\\(\\)", "\\bRiteLinks\\.hasBook\\(\\)"),
-            "modopedia", List.of("isLoaded\\(\"modopedia\"\\)", "\\bRiteLinks\\.hasBook\\(\\)"));
+            "enchanted", List.of("isLoaded\\(\"enchanted\"\\)", "(?<=[\\w)])\\.enchanted\\(\\)", "\\bRiteLinks\\.hasBook\\(\\)", "\\bRiteLinks\\.available\\(\\)"),
+            "modopedia", List.of("isLoaded\\(\"modopedia\"\\)", "\\bRiteLinks\\.hasBook\\(\\)", "\\bRiteLinks\\.available\\(\\)"));
 
     /** The gates of a mod (the table above is the only place that says what a gate is). */
     public static List<String> gatePatterns(String mod) {
@@ -306,13 +306,88 @@ public final class GatingScan {
         return false;
     }
 
-    /**
-     * Whether a method body checks {@code mod} with an {@code isLoaded} gate of the table (any {@code ModList.get().isLoaded} spelling, spaces ignored), negated
-     * or not: the plain text match {@code ModRefsSourceTest} uses.
-     */
+    /** {@link #guardBefore} over the whole body. */
     public static boolean guards(String body, String mod) {
-        String code = body.replaceAll("\\s+", "");
-        return gatePatterns(mod).stream().filter(g -> g.startsWith("isLoaded")).anyMatch(g -> Pattern.compile(g).matcher(code).find());
+        return guardBefore(body, mod, body.length());
+    }
+
+    /**
+     * Whether {@code body} checks {@code mod} with an {@code isLoaded} gate of the table (any {@code ModList.get().isLoaded} spelling, spaces ignored) that starts
+     * before index {@code before} and is no side of an {@code ||}; a negated gate counts only as the whole condition of an early exit ({@link #earlyExit}).
+     */
+    public static boolean guardBefore(String body, String mod, int before) {
+        return gateBefore(body, gatePatterns(mod).stream().filter(g -> g.startsWith("isLoaded")).toList(), before);
+    }
+
+    /** Whether the first non-whitespace character from {@code i} on is part of a word. */
+    private static boolean wordAhead(String text, int i) {
+        while (i < text.length() && Character.isWhitespace(text.charAt(i))) {
+            i++;
+        }
+        return i < text.length() && Character.isJavaIdentifierPart(text.charAt(i));
+    }
+
+    /**
+     * Whether a negated gate is the whole condition of an early exit: {@code if (!gate) return ..;}, or a block with no inner braces whose last statement
+     * returns or throws ({@code if (!gate) { helper.succeed(); return; }}). Whitespace-free text.
+     */
+    private static boolean earlyExit(String head, String s, int end) {
+        return head.endsWith("if(!") && Pattern.compile("\\G\\)(?:return|throw|\\{[^{}]*?\\b(?:return|throw)\\b[^{};]*;\\})").matcher(s).region(end, s.length()).lookingAt();
+    }
+
+    /** {@link #guardBefore} for any regex over whitespace-free text (a gate helper call such as {@code VampirismGate.loaded()}). */
+    public static boolean gateBefore(String body, List<String> patterns, int before) {
+        StringBuilder stripped = new StringBuilder();
+        List<Integer> at = new ArrayList<>();
+        for (int i = 0; i < body.length(); i++) {
+            char c = body.charAt(i);
+            if (!Character.isWhitespace(c)) {
+                stripped.append(c);
+                at.add(i);
+            } else if (!stripped.isEmpty() && Character.isJavaIdentifierPart(stripped.charAt(stripped.length() - 1))
+                    && wordAhead(body, i)) {
+                // one space stays between two words ("return loaded()"), so a pattern's word boundary still holds
+                stripped.append(' ');
+                at.add(i);
+            }
+        }
+        String s = stripped.toString();
+        for (String g : patterns) {
+            Matcher m = Pattern.compile(g).matcher(s);
+            while (m.find() && at.get(m.start()) < before) {
+                String head = s.substring(0, m.start()).replaceAll("[\\w.()]*$", "");
+                if (!head.endsWith("||") && !s.startsWith("||", m.end()) && (!negated(s, m.start()) || earlyExit(head, s, m.end()))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Where {@code body} (of a member of {@code file}) first uses one of {@code mod}'s classes: a fully-qualified name, or the simple name of an import of
+     * that mod; the body's length when it uses none (it reaches the mod through another member of the file).
+     */
+    public static int firstUse(String file, String body, String mod) {
+        int first = body.length();
+        Matcher fq = FOREIGN.matcher(mask(body, false));
+        while (fq.find()) {
+            if (modOf(fq.group(1)).orElseThrow().equals(mod)) {
+                first = Math.min(first, fq.start());
+                break;
+            }
+        }
+        Matcher imp = Pattern.compile("import\\s+(?:static\\s+)?([\\w.]+)\\s*;").matcher(mask(SourceTree.read(ROOT + file), false));
+        while (imp.find()) {
+            String name = imp.group(1);
+            if (modOf(name).filter(mod::equals).isPresent()) {
+                int use = mentionAt(body, name.substring(name.lastIndexOf('.') + 1));
+                if (use >= 0) {
+                    first = Math.min(first, use);
+                }
+            }
+        }
+        return first;
     }
 
     /** The rows of a known or allow list: blank lines and {@code #} comments skipped, each split on {@code |} into exactly {@code fields} trimmed fields. */
@@ -332,9 +407,14 @@ public final class GatingScan {
         return out;
     }
 
-    /** {@link #guards}, or {@link #partCheckBefore} anywhere in the body. */
+    /** {@link #gates} over the whole body. */
     public static boolean gates(String body, String mod) {
-        return guards(body, mod) || partCheckBefore(body, mod, body.length());
+        return gates(body, mod, body.length());
+    }
+
+    /** {@link #guardBefore} or {@link #partCheckBefore} before index {@code before}. */
+    public static boolean gates(String body, String mod, int before) {
+        return guardBefore(body, mod, before) || partCheckBefore(body, mod, before);
     }
 
     /**

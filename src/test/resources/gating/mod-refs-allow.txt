@@ -125,7 +125,7 @@ parts/species/gametest/AlphaPackGameTests.java | werewolves | parts/species/Spec
 parts/species/gametest/AlphaTrialGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/BloodBottleWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; BloodBottleGameTests names it in a comment only
 parts/species/gametest/BrotherCurseWolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
-parts/species/gametest/CovenRingGameTests.java | werewolves | parts/species/gametest/CovenRingGameTests.java#skip | registered unconditionally; the one Werewolves use is the Wolves inner class, reached only by tests that passed skip(helper, true), which needs isLoaded("werewolves")
+parts/species/gametest/CovenRingGameTests.java | werewolves | parts/species/gametest/CovenRingGameTests.java#make | registered unconditionally; the one Werewolves use is Wolves.make, which returns first without isLoaded("werewolves") (its callers also skip first: skip(helper, true))
 parts/species/gametest/EclipseElectricityGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/FreeWillGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/GiveBloodWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; GiveBloodGameTests names it in comments only
@@ -161,9 +161,9 @@ parts/vampirismenchanted/werewolves/WerewolfFaction.java | werewolves | parts/va
 parts/vampirismtensura/gametest/WerewolvesGameTests.java | werewolves | parts/vampirismtensura/VampirismTensuraPart.java#init | registered only when the werewolves flag (isLoaded("werewolves")) is set
 # supernatural (part needs one of Vampirism, Tensura, Werewolves)
 parts/supernatural/Migration.java | vampirism | parts/supernatural/Migration.java#migrate | the one Vampirism read sits inside isLoaded("vampirism")
-parts/supernatural/client/book/EnchantedBook.java | enchanted | parts/supernatural/client/hub/HubClient.java#register | registered only after isLoaded("enchanted") && isLoaded("modopedia"); RiteLinks opens it only with the book (hasBook starts at available()), DevBook.open only with both mods; its toast moved to HubClient.tell so a refusal never loads it
+parts/supernatural/client/book/EnchantedBook.java | enchanted | parts/supernatural/client/hub/HubClient.java#register | registered only after RiteLinks.available() (isLoaded("enchanted") && isLoaded("modopedia")); RiteLinks opens it only with the book (hasBook starts at available()), DevBook.open only after RiteLinks.available(); its toast moved to HubClient.tell so a refusal never loads it
 parts/supernatural/client/book/EnchantedBook.java | modopedia | parts/supernatural/client/hub/HubClient.java#register | as above
-parts/supernatural/client/hub/DevBook.java | modopedia | parts/supernatural/client/hub/DevBook.java#open | development only (DevShots); open returns unless isLoaded("modopedia") && isLoaded("enchanted") before any book call
+parts/supernatural/client/hub/DevBook.java | modopedia | parts/supernatural/client/hub/DevBook.java#open | development only (DevShots); open returns unless RiteLinks.available() (both mods) before any book call
 parts/supernatural/client/hub/HubView.java | vampirism | parts/supernatural/client/hub/HubView.java#levels | the one Vampirism read sits after levels' early return without Vampirism
 parts/supernatural/client/hub/RiteLinks.java | modopedia | parts/supernatural/client/hub/RiteLinks.java#available | every Modopedia use (hasBook, known) starts at available(), which needs Modopedia and Enchanted
 parts/supernatural/client/hub/page/SkillsPage.java | vampirism | parts/supernatural/client/hub/page/SkillsPage.java#faction | the Vampirism code is in an inner class, called by faction, modSkills and points only after isLoaded("vampirism")

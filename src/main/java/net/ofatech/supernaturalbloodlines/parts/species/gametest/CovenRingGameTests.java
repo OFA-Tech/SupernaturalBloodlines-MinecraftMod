@@ -56,6 +56,9 @@ public final class CovenRingGameTests {
     /** Werewolves' own classes are named only here, so a run without them never loads them. */
     private static final class Wolves {
         static void make(ServerPlayer p) {
+            if (!ModList.get().isLoaded("werewolves")) {
+                return; // the tests that call it skip first without Werewolves; this keeps the scan's guard next to the use
+            }
             de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(de.teamlapen.werewolves.api.WReference.WEREWOLF_FACTION, 1);
         }
     }

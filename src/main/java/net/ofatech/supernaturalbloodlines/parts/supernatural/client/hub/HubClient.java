@@ -112,7 +112,7 @@ public final class HubClient {
         if (ModList.get().isLoaded("enchanted")) {
             HubModel.ritesCountWhen(() -> net.ofatech.supernaturalbloodlines.parts.supernatural.task.RiteSignal.countable());
         }
-        if (ModList.get().isLoaded("enchanted") && ModList.get().isLoaded("modopedia")) {
+        if (RiteLinks.available()) {
             HubHooks.addLauncher(new HubHooks.Launcher("enchanted", "E", 0xFFb7f0c4, Component.translatable("supernaturalbloodlines.hub.launcher.enchanted"),
                     "net.favouriteless.", () -> true, HubClient::openEnchantedBook, RiteLinks::blocked));
             net.ofatech.supernaturalbloodlines.parts.supernatural.client.book.EnchantedBook.register();

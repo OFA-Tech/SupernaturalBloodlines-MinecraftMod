@@ -16,7 +16,7 @@ final class DevBook {
             DevModList.open(); // not a book: NeoForge's mod list (phase 8, the mod icon)
             return;
         }
-        if (!net.neoforged.fml.ModList.get().isLoaded("modopedia") || !net.neoforged.fml.ModList.get().isLoaded("enchanted")) {
+        if (!RiteLinks.available()) {
             return; // no book to open: the shot shows whatever screen is up
         }
         learn();

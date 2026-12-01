@@ -85,7 +85,9 @@ class ModRefsSourceTest {
      * calls a gate helper ({@link #callsAGate}); a non-negated check of a part that needs {@code mod} comes before that name; the caller sits where
      * {@code mod} is sure (its part needs it, its mixin is applied only with it); or the caller is itself allowed by a non-self-guard line (one whose caller is not that file).</li>
      * </ul>
-     * shortcut: a guard is read in the member, not proved to sit before the call; the reasons say which branch.
+     * A guard counts only before the use (the first use of the mod's classes in a self-guard, the first mention of the file's class otherwise), not negated
+     * (except as the whole condition of an early {@code if (!isLoaded(..)) return;}) and not as a side of {@code ||}.
+     * shortcut: "before" is text order in the member, not control flow (a guard in an unrelated earlier branch passes); prove it with a parser if that ever lets a bug through.
      */
     static String guardProblem(String file, String caller, String member, String mod, List<Allow> allow, Set<String> seen) {
         if (!GatingScan.exists(caller)) {
@@ -96,8 +98,10 @@ class ModRefsSourceTest {
             return caller + "#" + member + ": no such method or top-level static boolean flag";
         }
         if (caller.equals(file)) {
-            return bodies.stream().anyMatch(b -> GatingScan.gates(b, mod) || callsAGate(caller, b, mod)) ? null
-                    : caller + "#" + member + ": does not check isLoaded(\"" + mod + "\") (nor a part that needs it, nor a gate helper)";
+            return bodies.stream().anyMatch(b -> {
+                int use = GatingScan.firstUse(file, b, mod);
+                return GatingScan.gates(b, mod, use) || callsAGate(caller, b, mod, use);
+            }) ? null : caller + "#" + member + ": does not check isLoaded(\"" + mod + "\") (nor a part that needs it, nor a gate helper) before its first use of " + mod;
         }
         String name = file.substring(file.lastIndexOf('/') + 1, file.length() - ".java".length());
         boolean flag = GatingScan.methodBodies(caller, member).isEmpty();
@@ -109,7 +113,7 @@ class ModRefsSourceTest {
                 continue;
             }
             named = true;
-            if (sure || GatingScan.guards(b, mod) || callsAGate(caller, b, mod) || GatingScan.partCheckBefore(b, mod, at)) {
+            if (sure || GatingScan.gates(b, mod, at) || callsAGate(caller, b, mod, at)) {
                 return null;
             }
         }
@@ -138,24 +142,26 @@ class ModRefsSourceTest {
 
     /**
      * Whether {@code body} calls a gate helper for {@code mod}: a no-argument method of {@code caller} itself ({@code loaded()}) or of a class in the same folder
-     * ({@code VampirismGate.loaded()}) whose whole body is {@code return <one isLoaded call>;} ({@link GatingScan#isPlainIsLoaded}).
+     * ({@code VampirismGate.loaded()}) whose whole body is {@code return <isLoaded calls joined by &&>;} ({@link #isGateBody}), before index
+     * {@code before}, not negated (but for an early return) and no side of {@code ||} ({@link GatingScan#gateBefore}).
      */
-    static boolean callsAGate(String caller, String body, String mod) {
+    static boolean callsAGate(String caller, String body, String mod, int before) {
         String dir = caller.substring(0, caller.lastIndexOf('/') + 1);
         Matcher m = Pattern.compile("(?<![\\w$.])(?:(\\w+)\\.)?(\\w+)\\(\\s*\\)").matcher(body);
-        while (m.find()) {
+        while (m.find() && m.start() < before) {
             String file = m.group(1) == null ? caller : dir + m.group(1) + ".java";
-            if (GatingScan.exists(file) && GatingScan.methodBodies(file, m.group(2)).stream()
-                    .anyMatch(b -> isGateBody(b) && GatingScan.guards(b, mod))) {
+            if (GatingScan.exists(file) && GatingScan.methodBodies(file, m.group(2)).stream().anyMatch(b -> isGateBody(b) && GatingScan.guards(b, mod))
+                    && GatingScan.gateBefore(body, List.of("(?<![\\w$.])" + Pattern.quote(m.group().replaceAll("\\s+", ""))), before)) {
                 return true;
             }
         }
         return false;
     }
 
+    /** A gate helper's body: {@code return} one plain isLoaded call, or several joined by {@code &&} (a helper such as RiteLinks.available() gates each of them). */
     static boolean isGateBody(String body) {
         Matcher r = Pattern.compile("(?s)\\{\\s*return\\s([^;]*);\\s*}").matcher(body);
-        return r.matches() && GatingScan.isPlainIsLoaded(r.group(1));
+        return r.matches() && java.util.Arrays.stream(r.group(1).split("&&")).allMatch(GatingScan::isPlainIsLoaded);
     }
 
     static boolean allowed(String file, String mod, List<Allow> allow) {
@@ -283,6 +289,32 @@ class ModRefsSourceTest {
         assertTrue(GatingScan.guards("{ return ModList.get().isLoaded(\"werewolves\") && y(); }", "vampirism"), "Werewolves needs Vampirism");
         assertTrue(!GatingScan.guards("{ return ModList.get().isLoaded(\"vampirism\"); }", "werewolves"));
         assertTrue(!GatingScan.guards("{ x(); }", "vampirism"));
+        assertTrue(!GatingScan.guards("{ if (!ModList.get().isLoaded(\"tensura\")) { log(); } x(); }", "tensura"), "a negated check that does not leave");
+        assertTrue(!GatingScan.guards("{ boolean off = !ModList.get().isLoaded(\"tensura\"); x(); }", "tensura"), "a negated check that does not leave");
+        assertTrue(!GatingScan.guards("{ if (!ModList.get().isLoaded(\"tensura\") && y) return; x(); }", "tensura"), "an early return on more than the gate");
+        assertTrue(GatingScan.guards("{ if (!ModList.get().isLoaded(\"tensura\")) return; x(); }", "tensura"), "an early return on the gate alone");
+        assertTrue(GatingScan.guards("{ if (!net.neoforged.fml.ModList.get().isLoaded(\"tensura\")) { return 0; } x(); }", "tensura"));
+        assertTrue(!GatingScan.guards("{ if (ModList.get().isLoaded(\"tensura\") || DEV) x(); }", "tensura"), "a side of ||");
+        assertTrue(!GatingScan.guards("{ if (DEV || ModList.get().isLoaded(\"tensura\")) x(); }", "tensura"));
+        assertTrue(GatingScan.guards("{ if (DEV && ModList.get().isLoaded(\"tensura\")) x(); }", "tensura"), "control: && keeps the guard");
+        String after = "{ Foo.x(); if (ModList.get().isLoaded(\"tensura\")) y(); }";
+        assertTrue(!GatingScan.guardBefore(after, "tensura", "{ ".length()), "a guard after the use");
+        assertTrue(GatingScan.guardBefore(after, "tensura", after.indexOf("y()")), "control: a guard before the use");
+    }
+
+    @Test
+    void gateHelperCallsAreReadInOrderAndNotNegated() {
+        String wheel = "parts/hud/wheel/TensuraUse.java";
+        String ok = "{ if (TensuraGate.loaded()) TensuraUse.x(); }";
+        assertTrue(callsAGate(wheel, ok, "tensura", ok.indexOf("TensuraUse")));
+        String negated = "{ if (!TensuraGate.loaded()) { log(); } TensuraUse.x(); }";
+        assertTrue(!callsAGate(wheel, negated, "tensura", negated.indexOf("TensuraUse")), "a negated helper call that does not leave");
+        String exit = "{ if (!TensuraGate.loaded()) return null; TensuraUse.x(); }";
+        assertTrue(callsAGate(wheel, exit, "tensura", exit.indexOf("TensuraUse")), "an early return on the helper alone");
+        String or = "{ if (TensuraGate.loaded() || DEV) TensuraUse.x(); }";
+        assertTrue(!callsAGate(wheel, or, "tensura", or.indexOf("TensuraUse")), "a helper call on a side of ||");
+        String late = "{ TensuraUse.x(); if (TensuraGate.loaded()) y(); }";
+        assertTrue(!callsAGate(wheel, late, "tensura", late.indexOf("TensuraUse")), "a helper call after the use");
     }
 
     @Test
@@ -320,6 +352,8 @@ class ModRefsSourceTest {
         assertEquals(null, guardProblem("shared/tensura/SkillOwners.java", "parts/speciestensura/RankSkills.java", "register", "tensura"), "a caller in a part that needs the mod");
         assertEquals(null, guardProblem("parts/hud/wheel/TensuraUse.java", "parts/hud/wheel/TensuraGate.java", "press", "tensura"), "a call of the file's own gate helper");
         assertTrue(isGateBody("{ return ModList.get().isLoaded(\"tensura\"); }"));
+        assertTrue(isGateBody("{ return ModList.get().isLoaded(\"modopedia\") && ModList.get().isLoaded(\"enchanted\"); }"), "several plain checks joined by &&");
+        assertTrue(!isGateBody("{ return ModList.get().isLoaded(\"enchanted\") && DEV; }"), "&& with something else");
         for (String loose : List.of("ModList.get().isLoaded(\"tensura\") || DEV", "ModList.get().isLoaded(\"tensura\") ? false : true", "ModList.get().isLoaded(\"tensura\") == false")) {
             assertTrue(!isGateBody("{ return " + loose + "; }"), "a gate helper must return a plain isLoaded: " + loose);
         }
