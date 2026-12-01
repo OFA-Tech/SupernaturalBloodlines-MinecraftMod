@@ -74,7 +74,7 @@ Accepted only where Vampirism is loaded. All of this lives in the species part, 
 - **Bottle my blood** (#15): unchanged rules (R211), but the output is our `vampire_blood`, sealed with the player's kind. It no longer needs `vampirism:vampire_blood_bottle` to exist.
 - **Rite of Original's Blood / Rite of Hybrid's Blood**: same rite ids and rules, output is a sealed `vampire_blood`.
 - **NPC Original drops** (`BloodDrops`): the `vampire_blood_bottle` an NPC Original drops is replaced by a sealed `vampire_blood` of the same count. A common vampire mob's drop stays Vampirism's bottle, unstamped.
-- **Klaus**: drops a `vampire_blood` sealed `BloodSource(KLAUS uuid, "Klaus", true, ORIGINAL_HYBRID)`, fire resistant on that stack only (`klaus_blood` did not burn); the bosses part needs the species part, so there is no other case.
+- **Klaus**: drops a `vampire_blood` sealed `BloodSource(KLAUS uuid, "Klaus", true, ORIGINAL_HYBRID)`; every Vampire Blood is fire resistant (`klaus_blood` was, and a flag only Klaus's bottle had would tell it apart); the bosses part needs the species part, so there is no other case.
 - No new recipe (#15).
 - **Rite of the Moon**: its ingredient becomes `supernaturalbloodlines:vampire_blood`, any kind. Checking the kind would turn the rite into a test for "is this an Original's blood".
 - **Rite of the Locator**: one rite, `rite_of_the_locator_original_blood` (kept id, so progress is kept), ingredient `vampire_blood`, shown as "Rite of the Locator: Blood": it finds whoever a sealed bottle was taken from; an unsealed one is refused as today. `rite_of_the_locator_hybrid_blood`'s rite file, book entry and unlock-table id go (its ingredients would now be identical); its known/sealed advancements stay (required-mods rule 3).
