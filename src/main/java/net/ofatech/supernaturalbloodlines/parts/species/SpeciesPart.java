@@ -208,6 +208,7 @@ public final class SpeciesPart {
         net.ofatech.supernaturalbloodlines.parts.species.item.BloodKeys.register();
         net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.register();
         net.ofatech.supernaturalbloodlines.parts.species.item.BloodDrops.register();
+        net.ofatech.supernaturalbloodlines.parts.species.item.BloodMigration.register();
         net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions.install(net.ofatech.supernaturalbloodlines.parts.species.item.BottleBloodAction.INSTANCE);
         net.ofatech.supernaturalbloodlines.parts.species.blood.GiveBloodAction.register();
         net.ofatech.supernaturalbloodlines.parts.species.moon.FullMoonSleep.register(); // no Werewolves needed: "everyone" works without it

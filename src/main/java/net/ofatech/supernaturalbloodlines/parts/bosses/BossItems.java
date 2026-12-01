@@ -81,7 +81,6 @@ public final class BossItems {
                 e.accept(SEBASTIEN_TRICORN);
             }
             if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-                e.accept(KLAUS_BLOOD);
                 e.accept(THE_ELIXIR);
                 e.accept(THE_TRUE_CURE);
                 e.accept(KOL_GRIMOIRE);

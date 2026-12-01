@@ -1402,15 +1402,93 @@ public final class KlausGameTests {
     // ---- Klaus's Blood: its tooltip, and when his line is gone ----
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void klausBloodSaysWhatItDoes(GameTestHelper helper) {
-        ItemStack blood = new ItemStack(BossItems.KLAUS_BLOOD.get());
+    public static void klausBloodHasNoTooltipLineOfItsOwn(GameTestHelper helper) {
         List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        ItemStack blood = new ItemStack(BossItems.KLAUS_BLOOD.get());
         blood.getItem().appendHoverText(blood, net.minecraft.world.item.Item.TooltipContext.of(helper.getLevel()), lines, net.minecraft.world.item.TooltipFlag.NORMAL);
-        helper.assertTrue(lines.stream().anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("item.supernaturalbloodlines.klaus_blood.tooltip")),
-                "no tooltip: " + lines);
+        helper.assertTrue(lines.isEmpty(), "Klaus's Blood tells what it is: " + lines);
         helper.succeed();
     }
 
+    // ---- R367: the legacy item turns into Vampire Blood the first time it is touched ----
+
+    private static boolean converts() {
+        return net.ofatech.supernaturalbloodlines.core.EnabledParts.snapshot().contains(net.ofatech.supernaturalbloodlines.core.Part.SPECIES);
+    }
+
+    private static boolean isKlausVampireBlood(ItemStack s, int count) {
+        var source = net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.read(s).orElse(null);
+        return s.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) && s.getCount() == count && source != null && source.id().equals(BossTestRig.KLAUS)
+                && source.kind() == net.ofatech.supernaturalbloodlines.core.blood.BloodKind.ORIGINAL_HYBRID && source.npc();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void klausBloodInInventoryConverts(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        try {
+            p.getInventory().setItem(5, new ItemStack(BossItems.KLAUS_BLOOD.get(), 3));
+            p.getInventory().tick();
+            ItemStack now = p.getInventory().getItem(5);
+            if (converts()) {
+                helper.assertTrue(isKlausVampireBlood(now, 3), "Klaus's Blood in the bag did not become Vampire Blood sealed with him: " + now);
+            } else {
+                helper.assertTrue(now.is(BossItems.KLAUS_BLOOD.get()) && now.getCount() == 3, "with the species part off it changed: " + now);
+            }
+        } finally {
+            p.getInventory().clearContent();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void klausBloodInAChestConvertsWhenOpened(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(1, 1, 1);
+        helper.setBlock(pos, net.minecraft.world.level.block.Blocks.CHEST);
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) helper.getBlockEntity(pos);
+        chest.setItem(0, new ItemStack(BossItems.KLAUS_BLOOD.get()));
+        var menu = net.minecraft.world.inventory.ChestMenu.threeRows(0, p.getInventory(), chest);
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Open(p, menu));
+        if (converts()) {
+            helper.assertTrue(isKlausVampireBlood(chest.getItem(0), 1), "Klaus's Blood in a chest did not convert when it opened: " + chest.getItem(0));
+        } else {
+            helper.assertTrue(chest.getItem(0).is(BossItems.KLAUS_BLOOD.get()), "with the species part off it changed: " + chest.getItem(0));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void droppedKlausBloodConverts(GameTestHelper helper) {
+        var drop = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), 1.5, 2, 1.5, new ItemStack(BossItems.KLAUS_BLOOD.get(), 2));
+        helper.getLevel().addFreshEntity(drop);
+        try {
+            if (converts()) {
+                helper.assertTrue(isKlausVampireBlood(drop.getItem(), 2), "Klaus's Blood on the ground did not convert when it joined the level: " + drop.getItem());
+            } else {
+                helper.assertTrue(drop.getItem().is(BossItems.KLAUS_BLOOD.get()), "with the species part off it changed: " + drop.getItem());
+            }
+        } finally {
+            drop.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void untouchedKlausBloodStillCures(GameTestHelper helper) {
+        ServerPlayer p = vampire(helper);
+        p.addEffect(new MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, Venom.DURATION_TICKS));
+        ItemStack blood = new ItemStack(BossItems.KLAUS_BLOOD.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, blood.finishUsingItem(helper.getLevel(), p));
+        helper.assertTrue(!p.hasEffect(SpeciesRegistries.HYBRID_VENOM), "an untouched Klaus's Blood did not cure the venom");
+        helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "no glass bottle back");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void klausBloodIsHiddenFromRecipeViewers(GameTestHelper helper) {
+        helper.assertTrue(new ItemStack(BossItems.KLAUS_BLOOD.get()).is(net.neoforged.neoforge.common.Tags.Items.HIDDEN_FROM_RECIPE_VIEWERS), "Klaus's Blood shows in recipe viewers");
+        helper.succeed();
+    }
     @GameTest(template = "empty", templateNamespace = NS)
     public static void withHisLineDeadKlausBloodStillCuresButTurnsNobody(GameTestHelper helper) {
         LineTestPlayer p = LineTestPlayer.create(helper);
@@ -1421,7 +1499,7 @@ public final class KlausGameTests {
             p.setItemInHand(InteractionHand.MAIN_HAND, blood.finishUsingItem(helper.getLevel(), p));
             helper.assertTrue(!p.hasEffect(SpeciesRegistries.HYBRID_VENOM), "it did not cure the venom");
             helper.assertTrue(!p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && !p.hasData(SpeciesRegistries.BLOOD_SOURCE), "it marked the drinker for a sire who is gone");
-            helper.assertTrue(p.received("item.supernaturalbloodlines.klaus_blood.dead_line"), "the player was not told: " + p.heard());
+            helper.assertTrue(p.received(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.DEAD_LINE), "the player was not told: " + p.heard());
             helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was not given back");
         } finally {
             LineIndex.get(helper.getLevel().getServer()).unmarkDead(BossTestRig.KLAUS);
