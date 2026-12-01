@@ -489,6 +489,7 @@ public final class BloodBottleGameTests {
             helper.assertTrue(BloodBottles.drinkerOf(ghoul) == BloodBottleRules.Drinker.HUMAN, "a Ghoul is not a human drinker");
             ghoul.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(bottleItem()));
             helper.assertTrue(click(ghoul) && BloodlineAccess.get(ghoul).vampireBloodUntil() != 0 && ghoul.getMainHandItem().is(Items.GLASS_BOTTLE), "a Ghoul's click was not taken over");
+            net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.aTickLater(ghoul);
             ghoul.setItemInHand(InteractionHand.MAIN_HAND, stamped(BloodKind.ORIGINAL, MIKAEL, "Mikael"));
             helper.assertTrue(click(ghoul) && MIKAEL.equals(ghoul.getData(SpeciesRegistries.BLOOD_SOURCE)), "a Ghoul did not name the sire");
         } finally {

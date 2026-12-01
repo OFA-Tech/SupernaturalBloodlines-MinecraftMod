@@ -604,6 +604,7 @@ public final class OriginalGameTests {
         var effect = drinker.getEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT);
         helper.assertTrue(effect != null && effect.getDuration() > 5900 && effect.getDuration() <= 6000, "effect is " + effect);
         helper.assertTrue(drinker.getMainHandItem().is(Items.GLASS_BOTTLE), "the empty bottle was not given back: " + drinker.getMainHandItem());
+        net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.aTickLater(drinker);
         ItemStack secondBottle = blood(second);
         secondBottle.finishUsingItem(helper.getLevel(), drinker);
         helper.assertTrue(drinker.getData(SpeciesRegistries.BLOOD_SOURCE).equals(second), "the last blood drunk is not the source");
@@ -611,11 +612,12 @@ public final class OriginalGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void bloodWithoutASourceCannotBeDrunk(GameTestHelper helper) {
+    public static void bloodWithoutASourceIsCommonVampireBlood(GameTestHelper helper) {
         ServerPlayer drinker = TestPlayers.create(helper);
         ItemStack empty = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
-        helper.assertTrue(!empty.use(helper.getLevel(), drinker, InteractionHand.MAIN_HAND).getResult().consumesAction(),
-                "blood without a source can be drunk");
+        helper.assertTrue(empty.use(helper.getLevel(), drinker, InteractionHand.MAIN_HAND).getResult().consumesAction(), "blood without a source cannot be drunk (it is common vampire blood, R363)");
+        empty.finishUsingItem(helper.getLevel(), drinker);
+        helper.assertTrue(BloodlineAccess.get(drinker).vampireBloodUntil() != 0 && !drinker.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "common vampire blood did not just mark");
         helper.succeed();
     }
 

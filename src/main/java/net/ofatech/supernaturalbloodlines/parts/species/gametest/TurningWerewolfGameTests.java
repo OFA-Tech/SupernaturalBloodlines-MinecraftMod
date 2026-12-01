@@ -43,7 +43,7 @@ public final class TurningWerewolfGameTests {
         try {
             BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().turningTicksLeft(9000).build());
             p.setItemInHand(InteractionHand.MAIN_HAND,
-                    new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:blood_bottle")), 2));
+                    net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(2));
             var click = new PlayerInteractEvent.RightClickItem(p, InteractionHand.MAIN_HAND);
             NeoForge.EVENT_BUS.post(click);
             // (something else, Vampirism or Werewolves, may cancel the click; ours must not use the bottle up)

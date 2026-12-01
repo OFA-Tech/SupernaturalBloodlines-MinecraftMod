@@ -156,7 +156,7 @@ public final class GhoulGameTests {
         try {
             BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().turningTicksLeft(9000).build());
             p.addEffect(new MobEffectInstance(sanguinare(), 1000)); // a Sanguinare is running while the turning completes
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("vampirism:blood_bottle")));
+            p.setItemInHand(InteractionHand.MAIN_HAND, net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(1));
             NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(p, InteractionHand.MAIN_HAND));
             helper.assertTrue(handler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION, "the turning did not complete");
             BloodlineState s = BloodlineAccess.get(p);

@@ -1,5 +1,7 @@
 package net.ofatech.supernaturalbloodlines.parts.species.gametest;
 
+import de.teamlapen.vampirism.api.VReference;
+import de.teamlapen.vampirism.api.VampirismAPI;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -10,6 +12,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
+import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
+import net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -170,6 +182,107 @@ public final class VampireBloodGameTests {
             // the name line is an empty component wrapping the translated name
             var name = lines.isEmpty() ? null : lines.get(0).getSiblings().isEmpty() ? lines.get(0) : lines.get(0).getSiblings().get(0);
             helper.assertTrue(lines.size() == 1 && name.getContents() instanceof TranslatableContents t && t.getKey().equals(NAME_KEY), "the tooltip is not just the name: " + lines);
+        }
+        helper.succeed();
+    }
+
+    // ---- R364/R365: one click takeover for the bottles of Vampirism ----
+
+    private static boolean click(ServerPlayer p) {
+        var click = new PlayerInteractEvent.RightClickItem(p, InteractionHand.MAIN_HAND);
+        NeoForge.EVENT_BUS.post(click);
+        return click.isCanceled() && click.getCancellationResult().consumesAction();
+    }
+
+    private static ItemStack vampirismVampireBlood(BloodKind kind, UUID id, String name) {
+        ItemStack s = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:vampire_blood_bottle")));
+        BloodStamp.write(s, new BloodSource(id, name, false, kind));
+        return s;
+    }
+
+    private static BloodlineState turning() {
+        return BloodlineState.NONE.toBuilder().turningTicksLeft(9000).build();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void emptyBloodBottleIsNotHumanBlood(GameTestHelper helper) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        try {
+            BloodlineAccess.set(p, turning());
+            ItemStack empty = BloodTestSupport.emptyBloodBottle();
+            p.setItemInHand(InteractionHand.MAIN_HAND, empty);
+            helper.assertTrue(!click(p) && p.getMainHandItem() == empty, "an empty blood bottle was taken over");
+            helper.assertTrue(BloodlineAccess.get(p).inTurning(), "an empty blood bottle finished the turning: " + BloodlineAccess.get(p));
+        } finally {
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void filledBloodBottleFinishesTheTurning(GameTestHelper helper) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        try {
+            BloodlineAccess.set(p, turning());
+            p.setItemInHand(InteractionHand.MAIN_HAND, BloodTestSupport.bloodBottle(1));
+            helper.assertTrue(click(p), "the filled bottle was not taken over");
+            helper.assertTrue(!BloodlineAccess.get(p).inTurning() && VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION,
+                    "the turning did not finish: " + BloodlineAccess.get(p));
+            helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was not used up");
+        } finally {
+            BloodlineAccess.set(p, BloodlineState.NONE);
+            VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void vampireDrinksBloodBottleThroughVampirism(GameTestHelper helper) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        try {
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+            ItemStack full = BloodTestSupport.bloodBottle(1);
+            p.setItemInHand(InteractionHand.MAIN_HAND, full);
+            helper.assertTrue(!click(p) && p.getMainHandItem() == full && full.getCount() == 1, "we took over a vampire's drink of human blood");
+        } finally {
+            VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void humanInTheTurningRefusesOriginalBlood(GameTestHelper helper) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        UUID before = UUID.randomUUID();
+        try {
+            BloodlineAccess.set(p, turning().toBuilder().pendingSire(before).build());
+            ItemStack bottle = vampirismVampireBlood(BloodKind.ORIGINAL, MIKAEL, "Mikael");
+            p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
+            helper.assertTrue(!click(p) && p.getMainHandItem() == bottle && bottle.getCount() == 1, "the bottle was used up");
+            helper.assertTrue(p.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU), "the player was not told the turning has them: " + p.heard());
+            helper.assertTrue(before.equals(BloodlineAccess.get(p).pendingSire()) && !p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "the pending sire changed: " + BloodlineAccess.get(p));
+        } finally {
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void refusalIsTheSameForEveryKind(GameTestHelper helper) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        try {
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
+            int told = 0;
+            for (BloodKind kind : List.of(BloodKind.COMMON_VAMPIRE, BloodKind.ORIGINAL, BloodKind.HYBRID)) {
+                ItemStack bottle = vampirismVampireBlood(kind, MIKAEL, "Mikael");
+                p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
+                helper.assertTrue(!click(p) && p.getMainHandItem() == bottle && bottle.getCount() == 1, kind + ": the bottle was used up");
+                told++;
+                helper.assertTrue(p.countOnActionBar(BloodBottles.REFUSED) == told, kind + ": the hunter heard " + p.heard());
+            }
+            helper.assertTrue(!p.received(BloodBottles.NO_EFFECT) && !p.received(BloodBottles.MARKED) && !p.received(BloodBottles.TURNING_HAS_YOU), "a refusal said more than one line: " + p.heard());
+        } finally {
+            VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
         }
         helper.succeed();
     }

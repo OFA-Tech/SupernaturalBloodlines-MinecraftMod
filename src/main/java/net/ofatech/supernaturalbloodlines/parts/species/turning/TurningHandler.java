@@ -11,18 +11,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
@@ -86,7 +83,6 @@ public final class TurningHandler {
                 drankVampireBlood(p);
             }
         });
-        NeoForge.EVENT_BUS.addListener(TurningHandler::onRightClick);
         NeoForge.EVENT_BUS.addListener(TurningHandler::onDrinkBlood);
     }
 
@@ -237,25 +233,6 @@ public final class TurningHandler {
             p.sendSystemMessage(Component.translatable("supernaturalbloodlines.turning.completed"));
             PendingSire.completed(p, settled, lineGone);
         }
-    }
-
-    /**
-     * The click takes the item over: a blood bottle during the turning is human blood, and one is used up. The hybrid transition (R40) goes first. A
-     * vampire-blood bottle is taken over by {@code BloodBottles}, which applies the rules of its kind.
-     */
-    static void onRightClick(PlayerInteractEvent.RightClickItem e) {
-        if (!(e.getEntity() instanceof ServerPlayer p)) {
-            return;
-        }
-        ItemStack stack = e.getItemStack();
-        BloodlineState s = BloodlineAccess.get(p);
-        if (s.inTransition() || !stack.is(TransitionHandler.BLOOD_DRINKS) || !s.inTurning() || !wouldComplete(p)) {
-            return;
-        }
-        e.setCancellationResult(InteractionResult.CONSUME);
-        e.setCanceled(true);
-        TransitionHandler.useUpBottle(p, stack);
-        drankHumanBlood(p);
     }
 
     /** The turning would do something for this player (a hunter or a werewolf in it would only end it quietly). */

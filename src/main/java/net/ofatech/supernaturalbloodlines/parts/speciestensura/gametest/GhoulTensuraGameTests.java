@@ -126,7 +126,7 @@ public final class GhoulTensuraGameTests {
             finishSanguinare(p);
             helper.assertTrue("tensura:ghoul".equals(race(p)), "setup: race is " + race(p));
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().turningTicksLeft(9000).build());
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:blood_bottle"))));
+            p.setItemInHand(InteractionHand.MAIN_HAND, net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(1));
             NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(p, InteractionHand.MAIN_HAND));
             BloodlineState s = BloodlineAccess.get(p);
             helper.assertTrue(!s.ghoul() && !s.inTurning(), "the turning did not complete: " + s);
@@ -148,7 +148,7 @@ public final class GhoulTensuraGameTests {
             setRace(p, "tensura:elf");
             finishSanguinare(p);
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().turningTicksLeft(9000).build());
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:blood_bottle"))));
+            p.setItemInHand(InteractionHand.MAIN_HAND, net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(1));
             NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(p, InteractionHand.MAIN_HAND));
             helper.assertTrue(!BloodlineAccess.get(p).ghoul() && "tensura:elf".equals(race(p)), "race is " + race(p) + ", state " + BloodlineAccess.get(p));
         } finally {

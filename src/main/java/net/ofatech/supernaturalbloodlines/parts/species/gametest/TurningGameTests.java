@@ -247,7 +247,7 @@ public final class TurningGameTests {
         ServerPlayer p = TestPlayers.createMortal(helper);
         try {
             BloodlineAccess.set(p, turning(9000));
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("vampirism:blood_bottle")));
+            p.setItemInHand(InteractionHand.MAIN_HAND, net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(1));
             helper.assertTrue(click(p), "the blood bottle was not taken over");
             assertVampireLevelOne(helper, p);
             BloodlineState s = BloodlineAccess.get(p);
@@ -263,7 +263,7 @@ public final class TurningGameTests {
     public static void bloodBottleOutsideTheTurningIsLeftAlone(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.createMortal(helper);
         try {
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("vampirism:blood_bottle")));
+            p.setItemInHand(InteractionHand.MAIN_HAND, net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(1));
             helper.assertTrue(!click(p), "a blood bottle was taken over outside the turning");
             helper.assertTrue(handler(p).getCurrentFaction() == null, "joined a faction");
         } finally {
@@ -333,7 +333,7 @@ public final class TurningGameTests {
         try {
             helper.assertTrue(handler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
             BloodlineAccess.set(p, turning(9000));
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("vampirism:blood_bottle"), 2));
+            p.setItemInHand(InteractionHand.MAIN_HAND, net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(2));
             helper.assertTrue(!click(p), "the bottle was taken over for a hunter");
             helper.assertTrue(p.getMainHandItem().getCount() == 2, "the bottle was used up for nothing");
             TurningHandler.drankHumanBlood(p);
@@ -355,7 +355,7 @@ public final class TurningGameTests {
         Consumer<PlayerFactionEvent.FactionLevelChangePre> refuse = e -> e.setCanceled(true);
         try {
             BloodlineAccess.set(p, turning(9000));
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("vampirism:blood_bottle")));
+            p.setItemInHand(InteractionHand.MAIN_HAND, net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(1));
             NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PlayerFactionEvent.FactionLevelChangePre.class, refuse);
             try {
                 helper.assertTrue(click(p), "the bottle was not taken over");

@@ -240,7 +240,7 @@ public final class HybridGameTests {
     }
 
     private static ItemStack bloodBottle(int count) {
-        return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:blood_bottle")), count);
+        return net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(count);
     }
 
     private static boolean click(ServerPlayer p) {
@@ -487,20 +487,19 @@ public final class HybridGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void plainOriginalBloodRefusedByDefault(GameTestHelper helper) {
+    public static void plainOriginalBloodDoesNothingInTheDefaultMode(GameTestHelper helper) {
         net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer p =
                 net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer.create(helper);
         helper.assertTrue(handler(p).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not make a werewolf");
         UUID source = UUID.randomUUID();
         try {
             ItemStack bottle = bottleOf(source, Species.ORIGINAL);
-            helper.assertTrue(!drink(helper, p, bottle), "a plain Original's blood started a drink in the default mode");
-            helper.assertTrue(p.receivedOnActionBar("supernaturalbloodlines.hybrid.blood_refused"), "the player was not told why");
+            // the bottle is used up whatever its kind (R364): a kept one would tell a werewolf, for free, who is an Original
+            helper.assertTrue(drink(helper, p, bottle), "a plain Original's blood was kept in the default mode (a free test of the kind)");
+            helper.assertTrue(p.getMainHandItem().is(net.minecraft.world.item.Items.GLASS_BOTTLE), "the bottle was not used up");
+            helper.assertTrue(p.receivedOnActionBar("supernaturalbloodlines.bottle.no_effect"), "the player was not told it did nothing");
             helper.assertTrue(!p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && !p.hasData(SpeciesRegistries.BLOOD_SOURCE),
-                    "a refused drink still marked the player");
-            // and no other route drinks it either
-            helper.assertTrue(bottle.finishUsingItem(helper.getLevel(), p) == bottle && !p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT),
-                    "finishing the drink worked on a refused bottle");
+                    "a drink that does nothing still marked the player");
         } finally {
             reset(p);
         }
@@ -508,23 +507,17 @@ public final class HybridGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void refusedBottleKept(GameTestHelper helper) {
+    public static void aBottleThatDoesNotStartTheTransitionStartsNoTransition(GameTestHelper helper) {
         ServerPlayer p = wolf(helper);
         try {
-            ItemStack bottle = bottleOf(UUID.randomUUID(), Species.ORIGINAL);
-            drink(helper, p, bottle);
-            ItemStack held = p.getMainHandItem();
-            helper.assertTrue(held == bottle && held.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) && held.getCount() == 1
-                            && net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.has(held),
-                    "the refused bottle was used up or changed: " + held);
+            helper.assertTrue(drink(helper, p, bottleOf(UUID.randomUUID(), Species.ORIGINAL)), "the drink did not start");
             killByAnything(helper, p);
-            helper.assertTrue(!BloodlineAccess.get(p).inTransition(), "a refused bottle started a transition");
+            helper.assertTrue(!BloodlineAccess.get(p).inTransition(), "a bottle that does nothing started a transition");
         } finally {
             reset(p);
         }
         helper.succeed();
     }
-
     @GameTest(template = "empty", templateNamespace = NS)
     public static void plainOriginalBloodAcceptedInOriginalMode(GameTestHelper helper) {
         ServerPlayer p = wolf(helper);
@@ -538,7 +531,7 @@ public final class HybridGameTests {
             assertTransitionFrom(helper, p, source, "a plain Original's blood");
             helper.assertTrue(drink(helper, q, bottleOf(hybridSource, Species.ORIGINAL_HYBRID)), "the original mode refused an Original hybrid's blood");
             assertTransitionFrom(helper, q, hybridSource, "an Original hybrid's blood");
-            helper.assertTrue(!drink(helper, r, bottleOf(UUID.randomUUID(), Species.WITCH)), "the original mode took the blood of a witch");
+            helper.assertTrue(drink(helper, r, bottleOf(UUID.randomUUID(), Species.WITCH)) && !r.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "the original mode took the blood of a witch");
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
             reset(p);

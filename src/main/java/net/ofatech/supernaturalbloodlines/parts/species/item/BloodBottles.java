@@ -8,11 +8,15 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules;
+import net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Body;
+import net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Drink;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Drinker;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Effect;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
@@ -20,12 +24,18 @@ import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.core.blood.ForceFeedRules;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
+import net.ofatech.supernaturalbloodlines.shared.supernatural.HybridFeed;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
+import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
+import net.ofatech.supernaturalbloodlines.parts.species.hybrid.BloodThirst;
+import net.ofatech.supernaturalbloodlines.parts.species.hybrid.HybridTraits;
 import net.ofatech.supernaturalbloodlines.parts.species.hybrid.TransitionBlood;
 import net.ofatech.supernaturalbloodlines.parts.species.hybrid.TransitionHandler;
+import net.ofatech.supernaturalbloodlines.parts.species.line.LineIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.line.Lines;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.SireCall;
 import net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Drinking a bottle of blood applies the rules of its kind (R210, {@link BloodBottleRules}): the one place that decides, for every drinkable blood
@@ -36,6 +46,7 @@ public final class BloodBottles {
     public static final String REFUSED = "supernaturalbloodlines.bottle.refused";
     public static final String MARKED = "supernaturalbloodlines.bottle.marked";
     public static final String TURNING_HAS_YOU = "supernaturalbloodlines.bottle.turning_has_you";
+    public static final String DEAD_LINE = "supernaturalbloodlines.blood.dead_line";
     /** What a bottle with no readable source counts as. */
     public static final BloodSource UNSTAMPED = new BloodSource(Util.NIL_UUID, "", true, BloodKind.COMMON_VAMPIRE);
 
@@ -106,11 +117,57 @@ public final class BloodBottles {
         return faction == null || s.ghoul() || s.inTurning() ? (s.inTurning() ? Drinker.HUMAN_IN_TURNING : Drinker.HUMAN) : Drinker.OTHER;
     }
 
+    /** What the drinker is, as the table sees it, built in this one place for every route (R364). */
+    public static Body body(ServerPlayer p) {
+        Drinker d = drinkerOf(p);
+        BloodlineState s = BloodlineAccess.get(p);
+        boolean thirsty = HybridTraits.isHybrid(s.species()) && s.thirst() < HybridFeed.MAX_THIRST && ModList.get().isLoaded("werewolves");
+        return new Body(d, TurningHandler.wouldMark(p), d == Drinker.HUMAN_IN_TURNING && TurningHandler.wouldComplete(p), s.unstable(), thirsty,
+                p.hasEffect(SpeciesRegistries.HYBRID_VENOM));
+    }
+
+    /** One drink of {@code source}: {@code lineDead} when it names a sire whose line is dead. */
+    public static Drink drink(MinecraftServer server, BloodSource source) {
+        return drink(source, source.kind().namesSire() && LineIndex.get(server).isDead(source.id()));
+    }
+
+    private static Drink drink(BloodSource source, boolean lineDead) {
+        return new Drink(source.kind(), TransitionBlood.accepts(SpeciesConfig.transitionBloodAnyOriginal(), source.kind().speciesName()), lineDead);
+    }
+
+    /** What a held stack is as a drink: vampire blood (ours, or Vampirism's vampire blood bottle) or human blood (a blood bottle that holds blood); else not a drink. */
+    public static Optional<Drink> drinkOf(ServerPlayer p, ItemStack stack) {
+        return held(p, stack).map(Held::drink);
+    }
+
+    private record Held(@Nullable BloodSource source, Drink drink) {
+    }
+
+    private static Optional<Held> held(ServerPlayer p, ItemStack stack) {
+        if (stack.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) || stack.is(TurningHandler.VAMPIRE_BLOOD)) {
+            BloodSource source = sourceOf(p.server, stack);
+            return Optional.of(new Held(source, drink(p.server, source)));
+        }
+        if (stack.is(TransitionHandler.BLOOD_DRINKS) && holdsBlood(stack)) {
+            return Optional.of(new Held(null, Drink.HUMAN_BLOOD));
+        }
+        return Optional.empty();
+    }
+
+    /** An item with no fluid handler (a datapack's) counts as holding blood; Vampirism's bottle only when it is not empty. */
+    private static boolean holdsBlood(ItemStack stack) {
+        ItemStack one = stack.copyWithCount(1);
+        return FluidUtil.getFluidHandler(one).isEmpty() || FluidUtil.getFluidContained(one).isPresent();
+    }
+
+    /** What one drink of {@code drink} would do to {@code p}, without doing it. */
+    public static Effect decide(ServerPlayer p, Drink drink) {
+        return BloodBottleRules.decide(body(p), drink);
+    }
+
     /** What one drink of {@code source} would do to {@code target}, without doing it. */
     public static Effect decide(ServerPlayer target, BloodSource source) {
-        boolean starts = TransitionBlood.accepts(SpeciesConfig.transitionBloodAnyOriginal(), source.kind().speciesName());
-        var body = new BloodBottleRules.Body(drinkerOf(target), TurningHandler.wouldMark(target), false, false, false, false);
-        return BloodBottleRules.decide(body, new BloodBottleRules.Drink(source.kind(), starts, false));
+        return decide(target, drink(target.server, source));
     }
 
     /** What the drinker is told when the bottle is kept: the same for every kind (R364), only the turning has its own line. */
@@ -123,24 +180,35 @@ public final class BloodBottles {
         return apply(target, source, false);
     }
 
+    /** @param literalName print the source's real name in the drink message (the legacy Klaus's Blood item is named after him) */
+    public static Effect apply(ServerPlayer target, BloodSource source, boolean literalName) {
+        Drink drink = drink(target.server, source);
+        Effect effect = decide(target, drink);
+        run(target, source, drink, effect, literalName);
+        return effect;
+    }
+
     /**
      * One drink forced on a player who did not accept it: the effect is what {@link ForceFeedRules#withoutConsent} leaves of the one the rules chose, so it never
-     * names a sire. @return the effect applied
+     * names a sire or starts a transition. The giver is alive, so the line is never dead. @return the effect applied
      */
     public static Effect applyWithoutConsent(ServerPlayer target, BloodSource source) {
-        Effect effect = ForceFeedRules.withoutConsent(decide(target, source));
-        run(target, source, effect, false);
+        Drink drink = drink(source, false);
+        Effect effect = ForceFeedRules.withoutConsent(decide(target, drink));
+        run(target, source, drink, effect, false);
         return effect;
     }
 
-    /** @param literalName print the source's real name in the drink message (Klaus's Blood is named after him) */
-    public static Effect apply(ServerPlayer target, BloodSource source, boolean literalName) {
-        Effect effect = decide(target, source);
-        run(target, source, effect, literalName);
-        return effect;
+    public static void run(ServerPlayer p, @Nullable BloodSource source, Drink drink, Effect effect) {
+        run(p, source, drink, effect, false);
     }
 
-    private static void run(ServerPlayer p, BloodSource source, Effect effect, boolean literalName) {
+    /**
+     * The one executor of an effect (R364); {@code source} is null for human blood. A consumed drink of a kind that cures venom also takes the venom (R366).
+     * Using the bottle up is the caller's.
+     */
+    public static void run(ServerPlayer p, @Nullable BloodSource source, Drink drink, Effect effect, boolean literalName) {
+        boolean cures = BloodBottleRules.cures(body(p), drink, effect);
         boolean warn = !BloodlineAccess.get(p).inTurning();
         switch (effect) {
             case MARK -> {
@@ -155,33 +223,60 @@ public final class BloodBottles {
             }
             case TRANSITION_BLOOD -> BloodDrink.drank(p, source.id(), source.kind().speciesName(), literalName);
             case UNSTABLE -> TransitionHandler.drankOtherBlood(p);
+            case FEED_TURNING -> TurningHandler.drankHumanBlood(p);
+            case THIRST -> BloodThirst.addThirst(p, BloodThirst.GAIN);
+            case DEAD_LINE -> p.displayClientMessage(Component.translatable(DEAD_LINE), true);
             case NO_EFFECT -> p.displayClientMessage(Component.translatable(NO_EFFECT), true);
-            case REFUSED, PASS, FEED_TURNING, THIRST, CURE_VENOM, DEAD_LINE -> {
+            case CURE_VENOM, REFUSED, PASS -> {
             }
+        }
+        if (cures) {
+            p.removeEffect(SpeciesRegistries.HYBRID_VENOM);
         }
     }
 
     /**
-     * Vampirism's bottle is not drinkable by anyone (its item has no use of its own), so the click is taken over: one bottle is used up and the drink
-     * applied, unless the rules refuse (then nothing is cancelled, the bottle is kept and the player is told).
+     * Drinks a held stack: decides, tells a refused drinker why (the bottle is kept), uses one bottle up and runs the effect. {@link Effect#PASS}: nothing was
+     * touched (not a drink, or one the table leaves to Vampirism). A refusal is told here too, so every route says the same.
+     */
+    public static Effect drinkStack(ServerPlayer p, ItemStack stack) {
+        return drinkStack(p, stack, false);
+    }
+
+    public static Effect drinkStack(ServerPlayer p, ItemStack stack, boolean literalName) {
+        Optional<Held> held = held(p, stack);
+        if (held.isEmpty()) {
+            return Effect.PASS;
+        }
+        Effect effect = decide(p, held.get().drink());
+        if (effect == Effect.REFUSED) {
+            p.displayClientMessage(refusal(p), true);
+            return effect;
+        }
+        if (BloodBottleRules.usesUpBottle(effect)) {
+            TransitionHandler.useUpBottle(p, stack);
+            run(p, held.get().source(), held.get().drink(), effect, literalName);
+        }
+        return effect;
+    }
+
+    /**
+     * The one click takeover of every bottle (R364). Vampirism's blood bottle refuses to start a drink below vampire level 1 and its vampire blood bottle is not
+     * drinkable at all, so for a drink the table does not pass the click is taken over: one bottle is used up and the drink applied, unless the rules refuse
+     * (then nothing is cancelled, the bottle is kept and the player is told). A bottle that starts a drink of its own (ours) goes through its item's use.
      */
     private static void onRightClick(PlayerInteractEvent.RightClickItem e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) {
             return;
         }
         ItemStack stack = e.getItemStack();
-        if (!stack.is(TurningHandler.VAMPIRE_BLOOD) || stack.getUseDuration(p) > 0) {
+        if (!stack.is(TransitionHandler.BLOOD_DRINKS) && stack.getUseDuration(p) > 0) {
             return;
         }
-        BloodSource source = sourceOf(p.server, stack);
-        Effect effect = decide(p, source);
-        if (effect == Effect.REFUSED) {
-            p.displayClientMessage(refusal(p), true);
-            return;
+        Effect effect = drinkStack(p, stack);
+        if (BloodBottleRules.usesUpBottle(effect)) {
+            e.setCancellationResult(InteractionResult.CONSUME);
+            e.setCanceled(true);
         }
-        e.setCancellationResult(InteractionResult.CONSUME);
-        e.setCanceled(true);
-        TransitionHandler.useUpBottle(p, stack);
-        run(p, source, effect, false);
     }
 }

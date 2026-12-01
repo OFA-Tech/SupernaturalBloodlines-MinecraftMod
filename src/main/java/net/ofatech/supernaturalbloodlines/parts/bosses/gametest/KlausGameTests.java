@@ -557,6 +557,7 @@ public final class KlausGameTests {
     // ---- Klaus's Blood ----
 
     private static boolean drink(GameTestHelper helper, ServerPlayer p, ItemStack bottle) {
+        net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.aTickLater(p); // a second drink in the same tick would find nothing to mark
         p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
         boolean started = bottle.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction();
         if (started) {
@@ -782,16 +783,18 @@ public final class KlausGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void originalBloodDrunkDuringTheTurningCountsAsTheSire(GameTestHelper helper) {
+    public static void originalBloodDrunkDuringTheTurningIsRefusedAndNamesNoSire(GameTestHelper helper) {
         ServerPlayer p = talker(helper);
         try {
             net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler.drankVampireBlood(p);
             die(helper, p);
             helper.assertTrue(BloodlineAccess.get(p).inTurning() && BloodlineAccess.get(p).pendingSire() == null, "state " + BloodlineAccess.get(p));
-            helper.assertTrue(drink(helper, p, new ItemStack(BossItems.KLAUS_BLOOD.get())), "the late drink did not start");
+            // #10: a human the turning already has is refused every vampire blood, so the sire stays the one from before the death (none)
+            helper.assertTrue(!drink(helper, p, originalsBlood(BossTestRig.KLAUS, Species.ORIGINAL_HYBRID)), "the late drink was accepted");
+            helper.assertTrue(((TestPlayers.TalkingDuelist) p).receivedOnActionBar(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.TURNING_HAS_YOU), "the player was not told the turning has them");
             net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler.drankHumanBlood(p);
-            assertSiredByKlausAndHidden(helper, p, "late drink");
-            helper.assertTrue(told(p, net.ofatech.supernaturalbloodlines.parts.species.turning.PendingSire.HIDDEN_LINE), "no line about the line they now belong to");
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION && BloodlineAccess.get(p).sire() == null
+                    && LineIndex.get(helper.getLevel().getServer()).rootOf(p.getUUID()).isEmpty(), "a late drink made a sire: " + BloodlineAccess.get(p));
         } finally {
             forgetAll(helper, p);
         }
@@ -835,7 +838,7 @@ public final class KlausGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void aHumanMayDrinkAnyOriginalsBloodWhateverTheHybridSettingSaysAWerewolfMayNot(GameTestHelper helper) {
+    public static void aHumanMayDrinkAnyOriginalsBloodWhateverTheHybridSettingSaysAWerewolfGetsNothingFromIt(GameTestHelper helper) {
         SpeciesConfig.overrideTransitionBloodAnyOriginal(false); // the default: only an Original hybrid's blood starts the hybrid transition
         ServerPlayer human = talker(helper);
         ServerPlayer wolf = talker(helper);
@@ -845,8 +848,9 @@ public final class KlausGameTests {
             helper.assertTrue(human.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "no pending sire");
             if (werewolves()) {
                 helper.assertTrue(VampirismAPI.factionPlayerHandler(wolf).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not make a werewolf");
-                helper.assertTrue(!drink(helper, wolf, originalsBlood(net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.ELIJAH.uuid(), Species.ORIGINAL)),
-                        "a werewolf drank a plain Original's Blood under the default setting");
+                helper.assertTrue(drink(helper, wolf, originalsBlood(net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.ELIJAH.uuid(), Species.ORIGINAL)),
+                        "a werewolf kept a plain Original's Blood under the default setting (a free test of the kind)");
+                helper.assertTrue(!wolf.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && !wolf.hasData(SpeciesRegistries.BLOOD_SOURCE), "a plain Original's Blood did something to a werewolf");
             }
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
