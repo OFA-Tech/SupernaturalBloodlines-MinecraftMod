@@ -718,15 +718,18 @@ public final class MasteryGameTests {
         }
         RecordingPlayer caster = performer(helper, Species.WITCH);
         RecordingPlayer target = onTheCircle(helper, true, EP);
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
         SkillEvents.SkillMasteryEvent boom = (inst, entity, amount) -> {
+            calls.incrementAndGet();
             throw new IllegalStateException("EXPECTED: deliberate failure of a mastery listener");
         };
         SkillEvents.SKILL_MASTERY.register(boom);
         try {
             ManasSkillInstance inst = give(target, "tensura:anti_skill", -40);
-            MasteryChoice.choose(target, ResourceLocation.parse("tensura:anti_skill"));
+            helper.assertTrue(MasteryChoice.choose(target, ResourceLocation.parse("tensura:anti_skill")).isEmpty(), "could not choose it");
             clearDropped(helper);
             work(helper, Tier.UNIQUE, caster);
+            helper.assertTrue(calls.get() > 0, "the throwing listener never ran: the rite did not reach the mastery");
             helper.assertTrue(inst.getMastery() == -40, "the mastery was not put back after the throw: " + inst.getMastery());
         } finally {
             SkillEvents.SKILL_MASTERY.unregister(boom);

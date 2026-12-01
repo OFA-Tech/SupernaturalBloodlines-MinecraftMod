@@ -40,14 +40,12 @@ public final class MasteryApply {
                 // a listener threw: counted as not gone through, as a veto. Tensura has already set the mastery to 0 when its unlock event fires,
                 // so done() cannot tell a throw there from a finished learning; undo the price and the mastery, the caller then refunds
                 RiteEp.restore(target, ep);
-                inst.setMastery(before);
-                SkillAPI.getSkillsFrom(target).markDirty();
+                undo(target, inst, before);
                 throw thrown;
             }
             if (!went || inst.getMastery() < 0) {
                 RiteEp.restore(target, ep);
-                inst.setMastery(before);
-                SkillAPI.getSkillsFrom(target).markDirty();
+                undo(target, inst, before);
                 return Result.VETOED;
             }
             afterConfirm.run();
@@ -61,19 +59,22 @@ public final class MasteryApply {
         } catch (RuntimeException thrown) {
             // a listener threw before the mastery was confirmed: undo the step to zero, the caller decides from what the player has
             if (!inst.isMastered(target)) {
-                inst.setMastery(before);
-                SkillAPI.getSkillsFrom(target).markDirty();
+                undo(target, inst, before);
             }
             throw thrown;
         }
         if (!inst.isMastered(target)) {
             // a SKILL_MASTERY listener vetoed or scaled it (Ascension's sealed skills do): the fallback of the research would override a veto made on purpose
-            inst.setMastery(before);
-            SkillAPI.getSkillsFrom(target).markDirty();
+            undo(target, inst, before);
             return Result.VETOED;
         }
         afterConfirm.run();
         return Result.DONE;
+    }
+
+    private static void undo(ServerPlayer target, ManasSkillInstance inst, double before) {
+        inst.setMastery(before);
+        SkillAPI.getSkillsFrom(target).markDirty();
     }
 
     /** Whether the instance has nothing left to master (or finish). */
