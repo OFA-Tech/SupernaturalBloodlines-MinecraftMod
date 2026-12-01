@@ -18,8 +18,8 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 
 public final class Curses {
     /** The curses' id paths, as compile-time constants (DormantCurse reads them without loading this class). */
-    public static final String MAGICULE_DRAIN_ID = "magicule_drain";
-    public static final String SKILL_SEAL_ID = "skill_seal";
+    public static final String MAGICULE_DRAIN_ID = net.ofatech.supernaturalbloodlines.shared.enchanted.CurseIds.MAGICULE_DRAIN;
+    public static final String SKILL_SEAL_ID = net.ofatech.supernaturalbloodlines.shared.enchanted.CurseIds.SKILL_SEAL;
     public static final String SKILL_SEALED = "supernaturalbloodlines.enchanted_tensura.skill_sealed";
     public static final Curse.Type<MagiculeDrainCurse> MAGICULE_DRAIN = new Curse.Type<>(
             id(MAGICULE_DRAIN_ID), MagiculeDrainCurse::new, MapCodec.unit(MagiculeDrainCurse::new));

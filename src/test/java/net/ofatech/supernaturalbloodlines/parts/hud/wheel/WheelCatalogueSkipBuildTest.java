@@ -10,10 +10,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class WheelCatalogueSkipBuildTest {
 
     @Test
-    void revisionCounterExists() {
-        // Verify the revision counter is accessible
-        int rev = WheelCatalogue.getRevision();
-        assertTrue(rev >= 0, "Revision should be non-negative");
+    void installAndRemoveChangeTheRevision() {
+        PowerProvider none = p -> java.util.List.of();
+        int before = WheelCatalogue.getRevision();
+        WheelCatalogue.install(none);
+        int installed = WheelCatalogue.getRevision();
+        WheelCatalogue.remove(none);
+        assertNotEquals(before, installed, "installing a provider kept the revision, so a wheel would not be rebuilt");
+        assertNotEquals(installed, WheelCatalogue.getRevision(), "removing a provider kept the revision");
     }
 
     @Test

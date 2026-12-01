@@ -108,13 +108,9 @@ public final class RiteUnlocks {
         return p.server.getAdvancements().get(ResourceLocation.parse(id));
     }
 
-    /**
-     * Whether a gated rite exists: the rite itself is loaded (not only its advancements, which always are, so that a player's progress survives a part
-     * or addon that is off for a while). A rite that is not present is neither taught nor sealed, and what the player knew of it is kept.
-     */
+    /** {@link LoadedRites#present}: whether a gated rite exists on the player's server. */
     public static boolean present(ServerPlayer p, String rite) {
-        return RiteUnlockTable.isGated(rite) && holder(p, RiteAdvancements.known(rite)) != null && LoadedRites.loaded(p.server.registryAccess(), rite)
-                && !RiteUnlockTable.dormant.test(rite);
+        return LoadedRites.present(p.server, rite);
     }
 
     /** The gated rites that exist in the loaded datapacks, in table order. */

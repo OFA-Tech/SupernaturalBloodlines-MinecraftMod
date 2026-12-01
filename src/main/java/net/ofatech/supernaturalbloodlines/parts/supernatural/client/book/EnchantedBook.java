@@ -49,7 +49,7 @@ public final class EnchantedBook {
         var content = BookContentRegistry.get().getContent(BOOK, Minecraft.getInstance().options.languageCode);
         // getContent(id, lang) is the language's own content, or en_us when the language has none: the entry must be in the one the book will open
         if (content == null || !content.hasEntry(entry)) {
-            net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClient.tell(Component.translatable(ENTRY_MISSING));
+            net.ofatech.supernaturalbloodlines.client.Toasts.tell(Component.translatable(ENTRY_MISSING));
             return false;
         }
         BookOpenHandler.tryOpenEntry(BOOK, entry);

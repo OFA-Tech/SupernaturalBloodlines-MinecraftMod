@@ -97,8 +97,8 @@ public final class RiteLinks {
      */
     public static boolean known(String rite) {
         Minecraft mc = Minecraft.getInstance();
-        if (!RiteUnlockTable.isGated(rite) || !available() || mc.getConnection() == null || mc.level == null
-                || !net.ofatech.supernaturalbloodlines.core.rite.LoadedRites.loaded(mc.level.registryAccess(), rite)) {
+        if (!available() || mc.getConnection() == null || mc.level == null
+                || !net.ofatech.supernaturalbloodlines.core.rite.LoadedRites.presentOnClient(mc.level.registryAccess(), rite)) {
             return true;
         }
         return AdvancementHelper.hasAdvancement(ResourceLocation.parse(RiteAdvancements.known(rite)));
@@ -131,7 +131,7 @@ public final class RiteLinks {
         switch (decide(path)) {
             case NEED_BOOK -> { // with no book (or no Enchanted/Modopedia) the book's class is never loaded
                 // the toast fades after a few seconds, so the line also goes to chat
-                HubClient.tell(Component.translatable(NEEDS_BOOK));
+                net.ofatech.supernaturalbloodlines.client.Toasts.tell(Component.translatable(NEEDS_BOOK));
                 if (Minecraft.getInstance().player != null) {
                     Minecraft.getInstance().player.displayClientMessage(Component.translatable(NEEDS_BOOK), false);
                 }
