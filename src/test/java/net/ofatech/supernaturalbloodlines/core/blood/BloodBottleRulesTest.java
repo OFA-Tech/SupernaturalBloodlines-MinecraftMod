@@ -147,8 +147,10 @@ class BloodBottleRulesTest {
     @Test
     void deadLineBottleOfAHybridKindStillCuresAVenomedVampire() {
         Body venomedOther = new Body(OTHER, false, false, false, false, true);
-        assertEquals(CURE_VENOM, decide(venomedOther, dead(ORIGINAL_HYBRID, false)));
-        assertTrue(cures(venomedOther, dead(ORIGINAL_HYBRID, false), CURE_VENOM));
+        assertEquals(DEAD_LINE, decide(venomedOther, dead(ORIGINAL_HYBRID, false)), "cured, and told the blood has gone still");
+        assertTrue(cures(venomedOther, dead(ORIGINAL_HYBRID, false), DEAD_LINE));
+        assertEquals(REFUSED, decide(body(OTHER), dead(ORIGINAL_HYBRID, false)), "not venomed: kept, and nothing about the line");
+        assertEquals(CURE_VENOM, decide(venomedOther, dead(HYBRID, false)), "a kind that names no sire has no line to be dead");
         Body venomedHuman = new Body(HUMAN, true, false, false, false, true);
         assertEquals(DEAD_LINE, decide(venomedHuman, dead(ORIGINAL_HYBRID, false)));
         assertTrue(cures(venomedHuman, dead(ORIGINAL_HYBRID, false), DEAD_LINE));
@@ -205,7 +207,8 @@ class BloodBottleRulesTest {
                                     for (BloodKind k : BloodKind.values()) {
                                         Effect plain = decide(clean, new Drink(k, starts, lineDead));
                                         Effect withVenom = decide(venomed, new Drink(k, starts, lineDead));
-                                        assertEquals(plain == REFUSED && k.curesVenom() ? CURE_VENOM : plain, withVenom, k + " " + at);
+                                        Effect cured = lineDead && k.namesSire() ? DEAD_LINE : CURE_VENOM;
+                                        assertEquals(plain == REFUSED && k.curesVenom() ? cured : plain, withVenom, k + " " + at);
                                     }
                                 }
                             }

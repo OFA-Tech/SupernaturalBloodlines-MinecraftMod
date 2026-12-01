@@ -43,10 +43,12 @@ public final class BloodBottleRules {
             case WEREWOLF -> kind.namesSire() && drink.startsTransition() ? Effect.TRANSITION_BLOOD : Effect.NO_EFFECT;
             case WEREWOLF_IN_TRANSITION -> kind.namesSire() && drink.startsTransition() ? Effect.TRANSITION_BLOOD : Effect.UNSTABLE;
         };
-        if (drink.lineDead() && (e == Effect.MARK_AND_NAME_SIRE || e == Effect.TRANSITION_BLOOD)) {
-            return Effect.DEAD_LINE;
+        if (e == Effect.REFUSED && body.venomed() && kind.curesVenom()) {
+            e = Effect.CURE_VENOM;
         }
-        return e == Effect.REFUSED && body.venomed() && kind.curesVenom() ? Effect.CURE_VENOM : e;
+        // a dead line only cures (R366): whatever the blood would have done to name a sire, or the venom it cured, it says the blood has gone still
+        boolean sireNaming = e == Effect.MARK_AND_NAME_SIRE || e == Effect.TRANSITION_BLOOD || e == Effect.CURE_VENOM && kind.namesSire();
+        return drink.lineDead() && sireNaming ? Effect.DEAD_LINE : e;
     }
 
     private static Effect humanBlood(Body body) {

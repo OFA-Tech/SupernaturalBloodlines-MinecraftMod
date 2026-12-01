@@ -19,6 +19,11 @@ import net.minecraft.world.InteractionHand;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
+import net.ofatech.supernaturalbloodlines.parts.species.line.LineIndex;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.ofatech.supernaturalbloodlines.parts.species.hybrid.Venom;
+import net.ofatech.supernaturalbloodlines.parts.species.item.BloodDrink;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles;
@@ -283,6 +288,122 @@ public final class VampireBloodGameTests {
             helper.assertTrue(!p.received(BloodBottles.NO_EFFECT) && !p.received(BloodBottles.MARKED) && !p.received(BloodBottles.TURNING_HAS_YOU), "a refusal said more than one line: " + p.heard());
         } finally {
             VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
+        }
+        helper.succeed();
+    }
+
+    // ---- R364/R366: drinking the item ----
+
+    /** Drinks the way a player does (use, then the drink finishing); returns whether the drink started. */
+    private static boolean drink(GameTestHelper helper, ServerPlayer p, ItemStack bottle) {
+        p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
+        boolean started = bottle.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction();
+        if (started) {
+            p.setItemInHand(InteractionHand.MAIN_HAND, bottle.finishUsingItem(helper.getLevel(), p));
+        }
+        return started;
+    }
+
+    private static void venom(ServerPlayer p) {
+        p.addEffect(new MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, Venom.DURATION_TICKS));
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void humanIsMarkedByCommonBlood(GameTestHelper helper) {
+        TestPlayers.TalkingDuelist p = (TestPlayers.TalkingDuelist) TestPlayers.createTalkingDuelist(helper);
+        try {
+            helper.assertTrue(drink(helper, p, sealed(BloodKind.COMMON_VAMPIRE, UUID.randomUUID(), "Bob")), "the drink did not start");
+            helper.assertTrue(BloodlineAccess.get(p).vampireBloodUntil() != 0 && !p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "common blood did not just mark: " + BloodlineAccess.get(p));
+            helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE) && p.received(BloodBottles.MARKED), "no bottle back, or not told they are marked");
+        } finally {
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void humanIsMarkedAndNamedByOriginalBlood(GameTestHelper helper) {
+        TestPlayers.TalkingDuelist p = (TestPlayers.TalkingDuelist) TestPlayers.createTalkingDuelist(helper);
+        try {
+            helper.assertTrue(drink(helper, p, sealed(BloodKind.ORIGINAL, MIKAEL, "Mikael")), "the drink did not start");
+            helper.assertTrue(BloodlineAccess.get(p).vampireBloodUntil() != 0 && p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && MIKAEL.equals(p.getData(SpeciesRegistries.BLOOD_SOURCE)),
+                    "an Original's blood did not mark and name the pending sire: " + BloodlineAccess.get(p));
+            Object[] args = ((TranslatableContents) p.message(BloodDrink.DRUNK_MARKED).getContents()).getArgs();
+            helper.assertTrue(args[0] instanceof net.minecraft.network.chat.Component c && c.getContents() instanceof TranslatableContents t && t.getKey().equals("supernaturalbloodlines.line.unknown_original"),
+                    "the message names an undiscovered Original: " + args[0]);
+        } finally {
+            BloodlineAccess.set(p, BloodlineState.NONE);
+            p.removeAllEffects();
+            p.removeData(SpeciesRegistries.BLOOD_SOURCE);
+            p.removeData(SpeciesRegistries.BLOOD_SOURCE_SPECIES);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void humanInTheTurningCannotDrinkTheItemEither(GameTestHelper helper) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        UUID before = UUID.randomUUID();
+        try {
+            BloodlineAccess.set(p, turning().toBuilder().pendingSire(before).build());
+            ItemStack bottle = sealed(BloodKind.ORIGINAL, MIKAEL, "Mikael");
+            helper.assertTrue(!drink(helper, p, bottle) && p.getMainHandItem() == bottle, "the turning's human drank Vampire Blood");
+            helper.assertTrue(p.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU) && before.equals(BloodlineAccess.get(p).pendingSire()), "told " + p.heard() + ", sire " + BloodlineAccess.get(p).pendingSire());
+        } finally {
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void venomedVampireDrinksHybridBloodAndIsCured(GameTestHelper helper) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        try {
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+            venom(p);
+            helper.assertTrue(drink(helper, p, sealed(BloodKind.HYBRID, UUID.randomUUID(), "x")), "a venomed vampire could not drink a hybrid's blood");
+            helper.assertTrue(!p.hasEffect(SpeciesRegistries.HYBRID_VENOM) && p.getMainHandItem().is(Items.GLASS_BOTTLE), "venom stays or no bottle back");
+        } finally {
+            VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void venomedVampireKeepsANonCuringBottle(GameTestHelper helper) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        try {
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+            venom(p);
+            ItemStack bottle = sealed(BloodKind.COMMON_VAMPIRE, UUID.randomUUID(), "x");
+            helper.assertTrue(!drink(helper, p, bottle) && p.getMainHandItem() == bottle, "a venomed vampire drank a common bottle");
+            helper.assertTrue(p.hasEffect(SpeciesRegistries.HYBRID_VENOM) && p.receivedOnActionBar(BloodBottles.REFUSED), "venom gone, or not told with the usual line: " + p.heard());
+        } finally {
+            VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
+            p.removeAllEffects();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void deadLineCuresAndSays(GameTestHelper helper) {
+        LineIndex index = LineIndex.get(helper.getLevel().getServer());
+        RecordingPlayer vampire = RecordingPlayer.create(helper);
+        RecordingPlayer human = RecordingPlayer.create(helper);
+        UUID klaus = NpcOriginal.KLAUS.uuid();
+        try {
+            index.markDead(klaus);
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(vampire).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+            for (RecordingPlayer p : List.of(vampire, human)) {
+                venom(p);
+                helper.assertTrue(drink(helper, p, sealed(BloodKind.ORIGINAL_HYBRID, klaus, "Klaus")), "the drink did not start");
+                helper.assertTrue(!p.hasEffect(SpeciesRegistries.HYBRID_VENOM) && p.receivedOnActionBar(BloodBottles.DEAD_LINE), "not cured, or not told the blood has gone still: " + p.heard());
+                helper.assertTrue(!p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && !p.hasData(SpeciesRegistries.BLOOD_SOURCE), "a dead line named a sire");
+            }
+            helper.assertTrue(BloodlineAccess.get(human).vampireBloodUntil() == 0, "a dead line marked the human");
+        } finally {
+            index.unmarkDead(klaus);
+            VampirismAPI.factionPlayerHandler(vampire).leaveFaction(false);
         }
         helper.succeed();
     }
