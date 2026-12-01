@@ -105,6 +105,11 @@ class AdminSettingsTest {
         assertEquals(AdminSettings.Status.UNKNOWN, AdminSettings.apply(KEYS, RULES, 2, FILE + ":nope", new SettingValue.Int(7), w).status());
         assertEquals(AdminSettings.Status.UNKNOWN, AdminSettings.apply(KEYS, RULES, 2, "hud-client.toml:mode", new SettingValue.Text("AUTO"), w).status());
         assertEquals(AdminSettings.Status.HIDDEN, AdminSettings.apply(KEYS, RULES, 2, SECRET.id(), new SettingValue.Bool(false), w).status());
+        // a reserved key is not "off": it says so with its own words, a key whose mod is missing keeps the part-or-mod-off words
+        SettingEntry reserved = SettingEntry.of(FILE, "t", "grp.r", SettingKind.BOOL).hide(AdminEntries.RESERVED);
+        assertEquals("supernaturalbloodlines.hub.admin.refused.reserved",
+                AdminSettings.apply(List.of(reserved), RULES, 2, reserved.id(), new SettingValue.Bool(false), w).refusalKey());
+        assertEquals("", AdminSettings.apply(List.of(WOLF), RULES, 2, WOLF.id(), new SettingValue.Int(7), w, mod -> false).refusalKey());
         assertTrue(w.calls.isEmpty(), "writer calls " + w.calls);
     }
 

@@ -74,6 +74,9 @@ public final class AdminSettings {
         if (AdminSpecs.isClient(entry.file())) {
             return Result.of(Status.UNKNOWN); // a CLIENT file is the player's own, never an operator's to write
         }
+        if (AdminEntries.RESERVED.equals(entry.hiddenReason())) {
+            return new Result(Status.HIDDEN, false, "supernaturalbloodlines.hub.admin.refused.reserved", ""); // not off: the key does nothing at all
+        }
         if (entry.isHidden() || !entry.isAvailable(modLoaded)) {
             return Result.of(Status.HIDDEN);
         }

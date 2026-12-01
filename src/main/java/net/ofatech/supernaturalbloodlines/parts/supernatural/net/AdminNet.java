@@ -1,7 +1,13 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.net;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
+import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.core.EnabledParts;
+import net.ofatech.supernaturalbloodlines.core.Part;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
@@ -33,7 +39,14 @@ public final class AdminNet {
     }
 
     public static AdminSnapshotPayload snapshot(Optional<AdminSnapshotPayload.Outcome> outcome) {
-        return new AdminSnapshotPayload(AdminRows.of(AdminEntries.ALL), outcome);
+        List<String> parts = EnabledParts.snapshot().stream().map(Part::configKey).sorted().toList();
+        // the mods a part or a debug command can need (the pack and eclipse commands need Werewolves); only the loaded ones are sent
+        Set<String> mods = new TreeSet<>(List.of("werewolves"));
+        for (Part p : Part.values()) {
+            mods.addAll(p.requiredMods());
+        }
+        mods.removeIf(m -> !ModList.get().isLoaded(m));
+        return new AdminSnapshotPayload(AdminRows.of(AdminEntries.ALL), outcome, parts, List.copyOf(mods));
     }
 
     /** The whole of an edit, for the real handler and for a test that gives its own level, writer and reply. */

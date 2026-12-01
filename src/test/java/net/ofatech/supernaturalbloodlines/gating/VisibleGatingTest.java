@@ -404,11 +404,11 @@ class VisibleGatingTest {
 
     @Test
     void adminSectionChipsFollowTheParts() {
-        String chips = GatingScan.methodBodies(PAGE + "AdminPage.java", "chips").get(0);
+        String chips = GatingScan.methodBodies(PAGE + "AdminPage.java", "sectionIds").get(0);
         boolean filtered = chips.contains("EnabledParts") || chips.contains("PartLoader") || chips.contains(".filter(");
         Set<String> found = new TreeSet<>();
         if (!filtered) {
-            found.add("admin-section | " + PAGE + "AdminPage.java#chips | part");
+            found.add("admin-section | " + PAGE + "AdminPage.java#sectionIds | part");
         }
         matchesKnown(found, "admin-section");
     }

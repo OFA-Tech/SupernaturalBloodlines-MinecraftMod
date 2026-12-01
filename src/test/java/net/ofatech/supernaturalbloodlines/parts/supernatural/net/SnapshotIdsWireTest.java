@@ -53,7 +53,7 @@ class SnapshotIdsWireTest {
      * misread each other's bytes). This pins the bytes of an empty snapshot with both flags set, and the protocol they belong to. If you change
      * the snapshot, this fails: raise {@code LadderNet.PROTOCOL} and update both constants here, in the same commit.
      */
-    private static final String GOLDEN_PROTOCOL = "20";
+    private static final String GOLDEN_PROTOCOL = "21";
     private static final String GOLDEN_HEX = "00000000000b4e4f545f56414d504952450000044e4f4e45000000000001010000000000";
 
     @Test
@@ -70,6 +70,15 @@ class SnapshotIdsWireTest {
         }
         assertEquals(GOLDEN_HEX, hex.toString(), "the snapshot's bytes changed: raise LadderNet.PROTOCOL and update GOLDEN_HEX and GOLDEN_PROTOCOL");
         assertEquals(GOLDEN_PROTOCOL, LadderNet.PROTOCOL, "the protocol number does not go with the snapshot's wire format");
+    }
+
+    @Test
+    void theAdminSnapshotCarriesTheServersPartsAndMods() {
+        AdminSnapshotPayload s = new AdminSnapshotPayload(List.of(), Optional.empty(), List.of("bosses", "species"), List.of("werewolves"));
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        AdminSnapshotPayload.STREAM_CODEC.encode(buf, s);
+        assertEquals(s, AdminSnapshotPayload.STREAM_CODEC.decode(buf));
+        assertEquals(0, buf.readableBytes(), "nothing left on the wire");
     }
 
     @Test

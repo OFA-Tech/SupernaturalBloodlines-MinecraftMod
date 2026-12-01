@@ -14,10 +14,11 @@ import net.ofatech.supernaturalbloodlines.shared.admin.SettingKind;
 import net.ofatech.supernaturalbloodlines.shared.admin.SettingValue;
 
 /**
- * Server to client, to a permission level 2 player only: every setting that is on with its live value, range and flags, and (after an edit)
- * how the edit went. The page words the outcome from lang keys; nothing but ids and values crosses the wire.
+ * Server to client, to a permission level 2 player only: every setting that is on with its live value, range and flags, (after an edit)
+ * how the edit went, and the server's parts that are on and mods that are loaded (the page's debug buttons follow them: a command exists only
+ * with its part and mods). The page words the outcome from lang keys; nothing but ids and values crosses the wire.
  */
-public record AdminSnapshotPayload(List<AdminRows.Row> rows, Optional<Outcome> outcome) implements CustomPacketPayload {
+public record AdminSnapshotPayload(List<AdminRows.Row> rows, Optional<Outcome> outcome, List<String> parts, List<String> mods) implements CustomPacketPayload {
     /** @param status an {@link AdminSettings.Status} name; {@code key} and {@code detail} say why a value was refused */
     public record Outcome(String id, String status, String key, String detail, boolean restart) {
         public static Outcome of(String id, AdminSettings.Result r) {
@@ -29,6 +30,8 @@ public record AdminSnapshotPayload(List<AdminRows.Row> rows, Optional<Outcome> o
     public static final Type<AdminSnapshotPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "admin_snapshot"));
 
     private static final StreamCodec<ByteBuf, String> ID = ByteBufCodecs.stringUtf8(128);
+
+    private static final StreamCodec<ByteBuf, List<String>> NAMES = ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list(64));
 
     private static final StreamCodec<ByteBuf, SettingKind> KIND = ByteBufCodecs.stringUtf8(16).map(SettingKind::valueOf, SettingKind::name);
 
@@ -66,10 +69,14 @@ public record AdminSnapshotPayload(List<AdminRows.Row> rows, Optional<Outcome> o
     public static final StreamCodec<ByteBuf, AdminSnapshotPayload> STREAM_CODEC = StreamCodec.composite(
             ROW.apply(ByteBufCodecs.list(MAX_ROWS)), AdminSnapshotPayload::rows,
             ByteBufCodecs.optional(OUTCOME), AdminSnapshotPayload::outcome,
+            NAMES, AdminSnapshotPayload::parts,
+            NAMES, AdminSnapshotPayload::mods,
             AdminSnapshotPayload::new);
 
     public AdminSnapshotPayload {
         rows = List.copyOf(rows);
+        parts = List.copyOf(parts);
+        mods = List.copyOf(mods);
     }
 
     @Override
