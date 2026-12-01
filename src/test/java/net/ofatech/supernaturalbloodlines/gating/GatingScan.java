@@ -267,12 +267,69 @@ public final class GatingScan {
     }
 
     /**
-     * Whether a method body checks {@code mod} with {@code isLoaded("<mod>")} (any {@code ModList.get().isLoaded} spelling, spaces ignored). A Werewolves
-     * check also counts for Vampirism: Werewolves cannot load without it.
+     * What counts as a guard for a mod, in one table for every scan: the plain {@code isLoaded} call and the codebase's own gate helpers, as regular
+     * expressions over whitespace-free text. A Werewolves check also guards Vampirism (Werewolves cannot load without it).
+     */
+    private static final Map<String, List<String>> GATES = Map.of(
+            "vampirism", List.of("isLoaded\\(\"vampirism\"\\)", "isLoaded\\(\"werewolves\"\\)", "\\bVampirismGate\\.loaded\\(\\)"),
+            "tensura", List.of("isLoaded\\(\"tensura\"\\)", "\\bTensuraGate\\.loaded\\(\\)"),
+            "werewolves", List.of("isLoaded\\(\"werewolves\"\\)", "(?<=[\\w)])\\.werewolves\\(\\)"),
+            "enchanted", List.of("isLoaded\\(\"enchanted\"\\)", "(?<=[\\w)])\\.enchanted\\(\\)", "\\bRiteLinks\\.hasBook\\(\\)"),
+            "modopedia", List.of("isLoaded\\(\"modopedia\"\\)", "\\bRiteLinks\\.hasBook\\(\\)"));
+
+    /** The gates of a mod (the table above is the only place that says what a gate is). */
+    public static List<String> gatePatterns(String mod) {
+        return GATES.getOrDefault(mod, List.of("isLoaded\\(\"" + mod + "\"\\)"));
+    }
+
+    /** Whether a reference that needs {@code mod} is covered by a line or check for {@code have}: the same mod, or Werewolves for Vampirism. */
+    public static boolean covers(String have, String mod) {
+        return have.equals(mod) || mod.equals("vampirism") && have.equals("werewolves");
+    }
+
+    /** Whether {@code s} (whitespace removed) is negated just before {@code at}: {@code !gate}, {@code !ModList.get().isLoaded(..)}, {@code !(gate}. */
+    private static boolean negated(String s, int at) {
+        return Pattern.compile("!\\(*[\\w.()]*$").matcher(s.substring(0, at)).find();
+    }
+
+    /** Whether the text holds a gate for {@code mod} that is not negated (the UI and payload scans). */
+    public static boolean guardIn(String text, String mod) {
+        String stripped = text.replaceAll("\\s+", "");
+        for (String g : gatePatterns(mod)) {
+            Matcher m = Pattern.compile(g).matcher(stripped);
+            while (m.find()) {
+                if (!negated(stripped, m.start())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a method body checks {@code mod} with an {@code isLoaded} gate of the table (any {@code ModList.get().isLoaded} spelling, spaces ignored), negated
+     * or not: the plain text match {@code ModRefsSourceTest} uses.
      */
     public static boolean guards(String body, String mod) {
         String code = body.replaceAll("\\s+", "");
-        return code.contains("isLoaded(\"" + mod + "\")") || mod.equals("vampirism") && code.contains("isLoaded(\"werewolves\")");
+        return gatePatterns(mod).stream().filter(g -> g.startsWith("isLoaded")).anyMatch(g -> Pattern.compile(g).matcher(code).find());
+    }
+
+    /** The rows of a known or allow list: blank lines and {@code #} comments skipped, each split on {@code |} into exactly {@code fields} trimmed fields. */
+    public static List<String[]> knownRows(String path, int fields) {
+        List<String[]> out = new ArrayList<>();
+        for (String line : SourceTree.read(path).split("\\R")) {
+            if (line.isBlank() || line.startsWith("#")) {
+                continue;
+            }
+            String[] f = line.split("\\|", fields);
+            org.junit.jupiter.api.Assertions.assertEquals(fields, f.length, path + ": expected " + fields + " fields separated by |: " + line);
+            for (int i = 0; i < f.length; i++) {
+                f[i] = f[i].trim();
+            }
+            out.add(f);
+        }
+        return out;
     }
 
     /** {@link #guards}, or {@link #partCheckBefore} anywhere in the body. */

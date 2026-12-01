@@ -35,7 +35,7 @@ class ModRefsSourceTest {
 
     static List<Allow> allowList() {
         List<Allow> out = new ArrayList<>();
-        for (String[] f : rows(ALLOW, 4)) {
+        for (String[] f : GatingScan.knownRows(ALLOW, 4)) {
             String[] caller = f[2].split("#", 2);
             assertEquals(2, caller.length, "allow-list caller must be <file>#<method>: " + f[2]);
             out.add(new Allow(f[0], f[1], caller[0], caller[1], f[3]));
@@ -43,24 +43,28 @@ class ModRefsSourceTest {
         return out;
     }
 
-    /** {@code <file> | <modid>} lines of the known list. */
-    static List<String> knownList() {
-        return rows(KNOWN, 2).stream().map(f -> f[0] + " | " + f[1]).toList();
+    /** The known list's {@code <file> | <modid> | <references>} lines: the references an offender has today, so a listed file cannot gain new ones. */
+    static Map<String, Integer> knownCounts() {
+        Map<String, Integer> out = new java.util.LinkedHashMap<>();
+        for (String[] f : GatingScan.knownRows(KNOWN, 3)) {
+            out.put(f[0] + " | " + f[1], Integer.parseInt(f[2]));
+        }
+        return out;
     }
 
-    private static List<String[]> rows(String path, int fields) {
-        List<String[]> out = new ArrayList<>();
-        for (String line : SourceTree.read(path).split("\\R")) {
-            if (line.isBlank() || line.startsWith("#")) {
-                continue;
+    /** {@code <file> | <modid>} of each known line, in file order. */
+    static List<String> knownList() {
+        return List.copyOf(knownCounts().keySet());
+    }
+
+    /** The offenders that are not known, or that name the mod more often than their known line says. */
+    static Map<String, List<Integer>> fresh(Map<String, List<Integer>> offenders, Map<String, Integer> known) {
+        Map<String, List<Integer>> out = new java.util.TreeMap<>();
+        offenders.forEach((key, lines) -> {
+            if (!known.containsKey(key) || lines.size() > known.get(key)) {
+                out.put(key, lines);
             }
-            String[] f = line.split("\\|", fields);
-            assertEquals(fields, f.length, path + ": expected " + fields + " fields separated by |: " + line);
-            for (int i = 0; i < f.length; i++) {
-                f[i] = f[i].trim();
-            }
-            out.add(f);
-        }
+        });
         return out;
     }
 
@@ -122,7 +126,7 @@ class ModRefsSourceTest {
     private static boolean allowedCaller(String caller, String mod, List<Allow> allow, Set<String> seen) {
         for (Allow a : allow) {
             // a self-guard line (caller == file) guards one member of a file that loads without the mod: it starts no chain
-            if (a.file().equals(caller) && !a.caller().equals(a.file()) && (a.mod().equals(mod) || mod.equals("vampirism") && a.mod().equals("werewolves"))) {
+            if (a.file().equals(caller) && !a.caller().equals(a.file()) && GatingScan.covers(a.mod(), mod)) {
                 Set<String> path = new HashSet<>(seen);
                 if (path.add(a.file() + " | " + a.mod()) && guardProblem(a.file(), a.caller(), a.method(), a.mod(), allow, path) == null) {
                     return true;
@@ -182,10 +186,17 @@ class ModRefsSourceTest {
 
     @Test
     void everyModReferenceSitsInAPartThatNeedsIt() {
-        Set<String> known = Set.copyOf(knownList());
-        String fresh = offenders().entrySet().stream().filter(e -> !known.contains(e.getKey()))
+        String fresh = fresh(offenders(), knownCounts()).entrySet().stream()
                 .map(e -> e.getKey().replace(" | ", ":" + e.getValue().get(0) + " ") + " (lines " + e.getValue() + ")").collect(Collectors.joining("\n"));
         assertTrue(fresh.isEmpty(), "another mod's classes reached without a gate (gate it, or add an allow-list line naming the guarding caller):\n" + fresh);
+    }
+
+    @Test
+    void aListedFileThatGainsAReferenceIsFresh() {
+        Map<String, List<Integer>> now = Map.of("a.java | tensura", List.of(3, 9));
+        assertTrue(fresh(now, Map.of("a.java | tensura", 2)).isEmpty(), "the references a known line counts are not fresh");
+        assertEquals(Set.of("a.java | tensura"), fresh(now, Map.of("a.java | tensura", 1)).keySet(), "a new reference in a listed file is hidden");
+        assertEquals(Set.of("a.java | tensura"), fresh(now, Map.of()).keySet());
     }
 
     @Test

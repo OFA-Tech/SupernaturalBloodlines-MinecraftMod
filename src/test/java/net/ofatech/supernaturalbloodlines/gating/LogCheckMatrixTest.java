@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
-/** Reads build/gating/<set>/latest.log (saved by tools/gating-matrix.ps1), writes problems.txt next to each and prints them. Never fails. */
+/** Reads build/gating/<set>/latest.log (saved by tools/gating-matrix.ps1), writes problems.txt next to each and prints them. Fails when a set has a problem; skipped without build/gating. */
 class LogCheckMatrixTest {
     @Test
     void printsProblemsOfSavedMatrixLogs() throws IOException {
@@ -18,6 +18,7 @@ class LogCheckMatrixTest {
             root = Files.isDirectory(dir.resolve("build/gating")) ? dir.resolve("build/gating") : null;
         }
         Assumptions.assumeTrue(root != null, "no build/gating: run tools/gating-matrix.ps1 first");
+        List<String> failing = new java.util.ArrayList<>();
         try (Stream<Path> sets = Files.list(root)) {
             for (Path set : sets.sorted().toList()) {
                 if (!Files.isDirectory(set)) {
@@ -38,7 +39,11 @@ class LogCheckMatrixTest {
                 Files.write(set.resolve("problems.txt"), problems);
                 System.out.println("[LogCheck] " + set.getFileName() + " [" + state + "]: " + problems.size() + " problem(s)");
                 problems.stream().limit(8).forEach(p -> System.out.println("[LogCheck]   " + p));
+                if (!problems.isEmpty()) {
+                    failing.add(set.getFileName() + " (" + problems.size() + ")");
+                }
             }
         }
+        org.junit.jupiter.api.Assertions.assertTrue(failing.isEmpty(), "LogCheck problems in the saved matrix logs (see problems.txt of each): " + failing);
     }
 }

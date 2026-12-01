@@ -422,15 +422,7 @@ class DataConditionsTest {
     // The known list.
 
     static List<String> knownList() {
-        List<String> out = new ArrayList<>();
-        for (String line : SourceTree.read(KNOWN).split("\\R")) {
-            if (!line.isBlank() && !line.startsWith("#")) {
-                String[] f = line.split("\\|", 3);
-                assertEquals(3, f.length, KNOWN + ": expected <rule> | <file> | <detail>: " + line);
-                out.add(f[0].trim() + " | " + f[1].trim() + " | " + f[2].trim());
-            }
-        }
-        return out;
+        return GatingScan.knownRows(KNOWN, 3).stream().map(f -> String.join(" | ", f)).toList();
     }
 
     private static List<String> knownOf(String rule) {

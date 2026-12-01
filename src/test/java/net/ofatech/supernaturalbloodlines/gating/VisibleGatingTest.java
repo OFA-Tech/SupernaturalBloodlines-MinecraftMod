@@ -36,55 +36,11 @@ class VisibleGatingTest {
     private static final String KNOWN = "src/test/resources/gating/visible-known.txt";
     private static final String PAGE = "parts/supernatural/client/hub/page/";
 
-    /**
-     * What counts as a guard for a mod, in one table: the plain {@code isLoaded} call and the codebase's own gate helpers (whitespace removed). A Werewolves check
-     * also guards Vampirism (Werewolves cannot load without it).
-     */
-    private static final Map<String, List<String>> GATES = Map.of(
-            "vampirism", List.of("isLoaded\\(\"vampirism\"\\)", "isLoaded\\(\"werewolves\"\\)", "\\bVampirismGate\\.loaded\\(\\)"),
-            "tensura", List.of("isLoaded\\(\"tensura\"\\)", "\\bTensuraGate\\.loaded\\(\\)"),
-            "werewolves", List.of("isLoaded\\(\"werewolves\"\\)", "(?<=[\\w)])\\.werewolves\\(\\)"),
-            "enchanted", List.of("isLoaded\\(\"enchanted\"\\)", "(?<=[\\w)])\\.enchanted\\(\\)", "\\bRiteLinks\\.hasBook\\(\\)"),
-            "modopedia", List.of("isLoaded\\(\"modopedia\"\\)", "\\bRiteLinks\\.hasBook\\(\\)"));
-
-    /** The gates of a mod as regular expressions over whitespace-free text (the table above is the only place that says what a gate is). */
-    static List<String> gates(String mod) {
-        return GATES.getOrDefault(mod, List.of("isLoaded\\(\"" + mod + "\"\\)"));
-    }
-
-    /** Whether {@code s} (whitespace removed) is negated just before {@code at}: {@code !gate}, {@code !ModList.get().isLoaded(..)}, {@code !(gate}. */
-    private static boolean negated(String s, int at) {
-        return Pattern.compile("!\\(*[\\w.()]*$").matcher(s.substring(0, at)).find();
-    }
-
-    /** Whether the text holds a gate for {@code mod} that is not negated. */
-    static boolean guardIn(String text, String mod) {
-        String stripped = text.replaceAll("\\s+", "");
-        for (String g : gates(mod)) {
-            Matcher m = Pattern.compile(g).matcher(stripped);
-            while (m.find()) {
-                if (!negated(stripped, m.start())) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
     // ---- the known list -------------------------------------------------------------------------------------------------------------------------------
 
     /** {@code <category> | <where> | <modid>} lines. */
     static List<String> knownList() {
-        List<String> out = new ArrayList<>();
-        for (String line : SourceTree.read(KNOWN).split("\\R")) {
-            if (line.isBlank() || line.startsWith("#")) {
-                continue;
-            }
-            String[] f = line.split("\\|", 3);
-            assertEquals(3, f.length, KNOWN + ": expected category | where | mod: " + line);
-            out.add(f[0].trim() + " | " + f[1].trim() + " | " + f[2].trim());
-        }
-        return out;
+        return GatingScan.knownRows(KNOWN, 3).stream().map(f -> String.join(" | ", f)).toList();
     }
 
     private static void matchesKnown(Set<String> found, String... categories) {
@@ -203,7 +159,7 @@ class VisibleGatingTest {
                     depth++;
                 }
             }
-            for (String g : gates(mod)) {
+            for (String g : GatingScan.gatePatterns(mod)) {
                 Matcher r = Pattern.compile("if\\(!(\\(*)[\\w.()]*?" + g + "([^;{}]*?)\\)\\{?return\\b").matcher(s);
                 while (r.find()) {
                     // if (!gate && x) returns only when x holds too; inside !( ... ) the && is part of what is negated.
@@ -219,11 +175,11 @@ class VisibleGatingTest {
         /** Whether a gate for {@code mod} stands in the method before {@code index} (a button handed {@code hasBook()} as its enabled flag, say); one after the call does not count. */
         boolean guardedInMethod(int index, String mod) {
             int m = methodBlock(index);
-            return guardedAt(index, mod) || m >= 0 && guardIn(text.substring(m, index), mod);
+            return guardedAt(index, mod) || m >= 0 && GatingScan.guardIn(text.substring(m, index), mod);
         }
 
         private static boolean anyGuard(String segment, String mod, String... extra) {
-            if (guardIn(segment, mod)) {
+            if (GatingScan.guardIn(segment, mod)) {
                 return true;
             }
             String stripped = segment.replaceAll("\\s+", "");
@@ -342,7 +298,7 @@ class VisibleGatingTest {
         String visible = GatingScan.methodBodies("shared/hub/HubPage.java", "visible").get(0).replaceAll("\\s+", "");
         for (Map.Entry<HubPage, String> e : PAGE_MODS.entrySet()) {
             Matcher row = Pattern.compile("case" + e.getKey().name() + "->([^;]*);").matcher(visible);
-            assertTrue(row.find() && guardIn(row.group(1), e.getValue()), "HubPage." + e.getKey() + " no longer reads the " + e.getValue() + " flag of the Context");
+            assertTrue(row.find() && GatingScan.guardIn(row.group(1), e.getValue()), "HubPage." + e.getKey() + " no longer reads the " + e.getValue() + " flag of the Context");
         }
         for (String flag : List.of("werewolves", "enchanted")) {
             assertTrue(GatingScan.methodBodies("parts/supernatural/client/hub/HubView.java", "of").stream().anyMatch(b -> GatingScan.guards(b, flag)),
@@ -400,12 +356,6 @@ class VisibleGatingTest {
     void creativeTabEntriesNeedTheirMod() {
         Set<String> found = tabOffenders();
         matchesKnown(found, "creative-tab");
-        String gameTest = SourceTree.read(GatingScan.ROOT + "gametest/PartOffVisibilityGameTests.java");
-        Matcher k = Pattern.compile("KNOWN_TAB_ITEMS\\s*=\\s*Set\\.of\\(([^)]*)\\)").matcher(gameTest);
-        assertTrue(k.find(), "PartOffVisibilityGameTests.KNOWN_TAB_ITEMS not found");
-        Set<String> inGameTest = Pattern.compile("\"(\\w+)\"").matcher(k.group(1)).results().map(r -> r.group(1)).collect(Collectors.toCollection(TreeSet::new));
-        Set<String> inKnown = knownList().stream().filter(l -> l.startsWith("creative-tab")).map(l -> l.split("#")[1].split(" ")[0].toLowerCase()).collect(Collectors.toCollection(TreeSet::new));
-        assertEquals(inKnown, inGameTest, "the GameTest's KNOWN_TAB_ITEMS and the creative-tab lines of " + KNOWN + " must name the same items");
     }
 
     // ---- Admin rows and Settings keys --------------------------------------------------------------------------------------------------------------------
@@ -466,11 +416,15 @@ class VisibleGatingTest {
         for (SettingEntry e : AdminEntries.ALL) {
             Part part = partOfSection(e.section());
             if (e.dottedPath().startsWith("parts.")) {
-                // ruling R9: the 12 parts.* toggles stay visible, they are how an admin sees that a part exists and is off for a missing mod; the Admin page has no reason line per row to name the mods
+                // the 12 parts.* toggles stay visible, they are how an admin sees that a part exists and is off for a missing mod; the Admin page has no reason line per row to name the mods
                 continue;
             }
             List<String> mods = table.get(e.dottedPath());
             if (mods == null) {
+                // every row is classified: one the table does not know needs no mod, so a row that needs one must be in the table
+                if (!e.needs().isEmpty()) {
+                    out.add("admin-row | " + e.dottedPath() + " | unclassified:" + String.join(",", e.needs()));
+                }
                 continue;
             }
             seen.add(e.dottedPath());
@@ -525,7 +479,7 @@ class VisibleGatingTest {
         Set<String> found = new TreeSet<>();
         SETTING_MODS.forEach((key, mods) -> {
             for (String mod : mods) {
-                if (!cases.containsKey(key) || !guardIn(cases.get(key), mod)) {
+                if (!cases.containsKey(key) || !GatingScan.guardIn(cases.get(key), mod)) {
                     found.add("settings-key | " + key + " | " + mod);
                 }
             }
@@ -582,56 +536,74 @@ class VisibleGatingTest {
         return out;
     }
 
-    /** The mods whose classes a body names: through the file's imports (simple names) or fully qualified. */
-    private static Set<String> foreignIn(String file, String body) {
+    /** The mods whose classes a body names, each with where it is first named: through the file's imports (simple names) or fully qualified. */
+    private static Map<String, Integer> foreignIn(String file, String body) {
         String code = GatingScan.mask(body, false);
-        Set<String> mods = new TreeSet<>();
+        Map<String, Integer> mods = new TreeMap<>();
         Matcher imp = Pattern.compile("import\\s+([\\w.]+)\\.(\\w+)\\s*;").matcher(SourceTree.read(GatingScan.ROOT + file));
         while (imp.find()) {
             GatingScan.modOf(imp.group(1) + "." + imp.group(2)).ifPresent(mod -> {
-                if (Pattern.compile("(?<![\\w.])" + Pattern.quote(imp.group(2)) + "(?!\\w)").matcher(code).find()) {
-                    mods.add(mod);
+                Matcher use = Pattern.compile("(?<![\\w.])" + Pattern.quote(imp.group(2)) + "(?!\\w)").matcher(code);
+                if (use.find()) {
+                    mods.merge(mod, use.start(), Math::min);
                 }
             });
         }
         Matcher fqn = Pattern.compile("[a-z]\\w*(?:\\.\\w+){2,}").matcher(code);
         while (fqn.find()) {
-            GatingScan.modOf(fqn.group()).ifPresent(mods::add);
+            int at = fqn.start();
+            GatingScan.modOf(fqn.group()).ifPresent(mod -> mods.merge(mod, at, Math::min));
         }
         return mods;
     }
 
-    /** {@code <file>#<body>} of the methods a body calls: {@code Class.method(}, {@code Class::method} and a method of the same file. */
-    private static List<String[]> callees(String file, String body) {
+    /** A method a body calls: its file, its body, and where the body calls it. */
+    private record Callee(String file, String body, int at) {
+    }
+
+    /** The methods a body calls: {@code Class.method(}, {@code Class::method} and a method of the same file. */
+    private static List<Callee> callees(String file, String body) {
         String code = GatingScan.mask(body, false);
-        List<String[]> out = new ArrayList<>();
+        List<Callee> out = new ArrayList<>();
         Matcher q = Pattern.compile("(?<![\\w.])([A-Z]\\w*)(?:\\.|::)([a-z]\\w*)").matcher(code);
         while (q.find()) {
             for (String f : filesNamed(q.group(1))) {
-                GatingScan.methodBodies(f, q.group(2)).forEach(b -> out.add(new String[] {f, b}));
+                int at = q.start();
+                GatingScan.methodBodies(f, q.group(2)).forEach(b -> out.add(new Callee(f, b, at)));
             }
         }
         Matcher u = Pattern.compile("(?<![\\w.])([a-z]\\w*)\\s*\\(").matcher(code);
         while (u.find()) {
             if (!KEYWORDS.contains(u.group(1))) {
-                GatingScan.methodBodies(file, u.group(1)).forEach(b -> out.add(new String[] {file, b}));
+                int at = u.start();
+                GatingScan.methodBodies(file, u.group(1)).forEach(b -> out.add(new Callee(file, b, at)));
             }
         }
         return out;
     }
 
-    /** The mods a body reaches without checking them, following calls {@code depth} levels (handler, the method it calls, the service method that one calls). */
+    /**
+     * The mods a body reaches without checking them, following calls {@code depth} levels (handler, the method it calls, the service method that one
+     * calls). A gate counts only when it is written before the reference or the call (a check after it guards nothing).
+     */
     static Set<String> reach(String file, String body, int depth) {
-        Set<String> mods = foreignIn(file, body);
+        Set<String> mods = new TreeSet<>();
+        foreignIn(file, body).forEach((mod, at) -> {
+            if (!GatingScan.guardIn(body.substring(0, at), mod)) {
+                mods.add(mod);
+            }
+        });
         if (depth > 0) {
-            for (String[] callee : callees(file, body)) {
-                mods.addAll(reach(callee[0], callee[1], depth - 1));
+            for (Callee callee : callees(file, body)) {
+                for (String mod : reach(callee.file(), callee.body(), depth - 1)) {
+                    if (!GatingScan.guardIn(body.substring(0, callee.at()), mod)) {
+                        mods.add(mod);
+                    }
+                }
             }
         }
-        mods.removeIf(mod -> guardIn(body, mod));
         return mods;
     }
-
     static Set<String> payloadOffenders() {
         Set<String> out = new TreeSet<>();
         int registrations = 0;
@@ -718,6 +690,8 @@ class VisibleGatingTest {
         assertTrue(reach("parts/supernatural/net/LadderNet.java", lambda, 2).contains("vampirism"), "the scan no longer follows the handler into the service");
         assertTrue(!reach("parts/supernatural/net/LadderNet.java", lambda.replace("unlockSkill", "unlock"), 2).contains("vampirism"), "unlock's isLoaded check no longer stops the scan");
         assertTrue(!reach("parts/supernatural/net/LadderNet.java", "(payload, ctx) -> { if (ModList.get().isLoaded(\"vampirism\")) { ModSkillService.unlock(null, null); } }", 2).contains("vampirism"));
+        assertTrue(reach("parts/supernatural/net/LadderNet.java", "(payload, ctx) -> { ModSkillService.unlockSkill(null, null); if (ModList.get().isLoaded(\"vampirism\")) { } }", 2)
+                .contains("vampirism"), "a gate written after the call guarded it");
     }
 
     @Test

@@ -23,25 +23,18 @@ import net.ofatech.supernaturalbloodlines.shared.admin.AdminRows;
 import net.ofatech.supernaturalbloodlines.shared.admin.SettingEntry;
 
 /**
- * Required-mods sweep, Task 4: what the player is offered when a part or a mod is missing, read from the live server lists. Run under the {@code -PkeepOnly} sets
- * (Task 5). The hub pages, launchers, key binds and the Admin page's drawing are client-only, so {@code VisibleGatingTest} reads their source instead.
+ * What the player is offered when a part or a mod is missing, read from the live server lists. Run under the {@code -PkeepOnly} sets.
+ * The hub pages, launchers, key binds and the Admin page's drawing are client-only, so {@code VisibleGatingTest} reads their source instead.
  */
 @GameTestHolder(SupernaturalBloodlines.MODID)
 @PrefixGameTestTemplate(false)
 public final class PartOffVisibilityGameTests {
-    /**
-     * Werewolves-only items the creative tabs list although their mod may be missing (today's offenders, frozen; fixing one means deleting its id here and its line in
-     * {@code gating/visible-known.txt}, which {@code VisibleGatingTest} keeps equal to this set).
-     */
-    static final Set<String> KNOWN_TAB_ITEMS = Set.of();
-
     /** The bosses part's Werewolves items: registered whenever the part is on, listed in a tab only with Werewolves. */
     private static final Set<String> BOSS_WEREWOLF_ITEMS = Set.of("mantle_of_the_beast", "valet_pike");
 
-    /** Items that exist for Werewolves only: the two registered behind {@code isLoaded("werewolves")}, the Wolfsbane family, the bosses' two, and the frozen ones above. */
+    /** Items that exist for Werewolves only: the two registered behind {@code isLoaded("werewolves")}, the Wolfsbane family and the bosses' two. */
     private static boolean werewolfOnly(String path) {
-        return path.equals("moon_ring") || path.equals("silver_poppet") || path.contains("wolfsbane") || path.contains("wolf_lichen") || BOSS_WEREWOLF_ITEMS.contains(path)
-                || KNOWN_TAB_ITEMS.contains(path);
+        return path.equals("moon_ring") || path.equals("silver_poppet") || path.contains("wolfsbane") || path.contains("wolf_lichen") || BOSS_WEREWOLF_ITEMS.contains(path);
     }
 
     private PartOffVisibilityGameTests() {
@@ -64,7 +57,7 @@ public final class PartOffVisibilityGameTests {
         helper.succeed();
     }
 
-    /** No creative tab lists a Werewolves-only item of ours without Werewolves (except a frozen one), and the bosses part's lists them with Werewolves. */
+    /** No creative tab lists a Werewolves-only item of ours without Werewolves, and the bosses part's lists them with Werewolves. */
     @GameTest(template = "empty")
     public static void creativeTabsListOnlyLoadedItems(GameTestHelper helper) {
         CreativeModeTabs.tryRebuildTabContents(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess());
@@ -78,9 +71,7 @@ public final class PartOffVisibilityGameTests {
             }
         }
         if (!ModList.get().isLoaded("werewolves")) {
-            for (String path : listed) {
-                helper.assertTrue(KNOWN_TAB_ITEMS.contains(path), path + " is listed in a creative tab without Werewolves");
-            }
+            helper.assertTrue(listed.isEmpty(), listed + " is listed in a creative tab without Werewolves");
         } else if (EnabledParts.isEnabled("bosses")) {
             for (String path : BOSS_WEREWOLF_ITEMS) {
                 helper.assertTrue(listed.contains(path), path + " is not listed with Werewolves and the bosses part on");

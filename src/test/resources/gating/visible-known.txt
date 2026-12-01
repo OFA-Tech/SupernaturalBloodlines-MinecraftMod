@@ -2,4 +2,4 @@
 # VisibleGatingTest fails on a new offender and on a line here that no longer offends: fix the code, then delete its line. Sorted, no duplicates.
 # <category> | <where> | <modid>
 # Admin rows, the Admin section chips and the infinity Settings key are fixed (SettingEntry.needs, AdminRows.of, AdminSettings.apply, AdminPage.chips, SettingsPage.applies).
-# The 12 parts.* admin rows are not offenders by ruling R9: they stay visible so an admin sees a part that is off for a missing mod.
+# The 12 parts.* admin rows are not offenders: they stay visible so an admin sees a part that is off for a missing mod.
