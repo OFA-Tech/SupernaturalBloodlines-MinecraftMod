@@ -378,12 +378,13 @@ public final class AdminPage implements HubPageView {
         // the box being typed into shows the editor's text, so step from that and end the edit to show the stepped value
         boolean typing = row.id().equals(editing);
         String from = typing ? editor.text() : draftOf(row);
-        Optional<SettingValue> parsed = AdminEdit.parse(row.kind(), from);
+        // an empty box steps from the saved value: nothing typed yet is not an error
+        Optional<SettingValue> parsed = from.isBlank() ? Optional.of(row.current()) : AdminEdit.parse(row.kind(), from);
         double now = parsed.map(v -> v instanceof SettingValue.Int i ? (double) i.value() : v instanceof SettingValue.Dbl d ? d.value() : Double.NaN).orElse(Double.NaN);
         // text the server would refuse, typed now or kept after a refused Apply: no step, the text (and the edit) stay, marked refused with the
-        // server's reason (NaN and Infinity are a type refusal there, as text that is not a number)
+        // server's reason (NaN and Infinity are a type refusal there, as text that is not a number; a whole number too long for a long is out of range)
         if (!Double.isFinite(now)) {
-            refuse(row.id(), "type");
+            refuse(row.id(), parsed.isEmpty() && from.strip().matches("[-+]?\\d+") ? "range" : "type");
             return;
         }
         if (now < row.min() || now > row.max()) {

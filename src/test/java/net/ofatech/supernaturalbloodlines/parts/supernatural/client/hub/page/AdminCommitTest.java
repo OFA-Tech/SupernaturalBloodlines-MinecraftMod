@@ -100,6 +100,26 @@ class AdminCommitTest {
     }
 
     @Test
+    void aStepOnAnEmptyBoxStepsFromTheSavedValue() {
+        AdminPage page = new AdminPage();
+        AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 100, List.of(), false, false);
+        page.accept(row.id(), row.kind(), "  ");
+        page.step(row, 1);
+        assertEquals("11", page.draft(row.id()), "+ on an empty box did not step from the saved 10");
+        assertFalse(page.refused(row.id()), "an empty box was refused");
+    }
+
+    @Test
+    void aWholeNumberTooLongForALongIsOutOfRange() {
+        AdminPage page = new AdminPage();
+        AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 100, List.of(), false, false);
+        page.accept(row.id(), row.kind(), "99999999999999999999");
+        page.step(row, 1);
+        assertEquals("99999999999999999999", page.draft(row.id()));
+        assertEquals("supernaturalbloodlines.admin.refused.range", page.why(row.id()), "an overflowing whole number was called the wrong kind of value");
+    }
+
+    @Test
     void anAcceptedValueClearsAnEarlierTypeRefusal() {
         AdminPage page = new AdminPage();
         page.accept("core:x", SettingKind.INT, "twelve");
