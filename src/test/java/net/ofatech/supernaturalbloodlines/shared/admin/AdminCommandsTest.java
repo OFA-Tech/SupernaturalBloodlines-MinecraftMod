@@ -101,6 +101,14 @@ class AdminCommandsTest {
     }
 
     @Test
+    void theBossRowsShareOneGateBecauseThePageGatesTheBlockByX1() {
+        for (String id : List.of("X2", "X3", "X4", "X5", "X6")) {
+            assertEquals(row("X1").part(), row(id).part(), id);
+            assertEquals(row("X1").mods(), row(id).mods(), id);
+        }
+    }
+
+    @Test
     void idsAndFormsAreUnique() {
         Set<String> ids = new HashSet<>();
         Set<String> shapes = new HashSet<>();

@@ -66,8 +66,9 @@ public final class AdminPage implements HubPageView {
     /** The sections the last snapshot sent a row of; null until one comes (then every section is offered). */
     @Nullable
     private Set<String> present;
-    /** The section shown went away with a snapshot and the page moved to the first one: said once above it, until another section is picked. */
-    private boolean sectionOff;
+    /** The section that was shown when a snapshot took it away (the page moved to the first one); named above the page until it comes back or another section is picked. */
+    @Nullable
+    private String sectionGone;
     private long lastRender;
     private long lastSent;
     private UUID player;
@@ -93,10 +94,10 @@ public final class AdminPage implements HubPageView {
         present = new HashSet<>();
         snap.rows().forEach(row -> AdminEntries.find(row.id()).ifPresent(e -> present.add(e.section())));
         List<String> ids = sectionIds(false);
+        sectionGone = gone(sectionGone, section, ids);
         if (!ids.contains(section)) {
             section = ids.get(0); // the chip of the section shown went away (its part or mod is off on this server)
             editing = null;
-            sectionOff = true;
         }
         snap.outcome().ifPresent(o -> {
             if (o.status().equals("OK")) {
@@ -112,6 +113,15 @@ public final class AdminPage implements HubPageView {
                 why.put(o.id(), key + (o.detail().isEmpty() ? "" : "|" + o.detail()));
             }
         });
+    }
+
+    /** The section the "section off" note names after a snapshot that offers {@code offered}: the shown one if it went away, none once the named one is back. */
+    @Nullable
+    static String gone(@Nullable String gone, String shown, List<String> offered) {
+        if (!offered.contains(shown)) {
+            return shown;
+        }
+        return gone != null && offered.contains(gone) ? null : gone;
     }
 
     private static void send(String id, SettingValue v) {
@@ -139,7 +149,7 @@ public final class AdminPage implements HubPageView {
             player = handed.get().id();
             playerName = handed.get().name();
             section = DEBUG;
-            sectionOff = false;
+            sectionGone = null;
         }
         String dev = devSection;
         if (dev != null) {
@@ -153,7 +163,7 @@ public final class AdminPage implements HubPageView {
                 }
             } else {
                 section = dev;
-                sectionOff = false;
+                sectionGone = null;
             }
         }
         AdminSnapshotPayload snap = AdminClient.snapshot();
@@ -167,8 +177,8 @@ public final class AdminPage implements HubPageView {
         y += 6;
         y = chips(f, r, y, snap);
         y = searchBox(f, r, y + 3);
-        if (sectionOff) {
-            y = PageKit.wrapped(f, Component.translatable(KEY + "section_off"), r.x(), y + 4, r.w(), PageWidgets.warn(t));
+        if (sectionGone != null) {
+            y = PageKit.wrapped(f, Component.translatable(KEY + "section_off", Component.translatable(KEY + "section." + sectionGone)), r.x(), y + 4, r.w(), PageWidgets.warn(t));
         }
         if (snap == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "loading"), r.x(), y + 4, r.w(), t.muted());
@@ -208,7 +218,7 @@ public final class AdminPage implements HubPageView {
             PageWidgets.button(f, "stage:admin:section:" + id, flow.rects().get(i), labels.get(i), true, id.equals(section), null, () -> {
                 section = id;
                 editing = null;
-                sectionOff = false;
+                sectionGone = null;
             });
         }
         return flow.bottom();
@@ -486,11 +496,13 @@ public final class AdminPage implements HubPageView {
             PageWidgets.button(f, "stage:admin:act:" + a.id(), ef.rects().get(i), worldLabels.get(i), off == null, false, off, () -> HubClient.runCommand(a.rowId(), List.of()));
         }
         y = whyLines(f, r, ef.bottom() + 1, world) - 1;
-        if (partOn("bosses")) {
+        // the boss block follows its rows' gate (X1 to X6 share it; AdminCommandsTest checks that)
+        Component bossesOff = offWhy(new Act("boss_spawn", "X1", List.of()));
+        if (bossesOff == null) {
             return bosses(f, r, y + 4);
         }
         y = PageKit.wrapped(f, Component.translatable(KEY + "bosses").withStyle(ChatFormatting.BOLD), r.x(), y + 4, r.w(), t.accent());
-        return PageKit.wrapped(f, partOff("bosses"), r.x(), y, r.w(), t.muted());
+        return PageKit.wrapped(f, bossesOff, r.x(), y, r.w(), t.muted());
     }
 
     /** A debug button: its command row and its arguments after the player. */
