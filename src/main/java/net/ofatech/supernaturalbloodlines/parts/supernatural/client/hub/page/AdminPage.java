@@ -14,6 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineEvent;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
@@ -66,9 +67,8 @@ public final class AdminPage implements HubPageView {
     /** The sections the last snapshot sent a row of; null until one comes (then every section is offered). */
     @Nullable
     private Set<String> present;
-    /** The section that was shown when a snapshot took it away (the page moved to the first one); named above the page until it comes back or another section is picked. */
-    @Nullable
-    private String sectionGone;
+    /** The sections that were shown when a snapshot took them away (the page moved to the first one), oldest first; named above the page until each comes back or another section is picked. */
+    private List<String> sectionsGone = List.of();
     private long lastRender;
     private long lastSent;
     private UUID player;
@@ -94,7 +94,7 @@ public final class AdminPage implements HubPageView {
         present = new HashSet<>();
         snap.rows().forEach(row -> AdminEntries.find(row.id()).ifPresent(e -> present.add(e.section())));
         List<String> ids = sectionIds(false);
-        sectionGone = gone(sectionGone, section, ids);
+        sectionsGone = gone(sectionsGone, section, ids);
         if (!ids.contains(section)) {
             section = ids.get(0); // the chip of the section shown went away (its part or mod is off on this server)
             editing = null;
@@ -115,13 +115,13 @@ public final class AdminPage implements HubPageView {
         });
     }
 
-    /** The section the "section off" note names after a snapshot that offers {@code offered}: the shown one if it went away, none once the named one is back. */
-    @Nullable
-    static String gone(@Nullable String gone, String shown, List<String> offered) {
-        if (!offered.contains(shown)) {
-            return shown;
+    /** The sections the "section off" note names after a snapshot that offers {@code offered}: the earlier ones still off, then the shown one if it went away. */
+    static List<String> gone(List<String> gone, String shown, List<String> offered) {
+        List<String> next = new ArrayList<>(gone.stream().filter(s -> !offered.contains(s)).toList());
+        if (!offered.contains(shown) && !next.contains(shown)) {
+            next.add(shown);
         }
-        return gone != null && offered.contains(gone) ? null : gone;
+        return List.copyOf(next);
     }
 
     private static void send(String id, SettingValue v) {
@@ -149,7 +149,7 @@ public final class AdminPage implements HubPageView {
             player = handed.get().id();
             playerName = handed.get().name();
             section = DEBUG;
-            sectionGone = null;
+            sectionsGone = List.of();
         }
         String dev = devSection;
         if (dev != null) {
@@ -163,7 +163,7 @@ public final class AdminPage implements HubPageView {
                 }
             } else {
                 section = dev;
-                sectionGone = null;
+                sectionsGone = List.of();
             }
         }
         AdminSnapshotPayload snap = AdminClient.snapshot();
@@ -177,8 +177,9 @@ public final class AdminPage implements HubPageView {
         y += 6;
         y = chips(f, r, y, snap);
         y = searchBox(f, r, y + 3);
-        if (sectionGone != null) {
-            y = PageKit.wrapped(f, Component.translatable(KEY + "section_off", Component.translatable(KEY + "section." + sectionGone)), r.x(), y + 4, r.w(), PageWidgets.warn(t));
+        if (!sectionsGone.isEmpty()) {
+            Component names = ComponentUtils.formatList(sectionsGone, Component.literal(", "), s -> Component.translatable(KEY + "section." + s));
+            y = PageKit.wrapped(f, Component.translatable(KEY + (sectionsGone.size() == 1 ? "section_off" : "sections_off"), names), r.x(), y + 4, r.w(), PageWidgets.warn(t));
         }
         if (snap == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "loading"), r.x(), y + 4, r.w(), t.muted());
@@ -218,7 +219,7 @@ public final class AdminPage implements HubPageView {
             PageWidgets.button(f, "stage:admin:section:" + id, flow.rects().get(i), labels.get(i), true, id.equals(section), null, () -> {
                 section = id;
                 editing = null;
-                sectionGone = null;
+                sectionsGone = List.of();
             });
         }
         return flow.bottom();
@@ -381,15 +382,25 @@ public final class AdminPage implements HubPageView {
 
     private void commit(AdminRows.Row row) {
         String text = row.id().equals(editing) ? editor.text() : draftOf(row);
-        Optional<SettingValue> v = AdminEdit.parse(row.kind(), text);
         editing = null;
+        accept(row.id(), row.kind(), text).ifPresent(v -> send(row.id(), v));
+    }
+
+    /** The typed text stays in the box either way, so a type refusal shows what was typed next to it; the value to send, if it parses. */
+    Optional<SettingValue> accept(String id, SettingKind kind, String text) {
+        drafts.put(id, text);
+        Optional<SettingValue> v = AdminEdit.parse(kind, text);
         if (v.isEmpty()) {
-            refused.add(row.id());
-            why.put(row.id(), "supernaturalbloodlines.admin.refused.type");
-            return;
+            refused.add(id);
+            why.put(id, "supernaturalbloodlines.admin.refused.type");
         }
-        drafts.put(row.id(), text);
-        send(row.id(), v.get());
+        return v;
+    }
+
+    /** The text the box of {@code id} shows when it is not being edited, if a draft of it is kept. */
+    @Nullable
+    String draft(String id) {
+        return drafts.get(id);
     }
 
     private int parts(HubScreen.Frame f, Rect r, int y, AdminSnapshotPayload snap) {

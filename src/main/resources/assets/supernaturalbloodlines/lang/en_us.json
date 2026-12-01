@@ -916,6 +916,7 @@
   "supernaturalbloodlines.hub.admin.why.needs_werewolves": "Off: needs the Werewolves mod on the server.",
   "supernaturalbloodlines.hub.admin.why.unknown": "Off: this version has no such command.",
   "supernaturalbloodlines.hub.admin.section_off": "The %s section is off on the server.",
+  "supernaturalbloodlines.hub.admin.sections_off": "The %s sections are off on the server.",
   "supernaturalbloodlines.hub.admin.params": "Values",
   "supernaturalbloodlines.hub.admin.param_tip": "Press to change this value",
   "supernaturalbloodlines.hub.admin.act.get": "Get",
