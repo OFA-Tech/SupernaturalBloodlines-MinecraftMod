@@ -113,7 +113,8 @@ class AdminCommitTest {
     void aWholeNumberTooLongForALongIsOutOfRange() {
         AdminPage page = new AdminPage();
         AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 100, List.of(), false, false);
-        page.accept(row.id(), row.kind(), "99999999999999999999");
+        assertTrue(page.accept(row.id(), row.kind(), "99999999999999999999").isEmpty());
+        assertEquals("supernaturalbloodlines.admin.refused.range", page.why(row.id()), "Apply called an overflowing whole number the wrong kind of value");
         page.step(row, 1);
         assertEquals("99999999999999999999", page.draft(row.id()));
         assertEquals("supernaturalbloodlines.admin.refused.range", page.why(row.id()), "an overflowing whole number was called the wrong kind of value");

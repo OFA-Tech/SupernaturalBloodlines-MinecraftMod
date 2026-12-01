@@ -384,7 +384,7 @@ public final class AdminPage implements HubPageView {
         // text the server would refuse, typed now or kept after a refused Apply: no step, the text (and the edit) stay, marked refused with the
         // server's reason (NaN and Infinity are a type refusal there, as text that is not a number; a whole number too long for a long is out of range)
         if (!Double.isFinite(now)) {
-            refuse(row.id(), parsed.isEmpty() && from.strip().matches("[-+]?\\d+") ? "range" : "type");
+            refuse(row.id(), parsed.isEmpty() ? AdminEdit.refusalOf(row.kind(), from) : "type");
             return;
         }
         if (now < row.min() || now > row.max()) {
@@ -419,7 +419,7 @@ public final class AdminPage implements HubPageView {
         drafts.put(id, text);
         Optional<SettingValue> v = AdminEdit.parse(kind, text);
         if (v.isEmpty()) {
-            refuse(id, "type");
+            refuse(id, AdminEdit.refusalOf(kind, text));
         } else {
             refused.remove(id);
             why.remove(id);
