@@ -150,4 +150,4 @@ If another mod you use also patches these methods, tell us (see [Troubleshooting
 | Vampirism + Enchanted | Vampire Blood, the turning, Bottle my blood, force-feed, the Rite of Original's Blood, the Locator, the cure for venom given by command. No transition, no thirst, no Hybrid's Blood rite (they need Werewolves). |
 | Vampirism + Werewolves | Species part off (it needs Enchanted): as "Vampirism". |
 | Vampirism + Werewolves + Enchanted (and everything) | Everything: transitions, tribrids, thirst, the Hybrid's Blood rite, the Rite of the Moon, Klaus (the bosses part also needs GeckoLib). |
-| Species part off | No item and no alias; `klaus_blood` from the bosses part works as before. |
+| Species part off | No item, no alias and no legacy item; the bosses part (which needs the species part) is off too. |

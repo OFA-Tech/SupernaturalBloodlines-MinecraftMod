@@ -74,7 +74,7 @@ Accepted only where Vampirism is loaded. All of this lives in the species part, 
 - **Bottle my blood** (#15): unchanged rules (R211), but the output is our `vampire_blood`, sealed with the player's kind. It no longer needs `vampirism:vampire_blood_bottle` to exist.
 - **Rite of Original's Blood / Rite of Hybrid's Blood**: same rite ids and rules, output is a sealed `vampire_blood`.
 - **NPC Original drops** (`BloodDrops`): the `vampire_blood_bottle` an NPC Original drops is replaced by a sealed `vampire_blood` of the same count. A common vampire mob's drop stays Vampirism's bottle, unstamped.
-- **Klaus**: drops a `vampire_blood` sealed `BloodSource(KLAUS uuid, "Klaus", true, ORIGINAL_HYBRID)` when the species part is on; with the species part off it drops `klaus_blood` as today.
+- **Klaus**: drops a `vampire_blood` sealed `BloodSource(KLAUS uuid, "Klaus", true, ORIGINAL_HYBRID)`, fire resistant on that stack only (`klaus_blood` did not burn); the bosses part needs the species part, so there is no other case.
 - No new recipe (#15).
 - **Rite of the Moon**: its ingredient becomes `supernaturalbloodlines:vampire_blood`, any kind. Checking the kind would turn the rite into a test for "is this an Original's blood".
 - **Rite of the Locator**: one rite, `rite_of_the_locator_original_blood` (kept id, so progress is kept), ingredient `vampire_blood`, shown as "Rite of the Locator: Blood": it finds whoever a sealed bottle was taken from; an unsealed one is refused as today. `rite_of_the_locator_hybrid_blood`'s rite file, book entry and unlock-table id go (its ingredients would now be identical); its known/sealed advancements stay (required-mods rule 3).
@@ -101,7 +101,7 @@ Checked against NeoForge 21.1.265: `ItemStack.CODEC` reads `id` through `BuiltIn
 
 `GiveBloodAction` goes through the same `decide` (`Drink` built from the giver's live source, `lineDead` false). Then `ForceFeedRules.withoutConsent` for an unwilling target: `TRANSITION_BLOOD` -> `NO_EFFECT` (was REFUSED), `MARK_AND_NAME_SIRE` -> `MARK`; `NAME_SIRE` no longer exists.
 
-- What the target hears never depends on the giver's kind: a REFUSED gets `BloodBottles.refusal(Body)` (kind-free), a NO_EFFECT the same "does nothing" line for every kind. Refusals about the target go to the target only.
+- What a force-fed target hears never depends on the giver's kind, except the venom cure, which a hybrid-kind giver's blood still gives (D4: the giver shows themselves by choosing to feed): a REFUSED gets `BloodBottles.refusal(Body)` (kind-free), a NO_EFFECT the same "does nothing" line for every kind. Refusals about the target go to the target only.
 - The caster always gets `give_blood.done` and the same cooldown, whatever happened (already so; pinned by a test that compares an Original giver with a common one).
 - A hybrid-kind giver's blood cures a venomed target (`CURE_VENOM`; the target alone learns it).
 - The `give_blood` icon: a placeholder drawn now at the four `bottle_blood.png` paths and sizes (`textures/gui/hud/`, `gui/sprites/icons/16`, `/32`, `/hud`), `ICON` points at it; the owner approves the art from a contact sheet later (#28, owner follow-up).

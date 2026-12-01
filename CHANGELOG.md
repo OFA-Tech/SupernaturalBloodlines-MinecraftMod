@@ -9,6 +9,7 @@
 - **Venom and dead lines (R366).** Blood of a hybrid kind cures werewolf venom (it was a separate item) and says "The venom leaves you."; Klaus's Blood still cures; a venomed drinker who drinks any other kind uses the bottle up for nothing, like a werewolf (no refusal that would tell the kind); a bottle of a dead line cures and says "The blood has gone still."
 - **Force-feed (R368).** A force-fed target is never told by a refusal what kind the giver is (audit HIGH), and forced blood never ruins a werewolf's transition whatever the giver; a human in the turning is refused with the turning's line; a hybrid giver's blood cures a venomed target; the `give_blood` action has a placeholder icon.
 - **Where bottles come from (R369).** Bottle my blood, the blood rites, NPC Original drops and Klaus give Vampire Blood. The Rite of the Moon takes any Vampire Blood. The two Locator rites that took a bottle are one, "Rite of the Locator: Blood" (`rite_of_the_locator_original_blood`); `rite_of_the_locator_hybrid_blood` is removed.
+- **The drink warning is gone on purpose.** "Drinking it may harm or change you." and the other tooltip lines are removed (owner decision: the tooltip says only "Vampire Blood"; what a drink does is told when you drink). The effect that shows on the HUD is called "Blood in you" and no longer says it is an Original's. Klaus's reward does not burn (fire resistant on that stack).
 - **Not changed:** Doppelganger Blood and Sire's Blood are their own items; no recipe was added.
 
 ## Unreleased (batch A: bug fixes)
