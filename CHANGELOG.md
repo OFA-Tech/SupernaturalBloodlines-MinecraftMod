@@ -2,7 +2,7 @@
 
 ## Unreleased (batch A: bug fixes)
 
-- **Resurrection Ring with Accessories:** a ring (and every other artifact) worn in an Accessories slot is seen again; the Resurrection Ring there saves you and loses a charge, as it does from Curios. Before, nothing in an Accessories slot was ever found.
+- **Resurrection Ring with Accessories:** a ring (and every other artifact) worn in an Accessories slot is seen again; the Resurrection Ring there saves you and loses a charge, as it does from Curios. Before, nothing in an Accessories slot was ever found. Checked by a GameTest, not yet in a real client.
 - **The skill wheel updates while it is open:** cooldowns starting and ending, toggles and powers that come and go reach an open wheel again.
 - **Admin page:** "+" or "-" while typing in a number box steps the number you typed, and the box shows the result.
 - **A drained mob stays drained:** a Tensura mob you bit dry no longer refills when its chunk reloads.

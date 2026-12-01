@@ -21,7 +21,7 @@ Checklist (from the design, section 6). Tick items as they ship.
 ## Slot helper and Curios (Task 1)
 
 - `ArtifactSlots` (`parts/artifacts`) is the only entry point. `InventorySlots` (package-private) walks `inventory.items` (hotbar included), `armor`, `offhand`. `curios/CuriosSlots` is the only class that imports Curios; `ArtifactSlots` calls it only behind `ModList.get().isLoaded("curios")`, so with `-PnoCurios` no Curios class is ever loaded (the inventory test would throw `NoClassDefFoundError` otherwise).
-- `findWorn` returns the stack itself (not a copy), Curios first, so callers can read and edit data components (bound UUID, charges).
+- `findWorn` returns the stack itself (not a copy), Accessories first, then Curios, so callers can read and edit data components (bound UUID, charges).
 - **Curios 9.5.1+1.21.1** (`top.theillusivec4.curios:curios-neoforge`, repo `maven.theillusivec4.top`; `api` classifier for compile, full jar for `localRuntime`; range `[9.5,)` in `neoforge.mods.toml`, optional). API packages: `top.theillusivec4.curios.api` (`CuriosApi`, `CuriosCapability`, `SlotContext`, `SlotResult`, `SlotTypePreset`, `CuriosTags`), `.api.type.capability` (`ICuriosItemHandler`, `ICurio`, `ICurioItem`), `.api.type.inventory` (`ICurioStacksHandler`, `IDynamicStackHandler`), `.api.event` (`CurioChangeEvent`, `CurioCanEquipEvent`, `CurioCanUnequipEvent`, `DropRulesEvent`, ...), `.api.client` (`ICurioRenderer`).
 - **Registering a ring needs no code in 9.x.** `CuriosApi.registerCurio(Item, ICurioItem)` exists but is only for custom equip behaviour. A ring is equippable when the item is in the item tag `curios:ring` (`data/curios/tags/item/ring.json`, entries `required: false`); the `ring` slot's validator is `curios:tag`. Task 2 adds that tag with the ring items.
 - **The player has no Curios inventory until a data file gives it slots.** Curios ships slot types only, no entity assignment. We ship `data/supernaturalbloodlines/curios/entities/player.json` (`entities: ["player"]`, `slots: ["ring"]`). Curios ignores `neoforge:conditions` in that folder (verified: with `-PpartsOff=artifacts` it still logs "Loaded 1 curio entities"), so an empty ring slot also shows with the part off. Harmless.
@@ -188,7 +188,7 @@ All in `parts/artifacts/werewolves/`, loaded only behind `isLoaded("werewolves")
 
 ### Release blocker (manual, in the OFA pack)
 
-- [ ] **A Resurrection Ring charge drops after a revive.** Accessories' Curios compatibility layer may return a copy of the ring stack, in which case the charge would be taken from the copy and the ring would keep reviving forever. Test it in the pack with the ring in an Accessories slot: die to a supernatural attacker three times and check the ring is spent. Do not release before this is checked.
+- [ ] **A Resurrection Ring charge drops after a revive, in a real client of the OFA pack.** Our code reads Accessories slots through Accessories' own API (`AccessoriesSlots`: `getEquipped(Predicate)` and the live `SlotReference.getStack()`), not its Curios layer, and `AccessoriesSlotsGameTests` pins that the charge is taken from the ring in the slot. Still to check by hand: die to a supernatural attacker three times with the ring in an Accessories slot and see it spent on the client. On a build without `SlotReference.getStack()` the entry's own stack is used and the startup warning says charges may not be kept.
 
 ## Skills (plan 12, phase 12c)
 

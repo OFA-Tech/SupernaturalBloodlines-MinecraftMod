@@ -24,7 +24,6 @@ Things that **don't work the way you may expect**, or are **not finished or not 
 ## Rites, rollbacks and configs
 
 - **Rolling back forgets severances.** An older build doesn't know them, so severed bonds come back. Reset apex-race players first (see [For server owners](For-Server-Owners#removing-the-mod-or-tensura)).
-- **The apex pick is refused silently on a config mismatch.** If `apex_evolutions_enabled` is on for the client and off for the server, the client shows the apex race and the server refuses the pick with nothing logged. Keep the config equal.
 - **Severance has no consent check**, and a new sire replaces the old one (the tree follows the new sire, and the line is whatever the new sire's is).
 - **Taglock rites need the owner online or loaded.** The Rite of Doppelgänger Blood and the Rite of Revelation read the owner's genes from the live player or villager, so a taglock of an offline player or of an unloaded villager is refused ("The taglock's owner must be nearby or online.") and its ingredients come back. A player's genes are stored in their save, which is not read while they are away.
 - **The Vampire Compass forgets its target when it is not held** (inventory, dropped, in a container you closed). A compass put in an item frame or a hopper line is not emptied, and one saved in a chest by an older version keeps its last target until a player carries it.
@@ -73,7 +72,7 @@ Automated tests cover the rules, but these still need a person with a real clien
 
 - Every rite at a real chalk circle and altar (item matching, entity sacrifice), the Rite of Severance with its real ingredients, and the Sire's Blood tooltip and models. Poppets at a real spinning wheel.
 - **A real Tensura soul attack against a bound Spirit Poppet** (a release blocker; the tests only use hand-dealt soul damage).
-- **The Resurrection Ring in an Accessories slot** (the OFA pack): the charge may be taken from a copy, in which case the ring would keep reviving. Die to a supernatural three times and see the ring empty. **Do not rely on it before this is checked.** The three rings through Accessories' Curios layer, in general, are unverified.
+- **The rings in an Accessories slot** (the OFA pack) are read through Accessories' own API, and the Resurrection Ring's charge is taken from the ring in the slot (a GameTest pins it). Not yet checked in a real client of the pack. On an Accessories build whose API differs, the log warns once at startup, and the warning says when charges may not be kept.
 - The two-client playthrough: Original, Original's Blood, a werewolf friend turned hybrid, Original hybrid, witch, tribrid.
 - A pack of 1 Alpha and 3 Betas: bonus and Regeneration, the roar (buff, submit, eye glow seen by the other client), the eyes.
 - The eclipse sky: `/supernaturalbloodlines debug eclipse start` with a real werewolf.
