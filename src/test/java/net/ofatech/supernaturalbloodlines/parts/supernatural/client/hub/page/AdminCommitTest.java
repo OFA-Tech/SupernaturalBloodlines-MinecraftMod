@@ -1,8 +1,12 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import net.ofatech.supernaturalbloodlines.shared.admin.AdminRows;
 import net.ofatech.supernaturalbloodlines.shared.admin.SettingKind;
 import net.ofatech.supernaturalbloodlines.shared.admin.SettingValue;
 import org.junit.jupiter.api.Test;
@@ -20,5 +24,27 @@ class AdminCommitTest {
         AdminPage page = new AdminPage();
         assertEquals(new SettingValue.Int(12), page.accept("core:x", SettingKind.INT, "12").orElseThrow());
         assertEquals("12", page.draft("core:x"));
+    }
+
+    @Test
+    void aStepAfterATypeRefusalStartsFromTheSavedValue() {
+        AdminPage page = new AdminPage();
+        AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 100, List.of(), false, false);
+        page.accept(row.id(), row.kind(), "abc");
+        page.step(row, 1);
+        assertEquals("11", page.draft(row.id()), "+ on a saved 10 gives 11, not 1 from the unparseable text");
+        page.accept(row.id(), row.kind(), "abc");
+        page.step(row, -1);
+        assertEquals("9", page.draft(row.id()));
+    }
+
+    @Test
+    void anAcceptedValueClearsAnEarlierTypeRefusal() {
+        AdminPage page = new AdminPage();
+        page.accept("core:x", SettingKind.INT, "twelve");
+        assertTrue(page.refused("core:x"));
+        page.accept("core:x", SettingKind.INT, "12");
+        assertFalse(page.refused("core:x"), "the box is no longer marked refused");
+        assertNull(page.why("core:x"), "the type refusal text is gone");
     }
 }

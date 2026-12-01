@@ -370,8 +370,9 @@ public final class AdminPage implements HubPageView {
         return box.bottom();
     }
 
-    private void step(AdminRows.Row row, int dir) {
-        Optional<SettingValue> v = AdminEdit.parse(row.kind(), draftOf(row));
+    void step(AdminRows.Row row, int dir) {
+        // a draft that does not parse (a type refusal keeps the typed text) steps from the saved value
+        Optional<SettingValue> v = AdminEdit.parse(row.kind(), draftOf(row)).or(() -> Optional.of(row.current()));
         double now = v.map(x -> x instanceof SettingValue.Int i ? (double) i.value() : x instanceof SettingValue.Dbl d ? d.value() : 0.0).orElse(0.0);
         double delta = row.kind() == SettingKind.INT ? dir : dir * Math.max(0.01, (row.max() - row.min()) / 20.0);
         double next = AdminEdit.step(now, delta, row.min(), row.max());
@@ -393,6 +394,9 @@ public final class AdminPage implements HubPageView {
         if (v.isEmpty()) {
             refused.add(id);
             why.put(id, "supernaturalbloodlines.admin.refused.type");
+        } else {
+            refused.remove(id);
+            why.remove(id);
         }
         return v;
     }
@@ -401,6 +405,17 @@ public final class AdminPage implements HubPageView {
     @Nullable
     String draft(String id) {
         return drafts.get(id);
+    }
+
+    /** Whether the box of {@code id} is marked refused. */
+    boolean refused(String id) {
+        return refused.contains(id);
+    }
+
+    /** The refusal text kept for {@code id}, if any. */
+    @Nullable
+    String why(String id) {
+        return why.get(id);
     }
 
     private int parts(HubScreen.Frame f, Rect r, int y, AdminSnapshotPayload snap) {
