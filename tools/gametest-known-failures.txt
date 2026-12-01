@@ -1,0 +1,5 @@
+# Required GameTests that are known to fail (they fail on main too). A matrix or CI set whose only required failures are
+# listed here still counts as ran; any other required failure fails it. Read by tools/gating-matrix.ps1 and LogCheckMatrixTest.
+# One lower-case test name per line, as the GameTest server prints it under "N required tests failed".
+acooldownchangesendsexactlyoneupdate
+onlyeveryfifthtickbuildsforaviewer

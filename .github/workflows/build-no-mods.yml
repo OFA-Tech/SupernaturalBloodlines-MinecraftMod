@@ -25,4 +25,7 @@ jobs:
         run: ./gradlew build test --console=plain
 
       - name: Run GameTests with no other mods
-        run: ./gradlew runGameTestServer -PnoLinkedMods --console=plain
+        run: tools/ci-gametest.sh noLinkedMods -PnoLinkedMods
+
+      - name: Check the GameTest log
+        run: ./gradlew test --tests '*LogCheckMatrixTest' --rerun --console=plain

@@ -141,6 +141,31 @@ class LogCheckTest {
         assertEquals(List.of(lines.get(0)), LogCheck.problems(lines));
     }
 
+    private static String gameTest(String message) {
+        return "[30Nov2026 21:05:45.070] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: " + message;
+    }
+
+    @Test
+    void gameTestRunListsOnlyTheRequiredFailures() {
+        LogCheck.GameTestRun run = LogCheck.gameTests(List.of(
+                gameTest("========= 2836 GAME TESTS COMPLETE IN 25.90 s ======================"),
+                gameTest("2 required tests failed :("),
+                gameTest("   - onlyeveryfifthtickbuildsforaviewer"),
+                gameTest("   - acooldownchangesendsexactlyoneupdate"),
+                gameTest("===================================================="),
+                gameTest("1 optional tests failed"),
+                gameTest("   - optionalone")));
+        assertTrue(run.complete());
+        assertEquals(List.of("onlyeveryfifthtickbuildsforaviewer", "acooldownchangesendsexactlyoneupdate"), run.requiredFailed());
+    }
+
+    @Test
+    void gameTestRunWithoutTheCompletionLineIsNotComplete() {
+        LogCheck.GameTestRun run = LogCheck.gameTests(List.of(ours("ERROR", "core.PartLoader", "Part HUD failed to initialise, skipping it")));
+        assertTrue(!run.complete());
+        assertEquals(List.of(), run.requiredFailed());
+    }
+
     @Test
     void sameLineIsListedOnce() {
         String line = ours("ERROR", "core.PartLoader", "Part HUD failed to initialise, skipping it");

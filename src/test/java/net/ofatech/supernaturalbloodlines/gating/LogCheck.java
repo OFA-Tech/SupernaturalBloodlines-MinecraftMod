@@ -43,6 +43,34 @@ public final class LogCheck {
         return Pattern.compile(regex.toString());
     }
 
+    private static final Pattern GAMETEST_LINE = Pattern.compile("\\[[^\\]]*GameTestServer/?\\]: (.*)$");
+
+    /** How a GameTest run ended: whether "GAME TESTS COMPLETE" was printed, and the required tests listed as failed. */
+    public record GameTestRun(boolean complete, List<String> requiredFailed) {}
+
+    public static GameTestRun gameTests(List<String> lines) {
+        boolean complete = false;
+        boolean inRequired = false;
+        List<String> requiredFailed = new ArrayList<>();
+        for (String line : lines) {
+            Matcher m = GAMETEST_LINE.matcher(line);
+            if (!m.find()) {
+                continue;
+            }
+            String message = m.group(1);
+            if (message.contains("GAME TESTS COMPLETE")) {
+                complete = true;
+            } else if (message.matches("\\d+ required tests failed.*")) {
+                inRequired = true;
+            } else if (inRequired && message.startsWith("   - ")) {
+                requiredFailed.add(message.substring(5).strip());
+            } else {
+                inRequired = false;
+            }
+        }
+        return new GameTestRun(complete, requiredFailed);
+    }
+
     public static List<String> problems(List<String> lines) {
         Set<String> found = new LinkedHashSet<>();
         List<String> record = new ArrayList<>();

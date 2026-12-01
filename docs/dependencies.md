@@ -43,7 +43,7 @@ so `io.github.manasmods.manascore.race.api.RaceAPI` is not visible from the Curs
 
 ## Run switches
 
-Pass on the Gradle command line, e.g. `.\gradlew.bat runClient -PnoLinkedMods`. CI runs `-PnoLinkedMods` (the zero-mod baseline in `.github/workflows/build.yml` and `build-no-mods.yml`) next to the default, `-PnoWerewolves -PnoCurios`, the `-PpartsOff=` runs and the `-PkeepOnly` sets `vampirism`, `tensura`, `enchanted`, `vampirism,werewolves` and `vampirism,enchanted`. The rule for which sets a plan runs is `docs/superpowers/specs/required-mods-rule.md`.
+Pass on the Gradle command line, e.g. `.\gradlew.bat runClient -PnoLinkedMods`. CI boots the GameTest server with several of these flags (the list is the steps of `.github/workflows/build.yml`; `build-no-mods.yml` boots with `-PnoLinkedMods`); how those runs are checked and the rule for which sets a plan runs are in `docs/superpowers/specs/required-mods-rule.md`.
 
 | Property | Effect |
 |---|---|

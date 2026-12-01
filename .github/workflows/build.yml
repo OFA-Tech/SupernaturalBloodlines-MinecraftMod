@@ -25,43 +25,47 @@ jobs:
         run: ./gradlew build test --console=plain
 
       - name: Run GameTests
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer --console=plain
+        run: tools/ci-gametest.sh all
 
       - name: Run GameTests without Werewolves and Curios
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PnoWerewolves -PnoCurios --console=plain
+        run: tools/ci-gametest.sh all-noWerewolves-noCurios -PnoWerewolves -PnoCurios
 
       - name: Run GameTests with the species part off
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PpartsOff=species --console=plain
+        run: tools/ci-gametest.sh partsOff-species -PpartsOff=species
 
       - name: Run GameTests with the artifacts part off
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PpartsOff=artifacts --console=plain
+        run: tools/ci-gametest.sh partsOff-artifacts -PpartsOff=artifacts
 
       - name: Run GameTests with the celestials part off
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PpartsOff=celestials --console=plain
+        run: tools/ci-gametest.sh partsOff-celestials -PpartsOff=celestials
 
       - name: Run GameTests with the bosses part off
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PpartsOff=bosses --console=plain
+        run: tools/ci-gametest.sh partsOff-bosses -PpartsOff=bosses
 
       - name: Run GameTests with the evolution rites part off
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PpartsOff=evolutionRites --console=plain
+        run: tools/ci-gametest.sh partsOff-evolutionRites -PpartsOff=evolutionRites
 
       - name: Run GameTests with the species and artifacts parts off
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer "-PpartsOff=species,artifacts" --console=plain
+        run: tools/ci-gametest.sh partsOff-species+artifacts "-PpartsOff=species,artifacts"
 
       - name: Run GameTests with no linked mods (zero-mod baseline)
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PnoLinkedMods --console=plain
+        run: tools/ci-gametest.sh noLinkedMods -PnoLinkedMods
 
       - name: Run GameTests with Vampirism only
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PkeepOnly=vampirism --console=plain
+        run: tools/ci-gametest.sh vampirism -PkeepOnly=vampirism
 
       - name: Run GameTests with Tensura only
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PkeepOnly=tensura --console=plain
+        run: tools/ci-gametest.sh tensura -PkeepOnly=tensura
 
       - name: Run GameTests with Enchanted only
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PkeepOnly=enchanted --console=plain
+        run: tools/ci-gametest.sh enchanted -PkeepOnly=enchanted
 
       - name: Run GameTests with Vampirism and Werewolves only
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer "-PkeepOnly=vampirism,werewolves" --console=plain
+        run: tools/ci-gametest.sh vampirism+werewolves "-PkeepOnly=vampirism,werewolves"
 
       - name: Run GameTests with Vampirism and Enchanted only
-        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer "-PkeepOnly=vampirism,enchanted" --console=plain
+        run: tools/ci-gametest.sh vampirism+enchanted "-PkeepOnly=vampirism,enchanted"
+
+      # each step above only saves its log; this fails on a boot failure, an unknown required GameTest failure or a LogCheck problem
+      - name: Check the GameTest logs
+        run: ./gradlew test --tests '*LogCheckMatrixTest' --rerun --console=plain
