@@ -12,7 +12,8 @@ name="$1"
 shift
 out="build/gating/$name"
 dir="build/gating-run"
-rm -rf "$dir/world" "$dir/crash-reports" "$dir/logs/latest.log" "$out"
+# the core config and build.gradle's -PpartsOff backup too: a killed partsOff run never restores them, and its switches would leak into later sets
+rm -rf "$dir/world" "$dir/crash-reports" "$dir/logs/latest.log" "$dir/config/supernaturalbloodlines-common.toml" build/partsOff.bak "$out"
 mkdir -p "$out"
 timeout --kill-after=1m 25m ./gradlew runGameTestServer --console=plain "-PgameTestDir=$dir" "$@" 2>&1 | tee "$out/gradle.log"
 code=${PIPESTATUS[0]}

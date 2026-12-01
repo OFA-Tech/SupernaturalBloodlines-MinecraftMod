@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Reads build/gating/<set>/latest.log (saved by tools/gating-matrix.ps1 and tools/ci-gametest.sh), writes problems.txt next to each and
- * prints them. A set fails when it has no latest.log, no "GAME TESTS COMPLETE" line, a required GameTest failure not listed for that set in
+ * prints them. A set fails when its result.txt does not say state=ran, it has no latest.log, no "GAME TESTS COMPLETE" line, a required GameTest failure not listed for that set in
  * tools/gametest-known-failures.txt, or a LogCheck problem. Skipped without build/gating, except when env GATING_LOGS_REQUIRED is set
  * (only the workflows' "Check the GameTest log(s)" step sets it, not CI, which GitHub sets on every step): there build/gating must exist
  * and hold every set the workflow runs (its {@code tools/ci-gametest.sh <name>} lines), so a missing or dropped set fails the check.
@@ -28,12 +28,12 @@ class LogCheckMatrixTest {
     @Test
     void printsProblemsOfSavedMatrixLogs() throws IOException {
         Path root = SourceTree.root().resolve("build/gating");
-        boolean ci = System.getenv(REQUIRED_ENV) != null;
-        Assertions.assertFalse(ci && !Files.isDirectory(root), REQUIRED_ENV + ": no build/gating, so not one GameTest set was checked");
+        boolean required = System.getenv(REQUIRED_ENV) != null;
+        Assertions.assertFalse(required && !Files.isDirectory(root), REQUIRED_ENV + " (strict): no build/gating, so not one GameTest set was checked");
         Assumptions.assumeTrue(Files.isDirectory(root), "no build/gating: run tools/gating-matrix.ps1 first");
         List<String[]> knownFailures = GatingScan.knownRows(KNOWN_FAILURES, 2);
         List<String> failing = new ArrayList<>();
-        if (ci) {
+        if (required) {
             for (String name : ciSets()) {
                 Path set = root.resolve(name);
                 if (!Files.isRegularFile(set.resolve("result.txt")) || !Files.isRegularFile(set.resolve("latest.log"))) {
@@ -55,6 +55,10 @@ class LogCheckMatrixTest {
                 }
                 Path log = set.resolve("latest.log");
                 List<String> problems = new ArrayList<>();
+                // a run killed after its completion line (hung shutdown) still has one: only state=ran says the script saw it end
+                if (!state.equals("state=ran")) {
+                    problems.add("result.txt says " + state + ", not state=ran");
+                }
                 if (!Files.isRegularFile(log)) {
                     problems.add("no latest.log: the server did not start (see gradle.log)");
                 } else {
