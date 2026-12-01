@@ -354,11 +354,7 @@ public final class AdminPage implements HubPageView {
         int plusW = number ? PageWidgets.H + 2 : 0;
         Rect box = new Rect(x, y, Math.max(24, r.right() - x - applyW - plusW - 4), PageWidgets.H);
         String text = on ? editor.text() : draftOf(row);
-        PageWidgets.field(f, id, box, text, on ? editor.caret() : 0, on, refused.contains(row.id()), list ? Component.translatable(KEY + "list_tip") : label, () -> {
-            editing = row.id();
-            searching = false;
-            editor = new TextEdit(draftOf(row), list, MAX_FIELD);
-        });
+        PageWidgets.field(f, id, box, text, on ? editor.caret() : 0, on, refused.contains(row.id()), list ? Component.translatable(KEY + "list_tip") : label, () -> edit(row));
         x = box.right() + 2;
         if (number) {
             Rect plus = new Rect(x, y, PageWidgets.H, PageWidgets.H);
@@ -370,9 +366,21 @@ public final class AdminPage implements HubPageView {
         return box.bottom();
     }
 
+    /** Starts typing into the box of {@code row}. */
+    void edit(AdminRows.Row row) {
+        editing = row.id();
+        searching = false;
+        editor = new TextEdit(draftOf(row), row.kind() == SettingKind.LIST, MAX_FIELD);
+    }
+
     void step(AdminRows.Row row, int dir) {
+        // the box being typed into shows the editor's text, so step from that and end the edit to show the stepped value
+        String from = row.id().equals(editing) ? editor.text() : draftOf(row);
+        if (row.id().equals(editing)) {
+            editing = null;
+        }
         // a draft that does not parse (a type refusal keeps the typed text) or is NaN/Infinity steps from the saved value
-        SettingValue v = AdminEdit.parse(row.kind(), draftOf(row)).filter(x -> !(x instanceof SettingValue.Dbl d) || Double.isFinite(d.value())).orElse(row.current());
+        SettingValue v = AdminEdit.parse(row.kind(), from).filter(x -> !(x instanceof SettingValue.Dbl d) || Double.isFinite(d.value())).orElse(row.current());
         double now = v instanceof SettingValue.Int i ? i.value() : v instanceof SettingValue.Dbl d ? d.value() : 0.0;
         double delta = row.kind() == SettingKind.INT ? dir : dir * Math.max(0.01, (row.max() - row.min()) / 20.0);
         double next = AdminEdit.step(now, delta, row.min(), row.max());

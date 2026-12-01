@@ -61,6 +61,17 @@ class AdminCommitTest {
     }
 
     @Test
+    void aStepWhileTypingStepsTheTypedTextAndEndsTheEdit() {
+        AdminPage page = new AdminPage();
+        AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 1000, List.of(), false, false);
+        page.edit(row);
+        page.charTyped('5', 0);
+        page.step(row, 1);
+        assertEquals("106", page.draft(row.id()), "+ while the box shows 105 gives 106, not 11 from the old draft");
+        assertFalse(page.charTyped('9', 0), "the edit ended, so the box shows the stepped value");
+    }
+
+    @Test
     void anAcceptedValueClearsAnEarlierTypeRefusal() {
         AdminPage page = new AdminPage();
         page.accept("core:x", SettingKind.INT, "twelve");
