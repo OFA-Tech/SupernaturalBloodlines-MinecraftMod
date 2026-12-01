@@ -69,3 +69,5 @@ jobs:
       # each step above only saves its log; this fails on a boot failure, an unknown required GameTest failure or a LogCheck problem
       - name: Check the GameTest logs
         run: ./gradlew test --tests '*LogCheckMatrixTest' --rerun --console=plain
+        env:
+          GATING_LOGS_REQUIRED: "1"

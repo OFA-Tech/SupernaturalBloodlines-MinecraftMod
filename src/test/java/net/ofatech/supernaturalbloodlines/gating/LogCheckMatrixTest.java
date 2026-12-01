@@ -17,17 +17,19 @@ import org.junit.jupiter.api.Test;
 /**
  * Reads build/gating/<set>/latest.log (saved by tools/gating-matrix.ps1 and tools/ci-gametest.sh), writes problems.txt next to each and
  * prints them. A set fails when it has no latest.log, no "GAME TESTS COMPLETE" line, a required GameTest failure not listed for that set in
- * tools/gametest-known-failures.txt, or a LogCheck problem. Skipped without build/gating, except on CI (env CI set): there build/gating must
- * exist and hold every set the workflow runs (its {@code tools/ci-gametest.sh <name>} lines), so a missing or dropped set fails the check.
+ * tools/gametest-known-failures.txt, or a LogCheck problem. Skipped without build/gating, except when env GATING_LOGS_REQUIRED is set
+ * (only the workflows' "Check the GameTest log(s)" step sets it, not CI, which GitHub sets on every step): there build/gating must exist
+ * and hold every set the workflow runs (its {@code tools/ci-gametest.sh <name>} lines), so a missing or dropped set fails the check.
  */
 class LogCheckMatrixTest {
     static final String KNOWN_FAILURES = "tools/gametest-known-failures.txt";
+    static final String REQUIRED_ENV = "GATING_LOGS_REQUIRED";
 
     @Test
     void printsProblemsOfSavedMatrixLogs() throws IOException {
         Path root = SourceTree.root().resolve("build/gating");
-        boolean ci = System.getenv("CI") != null;
-        Assertions.assertFalse(ci && !Files.isDirectory(root), "CI: no build/gating, so not one GameTest set was checked");
+        boolean ci = System.getenv(REQUIRED_ENV) != null;
+        Assertions.assertFalse(ci && !Files.isDirectory(root), REQUIRED_ENV + ": no build/gating, so not one GameTest set was checked");
         Assumptions.assumeTrue(Files.isDirectory(root), "no build/gating: run tools/gating-matrix.ps1 first");
         List<String[]> knownFailures = GatingScan.knownRows(KNOWN_FAILURES, 2);
         List<String> failing = new ArrayList<>();
@@ -102,6 +104,14 @@ class LogCheckMatrixTest {
     void theWorkflowSetsAndKnownFailuresAreRead() {
         Assertions.assertEquals(14, setsIn(SourceTree.read(".github/workflows/build.yml")).size(), "build.yml's GameTest sets (add the new one here)");
         Assertions.assertEquals(List.of("noLinkedMods"), setsIn(SourceTree.read(".github/workflows/build-no-mods.yml")));
+        // set only on the last step, the log check, after every GameTest run: on a build/test or release step it fails without build/gating
+        Assertions.assertFalse(SourceTree.read(".github/workflows/release.yml").contains(REQUIRED_ENV), "release.yml runs no GameTest set");
+        for (String wf : List.of(".github/workflows/build.yml", ".github/workflows/build-no-mods.yml")) {
+            String text = SourceTree.read(wf);
+            int at = text.indexOf(REQUIRED_ENV);
+            Assertions.assertTrue(at > text.lastIndexOf("- name:") && at == text.lastIndexOf(REQUIRED_ENV),
+                    wf + ": " + REQUIRED_ENV + " must be set once, on the last step (the log check)");
+        }
         List<String[]> rows = GatingScan.knownRows(KNOWN_FAILURES, 2);
         Assertions.assertTrue(known(rows, "vampirism", "acooldownchangesendsexactlyoneupdate"));
         Assertions.assertFalse(known(rows, "none", "acooldownchangesendsexactlyoneupdate"), "a known failure counts only for the sets it is listed for");

@@ -29,3 +29,5 @@ jobs:
 
       - name: Check the GameTest log
         run: ./gradlew test --tests '*LogCheckMatrixTest' --rerun --console=plain
+        env:
+          GATING_LOGS_REQUIRED: "1"
