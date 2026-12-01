@@ -394,6 +394,60 @@ public final class WheelCatalogueGameTests {
         helper.succeed();
     }
 
+    /** An action of ours that comes and goes while the wheel is open: one update each way, nothing while it stays. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anAvailabilityChangeSendsExactlyOneUpdate(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.create(helper);
+        TestAction action = new TestAction();
+        ExtraActions.install(action);
+        List<WheelCataloguePayload> sent = capture();
+        try {
+            WheelSync.open(p);
+            action.available = false;
+            for (int t = 5; t <= 20; t += 5) {
+                p.tickCount = t;
+                WheelSync.tick(p);
+            }
+            helper.assertTrue(sent.size() == 2, "payloads after the action went away: " + sent.size());
+            helper.assertTrue(sent.get(1).entries().stream().noneMatch(e -> e.ref().id().equals(TEST_ID)), "the gone action is still listed");
+            action.available = true;
+            for (int t = 25; t <= 40; t += 5) {
+                p.tickCount = t;
+                WheelSync.tick(p);
+            }
+            helper.assertTrue(sent.size() == 3, "payloads after the action came back: " + sent.size());
+            helper.assertTrue(sent.get(2).entries().stream().anyMatch(e -> e.ref().id().equals(TEST_ID)), "the action did not come back");
+        } finally {
+            WheelSync.resetSink();
+            WheelSync.close(p);
+            ExtraActions.remove(TEST_ID);
+        }
+        helper.succeed();
+    }
+
+    /** A Vampirism lasting action toggled on while the wheel is open: exactly one update, showing it on. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aToggleChangeSendsExactlyOneUpdate(GameTestHelper helper) {
+        ServerPlayer p = ActionGameTests.vampire(helper);
+        ResourceLocation id = ActionGameTests.usableLasting(p, VReference.VAMPIRE_FACTION);
+        List<WheelCataloguePayload> sent = capture();
+        try {
+            WheelSync.open(p);
+            helper.assertTrue(!sent.get(0).entries().stream().filter(e -> e.ref().id().equals(id)).findFirst().orElseThrow().state().on(), "setup: already on");
+            helper.assertTrue(FactionActions.toggleFor(p, id, -1) == null, "the toggle was refused");
+            helper.assertTrue(sent.size() == 1, "the toggle itself sent: " + sent.size());
+            // the first check after the toggle sends exactly one update, showing it on (later checks follow the action's own timer)
+            p.tickCount = 5;
+            WheelSync.tick(p);
+            helper.assertTrue(sent.size() == 2, "payloads after the toggle: " + sent.size());
+            helper.assertTrue(sent.get(1).entries().stream().filter(e -> e.ref().id().equals(id)).findFirst().orElseThrow().state().on(), "the update does not show it on");
+        } finally {
+            WheelSync.resetSink();
+            WheelSync.close(p);
+        }
+        helper.succeed();
+    }
+
     /** The server only checks an open wheel every {@code wheel_catalogue_interval_ticks} (5): of ticks 1 to 40 only the multiples of 5 build. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void onlyEveryFifthTickBuildsForAViewer(GameTestHelper helper) {

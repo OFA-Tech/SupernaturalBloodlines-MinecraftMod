@@ -54,6 +54,32 @@ public final class EnchantedGarlicGameTests {
         helper.succeed();
     }
 
+    /** The garlic hit ends a vampire player's Disguise, as Vampirism's own garlic does. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theGarlicHitEndsAVampiresDisguise(GameTestHelper helper) {
+        CropBlock crop = (CropBlock) BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("enchanted", "garlic"));
+        ServerPlayer vampire = TestPlayers.create(helper);
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(vampire).setFactionAndLevel(VReference.VAMPIRE_FACTION, 5), "could not make a vampire");
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("vampirism", "disguise_vampire");
+        var action = net.ofatech.supernaturalbloodlines.parts.hud.action.FactionActions.byId(id);
+        helper.assertTrue(action != null, "Vampirism has no disguise action");
+        var handler = (de.teamlapen.vampirism.api.entity.player.actions.IActionHandler) VampirismAPI.factionPlayerHandler(vampire).getCurrentFactionPlayer().orElseThrow().getActionHandler();
+        handler.unlockActions(java.util.List.of(action));
+        String refused = net.ofatech.supernaturalbloodlines.parts.hud.action.FactionActions.toggleFor(vampire, id, -1);
+        helper.assertTrue(refused == null && handler.isActionActive((de.teamlapen.vampirism.api.entity.player.actions.ILastingAction) action),
+                "setup: the disguise did not start: " + refused);
+        BlockPos at = vampire.blockPosition();
+        try {
+            helper.getLevel().setBlock(at, crop.getStateForAge(crop.getMaxAge()), 2);
+            helper.assertTrue(EnchantedGarlic.touch(vampire), "the grown crop did not hurt the vampire");
+            helper.assertTrue(!handler.isActionActive((de.teamlapen.vampirism.api.entity.player.actions.ILastingAction) action), "the garlic hit did not end the Disguise");
+        } finally {
+            helper.getLevel().setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeed();
+    }
+
     /** The tick listener itself (EnchantedGarlic.register): a Vampirism vampire left standing in a grown crop gets the garlic effect within a poll. */
     @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 100)
     public static void aVampireLeftInAGrownCropIsHurtByTheTick(GameTestHelper helper) {
