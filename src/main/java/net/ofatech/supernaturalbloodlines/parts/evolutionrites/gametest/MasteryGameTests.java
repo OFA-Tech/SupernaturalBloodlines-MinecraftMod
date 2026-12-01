@@ -596,6 +596,36 @@ public final class MasteryGameTests {
         }
         helper.succeed();
     }
+    /** The twin of a veto: an unlock listener that throws during a resistance's completion. Tensura's own price is given back and the old mastery stays. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aThrowOnAResistanceTakesNothingAndKeepsTheMastery(GameTestHelper helper) {
+        if (noRite(helper)) {
+            return;
+        }
+        RecordingPlayer caster = performer(helper, Species.WITCH);
+        RecordingPlayer target = onTheCircle(helper, true, EP);
+        SkillEvents.UnlockSkillEvent boom = (inst, entity, msg) -> {
+            if (inst.getSkillId().toString().equals("tensura:corrosion_resistance")) {
+                throw new IllegalStateException("EXPECTED: deliberate failure of an unlock listener");
+            }
+            return EventResult.pass();
+        };
+        try {
+            ManasSkillInstance inst = give(target, "tensura:corrosion_resistance", -100);
+            SkillEvents.UNLOCK_SKILL.register(boom);
+            helper.assertTrue(MasteryChoice.choose(target, ResourceLocation.parse("tensura:corrosion_resistance")).isEmpty(), "could not choose it");
+            clearDropped(helper);
+            work(helper, Tier.COMMON, caster);
+            helper.assertTrue(inst.getMastery() == -100, "the mastery was not put back after the throw: " + inst.getMastery());
+            helper.assertTrue(EnergyHelper.getBaseMaxEP(target) == EP, "EP was spent: " + EnergyHelper.getBaseMaxEP(target));
+            helper.assertTrue(MasteryChoice.lastRite(target) == -1, "a failed rite started the cooldown");
+        } finally {
+            SkillEvents.UNLOCK_SKILL.unregister(boom);
+            clean(helper, caster, target);
+        }
+        helper.succeed();
+    }
+
     /** A resistance's learning goes through Tensura's own completion, so a listener that vetoes the unlock stops it: nothing is taken, the old mastery is back. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aVetoOnAResistanceIsRefusedAndNothingIsTaken(GameTestHelper helper) {

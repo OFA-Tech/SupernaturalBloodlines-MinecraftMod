@@ -33,7 +33,17 @@ public final class MasteryApply {
             // Tensura's own completion of a resistance's learning (mode 0): the new mastery is min(old + points, 0)
             // Tensura charges its own price inside its unlock listener, which may run before another listener's veto: a refused completion gives it back
             double ep = EnergyHelper.getBaseMaxEP(target);
-            boolean went = tensura.addLearnPoint(inst, target, 0, MasteryRules.POINTS);
+            boolean went;
+            try {
+                went = tensura.addLearnPoint(inst, target, 0, MasteryRules.POINTS);
+            } catch (RuntimeException thrown) {
+                // a listener threw: counted as not gone through, as a veto. Tensura has already set the mastery to 0 when its unlock event fires,
+                // so done() cannot tell a throw there from a finished learning; undo the price and the mastery, the caller then refunds
+                RiteEp.restore(target, ep);
+                inst.setMastery(before);
+                SkillAPI.getSkillsFrom(target).markDirty();
+                throw thrown;
+            }
             if (!went || inst.getMastery() < 0) {
                 RiteEp.restore(target, ep);
                 inst.setMastery(before);
