@@ -375,12 +375,20 @@ public final class AdminPage implements HubPageView {
 
     void step(AdminRows.Row row, int dir) {
         // the box being typed into shows the editor's text, so step from that and end the edit to show the stepped value
-        String from = row.id().equals(editing) ? editor.text() : draftOf(row);
-        if (row.id().equals(editing)) {
+        boolean typing = row.id().equals(editing);
+        String from = typing ? editor.text() : draftOf(row);
+        Optional<SettingValue> parsed = AdminEdit.parse(row.kind(), from).filter(x -> !(x instanceof SettingValue.Dbl d) || Double.isFinite(d.value()));
+        if (typing) {
+            if (parsed.isEmpty()) {
+                // text being typed that is not a number: no step, the edit and the text stay, marked refused
+                refused.add(row.id());
+                why.put(row.id(), "supernaturalbloodlines.admin.refused.type");
+                return;
+            }
             editing = null;
         }
-        // a draft that does not parse (a type refusal keeps the typed text) or is NaN/Infinity steps from the saved value
-        SettingValue v = AdminEdit.parse(row.kind(), from).filter(x -> !(x instanceof SettingValue.Dbl d) || Double.isFinite(d.value())).orElse(row.current());
+        // a kept draft that does not parse (a type refusal keeps the typed text) or is NaN/Infinity steps from the saved value
+        SettingValue v = parsed.orElse(row.current());
         double now = v instanceof SettingValue.Int i ? i.value() : v instanceof SettingValue.Dbl d ? d.value() : 0.0;
         double delta = row.kind() == SettingKind.INT ? dir : dir * Math.max(0.01, (row.max() - row.min()) / 20.0);
         double next = AdminEdit.step(now, delta, row.min(), row.max());

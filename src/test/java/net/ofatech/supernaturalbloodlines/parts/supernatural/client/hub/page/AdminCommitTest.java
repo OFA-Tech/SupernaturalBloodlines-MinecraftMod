@@ -72,6 +72,18 @@ class AdminCommitTest {
     }
 
     @Test
+    void aStepOnUnparseableTypedTextKeepsTheEditAndMarksItRefused() {
+        AdminPage page = new AdminPage();
+        AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 1000, List.of(), false, false);
+        page.edit(row);
+        page.charTyped('x', 0);
+        page.step(row, 1);
+        assertNull(page.draft(row.id()), "no step was taken");
+        assertTrue(page.refused(row.id()), "the typed text is marked refused");
+        assertTrue(page.charTyped('9', 0), "the edit stays open with the typed text");
+    }
+
+    @Test
     void anAcceptedValueClearsAnEarlierTypeRefusal() {
         AdminPage page = new AdminPage();
         page.accept("core:x", SettingKind.INT, "twelve");
