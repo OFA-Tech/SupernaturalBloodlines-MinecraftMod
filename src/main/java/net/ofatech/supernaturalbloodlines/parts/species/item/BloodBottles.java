@@ -50,8 +50,18 @@ public final class BloodBottles {
     private BloodBottles() {
     }
 
+    /** Game ticks in which a refusal is not written to chat again (holding the use key repeats a refused click every few ticks). */
+    private static final int REFUSAL_CHAT_TICKS = 40;
+
+    /** Per player, the last refusal written to chat: memory only, one small entry per player online, dropped at logout. */
+    private static final java.util.Map<java.util.UUID, LastRefusal> LAST_REFUSAL = new java.util.HashMap<>();
+
+    private record LastRefusal(String key, long tick) {
+    }
+
     public static void register() {
         NeoForge.EVENT_BUS.addListener(BloodBottles::onRightClick);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> LAST_REFUSAL.remove(e.getEntity().getUUID()));
         // bottles made before sealing: the player's own are sealed at login (the rest, when used)
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
@@ -160,14 +170,24 @@ public final class BloodBottles {
     public static Effect decideOrRefuse(ServerPlayer p, Drink drink) {
         Effect effect = decide(p, drink);
         if (effect == Effect.REFUSED) {
-            tell(p, refusalKey(p));
+            tellRefusal(p);
         }
         return effect;
     }
 
-    /** What the drinker is told when the bottle is kept: the same for every kind (R364), only the turning has its own line. */
-    public static Component refusal(ServerPlayer p) {
-        return Component.translatable(refusalKey(p));
+    /**
+     * Tells the drinker the bottle is kept: the same line for every kind (R364), only the turning has its own. The action bar every time, the chat copy only if
+     * the same line was not written to this player in the last {@value #REFUSAL_CHAT_TICKS} ticks. The one place a refusal is sent, for a click and for a force-feed.
+     */
+    public static void tellRefusal(ServerPlayer p) {
+        String key = refusalKey(p);
+        p.displayClientMessage(Component.translatable(key), true);
+        long now = p.level().getGameTime();
+        LastRefusal last = LAST_REFUSAL.get(p.getUUID());
+        if (last == null || !last.key().equals(key) || now - last.tick() >= REFUSAL_CHAT_TICKS) {
+            p.sendSystemMessage(Component.translatable(key));
+            LAST_REFUSAL.put(p.getUUID(), new LastRefusal(key, now));
+        }
     }
 
     private static String refusalKey(ServerPlayer p) {
