@@ -4,10 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -75,18 +72,7 @@ class VisibleGatingTest {
 
         /** The unclosed {@code &#123;} before {@code index}, outermost first. */
         List<Integer> blocks(int index) {
-            Deque<Integer> open = new ArrayDeque<>();
-            for (int i = 0; i < index; i++) {
-                char c = code.charAt(i);
-                if (c == '{') {
-                    open.push(i);
-                } else if (c == '}' && !open.isEmpty()) {
-                    open.pop();
-                }
-            }
-            List<Integer> out = new ArrayList<>(open);
-            Collections.reverse(out);
-            return out;
+            return GatingScan.openBlocks(code, index);
         }
 
         int statementStart(int index) {
@@ -109,21 +95,10 @@ class VisibleGatingTest {
             return lastType + 1 < chain.size() ? chain.get(lastType + 1) : -1;
         }
 
-        int blockEnd(int open) {
-            int depth = 0;
-            for (int i = open; i < code.length(); i++) {
-                if (code.charAt(i) == '{') {
-                    depth++;
-                } else if (code.charAt(i) == '}' && --depth == 0) {
-                    return i;
-                }
-            }
-            return code.length() - 1;
-        }
-
         /**
          * Whether the code at {@code index} runs only with {@code mod}: a guard in its own statement ({@code cond ? a : b}, {@code if (cond) x;}), in the header
-         * of an enclosing block, or an early {@code if (!guard) return;} before it in the same method. {@code extra} adds patterns (a field {@code != null}).
+         * of an enclosing block, or an early {@code if (!guard) return;} before it in the same method ({@link GatingScan#exitBefore}, which also rejects one in
+         * a block closed before {@code index}). {@code extra} adds patterns (a field {@code != null}). Every gate goes through {@link GatingScan#gateBefore}'s rules.
          */
         boolean guardedAt(int index, String mod, String... extra) {
             if (anyGuard(text.substring(statementStart(index), index), mod, extra)) {
@@ -134,52 +109,18 @@ class VisibleGatingTest {
                     return true;
                 }
             }
-            return earlyReturn(index, mod);
-        }
-
-        /** An {@code if (!gate...) return...;} at the top level of the method body, before {@code index}. A return inside a closed block guards nothing after it. */
-        private boolean earlyReturn(int index, String mod) {
             int m = methodBlock(index);
-            if (m < 0) {
-                return false;
-            }
-            StringBuilder s = new StringBuilder();
-            List<Integer> depths = new ArrayList<>();
-            int depth = 0;
-            for (int i = m + 1; i < index; i++) {
-                char c = code.charAt(i);
-                if (c == '}') {
-                    depth--;
-                }
-                if (!Character.isWhitespace(text.charAt(i))) {
-                    s.append(text.charAt(i));
-                    depths.add(depth);
-                }
-                if (c == '{') {
-                    depth++;
-                }
-            }
-            for (String g : GatingScan.gatePatterns(mod)) {
-                Matcher r = Pattern.compile("if\\(!(\\(*)[\\w.()]*?" + g + "([^;{}]*?)\\)\\{?return\\b").matcher(s);
-                while (r.find()) {
-                    // if (!gate && x) returns only when x holds too; inside !( ... ) the && is part of what is negated.
-                    // shortcut: also rejects if (!gate || (a && b)) return; (a false alarm, never a missed guard)
-                    if (depths.get(r.start()) == 0 && (!r.group(1).isEmpty() || !r.group(2).contains("&&"))) {
-                        return true;
-                    }
-                }
-            }
-            return false;
+            return m >= 0 && GatingScan.exitBefore(text.substring(m, index), GatingScan.gatePatterns(mod), index - m);
         }
 
         /** Whether a gate for {@code mod} stands in the method before {@code index} (a button handed {@code hasBook()} as its enabled flag, say); one after the call does not count. */
         boolean guardedInMethod(int index, String mod) {
             int m = methodBlock(index);
-            return guardedAt(index, mod) || m >= 0 && GatingScan.guardIn(text.substring(m, index), mod);
+            return guardedAt(index, mod) || m >= 0 && GatingScan.gateBefore(text.substring(m, index), mod, index - m);
         }
 
         private static boolean anyGuard(String segment, String mod, String... extra) {
-            if (GatingScan.guardIn(segment, mod)) {
+            if (GatingScan.gateBefore(segment, mod, segment.length())) {
                 return true;
             }
             String stripped = segment.replaceAll("\\s+", "");
@@ -298,7 +239,12 @@ class VisibleGatingTest {
         String visible = GatingScan.methodBodies("shared/hub/HubPage.java", "visible").get(0).replaceAll("\\s+", "");
         for (Map.Entry<HubPage, String> e : PAGE_MODS.entrySet()) {
             Matcher row = Pattern.compile("case" + e.getKey().name() + "->([^;]*);").matcher(visible);
-            assertTrue(row.find() && GatingScan.guardIn(row.group(1), e.getValue()), "HubPage." + e.getKey() + " no longer reads the " + e.getValue() + " flag of the Context");
+            assertTrue(row.find(), "HubPage." + e.getKey() + " has no row in visible()");
+            // each alternative of the row reads the flag, but for group membership (a coven or clan is a pack page for any race, no mod needed)
+            for (String alt : row.group(1).split("\\|\\|")) {
+                assertTrue(alt.equals("c.inPack()") || GatingScan.gateBefore(alt, e.getValue(), alt.length()),
+                        "HubPage." + e.getKey() + " shows on \"" + alt + "\" without reading the " + e.getValue() + " flag of the Context");
+            }
         }
         for (String flag : List.of("werewolves", "enchanted")) {
             assertTrue(GatingScan.methodBodies("parts/supernatural/client/hub/HubView.java", "of").stream().anyMatch(b -> GatingScan.guards(b, flag)),
@@ -517,19 +463,6 @@ class VisibleGatingTest {
         return byClassName.getOrDefault(simple, List.of());
     }
 
-    private static int matching(String code, int open) {
-        int depth = 0;
-        for (int i = open; i < code.length(); i++) {
-            char c = code.charAt(i);
-            if (c == '(' || c == '{' || c == '[') {
-                depth++;
-            } else if ((c == ')' || c == '}' || c == ']') && --depth == 0) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
     private static List<String> splitTop(String args) {
         List<String> out = new ArrayList<>();
         int depth = 0;
@@ -602,14 +535,14 @@ class VisibleGatingTest {
     static Set<String> reach(String file, String body, int depth) {
         Set<String> mods = new TreeSet<>();
         foreignIn(file, body).forEach((mod, at) -> {
-            if (!GatingScan.guardIn(body.substring(0, at), mod)) {
+            if (!GatingScan.gateBefore(body, mod, at)) {
                 mods.add(mod);
             }
         });
         if (depth > 0) {
             for (Callee callee : callees(file, body)) {
                 for (String mod : reach(callee.file(), callee.body(), depth - 1)) {
-                    if (!GatingScan.guardIn(body.substring(0, callee.at()), mod)) {
+                    if (!GatingScan.gateBefore(body, mod, callee.at())) {
                         mods.add(mod);
                     }
                 }
@@ -625,7 +558,7 @@ class VisibleGatingTest {
             Matcher m = REGISTER.matcher(src.code());
             while (m.find()) {
                 int open = m.end() - 1;
-                int close = matching(src.code(), open);
+                int close = GatingScan.matching(src.code(), open);
                 List<String> args = splitTop(src.text().substring(open + 1, close));
                 String payload = args.get(0).trim().replaceAll("\\.TYPE$", "");
                 payload = payload.substring(payload.lastIndexOf('.') + 1);
@@ -686,14 +619,40 @@ class VisibleGatingTest {
         assertTrue(!src.guardedAt(source.indexOf("l1()"), "tensura") && !src.guardedInMethod(source.indexOf("l1()"), "tensura"), "a gate after the call is no guard");
         assertTrue(src.guardedAt(source.indexOf("l2()"), "tensura"));
         assertTrue(!src.guardedAt(source.indexOf("e1()"), "tensura") && src.guardedInMethod(source.indexOf("e1()"), "tensura"), "a gate before the call counts at method level only");
-        assertTrue(src.guardedAt(source.indexOf("t1()"), "tensura"), "if (!gate || ...) return; is an early return");
+        // the one engine (GatingScan.gateBefore) takes no side of || and only `if (!gate) return;` as an exit: these two are false alarms, never a missed guard
+        assertTrue(!src.guardedAt(source.indexOf("t1()"), "tensura"), "if (!gate || ...) return; puts the gate beside ||: the strict engine rejects it");
         assertTrue(!src.guardedAt(source.indexOf("m1()"), "tensura"), "an early return inside a lambda is not at the method's top level");
         assertTrue(!src.guardedAt(source.indexOf("a1()"), "tensura"), "if (!gate && ...) return; returns only when both hold: no guard");
-        assertTrue(src.guardedAt(source.indexOf("g1()"), "tensura"), "if (!(gate && ...)) return; is an early return");
+        assertTrue(!src.guardedAt(source.indexOf("g1()"), "tensura"), "if (!(gate && ...)) return; is not the gate alone: the strict engine rejects it");
         assertTrue(src.guardedAt(source.indexOf("k1()"), "werewolves"), "c.werewolves() is the Context flag");
         assertTrue(!src.guardedAt(source.indexOf("k2()"), "werewolves"), "a bare werewolves() is not the flag");
         assertTrue(!src.guardedAt(source.indexOf("k3()"), "werewolves"), "werewolvesX() is not the flag");
         assertTrue(!src.guardedAt(source.indexOf("k4()"), "werewolves"), "!c.werewolves() is negated");
+    }
+
+    @Test
+    void theUiScanUsesTheSameRulesAsTheSourceScan() {
+        String source = "class A {\n"
+                + " void or() { Object o = ModList.get().isLoaded(\"tensura\") || DEV ? o1() : null; }\n"
+                + " void orHeader() { if (DEV || ModList.get().isLoaded(\"tensura\")) { o2(); } }\n"
+                + " void closed(boolean a) { if (a) { boolean b = ModList.get().isLoaded(\"tensura\"); } c1(); }\n"
+                + " void orExit() { if (!ModList.get().isLoaded(\"tensura\") || y) return; x1(); }\n"
+                + " void and() { Object o = DEV && ModList.get().isLoaded(\"tensura\") ? d1() : null; }\n"
+                + "}";
+        Src src = new Src("A.java", GatingScan.mask(source, false), GatingScan.mask(source, true));
+        assertTrue(!src.guardedAt(source.indexOf("o1()"), "tensura") && !src.guardedInMethod(source.indexOf("o1()"), "tensura"), "a gate beside || in a ternary is no guard");
+        assertTrue(!src.guardedAt(source.indexOf("o2()"), "tensura"), "a gate beside || in a header is no guard");
+        assertTrue(!src.guardedInMethod(source.indexOf("c1()"), "tensura"), "a gate in a block closed before the call is no guard");
+        assertTrue(!src.guardedAt(source.indexOf("x1()"), "tensura") && !src.guardedInMethod(source.indexOf("x1()"), "tensura"), "if (!gate || y) return; is rejected");
+        assertTrue(src.guardedAt(source.indexOf("d1()"), "tensura"), "control: && keeps the guard");
+        // reach and the source scan answer the same for the same text
+        for (String body : List.of("{ Object o = ModList.get().isLoaded(\"vampirism\") || DEV ? VampirismAPI.x() : null; }",
+                "{ if (a) { if (!ModList.get().isLoaded(\"vampirism\")) return; } VampirismAPI.x(); }",
+                "{ if (!ModList.get().isLoaded(\"vampirism\") || y) return; VampirismAPI.x(); }")) {
+            assertTrue(!GatingScan.gateBefore(body, "vampirism", body.indexOf("VampirismAPI")), body);
+            assertTrue(!GatingScan.guardBefore(body, "vampirism", body.indexOf("VampirismAPI")), body);
+            assertTrue(reach("parts/supernatural/net/LadderNet.java", body.replace("VampirismAPI.x()", "de.teamlapen.vampirism.api.VampirismAPI.x()"), 0).contains("vampirism"), body);
+        }
     }
 
     @Test

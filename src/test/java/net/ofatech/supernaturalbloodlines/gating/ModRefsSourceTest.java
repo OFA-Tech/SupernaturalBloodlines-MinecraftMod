@@ -87,7 +87,8 @@ class ModRefsSourceTest {
      * </ul>
      * A guard counts only before the use (the first use of the mod's classes in a self-guard, the first mention of the file's class otherwise), not negated
      * (except as the whole condition of an early {@code if (!isLoaded(..)) return;}) and not as a side of {@code ||}.
-     * shortcut: "before" is text order in the member, not control flow (a guard in an unrelated earlier branch passes); prove it with a parser if that ever lets a bug through.
+     * A gate inside a block that closes before the use does not count.
+     * shortcut: "before" is text order in the member, not control flow (the header of an earlier if, {@code if (gate) {} use();}, passes); prove it with a parser if that ever lets a bug through.
      */
     static String guardProblem(String file, String caller, String member, String mod, List<Allow> allow, Set<String> seen) {
         if (!GatingScan.exists(caller)) {

@@ -194,7 +194,7 @@ public final class GatingScan {
         List<String> bodies = new ArrayList<>();
         Matcher m = Pattern.compile("(?<![\\w.])" + Pattern.quote(method) + "\\s*\\(").matcher(code);
         while (m.find()) {
-            int close = matching(code, m.end() - 1, '(', ')');
+            int close = matching(code, m.end() - 1);
             if (close < 0) {
                 continue;
             }
@@ -202,7 +202,7 @@ public final class GatingScan {
             after.region(close + 1, code.length());
             if (after.lookingAt()) {
                 int open = after.end() - 1;
-                int end = matching(code, open, '{', '}');
+                int end = matching(code, open);
                 bodies.add(text.substring(open, end < 0 ? code.length() : end + 1));
             }
         }
@@ -227,7 +227,7 @@ public final class GatingScan {
         Matcher f = Pattern.compile("\\bstatic\\s+(?:final\\s+)?boolean\\s+" + Pattern.quote(member) + "\\s*=([^;]*);").matcher(code);
         while (f.find()) {
             String init = text.substring(f.start(1), f.end(1));
-            if (depthAt(code, f.start()) == 1 && isPlainIsLoaded(init)) {
+            if (openBlocks(code, f.start()).size() == 1 && isPlainIsLoaded(init)) {
                 out.add(init);
             }
         }
@@ -239,12 +239,20 @@ public final class GatingScan {
         return expr.replaceAll("\\s+", "").matches("(?:net\\.neoforged\\.fml\\.)?(?:ModList\\.get\\(\\)\\.)?isLoaded\\(\"\\w+\"\\)");
     }
 
-    private static int depthAt(String code, int index) {
-        int depth = 0;
-        for (int i = 0; i < index; i++) {
-            depth += code.charAt(i) == '{' ? 1 : code.charAt(i) == '}' ? -1 : 0;
+    /** The {@code &#123;} still open at {@code index} of {@code code} (comments and strings masked), outermost first; each block is named by its index. */
+    static List<Integer> openBlocks(String code, int index) {
+        java.util.Deque<Integer> open = new java.util.ArrayDeque<>();
+        for (int i = 0; i < index && i < code.length(); i++) {
+            char c = code.charAt(i);
+            if (c == '{') {
+                open.push(i);
+            } else if (c == '}' && !open.isEmpty()) {
+                open.pop();
+            }
         }
-        return depth;
+        List<Integer> out = new ArrayList<>(open);
+        java.util.Collections.reverse(out);
+        return out;
     }
 
     /** Whether {@code body} names the class {@code simpleName} (a word, not part of a longer name); {@code -1} when not, else the first index. */
@@ -253,13 +261,14 @@ public final class GatingScan {
         return m.find() ? m.start() : -1;
     }
 
-    private static int matching(String code, int open, char in, char out) {
+    /** The index of the bracket that closes the {@code (}, {@code [} or {@code &#123;} at {@code open} in masked code (all three kinds nest), or -1. */
+    static int matching(String code, int open) {
         int depth = 0;
         for (int i = open; i < code.length(); i++) {
             char c = code.charAt(i);
-            if (c == in) {
+            if (c == '(' || c == '{' || c == '[') {
                 depth++;
-            } else if (c == out && --depth == 0) {
+            } else if ((c == ')' || c == '}' || c == ']') && --depth == 0) {
                 return i;
             }
         }
@@ -292,18 +301,9 @@ public final class GatingScan {
         return Pattern.compile("!\\(*[\\w.()]*$").matcher(s.substring(0, at)).find();
     }
 
-    /** Whether the text holds a gate for {@code mod} that is not negated (the UI and payload scans). */
-    public static boolean guardIn(String text, String mod) {
-        String stripped = text.replaceAll("\\s+", "");
-        for (String g : gatePatterns(mod)) {
-            Matcher m = Pattern.compile(g).matcher(stripped);
-            while (m.find()) {
-                if (!negated(stripped, m.start())) {
-                    return true;
-                }
-            }
-        }
-        return false;
+    /** {@link #gateBefore} with every gate of {@code mod} in the table, the plain call and the helpers (the UI and payload scans). */
+    public static boolean gateBefore(String body, String mod, int before) {
+        return gateBefore(body, gatePatterns(mod), before);
     }
 
     /** {@link #guardBefore} over the whole body. */
@@ -335,8 +335,30 @@ public final class GatingScan {
         return head.endsWith("if(!") && Pattern.compile("\\G\\)(?:return|throw|\\{[^{}]*?\\b(?:return|throw)\\b[^{};]*;\\})").matcher(s).region(end, s.length()).lookingAt();
     }
 
-    /** {@link #guardBefore} for any regex over whitespace-free text (a gate helper call such as {@code VampirismGate.loaded()}). */
+    /**
+     * {@link #guardBefore} for any regex over whitespace-free text (a gate helper call such as {@code VampirismGate.loaded()}). A gate inside a block that
+     * closes before {@code before} guards nothing after it (an early return in a sibling branch or a lambda).
+     */
     public static boolean gateBefore(String body, List<String> patterns, int before) {
+        return gateAt(body, patterns, before, false);
+    }
+
+    /** {@link #gateBefore} counting only an early exit ({@code if (!gate) return;}): what guards the code after it in the same block. */
+    public static boolean exitBefore(String body, List<String> patterns, int before) {
+        return gateAt(body, patterns, before, true);
+    }
+
+    /** Whether every block open at {@code gate} is still open at {@code before}; at the end of a body its own closing brace does not count. */
+    private static boolean inScope(String code, int gate, int before) {
+        int end = code.stripTrailing().length();
+        int start = code.length() - code.stripLeading().length();
+        boolean whole = start < end && code.charAt(start) == '{' && matching(code, start) == end - 1;
+        int at = before >= end && whole ? end - 1 : before;
+        return openBlocks(code, at).containsAll(openBlocks(code, gate));
+    }
+
+    private static boolean gateAt(String body, List<String> patterns, int before, boolean exitsOnly) {
+        String code = mask(body, false);
         StringBuilder stripped = new StringBuilder();
         List<Integer> at = new ArrayList<>();
         for (int i = 0; i < body.length(); i++) {
@@ -355,8 +377,12 @@ public final class GatingScan {
         for (String g : patterns) {
             Matcher m = Pattern.compile(g).matcher(s);
             while (m.find() && at.get(m.start()) < before) {
+                if (!inScope(code, at.get(m.start()), before)) {
+                    continue;
+                }
                 String head = s.substring(0, m.start()).replaceAll("[\\w.()]*$", "");
-                if (!head.endsWith("||") && !s.startsWith("||", m.end()) && (!negated(s, m.start()) || earlyExit(head, s, m.end()))) {
+                boolean exit = negated(s, m.start()) && earlyExit(head, s, m.end());
+                if (!head.endsWith("||") && !s.startsWith("||", m.end()) && (exit || !exitsOnly && !negated(s, m.start()))) {
                     return true;
                 }
             }
@@ -366,9 +392,29 @@ public final class GatingScan {
 
     /**
      * Where {@code body} (of a member of {@code file}) first uses one of {@code mod}'s classes: a fully-qualified name, or the simple name of an import of
-     * that mod; the body's length when it uses none (it reaches the mod through another member of the file).
+     * that mod; else the first mention of a nested class of the file that uses it ({@code WornCurios.equip(..)}); the body's length when it does neither (it
+     * reaches the mod through another member of the file).
      */
     public static int firstUse(String file, String body, String mod) {
+        int first = directUse(file, body, mod);
+        if (first < body.length()) {
+            return first;
+        }
+        String code = mask(SourceTree.read(ROOT + file), false);
+        Matcher nested = Pattern.compile("\\b(?:class|record|enum|interface)\\s+(\\w+)[^{;]*\\{").matcher(code);
+        while (nested.find()) {
+            int open = nested.end() - 1;
+            int close = matching(code, open);
+            String inner = code.substring(open, close < 0 ? code.length() : close + 1);
+            int at = mentionAt(body, nested.group(1));
+            if (!openBlocks(code, nested.start()).isEmpty() && at >= 0 && directUse(file, inner, mod) < inner.length()) {
+                first = Math.min(first, at);
+            }
+        }
+        return first;
+    }
+
+    private static int directUse(String file, String body, String mod) {
         int first = body.length();
         Matcher fq = FOREIGN.matcher(mask(body, false));
         while (fq.find()) {
@@ -429,7 +475,7 @@ public final class GatingScan {
             }
             Matcher m = Pattern.compile("isEnabled\\(\\s*\"" + Pattern.quote(p.configKey()) + "\"\\s*\\)|contains\\(\\s*Part\\." + p.name() + "\\s*\\)").matcher(body);
             while (m.find() && m.start() < before) {
-                if (!body.substring(0, m.start()).replaceAll("[\\w.()\\s]*$", "").endsWith("!")) {
+                if (!body.substring(0, m.start()).replaceAll("[\\w.()\\s]*$", "").endsWith("!") && inScope(mask(body, false), m.start(), before)) {
                     return true;
                 }
             }
@@ -490,7 +536,7 @@ public final class GatingScan {
         if (at < 0) {
             return Set.of();
         }
-        int close = matching(code, at + "@Mixin".length(), '(', ')');
+        int close = matching(code, at + "@Mixin".length());
         String annotation = text.substring(at, close + 1);
         Set<String> mods = new LinkedHashSet<>();
         Matcher strings = Pattern.compile("\"([^\"]+)\"").matcher(annotation);
