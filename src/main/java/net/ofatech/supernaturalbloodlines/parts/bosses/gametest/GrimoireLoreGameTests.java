@@ -12,6 +12,7 @@ import net.ofatech.supernaturalbloodlines.parts.bosses.BossItems;
 import net.ofatech.supernaturalbloodlines.parts.bosses.RiteLoreBackfill;
 import net.ofatech.supernaturalbloodlines.parts.bosses.director.BossIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.LineTestPlayer;
+import net.ofatech.supernaturalbloodlines.parts.species.gametest.RiteUnlockGameTests;
 import net.ofatech.supernaturalbloodlines.parts.species.unlock.RiteUnlocks;
 
 /** Plan rites-unlock: the two grimoires teach their rites when read, every time, and are never used up. */
@@ -69,11 +70,13 @@ public final class GrimoireLoreGameTests {
             index.of(BossId.FINN).rewarded = true;
             index.of(BossId.ELIJAH).rewarded = false;
             int fresh = RiteLoreBackfill.backfill(p);
-            int expected = 4 + (RiteUnlocks.present(p, "evolve_blood_sovereign") ? 1 : 0); // Finn's Notes also teach the Blood Sovereign where Ascension is installed
-            helper.assertTrue(fresh == expected, "Finn's reward teaches Esther's and Finn's rites (" + expected + "), not " + fresh + ": " + RiteUnlocks.known(p));
-            helper.assertTrue(RiteUnlocks.done(p, RiteAdvancements.known("rite_of_linking")) && RiteUnlocks.done(p, RiteAdvancements.known("rite_of_the_broken_line")), "Finn's lore is not known");
+            // Finn's Notes also teach the Blood Sovereign where Ascension is installed; his two rites need the artifacts part, so with it off they are not there
+            int expected = RiteUnlockGameTests.present(p, "rite_of_linking", "rite_of_severance", "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "evolve_blood_sovereign");
+            helper.assertTrue(fresh == expected, "Finn's reward teaches the present rites of Esther and Finn (" + expected + "), not " + fresh + ": " + RiteUnlocks.known(p));
+            helper.assertTrue(RiteUnlocks.done(p, RiteAdvancements.known("rite_of_linking"))
+                    && RiteUnlocks.done(p, RiteAdvancements.known("rite_of_the_broken_line")) == RiteUnlocks.present(p, "rite_of_the_broken_line"), "Finn's lore is not known");
             helper.assertTrue(!RiteUnlocks.done(p, RiteAdvancements.known("rite_of_cloaking")) && !RiteUnlocks.done(p, RiteAdvancements.known("rite_of_the_cure")), "a boss that was not rewarded taught its lore");
-            helper.assertTrue(p.count("supernaturalbloodlines.rites.learned") == 1, "four rites were not one line: " + p.heard());
+            helper.assertTrue(p.count("supernaturalbloodlines.rites.learned") == 1, "the rites were not one line: " + p.heard());
             // once: what an admin takes away later stays taken away
             RiteUnlocks.forget(p, "rite_of_linking");
             index.of(BossId.KOL).rewarded = true;
@@ -81,7 +84,8 @@ public final class GrimoireLoreGameTests {
                     "the backfill ran twice");
             // another player is a new login
             LineTestPlayer q = LineTestPlayer.createWithAdvancements(helper);
-            helper.assertTrue(RiteLoreBackfill.backfill(q) >= 5, "a second player did not get the lore of Kol and Finn: " + RiteUnlocks.known(q));
+            int kolAndFinn = RiteUnlockGameTests.present(q, "rite_of_cloaking", "rite_of_linking", "rite_of_severance", "rite_of_the_broken_line", "rite_of_the_imprisoned_original");
+            helper.assertTrue(RiteLoreBackfill.backfill(q) >= kolAndFinn, "a second player did not get the lore of Kol and Finn: " + RiteUnlocks.known(q));
         } finally {
             index.of(BossId.KOL).rewarded = kol;
             index.of(BossId.FINN).rewarded = finn;

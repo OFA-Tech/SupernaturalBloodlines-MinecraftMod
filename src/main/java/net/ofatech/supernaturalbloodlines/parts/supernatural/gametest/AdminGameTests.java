@@ -369,7 +369,12 @@ public final class AdminGameTests {
             helper.assertTrue(set(p, 2, e.id(), new SettingValue.Bool(!before), new Counting(p), replies).ok(), "the OP save failed");
             helper.assertTrue(pushed[0] == 1, "a saved client key was pushed " + pushed[0] + " times");
             int atKey = pushed[0];
-            helper.assertTrue(set(p, 2, key(), new SettingValue.Int(level()), new Counting(p), replies).ok() && pushed[0] == atKey, "a key clients do not read was pushed");
+            // a key of the same file, so this test writes no file another test reads: FML's file watcher reloads a saved file about half a second
+            // later on its own thread, and a reload of key()'s file landing in opChangeIsAccepted's set put the old value back
+            SettingEntry other = AdminEntries.ALL.stream().filter(x -> x.file().equals(e.file()) && !x.clientCopy() && x.kind() == SettingKind.BOOL)
+                    .filter(x -> x.isAvailable(AdminEntries::modLoaded) && AdminSpecs.value(x).isPresent()).findFirst().orElseThrow();
+            boolean now = (Boolean) AdminSpecs.value(other).orElseThrow().get();
+            helper.assertTrue(set(p, 2, other.id(), new SettingValue.Bool(now), new Counting(p), replies).ok() && pushed[0] == atKey, "a key clients do not read was pushed");
         } finally {
             set(p, 2, e.id(), new SettingValue.Bool(before), new Counting(p), new ArrayList<>());
             AdminSettings.removeClientCopySaved(counter);

@@ -39,6 +39,16 @@ public final class RiteUnlockGameTests {
         return RiteUnlocks.done(p, RiteAdvancements.sealed(rite));
     }
 
+    /** How many of {@code rites} are present: a rite of a part that is off is not loaded, so it is neither taught nor sealed (its progress is kept). */
+    public static int present(ServerPlayer p, String... rites) {
+        return (int) java.util.Arrays.stream(rites).filter(r -> RiteUnlocks.present(p, r)).count();
+    }
+
+    /** A rite that should be known now: known and not sealed when present; when not present (its part is off), not taught and not sealed. */
+    private static boolean knownIfPresent(ServerPlayer p, String rite) {
+        return RiteUnlocks.present(p, rite) ? known(p, rite) && !sealed(p, rite) : !known(p, rite) && !sealed(p, rite);
+    }
+
     private static AdvancementHolder holder(ServerPlayer p, String id) {
         return p.server.getAdvancements().get(ResourceLocation.parse(id));
     }
@@ -112,9 +122,10 @@ public final class RiteUnlockGameTests {
         helper.assertTrue(!known(p, "rite_of_severance"), "control: Severance known before being a witch");
         BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().species(Species.WITCH).build());
         RiteUnlocks.reconcile(p);
-        helper.assertTrue(known(p, "rite_of_severance") && known(p, "ward_of_return") && known(p, "rite_of_the_cure"), "a witch does not know the witch rites");
+        // Ward of Return and the Cure are the artifacts part's: with it off they are not there to learn
+        helper.assertTrue(knownIfPresent(p, "rite_of_severance") && knownIfPresent(p, "ward_of_return") && knownIfPresent(p, "rite_of_the_cure"), "a witch does not know the witch rites");
         helper.assertTrue(!sealed(p, "rite_of_severance"), "a known rite is still sealed");
-        helper.assertTrue(!known(p, "rite_of_cloaking") && sealed(p, "rite_of_cloaking"), "a witch learned a lore rite by being a witch");
+        helper.assertTrue(!known(p, "rite_of_cloaking") && sealed(p, "rite_of_cloaking") == RiteUnlocks.present(p, "rite_of_cloaking"), "a witch learned a lore rite by being a witch");
         helper.assertTrue(!known(p, "alpha_trial"), "a witch learned a werewolf rite");
         helper.assertTrue(broken(p) == null, "known and sealed disagree: " + broken(p));
         helper.succeed();
@@ -124,10 +135,10 @@ public final class RiteUnlockGameTests {
     public static void loreTeachesItsRitesOnce(GameTestHelper helper) {
         ServerPlayer p = player(helper, Species.NONE);
         RiteUnlocks.reconcile(p);
-        int expected = 2 + (RiteUnlocks.present(p, "evolve_blood_sovereign") ? 1 : 0); // and the Blood Sovereign where Ascension is installed
+        // the two Finn rites need the artifacts part too; the Blood Sovereign is there where Ascension is installed
+        int expected = present(p, "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "evolve_blood_sovereign");
         helper.assertTrue(RiteUnlocks.learnLore(p, RiteUnlockTable.FINN) == expected, "Finn's Notes did not teach " + expected + " rites");
-        helper.assertTrue(known(p, "rite_of_the_broken_line") && known(p, "rite_of_the_imprisoned_original"), "the rites are not known");
-        helper.assertTrue(!sealed(p, "rite_of_the_broken_line"), "a learned rite is still sealed");
+        helper.assertTrue(knownIfPresent(p, "rite_of_the_broken_line") && knownIfPresent(p, "rite_of_the_imprisoned_original"), "the rites are not known (or a rite that is off was taught)");
         helper.assertTrue(!known(p, "rite_of_the_cure"), "another lore's rite was taught");
         helper.assertTrue(RiteUnlocks.learnLore(p, RiteUnlockTable.FINN) == 0, "a second reading taught again");
         helper.assertTrue(broken(p) == null, "known and sealed disagree: " + broken(p));
@@ -168,12 +179,13 @@ public final class RiteUnlockGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void knowledgeIsKeptWhenTheKindIsLost(GameTestHelper helper) {
+        // Severance: a witch rite of the species part itself, so it is there whenever this test runs
         ServerPlayer p = player(helper, Species.WITCH);
         RiteUnlocks.reconcile(p);
-        helper.assertTrue(known(p, "ward_of_return"), "control");
+        helper.assertTrue(known(p, "rite_of_severance"), "control");
         BloodlineAccess.set(p, BloodlineState.NONE);
         RiteUnlocks.reconcile(p);
-        helper.assertTrue(known(p, "ward_of_return") && !sealed(p, "ward_of_return"), "a rite was forgotten with the kind");
+        helper.assertTrue(known(p, "rite_of_severance") && !sealed(p, "rite_of_severance"), "a rite was forgotten with the kind");
         helper.succeed();
     }
 
@@ -182,15 +194,16 @@ public final class RiteUnlockGameTests {
         LineTestPlayer p = LineTestPlayer.createWithAdvancements(helper);
         RiteUnlocks.reconcile(p);
         var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
-        var page = RitePageItem.of(RiteUnlockTable.ELIJAH);
+        // Esther's page: Severance is the species part's own, so the page has a rite to teach whatever else is off
+        var page = RitePageItem.of(RiteUnlockTable.ESTHER);
         p.setItemInHand(hand, page);
         page.getItem().use(helper.getLevel(), p, hand);
-        helper.assertTrue(known(p, "rite_of_the_cure"), "the page did not teach the Cure");
+        helper.assertTrue(known(p, "rite_of_severance"), "the page did not teach Severance");
         helper.assertTrue(!p.getItemInHand(hand).isEmpty(), "the page was used up");
         // a page that was read for a player who forgot teaches again, like a grimoire
-        RiteUnlocks.forget(p, "rite_of_the_cure");
+        RiteUnlocks.forget(p, "rite_of_severance");
         page.getItem().use(helper.getLevel(), p, hand);
-        helper.assertTrue(known(p, "rite_of_the_cure") && !p.getItemInHand(hand).isEmpty(), "a kept page did not teach a second time");
+        helper.assertTrue(known(p, "rite_of_severance") && !p.getItemInHand(hand).isEmpty(), "a kept page did not teach a second time");
         // read when there is nothing new, it says so
         page.getItem().use(helper.getLevel(), p, hand);
         helper.assertTrue(p.received("supernaturalbloodlines.rites.nothing_new"), "a page with nothing new did not say so: " + p.heard());
@@ -214,9 +227,13 @@ public final class RiteUnlockGameTests {
     public static void severalRitesLearnedAtOnceAreOneLine(GameTestHelper helper) {
         LineTestPlayer p = LineTestPlayer.createWithAdvancements(helper);
         RiteUnlocks.reconcile(p);
-        helper.assertTrue(RiteUnlocks.learnLore(p, RiteUnlockTable.ESTHER) == 2, "control: Esther teaches two");
-        helper.assertTrue(p.count("supernaturalbloodlines.rites.learned") == 1, "two rites were two lines: " + p.heard());
-        helper.assertTrue(p.heard().contains("rite.supernaturalbloodlines.rite_of_linking") && p.heard().contains("rite.supernaturalbloodlines.rite_of_severance"), "the line does not name both: " + p.heard());
+        // Linking is the bosses part's: with it off Esther teaches Severance alone, still one line
+        int esther = present(p, "rite_of_linking", "rite_of_severance");
+        helper.assertTrue(RiteUnlocks.learnLore(p, RiteUnlockTable.ESTHER) == esther, "control: Esther teaches " + esther);
+        helper.assertTrue(p.count("supernaturalbloodlines.rites.learned") == 1, "the rites were several lines: " + p.heard());
+        for (String rite : java.util.List.of("rite_of_linking", "rite_of_severance")) {
+            helper.assertTrue(p.heard().contains("rite.supernaturalbloodlines." + rite) == RiteUnlocks.present(p, rite), "the line does not name exactly the present rites: " + p.heard());
+        }
         helper.succeed();
     }
 
@@ -259,11 +276,13 @@ public final class RiteUnlockGameTests {
         ServerPlayer p = player(helper, Species.NONE);
         RiteUnlocks.reconcile(p);
         var source = p.createCommandSourceStack().withPermission(2);
-        helper.assertTrue(RiteUnlockCommand.change(source, p, "esther", true) == 2, "learning Esther's rites changed " + RiteUnlocks.known(p));
-        helper.assertTrue(known(p, "rite_of_linking") && known(p, "rite_of_severance"), "not learned");
-        helper.assertTrue(RiteUnlockCommand.change(source, p, "rite_of_linking", false) == 1, "forgetting one rite");
-        helper.assertTrue(!known(p, "rite_of_linking") && sealed(p, "rite_of_linking") && known(p, "rite_of_severance"), "the wrong rite was forgotten");
-        helper.assertTrue(RiteUnlockCommand.change(source, p, "all", true) == RiteUnlocks.presentRites(p).size() - 1, "all did not teach the rest");
+        // Linking is the bosses part's: with it off "esther" teaches Severance alone
+        int esther = present(p, "rite_of_linking", "rite_of_severance");
+        helper.assertTrue(RiteUnlockCommand.change(source, p, "esther", true) == esther, "learning Esther's rites changed " + RiteUnlocks.known(p));
+        helper.assertTrue(knownIfPresent(p, "rite_of_linking") && known(p, "rite_of_severance"), "not learned");
+        helper.assertTrue(RiteUnlockCommand.change(source, p, "rite_of_severance", false) == 1, "forgetting one rite");
+        helper.assertTrue(!known(p, "rite_of_severance") && sealed(p, "rite_of_severance") && knownIfPresent(p, "rite_of_linking"), "the wrong rite was forgotten");
+        helper.assertTrue(RiteUnlockCommand.change(source, p, "all", true) == RiteUnlocks.presentRites(p).size() - (esther - 1), "all did not teach the rest");
         helper.assertTrue(RiteUnlockCommand.change(source, p, "nonsense", true) == 0, "an unknown rite changed something");
         helper.assertTrue(RiteUnlockCommand.change(source, p, "all", false) == RiteUnlocks.presentRites(p).size(), "forgetting all");
         helper.assertTrue(broken(p) == null, "known and sealed disagree: " + broken(p));

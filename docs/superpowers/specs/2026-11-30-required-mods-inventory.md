@@ -327,10 +327,10 @@ The CI steps that are not `keepOnly` sets, run the same way (`'all|<flags>'`):
 |---|---|---|---|---|---|
 | `-PnoWerewolves -PnoCurios` | ran | 44 | 2295 / 2 | | 0 |
 | `-PnoLinkedMods` | ran | 13 | 19 / 0 | | 0 |
-| `-PpartsOff=species` | tests-failed | 27 | 589 / 3 | `opchangeisaccepted` ("the value is 8, not 50") | 0 |
-| `-PpartsOff=artifacts` | tests-failed | 50 | 2664 / 7 | `atornpageteacheseverytimeandisneverusedup`, `becomingakindteachesitsrites`, `loreteachesitsritesonce`, `knowledgeiskeptwhenthekindislost`, `aplayerlearnstheloreofthebossesalreadyrewardedonceonly` | 0 |
+| `-PpartsOff=species` | ran | 23 | 590 / 2 | (after the fix below; was `opchangeisaccepted`) | 0 |
+| `-PpartsOff=artifacts` | ran | 46 | 2669 / 2 | (after the fix below; were 5 rite-knowledge tests) | 0 |
 | `-PpartsOff=celestials` | ran | 51 | 2834 / 2 | | 0 |
-| `-PpartsOff=bosses` | tests-failed | 49 | 2460 / 5 | `becomingakindteachesitsrites`, `thecommandteachesandforgets`, `severalriteslearnedatonceareoneline` | 0 |
+| `-PpartsOff=bosses` | ran | 40 | 2463 / 2 | (after the fix below; were 3 rite-knowledge tests) | 0 |
 | `-PpartsOff=evolutionRites` | ran | 50 | 2701 / 2 | | 0 |
 | `-PpartsOff=species,artifacts` | ran | 24 | 436 / 2 | | 0 |
 
@@ -339,7 +339,7 @@ Every set is repeatable with `pwsh -NoProfile -Command "& ./tools/gating-matrix.
 Failures that remain:
 
 - `onlyEveryFifthTickBuildsForAViewer`, `aCooldownChangeSendsExactlyOneUpdate` (HUD wheel; every set with the HUD part and Vampirism). They fail on `main` 09ffdc4d as well. `WheelSync.push` (`parts/hud/wheel/WheelSync.java:93-98`) returns early when the catalogue revision has not changed, so the build the tests expect every fifth tick does not happen; the tests look out of date against that optimisation. Listed in `tools/gametest-known-failures.txt`.
-- The `-PpartsOff=` failures above (first seen in this run; the matrix never ran those flags before, and CI's exit code was 1 for every set because of the 2 known failures, so CI did not tell them apart). The rite-knowledge tests expect rites of the part that is off (the Cure, Esther's and Finn's rites) to be taught; `opchangeisaccepted` picks an Admin key the species part provides. Not looked into further in round 2: open for the next round.
+- The `-PpartsOff=` failures (first seen in the round-2 run) are fixed. The rite-knowledge tests named rites of the part that is off (the Cure, Ward of Return, Finn's and Esther's rites); since round 1 a rite counts as present only when the rite itself is loaded (`RiteUnlocks.present`, `LoadedRites`), so such a rite is rightly neither taught nor sealed, and the tests now expect only the present ones. `opchangeisaccepted` lost to FML's config file watcher: another Admin test saved the same file and its reload, about half a second later on the watcher thread, put the old value back over the new one; that test now saves a key of another file.
 - `everyRegisteredItemHasAModelAndAName` (`tensura`) and `offeringConsumesMagicules` (`enchanted,tensura`), which failed in the 6h run, pass now (fixed in 4bc22ab7).
 History (Task 5 to 6h, all fixed in Task 6): the default run did not boot because Accessories lacked owo (6a); Vampirism-only sets failed to load the world because the artifacts part half-initialised and left `mountain_ash` / `wolf_lichen` features unbound (6b); the Tensura-only sets crashed while registering GameTests that link Vampirism (6c); `creativeTabsListOnlyLoadedItems` was not part-aware (6c). The 6h runs also showed that a test-side `AdminGameTests` key must be chosen once: a config that reloads after a save is briefly not offered, which moved the key to another row.
 
