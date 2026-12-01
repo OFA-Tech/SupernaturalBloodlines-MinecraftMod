@@ -442,6 +442,20 @@ class VisibleGatingTest {
         matchesKnown(adminOffenders(), "admin-row");
     }
 
+    /** A species key names its classification in AdminEntries (no mod, Werewolves only, OPAC only), so a new key cannot be added without deciding it. */
+    @Test
+    void everySpeciesKeyIsClassified() {
+        String code = GatingScan.mask(SourceTree.read(GatingScan.ROOT + "shared/admin/AdminEntries.java"), false);
+        Matcher m = Pattern.compile("\\bspecies\\(all,[^;]*;").matcher(code);
+        int lines = 0;
+        while (m.find()) {
+            lines++;
+            assertTrue(m.group().matches("(?s).*,\\s*(NO_MOD|WOLF_ONLY|OPAC_ONLY)\\s*\\)\\s*;"), "a species key without its classification: " + m.group());
+        }
+        assertTrue(lines > 50, "the scan found only " + lines + " species(...) lines: it is looking in the wrong place");
+        assertTrue(code.contains("String[] needs)") && !code.contains("String... needs)"), "species(...) must take its classification as a required argument");
+    }
+
     @Test
     void adminSectionChipsFollowTheParts() {
         String chips = GatingScan.methodBodies(PAGE + "AdminPage.java", "chips").get(0);
@@ -464,26 +478,25 @@ class VisibleGatingTest {
             "tracker_anchor", "toast_anchor", "wheel_tap_ms", "wheel_remember_last");
 
     @Test
-    void settingsKeysThatNeedAModHaveAnAppliesCase() {
+    void settingsKeysThatNeedAModCarryItsNeeds() {
         Set<String> keys = PlayerSettings.ENTRIES.stream().map(SettingEntry::dottedPath).collect(Collectors.toCollection(TreeSet::new));
         Set<String> classified = new TreeSet<>(SETTING_MODS.keySet());
         classified.addAll(NO_MOD_SETTINGS);
         assertEquals(classified, keys, "every PlayerSettings key must be in SETTING_MODS (needs a mod) or NO_MOD_SETTINGS");
+        // the page hides a key by its needs: SettingsPage.applies must read them
         String applies = GatingScan.methodBodies(PAGE + "SettingsPage.java", "applies").get(0);
-        Map<String, String> cases = new HashMap<>();
-        Matcher c = Pattern.compile("case\\s+\"([^\"]+)\"\\s*->\\s*([^;]+);").matcher(applies);
-        while (c.find()) {
-            cases.put(c.group(1), c.group(2));
-        }
-        assertTrue(cases.keySet().stream().allMatch(SETTING_MODS::containsKey), "SettingsPage.applies has a case that SETTING_MODS does not know: " + cases.keySet());
+        assertTrue(applies.contains(".isAvailable("), "SettingsPage.applies no longer hides a key by SettingEntry.needs");
         Set<String> found = new TreeSet<>();
-        SETTING_MODS.forEach((key, mods) -> {
-            for (String mod : mods) {
-                if (!cases.containsKey(key) || !GatingScan.guardIn(cases.get(key), mod)) {
-                    found.add("settings-key | " + key + " | " + mod);
+        for (SettingEntry e : PlayerSettings.ENTRIES) {
+            for (String mod : SETTING_MODS.getOrDefault(e.dottedPath(), List.of())) {
+                if (!e.needs().contains(mod)) {
+                    found.add("settings-key | " + e.dottedPath() + " | " + mod);
                 }
             }
-        });
+            if (NO_MOD_SETTINGS.contains(e.dottedPath()) && !e.needs().isEmpty()) {
+                found.add("settings-key | " + e.dottedPath() + " | unclassified:" + String.join(",", e.needs()));
+            }
+        }
         matchesKnown(found, "settings-key");
     }
 

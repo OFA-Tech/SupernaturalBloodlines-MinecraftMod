@@ -11,23 +11,23 @@ public final class PlayerSettings {
     public static final String HUB_FILE = SupernaturalBloodlines.MODID + "-hub-client.toml";
     public static final String HUD_FILE = SupernaturalBloodlines.MODID + "-hud-client.toml";
 
-    /** The CLIENT keys the Settings page edits, in page order; the player's own, never sent to the server. */
+    /** The CLIENT keys the Settings page edits, in page order; the player's own, never sent to the server. A key with needs shows only with those mods. */
     public static final List<SettingEntry> ENTRIES = List.of(
             SettingEntry.of(HUB_FILE, "look", "hub_theme", SettingKind.CHOICE),
             SettingEntry.of(HUB_FILE, "look", "open_on", SettingKind.CHOICE),
             SettingEntry.of(HUB_FILE, "look", "reduce_motion", SettingKind.BOOL),
             SettingEntry.of(HUD_FILE, "hud", "hud_enabled", SettingKind.BOOL),
             SettingEntry.of(HUD_FILE, "hud", "hud_visibility", SettingKind.CHOICE),
-            SettingEntry.of(HUD_FILE, "hud", "sprint_leap", SettingKind.BOOL),
+            SettingEntry.of(HUD_FILE, "hud", "sprint_leap", SettingKind.BOOL).needs("werewolves", "vampirism"),
             SettingEntry.of(HUD_FILE, "hud", "hide_covered_keys", SettingKind.BOOL),
-            SettingEntry.of(HUD_FILE, "hud", "hide_tensura_skill_hud", SettingKind.BOOL),
-            SettingEntry.of(HUD_FILE, "hud", "blood_in_food_spot", SettingKind.BOOL),
+            SettingEntry.of(HUD_FILE, "hud", "hide_tensura_skill_hud", SettingKind.BOOL).needs("tensura"),
+            SettingEntry.of(HUD_FILE, "hud", "blood_in_food_spot", SettingKind.BOOL).needs("tensura", "vampirism"),
             SettingEntry.of(HUD_FILE, "hud", "mode", SettingKind.CHOICE),
             SettingEntry.of(HUD_FILE, "hud", "tracker_anchor", SettingKind.CHOICE),
             SettingEntry.of(HUD_FILE, "hud", "toast_anchor", SettingKind.CHOICE),
             SettingEntry.of(HUD_FILE, "hud", "wheel_tap_ms", SettingKind.INT),
             SettingEntry.of(HUD_FILE, "hud", "wheel_remember_last", SettingKind.BOOL),
-            SettingEntry.of(HUD_FILE, "hud", "infinity_compat_enabled", SettingKind.BOOL));
+            SettingEntry.of(HUD_FILE, "hud", "infinity_compat_enabled", SettingKind.BOOL).needs("infinity"));
 
     public static final List<String> ALL = ENTRIES.stream().map(SettingEntry::id).toList();
 

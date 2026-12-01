@@ -129,7 +129,13 @@ public final class RiteLinks {
     public static void open(String rite) {
         String path = rite.substring(rite.indexOf(':') + 1);
         switch (decide(path)) {
-            case NEED_BOOK -> HubClient.tell(Component.translatable(NEEDS_BOOK)); // with no book (or no Enchanted/Modopedia) the book's class is never loaded
+            case NEED_BOOK -> { // with no book (or no Enchanted/Modopedia) the book's class is never loaded
+                // the toast fades after a few seconds, so the line also goes to chat
+                HubClient.tell(Component.translatable(NEEDS_BOOK));
+                if (Minecraft.getInstance().player != null) {
+                    Minecraft.getInstance().player.displayClientMessage(Component.translatable(NEEDS_BOOK), false);
+                }
+            }
             case ENTRY -> EnchantedBook.openRite(path);
             case SEALED -> EnchantedBook.openEntry(RiteAdvancements.sealedEntry(path));
         }

@@ -45,6 +45,12 @@ public final class AdminEntries {
     private static final String ENCHANTED = "enchanted";
     private static final String OPAC = "openpartiesandclaims";
 
+    // what a species key needs: every species(...) line names one, so a new key cannot be left unclassified
+    private static final String[] NO_MOD = {};
+    /** The pack, NPC pack, spark, Alpha Trial and gene-awakening keys: only Werewolves-gated code reads them. */
+    private static final String[] WOLF_ONLY = {WEREWOLVES};
+    private static final String[] OPAC_ONLY = {OPAC};
+
 
 
     public static final List<SettingEntry> ALL;
@@ -103,87 +109,87 @@ public final class AdminEntries {
             all.add(SettingEntry.of(VAMPIRISM_ENCHANTED_FILE, "vampirismEnchanted", "vampirism_enchanted." + curse, INT));
         }
 
-        species(all, "max_originals_per_world", INT);
-        species(all, "transition_ticks", INT);
-        species(all, "vampire_blood_ticks", INT);
-        species(all, "bite_vampire_cost", INT);
-        species(all, "max_five", INT);
-        species(all, "only_alphas_turn", BOOL, WEREWOLVES);
-        species(all, "max_stacked_sparks", INT, WEREWOLVES);
-        species(all, "duel_reconnect_seconds", INT, WEREWOLVES);
-        species(all, "left_pack_grace_minutes", INT, WEREWOLVES);
-        species(all, "absent_leader_days", INT);
-        species(all, "opac_link_enabled", BOOL, OPAC);
-        species(all, "witch_bonus_enabled", BOOL);
-        species(all, "siphoner_chance", DOUBLE);
-        species(all, "original_line_death", BOOL);
-        species(all, "original_visibility", CHOICE);
-        species(all, "line_rites_enabled", BOOL);
-        species(all, "npc_line_weights", LIST);
-        species(all, "imprisonment_ring_max_radius", INT);
-        species(all, "imprisonment_rite_seconds", INT);
-        species(all, "latent_gene_chance", DOUBLE, WEREWOLVES);
-        species(all, "alpha_bite_death_chance", DOUBLE, WEREWOLVES);
-        species(all, "lunar_eclipse_chance", DOUBLE, WEREWOLVES);
-        species(all, "doppelganger_gene_chance", DOUBLE);
-        species(all, "doppelganger_villager_chance", DOUBLE);
-        species(all, "gene_visibility", CHOICE);
-        species(all, "doppelganger_rite_taglock", CHOICE);
-        species(all, "hybrid_transition_blood", CHOICE);
-        species(all, "full_moon_sleep", CHOICE);
-        species(all, "delayed_awakening_nights", INT, WEREWOLVES);
+        species(all, "max_originals_per_world", INT, NO_MOD);
+        species(all, "transition_ticks", INT, NO_MOD);
+        species(all, "vampire_blood_ticks", INT, NO_MOD);
+        species(all, "bite_vampire_cost", INT, NO_MOD);
+        species(all, "max_five", INT, NO_MOD);
+        species(all, "only_alphas_turn", BOOL, WOLF_ONLY);
+        species(all, "max_stacked_sparks", INT, WOLF_ONLY);
+        species(all, "duel_reconnect_seconds", INT, WOLF_ONLY);
+        species(all, "left_pack_grace_minutes", INT, WOLF_ONLY);
+        species(all, "absent_leader_days", INT, NO_MOD);
+        species(all, "opac_link_enabled", BOOL, OPAC_ONLY);
+        species(all, "witch_bonus_enabled", BOOL, NO_MOD);
+        species(all, "siphoner_chance", DOUBLE, NO_MOD);
+        species(all, "original_line_death", BOOL, NO_MOD);
+        species(all, "original_visibility", CHOICE, NO_MOD);
+        species(all, "line_rites_enabled", BOOL, NO_MOD);
+        species(all, "npc_line_weights", LIST, NO_MOD);
+        species(all, "imprisonment_ring_max_radius", INT, NO_MOD);
+        species(all, "imprisonment_rite_seconds", INT, NO_MOD);
+        species(all, "latent_gene_chance", DOUBLE, WOLF_ONLY);
+        species(all, "alpha_bite_death_chance", DOUBLE, WOLF_ONLY);
+        species(all, "lunar_eclipse_chance", DOUBLE, WOLF_ONLY);
+        species(all, "doppelganger_gene_chance", DOUBLE, NO_MOD);
+        species(all, "doppelganger_villager_chance", DOUBLE, NO_MOD);
+        species(all, "gene_visibility", CHOICE, NO_MOD);
+        species(all, "doppelganger_rite_taglock", CHOICE, NO_MOD);
+        species(all, "hybrid_transition_blood", CHOICE, NO_MOD);
+        species(all, "full_moon_sleep", CHOICE, NO_MOD);
+        species(all, "delayed_awakening_nights", INT, WOLF_ONLY);
         for (String key : List.of("npc_packs_enabled", "npc_pack_dawn_despawn", "npc_alpha_spark_enabled", "moonblood_surge_enabled", "wolf_spirits_enabled")) {
-            species(all, key, BOOL, WEREWOLVES);
+            species(all, key, BOOL, WOLF_ONLY);
         }
         for (String key : List.of("npc_recruit_enabled", "npc_hunt_trips", "npc_chest_sort")) {
-            species(all, key, BOOL, WEREWOLVES);
+            species(all, key, BOOL, WOLF_ONLY);
         }
         for (String key : List.of("max_npc_members_per_player", "max_npc_members_per_pack", "npc_hunt_period_minutes")) {
-            species(all, key, INT, WEREWOLVES);
+            species(all, key, INT, WOLF_ONLY);
         }
         for (String key : List.of("npc_weight_brother", "npc_weight_tensura", "npc_bonus_share")) {
-            species(all, key, DOUBLE, WEREWOLVES);
+            species(all, key, DOUBLE, WOLF_ONLY);
         }
-        species(all, "bottle_blood_cooldown_seconds", INT);
-        species(all, "bottle_blood_health_cost", DOUBLE);
-        species(all, "bottle_blood_daily_limit", INT);
-        species(all, "give_blood_cooldown_seconds", INT);
-        species(all, "force_feed_health_limit", DOUBLE);
-        species(all, "vampire_blood_buff_enabled", BOOL);
-        species(all, "vampire_blood_regen_cooldown_seconds", INT);
-        species(all, "rip_heart_health", DOUBLE);
-        species(all, "rip_heart_cooldown_seconds", INT);
-        species(all, "neck_snap_cooldown_seconds", INT);
-        species(all, "neck_snap_grace_seconds", INT);
-        species(all, "hybrid_leap_range", DOUBLE);
-        species(all, "hybrid_leap_damage", DOUBLE);
-        species(all, "hybrid_leap_weakness_ticks", INT);
-        species(all, "hybrid_leap_cooldown_seconds", INT);
-        species(all, "neck_snap_kill_health", DOUBLE);
-        species(all, "neck_snap_stagger_ticks", INT);
-        species(all, "neck_snap_vampire_seconds", INT);
-        species(all, "neck_snap_augustine_seconds", INT);
-        species(all, "neck_snap_hybrid_seconds", INT);
-        species(all, "neck_snap_original_seconds", INT);
-        species(all, "venom_sick_after_ticks", INT);
-        species(all, "augustine_attack_bonus", DOUBLE);
-        species(all, "augustine_extra_health", DOUBLE);
-        species(all, "augustine_blood_from_vampire_factor", DOUBLE);
-        species(all, "augustine_blood_from_other_factor", DOUBLE);
-        species(all, "hybrid_pack_moon_control", BOOL, WEREWOLVES);
-        species(all, "locator_enabled", BOOL);
-        species(all, "locator_tell_target", BOOL);
-        species(all, "locator_minutes", INT);
-        species(all, "locator_range", INT);
-        species(all, "locator_blur", INT);
-        species(all, "alpha_trial_enabled", BOOL, WEREWOLVES);
-        species(all, "alpha_trial_min_level", INT, WEREWOLVES);
-        species(all, "alpha_trial_hp_factor", DOUBLE, WEREWOLVES);
+        species(all, "bottle_blood_cooldown_seconds", INT, NO_MOD);
+        species(all, "bottle_blood_health_cost", DOUBLE, NO_MOD);
+        species(all, "bottle_blood_daily_limit", INT, NO_MOD);
+        species(all, "give_blood_cooldown_seconds", INT, NO_MOD);
+        species(all, "force_feed_health_limit", DOUBLE, NO_MOD);
+        species(all, "vampire_blood_buff_enabled", BOOL, NO_MOD);
+        species(all, "vampire_blood_regen_cooldown_seconds", INT, NO_MOD);
+        species(all, "rip_heart_health", DOUBLE, NO_MOD);
+        species(all, "rip_heart_cooldown_seconds", INT, NO_MOD);
+        species(all, "neck_snap_cooldown_seconds", INT, NO_MOD);
+        species(all, "neck_snap_grace_seconds", INT, NO_MOD);
+        species(all, "hybrid_leap_range", DOUBLE, NO_MOD);
+        species(all, "hybrid_leap_damage", DOUBLE, NO_MOD);
+        species(all, "hybrid_leap_weakness_ticks", INT, NO_MOD);
+        species(all, "hybrid_leap_cooldown_seconds", INT, NO_MOD);
+        species(all, "neck_snap_kill_health", DOUBLE, NO_MOD);
+        species(all, "neck_snap_stagger_ticks", INT, NO_MOD);
+        species(all, "neck_snap_vampire_seconds", INT, NO_MOD);
+        species(all, "neck_snap_augustine_seconds", INT, NO_MOD);
+        species(all, "neck_snap_hybrid_seconds", INT, NO_MOD);
+        species(all, "neck_snap_original_seconds", INT, NO_MOD);
+        species(all, "venom_sick_after_ticks", INT, NO_MOD);
+        species(all, "augustine_attack_bonus", DOUBLE, NO_MOD);
+        species(all, "augustine_extra_health", DOUBLE, NO_MOD);
+        species(all, "augustine_blood_from_vampire_factor", DOUBLE, NO_MOD);
+        species(all, "augustine_blood_from_other_factor", DOUBLE, NO_MOD);
+        species(all, "hybrid_pack_moon_control", BOOL, WOLF_ONLY);
+        species(all, "locator_enabled", BOOL, NO_MOD);
+        species(all, "locator_tell_target", BOOL, NO_MOD);
+        species(all, "locator_minutes", INT, NO_MOD);
+        species(all, "locator_range", INT, NO_MOD);
+        species(all, "locator_blur", INT, NO_MOD);
+        species(all, "alpha_trial_enabled", BOOL, WOLF_ONLY);
+        species(all, "alpha_trial_min_level", INT, WOLF_ONLY);
+        species(all, "alpha_trial_hp_factor", DOUBLE, WOLF_ONLY);
         for (String key : List.of("npc_pack_chance", "npc_lone_wolf_chance", "npc_pack_alpha_chance", "feral_attack_factor", "feral_speed_factor")) {
-            species(all, key, DOUBLE, WEREWOLVES);
+            species(all, key, DOUBLE, WOLF_ONLY);
         }
         for (String key : List.of("npc_pack_min_size", "npc_pack_max_size", "npc_max_packs_per_night", "weak_spark_grow_days", "weak_spark_max_held", "weak_spark_cooldown_days")) {
-            species(all, key, INT, WEREWOLVES);
+            species(all, key, INT, WOLF_ONLY);
         }
 
         String st = "speciesTensura";
@@ -328,19 +334,15 @@ public final class AdminEntries {
 
     private AdminEntries() {}
 
-    /**
-     * A species key; {@code needs} names the mods the code that reads it needs (Werewolves for the pack, NPC pack, spark, Alpha Trial and
-     * gene-awakening keys only Werewolves-gated code reads; a key other code also reads needs nothing).
-     */
-    private static void species(List<SettingEntry> all, String key, SettingKind kind, String... needs) {
+    /** A species key; {@code needs} ({@link #NO_MOD}, {@link #WOLF_ONLY}, {@link #OPAC_ONLY}) names the mods of the only code that reads it. */
+    private static void species(List<SettingEntry> all, String key, SettingKind kind, String[] needs) {
         SettingEntry row = SettingEntry.of(SPECIES_FILE, "species", "species." + key, kind);
         all.add(needs.length == 0 ? row : row.needs(needs));
     }
 
-    /** Whether a mod is installed; before the mod list exists (a plain unit test) every mod counts as installed. */
+    /** Whether a mod is installed (a unit test passes its own predicate to AdminRows.of and AdminSettings.apply). */
     public static boolean modLoaded(String id) {
-        net.neoforged.fml.ModList mods = net.neoforged.fml.ModList.get();
-        return mods == null || mods.isLoaded(id);
+        return net.neoforged.fml.ModList.get().isLoaded(id);
     }
 
     /** A config key or a game rule by id; hidden rows are found too (the caller refuses them). */

@@ -226,9 +226,9 @@ class DataConditionsTest {
 
     /**
      * What our own loaders guarantee for the object at {@code path} of {@code file}, only in the shapes they read: a ladder rung's {@code mods}/{@code parts}
-     * ({@code LadderTable} :141, :179-180), a leaf task's {@code mod}/{@code part} (a rung task or an {@code any_of} member, :150, :254-255; a quest task,
-     * {@code SkillTable} :181), and a skill file's {@code kinds} holding {@code tensura}, else {@code vampirism} ({@code SkillSpec.mod()}, {@code SkillTable} :135). Not a rung's {@code mod}/{@code part},
-     * not an {@code any_of} group's own, not a tree file, not a skill file's {@code mod}/{@code part}.
+     * ({@code LadderTable.available}), a leaf task's {@code mod}/{@code part} (a rung task or an {@code any_of} member, {@code LadderTable.present}; a quest
+     * task, {@code SkillTable.readQuest}), and a skill file's {@code kinds} ({@code SkillSpec.mod()}: the first kind of {@code SkillSpec.KIND_MODS} it holds).
+     * Not a rung's {@code mod}/{@code part}, not an {@code any_of} group's own, not a tree file, not a skill file's {@code mod}/{@code part}.
      */
     static Set<String> loaderGuard(String file, List<String> path, JsonObject o) {
         Set<String> mods = new LinkedHashSet<>();
@@ -241,13 +241,11 @@ class DataConditionsTest {
             addAll(mods, o.get("mod"), false);
             addAll(mods, o.get("part"), true);
         } else if (file.startsWith(LOADER_FOLDER + "skill/") && p.isEmpty() && o.has("kinds") && o.get("kinds").isJsonArray()) {
-            // SkillSpec.mod(): tensura first, else vampirism
+            // SkillSpec.mod(): the first of KIND_MODS, in its order, whose kind the file lists (a kind's JSON id is its name in lower case, Kind.byId)
             JsonArray kinds = o.getAsJsonArray("kinds");
-            if (kinds.contains(new com.google.gson.JsonPrimitive("tensura"))) {
-                mods.add("tensura");
-            } else if (kinds.contains(new com.google.gson.JsonPrimitive("vampirism"))) {
-                mods.add("vampirism");
-            }
+            net.ofatech.supernaturalbloodlines.core.supernatural.SkillSpec.KIND_MODS.entrySet().stream()
+                    .filter(e -> kinds.contains(new com.google.gson.JsonPrimitive(e.getKey().name().toLowerCase(java.util.Locale.ROOT))))
+                    .findFirst().ifPresent(e -> mods.add(e.getValue()));
         }
         return mods;
     }

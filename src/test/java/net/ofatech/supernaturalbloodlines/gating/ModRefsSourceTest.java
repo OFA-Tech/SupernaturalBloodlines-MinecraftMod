@@ -142,20 +142,30 @@ class ModRefsSourceTest {
 
     /**
      * Whether {@code body} calls a gate helper for {@code mod}: a no-argument method of {@code caller} itself ({@code loaded()}) or of a class in the same folder
-     * ({@code VampirismGate.loaded()}) whose whole body is {@code return <isLoaded calls joined by &&>;} ({@link #isGateBody}), before index
+     * or one of ours it imports ({@code VampirismGate.loaded()}) whose whole body is {@code return <isLoaded calls joined by &&>;} ({@link #isGateBody}), before index
      * {@code before}, not negated (but for an early return) and no side of {@code ||} ({@link GatingScan#gateBefore}).
      */
     static boolean callsAGate(String caller, String body, String mod, int before) {
         String dir = caller.substring(0, caller.lastIndexOf('/') + 1);
         Matcher m = Pattern.compile("(?<![\\w$.])(?:(\\w+)\\.)?(\\w+)\\(\\s*\\)").matcher(body);
         while (m.find() && m.start() < before) {
-            String file = m.group(1) == null ? caller : dir + m.group(1) + ".java";
+            String file = m.group(1) == null ? caller : helperFile(caller, dir, m.group(1));
             if (GatingScan.exists(file) && GatingScan.methodBodies(file, m.group(2)).stream().anyMatch(b -> isGateBody(b) && GatingScan.guards(b, mod))
                     && GatingScan.gateBefore(body, List.of("(?<![\\w$.])" + Pattern.quote(m.group().replaceAll("\\s+", ""))), before)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** The file of class {@code name} as {@code caller} sees it: in its folder, or one of ours it imports. */
+    private static String helperFile(String caller, String dir, String name) {
+        if (GatingScan.exists(dir + name + ".java")) {
+            return dir + name + ".java";
+        }
+        Matcher imp = Pattern.compile("import\\s+net\\.ofatech\\.supernaturalbloodlines\\.([\\w.]+)\\." + Pattern.quote(name) + "\\s*;")
+                .matcher(GatingScan.mask(SourceTree.read(GatingScan.ROOT + caller), false));
+        return imp.find() ? imp.group(1).replace('.', '/') + "/" + name + ".java" : dir + name + ".java";
     }
 
     /** A gate helper's body: {@code return} one plain isLoaded call, or several joined by {@code &&} (a helper such as RiteLinks.available() gates each of them). */

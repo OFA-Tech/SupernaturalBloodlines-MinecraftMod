@@ -19,6 +19,9 @@ class WheelCatalogueSkipBuildTest {
     @Test
     void buildIfChangedReturnsNullWhenUnchanged() {
         // the revision matches, so no player is read (null is safe) and nothing is built
+        int before = WheelCatalogue.builds();
         assertNull(WheelCatalogue.buildIfChanged(null, WheelCatalogue.getRevision()));
+        assertEquals(before, WheelCatalogue.builds(), "a build ran although the revision was unchanged");
+
     }
 }
