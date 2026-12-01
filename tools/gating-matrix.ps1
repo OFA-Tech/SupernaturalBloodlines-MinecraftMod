@@ -11,7 +11,9 @@
 #   timeout       the run was killed after -TimeoutMinutes
 # The exit code alone is not enough: an FML dependency stop and a mod-loading exception exit 0.
 # Then read the logs with:  ./gradlew test --tests '*LogCheckMatrixTest' --rerun -i   (writes problems.txt per set)
-# The test world (run/world) is deleted before every set: a reused world grows until the run runs out of memory.
+# The runs use a game dir of their own, build/gating-run (-PgameTestDir), so run/ (and a world you play in) is never touched. Its world is
+# deleted before every set: a reused world grows until the run runs out of memory.
+# The script exits 1 when a set did not run (state other than ran); each set's line is added to build/gating/summary.csv as it ends.
 param(
     [string[]]$Sets = @('all', 'all|-PnoAccessories', 'none', 'vampirism', 'vampirism,werewolves', 'tensura', 'enchanted', 'vampirism,enchanted',
         'vampirism,tensura', 'enchanted,tensura', 'vampirism,enchanted,geckolib', 'geckolib', 'curios', 'vampirism,curios', 'accessories'),
@@ -30,7 +32,8 @@ function Remove-WithRetry([string]$path) {
     return "could not delete $path (still in use): this run may have started from an old world or log"
 }
 
-$summary = @()
+$runDir = 'build/gating-run'
+$allRan = $true
 Remove-Item (Join-Path $root 'build/gating/summary.csv') -ErrorAction SilentlyContinue
 foreach ($entry in $Sets) {
     $set, $extra = $entry -split '\|', 2
@@ -39,11 +42,11 @@ foreach ($entry in $Sets) {
     [void](Remove-WithRetry $out)
     New-Item -ItemType Directory -Path $out -Force | Out-Null
     $notes = @()
-    foreach ($p in 'run/world', 'run/logs/latest.log', 'run/crash-reports') {
+    foreach ($p in "$runDir/world", "$runDir/logs/latest.log", "$runDir/crash-reports") {
         $note = Remove-WithRetry $p
         if ($note) { $notes += $note; Write-Warning $note }
     }
-    $gradleArgs = @('runGameTestServer', '--console=plain')
+    $gradleArgs = @('runGameTestServer', '--console=plain', "-PgameTestDir=$runDir")
     if ($set -ne 'all') { $gradleArgs += "-PkeepOnly=$set" }
     if ($extra) { $gradleArgs += $extra -split ' ' }
     Write-Host "== $name : ./gradlew $($gradleArgs -join ' ')"
@@ -63,8 +66,8 @@ foreach ($entry in $Sets) {
         $code = $proc.ExitCode
     }
     $clock.Stop()
-    if (Test-Path 'run/logs/latest.log') { Copy-Item 'run/logs/latest.log' $out }
-    if (Test-Path 'run/crash-reports') { Copy-Item 'run/crash-reports' (Join-Path $out 'crash-reports') -Recurse }
+    if (Test-Path "$runDir/logs/latest.log") { Copy-Item "$runDir/logs/latest.log" $out }
+    if (Test-Path "$runDir/crash-reports") { Copy-Item "$runDir/crash-reports" (Join-Path $out 'crash-reports') -Recurse }
     $gradleLog = @(Get-Content (Join-Path $out 'gradle.log'))
     $complete = @($gradleLog | Select-String 'GAME TESTS COMPLETE')
     $started = @($gradleLog | Select-String '^> Task :runGameTestServer').Count -gt 0
@@ -75,7 +78,8 @@ foreach ($entry in $Sets) {
     $seconds = [int]$clock.Elapsed.TotalSeconds
     @("state=$state", "exit=$code", "seconds=$seconds", ($complete | ForEach-Object { ($_.Line -split ']: ', 2)[1] }), $summaryLines, $failed, ($notes | ForEach-Object { "note: $_" })) |
         ForEach-Object { $_ } | Set-Content (Join-Path $out 'result.txt')
-    $summary += "$name,$state,$code,$seconds"
+    Add-Content (Join-Path $root 'build/gating/summary.csv') "$name,$state,$code,$seconds"
+    if ($state -ne 'ran') { $allRan = $false }
     Write-Host "   $state exit=$code seconds=$seconds"
 }
-$summary | Add-Content (Join-Path $root 'build/gating/summary.csv')
+if (-not $allRan) { exit 1 }

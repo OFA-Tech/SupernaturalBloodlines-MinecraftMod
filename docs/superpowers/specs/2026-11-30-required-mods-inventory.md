@@ -86,7 +86,7 @@ Not declared although used: accessories, modopedia, ascension, mysticism, stextr
 |---|---|---|---|---|---|
 | `faction_rite` factory (`VampirismEnchantedPart.java:23`), rites cleansing_blood, silver_moon | vampirism, enchanted (+werewolves for silver_moon) | part; werewolf bits behind `isLoaded("werewolves")` (`VampirismEnchantedPart.java:28`, `FactionRiteFactory.java:126,163,195`) | `part_enabled vampirismEnchanted`; silver_moon also `mod_loaded werewolves` | none | OK |
 | Items sun_poppet, silver_poppet (silver only with Werewolves, `PartItems.java:27`), block blood_stone | vampirism, enchanted (+werewolves) | part / `isLoaded` | `cond` part | creative tab inside the part | OK |
-| Curses insanity, susceptibility; rite blood_offering | vampirism, enchanted | part | `part_enabled vampirismEnchanted` | Admin rows `vampirism_enchanted.*` come from the part's config | OK |
+| Curses insanity, susceptibility; rite blood_offering | vampirism, enchanted | part | `part_enabled vampirismEnchanted` | Admin rows `vampirism_enchanted.*` come from the part's config; a saved curse stays dormant with the part off (`DormantCurse.PLAGUE_IDS`) | OK |
 | Altar blocks `data/vampirism/enchanted/altar/block/*` and `data/werewolves/enchanted/altar/block/wolfsbane.json` | vampirism, enchanted (+werewolves) | n/a | `part_enabled vampirismEnchanted` (+ `mod_loaded werewolves` for wolfsbane) | n/a | OK |
 | Hallucination payload (`core/network/HallucinationPayload`, sent by `InsanityCurse`) | | core registrar, handler loads client class lazily | | | OK |
 

@@ -131,6 +131,10 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // -PgameTestDir=<dir>: a game dir of its own (tools/gating-matrix.ps1 uses build/gating-run, so it never deletes the world in run/)
+            if (project.hasProperty('gameTestDir')) {
+                gameDirectory = project.file(project.property('gameTestDir'))
+            }
         }
 
         data {
@@ -347,7 +351,7 @@ publishing {
 
 // -PpartsOff=enchantedTensura,vampirismTensura writes those part switches as false into the run config for
 // runGameTestServer, and restores the original file afterwards (also when the run fails).
-def partsOffConfig = file('run/config/supernaturalbloodlines-common.toml')
+def partsOffConfig = file((project.findProperty('gameTestDir') ?: 'run').toString() + '/config/supernaturalbloodlines-common.toml')
 def partsOffBackup = layout.buildDirectory.file('partsOff.bak').get().asFile
 if (project.hasProperty('partsOff')) {
     def partsOffKeys = project.property('partsOff').toString().split(',').collect { it.trim() }.findAll { it }

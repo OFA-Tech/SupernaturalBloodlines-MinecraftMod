@@ -25,43 +25,43 @@ jobs:
         run: ./gradlew build test --console=plain
 
       - name: Run GameTests
-        run: ./gradlew runGameTestServer --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer --console=plain
 
       - name: Run GameTests without Werewolves and Curios
-        run: ./gradlew runGameTestServer -PnoWerewolves -PnoCurios --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PnoWerewolves -PnoCurios --console=plain
 
       - name: Run GameTests with the species part off
-        run: ./gradlew runGameTestServer -PpartsOff=species --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PpartsOff=species --console=plain
 
       - name: Run GameTests with the artifacts part off
-        run: ./gradlew runGameTestServer -PpartsOff=artifacts --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PpartsOff=artifacts --console=plain
 
       - name: Run GameTests with the celestials part off
-        run: ./gradlew runGameTestServer -PpartsOff=celestials --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PpartsOff=celestials --console=plain
 
       - name: Run GameTests with the bosses part off
-        run: ./gradlew runGameTestServer -PpartsOff=bosses --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PpartsOff=bosses --console=plain
 
       - name: Run GameTests with the evolution rites part off
-        run: ./gradlew runGameTestServer -PpartsOff=evolutionRites --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PpartsOff=evolutionRites --console=plain
 
       - name: Run GameTests with the species and artifacts parts off
-        run: ./gradlew runGameTestServer "-PpartsOff=species,artifacts" --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer "-PpartsOff=species,artifacts" --console=plain
 
       - name: Run GameTests with no linked mods (zero-mod baseline)
-        run: ./gradlew runGameTestServer -PnoLinkedMods --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PnoLinkedMods --console=plain
 
       - name: Run GameTests with Vampirism only
-        run: ./gradlew runGameTestServer -PkeepOnly=vampirism --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PkeepOnly=vampirism --console=plain
 
       - name: Run GameTests with Tensura only
-        run: ./gradlew runGameTestServer -PkeepOnly=tensura --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PkeepOnly=tensura --console=plain
 
       - name: Run GameTests with Enchanted only
-        run: ./gradlew runGameTestServer -PkeepOnly=enchanted --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer -PkeepOnly=enchanted --console=plain
 
       - name: Run GameTests with Vampirism and Werewolves only
-        run: ./gradlew runGameTestServer "-PkeepOnly=vampirism,werewolves" --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer "-PkeepOnly=vampirism,werewolves" --console=plain
 
       - name: Run GameTests with Vampirism and Enchanted only
-        run: ./gradlew runGameTestServer "-PkeepOnly=vampirism,enchanted" --console=plain
+        run: rm -rf run/world run/crash-reports run/logs/latest.log && ./gradlew runGameTestServer "-PkeepOnly=vampirism,enchanted" --console=plain
