@@ -1,6 +1,7 @@
 package net.ofatech.supernaturalbloodlines.shared.admin;
 
 import java.util.List;
+import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -51,7 +52,7 @@ public record SettingEntry(String id, String file, List<String> path, String sec
     }
 
     /** Whether every mod this setting needs is installed. */
-    public boolean isAvailable(java.util.function.Predicate<String> modLoaded) {
+    public boolean isAvailable(Predicate<String> modLoaded) {
         return needs.stream().allMatch(modLoaded);
     }
 

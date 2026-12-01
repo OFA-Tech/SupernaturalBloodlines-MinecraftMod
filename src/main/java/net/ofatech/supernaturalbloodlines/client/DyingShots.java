@@ -6,6 +6,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
@@ -101,7 +102,8 @@ public final class DyingShots {
             server.execute(() -> {
                 ServerPlayer sp = server.getPlayerList().getPlayers().get(0);
                                 BloodlineAccess.set(sp, BloodlineState.NONE.toBuilder().vampireBloodUntil(sp.level().getGameTime() + 100000).build());
-                if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+                if (ModList.get().isLoaded("vampirism")) {
+                    // Vampirism's name stays inline: an import is a use of the whole file for the gate scan (ModRefsSourceTest), and this file loads without it
                     de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(sp).leaveFaction(true); // only a mortal (no faction) can be turned
                 }
                 sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); // a creative player cannot be hurt

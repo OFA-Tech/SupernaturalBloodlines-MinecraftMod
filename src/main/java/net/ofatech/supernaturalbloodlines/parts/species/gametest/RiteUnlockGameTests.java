@@ -1,5 +1,8 @@
 package net.ofatech.supernaturalbloodlines.parts.species.gametest;
 
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -41,7 +44,7 @@ public final class RiteUnlockGameTests {
 
     /** How many of {@code rites} are present: a rite of a part that is off is not loaded, so it is neither taught nor sealed (its progress is kept). */
     public static int present(ServerPlayer p, String... rites) {
-        return (int) java.util.Arrays.stream(rites).filter(r -> RiteUnlocks.present(p, r)).count();
+        return (int) Arrays.stream(rites).filter(r -> RiteUnlocks.present(p, r)).count();
     }
 
     /** A rite that should be known now: known and not sealed when present; when not present (its part is off), not taught and not sealed. */
@@ -78,7 +81,7 @@ public final class RiteUnlockGameTests {
 
     /** A known rite whose part goes off for a while (here: its rite counts as not there) is out of view, its progress is saved and loaded, and it is back after. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void aKnownRiteSurvivesItsPartBeingOff(GameTestHelper helper) throws java.io.IOException {
+    public static void aKnownRiteSurvivesItsPartBeingOff(GameTestHelper helper) throws IOException {
         LineTestPlayer p = player(helper, Species.NONE);
         RiteUnlocks.reconcile(p);
         if (RiteUnlocks.presentRites(p).isEmpty()) {
@@ -231,7 +234,7 @@ public final class RiteUnlockGameTests {
         int esther = present(p, "rite_of_linking", "rite_of_severance");
         helper.assertTrue(RiteUnlocks.learnLore(p, RiteUnlockTable.ESTHER) == esther, "control: Esther teaches " + esther);
         helper.assertTrue(p.count("supernaturalbloodlines.rites.learned") == 1, "the rites were several lines: " + p.heard());
-        for (String rite : java.util.List.of("rite_of_linking", "rite_of_severance")) {
+        for (String rite : List.of("rite_of_linking", "rite_of_severance")) {
             helper.assertTrue(p.heard().contains("rite.supernaturalbloodlines." + rite) == RiteUnlocks.present(p, rite), "the line does not name exactly the present rites: " + p.heard());
         }
         helper.succeed();

@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub;
 
+import net.ofatech.supernaturalbloodlines.client.Toasts;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
 import de.teamlapen.vampirism.api.VampirismAPI;
 import net.minecraft.client.Minecraft;
@@ -79,7 +80,7 @@ public final class HubClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System e) -> {
             if (Minecraft.getInstance().screen != null && e.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
                     && tc.getKey().equals(RITES_MOVED)) {
-                net.ofatech.supernaturalbloodlines.client.Toasts.tell(e.getMessage());
+                Toasts.tell(e.getMessage());
             }
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {

@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.shared.enchanted;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 import net.favouriteless.enchanted.api.curses.Curse;
 import net.favouriteless.enchanted.api.curses.CurseManager;
 import net.minecraft.nbt.CompoundTag;
@@ -64,7 +65,7 @@ public final class DormantCurse implements Curse {
 
     /** Removes every stand-in curse from the player (what a death does); a real curse under one of our ids is left to its own part. */
     public static void endAtDeath(ServerPlayer p) {
-        for (ResourceLocation id : java.util.stream.Stream.concat(IDS.stream(), PLAGUE_IDS.stream()).toList()) {
+        for (ResourceLocation id : Stream.concat(IDS.stream(), PLAGUE_IDS.stream()).toList()) {
             if (CurseManager.get().getType(id) instanceof Type<?> t && t.supplier().get() instanceof DormantCurse) {
                 CurseManager.get().removeCurse(t, p.getUUID(), p.serverLevel());
             }

@@ -1,12 +1,17 @@
 package net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest;
 
+import com.mojang.serialization.Codec;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import net.favouriteless.enchanted.api.curses.Curse;
 import net.favouriteless.enchanted.api.curses.CurseInstance;
 import net.favouriteless.enchanted.api.curses.CurseManager;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.RiteType;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.rites.Rite;
+import net.favouriteless.enchanted.common.enchanted.curses.CurseManagerImpl;
 import net.favouriteless.enchanted.common.init.EData;
 import net.favouriteless.enchanted.common.init.EItems;
 import net.favouriteless.enchanted.common.items.component.EDataComponents;
@@ -14,6 +19,8 @@ import net.favouriteless.enchanted.common.items.component.EntityRefData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -27,6 +34,7 @@ import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismEnchantedConfig;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.curse.InsanityCurse;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.curse.PlagueCurses;
+import net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse;
 
 /** The Curse of Insanity and the Curse of Susceptibility (R320 to R324): the damage, the hallucinations, the death, the rites and the settings. */
 @PrefixGameTestTemplate(false)
@@ -205,11 +213,11 @@ public final class PlagueCurseGameTests {
     }
 
     @SuppressWarnings("unchecked")
-    private static java.util.Map<ResourceLocation, Curse.Type<?>> curseTypes() {
+    private static Map<ResourceLocation, Curse.Type<?>> curseTypes() {
         try {
-            java.lang.reflect.Field f = net.favouriteless.enchanted.common.enchanted.curses.CurseManagerImpl.class.getDeclaredField("types");
+            Field f = CurseManagerImpl.class.getDeclaredField("types");
             f.setAccessible(true);
-            return (java.util.Map<ResourceLocation, Curse.Type<?>>) f.get(net.favouriteless.enchanted.common.enchanted.curses.CurseManagerImpl.INSTANCE);
+            return (Map<ResourceLocation, Curse.Type<?>>) f.get(CurseManagerImpl.INSTANCE);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -221,32 +229,32 @@ public final class PlagueCurseGameTests {
      */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void plagueCursesOfAnOffPartStayDormantAndReturn(GameTestHelper helper) {
-        var dormantIds = net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.PLAGUE_IDS;
+        var dormantIds = DormantCurse.PLAGUE_IDS;
         helper.assertTrue(dormantIds.equals(List.of(PlagueCurses.INSANITY.id(), PlagueCurses.SUSCEPTIBILITY.id())), "the dormant ids are not the curses' ids");
         ServerPlayer p = TestPlayers.create(helper);
         try {
             // strength 0: Enchanted 4.2.7 does not read a curse's level back on load (its CurseInstanceImpl ignores it), with or without the stand-in
             apply(p, PlagueCurses.INSANITY, 0);
             apply(p, PlagueCurses.SUSCEPTIBILITY, 0);
-            com.mojang.serialization.Codec<List<CurseInstance>> codec = CurseInstance.codec().listOf();
-            java.util.Collection<CurseInstance> live = CurseManager.get().getCurses(p.getUUID(), p.serverLevel());
-            net.minecraft.nbt.Tag saved = codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, new ArrayList<>(live)).getOrThrow();
-            java.util.Map<ResourceLocation, Curse.Type<?>> types = curseTypes();
-            net.minecraft.nbt.Tag again;
+            Codec<List<CurseInstance>> codec = CurseInstance.codec().listOf();
+            Collection<CurseInstance> live = CurseManager.get().getCurses(p.getUUID(), p.serverLevel());
+            Tag saved = codec.encodeStart(NbtOps.INSTANCE, new ArrayList<>(live)).getOrThrow();
+            Map<ResourceLocation, Curse.Type<?>> types = curseTypes();
+            Tag again;
             try {
-                dormantIds.forEach(id -> types.put(id, net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.type(id)));
-                helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.standsIn(dormantIds), "the stand-in is not registered");
-                List<CurseInstance> held = codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow();
-                helper.assertTrue(held.size() == 2 && held.stream().allMatch(i -> i.getCurse() instanceof net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse),
+                dormantIds.forEach(id -> types.put(id, DormantCurse.type(id)));
+                helper.assertTrue(DormantCurse.standsIn(dormantIds), "the stand-in is not registered");
+                List<CurseInstance> held = codec.parse(NbtOps.INSTANCE, saved).getOrThrow();
+                helper.assertTrue(held.size() == 2 && held.stream().allMatch(i -> i.getCurse() instanceof DormantCurse),
                         "a curse was dropped or is not dormant: " + held);
-                again = codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, held).getOrThrow();
+                again = codec.encodeStart(NbtOps.INSTANCE, held).getOrThrow();
             } finally {
                 live.clear(); // a stand-in left in the saved data would not encode once its type is gone
                 types.put(PlagueCurses.INSANITY.id(), PlagueCurses.INSANITY);
                 types.put(PlagueCurses.SUSCEPTIBILITY.id(), PlagueCurses.SUSCEPTIBILITY);
             }
             helper.assertTrue(saved.equals(again), "the dormant form changed what was saved: " + saved + " -> " + again);
-            live.addAll(codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, again).getOrThrow());
+            live.addAll(codec.parse(NbtOps.INSTANCE, again).getOrThrow());
             helper.assertTrue(active(p, PlagueCurses.INSANITY) != null && PlagueCurses.susceptibility(p).isPresent(), "a curse did not come back: " + live);
         } finally {
             lift(p);

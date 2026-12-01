@@ -17,6 +17,8 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.core.ItemMods;
 import net.ofatech.supernaturalbloodlines.core.Part;
+import net.ofatech.supernaturalbloodlines.core.wheel.ProviderMods;
+import net.ofatech.supernaturalbloodlines.parts.hud.wheel.OursProvider;
 import net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelCatalogue;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminNet;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries;
@@ -87,11 +89,11 @@ public final class PartOffVisibilityGameTests {
         helper.assertTrue(!installed.isEmpty(), "the hud part is on but no wheel provider is installed: the test reads the wrong list");
         for (var provider : installed) {
             String name = provider.getClass().getSimpleName();
-            String mod = net.ofatech.supernaturalbloodlines.core.wheel.ProviderMods.BY_PROVIDER.get(name);
+            String mod = ProviderMods.BY_PROVIDER.get(name);
             helper.assertTrue(mod != null, "the wheel provider " + name + " is not in ProviderMods: say which mod it reads");
             helper.assertTrue(mod.isEmpty() || ModList.get().isLoaded(mod), "the wheel provider " + name + " is installed but " + mod + " is not loaded");
         }
-        helper.assertTrue(installed.stream().anyMatch(p -> p instanceof net.ofatech.supernaturalbloodlines.parts.hud.wheel.OursProvider), "our own provider is missing");
+        helper.assertTrue(installed.stream().anyMatch(p -> p instanceof OursProvider), "our own provider is missing");
         helper.succeed();
     }
 }

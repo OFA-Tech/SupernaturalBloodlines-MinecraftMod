@@ -6,6 +6,7 @@ import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
+import net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit;
 import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
 import net.minecraft.network.chat.Component;
@@ -36,7 +37,7 @@ public final class SettingsPage implements HubPageView {
 
     /** Whether a key belongs on this player's page: the mods it needs ({@code PlayerSettings}) are installed. */
     static boolean applies(SettingEntry e) {
-        return e.isAvailable(net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries::modLoaded);
+        return e.isAvailable(AdminEntries::modLoaded);
     }
 
     static Component label(SettingEntry e) {

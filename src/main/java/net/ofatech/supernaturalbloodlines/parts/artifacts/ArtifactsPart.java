@@ -1,5 +1,9 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts;
 
+import net.ofatech.supernaturalbloodlines.parts.artifacts.accessories.AccessoriesRingRenderer;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.CovenForgeGameTests;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.LocatorGameTests;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.WardHomeGameTests;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminSpecs;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.ArtifactsWerewolfSkillRuleGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.ArtifactsSkillRuleGameTests;
@@ -55,7 +59,7 @@ public final class ArtifactsPart {
             if (curios) {
                 modBus.addListener(net.ofatech.supernaturalbloodlines.parts.artifacts.client.RingRenderers::registerModels);
             } else if (ModList.get().isLoaded("accessories")) {
-                modBus.addListener(net.ofatech.supernaturalbloodlines.parts.artifacts.accessories.AccessoriesRingRenderer::registerModels);
+                modBus.addListener(AccessoriesRingRenderer::registerModels);
             }
         }
         CompassPrivacy.register();
@@ -86,8 +90,8 @@ public final class ArtifactsPart {
             e.register(MountainAshGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.WardGameTests.class);
             if (enchanted) {
-                e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.WardHomeGameTests.class);
-                e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.LocatorGameTests.class);
+                e.register(WardHomeGameTests.class);
+                e.register(LocatorGameTests.class);
             }
             if (curios) {
                 e.register(CuriosSlotsGameTests.class);
@@ -102,7 +106,7 @@ public final class ArtifactsPart {
                 e.register(MountainAshWerewolfGameTests.class);
                 e.register(MoonRingGameTests.class);
                 if (enchanted) {
-                    e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.CovenForgeGameTests.class);
+                    e.register(CovenForgeGameTests.class);
                 }
                 e.register(WolfsbaneGameTests.class);
             }

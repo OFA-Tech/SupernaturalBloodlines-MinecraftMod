@@ -1,13 +1,18 @@
 package net.ofatech.supernaturalbloodlines.parts.species.gametest;
 
 import com.mojang.authlib.GameProfile;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
@@ -45,7 +50,7 @@ public final class LineTestPlayer extends FakePlayer {
         return p;
     }
 
-    private net.minecraft.server.PlayerAdvancements realAdvancements;
+    private PlayerAdvancements realAdvancements;
 
     /**
      * Neo's FakePlayer (and the player list, for one) has advancements that do nothing; the rite unlocks are advancements, so their tests need real ones.
@@ -54,25 +59,25 @@ public final class LineTestPlayer extends FakePlayer {
     public static LineTestPlayer createWithAdvancements(GameTestHelper helper) {
         LineTestPlayer p = create(helper);
         var server = helper.getLevel().getServer();
-        p.realAdvancements = new net.minecraft.server.PlayerAdvancements(server.getFixerUpper(), server.getPlayerList(), server.getAdvancements(),
-                server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(p.getUUID() + ".json"), p);
+        p.realAdvancements = new PlayerAdvancements(server.getFixerUpper(), server.getPlayerList(), server.getAdvancements(),
+                server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(p.getUUID() + ".json"), p);
         return p;
     }
 
     /** Writes the advancements to their file and reads them back, as a log out and in does; the file is deleted after. */
-    public void reloadAdvancements() throws java.io.IOException {
+    public void reloadAdvancements() throws IOException {
         var server = serverLevel().getServer();
-        java.nio.file.Path file = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(getUUID() + ".json");
+        Path file = server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(getUUID() + ".json");
         try {
             realAdvancements.save();
-            realAdvancements = new net.minecraft.server.PlayerAdvancements(server.getFixerUpper(), server.getPlayerList(), server.getAdvancements(), file, this);
+            realAdvancements = new PlayerAdvancements(server.getFixerUpper(), server.getPlayerList(), server.getAdvancements(), file, this);
         } finally {
-            java.nio.file.Files.deleteIfExists(file);
+            Files.deleteIfExists(file);
         }
     }
 
     @Override
-    public net.minecraft.server.PlayerAdvancements getAdvancements() {
+    public PlayerAdvancements getAdvancements() {
         return realAdvancements != null ? realAdvancements : super.getAdvancements();
     }
 

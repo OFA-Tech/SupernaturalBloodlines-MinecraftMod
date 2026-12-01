@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.shared.admin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 import net.neoforged.neoforge.common.ModConfigSpec.Range;
 import net.neoforged.neoforge.common.ModConfigSpec.ValueSpec;
@@ -24,7 +25,7 @@ public final class AdminRows {
     }
 
     /** Also drops the entries that need a mod {@code modLoaded} does not know. */
-    public static List<Row> of(List<SettingEntry> entries, java.util.function.Predicate<String> modLoaded) {
+    public static List<Row> of(List<SettingEntry> entries, Predicate<String> modLoaded) {
         List<Row> out = new ArrayList<>();
         for (SettingEntry entry : entries) {
             if (entry.isHidden() || entry.kind().isRule() || !entry.isAvailable(modLoaded)) {

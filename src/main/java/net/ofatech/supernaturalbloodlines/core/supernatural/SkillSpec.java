@@ -1,5 +1,7 @@
 package net.ofatech.supernaturalbloodlines.core.supernatural;
 
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -73,7 +75,7 @@ public record SkillSpec(String id, String name, int cost, boolean grantedOnly, S
     }
 
     /** The kinds a skill needs a mod for, in the order {@link #mod()} asks them (the enum's), with that mod: the one place this is written. */
-    public static final Map<Kind, String> KIND_MODS = java.util.Collections.unmodifiableMap(new java.util.EnumMap<>(Map.of(Kind.TENSURA, "tensura", Kind.VAMPIRISM, "vampirism")));
+    public static final Map<Kind, String> KIND_MODS = Collections.unmodifiableMap(new EnumMap<>(Map.of(Kind.TENSURA, "tensura", Kind.VAMPIRISM, "vampirism")));
 
     /** The mod a skill needs to exist at all: a TENSURA skill is hidden without Tensura, a VAMPIRISM skill without Vampirism. */
     @Nullable

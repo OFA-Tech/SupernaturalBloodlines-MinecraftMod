@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.shared.admin;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 
@@ -62,7 +63,7 @@ public final class AdminSettings {
     /** A key that needs a mod {@code modLoaded} does not know is refused as hidden, the same as it is left out of {@link AdminRows#of}. */
     @SuppressWarnings("unchecked")
     public static Result apply(List<SettingEntry> keys, List<SettingEntry> rules, int permissionLevel, String id, SettingValue value, Writer writer,
-                               java.util.function.Predicate<String> modLoaded) {
+                               Predicate<String> modLoaded) {
         if (!AdminAccess.allowed(permissionLevel)) {
             return Result.of(Status.NOT_OP);
         }

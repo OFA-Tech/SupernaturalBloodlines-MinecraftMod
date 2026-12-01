@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
@@ -101,7 +102,7 @@ public final class WolfsbaneGameTests {
         helper.assertTrue(has(plain, MobEffects.CONFUSION), "no Nausea");
 
         // Enchanted's flower counts as wolfsbane too (only when Enchanted is there)
-        boolean enchanted = net.neoforged.fml.ModList.get().isLoaded("enchanted");
+        boolean enchanted = ModList.get().isLoaded("enchanted");
         if (enchanted) {
             ServerPlayer other = werewolf(helper);
             eat(other, item("enchanted:wolfsbane_flower"));

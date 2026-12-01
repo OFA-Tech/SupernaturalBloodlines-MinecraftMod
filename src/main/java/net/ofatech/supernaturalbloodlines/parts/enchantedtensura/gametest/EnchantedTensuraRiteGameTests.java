@@ -33,6 +33,7 @@ import net.ofatech.supernaturalbloodlines.gametest.Diag;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.PartBlocks;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.PartItems;
+import net.ofatech.supernaturalbloodlines.shared.supernatural.TaskSignals;
 
 /** The Purification and Magicule Offering rites and the block the offering makes. */
 @PrefixGameTestTemplate(false)
@@ -244,7 +245,7 @@ public final class EnchantedTensuraRiteGameTests {
         try {
             // the rite signals the ladder, and a new player's first ladder run pays the rungs left with no task in this mod set (EP, which moves
             // magicules): let that run happen before the count
-            net.ofatech.supernaturalbloodlines.shared.supernatural.TaskSignals.fire(caster, "settle", 0);
+            TaskSignals.fire(caster, "settle", 0);
             IExistence ex = TensuraStorages.getExistenceFrom(caster);
             ex.setMagicule(6000);
             helper.assertTrue(ex.getMagicule() == 6000, "could not give the test player 6000 magicules: " + ex.getMagicule());

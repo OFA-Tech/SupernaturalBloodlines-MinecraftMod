@@ -3,10 +3,16 @@ package net.ofatech.supernaturalbloodlines.gametest;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.core.Part;
 import net.ofatech.supernaturalbloodlines.core.StalePartModifiers;
 import net.minecraft.commands.CommandSourceStack;
@@ -26,6 +32,9 @@ import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains;
+import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
+import net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse;
 
 @GameTestHolder(SupernaturalBloodlines.MODID)
 @PrefixGameTestTemplate(false)
@@ -54,37 +63,37 @@ public final class BloodlineGameTests {
     // registered. Asserted in every set; the sets with the part off (no Vampirism: species, artifacts) are the ones that prove it.
     @GameTest(template = "empty")
     public static void savedDataOfAnOffPartStays(GameTestHelper helper) {
-        if (net.neoforged.fml.ModList.get().isLoaded("enchanted")) {
-            for (Part part : java.util.List.of(Part.ENCHANTED_TENSURA, Part.VAMPIRISM_ENCHANTED)) {
+        if (ModList.get().isLoaded("enchanted")) {
+            for (Part part : List.of(Part.ENCHANTED_TENSURA, Part.VAMPIRISM_ENCHANTED)) {
                 boolean off = !EnabledParts.snapshot().contains(part);
-                var ids = part == Part.ENCHANTED_TENSURA ? net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.IDS
-                        : net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.PLAGUE_IDS;
-                helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.standsIn(ids) == off,
+                var ids = part == Part.ENCHANTED_TENSURA ? DormantCurse.IDS
+                        : DormantCurse.PLAGUE_IDS;
+                helper.assertTrue(DormantCurse.standsIn(ids) == off,
                         part + (off ? ": our curse ids are not held while the part is off" : ": the stand-in replaced our curses with the part on"));
             }
         }
-        java.util.UUID sire = java.util.UUID.randomUUID();
+        UUID sire = UUID.randomUUID();
         ServerPlayer saved = TestPlayers.create(helper);
-        saved.setData(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.SIRE, sire);
-        saved.setData(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.LAST_CALL, 1234L);
+        saved.setData(SpeciesRegistries.SIRE, sire);
+        saved.setData(SpeciesRegistries.LAST_CALL, 1234L);
         CompoundTag nbt = new CompoundTag();
         saved.saveWithoutId(nbt);
         ServerPlayer loaded = TestPlayers.create(helper);
         loaded.load(nbt);
-        helper.assertTrue(sire.equals(loaded.getData(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.SIRE))
-                && loaded.getData(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.LAST_CALL) == 1234L, "a species attachment was dropped");
+        helper.assertTrue(sire.equals(loaded.getData(SpeciesRegistries.SIRE))
+                && loaded.getData(SpeciesRegistries.LAST_CALL) == 1234L, "a species attachment was dropped");
 
         RegistryAccess access = helper.getLevel().registryAccess();
-        net.minecraft.world.item.ItemStack bottle = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE);
-        bottle.set(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.BLOOD_SEAL_COMPONENT.get(), "sealed");
-        bottle.set(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.BLOOD_LABEL_COMPONENT.get(), "?");
-        net.minecraft.world.item.ItemStack sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
-        sword.set(net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains.COATING.get(),
-                new net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains.Coating(
-                        net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains.Strain.YELLOW, 5));
-        for (net.minecraft.world.item.ItemStack s : java.util.List.of(bottle, sword)) {
-            net.minecraft.world.item.ItemStack back = net.minecraft.world.item.ItemStack.parse(access, s.save(access)).orElse(net.minecraft.world.item.ItemStack.EMPTY);
-            helper.assertTrue(net.minecraft.world.item.ItemStack.isSameItemSameComponents(s, back), "a component was dropped: " + s + " -> " + back);
+        ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+        bottle.set(SpeciesRegistries.BLOOD_SEAL_COMPONENT.get(), "sealed");
+        bottle.set(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get(), "?");
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.set(WolfsbaneStrains.COATING.get(),
+                new WolfsbaneStrains.Coating(
+                        WolfsbaneStrains.Strain.YELLOW, 5));
+        for (ItemStack s : List.of(bottle, sword)) {
+            ItemStack back = ItemStack.parse(access, s.save(access)).orElse(ItemStack.EMPTY);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(s, back), "a component was dropped: " + s + " -> " + back);
         }
         helper.succeed();
     }
@@ -163,7 +172,7 @@ public final class BloodlineGameTests {
         checkPartData(helper, access, "artifacts", "biome_modifier", "supernaturalbloodlines", "mountain_ash");
         checkPartData(helper, access, "species", "damage_type", "supernaturalbloodlines", "failed_transition");
         // wolfsbane strains: the part and Werewolves both gate them (the lichen block only exists with both)
-        boolean wolfsbane = EnabledParts.isEnabled("artifacts") && net.neoforged.fml.ModList.get().isLoaded("werewolves");
+        boolean wolfsbane = EnabledParts.isEnabled("artifacts") && ModList.get().isLoaded("werewolves");
         for (String[] entry : new String[][] {{"damage_type", "wolfsbane_poison"}, {"worldgen/configured_feature", "wolf_lichen"},
                 {"worldgen/placed_feature", "wolf_lichen"}, {"biome_modifier", "wolf_lichen"}}) {
             long count = access.registries().filter(e -> e.key().location().getPath().equals(entry[0]))
@@ -179,11 +188,11 @@ public final class BloodlineGameTests {
     public static void artifactsItemsFollowThePart(GameTestHelper helper) {
         boolean on = EnabledParts.isEnabled("artifacts");
         for (String id : new String[] {"sun_ring", "vervain", "white_oak_ash_dagger"}) {
-            boolean there = net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, id));
+            boolean there = BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, id));
             helper.assertTrue(on == there, "artifacts enabled=" + on + " but item " + id + " registered=" + there);
         }
         // the mountain ash worldgen JSONs name this block (boot matrix B2)
-        boolean log = net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "mountain_ash_log"));
+        boolean log = BuiltInRegistries.BLOCK.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "mountain_ash_log"));
         helper.assertTrue(on == log, "artifacts enabled=" + on + " but block mountain_ash_log registered=" + log);
         helper.succeed();
     }
@@ -193,7 +202,7 @@ public final class BloodlineGameTests {
                 .mapToLong(e -> e.value().keySet().stream()
                         .filter(id -> id.getNamespace().equals(SupernaturalBloodlines.MODID) && ids.contains(id.getPath())).count()).sum();
         // rites are Enchanted data: a part that needs only Vampirism (artifacts) has none without Enchanted
-        boolean on = EnabledParts.isEnabled(part) && net.neoforged.fml.ModList.get().isLoaded("enchanted");
+        boolean on = EnabledParts.isEnabled(part) && ModList.get().isLoaded("enchanted");
         helper.assertTrue(on == (count > 0), "part " + part + " enabled=" + on + " but " + count + " of its rites are in the registry");
     }
 

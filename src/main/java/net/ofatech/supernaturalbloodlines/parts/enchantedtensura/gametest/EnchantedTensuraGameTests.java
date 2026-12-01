@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest;
 
+import com.mojang.serialization.Codec;
 import dev.architectury.event.EventResult;
 import io.github.manasmods.manascore.network.api.util.Changeable;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
@@ -8,8 +9,11 @@ import io.github.manasmods.manascore.skill.api.SkillAPI;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import io.github.manasmods.tensura.storage.TensuraStorages;
 import io.github.manasmods.tensura.storage.ep.IExistence;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import net.favouriteless.enchanted.api.curses.Curse;
 import net.favouriteless.enchanted.api.curses.CurseInstance;
 import net.favouriteless.enchanted.api.curses.CurseManager;
@@ -24,6 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -241,11 +246,11 @@ public final class EnchantedTensuraGameTests {
     }
 
     @SuppressWarnings("unchecked")
-    private static java.util.Map<ResourceLocation, Curse.Type<?>> curseTypes() {
+    private static Map<ResourceLocation, Curse.Type<?>> curseTypes() {
         try {
-            java.lang.reflect.Field f = CurseManagerImpl.class.getDeclaredField("types");
+            Field f = CurseManagerImpl.class.getDeclaredField("types");
             f.setAccessible(true);
-            return (java.util.Map<ResourceLocation, Curse.Type<?>>) f.get(CurseManagerImpl.INSTANCE);
+            return (Map<ResourceLocation, Curse.Type<?>>) f.get(CurseManagerImpl.INSTANCE);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -270,12 +275,12 @@ public final class EnchantedTensuraGameTests {
         ex.setMagicule(1000);
         double start = ex.getMagicule();
         // Enchanted's curse saved data is a list of these per player
-        com.mojang.serialization.Codec<List<CurseInstance>> codec = CurseInstance.codec().listOf();
-        java.util.Collection<CurseInstance> live = CurseManager.get().getCurses(p.getUUID(), p.serverLevel());
-        net.minecraft.nbt.Tag saved = codec.encodeStart(NbtOps.INSTANCE, new ArrayList<>(live)).getOrThrow();
+        Codec<List<CurseInstance>> codec = CurseInstance.codec().listOf();
+        Collection<CurseInstance> live = CurseManager.get().getCurses(p.getUUID(), p.serverLevel());
+        Tag saved = codec.encodeStart(NbtOps.INSTANCE, new ArrayList<>(live)).getOrThrow();
 
-        java.util.Map<ResourceLocation, Curse.Type<?>> types = curseTypes();
-        net.minecraft.nbt.Tag again;
+        Map<ResourceLocation, Curse.Type<?>> types = curseTypes();
+        Tag again;
         try {
             DormantCurse.IDS.forEach(id -> types.put(id, DormantCurse.type(id)));
             helper.assertTrue(DormantCurse.standsIn(DormantCurse.IDS), "the stand-in is not registered");

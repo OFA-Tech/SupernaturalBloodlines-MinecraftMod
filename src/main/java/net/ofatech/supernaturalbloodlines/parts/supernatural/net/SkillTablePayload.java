@@ -15,6 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.supernatural.SkillSpec;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SkillTable;
 
 /**
@@ -50,7 +51,7 @@ public record SkillTablePayload(Map<String, String> skills, Map<String, String> 
     /** @param modLoaded the server's answer for a mod id; @param partEnabled the server's answer for a part config key */
     public static SkillTablePayload of(SkillTable.Sources sources, Predicate<String> modLoaded, Predicate<String> partEnabled) {
         // a skill of a kind that needs a mod is hidden without it without naming the mod in its file (SkillSpec.mod())
-        Set<String> mods = new TreeSet<>(net.ofatech.supernaturalbloodlines.core.supernatural.SkillSpec.KIND_MODS.values());
+        Set<String> mods = new TreeSet<>(SkillSpec.KIND_MODS.values());
         Set<String> parts = new TreeSet<>();
         sources.quests().values().forEach(q -> names(q, mods, parts));
         mods.removeIf(m -> !modLoaded.test(m));

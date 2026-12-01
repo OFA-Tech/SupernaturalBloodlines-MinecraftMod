@@ -4,6 +4,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 
 /**
  * Whether one of our rites is in Enchanted's rite registry (a synced datapack registry, so the client has it too). A rite of a part or mod that is off is
@@ -25,7 +26,7 @@ public final class LoadedRites {
      * are, so that a player's progress survives a part or addon that is off for a while), and its road not closed ({@link RiteUnlockTable#dormant}).
      * A rite that is not present is neither taught nor sealed, and what the player knew of it is kept.
      */
-    public static boolean present(net.minecraft.server.MinecraftServer server, String rite) {
+    public static boolean present(MinecraftServer server, String rite) {
         return RiteUnlockTable.isGated(rite) && server.getAdvancements().get(ResourceLocation.parse(RiteAdvancements.known(rite))) != null
                 && loaded(server.registryAccess(), rite) && !RiteUnlockTable.dormant.test(rite);
     }
