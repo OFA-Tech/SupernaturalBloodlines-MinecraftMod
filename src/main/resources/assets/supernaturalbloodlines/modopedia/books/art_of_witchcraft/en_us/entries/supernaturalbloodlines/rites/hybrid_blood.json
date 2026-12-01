@@ -11,7 +11,7 @@
       "components": [
         {
           "template": "modopedia:page/headered_text",
-          "text": "Circle: small circle, ritual chalk.\n\nFills a bottle with Hybrid's Blood from the hybrid on the centre.",
+          "text": "Circle: small circle, ritual chalk.\n\nFills a bottle with Vampire Blood from the hybrid on the centre.",
           "header": "Hybrid's Blood"
         }
       ]

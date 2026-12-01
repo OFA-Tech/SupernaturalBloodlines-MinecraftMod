@@ -174,6 +174,25 @@ public final class OriginalHybridGameTests {
         helper.succeed();
     }
 
+    /** R369: the ingredient is any Vampire Blood: checking the kind would make the rite a test for "is this an Original's blood". */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void riteOfTheMoonTakesAnyVampireBlood(GameTestHelper helper) {
+        for (net.ofatech.supernaturalbloodlines.core.blood.BloodKind kind : new net.ofatech.supernaturalbloodlines.core.blood.BloodKind[] {net.ofatech.supernaturalbloodlines.core.blood.BloodKind.COMMON_VAMPIRE, net.ofatech.supernaturalbloodlines.core.blood.BloodKind.HYBRID}) {
+            RecordingPlayer caster = RecordingPlayer.create(helper);
+            place(helper, caster);
+            try {
+                vampire(caster, Species.ORIGINAL, true);
+                var bottle = BloodTestSupport.vampireBlood(kind, java.util.UUID.randomUUID(), "x");
+                atFullMoon(helper, true, () -> start(helper, "rite_of_the_moon", caster, List.of(new ItemStack(SpeciesRegistries.MOONSTONE.get()), bottle)));
+                assertOriginalHybrid(helper, caster, false);
+            } finally {
+                remove(helper, caster);
+                reset(caster);
+            }
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void moonRiteRefusedWithoutGene(GameTestHelper helper) {
         RecordingPlayer caster = RecordingPlayer.create(helper);

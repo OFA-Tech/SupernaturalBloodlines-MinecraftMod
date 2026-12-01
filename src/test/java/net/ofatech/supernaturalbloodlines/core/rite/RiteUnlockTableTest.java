@@ -13,7 +13,8 @@ import org.junit.jupiter.api.Test;
 class RiteUnlockTableTest {
     @Test
     void theNumbersOfThePlan() {
-        assertEquals(11, RiteUnlockTable.OPEN.size());
+        // ten: the two Locator rites that take a bottle became one (batch B, R369)
+        assertEquals(10, RiteUnlockTable.OPEN.size());
         // 27, the twelve rites of plan 19 (eight evolutions, four masteries) and the four of plan 21 (two wards, two curses)
         // plus the three grand rites and the two coven ring rites of plan 20b (kind only)
         assertEquals(48, RiteUnlockTable.GATED.size());

@@ -5,7 +5,7 @@
     ],
     "items": [
         { "id": "supernaturalbloodlines:vampire_compass", "count": 1 },
-        { "id": "supernaturalbloodlines:original_blood", "count": 1 }
+        { "id": "supernaturalbloodlines:vampire_blood", "count": 1 }
     ],
     "shapes": {
         "enchanted:small_circle": "enchanted:ritual_chalk"

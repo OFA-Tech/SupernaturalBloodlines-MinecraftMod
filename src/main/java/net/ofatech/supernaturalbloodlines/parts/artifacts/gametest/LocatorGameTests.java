@@ -134,7 +134,7 @@ public final class LocatorGameTests {
         TalkingDuelist source = person(helper, 20, 20);
         try {
             BloodlineAccess.set(witch, BloodlineState.NONE.toBuilder().species(Species.WITCH).build());
-            ItemStack bottle = new ItemStack(RiteTestSupport.item(NS + ":original_blood"));
+            ItemStack bottle = new ItemStack(RiteTestSupport.item(NS + ":vampire_blood"));
             net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.write(bottle, new net.ofatech.supernaturalbloodlines.core.blood.BloodSource(source.getUUID(), "Mikael", false,
                     net.ofatech.supernaturalbloodlines.core.blood.BloodKind.ORIGINAL));
             RiteTestSupport.start(helper, "rite_of_the_locator_original_blood", witch, with(bottle));
@@ -186,7 +186,7 @@ public final class LocatorGameTests {
             helper.assertTrue(compasses(helper).isEmpty(), "an absent target attuned the compass");
             helper.assertTrue(witch.countOnActionBar("supernaturalbloodlines.gene.refusal.owner_away") == 1, "the caster was not told the owner is away");
 
-            fails(helper, witch, "rite_of_the_locator_hybrid_blood", with(new ItemStack(RiteTestSupport.item(NS + ":hybrid_blood"))), "a bottle with no blood in it");
+            fails(helper, witch, "rite_of_the_locator_original_blood", with(new ItemStack(RiteTestSupport.item(NS + ":vampire_blood"))), "a bottle with no blood in it");
             net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig.overrideLocator("locator_enabled", false);
             fails(helper, witch, "rite_of_the_locator", with(taglock(human.getUUID())), "the switch off");
             net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig.overrideLocator("locator_enabled", null);

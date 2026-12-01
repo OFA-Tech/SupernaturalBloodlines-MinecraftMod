@@ -53,6 +53,38 @@ class VampireBloodTextTest {
     }
 
     @Test
+    void noRiteNamesAnOldBloodItemAndTheHybridLocatorIsGone() throws IOException {
+        Path rites = ROOT.resolve("src/main/resources/data/supernaturalbloodlines/enchanted/circle_magic/rite");
+        try (var files = Files.list(rites)) {
+            for (Path f : files.toList()) {
+                JsonObject rite = JsonParser.parseString(Files.readString(f)).getAsJsonObject();
+                if (rite.has("items")) { // the factory type of the two blood rites is named the same, and is not an item
+                    for (var item : rite.getAsJsonArray("items")) {
+                        String id = item.getAsJsonObject().get("id").getAsString();
+                        assertFalse(id.equals("supernaturalbloodlines:original_blood") || id.equals("supernaturalbloodlines:hybrid_blood"), f.getFileName() + " still names an old blood item");
+                    }
+                }
+            }
+        }
+        assertFalse(Files.exists(rites.resolve("rite_of_the_locator_hybrid_blood.json")), "the second Locator rite (same ingredients now) is still there");
+        assertTrue(Files.readString(rites.resolve("rite_of_the_moon.json")).contains("\"supernaturalbloodlines:vampire_blood\""), "the Rite of the Moon does not take Vampire Blood");
+        assertTrue(Files.readString(rites.resolve("rite_of_the_locator_original_blood.json")).contains("\"supernaturalbloodlines:vampire_blood\""), "the Locator does not take Vampire Blood");
+    }
+
+    @Test
+    void theLocatorRiteIsOneRiteCalledBlood() throws IOException {
+        JsonObject lang = lang();
+        assertEquals("Rite of the Locator: Blood", lang.get("rite.supernaturalbloodlines.rite_of_the_locator_original_blood").getAsString());
+        assertFalse(lang.has("rite.supernaturalbloodlines.rite_of_the_locator_hybrid_blood"));
+        for (String k : lang.keySet()) {
+            assertFalse(k.contains("rite_of_the_locator_hybrid_blood"), k);
+        }
+        assertTrue(lang.get("supernaturalbloodlines.hub.rites.desc.rite_of_the_locator_original_blood.1").getAsString().contains("Vampire Blood"));
+        assertTrue(lang.get("supernaturalbloodlines.hub.rites.desc.original_blood.1").getAsString().contains("Vampire Blood"));
+        assertTrue(lang.get("supernaturalbloodlines.hub.rites.desc.hybrid_blood.1").getAsString().contains("Vampire Blood"));
+    }
+
+    @Test
     void theModelsAndTexturesAreTheOnesOfTheNewItem() {
         Path assets = ROOT.resolve("src/main/resources/assets/supernaturalbloodlines");
         for (String f : new String[] {"models/item/vampire_blood.json", "models/item/vampire_blood_3d.json", "textures/item/vampire_blood.png", "textures/item/3d/vampire_blood.png"}) {
