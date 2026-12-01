@@ -155,7 +155,7 @@ public final class VenomStageGameTests {
             ServerPlayer p = vampire(helper);
             p.addEffect(new MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, remaining));
             Venom.pulse(p, remaining);
-            ItemStack blood = new ItemStack(SpeciesRegistries.HYBRID_BLOOD.get());
+            ItemStack blood = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             helper.assertTrue(blood.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(), remaining + ": cannot drink Hybrid's Blood");
             p.setItemInHand(InteractionHand.MAIN_HAND, blood.finishUsingItem(helper.getLevel(), p));
             helper.assertTrue(!p.hasEffect(SpeciesRegistries.HYBRID_VENOM), remaining + ": Hybrid's Blood did not cure it");

@@ -2,13 +2,13 @@
   "loader": "neoforge:separate_transforms",
   "gui_light": "front",
   "base": {
-    "parent": "supernaturalbloodlines:item/original_blood_3d"
+    "parent": "supernaturalbloodlines:item/vampire_blood_3d"
   },
   "perspectives": {
     "gui": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "supernaturalbloodlines:item/original_blood"
+        "layer0": "supernaturalbloodlines:item/vampire_blood"
       }
     }
   }

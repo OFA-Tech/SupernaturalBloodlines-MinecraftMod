@@ -45,7 +45,7 @@ public record HybridBloodRiteFactory() implements RiteFactory {
 
     @Override
     public List<ItemStack> getOutputs() {
-        return List.of(new ItemStack(SpeciesRegistries.HYBRID_BLOOD.get()));
+        return List.of(new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get()));
     }
 
     private static final class HybridBloodRite extends Rite {
@@ -67,7 +67,7 @@ public record HybridBloodRiteFactory() implements RiteFactory {
             if (!RiteTargets.askForBlood(caster, target, HybridTraits.isHybrid(BloodlineAccess.get(target).species()), NOT_HYBRID, NO_HYBRID_BLOOD)) {
                 return cancel();
             }
-            ItemStack blood = new ItemStack(SpeciesRegistries.HYBRID_BLOOD.get());
+            ItemStack blood = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             BloodStamp.write(blood, new BloodSource(target.getUUID(), target.getGameProfile().getName(), false, BloodKind.of(BloodlineAccess.get(target).species())));
             level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, blood));
             return false;

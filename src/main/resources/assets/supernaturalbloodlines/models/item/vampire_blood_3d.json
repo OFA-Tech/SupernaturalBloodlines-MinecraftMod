@@ -1,11 +1,11 @@
 {
   "textures": {
-    "0": "supernaturalbloodlines:item/3d/original_blood",
-    "particle": "supernaturalbloodlines:item/3d/original_blood"
+    "0": "supernaturalbloodlines:item/3d/vampire_blood",
+    "particle": "supernaturalbloodlines:item/3d/vampire_blood"
   },
   "elements": [
     {
-      "name": "original_blood_0",
+      "name": "vampire_blood_0",
       "from": [
         4.8,
         1.2,
@@ -74,7 +74,7 @@
       }
     },
     {
-      "name": "original_blood_1",
+      "name": "vampire_blood_1",
       "from": [
         6.016,
         1.204,
@@ -143,7 +143,7 @@
       }
     },
     {
-      "name": "original_blood_2",
+      "name": "vampire_blood_2",
       "from": [
         5,
         1.8,
@@ -212,7 +212,7 @@
       }
     },
     {
-      "name": "original_blood_3",
+      "name": "vampire_blood_3",
       "from": [
         6.14,
         1.804,
@@ -281,7 +281,7 @@
       }
     },
     {
-      "name": "original_blood_4",
+      "name": "vampire_blood_4",
       "from": [
         6.65,
         1.8,
@@ -350,7 +350,7 @@
       }
     },
     {
-      "name": "original_blood_5",
+      "name": "vampire_blood_5",
       "from": [
         5.6,
         7.8,
@@ -419,7 +419,7 @@
       }
     },
     {
-      "name": "original_blood_6",
+      "name": "vampire_blood_6",
       "from": [
         6.512,
         7.804,
@@ -488,7 +488,7 @@
       }
     },
     {
-      "name": "original_blood_7",
+      "name": "vampire_blood_7",
       "from": [
         6.8,
         8.8,
@@ -557,7 +557,7 @@
       }
     },
     {
-      "name": "original_blood_8",
+      "name": "vampire_blood_8",
       "from": [
         6.65,
         10.2,
@@ -626,7 +626,7 @@
       }
     },
     {
-      "name": "original_blood_9",
+      "name": "vampire_blood_9",
       "from": [
         6.3,
         11.8,
@@ -695,7 +695,7 @@
       }
     },
     {
-      "name": "original_blood_10",
+      "name": "vampire_blood_10",
       "from": [
         6.946,
         11.804,
@@ -764,7 +764,7 @@
       }
     },
     {
-      "name": "original_blood_11",
+      "name": "vampire_blood_11",
       "from": [
         6.26,
         2.8,
@@ -833,7 +833,7 @@
       }
     },
     {
-      "name": "original_blood_12",
+      "name": "vampire_blood_12",
       "from": [
         6.2,
         4.6,
@@ -902,7 +902,7 @@
       }
     },
     {
-      "name": "original_blood_13",
+      "name": "vampire_blood_13",
       "from": [
         9.4,
         5.6,
@@ -971,7 +971,7 @@
       }
     },
     {
-      "name": "original_blood_14",
+      "name": "vampire_blood_14",
       "from": [
         7.2,
         3.2,
@@ -1040,7 +1040,7 @@
       }
     },
     {
-      "name": "original_blood_15",
+      "name": "vampire_blood_15",
       "from": [
         6.8,
         12.6,

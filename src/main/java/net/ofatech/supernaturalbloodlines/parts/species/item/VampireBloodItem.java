@@ -6,20 +6,17 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 
 /**
- * A bottle of Hybrid's Blood: the only cure for werewolf venom (R42v). Only drinkable while poisoned, so it is never
- * wasted. It is deliberately not in {@code #supernaturalbloodlines:blood_drinks}.
+ * The one bottle of vampire blood (R363): its name says nothing about whose it is, and the source (a kind and a name) lives only in the sealed
+ * {@code blood_seal} component. Our own drinkable item, because werewolves cannot drink Vampirism's bottles.
  */
-public final class HybridBloodItem extends Item {
+public final class VampireBloodItem extends Item {
     private static final int DRINK_TICKS = 32;
 
-    public HybridBloodItem(Properties properties) {
+    public VampireBloodItem(Properties properties) {
         super(properties);
     }
 
@@ -35,15 +32,11 @@ public final class HybridBloodItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (!player.hasEffect(SpeciesRegistries.HYBRID_VENOM)) {
-            return InteractionResultHolder.pass(player.getItemInHand(hand));
-        }
-        return ItemUtils.startUsingInstantly(level, player, hand);
+        return InteractionResultHolder.pass(player.getItemInHand(hand));
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        entity.removeEffect(SpeciesRegistries.HYBRID_VENOM);
-        return entity instanceof Player player ? ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)) : stack;
+        return stack;
     }
 }

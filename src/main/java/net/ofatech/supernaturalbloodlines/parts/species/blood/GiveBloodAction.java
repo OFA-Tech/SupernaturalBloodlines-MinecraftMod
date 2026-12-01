@@ -136,7 +136,7 @@ public final class GiveBloodAction implements ExtraActions.Action {
         receiver.sendSystemMessage(Component.translatable(willing ? RECEIVED_WILLING : RECEIVED, who));
         Effect effect = willing ? BloodBottles.apply(receiver, source) : BloodBottles.applyWithoutConsent(receiver, source);
         if (effect == Effect.REFUSED) {
-            receiver.displayClientMessage(BloodBottles.refusal(receiver, source), true);
+            receiver.displayClientMessage(BloodBottles.refusal(receiver), true);
         }
         p.displayClientMessage(Component.translatable(DONE, receiver.getDisplayName()), true);
         ActionClock.start(p, id(), cooldownTicks(p));

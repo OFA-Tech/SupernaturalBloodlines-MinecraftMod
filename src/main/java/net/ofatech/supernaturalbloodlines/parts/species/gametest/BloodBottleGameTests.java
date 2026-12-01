@@ -231,11 +231,11 @@ public final class BloodBottleGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void anOldPlainBottleIsReadAndMovedIntoASeal(GameTestHelper helper) {
         UUID id = UUID.randomUUID();
-        ItemStack old = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack old = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         old.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), id);
         old.set(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get(), "ORIGINAL");
         helper.assertTrue(BloodStamp.has(old) && BloodStamp.read(old).filter(s -> s.id().equals(id) && s.kind() == BloodKind.ORIGINAL).isPresent(), "an old bottle is not read");
-        ItemStack noSpecies = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack noSpecies = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         noSpecies.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), id);
         helper.assertTrue(BloodStamp.kindOf(noSpecies) == BloodKind.ORIGINAL_HYBRID, "an old bottle with no species is not an Original hybrid's");
         helper.assertTrue(BloodStamp.migrate(old) && BloodStamp.sealed(old) && !old.has(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get())
@@ -245,7 +245,7 @@ public final class BloodBottleGameTests {
         assertNoSecret(helper, "a migrated bottle", old.save(helper.getLevel().registryAccess()).toString(), id, "Elena");
         helper.assertTrue(!BloodStamp.migrate(old), "a sealed bottle was sealed again");
         RecordingPlayer p = RecordingPlayer.create(helper);
-        ItemStack another = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack another = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         another.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), id);
         p.getInventory().add(another);
         helper.assertTrue(BloodBottles.sealOld(p) == 1 && BloodStamp.sealed(p.getInventory().getItem(0)), "the login sweep did not seal the player's bottle");
@@ -270,7 +270,7 @@ public final class BloodBottleGameTests {
         helper.assertTrue(id.equals(SiresBloodItem.sourceOf(oldSires)) && BloodStamp.sealed(oldSires), "a rite reading an old Sire's Blood did not seal it");
         assertNoSecret(helper, "the read Sire's Blood", oldSires.save(ra).toString(), id, "Elena");
         RecordingPlayer p = RecordingPlayer.create(helper);
-        ItemStack inEnderChest = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack inEnderChest = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         inEnderChest.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), id);
         p.getEnderChestInventory().setItem(0, inEnderChest);
         helper.assertTrue(BloodBottles.sealOld(p) == 1 && BloodStamp.sealed(p.getEnderChestInventory().getItem(0)), "the login sweep skipped the ender chest");
@@ -452,7 +452,7 @@ public final class BloodBottleGameTests {
     public static void originalBloodItemMarksAHumanToo(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.createMortal(helper);
         try {
-            ItemStack blood = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+            ItemStack blood = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             BloodStamp.write(blood, new BloodSource(MIKAEL, "Mikael", false, BloodKind.ORIGINAL));
             p.setItemInHand(InteractionHand.MAIN_HAND, blood.finishUsingItem(helper.getLevel(), p));
             helper.assertTrue(BloodlineAccess.get(p).vampireBloodUntil() != 0 && MIKAEL.equals(p.getData(SpeciesRegistries.BLOOD_SOURCE)), "one bottle is not enough (Q12)");

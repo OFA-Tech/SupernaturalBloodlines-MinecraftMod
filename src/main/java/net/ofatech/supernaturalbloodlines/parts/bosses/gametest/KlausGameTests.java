@@ -634,7 +634,7 @@ public final class KlausGameTests {
                     "the pending sire is not kept while the blood is in them");
             helper.assertTrue(BloodlineAccess.get(p).sire() == null, "a drink alone made a sire: " + BloodlineAccess.get(p).sire());
             helper.assertTrue(LineIndex.get(helper.getLevel().getServer()).rootOf(p.getUUID()).isEmpty(), "a drink alone put them in a line");
-            ItemStack bottle = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+            ItemStack bottle = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             bottle.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.KLAUS.uuid()); // an old bottle with no species counts as an Original hybrid's
             helper.assertTrue(drink(helper, p, bottle), "Original's Blood did not start");
             helper.assertTrue(BloodlineAccess.get(p).sire() == null, "Original's Blood alone made a sire");
@@ -716,7 +716,7 @@ public final class KlausGameTests {
 
     private static ItemStack originalsBlood(UUID source, Species species) {
         net.ofatech.supernaturalbloodlines.parts.species.SpeciesData.get(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer()).setOriginal(source, true);
-        ItemStack bottle = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack bottle = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         bottle.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), source);
         bottle.set(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get(), species.name());
         return bottle;
@@ -910,18 +910,21 @@ public final class KlausGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void onlyAPlayerWithNoFactionAGhoulOrInTheTurningMayDrinkAPlainOriginalsBlood(GameTestHelper helper) {
+    public static void onlyAPlayerWithNoFactionOrAGhoulMayDrinkAPlainOriginalsBloodAndSomeoneInTheTurningMayNot(GameTestHelper helper) {
         ServerPlayer p = talker(helper);
         SpeciesConfig.overrideTransitionBloodAnyOriginal(false);
         try {
+            var server = helper.getLevel().getServer();
             ItemStack plain = originalsBlood(net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.ELIJAH.uuid(), Species.ORIGINAL);
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem.mayDrink(plain, p), "a human may not");
+            var refused = net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Effect.REFUSED;
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) != refused, "a human may not");
             helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
-            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem.mayDrink(plain, p), "a hunter may");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) == refused, "a hunter may");
+            forgetAll(helper, p);
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ghoul(true).build());
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem.mayDrink(plain, p), "a ghoul may not");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) != refused, "a ghoul may not");
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ghoul(false).turningTicksLeft(1200).build());
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem.mayDrink(plain, p), "someone in the turning may not");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) == refused, "someone already in the turning may (#10)");
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
             forgetAll(helper, p);

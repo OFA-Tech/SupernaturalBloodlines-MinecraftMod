@@ -170,11 +170,11 @@ public final class SkillRuleGameTests {
         try {
             BloodlineAccess.set(original, BloodlineState.NONE.toBuilder().species(Species.ORIGINAL).turnedAt(1).build());
             start(helper, "original_blood", original, List.of(new ItemStack(Items.GLASS_BOTTLE)));
-            int without = dropped(helper, "supernaturalbloodlines:original_blood");
+            int without = dropped(helper, "supernaturalbloodlines:vampire_blood");
             clearDropped(helper);
             own(original, "S-ORI-2");
             start(helper, "original_blood", original, List.of(new ItemStack(Items.GLASS_BOTTLE)));
-            int with = dropped(helper, "supernaturalbloodlines:original_blood");
+            int with = dropped(helper, "supernaturalbloodlines:vampire_blood");
             helper.assertTrue(without == 1 && with == 2, "bottles: " + without + " without the skill, " + with + " with it");
         } finally {
             clearDropped(helper);

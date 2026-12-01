@@ -71,7 +71,7 @@ public final class BloodStamp {
             return Optional.empty();
         }
         String species = stack.get(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get());
-        BloodKind kind = species == null && stack.is(SpeciesRegistries.ORIGINAL_BLOOD.get()) ? BloodKind.ORIGINAL_HYBRID : BloodKind.parse(species);
+        BloodKind kind = species == null && stack.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) ? BloodKind.ORIGINAL_HYBRID : BloodKind.parse(species);
         return Optional.of(new BloodSource(id, "", false, kind));
     }
 

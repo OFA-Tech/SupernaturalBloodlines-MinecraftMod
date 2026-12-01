@@ -26,7 +26,6 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp;
-import net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem;
 
 /** What a werewolf gets from a stamped bottle (R210). Needs Werewolves. {@code hybrid_transition_blood} is pinned to its default wherever a test depends on it. */
 @PrefixGameTestTemplate(false)
@@ -86,13 +85,15 @@ public final class BloodBottleWerewolfGameTests {
         RecordingPlayer plain = wolf(helper);
         RecordingPlayer hybrid = wolf(helper);
         try {
-            ItemStack plainOriginal = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+            ItemStack plainOriginal = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             BloodStamp.write(plainOriginal, new BloodSource(MIKAEL, "Mikael", false, BloodKind.ORIGINAL));
             plain.setItemInHand(InteractionHand.MAIN_HAND, plainOriginal);
-            helper.assertTrue(!plainOriginal.use(helper.getLevel(), plain, InteractionHand.MAIN_HAND).getResult().consumesAction(), "a plain Original's blood started a drink");
-            helper.assertTrue(plain.receivedOnActionBar(OriginalBloodItem.REFUSED) && plain.getMainHandItem() == plainOriginal, "the bottle was not kept and explained");
+            helper.assertTrue(plainOriginal.use(helper.getLevel(), plain, InteractionHand.MAIN_HAND).getResult().consumesAction(), "a plain Original's blood was kept (a free test of the kind)");
+            plain.setItemInHand(InteractionHand.MAIN_HAND, plainOriginal.finishUsingItem(helper.getLevel(), plain));
+            helper.assertTrue(plain.getMainHandItem().is(Items.GLASS_BOTTLE) && plain.receivedOnActionBar(BloodBottles.NO_EFFECT) && !plain.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT),
+                    "the bottle was not used up for nothing: " + plain.heard());
 
-            ItemStack originalHybrid = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+            ItemStack originalHybrid = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             BloodStamp.write(originalHybrid, new BloodSource(KLAUS, "Klaus", true, BloodKind.ORIGINAL_HYBRID));
             hybrid.setItemInHand(InteractionHand.MAIN_HAND, originalHybrid);
             helper.assertTrue(originalHybrid.use(helper.getLevel(), hybrid, InteractionHand.MAIN_HAND).getResult().consumesAction(), "an Original hybrid's blood was refused");
@@ -107,14 +108,14 @@ public final class BloodBottleWerewolfGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void aWerewolfRefusedAnOriginalKindVampirismBottleIsToldWhy(GameTestHelper helper) {
+    public static void aWerewolfUsesUpAnOriginalKindVampirismBottleThatDoesNotStartTheTransitionForNothing(GameTestHelper helper) {
         SpeciesConfig.overrideTransitionBloodAnyOriginal(false);
         RecordingPlayer p = wolf(helper);
         try {
             ItemStack plainOriginal = bottle(BloodKind.ORIGINAL, MIKAEL);
             p.setItemInHand(InteractionHand.MAIN_HAND, plainOriginal);
-            helper.assertTrue(!click(p) && p.getMainHandItem() == plainOriginal, "the bottle was used up");
-            helper.assertTrue(p.receivedOnActionBar(OriginalBloodItem.REFUSED), "the werewolf was not told why: " + p.heard());
+            helper.assertTrue(click(p) && p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was kept (a free test of the kind)");
+            helper.assertTrue(p.receivedOnActionBar(BloodBottles.NO_EFFECT), "the werewolf was not told it did nothing: " + p.heard());
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
             reset(p);

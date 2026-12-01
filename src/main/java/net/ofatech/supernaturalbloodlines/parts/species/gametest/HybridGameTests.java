@@ -53,7 +53,7 @@ public final class HybridGameTests {
 
     private static void drinkOriginalBlood(GameTestHelper helper, ServerPlayer p, UUID source) {
         makeOriginal(source);
-        ItemStack bottle = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack bottle = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         bottle.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), source);
         p.setItemInHand(InteractionHand.MAIN_HAND, bottle.finishUsingItem(helper.getLevel(), p));
     }
@@ -448,7 +448,7 @@ public final class HybridGameTests {
 
     private static ItemStack bottleOf(UUID source, Species species) {
         makeOriginal(source);
-        ItemStack bottle = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack bottle = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         bottle.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), source);
         if (species != null) {
             bottle.set(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get(), species.name());
@@ -514,7 +514,7 @@ public final class HybridGameTests {
             ItemStack bottle = bottleOf(UUID.randomUUID(), Species.ORIGINAL);
             drink(helper, p, bottle);
             ItemStack held = p.getMainHandItem();
-            helper.assertTrue(held == bottle && held.is(SpeciesRegistries.ORIGINAL_BLOOD.get()) && held.getCount() == 1
+            helper.assertTrue(held == bottle && held.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) && held.getCount() == 1
                             && net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.has(held),
                     "the refused bottle was used up or changed: " + held);
             killByAnything(helper, p);

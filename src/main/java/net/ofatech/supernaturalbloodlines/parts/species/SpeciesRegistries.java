@@ -6,6 +6,7 @@ import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -20,14 +21,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.species.item.DoppelgangerBloodItem;
-import net.ofatech.supernaturalbloodlines.parts.species.item.HybridBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.HybridVenomEffect;
 import net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodEffect;
-import net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.ShockedEffect;
 import net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.Taser;
 import net.ofatech.supernaturalbloodlines.parts.species.item.UnstableEffect;
+import net.ofatech.supernaturalbloodlines.parts.species.item.VampireBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.WhiteOak;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.InfectionSire;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.VillagerDiscount;
@@ -41,15 +41,17 @@ public final class SpeciesRegistries {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, SupernaturalBloodlines.MODID);
 
-    public static final DeferredItem<OriginalBloodItem> ORIGINAL_BLOOD =
-            ITEMS.register("original_blood", () -> new OriginalBloodItem(new Item.Properties().stacksTo(16)));
+    /** The one bottle of vampire blood (R363); the old Original's and Hybrid's Blood ids are aliases of it (R367). */
+    public static final DeferredItem<VampireBloodItem> VAMPIRE_BLOOD =
+            ITEMS.register("vampire_blood", () -> new VampireBloodItem(new Item.Properties().stacksTo(16)));
+
+    static {
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "original_blood"), ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "vampire_blood"));
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "hybrid_blood"), ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "vampire_blood"));
+    }
 
     public static final DeferredItem<DoppelgangerBloodItem> DOPPELGANGER_BLOOD =
             ITEMS.register("doppelganger_blood", () -> new DoppelgangerBloodItem(new Item.Properties().stacksTo(16)));
-
-    /** The only cure for werewolf venom. */
-    public static final DeferredItem<HybridBloodItem> HYBRID_BLOOD =
-            ITEMS.register("hybrid_blood", () -> new HybridBloodItem(new Item.Properties().stacksTo(16)));
 
     /** Wes's syringe (R202): makes a plain vampire an Augustine. */
     public static final DeferredItem<net.ofatech.supernaturalbloodlines.parts.species.item.AugustineSyringeItem> AUGUSTINE_SYRINGE =

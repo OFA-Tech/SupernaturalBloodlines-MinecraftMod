@@ -113,14 +113,9 @@ public final class BloodBottles {
         return BloodBottleRules.decide(body, new BloodBottleRules.Drink(source.kind(), starts, false));
     }
 
-    /** What the drinker is told when the bottle is kept: the explanation of the transition rule for a werewolf and an Original's blood, else one general line. */
-    public static Component refusal(ServerPlayer p, BloodSource source) {
-        Drinker d = drinkerOf(p);
-        if (d == Drinker.HUMAN_IN_TURNING) {
-            return Component.translatable(TURNING_HAS_YOU); // the vampire blood they drank is already working in them: another bottle does nothing
-        }
-        boolean werewolf = d == Drinker.WEREWOLF || d == Drinker.WEREWOLF_IN_TRANSITION;
-        return Component.translatable(werewolf && source.kind().namesSire() ? OriginalBloodItem.REFUSED : REFUSED);
+    /** What the drinker is told when the bottle is kept: the same for every kind (R364), only the turning has its own line. */
+    public static Component refusal(ServerPlayer p) {
+        return Component.translatable(drinkerOf(p) == Drinker.HUMAN_IN_TURNING ? TURNING_HAS_YOU : REFUSED);
     }
 
     /** Applies one drink of {@code source} to {@code target}; does not touch an item. @return the effect applied (REFUSED: nothing happened, keep the bottle) */
@@ -181,7 +176,7 @@ public final class BloodBottles {
         BloodSource source = sourceOf(p.server, stack);
         Effect effect = decide(p, source);
         if (effect == Effect.REFUSED) {
-            p.displayClientMessage(refusal(p, source), true);
+            p.displayClientMessage(refusal(p), true);
             return;
         }
         e.setCancellationResult(InteractionResult.CONSUME);
