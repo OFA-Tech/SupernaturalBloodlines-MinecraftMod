@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased (batch A: bug fixes)
+
+- **Resurrection Ring with Accessories:** a ring (and every other artifact) worn in an Accessories slot is seen again; the Resurrection Ring there saves you and loses a charge, as it does from Curios. Before, nothing in an Accessories slot was ever found.
+- **The skill wheel updates while it is open:** cooldowns starting and ending, toggles and powers that come and go reach an open wheel again.
+- **Admin page:** "+" or "-" while typing in a number box steps the number you typed, and the box shows the result.
+- **A drained mob stays drained:** a Tensura mob you bit dry no longer refills when its chunk reloads.
+- **Brothers do not hunt inside claims:** an NPC pack member skips animals inside an Open Parties and Claims claim its owner is not part of.
+- **Rite of Mastery:** when another mod fails during the rite, a skill still being learned keeps its progress instead of dropping to zero.
+- **Hunter's Mark:** the attack bonus multiplies the base damage (your weapon included) instead of the final value. Existing marks switch over on the next login.
+- **Enchanted garlic hurts vampires:** a vampire standing in grown Enchanted garlic takes the garlic effect, as with Vampirism's garlic (needs Vampirism and Enchanted).
+- Great Sage 0.0.7 and FoxAblaze 1.0.6 no longer log an "untested version" warning.
+
 ## Unreleased (required-mods sweep)
 
 Every mod but NeoForge is optional: a feature loads and shows only when the mods it needs are installed.
