@@ -103,19 +103,20 @@ public final class BloodBottles {
         if (faction != null && TurningHandler.WEREWOLF_ID.equals(faction.getID())) {
             return s.inTransition() ? Drinker.WEREWOLF_IN_TRANSITION : Drinker.WEREWOLF;
         }
-        return faction == null || s.ghoul() || s.inTurning() ? Drinker.HUMAN : Drinker.OTHER;
+        return faction == null || s.ghoul() || s.inTurning() ? (s.inTurning() ? Drinker.HUMAN_IN_TURNING : Drinker.HUMAN) : Drinker.OTHER;
     }
 
     /** What one drink of {@code source} would do to {@code target}, without doing it. */
     public static Effect decide(ServerPlayer target, BloodSource source) {
         boolean starts = TransitionBlood.accepts(SpeciesConfig.transitionBloodAnyOriginal(), source.kind().speciesName());
-        return BloodBottleRules.decide(drinkerOf(target), source.kind(), TurningHandler.wouldMark(target), starts);
+        var body = new BloodBottleRules.Body(drinkerOf(target), TurningHandler.wouldMark(target), false, false, false, false);
+        return BloodBottleRules.decide(body, new BloodBottleRules.Drink(source.kind(), starts, false));
     }
 
     /** What the drinker is told when the bottle is kept: the explanation of the transition rule for a werewolf and an Original's blood, else one general line. */
     public static Component refusal(ServerPlayer p, BloodSource source) {
         Drinker d = drinkerOf(p);
-        if (d == Drinker.HUMAN && BloodlineAccess.get(p).inTurning()) {
+        if (d == Drinker.HUMAN_IN_TURNING) {
             return Component.translatable(TURNING_HAS_YOU); // the vampire blood they drank is already working in them: another bottle does nothing
         }
         boolean werewolf = d == Drinker.WEREWOLF || d == Drinker.WEREWOLF_IN_TRANSITION;
@@ -157,10 +158,10 @@ public final class BloodBottles {
                 BloodDrink.drank(p, source.id(), source.kind().speciesName(), literalName, warn);
                 TurningHandler.drankVampireBlood(p);
             }
-            case NAME_SIRE, TRANSITION_BLOOD -> BloodDrink.drank(p, source.id(), source.kind().speciesName(), literalName);
+            case TRANSITION_BLOOD -> BloodDrink.drank(p, source.id(), source.kind().speciesName(), literalName);
             case UNSTABLE -> TransitionHandler.drankOtherBlood(p);
             case NO_EFFECT -> p.displayClientMessage(Component.translatable(NO_EFFECT), true);
-            case REFUSED -> {
+            case REFUSED, PASS, FEED_TURNING, THIRST, CURE_VENOM, DEAD_LINE -> {
             }
         }
     }

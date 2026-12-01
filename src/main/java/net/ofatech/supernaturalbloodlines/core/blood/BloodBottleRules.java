@@ -1,27 +1,70 @@
 package net.ofatech.supernaturalbloodlines.core.blood;
 
-/** What one drink of a bottle does to the drinker (R210), as a table. */
-public final class BloodBottleRules {
-    /** HUMAN = no faction, a Ghoul, or someone in the turning. */
-    public enum Drinker { HUMAN, WEREWOLF, WEREWOLF_IN_TRANSITION, OTHER }
+import org.jetbrains.annotations.Nullable;
 
-    /** NAME_SIRE only records the source as the pending sire (a human already in the turning); TRANSITION_BLOOD does the same for a werewolf. */
-    public enum Effect { MARK, MARK_AND_NAME_SIRE, NAME_SIRE, TRANSITION_BLOOD, UNSTABLE, NO_EFFECT, REFUSED }
+/** What one drink does to the drinker (R364): the only place that decides, for every bottle and every route, as a pure table. */
+public final class BloodBottleRules {
+    /** HUMAN = no faction or a Ghoul, outside the turning; HUMAN_IN_TURNING is the same already in the turning; werewolf faction players are WEREWOLF*; anyone else is OTHER. */
+    public enum Drinker { HUMAN, HUMAN_IN_TURNING, WEREWOLF, WEREWOLF_IN_TRANSITION, OTHER }
+
+    /**
+     * @param canMark              vampire blood would change this drinker (a human outside the turning)
+     * @param turningWouldComplete human blood would finish this drinker's turning
+     * @param unstable             the drinker's transition is already ruined
+     * @param thirsty              a hybrid type whose thirst is not full, with Werewolves loaded
+     * @param venomed              the drinker has werewolf venom
+     */
+    public record Body(Drinker drinker, boolean canMark, boolean turningWouldComplete, boolean unstable, boolean thirsty, boolean venomed) {
+    }
+
+    /**
+     * @param kind             null = human blood
+     * @param startsTransition the source may start the hybrid transition under {@code hybrid_transition_blood}
+     * @param lineDead         the kind names a sire and that Original's line is dead
+     */
+    public record Drink(@Nullable BloodKind kind, boolean startsTransition, boolean lineDead) {
+        public static final Drink HUMAN_BLOOD = new Drink(null, false, false);
+    }
+
+    /** PASS: the table does not touch the click (a vampire drinks human blood through Vampirism). REFUSED: nothing happens and the bottle is kept. */
+    public enum Effect { MARK, MARK_AND_NAME_SIRE, TRANSITION_BLOOD, UNSTABLE, FEED_TURNING, THIRST, CURE_VENOM, DEAD_LINE, NO_EFFECT, REFUSED, PASS }
 
     private BloodBottleRules() {
     }
 
-    /**
-     * @param canMark          vampire blood would change this drinker (a human outside the turning)
-     * @param startsTransition the source may start the hybrid transition under {@code hybrid_transition_blood}
-     */
-    public static Effect decide(Drinker d, BloodKind k, boolean canMark, boolean startsTransition) {
-        return switch (d) {
-            case HUMAN -> canMark ? (k.namesSire() ? Effect.MARK_AND_NAME_SIRE : Effect.MARK)
-                    : (k.namesSire() ? Effect.NAME_SIRE : Effect.REFUSED);
-            case WEREWOLF -> k.namesSire() ? (startsTransition ? Effect.TRANSITION_BLOOD : Effect.REFUSED) : Effect.NO_EFFECT;
-            case WEREWOLF_IN_TRANSITION -> k.namesSire() ? (startsTransition ? Effect.TRANSITION_BLOOD : Effect.REFUSED) : Effect.UNSTABLE;
-            case OTHER -> Effect.REFUSED;
+    public static Effect decide(Body body, Drink drink) {
+        BloodKind kind = drink.kind();
+        if (kind == null) {
+            return humanBlood(body);
+        }
+        Effect e = switch (body.drinker()) {
+            case HUMAN -> body.canMark() ? (kind.namesSire() ? Effect.MARK_AND_NAME_SIRE : Effect.MARK) : Effect.REFUSED;
+            case HUMAN_IN_TURNING, OTHER -> Effect.REFUSED;
+            case WEREWOLF -> kind.namesSire() && drink.startsTransition() ? Effect.TRANSITION_BLOOD : Effect.NO_EFFECT;
+            case WEREWOLF_IN_TRANSITION -> kind.namesSire() && drink.startsTransition() ? Effect.TRANSITION_BLOOD : Effect.UNSTABLE;
         };
+        if (drink.lineDead() && (e == Effect.MARK_AND_NAME_SIRE || e == Effect.TRANSITION_BLOOD)) {
+            return Effect.DEAD_LINE;
+        }
+        return e == Effect.REFUSED && body.venomed() && kind.curesVenom() ? Effect.CURE_VENOM : e;
+    }
+
+    private static Effect humanBlood(Body body) {
+        if (body.drinker() == Drinker.WEREWOLF_IN_TRANSITION && !body.unstable()) {
+            return Effect.UNSTABLE;
+        }
+        if (body.drinker() == Drinker.HUMAN_IN_TURNING && body.turningWouldComplete()) {
+            return Effect.FEED_TURNING;
+        }
+        return body.thirsty() ? Effect.THIRST : Effect.PASS;
+    }
+
+    /** Whether a drink of this kind also takes the drinker's werewolf venom away (R366): any consumed drink of a hybrid kind does. */
+    public static boolean cures(Body body, Drink drink, Effect effect) {
+        return body.venomed() && drink.kind() != null && drink.kind().curesVenom() && effect != Effect.REFUSED && effect != Effect.PASS;
+    }
+
+    public static boolean usesUpBottle(Effect effect) {
+        return effect != Effect.REFUSED && effect != Effect.PASS;
     }
 }

@@ -37,11 +37,11 @@ public final class ForceFeedRules {
 
     /**
      * What a drink does to someone who did not accept it: blood forced on a player never names their sire (their line is theirs to choose) and never
-     * holds or ruins a werewolf's transition by naming one. A mark (vampire blood in the system) and the rest are unchanged.
+     * starts a werewolf's transition (it does nothing, the same line for every kind). A mark (vampire blood in the system) and the rest are unchanged.
      */
     public static Effect withoutConsent(Effect effect) {
         return switch (effect) {
-            case NAME_SIRE, TRANSITION_BLOOD -> Effect.REFUSED;
+            case TRANSITION_BLOOD -> Effect.NO_EFFECT;
             case MARK_AND_NAME_SIRE -> Effect.MARK;
             default -> effect;
         };

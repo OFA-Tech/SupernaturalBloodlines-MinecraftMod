@@ -55,6 +55,13 @@ class BloodKindTest {
     }
 
     @Test
+    void curesVenom() {
+        for (BloodKind k : BloodKind.values()) {
+            assertEquals(k == BloodKind.HYBRID || k == BloodKind.ORIGINAL_HYBRID || k == BloodKind.TRIBRID, k.curesVenom(), k.name());
+        }
+    }
+
+    @Test
     void anAugustinesBloodIsCommonVampireBloodAndNeverASecretKind() {
         assertEquals(BloodKind.COMMON_VAMPIRE, BloodKind.of(Species.AUGUSTINE));
         assertEquals(BloodKind.COMMON_VAMPIRE, BloodKind.parse("AUGUSTINE"));

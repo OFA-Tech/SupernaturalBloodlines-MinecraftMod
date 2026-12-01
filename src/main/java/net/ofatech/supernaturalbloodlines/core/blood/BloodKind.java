@@ -41,6 +41,11 @@ public enum BloodKind {
         return this == ORIGINAL || this == ORIGINAL_HYBRID;
     }
 
+    /** A hybrid kind's blood cures werewolf venom, whatever else it does (R366). */
+    public boolean curesVenom() {
+        return this == HYBRID || this == ORIGINAL_HYBRID || this == TRIBRID;
+    }
+
     /** Tooltips and synced data must not show it. */
     public boolean secret() {
         return this != COMMON_VAMPIRE;
