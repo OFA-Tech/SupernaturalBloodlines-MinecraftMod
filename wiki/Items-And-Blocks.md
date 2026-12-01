@@ -8,9 +8,9 @@ Every item and block this mod adds, with its in-game name, what it does and how 
 
 | In-game name | What it does | How to get it |
 |---|---|---|
-| **Original's Blood** | Drink it (32 ticks, stacks to 16): gives the `Original's Blood` effect for 5 minutes. A werewolf who dies with it in them starts the [hybrid transition](Hybrids-And-Original-Hybrids#the-transition). Remembers whose blood it is. You get a glass bottle back. | Rite of Original's Blood (an Original on the circle) |
+| **Vampire Blood** | The one bottle of vampire blood (32 ticks, stacks to 16, a glass bottle back). Its tooltip is only its name: nothing on it says whose blood it is or what kind, and a bottle that is not sealed with a source is common vampire blood. What a drink does depends on who drinks and on what the blood is (see [Vampires and Originals](Vampires-And-Originals#vampire-blood)): a human is marked (an Original's or an Original hybrid's blood also names the pending sire), a werewolf who dies with Original-hybrid blood in them starts the [hybrid transition](Hybrids-And-Original-Hybrids#the-transition), and blood of a hybrid kind cures werewolf venom. Old Original's Blood and Hybrid's Blood in a world turn into it by themselves. | Rite of Original's Blood (an Original on the circle), Rite of Hybrid's Blood (a hybrid type on the circle; needs Werewolves), Bottle my blood, an NPC Original's drop, Klaus. Needs Vampirism and Enchanted (the species part). |
 | **Doppelgänger Blood** | Drink it during a stable hybrid transition to complete it. Only usable then. | Rite of Doppelgänger Blood (needs Werewolves) |
-| **Hybrid's Blood** | Drink it only while poisoned with werewolf venom: cures the venom. | Rite of Hybrid's Blood (a hybrid type on the circle; needs Werewolves) |
+| *Hybrid's Blood* | No longer a separate item: the Rite of Hybrid's Blood fills a **Vampire Blood** sealed with a hybrid kind, and any such bottle cures werewolf venom. | |
 | **Sire's Blood** | Bound to the one you hit (tooltip "Blood of <name>"). Ingredient of the [Rite of Severance](Rite-Of-Severance); only the blood of the target's own sire works. Can't be drunk. Stack size 1. | Hit a player or creature in melee with a **silver blade** while holding a **Glass Bottle in your off hand** (the bottle is used up) |
 | **Silver Dagger** | A small silver blade (iron-tier sword, +1 attack, speed -1.8) for taking Sire's Blood. Any item in `#supernaturalbloodlines:silver_blades` works: also Werewolves' silver sword and Tensura's silver swords and katanas. | Craft: a silver ingot (`#supernaturalbloodlines:silver_ingots`: Werewolves', Tensura's or any `#c:ingots/silver`) over a Stick. Not craftable with no silver mod at all. |
 | **Moonstone** | Ingredient of the Rite of the Moon and of Rite of Lineage (Awaken). | Craft: Amethyst Shard + Silver Ingot (Werewolves), shapeless |
@@ -43,7 +43,7 @@ Part `artifacts`. Rings sit in an **Accessories slot** if Accessories is install
 
 | In-game name | What it does | How to get it |
 |---|---|---|
-| Klaus's Blood | Drink it (32 ticks, stacks to 16, glass bottle back). Counts as the blood of an Original hybrid under either `hybrid_transition_blood`: a werewolf who dies with its effect starts the [hybrid transition](Hybrids-And-Original-Hybrids#the-transition) in Klaus's line. Also cures werewolf venom, like Hybrid's Blood. | Dropped by Klaus the first time he is brought down. |
+| Klaus's Blood | A legacy item. With the species part on, Klaus drops a **Vampire Blood** sealed with him (an Original hybrid's, so it starts the [hybrid transition](Hybrids-And-Original-Hybrids#the-transition) under either `hybrid_transition_blood`, and cures venom), and an old Klaus's Blood turns into one the first time you carry, open or use it. With the species part off it is as before. It has no tooltip and is hidden from recipe viewers. | Dropped by Klaus the first time he is brought down. |
 | The Elixir | Carry it (it does nothing in the hand): you come back from your next death that is not a line death, `/kill`, the white oak end of an Original, a death that is part of turning into something (vampire blood in your veins, an unstable hybrid transition) or the void, once, with half your health. A death the Resurrection Ring would save is left to the ring. Elijah's reward. |
 | Kol's Grimoire | Right-click to read it, once: 5 skill points (a setting) into your one pool. A read one is the key of the Rite of Cloaking, which only a witch type can work, and which gives it back. Kol's reward. |
 | Esther's Grimoire | Does nothing in the hand: the key of the Linking Spell (a witch-type rite), which always gives it back. Finn's reward. |
@@ -127,7 +127,7 @@ Other recipes with wolfsbane: Enchanted and Werewolves wolfsbane convert into ea
 |---|---|
 | `enchanted_tensura` | Condensed Magicule, Spirit Poppet |
 | `vampirism_enchanted` | Blood Stone, Sun Poppet, Silver Poppet |
-| `species` | Original's Blood, Doppelgänger Blood, Hybrid's Blood, Sire's Blood, Silver Dagger, Moonstone, Taser, White Oak items |
+| `species` | Vampire Blood, Doppelgänger Blood, Sire's Blood, Silver Dagger, Moonstone, Taser, White Oak items |
 | `artifacts` | rings, Vampire Compass, Hearing Device, White Oak Ash and Ash Dagger, The Cure, vervain, mountain ash, wolfsbane strains and wolf lichen |
 | `vampirism_tensura`, `species_tensura` | none (data and Tensura races only) |
 

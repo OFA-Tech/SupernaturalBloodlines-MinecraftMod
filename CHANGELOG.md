@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (batch B: unified blood)
+
+- **One bottle of vampire blood: Vampire Blood (R363).** Original's Blood, Hybrid's Blood and Klaus's Blood are replaced by `vampire_blood`. Its tooltip is its name and nothing else, on our bottle and on Vampirism's: the "Common vampire blood" / "Strange blood" lines and the `blood_label` are gone (a common bottle can no longer be told from a secret one by its tooltip). Needs the species part (Vampirism and Enchanted); without them the item is hidden. Placeholder art (a copy of Original's Blood's) until the owner approves new art.
+- **Saved worlds keep their bottles (R367).** `original_blood` and `hybrid_blood` are registry aliases of `vampire_blood`, so stacks in inventories, chests, shulker boxes, bundles, item frames and on the ground load as Vampire Blood with their seal. `klaus_blood` stays as a hidden legacy item and turns into a Klaus-sealed Vampire Blood the first time it is carried, opened in a container, dropped or used (and with the species part off nothing changes). Rolling back to an older build drops the new item, as for any item.
+- **One table for every drink (R364).** `BloodBottleRules.decide(Body, Drink)` decides our bottle, Vampirism's two bottles and a force-feed; one click listener replaces three. Three rule changes: a human already in the turning is **refused** every vampire blood (it used to rename the sire); a werewolf's bottle that does not start the transition is **used up for nothing** instead of kept with a line that named the kind (no free test of the kind); an **empty** Vampirism blood bottle is no longer human blood (R365).
+- **Venom and dead lines (R366).** Blood of a hybrid kind cures werewolf venom (it was a separate item); Klaus's Blood still cures; a bottle of a dead line cures and says "The blood has gone still."
+- **Force-feed (R368).** A force-fed target is never told by a refusal what kind the giver is (audit HIGH); a human in the turning is refused with the turning's line; a hybrid giver's blood cures a venomed target; the `give_blood` action has a placeholder icon.
+- **Where bottles come from (R369).** Bottle my blood, the blood rites, NPC Original drops and Klaus give Vampire Blood. The Rite of the Moon takes any Vampire Blood. The two Locator rites that took a bottle are one, "Rite of the Locator: Blood" (`rite_of_the_locator_original_blood`); `rite_of_the_locator_hybrid_blood` is removed.
+- **Not changed:** Doppelganger Blood and Sire's Blood are their own items; no recipe was added.
 ## Unreleased (batch A: bug fixes)
 
 - **Resurrection Ring with Accessories:** a ring (and every other artifact) worn in an Accessories slot is seen again; the Resurrection Ring there saves you and loses a charge, as it does from Curios. Before, nothing in an Accessories slot was ever found. Checked by a GameTest, not yet in a real client.

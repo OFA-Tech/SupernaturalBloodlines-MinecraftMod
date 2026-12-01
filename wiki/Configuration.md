@@ -60,7 +60,7 @@ All under `[species]`.
 | Key | Default | Range | Does |
 |---|---|---|---|
 | `max_originals_per_world` | `0` | 0 to 10000 | How many Originals (Original and Original hybrid) the world allows. **0 = unlimited.** Counts Originals who no longer log in. |
-| `transition_ticks` | `24000` | 20 to 24,000,000 | Play time a werewolf has to drink Doppelgänger Blood after dying with Original's Blood, in ticks. The same time a player has in the turning to drink human blood. |
+| `transition_ticks` | `24000` | 20 to 24,000,000 | Play time a werewolf has to drink Doppelgänger Blood after dying with Original-hybrid Vampire Blood in them, in ticks. The same time a player has in the turning to drink human blood. |
 | `bite_vampire_cost` | `1` | 0 to 20 | How much of their own blood a vampire loses when biting a vampire (a bite on a vampire never feeds). |
 | `bottle_blood_cooldown_seconds` | `60` | 1 to 3600 | Seconds before a vampire (not an Original or an Original hybrid) can use the **Bottle my blood** action again. |
 | `bottle_blood_health_cost` | `3.0` | 0 to 19 | Health the **Bottle my blood** action costs. It never kills: at or below the cost it refuses. |
@@ -91,7 +91,7 @@ All under `[species]`.
 | `doppelganger_villager_chance` | `0.005` | 0.0 to 1.0 | Chance that a villager is a **doppelgänger**, rolled **once**, the first time the villager is loaded (new spawns, breeding, village villagers, and old villagers after the update). Unlimited per world. It looks and trades like any villager. |
 | `doppelganger_rite_taglock` | `doppelganger` | `doppelganger` or `human` | Whose taglock the Rite of Doppelgänger Blood accepts. `doppelganger`: a doppelgänger villager or a player with the gene. `human`: any human-like villager or player (the old behaviour). The owner must be nearby or online either way. |
 | `alpha_bite_death_chance` | `0.10` | 0.0 to 1.0 | Chance that an Alpha's bite **kills** the human instead of turning them. |
-| `hybrid_transition_blood` | `original_hybrid` | `original_hybrid` or `original` | Whose **Original's Blood** starts the hybrid transition. `original_hybrid`: only blood taken from an **Original hybrid** (as in the show). `original`: blood from any Original or Original hybrid. The bottle records its source's species when the rite fills it. A bottle made before this setting existed is accepted either way. A refused drink keeps the bottle and tells the player. |
+| `hybrid_transition_blood` | `original_hybrid` | `original_hybrid` or `original` | Whose **Vampire Blood** starts the hybrid transition. `original_hybrid`: only blood taken from an **Original hybrid** (as in the show). `original`: blood from any Original or Original hybrid. The bottle records its source's species when the rite fills it. A bottle made before this setting existed is accepted either way. Any other bottle does nothing to a werewolf and is used up. |
 | `lunar_eclipse_chance` | `0.03` | 0.0 to 1.0 | Chance that a full-moon night is a **lunar eclipse**: werewolves lose their form actions, rank perks and pack bonus until dawn. |
 
 ## artifacts: `supernaturalbloodlines-artifacts.toml`

@@ -72,9 +72,9 @@ Makes an **Original**. See [Vampires and Originals](Vampires-And-Originals#origi
 
 | Rite | Circle, power | Items | Target and conditions | Result |
 |---|---|---|---|---|
-| **Rite of Original's Blood** | small, 1,000 | Glass Bottle | the target is an **Original** (Original hybrid too). Someone else's blood needs their consent: they **sneak on the centre**; otherwise the caster only sees "The rite would change nothing." and the bottle comes back, whoever stands there | **Original's Blood** (drinkable) |
+| **Rite of Original's Blood** | small, 1,000 | Glass Bottle | the target is an **Original** (Original hybrid too). Someone else's blood needs their consent: they **sneak on the centre**; otherwise the caster only sees "The rite would change nothing." and the bottle comes back, whoever stands there | **Vampire Blood** (drinkable, sealed with the Original) |
 | **Rite of Doppelgänger Blood** | small, 6,000 | **filled Taglock** (Enchanted), 2 Diamonds, Amethyst Shard | Werewolves. The taglock must be of a **doppelgänger** villager or a player with the doppelgänger gene (`doppelganger_rite_taglock`, or any human-like villager or player with `human`). The owner must be nearby (a villager) or online (a player). A player owner learns whether they carry the gene. **A refused rite tells the caster that the owner is not a doppelgänger** (or not human-like), so it can be used to test a player's taglock: the owner is not told. | **Doppelgänger Blood** |
-| **Rite of Hybrid's Blood** | small, 1,000 | Glass Bottle | the target is a **hybrid, Original hybrid or tribrid**. Someone else's blood needs their consent: they **sneak on the centre**; otherwise the caster only sees "The rite would change nothing." and the bottle comes back, whoever stands there ("Only a hybrid can do this." is shown only to a caster who is their own target) | **Hybrid's Blood** (cures werewolf venom) |
+| **Rite of Hybrid's Blood** | small, 1,000 | Glass Bottle | the target is a **hybrid, Original hybrid or tribrid**. Someone else's blood needs their consent: they **sneak on the centre**; otherwise the caster only sees "The rite would change nothing." and the bottle comes back, whoever stands there ("Only a hybrid can do this." is shown only to a caster who is their own target) | **Vampire Blood** (sealed with a hybrid kind: cures werewolf venom) |
 | **Rite of Cleansing Blood** | medium, 4,000 | **Garlic** (Vampirism), **Holy Water Bottle** (Vampirism, normal), Golden Apple | the target should be a vampire; works on heretics, hybrids and tribrids too. **Refused on Originals.** | cures vampirism; hybrid becomes a plain werewolf, tribrid a witch, heretic a siphoner |
 | **Rite of the Silver Moon** | medium, 4,000 | 2 **Silver Ingots**, 1 **Wolfsbane** (Werewolves) | **full-moon night**; a werewolf; Werewolves. **Refused on Originals.** | cures lycanthropy; hybrid and tribrid become plain vampires |
 
@@ -89,7 +89,7 @@ Makes an **Original hybrid**, or breaks a hybrid's curse. See [Hybrids](Hybrids-
 | | |
 |---|---|
 | Circle, power | medium, **15,000** |
-| Items | **Moonstone**, **Original's Blood** (the item) |
+| Items | **Moonstone**, **Vampire Blood** (any kind) |
 | Also | a **wolf** and a **villager** in the circle are sacrificed |
 | Condition | **full moon** |
 | Target | a vampire or werewolf |
@@ -216,7 +216,7 @@ Two rites that need a boss's reward as a key. The grimoire is **given back** whe
 |---|---|---|
 | **Rite of the Ward** | a witch, siphoner, heretic or tribrid | Raises a ward on the altar. A vampire who is not invited is pushed out (`ward_radius`, 10). Whoever sneaks on the centre owns it; a vampire cannot own one. |
 | **Rite of the Door Ward** | the same | The small form: one door, trapdoor or gate within four blocks stays shut to an uninvited vampire. |
-| **Rite of the Locator** (taglock, Original's Blood, Hybrid's Blood) | the same | Attunes a **Vampire Compass** to somebody for 30 minutes. See [Items and Blocks](Items-And-Blocks). |
+| **Rite of the Locator** (taglock, or a bottle of Vampire Blood: "Rite of the Locator: Blood") | the same | Attunes a **Vampire Compass** to somebody for 30 minutes. See [Items and Blocks](Items-And-Blocks). |
 | **Curse of Insanity** | anyone, with a taglock, a fermented spider eye and soul sand | Hallucinations every half minute or so. Needs Vampirism and Enchanted. |
 | **Curse of Susceptibility** | anyone, with a taglock, a vampire blood bottle and soul sand | 25% more damage taken per strength level plus one, never more than double. |
 

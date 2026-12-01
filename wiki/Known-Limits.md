@@ -73,7 +73,7 @@ Automated tests cover the rules, but these still need a person with a real clien
 - Every rite at a real chalk circle and altar (item matching, entity sacrifice), the Rite of Severance with its real ingredients, and the Sire's Blood tooltip and models. Poppets at a real spinning wheel.
 - **A real Tensura soul attack against a bound Spirit Poppet** (a release blocker; the tests only use hand-dealt soul damage).
 - **The rings in an Accessories slot** (the OFA pack) are read through Accessories' own API, and the Resurrection Ring's charge is taken from the ring in the slot (a GameTest pins it). Not yet checked in a real client of the pack. On an Accessories build whose API differs, the log warns once at startup, and the warning says when charges may not be kept.
-- The two-client playthrough: Original, Original's Blood, a werewolf friend turned hybrid, Original hybrid, witch, tribrid.
+- The two-client playthrough: Original, Vampire Blood, a werewolf friend turned hybrid, Original hybrid, witch, tribrid.
 - A pack of 1 Alpha and 3 Betas: bonus and Regeneration, the roar (buff, submit, eye glow seen by the other client), the eyes.
 - The eclipse sky: `/supernaturalbloodlines debug eclipse start` with a real werewolf.
 - The forced shift on a real full moon; the downed screen; rite entity consumption.
@@ -150,3 +150,4 @@ If you find something that behaves differently from this wiki, please [open an i
 ## Brotherhood
 
 A member who does not fit can stay but receives no perks. Type-specific joining is not part of 20d. The attack bonus display reflects the most recent hub snapshot, and a Potential is a roster label, not another rank. The map and ring use placeholder art; the Cure road and Mikael's call are not implemented here. After a rollback to a 20c jar (hub protocol 18), timed Hunter's Curses no longer expire by themselves.
+- **Vampire Blood art** (the item and the give_blood icon) is a placeholder until the owner approves new art. A client can tell a sealed bottle from an unsealed one (they do not stack), never the kind. Vampire Blood needs Vampirism and Enchanted (the species part): without them it is not there, and Vampirism's own bottles work as Vampirism made them.

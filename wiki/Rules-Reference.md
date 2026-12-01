@@ -39,7 +39,7 @@ The species rules, with their ids (the "R" numbers used in the code, the changel
 | Id | Rule |
 |---|---|
 | **R30** | Rite of Immortality: human-like, no faction, full moon, 12,000 power, a villager sacrificed, a world cap (unlimited by default). |
-| **R31** | Vampire faction, +20% attack, +4 max health. Can make Original's Blood (someone else's blood needs their consent: they sneak on the centre; without it the caster is told only that the rite would change nothing). |
+| **R31** | Vampire faction, +20% attack, +4 max health. Can make Vampire Blood (someone else's blood needs their consent: they sneak on the centre; without it the caster is told only that the rite would change nothing). |
 | **R32** | Non-white-oak lethal damage puts the Original into **Vampirism's dying state** (or this mod's own downed state for an Original hybrid). A **white oak** hit kills instantly. Void and `/kill` still kill. |
 | **R33** | The White Oak Ash Dagger desiccates an Original, not an Original hybrid (30 minutes, until pulled out). The Cursed White Oak Ash Dagger (the Rite of the Cursed Dagger) desiccates both. Either hurts any non-human who wields it. A miss looks the same for everyone the dagger does not lodge in. NPC Original bosses take either dagger only from a player's hand. |
 | **R34** | Only The Cure works on Originals. |
@@ -50,13 +50,20 @@ The species rules, with their ids (the "R" numbers used in the code, the changel
 
 | Id | Rule |
 |---|---|
-| **R40** | A werewolf who dies with Original's Blood starts a transition (24,000 ticks of play): Doppelgänger Blood makes them a hybrid with that Original as sire; any other blood makes them unstable and then they die; running out of time kills them. |
+| **R40** | A werewolf who dies with Vampire Blood of an Original hybrid (any Original with `hybrid_transition_blood = original`) in them starts a transition (24,000 ticks of play): Doppelgänger Blood makes them a hybrid with that Original as sire; any other blood makes them unstable and then they die; running out of time kills them. |
 | **R41** | R24 also makes a hybrid. |
 | **R42** | Traits: speed and attack grow over 50 in-game days, blood thirst 0 to 20 (Weakness at 0, Strength at 15+), shifting at will once unbound (R96). |
-| **R42v** | **Venom:** werewolf, hybrid, Original hybrid and tribrid hits poison vampires: 1 damage every 40 ticks plus hallucinations, and it kills a non-Original vampire after 12,000 ticks. Originals only get Weakness II. **Only Hybrid's Blood cures it.** |
+| **R42v** | **Venom:** werewolf, hybrid, Original hybrid and tribrid hits poison vampires: 1 damage every 40 ticks plus hallucinations, and it kills a non-Original vampire after 12,000 ticks. Originals only get Weakness II. **Only Vampire Blood of a hybrid kind cures it** (R366). |
 | **R43** | A hybrid can't hurt their sire. The sire can use `/bloodline call`. |
 | **R44** | Cleansing Blood turns them into a plain werewolf. The Cure turns them human. |
 | **R45** | A second dose of Original's Blood does nothing. |
+| **R363** | One bottle of vampire blood, **Vampire Blood**; its tooltip is its name and nothing else; old Original's and Hybrid's Blood turn into it. |
+| **R364** | One table decides every drink (our bottle, Vampirism's two bottles, a force-feed): a human in the turning is refused every vampire blood; a werewolf uses up any bottle that does not start the transition; every refusal says the same thing whatever the kind. |
+| **R365** | Vampirism's vampire blood bottle is common vampire blood; its blood bottle is human blood only when it holds blood. |
+| **R366** | Blood of a hybrid kind cures werewolf venom; the blood of a dead line only cures and says so. |
+| **R367** | Old Original's, Hybrid's and Klaus's Blood in saved worlds become Vampire Blood (aliases and a first-touch conversion). |
+| **R368** | A force-fed target is never told by a refusal what kind the giver is. |
+| **R369** | Rites, Bottle my blood, NPC Original drops and Klaus give Vampire Blood; the Rite of the Moon and the Locator take any Vampire Blood. |
 
 ## Original hybrids
 

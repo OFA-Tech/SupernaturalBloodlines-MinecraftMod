@@ -8,7 +8,7 @@ A short guide to what you can become, what it costs, and how to stop being it. Y
 |---|---|---|
 | **A vampire** | Get infected by a vampire (Vampirism). | Vampirism |
 | **An Original** | The [Rite of Immortality](Rites#rite-of-immortality): full moon, a villager, white oak sapling, golden apple, human heart. | Vampirism, Enchanted |
-| **A hybrid** | A werewolf drinks Original's Blood, dies, then drinks Doppelgänger Blood in time. Or a vampire with the hidden gene kills a villager or a player. | Werewolves |
+| **A hybrid** | A werewolf drinks the Vampire Blood of an Original hybrid, dies, then drinks Doppelgänger Blood in time. Or a vampire with the hidden gene kills a villager or a player. | Werewolves |
 | **An Original hybrid** | An Original with the gene: [Rite of the Moon](Rites#rite-of-the-moon). | Werewolves |
 | **A witch or a siphoner** | [Rite of Ancestral Calling](Rites#rite-of-ancestral-calling) (75% witch, 25% siphoner). | Enchanted |
 | **A heretic** | A siphoner who joins the vampires. | |
@@ -42,7 +42,7 @@ The Cure needs a *desiccated* Original: see [Rites](Rites#rite-of-the-cure).
 | **Vervain** (tea, offhand) | vampires who bite or hit you |
 | **Mountain ash** lines | vampire and werewolf types can't cross |
 | **Wolfsbane**, wolf lichen, silver | werewolf types |
-| **Werewolf venom** | vampires: lethal without Hybrid's Blood |
+| **Werewolf venom** | vampires: lethal without Vampire Blood of a hybrid kind |
 | **Lightning and the Taser** | any supernatural: Shocked |
 | **A lunar eclipse** (3% of full moons) | werewolves lose their forms until dawn |
 | **Holy damage** (Tensura) | vampire types take x3 |
