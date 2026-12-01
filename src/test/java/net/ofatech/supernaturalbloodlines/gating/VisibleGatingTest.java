@@ -711,6 +711,9 @@ class VisibleGatingTest {
         assertTrue(GatingScan.methodBodies(links, "hasBook").stream().allMatch(b -> b.contains("available()")), "RiteLinks.hasBook no longer starts at available()");
         assertTrue(GatingScan.methodBodies(links, "available").stream().allMatch(b -> GatingScan.guards(b, "modopedia") && GatingScan.guards(b, "enchanted")),
                 "RiteLinks.available must check Enchanted and Modopedia");
+        // TheCureItem.usable() is an Enchanted gate of the table: it must stay one
+        List<String> usable = GatingScan.methodBodies("parts/artifacts/item/TheCureItem.java", "usable");
+        assertTrue(!usable.isEmpty() && usable.stream().allMatch(b -> GatingScan.guards(b, "enchanted")), "TheCureItem.usable must check Enchanted");
     }
 
     @Test

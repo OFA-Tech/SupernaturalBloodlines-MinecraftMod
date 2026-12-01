@@ -283,7 +283,8 @@ public final class GatingScan {
             "vampirism", List.of("isLoaded\\(\"vampirism\"\\)", "isLoaded\\(\"werewolves\"\\)", "\\bVampirismGate\\.loaded\\(\\)"),
             "tensura", List.of("isLoaded\\(\"tensura\"\\)", "\\bTensuraGate\\.loaded\\(\\)"),
             "werewolves", List.of("isLoaded\\(\"werewolves\"\\)", "(?<=[\\w)])\\.werewolves\\(\\)"),
-            "enchanted", List.of("isLoaded\\(\"enchanted\"\\)", "(?<=[\\w)])\\.enchanted\\(\\)", "\\bRiteLinks\\.hasBook\\(\\)", "\\bRiteLinks\\.available\\(\\)"),
+            "enchanted", List.of("isLoaded\\(\"enchanted\"\\)", "(?<=[\\w)])\\.enchanted\\(\\)", "\\bRiteLinks\\.hasBook\\(\\)", "\\bRiteLinks\\.available\\(\\)",
+                    "\\bTheCureItem\\.usable\\(\\)"),
             "modopedia", List.of("isLoaded\\(\"modopedia\"\\)", "\\bRiteLinks\\.hasBook\\(\\)", "\\bRiteLinks\\.available\\(\\)"));
 
     /** The gates of a mod (the table above is the only place that says what a gate is). */

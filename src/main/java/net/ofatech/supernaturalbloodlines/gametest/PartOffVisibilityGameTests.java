@@ -30,11 +30,6 @@ import net.ofatech.supernaturalbloodlines.shared.admin.SettingEntry;
 @GameTestHolder(SupernaturalBloodlines.MODID)
 @PrefixGameTestTemplate(false)
 public final class PartOffVisibilityGameTests {
-    /** Items that exist for Werewolves only ({@code ItemMods}): the two registered behind {@code isLoaded("werewolves")}, the Wolfsbane family and the bosses' two. */
-    private static boolean werewolfOnly(String path) {
-        return ItemMods.modOf(path).filter("werewolves"::equals).isPresent();
-    }
-
     private PartOffVisibilityGameTests() {
     }
 
@@ -55,7 +50,10 @@ public final class PartOffVisibilityGameTests {
         helper.succeed();
     }
 
-    /** No creative tab lists a Werewolves-only item of ours without Werewolves, and with it every named one ({@code ItemMods.BY_PATH}) that is registered is listed. */
+    /**
+     * For every mod of {@code ItemMods}: no creative tab lists an item of ours that exists for it without it, and with it every named one
+     * ({@code ItemMods.BY_PATH}) that is registered is listed.
+     */
     @GameTest(template = "empty")
     public static void creativeTabsListOnlyLoadedItems(GameTestHelper helper) {
         CreativeModeTabs.tryRebuildTabContents(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess());
@@ -63,18 +61,16 @@ public final class PartOffVisibilityGameTests {
         for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
             for (ItemStack stack : tab.getDisplayItems()) {
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                if (id.getNamespace().equals(SupernaturalBloodlines.MODID) && werewolfOnly(id.getPath())) {
+                if (id.getNamespace().equals(SupernaturalBloodlines.MODID)) {
+                    ItemMods.modOf(id.getPath()).filter(m -> !ModList.get().isLoaded(m))
+                            .ifPresent(m -> helper.assertTrue(false, id.getPath() + " is listed in a creative tab without " + m));
                     listed.add(id.getPath());
                 }
             }
         }
-        if (!ModList.get().isLoaded("werewolves")) {
-            helper.assertTrue(listed.isEmpty(), listed + " is listed in a creative tab without Werewolves");
-        } else {
-            for (var e : ItemMods.BY_PATH.entrySet()) {
-                boolean registered = BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, e.getKey()));
-                helper.assertTrue(!registered || !e.getValue().equals("werewolves") || listed.contains(e.getKey()), e.getKey() + " is registered but not listed with Werewolves");
-            }
+        for (var e : ItemMods.BY_PATH.entrySet()) {
+            boolean registered = BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, e.getKey()));
+            helper.assertTrue(!registered || !ModList.get().isLoaded(e.getValue()) || listed.contains(e.getKey()), e.getKey() + " is registered but not listed with " + e.getValue());
         }
         helper.succeed();
     }
