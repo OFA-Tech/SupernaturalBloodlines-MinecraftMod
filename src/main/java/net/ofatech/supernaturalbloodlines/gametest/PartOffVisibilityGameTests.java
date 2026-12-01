@@ -15,6 +15,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
+import net.ofatech.supernaturalbloodlines.core.ItemMods;
 import net.ofatech.supernaturalbloodlines.core.Part;
 import net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelCatalogue;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminNet;
@@ -29,12 +30,9 @@ import net.ofatech.supernaturalbloodlines.shared.admin.SettingEntry;
 @GameTestHolder(SupernaturalBloodlines.MODID)
 @PrefixGameTestTemplate(false)
 public final class PartOffVisibilityGameTests {
-    /** The bosses part's Werewolves items: registered whenever the part is on, listed in a tab only with Werewolves. */
-    private static final Set<String> BOSS_WEREWOLF_ITEMS = Set.of("mantle_of_the_beast", "valet_pike");
-
-    /** Items that exist for Werewolves only: the two registered behind {@code isLoaded("werewolves")}, the Wolfsbane family and the bosses' two. */
+    /** Items that exist for Werewolves only ({@code ItemMods}): the two registered behind {@code isLoaded("werewolves")}, the Wolfsbane family and the bosses' two. */
     private static boolean werewolfOnly(String path) {
-        return path.equals("moon_ring") || path.equals("silver_poppet") || path.contains("wolfsbane") || path.contains("wolf_lichen") || BOSS_WEREWOLF_ITEMS.contains(path);
+        return ItemMods.modOf(path).filter("werewolves"::equals).isPresent();
     }
 
     private PartOffVisibilityGameTests() {
@@ -57,7 +55,7 @@ public final class PartOffVisibilityGameTests {
         helper.succeed();
     }
 
-    /** No creative tab lists a Werewolves-only item of ours without Werewolves, and the bosses part's lists them with Werewolves. */
+    /** No creative tab lists a Werewolves-only item of ours without Werewolves, and with it every named one ({@code ItemMods.BY_PATH}) that is registered is listed. */
     @GameTest(template = "empty")
     public static void creativeTabsListOnlyLoadedItems(GameTestHelper helper) {
         CreativeModeTabs.tryRebuildTabContents(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess());
@@ -72,9 +70,10 @@ public final class PartOffVisibilityGameTests {
         }
         if (!ModList.get().isLoaded("werewolves")) {
             helper.assertTrue(listed.isEmpty(), listed + " is listed in a creative tab without Werewolves");
-        } else if (EnabledParts.isEnabled("bosses")) {
-            for (String path : BOSS_WEREWOLF_ITEMS) {
-                helper.assertTrue(listed.contains(path), path + " is not listed with Werewolves and the bosses part on");
+        } else {
+            for (var e : ItemMods.BY_PATH.entrySet()) {
+                boolean registered = BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, e.getKey()));
+                helper.assertTrue(!registered || !e.getValue().equals("werewolves") || listed.contains(e.getKey()), e.getKey() + " is registered but not listed with Werewolves");
             }
         }
         helper.succeed();

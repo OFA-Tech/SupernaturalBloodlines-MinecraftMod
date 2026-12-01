@@ -269,11 +269,12 @@ class VisibleGatingTest {
 
     // ---- creative tabs -----------------------------------------------------------------------------------------------------------------------------------
 
-    /** Items that exist for a mod their part does not require, though they are registered unconditionally. Frozen with the GameTest: see PartOffVisibilityGameTests. */
-    private static final Map<String, String> ITEM_MODS = Map.of("VALET_PIKE", "werewolves", "MANTLE_OF_THE_BEAST", "werewolves");
+    private static final Pattern CONDITIONAL_FIELD = Pattern.compile("(\\w+)\\s*=\\s*(?:[\\w.]+\\.)?ModList\\.get\\(\\)\\.isLoaded\\(\"(\\w+)\"\\)([^;]*);");
 
-    private static final Pattern CONDITIONAL_FIELD = Pattern.compile("(\\w+)\\s*=\\s*(?:[\\w.]+\\.)?ModList\\.get\\(\\)\\.isLoaded\\(\"(\\w+)\"\\)");
-
+    /**
+     * A tab entry that needs a mod must be guarded by it: the items of {@code ItemMods} (by field name, the item path in capitals) and fields registered
+     * behind {@code isLoaded}. And the table is complete: an item registered behind {@code isLoaded}, or listed in a tab behind one, must be in it.
+     */
     static Set<String> tabOffenders() {
         Set<String> out = new TreeSet<>();
         for (String file : files()) {
@@ -281,10 +282,15 @@ class VisibleGatingTest {
             if (!src.code().contains("BuildCreativeModeTabContentsEvent e")) {
                 continue;
             }
-            Map<String, String> needs = new HashMap<>(ITEM_MODS);
+            Map<String, String> needs = new HashMap<>();
+            net.ofatech.supernaturalbloodlines.core.ItemMods.BY_PATH.forEach((path, mod) -> needs.put(path.toUpperCase(java.util.Locale.ROOT), mod));
             Matcher f = CONDITIONAL_FIELD.matcher(src.text());
             while (f.find()) {
                 needs.put(f.group(1), f.group(2));
+                Matcher path = Pattern.compile("register\\(\\s*\"(\\w+)\"").matcher(f.group(3));
+                if (path.find() && !inItemMods(path.group(1), f.group(2))) {
+                    out.add("item-table | " + file + "#" + path.group(1) + " | " + f.group(2));
+                }
             }
             Matcher a = Pattern.compile("\\.accept\\(\\s*([\\w.]+)\\s*\\)").matcher(src.code());
             while (a.find()) {
@@ -293,15 +299,46 @@ class VisibleGatingTest {
                 if (mod != null && !guarded(src, a.start(), mod, name + "!=null")) {
                     out.add("creative-tab | " + file + "#" + name + " | " + mod);
                 }
+                for (String gate : GatingScan.modIds()) {
+                    // an entry listed only with a mod (its own isLoaded, not one its part already needs) is an item that exists for that mod
+                    if (mod == null && !partNeeds(file, gate) && ownGate(src, a.start(), gate)) {
+                        out.add("item-table | " + file + "#" + name.toLowerCase(java.util.Locale.ROOT) + " | " + gate);
+                    }
+                }
             }
         }
         return out;
     }
 
+    private static boolean inItemMods(String path, String mod) {
+        return net.ofatech.supernaturalbloodlines.core.ItemMods.modOf(path).filter(mod::equals).isPresent();
+    }
+
+    /** Whether {@code mod}'s own isLoaded literal (not one that only covers it, as Werewolves covers Vampirism) guards the code at {@code index}. */
+    private static boolean ownGate(Src src, int index, String mod) {
+        List<String> blocks = new ArrayList<>();
+        blocks.add(src.text().substring(src.statementStart(index), index));
+        for (int open : src.blocks(index)) {
+            blocks.add(src.text().substring(src.statementStart(open), open));
+        }
+        return blocks.stream().anyMatch(s -> GatingScan.gateBefore(s, List.of("isLoaded\\(\"" + mod + "\"\\)"), s.length()));
+    }
+
     @Test
     void creativeTabEntriesNeedTheirMod() {
         Set<String> found = tabOffenders();
-        matchesKnown(found, "creative-tab");
+        matchesKnown(found, "creative-tab", "item-table");
+    }
+
+    @Test
+    void theTabScanSeesAnUnlistedGuardedItem() {
+        // the bosses' two are found through the table, guarded; dropping one from the table would make its guarded tab entry an item-table offender
+        assertTrue(tabOffenders().isEmpty(), "control: today's tabs are clean");
+        String source = "class T { static final Object X = ModList.get().isLoaded(\"werewolves\") ? ITEMS.register(\"new_wolf_thing\", null) : null;\n"
+                + " void tabs(BuildCreativeModeTabContentsEvent e) { if (ModList.get().isLoaded(\"tensura\")) { e.accept(SLIME_THING); } } }";
+        Src src = new Src("parts/hud/T.java", GatingScan.mask(source, false), GatingScan.mask(source, true));
+        assertTrue(ownGate(src, source.indexOf("e.accept"), "tensura") && !ownGate(src, source.indexOf("e.accept"), "vampirism"));
+        assertTrue(!inItemMods("new_wolf_thing", "werewolves") && inItemMods("valet_pike", "werewolves") && inItemMods("yellow_wolfsbane_seeds", "werewolves"));
     }
 
     // ---- Admin rows and Settings keys --------------------------------------------------------------------------------------------------------------------
