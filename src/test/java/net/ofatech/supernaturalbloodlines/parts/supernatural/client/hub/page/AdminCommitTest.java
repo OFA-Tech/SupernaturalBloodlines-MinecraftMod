@@ -39,6 +39,28 @@ class AdminCommitTest {
     }
 
     @Test
+    void aStepAfterATypeRefusalClearsTheRefusalMark() {
+        AdminPage page = new AdminPage();
+        AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 100, List.of(), false, false);
+        page.accept(row.id(), row.kind(), "abc");
+        assertTrue(page.refused(row.id()));
+        page.step(row, 1);
+        assertFalse(page.refused(row.id()), "the step put a parseable value in the box, so it is no longer refused");
+    }
+
+    @Test
+    void aStepFromANonFiniteDoubleStartsFromTheSavedValue() {
+        AdminPage page = new AdminPage();
+        AdminRows.Row row = new AdminRows.Row("core:d", SettingKind.DOUBLE, new SettingValue.Dbl(0.5), new SettingValue.Dbl(0), true, 0, 1, List.of(), false, false);
+        page.accept(row.id(), row.kind(), "NaN");
+        page.step(row, 1);
+        assertEquals("0.55", page.draft(row.id()), "+ on a saved 0.5 gives 0.55, not NaN");
+        page.accept(row.id(), row.kind(), "Infinity");
+        page.step(row, -1);
+        assertEquals("0.45", page.draft(row.id()));
+    }
+
+    @Test
     void anAcceptedValueClearsAnEarlierTypeRefusal() {
         AdminPage page = new AdminPage();
         page.accept("core:x", SettingKind.INT, "twelve");

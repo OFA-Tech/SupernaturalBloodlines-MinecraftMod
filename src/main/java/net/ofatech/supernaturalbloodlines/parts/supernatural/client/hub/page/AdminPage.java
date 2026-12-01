@@ -371,9 +371,9 @@ public final class AdminPage implements HubPageView {
     }
 
     void step(AdminRows.Row row, int dir) {
-        // a draft that does not parse (a type refusal keeps the typed text) steps from the saved value
-        Optional<SettingValue> v = AdminEdit.parse(row.kind(), draftOf(row)).or(() -> Optional.of(row.current()));
-        double now = v.map(x -> x instanceof SettingValue.Int i ? (double) i.value() : x instanceof SettingValue.Dbl d ? d.value() : 0.0).orElse(0.0);
+        // a draft that does not parse (a type refusal keeps the typed text) or is NaN/Infinity steps from the saved value
+        SettingValue v = AdminEdit.parse(row.kind(), draftOf(row)).filter(x -> !(x instanceof SettingValue.Dbl d) || Double.isFinite(d.value())).orElse(row.current());
+        double now = v instanceof SettingValue.Int i ? i.value() : v instanceof SettingValue.Dbl d ? d.value() : 0.0;
         double delta = row.kind() == SettingKind.INT ? dir : dir * Math.max(0.01, (row.max() - row.min()) / 20.0);
         double next = AdminEdit.step(now, delta, row.min(), row.max());
         drafts.put(row.id(), row.kind() == SettingKind.INT ? String.valueOf((long) next) : AdminEdit.format(new SettingValue.Dbl(next)));
