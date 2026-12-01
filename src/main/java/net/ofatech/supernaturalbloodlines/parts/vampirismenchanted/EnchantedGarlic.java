@@ -1,6 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.vampirismenchanted;
 
-import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismAPI;
 import de.teamlapen.vampirism.api.VampirismRegistries;
 import de.teamlapen.vampirism.api.entity.player.actions.IActionHandler;
@@ -45,7 +44,7 @@ public final class EnchantedGarlic {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean touch(LivingEntity entity) {
-        if (!grown(entity.level().getBlockState(entity.blockPosition())) || !VReference.VAMPIRE_FACTION.equals(VampirismAPI.factionRegistry().getFaction(entity))) {
+        if (!grown(entity.level().getBlockState(entity.blockPosition())) || !VampirismSupernatural.isVampire(entity)) {
             return false;
         }
         BuiltInRegistries.MOB_EFFECT.getHolder(GARLIC_EFFECT).ifPresent(garlic -> entity.addEffect(new MobEffectInstance(garlic, HIT_TICKS, 0, false, true)));
