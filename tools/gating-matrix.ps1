@@ -5,7 +5,7 @@
 #   A set may carry extra Gradle flags after a bar, e.g. 'all|-PnoAccessories'.
 # Per set, under build/gating/<set>/: latest.log, gradle.log, crash-reports (if any), result.txt.
 # result.txt: state=<ran|tests-failed|boot-failed|build-failed|timeout>, exit, seconds, the GameTest summary lines, the failed tests, and notes.
-#   ran           a "GAME TESTS COMPLETE" line was printed, and every failed required test is in tools/gametest-known-failures.txt
+#   ran           a "GAME TESTS COMPLETE" line was printed, and every failed required test is listed for this set in tools/gametest-known-failures.txt
 #   tests-failed  a "GAME TESTS COMPLETE" line was printed, and a required test failed that is not in that list
 #   build-failed  Gradle never started the server task (compile or configuration error)
 #   boot-failed   the server task started and printed no completion line (mod loading or world load failed)
@@ -33,7 +33,9 @@ function Remove-WithRetry([string]$path) {
     return "could not delete $path (still in use): this run may have started from an old world or log"
 }
 
-$knownFailures = @(Get-Content (Join-Path $root 'tools/gametest-known-failures.txt') | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') })
+# "<set> | <test>" lines: a test is known to fail only in the sets it is listed for
+$knownRows = @(Get-Content (Join-Path $root 'tools/gametest-known-failures.txt') | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') } |
+    ForEach-Object { $s, $t = $_ -split '\|', 2; [pscustomobject]@{ Set = $s.Trim(); Test = $t.Trim() } })
 $runDir = 'build/gating-run'
 $allRan = $true
 Remove-Item (Join-Path $root 'build/gating/summary.csv') -ErrorAction SilentlyContinue
@@ -41,6 +43,7 @@ foreach ($entry in $Sets) {
     $set, $extra = $entry -split '\|', 2
     $name = ($entry -replace ',', '+') -replace '\|-P', '-' -replace '\|', '-'
     $out = Join-Path $root "build/gating/$name"
+    $knownFailures = @($knownRows | Where-Object { $_.Set -eq $name } | ForEach-Object { $_.Test })
     [void](Remove-WithRetry $out)
     New-Item -ItemType Directory -Path $out -Force | Out-Null
     $notes = @()
