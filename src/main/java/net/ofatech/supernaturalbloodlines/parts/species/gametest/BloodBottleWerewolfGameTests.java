@@ -136,8 +136,8 @@ public final class BloodBottleWerewolfGameTests {
             inTransition(ruined);
             ItemStack saving = bottle(BloodKind.ORIGINAL_HYBRID, KLAUS);
             ItemStack deadly = bottle(BloodKind.HYBRID, UUID.randomUUID());
-            helper.assertTrue(BloodBottles.decide(saved, BloodBottles.sourceOf(helper.getLevel().getServer(), saving)) == Effect.TRANSITION_BLOOD, "an accepted Original's bottle does not hold the transition");
-            helper.assertTrue(BloodBottles.decide(ruined, BloodBottles.sourceOf(helper.getLevel().getServer(), deadly)) == Effect.UNSTABLE, "a hybrid's bottle does not ruin the transition");
+            helper.assertTrue(BloodTestSupport.decide(saved, BloodBottles.sourceOf(helper.getLevel().getServer(), saving)) == Effect.TRANSITION_BLOOD, "an accepted Original's bottle does not hold the transition");
+            helper.assertTrue(BloodTestSupport.decide(ruined, BloodBottles.sourceOf(helper.getLevel().getServer(), deadly)) == Effect.UNSTABLE, "a hybrid's bottle does not ruin the transition");
             saved.setItemInHand(InteractionHand.MAIN_HAND, saving);
             helper.assertTrue(click(saved) && !BloodlineAccess.get(saved).unstable() && KLAUS.equals(saved.getData(SpeciesRegistries.BLOOD_SOURCE)), "the saving bottle was not drunk as transition blood");
             ruined.setItemInHand(InteractionHand.MAIN_HAND, deadly);
@@ -175,8 +175,8 @@ public final class BloodBottleWerewolfGameTests {
             helper.assertTrue(BloodBottles.drinkerOf(inTransition) == net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Drinker.WEREWOLF_IN_TRANSITION, "a werewolf in transition is not one");
             for (BloodKind k : new BloodKind[] {BloodKind.HYBRID, BloodKind.TRIBRID, BloodKind.HERETIC, BloodKind.COMMON_VAMPIRE}) {
                 BloodSource s = new BloodSource(UUID.randomUUID(), "x", false, k);
-                helper.assertTrue(BloodBottles.decide(p, s) == Effect.NO_EFFECT, k + ": a werewolf's drink is " + BloodBottles.decide(p, s));
-                helper.assertTrue(BloodBottles.decide(inTransition, s) == Effect.UNSTABLE, k + ": a werewolf in transition's drink is " + BloodBottles.decide(inTransition, s));
+                helper.assertTrue(BloodTestSupport.decide(p, s) == Effect.NO_EFFECT, k + ": a werewolf's drink is " + BloodTestSupport.decide(p, s));
+                helper.assertTrue(BloodTestSupport.decide(inTransition, s) == Effect.UNSTABLE, k + ": a werewolf in transition's drink is " + BloodTestSupport.decide(inTransition, s));
             }
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);

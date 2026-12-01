@@ -42,6 +42,7 @@ import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
+import net.ofatech.supernaturalbloodlines.parts.species.item.BloodMigration;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp;
 
 /** The one Vampire Blood item (R363): its old ids are aliases (R367), it shows only its name. Needs no Werewolves. */
@@ -101,11 +102,37 @@ public final class VampireBloodGameTests {
         helper.succeed();
     }
 
+    /** D3: hybrid_blood is not an alias (a bare one from the first release has no seal): it loads as the hidden legacy item, which converts on its first touch. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void oldHybridBloodLoadsAsVampireBlood(GameTestHelper helper) {
+    public static void oldSealedHybridBloodLoadsAsTheLegacyItemAndKeepsItsSealWhenConverted(GameTestHelper helper) {
         UUID id = UUID.randomUUID();
-        ItemStack back = decoded(helper, sealed(BloodKind.HYBRID, id, "Elena"), OLD_HYBRID);
-        helper.assertTrue(sameSeal(back, id, BloodKind.HYBRID), "an old Hybrid's Blood did not load as a sealed Vampire Blood: " + back);
+        ItemStack back = decoded(helper, sealed(BloodKind.ORIGINAL_HYBRID, id, "Klaus"), OLD_HYBRID);
+        helper.assertTrue(back.is(SpeciesRegistries.HYBRID_BLOOD.get()), "an old Hybrid's Blood did not load as the legacy item: " + back);
+        ItemStack now = BloodMigration.convert(back);
+        helper.assertTrue(sameSeal(now, id, BloodKind.ORIGINAL_HYBRID) && now.getCount() == back.getCount(), "the seal was not kept: " + now);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void bareOldHybridBloodConvertsToAHybridBottle(GameTestHelper helper) {
+        ItemStack bare = new ItemStack(SpeciesRegistries.HYBRID_BLOOD.get(), 3);
+        ItemStack now = BloodMigration.convert(bare);
+        helper.assertTrue(now.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) && now.getCount() == 3 && BloodStamp.kindOf(now) == BloodKind.HYBRID && BloodStamp.sealed(now),
+                "a bare Hybrid's Blood did not become a sealed hybrid bottle: " + now + " " + BloodStamp.kindOf(now));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void untouchedBareHybridBloodStillCures(GameTestHelper helper) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        try {
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+            venom(p);
+            helper.assertTrue(drink(helper, p, new ItemStack(SpeciesRegistries.HYBRID_BLOOD.get())), "a venomed vampire could not drink an old Hybrid's Blood");
+            helper.assertTrue(!p.hasEffect(SpeciesRegistries.HYBRID_VENOM) && p.getMainHandItem().is(Items.GLASS_BOTTLE), "venom stays or no bottle back");
+        } finally {
+            VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
+        }
         helper.succeed();
     }
 
@@ -370,17 +397,32 @@ public final class VampireBloodGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void venomedVampireKeepsANonCuringBottle(GameTestHelper helper) {
-        RecordingPlayer p = RecordingPlayer.create(helper);
+    public static void venomedVampireDrinksEveryKindTheSameWayAndOnlyAHybridKindCures(GameTestHelper helper) {
+        RecordingPlayer common = RecordingPlayer.create(helper);
+        RecordingPlayer hybrid = RecordingPlayer.create(helper);
         try {
-            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
-            venom(p);
-            ItemStack bottle = sealed(BloodKind.COMMON_VAMPIRE, UUID.randomUUID(), "x");
-            helper.assertTrue(!drink(helper, p, bottle) && p.getMainHandItem() == bottle, "a venomed vampire drank a common bottle");
-            helper.assertTrue(p.hasEffect(SpeciesRegistries.HYBRID_VENOM) && p.receivedOnActionBar(BloodBottles.REFUSED), "venom gone, or not told with the usual line: " + p.heard());
+            for (RecordingPlayer p : List.of(common, hybrid)) {
+                helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+                venom(p);
+            }
+            ItemStack commonBottle = sealed(BloodKind.COMMON_VAMPIRE, UUID.randomUUID(), "x");
+            ItemStack hybridBottle = sealed(BloodKind.HYBRID, UUID.randomUUID(), "x");
+            common.setItemInHand(InteractionHand.MAIN_HAND, commonBottle);
+            hybrid.setItemInHand(InteractionHand.MAIN_HAND, hybridBottle);
+            var a = commonBottle.use(helper.getLevel(), common, InteractionHand.MAIN_HAND).getResult();
+            var b = hybridBottle.use(helper.getLevel(), hybrid, InteractionHand.MAIN_HAND).getResult();
+            helper.assertTrue(a == b && a.consumesAction(), "the two bottles did not start the same drink (an early release would tell the kind): " + a + " / " + b);
+            common.setItemInHand(InteractionHand.MAIN_HAND, commonBottle.finishUsingItem(helper.getLevel(), common));
+            hybrid.setItemInHand(InteractionHand.MAIN_HAND, hybridBottle.finishUsingItem(helper.getLevel(), hybrid));
+            helper.assertTrue(common.getMainHandItem().is(Items.GLASS_BOTTLE) && hybrid.getMainHandItem().is(Items.GLASS_BOTTLE), "a bottle was kept");
+            helper.assertTrue(common.hasEffect(SpeciesRegistries.HYBRID_VENOM) && common.receivedOnActionBar(BloodBottles.NO_EFFECT) && !common.receivedOnActionBar(BloodBottles.REFUSED),
+                    "the common bottle cured, or was refused: " + common.heard());
+            helper.assertTrue(!hybrid.hasEffect(SpeciesRegistries.HYBRID_VENOM) && hybrid.receivedOnActionBar(BloodBottles.CURED), "the hybrid bottle did not cure and say so: " + hybrid.heard());
         } finally {
-            VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
-            p.removeAllEffects();
+            VampirismAPI.factionPlayerHandler(common).leaveFaction(false);
+            VampirismAPI.factionPlayerHandler(hybrid).leaveFaction(false);
+            common.removeAllEffects();
+            hybrid.removeAllEffects();
         }
         helper.succeed();
     }
@@ -405,6 +447,48 @@ public final class VampireBloodGameTests {
             index.unmarkDead(klaus);
             VampirismAPI.factionPlayerHandler(vampire).leaveFaction(false);
         }
+        helper.succeed();
+    }
+
+    // ---- an old tooltip label is stripped wherever the bottle is found (it is network-synced, R363) ----
+
+    private static ItemStack labelled() {
+        ItemStack s = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:vampire_blood_bottle")));
+        s.set(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get(), "?");
+        return s;
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anOldLabelIsStrippedWhenAChestOpens(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, Blocks.CHEST);
+        ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(pos);
+        chest.setItem(0, labelled());
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Open(p, net.minecraft.world.inventory.ChestMenu.threeRows(0, p.getInventory(), chest)));
+        helper.assertTrue(chest.getItem(0).get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()) == null, "the old label is still on the bottle in the chest");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anOldLabelIsStrippedWhenADropJoinsTheLevel(GameTestHelper helper) {
+        ItemEntity drop = new ItemEntity(helper.getLevel(), 1.5, 2, 1.5, labelled());
+        helper.getLevel().addFreshEntity(drop);
+        try {
+            helper.assertTrue(drop.getItem().get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()) == null, "the old label is still on the dropped bottle");
+        } finally {
+            drop.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aMenuWithOnlyVirtualSlotsIsLeftAlone(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        var fake = new net.minecraft.world.SimpleContainer(27);
+        fake.setItem(0, labelled());
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Open(p, net.minecraft.world.inventory.ChestMenu.threeRows(0, p.getInventory(), fake)));
+        helper.assertTrue(fake.getItem(0).get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()) != null, "a menu we do not own was changed");
         helper.succeed();
     }
 }

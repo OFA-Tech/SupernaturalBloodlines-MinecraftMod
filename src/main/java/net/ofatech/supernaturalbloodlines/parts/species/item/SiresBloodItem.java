@@ -24,7 +24,7 @@ public final class SiresBloodItem extends Item {
     public static ItemStack of(UUID source, String name) {
         ItemStack stack = new ItemStack(SpeciesRegistries.SIRES_BLOOD.get());
         // sealed like every bottle (R210); its own public name stays: the taker took it from their own sire
-        BloodStamp.writeSeal(stack, new BloodSource(source, name, false, BloodKind.COMMON_VAMPIRE));
+        BloodStamp.write(stack, new BloodSource(source, name, false, BloodKind.COMMON_VAMPIRE));
         stack.set(SpeciesRegistries.BLOOD_SOURCE_NAME_COMPONENT, name);
         return stack;
     }

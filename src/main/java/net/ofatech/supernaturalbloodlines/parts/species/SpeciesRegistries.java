@@ -22,6 +22,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.species.item.DoppelgangerBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.HybridVenomEffect;
+import net.ofatech.supernaturalbloodlines.parts.species.item.LegacyHybridBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodEffect;
 import net.ofatech.supernaturalbloodlines.parts.species.item.ShockedEffect;
 import net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem;
@@ -44,10 +45,12 @@ public final class SpeciesRegistries {
     /** The one bottle of vampire blood (R363); the old Original's and Hybrid's Blood ids are aliases of it (R367). */
     public static final DeferredItem<VampireBloodItem> VAMPIRE_BLOOD =
             ITEMS.register("vampire_blood", () -> new VampireBloodItem(new Item.Properties().stacksTo(16)));
+    /** The first release's Hybrid's Blood (D3): not an alias, because a bare one has no seal to say it is a hybrid's; it converts on its first touch. */
+    public static final DeferredItem<LegacyHybridBloodItem> HYBRID_BLOOD =
+            ITEMS.register("hybrid_blood", () -> new LegacyHybridBloodItem(new Item.Properties().stacksTo(16)));
 
     static {
         ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "original_blood"), ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "vampire_blood"));
-        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "hybrid_blood"), ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "vampire_blood"));
     }
 
     public static final DeferredItem<DoppelgangerBloodItem> DOPPELGANGER_BLOOD =

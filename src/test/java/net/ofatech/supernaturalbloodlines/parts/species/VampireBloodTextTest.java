@@ -33,8 +33,10 @@ class VampireBloodTextTest {
         JsonObject lang = lang();
         assertEquals("Vampire Blood", lang.get("item.supernaturalbloodlines.vampire_blood").getAsString());
         assertFalse(lang.has("item.supernaturalbloodlines.original_blood"));
-        assertFalse(lang.has("item.supernaturalbloodlines.hybrid_blood"));
-        assertTrue(lang.has("item.supernaturalbloodlines.klaus_blood"), "the legacy item keeps its name until it is touched");
+        assertFalse(lang.has("item.supernaturalbloodlines.original_blood.tooltip"));
+        // the two legacy items (Klaus's Blood, the first release's Hybrid's Blood) do not tell what they are before they are touched
+        assertEquals("Vampire Blood", lang.get("item.supernaturalbloodlines.klaus_blood").getAsString());
+        assertEquals("Vampire Blood", lang.get("item.supernaturalbloodlines.hybrid_blood").getAsString());
     }
 
     @Test
@@ -58,11 +60,11 @@ class VampireBloodTextTest {
         try (var files = Files.list(rites)) {
             for (Path f : files.toList()) {
                 JsonObject rite = JsonParser.parseString(Files.readString(f)).getAsJsonObject();
-                if (rite.has("items")) { // the factory type of the two blood rites is named the same, and is not an item
-                    for (var item : rite.getAsJsonArray("items")) {
-                        String id = item.getAsJsonObject().get("id").getAsString();
-                        assertFalse(id.equals("supernaturalbloodlines:original_blood") || id.equals("supernaturalbloodlines:hybrid_blood"), f.getFileName() + " still names an old blood item");
-                    }
+                // every rite file has items: an unguarded read cannot silently skip one (the factory type of the two blood rites is named the same, and is not an item)
+                assertTrue(rite.has("items"), f.getFileName() + " has no items");
+                for (var item : rite.getAsJsonArray("items")) {
+                    String id = item.getAsJsonObject().get("id").getAsString();
+                    assertFalse(id.equals("supernaturalbloodlines:original_blood") || id.equals("supernaturalbloodlines:hybrid_blood"), f.getFileName() + " still names an old blood item");
                 }
             }
         }
@@ -85,12 +87,14 @@ class VampireBloodTextTest {
     }
 
     @Test
-    void theModelsAndTexturesAreTheOnesOfTheNewItem() {
+    void theModelsAndTexturesAreTheOnesOfTheNewItem() throws IOException {
         Path assets = ROOT.resolve("src/main/resources/assets/supernaturalbloodlines");
         for (String f : new String[] {"models/item/vampire_blood.json", "models/item/vampire_blood_3d.json", "textures/item/vampire_blood.png", "textures/item/3d/vampire_blood.png"}) {
             assertTrue(Files.exists(assets.resolve(f)), f);
         }
-        for (String f : new String[] {"models/item/original_blood.json", "models/item/hybrid_blood.json", "textures/item/original_blood.png", "textures/item/hybrid_blood.png"}) {
+        // hybrid_blood is a hidden legacy item (D3) with a model that reuses the new item's art
+        assertTrue(Files.readString(assets.resolve("models/item/hybrid_blood.json")).contains("supernaturalbloodlines:item/vampire_blood"));
+        for (String f : new String[] {"models/item/original_blood.json", "textures/item/original_blood.png", "textures/item/hybrid_blood.png"}) {
             assertFalse(Files.exists(assets.resolve(f)), f);
         }
     }

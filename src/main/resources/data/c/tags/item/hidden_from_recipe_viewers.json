@@ -1,5 +1,6 @@
 {
   "values": [
-    { "id": "supernaturalbloodlines:klaus_blood", "required": false }
+    { "id": "supernaturalbloodlines:klaus_blood", "required": false },
+    { "id": "supernaturalbloodlines:hybrid_blood", "required": false }
   ]
 }

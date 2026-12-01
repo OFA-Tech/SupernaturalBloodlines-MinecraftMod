@@ -24,15 +24,15 @@ public final class BloodDrink {
     }
 
     /**
-     * @param species     the source's species name when the blood records it (a bottle), for the hybrid transition's source check at death; null when it names none
-     * @param literalName Klaus's Blood is named after him, so his name is printed as it is; any other blood names the source only once the drinker has discovered the line
+     * @param species the source's species name when the blood records it (a bottle), for the hybrid transition's source check at death; null when it names none.
+     *                The message names the source only once the drinker has discovered the line.
      */
-    public static void drank(ServerPlayer player, UUID source, @Nullable String species, boolean literalName) {
-        drank(player, source, species, literalName, false);
+    public static void drank(ServerPlayer player, UUID source, @Nullable String species) {
+        drank(player, source, species, false);
     }
 
     /** @param marks the drink also marks the drinker with vampire blood: the message warns what dying with it does */
-    public static void drank(ServerPlayer player, UUID source, @Nullable String species, boolean literalName, boolean marks) {
+    public static void drank(ServerPlayer player, UUID source, @Nullable String species, boolean marks) {
         player.setData(SpeciesRegistries.BLOOD_SOURCE, source);
         if (species == null) {
             player.removeData(SpeciesRegistries.BLOOD_SOURCE_SPECIES);
@@ -40,7 +40,7 @@ public final class BloodDrink {
             player.setData(SpeciesRegistries.BLOOD_SOURCE_SPECIES, species);
         }
         player.addEffect(new MobEffectInstance(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT, OriginalBloodEffect.DURATION_TICKS));
-        Component name = literalName ? Lines.rootName(player.server, source) : Lines.shownName(player.server, player, source);
+        Component name = Lines.shownName(player.server, player, source);
         if (marks) {
             player.sendSystemMessage(Component.translatable(DRUNK_MARKED, name, OriginalBloodEffect.DURATION_TICKS / 1200, BloodBottles.vampireBloodMinutes()));
         } else {

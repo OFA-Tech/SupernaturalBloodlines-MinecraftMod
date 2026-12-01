@@ -1,29 +1,32 @@
 package net.ofatech.supernaturalbloodlines.parts.species.item;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.CompoundContainer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
-import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
-import net.ofatech.supernaturalbloodlines.core.EnabledParts;
-import net.ofatech.supernaturalbloodlines.core.Part;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 
 /**
- * Klaus's blood as Vampire Blood (R367, R369): a bottle sealed with Klaus, an Original hybrid. The legacy {@code klaus_blood} item of the bosses part turns into
- * one the first time it is touched on a server with the species part on: in a player's inventory (its {@code inventoryTick}), in a container when its menu
- * opens, as a dropped item or in an item frame when it joins a level, and when it is used. The item is found by its id, so this class never needs the bosses part.
+ * Old blood in saved worlds (R367). The legacy items (Klaus's Blood, the first release's Hybrid's Blood: {@link LegacyBloodItem}) turn into Vampire Blood the
+ * first time they are touched on a server: in a player's inventory (their {@code inventoryTick}), in a container when its menu opens, as a dropped item or in an
+ * item frame when it joins a level, and when used. The same places strip the old tooltip label from any bottle (it is network-synced). Only real containers are
+ * touched: a menu's virtual slots (another mod's) are not ours to change.
  */
 public final class BloodMigration {
-    private static final ResourceLocation KLAUS_BLOOD = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "klaus_blood");
+    /** Klaus, an Original hybrid: the source of the Vampire Blood he drops and of an old Klaus's Blood. */
+    public static final BloodSource KLAUS = new BloodSource(NpcOriginal.KLAUS.uuid(), "Klaus", true, BloodKind.ORIGINAL_HYBRID);
 
     private BloodMigration() {
     }
@@ -31,50 +34,72 @@ public final class BloodMigration {
     /** {@code count} Vampire Blood bottles taken from Klaus (one seal on the stack). */
     public static ItemStack klaus(int count) {
         ItemStack stack = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get(), count);
-        BloodStamp.write(stack, new BloodSource(NpcOriginal.KLAUS.uuid(), "Klaus", true, BloodKind.ORIGINAL_HYBRID));
+        BloodStamp.write(stack, KLAUS);
         return stack;
     }
 
-    /** Whether the old Klaus's Blood turns into Vampire Blood on this server: the species part is on. */
-    public static boolean active() {
-        return EnabledParts.snapshot().contains(Part.SPECIES);
-    }
-
-    /** A {@code klaus_blood} stack becomes Vampire Blood sealed with Klaus (the same count); anything else, or a world with no key to seal with, is returned as it is. */
+    /**
+     * A legacy stack becomes Vampire Blood (the same count): with the seal it carries, or with its item's own source if it has none. Anything else, or a
+     * world with no key to seal with, is returned as it is.
+     */
     public static ItemStack convert(ItemStack stack) {
-        if (!active() || stack.isEmpty() || !BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(KLAUS_BLOOD)) {
+        if (!(stack.getItem() instanceof LegacyBloodItem legacy)) {
             return stack;
         }
-        ItemStack converted = klaus(stack.getCount());
-        return BloodStamp.sealed(converted) ? converted : stack;
+        BloodStamp.migrate(stack);
+        ItemStack out = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get(), stack.getCount());
+        String seal = stack.get(SpeciesRegistries.BLOOD_SEAL_COMPONENT.get());
+        if (seal != null) {
+            out.set(SpeciesRegistries.BLOOD_SEAL_COMPONENT.get(), seal);
+            return out;
+        }
+        return BloodStamp.write(out, legacy.legacySource(stack)) ? out : stack;
+    }
+
+    /** {@link #convert} and, for any other stack, the old label stripped from a copy. @return the same stack when nothing changed */
+    private static ItemStack touched(ItemStack stack) {
+        ItemStack converted = convert(stack);
+        if (converted != stack) {
+            return converted;
+        }
+        ItemStack copy = stack.copy();
+        return BloodStamp.migrate(copy) ? copy : stack;
+    }
+
+    /** A container a player can open whose slots are the world's, not another mod's virtual ones. */
+    private static boolean real(Container c) {
+        return c instanceof BaseContainerBlockEntity || c instanceof Inventory || c instanceof PlayerEnderChestContainer || c instanceof CompoundContainer || c instanceof Entity;
     }
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener((PlayerContainerEvent.Open e) -> {
-            if (e.getEntity().level().isClientSide || !active()) {
+            if (e.getEntity().level().isClientSide) {
                 return;
             }
             for (Slot slot : e.getContainer().slots) {
+                if (!real(slot.container)) {
+                    continue;
+                }
                 ItemStack held = slot.getItem();
-                ItemStack converted = convert(held);
-                if (converted != held) {
-                    slot.set(converted);
+                ItemStack now = touched(held);
+                if (now != held) {
+                    slot.set(now);
                 }
             }
         });
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> {
-            if (e.getLevel().isClientSide || !active()) {
+            if (e.getLevel().isClientSide) {
                 return;
             }
             if (e.getEntity() instanceof ItemEntity drop) {
-                ItemStack converted = convert(drop.getItem());
-                if (converted != drop.getItem()) {
-                    drop.setItem(converted);
+                ItemStack now = touched(drop.getItem());
+                if (now != drop.getItem()) {
+                    drop.setItem(now);
                 }
             } else if (e.getEntity() instanceof ItemFrame frame) {
-                ItemStack converted = convert(frame.getItem());
-                if (converted != frame.getItem()) {
-                    frame.setItem(converted, false);
+                ItemStack now = touched(frame.getItem());
+                if (now != frame.getItem()) {
+                    frame.setItem(now, false);
                 }
             }
         });

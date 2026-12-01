@@ -921,14 +921,14 @@ public final class KlausGameTests {
             var server = helper.getLevel().getServer();
             ItemStack plain = originalsBlood(net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.ELIJAH.uuid(), Species.ORIGINAL);
             var refused = net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Effect.REFUSED;
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) != refused, "a human may not");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) != refused, "a human may not");
             helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) == refused, "a hunter may");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) == refused, "a hunter may");
             forgetAll(helper, p);
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ghoul(true).build());
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) != refused, "a ghoul may not");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) != refused, "a ghoul may not");
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ghoul(false).turningTicksLeft(1200).build());
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) == refused, "someone already in the turning may (#10)");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) == refused, "someone already in the turning may (#10)");
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
             forgetAll(helper, p);
@@ -949,7 +949,7 @@ public final class KlausGameTests {
             helper.assertTrue(drink(helper, klaus, new ItemStack(BossItems.KLAUS_BLOOD.get())), "Klaus's drink did not start");
             Object[] klausArgs = ((net.minecraft.network.chat.contents.TranslatableContents) klaus.message(net.ofatech.supernaturalbloodlines.parts.species.item.BloodDrink.DRUNK_MARKED).getContents()).getArgs();
             helper.assertTrue(klausArgs[0] instanceof net.minecraft.network.chat.Component c && c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
-                    && t.getKey().equals(net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.KLAUS.translationKey()), "Klaus's Blood does not name Klaus: " + klausArgs[0]);
+                    && t.getKey().equals("supernaturalbloodlines.line.unknown_original"), "an undiscovered Klaus is named by the old Klaus's Blood (it is the same drink as any other bottle): " + klausArgs[0]);
         } finally {
             forgetAll(helper, p);
             forgetAll(helper, klaus);
@@ -1412,10 +1412,6 @@ public final class KlausGameTests {
 
     // ---- R367: the legacy item turns into Vampire Blood the first time it is touched ----
 
-    private static boolean converts() {
-        return net.ofatech.supernaturalbloodlines.core.EnabledParts.snapshot().contains(net.ofatech.supernaturalbloodlines.core.Part.SPECIES);
-    }
-
     private static boolean isKlausVampireBlood(ItemStack s, int count) {
         var source = net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.read(s).orElse(null);
         return s.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) && s.getCount() == count && source != null && source.id().equals(BossTestRig.KLAUS)
@@ -1429,11 +1425,7 @@ public final class KlausGameTests {
             p.getInventory().setItem(5, new ItemStack(BossItems.KLAUS_BLOOD.get(), 3));
             p.getInventory().tick();
             ItemStack now = p.getInventory().getItem(5);
-            if (converts()) {
-                helper.assertTrue(isKlausVampireBlood(now, 3), "Klaus's Blood in the bag did not become Vampire Blood sealed with him: " + now);
-            } else {
-                helper.assertTrue(now.is(BossItems.KLAUS_BLOOD.get()) && now.getCount() == 3, "with the species part off it changed: " + now);
-            }
+            helper.assertTrue(isKlausVampireBlood(now, 3), "Klaus's Blood in the bag did not become Vampire Blood sealed with him: " + now);
         } finally {
             p.getInventory().clearContent();
         }
@@ -1449,11 +1441,7 @@ public final class KlausGameTests {
         chest.setItem(0, new ItemStack(BossItems.KLAUS_BLOOD.get()));
         var menu = net.minecraft.world.inventory.ChestMenu.threeRows(0, p.getInventory(), chest);
         NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Open(p, menu));
-        if (converts()) {
-            helper.assertTrue(isKlausVampireBlood(chest.getItem(0), 1), "Klaus's Blood in a chest did not convert when it opened: " + chest.getItem(0));
-        } else {
-            helper.assertTrue(chest.getItem(0).is(BossItems.KLAUS_BLOOD.get()), "with the species part off it changed: " + chest.getItem(0));
-        }
+        helper.assertTrue(isKlausVampireBlood(chest.getItem(0), 1), "Klaus's Blood in a chest did not convert when it opened: " + chest.getItem(0));
         helper.succeed();
     }
 
@@ -1462,11 +1450,7 @@ public final class KlausGameTests {
         var drop = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), 1.5, 2, 1.5, new ItemStack(BossItems.KLAUS_BLOOD.get(), 2));
         helper.getLevel().addFreshEntity(drop);
         try {
-            if (converts()) {
-                helper.assertTrue(isKlausVampireBlood(drop.getItem(), 2), "Klaus's Blood on the ground did not convert when it joined the level: " + drop.getItem());
-            } else {
-                helper.assertTrue(drop.getItem().is(BossItems.KLAUS_BLOOD.get()), "with the species part off it changed: " + drop.getItem());
-            }
+            helper.assertTrue(isKlausVampireBlood(drop.getItem(), 2), "Klaus's Blood on the ground did not convert when it joined the level: " + drop.getItem());
         } finally {
             drop.discard();
         }

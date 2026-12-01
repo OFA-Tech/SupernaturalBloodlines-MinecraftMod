@@ -23,13 +23,8 @@ public final class BloodStamp {
     private BloodStamp() {
     }
 
-    /** Seals the source on the stack (R363: the seal is all a bottle carries). A client cannot (no key): nothing is written. */
-    public static void write(ItemStack stack, BloodSource s) {
-        writeSeal(stack, s);
-    }
-
-    /** Seals the source and nothing else. @return whether it was written */
-    public static boolean writeSeal(ItemStack stack, BloodSource s) {
+    /** Seals the source on the stack (R363: the seal is all a bottle carries). A client cannot (no key): nothing is written. @return whether it was written */
+    public static boolean write(ItemStack stack, BloodSource s) {
         byte[] key = BloodKeys.key();
         if (key == null) {
             return false;
@@ -82,11 +77,7 @@ public final class BloodStamp {
             stack.remove(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get());
             return true;
         }
-        if (stack.is(SpeciesRegistries.SIRES_BLOOD.get())) {
-            return writeSeal(stack, plain.get());
-        }
-        write(stack, plain.get());
-        return sealed(stack);
+        return write(stack, plain.get());
     }
 
     /** Unstamped counts as common vampire blood. */

@@ -215,7 +215,7 @@ public final class TurningDyingGameTests {
             }
         };
         try {
-            BloodDrink.drank((ServerPlayer) p, MIKAEL, "ORIGINAL", false);
+            BloodDrink.drank((ServerPlayer) p, MIKAEL, "ORIGINAL");
             p.hurt(blow, 1000f);
             assertDying(helper, p, "setup");
             helper.assertTrue(BloodlineAccess.get(p).pendingSire() != null || MIKAEL.equals(p.getData(SpeciesRegistries.BLOOD_SOURCE)), "setup: no sire in the blood");
@@ -325,7 +325,7 @@ public final class TurningDyingGameTests {
     public static void afterWakingHumanBloodCompletesTheTurningAndTheSireIsTheOneDrunk(GameTestHelper helper) {
         TestPlayers.TalkingDuelist p = (TestPlayers.TalkingDuelist) marked(helper);
         try {
-            BloodDrink.drank(p, MIKAEL, "ORIGINAL", false);
+            BloodDrink.drank(p, MIKAEL, "ORIGINAL");
             lethal(helper, p);
             helper.assertTrue(MIKAEL.equals(BloodlineAccess.get(p).pendingSire()), "the dying lost the pending sire: " + BloodlineAccess.get(p));
             wake(p);

@@ -491,7 +491,7 @@ public final class BloodBottleGameTests {
                 p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
                 helper.assertTrue(!click(p), "a click was taken over");
                 helper.assertTrue(p.getMainHandItem() == bottle && bottle.getCount() == 1, "the bottle was used up");
-                helper.assertTrue(BloodBottles.decide(p, BloodBottles.sourceOf(helper.getLevel().getServer(), bottle)) == BloodBottleRules.Effect.REFUSED, "the drink is not refused");
+                helper.assertTrue(BloodTestSupport.decide(p, BloodBottles.sourceOf(helper.getLevel().getServer(), bottle)) == BloodBottleRules.Effect.REFUSED, "the drink is not refused");
                 helper.assertTrue(p.receivedOnActionBar(BloodBottles.REFUSED), "nobody said why: " + p.heard());
             }
             helper.assertTrue(BloodlineAccess.get(vampire).vampireBloodUntil() == 0 && BloodlineAccess.get(hunter).vampireBloodUntil() == 0, "someone was marked");

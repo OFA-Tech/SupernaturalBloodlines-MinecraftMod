@@ -46,6 +46,11 @@ public final class BloodThirst {
         return (int) Math.max(1, Math.round(FALL_TICKS / LadderQuery.value(p, "S-HYB-1", "thirst_rate_factor", 1.0)));
     }
 
+    /** A hybrid type whose thirst is not full, with Werewolves loaded: blood from a bottle would feed it. */
+    public static boolean canBeFed(ServerPlayer p) {
+        return applies(p) && BloodlineAccess.get(p).thirst() < HybridFeed.MAX_THIRST && net.neoforged.fml.ModList.get().isLoaded("werewolves");
+    }
+
     private static boolean applies(ServerPlayer p) {
         return HybridTraits.isHybrid(BloodlineAccess.get(p).species());
     }

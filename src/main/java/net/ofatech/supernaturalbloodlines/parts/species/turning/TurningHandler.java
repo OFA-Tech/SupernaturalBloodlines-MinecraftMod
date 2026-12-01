@@ -43,9 +43,9 @@ import org.jetbrains.annotations.Nullable;
  * The rules are in {@code BloodlineRules}; this class is the event glue. It needs no Werewolves.
  *
  * Where blood comes from. Vampirism lets only vampires bite, so a bite reaches {@link BloodDrinkEvent.PlayerDrinkBloodEvent} only
- * for a Ghoul. Everyone else drinks from an item, taken over on the right click because Vampirism's own items refuse a player
- * below vampire level 1 (the pattern of {@link TransitionHandler}): the blood bottle is human blood, and an item in
- * {@link #VAMPIRE_BLOOD} is vampire blood.
+ * for a Ghoul. Everyone else drinks from an item, taken over on the right click by {@code BloodBottles.onRightClick} (R364) because
+ * Vampirism's own items refuse a player below vampire level 1: a blood bottle that holds blood is human blood, and an item in {@link #VAMPIRE_BLOOD} is
+ * vampire blood.
  */
 public final class TurningHandler {
     /** Items that put vampire blood in the system when drunk (a datapack can add more). */

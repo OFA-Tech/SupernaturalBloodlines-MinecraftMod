@@ -178,8 +178,8 @@ public final class SpeciesPart {
         net.ofatech.supernaturalbloodlines.shared.supernatural.SireCount.set(
                 p -> net.ofatech.supernaturalbloodlines.parts.species.sireline.SirelineIndex.get(p.serverLevel()).childrenOf(p.getUUID()).size());
         SpeciesHub.register();
-        // ORDER MATTERS: OriginalRules.register() also registers Downed's click denial, which must run before TurningHandler's and BloodBottles' click
-        // handlers (below): a dying player cannot drink, and those handlers have no guard of their own (a listener does not see an event an earlier one cancelled)
+        // ORDER MATTERS: OriginalRules.register() also registers Downed's click denial, which must run before BloodBottles' click
+        // handler (below): a dying player cannot drink, and that handler has no guard of its own (a listener does not see an event an earlier one cancelled)
         OriginalRules.register();
         net.ofatech.supernaturalbloodlines.parts.species.augustine.AugustineRules.register();
         Siphoning.register();
