@@ -52,3 +52,4 @@ run-safeshots/
 .fast/
 
 graphify-out/
+test-output.log
