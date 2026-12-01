@@ -60,7 +60,7 @@ public final class EnchantedGarlic {
      * The block the entity's feet stand in. A crop grows on farmland, which is 15/16 high, so {@code blockPosition()} of someone in the crop is the
      * farmland below it: look a little above the feet.
      */
-    static net.minecraft.core.BlockPos inside(LivingEntity entity) {
+    public static net.minecraft.core.BlockPos inside(LivingEntity entity) {
         return net.minecraft.core.BlockPos.containing(entity.getX(), entity.getY() + 0.2, entity.getZ());
     }
 

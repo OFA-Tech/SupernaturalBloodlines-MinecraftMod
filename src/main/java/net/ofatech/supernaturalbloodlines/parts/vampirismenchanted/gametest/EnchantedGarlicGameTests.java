@@ -70,8 +70,8 @@ public final class EnchantedGarlicGameTests {
         helper.assertTrue(!vampire.hasEffect(BuiltInRegistries.MOB_EFFECT.getHolder(GARLIC_EFFECT).orElseThrow()), "setup: the vampire already has garlic");
         // the poll runs every 20 ticks of the mob's own age: 25 ticks always cover one
         helper.runAfterDelay(25, () -> {
-            helper.assertTrue(vampire.hasEffect(BuiltInRegistries.MOB_EFFECT.getHolder(GARLIC_EFFECT).orElseThrow()), "no tick listener hurt a vampire standing in grown Enchanted garlic (alive " + vampire.isAlive() + ", removed " + vampire.getRemovalReason()
-                    + ", ticks " + vampire.tickCount + ", at " + vampire.position() + ", block " + helper.getLevel().getBlockState(BlockPos.containing(vampire.getX(), vampire.getY() + 0.2, vampire.getZ())) + ", effects " + vampire.getActiveEffects() + ")");
+            helper.assertTrue(vampire.hasEffect(BuiltInRegistries.MOB_EFFECT.getHolder(GARLIC_EFFECT).orElseThrow()), "no tick listener hurt a vampire standing in grown Enchanted garlic (block "
+                    + helper.getLevel().getBlockState(EnchantedGarlic.inside(vampire)) + ", effects " + vampire.getActiveEffects() + ")");
             vampire.discard();
             helper.succeed();
         });

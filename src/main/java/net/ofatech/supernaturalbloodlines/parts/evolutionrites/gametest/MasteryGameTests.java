@@ -604,8 +604,10 @@ public final class MasteryGameTests {
         }
         RecordingPlayer caster = performer(helper, Species.WITCH);
         RecordingPlayer target = onTheCircle(helper, true, EP);
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
         SkillEvents.UnlockSkillEvent boom = (inst, entity, msg) -> {
             if (inst.getSkillId().toString().equals("tensura:corrosion_resistance")) {
+                calls.incrementAndGet();
                 throw new IllegalStateException("EXPECTED: deliberate failure of an unlock listener");
             }
             return EventResult.pass();
@@ -616,6 +618,7 @@ public final class MasteryGameTests {
             helper.assertTrue(MasteryChoice.choose(target, ResourceLocation.parse("tensura:corrosion_resistance")).isEmpty(), "could not choose it");
             clearDropped(helper);
             work(helper, Tier.COMMON, caster);
+            helper.assertTrue(calls.get() > 0, "the throwing listener never ran: the rite did not reach the unlock");
             helper.assertTrue(inst.getMastery() == -100, "the mastery was not put back after the throw: " + inst.getMastery());
             helper.assertTrue(EnergyHelper.getBaseMaxEP(target) == EP, "EP was spent: " + EnergyHelper.getBaseMaxEP(target));
             helper.assertTrue(MasteryChoice.lastRite(target) == -1, "a failed rite started the cooldown");
