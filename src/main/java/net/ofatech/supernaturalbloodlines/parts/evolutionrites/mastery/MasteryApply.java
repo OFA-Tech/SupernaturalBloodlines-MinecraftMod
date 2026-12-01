@@ -46,7 +46,16 @@ public final class MasteryApply {
         if (before < 0) {
             inst.setMastery(0);
         }
-        inst.addMasteryPoint(target, MasteryRules.POINTS);
+        try {
+            inst.addMasteryPoint(target, MasteryRules.POINTS);
+        } catch (RuntimeException thrown) {
+            // a listener threw before the mastery was confirmed: undo the step to zero, the caller decides from what the player has
+            if (!inst.isMastered(target)) {
+                inst.setMastery(before);
+                SkillAPI.getSkillsFrom(target).markDirty();
+            }
+            throw thrown;
+        }
         if (!inst.isMastered(target)) {
             // a SKILL_MASTERY listener vetoed or scaled it (Ascension's sealed skills do): the fallback of the research would override a veto made on purpose
             inst.setMastery(before);

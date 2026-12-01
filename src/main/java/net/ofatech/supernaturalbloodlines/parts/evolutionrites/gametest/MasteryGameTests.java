@@ -680,6 +680,31 @@ public final class MasteryGameTests {
         helper.succeed();
     }
 
+    /** A skill still being learned (negative mastery) keeps its progress when a listener throws: the step to zero is undone. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aThrowBeforeTheMasteryKeepsANegativeMastery(GameTestHelper helper) {
+        if (noRite(helper)) {
+            return;
+        }
+        RecordingPlayer caster = performer(helper, Species.WITCH);
+        RecordingPlayer target = onTheCircle(helper, true, EP);
+        SkillEvents.SkillMasteryEvent boom = (inst, entity, amount) -> {
+            throw new IllegalStateException("EXPECTED: deliberate failure of a mastery listener");
+        };
+        SkillEvents.SKILL_MASTERY.register(boom);
+        try {
+            ManasSkillInstance inst = give(target, "tensura:anti_skill", -40);
+            MasteryChoice.choose(target, ResourceLocation.parse("tensura:anti_skill"));
+            clearDropped(helper);
+            work(helper, Tier.UNIQUE, caster);
+            helper.assertTrue(inst.getMastery() == -40, "the mastery was not put back after the throw: " + inst.getMastery());
+        } finally {
+            SkillEvents.SKILL_MASTERY.unregister(boom);
+            clean(helper, caster, target);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aCostOfZeroIsFree(GameTestHelper helper) {
         if (noRite(helper)) {
