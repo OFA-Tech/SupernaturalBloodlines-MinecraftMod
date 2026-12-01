@@ -130,6 +130,38 @@ public final class GiveBloodWerewolfGameTests {
         helper.succeed();
     }
 
+    /** D1: blood forced on a werewolf in the transition never starts, holds or ruins it, and every giver kind gets the same line. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void forcedBloodNeverRuinsATransitionWhateverTheGiver(GameTestHelper helper) {
+        SpeciesConfig.overrideTransitionBloodAnyOriginal(true);
+        boolean pvpBefore = helper.getLevel().getServer().isPvpAllowed();
+        TestPlayers.TalkingDuelist original = giver(helper);
+        TestPlayers.TalkingDuelist common = giver(helper);
+        TestPlayers.TalkingDuelist forcedA = wolf(helper);
+        TestPlayers.TalkingDuelist forcedB = wolf(helper);
+        try {
+            BloodlineAccess.set(original, BloodlineState.NONE.toBuilder().species(Species.ORIGINAL).build());
+            helper.getLevel().getServer().setPvpAllowed(true);
+            for (TestPlayers.TalkingDuelist target : java.util.List.of(forcedA, forcedB)) {
+                BloodlineAccess.set(target, BloodlineState.NONE.toBuilder().inTransition(true).transitionTicksLeft(5000).build());
+                target.setShiftKeyDown(false);
+                target.setHealth(1f);
+            }
+            helper.assertTrue(GiveBloodAction.INSTANCE.trigger(original, forcedA) == null && GiveBloodAction.INSTANCE.trigger(common, forcedB) == null, "a forced feed was refused");
+            for (TestPlayers.TalkingDuelist target : java.util.List.of(forcedA, forcedB)) {
+                helper.assertTrue(BloodlineAccess.get(target).inTransition() && !BloodlineAccess.get(target).unstable() && !target.hasEffect(SpeciesRegistries.UNSTABLE_EFFECT),
+                        "forced blood touched the transition: " + BloodlineAccess.get(target));
+                helper.assertTrue(target.receivedOnActionBar(BloodBottles.NO_EFFECT), "the target was not told it does nothing: " + target.keys());
+            }
+            helper.assertTrue(forcedA.keys().equals(forcedB.keys()), "the two targets heard different things: " + forcedA.keys() + " / " + forcedB.keys());
+        } finally {
+            helper.getLevel().getServer().setPvpAllowed(pvpBefore);
+            SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
+            clean(original, common, forcedA, forcedB);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theHybridKindsInTheWerewolfFactionCanGive(GameTestHelper helper) {
         for (Species s : new Species[] {Species.ORIGINAL_HYBRID, Species.HYBRID, Species.TRIBRID}) {

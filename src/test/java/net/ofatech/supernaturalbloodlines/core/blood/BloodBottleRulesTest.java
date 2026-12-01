@@ -27,6 +27,7 @@ import static net.ofatech.supernaturalbloodlines.core.blood.BloodKind.ORIGINAL_H
 import static net.ofatech.supernaturalbloodlines.core.blood.BloodKind.TRIBRID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumSet;
@@ -132,9 +133,13 @@ class BloodBottleRulesTest {
         assertEquals(CURE_VENOM, decide(venomedOther, drink(HYBRID)));
         assertEquals(CURE_VENOM, decide(venomedOther, drink(ORIGINAL_HYBRID)));
         assertEquals(CURE_VENOM, decide(venomedOther, drink(TRIBRID)));
-        assertEquals(REFUSED, decide(venomedOther, drink(COMMON_VAMPIRE)));
-        assertEquals(REFUSED, decide(venomedOther, drink(ORIGINAL)));
-        assertEquals(REFUSED, decide(venomedOther, drink(HERETIC)));
+        // D2: a venomed drinker starts the same drink for every kind and uses the bottle up: a refusal would be a free test of the kind
+        assertEquals(NO_EFFECT, decide(venomedOther, drink(COMMON_VAMPIRE)));
+        assertEquals(NO_EFFECT, decide(venomedOther, drink(ORIGINAL)));
+        assertEquals(NO_EFFECT, decide(venomedOther, drink(HERETIC)));
+        for (BloodKind k : BloodKind.values()) {
+            assertTrue(usesUpBottle(decide(venomedOther, drink(k))), k.name());
+        }
         Body venomedHuman = new Body(HUMAN, true, false, false, false, true);
         assertTrue(cures(venomedHuman, drink(ORIGINAL_HYBRID), MARK_AND_NAME_SIRE));
         assertFalse(cures(venomedHuman, drink(ORIGINAL_HYBRID), REFUSED));
@@ -208,7 +213,18 @@ class BloodBottleRulesTest {
                                         Effect plain = decide(clean, new Drink(k, starts, lineDead));
                                         Effect withVenom = decide(venomed, new Drink(k, starts, lineDead));
                                         Effect cured = lineDead && k.namesSire() ? DEAD_LINE : CURE_VENOM;
-                                        assertEquals(plain == REFUSED && k.curesVenom() ? cured : plain, withVenom, k + " " + at);
+                                        assertNotEquals(REFUSED, withVenom, k + " " + at + ": a venomed drinker is never refused");
+                                        assertEquals(plain == REFUSED ? (k.curesVenom() ? cured : NO_EFFECT) : plain, withVenom, k + " " + at);
+                                    }
+                                    // the forced path (no consent, the line alive): what the target hears is the same for every kind (R368)
+                                    Effect forcedFirst = null;
+                                    for (BloodKind k : BloodKind.values()) {
+                                        Effect forced = ForceFeedRules.withoutConsent(decide(clean, new Drink(k, starts, false)));
+                                        assertTrue(forced != Effect.MARK_AND_NAME_SIRE && forced != Effect.TRANSITION_BLOOD && forced != Effect.UNSTABLE && forced != Effect.DEAD_LINE, k + " " + at + ": " + forced);
+                                        if (forcedFirst == null) {
+                                            forcedFirst = forced;
+                                        }
+                                        assertEquals(forcedFirst, forced, k + " " + at + ": the forced effect depends on the kind");
                                     }
                                 }
                             }

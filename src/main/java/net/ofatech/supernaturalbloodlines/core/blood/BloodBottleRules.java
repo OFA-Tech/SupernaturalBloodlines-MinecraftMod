@@ -43,8 +43,9 @@ public final class BloodBottleRules {
             case WEREWOLF -> kind.namesSire() && drink.startsTransition() ? Effect.TRANSITION_BLOOD : Effect.NO_EFFECT;
             case WEREWOLF_IN_TRANSITION -> kind.namesSire() && drink.startsTransition() ? Effect.TRANSITION_BLOOD : Effect.UNSTABLE;
         };
-        if (e == Effect.REFUSED && body.venomed() && kind.curesVenom()) {
-            e = Effect.CURE_VENOM;
+        if (e == Effect.REFUSED && body.venomed()) {
+            // a venomed drinker starts the same drink for every kind and uses the bottle up (D2): a refusal would tell a free test of the kind
+            e = kind.curesVenom() ? Effect.CURE_VENOM : Effect.NO_EFFECT;
         }
         // a dead line only cures (R366): whatever the blood would have done to name a sire, or the venom it cured, it says the blood has gone still
         boolean sireNaming = e == Effect.MARK_AND_NAME_SIRE || e == Effect.TRANSITION_BLOOD || e == Effect.CURE_VENOM && kind.namesSire();
