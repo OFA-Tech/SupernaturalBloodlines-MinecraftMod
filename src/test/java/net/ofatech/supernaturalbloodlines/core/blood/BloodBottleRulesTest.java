@@ -40,6 +40,15 @@ import org.junit.jupiter.api.Test;
 
 /** Every cell of the R364 table (batch B): one decide() for every drink. */
 class BloodBottleRulesTest {
+    @Test
+    void forcedOnAVenomedTargetOnlyAHybridKindGivesTheCure() {
+        Body venomedOther = new Body(OTHER, false, false, false, false, true);
+        for (BloodKind k : BloodKind.values()) {
+            Effect forced = ForceFeedRules.withoutConsent(decide(venomedOther, drink(k)));
+            assertEquals(k.curesVenom() ? CURE_VENOM : NO_EFFECT, forced, k.name());
+        }
+    }
+
     private static final BloodKind[] NOT_NAMING = {COMMON_VAMPIRE, HYBRID, TRIBRID, HERETIC};
 
     private static Body body(Drinker d) {
@@ -215,6 +224,12 @@ class BloodBottleRulesTest {
                                         Effect cured = lineDead && k.namesSire() ? DEAD_LINE : CURE_VENOM;
                                         assertNotEquals(REFUSED, withVenom, k + " " + at + ": a venomed drinker is never refused");
                                         assertEquals(plain == REFUSED ? (k.curesVenom() ? cured : NO_EFFECT) : plain, withVenom, k + " " + at);
+                                    }
+                                    // D4 (R368): forced on a venomed body the only difference between kinds is the cure a hybrid kind still gives
+                                    Effect venomedCommon = ForceFeedRules.withoutConsent(decide(venomed, new Drink(BloodKind.COMMON_VAMPIRE, starts, false)));
+                                    for (BloodKind k : BloodKind.values()) {
+                                        Effect forced = ForceFeedRules.withoutConsent(decide(venomed, new Drink(k, starts, false)));
+                                        assertTrue(forced == venomedCommon || (k.curesVenom() && forced == CURE_VENOM), k + " " + at + ": forced on a venomed body gives " + forced + " (common gives " + venomedCommon + ")");
                                     }
                                     // the forced path (no consent, the line alive): what the target hears is the same for every kind (R368)
                                     Effect forcedFirst = null;

@@ -752,6 +752,32 @@ public final class GiveBloodGameTests {
         helper.succeed();
     }
 
+    /** D4 (R368): forced on a venomed target, a hybrid-kind giver still cures (the giver shows themselves by choice); nothing else differs from a common giver. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void forcedOnAVenomedTargetOnlyAHybridGiverCures(GameTestHelper helper) {
+        TestPlayers.TalkingDuelist hybrid = vampire(helper, Species.HYBRID);
+        TestPlayers.TalkingDuelist common = vampire(helper, Species.NONE);
+        TestPlayers.TalkingDuelist a = vampire(helper, Species.NONE);
+        TestPlayers.TalkingDuelist b = vampire(helper, Species.NONE);
+        pvp(helper, true);
+        try {
+            for (TestPlayers.TalkingDuelist t : java.util.List.of(a, b)) {
+                t.setPos(helper.absoluteVec(new Vec3(1.5, 1, 3.0)));
+                t.setHealth(1f);
+                t.addEffect(new MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, 6000));
+            }
+            helper.assertTrue(ACTION.trigger(hybrid, a) == null && ACTION.trigger(common, b) == null, "a forced feed was refused");
+            helper.assertTrue(!a.hasEffect(SpeciesRegistries.HYBRID_VENOM) && a.receivedOnActionBar(BloodBottles.CURED), "the hybrid giver did not cure: " + a.keys());
+            helper.assertTrue(b.hasEffect(SpeciesRegistries.HYBRID_VENOM) && b.receivedOnActionBar(BloodBottles.NO_EFFECT), "a common giver cured or was not heard as nothing: " + b.keys());
+            helper.assertTrue(a.received(GiveBloodAction.RECEIVED) && b.received(GiveBloodAction.RECEIVED), "a target was not told who gave");
+            helper.assertTrue(!a.keys().contains(BloodBottles.REFUSED) && !b.keys().contains(BloodBottles.REFUSED), "a target was refused");
+        } finally {
+            restorePvp(helper);
+            clean(hybrid, common, a, b);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void iconIsDrawn(GameTestHelper helper) {
         helper.assertTrue(ACTION.icon().getPath().endsWith("give_blood.png"), "the icon is " + ACTION.icon());
