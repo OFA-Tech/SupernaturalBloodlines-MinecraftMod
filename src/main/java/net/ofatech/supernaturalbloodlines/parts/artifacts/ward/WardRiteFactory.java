@@ -20,6 +20,7 @@ import net.minecraft.world.phys.AABB;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.Supernatural;
+import net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard;
 import net.ofatech.supernaturalbloodlines.core.ward.WardRules;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactsConfig;
 

@@ -27,7 +27,7 @@ import net.ofatech.supernaturalbloodlines.core.ward.WardRules;
 import net.ofatech.supernaturalbloodlines.core.ward.WardTable;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers.TalkingDuelist;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactsConfig;
-import net.ofatech.supernaturalbloodlines.parts.artifacts.ward.ClaimGuard;
+import net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ward.WardChat;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ward.WardIndex;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ward.WardLifecycle;

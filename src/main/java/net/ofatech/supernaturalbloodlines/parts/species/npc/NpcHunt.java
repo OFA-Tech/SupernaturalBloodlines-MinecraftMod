@@ -41,6 +41,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.NpcBond.Order;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcRules;
 import net.ofatech.supernaturalbloodlines.core.bloodline.SortRules;
 import net.ofatech.supernaturalbloodlines.core.moon.MoonRule;
+import net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.SireCall;
@@ -149,7 +150,9 @@ public final class NpcHunt {
         Container chest = inReach ? findContainer(level, owner, post) : null; // no store and no sort when the check could not be made
         int killed = 0;
         if (hunt) {
-            List<LivingEntity> prey = level.getEntitiesOfClass(LivingEntity.class, new AABB(post).inflate(RANGE), NpcHunt::isPrey).stream()
+            // never inside a claim the owner is not part of (no claims mod: no check)
+            List<LivingEntity> prey = level.getEntitiesOfClass(LivingEntity.class, new AABB(post).inflate(RANGE),
+                            e -> isPrey(e) && ClaimGuard.allows(level, e.blockPosition(), bond.owner())).stream()
                     .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(post.getX() + 0.5, post.getY(), post.getZ() + 0.5))).limit(MAX_PREY).toList();
             CARRY.set(new Carry(m, chest));
             try {

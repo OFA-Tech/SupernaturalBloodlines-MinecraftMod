@@ -1,4 +1,4 @@
-package net.ofatech.supernaturalbloodlines.parts.artifacts.ward;
+package net.ofatech.supernaturalbloodlines.core.ward;
 
 import java.lang.reflect.Method;
 import java.util.UUID;
@@ -11,8 +11,8 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
 /**
- * The only thing Open Parties and Claims decides about a ward (R301): whether the ground may be built on by this owner, that is unclaimed, claimed
- * by the owner, or claimed by somebody in the owner's party. It never defines the home. Reflection, as the pack-party link: every name below was
+ * What Open Parties and Claims decides for us: whether ground is open to this owner, that is unclaimed, claimed by the owner, or claimed by
+ * somebody in the owner's party. A ward may be raised there (R301; it never defines the home), and a Brother may hunt animals there (R148). Reflection, as the pack-party link: every name below was
  * read from the 0.33.0 jar with javap, the mod is not a build dependency, and without it, or when its API is not the one read, there is no check.
  * Five failed calls in a row turn the check off (fail open, one warning), one answer starts the count again.
  */

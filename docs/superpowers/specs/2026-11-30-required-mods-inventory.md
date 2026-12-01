@@ -26,7 +26,7 @@ How it was checked: the `isLoaded` call sites, every part's `init`, the rite fac
 | accessories | `io.wispforest.accessories` | not declared | none | reflection (`artifacts/accessories/AccessoriesSlots`, `RiteLinks.hasBook`) plus `AccessoriesRingRenderer` |
 | geckolib | `software.bernie.geckolib` | optional, `[4.7,)` | 4.9 | bosses part (required by `Part.BOSSES`) |
 | enhancedcelestials2core | `dev.corgitaco` | optional, `[0,)` | 2.0.3 | reflection (`celestials/EcReflect`) |
-| openpartiesandclaims | (reflection only) | optional, `[0,)` | none | `artifacts/ward/ClaimGuard.java:67`, species `opac_link_enabled` |
+| openpartiesandclaims | (reflection only) | optional, `[0,)` | none | `core/ward/ClaimGuard.java:67` (wards, NPC hunts), species `opac_link_enabled` |
 | ascension | none | not declared | 1.0 | `isLoaded("ascension")`, `mod_loaded` in evolution rites |
 | mysticism | none | not declared | 2.2 | `mod_loaded` in `evolve_butcher` |
 | stextras | none | not declared | 2.1 | `mod_loaded` in `evolve_imitator` |
