@@ -182,7 +182,7 @@ public final class BloodBottles {
 
     /** @param literalName print the source's real name in the drink message (the legacy Klaus's Blood item is named after him) */
     public static Effect apply(ServerPlayer target, BloodSource source, boolean literalName) {
-        Drink drink = drink(target.server, source);
+        Drink drink = drink(source, false);
         Effect effect = decide(target, drink);
         run(target, source, drink, effect, literalName);
         return effect;

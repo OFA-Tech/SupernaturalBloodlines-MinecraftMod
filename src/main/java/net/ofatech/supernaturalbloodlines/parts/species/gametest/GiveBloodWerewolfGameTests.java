@@ -102,6 +102,34 @@ public final class GiveBloodWerewolfGameTests {
         helper.succeed();
     }
 
+    /** R368: what a force-fed target hears never depends on the giver's kind: an Original that would start the transition and a common vampire give the same line. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void targetHearsTheSameForEveryGiverKind(GameTestHelper helper) {
+        SpeciesConfig.overrideTransitionBloodAnyOriginal(true);
+        boolean pvpBefore = helper.getLevel().getServer().isPvpAllowed();
+        TestPlayers.TalkingDuelist original = giver(helper);
+        TestPlayers.TalkingDuelist common = giver(helper);
+        TestPlayers.TalkingDuelist forcedA = wolf(helper);
+        TestPlayers.TalkingDuelist forcedB = wolf(helper);
+        try {
+            BloodlineAccess.set(original, BloodlineState.NONE.toBuilder().species(Species.ORIGINAL).build());
+            helper.getLevel().getServer().setPvpAllowed(true);
+            for (TestPlayers.TalkingDuelist target : java.util.List.of(forcedA, forcedB)) {
+                target.setShiftKeyDown(false);
+                target.setHealth(1f);
+            }
+            helper.assertTrue(GiveBloodAction.INSTANCE.trigger(original, forcedA) == null && GiveBloodAction.INSTANCE.trigger(common, forcedB) == null, "a forced feed was refused");
+            helper.assertTrue(forcedA.receivedOnActionBar(BloodBottles.NO_EFFECT) && forcedB.receivedOnActionBar(BloodBottles.NO_EFFECT), "a target was not told the same thing: " + forcedA.keys() + " / " + forcedB.keys());
+            helper.assertTrue(forcedA.keys().equals(forcedB.keys()), "the two targets heard different things: " + forcedA.keys() + " / " + forcedB.keys());
+            helper.assertTrue(!forcedA.keys().contains("supernaturalbloodlines.hybrid.blood_refused") && !forcedB.keys().contains("supernaturalbloodlines.hybrid.blood_refused"), "the old kind-telling line is back");
+        } finally {
+            helper.getLevel().getServer().setPvpAllowed(pvpBefore);
+            SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
+            clean(original, common, forcedA, forcedB);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theHybridKindsInTheWerewolfFactionCanGive(GameTestHelper helper) {
         for (Species s : new Species[] {Species.ORIGINAL_HYBRID, Species.HYBRID, Species.TRIBRID}) {

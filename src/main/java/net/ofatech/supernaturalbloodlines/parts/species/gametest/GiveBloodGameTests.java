@@ -689,4 +689,75 @@ public final class GiveBloodGameTests {
         }
         helper.succeed();
     }
+
+    // ---- R368: the same line for every kind, a refusal only the target hears ----
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void casterHearsTheSameWhateverHappened(GameTestHelper helper) {
+        int base = -1;
+        for (Species giverKind : new Species[] {Species.ORIGINAL, Species.NONE}) {
+            for (int targetKind = 0; targetKind < 3; targetKind++) { // a human, a human already in the turning, a hunter
+                TestPlayers.TalkingDuelist giver = vampire(helper, giverKind);
+                TestPlayers.TalkingDuelist target = human(helper);
+                try {
+                    target.setShiftKeyDown(true);
+                    if (targetKind == 1) {
+                        BloodlineAccess.set(target, BloodlineState.NONE.toBuilder().turningTicksLeft(9000).build());
+                    } else if (targetKind == 2) {
+                        helper.assertTrue(VampirismAPI.factionPlayerHandler(target).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
+                    }
+                    helper.assertTrue(ACTION.trigger(giver, target) == null, giverKind + " to " + targetKind + ": the action was refused");
+                    helper.assertTrue(giver.countOnActionBar(GiveBloodAction.DONE) == 1, giverKind + " to " + targetKind + ": the giver heard " + giver.keys());
+                    helper.assertTrue(base == -1 || base == cooldown(giver), giverKind + " to " + targetKind + ": the cooldown differs");
+                    base = cooldown(giver);
+                } finally {
+                    clean(giver, target);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void turningTargetIsRefusedWithoutTheSire(GameTestHelper helper) {
+        TestPlayers.TalkingDuelist giver = vampire(helper, Species.ORIGINAL);
+        TestPlayers.TalkingDuelist target = human(helper);
+        UUID before = UUID.randomUUID();
+        try {
+            target.setShiftKeyDown(true);
+            BloodlineAccess.set(target, BloodlineState.NONE.toBuilder().turningTicksLeft(9000).pendingSire(before).build());
+            helper.assertTrue(ACTION.trigger(giver, target) == null, "the action was refused");
+            helper.assertTrue(target.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU), "the target was not told the turning has them: " + target.keys());
+            helper.assertTrue(before.equals(BloodlineAccess.get(target).pendingSire()) && !target.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "the pending sire changed: " + BloodlineAccess.get(target));
+            helper.assertTrue(!giver.keys().contains(BloodBottles.TURNING_HAS_YOU), "the giver was told about the target: " + giver.keys());
+        } finally {
+            clean(giver, target);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void hybridBloodCuresAVenomedTarget(GameTestHelper helper) {
+        TestPlayers.TalkingDuelist giver = vampire(helper, Species.HYBRID);
+        TestPlayers.TalkingDuelist target = vampire(helper, Species.NONE);
+        try {
+            target.setPos(helper.absoluteVec(new Vec3(1.5, 1, 3.0)));
+            target.setShiftKeyDown(true);
+            target.addEffect(new MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, 6000));
+            helper.assertTrue(ACTION.trigger(giver, target) == null, "the action was refused");
+            helper.assertTrue(!target.hasEffect(SpeciesRegistries.HYBRID_VENOM), "a hybrid's blood did not cure the venom");
+        } finally {
+            clean(giver, target);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void iconIsDrawn(GameTestHelper helper) {
+        helper.assertTrue(ACTION.icon().getPath().endsWith("give_blood.png"), "the icon is " + ACTION.icon());
+        for (String path : new String[] {"textures/gui/hud/give_blood.png", "textures/gui/sprites/icons/16/give_blood.png", "textures/gui/sprites/icons/32/give_blood.png", "textures/gui/sprites/icons/hud/give_blood.png"}) {
+            helper.assertTrue(GiveBloodAction.class.getResource("/assets/" + NS + "/" + path) != null, path + " is missing");
+        }
+        helper.succeed();
+    }
 }
