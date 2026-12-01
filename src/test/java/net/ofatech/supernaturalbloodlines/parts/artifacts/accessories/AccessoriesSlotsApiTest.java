@@ -75,7 +75,7 @@ class AccessoriesSlotsApiTest {
     }
 
     @Test
-    void theClassLoadsWhateverAccessoriesIsOnTheClasspath() {
+    void staticInitDoesNotThrowWhateverAccessoriesIsOnTheClasspath() {
         // static init must not throw, with or without the real Accessories on this classpath
         assertFalse(AccessoriesSlots.isEquipped(null, Items.GOLD_INGOT));
     }

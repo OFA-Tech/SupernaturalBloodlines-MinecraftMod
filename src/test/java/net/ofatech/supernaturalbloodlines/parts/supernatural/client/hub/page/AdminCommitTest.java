@@ -62,7 +62,11 @@ class AdminCommitTest {
         page.edit(row);
         page.charTyped('7', 0);
         page.step(row, -1);
+        assertEquals("50007", page.draft(row.id()), "the refused step did not keep the typed text");
         assertTrue(page.charTyped('1', 0), "the edit did not stay open after a refused step");
+        // the draft is only written by a step or Apply: a second refused step shows the text typed after the first one is kept
+        page.step(row, -1);
+        assertEquals("500071", page.draft(row.id()), "the text typed after the refused step was dropped");
     }
 
     @Test
