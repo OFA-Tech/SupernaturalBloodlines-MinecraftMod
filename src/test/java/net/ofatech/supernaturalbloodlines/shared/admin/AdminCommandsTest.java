@@ -11,6 +11,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.ofatech.supernaturalbloodlines.SourceTree;
 import net.ofatech.supernaturalbloodlines.core.Part;
@@ -83,6 +85,19 @@ class AdminCommandsTest {
         assertEquals("species", row("D9").part());
         assertEquals(List.of("werewolves"), row("D9").mods());
         assertNull(row("D1").part());
+    }
+
+    @Test
+    void everyAdminPageButtonNamesARow() {
+        String page = SourceTree.read("src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/AdminPage.java");
+        Matcher m = Pattern.compile("new Act\\(\"[^\"]+\",\\s*\"([^\"]+)\"|runCommand\\(\"([^\"]+)\"").matcher(page);
+        int found = 0;
+        while (m.find()) {
+            String id = m.group(1) != null ? m.group(1) : m.group(2);
+            assertTrue(AdminCommands.byId(id).isPresent(), "AdminPage runs row " + id + ", which AdminCommands does not have");
+            found++;
+        }
+        assertTrue(found > 20, "found only " + found + " buttons: the pattern no longer matches AdminPage");
     }
 
     @Test

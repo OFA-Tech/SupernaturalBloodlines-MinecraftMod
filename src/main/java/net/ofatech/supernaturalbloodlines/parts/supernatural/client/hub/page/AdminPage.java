@@ -66,6 +66,8 @@ public final class AdminPage implements HubPageView {
     /** The sections the last snapshot sent a row of; null until one comes (then every section is offered). */
     @Nullable
     private Set<String> present;
+    /** The section shown went away with a snapshot and the page moved to the first one: said once above it, until another section is picked. */
+    private boolean sectionOff;
     private long lastRender;
     private long lastSent;
     private UUID player;
@@ -94,6 +96,7 @@ public final class AdminPage implements HubPageView {
         if (!ids.contains(section)) {
             section = ids.get(0); // the chip of the section shown went away (its part or mod is off on this server)
             editing = null;
+            sectionOff = true;
         }
         snap.outcome().ifPresent(o -> {
             if (o.status().equals("OK")) {
@@ -136,6 +139,7 @@ public final class AdminPage implements HubPageView {
             player = handed.get().id();
             playerName = handed.get().name();
             section = DEBUG;
+            sectionOff = false;
         }
         String dev = devSection;
         if (dev != null) {
@@ -149,6 +153,7 @@ public final class AdminPage implements HubPageView {
                 }
             } else {
                 section = dev;
+                sectionOff = false;
             }
         }
         AdminSnapshotPayload snap = AdminClient.snapshot();
@@ -162,6 +167,9 @@ public final class AdminPage implements HubPageView {
         y += 6;
         y = chips(f, r, y, snap);
         y = searchBox(f, r, y + 3);
+        if (sectionOff) {
+            y = PageKit.wrapped(f, Component.translatable(KEY + "section_off"), r.x(), y + 4, r.w(), PageWidgets.warn(t));
+        }
         if (snap == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "loading"), r.x(), y + 4, r.w(), t.muted());
         } else if (section.equals(DEBUG) && search.text().isEmpty()) {
@@ -200,6 +208,7 @@ public final class AdminPage implements HubPageView {
             PageWidgets.button(f, "stage:admin:section:" + id, flow.rects().get(i), labels.get(i), true, id.equals(section), null, () -> {
                 section = id;
                 editing = null;
+                sectionOff = false;
             });
         }
         return flow.bottom();
@@ -486,15 +495,19 @@ public final class AdminPage implements HubPageView {
 
     /** A debug button: its command row and its arguments after the player. */
     private record Act(String id, String rowId, List<String> extra) {
-        AdminCommands.Row row() {
-            return AdminCommands.byId(rowId).orElseThrow();
+        Optional<AdminCommands.Row> row() {
+            return AdminCommands.byId(rowId);
         }
     }
 
     /** Why a debug button is off: the part or a mod its row needs is off or missing on the server (the snapshot says which); null when its command exists there. */
     @Nullable
     private Component offWhy(Act a) {
-        AdminCommands.Row row = a.row();
+        // AdminCommandsTest checks every row id here; a missing one still only turns its button off, never crashes the frame
+        AdminCommands.Row row = a.row().orElse(null);
+        if (row == null) {
+            return Component.translatable(KEY + "why.unknown");
+        }
         if (row.part() != null && !partOn(row.part())) {
             return partOff(row.part());
         }

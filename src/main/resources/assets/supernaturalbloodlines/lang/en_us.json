@@ -914,6 +914,8 @@
   "supernaturalbloodlines.hub.admin.pick_first": "Pick a player first",
   "supernaturalbloodlines.hub.admin.why.part_off": "Off: %s is switched off on the server.",
   "supernaturalbloodlines.hub.admin.why.needs_werewolves": "Off: needs the Werewolves mod on the server.",
+  "supernaturalbloodlines.hub.admin.why.unknown": "Off: this version has no such command.",
+  "supernaturalbloodlines.hub.admin.section_off": "That section is off on the server.",
   "supernaturalbloodlines.hub.admin.params": "Values",
   "supernaturalbloodlines.hub.admin.param_tip": "Press to change this value",
   "supernaturalbloodlines.hub.admin.act.get": "Get",
