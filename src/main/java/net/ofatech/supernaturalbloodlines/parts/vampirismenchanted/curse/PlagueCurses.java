@@ -24,8 +24,11 @@ import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismEnch
  * not Tensura.
  */
 public final class PlagueCurses {
-    public static final Curse.Type<InsanityCurse> INSANITY = new Curse.Type<>(id("insanity"), InsanityCurse::new, MapCodec.unit(InsanityCurse::new));
-    public static final Curse.Type<SusceptibilityCurse> SUSCEPTIBILITY = new Curse.Type<>(id("susceptibility"), SusceptibilityCurse::new, MapCodec.unit(SusceptibilityCurse::new));
+    /** The curses' id paths, as compile-time constants (DormantCurse reads them without loading this class). */
+    public static final String INSANITY_ID = "insanity";
+    public static final String SUSCEPTIBILITY_ID = "susceptibility";
+    public static final Curse.Type<InsanityCurse> INSANITY = new Curse.Type<>(id(INSANITY_ID), InsanityCurse::new, MapCodec.unit(InsanityCurse::new));
+    public static final Curse.Type<SusceptibilityCurse> SUSCEPTIBILITY = new Curse.Type<>(id(SUSCEPTIBILITY_ID), SusceptibilityCurse::new, MapCodec.unit(SusceptibilityCurse::new));
 
     private PlagueCurses() {}
 

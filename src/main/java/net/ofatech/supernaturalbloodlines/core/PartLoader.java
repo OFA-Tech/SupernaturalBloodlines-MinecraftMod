@@ -27,13 +27,19 @@ public final class PartLoader {
         return parts;
     }
 
-    public static String status(Part part, Predicate<String> modLoaded, Predicate<Part> configEnabled) {
+    /** The mods the part needs that are missing ("a, b", or "one of: a, b" for its any-of list); empty when none is. */
+    public static String missingMods(Part part, Predicate<String> modLoaded) {
         String missing = part.requiredMods().stream().filter(modLoaded.negate()).collect(Collectors.joining(", "));
-        if (!missing.isEmpty()) {
-            return "disabled (missing: " + missing + ")";
+        if (missing.isEmpty() && !part.anyOfMods().isEmpty() && part.anyOfMods().stream().noneMatch(modLoaded)) {
+            return "one of: " + String.join(", ", part.anyOfMods());
         }
-        if (!part.anyOfMods().isEmpty() && part.anyOfMods().stream().noneMatch(modLoaded)) {
-            return "disabled (needs one of: " + String.join(", ", part.anyOfMods()) + ")";
+        return missing;
+    }
+
+    public static String status(Part part, Predicate<String> modLoaded, Predicate<Part> configEnabled) {
+        String missing = missingMods(part, modLoaded);
+        if (!missing.isEmpty()) {
+            return missing.startsWith("one of: ") ? "disabled (needs " + missing + ")" : "disabled (missing: " + missing + ")";
         }
         if (!configEnabled.test(part)) {
             return "disabled (config)";

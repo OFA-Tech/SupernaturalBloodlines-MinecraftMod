@@ -19,11 +19,12 @@ public final class LogCheck {
     private static final String OUR_BARE_LOGGER = "supernaturalbloodlines";
 
     /**
-     * Warnings the mod prints on purpose, as the whole message with {} for each argument (see LinkedMods.warnUntested). A message must match one of
+     * Warnings the mod prints on purpose, as the whole message with {} for each argument (see LinkedMods.warnUntested and the part lines of SupernaturalBloodlines). A message must match one of
      * them from its first to its last character.
      */
     static final List<String> ALLOWED = List.of(
-            "{} {} is not a version this build was tested with ({}); it loads, but a hook may be missing (see the log lines about mixins)");
+            "{} {} is not a version this build was tested with ({}); it loads, but a hook may be missing (see the log lines about mixins)",
+            "Part {} is off because a mod it needs is missing ({}): any items, blocks and entities of this part are removed from a world on its next save; restore the mod or back up the world first");
 
     /** The GameTests provoke our own warnings and errors on purpose; after this line only the trigger and part-failed rules apply. */
     static final String TESTS_START = "tests are now running at position";

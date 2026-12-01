@@ -43,6 +43,12 @@ class LogCheckTest {
     }
 
     @Test
+    void thePartOffForAMissingModWarningIsAllowed() {
+        List<String> lines = List.of(ours("WARN", "SupernaturalBloodlines", "Part VAMPIRISM_TENSURA is off because a mod it needs is missing (tensura): any items, blocks and"
+                + " entities of this part are removed from a world on its next save; restore the mod or back up the world first"));
+        assertEquals(List.of(), LogCheck.problems(lines));
+    }
+    @Test
     void aWarningThatOnlyContainsTheAllowedWordsIsReported() {
         String line = ours("WARN", "core.LinkedMods", "tensura 2.0.2.0 is not a version this build was tested with (2.0.1.5); and it will crash");
         assertEquals(List.of(line), LogCheck.problems(List.of(line)));

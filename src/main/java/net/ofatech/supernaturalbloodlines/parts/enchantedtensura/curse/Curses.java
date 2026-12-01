@@ -17,11 +17,14 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 
 public final class Curses {
+    /** The curses' id paths, as compile-time constants (DormantCurse reads them without loading this class). */
+    public static final String MAGICULE_DRAIN_ID = "magicule_drain";
+    public static final String SKILL_SEAL_ID = "skill_seal";
     public static final String SKILL_SEALED = "supernaturalbloodlines.enchanted_tensura.skill_sealed";
     public static final Curse.Type<MagiculeDrainCurse> MAGICULE_DRAIN = new Curse.Type<>(
-            id("magicule_drain"), MagiculeDrainCurse::new, MapCodec.unit(MagiculeDrainCurse::new));
+            id(MAGICULE_DRAIN_ID), MagiculeDrainCurse::new, MapCodec.unit(MagiculeDrainCurse::new));
     public static final Curse.Type<SkillSealCurse> SKILL_SEAL = new Curse.Type<>(
-            id("skill_seal"), SkillSealCurse::new, SkillSealCurse.CODEC);
+            id(SKILL_SEAL_ID), SkillSealCurse::new, SkillSealCurse.CODEC);
 
     private Curses() {}
 

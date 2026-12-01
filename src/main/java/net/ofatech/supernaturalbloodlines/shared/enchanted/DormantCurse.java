@@ -1,4 +1,4 @@
-package net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse;
+package net.ofatech.supernaturalbloodlines.shared.enchanted;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
@@ -13,6 +13,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.RawFields;
+import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.Curses;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.curse.PlagueCurses;
 
 /**
  * One of our curses while its part is off and Enchanted is present: Magicule Drain and Skill Seal ({@code enchantedTensura}), Insanity and
@@ -21,10 +23,11 @@ import net.ofatech.supernaturalbloodlines.core.RawFields;
  * the part is back. Links Enchanted only, never Tensura or Vampirism.
  */
 public final class DormantCurse implements Curse {
-    /** The ids of {@link Curses#MAGICULE_DRAIN} and {@link Curses#SKILL_SEAL} (a GameTest checks they match). */
-    public static final List<ResourceLocation> IDS = List.of(id("magicule_drain"), id("skill_seal"));
-    /** The ids of {@code PlagueCurses.INSANITY} and {@code PlagueCurses.SUSCEPTIBILITY} (a GameTest checks they match). */
-    public static final List<ResourceLocation> PLAGUE_IDS = List.of(id("insanity"), id("susceptibility"));
+    // the parts' id constants are compile-time strings: reading them loads no curse class of a part that is off
+    /** The ids of {@code Curses.MAGICULE_DRAIN} and {@code Curses.SKILL_SEAL} (enchantedTensura). */
+    public static final List<ResourceLocation> IDS = List.of(id(Curses.MAGICULE_DRAIN_ID), id(Curses.SKILL_SEAL_ID));
+    /** The ids of {@code PlagueCurses.INSANITY} and {@code PlagueCurses.SUSCEPTIBILITY} (vampirismEnchanted). */
+    public static final List<ResourceLocation> PLAGUE_IDS = List.of(id(PlagueCurses.INSANITY_ID), id(PlagueCurses.SUSCEPTIBILITY_ID));
     private static boolean deathHooked;
     // "type" is the key Enchanted's curse codec dispatches on
     private static final MapCodec<CompoundTag> FIELDS = RawFields.allBut("type");

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (required-mods sweep)
+
+Every mod but NeoForge is optional: a feature loads and shows only when the mods it needs are installed.
+
+- **The Cure needs Enchanted.** Without Enchanted it is not there.
+- **The creative tab lists only items whose mods are installed.**
+- **Admin page:** a row, a section chip and a player setting show only when the mods it needs are installed and its part is on, as the server says. The Debug buttons of a part that is off on the server stay, off, with a line saying why.
+- **Saved data of a part that is off stays dormant** and comes back with the part: the species attachments and components, the wolfsbane coating, the apex races, and our Enchanted curses (Magicule Drain, Skill Seal, Insanity, Susceptibility), which Enchanted holds with a stand-in that does nothing and ends at death.
+- **Known rites survive a part being off:** the rite advancements carry no load conditions any more.
+- **A part that is off because its mod is missing logs a warning at startup:** its items, blocks and entities are removed from a world on its next save, so back up the world before removing a mod (see the README).
+
+### Rolling back
+
+Revert the commits. A world saved with a part off keeps its dormant curses and rite advancements; an older build drops the curses of an off part on load (Enchanted does not know their ids) and the rite advancements whose conditions fail, as it did before. Back up the world before rolling back with a part off.
+
 ## Unreleased (plan 23 PR-1c: skills and HUD)
 
 - **The Loadout page lists only what a slot can hold.** Vampirism's Vision is not listed (it is a one-key cycle the wheel runs), and a right click on it in the wheel no longer tries a slot. Bite is offered only to a player who can bite, and the server refuses it to anyone else. A grey row now says on the page why: "Can't use now: <reason>".

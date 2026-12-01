@@ -57,9 +57,9 @@ public final class BloodlineGameTests {
         if (net.neoforged.fml.ModList.get().isLoaded("enchanted")) {
             for (Part part : java.util.List.of(Part.ENCHANTED_TENSURA, Part.VAMPIRISM_ENCHANTED)) {
                 boolean off = !EnabledParts.snapshot().contains(part);
-                var ids = part == Part.ENCHANTED_TENSURA ? net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.IDS
-                        : net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.PLAGUE_IDS;
-                helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.standsIn(ids) == off,
+                var ids = part == Part.ENCHANTED_TENSURA ? net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.IDS
+                        : net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.PLAGUE_IDS;
+                helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.standsIn(ids) == off,
                         part + (off ? ": our curse ids are not held while the part is off" : ": the stand-in replaced our curses with the part on"));
             }
         }

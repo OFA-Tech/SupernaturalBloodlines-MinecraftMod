@@ -221,7 +221,7 @@ public final class PlagueCurseGameTests {
      */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void plagueCursesOfAnOffPartStayDormantAndReturn(GameTestHelper helper) {
-        var dormantIds = net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.PLAGUE_IDS;
+        var dormantIds = net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.PLAGUE_IDS;
         helper.assertTrue(dormantIds.equals(List.of(PlagueCurses.INSANITY.id(), PlagueCurses.SUSCEPTIBILITY.id())), "the dormant ids are not the curses' ids");
         ServerPlayer p = TestPlayers.create(helper);
         try {
@@ -234,10 +234,10 @@ public final class PlagueCurseGameTests {
             java.util.Map<ResourceLocation, Curse.Type<?>> types = curseTypes();
             net.minecraft.nbt.Tag again;
             try {
-                dormantIds.forEach(id -> types.put(id, net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.type(id)));
-                helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.standsIn(dormantIds), "the stand-in is not registered");
+                dormantIds.forEach(id -> types.put(id, net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.type(id)));
+                helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse.standsIn(dormantIds), "the stand-in is not registered");
                 List<CurseInstance> held = codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow();
-                helper.assertTrue(held.size() == 2 && held.stream().allMatch(i -> i.getCurse() instanceof net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse),
+                helper.assertTrue(held.size() == 2 && held.stream().allMatch(i -> i.getCurse() instanceof net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse),
                         "a curse was dropped or is not dormant: " + held);
                 again = codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, held).getOrThrow();
             } finally {

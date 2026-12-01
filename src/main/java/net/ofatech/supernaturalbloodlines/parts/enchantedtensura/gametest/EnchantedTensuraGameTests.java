@@ -37,7 +37,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.Curses;
-import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse;
+import net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.MagiculeDrainCurse;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.SkillSealCurse;
 
