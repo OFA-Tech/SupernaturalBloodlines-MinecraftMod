@@ -32,6 +32,7 @@ import net.ofatech.supernaturalbloodlines.shared.admin.AdminEdit;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminRows;
 import net.ofatech.supernaturalbloodlines.shared.admin.SettingKind;
+import net.ofatech.supernaturalbloodlines.shared.admin.SettingRules;
 import net.ofatech.supernaturalbloodlines.shared.admin.SettingValue;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubLayout;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
@@ -378,17 +379,20 @@ public final class AdminPage implements HubPageView {
         boolean typing = row.id().equals(editing);
         String from = typing ? editor.text() : draftOf(row);
         Optional<SettingValue> parsed = AdminEdit.parse(row.kind(), from);
-        if (parsed.isEmpty()) {
-            // text that is not a number, typed now or kept after a refused Apply: no step, the text (and the edit) stay, marked refused
-            refuseType(row.id());
+        double now = parsed.map(v -> v instanceof SettingValue.Int i ? (double) i.value() : v instanceof SettingValue.Dbl d ? d.value() : Double.NaN).orElse(Double.NaN);
+        // text the server would refuse, typed now or kept after a refused Apply: no step, the text (and the edit) stay, marked refused with the
+        // server's reason (NaN and Infinity are a type refusal there, as text that is not a number)
+        if (!Double.isFinite(now)) {
+            refuse(row.id(), "type");
+            return;
+        }
+        if (now < row.min() || now > row.max()) {
+            refuse(row.id(), "range");
             return;
         }
         if (typing) {
             editing = null;
         }
-        // NaN or Infinity steps from the saved value
-        SettingValue v = parsed.filter(x -> !(x instanceof SettingValue.Dbl d) || Double.isFinite(d.value())).orElse(row.current());
-        double now = v instanceof SettingValue.Int i ? i.value() : v instanceof SettingValue.Dbl d ? d.value() : 0.0;
         double delta = row.kind() == SettingKind.INT ? dir : dir * Math.max(0.01, (row.max() - row.min()) / 20.0);
         double next = AdminEdit.step(now, delta, row.min(), row.max());
         drafts.put(row.id(), row.kind() == SettingKind.INT ? String.valueOf((long) next) : AdminEdit.format(new SettingValue.Dbl(next)));
@@ -397,9 +401,10 @@ public final class AdminPage implements HubPageView {
         why.remove(row.id());
     }
 
-    private void refuseType(String id) {
+    /** Marks the box of {@code id} refused for {@code reason}, a key of {@link SettingRules} (type, range). */
+    private void refuse(String id, String reason) {
         refused.add(id);
-        why.put(id, "supernaturalbloodlines.admin.refused.type");
+        why.put(id, SettingRules.KEY + reason);
     }
 
     private void commit(AdminRows.Row row) {
@@ -413,7 +418,7 @@ public final class AdminPage implements HubPageView {
         drafts.put(id, text);
         Optional<SettingValue> v = AdminEdit.parse(kind, text);
         if (v.isEmpty()) {
-            refuseType(id);
+            refuse(id, "type");
         } else {
             refused.remove(id);
             why.remove(id);

@@ -49,15 +49,31 @@ class AdminCommitTest {
     }
 
     @Test
-    void aStepFromANonFiniteDoubleStartsFromTheSavedValue() {
+    void aStepFromANonFiniteDoubleKeepsItRefusedAsTheServerWould() {
         AdminPage page = new AdminPage();
         AdminRows.Row row = new AdminRows.Row("core:d", SettingKind.DOUBLE, new SettingValue.Dbl(0.5), new SettingValue.Dbl(0), true, 0, 1, List.of(), false, false);
-        page.accept(row.id(), row.kind(), "NaN");
+        for (String text : List.of("NaN", "Infinity", "1e400")) {
+            page.accept(row.id(), row.kind(), text);
+            page.step(row, 1);
+            assertEquals(text, page.draft(row.id()), "the non-finite text was replaced by a step");
+            assertTrue(page.refused(row.id()));
+            assertEquals("supernaturalbloodlines.admin.refused.type", page.why(row.id()));
+        }
+    }
+
+    @Test
+    void aStepFromAnOutOfRangeNumberKeepsTheDraftAndSaysRange() {
+        AdminPage page = new AdminPage();
+        AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 100, List.of(), false, false);
+        page.accept(row.id(), row.kind(), "5000");
         page.step(row, 1);
-        assertEquals("0.55", page.draft(row.id()), "+ on a saved 0.5 gives 0.55, not NaN");
-        page.accept(row.id(), row.kind(), "Infinity");
+        assertEquals("5000", page.draft(row.id()), "5000 was clamped silently");
+        assertTrue(page.refused(row.id()));
+        assertEquals("supernaturalbloodlines.admin.refused.range", page.why(row.id()));
+        page.edit(row);
+        page.charTyped('7', 0);
         page.step(row, -1);
-        assertEquals("0.45", page.draft(row.id()));
+        assertTrue(page.charTyped('1', 0), "typing out of range ended the edit");
     }
 
     @Test
