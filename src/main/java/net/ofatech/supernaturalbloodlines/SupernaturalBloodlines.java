@@ -18,7 +18,6 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import net.ofatech.supernaturalbloodlines.core.AlwaysRegistered;
 import net.ofatech.supernaturalbloodlines.core.Config;
 import net.ofatech.supernaturalbloodlines.core.EarlySwitches;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
