@@ -45,7 +45,7 @@ Vampire blood (`kind != null`):
 | WEREWOLF_IN_TRANSITION | startsTransition ? TRANSITION_BLOOD : **UNSTABLE** (was REFUSED) | UNSTABLE |
 | OTHER | REFUSED | REFUSED |
 
-Then, in order: a sire-naming result (MARK_AND_NAME_SIRE, TRANSITION_BLOOD) with `lineDead` becomes `DEAD_LINE`; a `REFUSED` with `venomed` and `kind.curesVenom()` becomes `CURE_VENOM`.
+Then, in order: a sire-naming result (MARK_AND_NAME_SIRE, TRANSITION_BLOOD) with `lineDead` becomes `DEAD_LINE`; a `REFUSED` with `venomed` becomes `CURE_VENOM` for a hybrid kind and `NO_EFFECT` for every other kind (panel D2: no refusal, so no free test of the kind and no early release).
 
 Human blood (`kind == null`, a filled Vampirism `blood_bottle` or any other item in `#supernaturalbloodlines:blood_drinks`): `WEREWOLF_IN_TRANSITION` and not unstable -> UNSTABLE; `HUMAN_IN_TURNING` and `turningWouldComplete` -> FEED_TURNING; `thirsty` -> THIRST; everyone else -> `PASS` (we do not touch the click; a vampire drinks it through Vampirism as today). The transition goes first, as today.
 
@@ -84,9 +84,11 @@ Accepted only where Vampirism is loaded. All of this lives in the species part, 
 Checked against NeoForge 21.1.265: `ItemStack.CODEC` reads `id` through `BuiltInRegistries.ITEM.holderByNameCodec()`, which calls `MappedRegistry.getHolder(ResourceLocation)`, which follows `BaseMappedRegistry.resolve` (registry aliases). `DeferredRegister.addAlias(from, to)` must be called before `RegisterEvent`. So an alias rewrites the id **wherever a stack is decoded**: player inventory, ender chest, chests, shulker boxes and bundles (their contents components), item frames, dropped items, hoppers, modded containers. The stack keeps every component.
 
 - `supernaturalbloodlines:original_blood` -> alias to `vampire_blood`. Its seal (or old plain source, migrated as today) carries the kind. An unsealed one (only `/give` or creative ever made those; it was "blood from nobody") becomes common vampire blood.
-- `supernaturalbloodlines:hybrid_blood` -> alias to `vampire_blood`. Every rite-made one is sealed HYBRID/ORIGINAL_HYBRID/TRIBRID, so the venom cure carries over through the kind.
-- `supernaturalbloodlines:klaus_blood` cannot be an alias: it never had a component, so an alias would turn it into common blood and lose Klaus and the cure. It stays registered by the bosses part as a legacy item (`KlausBloodItem`, no creative tab, in `c:hidden_from_recipe_viewers`) that turns into a Klaus-sealed `vampire_blood` the first time it is touched on a server with the species part on: in a player's inventory (`inventoryTick`), when a container menu that holds it opens (`PlayerContainerEvent.Open`), when a dropped item or item frame with it joins the level (`EntityJoinLevelEvent`), and when it is used. Until then it still works (its use runs the same `decide`). With the species part off it behaves as today.
-- The aliases are registered with the item (species part). With the species part off neither the item nor its aliases exist, so these stacks are dropped on load, like any item of a part that is off (required-mods rule 5; unchanged from today).
+- `supernaturalbloodlines:hybrid_blood` is **not** an alias (panel round 1, D3): a bare Hybrid's Blood from the first release (v0.2.0-alpha) has no seal, so an alias would turn it into common vampire blood and lose the cure. It stays registered by the species part as a hidden legacy item (`LegacyHybridBloodItem`, like `klaus_blood`) that converts on its first touch. A sealed one keeps its seal; a bare one is sealed as a HYBRID source (nil UUID), so it still cures venom.
+- `supernaturalbloodlines:klaus_blood` cannot be an alias: it never had a component, so an alias would turn it into common blood and lose Klaus and the cure. It stays registered by the bosses part as a legacy item (`KlausBloodItem`, no creative tab, in `c:hidden_from_recipe_viewers`). Both legacy items (`LegacyBloodItem`) turn into a `vampire_blood` the first time they are touched: in a player's inventory (`inventoryTick`), when a real container's menu that holds one opens (`PlayerContainerEvent.Open`; another mod's virtual slots are left alone), when a dropped item or item frame with one joins the level (`EntityJoinLevelEvent`), and when it is used. Until then it still works (its use runs the same `decide`). The bosses part needs the species part, so there is no "species part off" case for Klaus's Blood: with the species part off the bosses part is off too and the item is gone.
+- The `original_blood` alias and the legacy items are registered with the species part. With the species part off none of them exists, so these stacks are dropped on load, like any item of a part that is off (required-mods rule 5; unchanged from today).
+- A bare old Original's Blood (no seal, only `/give` or creative made those) becomes common vampire blood: the documented choice (it was "blood from nobody").
+- **Rollback.** An older build does not know `vampire_blood`, so it drops every bottle on load (and possibly a shulker box that holds them). The CHANGELOG says to back the world up first.
 
 ## 8. Turning, hybrid and tribrid (R364 rows, #10, #13, #14)
 
@@ -113,7 +115,7 @@ Checked against NeoForge 21.1.265: `ItemStack.CODEC` reads `id` through `BuiltIn
 | vampirism + enchanted | Vampire Blood, the turning, Bottle my blood, force-feed, the blood rites (Original's), the Locator, the cure path for venom given by command. No transition, no thirst, no Hybrid's Blood rite (they need Werewolves). |
 | vampirism + werewolves | Species part off (needs Enchanted): as "vampirism". |
 | vampirism + werewolves + enchanted (and `all`) | Everything: transitions, tribrid, thirst, Hybrid's Blood, Rite of the Moon, Klaus (bosses also needs GeckoLib). |
-| species part off | No item, no alias; `klaus_blood` from the bosses part works as today. |
+| species part off | No item, no alias, no legacy item; the bosses part (which needs the species part) is off too. |
 
 ## 11. Saved-data safety
 

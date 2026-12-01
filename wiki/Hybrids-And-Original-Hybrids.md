@@ -62,7 +62,7 @@ A werewolf-type hit on a vampire applies the `Werewolf Venom` effect once (a sec
 - **Originals and Original hybrids** only get Weakness II for those 10 minutes.
 - **Milk does not cure it.** Only **Vampire Blood of a hybrid kind** does.
 
-**Vampire Blood of a hybrid kind** is made with the **Rite of Hybrid's Blood**: a glass bottle on a small circle (1000 power) with a **hybrid, Original hybrid or tribrid** standing on the circle, who **sneaks** to give their blood if they are not the one performing the rite (without it the caster only sees "The rite would change nothing.", whoever stands there). A bottle of a common or Original kind does *not* cure venom; the Vampire Blood Klaus drops does (he is an Original hybrid), as well as starting the transition. A venomed vampire can drink a bottle of a hybrid kind and gets the glass bottle back; any other bottle is kept.
+**Vampire Blood of a hybrid kind** is made with the **Rite of Hybrid's Blood**: a glass bottle on a small circle (1000 power) with a **hybrid, Original hybrid or tribrid** standing on the circle, who **sneaks** to give their blood if they are not the one performing the rite (without it the caster only sees "The rite would change nothing.", whoever stands there). A bottle of a common or Original kind does *not* cure venom; the Vampire Blood Klaus drops does (he is an Original hybrid), as well as starting the transition. A venomed vampire can drink a bottle of a hybrid kind and gets the glass bottle back; any other bottle is used up and does nothing (so it never tells the kind).
 
 ## Weaknesses
 

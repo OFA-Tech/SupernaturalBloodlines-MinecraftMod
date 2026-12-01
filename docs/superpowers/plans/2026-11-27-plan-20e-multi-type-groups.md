@@ -1,5 +1,7 @@
 # Plan 20e: Multi-Type Groups (Design)
 
+> **Rule numbers (batch B, 2026-12-01):** R363-R369 are taken by unified blood (`SPECIES-RULES.md`, "Unified blood"). 20e must renumber its rules from R370 or later; the R363-R375 below are reserved no longer.
+
 > **Status:** DESIGN ONLY. No src changes, no Gradle, no CI. This document grounds the build plan in `2026-11-27-plan-20e-build.md`.
 
 **Goal:** Let a single group carry more than one type at once, derived from the leader's kinds. A hybrid/Original-hybrid leader gives pack+clan; a tribrid gives pack+clan+coven; a heretic or vampire-siphoner gives clan+coven; a witch-werewolf gives pack+coven; a witch-hunter gives coven+brotherhood; a plain human or hunter gives brotherhood alone. Members join if they fit **any** of the group's types, and receive only the perks of the types they personally fit. When the leader's kinds change, types are recomputed; when a member stops fitting every active type, they are removed with notice (no ban).
