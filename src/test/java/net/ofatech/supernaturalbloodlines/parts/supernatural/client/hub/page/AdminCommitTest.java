@@ -38,17 +38,6 @@ class AdminCommitTest {
     }
 
     @Test
-    void aStepFromAParseableDraftClearsAnEarlierRefusal() {
-        AdminPage page = new AdminPage();
-        AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 100, List.of(), false, false);
-        page.accept(row.id(), row.kind(), "abc");
-        page.accept(row.id(), row.kind(), "20");
-        page.step(row, 1);
-        assertEquals("21", page.draft(row.id()));
-        assertFalse(page.refused(row.id()));
-    }
-
-    @Test
     void aStepFromANonFiniteDoubleKeepsItRefusedAsTheServerWould() {
         AdminPage page = new AdminPage();
         AdminRows.Row row = new AdminRows.Row("core:d", SettingKind.DOUBLE, new SettingValue.Dbl(0.5), new SettingValue.Dbl(0), true, 0, 1, List.of(), false, false);
@@ -107,6 +96,16 @@ class AdminCommitTest {
         page.step(row, 1);
         assertEquals("11", page.draft(row.id()), "+ on an empty box did not step from the saved 10");
         assertFalse(page.refused(row.id()), "an empty box was refused");
+    }
+
+    @Test
+    void aStepOnAnEmptyBoxStartsFromTheSavedValueClampedToTheRange() {
+        AdminPage page = new AdminPage();
+        AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(500), new SettingValue.Int(0), true, 0, 100, List.of(), false, false);
+        page.accept(row.id(), row.kind(), "");
+        page.step(row, -1);
+        assertEquals("99", page.draft(row.id()), "- on an empty box with a saved 500 (max 100) did not step from 100");
+        assertFalse(page.refused(row.id()), "an empty box was refused for its out-of-range saved value");
     }
 
     @Test

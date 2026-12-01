@@ -378,8 +378,8 @@ public final class AdminPage implements HubPageView {
         // the box being typed into shows the editor's text, so step from that and end the edit to show the stepped value
         boolean typing = row.id().equals(editing);
         String from = typing ? editor.text() : draftOf(row);
-        // an empty box steps from the saved value: nothing typed yet is not an error
-        Optional<SettingValue> parsed = from.isBlank() ? Optional.of(row.current()) : AdminEdit.parse(row.kind(), from);
+        // an empty box steps from the saved value, clamped to the range: nothing typed yet is not an error
+        Optional<SettingValue> parsed = from.isBlank() ? Optional.of(clamped(row)) : AdminEdit.parse(row.kind(), from);
         double now = parsed.map(v -> v instanceof SettingValue.Int i ? (double) i.value() : v instanceof SettingValue.Dbl d ? d.value() : Double.NaN).orElse(Double.NaN);
         // text the server would refuse, typed now or kept after a refused Apply: no step, the text (and the edit) stay, marked refused with the
         // server's reason (NaN and Infinity are a type refusal there, as text that is not a number; a whole number too long for a long is out of range)
@@ -402,13 +402,22 @@ public final class AdminPage implements HubPageView {
         why.remove(row.id());
     }
 
+    /** The saved value pulled into [min, max], so an empty box never starts from a value the stepper would refuse. */
+    private static SettingValue clamped(AdminRows.Row row) {
+        return switch (row.current()) {
+            case SettingValue.Int i -> new SettingValue.Int((long) Math.max(row.min(), Math.min(row.max(), i.value())));
+            case SettingValue.Dbl d -> new SettingValue.Dbl(Math.max(row.min(), Math.min(row.max(), d.value())));
+            default -> row.current();
+        };
+    }
+
     /** A refused step: the text is kept as the draft too, so leaving the edit (Esc, another section) shows it next to its mark. */
     private void refuseKeeping(String id, String text, String reason) {
         drafts.put(id, text);
         refuse(id, reason);
     }
 
-    /** Marks the box of {@code id} refused for {@code reason}, a key of {@link SettingRules} (type, range, empty). */
+    /** Marks the box of {@code id} refused for {@code reason}: a reason of {@link SettingRules} (type, range), or the client-only "empty" (blank text, never sent). */
     private void refuse(String id, String reason) {
         refused.add(id);
         why.put(id, SettingRules.KEY + reason);
