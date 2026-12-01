@@ -26,11 +26,14 @@ public final class AccessoriesSlots {
     static final String ENTRY = "io.wispforest.accessories.api.slot.SlotEntryReference";
     static final String REFERENCE = "io.wispforest.accessories.api.slot.SlotReference";
 
-    /** The reflected handles; any may be null when that build of Accessories lacks it. */
-    record Api(@Nullable Method get, @Nullable Method getEquipped, @Nullable Method getFirstEquipped, @Nullable Method entryReference,
-               @Nullable Method entryStack, @Nullable Method referenceGetStack, List<String> missing) {
+    /**
+     * The reflected handles; any may be null when that build of Accessories lacks it. {@code lookup} is {@code getEquipped(Predicate)} (a list) when
+     * {@code listing}, else {@code getFirstEquipped(Predicate)} (one nullable entry).
+     */
+    record Api(@Nullable Method get, @Nullable Method lookup, boolean listing, @Nullable Method entryReference, @Nullable Method entryStack,
+               @Nullable Method referenceGetStack, List<String> missing) {
         boolean usable() {
-            return get != null && (getEquipped != null || getFirstEquipped != null) && (entryStack != null || entryReference != null && referenceGetStack != null);
+            return get != null && lookup != null && (entryStack != null || entryReference != null && referenceGetStack != null);
         }
     }
 
@@ -54,10 +57,12 @@ public final class AccessoriesSlots {
         Class<?> cap = type(capability, missing);
         Class<?> ent = type(entry, missing);
         Class<?> ref = type(reference, missing);
-        Method getEquipped = method(cap, "getEquipped", missing, Predicate.class);
-        // only needed when getEquipped is missing, so its absence then is not worth naming
-        Method getFirstEquipped = method(cap, "getFirstEquipped", getEquipped == null ? missing : new ArrayList<>(), Predicate.class);
-        return new Api(method(cap, "get", missing, LivingEntity.class), getEquipped, getFirstEquipped, method(ent, "reference", missing),
+        Method lookup = method(cap, "getEquipped", missing, Predicate.class);
+        boolean listing = lookup != null;
+        if (!listing) {
+            lookup = method(cap, "getFirstEquipped", missing, Predicate.class);
+        }
+        return new Api(method(cap, "get", missing, LivingEntity.class), lookup, listing, method(ent, "reference", missing),
                 method(ent, "stack", missing), method(ref, "getStack", missing), List.copyOf(missing));
     }
 
@@ -114,15 +119,8 @@ public final class AccessoriesSlots {
             if (cap == null) {
                 return Optional.empty();
             }
-            List<?> entries;
-            if (api.getEquipped() != null) {
-                entries = (List<?>) api.getEquipped().invoke(cap, match);
-            } else {
-                // older builds return an Optional, newer ones a nullable entry
-                Object one = api.getFirstEquipped().invoke(cap, match);
-                Object entry = one instanceof Optional<?> o ? o.orElse(null) : one;
-                entries = entry == null ? List.of() : List.of(entry);
-            }
+            Object found = api.lookup().invoke(cap, match);
+            List<?> entries = api.listing() ? (List<?>) found : found == null ? List.of() : List.of(found);
             for (Object entry : entries) {
                 ItemStack stack = stackOf(api, entry);
                 if (stack != null && match.test(stack)) {

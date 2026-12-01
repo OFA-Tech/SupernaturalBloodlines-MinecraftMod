@@ -17,7 +17,7 @@ import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactSlots;
 
-/** Links Accessories, so the part registers this class only when Accessories is loaded. The Resurrection Ring works from an Accessories slot as from Curios. */
+/** Links Accessories: registered only inside the artifacts part, which needs Vampirism, and only with Accessories loaded. The Resurrection Ring works from an Accessories slot as from Curios. */
 @PrefixGameTestTemplate(false)
 public final class AccessoriesSlotsGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;

@@ -35,7 +35,7 @@ parts/artifacts/client/ItemShots.java | curios | parts/artifacts/client/ItemShot
 parts/artifacts/client/RingRenderers.java | curios | parts/artifacts/ArtifactsPart.java#init | registerModels is added only when the curios flag (isLoaded("curios")) is set; ArtifactsClient.onClientSetup enqueues register only after isLoaded("curios")
 parts/artifacts/gametest/ArtifactsWerewolfSkillRuleGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag (isLoaded("werewolves")) is set
 parts/artifacts/gametest/CuriosSlotsGameTests.java | curios | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the curios flag (isLoaded("curios")) is set
-parts/artifacts/gametest/AccessoriesSlotsGameTests.java | accessories | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only after isLoaded("accessories")
+parts/artifacts/gametest/AccessoriesSlotsGameTests.java | accessories | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only inside the artifacts part, which needs Vampirism, and only after isLoaded("accessories")
 parts/artifacts/gametest/MoonRingGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set
 parts/artifacts/gametest/MountainAshWerewolfGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered only when the werewolves flag is set; MountainAshGameTests names it in a comment only
 parts/artifacts/gametest/WolfsbaneGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set
