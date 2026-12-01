@@ -18,15 +18,19 @@ public record MobBloodStorage(int blood, int maxBlood) {
     public static final MobBloodStorage NONE = new MobBloodStorage(0, 0);
 
     /**
-     * The store a mob has once it joins a level: its pool is {@code maxHealth * 2}. A mob with none yet ({@link #NONE}) gets it full; a saved one
-     * keeps its blood (a drained mob stays drained across chunk reloads), capped at the pool when the max health changed.
+     * The store a mob has once it joins a level: its pool is {@code maxHealth * 2}, max health read at the join. A mob with none yet ({@link #NONE})
+     * gets it full. A saved one is kept when the pool is the same; when it changed, a full store stays full and any other is capped at the new pool,
+     * so a drained store is never refilled (a drained mob stays drained across chunk reloads).
      */
     public static MobBloodStorage initial(MobBloodStorage stored, float maxHealth) {
         int max = (int) (maxHealth * 2);
         if (stored.maxBlood <= 0) {
             return new MobBloodStorage(max, max);
         }
-        return stored.maxBlood == max ? stored : new MobBloodStorage(Math.min(stored.blood, max), max);
+        if (stored.maxBlood == max) {
+            return stored;
+        }
+        return new MobBloodStorage(stored.blood >= stored.maxBlood ? max : Math.min(stored.blood, max), max);
     }
 
     /** Returns a new storage with {@code amount} removed, capped at zero. */
