@@ -33,9 +33,12 @@ public final class AdminEdit {
 
     /**
      * Why text that {@link #parse} could not read is refused, as a reason of {@link SettingRules}: a whole number too long for a long is out of
-     * range (the server says "range" for a number past its limits), anything else is not the kind of value the setting takes.
+     * range (the server says "range" for a number past its limits), blank text is empty, anything else is not the kind of value the setting takes.
      */
     public static String refusalOf(SettingKind kind, String text) {
+        if (text.isBlank()) {
+            return "empty";
+        }
         boolean whole = kind == SettingKind.INT || kind == SettingKind.GAMERULE_INT;
         return whole && text.strip().matches("[-+]?\\d+") ? "range" : "type";
     }

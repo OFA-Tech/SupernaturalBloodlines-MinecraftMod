@@ -384,11 +384,11 @@ public final class AdminPage implements HubPageView {
         // text the server would refuse, typed now or kept after a refused Apply: no step, the text (and the edit) stay, marked refused with the
         // server's reason (NaN and Infinity are a type refusal there, as text that is not a number; a whole number too long for a long is out of range)
         if (!Double.isFinite(now)) {
-            refuse(row.id(), parsed.isEmpty() ? AdminEdit.refusalOf(row.kind(), from) : "type");
+            refuseKeeping(row.id(), from, parsed.isEmpty() ? AdminEdit.refusalOf(row.kind(), from) : "type");
             return;
         }
         if (now < row.min() || now > row.max()) {
-            refuse(row.id(), "range");
+            refuseKeeping(row.id(), from, "range");
             return;
         }
         if (typing) {
@@ -402,7 +402,13 @@ public final class AdminPage implements HubPageView {
         why.remove(row.id());
     }
 
-    /** Marks the box of {@code id} refused for {@code reason}, a key of {@link SettingRules} (type, range). */
+    /** A refused step: the text is kept as the draft too, so leaving the edit (Esc, another section) shows it next to its mark. */
+    private void refuseKeeping(String id, String text, String reason) {
+        drafts.put(id, text);
+        refuse(id, reason);
+    }
+
+    /** Marks the box of {@code id} refused for {@code reason}, a key of {@link SettingRules} (type, range, empty). */
     private void refuse(String id, String reason) {
         refused.add(id);
         why.put(id, SettingRules.KEY + reason);

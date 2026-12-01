@@ -946,6 +946,7 @@
   "supernaturalbloodlines.hub.command.unavailable": "Not available on this server.",
   "supernaturalbloodlines.hub.command.answered": "Already answered, or it ran out of time.",
   "supernaturalbloodlines.admin.refused.range": "That value is outside the allowed range.",
+  "supernaturalbloodlines.admin.refused.empty": "Type a number first.",
   "supernaturalbloodlines.admin.refused.type": "That is not the kind of value this setting takes.",
   "supernaturalbloodlines.admin.refused.choice": "That is not one of the choices.",
   "supernaturalbloodlines.admin.refused.invalid": "The server did not accept that value.",
