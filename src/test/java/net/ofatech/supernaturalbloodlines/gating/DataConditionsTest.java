@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
  * {@code P.requiredMods()} (an {@code anyOf} mod of a part is not guaranteed). The list of a {@code neoforge:conditions} is AND-ed, so one condition that
  * guarantees X is enough. A condition inside an object covers that object (and a key whose value carries it), as in {@code resourcepacks/vampirism_blood}.
  */
-class DataConditionsTest {
+public class DataConditionsTest {
     private static final String KNOWN = "src/test/resources/gating/data-known.txt";
     private static final String RESOURCES = "src/main/resources/";
     private static final String RITES = "data/supernaturalbloodlines/enchanted/circle_magic/rite/";
@@ -113,7 +113,7 @@ class DataConditionsTest {
     }
 
     /** The mods a {@code neoforge:conditions} list guarantees. */
-    static Set<String> guaranteed(JsonElement conditions) {
+    public static Set<String> guaranteed(JsonElement conditions) {
         Set<String> mods = new LinkedHashSet<>();
         if (conditions != null && conditions.isJsonArray()) {
             for (JsonElement c : conditions.getAsJsonArray()) {
@@ -157,7 +157,7 @@ class DataConditionsTest {
     }
 
     /** The parts a {@code neoforge:conditions} list names with {@code part_enabled} (and inside {@code and}). */
-    static Set<Part> partsNamed(JsonElement conditions) {
+    public static Set<Part> partsNamed(JsonElement conditions) {
         Set<Part> parts = new LinkedHashSet<>();
         if (conditions != null && conditions.isJsonArray()) {
             conditions.getAsJsonArray().forEach(c -> collectParts(c, parts));

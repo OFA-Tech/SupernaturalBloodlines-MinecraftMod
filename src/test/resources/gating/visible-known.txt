@@ -1,5 +1,5 @@
-# Today's offenders, frozen (2026-11-30): what a player sees, or a client can send, that needs a mod the code does not check first.
+# Ratchet, empty since 2026-11-30: offenders allowed for now, what a player sees, or a client can send, that needs a mod the code does not check first.
 # VisibleGatingTest fails on a new offender and on a line here that no longer offends: fix the code, then delete its line. Sorted, no duplicates.
 # <category> | <where> | <modid>
-# Admin rows, the Admin section chips and the infinity Settings key are fixed (SettingEntry.needs, AdminRows.of, AdminSettings.apply, AdminPage.chips, SettingsPage.applies).
+# Admin rows, the Admin section chips and the infinity Settings key are fixed (SettingEntry.needs, AdminRows.of, AdminSettings.apply, AdminPage.sectionIds, SettingsPage.applies).
 # The 12 parts.* admin rows are not offenders: they stay visible so an admin sees a part that is off for a missing mod.

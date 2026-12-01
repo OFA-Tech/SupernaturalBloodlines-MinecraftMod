@@ -1,4 +1,4 @@
-# Today's offenders, frozen (2026-11-30): data files that name another mod's ids without a condition (or a folder, pack or loader key) that guarantees that mod,
+# Ratchet, empty since 2026-11-30: offenders allowed for now, data files that name another mod's ids without a condition (or a folder, pack or loader key) that guarantees that mod,
 # and rites whose factory codec is registered by a part their part_enabled conditions do not require.
 # DataConditionsTest fails on a new offender and on a line here that no longer offends: fix a file, then delete its line. Sorted, one line per (rule, file, detail).
 # Paths are relative to src/main/resources/.
