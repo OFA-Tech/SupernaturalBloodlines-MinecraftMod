@@ -27,25 +27,25 @@ class AdminCommitTest {
     }
 
     @Test
-    void aStepAfterATypeRefusalStartsFromTheSavedValue() {
+    void aStepAfterATypeRefusalKeepsTheTextAndTheRefusal() {
         AdminPage page = new AdminPage();
         AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 100, List.of(), false, false);
         page.accept(row.id(), row.kind(), "abc");
         page.step(row, 1);
-        assertEquals("11", page.draft(row.id()), "+ on a saved 10 gives 11, not 1 from the unparseable text");
-        page.accept(row.id(), row.kind(), "abc");
-        page.step(row, -1);
-        assertEquals("9", page.draft(row.id()));
+        assertEquals("abc", page.draft(row.id()), "the refused text was replaced by a step");
+        assertTrue(page.refused(row.id()), "the refusal was cleared silently");
+        assertEquals("supernaturalbloodlines.admin.refused.type", page.why(row.id()));
     }
 
     @Test
-    void aStepAfterATypeRefusalClearsTheRefusalMark() {
+    void aStepFromAParseableDraftClearsAnEarlierRefusal() {
         AdminPage page = new AdminPage();
         AdminRows.Row row = new AdminRows.Row("core:x", SettingKind.INT, new SettingValue.Int(10), new SettingValue.Int(0), true, 0, 100, List.of(), false, false);
         page.accept(row.id(), row.kind(), "abc");
-        assertTrue(page.refused(row.id()));
+        page.accept(row.id(), row.kind(), "20");
         page.step(row, 1);
-        assertFalse(page.refused(row.id()), "the step put a parseable value in the box, so it is no longer refused");
+        assertEquals("21", page.draft(row.id()));
+        assertFalse(page.refused(row.id()));
     }
 
     @Test

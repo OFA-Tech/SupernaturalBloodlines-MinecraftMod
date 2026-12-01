@@ -377,24 +377,29 @@ public final class AdminPage implements HubPageView {
         // the box being typed into shows the editor's text, so step from that and end the edit to show the stepped value
         boolean typing = row.id().equals(editing);
         String from = typing ? editor.text() : draftOf(row);
-        Optional<SettingValue> parsed = AdminEdit.parse(row.kind(), from).filter(x -> !(x instanceof SettingValue.Dbl d) || Double.isFinite(d.value()));
+        Optional<SettingValue> parsed = AdminEdit.parse(row.kind(), from);
+        if (parsed.isEmpty()) {
+            // text that is not a number, typed now or kept after a refused Apply: no step, the text (and the edit) stay, marked refused
+            refuseType(row.id());
+            return;
+        }
         if (typing) {
-            if (parsed.isEmpty()) {
-                // text being typed that is not a number: no step, the edit and the text stay, marked refused
-                refused.add(row.id());
-                why.put(row.id(), "supernaturalbloodlines.admin.refused.type");
-                return;
-            }
             editing = null;
         }
-        // a kept draft that does not parse (a type refusal keeps the typed text) or is NaN/Infinity steps from the saved value
-        SettingValue v = parsed.orElse(row.current());
+        // NaN or Infinity steps from the saved value
+        SettingValue v = parsed.filter(x -> !(x instanceof SettingValue.Dbl d) || Double.isFinite(d.value())).orElse(row.current());
         double now = v instanceof SettingValue.Int i ? i.value() : v instanceof SettingValue.Dbl d ? d.value() : 0.0;
         double delta = row.kind() == SettingKind.INT ? dir : dir * Math.max(0.01, (row.max() - row.min()) / 20.0);
         double next = AdminEdit.step(now, delta, row.min(), row.max());
         drafts.put(row.id(), row.kind() == SettingKind.INT ? String.valueOf((long) next) : AdminEdit.format(new SettingValue.Dbl(next)));
         saved.remove(row.id());
         refused.remove(row.id());
+        why.remove(row.id());
+    }
+
+    private void refuseType(String id) {
+        refused.add(id);
+        why.put(id, "supernaturalbloodlines.admin.refused.type");
     }
 
     private void commit(AdminRows.Row row) {
@@ -408,8 +413,7 @@ public final class AdminPage implements HubPageView {
         drafts.put(id, text);
         Optional<SettingValue> v = AdminEdit.parse(kind, text);
         if (v.isEmpty()) {
-            refused.add(id);
-            why.put(id, "supernaturalbloodlines.admin.refused.type");
+            refuseType(id);
         } else {
             refused.remove(id);
             why.remove(id);
