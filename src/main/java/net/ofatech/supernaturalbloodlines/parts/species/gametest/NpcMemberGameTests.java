@@ -634,6 +634,31 @@ public final class NpcMemberGameTests {
         helper.succeed();
     }
 
+    /** Plan 15d-5: never an animal inside a claim its owner is not part of. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aBrotherDoesNotHuntInsideAClaimItsOwnerIsNotPartOf(GameTestHelper helper) {
+        ServerPlayer owner = wolf(helper, Rank.OMEGA, Lineage.BORN);
+        online(owner);
+        Mob b = brother(helper, owner, 4);
+        List<Cow> cows = cows(helper, 2);
+        try {
+            NpcBond hunting = bond(b).withOrder(NpcBond.Order.GUARD, helper.absolutePos(new BlockPos(4, 1, 4)).asLong()).withHunt(true);
+            b.setData(SpeciesRegistries.NPC_BOND, hunting);
+            // a claim the owner is not part of covers the block of the first cow only; the other cow stands outside it
+            BlockPos claimed = cows.get(0).blockPosition();
+            helper.assertTrue(!claimed.equals(cows.get(1).blockPosition()), "setup: both cows on one block");
+            net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard.install((level, pos, who) -> !(pos.equals(claimed) && who.equals(owner.getUUID())));
+            helper.assertTrue(NpcHunt.go(b, hunting, true, false) == 1, "not exactly the cow outside the claim was hunted");
+            helper.assertTrue(cows.get(0).isAlive(), "it hunted inside a claim its owner is not part of");
+            helper.assertTrue(!cows.get(1).isAlive(), "the cow outside the claim was not hunted");
+        } finally {
+            net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard.install(null);
+            cows.forEach(Entity::discard);
+            clean(helper, List.of(b), owner);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aBrotherNeitherHuntsNorSortsWhileItsOwnerIsOffline(GameTestHelper helper) {
         ServerPlayer owner = wolf(helper, Rank.OMEGA, Lineage.BORN);

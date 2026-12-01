@@ -169,11 +169,12 @@ public final class BrotherhoodHookGameTests {
             double none = a.getValue();
             BloodlineAccess.set(p, HunterMarkGameTests.state(Species.HUNTER_OF_THE_FIVE, 4));
             double marked = a.getValue();
-            helper.assertTrue(Math.abs(marked - none * 1.04) < EPS, "the mark gave " + marked + " from " + none);
+            // the mark multiplies the base (plan 07), so it is inside the total multipliers, which multiply the marked value
+            helper.assertTrue(Math.abs(marked - none * HunterMarkGameTests.markFactor(a, 0.04)) < EPS, "the mark gave " + marked + " from " + none);
             a.addPermanentModifier(new AttributeModifier(PACK, 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             a.addOrUpdateTransientModifier(new AttributeModifier(ARMS, 0.06, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             double all = a.getValue();
-            helper.assertTrue(Math.abs(all - none * 1.04 * 1.10 * 1.06) < EPS, "value " + all + " is not " + none * 1.04 * 1.10 * 1.06);
+            helper.assertTrue(Math.abs(all - marked * 1.10 * 1.06) < EPS, "value " + all + " is not " + marked * 1.10 * 1.06);
             say("ATTACK_DAMAGE " + none + " -> mark(4) " + marked + " -> with a pack_bonus 0.10 and a transient 0.06: " + all + " (the product, within 1e-9)");
         } finally {
             dropProbes(p);

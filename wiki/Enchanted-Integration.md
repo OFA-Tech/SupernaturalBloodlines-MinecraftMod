@@ -21,7 +21,7 @@ Plain stone adds nothing. Grass and dirt already count in Enchanted.
 
 ## Plants and blood
 
-- **Enchanted garlic counts as Vampirism garlic in recipes** (the `c:crops/garlic` tag): garlic bread, garlic finder, purified garlic and the diffuser cores accept it, and the alchemical cauldron tints it. **The garlic crop itself does not hurt vampires, and the diffusers do not read the tag.** An Enchanted garlic crop is harmless to a vampire.
+- **Enchanted garlic counts as Vampirism garlic in recipes** (the `c:crops/garlic` tag): garlic bread, garlic finder, purified garlic and the diffuser cores accept it, and the alchemical cauldron tints it. **A grown Enchanted garlic crop hurts a vampire standing in it** (as Vampirism's garlic crop does); the diffusers still do not read the tag.
 - **Wolfsbane conversion (needs Werewolves):** 1 Enchanted Wolfsbane Flower makes 1 Werewolves Wolfsbane (shapeless). 2 Werewolves Wolfsbane make 2 Enchanted flowers. (One Werewolves wolfsbane is already used by Werewolves' purple-dye recipe, so the way back needs two.)
 - **Blood values:** an Enchanted Familiar Cat has blood 3 (like a cat). A Mandrake has blood 0.
 

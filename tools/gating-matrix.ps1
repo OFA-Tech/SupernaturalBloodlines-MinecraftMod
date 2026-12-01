@@ -14,7 +14,7 @@
 # Then read the logs with:  ./gradlew test --tests '*LogCheckMatrixTest' --rerun -i   (writes problems.txt per set)
 # The runs use a game dir of their own, build/gating-run (-PgameTestDir), so run/ (and a world you play in) is never touched. Its world is
 # deleted before every set: a reused world grows until the run runs out of memory.
-# The script exits 1 when a set's state is not ran (Gradle's exit code is 1 for the known failures too, so it is only recorded); each set's line is added to build/gating/summary.csv as it ends.
+# The script exits 1 when a set's state is not ran (Gradle's exit code is 1 for any failed required test, so it is only recorded); each set's line is added to build/gating/summary.csv as it ends.
 param(
     [string[]]$Sets = @('all', 'all|-PnoAccessories', 'none', 'vampirism', 'vampirism,werewolves', 'tensura', 'enchanted', 'vampirism,enchanted',
         'vampirism,tensura', 'enchanted,tensura', 'vampirism,enchanted,geckolib', 'geckolib', 'curios', 'vampirism,curios', 'accessories'),

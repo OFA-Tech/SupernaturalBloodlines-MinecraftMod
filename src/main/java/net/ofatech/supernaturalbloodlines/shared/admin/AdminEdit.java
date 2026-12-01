@@ -31,6 +31,18 @@ public final class AdminEdit {
         }
     }
 
+    /**
+     * Why text that {@link #parse} could not read is refused: a reason of {@link SettingRules} (a whole number too long for a long is "range", as the
+     * server says for a number past its limits; anything else is "type"), or the client-only "empty" for blank text, which is never sent.
+     */
+    public static String refusalOf(SettingKind kind, String text) {
+        if (text.isBlank()) {
+            return "empty";
+        }
+        boolean whole = kind == SettingKind.INT || kind == SettingKind.GAMERULE_INT;
+        return whole && text.strip().matches("[-+]?\\d+") ? "range" : "type";
+    }
+
     public static String format(SettingValue v) {
         return switch (v) {
             case SettingValue.Bool b -> String.valueOf(b.value());

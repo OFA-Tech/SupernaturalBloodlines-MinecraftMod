@@ -120,6 +120,16 @@ public final class HunterMarkGameTests {
         return i == null ? null : i.getModifier(MarkTracker.MODIFIER_ID);
     }
 
+    /**
+     * What a multiply-base mark of {@code amount} does to the attack value: base multipliers add up, so the value grows by
+     * (1 + others + amount) / (1 + others), where others are the other ADD_MULTIPLIED_BASE modifiers on the attribute.
+     */
+    static double markFactor(AttributeInstance a, double amount) {
+        double others = a.getModifiers().stream().filter(m -> !m.id().equals(MarkTracker.MODIFIER_ID)
+                && m.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE).mapToDouble(AttributeModifier::amount).sum();
+        return (1 + others + amount) / (1 + others);
+    }
+
     // ---- mark ----
 
     @GameTest(template = "empty", templateNamespace = NS)
@@ -432,6 +442,24 @@ public final class HunterMarkGameTests {
     }
 
     // ---- perks ----
+
+    /** A mark saved before the attack perk became multiply-base (it was multiply-total) is turned over on the next sync, even at the same amount. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anOldTotalMarkPerkBecomesMultiplyBase(GameTestHelper helper) {
+        ServerPlayer p = huntNone(helper);
+        try {
+            BloodlineAccess.set(p, state(Species.HUNTER_OF_THE_FIVE, 10));
+            var attack = p.getAttribute(Attributes.ATTACK_DAMAGE);
+            attack.removeModifier(MarkTracker.MODIFIER_ID);
+            attack.addPermanentModifier(new AttributeModifier(MarkTracker.MODIFIER_ID, 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            MarkTracker.sync(p);
+            assertPerks(helper, p, 0.10, 0.05);
+        } finally {
+            BloodlineAccess.set(p, state(Species.NONE, 0));
+            MarkTracker.sync(p);
+        }
+        helper.succeed();
+    }
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void markPerksScaleAndCap(GameTestHelper helper) {
@@ -805,8 +833,8 @@ public final class HunterMarkGameTests {
     private static void assertPerks(GameTestHelper helper, ServerPlayer p, double attack, double speed) {
         AttributeModifier a = mark(p, Attributes.ATTACK_DAMAGE);
         AttributeModifier s = mark(p, Attributes.MOVEMENT_SPEED);
-        helper.assertTrue(a != null && a.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL && Math.abs(a.amount() - attack) < EPS,
-                "attack perk is " + a + ", expected +" + attack + " total");
+        helper.assertTrue(a != null && a.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE && Math.abs(a.amount() - attack) < EPS,
+                "attack perk is " + a + ", expected +" + attack + " base");
         helper.assertTrue(s != null && s.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE && Math.abs(s.amount() - speed) < EPS,
                 "speed perk is " + s + ", expected +" + speed + " base");
     }

@@ -22,6 +22,7 @@ public final class VampirismEnchantedPart {
         // before the datapacks load, so the rite JSONs can name this factory
         RiteFactoryRegistry.get().register(FactionRiteFactory.ID, FactionRiteFactory.CODEC);
         net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.curse.PlagueCurses.register();
+        EnchantedGarlic.register();
         PartBlocks.register(modBus);
         PartItems.register(modBus);
         boolean werewolves = ModList.get().isLoaded("werewolves");
@@ -33,6 +34,7 @@ public final class VampirismEnchantedPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteRefusalChatGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.StrangerRefusalGameTests.class);
             e.register(VampirismEnchantedPoppetGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.EnchantedGarlicGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.PlagueCurseGameTests.class);
             if (werewolves) {
                 e.register(VampirismEnchantedSilverPoppetGameTests.class);

@@ -24,7 +24,7 @@ Status effects of this part: **Shocked** (Slowness I, no natural regeneration, n
 
 ## Rings and wards
 
-Part `artifacts`. Rings sit in a **Curios `ring` slot** if Curios is installed, or **anywhere in your inventory** (hotbar, armor, offhand) if not. Curios is optional. All the rings are bound to **one player** by their rite; a ring bound to someone else, or unbound, does nothing. A ring's tooltip says "Bound to X" or "Not bound to anyone". Rings cannot be rebound. With Curios, a worn ring is drawn on your arm (a thin silver band with a stone: lapis for the Sun Ring, kyanite for the Moon Ring, onyx for the Resurrection Ring). Curios gives the ring slot one place unless your pack makes it bigger, so the ring shows on the right arm; a second slot shows on the left.
+Part `artifacts`. Rings sit in an **Accessories slot** if Accessories is installed, a **Curios `ring` slot** if Curios is, or **anywhere in your inventory** (hotbar, armor, offhand). Both slot mods are optional; every artifact is read from all three places. All the rings are bound to **one player** by their rite; a ring bound to someone else, or unbound, does nothing. A ring's tooltip says "Bound to X" or "Not bound to anyone". Rings cannot be rebound. With Curios, a worn ring is drawn on your arm (a thin silver band with a stone: lapis for the Sun Ring, kyanite for the Moon Ring, onyx for the Resurrection Ring). Curios gives the ring slot one place unless your pack makes it bigger, so the ring shows on the right arm; a second slot shows on the left.
 
 | In-game name | What it does | How to get it |
 |---|---|---|
@@ -32,7 +32,7 @@ Part `artifacts`. Rings sit in a **Curios `ring` slot** if Curios is installed, 
 | **Moon Ring** | Moon control for a **werewolf**: skips the forced full-moon shift. Half forms at will, full forms from Werewolves level 8. Needs Werewolves. | Craft: 4 Silver Ingots around an Amethyst Shard, then bind with the **Ward of the Moon** |
 | **Resurrection Ring** | For a **human-side** player (not a vampire or werewolf): a death caused by a **supernatural attacker** is cancelled, **3 charges**: full health and Regeneration II for 10 s. Tooltip shows "Charges: N". An empty ring does nothing. Deaths that Vampirism, the Original rules or a Totem already saved cost no charge. | **Ward of Return** (rite, no crafting) |
 
-> **Release check pending:** with the ring in an **Accessories** slot (the OFA pack), the charge may be taken from a copy, so the ring could keep reviving. See [Known limits](Known-Limits).
+> In an **Accessories** slot the charge is taken from the ring in the slot itself, as with Curios (pinned by a GameTest). Not yet checked in a real client of the OFA pack; see [Known limits](Known-Limits).
 
 ## Clan Charter (part `species`)
 | In-game name | What it does | How to get it |

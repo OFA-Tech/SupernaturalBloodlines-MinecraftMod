@@ -149,7 +149,7 @@ When someone is sired (see [Sirelines](Sirelines)), the sire becomes the **Tensu
 
 To remove the links cleanly: set `sire_subordinate_link_enabled=false`, have everyone log in once, **then** disable the part. With the part off nothing runs and the links stay.
 
-**Config mismatch (known gap):** if `apex_evolutions_enabled` is on for a client and off for the server, the client shows the apex race and the **server silently refuses the pick**. Nothing is logged (telling the refusal apart needs a fourth mixin, over the budget). Keep the config equal.
+**Client and server agree:** the server sends its `apex_evolutions_enabled` (with `layers` and `undead_treatment_enabled`) to every client on join and on every save, so the evolution screen offers the apex race exactly when the server accepts it.
 
 ## Werewolf rank skills
 

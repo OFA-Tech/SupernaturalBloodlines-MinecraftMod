@@ -10,7 +10,7 @@ import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 
 /**
  * Initializes {@link MobBloodStorage} for Tensura mobs that don't have Vampirism's ExtendedCreature data.
- * Blood is set to maxHealth * 2, matching Vampirism's typical mob blood scaling.
+ * Blood is set to maxHealth * 2, matching Vampirism's typical mob blood scaling, once: a saved store is kept on every later join.
  */
 public final class MobBloodInitializer {
     private MobBloodInitializer() {
@@ -28,8 +28,7 @@ public final class MobBloodInitializer {
                     try {
                         var existence = TensuraStorages.getExistenceFrom(living);
                         if (existence != null) {
-                            int blood = (int) (living.getMaxHealth() * 2);
-                            living.setData(ModAttachments.MOB_BLOOD, new MobBloodStorage(blood, blood));
+                            living.setData(ModAttachments.MOB_BLOOD, MobBloodStorage.initial(living.getData(ModAttachments.MOB_BLOOD), living.getMaxHealth()));
                         }
                     } catch (Exception ignored) {
                         // Not a Tensura mob or Tensura not loaded

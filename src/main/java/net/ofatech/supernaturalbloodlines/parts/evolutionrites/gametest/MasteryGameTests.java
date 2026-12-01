@@ -596,6 +596,39 @@ public final class MasteryGameTests {
         }
         helper.succeed();
     }
+    /** The twin of a veto: an unlock listener that throws during a resistance's completion. Tensura's own price is given back and the old mastery stays. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aThrowOnAResistanceTakesNothingAndKeepsTheMastery(GameTestHelper helper) {
+        if (noRite(helper)) {
+            return;
+        }
+        RecordingPlayer caster = performer(helper, Species.WITCH);
+        RecordingPlayer target = onTheCircle(helper, true, EP);
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        SkillEvents.UnlockSkillEvent boom = (inst, entity, msg) -> {
+            if (inst.getSkillId().toString().equals("tensura:corrosion_resistance")) {
+                calls.incrementAndGet();
+                throw new IllegalStateException("EXPECTED: deliberate failure of an unlock listener");
+            }
+            return EventResult.pass();
+        };
+        try {
+            ManasSkillInstance inst = give(target, "tensura:corrosion_resistance", -100);
+            SkillEvents.UNLOCK_SKILL.register(boom);
+            helper.assertTrue(MasteryChoice.choose(target, ResourceLocation.parse("tensura:corrosion_resistance")).isEmpty(), "could not choose it");
+            clearDropped(helper);
+            work(helper, Tier.COMMON, caster);
+            helper.assertTrue(calls.get() > 0, "the throwing listener never ran: the rite did not reach the unlock");
+            helper.assertTrue(inst.getMastery() == -100, "the mastery was not put back after the throw: " + inst.getMastery());
+            helper.assertTrue(EnergyHelper.getBaseMaxEP(target) == EP, "EP was spent: " + EnergyHelper.getBaseMaxEP(target));
+            helper.assertTrue(MasteryChoice.lastRite(target) == -1, "a failed rite started the cooldown");
+        } finally {
+            SkillEvents.UNLOCK_SKILL.unregister(boom);
+            clean(helper, caster, target);
+        }
+        helper.succeed();
+    }
+
     /** A resistance's learning goes through Tensura's own completion, so a listener that vetoes the unlock stops it: nothing is taken, the old mastery is back. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aVetoOnAResistanceIsRefusedAndNothingIsTaken(GameTestHelper helper) {
@@ -673,6 +706,34 @@ public final class MasteryGameTests {
             helper.assertTrue(EnergyHelper.getBaseMaxEP(target) == EP, "EP was spent: " + EnergyHelper.getBaseMaxEP(target));
             helper.assertTrue(MasteryChoice.lastRite(target) == -1, "the cooldown was started");
             helper.assertTrue(dropped(helper, "minecraft:nether_star") == 5, "the ingredients were not given back");
+        } finally {
+            SkillEvents.SKILL_MASTERY.unregister(boom);
+            clean(helper, caster, target);
+        }
+        helper.succeed();
+    }
+
+    /** A skill still being learned (negative mastery) keeps its progress when a listener throws: the step to zero is undone. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aThrowBeforeTheMasteryKeepsANegativeMastery(GameTestHelper helper) {
+        if (noRite(helper)) {
+            return;
+        }
+        RecordingPlayer caster = performer(helper, Species.WITCH);
+        RecordingPlayer target = onTheCircle(helper, true, EP);
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        SkillEvents.SkillMasteryEvent boom = (inst, entity, amount) -> {
+            calls.incrementAndGet();
+            throw new IllegalStateException("EXPECTED: deliberate failure of a mastery listener");
+        };
+        SkillEvents.SKILL_MASTERY.register(boom);
+        try {
+            ManasSkillInstance inst = give(target, "tensura:anti_skill", -40);
+            helper.assertTrue(MasteryChoice.choose(target, ResourceLocation.parse("tensura:anti_skill")).isEmpty(), "could not choose it");
+            clearDropped(helper);
+            work(helper, Tier.UNIQUE, caster);
+            helper.assertTrue(calls.get() > 0, "the throwing listener never ran: the rite did not reach the mastery");
+            helper.assertTrue(inst.getMastery() == -40, "the mastery was not put back after the throw: " + inst.getMastery());
         } finally {
             SkillEvents.SKILL_MASTERY.unregister(boom);
             clean(helper, caster, target);

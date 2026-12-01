@@ -5,7 +5,7 @@
 # play in are never touched; then saves its logs/latest.log, gradle.log and result.txt to build/gating/<name>/.
 # A run is killed after 25 minutes (state=timeout), so a hung boot cannot hold the job until GitHub's 6-hour limit.
 # It does not judge the run: Gradle's exit code says nothing about a boot failure (an FML dependency stop exits 0) and is
-# non-zero for the known failures in tools/gametest-known-failures.txt. The workflow's last step runs LogCheckMatrixTest,
+# non-zero for any failed required test (tools/gametest-known-failures.txt says which may fail; it is empty). The workflow's last step runs LogCheckMatrixTest,
 # which fails a set without a completion line, with an unknown required failure, or with a LogCheck problem.
 set -u
 name="$1"

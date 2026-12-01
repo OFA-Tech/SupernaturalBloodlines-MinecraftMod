@@ -79,12 +79,11 @@ public final class VampireBlood {
             if (VIngameOverlays.SUN.equals(name)) {
                 Player p = Minecraft.getInstance().player;
                 if (p != null) {
-                    // unbound when the artifacts part is off or failed to start
-                    boolean hasSunRing = ArtifactItems.SUN_RING.isBound() && ArtifactItems.isBoundWorn(p, ArtifactItems.SUN_RING.get());
                     Species species = BloodlineAccess.get(p).species();
                     boolean isHybridOrTribrid = species == Species.HYBRID || species == Species.TRIBRID
                             || species == Species.ORIGINAL_HYBRID;
-                    if (hasSunRing || isHybridOrTribrid) {
+                    // the species first: the ring check scans the worn slots every frame (unbound when the artifacts part is off or failed to start)
+                    if (isHybridOrTribrid || ArtifactItems.SUN_RING.isBound() && ArtifactItems.isBoundWorn(p, ArtifactItems.SUN_RING.get())) {
                         e.setCanceled(true);
                     }
                 }

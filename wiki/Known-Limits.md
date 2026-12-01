@@ -12,7 +12,6 @@ Things that **don't work the way you may expect**, or are **not finished or not 
 - **The rites are sealed in the book, not hidden from the files.** Every rite's name and text is in the mod's client files (the same jar every client has), so a player who unpacks it can read the rite entries and circles. The lock is for play, not secrecy. Lore items (grimoires, Torn Pages) can be handed from one player to another, and JEI lists Enchanted's rites as Enchanted does; both are left alone.
 
 - **Born werewolves can't unlock the four-legged form 5 levels sooner (R90).** Werewolves has no unlock for that form that a player can reach, so there is nothing to move. The "beast" form covers both beasts. A born wolf still gets half the forced full-moon shifts.
-- **Enchanted garlic does not hurt vampires.** It only counts as garlic in recipes and the cauldron colour. The garlic crop and the diffusers use Vampirism's own block, not the tag.
 - **A Werewolves bite does not burn on vervain, and is not a source of blood thirst** or "other blood" in the hybrid transition: Werewolves gives no hook for it.
 - **Tensura skills on a sired player:** Starved and Usurper don't check for subordinates, so a sire can drain or rob a sired player.
 - **Mastery of a layer skill is lost** when the species goes and comes back (the skill is forgotten and learned fresh). Same for rank skills.
@@ -25,7 +24,6 @@ Things that **don't work the way you may expect**, or are **not finished or not 
 ## Rites, rollbacks and configs
 
 - **Rolling back forgets severances.** An older build doesn't know them, so severed bonds come back. Reset apex-race players first (see [For server owners](For-Server-Owners#removing-the-mod-or-tensura)).
-- **The apex pick is refused silently on a config mismatch.** If `apex_evolutions_enabled` is on for the client and off for the server, the client shows the apex race and the server refuses the pick with nothing logged. Keep the config equal.
 - **Severance has no consent check**, and a new sire replaces the old one (the tree follows the new sire, and the line is whatever the new sire's is).
 - **Taglock rites need the owner online or loaded.** The Rite of Doppelgänger Blood and the Rite of Revelation read the owner's genes from the live player or villager, so a taglock of an offline player or of an unloaded villager is refused ("The taglock's owner must be nearby or online.") and its ingredients come back. A player's genes are stored in their save, which is not read while they are away.
 - **The Vampire Compass forgets its target when it is not held** (inventory, dropped, in a container you closed). A compass put in an item frame or a hopper line is not emptied, and one saved in a chest by an older version keeps its last target until a player carries it.
@@ -74,7 +72,7 @@ Automated tests cover the rules, but these still need a person with a real clien
 
 - Every rite at a real chalk circle and altar (item matching, entity sacrifice), the Rite of Severance with its real ingredients, and the Sire's Blood tooltip and models. Poppets at a real spinning wheel.
 - **A real Tensura soul attack against a bound Spirit Poppet** (a release blocker; the tests only use hand-dealt soul damage).
-- **The Resurrection Ring in an Accessories slot** (the OFA pack): the charge may be taken from a copy, in which case the ring would keep reviving. Die to a supernatural three times and see the ring empty. **Do not rely on it before this is checked.** The three rings through Accessories' Curios layer, in general, are unverified.
+- **The rings in an Accessories slot** (the OFA pack) are read through Accessories' own API, and the Resurrection Ring's charge is taken from the ring in the slot (a GameTest pins it). Not yet checked in a real client of the pack. On an Accessories build whose API differs, the log warns once at startup, and the warning says when charges may not be kept.
 - The two-client playthrough: Original, Original's Blood, a werewolf friend turned hybrid, Original hybrid, witch, tribrid.
 - A pack of 1 Alpha and 3 Betas: bonus and Regeneration, the roar (buff, submit, eye glow seen by the other client), the eyes.
 - The eclipse sky: `/supernaturalbloodlines debug eclipse start` with a real werewolf.

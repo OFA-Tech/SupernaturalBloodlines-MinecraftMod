@@ -32,6 +32,7 @@ import net.ofatech.supernaturalbloodlines.shared.admin.AdminEdit;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminEntries;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminRows;
 import net.ofatech.supernaturalbloodlines.shared.admin.SettingKind;
+import net.ofatech.supernaturalbloodlines.shared.admin.SettingRules;
 import net.ofatech.supernaturalbloodlines.shared.admin.SettingValue;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubLayout;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
@@ -354,11 +355,7 @@ public final class AdminPage implements HubPageView {
         int plusW = number ? PageWidgets.H + 2 : 0;
         Rect box = new Rect(x, y, Math.max(24, r.right() - x - applyW - plusW - 4), PageWidgets.H);
         String text = on ? editor.text() : draftOf(row);
-        PageWidgets.field(f, id, box, text, on ? editor.caret() : 0, on, refused.contains(row.id()), list ? Component.translatable(KEY + "list_tip") : label, () -> {
-            editing = row.id();
-            searching = false;
-            editor = new TextEdit(draftOf(row), list, MAX_FIELD);
-        });
+        PageWidgets.field(f, id, box, text, on ? editor.caret() : 0, on, refused.contains(row.id()), list ? Component.translatable(KEY + "list_tip") : label, () -> edit(row));
         x = box.right() + 2;
         if (number) {
             Rect plus = new Rect(x, y, PageWidgets.H, PageWidgets.H);
@@ -370,15 +367,60 @@ public final class AdminPage implements HubPageView {
         return box.bottom();
     }
 
+    /** Starts typing into the box of {@code row}. */
+    void edit(AdminRows.Row row) {
+        editing = row.id();
+        searching = false;
+        editor = new TextEdit(draftOf(row), row.kind() == SettingKind.LIST, MAX_FIELD);
+    }
+
     void step(AdminRows.Row row, int dir) {
-        // a draft that does not parse (a type refusal keeps the typed text) or is NaN/Infinity steps from the saved value
-        SettingValue v = AdminEdit.parse(row.kind(), draftOf(row)).filter(x -> !(x instanceof SettingValue.Dbl d) || Double.isFinite(d.value())).orElse(row.current());
-        double now = v instanceof SettingValue.Int i ? i.value() : v instanceof SettingValue.Dbl d ? d.value() : 0.0;
+        // the box being typed into shows the editor's text, so step from that and end the edit to show the stepped value
+        boolean typing = row.id().equals(editing);
+        String from = typing ? editor.text() : draftOf(row);
+        // an empty box steps from the saved value, clamped to the range: nothing typed yet is not an error
+        Optional<SettingValue> parsed = from.isBlank() ? Optional.of(clamped(row)) : AdminEdit.parse(row.kind(), from);
+        double now = parsed.map(v -> v instanceof SettingValue.Int i ? (double) i.value() : v instanceof SettingValue.Dbl d ? d.value() : Double.NaN).orElse(Double.NaN);
+        // text the server would refuse, typed now or kept after a refused Apply: no step, the text (and the edit) stay, marked refused with the
+        // server's reason (NaN and Infinity are a type refusal there, as text that is not a number; a whole number too long for a long is out of range)
+        if (!Double.isFinite(now)) {
+            refuseKeeping(row.id(), from, parsed.isEmpty() ? AdminEdit.refusalOf(row.kind(), from) : "type");
+            return;
+        }
+        if (now < row.min() || now > row.max()) {
+            refuseKeeping(row.id(), from, "range");
+            return;
+        }
+        if (typing) {
+            editing = null;
+        }
         double delta = row.kind() == SettingKind.INT ? dir : dir * Math.max(0.01, (row.max() - row.min()) / 20.0);
         double next = AdminEdit.step(now, delta, row.min(), row.max());
         drafts.put(row.id(), row.kind() == SettingKind.INT ? String.valueOf((long) next) : AdminEdit.format(new SettingValue.Dbl(next)));
         saved.remove(row.id());
         refused.remove(row.id());
+        why.remove(row.id());
+    }
+
+    /** The saved value pulled into [min, max], so an empty box never starts from a value the stepper would refuse. */
+    private static SettingValue clamped(AdminRows.Row row) {
+        return switch (row.current()) {
+            case SettingValue.Int i -> new SettingValue.Int((long) Math.max(row.min(), Math.min(row.max(), i.value())));
+            case SettingValue.Dbl d -> new SettingValue.Dbl(Math.max(row.min(), Math.min(row.max(), d.value())));
+            default -> row.current();
+        };
+    }
+
+    /** A refused step: the text is kept as the draft too, so leaving the edit (Esc, another section) shows it next to its mark. */
+    private void refuseKeeping(String id, String text, String reason) {
+        drafts.put(id, text);
+        refuse(id, reason);
+    }
+
+    /** Marks the box of {@code id} refused for {@code reason}: a reason of {@link SettingRules} (type, range), or the client-only "empty" (blank text, never sent). */
+    private void refuse(String id, String reason) {
+        refused.add(id);
+        why.put(id, SettingRules.KEY + reason);
     }
 
     private void commit(AdminRows.Row row) {
@@ -392,8 +434,7 @@ public final class AdminPage implements HubPageView {
         drafts.put(id, text);
         Optional<SettingValue> v = AdminEdit.parse(kind, text);
         if (v.isEmpty()) {
-            refused.add(id);
-            why.put(id, "supernaturalbloodlines.admin.refused.type");
+            refuse(id, AdminEdit.refusalOf(kind, text));
         } else {
             refused.remove(id);
             why.remove(id);

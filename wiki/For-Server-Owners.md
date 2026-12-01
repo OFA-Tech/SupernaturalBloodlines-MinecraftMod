@@ -94,11 +94,11 @@ To **remove sire links cleanly:** set `sire_subordinate_link_enabled = false` in
 NeoForge **COMMON** configs are **not synced from the server**: each side reads its own file. Keep these equal on the server and on every client:
 
 - **All of `[parts]`** (and the same mods installed).
-- **`supernaturalbloodlines-species_tensura.toml`:** `layers`, `undead_treatment_enabled`, `apex_evolutions_enabled`, `evolution_progress_multiplier`. Tensura's undead checks and the evolution screen run **on the client too**, so a mismatch gives wrong screens (a missing apex option). `evolution_progress_multiplier` only matters on the server.
+- **`supernaturalbloodlines-species_tensura.toml`:** `layers`, `undead_treatment_enabled`, `apex_evolutions_enabled`, `evolution_progress_multiplier`. Tensura's undead checks and the evolution screen run **on the client too**; the server sends its `layers`, `undead_treatment_enabled` and `apex_evolutions_enabled` to every client on join and on every save, so a client's own file does not matter for them (a client without this mod's channel keeps its own). `evolution_progress_multiplier` only matters on the server.
 - **`moon_bound_werewolves`, `full_form_level`** in the common file.
 - The other values (`max_originals_per_world`, `max_five`, chances, `original_line_death`) are used by the **server** only, but equal values avoid confusion.
 
-If `apex_evolutions_enabled` differs, the client shows the apex race and the server **silently refuses the pick**, with nothing in the log.
+A client that joins your server shows the apex race exactly when the server offers it.
 
 A simple way: keep one `config/` folder in your modpack and ship it to everyone.
 
@@ -137,4 +137,4 @@ Line death only takes vampires and players: a converted animal or villager is ne
 
 ## Worlds with Accessories
 
-The OFA pack runs **Accessories**, which provides a Curios compatibility layer. The Curios `ring` slot and the three rings through that layer are **not yet verified** in that pack. See [Known limits](Known-Limits).
+The OFA pack runs **Accessories**. The mod reads artifacts straight from Accessories slots through Accessories' own API (no Curios layer needed), and the Resurrection Ring's charge is taken from the ring in the slot (pinned by a GameTest). Not yet checked in a real client of that pack; an Accessories build whose API differs is named in one startup warning. See [Known limits](Known-Limits).

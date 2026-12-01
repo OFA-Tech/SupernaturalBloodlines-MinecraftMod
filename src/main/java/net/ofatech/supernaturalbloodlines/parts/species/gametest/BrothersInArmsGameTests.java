@@ -379,11 +379,13 @@ public final class BrothersInArmsGameTests {
             AttributeInstance a = attack(all.get(0));
             double none = a.getValue();
             BloodlineAccess.set(all.get(0), BloodlineState.NONE.toBuilder().species(Species.HUNTER_OF_THE_FIVE).markKills(4).build());
+            double marked = a.getValue(); // the mark multiplies the base (plan 07): the total multipliers below multiply this
+            helper.assertTrue(Math.abs(marked - none * HunterMarkGameTests.markFactor(a, 0.04)) < EPS, "the mark gave " + marked + " from " + none);
             a.addPermanentModifier(new AttributeModifier(pack, 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             a.addOrUpdateTransientModifier(new AttributeModifier(SirelineBonuses.MODIFIER_ID, 0.09, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             refresh(helper, arr(all));
             helper.assertTrue(a.getModifier(MarkTracker.MODIFIER_ID) != null && a.getModifier(pack) != null && a.getModifier(SirelineBonuses.MODIFIER_ID) != null && arms(all.get(0)) != null, "an id is missing: four must coexist");
-            double want = none * 1.04 * 1.10 * 1.09 * 1.03;
+            double want = marked * 1.10 * 1.09 * 1.03;
             helper.assertTrue(Math.abs(a.getValue() - want) < EPS, "value " + a.getValue() + " is not " + want);
             a.removeModifier(pack);
             a.removeModifier(SirelineBonuses.MODIFIER_ID);

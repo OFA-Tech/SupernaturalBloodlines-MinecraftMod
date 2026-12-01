@@ -1,6 +1,8 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts.accessories;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.tags.TagKey;
@@ -8,68 +10,109 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.VisibleForTesting;
 
-/** Reflection-based accessor for Accessories API. Call only behind {@code ModList.isLoaded("accessories")}. */
+/**
+ * Reflection-based accessor for Accessories API. Call only behind {@code ModList.isLoaded("accessories")}.
+ * {@code AccessoriesCapability.getEquipped(Predicate)} lists every match (so a ring that fails the filter does not hide another), and the
+ * stack is read through its {@code SlotReference.getStack()}: the one in the slot, so a change to it (a ring's charge) is kept.
+ * Every handle is looked up on its own: on an Accessories build without one, the lookup falls back ({@code getFirstEquipped(Predicate)},
+ * the entry's own stack) or finds nothing, with one warning; it never throws.
+ */
 public final class AccessoriesSlots {
-    private static final Class<?> CAPABILITY_CLASS;
-    private static final Method GET_METHOD;
-    private static final Method GET_FIRST_EQUIPPED_METHOD;
-    private static final Method IS_EQUIPPED_TAG_METHOD;
-    private static final Method SLOT_ENTRY_STACK_METHOD;
+    static final String CAPABILITY = "io.wispforest.accessories.api.AccessoriesCapability";
+    static final String ENTRY = "io.wispforest.accessories.api.slot.SlotEntryReference";
+    static final String REFERENCE = "io.wispforest.accessories.api.slot.SlotReference";
+
+    /**
+     * The reflected handles; any may be null when that build of Accessories lacks it. {@code lookup} is {@code getEquipped(Predicate)} (a list) when
+     * {@code listing}, else {@code getFirstEquipped(Predicate)} (one nullable entry).
+     */
+    record Api(@Nullable Method get, @Nullable Method lookup, boolean listing, @Nullable Method entryReference, @Nullable Method entryStack,
+               @Nullable Method referenceGetStack, List<String> missing) {
+        boolean usable() {
+            return get != null && lookup != null && (entryStack != null || live());
+        }
+
+        /** Whether the stack is read live from the slot; without it the entry's own stack is used, which may be a copy. */
+        boolean live() {
+            return entryReference != null && referenceGetStack != null;
+        }
+
+        /** The one startup warning, or null when nothing is missing. */
+        @Nullable
+        String warning() {
+            if (missing.isEmpty()) {
+                return null;
+            }
+            String head = "Accessories API differs from the build this mod was made for (missing: " + String.join(", ", missing) + "); ";
+            if (!usable()) {
+                return head + "artifacts in Accessories slots are not seen";
+            }
+            return head + (live() ? "using a fallback" : "using a fallback: a ring's charges may not be kept on this build (the stack read may be a copy)");
+        }
+    }
+
+    private static final Api API = resolve(CAPABILITY, ENTRY, REFERENCE);
+    private static boolean warned;
 
     static {
-        try {
-            CAPABILITY_CLASS = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
-            GET_METHOD = CAPABILITY_CLASS.getMethod("get", LivingEntity.class);
-            GET_FIRST_EQUIPPED_METHOD = CAPABILITY_CLASS.getMethod("getFirstEquipped", Item.class);
-        } catch (ClassNotFoundException | NoSuchMethodException e) {
-            throw new RuntimeException("Failed to initialize Accessories reflection", e);
+        String warning = API.warning();
+        if (warning != null) {
+            warnOnce(warning, null);
         }
-        // isEquipped(TagKey) may not exist in all Accessories versions; fall back gracefully
-        Method tagMethod = null;
-        try {
-            tagMethod = CAPABILITY_CLASS.getMethod("isEquipped", TagKey.class);
-        } catch (NoSuchMethodException ignored) {
-            // older or different Accessories API — tag check unavailable
-        }
-        IS_EQUIPPED_TAG_METHOD = tagMethod;
-        // SlotEntryReference.stack() may also differ across versions
-        Method stackMethod = null;
-        try {
-            Class<?> slotEntryClass = Class.forName("io.wispforest.accessories.api.slot.SlotEntryReference");
-            stackMethod = slotEntryClass.getMethod("stack");
-        } catch (ClassNotFoundException | NoSuchMethodException ignored) {
-            // fallback: stack retrieval unavailable
-        }
-        SLOT_ENTRY_STACK_METHOD = stackMethod;
     }
 
     private AccessoriesSlots() {
     }
 
-    public static boolean isEquipped(Player p, Item item) {
+    /** Looks up each handle on its own; a missing class or method leaves that handle null and is named in {@link Api#missing}. */
+    @VisibleForTesting
+    static Api resolve(String capability, String entry, String reference) {
+        List<String> missing = new ArrayList<>();
+        Class<?> cap = type(capability, missing);
+        Class<?> ent = type(entry, missing);
+        Class<?> ref = type(reference, missing);
+        Method lookup = method(cap, "getEquipped", missing, Predicate.class);
+        boolean listing = lookup != null;
+        if (!listing) {
+            lookup = method(cap, "getFirstEquipped", missing, Predicate.class);
+        }
+        return new Api(method(cap, "get", missing, LivingEntity.class), lookup, listing, method(ent, "reference", missing),
+                method(ent, "stack", missing), method(ref, "getStack", missing), List.copyOf(missing));
+    }
+
+    @Nullable
+    private static Class<?> type(String name, List<String> missing) {
         try {
-            Object cap = GET_METHOD.invoke(null, p);
-            if (cap == null) {
-                return false;
-            }
-            Optional<?> ref = (Optional<?>) GET_FIRST_EQUIPPED_METHOD.invoke(cap, item);
-            return ref.isPresent();
-        } catch (Exception e) {
-            return false;
+            return Class.forName(name);
+        } catch (ClassNotFoundException | LinkageError e) {
+            missing.add(name);
+            return null;
         }
     }
 
-    public static boolean isEquipped(Player p, TagKey<Item> tag) {
-        try {
-            Object cap = GET_METHOD.invoke(null, p);
-            if (cap == null) {
-                return false;
-            }
-            return (boolean) IS_EQUIPPED_TAG_METHOD.invoke(cap, tag);
-        } catch (Exception e) {
-            return false;
+    @Nullable
+    private static Method method(@Nullable Class<?> owner, String name, List<String> missing, Class<?>... args) {
+        if (owner == null) {
+            return null;
         }
+        try {
+            return owner.getMethod(name, args);
+        } catch (NoSuchMethodException | LinkageError e) {
+            missing.add(owner.getSimpleName() + "#" + name);
+            return null;
+        }
+    }
+
+    public static boolean isEquipped(Player p, Item item) {
+        return find(p, item).isPresent();
+    }
+
+    public static boolean isEquipped(Player p, TagKey<Item> tag) {
+        return first(p, s -> s.is(tag)).isPresent();
     }
 
     public static Optional<ItemStack> find(Player p, Item item) {
@@ -77,19 +120,53 @@ public final class AccessoriesSlots {
     }
 
     public static Optional<ItemStack> find(Player p, Item item, Predicate<ItemStack> filter) {
+        return first(p, s -> s.is(item) && filter.test(s));
+    }
+
+    private static Optional<ItemStack> first(Player p, Predicate<ItemStack> match) {
+        return first(API, p, match);
+    }
+
+    @VisibleForTesting
+    static Optional<ItemStack> first(Api api, LivingEntity p, Predicate<ItemStack> match) {
+        if (!api.usable()) {
+            return Optional.empty();
+        }
         try {
-            Object cap = GET_METHOD.invoke(null, p);
+            Object cap = api.get().invoke(null, p);
             if (cap == null) {
                 return Optional.empty();
             }
-            Optional<?> ref = (Optional<?>) GET_FIRST_EQUIPPED_METHOD.invoke(cap, item);
-            if (ref.isEmpty()) {
-                return Optional.empty();
+            Object found = api.lookup().invoke(cap, match);
+            List<?> entries = api.listing() ? (List<?>) found : found == null ? List.of() : List.of(found);
+            for (Object entry : entries) {
+                ItemStack stack = stackOf(api, entry);
+                if (stack != null && match.test(stack)) {
+                    return Optional.of(stack);
+                }
             }
-            ItemStack stack = (ItemStack) SLOT_ENTRY_STACK_METHOD.invoke(ref.get());
-            return filter.test(stack) ? Optional.of(stack) : Optional.empty();
-        } catch (Exception e) {
             return Optional.empty();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            warnOnce("Accessories lookup failed; artifacts in Accessories slots are not seen", e);
+            return Optional.empty();
+        }
+    }
+
+    @Nullable
+    private static ItemStack stackOf(Api api, Object entry) throws ReflectiveOperationException {
+        if (api.live()) {
+            ItemStack live = (ItemStack) api.referenceGetStack().invoke(api.entryReference().invoke(entry));
+            if (live != null && !live.isEmpty()) {
+                return live;
+            }
+        }
+        return api.entryStack() != null ? (ItemStack) api.entryStack().invoke(entry) : null;
+    }
+
+    private static void warnOnce(String message, @Nullable Throwable e) {
+        if (!warned) {
+            warned = true;
+            SupernaturalBloodlines.LOGGER.warn(message, e);
         }
     }
 }
