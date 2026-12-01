@@ -39,7 +39,7 @@ public final class EnchantedGarlicGameTests {
             helper.getLevel().setBlock(at, crop.getStateForAge(0), 2);
             helper.assertTrue(!EnchantedGarlic.touch(vampire) && !garlicked(vampire), "a seedling hurt a vampire");
             helper.getLevel().setBlock(at, crop.getStateForAge(crop.getMaxAge() - 2), 2);
-            helper.assertTrue(!EnchantedGarlic.touch(vampire) && !garlicked(vampire), "a crop three stages from ripe hurt a vampire");
+            helper.assertTrue(!EnchantedGarlic.touch(vampire) && !garlicked(vampire), "a crop two stages from ripe hurt a vampire");
             // the last two stages hurt, as Vampirism's crop (age above 5 of 7)
             helper.getLevel().setBlock(at, crop.getStateForAge(crop.getMaxAge() - 1), 2);
             helper.assertTrue(EnchantedGarlic.touch(vampire) && garlicked(vampire), "a crop one stage from ripe did not hurt a vampire");
@@ -52,5 +52,24 @@ public final class EnchantedGarlicGameTests {
             helper.getLevel().setBlock(at, Blocks.AIR.defaultBlockState(), 2);
         }
         helper.succeed();
+    }
+
+    /** The tick listener itself (EnchantedGarlic.register): a Vampirism vampire left standing in a grown crop gets the garlic effect within a poll. */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 100)
+    public static void aVampireLeftInAGrownCropIsHurtByTheTick(GameTestHelper helper) {
+        CropBlock crop = (CropBlock) BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("enchanted", "garlic"));
+        BlockPos at = new BlockPos(2, 2, 2);
+        helper.setBlock(at.below(), Blocks.FARMLAND);
+        helper.setBlock(at, crop.getStateForAge(crop.getMaxAge()));
+        @SuppressWarnings("unchecked")
+        net.minecraft.world.entity.Mob vampire = helper.spawnWithNoFreeWill(
+                (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("vampirism:vampire")), at);
+        helper.assertTrue(!vampire.hasEffect(BuiltInRegistries.MOB_EFFECT.getHolder(GARLIC_EFFECT).orElseThrow()), "setup: the vampire already has garlic");
+        // the poll runs every 20 ticks of the mob's own age: 25 ticks always cover one
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(vampire.hasEffect(BuiltInRegistries.MOB_EFFECT.getHolder(GARLIC_EFFECT).orElseThrow()), "no tick listener hurt a vampire standing in grown Enchanted garlic");
+            vampire.discard();
+            helper.succeed();
+        });
     }
 }

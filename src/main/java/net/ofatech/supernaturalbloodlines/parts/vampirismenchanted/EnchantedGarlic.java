@@ -44,7 +44,7 @@ public final class EnchantedGarlic {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean touch(LivingEntity entity) {
-        if (!grown(entity.level().getBlockState(entity.blockPosition())) || !VampirismSupernatural.isVampire(entity)) {
+        if (!grown(entity.level().getBlockState(inside(entity))) || !VampirismSupernatural.isVampire(entity)) {
             return false;
         }
         BuiltInRegistries.MOB_EFFECT.getHolder(GARLIC_EFFECT).ifPresent(garlic -> entity.addEffect(new MobEffectInstance(garlic, HIT_TICKS, 0, false, true)));
@@ -54,6 +54,14 @@ public final class EnchantedGarlic {
             }
         }
         return true;
+    }
+
+    /**
+     * The block the entity's feet stand in. A crop grows on farmland, which is 15/16 high, so {@code blockPosition()} of someone in the crop is the
+     * farmland below it: look a little above the feet.
+     */
+    static net.minecraft.core.BlockPos inside(LivingEntity entity) {
+        return net.minecraft.core.BlockPos.containing(entity.getX(), entity.getY() + 0.2, entity.getZ());
     }
 
     /** Enchanted's garlic in its last two growth stages (Vampirism's: age above 5 of 7). */

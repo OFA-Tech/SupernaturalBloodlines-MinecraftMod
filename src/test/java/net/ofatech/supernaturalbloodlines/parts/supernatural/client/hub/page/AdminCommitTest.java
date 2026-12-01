@@ -73,7 +73,7 @@ class AdminCommitTest {
         page.edit(row);
         page.charTyped('7', 0);
         page.step(row, -1);
-        assertTrue(page.charTyped('1', 0), "typing out of range ended the edit");
+        assertTrue(page.charTyped('1', 0), "the edit did not stay open after a refused step");
     }
 
     @Test
