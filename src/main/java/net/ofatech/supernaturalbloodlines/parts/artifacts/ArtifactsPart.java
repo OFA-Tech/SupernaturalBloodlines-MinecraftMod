@@ -42,12 +42,11 @@ public final class ArtifactsPart {
         AdminSpecs.register(ArtifactsConfig.FILE, ArtifactsConfig.SPEC);
         boolean curios = ModList.get().isLoaded("curios");
         boolean werewolves = ModList.get().isLoaded("werewolves");
+        boolean enchanted = ModList.get().isLoaded("enchanted");
         // the part needs only Vampirism; its rites need Enchanted too
-        if (ModList.get().isLoaded("enchanted")) {
+        if (enchanted) {
             ArtifactRites.register();
         }
-        // the ash, ward, compass and vervain ask core who is a vampire; without Enchanted the vampirismEnchanted part never answers
-        net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural.register();
         ArtifactItems.register(modBus);
         MountainAsh.register(modBus);
         if (FMLEnvironment.dist == Dist.CLIENT) {
@@ -76,7 +75,6 @@ public final class ArtifactsPart {
             WolfsbaneRules.register(modBus);
         }
         // the Curios, Werewolves and Enchanted tests link those mods, so they are registered only when loaded
-        boolean enchanted = ModList.get().isLoaded("enchanted");
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(ArtifactsPresentGameTests.class);
             e.register(ArtifactSlotsGameTests.class);

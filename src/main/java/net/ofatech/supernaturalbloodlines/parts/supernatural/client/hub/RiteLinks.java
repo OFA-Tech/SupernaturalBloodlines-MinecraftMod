@@ -22,7 +22,8 @@ public final class RiteLinks {
     private RiteLinks() {
     }
 
-    private static boolean available() {
+    /** Whether Enchanted and Modopedia are both installed: the book is a Modopedia book. */
+    public static boolean available() {
         return ModList.get().isLoaded("modopedia") && ModList.get().isLoaded("enchanted");
     }
 

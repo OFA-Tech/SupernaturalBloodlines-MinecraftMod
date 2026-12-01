@@ -1,7 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts.item;
 
 import de.teamlapen.vampirism.api.VampirismAPI;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -54,7 +53,7 @@ public class TheCureItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (!usable()) {
-            player.displayClientMessage(Component.translatable(NEEDS_ENCHANTED), true);
+            net.ofatech.supernaturalbloodlines.shared.rite.RiteTell.refuse(player, NEEDS_ENCHANTED); // the action bar and chat, from the server
             return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         return super.use(level, player, hand);
@@ -69,18 +68,20 @@ public class TheCureItem extends Item {
         return left;
     }
 
-    /** What the drink does to {@code p}, whoever held the bottle. */
-    public static void cure(ServerPlayer p) {
-        apply(p, BloodlineEvent.DRANK_THE_CURE);
+    /** What the drink does to {@code p}, whoever held the bottle; false (nothing done, nothing to use up) without Enchanted. */
+    public static boolean cure(ServerPlayer p) {
+        return apply(p, BloodlineEvent.DRANK_THE_CURE);
     }
 
-    protected static void apply(ServerPlayer p, BloodlineEvent event) {
+    /** The one place the Enchanted rule holds for the effect: without Enchanted the faction side cannot run, so nothing happens. */
+    protected static boolean apply(ServerPlayer p, BloodlineEvent event) {
         if (!usable()) {
-            return;
+            return false;
         }
         var ctx = FactionRiteHooks.context(p, FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(p)), p.level().getGameTime());
         Outcome out = BloodlineAccess.applyEvent(p, event, ctx);
         FactionRiteHooks.run(p, out);
+        return true;
     }
 
     @Override

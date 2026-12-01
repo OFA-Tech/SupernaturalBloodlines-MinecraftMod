@@ -1,5 +1,5 @@
 {
-  "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" }, { "type": "supernaturalbloodlines:part_enabled", "part": "vampirismEnchanted" } ],
+  "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" }, { "type": "neoforge:mod_loaded", "modid": "enchanted" } ],
   "type": "enchanted:kettle",
   "cook_colour": "3E6B2F",
   "final_colour": "7DBA5A",

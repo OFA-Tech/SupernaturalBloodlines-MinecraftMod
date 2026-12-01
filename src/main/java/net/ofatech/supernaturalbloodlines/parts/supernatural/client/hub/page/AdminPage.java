@@ -62,6 +62,9 @@ public final class AdminPage implements HubPageView {
     private final Map<String, String> why = new HashMap<>();
     @Nullable
     private AdminSnapshotPayload seen;
+    /** The sections the last snapshot sent a row of; null until one comes (then every section is offered). */
+    @Nullable
+    private Set<String> present;
     private long lastRender;
     private long lastSent;
     private UUID player;
@@ -84,6 +87,8 @@ public final class AdminPage implements HubPageView {
     /** What the page does with a snapshot that carries the outcome of an edit: saved, or refused with the server's words. */
     private void absorb(AdminSnapshotPayload snap) {
         seen = snap;
+        present = new HashSet<>();
+        snap.rows().forEach(row -> AdminEntries.find(row.id()).ifPresent(e -> present.add(e.section())));
         snap.outcome().ifPresent(o -> {
             if (o.status().equals("OK")) {
                 saved.add(o.id());
@@ -93,7 +98,9 @@ public final class AdminPage implements HubPageView {
             } else {
                 saved.remove(o.id());
                 refused.add(o.id());
-                why.put(o.id(), o.key().isEmpty() ? o.status() : o.key() + (o.detail().isEmpty() ? "" : "|" + o.detail()));
+                // a refusal with no rule key of its own (hidden, unknown, not loaded, save failed) is said by its status, with the server's detail
+                String key = o.key().isEmpty() ? KEY + "refused." + o.status().toLowerCase(Locale.ROOT) : o.key();
+                why.put(o.id(), key + (o.detail().isEmpty() ? "" : "|" + o.detail()));
             }
         });
     }
@@ -169,12 +176,15 @@ public final class AdminPage implements HubPageView {
 
     /** A section is offered when the server sent a row of it: the rows of a part that is off, or of a mod that is missing, never arrive. Until the snapshot comes, all of them. */
     private int chips(HubScreen.Frame f, Rect r, int y, @Nullable AdminSnapshotPayload snap) {
-        List<String> ids = new ArrayList<>(AdminEntries.SECTIONS.stream().filter(s -> snap == null
-                || snap.rows().stream().anyMatch(row -> AdminEntries.find(row.id()).map(e -> e.section().equals(s)).orElse(false))).toList());
+        List<String> ids = new ArrayList<>(AdminEntries.SECTIONS.stream().filter(s -> snap == null || present == null || present.contains(s)).toList());
         ids.add(DEBUG);
         ids.add(PARTS);
         if (!AdminEntries.RULES.isEmpty()) {
             ids.add("gamerules");
+        }
+        if (!ids.contains(section)) {
+            section = ids.get(0); // the chip of the section shown went away (its part or mod is off on this server)
+            editing = null;
         }
         List<Component> labels = ids.stream().map(s -> (Component) Component.translatable(KEY + "section." + s)).toList();
         Flow.Result flow = Flow.wrap(new Rect(r.x(), y, r.w(), 0), labels.stream().map(c -> PageWidgets.widthOf(f.font(), c)).toList(), PageWidgets.H, 3);
@@ -406,23 +416,33 @@ public final class AdminPage implements HubPageView {
         acts.add(new Act("show", "D4", List.of()));
         acts.add(new Act("backfill", "D5", List.of()));
         acts.add(new Act("reset", "D6", List.of()));
-        acts.add(new Act("tree", "B2", List.of()));
+        // each button is here only when its command is: /bloodline (B2, B7, B8 to B10) comes with the species part, /ward (W5) with the artifacts part
+        boolean speciesOn = net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("species");
+        if (speciesOn) {
+            acts.add(new Act("tree", "B2", List.of()));
+        }
         acts.add(new Act("set", "D2", List.of(cycle(species, speciesAt).name())));
         acts.add(new Act("event", "D3", List.of(cycle(events, eventAt).name())));
         acts.add(new Act("sp", "D7", List.of(String.valueOf(number))));
         acts.add(new Act("rung", "D8", List.of(cycle(races, raceAt).id(), String.valueOf(Math.max(0, Math.min(20, number))))));
-        acts.add(new Act("gene_on", "B7", List.of("true")));
-        acts.add(new Act("gene_off", "B7", List.of("false")));
+        if (speciesOn) {
+            acts.add(new Act("gene_on", "B7", List.of("true")));
+            acts.add(new Act("gene_off", "B7", List.of("false")));
+        }
         // what the player knows of the rites (plan rites-unlock): the rite is the parameter picked below
         List<String> riteChoices = net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockTable.choices();
         String riteNow = cycle(riteChoices, riteAt);
-        acts.add(new Act("rites_list", "B8", List.of()));
-        acts.add(new Act("rite_learn", "B9", List.of(riteNow)));
-        acts.add(new Act("rite_forget", "B10", List.of(riteNow)));
+        if (speciesOn) {
+            acts.add(new Act("rites_list", "B8", List.of()));
+            acts.add(new Act("rite_learn", "B9", List.of(riteNow)));
+            acts.add(new Act("rite_forget", "B10", List.of(riteNow)));
+        }
         if (net.neoforged.fml.ModList.get().isLoaded("werewolves")) {
             acts.add(new Act("npc_release", "D13", List.of()));
         }
-        acts.add(new Act("ward_dropall", "W5", List.of()));
+        if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("artifacts")) {
+            acts.add(new Act("ward_dropall", "W5", List.of()));
+        }
         y = PageKit.wrapped(f, Component.translatable(KEY + "params").withStyle(ChatFormatting.BOLD), r.x(), y, r.w(), t.accent());
         List<Component> pl = List.of(Component.literal(cycle(species, speciesAt).name()), Component.literal(cycle(events, eventAt).name()),
                 Component.literal(cycle(races, raceAt).id()), Component.literal(String.valueOf(number)), Component.literal(riteNow));

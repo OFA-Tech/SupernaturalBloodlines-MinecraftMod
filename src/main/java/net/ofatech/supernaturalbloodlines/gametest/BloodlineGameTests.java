@@ -49,15 +49,19 @@ public final class BloodlineGameTests {
         helper.succeed();
     }
 
-    // 6g: what a world saved for a part stays while the part (or its mod) is off, so it is there when the part is back. Core registers the ids
+    // what a world saved for a part stays while the part (or its mod) is off, so it is there when the part is back. Core registers the ids
     // anyway: Enchanted holds our curse ids with a stand-in, and the species attachments and components and the wolfsbane coating stay
     // registered. Asserted in every set; the sets with the part off (no Vampirism: species, artifacts) are the ones that prove it.
     @GameTest(template = "empty")
     public static void savedDataOfAnOffPartStays(GameTestHelper helper) {
         if (net.neoforged.fml.ModList.get().isLoaded("enchanted")) {
-            boolean off = !EnabledParts.snapshot().contains(Part.ENCHANTED_TENSURA);
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.standsIn() == off,
-                    off ? "our curse ids are not held while the part is off" : "the stand-in replaced our curses with the part on");
+            for (Part part : java.util.List.of(Part.ENCHANTED_TENSURA, Part.VAMPIRISM_ENCHANTED)) {
+                boolean off = !EnabledParts.snapshot().contains(part);
+                var ids = part == Part.ENCHANTED_TENSURA ? net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.IDS
+                        : net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.PLAGUE_IDS;
+                helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.standsIn(ids) == off,
+                        part + (off ? ": our curse ids are not held while the part is off" : ": the stand-in replaced our curses with the part on"));
+            }
         }
         java.util.UUID sire = java.util.UUID.randomUUID();
         ServerPlayer saved = TestPlayers.create(helper);

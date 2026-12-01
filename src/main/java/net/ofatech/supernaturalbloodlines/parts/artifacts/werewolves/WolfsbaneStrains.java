@@ -196,7 +196,7 @@ public final class WolfsbaneStrains {
     private WolfsbaneStrains() {
     }
 
-    /** The coating component alone: core registers it whenever {@link #register} does not run, so a coated weapon keeps its coating. */
+    /** The coating component alone: core registers it whether {@link #register} runs or not (after the parts), so a coated weapon keeps its coating. */
     public static void registerSaved(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }
@@ -206,7 +206,6 @@ public final class WolfsbaneStrains {
         BLOCKS.register(modBus);
         EFFECTS.register(modBus);
         POTIONS.register(modBus);
-        registerSaved(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
                 e.accept(YELLOW_SEEDS);

@@ -45,18 +45,7 @@ public final class AdminEntries {
     private static final String ENCHANTED = "enchanted";
     private static final String OPAC = "openpartiesandclaims";
 
-    /**
-     * Species keys that only Werewolves-gated code reads (the pack, NPC pack, spark, Alpha Trial and gene-awakening classes SpeciesPart registers behind
-     * {@code isLoaded("werewolves")}, or rank and pack-bonus code that acts only on a werewolf). Keys that other code also reads stay out: absent_leader_days
-     * (clan charters), the doppelganger and locator keys, full_moon_sleep (everyone mode), venom_sick_after_ticks (the command can give the venom) and the hybrid ones.
-     */
-    private static final java.util.Set<String> WEREWOLF_ONLY = java.util.Set.of("npc_packs_enabled", "npc_pack_chance", "npc_lone_wolf_chance", "npc_pack_alpha_chance",
-            "npc_pack_min_size", "npc_pack_max_size", "npc_max_packs_per_night", "npc_pack_dawn_despawn", "feral_attack_factor", "feral_speed_factor", "npc_alpha_spark_enabled",
-            "weak_spark_grow_days", "weak_spark_max_held", "weak_spark_cooldown_days", "moonblood_surge_enabled", "wolf_spirits_enabled", "hybrid_pack_moon_control",
-            "alpha_trial_enabled", "alpha_trial_min_level", "alpha_trial_hp_factor", "npc_recruit_enabled", "max_npc_members_per_player", "max_npc_members_per_pack",
-            "npc_hunt_trips", "npc_hunt_period_minutes", "npc_chest_sort", "npc_weight_brother", "npc_weight_tensura", "npc_bonus_share", "only_alphas_turn",
-            "max_stacked_sparks", "duel_reconnect_seconds", "left_pack_grace_minutes", "alpha_bite_death_chance", "lunar_eclipse_chance", "delayed_awakening_nights",
-            "latent_gene_chance");
+
 
     public static final List<SettingEntry> ALL;
     public static final List<SettingEntry> RULES = List.of();
@@ -119,12 +108,12 @@ public final class AdminEntries {
         species(all, "vampire_blood_ticks", INT);
         species(all, "bite_vampire_cost", INT);
         species(all, "max_five", INT);
-        species(all, "only_alphas_turn", BOOL);
-        species(all, "max_stacked_sparks", INT);
-        species(all, "duel_reconnect_seconds", INT);
-        species(all, "left_pack_grace_minutes", INT);
+        species(all, "only_alphas_turn", BOOL, WEREWOLVES);
+        species(all, "max_stacked_sparks", INT, WEREWOLVES);
+        species(all, "duel_reconnect_seconds", INT, WEREWOLVES);
+        species(all, "left_pack_grace_minutes", INT, WEREWOLVES);
         species(all, "absent_leader_days", INT);
-        species(all, "opac_link_enabled", BOOL);
+        species(all, "opac_link_enabled", BOOL, OPAC);
         species(all, "witch_bonus_enabled", BOOL);
         species(all, "siphoner_chance", DOUBLE);
         species(all, "original_line_death", BOOL);
@@ -133,27 +122,27 @@ public final class AdminEntries {
         species(all, "npc_line_weights", LIST);
         species(all, "imprisonment_ring_max_radius", INT);
         species(all, "imprisonment_rite_seconds", INT);
-        species(all, "latent_gene_chance", DOUBLE);
-        species(all, "alpha_bite_death_chance", DOUBLE);
-        species(all, "lunar_eclipse_chance", DOUBLE);
+        species(all, "latent_gene_chance", DOUBLE, WEREWOLVES);
+        species(all, "alpha_bite_death_chance", DOUBLE, WEREWOLVES);
+        species(all, "lunar_eclipse_chance", DOUBLE, WEREWOLVES);
         species(all, "doppelganger_gene_chance", DOUBLE);
         species(all, "doppelganger_villager_chance", DOUBLE);
         species(all, "gene_visibility", CHOICE);
         species(all, "doppelganger_rite_taglock", CHOICE);
         species(all, "hybrid_transition_blood", CHOICE);
         species(all, "full_moon_sleep", CHOICE);
-        species(all, "delayed_awakening_nights", INT);
+        species(all, "delayed_awakening_nights", INT, WEREWOLVES);
         for (String key : List.of("npc_packs_enabled", "npc_pack_dawn_despawn", "npc_alpha_spark_enabled", "moonblood_surge_enabled", "wolf_spirits_enabled")) {
-            species(all, key, BOOL);
+            species(all, key, BOOL, WEREWOLVES);
         }
         for (String key : List.of("npc_recruit_enabled", "npc_hunt_trips", "npc_chest_sort")) {
-            species(all, key, BOOL);
+            species(all, key, BOOL, WEREWOLVES);
         }
         for (String key : List.of("max_npc_members_per_player", "max_npc_members_per_pack", "npc_hunt_period_minutes")) {
-            species(all, key, INT);
+            species(all, key, INT, WEREWOLVES);
         }
         for (String key : List.of("npc_weight_brother", "npc_weight_tensura", "npc_bonus_share")) {
-            species(all, key, DOUBLE);
+            species(all, key, DOUBLE, WEREWOLVES);
         }
         species(all, "bottle_blood_cooldown_seconds", INT);
         species(all, "bottle_blood_health_cost", DOUBLE);
@@ -181,20 +170,20 @@ public final class AdminEntries {
         species(all, "augustine_extra_health", DOUBLE);
         species(all, "augustine_blood_from_vampire_factor", DOUBLE);
         species(all, "augustine_blood_from_other_factor", DOUBLE);
-        species(all, "hybrid_pack_moon_control", BOOL);
+        species(all, "hybrid_pack_moon_control", BOOL, WEREWOLVES);
         species(all, "locator_enabled", BOOL);
         species(all, "locator_tell_target", BOOL);
         species(all, "locator_minutes", INT);
         species(all, "locator_range", INT);
         species(all, "locator_blur", INT);
-        species(all, "alpha_trial_enabled", BOOL);
-        species(all, "alpha_trial_min_level", INT);
-        species(all, "alpha_trial_hp_factor", DOUBLE);
+        species(all, "alpha_trial_enabled", BOOL, WEREWOLVES);
+        species(all, "alpha_trial_min_level", INT, WEREWOLVES);
+        species(all, "alpha_trial_hp_factor", DOUBLE, WEREWOLVES);
         for (String key : List.of("npc_pack_chance", "npc_lone_wolf_chance", "npc_pack_alpha_chance", "feral_attack_factor", "feral_speed_factor")) {
-            species(all, key, DOUBLE);
+            species(all, key, DOUBLE, WEREWOLVES);
         }
         for (String key : List.of("npc_pack_min_size", "npc_pack_max_size", "npc_max_packs_per_night", "weak_spark_grow_days", "weak_spark_max_held", "weak_spark_cooldown_days")) {
-            species(all, key, INT);
+            species(all, key, INT, WEREWOLVES);
         }
 
         String st = "speciesTensura";
@@ -339,9 +328,13 @@ public final class AdminEntries {
 
     private AdminEntries() {}
 
-    private static void species(List<SettingEntry> all, String key, SettingKind kind) {
+    /**
+     * A species key; {@code needs} names the mods the code that reads it needs (Werewolves for the pack, NPC pack, spark, Alpha Trial and
+     * gene-awakening keys only Werewolves-gated code reads; a key other code also reads needs nothing).
+     */
+    private static void species(List<SettingEntry> all, String key, SettingKind kind, String... needs) {
         SettingEntry row = SettingEntry.of(SPECIES_FILE, "species", "species." + key, kind);
-        all.add(key.equals("opac_link_enabled") ? row.needs(OPAC) : WEREWOLF_ONLY.contains(key) ? row.needs(WEREWOLVES) : row);
+        all.add(needs.length == 0 ? row : row.needs(needs));
     }
 
     /** Whether a mod is installed; before the mod list exists (a plain unit test) every mod counts as installed. */

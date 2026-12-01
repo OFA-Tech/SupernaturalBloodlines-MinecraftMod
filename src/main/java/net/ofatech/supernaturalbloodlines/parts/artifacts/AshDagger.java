@@ -140,11 +140,8 @@ public final class AshDagger {
         Player feeder = e.getEntity();
         InteractionHand cureHand = feeder.getMainHandItem().is(ArtifactItems.THE_CURE.get()) ? InteractionHand.MAIN_HAND
                 : feeder.getOffhandItem().is(ArtifactItems.THE_CURE.get()) ? InteractionHand.OFF_HAND : null;
-        if (!TheCureItem.usable()) {
-            cureHand = null; // without Enchanted the Cure does nothing, so it is not used up
-        }
-        if (cureHand != null) {
-            TheCureItem.cure(victim);
+        // without Enchanted the Cure does nothing (cure is false), so it is not used up
+        if (cureHand != null && TheCureItem.cure(victim)) {
             feeder.setItemInHand(cureHand, ItemUtils.createFilledResult(feeder.getItemInHand(cureHand), feeder, new ItemStack(Items.GLASS_BOTTLE)));
         }
         release(victim);

@@ -72,10 +72,13 @@ public record SkillSpec(String id, String name, int cost, boolean grantedOnly, S
         params = Map.copyOf(params);
     }
 
+    /** The kinds a skill needs a mod for, in the order {@link #mod()} asks them (the enum's), with that mod: the one place this is written. */
+    public static final Map<Kind, String> KIND_MODS = java.util.Collections.unmodifiableMap(new java.util.EnumMap<>(Map.of(Kind.TENSURA, "tensura", Kind.VAMPIRISM, "vampirism")));
+
     /** The mod a skill needs to exist at all: a TENSURA skill is hidden without Tensura, a VAMPIRISM skill without Vampirism. */
     @Nullable
     public String mod() {
-        return kinds.contains(Kind.TENSURA) ? "tensura" : kinds.contains(Kind.VAMPIRISM) ? "vampirism" : null;
+        return KIND_MODS.entrySet().stream().filter(e -> kinds.contains(e.getKey())).map(Map.Entry::getValue).findFirst().orElse(null);
     }
 
     /** The number the JSON gives for {@code key}, or {@code fallback} when it names none. */

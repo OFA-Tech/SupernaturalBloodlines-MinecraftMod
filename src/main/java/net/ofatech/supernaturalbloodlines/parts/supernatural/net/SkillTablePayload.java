@@ -27,8 +27,6 @@ public record SkillTablePayload(Map<String, String> skills, Map<String, String> 
     public static final Type<SkillTablePayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "skill_table"));
 
-    /** A skill of the TENSURA or VAMPIRISM kind is hidden without that mod without naming the mod in its file ({@code SkillSpec.mod()}). */
-    private static final Set<String> IMPLIED_MODS = Set.of("tensura", "vampirism");
 
     /** The caps of {@link #STREAM_CODEC}: the reload listener skips files over them. */
     public static final int NAME_BYTES = 64;
@@ -51,7 +49,8 @@ public record SkillTablePayload(Map<String, String> skills, Map<String, String> 
 
     /** @param modLoaded the server's answer for a mod id; @param partEnabled the server's answer for a part config key */
     public static SkillTablePayload of(SkillTable.Sources sources, Predicate<String> modLoaded, Predicate<String> partEnabled) {
-        Set<String> mods = new TreeSet<>(IMPLIED_MODS);
+        // a skill of a kind that needs a mod is hidden without it without naming the mod in its file (SkillSpec.mod())
+        Set<String> mods = new TreeSet<>(net.ofatech.supernaturalbloodlines.core.supernatural.SkillSpec.KIND_MODS.values());
         Set<String> parts = new TreeSet<>();
         sources.quests().values().forEach(q -> names(q, mods, parts));
         mods.removeIf(m -> !modLoaded.test(m));

@@ -410,8 +410,9 @@ public final class HomePage implements HubPageView {
         all.add(new Do("surge", Component.translatable(KEY + "surge"), wolf && net.ofatech.supernaturalbloodlines.shared.supernatural.HubSocial.surgeMates(f.view.snapshot().pack(), f.view.player().getUUID()) > 0, wolf ? "no_pack" : "not_werewolf", () -> HubClient.runCommand("P19", List.of())));
         all.add(new Do("spirits", Component.translatable(KEY + "spirits"), alpha, "not_alpha_spirits", () -> HubClient.runCommand("P20", List.of())));
         all.add(new Do("quests", Component.translatable(KEY + "open_quests"), true, "", () -> f.screen().setPage(HubPage.QUESTS)));
-        if (f.view.context().enchanted() && net.neoforged.fml.ModList.get().isLoaded("modopedia")) { // the book is a Modopedia book: HubClient.openEnchantedBook throws without it
-            all.add(new Do("rites", Component.translatable(KEY + "rites_line"), RiteLinks.hasBook(), "no_book", HubClient::openEnchantedBook));
+        if (f.view.context().enchanted()) {
+            // the book is a Modopedia book: without Modopedia the button stays, off, and says so (hasBook is false then, so openEnchantedBook never runs)
+            all.add(new Do("rites", Component.translatable(KEY + "rites_line"), RiteLinks.hasBook(), RiteLinks.available() ? "no_book" : "no_modopedia", HubClient::openEnchantedBook));
         }
         for (Do d : all) {
             Rect b = new Rect(s.x(), y + 2, Math.min(s.w(), PageWidgets.widthOf(f.font(), d.label())), PageWidgets.H);

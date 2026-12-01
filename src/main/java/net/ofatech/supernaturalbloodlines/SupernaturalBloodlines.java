@@ -58,6 +58,8 @@ public final class SupernaturalBloodlines {
         net.ofatech.supernaturalbloodlines.core.death.FinalDeath.register();
         // a data map file for a map type that does not exist logs a WARN before any condition is read, so Vampirism's blood values ride in a pack that exists only with Vampirism
         if (mods.isLoaded("vampirism")) {
+            // vampires and werewolves are prey and supernatural whichever parts are on (species, artifacts and bosses all ask)
+            net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural.register();
             modBus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent e) -> e.addPackFinders(
                     ResourceLocation.fromNamespaceAndPath(MODID, "resourcepacks/vampirism_blood"), PackType.SERVER_DATA,
                     Component.literal("Supernatural Bloodlines: Vampirism blood values"), PackSource.BUILT_IN, true, Pack.Position.BOTTOM));
@@ -71,7 +73,11 @@ public final class SupernaturalBloodlines {
             LOGGER.info("Part {}: {}", p, PartLoader.status(p, mods::isLoaded, switches::contains));
         }
         EnabledParts.set(parts);
+        // saved data of a part stays as it was while the part is off (an unknown attachment or component id is dropped on load), so core registers
+        // these whatever the parts; the species ones before the parts and the coating after them keep the registry order a run with every part has
+        net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.registerSaved(modBus);
         PartLoader.initAll(parts, modBus, container);
+        net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains.registerSaved(modBus);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitClient.register(modBus);
         }
@@ -84,15 +90,12 @@ public final class SupernaturalBloodlines {
             ApexRaces.register();
             LOGGER.info("Apex races registered without species_tensura (a saved player may still hold one)");
         }
-        // saved data of a part that is off stays as it was until the part is back: an unknown curse, attachment or component id is dropped on load
+        // a saved curse of a part that is off stays as it was until the part is back: Enchanted drops an unknown curse id on load
         if (mods.isLoaded("enchanted") && !parts.contains(Part.ENCHANTED_TENSURA)) {
-            net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.register();
+            net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.register(net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.IDS);
         }
-        if (!parts.contains(Part.SPECIES)) {
-            net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.registerSaved(modBus);
-        }
-        if (!(parts.contains(Part.ARTIFACTS) && mods.isLoaded("werewolves"))) {
-            net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains.registerSaved(modBus);
+        if (mods.isLoaded("enchanted") && !parts.contains(Part.VAMPIRISM_ENCHANTED)) {
+            net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.register(net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.PLAGUE_IDS);
         }
     }
 }

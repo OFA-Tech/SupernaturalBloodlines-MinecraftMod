@@ -278,7 +278,7 @@ public final class EnchantedTensuraGameTests {
         net.minecraft.nbt.Tag again;
         try {
             DormantCurse.IDS.forEach(id -> types.put(id, DormantCurse.type(id)));
-            helper.assertTrue(DormantCurse.standsIn(), "the stand-in is not registered");
+            helper.assertTrue(DormantCurse.standsIn(DormantCurse.IDS), "the stand-in is not registered");
             List<CurseInstance> held = codec.parse(NbtOps.INSTANCE, saved).getOrThrow();
             helper.assertTrue(held.size() == 2 && held.stream().allMatch(i -> i.getCurse() instanceof DormantCurse), "a curse was dropped or is not dormant: " + held);
             live.clear();

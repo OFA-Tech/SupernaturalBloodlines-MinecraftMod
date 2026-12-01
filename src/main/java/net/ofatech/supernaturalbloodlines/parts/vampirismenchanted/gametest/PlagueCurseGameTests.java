@@ -204,6 +204,56 @@ public final class PlagueCurseGameTests {
         helper.succeed();
     }
 
+    @SuppressWarnings("unchecked")
+    private static java.util.Map<ResourceLocation, Curse.Type<?>> curseTypes() {
+        try {
+            java.lang.reflect.Field f = net.favouriteless.enchanted.common.enchanted.curses.CurseManagerImpl.class.getDeclaredField("types");
+            f.setAccessible(true);
+            return (java.util.Map<ResourceLocation, Curse.Type<?>>) f.get(net.favouriteless.enchanted.common.enchanted.curses.CurseManagerImpl.INSTANCE);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * The part off (Enchanted present): core registers {@code DormantCurse} under the two ids, so Enchanted's curse data keeps both curses and they come
+     * back whole with the part. Simulated by swapping the registered type, which is all that decides it.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void plagueCursesOfAnOffPartStayDormantAndReturn(GameTestHelper helper) {
+        var dormantIds = net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.PLAGUE_IDS;
+        helper.assertTrue(dormantIds.equals(List.of(PlagueCurses.INSANITY.id(), PlagueCurses.SUSCEPTIBILITY.id())), "the dormant ids are not the curses' ids");
+        ServerPlayer p = TestPlayers.create(helper);
+        try {
+            // strength 0: Enchanted 4.2.7 does not read a curse's level back on load (its CurseInstanceImpl ignores it), with or without the stand-in
+            apply(p, PlagueCurses.INSANITY, 0);
+            apply(p, PlagueCurses.SUSCEPTIBILITY, 0);
+            com.mojang.serialization.Codec<List<CurseInstance>> codec = CurseInstance.codec().listOf();
+            java.util.Collection<CurseInstance> live = CurseManager.get().getCurses(p.getUUID(), p.serverLevel());
+            net.minecraft.nbt.Tag saved = codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, new ArrayList<>(live)).getOrThrow();
+            java.util.Map<ResourceLocation, Curse.Type<?>> types = curseTypes();
+            net.minecraft.nbt.Tag again;
+            try {
+                dormantIds.forEach(id -> types.put(id, net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.type(id)));
+                helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse.standsIn(dormantIds), "the stand-in is not registered");
+                List<CurseInstance> held = codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow();
+                helper.assertTrue(held.size() == 2 && held.stream().allMatch(i -> i.getCurse() instanceof net.ofatech.supernaturalbloodlines.parts.enchantedtensura.curse.DormantCurse),
+                        "a curse was dropped or is not dormant: " + held);
+                again = codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, held).getOrThrow();
+            } finally {
+                live.clear(); // a stand-in left in the saved data would not encode once its type is gone
+                types.put(PlagueCurses.INSANITY.id(), PlagueCurses.INSANITY);
+                types.put(PlagueCurses.SUSCEPTIBILITY.id(), PlagueCurses.SUSCEPTIBILITY);
+            }
+            helper.assertTrue(saved.equals(again), "the dormant form changed what was saved: " + saved + " -> " + again);
+            live.addAll(codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, again).getOrThrow());
+            helper.assertTrue(active(p, PlagueCurses.INSANITY) != null && PlagueCurses.susceptibility(p).isPresent(), "a curse did not come back: " + live);
+        } finally {
+            lift(p);
+        }
+        helper.succeed();
+    }
+
     // ---- the rites ----
 
     private static RiteType rite(GameTestHelper helper, String path) {

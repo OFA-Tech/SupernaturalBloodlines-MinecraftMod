@@ -15,13 +15,17 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.RawFields;
 
 /**
- * Magicule Drain or Skill Seal while the part is off and Enchanted is present. Enchanted drops a saved curse whose type id is not
- * registered, so core registers our ids with this stand-in instead: it keeps the saved fields as they were and does nothing, and
- * the real curse reads them again once the part is back. Links Enchanted only, never Tensura.
+ * One of our curses while its part is off and Enchanted is present: Magicule Drain and Skill Seal ({@code enchantedTensura}), Insanity and
+ * Susceptibility ({@code vampirismEnchanted}). Enchanted drops a saved curse whose type id is not registered, so core registers the ids of each
+ * part that is off with this stand-in instead: it keeps the saved fields as they were and does nothing, and the real curse reads them again once
+ * the part is back. Links Enchanted only, never Tensura or Vampirism.
  */
 public final class DormantCurse implements Curse {
     /** The ids of {@link Curses#MAGICULE_DRAIN} and {@link Curses#SKILL_SEAL} (a GameTest checks they match). */
     public static final List<ResourceLocation> IDS = List.of(id("magicule_drain"), id("skill_seal"));
+    /** The ids of {@code PlagueCurses.INSANITY} and {@code PlagueCurses.SUSCEPTIBILITY} (a GameTest checks they match). */
+    public static final List<ResourceLocation> PLAGUE_IDS = List.of(id("insanity"), id("susceptibility"));
+    private static boolean deathHooked;
     // "type" is the key Enchanted's curse codec dispatches on
     private static final MapCodec<CompoundTag> FIELDS = RawFields.allBut("type");
 
@@ -44,28 +48,32 @@ public final class DormantCurse implements Curse {
         return self.get();
     }
 
-    public static void register() {
-        IDS.forEach(id -> CurseManager.get().register(type(id)));
-        // a dormant curse ends at death like the real one (Curses.register)
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> {
-            if (e.getEntity() instanceof ServerPlayer p) {
-                endAtDeath(p);
-            }
-        });
+    /** Registers the stand-in under {@code ids} ({@link #IDS} or {@link #PLAGUE_IDS}). */
+    public static void register(List<ResourceLocation> ids) {
+        ids.forEach(id -> CurseManager.get().register(type(id)));
+        if (!deathHooked) {
+            deathHooked = true;
+            // a dormant curse ends at death like the real one (Curses.register, PlagueCurses.register)
+            NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> {
+                if (e.getEntity() instanceof ServerPlayer p) {
+                    endAtDeath(p);
+                }
+            });
+        }
     }
 
-    /** Removes the stand-in of every one of our curse ids from the player (what a death does). */
+    /** Removes every stand-in curse from the player (what a death does); a real curse under one of our ids is left to its own part. */
     public static void endAtDeath(ServerPlayer p) {
-        IDS.forEach(id -> CurseManager.get().removeCurse(CurseManager.get().getType(id), p.getUUID(), p.serverLevel()));
+        for (ResourceLocation id : java.util.stream.Stream.concat(IDS.stream(), PLAGUE_IDS.stream()).toList()) {
+            if (CurseManager.get().getType(id) instanceof Type<?> t && t.supplier().get() instanceof DormantCurse) {
+                CurseManager.get().removeCurse(t, p.getUUID(), p.serverLevel());
+            }
+        }
     }
 
-    /** Whether Enchanted holds the stand-in for every one of our curse ids now. */
-    public static boolean standsIn() {
-        return IDS.stream().allMatch(id -> CurseManager.get().getType(id) instanceof Type<?> t && t.supplier().get() instanceof DormantCurse);
-    }
-
-    public CompoundTag fields() {
-        return fields.copy();
+    /** Whether Enchanted holds the stand-in for every one of {@code ids} now. */
+    public static boolean standsIn(List<ResourceLocation> ids) {
+        return ids.stream().allMatch(id -> CurseManager.get().getType(id) instanceof Type<?> t && t.supplier().get() instanceof DormantCurse);
     }
 
     @Override
