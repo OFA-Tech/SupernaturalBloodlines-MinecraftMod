@@ -64,7 +64,7 @@ public final class BloodBottleRules {
 
     /** Whether a drink of this kind also takes the drinker's werewolf venom away (R366): any consumed drink of a hybrid kind does. */
     public static boolean cures(Body body, Drink drink, Effect effect) {
-        return body.venomed() && drink.kind() != null && drink.kind().curesVenom() && effect != Effect.REFUSED && effect != Effect.PASS;
+        return body.venomed() && drink.kind() != null && drink.kind().curesVenom() && usesUpBottle(effect);
     }
 
     public static boolean usesUpBottle(Effect effect) {

@@ -8,7 +8,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -24,11 +23,9 @@ import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.core.blood.ForceFeedRules;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
-import net.ofatech.supernaturalbloodlines.shared.supernatural.HybridFeed;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.hybrid.BloodThirst;
-import net.ofatech.supernaturalbloodlines.parts.species.hybrid.HybridTraits;
 import net.ofatech.supernaturalbloodlines.parts.species.hybrid.TransitionBlood;
 import net.ofatech.supernaturalbloodlines.parts.species.hybrid.TransitionHandler;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineIndex;
@@ -100,7 +97,7 @@ public final class BloodBottles {
     private static boolean stillThatOriginal(MinecraftServer server, BloodSource s) {
         Optional<NpcOriginal> npc = NpcOriginal.byUuid(s.id());
         if (npc.isPresent()) {
-            return s.kind() == (npc.get() == NpcOriginal.KLAUS ? BloodKind.ORIGINAL_HYBRID : BloodKind.ORIGINAL);
+            return s.kind() == npc.get().bloodKind();
         }
         ServerPlayer online = SireCall.player(server, s.id());
         if (online != null) {
@@ -139,7 +136,7 @@ public final class BloodBottles {
     }
 
     private static Optional<Held> held(ServerPlayer p, ItemStack stack) {
-        if (stack.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) || stack.is(TurningHandler.VAMPIRE_BLOOD)) {
+        if (stack.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) || stack.is(TurningHandler.VAMPIRISM_VAMPIRE_BLOOD)) {
             BloodSource source = sourceOf(p.server, stack);
             return Optional.of(new Held(source, drink(p.server, source)));
         }
@@ -220,7 +217,10 @@ public final class BloodBottles {
             case THIRST -> BloodThirst.addThirst(p, BloodThirst.GAIN);
             case DEAD_LINE -> p.displayClientMessage(Component.translatable(DEAD_LINE), true);
             case NO_EFFECT -> p.displayClientMessage(Component.translatable(NO_EFFECT), true);
-            case CURE_VENOM -> p.displayClientMessage(Component.translatable(CURED), true);
+            case CURE_VENOM -> {
+                p.displayClientMessage(Component.translatable(CURED), true);
+                p.sendSystemMessage(Component.translatable(CURED)); // the action bar fades in 3 seconds
+            }
             case REFUSED, PASS -> {
             }
         }

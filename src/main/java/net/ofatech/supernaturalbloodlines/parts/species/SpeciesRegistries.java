@@ -33,7 +33,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.item.WhiteOak;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.InfectionSire;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.VillagerDiscount;
 
-/** Everything the species part registers: Original's Blood (item, effect, component, attachment), the downed attachment and the white oak set. */
+/** Everything the species part registers: Vampire Blood (item, effect, components, attachment), the downed attachment and the white oak set. */
 public final class SpeciesRegistries {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SupernaturalBloodlines.MODID);
     private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, SupernaturalBloodlines.MODID);
@@ -50,6 +50,7 @@ public final class SpeciesRegistries {
             ITEMS.register("hybrid_blood", () -> new LegacyHybridBloodItem(new Item.Properties().stacksTo(16)));
 
     static {
+        // aliases must exist before RegisterEvent: this runs when the class is first loaded, which is before it
         ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "original_blood"), ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "vampire_blood"));
     }
 
@@ -108,7 +109,7 @@ public final class SpeciesRegistries {
     public static final DeferredItem<net.ofatech.supernaturalbloodlines.parts.species.item.CharterItem> CLAN_CHARTER =
             ITEMS.register("clan_charter", () -> new net.ofatech.supernaturalbloodlines.parts.species.item.CharterItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
 
-    /** Whose blood a bottle of Original's Blood is. */
+    /** Whose blood a bottle is (the old plain form; a seal carries it now, R210). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BLOOD_SOURCE_NAME_COMPONENT =
             COMPONENTS.registerComponentType("blood_source_name", b -> b.persistent(com.mojang.serialization.Codec.STRING).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
 

@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
-import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
@@ -26,7 +25,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
  */
 public final class BloodMigration {
     /** Klaus, an Original hybrid: the source of the Vampire Blood he drops and of an old Klaus's Blood. */
-    public static final BloodSource KLAUS = new BloodSource(NpcOriginal.KLAUS.uuid(), "Klaus", true, BloodKind.ORIGINAL_HYBRID);
+    public static final BloodSource KLAUS = new BloodSource(NpcOriginal.KLAUS.uuid(), "Klaus", true, NpcOriginal.KLAUS.bloodKind());
 
     private BloodMigration() {
     }
@@ -35,6 +34,7 @@ public final class BloodMigration {
     public static ItemStack klaus(int count) {
         ItemStack stack = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get(), count);
         BloodStamp.write(stack, KLAUS);
+        stack.set(net.minecraft.core.component.DataComponents.FIRE_RESISTANT, net.minecraft.util.Unit.INSTANCE); // his reward does not burn, as klaus_blood did; plain bottles do
         return stack;
     }
 
@@ -48,6 +48,9 @@ public final class BloodMigration {
         }
         BloodStamp.migrate(stack);
         ItemStack out = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get(), stack.getCount());
+        if (stack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) {
+            out.set(net.minecraft.core.component.DataComponents.FIRE_RESISTANT, net.minecraft.util.Unit.INSTANCE); // Klaus's Blood did not burn
+        }
         String seal = stack.get(SpeciesRegistries.BLOOD_SEAL_COMPONENT.get());
         if (seal != null) {
             out.set(SpeciesRegistries.BLOOD_SEAL_COMPONENT.get(), seal);
@@ -61,6 +64,9 @@ public final class BloodMigration {
         ItemStack converted = convert(stack);
         if (converted != stack) {
             return converted;
+        }
+        if (!stack.has(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()) && !stack.has(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get())) {
+            return stack; // nothing to strip or seal: no copy
         }
         ItemStack copy = stack.copy();
         return BloodStamp.migrate(copy) ? copy : stack;

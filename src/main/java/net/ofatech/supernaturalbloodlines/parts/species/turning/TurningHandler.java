@@ -44,12 +44,15 @@ import org.jetbrains.annotations.Nullable;
  *
  * Where blood comes from. Vampirism lets only vampires bite, so a bite reaches {@link BloodDrinkEvent.PlayerDrinkBloodEvent} only
  * for a Ghoul. Everyone else drinks from an item, taken over on the right click by {@code BloodBottles.onRightClick} (R364) because
- * Vampirism's own items refuse a player below vampire level 1: a blood bottle that holds blood is human blood, and an item in {@link #VAMPIRE_BLOOD} is
+ * Vampirism's own items refuse a player below vampire level 1: a blood bottle that holds blood is human blood, and an item in {@link #VAMPIRISM_VAMPIRE_BLOOD} is
  * vampire blood.
  */
 public final class TurningHandler {
-    /** Items that put vampire blood in the system when drunk (a datapack can add more). */
-    public static final TagKey<Item> VAMPIRE_BLOOD = TagKey.create(Registries.ITEM,
+    /**
+     * Items that put vampire blood in the system when drunk (a datapack can add more): the tag {@code supernaturalbloodlines:vampire_blood} holds Vampirism's bottle.
+     * Our own {@code vampire_blood} item must stay out of it: it drinks through its own use, and a click on it would be taken twice.
+     */
+    public static final TagKey<Item> VAMPIRISM_VAMPIRE_BLOOD = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "vampire_blood"));
 
     public static final ResourceLocation WEREWOLF_ID = ResourceLocation.parse("werewolves:werewolf");
@@ -79,7 +82,7 @@ public final class TurningHandler {
             }
         });
         NeoForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Finish e) -> {
-            if (e.getEntity() instanceof ServerPlayer p && e.getItem().is(VAMPIRE_BLOOD)) {
+            if (e.getEntity() instanceof ServerPlayer p && e.getItem().is(VAMPIRISM_VAMPIRE_BLOOD)) {
                 drankVampireBlood(p);
             }
         });

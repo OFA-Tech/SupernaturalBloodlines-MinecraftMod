@@ -19,6 +19,11 @@ public enum NpcOriginal {
         return uuid;
     }
 
+    /** Klaus is an Original hybrid; the others are Originals: the kind of every bottle of their blood. */
+    public net.ofatech.supernaturalbloodlines.core.blood.BloodKind bloodKind() {
+        return this == KLAUS ? net.ofatech.supernaturalbloodlines.core.blood.BloodKind.ORIGINAL_HYBRID : net.ofatech.supernaturalbloodlines.core.blood.BloodKind.ORIGINAL;
+    }
+
     public String translationKey() {
         return "supernaturalbloodlines.original." + id();
     }

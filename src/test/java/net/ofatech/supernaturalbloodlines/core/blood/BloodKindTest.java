@@ -45,19 +45,23 @@ class BloodKindTest {
     }
 
     @Test
-    void everyKindButCommonIsSecret() {
-        assertFalse(BloodKind.COMMON_VAMPIRE.secret());
+    void curesVenom() {
         for (BloodKind k : BloodKind.values()) {
-            if (k != BloodKind.COMMON_VAMPIRE) {
-                assertTrue(k.secret(), k.name());
-            }
+            assertEquals(k == BloodKind.HYBRID || k == BloodKind.ORIGINAL_HYBRID || k == BloodKind.TRIBRID, k.curesVenom(), k.name());
         }
     }
 
     @Test
-    void curesVenom() {
-        for (BloodKind k : BloodKind.values()) {
-            assertEquals(k == BloodKind.HYBRID || k == BloodKind.ORIGINAL_HYBRID || k == BloodKind.TRIBRID, k.curesVenom(), k.name());
+    void curesVenomIsExactlyTheHybridTypesOfSpecies() {
+        for (net.ofatech.supernaturalbloodlines.core.bloodline.Species s : net.ofatech.supernaturalbloodlines.core.bloodline.Species.values()) {
+            assertEquals(s.hybridType(), BloodKind.of(s).curesVenom(), s.name());
+        }
+    }
+
+    @Test
+    void anNpcOriginalsBloodIsTheirKind() {
+        for (net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal o : net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.values()) {
+            assertEquals(o == net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.KLAUS ? BloodKind.ORIGINAL_HYBRID : BloodKind.ORIGINAL, o.bloodKind(), o.name());
         }
     }
 

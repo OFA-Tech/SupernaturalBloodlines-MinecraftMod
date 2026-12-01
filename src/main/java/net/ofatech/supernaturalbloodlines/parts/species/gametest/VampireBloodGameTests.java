@@ -418,6 +418,7 @@ public final class VampireBloodGameTests {
             helper.assertTrue(common.hasEffect(SpeciesRegistries.HYBRID_VENOM) && common.receivedOnActionBar(BloodBottles.NO_EFFECT) && !common.receivedOnActionBar(BloodBottles.REFUSED),
                     "the common bottle cured, or was refused: " + common.heard());
             helper.assertTrue(!hybrid.hasEffect(SpeciesRegistries.HYBRID_VENOM) && hybrid.receivedOnActionBar(BloodBottles.CURED), "the hybrid bottle did not cure and say so: " + hybrid.heard());
+            helper.assertTrue(hybrid.countInChat(BloodBottles.CURED) == 1, "the cure line is not in chat too (the action bar fades in 3 seconds): " + hybrid.heard());
         } finally {
             VampirismAPI.factionPlayerHandler(common).leaveFaction(false);
             VampirismAPI.factionPlayerHandler(hybrid).leaveFaction(false);

@@ -3,7 +3,7 @@ package net.ofatech.supernaturalbloodlines.core.blood;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import org.jetbrains.annotations.Nullable;
 
-/** What a bottle of vampire blood was taken from. Only {@link #COMMON_VAMPIRE} may be named; every other kind is a secret. */
+/** What a bottle of vampire blood was taken from. It is sealed on the bottle (R210) and never shown: no tooltip, no label, no message names a kind. */
 public enum BloodKind {
     COMMON_VAMPIRE, ORIGINAL, HYBRID, ORIGINAL_HYBRID, TRIBRID, HERETIC;
 
@@ -41,13 +41,8 @@ public enum BloodKind {
         return this == ORIGINAL || this == ORIGINAL_HYBRID;
     }
 
-    /** A hybrid kind's blood cures werewolf venom, whatever else it does (R366). */
+    /** A hybrid kind's blood cures werewolf venom, whatever else it does (R366): the hybrid types of {@link Species#hybridType()}. */
     public boolean curesVenom() {
-        return this == HYBRID || this == ORIGINAL_HYBRID || this == TRIBRID;
-    }
-
-    /** Tooltips and synced data must not show it. */
-    public boolean secret() {
-        return this != COMMON_VAMPIRE;
+        return Species.valueOf(speciesName()).hybridType();
     }
 }

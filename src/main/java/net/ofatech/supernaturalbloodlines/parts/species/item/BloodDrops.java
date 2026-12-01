@@ -37,10 +37,9 @@ public final class BloodDrops {
         if (original.isEmpty()) {
             return;
         }
-        BloodKind kind = original.get() == NpcOriginal.KLAUS ? BloodKind.ORIGINAL_HYBRID : BloodKind.ORIGINAL;
-        BloodSource source = new BloodSource(original.get().uuid(), victim.getName().getString(), true, kind);
+        BloodSource source = new BloodSource(original.get().uuid(), victim.getName().getString(), true, original.get().bloodKind());
         for (ItemEntity drop : e.getDrops()) {
-            if (drop.getItem().is(TurningHandler.VAMPIRE_BLOOD) && !BloodStamp.has(drop.getItem())) {
+            if (drop.getItem().is(TurningHandler.VAMPIRISM_VAMPIRE_BLOOD) && !BloodStamp.has(drop.getItem())) {
                 // Vampirism's bottle becomes ours, sealed, so a drink names them (R369)
                 ItemStack blood = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get(), drop.getItem().getCount());
                 BloodStamp.write(blood, source);

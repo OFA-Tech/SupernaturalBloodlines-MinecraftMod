@@ -126,7 +126,7 @@ public final class TurningGameTests {
         ServerPlayer viaFinish = TestPlayers.createMortal(helper);
         try {
             ItemStack bottle = new ItemStack(item("vampirism:vampire_blood_bottle"));
-            helper.assertTrue(bottle.is(TurningHandler.VAMPIRE_BLOOD), "Vampirism's vampire blood bottle is not tagged vampire_blood");
+            helper.assertTrue(bottle.is(TurningHandler.VAMPIRISM_VAMPIRE_BLOOD), "Vampirism's vampire blood bottle is not tagged vampire_blood");
             long now = helper.getLevel().getGameTime();
             p.setItemInHand(InteractionHand.MAIN_HAND, bottle.copy());
             helper.assertTrue(click(p), "the click was not taken over");

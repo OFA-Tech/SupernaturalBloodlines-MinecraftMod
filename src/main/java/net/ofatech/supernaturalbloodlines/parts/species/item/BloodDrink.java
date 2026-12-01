@@ -9,7 +9,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.line.Lines;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What drinking an Original's blood does, for every drinkable blood that names a source (Original's Blood, Klaus's Blood): the source is remembered as
+ * What drinking an Original's blood does, for every drinkable blood that names a source (a Vampire Blood sealed with an Original or an Original hybrid): the source is remembered as
  * the drinker's <em>pending</em> sire for as long as the {@code original_blood} effect lasts, and the drinker is told so. Nobody is sired by a drink alone: the
  * source becomes the sire (and the line root, hidden until discovered) only when the blood leads to a turning, at the moment it completes: the hybrid transition
  * ({@code TransitionHandler}, {@code pendingSire}) or the vampire turning ({@code TurningHandler}). A human who drank and never turned has no sire and no line,

@@ -40,6 +40,23 @@ class VampireBloodTextTest {
     }
 
     @Test
+    void theEffectOnTheHudDoesNotNameTheKind() throws IOException {
+        JsonObject lang = lang();
+        String name = lang.get("effect.supernaturalbloodlines.original_blood").getAsString();
+        String desc = lang.get("effect.supernaturalbloodlines.original_blood.description").getAsString();
+        assertFalse(name.contains("Original") || desc.contains("Original"), name + " / " + desc);
+    }
+
+    @Test
+    void theBloodRiteBookPagesDoNotHeaderTheOldBottleNames() throws IOException {
+        Path entries = ROOT.resolve("src/main/resources/assets/supernaturalbloodlines/modopedia/books/art_of_witchcraft/en_us/entries/supernaturalbloodlines/rites");
+        for (String f : new String[] {"original_blood.json", "hybrid_blood.json"}) {
+            String text = Files.readString(entries.resolve(f));
+            assertFalse(text.contains("\"header\": \"Original's Blood\"") || text.contains("\"header\": \"Hybrid's Blood\""), f);
+        }
+    }
+
+    @Test
     void noBloodBottleTooltipLineIsLeft() throws IOException {
         for (String key : lang().keySet()) {
             assertFalse(key.startsWith("tooltip.supernaturalbloodlines.blood."), key);

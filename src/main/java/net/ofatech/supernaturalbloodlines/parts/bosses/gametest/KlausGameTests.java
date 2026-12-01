@@ -1469,6 +1469,15 @@ public final class KlausGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
+    public static void klausRewardDoesNotBurnButPlainBottlesDo(GameTestHelper helper) {
+        ItemStack reward = net.ofatech.supernaturalbloodlines.parts.species.item.BloodMigration.klaus(1);
+        helper.assertTrue(reward.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT), "Klaus's reward burns (klaus_blood did not)");
+        ItemStack plain = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
+        helper.assertTrue(!plain.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT), "an ordinary Vampire Blood does not burn");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
     public static void klausBloodIsHiddenFromRecipeViewers(GameTestHelper helper) {
         helper.assertTrue(new ItemStack(BossItems.KLAUS_BLOOD.get()).is(net.neoforged.neoforge.common.Tags.Items.HIDDEN_FROM_RECIPE_VIEWERS), "Klaus's Blood shows in recipe viewers");
         helper.succeed();
