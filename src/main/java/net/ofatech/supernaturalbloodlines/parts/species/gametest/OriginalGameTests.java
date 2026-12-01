@@ -763,7 +763,7 @@ public final class OriginalGameTests {
                 var stamp = net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.read(found).orElse(null);
                 helper.assertTrue(stamp != null && stamp.kind() == net.ofatech.supernaturalbloodlines.core.blood.BloodKind.of(s) && !stamp.npc()
                         && stamp.id().equals(source.getUUID()), "the stamp is " + stamp);
-                helper.assertTrue("?".equals(found.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())), "the label is " + found.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()));
+                helper.assertTrue(BloodTestSupport.labelOf(found) == null, "the label is " + BloodTestSupport.labelOf(found));
             } finally {
                 clearDropped(helper);
                 remove(helper, source);
@@ -794,7 +794,7 @@ public final class OriginalGameTests {
             helper.assertTrue(!found.isEmpty(), "no Hybrid's Blood was made");
             var stamp = net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.read(found).orElse(null);
             helper.assertTrue(stamp != null && stamp.kind() == net.ofatech.supernaturalbloodlines.core.blood.BloodKind.HYBRID && stamp.id().equals(source.getUUID()), "the stamp is " + stamp);
-            helper.assertTrue("?".equals(found.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())), "the label is " + found.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()));
+            helper.assertTrue(BloodTestSupport.labelOf(found) == null, "the label is " + BloodTestSupport.labelOf(found));
         } finally {
             clearDropped(helper);
             remove(helper, source);

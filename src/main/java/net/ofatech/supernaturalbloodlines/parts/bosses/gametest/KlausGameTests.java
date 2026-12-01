@@ -1027,6 +1027,21 @@ public final class KlausGameTests {
         helper.succeed();
     }
 
+    /** R369: with the species part on, Klaus drops Vampire Blood sealed with him (an Original hybrid's), not the legacy item. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void klausDropsSealedVampireBlood(GameTestHelper helper) {
+        try (BossTestRig rig = new BossTestRig(helper)) {
+            KlausEntity k = rig.spawnKlaus();
+            k.desiccate();
+            var drops = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, k.getBoundingBox().inflate(6.0), e -> e.getItem().is(SpeciesRegistries.VAMPIRE_BLOOD.get()));
+            helper.assertTrue(drops.size() == 1, "Klaus dropped " + drops.size() + " Vampire Blood");
+            var source = net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.read(drops.get(0).getItem()).orElse(null);
+            helper.assertTrue(source != null && source.id().equals(BossTestRig.KLAUS) && source.kind() == net.ofatech.supernaturalbloodlines.core.blood.BloodKind.ORIGINAL_HYBRID && source.npc(),
+                    "the drop is not sealed with Klaus: " + source);
+        }
+        helper.succeed();
+    }
+
     // ---- his death, his line, and a mob's hand ----
 
     @GameTest(template = "empty", templateNamespace = NS)
@@ -1038,12 +1053,13 @@ public final class KlausGameTests {
             night(child);
             KlausEntity k = rig.spawnKlaus();
             k.desiccate();
-            helper.assertTrue(rig.dropsNear(k, BossItems.KLAUS_BLOOD.get()) == 1, "he did not drop Klaus's Blood when brought down: " + rig.dropsNear(k, BossItems.KLAUS_BLOOD.get()));
+            helper.assertTrue(rig.dropsNear(k, SpeciesRegistries.VAMPIRE_BLOOD.get()) == 1 && rig.dropsNear(k, BossItems.KLAUS_BLOOD.get()) == 0,
+                    "he did not drop one Vampire Blood when brought down: " + rig.dropsNear(k, SpeciesRegistries.VAMPIRE_BLOOD.get()));
             helper.assertTrue(!child.isDeadOrDying(), "control: the line died when he only fell");
             NeoForge.EVENT_BUS.post(new LivingDeathEvent(k, rig.whiteOakBlow()));
             helper.assertTrue(child.isDeadOrDying(), "a hybrid in Klaus's line did not die with him");
             helper.assertTrue(rig.index.state(BossId.KLAUS) == BossState.DEAD, "the index says " + rig.index.state(BossId.KLAUS));
-            helper.assertTrue(rig.dropsNear(k, BossItems.KLAUS_BLOOD.get()) == 1, "the reward was paid twice");
+            helper.assertTrue(rig.dropsNear(k, SpeciesRegistries.VAMPIRE_BLOOD.get()) == 1, "the reward was paid twice");
         } finally {
             forget(helper, child);
         }

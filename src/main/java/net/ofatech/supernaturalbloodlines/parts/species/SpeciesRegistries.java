@@ -129,7 +129,7 @@ public final class SpeciesRegistries {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BLOOD_SEAL_COMPONENT =
             COMPONENTS.registerComponentType("blood_seal", b -> b.persistent(Codec.STRING).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
 
-    /** What a tooltip shows: {@code "?"} for every secret kind, a common vampire's name otherwise. The only synced part of a stamped bottle. */
+    /** OLD (R363), never written any more: what a tooltip used to show. Kept registered so a saved stack keeps it dormant; {@code BloodStamp.migrate} strips it. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BLOOD_LABEL_COMPONENT =
             COMPONENTS.registerComponentType("blood_label", b -> b.persistent(Codec.STRING).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
 

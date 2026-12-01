@@ -33,6 +33,11 @@ public final class BloodTestSupport {
         return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:blood_bottle")));
     }
 
+    /** The old tooltip label (R363): no stack carries one any more; saved data may. */
+    public static String labelOf(ItemStack stack) {
+        return stack.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get());
+    }
+
     /** A Vampire Blood sealed with a source of {@code kind}. */
     public static ItemStack vampireBlood(BloodKind kind, java.util.UUID id, String name) {
         ItemStack stack = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());

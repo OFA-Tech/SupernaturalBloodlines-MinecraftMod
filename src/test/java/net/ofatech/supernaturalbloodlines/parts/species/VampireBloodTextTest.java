@@ -1,0 +1,65 @@
+package net.ofatech.supernaturalbloodlines.parts.species;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+
+/** R363: the one item says its name and nothing else; the three old names, the tooltip lines and the kind-telling refusal are gone from the text. */
+class VampireBloodTextTest {
+    private static final Path ROOT = projectRoot();
+
+    /** The tests run in build/minecraft-junit: the project is the first parent that has the sources. */
+    private static Path projectRoot() {
+        Path p = Path.of("").toAbsolutePath();
+        while (p != null && !Files.exists(p.resolve("src/main/resources/assets/supernaturalbloodlines/lang/en_us.json"))) {
+            p = p.getParent();
+        }
+        return p;
+    }
+
+    private static JsonObject lang() throws IOException {
+        return JsonParser.parseString(Files.readString(ROOT.resolve("src/main/resources/assets/supernaturalbloodlines/lang/en_us.json"))).getAsJsonObject();
+    }
+
+    @Test
+    void theItemIsCalledVampireBloodAndTheOldBottlesHaveNoName() throws IOException {
+        JsonObject lang = lang();
+        assertEquals("Vampire Blood", lang.get("item.supernaturalbloodlines.vampire_blood").getAsString());
+        assertFalse(lang.has("item.supernaturalbloodlines.original_blood"));
+        assertFalse(lang.has("item.supernaturalbloodlines.hybrid_blood"));
+        assertTrue(lang.has("item.supernaturalbloodlines.klaus_blood"), "the legacy item keeps its name until it is touched");
+    }
+
+    @Test
+    void noBloodBottleTooltipLineIsLeft() throws IOException {
+        for (String key : lang().keySet()) {
+            assertFalse(key.startsWith("tooltip.supernaturalbloodlines.blood."), key);
+        }
+        assertFalse(Files.exists(ROOT.resolve("src/main/java/net/ofatech/supernaturalbloodlines/parts/species/item/BloodTooltip.java")));
+    }
+
+    @Test
+    void theRefusalForAWerewolfNoLongerNamesTheKind() throws IOException {
+        JsonObject lang = lang();
+        assertFalse(lang.has("supernaturalbloodlines.hybrid.blood_refused"));
+        assertTrue(lang.has("supernaturalbloodlines.bottle.refused") && lang.has("supernaturalbloodlines.bottle.no_effect") && lang.has("supernaturalbloodlines.blood.dead_line"));
+    }
+
+    @Test
+    void theModelsAndTexturesAreTheOnesOfTheNewItem() {
+        Path assets = ROOT.resolve("src/main/resources/assets/supernaturalbloodlines");
+        for (String f : new String[] {"models/item/vampire_blood.json", "models/item/vampire_blood_3d.json", "textures/item/vampire_blood.png", "textures/item/3d/vampire_blood.png"}) {
+            assertTrue(Files.exists(assets.resolve(f)), f);
+        }
+        for (String f : new String[] {"models/item/original_blood.json", "models/item/hybrid_blood.json", "textures/item/original_blood.png", "textures/item/hybrid_blood.png"}) {
+            assertFalse(Files.exists(assets.resolve(f)), f);
+        }
+    }
+}

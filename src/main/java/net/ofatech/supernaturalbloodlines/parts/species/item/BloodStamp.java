@@ -11,8 +11,8 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 
 /**
  * Writes and reads whose blood a bottle holds (R210). The source is never on the stack in the clear: it is one sealed string ({@link BloodSealCodec}, the
- * world's key) that only the server can open, so the saved item, the wire, a decorated pot and a chat hover carry ciphertext and a public label (a common
- * vampire's name, {@code ?} for every other kind). A seal that does not open (another world, a lost key, a tampered or forged string, a client) reads as
+ * world's key) that only the server can open, so the saved item, the wire, a decorated pot and a chat hover carry nothing but ciphertext (R363: there is no label any more,
+ * and the old {@code blood_label} is stripped when a stack is migrated). A seal that does not open (another world, a lost key, a tampered or forged string, a client) reads as
  * unstamped: common vampire blood.
  *
  * <p>Bottles made before sealing keep the old plain {@code blood_source} and {@code blood_source_species}. They are read as they were (an Original's Blood
@@ -20,20 +20,15 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
  * {@link #migrate}: on a player's login (inventory and ender chest), and whenever a drink or a rite reads the bottle, wherever it was found.
  */
 public final class BloodStamp {
-    /** The label of every secret kind. */
-    public static final String SECRET_LABEL = "?";
-
     private BloodStamp() {
     }
 
-    /** Seals the source on the stack with the public label. A client cannot (no key): nothing is written. */
+    /** Seals the source on the stack (R363: the seal is all a bottle carries). A client cannot (no key): nothing is written. */
     public static void write(ItemStack stack, BloodSource s) {
-        if (writeSeal(stack, s)) {
-            stack.set(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get(), s.kind().secret() ? SECRET_LABEL : s.name());
-        }
+        writeSeal(stack, s);
     }
 
-    /** Seals the source and nothing else (Sire's Blood: no blood label, its own public name). @return whether it was written */
+    /** Seals the source and nothing else. @return whether it was written */
     public static boolean writeSeal(ItemStack stack, BloodSource s) {
         byte[] key = BloodKeys.key();
         if (key == null) {
@@ -75,10 +70,11 @@ public final class BloodStamp {
         return Optional.of(new BloodSource(id, "", false, kind));
     }
 
-    /** Moves the old plain source into a seal. @return whether the stack changed (server only: a client has no key) */
+    /** Moves the old plain source into a seal and strips the old tooltip label (R363). @return whether the stack changed (server only: a client has no key) */
     public static boolean migrate(ItemStack stack) {
+        boolean stripped = stack.remove(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()) != null;
         if (stack.has(SpeciesRegistries.BLOOD_SEAL_COMPONENT.get()) || !stack.has(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get())) {
-            return false;
+            return stripped;
         }
         Optional<BloodSource> plain = readPlain(stack);
         if (plain.isEmpty()) {
