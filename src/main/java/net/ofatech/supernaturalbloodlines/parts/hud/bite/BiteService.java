@@ -29,6 +29,7 @@ import net.ofatech.supernaturalbloodlines.core.hud.BiteContext;
 import net.ofatech.supernaturalbloodlines.core.hud.BiteRules;
 import net.ofatech.supernaturalbloodlines.parts.hud.HudConfig;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HybridFeed;
+import net.ofatech.supernaturalbloodlines.shared.supernatural.RipperFeedHook;
 
 /**
  * The server side of the Bite action. {@link BiteRules} picks what the bite does from the player's form, then this class resolves the
@@ -175,6 +176,7 @@ public final class BiteService {
             return KEY + "cannot_bite_target";
         }
         VampirismBite.drain(target, HYBRID_BITE_BLOOD);
+        RipperFeedHook.bite(p, target);
         HybridFeed.feed(p);
         return null;
     }

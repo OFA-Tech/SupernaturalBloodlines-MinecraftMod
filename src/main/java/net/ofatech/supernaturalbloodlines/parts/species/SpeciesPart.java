@@ -177,6 +177,11 @@ public final class SpeciesPart {
                 p -> HybridTraits.isHybrid(BloodlineAccess.get(p).species()) && ModList.get().isLoaded("werewolves")
                         && net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural.isWerewolf(p),
                 p -> BloodThirst.addThirst(p, BloodThirst.GAIN));
+        net.ofatech.supernaturalbloodlines.shared.supernatural.RipperFeedHook.set((p, victim) -> {
+            if (net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle.isCarrier(p)) {
+                net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperFeed.bite(p, victim, 0);
+            }
+        });
         net.ofatech.supernaturalbloodlines.shared.supernatural.SireCount.set(
                 p -> net.ofatech.supernaturalbloodlines.parts.species.sireline.SirelineIndex.get(p.serverLevel()).childrenOf(p.getUUID()).size());
         SpeciesHub.register();
@@ -297,6 +302,9 @@ public final class SpeciesPart {
             net.ofatech.supernaturalbloodlines.client.DyingShots.registerIfRequested(); // the same, for the dying of the turning
         }
         modBus.addListener((RegisterGameTestsEvent e) -> {
+            // a GameTest run rolls no Ripper gene by chance (5% of the vampires the other tests make would drain their victims); the Ripper tests pin their own chances
+            SpeciesConfig.overrideRipperBaseChance(0.0);
+            SpeciesConfig.overrideRipperSireChance(0.0);
             e.register(SpeciesGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.EclipseFullMoonGameTests.class);
             e.register(OriginalGameTests.class);

@@ -65,8 +65,9 @@ public final class RipperGameTests {
     static void unpin() {
         RipperLifecycle.resetRoll();
         SpeciesConfig.overrideRipperEnabled(null);
-        SpeciesConfig.overrideRipperBaseChance(null);
-        SpeciesConfig.overrideRipperSireChance(null);
+        // back to the GameTest run's own neutral chance (SpeciesPart), not to the config's
+        SpeciesConfig.overrideRipperBaseChance(0.0);
+        SpeciesConfig.overrideRipperSireChance(0.0);
     }
 
     // ---- the roll and the sire line (Task 4) ----
