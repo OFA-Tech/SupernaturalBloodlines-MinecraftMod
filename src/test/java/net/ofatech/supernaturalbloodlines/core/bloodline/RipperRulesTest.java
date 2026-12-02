@@ -121,13 +121,15 @@ class RipperRulesTest {
         assertEquals(0L, r.state().animalSince());
     }
 
+    /** A player with PvP off is brought down to the floor and no lower; a lethal blow is one number, in one place. */
     @Test
-    void drainDamageTable() {
-        assertEquals(20f, RipperRules.drainDamage(false, false, 20f, 20f, 0.30), 1e-4);
-        assertEquals(20f, RipperRules.drainDamage(true, true, 20f, 20f, 0.30), 1e-4);
-        assertEquals(14f, RipperRules.drainDamage(true, false, 20f, 20f, 0.30), 1e-4);
-        assertEquals(0f, RipperRules.drainDamage(true, false, 6f, 20f, 0.30), 1e-4);
-        assertEquals(0f, RipperRules.drainDamage(true, false, 5f, 20f, 0.30), 1e-4);
+    void floorDamageTable() {
+        assertEquals(14f, RipperRules.floorDamage(20f, 20f, 0.30), 1e-4);
+        assertEquals(0f, RipperRules.floorDamage(6f, 20f, 0.30), 1e-4, "exactly at the floor");
+        assertEquals(0f, RipperRules.floorDamage(5f, 20f, 0.30), 1e-4, "under the floor");
+        assertEquals(0f, RipperRules.floorDamage(10f, 20f, 1.0), 1e-4);
+        assertEquals(20f, RipperRules.floorDamage(20f, 20f, 0.0), 1e-4, "no floor: everything, but it is the setting's business");
+        assertTrue(RipperRules.LETHAL >= 1000f, "a lethal blow that armor cannot soften to nothing");
     }
 
     @Test

@@ -205,7 +205,8 @@ public final class BiteHybridGameTests {
         helper.assertTrue(BloodlineAccess.get(p).thirst() == 5, "the thirst was not fed: " + BloodlineAccess.get(p).thirst());
         helper.assertTrue(v.isDeadOrDying(), "the villager was not drained whole");
         helper.assertTrue(BloodlineAccess.get(p).ripper().awake() && BloodlineAccess.get(p).ripper().known(), "the gene did not wake: " + BloodlineAccess.get(p).ripper());
-        helper.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS) && p.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST), "no Remorse and no Strength");
+        // Strength now, Remorse when it ends (panel round 1, #11: the Weakness that began with the feed cancelled the Strength)
+        helper.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST) && !p.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "no Strength, or Remorse came with it");
         v.discard();
         clean(p);
         helper.succeed();

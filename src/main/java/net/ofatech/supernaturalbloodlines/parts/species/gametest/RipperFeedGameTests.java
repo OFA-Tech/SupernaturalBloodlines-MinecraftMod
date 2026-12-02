@@ -97,11 +97,39 @@ public final class RipperFeedGameTests {
         helper.assertTrue(e.getAmount() >= RipperRules.FULL_FEED, "the feed gave " + e.getAmount());
         MobEffectInstance strength = biter.getEffect(MobEffects.DAMAGE_BOOST);
         helper.assertTrue(strength != null && strength.getAmplifier() == 0 && strength.getDuration() <= RipperRules.STRENGTH_TICKS, "no Strength I for 10 s: " + strength);
-        MobEffectInstance weak = biter.getEffect(MobEffects.WEAKNESS);
-        MobEffectInstance slow = biter.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
-        helper.assertTrue(weak != null && weak.getAmplifier() == 0 && weak.getDuration() > RipperRules.STRENGTH_TICKS && weak.getDuration() <= RipperRules.REMORSE_TICKS, "no Weakness I for 60 s: " + weak);
-        helper.assertTrue(slow != null && slow.getAmplifier() == 0 && slow.getDuration() > RipperRules.STRENGTH_TICKS && slow.getDuration() <= RipperRules.REMORSE_TICKS, "no Slowness I for 60 s: " + slow);
-        helper.assertTrue(biter.received(AWAKE_LINE) && biter.receivedOnActionBar(REMORSE_LINE), "the biter was not told: " + biter.heard());
+        helper.assertTrue(!strength.isVisible(), "Strength shows particles, so a bystander can read the gene (D1)");
+        // Remorse starts when the feed ends (panel round 1, #11): Strength I (+3) would be cancelled by Weakness I (-4) if they started together
+        helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) == null && biter.getEffect(MobEffects.MOVEMENT_SLOWDOWN) == null, "Remorse started with the feed");
+        helper.assertTrue(biter.received(AWAKE_LINE) && biter.receivedOnActionBar(REMORSE_LINE) && biter.countInChat(REMORSE_LINE) == 1, "the biter was not told: " + biter.heard());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
+    public static void remorseComesWhenTheStrengthEndsAndHidesItsParticles(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE);
+        feed(biter, villager(helper), 2);
+        helper.runAfterDelay(RipperRules.STRENGTH_TICKS - 20, () -> {
+            helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) == null, "Remorse came before the Strength was over");
+        });
+        helper.runAfterDelay(RipperRules.STRENGTH_TICKS + 10, () -> {
+            MobEffectInstance weak = biter.getEffect(MobEffects.WEAKNESS);
+            MobEffectInstance slow = biter.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            helper.assertTrue(weak != null && weak.getAmplifier() == 0 && weak.getDuration() > RipperRules.REMORSE_TICKS - 40 && weak.getDuration() <= RipperRules.REMORSE_TICKS,
+                    "no Weakness I for 60 s after the Strength: " + weak);
+            helper.assertTrue(slow != null && slow.getAmplifier() == 0 && slow.getDuration() > RipperRules.REMORSE_TICKS - 40 && slow.getDuration() <= RipperRules.REMORSE_TICKS,
+                    "no Slowness I for 60 s after the Strength: " + slow);
+            helper.assertTrue(!weak.isVisible() && !slow.isVisible(), "Remorse shows particles (D1)");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aRipperWhoLogsOutInTheTenSecondsStillGetsRemorse(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE);
+        feed(biter, villager(helper), 2);
+        helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) == null, "setup: Remorse came at once");
+        RipperFeed.remorseNow(biter); // what the logout event does, so leaving does not buy the Remorse off
+        helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) != null && biter.getEffect(MobEffects.MOVEMENT_SLOWDOWN) != null, "no Remorse after leaving");
         helper.succeed();
     }
 

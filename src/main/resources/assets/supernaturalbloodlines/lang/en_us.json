@@ -2920,7 +2920,7 @@
   "supernaturalbloodlines.hub.coven.vote_tip": "%s %s",
   "supernaturalbloodlines.coven.err.covens_off": "Covens are switched off on this server.",
   "supernaturalbloodlines.rite.grand.night_watch_day": "The Night Watch can only be raised at night (dusk to dawn), in the Overworld.",
-  "supernaturalbloodlines.ripper.awake": "The hunger tears loose. You cannot stop.",
+  "supernaturalbloodlines.ripper.awake": "The Ripper in your blood wakes. You cannot stop. Only animal blood can calm it.",
   "supernaturalbloodlines.ripper.remorse": "Remorse.",
   "supernaturalbloodlines.ripper.instinct": "A hunter's sense stirs your blood. You carry the Ripper gene.",
   "supernaturalbloodlines.gene.revelation.ripper.yes": "You carry the Ripper gene.",

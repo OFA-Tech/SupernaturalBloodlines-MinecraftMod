@@ -61,12 +61,12 @@ public final class RipperRules {
         return new FeedResult(r.withAnimalSince(0), !suppressed(r, now), false);
     }
 
-    /** The damage a Ripper feed does: everything, but a player with PvP off is brought down to {@code floorFraction} of their health and no lower. */
-    public static float drainDamage(boolean victimIsPlayer, boolean pvp, float health, float maxHealth, double floorFraction) {
-        if (victimIsPlayer && !pvp) {
-            return (float) Math.max(0.0, health - floorFraction * maxHealth);
-        }
-        return health;
+    /** A lethal blow that armor cannot soften to nothing: the one number for "drained whole". */
+    public static final float LETHAL = 1.0e6f;
+
+    /** What brings a player (with PvP off) down to {@code floorFraction} of their health and no lower: 0 at or under the floor. */
+    public static float floorDamage(float health, float maxHealth, double floorFraction) {
+        return (float) Math.max(0.0, health - floorFraction * maxHealth);
     }
 
     /** No longer a carrier (a cure, the faction left): asleep again, the gene and what they know stay (R396). */
