@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.parts.species.gametest;
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismAPI;
 import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -686,6 +687,105 @@ public final class GiveBloodGameTests {
             helper.assertTrue(GiveBloodAction.COOLDOWN.equals(key(ACTION.trigger(giver, target))), "a second feed came at once");
         } finally {
             clean(giver, target);
+        }
+        helper.succeed();
+    }
+
+    // ---- R368: the same line for every kind, a refusal only the target hears ----
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void casterHearsTheSameWhateverHappened(GameTestHelper helper) {
+        int base = -1;
+        for (Species giverKind : new Species[] {Species.ORIGINAL, Species.NONE}) {
+            for (int targetKind = 0; targetKind < 3; targetKind++) { // a human, a human already in the turning, a hunter
+                TestPlayers.TalkingDuelist giver = vampire(helper, giverKind);
+                TestPlayers.TalkingDuelist target = human(helper);
+                try {
+                    target.setShiftKeyDown(true);
+                    if (targetKind == 1) {
+                        BloodlineAccess.set(target, BloodlineState.NONE.toBuilder().turningTicksLeft(9000).build());
+                    } else if (targetKind == 2) {
+                        helper.assertTrue(VampirismAPI.factionPlayerHandler(target).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
+                    }
+                    helper.assertTrue(ACTION.trigger(giver, target) == null, giverKind + " to " + targetKind + ": the action was refused");
+                    helper.assertTrue(giver.countOnActionBar(GiveBloodAction.DONE) == 1, giverKind + " to " + targetKind + ": the giver heard " + giver.heard());
+                    helper.assertTrue(base == -1 || base == cooldown(giver), giverKind + " to " + targetKind + ": the cooldown differs");
+                    base = cooldown(giver);
+                } finally {
+                    clean(giver, target);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void turningTargetIsRefusedWithoutTheSire(GameTestHelper helper) {
+        TestPlayers.TalkingDuelist giver = vampire(helper, Species.ORIGINAL);
+        TestPlayers.TalkingDuelist target = human(helper);
+        UUID before = UUID.randomUUID();
+        try {
+            target.setShiftKeyDown(true);
+            BloodlineAccess.set(target, BloodlineState.NONE.toBuilder().turningTicksLeft(9000).pendingSire(before).build());
+            List<String> chatBefore = giver.chatKeys(); // setup may have said things (skills learned): only what the action adds counts
+            List<String> barBefore = giver.barKeys();
+            helper.assertTrue(ACTION.trigger(giver, target) == null, "the action was refused");
+            helper.assertTrue(target.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU) && target.countOnActionBar(BloodBottles.TURNING_HAS_YOU) == 1 && target.count(BloodBottles.TURNING_HAS_YOU) == 1, "the target was not told the turning has them, in both places: " + target.heard());
+            helper.assertTrue(before.equals(BloodlineAccess.get(target).pendingSire()) && !target.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "the pending sire changed: " + BloodlineAccess.get(target));
+            helper.assertTrue(giver.chatKeys().equals(chatBefore) && giver.barKeys().subList(barBefore.size(), giver.barKeys().size()).equals(List.of(GiveBloodAction.DONE)), "the giver heard more than the generic line: " + giver.heard());
+        } finally {
+            clean(giver, target);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void hybridBloodCuresAVenomedTarget(GameTestHelper helper) {
+        TestPlayers.TalkingDuelist giver = vampire(helper, Species.HYBRID);
+        TestPlayers.TalkingDuelist target = vampire(helper, Species.NONE);
+        try {
+            target.setPos(helper.absoluteVec(new Vec3(1.5, 1, 3.0)));
+            target.setShiftKeyDown(true);
+            target.addEffect(new MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, 6000));
+            helper.assertTrue(ACTION.trigger(giver, target) == null, "the action was refused");
+            helper.assertTrue(!target.hasEffect(SpeciesRegistries.HYBRID_VENOM), "a hybrid's blood did not cure the venom");
+        } finally {
+            clean(giver, target);
+        }
+        helper.succeed();
+    }
+
+    /** D4 (R368): forced on a venomed target, a hybrid-kind giver still cures (the giver shows themselves by choice); nothing else differs from a common giver. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void forcedOnAVenomedTargetOnlyAHybridGiverCures(GameTestHelper helper) {
+        TestPlayers.TalkingDuelist hybrid = vampire(helper, Species.HYBRID);
+        TestPlayers.TalkingDuelist common = vampire(helper, Species.NONE);
+        TestPlayers.TalkingDuelist a = vampire(helper, Species.NONE);
+        TestPlayers.TalkingDuelist b = vampire(helper, Species.NONE);
+        pvp(helper, true);
+        try {
+            for (TestPlayers.TalkingDuelist t : java.util.List.of(a, b)) {
+                t.setPos(helper.absoluteVec(new Vec3(1.5, 1, 3.0)));
+                t.setHealth(1f);
+                t.addEffect(new MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, 6000));
+            }
+            helper.assertTrue(ACTION.trigger(hybrid, a) == null && ACTION.trigger(common, b) == null, "a forced feed was refused");
+            helper.assertTrue(!a.hasEffect(SpeciesRegistries.HYBRID_VENOM) && a.receivedOnActionBar(BloodBottles.CURED), "the hybrid giver did not cure: " + a.heard());
+            helper.assertTrue(b.hasEffect(SpeciesRegistries.HYBRID_VENOM) && b.receivedOnActionBar(BloodBottles.NO_EFFECT), "a common giver cured or was not heard as nothing: " + b.heard());
+            helper.assertTrue(a.received(GiveBloodAction.RECEIVED) && b.received(GiveBloodAction.RECEIVED), "a target was not told who gave");
+            helper.assertTrue(!a.heardAnywhere(BloodBottles.REFUSED) && !b.heardAnywhere(BloodBottles.REFUSED), "a target was refused: " + a.heard() + " / " + b.heard());
+        } finally {
+            restorePvp(helper);
+            clean(hybrid, common, a, b);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void iconIsDrawn(GameTestHelper helper) {
+        helper.assertTrue(ACTION.icon().getPath().endsWith("give_blood.png"), "the icon is " + ACTION.icon());
+        for (String path : new String[] {"textures/gui/hud/give_blood.png", "textures/gui/sprites/icons/16/give_blood.png", "textures/gui/sprites/icons/32/give_blood.png", "textures/gui/sprites/icons/hud/give_blood.png"}) {
+            helper.assertTrue(GiveBloodAction.class.getResource("/assets/" + NS + "/" + path) != null, path + " is missing");
         }
         helper.succeed();
     }

@@ -6,6 +6,7 @@ import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -20,19 +21,19 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.species.item.DoppelgangerBloodItem;
-import net.ofatech.supernaturalbloodlines.parts.species.item.HybridBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.HybridVenomEffect;
+import net.ofatech.supernaturalbloodlines.parts.species.item.LegacyHybridBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodEffect;
-import net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.ShockedEffect;
 import net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.Taser;
 import net.ofatech.supernaturalbloodlines.parts.species.item.UnstableEffect;
+import net.ofatech.supernaturalbloodlines.parts.species.item.VampireBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.WhiteOak;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.InfectionSire;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.VillagerDiscount;
 
-/** Everything the species part registers: Original's Blood (item, effect, component, attachment), the downed attachment and the white oak set. */
+/** Everything the species part registers: Vampire Blood (item, effect, components, attachment), the downed attachment and the white oak set. */
 public final class SpeciesRegistries {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SupernaturalBloodlines.MODID);
     private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, SupernaturalBloodlines.MODID);
@@ -41,15 +42,20 @@ public final class SpeciesRegistries {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, SupernaturalBloodlines.MODID);
 
-    public static final DeferredItem<OriginalBloodItem> ORIGINAL_BLOOD =
-            ITEMS.register("original_blood", () -> new OriginalBloodItem(new Item.Properties().stacksTo(16)));
+    /** The one bottle of vampire blood (R363); the old Original's and Hybrid's Blood ids are aliases of it (R367). */
+    public static final DeferredItem<VampireBloodItem> VAMPIRE_BLOOD =
+            ITEMS.register("vampire_blood", () -> new VampireBloodItem(new Item.Properties().stacksTo(16).fireResistant())); // every bottle alike: a flag only some had would tell them apart
+    /** The first release's Hybrid's Blood (D3): not an alias, because a bare one has no seal to say it is a hybrid's; it converts on its first touch. */
+    public static final DeferredItem<LegacyHybridBloodItem> HYBRID_BLOOD =
+            ITEMS.register("hybrid_blood", () -> new LegacyHybridBloodItem(new Item.Properties().stacksTo(16).fireResistant()));
+
+    static {
+        // aliases must exist before RegisterEvent: this runs when the class is first loaded, which is before it
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "original_blood"), ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "vampire_blood"));
+    }
 
     public static final DeferredItem<DoppelgangerBloodItem> DOPPELGANGER_BLOOD =
             ITEMS.register("doppelganger_blood", () -> new DoppelgangerBloodItem(new Item.Properties().stacksTo(16)));
-
-    /** The only cure for werewolf venom. */
-    public static final DeferredItem<HybridBloodItem> HYBRID_BLOOD =
-            ITEMS.register("hybrid_blood", () -> new HybridBloodItem(new Item.Properties().stacksTo(16)));
 
     /** Wes's syringe (R202): makes a plain vampire an Augustine. */
     public static final DeferredItem<net.ofatech.supernaturalbloodlines.parts.species.item.AugustineSyringeItem> AUGUSTINE_SYRINGE =
@@ -103,7 +109,7 @@ public final class SpeciesRegistries {
     public static final DeferredItem<net.ofatech.supernaturalbloodlines.parts.species.item.CharterItem> CLAN_CHARTER =
             ITEMS.register("clan_charter", () -> new net.ofatech.supernaturalbloodlines.parts.species.item.CharterItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
 
-    /** Whose blood a bottle of Original's Blood is. */
+    /** Whose blood a bottle is (the old plain form; a seal carries it now, R210). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BLOOD_SOURCE_NAME_COMPONENT =
             COMPONENTS.registerComponentType("blood_source_name", b -> b.persistent(com.mojang.serialization.Codec.STRING).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
 
@@ -127,7 +133,7 @@ public final class SpeciesRegistries {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BLOOD_SEAL_COMPONENT =
             COMPONENTS.registerComponentType("blood_seal", b -> b.persistent(Codec.STRING).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
 
-    /** What a tooltip shows: {@code "?"} for every secret kind, a common vampire's name otherwise. The only synced part of a stamped bottle. */
+    /** OLD (R363), never written any more: what a tooltip used to show. Kept registered so a saved stack keeps it dormant; {@code BloodStamp.migrate} strips it. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BLOOD_LABEL_COMPONENT =
             COMPONENTS.registerComponentType("blood_label", b -> b.persistent(Codec.STRING).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
 

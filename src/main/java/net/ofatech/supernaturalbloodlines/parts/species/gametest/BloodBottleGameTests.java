@@ -50,7 +50,6 @@ import net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BloodDrink;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BloodKeys;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp;
-import net.ofatech.supernaturalbloodlines.parts.species.item.BloodTooltip;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BottleBloodAction;
 import net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.line.Lines;
@@ -144,16 +143,16 @@ public final class BloodBottleGameTests {
     // ---- seal, read, label ----
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void stampSealsTheSourceAndLabelsIt(GameTestHelper helper) {
+    public static void stampSealsTheSourceAndWritesNothingElse(GameTestHelper helper) {
         UUID id = UUID.randomUUID();
         ItemStack s = stamped(BloodKind.ORIGINAL, id, "Elena");
         BloodSource read = BloodStamp.read(s).orElse(null);
         helper.assertTrue(read != null && read.equals(new BloodSource(id, "Elena", false, BloodKind.ORIGINAL)), "read back " + read);
-        helper.assertTrue("?".equals(s.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())), "the label is " + s.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()));
+        helper.assertTrue(BloodTestSupport.labelOf(s) == null, "the label is " + BloodTestSupport.labelOf(s));
         helper.assertTrue(BloodStamp.sealed(s) && !s.has(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get()) && !s.has(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get()),
                 "the readable source is still on the stack");
         ItemStack common = stamped(BloodKind.COMMON_VAMPIRE, id, "Bob");
-        helper.assertTrue("Bob".equals(common.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())), "a common vampire's label is its name");
+        helper.assertTrue(BloodTestSupport.labelOf(common) == null, "a common vampire's bottle is labelled " + BloodTestSupport.labelOf(common));
         helper.assertTrue(BloodStamp.kindOf(new ItemStack(bottleItem())) == BloodKind.COMMON_VAMPIRE && BloodStamp.read(new ItemStack(bottleItem())).isEmpty(),
                 "an unstamped bottle is not common vampire blood");
         helper.succeed();
@@ -169,7 +168,7 @@ public final class BloodBottleGameTests {
             ItemStack client = overTheWire(helper, stack, null);
             helper.assertTrue(!client.has(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get()) && !client.has(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get()),
                     kind + ": the client got a plain source");
-            helper.assertTrue("?".equals(client.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())), kind + ": the label is " + client.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()));
+            helper.assertTrue(BloodTestSupport.labelOf(client) == null, kind + ": the client got a label " + BloodTestSupport.labelOf(client));
             // the seal is base64 text, so the check that can fail is on what it decodes to: ciphertext holds none of the source's bytes
             byte[] raw = java.util.Base64.getDecoder().decode(client.get(SpeciesRegistries.BLOOD_SEAL_COMPONENT.get()));
             helper.assertTrue(!contains(raw, uuidBytes(id)) && !contains(raw, "Elena".getBytes(StandardCharsets.UTF_8))
@@ -231,21 +230,21 @@ public final class BloodBottleGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void anOldPlainBottleIsReadAndMovedIntoASeal(GameTestHelper helper) {
         UUID id = UUID.randomUUID();
-        ItemStack old = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack old = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         old.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), id);
         old.set(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get(), "ORIGINAL");
         helper.assertTrue(BloodStamp.has(old) && BloodStamp.read(old).filter(s -> s.id().equals(id) && s.kind() == BloodKind.ORIGINAL).isPresent(), "an old bottle is not read");
-        ItemStack noSpecies = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack noSpecies = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         noSpecies.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), id);
         helper.assertTrue(BloodStamp.kindOf(noSpecies) == BloodKind.ORIGINAL_HYBRID, "an old bottle with no species is not an Original hybrid's");
         helper.assertTrue(BloodStamp.migrate(old) && BloodStamp.sealed(old) && !old.has(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get())
                 && !old.has(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get()), "the old bottle was not sealed");
-        helper.assertTrue(BloodStamp.read(old).filter(s -> s.id().equals(id) && s.kind() == BloodKind.ORIGINAL).isPresent() && "?".equals(old.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())),
+        helper.assertTrue(BloodStamp.read(old).filter(s -> s.id().equals(id) && s.kind() == BloodKind.ORIGINAL).isPresent() && BloodTestSupport.labelOf(old) == null,
                 "the sealed bottle lost its source");
         assertNoSecret(helper, "a migrated bottle", old.save(helper.getLevel().registryAccess()).toString(), id, "Elena");
         helper.assertTrue(!BloodStamp.migrate(old), "a sealed bottle was sealed again");
         RecordingPlayer p = RecordingPlayer.create(helper);
-        ItemStack another = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack another = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         another.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), id);
         p.getInventory().add(another);
         helper.assertTrue(BloodBottles.sealOld(p) == 1 && BloodStamp.sealed(p.getInventory().getItem(0)), "the login sweep did not seal the player's bottle");
@@ -270,7 +269,7 @@ public final class BloodBottleGameTests {
         helper.assertTrue(id.equals(SiresBloodItem.sourceOf(oldSires)) && BloodStamp.sealed(oldSires), "a rite reading an old Sire's Blood did not seal it");
         assertNoSecret(helper, "the read Sire's Blood", oldSires.save(ra).toString(), id, "Elena");
         RecordingPlayer p = RecordingPlayer.create(helper);
-        ItemStack inEnderChest = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack inEnderChest = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         inEnderChest.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), id);
         p.getEnderChestInventory().setItem(0, inEnderChest);
         helper.assertTrue(BloodBottles.sealOld(p) == 1 && BloodStamp.sealed(p.getEnderChestInventory().getItem(0)), "the login sweep skipped the ender chest");
@@ -283,7 +282,7 @@ public final class BloodBottleGameTests {
         ItemStack sires = SiresBloodItem.of(id, "Damon");
         helper.assertTrue(BloodStamp.sealed(sires) && !sires.has(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get()), "Sire's Blood is not sealed");
         helper.assertTrue(id.equals(SiresBloodItem.sourceOf(sires)), "the server lost the source");
-        helper.assertTrue("Damon".equals(sires.get(SpeciesRegistries.BLOOD_SOURCE_NAME_COMPONENT.get())) && !sires.has(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()),
+        helper.assertTrue("Damon".equals(sires.get(SpeciesRegistries.BLOOD_SOURCE_NAME_COMPONENT.get())) && BloodTestSupport.labelOf(sires) == null,
                 "its own public name is gone, or it was labelled as drinkable blood");
         String saved = sires.save(helper.getLevel().registryAccess()).toString();
         helper.assertTrue(!saved.contains(id.toString()) && !saved.contains("[I;"), "the saved Sire's Blood shows the source: " + saved);
@@ -292,37 +291,17 @@ public final class BloodBottleGameTests {
         old.set(SpeciesRegistries.BLOOD_SOURCE_NAME_COMPONENT.get(), "Damon");
         helper.assertTrue(id.equals(SiresBloodItem.sourceOf(old)), "an old Sire's Blood does not work");
         helper.assertTrue(BloodStamp.sealed(old) && id.equals(SiresBloodItem.sourceOf(old)) && "Damon".equals(old.get(SpeciesRegistries.BLOOD_SOURCE_NAME_COMPONENT.get()))
-                && !old.has(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()), "an old Sire's Blood stopped working when sealed");
+                && BloodTestSupport.labelOf(old) == null, "an old Sire's Blood stopped working when sealed");
         helper.assertTrue(SiresBloodItem.sourceOf(new ItemStack(SpeciesRegistries.SIRES_BLOOD.get())) == null, "blood from nobody has a source");
         helper.succeed();
     }
 
-    // ---- tooltips ----
-
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void tooltipNeverNamesASecretAndWarns(GameTestHelper helper) {
-        UUID id = UUID.randomUUID();
-        for (BloodKind kind : SECRET) {
-            for (ItemStack shown : List.of(stamped(kind, id, "Elena"), overTheWire(helper, stamped(kind, id, "Elena"), null))) {
-                List<Component> lines = new ArrayList<>();
-                BloodTooltip.append(shown, lines);
-                helper.assertTrue(keys(lines).equals(List.of(BloodTooltip.STRANGE, BloodTooltip.WARNING)), kind + ": the tooltip is " + keys(lines));
-                List<Component> wolf = new ArrayList<>();
-                BloodTooltip.append(shown, wolf, true);
-                helper.assertTrue(keys(wolf).equals(List.of(BloodTooltip.STRANGE, BloodTooltip.WARNING, BloodTooltip.TRANSITION)), kind + ": a werewolf in transition sees " + keys(wolf));
-            }
-        }
-        List<Component> common = new ArrayList<>();
-        BloodTooltip.append(overTheWire(helper, stamped(BloodKind.COMMON_VAMPIRE, id, "Bob"), null), common);
-        helper.assertTrue(keys(common).equals(List.of(BloodTooltip.COMMON, BloodTooltip.FROM))
-                && common.get(1).getContents() instanceof TranslatableContents t && t.getArgs()[0].equals("Bob"), "a common vampire's tooltip is " + keys(common));
-        helper.assertTrue(common.get(1).getStyle().getColor() != null && common.get(1).getStyle().getColor().equals(common.get(0).getStyle().getColor()), "the 'From' line is not the same grey");
-        List<Component> plain = new ArrayList<>();
-        BloodTooltip.append(new ItemStack(bottleItem()), plain);
-        helper.assertTrue(keys(plain).equals(List.of(BloodTooltip.COMMON)), "an unstamped bottle's tooltip is " + keys(plain));
-        List<Component> glass = new ArrayList<>();
-        BloodTooltip.append(new ItemStack(Items.GLASS_BOTTLE), glass, true);
-        helper.assertTrue(glass.isEmpty(), "a glass bottle got a blood line");
+    public static void migrateStripsTheLabel(GameTestHelper helper) {
+        ItemStack old = stamped(BloodKind.ORIGINAL, UUID.randomUUID(), "Elena");
+        old.set(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get(), "?"); // a bottle made before the tooltip lines were removed
+        helper.assertTrue(BloodStamp.migrate(old) && BloodTestSupport.labelOf(old) == null && BloodStamp.sealed(old), "the old label was kept");
+        helper.assertTrue(!BloodStamp.migrate(old), "a clean bottle was migrated again");
         helper.succeed();
     }
 
@@ -348,23 +327,24 @@ public final class BloodBottleGameTests {
         ItemEntity bottle = dropOf(helper, new ItemStack(bottleItem()));
         ItemEntity flesh = dropOf(helper, new ItemStack(Items.ROTTEN_FLESH));
         dies(helper, mob, bottle, flesh);
-        helper.assertTrue(!BloodStamp.has(bottle.getItem()) && !bottle.getItem().has(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()), "a common vampire's drop was stamped");
+        helper.assertTrue(!BloodStamp.has(bottle.getItem()) && BloodTestSupport.labelOf(bottle.getItem()) == null, "a common vampire's drop was stamped");
         helper.assertTrue(ItemStack.isSameItemSameComponents(bottle.getItem(), new ItemStack(bottleItem())), "the drop no longer stacks with another bottle");
-        helper.assertTrue(!flesh.getItem().has(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()), "another drop was stamped");
+        helper.assertTrue(BloodTestSupport.labelOf(flesh.getItem()) == null, "another drop was stamped");
         helper.succeed();
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void anNpcOriginalsDropIsStampedWithItsRootAndKind(GameTestHelper helper) {
+    public static void anNpcOriginalsDropIsVampireBloodStampedWithItsRootAndKind(GameTestHelper helper) {
         for (NpcOriginal o : List.of(NpcOriginal.MIKAEL, NpcOriginal.KLAUS)) {
             LivingEntity mob = vampireMob(helper);
             mob.setData(SpeciesRegistries.ORIGINAL_ROOT, o.id());
-            ItemEntity bottle = dropOf(helper, new ItemStack(bottleItem()));
+            ItemEntity bottle = dropOf(helper, new ItemStack(bottleItem(), 3));
             dies(helper, mob, bottle);
+            helper.assertTrue(bottle.getItem().is(SpeciesRegistries.VAMPIRE_BLOOD.get()) && bottle.getItem().getCount() == 3, o + ": the drop is " + bottle.getItem());
             BloodKind want = o == NpcOriginal.KLAUS ? BloodKind.ORIGINAL_HYBRID : BloodKind.ORIGINAL;
             BloodSource s = BloodStamp.read(bottle.getItem()).orElse(null);
             helper.assertTrue(s != null && s.kind() == want && s.id().equals(o.uuid()) && s.npc() && !s.id().equals(mob.getUUID()), o + ": the drop is " + s);
-            helper.assertTrue("?".equals(bottle.getItem().get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())), o + ": the label shows");
+            helper.assertTrue(BloodTestSupport.labelOf(bottle.getItem()) == null, o + ": the label shows");
             helper.assertTrue(BloodBottles.sourceOf(helper.getLevel().getServer(), bottle.getItem()).equals(s), o + ": the drink does not believe it");
         }
         helper.succeed();
@@ -452,7 +432,7 @@ public final class BloodBottleGameTests {
     public static void originalBloodItemMarksAHumanToo(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.createMortal(helper);
         try {
-            ItemStack blood = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+            ItemStack blood = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             BloodStamp.write(blood, new BloodSource(MIKAEL, "Mikael", false, BloodKind.ORIGINAL));
             p.setItemInHand(InteractionHand.MAIN_HAND, blood.finishUsingItem(helper.getLevel(), p));
             helper.assertTrue(BloodlineAccess.get(p).vampireBloodUntil() != 0 && MIKAEL.equals(p.getData(SpeciesRegistries.BLOOD_SOURCE)), "one bottle is not enough (Q12)");
@@ -489,6 +469,7 @@ public final class BloodBottleGameTests {
             helper.assertTrue(BloodBottles.drinkerOf(ghoul) == BloodBottleRules.Drinker.HUMAN, "a Ghoul is not a human drinker");
             ghoul.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(bottleItem()));
             helper.assertTrue(click(ghoul) && BloodlineAccess.get(ghoul).vampireBloodUntil() != 0 && ghoul.getMainHandItem().is(Items.GLASS_BOTTLE), "a Ghoul's click was not taken over");
+            net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.aTickLater(ghoul);
             ghoul.setItemInHand(InteractionHand.MAIN_HAND, stamped(BloodKind.ORIGINAL, MIKAEL, "Mikael"));
             helper.assertTrue(click(ghoul) && MIKAEL.equals(ghoul.getData(SpeciesRegistries.BLOOD_SOURCE)), "a Ghoul did not name the sire");
         } finally {
@@ -510,7 +491,7 @@ public final class BloodBottleGameTests {
                 p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
                 helper.assertTrue(!click(p), "a click was taken over");
                 helper.assertTrue(p.getMainHandItem() == bottle && bottle.getCount() == 1, "the bottle was used up");
-                helper.assertTrue(BloodBottles.decide(p, BloodBottles.sourceOf(helper.getLevel().getServer(), bottle)) == BloodBottleRules.Effect.REFUSED, "the drink is not refused");
+                helper.assertTrue(BloodTestSupport.decide(p, BloodBottles.sourceOf(helper.getLevel().getServer(), bottle)) == BloodBottleRules.Effect.REFUSED, "the drink is not refused");
                 helper.assertTrue(p.receivedOnActionBar(BloodBottles.REFUSED), "nobody said why: " + p.heard());
             }
             helper.assertTrue(BloodlineAccess.get(vampire).vampireBloodUntil() == 0 && BloodlineAccess.get(hunter).vampireBloodUntil() == 0, "someone was marked");
@@ -552,7 +533,7 @@ public final class BloodBottleGameTests {
 
     private static ItemStack found(ServerPlayer p) {
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
-            if (p.getInventory().getItem(i).is(bottleItem())) {
+            if (p.getInventory().getItem(i).is(SpeciesRegistries.VAMPIRE_BLOOD.get())) {
                 return p.getInventory().getItem(i);
             }
         }
@@ -582,7 +563,7 @@ public final class BloodBottleGameTests {
             ItemStack out = found(p);
             BloodSource s = BloodStamp.read(out).orElse(null);
             helper.assertTrue(s != null && s.kind() == BloodKind.HYBRID && s.id().equals(p.getUUID()) && !s.npc(), "the bottle is " + s);
-            helper.assertTrue("?".equals(out.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())), "the label is " + out.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()));
+            helper.assertTrue(BloodTestSupport.labelOf(out) == null, "the label is " + BloodTestSupport.labelOf(out));
             helper.assertTrue(glass(p) == 1, "glass bottles left: " + glass(p));
             helper.assertTrue(p.getHealth() == 20f - (float) SpeciesConfig.bottleBloodHealthCost(), "health is " + p.getHealth());
             helper.assertTrue(ActionClock.left(p, ExtraActions.BOTTLE_BLOOD) == SpeciesConfig.bottleBloodCooldownSeconds() * 20
@@ -689,8 +670,7 @@ public final class BloodBottleGameTests {
             ItemStack out = found(p);
             BloodSource s = BloodStamp.read(out).orElse(null);
             helper.assertTrue(s != null && s.kind() == BloodKind.COMMON_VAMPIRE && s.id().equals(p.getUUID()), "the bottle is " + s);
-            helper.assertTrue(p.getGameProfile().getName().equals(out.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())),
-                    "an Augustine's bottle is labelled " + out.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()) + ", not like a plain vampire's");
+            helper.assertTrue(BloodTestSupport.labelOf(out) == null, "an Augustine's bottle is labelled " + BloodTestSupport.labelOf(out) + ", not like a plain vampire's");
             helper.assertTrue(p.getHealth() == 20f - (float) SpeciesConfig.bottleBloodHealthCost() && glass(p) == 1, "the cost was not paid");
             BloodSource common = new BloodSource(UUID.randomUUID(), "Someone", false, BloodKind.COMMON_VAMPIRE);
             var drunk = BloodBottles.apply(human, s);

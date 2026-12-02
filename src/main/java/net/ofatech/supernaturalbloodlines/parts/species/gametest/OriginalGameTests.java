@@ -586,7 +586,7 @@ public final class OriginalGameTests {
     // ---- Original's Blood ----
 
     private static ItemStack blood(UUID source) {
-        ItemStack s = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack s = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         net.ofatech.supernaturalbloodlines.parts.species.SpeciesData.get(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer()).setOriginal(source, true);
         s.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), source);
         return s;
@@ -604,6 +604,7 @@ public final class OriginalGameTests {
         var effect = drinker.getEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT);
         helper.assertTrue(effect != null && effect.getDuration() > 5900 && effect.getDuration() <= 6000, "effect is " + effect);
         helper.assertTrue(drinker.getMainHandItem().is(Items.GLASS_BOTTLE), "the empty bottle was not given back: " + drinker.getMainHandItem());
+        net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.aTickLater(drinker);
         ItemStack secondBottle = blood(second);
         secondBottle.finishUsingItem(helper.getLevel(), drinker);
         helper.assertTrue(drinker.getData(SpeciesRegistries.BLOOD_SOURCE).equals(second), "the last blood drunk is not the source");
@@ -611,11 +612,12 @@ public final class OriginalGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void bloodWithoutASourceCannotBeDrunk(GameTestHelper helper) {
+    public static void bloodWithoutASourceIsCommonVampireBlood(GameTestHelper helper) {
         ServerPlayer drinker = TestPlayers.create(helper);
-        ItemStack empty = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
-        helper.assertTrue(!empty.use(helper.getLevel(), drinker, InteractionHand.MAIN_HAND).getResult().consumesAction(),
-                "blood without a source can be drunk");
+        ItemStack empty = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
+        helper.assertTrue(empty.use(helper.getLevel(), drinker, InteractionHand.MAIN_HAND).getResult().consumesAction(), "blood without a source cannot be drunk (it is common vampire blood, R363)");
+        empty.finishUsingItem(helper.getLevel(), drinker);
+        helper.assertTrue(BloodlineAccess.get(drinker).vampireBloodUntil() != 0 && !drinker.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "common vampire blood did not just mark");
         helper.succeed();
     }
 
@@ -629,7 +631,7 @@ public final class OriginalGameTests {
             start(helper, "original_blood", original, List.of(new ItemStack(Items.GLASS_BOTTLE)));
             ItemStack found = ItemStack.EMPTY;
             for (ItemEntity i : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(centre(helper)).inflate(1.5))) {
-                if (i.getItem().is(SpeciesRegistries.ORIGINAL_BLOOD.get())) {
+                if (i.getItem().is(SpeciesRegistries.VAMPIRE_BLOOD.get())) {
                     found = i.getItem();
                 }
             }
@@ -684,7 +686,7 @@ public final class OriginalGameTests {
      */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void bloodRitesTellACasterNothingWithoutTheTargetsConsent(GameTestHelper helper) {
-        String[][] rites = {{"original_blood", "supernaturalbloodlines:original_blood", "ORIGINAL"}, {"hybrid_blood", "supernaturalbloodlines:hybrid_blood", "HYBRID"}};
+        String[][] rites = {{"original_blood", "supernaturalbloodlines:vampire_blood", "ORIGINAL"}, {"hybrid_blood", "supernaturalbloodlines:vampire_blood", "HYBRID"}};
         for (String[] r : rites) {
             if (type(helper, r[0]) == null) {
                 continue; // Hybrid's Blood is there only with Werewolves
@@ -702,9 +704,9 @@ public final class OriginalGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void bloodRitesWorkWhenTheTargetSneaksAndTellTheWrongKindByTheirOwnWords(GameTestHelper helper) {
-        Asked original = askedFor(helper, "original_blood", "supernaturalbloodlines:original_blood", Species.ORIGINAL, true);
+        Asked original = askedFor(helper, "original_blood", "supernaturalbloodlines:vampire_blood", Species.ORIGINAL, true);
         helper.assertTrue(original.blood() == 1 && original.bottles() == 0 && original.caster().isEmpty(), "an Original who sneaks: " + original);
-        Asked notOriginal = askedFor(helper, "original_blood", "supernaturalbloodlines:original_blood", Species.WITCH, true);
+        Asked notOriginal = askedFor(helper, "original_blood", "supernaturalbloodlines:vampire_blood", Species.WITCH, true);
         helper.assertTrue(notOriginal.blood() == 0 && notOriginal.bottles() == 1, "a witch who sneaks: " + notOriginal);
         helper.assertTrue(notOriginal.caster().equals(NO_EFFECT), "the caster heard " + notOriginal.caster());
         helper.assertTrue(notOriginal.target().equals("supernaturalbloodlines.refusal.no_original_blood_in_you"), "the target heard " + notOriginal.target());
@@ -712,9 +714,9 @@ public final class OriginalGameTests {
             helper.succeed(); // Hybrid's Blood is there only with Werewolves
             return;
         }
-        Asked hybrid = askedFor(helper, "hybrid_blood", "supernaturalbloodlines:hybrid_blood", Species.TRIBRID, true);
+        Asked hybrid = askedFor(helper, "hybrid_blood", "supernaturalbloodlines:vampire_blood", Species.TRIBRID, true);
         helper.assertTrue(hybrid.blood() == 1 && hybrid.bottles() == 0 && hybrid.caster().isEmpty(), "a tribrid who sneaks: " + hybrid);
-        Asked notHybrid = askedFor(helper, "hybrid_blood", "supernaturalbloodlines:hybrid_blood", Species.NONE, true);
+        Asked notHybrid = askedFor(helper, "hybrid_blood", "supernaturalbloodlines:vampire_blood", Species.NONE, true);
         helper.assertTrue(notHybrid.blood() == 0 && notHybrid.bottles() == 1 && notHybrid.caster().equals(NO_EFFECT), "a human who sneaks: " + notHybrid);
         helper.assertTrue(notHybrid.target().equals("supernaturalbloodlines.refusal.no_hybrid_blood_in_you"), "the target heard " + notHybrid.target());
         helper.succeed();
@@ -730,7 +732,7 @@ public final class OriginalGameTests {
             helper.assertTrue(human.receivedOnActionBar(NOT_ORIGINAL), "the caster was not told the target is not an Original");
             helper.assertTrue(dropped(helper, "minecraft:glass_bottle") == 1, "the ingredient was not given back");
             for (ItemEntity i : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(centre(helper)).inflate(1.5))) {
-                helper.assertTrue(!i.getItem().is(SpeciesRegistries.ORIGINAL_BLOOD.get()), "blood was made from a non-Original");
+                helper.assertTrue(!i.getItem().is(SpeciesRegistries.VAMPIRE_BLOOD.get()), "blood was made from a non-Original");
             }
         } finally {
             clearDropped(helper);
@@ -751,7 +753,7 @@ public final class OriginalGameTests {
                 start(helper, "original_blood", source, List.of(new ItemStack(Items.GLASS_BOTTLE)));
                 ItemStack found = ItemStack.EMPTY;
                 for (ItemEntity i : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(centre(helper)).inflate(1.5))) {
-                    if (i.getItem().is(SpeciesRegistries.ORIGINAL_BLOOD.get())) {
+                    if (i.getItem().is(SpeciesRegistries.VAMPIRE_BLOOD.get())) {
                         found = i.getItem();
                     }
                 }
@@ -761,7 +763,7 @@ public final class OriginalGameTests {
                 var stamp = net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.read(found).orElse(null);
                 helper.assertTrue(stamp != null && stamp.kind() == net.ofatech.supernaturalbloodlines.core.blood.BloodKind.of(s) && !stamp.npc()
                         && stamp.id().equals(source.getUUID()), "the stamp is " + stamp);
-                helper.assertTrue("?".equals(found.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())), "the label is " + found.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()));
+                helper.assertTrue(BloodTestSupport.labelOf(found) == null, "the label is " + BloodTestSupport.labelOf(found));
             } finally {
                 clearDropped(helper);
                 remove(helper, source);
@@ -785,14 +787,14 @@ public final class OriginalGameTests {
             start(helper, "hybrid_blood", source, List.of(new ItemStack(Items.GLASS_BOTTLE)));
             ItemStack found = ItemStack.EMPTY;
             for (ItemEntity i : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(centre(helper)).inflate(1.5))) {
-                if (i.getItem().is(SpeciesRegistries.HYBRID_BLOOD.get())) {
+                if (i.getItem().is(SpeciesRegistries.VAMPIRE_BLOOD.get())) {
                     found = i.getItem();
                 }
             }
             helper.assertTrue(!found.isEmpty(), "no Hybrid's Blood was made");
             var stamp = net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.read(found).orElse(null);
             helper.assertTrue(stamp != null && stamp.kind() == net.ofatech.supernaturalbloodlines.core.blood.BloodKind.HYBRID && stamp.id().equals(source.getUUID()), "the stamp is " + stamp);
-            helper.assertTrue("?".equals(found.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get())), "the label is " + found.get(SpeciesRegistries.BLOOD_LABEL_COMPONENT.get()));
+            helper.assertTrue(BloodTestSupport.labelOf(found) == null, "the label is " + BloodTestSupport.labelOf(found));
         } finally {
             clearDropped(helper);
             remove(helper, source);

@@ -407,7 +407,9 @@ public final class BossDirector {
             UUID source = stack.getItem() instanceof net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem
                     ? net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem.sourceOf(stack) : null;
             holds |= source != null && net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.byUuid(source).isPresent()
-                    || stack.getItem() == net.ofatech.supernaturalbloodlines.parts.bosses.BossItems.KLAUS_BLOOD.get();
+                    || stack.getItem() == net.ofatech.supernaturalbloodlines.parts.bosses.BossItems.KLAUS_BLOOD.get()
+                    || stack.getItem() instanceof net.ofatech.supernaturalbloodlines.parts.species.item.VampireBloodItem && net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.read(stack)
+                            .filter(s -> net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.byUuid(s.id()).isPresent()).isPresent();
         }
         return new ElijahRules.Facts(knows, holds, p.level().dimension() == Level.OVERWORLD, grounded.test(p), p.isSpectator());
     }

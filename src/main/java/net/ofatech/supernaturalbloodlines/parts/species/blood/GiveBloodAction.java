@@ -25,11 +25,11 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.BiteProtection;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Force-feed my blood (R208): a vampire of any kind puts their own blood in the player they look at, as a bottle of it would (R210, {@link BloodBottles#apply}).
+ * Force-feed my blood (R208): a vampire of any kind puts their own blood in the player they look at, as a bottle of it would (R364, {@link BloodBottles#apply}).
  * A target who sneaks accepts; an unwilling one needs PvP on and to be down or at {@code force_feed_health_limit} of their health; vervain blocks it for
  * everyone (asked after consent); a claim that would stop a hit stops it. A refusal that is not about the giver or the target being out of reach costs the
  * cooldown too. Whatever the blood does (nothing at all, for a vampire or a hunter), the giver is told the same thing and starts the same cooldown, so the
- * action does not say who is human. Blood forced on someone who did not accept it never names a sire ({@link ForceFeedRules#withoutConsent}). A Ghoul has the
+ * action does not say who is human. Blood forced on someone who did not accept it never names a sire or starts a transition ({@link ForceFeedRules#withoutConsent}), and what the target hears (a refusal, "does nothing") is the same for every kind of giver (R368). A Ghoul has the
  * action too, like Bottle my blood.
  */
 public final class GiveBloodAction implements ExtraActions.Action {
@@ -45,8 +45,8 @@ public final class GiveBloodAction implements ExtraActions.Action {
     public static final String SELF = KEY + "self";
     public static final String VERVAIN = KEY + "vervain";
     public static final String NOT_WILLING = KEY + "not_willing";
-    /** The placeholder until the art (textures/gui/hud/give_blood.png, still to be drawn) lands. */
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/gui/hud/unknown.png");
+    /** A placeholder drawn by tools/art/give_blood_placeholder.py; the owner approves the real art later. */
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/gui/hud/give_blood.png");
 
     private GiveBloodAction() {
     }
@@ -136,7 +136,7 @@ public final class GiveBloodAction implements ExtraActions.Action {
         receiver.sendSystemMessage(Component.translatable(willing ? RECEIVED_WILLING : RECEIVED, who));
         Effect effect = willing ? BloodBottles.apply(receiver, source) : BloodBottles.applyWithoutConsent(receiver, source);
         if (effect == Effect.REFUSED) {
-            receiver.displayClientMessage(BloodBottles.refusal(receiver, source), true);
+            BloodBottles.tellRefusal(receiver);
         }
         p.displayClientMessage(Component.translatable(DONE, receiver.getDisplayName()), true);
         ActionClock.start(p, id(), cooldownTicks(p));

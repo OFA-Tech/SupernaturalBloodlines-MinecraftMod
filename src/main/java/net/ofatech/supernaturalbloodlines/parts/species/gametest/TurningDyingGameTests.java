@@ -215,7 +215,7 @@ public final class TurningDyingGameTests {
             }
         };
         try {
-            BloodDrink.drank((ServerPlayer) p, MIKAEL, "ORIGINAL", false);
+            BloodDrink.drank((ServerPlayer) p, MIKAEL, "ORIGINAL");
             p.hurt(blow, 1000f);
             assertDying(helper, p, "setup");
             helper.assertTrue(BloodlineAccess.get(p).pendingSire() != null || MIKAEL.equals(p.getData(SpeciesRegistries.BLOOD_SOURCE)), "setup: no sire in the blood");
@@ -310,7 +310,7 @@ public final class TurningDyingGameTests {
         try {
             lethal(helper, p);
             for (String bottle : new String[] {"vampirism:blood_bottle", "vampirism:vampire_blood_bottle"}) {
-                ItemStack held = new ItemStack(item(bottle));
+                ItemStack held = bottle.equals("vampirism:blood_bottle") ? net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(1) : new ItemStack(item(bottle));
                 p.setItemInHand(InteractionHand.MAIN_HAND, held);
                 helper.assertTrue(!click(p) && p.getMainHandItem() == held && held.getCount() == 1, bottle + " was drunk, or the click was taken over, while dying");
             }
@@ -325,12 +325,12 @@ public final class TurningDyingGameTests {
     public static void afterWakingHumanBloodCompletesTheTurningAndTheSireIsTheOneDrunk(GameTestHelper helper) {
         TestPlayers.TalkingDuelist p = (TestPlayers.TalkingDuelist) marked(helper);
         try {
-            BloodDrink.drank(p, MIKAEL, "ORIGINAL", false);
+            BloodDrink.drank(p, MIKAEL, "ORIGINAL");
             lethal(helper, p);
             helper.assertTrue(MIKAEL.equals(BloodlineAccess.get(p).pendingSire()), "the dying lost the pending sire: " + BloodlineAccess.get(p));
             wake(p);
             helper.assertTrue(MIKAEL.equals(BloodlineAccess.get(p).pendingSire()), "waking lost the pending sire: " + BloodlineAccess.get(p));
-            ItemStack human = new ItemStack(item("vampirism:blood_bottle"));
+            ItemStack human = net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(1);
             p.setItemInHand(InteractionHand.MAIN_HAND, human);
             helper.assertTrue(click(p), "the human blood was not drunk after waking");
             helper.assertTrue(VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION, "they did not join the vampires");

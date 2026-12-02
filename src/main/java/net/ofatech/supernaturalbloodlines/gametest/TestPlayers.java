@@ -115,7 +115,7 @@ public final class TestPlayers {
 
     /** A duelist that keeps the translation keys of the messages it is sent, so a test can read what a player was told. */
     public static final class TalkingDuelist extends FakePlayer {
-        private final java.util.List<String> keys = new java.util.ArrayList<>();
+        private final java.util.List<String> chatKeys = new java.util.ArrayList<>();
 
         private TalkingDuelist(GameTestHelper helper, UUID id) {
             super(helper.getLevel(), new GameProfile(id, "test-" + id.toString().substring(0, 8)));
@@ -126,21 +126,44 @@ public final class TestPlayers {
             setLevel(level);
         }
 
-        /** How many times a message with this key came. */
+        /** How many times a message with this key came in chat only (see {@link #heardAnywhere}). */
         public int count(String key) {
-            return (int) keys.stream().filter(key::equals).count();
+            return (int) chatKeys.stream().filter(key::equals).count();
         }
 
+        /** Whether a message with this key came in chat only (see {@link #heardAnywhere}). */
         public boolean received(String key) {
-            return keys.contains(key);
+            return chatKeys.contains(key);
         }
 
+        /** Only the keys with "duel" in them, cut to that suffix (for the duel tests): for a "never told" check use {@link #heardAnywhere}. */
         public String keys() {
-            return keys.stream().filter(k -> k.contains("duel")).map(k -> k.substring(k.indexOf("duel"))).toList().toString();
+            return chatKeys.stream().filter(k -> k.contains("duel")).map(k -> k.substring(k.indexOf("duel"))).toList().toString();
         }
 
+        /** How many chat keys came; the action bar is not counted (see {@link #barKeys}). */
         public int received() {
-            return keys.size();
+            return chatKeys.size();
+        }
+
+        /** The chat keys only, in order (a copy). */
+        public java.util.List<String> chatKeys() {
+            return java.util.List.copyOf(chatKeys);
+        }
+
+        /** The action-bar keys only, in order (a copy). */
+        public java.util.List<String> barKeys() {
+            return java.util.List.copyOf(actionBarKeys);
+        }
+
+        /** Whether a message with this key came anywhere, in chat or on the action bar. */
+        public boolean heardAnywhere(String key) {
+            return chatKeys.contains(key) || actionBarKeys.contains(key);
+        }
+
+        /** Everything this player was sent, in chat and on the action bar, for a failure message (RecordingPlayer.heard() does the same). */
+        public String heard() {
+            return "chat=" + chatKeys + " actionBar=" + actionBarKeys;
         }
 
         private final java.util.List<net.minecraft.network.chat.Component> messages = new java.util.ArrayList<>();
@@ -179,11 +202,11 @@ public final class TestPlayers {
         public void sendSystemMessage(net.minecraft.network.chat.Component message) {
             messages.add(message);
             if (message.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t) {
-                keys.add(t.getKey());
+                chatKeys.add(t.getKey());
             }
             for (net.minecraft.network.chat.Component sibling : message.getSiblings()) {
                 if (sibling.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t) {
-                    keys.add(t.getKey());
+                    chatKeys.add(t.getKey());
                 }
             }
         }

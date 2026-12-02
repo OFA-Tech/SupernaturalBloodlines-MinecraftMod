@@ -21,12 +21,13 @@ import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
+import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
+import net.ofatech.supernaturalbloodlines.parts.species.hybrid.TransitionHandler;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp;
-import net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem;
 
 /** What a werewolf gets from a stamped bottle (R210). Needs Werewolves. {@code hybrid_transition_blood} is pinned to its default wherever a test depends on it. */
 @PrefixGameTestTemplate(false)
@@ -64,6 +65,35 @@ public final class BloodBottleWerewolfGameTests {
         BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().inTransition(true).transitionTicksLeft(5000).build());
     }
 
+    /** A venomed werewolf who drinks a hybrid-kind bottle loses the venom and is told so, whatever the main effect says; a common kind keeps it. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aVenomedWerewolfIsToldWhenAHybridKindBottleCuresIt(GameTestHelper helper) {
+        RecordingPlayer cured = wolf(helper);
+        RecordingPlayer kept = wolf(helper);
+        RecordingPlayer ruined = wolf(helper);
+        try {
+            for (RecordingPlayer p : java.util.List.of(cured, kept, ruined)) {
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, 6000));
+            }
+            inTransition(ruined);
+            cured.setItemInHand(InteractionHand.MAIN_HAND, bottle(BloodKind.HYBRID, UUID.randomUUID()));
+            kept.setItemInHand(InteractionHand.MAIN_HAND, bottle(BloodKind.COMMON_VAMPIRE, UUID.randomUUID()));
+            ruined.setItemInHand(InteractionHand.MAIN_HAND, bottle(BloodKind.HYBRID, UUID.randomUUID()));
+            helper.assertTrue(click(cured) && click(kept) && click(ruined), "a bottle was not drunk");
+            helper.assertTrue(!cured.hasEffect(SpeciesRegistries.HYBRID_VENOM) && cured.receivedOnActionBar(BloodBottles.CURED) && cured.countInChat(BloodBottles.CURED) == 1, "the venom went silently: " + cured.heard());
+            helper.assertTrue(!cured.receivedOnActionBar(BloodBottles.NO_EFFECT) && cured.countInChat(BloodBottles.NO_EFFECT) == 0, "the cured wolf also heard it does nothing: " + cured.heard());
+            helper.assertTrue(kept.hasEffect(SpeciesRegistries.HYBRID_VENOM) && !kept.receivedOnActionBar(BloodBottles.CURED) && kept.receivedOnActionBar(BloodBottles.NO_EFFECT) && kept.countInChat(BloodBottles.NO_EFFECT) == 1, "a common bottle cured, or its line is not in both places: " + kept.heard());
+            helper.assertTrue(!ruined.hasEffect(SpeciesRegistries.HYBRID_VENOM) && ruined.receivedOnActionBar(BloodBottles.CURED) && BloodlineAccess.get(ruined).unstable(), "an in-transition werewolf: " + ruined.heard());
+        } finally {
+            for (RecordingPlayer p : java.util.List.of(cured, kept, ruined)) {
+                p.removeAllEffects();
+                reset(p);
+                VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
+            }
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void werewolfDrinksAStampedCommonBottleForNothing(GameTestHelper helper) {
         RecordingPlayer p = wolf(helper);
@@ -86,13 +116,15 @@ public final class BloodBottleWerewolfGameTests {
         RecordingPlayer plain = wolf(helper);
         RecordingPlayer hybrid = wolf(helper);
         try {
-            ItemStack plainOriginal = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+            ItemStack plainOriginal = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             BloodStamp.write(plainOriginal, new BloodSource(MIKAEL, "Mikael", false, BloodKind.ORIGINAL));
             plain.setItemInHand(InteractionHand.MAIN_HAND, plainOriginal);
-            helper.assertTrue(!plainOriginal.use(helper.getLevel(), plain, InteractionHand.MAIN_HAND).getResult().consumesAction(), "a plain Original's blood started a drink");
-            helper.assertTrue(plain.receivedOnActionBar(OriginalBloodItem.REFUSED) && plain.getMainHandItem() == plainOriginal, "the bottle was not kept and explained");
+            helper.assertTrue(plainOriginal.use(helper.getLevel(), plain, InteractionHand.MAIN_HAND).getResult().consumesAction(), "a plain Original's blood was kept (a free test of the kind)");
+            plain.setItemInHand(InteractionHand.MAIN_HAND, plainOriginal.finishUsingItem(helper.getLevel(), plain));
+            helper.assertTrue(plain.getMainHandItem().is(Items.GLASS_BOTTLE) && plain.receivedOnActionBar(BloodBottles.NO_EFFECT) && !plain.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT),
+                    "the bottle was not used up for nothing: " + plain.heard());
 
-            ItemStack originalHybrid = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+            ItemStack originalHybrid = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             BloodStamp.write(originalHybrid, new BloodSource(KLAUS, "Klaus", true, BloodKind.ORIGINAL_HYBRID));
             hybrid.setItemInHand(InteractionHand.MAIN_HAND, originalHybrid);
             helper.assertTrue(originalHybrid.use(helper.getLevel(), hybrid, InteractionHand.MAIN_HAND).getResult().consumesAction(), "an Original hybrid's blood was refused");
@@ -107,14 +139,14 @@ public final class BloodBottleWerewolfGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void aWerewolfRefusedAnOriginalKindVampirismBottleIsToldWhy(GameTestHelper helper) {
+    public static void aWerewolfUsesUpAnOriginalKindVampirismBottleThatDoesNotStartTheTransitionForNothing(GameTestHelper helper) {
         SpeciesConfig.overrideTransitionBloodAnyOriginal(false);
         RecordingPlayer p = wolf(helper);
         try {
             ItemStack plainOriginal = bottle(BloodKind.ORIGINAL, MIKAEL);
             p.setItemInHand(InteractionHand.MAIN_HAND, plainOriginal);
-            helper.assertTrue(!click(p) && p.getMainHandItem() == plainOriginal, "the bottle was used up");
-            helper.assertTrue(p.receivedOnActionBar(OriginalBloodItem.REFUSED), "the werewolf was not told why: " + p.heard());
+            helper.assertTrue(click(p) && p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was kept (a free test of the kind)");
+            helper.assertTrue(p.receivedOnActionBar(BloodBottles.NO_EFFECT), "the werewolf was not told it did nothing: " + p.heard());
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
             reset(p);
@@ -133,8 +165,8 @@ public final class BloodBottleWerewolfGameTests {
             inTransition(ruined);
             ItemStack saving = bottle(BloodKind.ORIGINAL_HYBRID, KLAUS);
             ItemStack deadly = bottle(BloodKind.HYBRID, UUID.randomUUID());
-            helper.assertTrue(BloodBottles.decide(saved, BloodBottles.sourceOf(helper.getLevel().getServer(), saving)) == Effect.TRANSITION_BLOOD, "an accepted Original's bottle does not hold the transition");
-            helper.assertTrue(BloodBottles.decide(ruined, BloodBottles.sourceOf(helper.getLevel().getServer(), deadly)) == Effect.UNSTABLE, "a hybrid's bottle does not ruin the transition");
+            helper.assertTrue(BloodTestSupport.decide(saved, BloodBottles.sourceOf(helper.getLevel().getServer(), saving)) == Effect.TRANSITION_BLOOD, "an accepted Original's bottle does not hold the transition");
+            helper.assertTrue(BloodTestSupport.decide(ruined, BloodBottles.sourceOf(helper.getLevel().getServer(), deadly)) == Effect.UNSTABLE, "a hybrid's bottle does not ruin the transition");
             saved.setItemInHand(InteractionHand.MAIN_HAND, saving);
             helper.assertTrue(click(saved) && !BloodlineAccess.get(saved).unstable() && KLAUS.equals(saved.getData(SpeciesRegistries.BLOOD_SOURCE)), "the saving bottle was not drunk as transition blood");
             ruined.setItemInHand(InteractionHand.MAIN_HAND, deadly);
@@ -172,13 +204,113 @@ public final class BloodBottleWerewolfGameTests {
             helper.assertTrue(BloodBottles.drinkerOf(inTransition) == net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Drinker.WEREWOLF_IN_TRANSITION, "a werewolf in transition is not one");
             for (BloodKind k : new BloodKind[] {BloodKind.HYBRID, BloodKind.TRIBRID, BloodKind.HERETIC, BloodKind.COMMON_VAMPIRE}) {
                 BloodSource s = new BloodSource(UUID.randomUUID(), "x", false, k);
-                helper.assertTrue(BloodBottles.decide(p, s) == Effect.NO_EFFECT, k + ": a werewolf's drink is " + BloodBottles.decide(p, s));
-                helper.assertTrue(BloodBottles.decide(inTransition, s) == Effect.UNSTABLE, k + ": a werewolf in transition's drink is " + BloodBottles.decide(inTransition, s));
+                helper.assertTrue(BloodTestSupport.decide(p, s) == Effect.NO_EFFECT, k + ": a werewolf's drink is " + BloodTestSupport.decide(p, s));
+                helper.assertTrue(BloodTestSupport.decide(inTransition, s) == Effect.UNSTABLE, k + ": a werewolf in transition's drink is " + BloodTestSupport.decide(inTransition, s));
             }
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
             reset(p);
             reset(inTransition);
+        }
+        helper.succeed();
+    }
+
+    // ---- Vampire Blood, the one bottle (R364, #13, #14) ----
+
+    private static void joinWolves(GameTestHelper helper, ServerPlayer p) {
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not make a werewolf");
+    }
+
+    /** Drinks the way a player does (use, then the drink finishing); returns whether the drink started. */
+    private static boolean drinkItem(GameTestHelper helper, ServerPlayer p, ItemStack bottle) {
+        p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
+        boolean started = bottle.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction();
+        if (started) {
+            p.setItemInHand(InteractionHand.MAIN_HAND, bottle.finishUsingItem(helper.getLevel(), p));
+        }
+        return started;
+    }
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void werewolfUsesUpAnyNonStartingBottle(GameTestHelper helper) {
+        SpeciesConfig.overrideTransitionBloodAnyOriginal(false);
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        try {
+            joinWolves(helper, p);
+            for (BloodKind kind : new BloodKind[] {BloodKind.ORIGINAL, BloodKind.HYBRID, BloodKind.COMMON_VAMPIRE}) {
+                helper.assertTrue(drinkItem(helper, p, BloodTestSupport.vampireBlood(kind, MIKAEL, "x")) && p.getMainHandItem().is(Items.GLASS_BOTTLE), kind + ": the bottle was kept (a free test of the kind)");
+                helper.assertTrue(p.receivedOnActionBar(BloodBottles.NO_EFFECT) && !p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), kind + ": it did something, or said nothing: " + p.heard());
+            }
+        } finally {
+            SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void werewolfStartsTheTransitionWithOriginalHybridBlood(GameTestHelper helper) {
+        SpeciesConfig.overrideTransitionBloodAnyOriginal(false);
+        ServerPlayer p = net.ofatech.supernaturalbloodlines.gametest.TestPlayers.createMortal(helper);
+        try {
+            joinWolves(helper, p);
+            helper.assertTrue(drinkItem(helper, p, BloodTestSupport.vampireBlood(BloodKind.ORIGINAL_HYBRID, KLAUS, "Klaus")), "the drink did not start");
+            helper.assertTrue(p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && KLAUS.equals(p.getData(SpeciesRegistries.BLOOD_SOURCE)), "the transition blood was not recorded");
+            p.hurt(helper.getLevel().damageSources().generic(), 1000f);
+            helper.assertTrue(BloodlineAccess.get(p).inTransition(), "dying with it did not start the transition: " + BloodlineAccess.get(p));
+        } finally {
+            SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void transitionIsRuinedByNonStartingOriginalBlood(GameTestHelper helper) {
+        SpeciesConfig.overrideTransitionBloodAnyOriginal(false);
+        ServerPlayer p = net.ofatech.supernaturalbloodlines.gametest.TestPlayers.createMortal(helper);
+        try {
+            joinWolves(helper, p);
+            BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().inTransition(true).pendingSire(KLAUS).transitionTicksLeft(9000).build());
+            helper.assertTrue(drinkItem(helper, p, BloodTestSupport.vampireBlood(BloodKind.ORIGINAL, MIKAEL, "Mikael")), "the drink did not start");
+            helper.assertTrue(BloodlineAccess.get(p).unstable() && p.hasEffect(SpeciesRegistries.UNSTABLE_EFFECT), "an Original's blood that does not start the transition did not ruin it: " + BloodlineAccess.get(p));
+        } finally {
+            SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
+            BloodlineAccess.set(p, BloodlineState.NONE);
+            p.removeAllEffects();
+        }
+        helper.succeed();
+    }
+
+    /** #14: a witch-werewolf drinks Original hybrid blood and dies; the Doppelganger's blood makes them a tribrid. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void witchWerewolfBecomesATribrid(GameTestHelper helper) {
+        ServerPlayer p = net.ofatech.supernaturalbloodlines.gametest.TestPlayers.createMortal(helper);
+        try {
+            joinWolves(helper, p);
+            BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().species(Species.WITCH).witchLayer(true).build());
+            helper.assertTrue(drinkItem(helper, p, BloodTestSupport.vampireBlood(BloodKind.ORIGINAL_HYBRID, KLAUS, "Klaus")), "the drink did not start");
+            p.hurt(helper.getLevel().damageSources().generic(), 1000f);
+            helper.assertTrue(BloodlineAccess.get(p).inTransition() && BloodlineAccess.get(p).species() == Species.WITCH, "the witch did not enter the transition: " + BloodlineAccess.get(p));
+            TransitionHandler.drankDoppelganger(p);
+            helper.assertTrue(BloodlineAccess.get(p).species() == Species.TRIBRID && !BloodlineAccess.get(p).inTransition(), "not a tribrid: " + BloodlineAccess.get(p));
+        } finally {
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void werewolfBecomesAHybrid(GameTestHelper helper) {
+        ServerPlayer p = net.ofatech.supernaturalbloodlines.gametest.TestPlayers.createMortal(helper);
+        try {
+            joinWolves(helper, p);
+            helper.assertTrue(drinkItem(helper, p, BloodTestSupport.vampireBlood(BloodKind.ORIGINAL_HYBRID, KLAUS, "Klaus")), "the drink did not start");
+            p.hurt(helper.getLevel().damageSources().generic(), 1000f);
+            helper.assertTrue(BloodlineAccess.get(p).inTransition(), "no transition: " + BloodlineAccess.get(p));
+            TransitionHandler.drankDoppelganger(p);
+            helper.assertTrue(BloodlineAccess.get(p).species() == Species.HYBRID && !BloodlineAccess.get(p).inTransition(), "not a hybrid: " + BloodlineAccess.get(p));
+        } finally {
+            BloodlineAccess.set(p, BloodlineState.NONE);
         }
         helper.succeed();
     }

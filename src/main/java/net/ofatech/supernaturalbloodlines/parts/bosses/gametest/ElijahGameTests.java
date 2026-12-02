@@ -134,6 +134,12 @@ public final class ElijahGameTests {
             holder.getInventory().add(new ItemStack(BossItems.KLAUS_BLOOD.get()));
             BossDirector.check(rig.server);
             helper.assertTrue(elijahOf(rig) != null, "Klaus's Blood in the bag did not call him");
+            elijahOf(rig).discard();
+            rig.index.forget(BossId.ELIJAH);
+            holder.getInventory().clearContent();
+            holder.getInventory().add(net.ofatech.supernaturalbloodlines.parts.species.item.BloodMigration.klaus(1));
+            BossDirector.check(rig.server);
+            helper.assertTrue(elijahOf(rig) != null, "Vampire Blood sealed with Klaus in the bag did not call him");
         } finally {
             forget(helper, holder, other);
         }

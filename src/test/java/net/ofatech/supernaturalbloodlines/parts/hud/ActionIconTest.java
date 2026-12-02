@@ -37,8 +37,7 @@ class ActionIconTest {
     /** The icons in the HUD folder that are not actions. */
     private static final Set<String> NOT_ACTIONS = Set.of("blood_full", "blood_empty", "slot_active", "unknown");
     /** Action class -> the icon it will use once the owner approves the art; until then it shows the placeholder. */
-    static final Map<String, String> AWAITING_ART = Map.of("parts/species/blood/GiveBloodAction.java", "give_blood",
-            "parts/hud/wheel/VampirismVision.java", "vision");
+    static final Map<String, String> AWAITING_ART = Map.of("parts/hud/wheel/VampirismVision.java", "vision");
 
     private static Map<String, String> iconsByClass() throws IOException {
         Map<String, String> out = new TreeMap<>();

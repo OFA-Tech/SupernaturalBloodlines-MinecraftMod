@@ -557,6 +557,7 @@ public final class KlausGameTests {
     // ---- Klaus's Blood ----
 
     private static boolean drink(GameTestHelper helper, ServerPlayer p, ItemStack bottle) {
+        net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.aTickLater(p); // a second drink in the same tick would find nothing to mark
         p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
         boolean started = bottle.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction();
         if (started) {
@@ -634,7 +635,7 @@ public final class KlausGameTests {
                     "the pending sire is not kept while the blood is in them");
             helper.assertTrue(BloodlineAccess.get(p).sire() == null, "a drink alone made a sire: " + BloodlineAccess.get(p).sire());
             helper.assertTrue(LineIndex.get(helper.getLevel().getServer()).rootOf(p.getUUID()).isEmpty(), "a drink alone put them in a line");
-            ItemStack bottle = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+            ItemStack bottle = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             bottle.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.KLAUS.uuid()); // an old bottle with no species counts as an Original hybrid's
             helper.assertTrue(drink(helper, p, bottle), "Original's Blood did not start");
             helper.assertTrue(BloodlineAccess.get(p).sire() == null, "Original's Blood alone made a sire");
@@ -716,7 +717,7 @@ public final class KlausGameTests {
 
     private static ItemStack originalsBlood(UUID source, Species species) {
         net.ofatech.supernaturalbloodlines.parts.species.SpeciesData.get(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer()).setOriginal(source, true);
-        ItemStack bottle = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack bottle = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         bottle.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), source);
         bottle.set(SpeciesRegistries.BLOOD_SOURCE_SPECIES_COMPONENT.get(), species.name());
         return bottle;
@@ -782,16 +783,18 @@ public final class KlausGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void originalBloodDrunkDuringTheTurningCountsAsTheSire(GameTestHelper helper) {
+    public static void originalBloodDrunkDuringTheTurningIsRefusedAndNamesNoSire(GameTestHelper helper) {
         ServerPlayer p = talker(helper);
         try {
             net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler.drankVampireBlood(p);
             die(helper, p);
             helper.assertTrue(BloodlineAccess.get(p).inTurning() && BloodlineAccess.get(p).pendingSire() == null, "state " + BloodlineAccess.get(p));
-            helper.assertTrue(drink(helper, p, new ItemStack(BossItems.KLAUS_BLOOD.get())), "the late drink did not start");
+            // #10: a human the turning already has is refused every vampire blood, so the sire stays the one from before the death (none)
+            helper.assertTrue(!drink(helper, p, originalsBlood(BossTestRig.KLAUS, Species.ORIGINAL_HYBRID)), "the late drink was accepted");
+            helper.assertTrue(((TestPlayers.TalkingDuelist) p).receivedOnActionBar(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.TURNING_HAS_YOU), "the player was not told the turning has them");
             net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler.drankHumanBlood(p);
-            assertSiredByKlausAndHidden(helper, p, "late drink");
-            helper.assertTrue(told(p, net.ofatech.supernaturalbloodlines.parts.species.turning.PendingSire.HIDDEN_LINE), "no line about the line they now belong to");
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION && BloodlineAccess.get(p).sire() == null
+                    && LineIndex.get(helper.getLevel().getServer()).rootOf(p.getUUID()).isEmpty(), "a late drink made a sire: " + BloodlineAccess.get(p));
         } finally {
             forgetAll(helper, p);
         }
@@ -835,7 +838,7 @@ public final class KlausGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void aHumanMayDrinkAnyOriginalsBloodWhateverTheHybridSettingSaysAWerewolfMayNot(GameTestHelper helper) {
+    public static void aHumanMayDrinkAnyOriginalsBloodWhateverTheHybridSettingSaysAWerewolfGetsNothingFromIt(GameTestHelper helper) {
         SpeciesConfig.overrideTransitionBloodAnyOriginal(false); // the default: only an Original hybrid's blood starts the hybrid transition
         ServerPlayer human = talker(helper);
         ServerPlayer wolf = talker(helper);
@@ -845,8 +848,9 @@ public final class KlausGameTests {
             helper.assertTrue(human.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "no pending sire");
             if (werewolves()) {
                 helper.assertTrue(VampirismAPI.factionPlayerHandler(wolf).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not make a werewolf");
-                helper.assertTrue(!drink(helper, wolf, originalsBlood(net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.ELIJAH.uuid(), Species.ORIGINAL)),
-                        "a werewolf drank a plain Original's Blood under the default setting");
+                helper.assertTrue(drink(helper, wolf, originalsBlood(net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.ELIJAH.uuid(), Species.ORIGINAL)),
+                        "a werewolf kept a plain Original's Blood under the default setting (a free test of the kind)");
+                helper.assertTrue(!wolf.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && !wolf.hasData(SpeciesRegistries.BLOOD_SOURCE), "a plain Original's Blood did something to a werewolf");
             }
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
@@ -910,18 +914,21 @@ public final class KlausGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void onlyAPlayerWithNoFactionAGhoulOrInTheTurningMayDrinkAPlainOriginalsBlood(GameTestHelper helper) {
+    public static void onlyAPlayerWithNoFactionOrAGhoulMayDrinkAPlainOriginalsBloodAndSomeoneInTheTurningMayNot(GameTestHelper helper) {
         ServerPlayer p = talker(helper);
         SpeciesConfig.overrideTransitionBloodAnyOriginal(false);
         try {
+            var server = helper.getLevel().getServer();
             ItemStack plain = originalsBlood(net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.ELIJAH.uuid(), Species.ORIGINAL);
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem.mayDrink(plain, p), "a human may not");
+            var refused = net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Effect.REFUSED;
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) != refused, "a human may not");
             helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
-            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem.mayDrink(plain, p), "a hunter may");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) == refused, "a hunter may");
+            forgetAll(helper, p);
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ghoul(true).build());
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem.mayDrink(plain, p), "a ghoul may not");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) != refused, "a ghoul may not");
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ghoul(false).turningTicksLeft(1200).build());
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.item.OriginalBloodItem.mayDrink(plain, p), "someone in the turning may not");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.decide(p, net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.sourceOf(server, plain)) == refused, "someone already in the turning may (#10)");
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
             forgetAll(helper, p);
@@ -942,7 +949,7 @@ public final class KlausGameTests {
             helper.assertTrue(drink(helper, klaus, new ItemStack(BossItems.KLAUS_BLOOD.get())), "Klaus's drink did not start");
             Object[] klausArgs = ((net.minecraft.network.chat.contents.TranslatableContents) klaus.message(net.ofatech.supernaturalbloodlines.parts.species.item.BloodDrink.DRUNK_MARKED).getContents()).getArgs();
             helper.assertTrue(klausArgs[0] instanceof net.minecraft.network.chat.Component c && c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
-                    && t.getKey().equals(net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.KLAUS.translationKey()), "Klaus's Blood does not name Klaus: " + klausArgs[0]);
+                    && t.getKey().equals("supernaturalbloodlines.line.unknown_original"), "an undiscovered Klaus is named by the old Klaus's Blood (it is the same drink as any other bottle): " + klausArgs[0]);
         } finally {
             forgetAll(helper, p);
             forgetAll(helper, klaus);
@@ -1020,6 +1027,21 @@ public final class KlausGameTests {
         helper.succeed();
     }
 
+    /** R369: with the species part on, Klaus drops Vampire Blood sealed with him (an Original hybrid's), not the legacy item. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void klausDropsSealedVampireBlood(GameTestHelper helper) {
+        try (BossTestRig rig = new BossTestRig(helper)) {
+            KlausEntity k = rig.spawnKlaus();
+            k.desiccate();
+            var drops = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, k.getBoundingBox().inflate(6.0), e -> e.getItem().is(SpeciesRegistries.VAMPIRE_BLOOD.get()));
+            helper.assertTrue(drops.size() == 1, "Klaus dropped " + drops.size() + " Vampire Blood");
+            var source = net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.read(drops.get(0).getItem()).orElse(null);
+            helper.assertTrue(source != null && source.id().equals(BossTestRig.KLAUS) && source.kind() == net.ofatech.supernaturalbloodlines.core.blood.BloodKind.ORIGINAL_HYBRID && source.npc(),
+                    "the drop is not sealed with Klaus: " + source);
+        }
+        helper.succeed();
+    }
+
     // ---- his death, his line, and a mob's hand ----
 
     @GameTest(template = "empty", templateNamespace = NS)
@@ -1031,12 +1053,13 @@ public final class KlausGameTests {
             night(child);
             KlausEntity k = rig.spawnKlaus();
             k.desiccate();
-            helper.assertTrue(rig.dropsNear(k, BossItems.KLAUS_BLOOD.get()) == 1, "he did not drop Klaus's Blood when brought down: " + rig.dropsNear(k, BossItems.KLAUS_BLOOD.get()));
+            helper.assertTrue(rig.dropsNear(k, SpeciesRegistries.VAMPIRE_BLOOD.get()) == 1 && rig.dropsNear(k, BossItems.KLAUS_BLOOD.get()) == 0,
+                    "he did not drop one Vampire Blood when brought down: " + rig.dropsNear(k, SpeciesRegistries.VAMPIRE_BLOOD.get()));
             helper.assertTrue(!child.isDeadOrDying(), "control: the line died when he only fell");
             NeoForge.EVENT_BUS.post(new LivingDeathEvent(k, rig.whiteOakBlow()));
             helper.assertTrue(child.isDeadOrDying(), "a hybrid in Klaus's line did not die with him");
             helper.assertTrue(rig.index.state(BossId.KLAUS) == BossState.DEAD, "the index says " + rig.index.state(BossId.KLAUS));
-            helper.assertTrue(rig.dropsNear(k, BossItems.KLAUS_BLOOD.get()) == 1, "the reward was paid twice");
+            helper.assertTrue(rig.dropsNear(k, SpeciesRegistries.VAMPIRE_BLOOD.get()) == 1, "the reward was paid twice");
         } finally {
             forget(helper, child);
         }
@@ -1379,15 +1402,91 @@ public final class KlausGameTests {
     // ---- Klaus's Blood: its tooltip, and when his line is gone ----
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void klausBloodSaysWhatItDoes(GameTestHelper helper) {
-        ItemStack blood = new ItemStack(BossItems.KLAUS_BLOOD.get());
+    public static void klausBloodHasNoTooltipLineOfItsOwn(GameTestHelper helper) {
         List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        ItemStack blood = new ItemStack(BossItems.KLAUS_BLOOD.get());
         blood.getItem().appendHoverText(blood, net.minecraft.world.item.Item.TooltipContext.of(helper.getLevel()), lines, net.minecraft.world.item.TooltipFlag.NORMAL);
-        helper.assertTrue(lines.stream().anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("item.supernaturalbloodlines.klaus_blood.tooltip")),
-                "no tooltip: " + lines);
+        helper.assertTrue(lines.isEmpty(), "Klaus's Blood tells what it is: " + lines);
         helper.succeed();
     }
 
+    // ---- R367: the legacy item turns into Vampire Blood the first time it is touched ----
+
+    private static boolean isKlausVampireBlood(ItemStack s, int count) {
+        var source = net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.read(s).orElse(null);
+        return s.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) && s.getCount() == count && source != null && source.id().equals(BossTestRig.KLAUS)
+                && source.kind() == net.ofatech.supernaturalbloodlines.core.blood.BloodKind.ORIGINAL_HYBRID && source.npc();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void klausBloodInInventoryConverts(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        try {
+            p.getInventory().setItem(5, new ItemStack(BossItems.KLAUS_BLOOD.get(), 3));
+            p.getInventory().tick();
+            ItemStack now = p.getInventory().getItem(5);
+            helper.assertTrue(isKlausVampireBlood(now, 3), "Klaus's Blood in the bag did not become Vampire Blood sealed with him: " + now);
+        } finally {
+            p.getInventory().clearContent();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void klausBloodInAChestConvertsWhenOpened(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(1, 1, 1);
+        helper.setBlock(pos, net.minecraft.world.level.block.Blocks.CHEST);
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) helper.getBlockEntity(pos);
+        chest.setItem(0, new ItemStack(BossItems.KLAUS_BLOOD.get()));
+        var menu = net.minecraft.world.inventory.ChestMenu.threeRows(0, p.getInventory(), chest);
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Open(p, menu));
+        helper.assertTrue(isKlausVampireBlood(chest.getItem(0), 1), "Klaus's Blood in a chest did not convert when it opened: " + chest.getItem(0));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void droppedKlausBloodConverts(GameTestHelper helper) {
+        var drop = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), 1.5, 2, 1.5, new ItemStack(BossItems.KLAUS_BLOOD.get(), 2));
+        helper.getLevel().addFreshEntity(drop);
+        try {
+            helper.assertTrue(isKlausVampireBlood(drop.getItem(), 2), "Klaus's Blood on the ground did not convert when it joined the level: " + drop.getItem());
+        } finally {
+            drop.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void untouchedKlausBloodStillCures(GameTestHelper helper) {
+        ServerPlayer p = vampire(helper);
+        p.addEffect(new MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, Venom.DURATION_TICKS));
+        ItemStack blood = new ItemStack(BossItems.KLAUS_BLOOD.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, blood.finishUsingItem(helper.getLevel(), p));
+        helper.assertTrue(!p.hasEffect(SpeciesRegistries.HYBRID_VENOM), "an untouched Klaus's Blood did not cure the venom");
+        helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "no glass bottle back");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void klausRewardAndPlainBottlesCarryTheSameComponents(GameTestHelper helper) {
+        // a component that only Klaus's bottle had would tell it apart (fire resistance did): every Vampire Blood is alike but for the seal
+        ItemStack reward = net.ofatech.supernaturalbloodlines.parts.species.item.BloodMigration.klaus(1);
+        ItemStack plain = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
+        net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.write(plain, new net.ofatech.supernaturalbloodlines.core.blood.BloodSource(java.util.UUID.randomUUID(), "x", false, net.ofatech.supernaturalbloodlines.core.blood.BloodKind.COMMON_VAMPIRE));
+        var kinds = new java.util.HashSet<>(reward.getComponents().keySet());
+        var plainKinds = new java.util.HashSet<>(plain.getComponents().keySet());
+        helper.assertTrue(kinds.equals(plainKinds), "Klaus's bottle and a plain one differ in components: " + kinds + " / " + plainKinds);
+        helper.assertTrue(reward.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT) && plain.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT), "a Vampire Blood burns");
+        helper.assertTrue(new ItemStack(BossItems.KLAUS_BLOOD.get()).has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT) && new ItemStack(SpeciesRegistries.HYBRID_BLOOD.get()).has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT), "a legacy item burns");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void klausBloodIsHiddenFromRecipeViewers(GameTestHelper helper) {
+        helper.assertTrue(new ItemStack(BossItems.KLAUS_BLOOD.get()).is(net.neoforged.neoforge.common.Tags.Items.HIDDEN_FROM_RECIPE_VIEWERS), "Klaus's Blood shows in recipe viewers");
+        helper.succeed();
+    }
     @GameTest(template = "empty", templateNamespace = NS)
     public static void withHisLineDeadKlausBloodStillCuresButTurnsNobody(GameTestHelper helper) {
         LineTestPlayer p = LineTestPlayer.create(helper);
@@ -1398,7 +1497,7 @@ public final class KlausGameTests {
             p.setItemInHand(InteractionHand.MAIN_HAND, blood.finishUsingItem(helper.getLevel(), p));
             helper.assertTrue(!p.hasEffect(SpeciesRegistries.HYBRID_VENOM), "it did not cure the venom");
             helper.assertTrue(!p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && !p.hasData(SpeciesRegistries.BLOOD_SOURCE), "it marked the drinker for a sire who is gone");
-            helper.assertTrue(p.received("item.supernaturalbloodlines.klaus_blood.dead_line"), "the player was not told: " + p.heard());
+            helper.assertTrue(p.received(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.DEAD_LINE), "the player was not told: " + p.heard());
             helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was not given back");
         } finally {
             LineIndex.get(helper.getLevel().getServer()).unmarkDead(BossTestRig.KLAUS);

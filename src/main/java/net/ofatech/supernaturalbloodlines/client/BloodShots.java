@@ -79,8 +79,8 @@ public final class BloodShots {
                     for (BloodKind k : List.of(BloodKind.ORIGINAL, BloodKind.HYBRID, BloodKind.ORIGINAL_HYBRID)) {
                         sp.getInventory().add(bottle(vampireBottle, k, "Elena Gilbert"));
                     }
-                    sp.getInventory().add(bottle(SpeciesRegistries.ORIGINAL_BLOOD.get(), BloodKind.ORIGINAL, "Elena Gilbert"));
-                    sp.getInventory().add(bottle(SpeciesRegistries.HYBRID_BLOOD.get(), BloodKind.HYBRID, "Elena Gilbert"));
+                    sp.getInventory().add(bottle(SpeciesRegistries.VAMPIRE_BLOOD.get(), BloodKind.ORIGINAL, "Elena Gilbert"));
+                    sp.getInventory().add(bottle(SpeciesRegistries.VAMPIRE_BLOOD.get(), BloodKind.HYBRID, "Elena Gilbert"));
                 } finally {
                     BloodKeys.overrideKey(null);
                 }

@@ -16,7 +16,7 @@ There are three hybrid types:
 
 A werewolf can become a hybrid by dying the right way.
 
-1. An **Original** makes **Original's Blood** ([Rites](Rites#species-and-cures)) and the werewolf **drinks** it. This gives the `Original's Blood` effect (5 minutes). By default (`hybrid_transition_blood = original_hybrid`) only blood taken from an **Original hybrid** works, as in the show; a plain Original's bottle is refused when you try to drink it ("This blood is too weak for the transition: only blood taken from an Original hybrid will do.") and you keep the bottle. With `hybrid_transition_blood = original`, the blood of any Original or Original hybrid works. The bottle records its source's species when the rite fills it, so it works even when the source is offline. A bottle made before the setting existed is accepted either way. **Klaus's Blood** (dropped by Klaus) is taken under either setting: he is an Original hybrid.
+1. An **Original** makes **Vampire Blood** ([Rites](Rites#species-and-cures)) and the werewolf **drinks** it. This gives the `Original's Blood` effect (5 minutes). By default (`hybrid_transition_blood = original_hybrid`) only blood taken from an **Original hybrid** works, as in the show; any other bottle is used up and does nothing to you ("The blood does nothing for you."), so a werewolf cannot test bottles for free. With `hybrid_transition_blood = original`, the blood of any Original or Original hybrid works. The bottle records its source's species when the rite fills it, so it works even when the source is offline. A bottle made before the setting existed is accepted either way. The Vampire Blood Klaus drops is taken under either setting: he is an Original hybrid.
 2. The werewolf **dies** with the effect active. The transition starts: they respawn (the timer survives a respawn and a relog) with **24,000 ticks of online play time** (20 minutes; config `transition_ticks`). The Original whose blood they last drank is their **sire**.
 3. During the transition they must drink **Doppelgänger Blood**. That completes it: they become a hybrid.
 
@@ -25,7 +25,7 @@ A werewolf can become a hybrid by dying the right way.
 | Drink **Doppelgänger Blood** | become a hybrid (a **tribrid** if they are a witch). The sire is recorded. |
 | Drink **any other blood** (Vampirism blood bottles) | the transition turns **unstable** (the `Unstable` effect, 1 minute). When it runs out they **die** and stay a werewolf. |
 | **Time runs out** | they die and stay a werewolf. |
-| Drink Original's Blood again | nothing (a second dose does nothing, R45) |
+| Drink Vampire Blood that holds the transition again | nothing (a second dose does nothing, R45) |
 | A **siphoner** | can't start the transition ("A siphoner cannot become a hybrid.") |
 
 The death at the end of a transition ("Name's body could not bear the change") cannot be stopped by a Totem of Undying or Resistance.
@@ -60,9 +60,9 @@ A werewolf-type hit on a vampire applies the `Werewolf Venom` effect once (a sec
 - Every 2 seconds: **1 damage** that never takes the last half-heart, and every 30 seconds a hallucination (and Nausea II).
 - At the end it **kills** a non-Original vampire. A Totem of Undying, Resistance and Vampirism's dying state do not save them.
 - **Originals and Original hybrids** only get Weakness II for those 10 minutes.
-- **Milk does not cure it.** Only **Hybrid's Blood** does.
+- **Milk does not cure it.** Only **Vampire Blood of a hybrid kind** does.
 
-**Hybrid's Blood** is made with the **Rite of Hybrid's Blood**: a glass bottle on a small circle (1000 power) with a **hybrid, Original hybrid or tribrid** standing on the circle, who **sneaks** to give their blood if they are not the one performing the rite (without it the caster only sees "The rite would change nothing.", whoever stands there). Original's Blood does *not* cure venom; **Klaus's Blood** does, as well as starting the transition. You drink it only while poisoned, and you get the glass bottle back.
+**Vampire Blood of a hybrid kind** is made with the **Rite of Hybrid's Blood**: a glass bottle on a small circle (1000 power) with a **hybrid, Original hybrid or tribrid** standing on the circle, who **sneaks** to give their blood if they are not the one performing the rite (without it the caster only sees "The rite would change nothing.", whoever stands there). A bottle of a common or Original kind does *not* cure venom; the Vampire Blood Klaus drops does (he is an Original hybrid), as well as starting the transition. A venomed vampire can drink a bottle of a hybrid kind and gets the glass bottle back; any other bottle is used up and does nothing (so it never tells the kind).
 
 ## Weaknesses
 
@@ -85,7 +85,7 @@ An Original hybrid has **both** the Original rules (+4 health, +20% attack, can'
 **How to become one:** the **Rite of the Moon** on an **Original who carries the werewolf gene** (R35):
 
 - medium circle, **15,000** power, **full moon**
-- items: a **Moonstone** and an **Original's Blood**
+- items: a **Moonstone** and a **Vampire Blood** (any kind)
 - a **wolf** and a **villager** in the circle are sacrificed
 - the target must be a vampire or werewolf (an Original)
 - without the gene it is refused ("You do not carry the werewolf gene."). The gene comes from a natural roll, or from the **Rite of Lineage (Awaken)**, which makes a bound Original hybrid at once.

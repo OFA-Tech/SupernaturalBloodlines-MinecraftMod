@@ -6,7 +6,7 @@
     ],
     "items": [
         { "id": "supernaturalbloodlines:moonstone", "count": 1 },
-        { "id": "supernaturalbloodlines:original_blood", "count": 1 }
+        { "id": "supernaturalbloodlines:vampire_blood", "count": 1 }
     ],
     "entities": [ "minecraft:wolf", "minecraft:villager" ],
     "shapes": {

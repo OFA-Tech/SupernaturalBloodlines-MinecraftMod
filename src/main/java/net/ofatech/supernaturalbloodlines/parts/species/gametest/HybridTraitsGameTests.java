@@ -115,7 +115,7 @@ public final class HybridTraitsGameTests {
     }
 
     private static ItemStack bloodBottle(int count) {
-        return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:blood_bottle")), count);
+        return net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(count);
     }
 
     // ---- attributes ----
@@ -440,17 +440,20 @@ public final class HybridTraitsGameTests {
         p.removeEffectsCuredBy(EffectCures.MILK);
         helper.assertTrue(p.hasEffect(SpeciesRegistries.HYBRID_VENOM), "milk cured the venom");
 
-        ItemStack original = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+        ItemStack original = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         original.set(SpeciesRegistries.BLOOD_SOURCE_COMPONENT.get(), UUID.randomUUID());
         original.finishUsingItem(helper.getLevel(), p);
         helper.assertTrue(p.hasEffect(SpeciesRegistries.HYBRID_VENOM), "Original's Blood cured the venom");
 
-        ItemStack hybrid = new ItemStack(SpeciesRegistries.HYBRID_BLOOD.get());
+        ItemStack hybrid = net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.vampireBlood(net.ofatech.supernaturalbloodlines.core.blood.BloodKind.HYBRID, UUID.randomUUID(), "x");
+        p.setItemInHand(InteractionHand.MAIN_HAND, hybrid);
         helper.assertTrue(hybrid.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "cannot drink Hybrid's Blood while poisoned");
         p.setItemInHand(InteractionHand.MAIN_HAND, hybrid.finishUsingItem(helper.getLevel(), p));
         helper.assertTrue(!p.hasEffect(SpeciesRegistries.HYBRID_VENOM), "Hybrid's Blood did not cure the venom");
         helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was not given back");
-        helper.assertTrue(!new ItemStack(SpeciesRegistries.HYBRID_BLOOD.get()).use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(),
+        ItemStack another = BloodTestSupport.vampireBlood(net.ofatech.supernaturalbloodlines.core.blood.BloodKind.HYBRID, UUID.randomUUID(), "x");
+        p.setItemInHand(InteractionHand.MAIN_HAND, another);
+        helper.assertTrue(!another.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(),
                 "Hybrid's Blood can be wasted on a healthy drinker");
         helper.succeed();
     }
@@ -465,7 +468,7 @@ public final class HybridTraitsGameTests {
             try {
                 BloodlineAccess.set(target, species(s));
                 start(helper, "hybrid_blood", target, List.of(new ItemStack(Items.GLASS_BOTTLE)));
-                helper.assertTrue(dropped(helper, "supernaturalbloodlines:hybrid_blood") == 1, s + ": no Hybrid's Blood was made");
+                helper.assertTrue(dropped(helper, "supernaturalbloodlines:vampire_blood") == 1, s + ": no Hybrid's Blood was made");
             } finally {
                 clearDropped(helper);
                 remove(helper, target);
@@ -480,7 +483,7 @@ public final class HybridTraitsGameTests {
                 BloodlineAccess.set(target, species(s));
                 start(helper, "hybrid_blood", target, List.of(new ItemStack(Items.GLASS_BOTTLE)));
                 helper.assertTrue(target.receivedOnActionBar("supernaturalbloodlines.refusal.not_hybrid"), s + ": not told it is not a hybrid");
-                helper.assertTrue(dropped(helper, "supernaturalbloodlines:hybrid_blood") == 0, s + ": blood was made");
+                helper.assertTrue(dropped(helper, "supernaturalbloodlines:vampire_blood") == 0, s + ": blood was made");
                 helper.assertTrue(dropped(helper, "minecraft:glass_bottle") == 1, s + ": the ingredient was not given back");
             } finally {
                 clearDropped(helper);

@@ -7,11 +7,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -57,25 +55,6 @@ public final class TransitionHandler {
                 drankOtherBlood(p);
             }
         });
-        NeoForge.EVENT_BUS.addListener(TransitionHandler::onRightClick);
-    }
-
-    /**
-     * Vampirism's blood bottle refuses to start a drink below vampire level 1 ({@code use()} passes), so a werewolf
-     * never reaches the use/finish events. During a stable transition the click is taken over: the bottle is drunk here.
-     */
-    static void onRightClick(PlayerInteractEvent.RightClickItem e) {
-        ItemStack stack = e.getItemStack();
-        BloodlineState s = BloodlineAccess.get(e.getEntity());
-        if (!stack.is(BLOOD_DRINKS) || !s.inTransition() || s.unstable()) {
-            return;
-        }
-        e.setCancellationResult(InteractionResult.CONSUME);
-        e.setCanceled(true);
-        if (e.getEntity() instanceof ServerPlayer p) {
-            useUpBottle(p, stack);
-            drankOtherBlood(p);
-        }
     }
 
     /** One bottle is drunk (not in creative): the stack shrinks and an empty glass bottle comes back. */

@@ -96,7 +96,7 @@ public final class KlausEntity extends NpcOriginalBoss implements GeoEntity, Shi
 
     @Override
     protected ItemStack reward() {
-        return new ItemStack(BossItems.KLAUS_BLOOD.get());
+        return net.ofatech.supernaturalbloodlines.parts.species.item.BloodMigration.klaus(1); // Vampire Blood sealed with him (R369); the bosses part needs the species part
     }
 
     // ---- the form ----

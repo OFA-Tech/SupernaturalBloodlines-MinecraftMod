@@ -178,8 +178,8 @@ public final class SpeciesPart {
         net.ofatech.supernaturalbloodlines.shared.supernatural.SireCount.set(
                 p -> net.ofatech.supernaturalbloodlines.parts.species.sireline.SirelineIndex.get(p.serverLevel()).childrenOf(p.getUUID()).size());
         SpeciesHub.register();
-        // ORDER MATTERS: OriginalRules.register() also registers Downed's click denial, which must run before TurningHandler's and BloodBottles' click
-        // handlers (below): a dying player cannot drink, and those handlers have no guard of their own (a listener does not see an event an earlier one cancelled)
+        // ORDER MATTERS: OriginalRules.register() also registers Downed's click denial, which must run before BloodBottles' click
+        // handler (below): a dying player cannot drink, and that handler has no guard of its own (a listener does not see an event an earlier one cancelled)
         OriginalRules.register();
         net.ofatech.supernaturalbloodlines.parts.species.augustine.AugustineRules.register();
         Siphoning.register();
@@ -208,7 +208,7 @@ public final class SpeciesPart {
         net.ofatech.supernaturalbloodlines.parts.species.item.BloodKeys.register();
         net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.register();
         net.ofatech.supernaturalbloodlines.parts.species.item.BloodDrops.register();
-        net.ofatech.supernaturalbloodlines.parts.species.item.BloodTooltip.register();
+        net.ofatech.supernaturalbloodlines.parts.species.item.BloodMigration.register();
         net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions.install(net.ofatech.supernaturalbloodlines.parts.species.item.BottleBloodAction.INSTANCE);
         net.ofatech.supernaturalbloodlines.parts.species.blood.GiveBloodAction.register();
         net.ofatech.supernaturalbloodlines.parts.species.moon.FullMoonSleep.register(); // no Werewolves needed: "everyone" works without it
@@ -326,6 +326,7 @@ public final class SpeciesPart {
             e.register(SeveranceRiteGameTests.class);
             e.register(TurningGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodBottleGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.VampireBloodGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GiveBloodGameTests.class);
             e.register(GhoulGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TurningDyingGameTests.class);

@@ -182,7 +182,7 @@ class BossTextTest {
         assertTrue(hint.contains("hybrid wolf") && hint.contains("venom"), "the hint does not name the threat: " + hint);
         assertTrue(hint.contains("laid by a pack Emissary"), "the hint claims more of mountain ash than is true: " + hint);
         assertEquals("Klaus", lang.get("entity.supernaturalbloodlines.klaus").getAsString());
-        assertEquals("Klaus's Blood", lang.get("item.supernaturalbloodlines.klaus_blood").getAsString());
+        assertEquals("Vampire Blood", lang.get("item.supernaturalbloodlines.klaus_blood").getAsString(), "a legacy bottle does not tell what it is");
         String body = lang.get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
         assertTrue(body.contains("Klaus comes on a full moon") && body.contains("Werewolves must be installed") && body.contains("His Blood cures it"), body);
         assertTrue(!body.contains("90"), "the Guide names a number a server can change: " + body);
@@ -202,11 +202,9 @@ class BossTextTest {
         assertEquals("The wolf lost your scent.", lang.get("supernaturalbloodlines.boss.klaus.lost_scent").getAsString());
         assertTrue(lang.get("supernaturalbloodlines.boss.klaus.countdown").getAsString().contains("%s seconds"));
         assertTrue(lang.has("supernaturalbloodlines.boss.klaus.dawn"));
-        String tip = lang.get("item.supernaturalbloodlines.klaus_blood.tooltip").getAsString();
-        for (String part : new String[] {"Cures werewolf venom", "hybrid transition", "before you die", "vampire", "sire", "%s minutes", "for the vampire turning only, a drink during the turning counts too"}) {
-            assertTrue(tip.contains(part), "the tooltip does not say \"" + part + "\": " + tip);
-        }
-        assertTrue(lang.has("item.supernaturalbloodlines.klaus_blood.dead_line"));
+        // R363: no blood bottle explains itself; the dead-line line is the shared one
+        assertTrue(!lang.has("item.supernaturalbloodlines.klaus_blood.tooltip") && !lang.has("item.supernaturalbloodlines.klaus_blood.dead_line"));
+        assertTrue(lang.has("supernaturalbloodlines.blood.dead_line"));
     }
 
     @Test

@@ -85,15 +85,15 @@ class ForceFeedRulesTest {
 
     @Test
     void bloodForcedOnSomeoneNeverNamesASireOrTouchesATransition() {
-        assertEquals(Effect.REFUSED, ForceFeedRules.withoutConsent(Effect.NAME_SIRE));
-        assertEquals(Effect.REFUSED, ForceFeedRules.withoutConsent(Effect.TRANSITION_BLOOD));
+        assertEquals(Effect.NO_EFFECT, ForceFeedRules.withoutConsent(Effect.TRANSITION_BLOOD));
+        assertEquals(Effect.NO_EFFECT, ForceFeedRules.withoutConsent(Effect.UNSTABLE), "forced blood never ruins a transition either (D1)");
         assertEquals(Effect.MARK, ForceFeedRules.withoutConsent(Effect.MARK_AND_NAME_SIRE));
     }
 
     @Test
     void everyOtherEffectIsUnchangedWithoutConsent() {
         for (Effect e : Effect.values()) {
-            if (e != Effect.NAME_SIRE && e != Effect.TRANSITION_BLOOD && e != Effect.MARK_AND_NAME_SIRE) {
+            if (e != Effect.TRANSITION_BLOOD && e != Effect.MARK_AND_NAME_SIRE && e != Effect.UNSTABLE) {
                 assertEquals(e, ForceFeedRules.withoutConsent(e), e.name());
             }
         }

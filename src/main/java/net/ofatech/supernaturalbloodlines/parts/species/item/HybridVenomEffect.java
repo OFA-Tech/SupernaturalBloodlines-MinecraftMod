@@ -11,7 +11,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.hybrid.Venom;
 
 /**
  * Werewolf venom on a vampire (R42v). Pulses every 40 ticks and once more on its last tick (see {@link Venom#pulse}).
- * Milk and the like cannot cure it; only Hybrid's Blood removes it.
+ * Milk and the like cannot cure it; only Vampire Blood of a hybrid kind removes it (R366).
  */
 public final class HybridVenomEffect extends MobEffect {
     private static final int PULSE_TICKS = Venom.PULSE_TICKS;

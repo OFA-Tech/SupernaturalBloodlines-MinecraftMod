@@ -1,11 +1,9 @@
 package net.ofatech.supernaturalbloodlines.parts.species.item;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
@@ -14,6 +12,7 @@ import net.ofatech.supernaturalbloodlines.core.Supernatural;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
+import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.original.OriginalRules;
 import net.ofatech.supernaturalbloodlines.parts.species.skill.ActionClock;
 import net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions;
@@ -21,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Bottle my blood (R211): a vampire of any kind but an Original or an Original hybrid fills a glass bottle with their own blood, for some of their health
- * (never all of it) and a cooldown. The bottle is stamped with their kind, so the hybrid's blood stays a secret to every client. The Rite of Original's
+ * (never all of it) and a cooldown. The bottle is Vampire Blood sealed with their kind (R363, R369), so the hybrid's blood stays a secret to every client. The Rite of Original's
  * Blood stays the only way to bottle an Original, and an Original who asks gets the same line as someone with no bottle, so it never says what they are.
  */
 public final class BottleBloodAction implements ExtraActions.Action {
@@ -32,7 +31,6 @@ public final class BottleBloodAction implements ExtraActions.Action {
     public static final String TOO_WEAK = "supernaturalbloodlines.bottle.too_weak";
     public static final String DAILY = "supernaturalbloodlines.bottle.daily";
     public static final String DROPPED = "supernaturalbloodlines.bottle.dropped";
-    static final ResourceLocation BLOOD_BOTTLE = ResourceLocation.parse("vampirism:vampire_blood_bottle");
     private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/gui/hud/bottle_blood.png");
 
     private BottleBloodAction() {
@@ -68,9 +66,8 @@ public final class BottleBloodAction implements ExtraActions.Action {
     @Nullable
     @Override
     public Component trigger(ServerPlayer p) {
-        Item bottle = BuiltInRegistries.ITEM.get(BLOOD_BOTTLE);
         // an Original, or anyone who is not a vampire, hears the one vague line: it never says what they are
-        if (!Supernatural.isVampiric(p) || OriginalRules.isOriginal(BloodlineAccess.get(p).species()) || bottle == Items.AIR) {
+        if (!Supernatural.isVampiric(p) || OriginalRules.isOriginal(BloodlineAccess.get(p).species())) {
             return Component.translatable(NOTHING);
         }
         if (!hasGlassBottle(p)) {
@@ -90,7 +87,7 @@ public final class BottleBloodAction implements ExtraActions.Action {
             useUpGlassBottle(p);
         }
         p.setHealth(p.getHealth() - cost);
-        ItemStack blood = new ItemStack(bottle);
+        ItemStack blood = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
         BloodStamp.write(blood, new BloodSource(p.getUUID(), p.getGameProfile().getName(), false, BloodKind.of(BloodlineAccess.get(p).species())));
         if (!p.getInventory().add(blood)) {
             p.drop(blood, false);

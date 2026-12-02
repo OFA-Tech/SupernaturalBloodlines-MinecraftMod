@@ -34,7 +34,7 @@ A **tribrid** is a **witch who is also a werewolf and completes the hybrid trans
 - Tensura (Tensura part): skills `drain`, `beast_transformation`, `self_regeneration`, `charm`, +30% max magicule, **undead**. Apex race: **Tribrid Ascendant** (the most max health of the nine, by the placeholder stats).
 - Needs Werewolves.
 
-**How to become one:** a witch is bitten and becomes a werewolf (see [Werewolves and packs](Werewolves-And-Packs)), an Original makes Original's Blood, the witch-werewolf drinks it and dies, then drinks Doppelgänger Blood in time. See [The transition](Hybrids-And-Original-Hybrids#the-transition).
+**How to become one:** a witch is bitten and becomes a werewolf (see [Werewolves and packs](Werewolves-And-Packs)), an Original makes Vampire Blood, the witch-werewolf drinks the blood of an Original hybrid and dies, then drinks Doppelgänger Blood in time. See [The transition](Hybrids-And-Original-Hybrids#the-transition).
 
 **Ending it**
 

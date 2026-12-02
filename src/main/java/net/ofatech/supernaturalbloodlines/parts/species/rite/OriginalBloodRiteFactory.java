@@ -46,7 +46,7 @@ public record OriginalBloodRiteFactory() implements RiteFactory {
 
     @Override
     public List<ItemStack> getOutputs() {
-        return List.of(new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get()));
+        return List.of(new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get()));
     }
 
     private static final class OriginalBloodRite extends Rite {
@@ -70,7 +70,7 @@ public record OriginalBloodRiteFactory() implements RiteFactory {
             }
             int bottles = (int) LadderQuery.value(target, "S-ORI-2", "bottles", 1);
             for (int i = 0; i < bottles; i++) {
-                ItemStack blood = new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get());
+                ItemStack blood = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
                 BloodStamp.write(blood, new BloodSource(target.getUUID(), target.getGameProfile().getName(), false, BloodKind.of(BloodlineAccess.get(target).species())));
                 level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, blood));
             }

@@ -121,7 +121,7 @@ public final class OriginalHybridGameTests {
     }
 
     private static List<ItemStack> moonItems() {
-        return List.of(new ItemStack(SpeciesRegistries.MOONSTONE.get()), new ItemStack(SpeciesRegistries.ORIGINAL_BLOOD.get()));
+        return List.of(new ItemStack(SpeciesRegistries.MOONSTONE.get()), new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get()));
     }
 
     /** What an Original hybrid is: hybrid body, Original protection, our downed state for a lethal blow. */
@@ -149,7 +149,7 @@ public final class OriginalHybridGameTests {
         RiteType rite = type(helper, "rite_of_the_moon");
         helper.assertTrue(rite != null && rite.getPower() == 15000, "rite_of_the_moon missing or wrong power");
         helper.assertTrue(rite.getItems().size() == 2 && rite.getItems().stream().anyMatch(i -> i.is(SpeciesRegistries.MOONSTONE.get()))
-                && rite.getItems().stream().anyMatch(i -> i.is(SpeciesRegistries.ORIGINAL_BLOOD.get())), "wrong ingredients: " + rite.getItems());
+                && rite.getItems().stream().anyMatch(i -> i.is(SpeciesRegistries.VAMPIRE_BLOOD.get())), "wrong ingredients: " + rite.getItems());
         helper.assertTrue(rite.getEntities().size() == 2 && rite.getEntities().contains(EntityType.WOLF) && rite.getEntities().contains(EntityType.VILLAGER),
                 "wrong sacrifices: " + rite.getEntities());
         helper.assertTrue(helper.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(NS, "moonstone")).isPresent(),
@@ -170,6 +170,25 @@ public final class OriginalHybridGameTests {
         } finally {
             remove(helper, caster);
             reset(caster);
+        }
+        helper.succeed();
+    }
+
+    /** R369: the ingredient is any Vampire Blood: checking the kind would make the rite a test for "is this an Original's blood". */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void riteOfTheMoonTakesAnyVampireBlood(GameTestHelper helper) {
+        for (net.ofatech.supernaturalbloodlines.core.blood.BloodKind kind : new net.ofatech.supernaturalbloodlines.core.blood.BloodKind[] {net.ofatech.supernaturalbloodlines.core.blood.BloodKind.COMMON_VAMPIRE, net.ofatech.supernaturalbloodlines.core.blood.BloodKind.HYBRID}) {
+            RecordingPlayer caster = RecordingPlayer.create(helper);
+            place(helper, caster);
+            try {
+                vampire(caster, Species.ORIGINAL, true);
+                var bottle = BloodTestSupport.vampireBlood(kind, java.util.UUID.randomUUID(), "x");
+                atFullMoon(helper, true, () -> start(helper, "rite_of_the_moon", caster, List.of(new ItemStack(SpeciesRegistries.MOONSTONE.get()), bottle)));
+                assertOriginalHybrid(helper, caster, false);
+            } finally {
+                remove(helper, caster);
+                reset(caster);
+            }
         }
         helper.succeed();
     }

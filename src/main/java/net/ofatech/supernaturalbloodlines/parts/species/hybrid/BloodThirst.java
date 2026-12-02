@@ -7,10 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
@@ -42,12 +39,16 @@ public final class BloodThirst {
                 }
             }
         });
-        NeoForge.EVENT_BUS.addListener(BloodThirst::onRightClick);
     }
 
     /** Game ticks between two falls of the thirst: 1200, or double that with Steady Thirst (S-HYB-1). */
     public static int fallTicks(ServerPlayer p) {
         return (int) Math.max(1, Math.round(FALL_TICKS / LadderQuery.value(p, "S-HYB-1", "thirst_rate_factor", 1.0)));
+    }
+
+    /** A hybrid type whose thirst is not full, with Werewolves loaded: blood from a bottle would feed it. */
+    public static boolean canBeFed(ServerPlayer p) {
+        return applies(p) && BloodlineAccess.get(p).thirst() < HybridFeed.MAX_THIRST && net.neoforged.fml.ModList.get().isLoaded("werewolves");
     }
 
     private static boolean applies(ServerPlayer p) {
@@ -92,21 +93,5 @@ public final class BloodThirst {
         if (running == null || running.getDuration() < RENEW_BELOW) {
             p.addEffect(new MobEffectInstance(effect, EFFECT_TICKS, 0, true, false, true));
         }
-    }
-
-    /**
-     * A werewolf-faction player cannot start Vampirism's blood bottle ({@code use()} passes below vampire level 1),
-     * so a thirsty hybrid's click on one is taken over, like during the transition.
-     */
-    static void onRightClick(PlayerInteractEvent.RightClickItem e) {
-        ItemStack stack = e.getItemStack();
-        if (!(e.getEntity() instanceof ServerPlayer p) || !stack.is(TransitionHandler.BLOOD_DRINKS) || !applies(p)
-                || BloodlineAccess.get(p).thirst() >= 20) {
-            return;
-        }
-        e.setCancellationResult(InteractionResult.CONSUME);
-        e.setCanceled(true);
-        TransitionHandler.useUpBottle(p, stack);
-        setThirst(p, BloodlineAccess.get(p).thirst() + GAIN);
     }
 }
