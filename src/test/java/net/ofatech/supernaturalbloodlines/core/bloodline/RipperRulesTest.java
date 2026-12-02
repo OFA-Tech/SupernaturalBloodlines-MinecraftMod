@@ -46,6 +46,18 @@ class RipperRulesTest {
         assertFalse(RipperRules.passesRoll(0.0, false, 0.0, 0.5));
     }
 
+    /** Every species, so a new one fails here until somebody decides (#6): the carriers are exactly the vampire kinds that are not Originals. */
+    @Test
+    void everySpeciesIsDecided() {
+        java.util.Set<Species> carriers = java.util.EnumSet.of(Species.NONE, Species.AUGUSTINE, Species.HERETIC, Species.HYBRID, Species.TRIBRID);
+        for (Species sp : Species.values()) {
+            assertEquals(carriers.contains(sp), RipperRules.canCarry(sp, true, false, false), sp.name() + " in the vampire faction");
+            if (sp != Species.NONE && sp != Species.AUGUSTINE) {
+                assertEquals(carriers.contains(sp), RipperRules.canCarry(sp, false, false, false), sp.name() + " outside the vampire faction");
+            }
+        }
+    }
+
     /** D3 (panel round 1): a Ripper sire never lowers the odds, whatever the two settings say. */
     @Test
     void aRipperSireNeverLowersTheOdds() {

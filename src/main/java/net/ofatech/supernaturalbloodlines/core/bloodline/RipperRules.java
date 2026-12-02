@@ -23,11 +23,9 @@ public final class RipperRules {
         if (ghoul || inTurning) {
             return false;
         }
-        return switch (species) {
-            case NONE, AUGUSTINE -> vampireFaction;
-            case HERETIC, HYBRID, TRIBRID -> true;
-            default -> false;
-        };
+        // BloodlineRules says what the vampire side is (R200): a plain vampire or Augustine needs the faction, the other vampire kinds are enough
+        // by their species, and an Original is never one (#18)
+        return BloodlineRules.isPlainVampireLike(species) ? vampireFaction : BloodlineRules.isVampireSpecies(species) && !BloodlineRules.isOriginal(species);
     }
 
     /** The roll must be strictly below the chance; a Ripper sire never lowers it (the two settings are independent, so the base may be the higher). */

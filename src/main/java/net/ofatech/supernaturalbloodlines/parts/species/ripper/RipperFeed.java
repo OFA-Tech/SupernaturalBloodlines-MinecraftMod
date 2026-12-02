@@ -75,10 +75,21 @@ public final class RipperFeed {
         pinnedNow = now;
     }
 
+    /** The one question: does a feed by this player count for a Ripper? Setting on, the gene, and a carrier right now (a Ghoul in the turning is not). */
+    private static boolean counts(ServerPlayer p) {
+        return SpeciesConfig.ripperEnabled() && BloodlineAccess.get(p).ripper().gene() && RipperLifecycle.isCarrier(p);
+    }
+
     private static void note(BloodDrinkEvent.PlayerDrinkBloodEvent e) {
-        if (SpeciesConfig.ripperEnabled() && e.getVampire().getRepresentingEntity() instanceof ServerPlayer p
-                && BloodlineAccess.get(p).ripper().gene() && RipperLifecycle.isCarrier(p)) {
+        if (e.getVampire().getRepresentingEntity() instanceof ServerPlayer p && counts(p)) {
             NOTED.add(e);
+        }
+    }
+
+    /** The HUD's hybrid bite does not go through Vampirism's event; {@link RipperFeedHook} calls this (the amount is the hybrid's own, not blood). */
+    public static void hudBite(ServerPlayer p, LivingEntity victim) {
+        if (counts(p)) {
+            bite(p, victim, 0);
         }
     }
 

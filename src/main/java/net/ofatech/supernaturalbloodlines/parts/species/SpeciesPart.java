@@ -178,11 +178,8 @@ public final class SpeciesPart {
                 p -> HybridTraits.isHybrid(BloodlineAccess.get(p).species()) && ModList.get().isLoaded("werewolves")
                         && net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural.isWerewolf(p),
                 p -> BloodThirst.addThirst(p, BloodThirst.GAIN));
-        net.ofatech.supernaturalbloodlines.shared.supernatural.RipperFeedHook.set((p, victim) -> {
-            if (net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle.isCarrier(p)) {
-                net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperFeed.bite(p, victim, 0);
-            }
-        });
+        net.ofatech.supernaturalbloodlines.shared.supernatural.RipperFeedHook.set(
+                net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperFeed::hudBite);
         net.ofatech.supernaturalbloodlines.shared.supernatural.SireCount.set(
                 p -> net.ofatech.supernaturalbloodlines.parts.species.sireline.SirelineIndex.get(p.serverLevel()).childrenOf(p.getUUID()).size());
         SpeciesHub.register();
