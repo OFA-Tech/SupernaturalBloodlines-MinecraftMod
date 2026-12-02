@@ -389,7 +389,7 @@ public final class SpeciesConfig {
                 .define("ripper_enabled", true);
         RIPPER_BASE_CHANCE = b.comment("Chance that someone who turns into a vampire-like (never an Original) carries the Ripper gene, rolled once. Changing it does not re-roll anyone already rolled.")
                 .defineInRange("ripper_base_chance", DEFAULT_RIPPER_BASE_CHANCE, 0.0, 1.0);
-        RIPPER_SIRE_CHANCE = b.comment("The same chance when the sire carries the Ripper gene.")
+        RIPPER_SIRE_CHANCE = b.comment("The same chance when the sire carries the Ripper gene. A Ripper sire never lowers the odds: the higher of this and ripper_base_chance is used.")
                 .defineInRange("ripper_sire_chance", DEFAULT_RIPPER_SIRE_CHANCE, 0.0, 1.0);
         ALPHA_BITE_DEATH_CHANCE = b.comment("Chance that an Alpha's bite kills the human instead of turning them.")
                 .defineInRange("alpha_bite_death_chance", DEFAULT_ALPHA_BITE_DEATH_CHANCE, 0.0, 1.0);
@@ -661,25 +661,11 @@ public final class SpeciesConfig {
     }
 
     private static volatile Boolean ripperEnabledOverride;
-    private static volatile Double ripperBaseChanceOverride;
-    private static volatile Double ripperSireChanceOverride;
 
     /** For tests: pins {@link #ripperEnabled()}; null clears it. */
     @VisibleForTesting
     public static void overrideRipperEnabled(Boolean value) {
         ripperEnabledOverride = value;
-    }
-
-    /** For tests: pins {@link #ripperBaseChance()}; null clears it. */
-    @VisibleForTesting
-    public static void overrideRipperBaseChance(Double value) {
-        ripperBaseChanceOverride = value;
-    }
-
-    /** For tests: pins {@link #ripperSireChance()}; null clears it. */
-    @VisibleForTesting
-    public static void overrideRipperSireChance(Double value) {
-        ripperSireChanceOverride = value;
     }
 
     public static boolean ripperEnabled() {
@@ -688,13 +674,11 @@ public final class SpeciesConfig {
     }
 
     public static double ripperBaseChance() {
-        Double pinned = ripperBaseChanceOverride;
-        return pinned != null ? pinned : ConfigAccess.get(RIPPER_BASE_CHANCE);
+        return ConfigAccess.get(RIPPER_BASE_CHANCE);
     }
 
     public static double ripperSireChance() {
-        Double pinned = ripperSireChanceOverride;
-        return pinned != null ? pinned : ConfigAccess.get(RIPPER_SIRE_CHANCE);
+        return ConfigAccess.get(RIPPER_SIRE_CHANCE);
     }
 
     private static volatile Double doppelgangerGeneChanceOverride;

@@ -30,8 +30,9 @@ public final class RipperRules {
         };
     }
 
+    /** The roll must be strictly below the chance; a Ripper sire never lowers it (the two settings are independent, so the base may be the higher). */
     public static boolean passesRoll(double roll, boolean sireIsRipper, double baseChance, double sireChance) {
-        return roll < (sireIsRipper ? sireChance : baseChance);
+        return roll < (sireIsRipper ? Math.max(baseChance, sireChance) : baseChance);
     }
 
     /** A human-like victim is human; otherwise a player or a vampire is neither (no effect at all), and any other creature is an animal. */

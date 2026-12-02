@@ -44,9 +44,9 @@ public final class RipperGameTests {
         BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ripper(r).build());
     }
 
-    /** Pins the settings and the roll, runs the body, puts everything back. */
-    static void rolling(double roll, double base, double sire, Runnable body) {
-        pin(roll, base, sire);
+    /** Pins the roll (the chances stay the settings' own: 0.05 and 0.50), runs the body in the same tick, puts the roll back. */
+    static void rolling(double roll, Runnable body) {
+        pin(roll);
         try {
             body.run();
         } finally {
@@ -54,20 +54,37 @@ public final class RipperGameTests {
         }
     }
 
-    /** The check after a faction change or a state change waits for the end of the tick, so a test that waits for it pins until its delayed assertions ran. */
-    static void pin(double roll, double base, double sire) {
+    static void pin(double roll) {
         SpeciesConfig.overrideRipperEnabled(true);
-        SpeciesConfig.overrideRipperBaseChance(base);
-        SpeciesConfig.overrideRipperSireChance(sire);
         RipperLifecycle.useRoll(() -> roll);
     }
 
+    /** Back to the GameTest run's own roll, which never passes (one place: {@link RipperLifecycle#neverRoll}). */
     static void unpin() {
         RipperLifecycle.resetRoll();
         SpeciesConfig.overrideRipperEnabled(null);
-        // back to the GameTest run's own neutral chance (SpeciesPart), not to the config's
-        SpeciesConfig.overrideRipperBaseChance(0.0);
-        SpeciesConfig.overrideRipperSireChance(0.0);
+    }
+
+    /**
+     * For a test that has to see the check the end of the tick makes (after a faction change or a state change): the roll is pinned until the delayed
+     * assertions ran, so the test is in a batch of its own (it must not overlap another test that pins) and a failure on either side puts the roll back.
+     */
+    static void pinnedUntilDelay(GameTestHelper helper, double roll, int delay, Runnable now, Runnable later) {
+        pin(roll);
+        try {
+            now.run();
+        } catch (RuntimeException e) {
+            unpin();
+            throw e;
+        }
+        helper.runAfterDelay(delay, () -> {
+            try {
+                later.run();
+            } finally {
+                unpin();
+            }
+            helper.succeed();
+        });
     }
 
     // ---- the roll and the sire line (Task 4) ----
@@ -76,7 +93,7 @@ public final class RipperGameTests {
     public static void aTurnedVampireIsRolledOnceAtTheBaseChance(GameTestHelper helper) {
         ServerPlayer lucky = vampire(helper);
         ServerPlayer edge = vampire(helper);
-        rolling(0.049, 0.05, 0.5, () -> {
+        rolling(0.049, () -> {
             RipperLifecycle.recheck(lucky);
             helper.assertTrue(ripper(lucky).rolled() && ripper(lucky).gene(), "a roll under the chance gave no gene: " + ripper(lucky));
             RipperLifecycle.useRoll(() -> 0.99);
@@ -86,6 +103,16 @@ public final class RipperGameTests {
             RipperLifecycle.recheck(edge);
             helper.assertTrue(ripper(edge).rolled() && !ripper(edge).gene(), "a roll equal to the chance gave the gene: " + ripper(edge));
         });
+        helper.succeed();
+    }
+
+    /** The GameTest server's own roll never passes (SpeciesPart), so the other ~2900 tests' vampires are never Rippers by chance (panel round 1, #3, #10). */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theGameTestServersOwnRollMakesNoRipper(GameTestHelper helper) {
+        ServerPlayer p = vampire(helper);
+        RipperLifecycle.resetRoll();
+        RipperLifecycle.recheck(p);
+        helper.assertTrue(ripper(p).rolled() && !ripper(p).gene(), "the unpinned roll of a GameTest server made a Ripper: " + ripper(p));
         helper.succeed();
     }
 
@@ -99,7 +126,7 @@ public final class RipperGameTests {
         ServerPlayer withCreature = vampire(helper);
         RipperIndex.get(helper.getLevel().getServer()).set(ripperSire, true);
         try {
-            rolling(0.4, 0.05, 0.5, () -> {
+            rolling(0.4, () -> {
                 BloodlineAccess.set(withRipper, BloodlineAccess.get(withRipper).toBuilder().sire(ripperSire).build());
                 RipperLifecycle.recheck(withRipper);
                 helper.assertTrue(ripper(withRipper).gene(), "a Ripper sire (offline: only the index knows) gave no raised chance");
@@ -124,7 +151,7 @@ public final class RipperGameTests {
         UUID ripperSire = UUID.randomUUID();
         RipperIndex.get(helper.getLevel().getServer()).set(ripperSire, true);
         try {
-            rolling(0.0, 1.0, 1.0, () -> {
+            rolling(0.0, () -> {
                 for (Species sp : new Species[]{Species.ORIGINAL, Species.ORIGINAL_HYBRID}) {
                     ServerPlayer p = vampire(helper);
                     BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().species(sp).sire(ripperSire).build());
@@ -141,7 +168,7 @@ public final class RipperGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void everyCarrierKindIsRolled(GameTestHelper helper) {
-        rolling(0.0, 1.0, 1.0, () -> {
+        rolling(0.0, () -> {
             java.util.List<Species> kinds = new java.util.ArrayList<>(java.util.List.of(Species.AUGUSTINE, Species.HERETIC));
             if (ModList.get().isLoaded("werewolves")) {
                 kinds.add(Species.HYBRID);
@@ -161,32 +188,30 @@ public final class RipperGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", templateNamespace = NS)
+    @GameTest(template = "empty", templateNamespace = NS, batch = "ripper_pinned_turning")
     public static void aGhoulIsNotRolledUntilTheTurningIsDoneAndTheSireTheTurningWroteCounts(GameTestHelper helper) {
         UUID ripperSire = UUID.randomUUID();
         RipperIndex.get(helper.getLevel().getServer()).set(ripperSire, true);
         ServerPlayer p = vampire(helper);
-        pin(0.4, 0.05, 0.5);
-        BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().ghoul(true).turningTicksLeft(1000).pendingSire(ripperSire).build());
-        RipperLifecycle.recheck(p);
-        helper.assertTrue(!ripper(p).rolled(), "a Ghoul in the turning was rolled: " + ripper(p));
-        TurningHandler.drankHumanBlood(p);
-        helper.runAfterDelay(3, () -> {
+        pinnedUntilDelay(helper, 0.4, 3, () -> {
+            BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().ghoul(true).turningTicksLeft(1000).pendingSire(ripperSire).build());
+            RipperLifecycle.recheck(p);
+            helper.assertTrue(!ripper(p).rolled(), "a Ghoul in the turning was rolled: " + ripper(p));
+            TurningHandler.drankHumanBlood(p);
+        }, () -> {
             try {
                 helper.assertTrue(!BloodlineAccess.get(p).ghoul() && ripperSire.equals(BloodlineAccess.get(p).sire()), "the turning did not complete: " + BloodlineAccess.get(p));
                 helper.assertTrue(ripper(p).rolled() && ripper(p).gene(), "the finished turning did not roll with the sire it wrote: " + ripper(p));
             } finally {
-                unpin();
                 RipperIndex.get(helper.getLevel().getServer()).set(ripperSire, false);
             }
-            helper.succeed();
         });
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aCureKeepsTheGeneAndTheNextTurningDoesNotRerollIt(GameTestHelper helper) {
         ServerPlayer p = vampire(helper);
-        rolling(0.0, 1.0, 1.0, () -> {
+        rolling(0.0, () -> {
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ripper(new RipperState(true, true, true, true, 55)).build());
             RipperLifecycle.recheck(p);
             helper.assertTrue(RipperIndex.get(helper.getLevel().getServer()).has(p.getUUID()), "a carrier with the gene is not in the index");
@@ -206,7 +231,7 @@ public final class RipperGameTests {
     public static void aRipperIsNeverRolledWhileTheSettingIsOffAndNothingIsLost(GameTestHelper helper) {
         ServerPlayer fresh = vampire(helper);
         ServerPlayer old = vampire(helper);
-        rolling(0.0, 1.0, 1.0, () -> {
+        rolling(0.0, () -> {
             SpeciesConfig.overrideRipperEnabled(false);
             RipperLifecycle.recheck(fresh);
             helper.assertTrue(!ripper(fresh).rolled(), "rolled with the setting off");
@@ -222,23 +247,21 @@ public final class RipperGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", templateNamespace = NS)
+    @GameTest(template = "empty", templateNamespace = NS, batch = "ripper_pinned_infection")
     public static void aSireWrittenInTheSameFactionEventIsSeen(GameTestHelper helper) {
         UUID ripperSire = UUID.randomUUID();
         RipperIndex.get(helper.getLevel().getServer()).set(ripperSire, true);
         ServerPlayer p = TestPlayers.createMortal(helper);
-        pin(0.4, 0.05, 0.5);
-        p.setData(SpeciesRegistries.INFECTION_SIRE, new InfectionSire(ripperSire, "sire", helper.getLevel().getGameTime() + InfectionSire.WINDOW));
-        helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not join");
-        helper.runAfterDelay(3, () -> {
+        pinnedUntilDelay(helper, 0.4, 3, () -> {
+            p.setData(SpeciesRegistries.INFECTION_SIRE, new InfectionSire(ripperSire, "sire", helper.getLevel().getGameTime() + InfectionSire.WINDOW));
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not join");
+        }, () -> {
             try {
                 helper.assertTrue(ripperSire.equals(BloodlineAccess.get(p).sire()), "the infection sire was not written: " + BloodlineAccess.get(p).sire());
                 helper.assertTrue(ripper(p).rolled() && ripper(p).gene(), "the roll did not use the sire written in the same faction event: " + ripper(p));
             } finally {
-                unpin();
                 RipperIndex.get(helper.getLevel().getServer()).set(ripperSire, false);
             }
-            helper.succeed();
         });
     }
 }

@@ -303,9 +303,11 @@ public final class SpeciesPart {
             net.ofatech.supernaturalbloodlines.client.DyingShots.registerIfRequested(); // the same, for the dying of the turning
         }
         modBus.addListener((RegisterGameTestsEvent e) -> {
-            // a GameTest run rolls no Ripper gene by chance (5% of the vampires the other tests make would drain their victims); the Ripper tests pin their own chances
-            SpeciesConfig.overrideRipperBaseChance(0.0);
-            SpeciesConfig.overrideRipperSireChance(0.0);
+            // a GameTest server rolls no Ripper gene by chance (5% of the vampires the other tests make would drain their victims); the Ripper tests pin their own
+            // roll. A dev client or server that only has GameTests enabled keeps the settings and the real roll.
+            if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestServer()) {
+                net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle.neverRoll();
+            }
             e.register(SpeciesGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.EclipseFullMoonGameTests.class);
             e.register(OriginalGameTests.class);

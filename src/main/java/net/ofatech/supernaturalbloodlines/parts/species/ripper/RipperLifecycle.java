@@ -26,6 +26,8 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
  */
 public final class RipperLifecycle {
     private static final DoubleSupplier RANDOM = () -> ThreadLocalRandom.current().nextDouble();
+    /** What {@link #resetRoll} returns to: the random roll, or (a GameTest server) one that never passes. */
+    private static volatile DoubleSupplier base = RANDOM;
     private static volatile DoubleSupplier roll = RANDOM;
     /** Players to check at the end of this tick; server thread only. */
     private static final Set<ServerPlayer> WAITING = new LinkedHashSet<>();
@@ -73,7 +75,13 @@ public final class RipperLifecycle {
     }
 
     public static void resetRoll() {
-        roll = RANDOM;
+        roll = base;
+    }
+
+    /** A GameTest server only: no roll passes, so chance never makes a Ripper in a test that did not ask for one. The one place that says so. */
+    public static void neverRoll() {
+        base = () -> 1.0;
+        roll = base;
     }
 
     public static boolean isCarrier(ServerPlayer p) {

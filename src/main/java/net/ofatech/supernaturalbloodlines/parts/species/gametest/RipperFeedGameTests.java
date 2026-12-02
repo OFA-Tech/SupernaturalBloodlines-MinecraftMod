@@ -310,26 +310,21 @@ public final class RipperFeedGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", templateNamespace = NS)
+    @GameTest(template = "empty", templateNamespace = NS, batch = "ripper_pinned_ghoul_bite")
     public static void theBiteThatCompletesAGhoulsTurningDoesNotWake(GameTestHelper helper) {
-        RipperGameTests.pin(0.0, 1.0, 1.0);
         RecordingPlayer ghoul = RecordingPlayer.create(helper);
-        helper.assertTrue(VampirismAPI.factionPlayerHandler(ghoul).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
-        BloodlineAccess.set(ghoul, BloodlineState.NONE.toBuilder().ghoul(true).turningTicksLeft(1000).build());
         Villager first = villager(helper);
-        var e = feed(ghoul, first, 2);
-        helper.assertTrue(!BloodlineAccess.get(ghoul).ghoul(), "the bite did not complete the turning");
-        helper.assertTrue(first.isAlive() && e.getAmount() == 2 && !ripper(ghoul).awake(), "the completing bite was a Ripper feed: " + ripper(ghoul));
-        helper.runAfterDelay(3, () -> {
-            try {
-                helper.assertTrue(ripper(ghoul).gene() && !ripper(ghoul).awake(), "after the turning: " + ripper(ghoul));
-                Villager second = villager(helper);
-                feed(ghoul, second, 2);
-                helper.assertTrue(ripper(ghoul).awake() && second.isDeadOrDying(), "the next human feed did not wake it: " + ripper(ghoul));
-            } finally {
-                RipperGameTests.unpin();
-            }
-            helper.succeed();
+        RipperGameTests.pinnedUntilDelay(helper, 0.0, 3, () -> {
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(ghoul).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+            BloodlineAccess.set(ghoul, BloodlineState.NONE.toBuilder().ghoul(true).turningTicksLeft(1000).build());
+            var e = feed(ghoul, first, 2);
+            helper.assertTrue(!BloodlineAccess.get(ghoul).ghoul(), "the bite did not complete the turning");
+            helper.assertTrue(first.isAlive() && e.getAmount() == 2 && !ripper(ghoul).awake(), "the completing bite was a Ripper feed: " + ripper(ghoul));
+        }, () -> {
+            helper.assertTrue(ripper(ghoul).gene() && !ripper(ghoul).awake(), "after the turning: " + ripper(ghoul));
+            Villager second = villager(helper);
+            feed(ghoul, second, 2);
+            helper.assertTrue(ripper(ghoul).awake() && second.isDeadOrDying(), "the next human feed did not wake it: " + ripper(ghoul));
         });
     }
 

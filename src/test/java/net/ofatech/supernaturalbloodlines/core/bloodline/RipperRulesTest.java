@@ -46,6 +46,17 @@ class RipperRulesTest {
         assertFalse(RipperRules.passesRoll(0.0, false, 0.0, 0.5));
     }
 
+    /** D3 (panel round 1): a Ripper sire never lowers the odds, whatever the two settings say. */
+    @Test
+    void aRipperSireNeverLowersTheOdds() {
+        assertTrue(RipperRules.passesRoll(0.7, true, 0.8, 0.5), "base 0.8 above sire 0.5: the sire must not lower it");
+        assertFalse(RipperRules.passesRoll(0.8, true, 0.8, 0.5));
+        assertFalse(RipperRules.passesRoll(0.9, true, 0.8, 0.5));
+        assertTrue(RipperRules.passesRoll(0.7, false, 0.8, 0.5));
+        assertFalse(RipperRules.passesRoll(0.6, false, 0.5, 0.8), "no Ripper sire: the base chance alone");
+        assertTrue(RipperRules.passesRoll(0.6, true, 0.5, 0.8), "a Ripper sire with the higher sire chance");
+    }
+
     @Test
     void classifyTable() {
         assertEquals(FeedKind.HUMAN, RipperRules.classify(true, true, false));
