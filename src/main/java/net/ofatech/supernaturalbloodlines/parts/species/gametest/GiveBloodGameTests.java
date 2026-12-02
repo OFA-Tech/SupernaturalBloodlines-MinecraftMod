@@ -707,7 +707,7 @@ public final class GiveBloodGameTests {
                         helper.assertTrue(VampirismAPI.factionPlayerHandler(target).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
                     }
                     helper.assertTrue(ACTION.trigger(giver, target) == null, giverKind + " to " + targetKind + ": the action was refused");
-                    helper.assertTrue(giver.countOnActionBar(GiveBloodAction.DONE) == 1, giverKind + " to " + targetKind + ": the giver heard " + giver.keys());
+                    helper.assertTrue(giver.countOnActionBar(GiveBloodAction.DONE) == 1, giverKind + " to " + targetKind + ": the giver heard " + giver.allKeys());
                     helper.assertTrue(base == -1 || base == cooldown(giver), giverKind + " to " + targetKind + ": the cooldown differs");
                     base = cooldown(giver);
                 } finally {
@@ -727,9 +727,9 @@ public final class GiveBloodGameTests {
             target.setShiftKeyDown(true);
             BloodlineAccess.set(target, BloodlineState.NONE.toBuilder().turningTicksLeft(9000).pendingSire(before).build());
             helper.assertTrue(ACTION.trigger(giver, target) == null, "the action was refused");
-            helper.assertTrue(target.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU) && target.countOnActionBar(BloodBottles.TURNING_HAS_YOU) == 1 && target.count(BloodBottles.TURNING_HAS_YOU) == 1, "the target was not told the turning has them, in both places: " + target.keys());
+            helper.assertTrue(target.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU) && target.countOnActionBar(BloodBottles.TURNING_HAS_YOU) == 1 && target.count(BloodBottles.TURNING_HAS_YOU) == 1, "the target was not told the turning has them, in both places: " + target.allKeys());
             helper.assertTrue(before.equals(BloodlineAccess.get(target).pendingSire()) && !target.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "the pending sire changed: " + BloodlineAccess.get(target));
-            helper.assertTrue(!giver.keys().contains(BloodBottles.TURNING_HAS_YOU), "the giver was told about the target: " + giver.keys());
+            helper.assertTrue(!giver.heardAnywhere(BloodBottles.TURNING_HAS_YOU), "the giver was told about the target: " + giver.allKeys());
         } finally {
             clean(giver, target);
         }
@@ -767,10 +767,10 @@ public final class GiveBloodGameTests {
                 t.addEffect(new MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, 6000));
             }
             helper.assertTrue(ACTION.trigger(hybrid, a) == null && ACTION.trigger(common, b) == null, "a forced feed was refused");
-            helper.assertTrue(!a.hasEffect(SpeciesRegistries.HYBRID_VENOM) && a.receivedOnActionBar(BloodBottles.CURED), "the hybrid giver did not cure: " + a.keys());
-            helper.assertTrue(b.hasEffect(SpeciesRegistries.HYBRID_VENOM) && b.receivedOnActionBar(BloodBottles.NO_EFFECT), "a common giver cured or was not heard as nothing: " + b.keys());
+            helper.assertTrue(!a.hasEffect(SpeciesRegistries.HYBRID_VENOM) && a.receivedOnActionBar(BloodBottles.CURED), "the hybrid giver did not cure: " + a.allKeys());
+            helper.assertTrue(b.hasEffect(SpeciesRegistries.HYBRID_VENOM) && b.receivedOnActionBar(BloodBottles.NO_EFFECT), "a common giver cured or was not heard as nothing: " + b.allKeys());
             helper.assertTrue(a.received(GiveBloodAction.RECEIVED) && b.received(GiveBloodAction.RECEIVED), "a target was not told who gave");
-            helper.assertTrue(!a.keys().contains(BloodBottles.REFUSED) && !b.keys().contains(BloodBottles.REFUSED), "a target was refused");
+            helper.assertTrue(!a.heardAnywhere(BloodBottles.REFUSED) && !b.heardAnywhere(BloodBottles.REFUSED), "a target was refused: " + a.allKeys() + " / " + b.allKeys());
         } finally {
             restorePvp(helper);
             clean(hybrid, common, a, b);

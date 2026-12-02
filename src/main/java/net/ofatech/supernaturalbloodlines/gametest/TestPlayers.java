@@ -135,12 +135,35 @@ public final class TestPlayers {
             return keys.contains(key);
         }
 
+        /** Only the keys with "duel" in them, cut to that suffix (for the duel tests): use {@link #allKeys()} for anything else. */
         public String keys() {
             return keys.stream().filter(k -> k.contains("duel")).map(k -> k.substring(k.indexOf("duel"))).toList().toString();
         }
 
         public int received() {
             return keys.size();
+        }
+
+        /**
+         * Every key this player was sent, unfiltered: the chat ones, then the action-bar ones (copies). {@link #keys()} is for the duel tests and shows only keys
+         * with "duel" in them, so it is "[]" for anything else: never assert on it for a blood message.
+         */
+        public java.util.List<String> chatKeys() {
+            return java.util.List.copyOf(keys);
+        }
+
+        public java.util.List<String> barKeys() {
+            return java.util.List.copyOf(actionBarKeys);
+        }
+
+        /** Whether a message with this key came anywhere, in chat or on the action bar. */
+        public boolean heardAnywhere(String key) {
+            return keys.contains(key) || actionBarKeys.contains(key);
+        }
+
+        /** Everything this player was sent, for a failure message. */
+        public String allKeys() {
+            return "chat=" + keys + " actionBar=" + actionBarKeys;
         }
 
         private final java.util.List<net.minecraft.network.chat.Component> messages = new java.util.ArrayList<>();
