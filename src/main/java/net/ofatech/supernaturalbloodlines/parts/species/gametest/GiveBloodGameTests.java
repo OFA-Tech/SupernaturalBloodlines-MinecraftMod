@@ -727,7 +727,7 @@ public final class GiveBloodGameTests {
             target.setShiftKeyDown(true);
             BloodlineAccess.set(target, BloodlineState.NONE.toBuilder().turningTicksLeft(9000).pendingSire(before).build());
             helper.assertTrue(ACTION.trigger(giver, target) == null, "the action was refused");
-            helper.assertTrue(target.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU) && target.count(BloodBottles.TURNING_HAS_YOU) == 1, "the target was not told the turning has them, in both places: " + target.keys());
+            helper.assertTrue(target.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU) && target.countOnActionBar(BloodBottles.TURNING_HAS_YOU) == 1 && target.count(BloodBottles.TURNING_HAS_YOU) == 1, "the target was not told the turning has them, in both places: " + target.keys());
             helper.assertTrue(before.equals(BloodlineAccess.get(target).pendingSire()) && !target.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "the pending sire changed: " + BloodlineAccess.get(target));
             helper.assertTrue(!giver.keys().contains(BloodBottles.TURNING_HAS_YOU), "the giver was told about the target: " + giver.keys());
         } finally {

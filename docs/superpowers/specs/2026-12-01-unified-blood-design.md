@@ -53,7 +53,7 @@ Human blood (`kind == null`, a filled Vampirism `blood_bottle` or any other item
 
 Why the three changes are safe: each removes a branch whose only visible difference was the kind. A werewolf now drinks any bottle that does not start the transition and is told "The blood does nothing for you" (the bottle is used up, so testing bottles costs them). In the transition, any blood that is not accepted blood ruins it, which is R40's "any other blood".
 
-Refusal text (`BloodBottles.refusal(Body)`): `HUMAN_IN_TURNING` -> `bottle.turning_has_you`, anyone else -> `bottle.refused`. It takes no source. The key `supernaturalbloodlines.hybrid.blood_refused` is deleted.
+Refusal text (`BloodBottles.tellRefusal(ServerPlayer)`, the one refusal sender for a click and a force-feed; the action bar every time, the chat copy at most once per 40 ticks per player and line): `HUMAN_IN_TURNING` -> `bottle.turning_has_you`, anyone else -> `bottle.refused`. It takes no source. The key `supernaturalbloodlines.hybrid.blood_refused` is deleted.
 
 ## 4. Vampirism's bottles (R365)
 
@@ -101,7 +101,7 @@ Checked against NeoForge 21.1.265: `ItemStack.CODEC` reads `id` through `BuiltIn
 
 `GiveBloodAction` goes through the same `decide` (`Drink` built from the giver's live source, `lineDead` false). Then `ForceFeedRules.withoutConsent` for an unwilling target: `TRANSITION_BLOOD` -> `NO_EFFECT` (was REFUSED), `MARK_AND_NAME_SIRE` -> `MARK`; `NAME_SIRE` no longer exists.
 
-- What a force-fed target hears never depends on the giver's kind, except the venom cure, which a hybrid-kind giver's blood still gives (D4: the giver shows themselves by choosing to feed): a REFUSED gets `BloodBottles.refusal(Body)` (kind-free), a NO_EFFECT the same "does nothing" line for every kind. Refusals about the target go to the target only.
+- What a force-fed target hears never depends on the giver's kind, except the venom cure, which a hybrid-kind giver's blood still gives (D4: the giver shows themselves by choosing to feed): a REFUSED gets `BloodBottles.tellRefusal` (kind-free; chat at most once per 40 ticks), a NO_EFFECT the same "does nothing" line for every kind. Refusals about the target go to the target only.
 - The caster always gets `give_blood.done` and the same cooldown, whatever happened (already so; pinned by a test that compares an Original giver with a common one).
 - A hybrid-kind giver's blood cures a venomed target (`CURE_VENOM`; the target alone learns it).
 - The `give_blood` icon: a placeholder drawn now at the four `bottle_blood.png` paths and sizes (`textures/gui/hud/`, `gui/sprites/icons/16`, `/32`, `/hud`), `ICON` points at it; the owner approves the art from a contact sheet later (#28, owner follow-up).

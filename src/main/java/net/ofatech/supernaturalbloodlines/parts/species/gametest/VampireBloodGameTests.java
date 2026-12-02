@@ -311,10 +311,10 @@ public final class VampireBloodGameTests {
         helper.assertTrue(!click(p) && !click(p) && !click(p), "a refused click was taken");
         helper.assertTrue(p.countOnActionBar(BloodBottles.TURNING_HAS_YOU) == 3, "the action bar was not shown every time: " + p.heard());
         helper.assertTrue(p.countInChat(BloodBottles.TURNING_HAS_YOU) == 1, "the chat was flooded: " + p.heard());
-        helper.runAfterDelay(45, () -> {
+        helper.runAfterDelay(BloodBottles.REFUSAL_CHAT_TICKS + 5, () -> {
             try {
                 helper.assertTrue(!click(p), "a refused click was taken");
-                helper.assertTrue(p.countInChat(BloodBottles.TURNING_HAS_YOU) == 2, "the chat line did not come back after 40 ticks: " + p.heard());
+                helper.assertTrue(p.countInChat(BloodBottles.TURNING_HAS_YOU) == 2, "the chat line did not come back after " + BloodBottles.REFUSAL_CHAT_TICKS + " ticks: " + p.heard());
             } finally {
                 BloodlineAccess.set(p, BloodlineState.NONE);
             }

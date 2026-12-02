@@ -51,7 +51,7 @@ public final class BloodBottles {
     }
 
     /** Game ticks in which a refusal is not written to chat again (holding the use key repeats a refused click every few ticks). */
-    private static final int REFUSAL_CHAT_TICKS = 40;
+    public static final int REFUSAL_CHAT_TICKS = 40;
 
     /** Per player, the last refusal written to chat: memory only, one small entry per player online, dropped at logout. */
     private static final java.util.Map<java.util.UUID, LastRefusal> LAST_REFUSAL = new java.util.HashMap<>();
@@ -181,12 +181,13 @@ public final class BloodBottles {
      */
     public static void tellRefusal(ServerPlayer p) {
         String key = refusalKey(p);
-        p.displayClientMessage(Component.translatable(key), true);
         long now = p.level().getGameTime();
         LastRefusal last = LAST_REFUSAL.get(p.getUUID());
         if (last == null || !last.key().equals(key) || now - last.tick() >= REFUSAL_CHAT_TICKS) {
-            p.sendSystemMessage(Component.translatable(key));
+            tell(p, key);
             LAST_REFUSAL.put(p.getUUID(), new LastRefusal(key, now));
+        } else {
+            p.displayClientMessage(Component.translatable(key), true);
         }
     }
 
