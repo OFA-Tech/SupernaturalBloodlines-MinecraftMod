@@ -28,6 +28,8 @@ The Five are kept in a **roster**. Leaving the hunter faction frees the slot. Lo
 
 A Hunter of the Five with **no prey kill for 3 in-game days** (72,000 ticks; the clock starts when the mark is gained) gets **Weakness I**, checked every minute, until the next prey kill. It does not apply while the hunter is on a scoreboard team with an online prey player.
 
+The prey sense also does one thing for the player it picks up: if that player carries the hidden [Ripper gene](Vampires-And-Originals#the-ripper-gene) and has not learned it yet, **they** are told once, privately. The hunter is told nothing, and so is everyone else.
+
 ## Losing the mark
 
 If a marked hunter is **killed by prey** (any entity, mobs too; a tamed pet's kill counts for its owner; a death by fire, lava or a fall counts for whoever last punched them in the last 10 seconds, never for kill credit alone, the void or /kill; a prey brother of the same brotherhood is no exception), they **lose the mark** and a random **online human-like hunter** (with no species) becomes a **potential**. With nobody online, the choice waits until the next hunter joins. A potential's **first prey kill completes the Five**: they become a Hunter of the Five. A potential who leaves the hunters owes a new one, like a lost mark.

@@ -129,6 +129,7 @@ Needs Werewolves. See [Werewolves and packs](Werewolves-And-Packs#the-hidden-gen
 Small circle, 1,000 power, one **filled Taglock** (Enchanted) of the subject. It makes **every gene the owner was rolled for** known to them (carried or not; the werewolf gene is skipped when it was never rolled, for example without Werewolves) and tells them, and only them, which they carry. See [genes](Werewolves-And-Packs#genes).
 
 - Only a **player's** taglock works ("The Rite of Revelation needs a player's own taglock."), and the player must be **online**. An offline owner, an unfilled taglock or a villager's taglock is refused with the reason and the taglock comes back.
+- It also tells the owner, in a message of its own, whether they carry the hidden [Ripper gene](Vampires-And-Originals#the-ripper-gene), but only if they were ever rolled for it (a human who has never been a vampire hears nothing about it). The Ripper gene is not one of the two genes on the Bloodline page.
 - The caster learns nothing except that the rite worked; with someone else's taglock only the owner gets the message.
 - Needs only the species part (not Werewolves).
 ## Rite of Purification

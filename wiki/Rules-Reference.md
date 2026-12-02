@@ -64,6 +64,13 @@ The species rules, with their ids (the "R" numbers used in the code, the changel
 | **R367** | Old Original's, Hybrid's and Klaus's Blood in saved worlds become Vampire Blood (aliases and a first-touch conversion). |
 | **R368** | A force-fed target is never told by a refusal what kind the giver is. |
 | **R369** | Rites, Bottle my blood, NPC Original drops and Klaus give Vampire Blood; the Rite of the Moon and the Locator take any Vampire Blood. |
+| **R390** | The hidden **Ripper gene**: a plain vampire, Augustine, heretic, hybrid or tribrid is rolled once (5%, 50% with a Ripper sire); Originals never carry or pass it. |
+| **R391** | It wakes at the first feed on a human (not a bottle); a bite that gives nothing wakes nothing. |
+| **R392** | An awake Ripper's feed on a human drains the victim whole, gives Strength I for 10 s, then Remorse (Weakness I and Slowness I for 60 s). A player is left at 30% health when PvP is off. |
+| **R393** | Three in-game days of animal feeds only suppress it; any human feed resets the count. |
+| **R394** | Only the Ripper is told: the Rite of Revelation tells its subject, a hunter's sense tells the Ripper it picks up. Nobody else is told, and it is not one of the listed genes. |
+| **R395** | `ripper_enabled` and the two chances are settings; with them, the part or a mod off the gene is dormant, not lost. |
+| **R396** | A cure or leaving the vampires puts it to sleep and keeps the gene; the next turning needs a new first human feed. |
 
 ## Original hybrids
 
