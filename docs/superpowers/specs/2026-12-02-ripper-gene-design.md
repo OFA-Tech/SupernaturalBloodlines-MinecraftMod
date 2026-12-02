@@ -53,11 +53,11 @@ When it is evaluated (`RipperLifecycle.recheck(p)`, the one entry point, a no-op
 | neither | | nothing |
 
 **A Ripper feed** (all of it in the first drink event of the feed, so the player cannot stop half way):
-1. The victim is hurt for `RipperRules.drainDamage(victimIsPlayer, pvp, health, maxHealth, floorFraction)`: its whole health (a kill), except for a **player victim with PvP off**, who is brought down to `floorFraction * maxHealth` and no lower (never lethal). `floorFraction` is the existing `force_feed_health_limit` (0.30). A lethal blow is the biter's own attack (`CommonHooks.onPlayerAttackTarget` first, then `damageSources().playerAttack(p)`, so claims, duels, totems and the Resurrection Ring answer); the non-lethal PvP-off blow is `damageSources().magic()` (as `BloodEffects.predatorsThirst` does), which PvP-off does not block. If the victim cannot be hurt (a claim, invulnerability), the feed stays a normal one and **nothing changes** (no wake, no effects).
+1. The victim is hurt for `RipperRules.LETHAL` (a kill: one number, in one place), except a **player victim with PvP off**, who is hurt for `RipperRules.floorDamage(health, maxHealth, floorFraction)`: brought down to `floorFraction * maxHealth` and no lower (never lethal). `floorFraction` is the existing `force_feed_health_limit` (0.30). A lethal blow is the biter's own attack (`CommonHooks.onPlayerAttackTarget` first, then `damageSources().playerAttack(p)`, so claims, duels, totems and the Resurrection Ring answer); the non-lethal PvP-off blow is `damageSources().magic()` (as `BloodEffects.predatorsThirst` does), which PvP-off does not block. If the victim cannot be hurt (a claim, invulnerability), the feed stays a normal one and **nothing changes** (no wake, no effects).
 2. A player victim with PvP off who is already at or under the floor gives nothing: the bite's amount is set to 0, no wake, no effects (a bite that gives nothing is not a feed).
 3. The bite's amount becomes at least 20 (Vampirism's blood-bar size; the biter's bar caps it).
 4. The biter gets **Strength I for 10 s** (`RipperRules.STRENGTH_TICKS = 200`).
-5. **Remorse** at the same moment: Weakness I and Slowness I for 60 s (`REMORSE_TICKS = 1200`), and an action-bar line. The two overlap for 10 s; Strength and Weakness I cancel.
+5. **Remorse** when the Strength ends (changed by §11 after panel round 1: started together, Weakness I (-4) cancelled Strength I (+3)): queued in `REMORSE_AT` by player id for 200 ticks after the feed, at once if the Ripper logs out, dropped on a death. Weakness I and Slowness I for 60 s (`REMORSE_TICKS = 1200`), and its line (action bar and chat) comes with it.
 6. On the waking feed only: a private chat line (`ripper.awake`).
 
 ## 4. The animal diet (#23, R393)
@@ -73,7 +73,7 @@ When it is evaluated (`RipperLifecycle.recheck(p)`, the one entry point, a no-op
 
 ## 6. Settings (#25, R395)
 
-In `SpeciesConfig` (next to `latent_gene_chance`), all in the species common file, each with a test override like `overrideLatentGeneChance`:
+In `SpeciesConfig` (next to `latent_gene_chance`), all in the species common file; only `ripper_enabled` has a test override (`overrideRipperEnabled`); a test pins the chances with `RipperLifecycle.useChances(base, sire)` and the roll with `useRoll`:
 
 | Key | Default | Range | Reads |
 |---|---|---|---|
@@ -114,7 +114,7 @@ Numbers: R363-R369 are unified blood. `plan 25` reserves R370-R389; `plan 20e` (
 5. **Animal** = any creature that is not human-like and not a vampire or a player; **human** = `isHumanLikeBlood`.
 6. **The diet clock** starts at the first animal feed after the last human feed, is derived at feed time, and a human feed while suppressed is a normal feed that resets it.
 7. **PvP-off floor** reuses `force_feed_health_limit` (no new setting); the non-lethal blow is `magic()`.
-8. **Strength I lasts 10 s; Remorse starts with the feed** (the two overlap).
+8. **Strength I lasts 10 s; Remorse starts when the Strength ends** (changed by §11: the first pick, "with the feed", cancelled the Strength).
 9. **A cure clears `awake` and the clock, keeps the gene**; Original hybrids are Originals for this.
 10. **`RipperIndex`** (offline sires) and **no Admin command, hub field or profile fact.**
 
@@ -125,8 +125,12 @@ Unit: `RipperStateTest`, `RipperRulesTest` (every species is decided), `RipperIn
 ## 11. Changes after panel round 1 (2026-12-02)
 
 - **One bite is one feed.** Vampirism fires the drink event once per sip while the key is held, so RipperFeed keeps the bite per biter (victim, last touch, whether it was a Ripper feed): sips and HUD presses on the same victim within 100 ticks are the same bite, decided once at its first sip. A suppressed bite stays ordinary, a Ripper bite drains and tells once.
-- **No packet for hidden state.** BloodlineAccess.set sends nothing to the subject or the trackers when the state changed but the view of it did not (known, nimalSince, going to sleep); a state set again unchanged still sends.
+- **No packet for hidden state.** BloodlineAccess.set sends nothing to the subject or the trackers when the state changed but the view of it did not (known, animalSince, going to sleep); a state set again unchanged still sends.
 - **Remorse starts when the Strength ends** (200 ticks after the feed; at once if the Ripper logs out first; a death cancels it), because Strength I (+3) and Weakness I (-4) began together and cancelled. All three effects show no particles (D1), so a bystander cannot read the gene off them. The Remorse line is also in chat.
 - **The wake line names the gene and the cure** (D4): "The Ripper in your blood wakes. You cannot stop. Only animal blood can calm it."
 - **GameTest roll.** Only a GameTest server (`GameTestHooks.isGametestServer`) gets `RipperLifecycle.neverRoll()`; a dev client keeps the settings. The chance overrides are gone (tests pin a roll).
 - **Hunter sense (D2).** Unchanged: it warns the Ripper at once; that is the point of owner decision #2.
+
+- **One bite window (round 2).** The bite is keyed by (biter, victim), as Keen Fangs and the Augustine are, and reads the one window AugustineBloodRules.CHAIN_TICKS (100; BloodEffects.CHAIN_TICKS and RipperFeed.BITE_GAP_TICKS point at it). Inclusive at its edge. A, B, A inside the window keeps A's first decision.
+- **Remorse by player id (round 2).** Resolved through the levels when due, so a respawn (the End) that replaces the player object still gets it; its line comes with it, not with the feed.
+- **Sparks (round 2).** BloodlineAccess remembers the spark count each player was last told; a hidden-only change that finds it moved sends it once.
