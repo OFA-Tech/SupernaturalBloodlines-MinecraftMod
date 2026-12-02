@@ -33,6 +33,7 @@ class FeedListenerAuditTest {
             Map.entry("TurningHandler.java", IGNORES_EMPTY),
             Map.entry("GhoulGates.java", IGNORES_EMPTY),
             Map.entry("AugustineRules.java", NEEDS_GUARD),
+            Map.entry("RipperFeed.java", NEEDS_GUARD), // R391: a clan's share of a feed is not a Ripper feed
             Map.entry("TensuraFeed.java", NOT_A_RULE),
             Map.entry("SharedFeeding.java", MAKES_SHARE));
 
