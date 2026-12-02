@@ -100,7 +100,8 @@ public final class RipperFeedGameTests {
         helper.assertTrue(!strength.isVisible(), "Strength shows particles, so a bystander can read the gene (D1)");
         // Remorse starts when the feed ends (panel round 1, #11): Strength I (+3) would be cancelled by Weakness I (-4) if they started together
         helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) == null && biter.getEffect(MobEffects.MOVEMENT_SLOWDOWN) == null, "Remorse started with the feed");
-        helper.assertTrue(biter.received(AWAKE_LINE) && biter.receivedOnActionBar(REMORSE_LINE) && biter.countInChat(REMORSE_LINE) == 1, "the biter was not told: " + biter.heard());
+        // the wake line comes with the feed; "Remorse." comes with the Remorse, ten seconds later (panel round 2, #4)
+        helper.assertTrue(biter.received(AWAKE_LINE) && !biter.received(REMORSE_LINE), "the biter was told Remorse with the feed: " + biter.heard());
         helper.succeed();
     }
 
@@ -119,6 +120,7 @@ public final class RipperFeedGameTests {
             helper.assertTrue(slow != null && slow.getAmplifier() == 0 && slow.getDuration() > RipperRules.REMORSE_TICKS - 40 && slow.getDuration() <= RipperRules.REMORSE_TICKS,
                     "no Slowness I for 60 s after the Strength: " + slow);
             helper.assertTrue(!weak.isVisible() && !slow.isVisible(), "Remorse shows particles (D1)");
+            helper.assertTrue(biter.countOnActionBar(REMORSE_LINE) == 1 && biter.countInChat(REMORSE_LINE) == 1, "the Remorse line did not come with the Remorse: " + biter.heard());
             helper.succeed();
         });
     }
@@ -128,8 +130,75 @@ public final class RipperFeedGameTests {
         RecordingPlayer biter = carrier(helper, AWAKE);
         feed(biter, villager(helper), 2);
         helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) == null, "setup: Remorse came at once");
-        RipperFeed.remorseNow(biter); // what the logout event does, so leaving does not buy the Remorse off
+        // the real event, so removing the logout listener fails this (panel round 2, #11)
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(biter));
         helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) != null && biter.getEffect(MobEffects.MOVEMENT_SLOWDOWN) != null, "no Remorse after leaving");
+        helper.assertTrue(biter.countInChat(REMORSE_LINE) == 1, "the logout Remorse was not announced: " + biter.heard());
+        helper.succeed();
+    }
+
+    /** A death ends a Remorse still waiting (panel round 2, #12): the respawned player is not punished for the dead one's feed. */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
+    public static void aDeathCancelsTheWaitingRemorse(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE);
+        feed(biter, villager(helper), 2);
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(biter, biter.damageSources().generic()));
+        helper.runAfterDelay(RipperRules.STRENGTH_TICKS + 10, () -> {
+            helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) == null && biter.getEffect(MobEffects.MOVEMENT_SLOWDOWN) == null && !biter.received(REMORSE_LINE),
+                    "a death did not cancel the Remorse: " + biter.heard());
+            helper.succeed();
+        });
+    }
+
+    /** The player object is replaced (respawn after the End, a new connection): the Remorse follows the player, not the object (panel round 2, #5). */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
+    public static void theRemorseFollowsThePlayerWhenTheirObjectIsReplaced(GameTestHelper helper) {
+        RecordingPlayer old = carrier(helper, AWAKE);
+        feed(old, villager(helper), 2);
+        var fresh = new net.neoforged.neoforge.common.util.FakePlayer(helper.getLevel(), new com.mojang.authlib.GameProfile(old.getUUID(), "swap-" + old.getUUID().toString().substring(0, 8)));
+        VampirismAPI.factionPlayerHandler(fresh).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1);
+        helper.getLevel().addNewPlayer(fresh);
+        old.setRemoved(net.minecraft.world.entity.Entity.RemovalReason.CHANGED_DIMENSION);
+        helper.runAfterDelay(RipperRules.STRENGTH_TICKS + 10, () -> {
+            try {
+                helper.assertTrue(fresh.getEffect(MobEffects.WEAKNESS) != null && fresh.getEffect(MobEffects.MOVEMENT_SLOWDOWN) != null,
+                        "the Remorse was lost with the old player object");
+            } finally {
+                helper.getLevel().removePlayerImmediately(fresh, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            }
+            helper.succeed();
+        });
+    }
+
+    /** The same pair within the window is one bite, whatever happened in between and exactly at the edge (panel round 2, #1, #13). */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theBiteWindowIsPerPairAndInclusiveAtItsEdge(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE.withAnimalSince(100_000));
+        Villager a = villager(helper);
+        Villager b = villager(helper);
+        long t0 = 100_000 + RipperRules.DIET_TICKS;
+        try {
+            RipperFeed.pinNow(t0);
+            feed(biter, a, 2); // suppressed: ordinary, and the clock is reset
+            helper.assertTrue(a.isAlive() && ripper(biter).animalSince() == 0, "setup: the first bite was not suppressed");
+            RipperFeed.pinNow(t0 + 20);
+            feed(biter, b, 2); // another victim: a new bite, now a Ripper feed
+            helper.assertTrue(b.isDeadOrDying(), "setup: the bite on another victim was not a Ripper feed");
+            RipperFeed.pinNow(t0 + 40);
+            feed(biter, a, 2); // back to A inside A's window: still A's first decision
+            helper.assertTrue(a.isAlive(), "A, B, A inside the window killed A: the bite of A was forgotten when B was bitten");
+            RipperFeed.pinNow(t0 + RipperFeed.BITE_GAP_TICKS);
+            feed(biter, a, 2); // exactly the window after A's first touch at t0 + 40 is not needed: sips renew it; this is 60 after the last
+            helper.assertTrue(a.isAlive(), "a sip 60 ticks after the last one ended the bite");
+            RipperFeed.pinNow(t0 + RipperFeed.BITE_GAP_TICKS + RipperFeed.BITE_GAP_TICKS);
+            feed(biter, a, 2); // exactly BITE_GAP_TICKS after the last sip: still the same bite
+            helper.assertTrue(a.isAlive(), "a sip exactly BITE_GAP_TICKS after the last one was a new bite");
+            RipperFeed.pinNow(t0 + 2 * RipperFeed.BITE_GAP_TICKS + RipperFeed.BITE_GAP_TICKS + 1);
+            feed(biter, a, 2); // one tick over: a new bite
+            helper.assertTrue(a.isDeadOrDying(), "a sip BITE_GAP_TICKS + 1 after the last one was still the old bite");
+        } finally {
+            RipperFeed.pinNow(null);
+        }
         helper.succeed();
     }
 
@@ -225,8 +294,8 @@ public final class RipperFeedGameTests {
         var first = feed(biter, v, 2);
         var second = feed(biter, v, 2);
         helper.assertTrue(first.getAmount() >= RipperRules.FULL_FEED && second.getAmount() == 2, "the second sip was a second full feed: " + second.getAmount());
-        helper.assertTrue(biter.count(AWAKE_LINE) == 1 && biter.countInChat(REMORSE_LINE) == 1 && biter.countOnActionBar(REMORSE_LINE) == 1,
-                "the biter was told twice: " + biter.heard());
+        helper.assertTrue(biter.count(AWAKE_LINE) == 1 && biter.countInChat(REMORSE_LINE) == 0 && biter.countOnActionBar(REMORSE_LINE) == 0,
+                "the biter was told twice, or told Remorse with the feed: " + biter.heard());
         helper.succeed();
     }
 

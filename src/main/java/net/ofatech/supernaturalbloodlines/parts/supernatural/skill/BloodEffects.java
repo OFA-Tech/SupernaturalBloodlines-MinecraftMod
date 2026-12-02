@@ -34,7 +34,8 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
  * </ul>
  */
 public final class BloodEffects {
-    static final long CHAIN_TICKS = 5 * 20;
+    /** The one "same biter, same victim = one feed" window of Keen Fangs, the Augustine and the Ripper. */
+    static final long CHAIN_TICKS = net.ofatech.supernaturalbloodlines.core.bloodline.AugustineBloodRules.CHAIN_TICKS;
     private record BiteKey(UUID biter, UUID victim) {
     }
 

@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -18,9 +20,11 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.bloodline.AugustineBloodRules;
 import net.ofatech.supernaturalbloodlines.core.bloodline.RipperRules;
 import net.ofatech.supernaturalbloodlines.core.bloodline.RipperState;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
@@ -37,17 +41,26 @@ import org.jetbrains.annotations.VisibleForTesting;
 public final class RipperFeed {
     public static final String AWAKE = "supernaturalbloodlines.ripper.awake";
     public static final String REMORSE = "supernaturalbloodlines.ripper.remorse";
-    /** Sips (or HUD presses) on one victim this close together are one bite: Vampirism sips every few ticks while the key is held. */
-    public static final int BITE_GAP_TICKS = 100;
+    /** Sips (or HUD presses) on one victim this close together are one bite: Vampirism sips every ~21 ticks while the key is held. The one window of Keen Fangs, the Augustine and this. */
+    public static final int BITE_GAP_TICKS = (int) AugustineBloodRules.CHAIN_TICKS;
 
     private static final Set<BloodDrinkEvent.PlayerDrinkBloodEvent> NOTED = Collections.newSetFromMap(new IdentityHashMap<>());
-    /** The bite each biter has on a victim now: who, the last game time a sip or press touched it, and whether it was a Ripper feed. Server thread only; one entry per biter. */
-    private record Bite(UUID victim, long last, boolean ripper) {
+    /** One bite is a (biter, victim) pair, as for Keen Fangs and the Augustine: A, B, A inside the window keeps A's first decision. */
+    private record Pair(UUID biter, UUID victim) {
     }
 
-    private static final Map<UUID, Bite> BITES = new HashMap<>();
-    /** The game time each biter's Remorse starts: when the Strength of the feed ends. Server thread only. */
-    private static final Map<ServerPlayer, Long> REMORSE_AT = new HashMap<>();
+    /** What the first sip of a bite decided, and the last game time a sip or press touched it. Server thread only. */
+    private record Bite(long last, boolean ripper) {
+    }
+
+    private static final Map<Pair, Bite> BITES = new HashMap<>();
+
+    /** A Remorse waiting for its time: when the Strength of the feed ends, and the player object last seen (a fallback when no level has the player). */
+    private record Pending(long at, ServerPlayer last) {
+    }
+
+    /** By player id, not by object: a respawn or a new connection replaces the object. Server thread only. */
+    private static final Map<UUID, Pending> REMORSE_AT = new HashMap<>();
     private static volatile Long pinnedNow;
 
     private RipperFeed() {
@@ -59,12 +72,19 @@ public final class RipperFeed {
         // an entry is made and used within one bite; a bite cancelled in between must not leave one behind
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             NOTED.clear();
-            dueRemorse(e.getServer().overworld().getGameTime());
+            dueRemorse(e.getServer(), e.getServer().overworld().getGameTime());
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
-            BITES.remove(e.getEntity().getUUID());
+            UUID id = e.getEntity().getUUID();
+            BITES.keySet().removeIf(k -> k.biter().equals(id));
             if (e.getEntity() instanceof ServerPlayer p) {
-                remorseNow(p);
+                remorseNow(p.server, id, p); // leaving does not buy the Remorse off
+            }
+        });
+        // a death ends a Remorse still waiting: the respawned player is not punished for the dead one's feed
+        NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) {
+                REMORSE_AT.remove(p.getUUID());
             }
         });
     }
@@ -104,94 +124,109 @@ public final class RipperFeed {
     }
 
     /**
-     * One bite on {@code victim}: updates the gene's state and, for a Ripper feed, drains the victim, gives Strength and Remorse and tells the biter.
+     * One bite on {@code victim}: updates the gene's state and, for a Ripper feed, drains the victim, gives Strength, queues the Remorse and tells the biter.
      * Returns the blood the biter gets: more than {@code amount} for a full feed, 0 for a player at the PvP-off floor, else {@code amount}. If the victim
      * cannot be hurt (a claim, invulnerability) nothing at all changes.
      */
-    public static int bite(ServerPlayer biter, LivingEntity victim, int amount) {
-        if (!SpeciesConfig.ripperEnabled()) {
-            return amount;
-        }
-        RipperState before = BloodlineAccess.get(biter).ripper();
+    private static int bite(ServerPlayer biter, LivingEntity victim, int amount) {
         long now = pinnedNow != null ? pinnedNow : biter.level().getGameTime();
-        Bite held = heldBite(biter, victim, now);
+        Pair pair = new Pair(biter.getUUID(), victim.getUUID());
+        Bite held = heldBite(pair, now);
         if (held != null) {
             // a later sip of the bite already decided (panel round 1, #1); a player brought down to the PvP-off floor by a Ripper bite gives nothing more
-            boolean floorReached = held.ripper() && victim instanceof Player && !biter.server.isPvpAllowed()
-                    && RipperRules.floorDamage(victim.getHealth(), victim.getMaxHealth(), SpeciesConfig.forceFeedHealthLimit()) <= 0;
-            return floorReached ? 0 : amount;
+            return held.ripper() && atFloor(biter, victim) ? 0 : amount;
         }
+        RipperState before = BloodlineAccess.get(biter).ripper();
         RipperRules.FeedKind kind = RipperRules.classify(TurningHandler.isHumanLikeBlood(victim), victim instanceof Player,
                 VampirismAPI.factionRegistry().getFaction(victim) == VReference.VAMPIRE_FACTION);
         RipperRules.FeedResult result = RipperRules.onFeed(before, kind, now);
         if (!result.ripperFeed()) {
             store(biter, result.state());
             if (kind != RipperRules.FeedKind.NEITHER) {
-                BITES.put(biter.getUUID(), new Bite(victim.getUUID(), now, false));
+                BITES.put(pair, new Bite(now, false));
             }
             return amount;
         }
-        boolean isPlayer = victim instanceof Player;
-        boolean pvp = biter.server.isPvpAllowed();
-        boolean floored = isPlayer && !pvp;
+        boolean floored = atPvpOffFloor(biter, victim);
+        if (floored && atFloor(biter, victim)) {
+            return 0; // a player already at the floor gives nothing, and a bite that gives nothing is no feed
+        }
         float damage = floored
                 ? RipperRules.floorDamage(victim.getHealth(), victim.getMaxHealth(), SpeciesConfig.forceFeedHealthLimit())
                 : RipperRules.LETHAL;
-        if (floored && damage <= 0) {
-            return 0; // a player already at the floor gives nothing, and a bite that gives nothing is no feed
-        }
         // claim and duel mods answer to the attack event; the blow is the biter's own unless a player is only brought down to the floor
         if (!CommonHooks.onPlayerAttackTarget(biter, victim)
                 || !victim.hurt(floored ? victim.damageSources().magic() : biter.damageSources().playerAttack(biter), damage)) {
             return amount;
         }
         store(biter, result.state());
-        BITES.put(biter.getUUID(), new Bite(victim.getUUID(), now, true));
-        // no particles (a bystander must not read the gene off them), but the icon stays for the Ripper (D1)
+        BITES.put(pair, new Bite(now, true));
+        // no particles, but the icon stays for the Ripper (D1). Slowness later still shows in the trackers' movement speed, so this hides the gene from a
+        // glance, not from a modified client that reads attributes; the sense warning (D2) is the only thing the hunters are meant to cause.
         biter.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, RipperRules.STRENGTH_TICKS, 0, false, false, true));
         // Remorse starts when the feed ends (owner decision #21): Weakness I would cancel the Strength if they began together
-        REMORSE_AT.put(biter, biter.level().getGameTime() + RipperRules.STRENGTH_TICKS);
+        REMORSE_AT.put(biter.getUUID(), new Pending(biter.level().getGameTime() + RipperRules.STRENGTH_TICKS, biter));
         if (result.woke()) {
             biter.sendSystemMessage(Component.translatable(AWAKE));
         }
-        biter.displayClientMessage(Component.translatable(REMORSE), true);
-        biter.sendSystemMessage(Component.translatable(REMORSE)); // chat too: the action bar line is gone in two seconds (panel round 1, #8)
         return Math.max(amount, RipperRules.FULL_FEED);
     }
 
-    /** True (and the bite is kept alive) when this is a later sip, or a later HUD press, of the bite this biter already has on this victim. */
+    /** A player victim while PvP is off: a Ripper bite only brings them down to the floor, never kills. */
+    private static boolean atPvpOffFloor(ServerPlayer biter, LivingEntity victim) {
+        return victim instanceof Player && !biter.server.isPvpAllowed();
+    }
+
+    /** The one PvP-off floor check: a player victim, PvP off, and no health left above {@code force_feed_health_limit}. */
+    private static boolean atFloor(ServerPlayer biter, LivingEntity victim) {
+        return atPvpOffFloor(biter, victim)
+                && RipperRules.floorDamage(victim.getHealth(), victim.getMaxHealth(), SpeciesConfig.forceFeedHealthLimit()) <= 0;
+    }
+
+    /** The bite this biter already has on this victim, renewed, or null when this sip starts a new bite (the window is inclusive: exactly {@link #BITE_GAP_TICKS} is the same bite). */
     @Nullable
-    private static Bite heldBite(ServerPlayer biter, LivingEntity victim, long now) {
-        Bite b = BITES.get(biter.getUUID());
-        if (b != null && b.victim().equals(victim.getUUID()) && now >= b.last() && now - b.last() <= BITE_GAP_TICKS) {
-            BITES.put(biter.getUUID(), new Bite(b.victim(), now, b.ripper()));
+    private static Bite heldBite(Pair pair, long now) {
+        BITES.values().removeIf(b -> now > b.last() + BITE_GAP_TICKS);
+        Bite b = BITES.get(pair);
+        if (b != null && now >= b.last()) {
+            BITES.put(pair, new Bite(now, b.ripper()));
             return b;
         }
         return null;
     }
 
-    /** Remorse: Weakness I and Slowness I for 60 s. Also what a logout does with a Remorse still waiting, so leaving does not buy it off. */
-    public static void remorseNow(ServerPlayer p) {
-        if (REMORSE_AT.remove(p) != null) {
-            p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, RipperRules.REMORSE_TICKS, 0, false, false, true));
-            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, RipperRules.REMORSE_TICKS, 0, false, false, true));
+    /** Remorse now: Weakness I and Slowness I for 60 s, and the line that says so (it comes with the Remorse, not with the feed). */
+    private static void remorseNow(MinecraftServer server, UUID id, ServerPlayer fallback) {
+        Pending pending = REMORSE_AT.remove(id);
+        if (pending == null) {
+            return;
         }
+        ServerPlayer p = fallback;
+        for (ServerLevel level : server.getAllLevels()) {
+            if (level.getPlayerByUUID(id) instanceof ServerPlayer found) {
+                p = found;
+                break;
+            }
+        }
+        if (p == null || p.isRemoved() && p == pending.last()) {
+            return;
+        }
+        p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, RipperRules.REMORSE_TICKS, 0, false, false, true));
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, RipperRules.REMORSE_TICKS, 0, false, false, true));
+        p.displayClientMessage(Component.translatable(REMORSE), true);
+        p.sendSystemMessage(Component.translatable(REMORSE)); // chat too: the action bar line is gone in two seconds
     }
 
-    private static void dueRemorse(long gameTime) {
+    private static void dueRemorse(MinecraftServer server, long gameTime) {
         if (REMORSE_AT.isEmpty()) {
             return;
         }
-        for (Map.Entry<ServerPlayer, Long> e : new java.util.ArrayList<>(REMORSE_AT.entrySet())) {
-            ServerPlayer p = e.getKey();
-            if (p.isRemoved() || !p.isAlive()) {
-                REMORSE_AT.remove(p); // a death ends it
-            } else if (gameTime >= e.getValue()) {
-                remorseNow(p);
+        for (Map.Entry<UUID, Pending> e : new java.util.ArrayList<>(REMORSE_AT.entrySet())) {
+            if (gameTime >= e.getValue().at()) {
+                remorseNow(server, e.getKey(), e.getValue().last());
             }
         }
     }
-
     private static void store(ServerPlayer p, RipperState next) {
         if (!next.equals(BloodlineAccess.get(p).ripper())) {
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ripper(next).build());
