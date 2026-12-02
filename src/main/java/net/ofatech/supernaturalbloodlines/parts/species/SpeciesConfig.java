@@ -60,6 +60,11 @@ public final class SpeciesConfig {
     private static final ModConfigSpec.IntValue IMPRISONMENT_SECONDS;
     public static final double DEFAULT_LATENT_GENE_CHANCE = 0.15;
     private static final ModConfigSpec.DoubleValue LATENT_GENE_CHANCE;
+    public static final double DEFAULT_RIPPER_BASE_CHANCE = 0.05;
+    public static final double DEFAULT_RIPPER_SIRE_CHANCE = 0.50;
+    private static final ModConfigSpec.BooleanValue RIPPER_ENABLED;
+    private static final ModConfigSpec.DoubleValue RIPPER_BASE_CHANCE;
+    private static final ModConfigSpec.DoubleValue RIPPER_SIRE_CHANCE;
     public static final double DEFAULT_ALPHA_BITE_DEATH_CHANCE = 0.10;
     private static final ModConfigSpec.DoubleValue ALPHA_BITE_DEATH_CHANCE;
     public static final double DEFAULT_LUNAR_ECLIPSE_CHANCE = 0.03;
@@ -380,6 +385,12 @@ public final class SpeciesConfig {
                 .defineInRange("imprisonment_rite_seconds", DEFAULT_IMPRISONMENT_SECONDS, 5, 300);
         LATENT_GENE_CHANCE = b.comment("Chance that a player carries the hidden werewolf gene, rolled once at first login.")
                 .defineInRange("latent_gene_chance", DEFAULT_LATENT_GENE_CHANCE, 0.0, 1.0);
+        RIPPER_ENABLED = b.comment("The hidden Ripper gene (R390-R396): a vampire-like who carries it cannot stop feeding on a human once it wakes. Off: nobody is rolled, woken or affected; what players already carry stays saved.")
+                .define("ripper_enabled", true);
+        RIPPER_BASE_CHANCE = b.comment("Chance that someone who turns into a vampire-like (never an Original) carries the Ripper gene, rolled once. Changing it does not re-roll anyone already rolled.")
+                .defineInRange("ripper_base_chance", DEFAULT_RIPPER_BASE_CHANCE, 0.0, 1.0);
+        RIPPER_SIRE_CHANCE = b.comment("The same chance when the sire carries the Ripper gene.")
+                .defineInRange("ripper_sire_chance", DEFAULT_RIPPER_SIRE_CHANCE, 0.0, 1.0);
         ALPHA_BITE_DEATH_CHANCE = b.comment("Chance that an Alpha's bite kills the human instead of turning them.")
                 .defineInRange("alpha_bite_death_chance", DEFAULT_ALPHA_BITE_DEATH_CHANCE, 0.0, 1.0);
         LUNAR_ECLIPSE_CHANCE = b.comment("Chance that a full-moon night is a lunar eclipse: werewolves lose their form actions, rank perks and pack bonus until dawn.")
@@ -647,6 +658,43 @@ public final class SpeciesConfig {
             return pinned;
         }
         return ConfigAccess.get(LATENT_GENE_CHANCE);
+    }
+
+    private static volatile Boolean ripperEnabledOverride;
+    private static volatile Double ripperBaseChanceOverride;
+    private static volatile Double ripperSireChanceOverride;
+
+    /** For tests: pins {@link #ripperEnabled()}; null clears it. */
+    @VisibleForTesting
+    public static void overrideRipperEnabled(Boolean value) {
+        ripperEnabledOverride = value;
+    }
+
+    /** For tests: pins {@link #ripperBaseChance()}; null clears it. */
+    @VisibleForTesting
+    public static void overrideRipperBaseChance(Double value) {
+        ripperBaseChanceOverride = value;
+    }
+
+    /** For tests: pins {@link #ripperSireChance()}; null clears it. */
+    @VisibleForTesting
+    public static void overrideRipperSireChance(Double value) {
+        ripperSireChanceOverride = value;
+    }
+
+    public static boolean ripperEnabled() {
+        Boolean pinned = ripperEnabledOverride;
+        return pinned != null ? pinned : ConfigAccess.get(RIPPER_ENABLED);
+    }
+
+    public static double ripperBaseChance() {
+        Double pinned = ripperBaseChanceOverride;
+        return pinned != null ? pinned : ConfigAccess.get(RIPPER_BASE_CHANCE);
+    }
+
+    public static double ripperSireChance() {
+        Double pinned = ripperSireChanceOverride;
+        return pinned != null ? pinned : ConfigAccess.get(RIPPER_SIRE_CHANCE);
     }
 
     private static volatile Double doppelgangerGeneChanceOverride;
