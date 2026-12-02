@@ -4,8 +4,11 @@ import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismAPI;
 import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -15,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.RipperRules;
@@ -33,10 +37,17 @@ import org.jetbrains.annotations.VisibleForTesting;
 public final class RipperFeed {
     public static final String AWAKE = "supernaturalbloodlines.ripper.awake";
     public static final String REMORSE = "supernaturalbloodlines.ripper.remorse";
+    /** Sips (or HUD presses) on one victim this close together are one bite: Vampirism sips every few ticks while the key is held. */
+    public static final int BITE_GAP_TICKS = 100;
     /** A lethal blow that armor cannot soften to nothing. */
     private static final float LETHAL = 1.0e6f;
 
     private static final Set<BloodDrinkEvent.PlayerDrinkBloodEvent> NOTED = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** The bite each biter has on a victim now: who, the last game time a sip or press touched it, and whether it was a Ripper feed. Server thread only; one entry per biter. */
+    private record Bite(UUID victim, long last, boolean ripper) {
+    }
+
+    private static final Map<UUID, Bite> BITES = new HashMap<>();
     private static volatile Long pinnedNow;
 
     private RipperFeed() {
@@ -47,6 +58,7 @@ public final class RipperFeed {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, RipperFeed::act);
         // an entry is made and used within one bite; a bite cancelled in between must not leave one behind
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> NOTED.clear());
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> BITES.remove(e.getEntity().getUUID()));
     }
 
     /** For tests: pins the game time the diet is measured in; null clears it. */
@@ -83,11 +95,21 @@ public final class RipperFeed {
         }
         RipperState before = BloodlineAccess.get(biter).ripper();
         long now = pinnedNow != null ? pinnedNow : biter.level().getGameTime();
+        Bite held = heldBite(biter, victim, now);
+        if (held != null) {
+            // a later sip of the bite already decided (panel round 1, #1); a player brought down to the PvP-off floor by a Ripper bite gives nothing more
+            boolean floorReached = held.ripper() && victim instanceof Player && !biter.server.isPvpAllowed()
+                    && RipperRules.drainDamage(true, false, victim.getHealth(), victim.getMaxHealth(), SpeciesConfig.forceFeedHealthLimit()) <= 0;
+            return floorReached ? 0 : amount;
+        }
         RipperRules.FeedKind kind = RipperRules.classify(TurningHandler.isHumanLikeBlood(victim), victim instanceof Player,
                 VampirismAPI.factionRegistry().getFaction(victim) == VReference.VAMPIRE_FACTION);
         RipperRules.FeedResult result = RipperRules.onFeed(before, kind, now);
         if (!result.ripperFeed()) {
             store(biter, result.state());
+            if (kind != RipperRules.FeedKind.NEITHER) {
+                BITES.put(biter.getUUID(), new Bite(victim.getUUID(), now, false));
+            }
             return amount;
         }
         boolean isPlayer = victim instanceof Player;
@@ -105,6 +127,7 @@ public final class RipperFeed {
             return amount;
         }
         store(biter, result.state());
+        BITES.put(biter.getUUID(), new Bite(victim.getUUID(), now, true));
         biter.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, RipperRules.STRENGTH_TICKS, 0, false, true, true));
         biter.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, RipperRules.REMORSE_TICKS, 0, false, true, true));
         biter.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, RipperRules.REMORSE_TICKS, 0, false, true, true));
@@ -112,7 +135,19 @@ public final class RipperFeed {
             biter.sendSystemMessage(Component.translatable(AWAKE));
         }
         biter.displayClientMessage(Component.translatable(REMORSE), true);
+        biter.sendSystemMessage(Component.translatable(REMORSE)); // chat too: the action bar line is gone in two seconds (panel round 1, #8)
         return Math.max(amount, RipperRules.FULL_FEED);
+    }
+
+    /** True (and the bite is kept alive) when this is a later sip, or a later HUD press, of the bite this biter already has on this victim. */
+    @Nullable
+    private static Bite heldBite(ServerPlayer biter, LivingEntity victim, long now) {
+        Bite b = BITES.get(biter.getUUID());
+        if (b != null && b.victim().equals(victim.getUUID()) && now >= b.last() && now - b.last() <= BITE_GAP_TICKS) {
+            BITES.put(biter.getUUID(), new Bite(b.victim(), now, b.ripper()));
+            return b;
+        }
+        return null;
     }
 
     private static void store(ServerPlayer p, RipperState next) {

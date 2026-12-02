@@ -163,6 +163,78 @@ public final class RipperFeedGameTests {
         helper.succeed();
     }
 
+    /**
+     * Vampirism fires the drink event once per sip while a bite is held: a held bite on one victim is ONE feed for the Ripper (panel round 1, #1).
+     * Before the fix the suppressed Ripper's first sip reset the clock and the second sip killed the victim.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aHeldBiteIsOneFeedWhateverTheNumberOfSips(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE.withAnimalSince(100_000));
+        Villager v = villager(helper);
+        RipperFeed.pinNow(100_000 + RipperRules.DIET_TICKS);
+        try {
+            var first = feed(biter, v, 2);
+            var second = feed(biter, v, 2);
+            var third = feed(biter, v, 2);
+            helper.assertTrue(v.isAlive() && first.getAmount() == 2 && second.getAmount() == 2 && third.getAmount() == 2,
+                    "a later sip of a suppressed bite was a Ripper feed: alive " + v.isAlive() + ", amounts " + first.getAmount() + "/" + second.getAmount() + "/" + third.getAmount());
+            helper.assertTrue(!biter.hasEffect(MobEffects.DAMAGE_BOOST) && biter.countInChat(REMORSE_LINE) == 0, "a suppressed bite gave Strength or Remorse");
+            helper.assertTrue(ripper(biter).animalSince() == 0, "the bite did not reset the clock: " + ripper(biter));
+            // a bite that begins after the gap is a new one: the clock is 0 now, so it is a Ripper feed
+            RipperFeed.pinNow(100_000 + RipperRules.DIET_TICKS + RipperFeed.BITE_GAP_TICKS + 1);
+            feed(biter, v, 2);
+            helper.assertTrue(v.isDeadOrDying(), "a later, separate bite was not a Ripper feed");
+        } finally {
+            RipperFeed.pinNow(null);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aRipperBiteDrainsOnceAndItsLaterSipsAreOrdinary(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, ASLEEP);
+        Villager v = villager(helper);
+        var first = feed(biter, v, 2);
+        var second = feed(biter, v, 2);
+        helper.assertTrue(first.getAmount() >= RipperRules.FULL_FEED && second.getAmount() == 2, "the second sip was a second full feed: " + second.getAmount());
+        helper.assertTrue(biter.count(AWAKE_LINE) == 1 && biter.countInChat(REMORSE_LINE) == 1 && biter.countOnActionBar(REMORSE_LINE) == 1,
+                "the biter was told twice: " + biter.heard());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aBiteOnAnotherVictimIsANewBite(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE.withAnimalSince(100_000));
+        Villager a = villager(helper);
+        Villager b = villager(helper);
+        RipperFeed.pinNow(100_000 + RipperRules.DIET_TICKS);
+        try {
+            feed(biter, a, 2);
+            helper.assertTrue(a.isAlive(), "the suppressed bite killed");
+            feed(biter, b, 2);
+            helper.assertTrue(b.isDeadOrDying(), "a bite on another victim, with the clock reset, was not a Ripper feed");
+        } finally {
+            RipperFeed.pinNow(null);
+        }
+        helper.succeed();
+    }
+
+    /** The HUD's hybrid bite has no sips but a press every 20 ticks: a press on the same victim within the gap is the same bite. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void twoHudPressesOnOneVictimAreOneFeed(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE.withAnimalSince(100_000));
+        Villager v = villager(helper);
+        RipperFeed.pinNow(100_000 + RipperRules.DIET_TICKS);
+        try {
+            net.ofatech.supernaturalbloodlines.shared.supernatural.RipperFeedHook.bite(biter, v);
+            net.ofatech.supernaturalbloodlines.shared.supernatural.RipperFeedHook.bite(biter, v);
+            helper.assertTrue(v.isAlive() && !biter.hasEffect(MobEffects.WEAKNESS), "the second press of a suppressed bite was a Ripper feed");
+        } finally {
+            RipperFeed.pinNow(null);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theClockSurvivesASaveAndReload(GameTestHelper helper) {
         ServerPlayer saved = TestPlayers.create(helper);
