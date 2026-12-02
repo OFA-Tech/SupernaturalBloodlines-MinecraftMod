@@ -21,19 +21,30 @@ public final class BloodlineSyncGameTests {
     private BloodlineSyncGameTests() {
     }
 
-    private static int sends(ServerPlayer p, BloodlineState next) {
-        int[] n = new int[1];
+    /** How many syncs {@code set} sends: the subject's own, and the one the trackers would get (no fake player tracks, so the spy sees the decision). */
+    private static int[] sends(ServerPlayer p, BloodlineState next) {
+        int[] n = new int[2];
         BloodlineAccess.overrideSendSpy((to, payload) -> {
             if (to == p) {
                 n[0]++;
+            }
+        });
+        BloodlineAccess.overrideOthersSpy((subject, payload) -> {
+            if (subject == p) {
+                n[1]++;
             }
         });
         try {
             BloodlineAccess.set(p, next);
         } finally {
             BloodlineAccess.overrideSendSpy(null);
+            BloodlineAccess.overrideOthersSpy(null);
         }
-        return n[0];
+        return n;
+    }
+
+    private static boolean none(int[] n) {
+        return n[0] == 0 && n[1] == 0;
     }
 
     @GameTest(template = "empty")
@@ -41,9 +52,9 @@ public final class BloodlineSyncGameTests {
         ServerPlayer p = TestPlayers.create(helper);
         BloodlineState base = BloodlineState.NONE.toBuilder().ripper(new RipperState(true, true, true, false, 0)).build();
         BloodlineAccess.set(p, base);
-        helper.assertTrue(sends(p, base.toBuilder().ripper(base.ripper().withKnown(true)).build()) == 0, "the hunter-sense mark (known) was sent");
-        helper.assertTrue(sends(p, BloodlineAccess.get(p).toBuilder().ripper(BloodlineAccess.get(p).ripper().withAnimalSince(500)).build()) == 0, "the animal clock was sent");
-        helper.assertTrue(sends(p, BloodlineAccess.get(p).toBuilder().ripper(BloodlineAccess.get(p).ripper().withAwake(false)).build()) == 0, "going to sleep was sent");
+        helper.assertTrue(none(sends(p, base.toBuilder().ripper(base.ripper().withKnown(true)).build())), "the hunter-sense mark (known) was sent to the player or to trackers");
+        helper.assertTrue(none(sends(p, BloodlineAccess.get(p).toBuilder().ripper(BloodlineAccess.get(p).ripper().withAnimalSince(500)).build())), "the animal clock was sent");
+        helper.assertTrue(none(sends(p, BloodlineAccess.get(p).toBuilder().ripper(BloodlineAccess.get(p).ripper().withAwake(false)).build())), "going to sleep was sent");
         helper.assertTrue(BloodlineAccess.get(p).ripper().known() && BloodlineAccess.get(p).ripper().animalSince() == 500, "the state itself was not stored");
         BloodlineAccess.set(p, BloodlineState.NONE);
         helper.succeed();
@@ -53,10 +64,12 @@ public final class BloodlineSyncGameTests {
     public static void aVisibleChangeStillSendsOnceAndAStateSetAgainStillSends(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);
         BloodlineState witch = BloodlineState.NONE.toBuilder().species(Species.WITCH).build();
-        helper.assertTrue(sends(p, witch) == 1, "a visible change was not sent once");
-        helper.assertTrue(sends(p, witch) == 1, "a state set again unchanged no longer sends (a caller may rely on the resend)");
-        helper.assertTrue(sends(p, witch.toBuilder().ripper(new RipperState(true, true, false, false, 0)).species(Species.NONE).build()) == 1,
-                "a visible change together with a hidden one was not sent");
+        int[] visible = sends(p, witch);
+        helper.assertTrue(visible[0] == 1 && visible[1] == 1, "a visible change was not sent once to the player and to the trackers: " + visible[0] + "/" + visible[1]);
+        int[] again = sends(p, witch);
+        helper.assertTrue(again[0] == 1 && again[1] == 1, "a state set again unchanged no longer sends (a caller may rely on the resend)");
+        int[] both = sends(p, witch.toBuilder().ripper(new RipperState(true, true, false, false, 0)).species(Species.NONE).build());
+        helper.assertTrue(both[0] == 1 && both[1] == 1, "a visible change together with a hidden one was not sent");
         BloodlineAccess.set(p, BloodlineState.NONE);
         helper.succeed();
     }

@@ -41,8 +41,15 @@ public final class BloodlineAccess {
     private static final ThreadLocal<Map<UUID, Deque<BloodlineChange>>> PENDING = ThreadLocal.withInitial(HashMap::new);
 
     private static volatile BiConsumer<ServerPlayer, BloodlineSyncPayload> sendSpy;
+    private static volatile BiConsumer<ServerPlayer, BloodlineSyncPayload> othersSpy;
 
     private BloodlineAccess() {
+    }
+
+    /** For tests: sees the sync {@link #set} decides to send to the subject's trackers (with the subject), whether or not anyone tracks them; null clears it. */
+    @org.jetbrains.annotations.VisibleForTesting
+    public static void overrideOthersSpy(BiConsumer<ServerPlayer, BloodlineSyncPayload> value) {
+        othersSpy = value;
     }
 
     /** For tests: sees every sync {@link #set} sends to the subject, whether or not they can receive it (a fake player cannot); null clears it. */
@@ -64,7 +71,9 @@ public final class BloodlineAccess {
         p.setData(ModAttachments.BLOODLINE, s);
         bumpVersion();
         BloodlineState ownAfter = ownView(p, s);
-        if (same || !ownAfter.equals(ownBefore)) {
+        // the spark count is read live, outside the state: when it moved since this player was last told, this send carries it, hidden change or not
+        if (same || !ownAfter.equals(ownBefore) || !Integer.valueOf(liveSparks(p)).equals(sentSparks.get(p.getUUID()))) {
+            sentSparks.put(p.getUUID(), liveSparks(p));
             BloodlineSyncPayload own = new BloodlineSyncPayload(p.getId(), ownAfter);
             BiConsumer<ServerPlayer, BloodlineSyncPayload> spy = sendSpy;
             if (spy != null) {
@@ -79,6 +88,10 @@ public final class BloodlineAccess {
         if (same || !othersAfter.equals(clientView(before, false))) {
             // one send per tracker, so a fake tracker cannot stop the real ones
             BloodlineSyncPayload others = new BloodlineSyncPayload(p.getId(), othersAfter);
+            BiConsumer<ServerPlayer, BloodlineSyncPayload> othersSeen = othersSpy;
+            if (othersSeen != null) {
+                othersSeen.accept(p, others);
+            }
             for (ServerPlayer tracker : ((ServerLevel) p.level()).getChunkSource().chunkMap.getPlayersWatching(p)) {
                 if (tracker != p && canReceive(tracker)) {
                     PacketDistributor.sendToPlayer(tracker, others);
@@ -211,12 +224,28 @@ public final class BloodlineAccess {
         DISCOVERY_LISTENERS.add(l);
     }
 
+    /** The spark count each player's client was last told (a live number outside the state), so a change that carries nothing else still carries a count that moved. */
+    private static final java.util.Map<UUID, Integer> sentSparks = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static int liveSparks(ServerPlayer p) {
+        java.util.function.ToIntFunction<ServerPlayer> count = ownSparks;
+        return count == null ? -1 : Math.max(1, count.applyAsInt(p));
+    }
+
+    /** The player left: forget what they were told. */
+    public static void forgetSent(UUID id) {
+        sentSparks.remove(id);
+    }
+
     public static void syncToSelf(ServerPlayer p) {
         sendTo(p, p);
     }
 
     /** Sends {@code subject}'s state to {@code to}. */
     public static void sendTo(ServerPlayer to, Player subject) {
+        if (to == subject) {
+            sentSparks.put(to.getUUID(), liveSparks(to));
+        }
         if (canReceive(to)) {
             PacketDistributor.sendToPlayer(to, new BloodlineSyncPayload(subject.getId(), to == subject ? ownView(to, get(subject)) : clientView(get(subject), false)));
         }

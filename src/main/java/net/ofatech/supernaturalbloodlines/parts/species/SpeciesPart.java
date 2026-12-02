@@ -345,6 +345,7 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RipperGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RipperFeedGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RipperRevealGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.SparkSyncGameTests.class);
             e.register(DoppelgangerVillagerGameTests.class);
             e.register(RevelationGameTests.class);
             if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("supernatural")) {
