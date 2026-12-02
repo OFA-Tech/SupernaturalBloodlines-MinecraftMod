@@ -1,0 +1,296 @@
+package net.ofatech.supernaturalbloodlines.parts.species.gametest;
+
+import de.teamlapen.vampirism.api.VReference;
+import de.teamlapen.vampirism.api.VampirismAPI;
+import de.teamlapen.vampirism.api.entity.player.vampire.IDrinkBloodContext;
+import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
+import net.ofatech.supernaturalbloodlines.core.bloodline.RipperRules;
+import net.ofatech.supernaturalbloodlines.core.bloodline.RipperState;
+import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
+import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
+import net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperFeed;
+import net.ofatech.supernaturalbloodlines.shared.supernatural.SharedFeed;
+
+/** The Ripper feed (R391-R393): waking, the full drain, Strength and Remorse, the animal diet. */
+@PrefixGameTestTemplate(false)
+public final class RipperFeedGameTests {
+    private static final String NS = SupernaturalBloodlines.MODID;
+    private static final String AWAKE_LINE = "supernaturalbloodlines.ripper.awake";
+    private static final String REMORSE_LINE = "supernaturalbloodlines.ripper.remorse";
+    private static final RipperState ASLEEP = new RipperState(true, true, false, false, 0);
+    private static final RipperState AWAKE = new RipperState(true, true, true, true, 0);
+
+    private RipperFeedGameTests() {
+    }
+
+    private static RecordingPlayer carrier(GameTestHelper helper, RipperState state) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+        BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().ripper(state).build());
+        return p;
+    }
+
+    private static Villager villager(GameTestHelper helper) {
+        return helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(2, 1, 2));
+    }
+
+    private static IDrinkBloodContext from(LivingEntity source) {
+        return new IDrinkBloodContext() {
+            @Override
+            public Optional<LivingEntity> getEntity() {
+                return Optional.ofNullable(source);
+            }
+
+            @Override
+            public Optional<ItemStack> getStack() {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<BlockState> getBlockState() {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<BlockPos> getBlockPos() {
+                return Optional.empty();
+            }
+        };
+    }
+
+    /** What Vampirism posts when {@code biter} feeds; returns the event, so the amount the biter ends up with can be read. */
+    private static BloodDrinkEvent.PlayerDrinkBloodEvent feed(ServerPlayer biter, LivingEntity victim, int amount) {
+        var event = new BloodDrinkEvent.PlayerDrinkBloodEvent(VampirismAPI.vampirePlayer(biter), amount, 0.5f, false, from(victim));
+        NeoForge.EVENT_BUS.post(event);
+        return event;
+    }
+
+    private static RipperState ripper(ServerPlayer p) {
+        return BloodlineAccess.get(p).ripper();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theFirstHumanFeedWakesAndDrainsTheVictimWhole(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, ASLEEP);
+        Villager v = villager(helper);
+        var e = feed(biter, v, 2);
+        helper.assertTrue(ripper(biter).awake() && ripper(biter).known(), "the first human feed did not wake it: " + ripper(biter));
+        helper.assertTrue(v.isDeadOrDying(), "the villager was not drained whole");
+        helper.assertTrue(e.getAmount() >= RipperRules.FULL_FEED, "the feed gave " + e.getAmount());
+        MobEffectInstance strength = biter.getEffect(MobEffects.DAMAGE_BOOST);
+        helper.assertTrue(strength != null && strength.getAmplifier() == 0 && strength.getDuration() <= RipperRules.STRENGTH_TICKS, "no Strength I for 10 s: " + strength);
+        MobEffectInstance weak = biter.getEffect(MobEffects.WEAKNESS);
+        MobEffectInstance slow = biter.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        helper.assertTrue(weak != null && weak.getAmplifier() == 0 && weak.getDuration() > RipperRules.STRENGTH_TICKS && weak.getDuration() <= RipperRules.REMORSE_TICKS, "no Weakness I for 60 s: " + weak);
+        helper.assertTrue(slow != null && slow.getAmplifier() == 0 && slow.getDuration() > RipperRules.STRENGTH_TICKS && slow.getDuration() <= RipperRules.REMORSE_TICKS, "no Slowness I for 60 s: " + slow);
+        helper.assertTrue(biter.received(AWAKE_LINE) && biter.receivedOnActionBar(REMORSE_LINE), "the biter was not told: " + biter.heard());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aSecondHumanFeedIsAlsoARipperFeedAndWakesNothingAgain(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE);
+        Villager v = villager(helper);
+        var e = feed(biter, v, 2);
+        helper.assertTrue(v.isDeadOrDying() && e.getAmount() >= RipperRules.FULL_FEED, "an awake Ripper's human feed was not a full drain");
+        helper.assertTrue(!biter.received(AWAKE_LINE), "the waking line came again");
+        helper.assertTrue(ripper(biter).equals(AWAKE), "the state changed: " + ripper(biter));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void animalFeedsNeverWakeAndStartTheClockOnlyWhenAwake(GameTestHelper helper) {
+        RecordingPlayer asleep = carrier(helper, ASLEEP);
+        RecordingPlayer awake = carrier(helper, AWAKE);
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(2, 1, 2));
+        var e1 = feed(asleep, cow, 2);
+        helper.assertTrue(ripper(asleep).equals(ASLEEP) && cow.isAlive() && e1.getAmount() == 2, "an animal feed changed something while asleep");
+        var e2 = feed(awake, cow, 2);
+        helper.assertTrue(ripper(awake).animalSince() > 0 && cow.isAlive() && e2.getAmount() == 2, "an animal feed did not start the clock only: " + ripper(awake));
+        long started = ripper(awake).animalSince();
+        RipperFeed.pinNow(started + 500);
+        try {
+            feed(awake, cow, 2);
+        } finally {
+            RipperFeed.pinNow(null);
+        }
+        helper.assertTrue(ripper(awake).animalSince() == started, "a second animal feed moved the clock");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void threeAnimalDaysSuppressAndAHumanFeedResets(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE.withAnimalSince(100_000));
+        Villager first = villager(helper);
+        RipperFeed.pinNow(100_000 + RipperRules.DIET_TICKS);
+        try {
+            var e = feed(biter, first, 2);
+            helper.assertTrue(first.isAlive() && e.getAmount() == 2 && biter.getEffect(MobEffects.WEAKNESS) == null, "a suppressed feed was still a Ripper feed");
+            helper.assertTrue(ripper(biter).animalSince() == 0, "the human feed did not reset the clock: " + ripper(biter));
+            Villager second = villager(helper);
+            feed(biter, second, 2);
+            helper.assertTrue(second.isDeadOrDying(), "the feed after the reset was not a Ripper feed");
+        } finally {
+            RipperFeed.pinNow(null);
+        }
+        RecordingPlayer early = carrier(helper, AWAKE.withAnimalSince(100_000));
+        Villager v = villager(helper);
+        RipperFeed.pinNow(100_000 + RipperRules.DIET_TICKS - 1);
+        try {
+            feed(early, v, 2);
+            helper.assertTrue(v.isDeadOrDying(), "one tick before the three days it was already suppressed");
+        } finally {
+            RipperFeed.pinNow(null);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theClockSurvivesASaveAndReload(GameTestHelper helper) {
+        ServerPlayer saved = TestPlayers.create(helper);
+        RipperState held = new RipperState(true, true, true, true, 4242);
+        BloodlineAccess.set(saved, BloodlineState.NONE.toBuilder().ripper(held).build());
+        net.minecraft.nbt.CompoundTag nbt = new net.minecraft.nbt.CompoundTag();
+        saved.saveWithoutId(nbt);
+        ServerPlayer loaded = TestPlayers.create(helper);
+        loaded.load(nbt);
+        helper.assertTrue(ripper(loaded).equals(held), "the Ripper state was not saved: " + ripper(loaded));
+        helper.assertTrue(RipperRules.suppressed(ripper(loaded), 4242 + RipperRules.DIET_TICKS), "the reloaded clock does not suppress");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void withPvpOffAPlayerIsLeftAtTheFloorAndNeverKilled(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, ASLEEP);
+        ServerPlayer victim = TestPlayers.createPvpAware(helper);
+        TestPlayers.withPvp(helper.getLevel(), false, () -> {
+            float floor = (float) (net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig.forceFeedHealthLimit() * victim.getMaxHealth());
+            var e = feed(biter, victim, 2);
+            helper.assertTrue(victim.isAlive() && Math.abs(victim.getHealth() - floor) < 0.01f, "the victim was not left at the floor: " + victim.getHealth() + " of " + floor);
+            helper.assertTrue(e.getAmount() >= RipperRules.FULL_FEED && ripper(biter).awake(), "the feed on a player did not wake it: " + ripper(biter));
+            RipperState before = ripper(biter);
+            var again = feed(biter, victim, 2);
+            helper.assertTrue(again.getAmount() == 0 && ripper(biter).equals(before) && victim.getHealth() >= floor - 0.01f, "a player at the floor still gave blood");
+        });
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aPlayerAtTheFloorDoesNotWakeANewRipperWithPvpOff(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, ASLEEP);
+        ServerPlayer victim = TestPlayers.createPvpAware(helper);
+        victim.setHealth(2f);
+        TestPlayers.withPvp(helper.getLevel(), false, () -> {
+            var e = feed(biter, victim, 2);
+            helper.assertTrue(e.getAmount() == 0 && ripper(biter).equals(ASLEEP) && victim.getHealth() == 2f, "a bite that gave nothing woke the gene or hurt: " + ripper(biter));
+        });
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void withPvpOnAPlayerIsDrainedWhole(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE);
+        ServerPlayer victim = TestPlayers.createPvpAware(helper);
+        TestPlayers.withPvp(helper.getLevel(), true, () -> {
+            feed(biter, victim, 2);
+            helper.assertTrue(victim.isDeadOrDying(), "the player was not drained whole with PvP on: " + victim.getHealth());
+        });
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aBiteSomethingEmptiedOrProtectedIsNoFeed(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, ASLEEP);
+        Villager v = villager(helper);
+        var emptied = feed(biter, v, 0);
+        helper.assertTrue(emptied.getAmount() == 0 && v.isAlive() && ripper(biter).equals(ASLEEP), "a bite that gave nothing was a feed");
+        v.setInvulnerable(true);
+        var invulnerable = feed(biter, v, 2);
+        helper.assertTrue(invulnerable.getAmount() == 2 && v.isAlive() && ripper(biter).equals(ASLEEP) && biter.getEffect(MobEffects.WEAKNESS) == null,
+                "an invulnerable victim woke it or gave Remorse: " + ripper(biter));
+        v.setInvulnerable(false);
+        java.util.function.Consumer<AttackEntityEvent> claim = a -> a.setCanceled(true);
+        NeoForge.EVENT_BUS.addListener(AttackEntityEvent.class, claim);
+        try {
+            var claimed = feed(biter, v, 2);
+            helper.assertTrue(claimed.getAmount() == 2 && v.isAlive() && ripper(biter).equals(ASLEEP), "a claimed victim was drained");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(claim);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theBiteThatCompletesAGhoulsTurningDoesNotWake(GameTestHelper helper) {
+        RipperGameTests.pin(0.0, 1.0, 1.0);
+        RecordingPlayer ghoul = RecordingPlayer.create(helper);
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(ghoul).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+        BloodlineAccess.set(ghoul, BloodlineState.NONE.toBuilder().ghoul(true).turningTicksLeft(1000).build());
+        Villager first = villager(helper);
+        var e = feed(ghoul, first, 2);
+        helper.assertTrue(!BloodlineAccess.get(ghoul).ghoul(), "the bite did not complete the turning");
+        helper.assertTrue(first.isAlive() && e.getAmount() == 2 && !ripper(ghoul).awake(), "the completing bite was a Ripper feed: " + ripper(ghoul));
+        helper.runAfterDelay(3, () -> {
+            try {
+                helper.assertTrue(ripper(ghoul).gene() && !ripper(ghoul).awake(), "after the turning: " + ripper(ghoul));
+                Villager second = villager(helper);
+                feed(ghoul, second, 2);
+                helper.assertTrue(ripper(ghoul).awake() && second.isDeadOrDying(), "the next human feed did not wake it: " + ripper(ghoul));
+            } finally {
+                RipperGameTests.unpin();
+            }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aBottleAndTheWrongVictimsAndAShareAreNoFeed(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, ASLEEP);
+        var bottle = feed(biter, null, 2);
+        helper.assertTrue(bottle.getAmount() == 2 && ripper(biter).equals(ASLEEP), "a drink with no victim was a feed");
+        ServerPlayer vampireVictim = RipperGameTests.vampire(helper);
+        var vampire = feed(biter, vampireVictim, 2);
+        // another rule (R20f) empties a vampire's bite on a vampire: the Ripper rule only has to leave the amount and itself alone
+        helper.assertTrue(vampire.getAmount() <= 2 && ripper(biter).equals(ASLEEP) && vampireVictim.isAlive(),
+                "a vampire victim was a feed: amount " + vampire.getAmount() + ", state " + ripper(biter) + ", alive " + vampireVictim.isAlive());
+        Villager v = villager(helper);
+        int[] amount = new int[1];
+        SharedFeed.run(() -> amount[0] = feed(biter, v, 2).getAmount());
+        helper.assertTrue(amount[0] == 2 && v.isAlive() && ripper(biter).equals(ASLEEP), "a clan's share was a feed");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aFeedWhileTheSettingIsOffIsAnOrdinaryFeedAndTheGeneIsKept(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE);
+        Villager v = villager(helper);
+        net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig.overrideRipperEnabled(false);
+        try {
+            var e = feed(biter, v, 2);
+            helper.assertTrue(e.getAmount() == 2 && v.isAlive() && ripper(biter).equals(AWAKE), "the setting off still changed a feed");
+        } finally {
+            net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig.overrideRipperEnabled(null);
+        }
+        feed(biter, v, 2);
+        helper.assertTrue(v.isDeadOrDying(), "the gene was lost while the setting was off");
+        helper.succeed();
+    }
+}

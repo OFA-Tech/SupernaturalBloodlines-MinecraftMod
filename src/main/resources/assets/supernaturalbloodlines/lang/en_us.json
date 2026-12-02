@@ -2919,5 +2919,7 @@
   "supernaturalbloodlines.hub.home.hours": "%s h",
   "supernaturalbloodlines.hub.coven.vote_tip": "%s %s",
   "supernaturalbloodlines.coven.err.covens_off": "Covens are switched off on this server.",
-  "supernaturalbloodlines.rite.grand.night_watch_day": "The Night Watch can only be raised at night (dusk to dawn), in the Overworld."
+  "supernaturalbloodlines.rite.grand.night_watch_day": "The Night Watch can only be raised at night (dusk to dawn), in the Overworld.",
+  "supernaturalbloodlines.ripper.awake": "The hunger tears loose. You cannot stop.",
+  "supernaturalbloodlines.ripper.remorse": "Remorse."
 }
