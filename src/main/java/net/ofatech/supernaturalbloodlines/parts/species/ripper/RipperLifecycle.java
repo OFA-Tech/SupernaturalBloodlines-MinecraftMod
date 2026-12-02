@@ -29,6 +29,8 @@ public final class RipperLifecycle {
     /** What {@link #resetRoll} returns to: the random roll, or (a GameTest server) one that never passes. */
     private static volatile DoubleSupplier base = RANDOM;
     private static volatile DoubleSupplier roll = RANDOM;
+    private static volatile Double baseOverride;
+    private static volatile Double sireOverride;
     /** Players to check at the end of this tick; server thread only. */
     private static final Set<ServerPlayer> WAITING = new LinkedHashSet<>();
 
@@ -74,6 +76,19 @@ public final class RipperLifecycle {
         roll = forced;
     }
 
+    /** For tests: the chances a roll uses, instead of the settings; null for the settings. */
+    @org.jetbrains.annotations.VisibleForTesting
+    public static void useChances(Double baseChance, Double sireChance) {
+        baseOverride = baseChance;
+        sireOverride = sireChance;
+    }
+
+    /** For tests: the roll that would be made now. */
+    @org.jetbrains.annotations.VisibleForTesting
+    public static double rollNow() {
+        return roll.getAsDouble();
+    }
+
     public static void resetRoll() {
         roll = base;
     }
@@ -101,7 +116,8 @@ public final class RipperLifecycle {
         if (carrier && !r.rolled()) {
             boolean sireIsRipper = RipperIndex.get(p.server).has(s.sire());
             r = r.withRolled(true).withGene(RipperRules.passesRoll(roll.getAsDouble(), sireIsRipper,
-                    SpeciesConfig.ripperBaseChance(), SpeciesConfig.ripperSireChance()));
+                    baseOverride != null ? baseOverride : SpeciesConfig.ripperBaseChance(),
+                    sireOverride != null ? sireOverride : SpeciesConfig.ripperSireChance()));
         } else if (!carrier && (r.awake() || r.animalSince() > 0)) {
             r = RipperRules.leftCarrier(r);
         }

@@ -44,7 +44,7 @@ public final class RipperGameTests {
         BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ripper(r).build());
     }
 
-    /** Pins the roll (the chances stay the settings' own: 0.05 and 0.50), runs the body in the same tick, puts the roll back. */
+    /** Pins the roll and the chances (0.05 and 0.50), runs the body in the same tick, puts them back. */
     static void rolling(double roll, Runnable body) {
         pin(roll);
         try {
@@ -56,12 +56,14 @@ public final class RipperGameTests {
 
     static void pin(double roll) {
         SpeciesConfig.overrideRipperEnabled(true);
+        RipperLifecycle.useChances(0.05, 0.50); // the owner's defaults, whatever a dev Admin page says (panel round 2, #10)
         RipperLifecycle.useRoll(() -> roll);
     }
 
     /** Back to the GameTest run's own roll, which never passes (one place: {@link RipperLifecycle#neverRoll}). */
     static void unpin() {
         RipperLifecycle.resetRoll();
+        RipperLifecycle.useChances(null, null);
         SpeciesConfig.overrideRipperEnabled(null);
     }
 
@@ -106,13 +108,35 @@ public final class RipperGameTests {
         helper.succeed();
     }
 
-    /** The GameTest server's own roll never passes (SpeciesPart), so the other ~2900 tests' vampires are never Rippers by chance (panel round 1, #3, #10). */
+    /**
+     * The GameTest server's own roll never passes (SpeciesPart installs {@code neverRoll}), so the other ~2900 tests' vampires are never Rippers by chance
+     * (panel round 1, #3, #10). Asserted on the roll itself, not on a 5% outcome (panel round 2, #3): delete the install and this fails every time.
+     */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void theGameTestServersOwnRollMakesNoRipper(GameTestHelper helper) {
-        ServerPlayer p = vampire(helper);
+    public static void theGameTestServersOwnRollNeverPasses(GameTestHelper helper) {
         RipperLifecycle.resetRoll();
-        RipperLifecycle.recheck(p);
-        helper.assertTrue(ripper(p).rolled() && !ripper(p).gene(), "the unpinned roll of a GameTest server made a Ripper: " + ripper(p));
+        helper.assertTrue(RipperLifecycle.rollNow() == 1.0, "the GameTest server's unpinned roll can pass: " + RipperLifecycle.rollNow());
+        helper.succeed();
+    }
+
+    /** What a test pins is what is used, not the settings (panel round 2, #10): a dev Admin edit cannot change a Ripper rule test. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void thePinnedChancesAreTheOnesUsedWhateverTheSettingsSay(GameTestHelper helper) {
+        ServerPlayer always = vampire(helper);
+        ServerPlayer never = vampire(helper);
+        try {
+            SpeciesConfig.overrideRipperEnabled(true);
+            RipperLifecycle.useRoll(() -> 0.99);
+            RipperLifecycle.useChances(1.0, 1.0);
+            RipperLifecycle.recheck(always);
+            RipperLifecycle.useRoll(() -> 0.0);
+            RipperLifecycle.useChances(0.0, 0.0);
+            RipperLifecycle.recheck(never);
+        } finally {
+            unpin();
+        }
+        helper.assertTrue(ripper(always).gene(), "a pinned chance of 1.0 did not give the gene");
+        helper.assertTrue(ripper(never).rolled() && !ripper(never).gene(), "a pinned chance of 0.0 gave the gene");
         helper.succeed();
     }
 
