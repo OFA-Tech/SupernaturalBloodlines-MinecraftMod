@@ -131,6 +131,32 @@ public final class RipperRevealGameTests {
         helper.succeed();
     }
 
+    /** The wiring: a real sense tick of a hunter with the kills reaches the Ripper through {@code HunterInstinct.onSense}, so deleting the registration fails this (panel round 1, #16). */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theSenseTickReachesTheRipperThroughTheRegisteredHook(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        ServerPlayer hunter = HunterMarkGameTests.marked(helper, 5);
+        ServerPlayer ripper = HunterMarkGameTests.vampire(helper);
+        net.minecraft.world.phys.Vec3 home = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5));
+        hunter.setPos(home);
+        ripper.setPos(home.add(3, 0, 0));
+        BloodlineAccess.set(ripper, BloodlineAccess.get(ripper).toBuilder().ripper(new RipperState(true, true, true, false, 0)).build());
+        helper.getLevel().addNewPlayer(ripper);
+        try {
+            HunterMarkGameTests.online(hunter);
+            net.ofatech.supernaturalbloodlines.parts.species.hunter.HunterInstinct.overrideRange(8.0);
+            net.ofatech.supernaturalbloodlines.parts.species.hunter.HunterInstinct.tick(server, 40);
+            helper.assertTrue(BloodlineAccess.get(ripper).ripper().known(), "the sense tick never reached the Ripper: " + BloodlineAccess.get(ripper).ripper());
+            helper.assertTrue(BloodlineAccess.get(hunter).ripper().equals(RipperState.NONE), "the hunter's own data changed");
+        } finally {
+            net.ofatech.supernaturalbloodlines.parts.species.hunter.HunterInstinct.overrideRange(null);
+            HunterMarkGameTests.clearHooks();
+            helper.getLevel().removePlayerImmediately(ripper, Entity.RemovalReason.DISCARDED);
+            HunterMarkGameTests.reset(hunter, ripper);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aHuntersSenseTellsNobodyWhileTheSettingIsOff(GameTestHelper helper) {
         RecordingPlayer hunter = RecordingPlayer.create(helper);

@@ -40,11 +40,16 @@ public final class RipperDormantGameTests {
         helper.succeed();
     }
 
-    /** With the species part off no rule is installed behind the hybrid bite's hook, so a held gene changes nothing and nothing happens to the victim. */
+    /**
+     * A pin, and said to be one (panel round 1, #15): it passes when the part is on (it asserts nothing then) and only has teeth in the
+     * {@code partsOff=species} set, where the hook is the empty default: a held gene changes nothing and nothing happens to the victim. That the
+     * hook is NOT empty with the part on is asserted by the species tests that feed through it ({@code twoHudPressesOnOneVictimAreOneFeed},
+     * {@code BiteHybridGameTests}), which would fail if {@code SpeciesPart} stopped installing it.
+     */
     @GameTest(template = "empty")
     public static void withThePartOffAFeedChangesNothing(GameTestHelper helper) {
         if (EnabledParts.isEnabled("species")) {
-            helper.succeed();
+            helper.succeed(); // the on side is RipperFeedGameTests.twoHudPressesOnOneVictimAreOneFeed and BiteHybridGameTests: the same hook there is a Ripper feed
             return;
         }
         ServerPlayer biter = TestPlayers.create(helper);

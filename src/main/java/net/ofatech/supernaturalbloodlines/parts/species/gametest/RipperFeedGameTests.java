@@ -366,6 +366,17 @@ public final class RipperFeedGameTests {
         // another rule (R20f) empties a vampire's bite on a vampire: the Ripper rule only has to leave the amount and itself alone
         helper.assertTrue(vampire.getAmount() <= 2 && ripper(biter).equals(ASLEEP) && vampireVictim.isAlive(),
                 "a vampire victim was a feed: amount " + vampire.getAmount() + ", state " + ripper(biter) + ", alive " + vampireVictim.isAlive());
+        // a Vampirism vampire mob is a vampire, not an animal: an awake Ripper's clock must not start on it (panel round 1, #17)
+        net.minecraft.world.entity.Mob mob = (net.minecraft.world.entity.Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .get(net.minecraft.resources.ResourceLocation.parse("vampirism:vampire")).create(helper.getLevel());
+        mob.setNoAi(true);
+        mob.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2, 2.5)));
+        helper.getLevel().addFreshEntity(mob);
+        RecordingPlayer awake = carrier(helper, AWAKE);
+        var mobFeed = feed(awake, mob, 2);
+        helper.assertTrue(ripper(awake).equals(AWAKE) && mobFeed.getAmount() <= 2 && mob.isAlive(),
+                "a vampire mob was fed on like an animal or a human: " + ripper(awake) + ", amount " + mobFeed.getAmount());
+        mob.discard();
         Villager v = villager(helper);
         int[] amount = new int[1];
         SharedFeed.run(() -> amount[0] = feed(biter, v, 2).getAmount());
