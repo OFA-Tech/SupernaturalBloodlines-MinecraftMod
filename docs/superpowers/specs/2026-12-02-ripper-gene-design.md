@@ -1,0 +1,123 @@
+# The Ripper gene (batch B2): design
+
+Owner decisions: `.superpowers/sdd/2026-12-02-ripper-gene/owner-decisions.md` (#16-#25). Branch `feature/ripper-gene` from `feature/repo-cleanup` @ 39b8a769. Rules added: **R390-R396** in `docs/superpowers/specs/SPECIES-RULES.md`. Follows `required-mods-rule.md`; the three gating known lists stay empty.
+
+A hidden gene for vampire-likes, as with Stefan and Lily in The Vampire Diaries. It is rolled when someone turns, passed down the sire line, asleep until the first human feed, and then a curse with a gift: every human feed drains the victim whole and gives Strength, and afterwards Remorse. Three game days of animal blood only keep it down. Nothing is shown on the HUD.
+
+## 1. Where it lives (data)
+
+One new saved record in core, `RipperState`, held in `BloodlineState.ripper` (like `wolf` and the doppelgänger fields). It rides the existing `bloodline` attachment (`ModAttachments.BLOODLINE`), which core registers whether any part is on or off, so the data is **dormant by construction**: with the species part or a mod absent, or with `ripper_enabled` off, nobody reads or writes it, it is saved with the player and it is there when the part returns (required-mods rule, point 5).
+
+| Field | Meaning |
+|---|---|
+| `gene` | carries the gene (a roll won, or inherited) |
+| `rolled` | the roll was made, once, ever (a cure and a new turning never re-roll) |
+| `awake` | the first human feed has happened since the last turning |
+| `known` | the player has been told they carry it (waking, the Rite of Revelation, a hunter's sense) |
+| `animalSince` | game time (ticks) when the current animal-only stretch began; 0 = none |
+
+Codec: sub-keys `gene`, `rolled`, `awake`, `known`, `animal_since`, all `lenientOptionalFieldOf` with `false`/`0`; in `BloodlineState` it is a tenth field of `EXTRA_CODEC` (key `ripper`, default `RipperState.NONE`). An old save loads as `NONE`. `BloodlineState.NONE`, the `Builder` (`ripper(RipperState)`) and the positional constructor (`BloodlineStateTest`) get the new last component.
+
+**Not a `Genes.ALL` gene.** The two listed genes are shown to pack-mates (`SpeciesProfiles.genes`), copied by Memory Claws and drawn in the hub vials. The owner wants the Ripper shown "to the user only", so it stays out of `Genes` (no vial, no `Genes.ALL` entry, no snapshot field, no protocol change). `BloodlineAccess.clientView` sets `ripper` back to `NONE` for the subject and for everyone else: no client is ever sent it.
+
+**One world index for offline sires.** `parts/species/ripper/RipperIndex` (a `SavedData`, file `supernaturalbloodlines_ripper`) holds the UUIDs of players who are Rippers now (gene and a carrier kind). It exists only so a turning can ask "is the sire a Ripper?" when the sire is offline. It is kept by the lifecycle (below), healed at login, and never sent anywhere.
+
+## 2. Who can carry it, and inheritance (#17-#19, R390)
+
+`RipperRules.canCarry(species, vampireFaction, ghoul, inTurning)` (pure):
+
+- **Carriers:** a plain vampire (`Species.NONE`, in the Vampirism vampire faction), an Augustine (vampire faction), a heretic, a hybrid, a tribrid. Not while a Ghoul or in the turning.
+- **Never:** `ORIGINAL` and `ORIGINAL_HYBRID` (both are "Originals": they neither carry nor pass it), witches, siphoners, potentials, hunters of the five, humans.
+
+The roll is made **once, at the first moment a player counts as a carrier** (`rolled` then true, never again, even after a cure): `roll < (sire is a Ripper ? ripper_sire_chance : ripper_base_chance)`, defaults 0.50 and 0.05 (the lead's guesses, not the show's). "The sire is a Ripper" = `BloodlineState.sire()` is in `RipperIndex` (a Ripper's gene counts asleep or awake). No sire, an NPC Original, a creature or an Original sire = base chance. The sire line is the existing one: the sire UUID in `BloodlineState.sire`, written by the turning (`BloodlineRules.turningFed` from `pendingSire`), by `InfectionTracker`/`SireRecorder` (Sanguinare) or by the hybrid transition.
+
+When it is evaluated (`RipperLifecycle.recheck(p)`, the one entry point, a no-op while `ripper_enabled` is off): after any `BloodlineAccess` change of species, Ghoul flag, turning or sire; at login (an existing vampire from before the feature is rolled then, by the same rule); and after Vampirism's `PlayerFactionEvent.FactionLevelChanged` for the vampire faction, **run at the end of the tick** (`server.execute`) so the infection sire that `InfectionTracker` writes in the same event is already there. The same call keeps `RipperIndex` right and, when a player stops being a carrier (cure, faction left, becoming an Original), clears `awake` and `animalSince` and keeps `gene`, `rolled` and `known`.
+
+## 3. Waking and the Ripper feed (#20-#22, R391-R392)
+
+**What a feed is.** Vampirism's `BloodDrinkEvent.PlayerDrinkBloodEvent` (the bite of a vampire player) and the hybrid HUD bite (`BiteService.hybridFeed`, through a new shared hook `shared/supernatural/RipperFeedHook`, installed by the species part like `HybridFeed`; the hybrid does not go through Vampirism's event). A drunk bottle is **not** a feed: it neither wakes, nor drains, nor counts for the diet.
+
+**Human or animal.** `TurningHandler.isHumanLikeBlood(victim)` (the one place the mod says it: villagers, traders, hunters, players whose race is human-like) = human. A victim that is a Vampirism vampire, or a player who is not human-like (a vampire, a werewolf, a Tensura race), = neither (no effect at all). Any other creature = animal (`RipperRules.classify`). Zombies count as animal; that is the cost of one rule.
+
+**Order inside the event.** A HIGH listener notes the feeds whose biter is a carrier *at that moment* (an identity set cleared at the end of the tick, the way `AugustineRules` does); the acting LOW listener works only on noted events and only while `getAmount() > 0`, so the Ash Dagger, vervain and any other rule that emptied the bite win, and the bite that completes a Ghoul's turning (the biter is not yet a carrier at HIGH) is not a Ripper feed. A clan's share (`SharedFeed.active()`) is skipped.
+
+**`RipperRules.onFeed(state, kind, now)` (pure).** Needs `gene`.
+
+| Feed on | State | What happens |
+|---|---|---|
+| human | not awake | wakes: `awake`, `known`, `animalSince = 0`; **this feed is a Ripper feed** |
+| human | awake, suppressed | a normal feed; `animalSince = 0` (the next human feed is a Ripper feed) |
+| human | awake, not suppressed | Ripper feed; `animalSince = 0` |
+| animal | awake, `animalSince == 0` | `animalSince = now`; normal feed |
+| animal | otherwise, or not awake | nothing |
+| neither | | nothing |
+
+**A Ripper feed** (all of it in the first drink event of the feed, so the player cannot stop half way):
+1. The victim is hurt for `RipperRules.drainDamage(victimIsPlayer, pvp, health, maxHealth, floorFraction)`: its whole health (a kill), except for a **player victim with PvP off**, who is brought down to `floorFraction * maxHealth` and no lower (never lethal). `floorFraction` is the existing `force_feed_health_limit` (0.30). A lethal blow is the biter's own attack (`CommonHooks.onPlayerAttackTarget` first, then `damageSources().playerAttack(p)`, so claims, duels, totems and the Resurrection Ring answer); the non-lethal PvP-off blow is `damageSources().magic()` (as `BloodEffects.predatorsThirst` does), which PvP-off does not block. If the victim cannot be hurt (a claim, invulnerability), the feed stays a normal one and **nothing changes** (no wake, no effects).
+2. A player victim with PvP off who is already at or under the floor gives nothing: the bite's amount is set to 0, no wake, no effects (a bite that gives nothing is not a feed).
+3. The bite's amount becomes at least 20 (Vampirism's blood-bar size; the biter's bar caps it).
+4. The biter gets **Strength I for 10 s** (`RipperRules.STRENGTH_TICKS = 200`).
+5. **Remorse** at the same moment: Weakness I and Slowness I for 60 s (`REMORSE_TICKS = 1200`), and an action-bar line. The two overlap for 10 s; Strength and Weakness I cancel.
+6. On the waking feed only: a private chat line (`ripper.awake`).
+
+## 4. The animal diet (#23, R393)
+
+`suppressed(state, now) = awake && animalSince > 0 && now - animalSince >= 72000` (3 game days, `RipperRules.DIET_TICKS`; game time, so it only runs while the world runs, and it is saved). It is **derived when a feed happens**: no tick, no timer object. The stretch starts with the first animal feed after the last human feed (or after waking); any human feed resets it (table above). Suppression only changes what a human feed does; the gene stays. Known limit (written in `Known-Limits.md`): one animal feed and three days of waiting count as a diet.
+
+## 5. Reveal, to the user only (#24, R394)
+
+- **Waking** tells the user (private chat) and sets `known`.
+- **Rite of Revelation** (`RevelationRiteFactory`): for a subject who `rolled` and while `ripper_enabled`, the report gains one line, `gene.revelation.ripper.yes` / `.no`, and a carrier gets `known`. A human who was never a carrier gets no Ripper line at all (a gene never rolled is not "no"). The message goes to the subject only, as the others do; the caster is told nothing.
+- **Hunter instinct:** the hunter learns nothing. When a Hunter of the Five's prey sense (`HunterInstinct.onSense`, the hook that already exists) picks up a player who is a Ripper and not yet `known`, **that player** is told once, privately (`ripper.instinct`) and gets `known`. Nothing is sent to the hunter, their brotherhood or anyone else, so no one can use a sense or a rite to probe another player's gene (project rule, R368's reasoning).
+- No chat, tooltip, advancement, profile fact, Memory Claws snapshot, hub field or client packet carries it. `known` is saved for one reason: not repeating the instinct message.
+
+## 6. Settings (#25, R395)
+
+In `SpeciesConfig` (next to `latent_gene_chance`), all in the species common file, each with a test override like `overrideLatentGeneChance`:
+
+| Key | Default | Range | Reads |
+|---|---|---|---|
+| `ripper_enabled` | `true` | | `ripperEnabled()`: off = no roll, no wake, no effect, no reveal; saved data stays |
+| `ripper_base_chance` | `0.05` | 0.0 to 1.0 | `ripperBaseChance()` |
+| `ripper_sire_chance` | `0.50` | 0.0 to 1.0 | `ripperSireChance()` |
+
+Three rows in `AdminEntries` (`species(all, key, BOOL|DOUBLE, NO_MOD)`). **`needs`:** none beyond the part. The species part already needs Vampirism and Enchanted and `AdminRows.of` drops its rows while it is off; unlike `latent_gene_chance` (`WOLF_ONLY`) no row needs Werewolves, because the plain vampire, the Augustine and the heretic carry and feed without it (hybrids and tribrids are two carrier kinds among five). `AdminCoverageTest` (every config key has a row) and `VisibleGatingTest.everySpeciesKeyIsClassified` (a species key outside `WOLF_SPECIES_KEYS` must have empty `needs`) pin this. No Admin command and no hub page is added (testers set `ripper_base_chance` to 1.0).
+
+## 7. What each mod set gets
+
+| Mods | Ripper |
+|---|---|
+| none, Vampirism, Enchanted, Tensura, Vampirism + Werewolves, Vampirism + Tensura (no Enchanted) | absent: species part off, no listener, no rows, saved data dormant |
+| Vampirism + Enchanted | plain vampire, Augustine (species part), heretic; full rules |
+| + Werewolves | the hybrid and tribrid carry too (their HUD bite is a feed) |
+| + Tensura | victims' "human-like" follows the Tensura race (`SpeciesEligibility`, as the turning does) |
+| species part off (`-PpartsOff=species`) | same as absent; the player data in `BloodlineState.ripper` stays and returns |
+
+## 8. Rules (R390-R396)
+
+Numbers: R363-R369 are unified blood. `plan 25` reserves R370-R389; `plan 20e` (docs 2026-11-27) says "renumber from R370 or later" and would collide with plan 25. This batch takes **R390-R396**; plan 20e must start at R397 (a one-line note is added to both 20e docs and plan 25's list in the docs task).
+
+- **R390 (the gene).** A plain vampire, Augustine, heretic, hybrid or tribrid is rolled once, when first a carrier (not a Ghoul or in the turning): `ripper_sire_chance` (0.50) if the sire is a Ripper, else `ripper_base_chance` (0.05). Originals and Original hybrids never carry it and never pass it. The roll is never repeated (a cure, a new turning). It is saved in `BloodlineState.ripper`, never sent to a client.
+- **R391 (waking).** The first feed on a human-like victim after the turning wakes it, and that feed is already a Ripper feed. A bottle is not a feed. A bite that gives nothing (vervain, the Ash Dagger, a victim a claim protects, a player at the PvP-off floor) wakes nothing. The bite that completes a Ghoul's turning wakes nothing.
+- **R392 (the Ripper feed).** While awake and not suppressed, a feed on a human drains the victim whole in the first drink event (a kill; a player with PvP off is brought down to `force_feed_health_limit` of their health and no lower), gives Strength I for 10 s, and then Remorse: Weakness I and Slowness I for 60 s. It cannot be stopped half way.
+- **R393 (the animal diet).** Three game days (72000 ticks) of animal feeds only, counted from the first animal feed after the last human one, suppress it: a human feed in that time is normal. Any human feed resets the count.
+- **R394 (reveal).** The Rite of Revelation tells its subject (a carrier or a vampire-like who was rolled); a hunter's prey sense tells the Ripper it picks up, once. Nobody else is told anything, by any rite, sense, profile, snapshot or client data. It is not one of the two listed genes.
+- **R395 (settings and dormancy).** `ripper_enabled` (on), `ripper_base_chance` (0.05) and `ripper_sire_chance` (0.50) are Admin rows of the species part. With the setting, the part or a mod off, nothing runs and the saved data stays.
+- **R396 (leaving).** Stopping being a carrier (a cure, leaving the faction, becoming an Original) clears `awake` and the diet count and keeps `gene`, `rolled` and `known`; the next turning needs a new first human feed to wake it.
+
+## 9. Decisions the owner's list did not cover (my picks, kept small)
+
+1. **Not a `Genes.ALL` gene**, because pack-mates and Memory Claws read that list. Separate `RipperState`, stripped from every client view.
+2. **Hunter instinct tells the Ripper, not the hunter** (a hunter told about another player's gene is a probe).
+3. **The waking feed is already a Ripper feed**, and the whole drain happens in one drink event ("cannot stop" without touching Vampirism's feeding or key release).
+4. **Hybrids count** as carriers and their HUD bite as a feed; a bottle never does.
+5. **Animal** = any creature that is not human-like and not a vampire or a player; **human** = `isHumanLikeBlood`.
+6. **The diet clock** starts at the first animal feed after the last human feed, is derived at feed time, and a human feed while suppressed is a normal feed that resets it.
+7. **PvP-off floor** reuses `force_feed_health_limit` (no new setting); the non-lethal blow is `magic()`.
+8. **Strength I lasts 10 s; Remorse starts with the feed** (the two overlap).
+9. **A cure clears `awake` and the clock, keeps the gene**; Original hybrids are Originals for this.
+10. **`RipperIndex`** (offline sires) and **no Admin command, hub field or profile fact.**
+
+## 10. Tests
+
+Unit: `RipperRulesTest`, `RipperStateTest`, and `clientView` stripping in `GeneViewTest`. GameTests in the species part: `RipperGameTests` (roll, inheritance, waking, feed, diet, hybrid, reveal, secrecy, disabled), plus `BloodlineGameTests.savedDataOfAnOffPartStays` (round trip in every set) and `RipperDormantGameTests` (species part off: a feed changes nothing).
