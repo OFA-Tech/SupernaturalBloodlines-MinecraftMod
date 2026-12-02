@@ -22,6 +22,23 @@ class GeneViewTest {
     }
 
     @Test
+    void theRipperNeverReachesAnyClient() {
+        BloodlineState s = BloodlineState.NONE.toBuilder().ripper(new RipperState(true, true, true, true, 99L)).build();
+        for (boolean subject : new boolean[]{false, true}) {
+            for (boolean always : new boolean[]{false, true}) {
+                assertEquals(RipperState.NONE, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(s, subject, always).ripper(),
+                        "subject=" + subject + " always=" + always);
+            }
+        }
+        assertEquals(RipperState.NONE, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(s, true).ripper());
+    }
+
+    @Test
+    void theRipperIsNotOneOfTheListedGenes() {
+        assertEquals(java.util.List.of(WEREWOLF, DOPPELGANGER), Genes.ALL);
+    }
+
+    @Test
     void undiscoveredGenesAreUnknownAndCarryNoValue() {
         BloodlineState view = Genes.forClient(carrier(), true, false);
         assertEquals(Knowledge.UNKNOWN, Genes.ofClient(view, WEREWOLF));

@@ -23,7 +23,8 @@ class BloodlineStateTest {
                 true, true, 123L, UUID.fromString("00000000-0000-0000-0000-0000000000b2"), 50, 999L, 7, "x:y",
                 4, true, 888L, true, wolf, Set.of("tensura:drain", "tensura:charm"),
                 UUID.fromString("00000000-0000-0000-0000-0000000000a1"), true, 5000L, 12000, true, true,
-                Set.of(Genes.WEREWOLF, Genes.DOPPELGANGER), UUID.fromString("00000000-0000-0000-0000-0000000000d4"));
+                Set.of(Genes.WEREWOLF, Genes.DOPPELGANGER), UUID.fromString("00000000-0000-0000-0000-0000000000d4"),
+                new RipperState(true, true, true, true, 777L));
 
         JsonElement json = BloodlineState.CODEC.encodeStart(JsonOps.INSTANCE, s).getOrThrow();
         assertEquals(s, BloodlineState.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());

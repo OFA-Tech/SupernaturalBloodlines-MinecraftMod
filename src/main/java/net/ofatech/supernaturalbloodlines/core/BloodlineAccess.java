@@ -112,7 +112,8 @@ public final class BloodlineAccess {
     public static BloodlineState clientView(BloodlineState s, boolean viewerIsSubject, boolean alwaysVisible) {
         // the layer's tracking is server business (which skills this mod granted), not something to send out
         BloodlineState stripped = Genes.forClient(s.withTrackingOf(BloodlineState.NONE), viewerIsSubject, alwaysVisible);
-        BloodlineState.Builder b = stripped.toBuilder().pendingSire(null).vampireBloodUntil(0).knownLine(null);
+        BloodlineState.Builder b = stripped.toBuilder().pendingSire(null).vampireBloodUntil(0).knownLine(null)
+                .ripper(net.ofatech.supernaturalbloodlines.core.bloodline.RipperState.NONE); // the Ripper gene is told to its owner in chat, never in data
         if (!viewerIsSubject || hidesSire(s)) {
             b.sire(null);
         }
