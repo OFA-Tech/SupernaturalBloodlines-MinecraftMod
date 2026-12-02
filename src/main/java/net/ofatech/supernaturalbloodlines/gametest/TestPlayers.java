@@ -126,7 +126,7 @@ public final class TestPlayers {
             setLevel(level);
         }
 
-        /** How many times a message with this key came. */
+        /** How many times a message with this key came in chat only (see {@link #heardAnywhere}). */
         public int count(String key) {
             return (int) chatKeys.stream().filter(key::equals).count();
         }
@@ -141,6 +141,7 @@ public final class TestPlayers {
             return chatKeys.stream().filter(k -> k.contains("duel")).map(k -> k.substring(k.indexOf("duel"))).toList().toString();
         }
 
+        /** How many chat keys came; the action bar is not counted (see {@link #barKeys}). */
         public int received() {
             return chatKeys.size();
         }
