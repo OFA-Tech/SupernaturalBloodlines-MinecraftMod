@@ -34,6 +34,20 @@ class GeneViewTest {
     }
 
     @Test
+    void aChangeOnlyInTheRipperLeavesEveryViewEqual() {
+        BloodlineState a = BloodlineState.NONE.toBuilder().ripper(new RipperState(true, true, true, false, 0)).build();
+        BloodlineState b = a.toBuilder().ripper(new RipperState(true, true, false, true, 777)).build();
+        assertNotEquals(a, b);
+        for (boolean subject : new boolean[]{false, true}) {
+            assertEquals(net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(a, subject, false),
+                    net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(b, subject, false), "subject=" + subject);
+        }
+        assertNotEquals(net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(a, false, false),
+                net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(a.toBuilder().species(Species.WITCH).build(), false, false),
+                "control: a visible change must differ");
+    }
+
+    @Test
     void theRipperIsNotOneOfTheListedGenes() {
         assertEquals(java.util.List.of(WEREWOLF, DOPPELGANGER), Genes.ALL);
     }

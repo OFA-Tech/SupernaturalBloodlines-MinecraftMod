@@ -40,7 +40,15 @@ public final class BloodlineAccess {
     // changes made by listeners while a player's fan-out is running; only exists during the outer call
     private static final ThreadLocal<Map<UUID, Deque<BloodlineChange>>> PENDING = ThreadLocal.withInitial(HashMap::new);
 
+    private static volatile BiConsumer<ServerPlayer, BloodlineSyncPayload> sendSpy;
+
     private BloodlineAccess() {
+    }
+
+    /** For tests: sees every sync {@link #set} sends to the subject, whether or not they can receive it (a fake player cannot); null clears it. */
+    @org.jetbrains.annotations.VisibleForTesting
+    public static void overrideSendSpy(BiConsumer<ServerPlayer, BloodlineSyncPayload> value) {
+        sendSpy = value;
     }
 
     public static BloodlineState get(Player p) {
@@ -49,17 +57,32 @@ public final class BloodlineAccess {
 
     public static void set(ServerPlayer p, BloodlineState s) {
         BloodlineState before = get(p);
+        // A packet must not tell a modified client that something it is never shown has changed (the hidden Ripper state): when the state changed but
+        // what a client is shown did not, nothing is sent. A state set again unchanged still sends, as it always did (a caller may rely on the resend).
+        boolean same = before.equals(s);
+        BloodlineState ownBefore = same ? null : ownView(p, before); // the sparks count is read from the live state, so before it changes
         p.setData(ModAttachments.BLOODLINE, s);
         bumpVersion();
-        // fake/mock players have no connection channel; sending to them would throw
-        if (canReceive(p)) {
-            PacketDistributor.sendToPlayer(p, new BloodlineSyncPayload(p.getId(), ownView(p, s)));
+        BloodlineState ownAfter = ownView(p, s);
+        if (same || !ownAfter.equals(ownBefore)) {
+            BloodlineSyncPayload own = new BloodlineSyncPayload(p.getId(), ownAfter);
+            BiConsumer<ServerPlayer, BloodlineSyncPayload> spy = sendSpy;
+            if (spy != null) {
+                spy.accept(p, own);
+            }
+            // fake/mock players have no connection channel; sending to them would throw
+            if (canReceive(p)) {
+                PacketDistributor.sendToPlayer(p, own);
+            }
         }
-        // one send per tracker, so a fake tracker cannot stop the real ones
-        BloodlineSyncPayload others = new BloodlineSyncPayload(p.getId(), clientView(s, false));
-        for (ServerPlayer tracker : ((ServerLevel) p.level()).getChunkSource().chunkMap.getPlayersWatching(p)) {
-            if (tracker != p && canReceive(tracker)) {
-                PacketDistributor.sendToPlayer(tracker, others);
+        BloodlineState othersAfter = clientView(s, false);
+        if (same || !othersAfter.equals(clientView(before, false))) {
+            // one send per tracker, so a fake tracker cannot stop the real ones
+            BloodlineSyncPayload others = new BloodlineSyncPayload(p.getId(), othersAfter);
+            for (ServerPlayer tracker : ((ServerLevel) p.level()).getChunkSource().chunkMap.getPlayersWatching(p)) {
+                if (tracker != p && canReceive(tracker)) {
+                    PacketDistributor.sendToPlayer(tracker, others);
+                }
             }
         }
         notifyListeners(LISTENERS, p, p.getUUID(), before, s);
