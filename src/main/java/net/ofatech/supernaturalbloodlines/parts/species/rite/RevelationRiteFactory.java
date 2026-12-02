@@ -85,6 +85,7 @@ public record RevelationRiteFactory() implements RiteFactory {
             Lines.reveal(player);
             player.sendSystemMessage(report(BloodlineAccess.get(player),
                     Lines.rootOf(player.server, player.getUUID()).map(root -> Lines.rootName(player.server, root)).orElse(null)));
+            net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperReveal.revelation(player); // R394: the Ripper is not one of the listed genes
             return false;
         }
     }
