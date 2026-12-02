@@ -115,7 +115,7 @@ public final class TestPlayers {
 
     /** A duelist that keeps the translation keys of the messages it is sent, so a test can read what a player was told. */
     public static final class TalkingDuelist extends FakePlayer {
-        private final java.util.List<String> keys = new java.util.ArrayList<>();
+        private final java.util.List<String> chatKeys = new java.util.ArrayList<>();
 
         private TalkingDuelist(GameTestHelper helper, UUID id) {
             super(helper.getLevel(), new GameProfile(id, "test-" + id.toString().substring(0, 8)));
@@ -128,42 +128,41 @@ public final class TestPlayers {
 
         /** How many times a message with this key came. */
         public int count(String key) {
-            return (int) keys.stream().filter(key::equals).count();
+            return (int) chatKeys.stream().filter(key::equals).count();
         }
 
+        /** Whether a message with this key came in chat only (see {@link #heardAnywhere}). */
         public boolean received(String key) {
-            return keys.contains(key);
+            return chatKeys.contains(key);
         }
 
-        /** Only the keys with "duel" in them, cut to that suffix (for the duel tests): use {@link #allKeys()} for anything else. */
+        /** Only the keys with "duel" in them, cut to that suffix (for the duel tests): for a "never told" check use {@link #heardAnywhere}. */
         public String keys() {
-            return keys.stream().filter(k -> k.contains("duel")).map(k -> k.substring(k.indexOf("duel"))).toList().toString();
+            return chatKeys.stream().filter(k -> k.contains("duel")).map(k -> k.substring(k.indexOf("duel"))).toList().toString();
         }
 
         public int received() {
-            return keys.size();
+            return chatKeys.size();
         }
 
-        /**
-         * Every key this player was sent, unfiltered: the chat ones, then the action-bar ones (copies). {@link #keys()} is for the duel tests and shows only keys
-         * with "duel" in them, so it is "[]" for anything else: never assert on it for a blood message.
-         */
+        /** The chat keys only, in order (a copy). */
         public java.util.List<String> chatKeys() {
-            return java.util.List.copyOf(keys);
+            return java.util.List.copyOf(chatKeys);
         }
 
+        /** The action-bar keys only, in order (a copy). */
         public java.util.List<String> barKeys() {
             return java.util.List.copyOf(actionBarKeys);
         }
 
         /** Whether a message with this key came anywhere, in chat or on the action bar. */
         public boolean heardAnywhere(String key) {
-            return keys.contains(key) || actionBarKeys.contains(key);
+            return chatKeys.contains(key) || actionBarKeys.contains(key);
         }
 
-        /** Everything this player was sent, for a failure message. */
-        public String allKeys() {
-            return "chat=" + keys + " actionBar=" + actionBarKeys;
+        /** Everything this player was sent, in chat and on the action bar, for a failure message (RecordingPlayer.heard() does the same). */
+        public String heard() {
+            return "chat=" + chatKeys + " actionBar=" + actionBarKeys;
         }
 
         private final java.util.List<net.minecraft.network.chat.Component> messages = new java.util.ArrayList<>();
@@ -202,11 +201,11 @@ public final class TestPlayers {
         public void sendSystemMessage(net.minecraft.network.chat.Component message) {
             messages.add(message);
             if (message.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t) {
-                keys.add(t.getKey());
+                chatKeys.add(t.getKey());
             }
             for (net.minecraft.network.chat.Component sibling : message.getSiblings()) {
                 if (sibling.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t) {
-                    keys.add(t.getKey());
+                    chatKeys.add(t.getKey());
                 }
             }
         }

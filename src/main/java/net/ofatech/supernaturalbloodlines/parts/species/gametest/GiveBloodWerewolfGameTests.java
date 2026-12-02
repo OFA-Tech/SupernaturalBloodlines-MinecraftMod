@@ -119,9 +119,9 @@ public final class GiveBloodWerewolfGameTests {
                 target.setHealth(1f);
             }
             helper.assertTrue(GiveBloodAction.INSTANCE.trigger(original, forcedA) == null && GiveBloodAction.INSTANCE.trigger(common, forcedB) == null, "a forced feed was refused");
-            helper.assertTrue(forcedA.receivedOnActionBar(BloodBottles.NO_EFFECT) && forcedB.receivedOnActionBar(BloodBottles.NO_EFFECT), "a target was not told the same thing: " + forcedA.allKeys() + " / " + forcedB.allKeys());
-            helper.assertTrue(!forcedA.chatKeys().isEmpty() && forcedA.chatKeys().equals(forcedB.chatKeys()) && forcedA.barKeys().equals(forcedB.barKeys()), "the two targets heard different things: " + forcedA.allKeys() + " / " + forcedB.allKeys());
-            helper.assertTrue(!forcedA.heardAnywhere("supernaturalbloodlines.hybrid.blood_refused") && !forcedB.heardAnywhere("supernaturalbloodlines.hybrid.blood_refused"), "the old kind-telling line is back: " + forcedA.allKeys() + " / " + forcedB.allKeys());
+            helper.assertTrue(forcedA.receivedOnActionBar(BloodBottles.NO_EFFECT) && forcedB.receivedOnActionBar(BloodBottles.NO_EFFECT), "a target was not told the same thing: " + forcedA.heard() + " / " + forcedB.heard());
+            helper.assertTrue(!forcedA.chatKeys().isEmpty() && forcedA.chatKeys().equals(forcedB.chatKeys()) && forcedA.barKeys().equals(forcedB.barKeys()), "the two targets heard different things: " + forcedA.heard() + " / " + forcedB.heard());
+            helper.assertTrue(!forcedA.heardAnywhere("supernaturalbloodlines.hybrid.blood_refused") && !forcedB.heardAnywhere("supernaturalbloodlines.hybrid.blood_refused"), "the old kind-telling line is back: " + forcedA.heard() + " / " + forcedB.heard());
         } finally {
             helper.getLevel().getServer().setPvpAllowed(pvpBefore);
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
@@ -151,9 +151,9 @@ public final class GiveBloodWerewolfGameTests {
             for (TestPlayers.TalkingDuelist target : java.util.List.of(forcedA, forcedB)) {
                 helper.assertTrue(BloodlineAccess.get(target).inTransition() && !BloodlineAccess.get(target).unstable() && !target.hasEffect(SpeciesRegistries.UNSTABLE_EFFECT),
                         "forced blood touched the transition: " + BloodlineAccess.get(target));
-                helper.assertTrue(target.receivedOnActionBar(BloodBottles.NO_EFFECT), "the target was not told it does nothing: " + target.allKeys());
+                helper.assertTrue(target.receivedOnActionBar(BloodBottles.NO_EFFECT), "the target was not told it does nothing: " + target.heard());
             }
-            helper.assertTrue(!forcedA.chatKeys().isEmpty() && forcedA.chatKeys().equals(forcedB.chatKeys()) && forcedA.barKeys().equals(forcedB.barKeys()), "the two targets heard different things: " + forcedA.allKeys() + " / " + forcedB.allKeys());
+            helper.assertTrue(!forcedA.chatKeys().isEmpty() && forcedA.chatKeys().equals(forcedB.chatKeys()) && forcedA.barKeys().equals(forcedB.barKeys()), "the two targets heard different things: " + forcedA.heard() + " / " + forcedB.heard());
         } finally {
             helper.getLevel().getServer().setPvpAllowed(pvpBefore);
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
