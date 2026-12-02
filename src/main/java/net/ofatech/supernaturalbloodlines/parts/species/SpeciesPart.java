@@ -161,6 +161,7 @@ public final class SpeciesPart {
         BloodlineAccess.useGeneVisibility(SpeciesConfig::genesAlwaysVisible);
         BloodlineAccess.useOriginalVisibility(SpeciesConfig::originalVisibilityAlways);
         DoppelgangerGene.register(); // genes and doppelgänger villagers need no Werewolves
+        net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle.register();
         DoppelgangerVillagers.register();
         net.ofatech.supernaturalbloodlines.shared.species.DoppelgangerIndex.set(DoppelgangerVillagers::loaded); // for the Vampire Compass
         SpeciesRegistries.register(modBus);
@@ -332,6 +333,7 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TurningDyingGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.VenomStageGameTests.class);
             e.register(GeneGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RipperGameTests.class);
             e.register(DoppelgangerVillagerGameTests.class);
             e.register(RevelationGameTests.class);
             if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("supernatural")) {
