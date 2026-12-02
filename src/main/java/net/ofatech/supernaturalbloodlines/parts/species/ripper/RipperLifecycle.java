@@ -21,8 +21,8 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 
 /**
  * When the Ripper gene is rolled (R390) and when it is put to sleep (R396). {@link #recheck} is the one entry point: it runs after a change of
- * species, Ghoul flag, turning or sire, at login, and (deferred to the end of the tick, so the sire an infection writes in the same event is
- * already there) after a faction change. Nothing runs while {@code ripper_enabled} is off, so a saved gene stays as it was.
+ * species, Ghoul flag, turning or sire, at login, and after a faction change. Every trigger but the login is deferred to the end of the tick, so the
+ * sire a turning or an infection writes in the same event is already there. Nothing runs while {@code ripper_enabled} is off, so a saved gene stays as it was.
  */
 public final class RipperLifecycle {
     private static final DoubleSupplier RANDOM = () -> ThreadLocalRandom.current().nextDouble();
