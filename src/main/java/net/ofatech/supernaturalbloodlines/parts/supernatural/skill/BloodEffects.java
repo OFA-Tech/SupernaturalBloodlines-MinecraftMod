@@ -1,9 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.skill;
 
 import net.ofatech.supernaturalbloodlines.shared.supernatural.BiteProtection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismAPI;
 import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
@@ -18,6 +15,7 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.SupernaturalConfig;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HumanLikeBlood;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineRules;
+import net.ofatech.supernaturalbloodlines.core.bloodline.AugustineBloodRules;
 import net.ofatech.supernaturalbloodlines.core.bloodline.FeedWindow;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
 
@@ -35,10 +33,7 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
  * </ul>
  */
 public final class BloodEffects {
-    private record BiteKey(UUID biter, UUID victim) {
-    }
-
-    private static final Map<BiteKey, Long> LAST_BITE = new HashMap<>();
+    private static final AugustineBloodRules.FeedChain FEEDS = new AugustineBloodRules.FeedChain();
     private static final float DRAIN_DAMAGE = 2f;
     private static final int DRAIN_WEAKNESS_TICKS = 10 * 20;
 
@@ -72,15 +67,12 @@ public final class BloodEffects {
      * the same feed. Each bite renews the window, so a bite chain counts once and a new feed starts after a pause. (Server thread only.)
      */
     static boolean firstBiteOfThisFeed(ServerPlayer biter, LivingEntity victim) {
-        long now = biter.level().getGameTime();
-        LAST_BITE.values().removeIf(t -> FeedWindow.over(t, now));
-        Long last = LAST_BITE.put(new BiteKey(biter.getUUID(), victim.getUUID()), now);
-        return last == null || FeedWindow.over(last, now);
+        return FEEDS.firstBite(biter.getUUID(), victim.getUUID(), biter.level().getGameTime());
     }
 
     @org.jetbrains.annotations.VisibleForTesting
     public static void forgetBitesForTest() {
-        LAST_BITE.clear();
+        FEEDS.clear();
     }
 
     private static void predatorsThirst(BloodDrinkEvent.PlayerDrinkBloodEvent e, LivingEntity victim) {
