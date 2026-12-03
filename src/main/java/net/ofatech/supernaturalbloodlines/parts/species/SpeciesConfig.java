@@ -673,12 +673,29 @@ public final class SpeciesConfig {
         return pinned != null ? pinned : ConfigAccess.get(RIPPER_ENABLED);
     }
 
+    private static volatile Double ripperBaseChanceOverride;
+    private static volatile Double ripperSireChanceOverride;
+
+    /** For tests: pins {@link #ripperBaseChance()}; null clears it. */
+    @VisibleForTesting
+    public static void overrideRipperBaseChance(Double value) {
+        ripperBaseChanceOverride = value;
+    }
+
+    /** For tests: pins {@link #ripperSireChance()}; null clears it. */
+    @VisibleForTesting
+    public static void overrideRipperSireChance(Double value) {
+        ripperSireChanceOverride = value;
+    }
+
     public static double ripperBaseChance() {
-        return ConfigAccess.get(RIPPER_BASE_CHANCE);
+        Double pinned = ripperBaseChanceOverride;
+        return pinned != null ? pinned : ConfigAccess.get(RIPPER_BASE_CHANCE);
     }
 
     public static double ripperSireChance() {
-        return ConfigAccess.get(RIPPER_SIRE_CHANCE);
+        Double pinned = ripperSireChanceOverride;
+        return pinned != null ? pinned : ConfigAccess.get(RIPPER_SIRE_CHANCE);
     }
 
     private static volatile Double doppelgangerGeneChanceOverride;

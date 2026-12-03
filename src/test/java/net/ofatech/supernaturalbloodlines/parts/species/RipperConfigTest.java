@@ -31,4 +31,18 @@ class RipperConfigTest {
         assertEquals(0.05, (Double) keys.get("species.ripper_base_chance").getDefault(), 1e-9);
         assertEquals(0.50, (Double) keys.get("species.ripper_sire_chance").getDefault(), 1e-9);
     }
+
+    /** The chance pins live with the other Ripper pins in SpeciesConfig (panel round 3, #8). */
+    @Test
+    void theChancesArePinnedInSpeciesConfig() {
+        SpeciesConfig.overrideRipperBaseChance(0.25);
+        SpeciesConfig.overrideRipperSireChance(0.75);
+        try {
+            assertEquals(0.25, SpeciesConfig.ripperBaseChance(), 1e-9);
+            assertEquals(0.75, SpeciesConfig.ripperSireChance(), 1e-9);
+        } finally {
+            SpeciesConfig.overrideRipperBaseChance(null);
+            SpeciesConfig.overrideRipperSireChance(null);
+        }
+    }
 }

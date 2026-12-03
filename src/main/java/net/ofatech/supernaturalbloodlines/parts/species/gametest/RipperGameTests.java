@@ -56,14 +56,16 @@ public final class RipperGameTests {
 
     static void pin(double roll) {
         SpeciesConfig.overrideRipperEnabled(true);
-        RipperLifecycle.useChances(0.05, 0.50); // the owner's defaults, whatever a dev Admin page says (panel round 2, #10)
+        SpeciesConfig.overrideRipperBaseChance(0.05);
+        SpeciesConfig.overrideRipperSireChance(0.50); // the owner's defaults, whatever a dev Admin page says (panel round 2, #10)
         RipperLifecycle.useRoll(() -> roll);
     }
 
     /** Back to the GameTest run's own roll, which never passes (one place: {@link RipperLifecycle#neverRoll}). */
     static void unpin() {
         RipperLifecycle.resetRoll();
-        RipperLifecycle.useChances(null, null);
+        SpeciesConfig.overrideRipperBaseChance(null);
+        SpeciesConfig.overrideRipperSireChance(null);
         SpeciesConfig.overrideRipperEnabled(null);
     }
 
@@ -127,10 +129,12 @@ public final class RipperGameTests {
         try {
             SpeciesConfig.overrideRipperEnabled(true);
             RipperLifecycle.useRoll(() -> 0.99);
-            RipperLifecycle.useChances(1.0, 1.0);
+            SpeciesConfig.overrideRipperBaseChance(1.0);
+            SpeciesConfig.overrideRipperSireChance(1.0);
             RipperLifecycle.recheck(always);
             RipperLifecycle.useRoll(() -> 0.0);
-            RipperLifecycle.useChances(0.0, 0.0);
+            SpeciesConfig.overrideRipperBaseChance(0.0);
+            SpeciesConfig.overrideRipperSireChance(0.0);
             RipperLifecycle.recheck(never);
         } finally {
             unpin();
