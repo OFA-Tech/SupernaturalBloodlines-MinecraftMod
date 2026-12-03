@@ -22,6 +22,7 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.FeedWindow;
@@ -56,10 +57,13 @@ public final class RipperFeed {
     private record Pending(long at, ServerPlayer last) {
     }
 
-    /** By player id, not by object: a respawn or a new connection replaces the object. Server thread only. */
+    /**
+     * By player id, not by object: a respawn or a new connection replaces the object. Server thread only.
+     * shortcut: memory only, so a Remorse still waiting (the 10 s, or a player in the End credits) is lost on a restart; save it with the player if that matters.
+     */
     private static final Map<UUID, Pending> REMORSE_AT = new HashMap<>();
-    /** Players given a Remorse as they left: the line is told at their next login. Server thread only. */
-    private static final Set<UUID> OWES_LINE = new java.util.HashSet<>();
+    /** Persistent-data flag of a player given a Remorse as they left: the line is told at their next login, a restart in between or not. */
+    private static final String OWES_LINE = "supernaturalbloodlines.ripper_owes_remorse_line";
     private static volatile Long pinnedNow;
 
     private RipperFeed() {
@@ -76,15 +80,18 @@ public final class RipperFeed {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             UUID id = e.getEntity().getUUID();
             BITES.keySet().removeIf(k -> k.biter().equals(id));
-            if (e.getEntity() instanceof ServerPlayer p && remorseNow(p.server, id, p, false)) { // leaving does not buy the Remorse off
-                OWES_LINE.add(id); // the connection is closing: the line waits for the next login
+            if (e.getEntity() instanceof ServerPlayer p) {
+                remorseOnLogout(p);
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p && OWES_LINE.remove(p.getUUID())) {
+            if (e.getEntity() instanceof ServerPlayer p && p.getPersistentData().getBoolean(OWES_LINE)) {
+                p.getPersistentData().remove(OWES_LINE);
                 announce(p);
             }
         });
+        // a single-player JVM outlives its server: a world opened next must not inherit this one's bites or Remorse
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> serverStopped());
         // a death ends a Remorse still waiting: the respawned player is not punished for the dead one's feed. LOWEST and not on a cancelled event, as
         // TurningHandler's real death: a death something saves (a ring, another mod) is no death
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> {
@@ -92,6 +99,14 @@ public final class RipperFeed {
                 REMORSE_AT.remove(p.getUUID());
             }
         });
+    }
+
+    /** Forgets every bite and waiting Remorse (the server stopped). Public for the GameTest that calls it in a batch of its own. */
+    @VisibleForTesting
+    public static void serverStopped() {
+        NOTED.clear();
+        BITES.clear();
+        REMORSE_AT.clear();
     }
 
     /** For tests: pins the game time the diet is measured in; null clears it. */
@@ -204,33 +219,40 @@ public final class RipperFeed {
     }
 
     /**
-     * Remorse now: Weakness I and Slowness I for 60 s, and, when {@code tell}, the line that says so (it comes with the Remorse, not with the feed). Returns
-     * whether the effects were given. A player in no level (the End credits) keeps the entry, so a later tick tries again.
+     * The tick path: a due Remorse goes to the player in whichever level has them (the object may have been replaced), with its line. A player in no level
+     * (the End credits) keeps the entry, so a later tick tries again.
      */
-    private static boolean remorseNow(MinecraftServer server, UUID id, ServerPlayer fallback, boolean tell) {
-        Pending pending = REMORSE_AT.remove(id);
-        if (pending == null) {
-            return false;
-        }
-        ServerPlayer p = fallback;
+    private static void remorseDue(MinecraftServer server, UUID id, Pending pending) {
+        ServerPlayer p = pending.last().isRemoved() ? null : pending.last();
         for (ServerLevel level : server.getAllLevels()) {
             if (level.getPlayerByUUID(id) instanceof ServerPlayer found) {
                 p = found;
                 break;
             }
         }
-        if (p == null || p.isRemoved() && p == pending.last()) {
-            REMORSE_AT.put(id, pending);
-            return false;
+        if (p == null) {
+            return;
         }
-        p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, RipperRules.REMORSE_TICKS, 0, false, false, true));
-        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, RipperRules.REMORSE_TICKS, 0, false, false, true));
-        if (tell) {
-            announce(p);
-        }
-        return true;
+        REMORSE_AT.remove(id);
+        remorseEffects(p);
+        announce(p);
     }
 
+    /** The logout path: leaving does not buy the Remorse off. The effects at once; the connection is closing, so the line is owed until the next login. */
+    private static void remorseOnLogout(ServerPlayer p) {
+        if (REMORSE_AT.remove(p.getUUID()) != null) {
+            remorseEffects(p);
+            p.getPersistentData().putBoolean(OWES_LINE, true);
+        }
+    }
+
+    /** Weakness I and Slowness I for 60 s, no particles. */
+    private static void remorseEffects(ServerPlayer p) {
+        p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, RipperRules.REMORSE_TICKS, 0, false, false, true));
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, RipperRules.REMORSE_TICKS, 0, false, false, true));
+    }
+
+    /** "Remorse." on the action bar and in chat; it comes with the Remorse, not with the feed. */
     private static void announce(ServerPlayer p) {
         p.displayClientMessage(Component.translatable(REMORSE), true);
         p.sendSystemMessage(Component.translatable(REMORSE)); // chat too: the action bar line is gone in two seconds
@@ -242,7 +264,7 @@ public final class RipperFeed {
         }
         for (Map.Entry<UUID, Pending> e : new java.util.ArrayList<>(REMORSE_AT.entrySet())) {
             if (gameTime >= e.getValue().at()) {
-                remorseNow(server, e.getKey(), e.getValue().last(), true);
+                remorseDue(server, e.getKey(), e.getValue());
             }
         }
     }

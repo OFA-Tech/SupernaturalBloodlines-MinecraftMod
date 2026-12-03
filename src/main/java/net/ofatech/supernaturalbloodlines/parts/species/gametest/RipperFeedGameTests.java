@@ -143,6 +143,36 @@ public final class RipperFeedGameTests {
         helper.succeed();
     }
 
+    /** A stopped server forgets every waiting Remorse: a single-player world opened next in the same JVM gets nothing (panel round 4, #1). Own batch: the clear is global. */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400, batch = "ripper_server_stop")
+    public static void aStoppedServerForgetsTheWaitingRemorse(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE);
+        feed(biter, villager(helper), 2);
+        RipperFeed.serverStopped();
+        helper.runAfterDelay(RipperRules.STRENGTH_TICKS + 10, () -> {
+            helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) == null && !biter.received(REMORSE_LINE), "a Remorse queued before the stop still came: " + biter.heard());
+            helper.succeed();
+        });
+    }
+
+    /** The owed line is saved with the player, so a restart between logout and login does not lose it (panel round 4, #2). */
+    @GameTest(template = "empty", templateNamespace = NS, batch = "ripper_server_stop")
+    public static void theOwedRemorseLineSurvivesARestart(GameTestHelper helper) {
+        RecordingPlayer biter = carrier(helper, AWAKE);
+        feed(biter, villager(helper), 2);
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(biter));
+        RipperFeed.serverStopped();
+        net.minecraft.nbt.CompoundTag nbt = new net.minecraft.nbt.CompoundTag();
+        biter.saveWithoutId(nbt);
+        RecordingPlayer back = RecordingPlayer.create(helper);
+        back.load(nbt);
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(back));
+        helper.assertTrue(back.countInChat(REMORSE_LINE) == 1 && back.countOnActionBar(REMORSE_LINE) == 1, "the owed line was lost with the restart: " + back.heard());
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(back));
+        helper.assertTrue(back.countInChat(REMORSE_LINE) == 1, "the owed line came again at a second login: " + back.heard());
+        helper.succeed();
+    }
+
     /** A death a later listener saves (a ring, another mod) is no death: the Remorse still comes (panel round 3, #3). */
     @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
     public static void aDeathSavedByALaterListenerKeepsTheRemorse(GameTestHelper helper) {
