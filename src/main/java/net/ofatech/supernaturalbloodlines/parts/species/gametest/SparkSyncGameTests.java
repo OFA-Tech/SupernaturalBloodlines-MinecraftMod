@@ -51,4 +51,32 @@ public final class SparkSyncGameTests {
         }
         helper.succeed();
     }
+
+    /** A view sent by syncToSelf counts as sent: the next hidden-only change does not send it again (panel round 4, #5). */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aViewSentBySyncToSelfIsNotSentAgain(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.create(helper);
+        int[] sparks = {1};
+        int[] sent = new int[1];
+        ToIntFunction<ServerPlayer> previous = BloodlineAccess.useOwnSparks(player -> sparks[0]);
+        BloodlineAccess.overrideSendSpy((to, payload) -> {
+            if (to == p) {
+                sent[0]++;
+            }
+        });
+        try {
+            BloodlineState base = BloodlineState.NONE.toBuilder().ripper(new RipperState(true, true, true, false, 0)).build();
+            BloodlineAccess.set(p, base);
+            sparks[0] = 3;
+            BloodlineAccess.syncToSelf(p); // the moved count goes out here
+            sent[0] = 0;
+            BloodlineAccess.set(p, base.toBuilder().ripper(base.ripper().withKnown(true)).build());
+            helper.assertTrue(sent[0] == 0, "a hidden-only change sent again a view syncToSelf had already sent: " + sent[0]);
+        } finally {
+            BloodlineAccess.overrideSendSpy(null);
+            BloodlineAccess.useOwnSparks(previous);
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
 }
