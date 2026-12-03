@@ -18,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.SupernaturalConfig;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HumanLikeBlood;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineRules;
+import net.ofatech.supernaturalbloodlines.core.bloodline.FeedWindow;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
 
 /**
@@ -34,8 +35,6 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
  * </ul>
  */
 public final class BloodEffects {
-    /** The one "same biter, same victim = one feed" window of Keen Fangs, the Augustine and the Ripper. */
-    static final long CHAIN_TICKS = net.ofatech.supernaturalbloodlines.core.bloodline.AugustineBloodRules.CHAIN_TICKS;
     private record BiteKey(UUID biter, UUID victim) {
     }
 
@@ -69,14 +68,14 @@ public final class BloodEffects {
     }
 
     /**
-     * Keen Fangs is +1 per feed, not per bite: a victim bitten again within {@link #CHAIN_TICKS} of the last bite by the same biter is
+     * Keen Fangs is +1 per feed, not per bite: a victim bitten again within {@link FeedWindow#CHAIN_TICKS} of the last bite by the same biter is
      * the same feed. Each bite renews the window, so a bite chain counts once and a new feed starts after a pause. (Server thread only.)
      */
     static boolean firstBiteOfThisFeed(ServerPlayer biter, LivingEntity victim) {
         long now = biter.level().getGameTime();
-        LAST_BITE.values().removeIf(t -> now - t > CHAIN_TICKS);
+        LAST_BITE.values().removeIf(t -> FeedWindow.over(t, now));
         Long last = LAST_BITE.put(new BiteKey(biter.getUUID(), victim.getUUID()), now);
-        return last == null || now - last > CHAIN_TICKS;
+        return last == null || FeedWindow.over(last, now);
     }
 
     @org.jetbrains.annotations.VisibleForTesting

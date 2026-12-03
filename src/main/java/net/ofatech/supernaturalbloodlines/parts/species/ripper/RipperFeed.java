@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
-import net.ofatech.supernaturalbloodlines.core.bloodline.AugustineBloodRules;
+import net.ofatech.supernaturalbloodlines.core.bloodline.FeedWindow;
 import net.ofatech.supernaturalbloodlines.core.bloodline.RipperRules;
 import net.ofatech.supernaturalbloodlines.core.bloodline.RipperState;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
@@ -41,9 +41,6 @@ import org.jetbrains.annotations.VisibleForTesting;
 public final class RipperFeed {
     public static final String AWAKE = "supernaturalbloodlines.ripper.awake";
     public static final String REMORSE = "supernaturalbloodlines.ripper.remorse";
-    /** Sips (or HUD presses) on one victim this close together are one bite: Vampirism sips every ~21 ticks while the key is held. The one window of Keen Fangs, the Augustine and this. */
-    public static final int BITE_GAP_TICKS = (int) AugustineBloodRules.CHAIN_TICKS;
-
     private static final Set<BloodDrinkEvent.PlayerDrinkBloodEvent> NOTED = Collections.newSetFromMap(new IdentityHashMap<>());
     /** One bite is a (biter, victim) pair, as for Keen Fangs and the Augustine: A, B, A inside the window keeps A's first decision. */
     private record Pair(UUID biter, UUID victim) {
@@ -61,6 +58,8 @@ public final class RipperFeed {
 
     /** By player id, not by object: a respawn or a new connection replaces the object. Server thread only. */
     private static final Map<UUID, Pending> REMORSE_AT = new HashMap<>();
+    /** Players given a Remorse as they left: the line is told at their next login. Server thread only. */
+    private static final Set<UUID> OWES_LINE = new java.util.HashSet<>();
     private static volatile Long pinnedNow;
 
     private RipperFeed() {
@@ -77,12 +76,18 @@ public final class RipperFeed {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             UUID id = e.getEntity().getUUID();
             BITES.keySet().removeIf(k -> k.biter().equals(id));
-            if (e.getEntity() instanceof ServerPlayer p) {
-                remorseNow(p.server, id, p); // leaving does not buy the Remorse off
+            if (e.getEntity() instanceof ServerPlayer p && remorseNow(p.server, id, p, false)) { // leaving does not buy the Remorse off
+                OWES_LINE.add(id); // the connection is closing: the line waits for the next login
             }
         });
-        // a death ends a Remorse still waiting: the respawned player is not punished for the dead one's feed
-        NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && OWES_LINE.remove(p.getUUID())) {
+                announce(p);
+            }
+        });
+        // a death ends a Remorse still waiting: the respawned player is not punished for the dead one's feed. LOWEST and not on a cancelled event, as
+        // TurningHandler's real death: a death something saves (a ring, another mod) is no death
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer p) {
                 REMORSE_AT.remove(p.getUUID());
             }
@@ -183,10 +188,13 @@ public final class RipperFeed {
                 && RipperRules.floorDamage(victim.getHealth(), victim.getMaxHealth(), SpeciesConfig.forceFeedHealthLimit()) <= 0;
     }
 
-    /** The bite this biter already has on this victim, renewed, or null when this sip starts a new bite (the window is inclusive: exactly {@link #BITE_GAP_TICKS} is the same bite). */
+    /**
+     * The bite this biter already has on this victim, renewed, or null when this sip starts a new bite. Sips (or HUD presses) inside {@link FeedWindow} are one
+     * bite: Vampirism sips every ~21 ticks while the key is held.
+     */
     @Nullable
     private static Bite heldBite(Pair pair, long now) {
-        BITES.values().removeIf(b -> now > b.last() + BITE_GAP_TICKS);
+        BITES.values().removeIf(b -> FeedWindow.over(b.last(), now));
         Bite b = BITES.get(pair);
         if (b != null && now >= b.last()) {
             BITES.put(pair, new Bite(now, b.ripper()));
@@ -195,11 +203,14 @@ public final class RipperFeed {
         return null;
     }
 
-    /** Remorse now: Weakness I and Slowness I for 60 s, and the line that says so (it comes with the Remorse, not with the feed). */
-    private static void remorseNow(MinecraftServer server, UUID id, ServerPlayer fallback) {
+    /**
+     * Remorse now: Weakness I and Slowness I for 60 s, and, when {@code tell}, the line that says so (it comes with the Remorse, not with the feed). Returns
+     * whether the effects were given. A player in no level (the End credits) keeps the entry, so a later tick tries again.
+     */
+    private static boolean remorseNow(MinecraftServer server, UUID id, ServerPlayer fallback, boolean tell) {
         Pending pending = REMORSE_AT.remove(id);
         if (pending == null) {
-            return;
+            return false;
         }
         ServerPlayer p = fallback;
         for (ServerLevel level : server.getAllLevels()) {
@@ -209,10 +220,18 @@ public final class RipperFeed {
             }
         }
         if (p == null || p.isRemoved() && p == pending.last()) {
-            return;
+            REMORSE_AT.put(id, pending);
+            return false;
         }
         p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, RipperRules.REMORSE_TICKS, 0, false, false, true));
         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, RipperRules.REMORSE_TICKS, 0, false, false, true));
+        if (tell) {
+            announce(p);
+        }
+        return true;
+    }
+
+    private static void announce(ServerPlayer p) {
         p.displayClientMessage(Component.translatable(REMORSE), true);
         p.sendSystemMessage(Component.translatable(REMORSE)); // chat too: the action bar line is gone in two seconds
     }
@@ -223,7 +242,7 @@ public final class RipperFeed {
         }
         for (Map.Entry<UUID, Pending> e : new java.util.ArrayList<>(REMORSE_AT.entrySet())) {
             if (gameTime >= e.getValue().at()) {
-                remorseNow(server, e.getKey(), e.getValue().last());
+                remorseNow(server, e.getKey(), e.getValue().last(), true);
             }
         }
     }

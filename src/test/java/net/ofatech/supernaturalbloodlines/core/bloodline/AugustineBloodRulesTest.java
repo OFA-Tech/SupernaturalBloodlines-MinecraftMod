@@ -93,6 +93,6 @@ class AugustineBloodRulesTest {
         }
         assertTrue(chain.firstBite(a, c, 405), "another victim is a feed of its own");
         assertTrue(chain.firstBite(b, a, 410), "the other way round is another pair");
-        assertTrue(chain.firstBite(a, b, 400 + AugustineBloodRules.CHAIN_TICKS + 1), "a pause longer than the window starts a new feed");
+        assertTrue(chain.firstBite(a, b, 400 + FeedWindow.CHAIN_TICKS + 1), "a pause longer than the window starts a new feed");
     }
 }

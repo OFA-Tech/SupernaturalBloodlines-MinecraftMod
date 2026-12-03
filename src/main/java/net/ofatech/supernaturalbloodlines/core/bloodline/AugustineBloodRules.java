@@ -6,12 +6,6 @@ import java.util.UUID;
 
 /** R203: how much blood an Augustine takes from one drink of Vampirism's. Pure. */
 public final class AugustineBloodRules {
-    /**
-     * A bite of the same biter on the same victim within this many ticks is the same feed. The one window: Keen Fangs ({@code BloodEffects.CHAIN_TICKS})
-     * and the Ripper ({@code RipperFeed.BITE_GAP_TICKS}) read this number.
-     */
-    public static final long CHAIN_TICKS = 5 * 20;
-
     private AugustineBloodRules() {
     }
 
@@ -43,11 +37,11 @@ public final class AugustineBloodRules {
         private record Key(UUID biter, UUID victim) {
         }
 
-        /** True when this bite starts a feed: the same pair has not bitten within {@link #CHAIN_TICKS}. Every bite renews the window. */
+        /** True when this bite starts a feed: the same pair has not bitten within {@link FeedWindow#CHAIN_TICKS}. Every bite renews the window. */
         public boolean firstBite(UUID biter, UUID victim, long now) {
-            last.values().removeIf(t -> now - t > CHAIN_TICKS);
+            last.values().removeIf(t -> FeedWindow.over(t, now));
             Long before = last.put(new Key(biter, victim), now);
-            return before == null || now - before > CHAIN_TICKS;
+            return before == null || FeedWindow.over(before, now);
         }
 
         /**
