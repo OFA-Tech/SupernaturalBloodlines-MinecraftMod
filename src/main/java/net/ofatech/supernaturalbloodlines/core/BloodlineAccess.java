@@ -67,13 +67,12 @@ public final class BloodlineAccess {
         // A packet must not tell a modified client that something it is never shown has changed (the hidden Ripper state): when the state changed but
         // what a client is shown did not, nothing is sent. A state set again unchanged still sends, as it always did (a caller may rely on the resend).
         boolean same = before.equals(s);
-        BloodlineState ownBefore = same ? null : ownView(p, before); // the sparks count is read from the live state, so before it changes
         p.setData(ModAttachments.BLOODLINE, s);
         bumpVersion();
         BloodlineState ownAfter = ownView(p, s);
-        // the spark count is read live, outside the state: when it moved since this player was last told, this send carries it, hidden change or not
-        if (same || !ownAfter.equals(ownBefore) || !Integer.valueOf(liveSparks(p)).equals(sentSparks.get(p.getUUID()))) {
-            sentSparks.put(p.getUUID(), liveSparks(p));
+        // compared with what this player was last sent, not with the old state: a view that moved outside the state (a live spark count) rides this send
+        if (same || !ownAfter.equals(sentOwn.get(p.getUUID()))) {
+            sentOwn.put(p.getUUID(), ownAfter);
             BloodlineSyncPayload own = new BloodlineSyncPayload(p.getId(), ownAfter);
             BiConsumer<ServerPlayer, BloodlineSyncPayload> spy = sendSpy;
             if (spy != null) {
@@ -199,9 +198,11 @@ public final class BloodlineAccess {
 
     private static volatile java.util.function.ToIntFunction<ServerPlayer> ownSparks = null;
 
-    /** The species part tells the core how many sparks the server counts for a player (a True Alpha holds the full count), so their own client shows the same. */
-    public static void useOwnSparks(java.util.function.ToIntFunction<ServerPlayer> count) {
+    /** The species part tells the core how many sparks the server counts for a player (a True Alpha holds the full count), so their own client shows the same. Returns the hook it replaced (null when none), so a test can put it back. */
+    public static java.util.function.ToIntFunction<ServerPlayer> useOwnSparks(java.util.function.ToIntFunction<ServerPlayer> count) {
+        java.util.function.ToIntFunction<ServerPlayer> old = ownSparks;
         ownSparks = count;
+        return old;
     }
 
     /** What the player's own client is told: their state with the sparks the server counts in the wolf layer (the client does not know the cap). */
@@ -224,17 +225,12 @@ public final class BloodlineAccess {
         DISCOVERY_LISTENERS.add(l);
     }
 
-    /** The spark count each player's client was last told (a live number outside the state), so a change that carries nothing else still carries a count that moved. */
-    private static final java.util.Map<UUID, Integer> sentSparks = new java.util.concurrent.ConcurrentHashMap<>();
-
-    private static int liveSparks(ServerPlayer p) {
-        java.util.function.ToIntFunction<ServerPlayer> count = ownSparks;
-        return count == null ? -1 : Math.max(1, count.applyAsInt(p));
-    }
+    /** The own view each player's client was last sent. */
+    private static final java.util.Map<UUID, BloodlineState> sentOwn = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The player left: forget what they were told. */
     public static void forgetSent(UUID id) {
-        sentSparks.remove(id);
+        sentOwn.remove(id);
     }
 
     public static void syncToSelf(ServerPlayer p) {
@@ -243,11 +239,15 @@ public final class BloodlineAccess {
 
     /** Sends {@code subject}'s state to {@code to}. */
     public static void sendTo(ServerPlayer to, Player subject) {
+        BloodlineState view;
         if (to == subject) {
-            sentSparks.put(to.getUUID(), liveSparks(to));
+            view = ownView(to, get(subject));
+            sentOwn.put(to.getUUID(), view);
+        } else {
+            view = clientView(get(subject), false);
         }
         if (canReceive(to)) {
-            PacketDistributor.sendToPlayer(to, new BloodlineSyncPayload(subject.getId(), to == subject ? ownView(to, get(subject)) : clientView(get(subject), false)));
+            PacketDistributor.sendToPlayer(to, new BloodlineSyncPayload(subject.getId(), view));
         }
     }
 

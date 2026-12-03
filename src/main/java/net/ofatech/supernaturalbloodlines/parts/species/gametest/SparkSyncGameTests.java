@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.species.gametest;
 
+import java.util.function.ToIntFunction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,11 +10,10 @@ import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.RipperState;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
-import net.ofatech.supernaturalbloodlines.parts.species.pack.PackAccess;
 
 /**
  * A change that only touches hidden state sends nothing (panel round 1, #2), but a True Alpha's own spark count lives outside the state (the server counts
- * it live): when it has moved since the player was last told, the next change, hidden or not, still carries it (panel round 2, #9).
+ * it live): when the own view has moved since the player was last sent it, the next change, hidden or not, still carries it (panel round 2, #9; round 3, #1).
  */
 @PrefixGameTestTemplate(false)
 public final class SparkSyncGameTests {
@@ -27,7 +27,7 @@ public final class SparkSyncGameTests {
         ServerPlayer p = TestPlayers.create(helper);
         int[] sparks = {1};
         int[] sent = new int[1];
-        BloodlineAccess.useOwnSparks(player -> sparks[0]);
+        ToIntFunction<ServerPlayer> previous = BloodlineAccess.useOwnSparks(player -> sparks[0]);
         BloodlineAccess.overrideSendSpy((to, payload) -> {
             if (to == p) {
                 sent[0]++;
@@ -46,7 +46,7 @@ public final class SparkSyncGameTests {
             helper.assertTrue(sent[0] == 1, "the moved spark count was sent twice");
         } finally {
             BloodlineAccess.overrideSendSpy(null);
-            BloodlineAccess.useOwnSparks(PackAccess::effectiveSparks);
+            BloodlineAccess.useOwnSparks(previous); // exactly what production had: null when the Werewolves layer is off
             BloodlineAccess.set(p, BloodlineState.NONE);
         }
         helper.succeed();
