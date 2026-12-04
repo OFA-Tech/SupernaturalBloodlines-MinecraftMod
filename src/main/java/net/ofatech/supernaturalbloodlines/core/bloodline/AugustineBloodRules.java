@@ -1,7 +1,5 @@
 package net.ofatech.supernaturalbloodlines.core.bloodline;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 /** R203: how much blood an Augustine takes from one drink of Vampirism's. Pure. */
@@ -30,30 +28,11 @@ public final class AugustineBloodRules {
         return garlicEffect || blindness && inStrongGarlic;
     }
 
-    /** Which bites are the first of their feed: the extra of a bite on a vampire is paid once per feed, not once per bite. */
-    public static final class FeedChain {
-        private final Map<Key, Long> last = new HashMap<>();
-
-        private record Key(UUID biter, UUID victim) {
-        }
-
-        /** True when this bite starts a feed: the same pair has not bitten within {@link FeedWindow#CHAIN_TICKS}. Every bite renews the window. */
-        public boolean firstBite(UUID biter, UUID victim, long now) {
-            last.values().removeIf(t -> FeedWindow.over(t, now));
-            Long before = last.put(new Key(biter, victim), now);
-            return before == null || FeedWindow.over(before, now);
-        }
-
-        /**
-         * Whether this drink starts a feed (the x3 is paid): it must give something on a vampire, and be the first of its pair within the window. A drink that gave
-         * nothing, or was on someone who is not a vampire, never touches the window (a refused bite must not start the feed that follows).
-         */
-        public boolean startsFeed(int given, boolean victimIsVampire, UUID biter, UUID victim, long now) {
-            return given > 0 && victimIsVampire && firstBite(biter, victim, now);
-        }
-
-        public void clear() {
-            last.clear();
-        }
+    /**
+     * Whether this drink starts a feed (the x3 is paid): it must give something on a vampire, and be the first of its pair within the window. A drink that gave
+     * nothing, or was on someone who is not a vampire, never touches the window (a refused bite must not start the feed that follows).
+     */
+    public static boolean startsFeed(FeedChain chain, int given, boolean victimIsVampire, UUID biter, UUID victim, long now) {
+        return given > 0 && victimIsVampire && chain.firstBite(biter, victim, now);
     }
 }

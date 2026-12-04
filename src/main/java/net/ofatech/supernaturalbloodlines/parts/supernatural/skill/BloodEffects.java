@@ -15,7 +15,7 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.SupernaturalConfig;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HumanLikeBlood;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineRules;
-import net.ofatech.supernaturalbloodlines.core.bloodline.AugustineBloodRules;
+import net.ofatech.supernaturalbloodlines.core.bloodline.FeedChain;
 import net.ofatech.supernaturalbloodlines.core.bloodline.FeedWindow;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
 
@@ -33,7 +33,7 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
  * </ul>
  */
 public final class BloodEffects {
-    private static final AugustineBloodRules.FeedChain FEEDS = new AugustineBloodRules.FeedChain();
+    private static final FeedChain FEEDS = new FeedChain();
     private static final float DRAIN_DAMAGE = 2f;
     private static final int DRAIN_WEAKNESS_TICKS = 10 * 20;
 
@@ -43,6 +43,8 @@ public final class BloodEffects {
     public static void register() {
         if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) { // the BLOOD skills only exist on Vampirism's feed event
             NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BloodEffects::onDrinkBlood);
+            // a single-player JVM outlives its server: a world opened next must not inherit this one's last bites
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> FEEDS.clear());
         }
     }
 

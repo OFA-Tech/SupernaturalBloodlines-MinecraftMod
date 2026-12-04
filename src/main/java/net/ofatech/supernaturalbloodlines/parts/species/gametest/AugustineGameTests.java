@@ -31,6 +31,7 @@ import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalAccess;
+import net.ofatech.supernaturalbloodlines.gametest.ServerCycle;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.augustine.AugustineRules;
@@ -178,6 +179,23 @@ public final class AugustineGameTests {
             // a plain vampire is not scaled
             BloodlineAccess.set(p, BloodlineState.NONE);
             helper.assertTrue(feed(p, villager, 3) == 3, "a plain vampire's blood was scaled");
+        } finally {
+            AugustineRules.forgetFeedsForTest();
+            forget(p);
+        }
+        helper.succeed();
+    }
+
+    /** A stopped server forgets the feed chain: a world opened next in the same JVM starts with no bite on record (panel round 5, #6). Own batch: the stop is global. */
+    @GameTest(template = "empty", templateNamespace = NS, batch = "ripper_server_stop")
+    public static void aServerStopStartsANewAugustineFeed(GameTestHelper helper) {
+        ServerPlayer p = vampire(helper, Species.AUGUSTINE);
+        LivingEntity vampireMob = mob(helper, "vampirism:vampire");
+        AugustineRules.forgetFeedsForTest();
+        try {
+            helper.assertTrue(feed(p, vampireMob, 3) == 9 && feed(p, vampireMob, 3) == 3, "setup: the second bite of a feed was tripled");
+            ServerCycle.stopAndStart(helper.getLevel().getServer());
+            helper.assertTrue(feed(p, vampireMob, 3) == 9, "a bite before the stop was still on record after it");
         } finally {
             AugustineRules.forgetFeedsForTest();
             forget(p);

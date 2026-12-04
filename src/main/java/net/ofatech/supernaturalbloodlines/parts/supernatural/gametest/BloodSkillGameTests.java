@@ -19,6 +19,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalAccess;
+import net.ofatech.supernaturalbloodlines.gametest.ServerCycle;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 
 /** The BLOOD skills (phase 12c Task 3): what a feed gives. */
@@ -77,6 +78,21 @@ public final class BloodSkillGameTests {
         // after a pause the next bite is a new feed
         BloodEffects.forgetBitesForTest();
         helper.assertTrue(feed(p, first, 2) == 3, "a new feed after the pause got no extra");
+        helper.succeed();
+    }
+
+    /** A stopped server forgets the feed chain: a world opened next in the same JVM starts with no bite on record (panel round 5, #6). Own batch: the stop is global. */
+    @GameTest(template = "empty", templateNamespace = NS, batch = "ripper_server_stop")
+    public static void keenFangsStartsAFreshFeedAfterAServerStop(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.create(helper);
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+        SupernaturalAccess.set(p, SupernaturalAccess.get(p).toBuilder().skills(Set.of("S-VAM-1")).build());
+        var villager = EntityType.VILLAGER.create(helper.getLevel());
+        BloodEffects.forgetBitesForTest();
+        helper.assertTrue(feed(p, villager, 2) == 3 && feed(p, villager, 2) == 2, "setup: the second bite of a feed was paid again");
+        ServerCycle.stopAndStart(helper.getLevel().getServer());
+        helper.assertTrue(feed(p, villager, 2) == 3, "a bite before the stop was still on record after it");
+        BloodEffects.forgetBitesForTest();
         helper.succeed();
     }
 

@@ -72,27 +72,12 @@ class AugustineBloodRulesTest {
 
     @Test
     void aBiteThatGaveNothingOrWasNotOnAVampireDoesNotStartAFeed() {
-        AugustineBloodRules.FeedChain chain = new AugustineBloodRules.FeedChain();
+        FeedChain chain = new FeedChain();
         UUID a = UUID.randomUUID();
         UUID b = UUID.randomUUID();
-        assertFalse(chain.startsFeed(0, true, a, b, 0), "a refused bite starts nothing");
-        assertFalse(chain.startsFeed(5, false, a, b, 1), "a bite on a non-vampire starts nothing");
-        assertTrue(chain.startsFeed(3, true, a, b, 2), "the first bite that gave something on a vampire is still the first of its feed");
-        assertFalse(chain.startsFeed(3, true, a, b, 3), "and the next is not");
-    }
-
-    @Test
-    void theExtraIsPaidOncePerFeedNotOncePerBite() {
-        AugustineBloodRules.FeedChain chain = new AugustineBloodRules.FeedChain();
-        UUID a = UUID.randomUUID();
-        UUID b = UUID.randomUUID();
-        UUID c = UUID.randomUUID();
-        assertTrue(chain.firstBite(a, b, 0), "the first bite starts a feed");
-        for (long t = 10; t <= 400; t += 10) {
-            assertFalse(chain.firstBite(a, b, t), "a bite within the window of the last one is the same feed (t=" + t + ")");
-        }
-        assertTrue(chain.firstBite(a, c, 405), "another victim is a feed of its own");
-        assertTrue(chain.firstBite(b, a, 410), "the other way round is another pair");
-        assertTrue(chain.firstBite(a, b, 400 + FeedWindow.CHAIN_TICKS + 1), "a pause longer than the window starts a new feed");
+        assertFalse(AugustineBloodRules.startsFeed(chain, 0, true, a, b, 0), "a refused bite starts nothing");
+        assertFalse(AugustineBloodRules.startsFeed(chain, 5, false, a, b, 1), "a bite on a non-vampire starts nothing");
+        assertTrue(AugustineBloodRules.startsFeed(chain, 3, true, a, b, 2), "the first bite that gave something on a vampire is still the first of its feed");
+        assertFalse(AugustineBloodRules.startsFeed(chain, 3, true, a, b, 3), "and the next is not");
     }
 }
