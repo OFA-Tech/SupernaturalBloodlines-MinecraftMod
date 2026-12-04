@@ -12,7 +12,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.RipperState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 
 /**
- * A client must not be able to tell from a packet that something it is never shown has changed (panel round 1, #2): {@code BloodlineAccess.set}
+ * A client must not be able to tell from a packet that something it is never shown has changed: {@code BloodlineAccess.set}
  * sends nothing when the state changed but the view of it did not, as the hidden Ripper state does. A state set again unchanged still sends, as before.
  */
 @GameTestHolder(SupernaturalBloodlines.MODID)

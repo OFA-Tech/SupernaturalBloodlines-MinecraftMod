@@ -131,7 +131,7 @@ public final class RipperRevealGameTests {
         helper.succeed();
     }
 
-    /** The wiring: a real sense tick of a hunter with the kills reaches the Ripper through {@code HunterInstinct.onSense}, so deleting the registration fails this (panel round 1, #16). */
+    /** The wiring: a real sense tick of a hunter with the kills reaches the Ripper through {@code HunterInstinct.onSense}, so deleting the registration fails this. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theSenseTickReachesTheRipperThroughTheRegisteredHook(GameTestHelper helper) {
         var server = helper.getLevel().getServer();

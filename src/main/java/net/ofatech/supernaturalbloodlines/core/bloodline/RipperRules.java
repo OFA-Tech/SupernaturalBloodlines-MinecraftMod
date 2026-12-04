@@ -24,7 +24,7 @@ public final class RipperRules {
             return false;
         }
         // BloodlineRules says what the vampire side is (R200): a plain vampire or Augustine needs the faction, the other vampire kinds are enough
-        // by their species, and an Original is never one (#18)
+        // by their species, and an Original is never one
         return BloodlineRules.isPlainVampireLike(species) ? vampireFaction : BloodlineRules.isVampireSpecies(species) && !BloodlineRules.isOriginal(species);
     }
 

@@ -160,7 +160,7 @@ public final class RipperFeed {
         Pair pair = new Pair(biter.getUUID(), victim.getUUID());
         Bite held = heldBite(pair, now);
         if (held != null) {
-            // a later sip of the bite already decided (panel round 1, #1); a player brought down to the PvP-off floor by a Ripper bite gives nothing more
+            // a later sip of the bite already decided; a player brought down to the PvP-off floor by a Ripper bite gives nothing more
             return held.ripper() && atFloor(biter, victim) ? 0 : amount;
         }
         RipperState before = BloodlineAccess.get(biter).ripper();
@@ -188,8 +188,8 @@ public final class RipperFeed {
         }
         store(biter, result.state());
         BITES.put(pair, new Bite(now, true));
-        // no particles, but the icon stays for the Ripper (D1). Slowness later still shows in the trackers' movement speed, so this hides the gene from a
-        // glance, not from a modified client that reads attributes; the sense warning (D2) is the only thing the hunters are meant to cause.
+        // no particles, but the icon stays for the Ripper. Slowness later still shows in the trackers' movement speed, so this hides the gene from a
+        // glance, not from a modified client that reads attributes; the sense warning is the only thing the hunters are meant to cause.
         biter.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, RipperRules.STRENGTH_TICKS, 0, false, false, true));
         // Remorse starts when the feed ends (owner decision #21): Weakness I would cancel the Strength if they began together
         REMORSE_AT.put(biter.getUUID(), new Pending(biter.level().getGameTime() + RipperRules.STRENGTH_TICKS, biter));

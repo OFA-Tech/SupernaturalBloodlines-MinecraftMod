@@ -9,7 +9,7 @@ import java.util.Map;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.junit.jupiter.api.Test;
 
-/** The three Ripper settings are in the species file with the owner's defaults (#19, #25): on, 5% and 50%. */
+/** The three Ripper settings are in the species file with the owner's defaults: on, 5% and 50%. */
 class RipperConfigTest {
     private static void leaves(UnmodifiableConfig config, Map<String, ModConfigSpec.ConfigValue<?>> out) {
         for (Object v : config.valueMap().values()) {
@@ -32,7 +32,7 @@ class RipperConfigTest {
         assertEquals(0.50, (Double) keys.get("species.ripper_sire_chance").getDefault(), 1e-9);
     }
 
-    /** The chance pins live with the other Ripper pins in SpeciesConfig (panel round 3, #8). */
+    /** The chance pins live with the other Ripper pins in SpeciesConfig. */
     @Test
     void theChancesArePinnedInSpeciesConfig() {
         SpeciesConfig.overrideRipperBaseChance(0.25);

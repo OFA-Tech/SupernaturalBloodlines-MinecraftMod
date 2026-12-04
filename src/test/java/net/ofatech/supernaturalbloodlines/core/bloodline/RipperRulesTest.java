@@ -46,7 +46,7 @@ class RipperRulesTest {
         assertFalse(RipperRules.passesRoll(0.0, false, 0.0, 0.5));
     }
 
-    /** Every species, so a new one fails here until somebody decides (#6): the carriers are exactly the vampire kinds that are not Originals. */
+    /** Every species, so a new one fails here until somebody decides: the carriers are exactly the vampire kinds that are not Originals. */
     @Test
     void everySpeciesIsDecided() {
         java.util.Set<Species> carriers = java.util.EnumSet.of(Species.NONE, Species.AUGUSTINE, Species.HERETIC, Species.HYBRID, Species.TRIBRID);
@@ -58,7 +58,7 @@ class RipperRulesTest {
         }
     }
 
-    /** D3 (panel round 1): a Ripper sire never lowers the odds, whatever the two settings say. */
+    /** A Ripper sire never lowers the odds, whatever the two settings say. */
     @Test
     void aRipperSireNeverLowersTheOdds() {
         assertTrue(RipperRules.passesRoll(0.7, true, 0.8, 0.5), "base 0.8 above sire 0.5: the sire must not lower it");

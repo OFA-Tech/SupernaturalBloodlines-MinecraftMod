@@ -12,8 +12,8 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.RipperState;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 
 /**
- * A change that only touches hidden state sends nothing (panel round 1, #2), but a True Alpha's own spark count lives outside the state (the server counts
- * it live): when the own view has moved since the player was last sent it, the next change, hidden or not, still carries it (panel round 2, #9; round 3, #1).
+ * A change that only touches hidden state sends nothing, but a True Alpha's own spark count lives outside the state (the server counts
+ * it live): when the own view has moved since the player was last sent it, the next change, hidden or not, still carries it.
  */
 @PrefixGameTestTemplate(false)
 public final class SparkSyncGameTests {
@@ -52,7 +52,7 @@ public final class SparkSyncGameTests {
         helper.succeed();
     }
 
-    /** A view sent by syncToSelf counts as sent: the next hidden-only change does not send it again (panel round 4, #5). */
+    /** A view sent by syncToSelf counts as sent: the next hidden-only change does not send it again. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aViewSentBySyncToSelfIsNotSentAgain(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);

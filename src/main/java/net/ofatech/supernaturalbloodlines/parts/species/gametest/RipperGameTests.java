@@ -57,7 +57,7 @@ public final class RipperGameTests {
     static void pin(double roll) {
         SpeciesConfig.overrideRipperEnabled(true);
         SpeciesConfig.overrideRipperBaseChance(0.05);
-        SpeciesConfig.overrideRipperSireChance(0.50); // the owner's defaults, whatever a dev Admin page says (panel round 2, #10)
+        SpeciesConfig.overrideRipperSireChance(0.50); // the owner's defaults, whatever a dev Admin page says
         RipperLifecycle.useRoll(() -> roll);
     }
 
@@ -112,7 +112,7 @@ public final class RipperGameTests {
 
     /**
      * The GameTest server's own roll never passes (SpeciesPart installs {@code neverRoll}), so the other ~2900 tests' vampires are never Rippers by chance
-     * (panel round 1, #3, #10). Asserted on the roll itself, not on a 5% outcome (panel round 2, #3): delete the install and this fails every time.
+     * Asserted on the roll itself, not on a 5% outcome: delete the install and this fails every time.
      */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theGameTestServersOwnRollNeverPasses(GameTestHelper helper) {
@@ -121,7 +121,7 @@ public final class RipperGameTests {
         helper.succeed();
     }
 
-    /** What a test pins is what is used, not the settings (panel round 2, #10): a dev Admin edit cannot change a Ripper rule test. */
+    /** What a test pins is what is used, not the settings: a dev Admin edit cannot change a Ripper rule test. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void thePinnedChancesAreTheOnesUsedWhateverTheSettingsSay(GameTestHelper helper) {
         ServerPlayer always = vampire(helper);

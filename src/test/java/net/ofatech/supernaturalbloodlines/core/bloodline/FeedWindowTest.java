@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-/** The one feed window Keen Fangs, the Augustine and the Ripper read (panel round 3, #7): five seconds, inclusive at its edge. */
+/** The one feed window Keen Fangs, the Augustine and the Ripper read: five seconds, inclusive at its edge. */
 class FeedWindowTest {
     @Test
     void theWindowIsFiveSecondsAndInclusiveAtItsEdge() {

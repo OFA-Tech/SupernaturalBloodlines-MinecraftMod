@@ -41,7 +41,7 @@ public final class RipperDormantGameTests {
     }
 
     /**
-     * A pin, and said to be one (panel round 1, #15): it passes when the part is on (it asserts nothing then) and only has teeth in the
+     * A pin, and said to be one: it passes when the part is on (it asserts nothing then) and only has teeth in the
      * {@code partsOff=species} set, where the hook is the empty default: a held gene changes nothing and nothing happens to the victim. That the
      * hook is NOT empty with the part on is asserted by the species tests that feed through it ({@code twoHudPressesOnOneVictimAreOneFeed},
      * {@code BiteHybridGameTests}), which would fail if {@code SpeciesPart} stopped installing it.

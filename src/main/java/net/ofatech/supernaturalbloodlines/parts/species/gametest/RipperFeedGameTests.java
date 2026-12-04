@@ -100,9 +100,9 @@ public final class RipperFeedGameTests {
         MobEffectInstance strength = biter.getEffect(MobEffects.DAMAGE_BOOST);
         helper.assertTrue(strength != null && strength.getAmplifier() == 0 && strength.getDuration() <= RipperRules.STRENGTH_TICKS, "no Strength I for 10 s: " + strength);
         helper.assertTrue(!strength.isVisible(), "Strength shows particles, so a bystander can read the gene (D1)");
-        // Remorse starts when the feed ends (panel round 1, #11): Strength I (+3) would be cancelled by Weakness I (-4) if they started together
+        // Remorse starts when the feed ends: Strength I (+3) would be cancelled by Weakness I (-4) if they started together
         helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) == null && biter.getEffect(MobEffects.MOVEMENT_SLOWDOWN) == null, "Remorse started with the feed");
-        // the wake line comes with the feed; "Remorse." comes with the Remorse, ten seconds later (panel round 2, #4)
+        // the wake line comes with the feed; "Remorse." comes with the Remorse, ten seconds later
         helper.assertTrue(biter.received(AWAKE_LINE) && !biter.received(REMORSE_LINE), "the biter was told Remorse with the feed: " + biter.heard());
         helper.succeed();
     }
@@ -132,10 +132,10 @@ public final class RipperFeedGameTests {
         RecordingPlayer biter = carrier(helper, AWAKE);
         feed(biter, villager(helper), 2);
         helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) == null, "setup: Remorse came at once");
-        // the real event, so removing the logout listener fails this (panel round 2, #11)
+        // the real event, so removing the logout listener fails this
         NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(biter));
         helper.assertTrue(biter.getEffect(MobEffects.WEAKNESS) != null && biter.getEffect(MobEffects.MOVEMENT_SLOWDOWN) != null, "no Remorse after leaving");
-        // the connection is closing: the line waits for the next login (panel round 3, #5)
+        // the connection is closing: the line waits for the next login
         helper.assertTrue(!biter.received(REMORSE_LINE), "the Remorse line was sent into a closing connection: " + biter.heard());
         NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(biter));
         helper.assertTrue(biter.countInChat(REMORSE_LINE) == 1 && biter.countOnActionBar(REMORSE_LINE) == 1, "the logout Remorse was not announced at the next login: " + biter.heard());
@@ -186,7 +186,7 @@ public final class RipperFeedGameTests {
         helper.succeed();
     }
 
-    /** A death a later listener saves (a ring, another mod) is no death: the Remorse still comes (panel round 3, #3). */
+    /** A death a later listener saves (a ring, another mod) is no death: the Remorse still comes. */
     @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
     public static void aDeathSavedByALaterListenerKeepsTheRemorse(GameTestHelper helper) {
         RecordingPlayer biter = carrier(helper, AWAKE);
@@ -209,7 +209,7 @@ public final class RipperFeedGameTests {
         });
     }
 
-    /** While the player is in no level (the End credits) the Remorse waits; it is not lost with the object it was queued on (panel round 3, #4). */
+    /** While the player is in no level (the End credits) the Remorse waits; it is not lost with the object it was queued on. */
     @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
     public static void aRemorseDueWhileThePlayerIsInNoLevelWaitsForThem(GameTestHelper helper) {
         RecordingPlayer old = carrier(helper, AWAKE);
@@ -232,7 +232,7 @@ public final class RipperFeedGameTests {
         });
     }
 
-    /** A death ends a Remorse still waiting (panel round 2, #12): the respawned player is not punished for the dead one's feed. */
+    /** A death ends a Remorse still waiting: the respawned player is not punished for the dead one's feed. */
     @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
     public static void aDeathCancelsTheWaitingRemorse(GameTestHelper helper) {
         RecordingPlayer biter = carrier(helper, AWAKE);
@@ -245,7 +245,7 @@ public final class RipperFeedGameTests {
         });
     }
 
-    /** The player object is replaced (respawn after the End, a new connection): the Remorse follows the player, not the object (panel round 2, #5). */
+    /** The player object is replaced (respawn after the End, a new connection): the Remorse follows the player, not the object. */
     @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
     public static void theRemorseFollowsThePlayerWhenTheirObjectIsReplaced(GameTestHelper helper) {
         RecordingPlayer old = carrier(helper, AWAKE);
@@ -265,7 +265,7 @@ public final class RipperFeedGameTests {
         });
     }
 
-    /** The same pair within the window is one bite, whatever happened in between and exactly at the edge (panel round 2, #1, #13). */
+    /** The same pair within the window is one bite, whatever happened in between and exactly at the edge. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theBiteWindowIsPerPairAndInclusiveAtItsEdge(GameTestHelper helper) {
         RecordingPlayer biter = carrier(helper, AWAKE.withAnimalSince(100_000));
@@ -356,7 +356,7 @@ public final class RipperFeedGameTests {
     }
 
     /**
-     * Vampirism fires the drink event once per sip while a bite is held: a held bite on one victim is ONE feed for the Ripper (panel round 1, #1).
+     * Vampirism fires the drink event once per sip while a bite is held: a held bite on one victim is ONE feed for the Ripper.
      * Before the fix the suppressed Ripper's first sip reset the clock and the second sip killed the victim.
      */
     @GameTest(template = "empty", templateNamespace = NS)
@@ -530,7 +530,7 @@ public final class RipperFeedGameTests {
         // another rule (R20f) empties a vampire's bite on a vampire: the Ripper rule only has to leave the amount and itself alone
         helper.assertTrue(vampire.getAmount() <= 2 && ripper(biter).equals(ASLEEP) && vampireVictim.isAlive(),
                 "a vampire victim was a feed: amount " + vampire.getAmount() + ", state " + ripper(biter) + ", alive " + vampireVictim.isAlive());
-        // a Vampirism vampire mob is a vampire, not an animal: an awake Ripper's clock must not start on it (panel round 1, #17)
+        // a Vampirism vampire mob is a vampire, not an animal: an awake Ripper's clock must not start on it
         net.minecraft.world.entity.Mob mob = (net.minecraft.world.entity.Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                 .get(net.minecraft.resources.ResourceLocation.parse("vampirism:vampire")).create(helper.getLevel());
         mob.setNoAi(true);

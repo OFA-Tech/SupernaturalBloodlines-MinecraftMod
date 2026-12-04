@@ -7,8 +7,9 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * A server stop and the start after it, posted on the real bus: every stop listener in the JVM runs, this mod's (BossBars, GroupIndex and the rest) and other
- * mods' too. Most of what they clear stays cleared or is rebuilt on next use; only {@code BloodKeys.server} is set again by the start event. So any test that
- * calls {@link #stopAndStart} must use {@link #BATCH}, so the stop cannot land in the middle of an unrelated test.
+ * mods' too. The start event sets {@code BloodKeys.server} again (PackDuel and LegacyConfig also listen to it, but hold nothing a stop clears here); every
+ * other stop-cleared state is rebuilt on next use. So any test that calls {@link #stopAndStart} must use {@link #BATCH}, so the stop cannot land in the
+ * middle of an unrelated test.
  */
 public final class ServerCycle {
     public static final String BATCH = "server_stop";
