@@ -145,12 +145,17 @@ public final class RipperFeedGameTests {
     }
 
     /**
-     * A stopped server forgets every waiting Remorse: a single-player world opened next in the same JVM gets nothing (panel round 4, #1). The real
-     * ServerStoppedEvent is posted, so removing the listener fails this (panel round 5, #1). A clean stop logs the players out first, so this is the
-     * defensive clear (a Remorse still waiting at the stop). Own batch: the clear is global.
+     * A stopped server forgets every waiting Remorse: a single-player world opened next in the same JVM gets nothing. The real ServerStoppedEvent is
+     * posted, so removing the listener fails this. A clean stop logs the players out first, so this is the defensive clear (a Remorse still waiting at the
+     * stop). The first biter is the positive control: a feed queues a Remorse, which leaving gives at once, so a feed that queued nothing fails here and
+     * not as a silent pass of the checks on the second biter.
      */
-    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400, batch = "ripper_server_stop")
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400, batch = ServerCycle.BATCH)
     public static void aStoppedServerForgetsTheWaitingRemorse(GameTestHelper helper) {
+        RecordingPlayer control = carrier(helper, AWAKE);
+        feed(control, villager(helper), 2);
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(control));
+        helper.assertTrue(control.getEffect(MobEffects.WEAKNESS) != null, "setup: the feed queued no Remorse");
         RecordingPlayer biter = carrier(helper, AWAKE);
         feed(biter, villager(helper), 2);
         ServerCycle.stopAndStart(helper.getLevel().getServer());
@@ -160,8 +165,11 @@ public final class RipperFeedGameTests {
         });
     }
 
-    /** The owed line is saved with the player, so a restart between logout and login does not lose it (panel round 4, #2). The real order: logout, then stop. */
-    @GameTest(template = "empty", templateNamespace = NS, batch = "ripper_server_stop")
+    /**
+     * The owed line is saved with the player, so a restart between logout and login does not lose it. The logout is posted by hand, standing in for
+     * PlayerList.remove; only the stop is real.
+     */
+    @GameTest(template = "empty", templateNamespace = NS, batch = ServerCycle.BATCH)
     public static void theOwedRemorseLineSurvivesARestart(GameTestHelper helper) {
         RecordingPlayer biter = carrier(helper, AWAKE);
         feed(biter, villager(helper), 2);
