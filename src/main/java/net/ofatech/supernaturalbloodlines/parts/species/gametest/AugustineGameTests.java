@@ -186,8 +186,8 @@ public final class AugustineGameTests {
         helper.succeed();
     }
 
-    /** A stopped server forgets the feed chain: a world opened next in the same JVM starts with no bite on record (panel round 5, #6). Own batch: the stop is global. */
-    @GameTest(template = "empty", templateNamespace = NS, batch = "ripper_server_stop")
+    /** A stopped server forgets the feed chain: a world opened next in the same JVM starts with no bite on record . Own batch: the stop is global. */
+    @GameTest(template = "empty", templateNamespace = NS, batch = ServerCycle.BATCH)
     public static void aServerStopStartsANewAugustineFeed(GameTestHelper helper) {
         ServerPlayer p = vampire(helper, Species.AUGUSTINE);
         LivingEntity vampireMob = mob(helper, "vampirism:vampire");

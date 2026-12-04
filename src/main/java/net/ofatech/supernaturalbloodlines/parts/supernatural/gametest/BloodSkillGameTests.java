@@ -81,8 +81,8 @@ public final class BloodSkillGameTests {
         helper.succeed();
     }
 
-    /** A stopped server forgets the feed chain: a world opened next in the same JVM starts with no bite on record (panel round 5, #6). Own batch: the stop is global. */
-    @GameTest(template = "empty", templateNamespace = NS, batch = "ripper_server_stop")
+    /** A stopped server forgets the feed chain: a world opened next in the same JVM starts with no bite on record . Own batch: the stop is global. */
+    @GameTest(template = "empty", templateNamespace = NS, batch = ServerCycle.BATCH)
     public static void keenFangsStartsAFreshFeedAfterAServerStop(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);
         helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");

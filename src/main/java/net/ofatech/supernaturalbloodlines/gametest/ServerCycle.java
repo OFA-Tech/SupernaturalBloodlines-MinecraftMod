@@ -6,10 +6,13 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
- * A server stop and the start after it, posted on the real bus. The stop listeners clear the process-wide state and null a few handles that only the
- * start event sets again, so the start follows at once and a test that stops the server needs a batch of its own.
+ * A server stop and the start after it, posted on the real bus: every stop listener in the JVM runs, this mod's (BossBars, GroupIndex and the rest) and other
+ * mods' too. Most of what they clear stays cleared or is rebuilt on next use; only {@code BloodKeys.server} is set again by the start event. So any test that
+ * calls {@link #stopAndStart} must use {@link #BATCH}, so the stop cannot land in the middle of an unrelated test.
  */
 public final class ServerCycle {
+    public static final String BATCH = "server_stop";
+
     private ServerCycle() {
     }
 
