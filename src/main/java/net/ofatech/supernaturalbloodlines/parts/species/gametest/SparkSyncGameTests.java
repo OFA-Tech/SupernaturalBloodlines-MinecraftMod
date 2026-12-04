@@ -76,6 +76,7 @@ public final class SparkSyncGameTests {
             BloodlineAccess.overrideSendSpy(null);
             BloodlineAccess.useOwnSparks(previous);
             BloodlineAccess.set(p, BloodlineState.NONE);
+            BloodlineAccess.forgetSent(p.getUUID());
         }
         helper.succeed();
     }
