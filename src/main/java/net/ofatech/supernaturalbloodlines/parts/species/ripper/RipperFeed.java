@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.FeedWindow;
 import net.ofatech.supernaturalbloodlines.core.bloodline.RipperRules;
@@ -59,11 +60,15 @@ public final class RipperFeed {
 
     /**
      * By player id, not by object: a respawn or a new connection replaces the object. Server thread only.
-     * shortcut: memory only, so a Remorse still waiting (the 10 s, or a player in the End credits) is lost on a restart; save it with the player if that matters.
+     * shortcut: memory only. A clean stop logs players out first, so their Remorse is given at logout and the owed line saved; only a crash or a kill loses a
+     * Remorse still waiting (the 10 s, or a player in the End credits). Save it with the player if that matters.
      */
     private static final Map<UUID, Pending> REMORSE_AT = new HashMap<>();
-    /** Persistent-data flag of a player given a Remorse as they left: the line is told at their next login, a restart in between or not. */
-    private static final String OWES_LINE = "supernaturalbloodlines.ripper_owes_remorse_line";
+    /**
+     * Persistent-data flag of a player given a Remorse as they left: the line is told at their next login, a restart in between or not. Written at logout
+     * and read at login, with no respawn between, so the player's root data is the right place.
+     */
+    private static final String OWES_LINE = SupernaturalBloodlines.MODID + ":ripper_owes_remorse_line";
     private static volatile Long pinnedNow;
 
     private RipperFeed() {
@@ -101,9 +106,11 @@ public final class RipperFeed {
         });
     }
 
-    /** Forgets every bite and waiting Remorse (the server stopped). Public for the GameTest that calls it in a batch of its own. */
-    @VisibleForTesting
-    public static void serverStopped() {
+    /**
+     * Forgets every bite and waiting Remorse (the server stopped). A clean stop logs the players out first, so their Remorse was already given; this is the
+     * defensive clear for the next world of a single-player JVM.
+     */
+    private static void serverStopped() {
         NOTED.clear();
         BITES.clear();
         REMORSE_AT.clear();
@@ -268,6 +275,7 @@ public final class RipperFeed {
             }
         }
     }
+
     private static void store(ServerPlayer p, RipperState next) {
         if (!next.equals(BloodlineAccess.get(p).ripper())) {
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ripper(next).build());
