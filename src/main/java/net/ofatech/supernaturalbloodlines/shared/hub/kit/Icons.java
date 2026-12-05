@@ -37,7 +37,7 @@ public enum Icons {
     public static Icons of(net.ofatech.supernaturalbloodlines.shared.hub.HubPage page) {
         return switch (page) {
             case HOME -> HOME;
-            case SETTINGS -> SETTINGS;
+            case SETTINGS, OTHER_MODS -> SETTINGS;
             case ADMIN -> ADMIN;
             case PATH -> PATH;
             case SKILLS -> SKILLS;

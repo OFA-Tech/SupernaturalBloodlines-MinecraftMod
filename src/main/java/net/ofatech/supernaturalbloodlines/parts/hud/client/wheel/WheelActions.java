@@ -147,6 +147,9 @@ public final class WheelActions {
             aimEntry = e;
             return true;
         }
+        if (e.ref().source() == PowerSource.CONTEXT) {
+            return ContextProvider.run(e.ref().id());
+        }
         if (e.ref().source() == PowerSource.GREAT_SAGE) {
             if (e.kind() == PowerKind.HELD) {
                 pressHeldGreatSage(e);
@@ -197,7 +200,7 @@ public final class WheelActions {
             InfinityCompat.cycle(e, delta);
             return;
         }
-        if (e.ref().source() == PowerSource.GREAT_SAGE || e.modeNames().size() < 2) {
+        if (e.ref().source() == PowerSource.GREAT_SAGE || e.ref().source() == PowerSource.CONTEXT || e.modeNames().size() < 2) {
             return;
         }
         HudSend.send(new SetPowerModePayload(e.ref().key(), delta < 0 ? -1 : 1));

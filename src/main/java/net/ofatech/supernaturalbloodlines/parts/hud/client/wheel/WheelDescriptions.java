@@ -55,6 +55,9 @@ final class WheelDescriptions {
                 case VAMPIRISM, WEREWOLVES:
                     String key = "action." + ref.id().getNamespace() + "." + ref.id().getPath() + ".desc";
                     return I18n.exists(key) ? I18n.get(key) : "";
+                case CONTEXT:
+                    String ctx = "supernaturalbloodlines.wheel.context." + ref.id().getPath() + ".desc";
+                    return I18n.exists(ctx) ? I18n.get(ctx) : "";
                 case GREAT_SAGE:
                     String own = "supernaturalbloodlines.wheel.greatsage." + ref.id().getPath() + ".desc";
                     return I18n.exists(own) ? I18n.get(own) : "";

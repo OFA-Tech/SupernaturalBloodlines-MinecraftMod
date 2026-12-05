@@ -51,7 +51,7 @@ public final class WheelService {
         return switch (ref.source()) {
             case BLOODLINE, VAMPIRISM, WEREWOLVES -> useAction(p, ref, targetEntityId);
             case TENSURA -> useTensura(p, ref, mode);
-            case INFINITY, GREAT_SAGE -> refuse(p, KEY + "not_server_power");
+            case INFINITY, GREAT_SAGE, CONTEXT -> refuse(p, KEY + "not_server_power");
         };
     }
 

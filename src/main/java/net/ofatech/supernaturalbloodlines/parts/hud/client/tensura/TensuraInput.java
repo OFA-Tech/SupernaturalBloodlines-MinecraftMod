@@ -2,14 +2,15 @@ package net.ofatech.supernaturalbloodlines.parts.hud.client.tensura;
 
 import dev.architectury.networking.NetworkManager;
 import io.github.manasmods.manascore.skill.api.SkillAPI;
-import io.github.manasmods.tensura.client.TensuraKeybinds;
 import io.github.manasmods.tensura.network.c2s.RequestAbilityModeChangePacket;
 import io.github.manasmods.tensura.storage.TensuraStorages;
 import io.github.manasmods.tensura.storage.ability.AbilitySlot;
 import io.github.manasmods.tensura.storage.ability.IAbility;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.core.hud.InputPlan;
+import net.ofatech.supernaturalbloodlines.core.hud.KeyPlan;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudSend;
 
 /**
@@ -39,8 +40,10 @@ public final class TensuraInput {
         AbilitySlot slot = TensuraSlots.slot(p, hudSlot);
         ResourceLocation skill = slot == null || slot.isEmpty() || slot.getSkill() == null ? null : slot.getSkill().getRegistryName();
         IAbility ab = TensuraStorages.getAbilityFrom(p);
-        InputPlan.Step step = InputPlan.forPress(hudSlot, skill, slot == null ? 0 : slot.getMode(), TensuraKeybinds.NEXT_ABILITY_MODE.isDown(),
-                TensuraKeybinds.PREVIOUS_ABILITY_MODE.isDown(), ab.getActivePreset(), ab.getPresets().size());
+        // Tensura's own mode keys are covered (hidden), so a mode change is Alt (next) or Alt and Shift (previous) with the slot key
+        KeyPlan.Mode change = KeyPlan.modeChange(Screen.hasAltDown(), Screen.hasShiftDown());
+        InputPlan.Step step = InputPlan.forPress(hudSlot, skill, slot == null ? 0 : slot.getMode(), change == KeyPlan.Mode.NEXT,
+                change == KeyPlan.Mode.PREVIOUS, ab.getActivePreset(), ab.getPresets().size());
         switch (step.kind()) {
             case ACTIVATE -> {
                 HELD_SKILL[hudSlot] = step.skill();

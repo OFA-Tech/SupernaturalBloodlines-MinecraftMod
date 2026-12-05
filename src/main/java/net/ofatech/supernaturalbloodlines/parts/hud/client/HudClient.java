@@ -37,6 +37,7 @@ public final class HudClient {
         if (ModList.get().isLoaded("vampirism") && ModList.get().isLoaded("werewolves")) {
             net.ofatech.supernaturalbloodlines.parts.hud.client.werewolves.SprintLeapClient.register();
         }
+        OtherModsOpeners.install();
         KeyCover.register();
         KeyHiding.register();
     }

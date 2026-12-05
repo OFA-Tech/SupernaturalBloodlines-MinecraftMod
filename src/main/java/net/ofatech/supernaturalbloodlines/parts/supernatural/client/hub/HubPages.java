@@ -38,6 +38,7 @@ public final class HubPages {
         SHARED.put(HubPage.GUIDE, new GuidePage());
         SHARED.put(HubPage.SETTINGS, new SettingsPage());
         SHARED.put(HubPage.ADMIN, new AdminPage());
+        SHARED.put(HubPage.OTHER_MODS, new net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.OtherModsPage());
         SHARED.put(HubPage.LOADOUT, new LoadoutPage());
     }
 

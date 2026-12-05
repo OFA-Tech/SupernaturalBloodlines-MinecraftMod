@@ -88,7 +88,8 @@ class CodeBrokenRuleTest {
     @Test
     void theNewEventIsLastSoNoOrdinalMoved() {
         BloodlineEvent[] all = BloodlineEvent.values();
-        assertEquals(CODE_BROKEN, all[all.length - 1]);
-        assertEquals(BloodlineEvent.AUGUSTINE_SYRINGE, all[all.length - 2]);
+        assertEquals(BloodlineEvent.GHOUL_EVOLVED, all[all.length - 1]);
+        assertEquals(CODE_BROKEN, all[all.length - 2]);
+        assertEquals(BloodlineEvent.AUGUSTINE_SYRINGE, all[all.length - 3]);
     }
 }

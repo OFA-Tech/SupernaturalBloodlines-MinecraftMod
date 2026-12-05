@@ -90,7 +90,7 @@ class HubPageVisibilityTest {
                 assertTrue(p.group() != HubPage.Group.NONE, p.name());
             }
         }
-        assertEquals(List.of(HOME, PATH, SKILLS, QUESTS, BLOODLINE, PACK, GUIDE, SETTINGS, ADMIN, LOADOUT), List.of(HubPage.values()));
+        assertEquals(List.of(HOME, PATH, SKILLS, QUESTS, BLOODLINE, PACK, GUIDE, SETTINGS, OTHER_MODS, ADMIN, LOADOUT), List.of(HubPage.values()));
     }
 
     @Test

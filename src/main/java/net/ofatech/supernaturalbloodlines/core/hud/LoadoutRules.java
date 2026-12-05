@@ -18,7 +18,7 @@ public final class LoadoutRules {
         return switch (source) {
             case BLOODLINE, WEREWOLVES -> true;
             case VAMPIRISM -> !VISION.equals(id);
-            case TENSURA, INFINITY, GREAT_SAGE -> false;
+            case TENSURA, INFINITY, GREAT_SAGE, CONTEXT -> false;
         };
     }
 

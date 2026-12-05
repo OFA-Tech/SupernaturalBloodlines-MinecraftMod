@@ -156,6 +156,7 @@ public final class WheelCatalogue {
             case TENSURA -> "Tensura";
             case INFINITY -> "Infinity Stones";
             case GREAT_SAGE -> "Great Sage";
+            case CONTEXT -> "Context";
         };
         return Component.translatableWithFallback("supernaturalbloodlines.wheel.source." + source.name().toLowerCase(java.util.Locale.ROOT), fallback);
     }

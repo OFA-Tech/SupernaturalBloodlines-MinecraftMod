@@ -9,7 +9,9 @@ public enum PowerSource {
     WEREWOLVES("werewolves"),
     TENSURA("tensura"),
     INFINITY("infinity"),
-    GREAT_SAGE("greatsage");
+    GREAT_SAGE("greatsage"),
+    /** The actions of other mods' keys that the wheel carries in its Context group; client-run, never a loadout slot. */
+    CONTEXT("supernaturalbloodlines");
 
     private static final List<PowerSource> ORDER = List.of(values());
 

@@ -52,6 +52,12 @@ public final class CoveredKeyIds {
      * @param soulControl   Infinity's soul-control key is covered only when its wheel entry can do the job (the compat works and reaches his soul classes): with a key covered
      *                      and no entry a player who is possessing something could not release it
      */
+    public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean infinityWheel, boolean soulControl, java.util.Set<String> replaced) {
+        List<String> ids = new ArrayList<>(all(sprintLeap, wheelReady, infinityWheel, soulControl));
+        ids.addAll(KeyPlan.covered(replaced));
+        return List.copyOf(ids);
+    }
+
     public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean infinityWheel, boolean soulControl) {
         List<String> ids = new ArrayList<>();
         for (int i = 1; i <= 3; i++) {

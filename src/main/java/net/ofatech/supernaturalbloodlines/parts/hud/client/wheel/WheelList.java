@@ -33,7 +33,7 @@ public final class WheelList {
             return true;
         }
         return switch (s) {
-            case BLOODLINE -> true;
+            case BLOODLINE, CONTEXT -> true;
             case GREAT_SAGE -> GreatSageProvider.available();
             default -> ModList.get().isLoaded(s.modId());
         };
@@ -65,12 +65,14 @@ public final class WheelList {
         LocalPlayer p = mc.player;
         List<WheelEntry> gs = p == null ? List.of() : GreatSageProvider.entries(p);
         List<WheelEntry> stones = InfinityCompat.entries();
-        if (gs.isEmpty() && stones.isEmpty()) {
+        List<WheelEntry> context = p == null ? List.of() : ContextProvider.entries(p);
+        if (gs.isEmpty() && stones.isEmpty() && context.isEmpty()) {
             cached = kept;
         } else {
             List<WheelEntry> all = new ArrayList<>(kept);
             all.addAll(stones);
             all.addAll(gs);
+            all.addAll(context);
             cached = all;
         }
         return cached;
