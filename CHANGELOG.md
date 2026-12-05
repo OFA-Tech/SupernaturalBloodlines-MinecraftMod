@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (Relatively Placed Blocks compat)
+
+- **New: optional compat with Olaf's Relatively Placed Blocks** (unofficial NeoForge port 1.0.3, tested). Wolf lichen can share a block space with other small blocks; vervain, wolfsbane and Enchanted's garlic cannot (crops fill their patch, and the garlic hurt reads the block at a vampire's feet). Chalk, the Mountain Ash line, the Cocoon and the altar blocks are kept out by the mod's own rules. No new setting or required mod; design note `docs/superpowers/specs/2026-12-05-orpb-compat-design.md`.
+- **Not checked in a client:** how a cluster and the lichen inside it look.
 ## Unreleased (copied abilities)
 
 - **New: copied abilities.** A player who holds a Mimicry form now gets what the creature gives: passive **traits** (fire immunity, water breathing, no fall damage, swimming, step height, jump, speed, and the drawbacks sunburn and water sensitivity) and up to two **abilities** (Fire Bolt, Spit, Web Shot, Venom Sting, Acid Touch, Coercion, Flap, Leap, Blink, Flame Aura). Abilities appear on the existing Supernatural slots and the wheel while the form is held and go when it ends; each costs magicules and has a cooldown. What each creature gives is data (`data/<ns>/copied_abilities/*.json`), so a datapack can add an addon's creatures. A race's true form gives nothing.

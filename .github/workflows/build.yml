@@ -101,6 +101,13 @@ jobs:
 
       - name: Run GameTests with Vampirism, Enchanted and Accessories only
         run: tools/ci-gametest.sh vampirism+enchanted+accessories "-PkeepOnly=vampirism,enchanted,accessories"
+
+      - name: Run GameTests with Vampirism, Enchanted and Olaf's Relatively Placed Blocks only
+        run: tools/ci-gametest.sh vampirism+enchanted+relativeblocks "-PkeepOnly=vampirism,enchanted,relativeblocks"
+
+      - name: Run GameTests with Olaf's Relatively Placed Blocks only (our denylist tag names blocks that are not there)
+        run: tools/ci-gametest.sh relativeblocks "-PkeepOnly=relativeblocks"
+
       # each step above only saves its log; this fails on a boot failure, an unknown required GameTest failure or a LogCheck problem
       - name: Check the GameTest logs
         run: ./gradlew test --tests '*LogCheckMatrixTest' --rerun --console=plain
