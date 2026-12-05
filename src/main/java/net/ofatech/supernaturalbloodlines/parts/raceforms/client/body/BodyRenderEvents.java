@@ -7,8 +7,11 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.ofatech.supernaturalbloodlines.core.mimicry.HeldSpotDefault;
+import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
+import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /**
@@ -32,6 +35,8 @@ public final class BodyRenderEvents {
             return;
         }
         try {
+            MimicView held = player.getData(MimicSaved.VIEW);
+            boolean dressed = held.active() && BodyEquipment.mirror(player, copy);
             PoseMirror.copy(player, copy, e.getPartialTick());
             PoseStack own = new PoseStack();
             own.last().pose().set(e.getPoseStack().last().pose());
@@ -39,7 +44,12 @@ public final class BodyRenderEvents {
             Minecraft.getInstance().getEntityRenderDispatcher().render(copy, 0, 0, 0, copy.getYRot(), e.getPartialTick(), own, e.getMultiBufferSource(), e.getPackedLight());
             e.setCanceled(true);
             Form form = player.getData(RaceFormSaved.VIEW).form();
-            if (form == Form.TRUE) {
+            if (held.active()) {
+                if (!dressed && held.dims().isPresent()) {
+                    float[] s = HeldSpotDefault.of(held.dims().get());
+                    HeldItemSpot.draw(player, new LookAssets.HeldSpot(s[0], s[1], s[2], s[3]), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
+                }
+            } else if (form == Form.TRUE) {
                 LookAssets.of(player.getData(RaceFormSaved.VIEW).family()).flatMap(LookAssets.LookSpec::held).ifPresent(spot ->
                         HeldItemSpot.draw(player, spot, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick()));
             }

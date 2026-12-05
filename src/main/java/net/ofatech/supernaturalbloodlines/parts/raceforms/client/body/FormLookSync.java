@@ -10,6 +10,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.ofatech.supernaturalbloodlines.core.mimicry.BodyChoice;
+import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
+import net.ofatech.supernaturalbloodlines.core.mimicry.MimicVariants;
+import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
+import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import net.ofatech.supernaturalbloodlines.core.raceform.ShouldDraw;
@@ -51,6 +56,19 @@ public final class FormLookSync {
     }
 
     private static void apply(Player p) {
+        MimicView held = p.getData(MimicSaved.VIEW);
+        switch (BodyChoice.decide(held, hidden(p), WerewolfAside.transformed(p) || DisguiseAside.active(p))) {
+            case MIMIC -> {
+                MimicKey form = held.form().orElseThrow();
+                BodyRender.setBody(p.getUUID(), form.type(), MimicVariants.tag(form.variant()));
+                return;
+            }
+            case NONE -> {
+                BodyRender.clear(p.getUUID());
+                return;
+            }
+            case RACE -> { }
+        }
         FormView view = p.getData(RaceFormSaved.VIEW);
         Optional<ResourceLocation> creature = Optional.empty();
         if (!view.equals(FormView.NONE) && view.form() == Form.TRUE && !hidden(p) && ShouldDraw.decide(false, WerewolfAside.transformed(p), DisguiseAside.active(p), true, false)) {
