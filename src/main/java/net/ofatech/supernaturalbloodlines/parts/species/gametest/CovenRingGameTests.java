@@ -31,7 +31,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenCostGameTe
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.RiteCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.RiteCost;
 
 /** Plan 20b Task 10 (R262, R263): the two ring rites of a circle. Run only when the artifacts part is on (the Moon Ring also needs Werewolves). */
 @PrefixGameTestTemplate(false)

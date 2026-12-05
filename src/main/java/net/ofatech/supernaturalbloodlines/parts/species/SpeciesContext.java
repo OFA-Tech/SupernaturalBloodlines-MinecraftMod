@@ -1,4 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.species;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionHelpers;
 
 import de.teamlapen.vampirism.api.VampirismAPI;
 import java.util.UUID;
@@ -16,7 +17,7 @@ public final class SpeciesContext {
     }
 
     public static BloodlineContext of(ServerPlayer p, @Nullable UUID bloodSource) {
-        BaseFaction faction = FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(p));
+        BaseFaction faction = FactionHelpers.baseFaction(VampirismAPI.factionPlayerHandler(p));
         return of(p, faction, p.level().getGameTime(), bloodSource);
     }
 

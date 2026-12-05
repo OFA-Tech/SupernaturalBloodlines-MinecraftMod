@@ -1,6 +1,6 @@
 # Part: species_tensura
 
-Requires: `vampirism`, `enchanted`, `tensura`, and the `species` part active. Package: `net.ofatech.supernaturalbloodlines.parts.speciestensura`. Plan: `docs/superpowers/plans/05-species-tensura.md`.
+Requires: `vampirism`, `enchanted`, `tensura`, and the `species` part active (it does not use the species rites classes). Package: `net.ofatech.supernaturalbloodlines.parts.speciestensura`. Plan: `docs/superpowers/plans/05-species-tensura.md`.
 
 Checklist (from the design, sections 5 and 10). Tick items as they ship.
 

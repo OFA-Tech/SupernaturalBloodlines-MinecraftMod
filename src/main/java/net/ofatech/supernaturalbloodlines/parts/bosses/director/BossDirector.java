@@ -666,7 +666,7 @@ public final class BossDirector {
         for (ServerPlayer p : players.apply(overworld)) {
             if (net.ofatech.supernaturalbloodlines.core.boss.FinnRules.eligible(new net.ofatech.supernaturalbloodlines.core.boss.FinnRules.Facts(true,
                     p.level().dimension() == Level.OVERWORLD,
-                    net.ofatech.supernaturalbloodlines.parts.species.rite.SeveranceRiteFactory.isWitchType(BloodlineAccess.get(p).species()) || net.ofatech.supernaturalbloodlines.core.Supernatural.isVampiric(p),
+                    net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.SeveranceRiteFactory.isWitchType(BloodlineAccess.get(p).species()) || net.ofatech.supernaturalbloodlines.core.Supernatural.isVampiric(p),
                     p.isSpectator()))) {
                 eligible.add(p);
             }

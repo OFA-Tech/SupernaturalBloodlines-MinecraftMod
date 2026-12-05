@@ -17,7 +17,7 @@ import net.ofatech.supernaturalbloodlines.core.boss.CloakAccess;
 import net.ofatech.supernaturalbloodlines.parts.bosses.BossItems;
 import net.ofatech.supernaturalbloodlines.parts.bosses.BossesConfig;
 import net.ofatech.supernaturalbloodlines.parts.bosses.item.KolGrimoireItem;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.SeveranceRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.SeveranceRiteFactory;
 
 /**
  * The Rite of Cloaking (R172): a witch-type performer, with a Kol's Grimoire that has been read among the ingredients, is hidden from the Vampire Compass and

@@ -26,9 +26,11 @@ Switch a part off to keep it disabled even when its mods are installed. All defa
 | `enchantedTensura` | `true` | [enchanted_tensura](Enchanted-Integration) | Enchanted, Tensura |
 | `vampirismEnchanted` | `true` | [vampirism_enchanted](Enchanted-Integration) | Vampirism, Enchanted |
 | `vampirismTensura` | `true` | [vampirism_tensura](Tensura-Integration#vampirism-and-tensura-part-vampirism_tensura) | Vampirism, Tensura |
-| `species` | `true` | species (all the species pages) | Vampirism, Enchanted, and the vampirismEnchanted part |
+| `speciesRites` | `true` | species rites (every rite of the species, the witch altar bonus and siphoning, the coven circle) | Vampirism, Enchanted, and the species part |
+| `species` | `true` | species (all the species pages) | Vampirism |
+| `enchantedCurses` | `true` | [enchanted_curses](Enchanted-Integration) (the Curses of Insanity and Susceptibility, the Sun and Silver poppets) | Enchanted |
 | `speciesTensura` | `true` | [species_tensura](Tensura-Integration#the-species-layer-part-species_tensura) | Vampirism, Enchanted, Tensura, and the species part |
-| `artifacts` | `true` | artifacts ([items](Items-And-Blocks)) | Vampirism, Enchanted, and the vampirismEnchanted part |
+| `artifacts` | `true` | artifacts ([items](Items-And-Blocks)) | Vampirism (the rites also need Enchanted) |
 | `hud` | `true` | [hud](Ability-HUD) | none (Tensura, Vampirism and Werewolves are optional extras) |
 | `celestials` | `true` | [celestials](Enhanced-Celestials) | none (Enhanced Celestials 2 is optional; without it the part does nothing) |
 
@@ -284,7 +286,7 @@ All data a part ships (rites, recipes, loot, tags, EP, altar blocks) is loaded o
 | `ward_spoken_invites`, `ward_alert_owner`, `ward_use_claims` | `true`, `false`, `true` | | "Come in" and "get out" in chat; tell the owner "your ward was tested" (never who); ask Open Parties and Claims whether the ground may be built on. |
 | `locator_enabled`, `locator_tell_target` | `true` | | The Rites of the Locator and the compass's third mode; tell the one looked for. In `supernaturalbloodlines-species.toml`. |
 | `locator_minutes`, `locator_range`, `locator_blur` | `30`, `2000`, `32` | 1 to 1440, 0 to 30000000, 8 to 512 | How long a compass stays attuned; how far it finds (0 = the dimension); the width of the square the needle points at. |
-| `insanity_enabled`, `insanity_interval_seconds` | `true`, `30` | 1 to 3600 | In `supernaturalbloodlines-vampirism_enchanted.toml`: the Curse of Insanity, and the base time between hallucinations. |
+| `insanity_enabled`, `insanity_interval_seconds` | `true`, `30` | 1 to 3600 | In `supernaturalbloodlines-enchanted_curses.toml` (the `enchantedCurses` part): the Curse of Insanity, and the base time between hallucinations. |
 | `susceptibility_enabled`, `susceptibility_extra_percent`, `susceptibility_max_percent` | `true`, `25`, `200` | 0 to 100, 100 to 1000 | The Curse of Susceptibility: extra damage per strength level plus one, and the most damage taken in percent of normal. |
 
 ## groups: `supernaturalbloodlines-groups.toml`

@@ -51,6 +51,10 @@ public final class RipperRevealGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theRiteTellsTheSubjectAndOnlyTheSubject(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         if (skip(helper)) {
             return;
         }
@@ -82,6 +86,10 @@ public final class RipperRevealGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theRiteSaysNothingOfTheRipperWhileTheSettingIsOff(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         if (skip(helper)) {
             return;
         }

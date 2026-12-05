@@ -28,9 +28,9 @@ class RiteRefusalRoutingTest {
      * trial confirmed, a line broken), never a refusal. A new one fails here by file.
      */
     static final java.util.Map<String, Integer> CHAT_ANSWERS = java.util.Map.of(
-            "artifacts/rite/LocatorNotices.java", 2, "artifacts/ward/WardService.java", 6, "species/npc/WerewolfBrotherRiteFactory.java", 1,
-            "species/pack/AlphaTrialRiteFactory.java", 3, "species/pack/LineageRiteFactory.java", 1, "species/rite/BrokenLineRiteFactory.java", 1,
-            "species/rite/DoppelgangerBloodRiteFactory.java", 1, "species/rite/ImprisonedOriginalRiteFactory.java", 1, "species/rite/RevelationRiteFactory.java", 1,
+            "artifacts/rite/LocatorNotices.java", 2, "artifacts/ward/WardService.java", 6, "speciesrites/npc/WerewolfBrotherRiteFactory.java", 1,
+            "species/pack/AlphaTrials.java", 3, "speciesrites/pack/LineageRiteFactory.java", 1, "speciesrites/rite/BrokenLineRiteFactory.java", 1,
+            "speciesrites/rite/DoppelgangerBloodRiteFactory.java", 1, "speciesrites/rite/ImprisonedOriginalRiteFactory.java", 1, "speciesrites/rite/RevelationRiteFactory.java", 1,
             "species/unlock/RiteUnlocks.java", 2);
 
     private static List<Path> riteFiles() throws IOException {
@@ -39,7 +39,7 @@ class RiteRefusalRoutingTest {
                     .filter(p -> !p.toString().replace('\\', '/').contains("/gametest/"))
                     .filter(p -> {
                         String s = p.toString().replace('\\', '/');
-                        return s.contains("/rite/") || s.contains("/ward/") || s.contains("/unlock/") || p.getFileName().toString().endsWith("RiteFactory.java");
+                        return s.contains("/rite/") || s.contains("/ward/") || s.contains("/unlock/") || p.getFileName().toString().endsWith("RiteFactory.java") || p.getFileName().toString().equals("AlphaTrials.java");
                     })
                     .sorted().toList();
         }
@@ -52,8 +52,8 @@ class RiteRefusalRoutingTest {
     @Test
     void theScanSeesTheRiteFiles() throws IOException {
         List<String> names = riteFiles().stream().map(RiteRefusalRoutingTest::rel).toList();
-        for (String must : List.of("artifacts/ward/WardRiteFactory.java", "artifacts/ward/WardEnforcer.java", "species/npc/WerewolfBrotherRiteFactory.java",
-                "species/pack/AlphaTrialRiteFactory.java", "species/unlock/RiteUnlocks.java", "vampirismenchanted/rite/RiteTargets.java")) {
+        for (String must : List.of("artifacts/ward/WardRiteFactory.java", "artifacts/ward/WardEnforcer.java", "speciesrites/npc/WerewolfBrotherRiteFactory.java",
+                "speciesrites/pack/AlphaTrialRiteFactory.java", "species/pack/AlphaTrials.java", "species/unlock/RiteUnlocks.java", "vampirismenchanted/rite/RiteTargets.java")) {
             assertTrue(names.contains(must), must + " is not scanned");
         }
     }

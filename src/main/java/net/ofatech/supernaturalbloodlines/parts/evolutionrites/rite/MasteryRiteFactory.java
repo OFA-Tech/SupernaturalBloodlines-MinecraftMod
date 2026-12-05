@@ -30,11 +30,11 @@ import net.ofatech.supernaturalbloodlines.parts.evolutionrites.EvolutionRitesCon
 import net.ofatech.supernaturalbloodlines.parts.evolutionrites.RiteEp;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleStage;
-import net.ofatech.supernaturalbloodlines.parts.species.group.circle.EpPriced;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.EpPriced;
 import net.ofatech.supernaturalbloodlines.parts.evolutionrites.mastery.MasteryApply;
 import net.ofatech.supernaturalbloodlines.parts.evolutionrites.mastery.MasteryChoice;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.LunarEclipse;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.SeveranceRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.SeveranceRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.RiteTargets;
 
 /**

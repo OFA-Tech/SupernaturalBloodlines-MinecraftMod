@@ -31,7 +31,7 @@ import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.SeveranceRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.SeveranceRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.SiresBlood;
 
 /** The Rite of Severance and Sire's Blood (R101b). What a severed bond changes is in {@link SeveranceGameTests}. */

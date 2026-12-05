@@ -17,14 +17,14 @@ import net.ofatech.supernaturalbloodlines.core.RawFields;
 
 /**
  * One of our curses while its part is off and Enchanted is present: Magicule Drain and Skill Seal ({@code enchantedTensura}), Insanity and
- * Susceptibility ({@code vampirismEnchanted}). Enchanted drops a saved curse whose type id is not registered, so core registers the ids of each
+ * Susceptibility ({@code enchantedCurses}). Enchanted drops a saved curse whose type id is not registered, so core registers the ids of each
  * part that is off with this stand-in instead: it keeps the saved fields as they were and does nothing, and the real curse reads them again once
  * the part is back. Links Enchanted only, never Tensura or Vampirism.
  */
 public final class DormantCurse implements Curse {
     /** The ids of {@code Curses.MAGICULE_DRAIN} and {@code Curses.SKILL_SEAL} (enchantedTensura). */
     public static final List<ResourceLocation> IDS = List.of(id(CurseIds.MAGICULE_DRAIN), id(CurseIds.SKILL_SEAL));
-    /** The ids of {@code PlagueCurses.INSANITY} and {@code PlagueCurses.SUSCEPTIBILITY} (vampirismEnchanted). */
+    /** The ids of {@code PlagueCurses.INSANITY} and {@code PlagueCurses.SUSCEPTIBILITY} (enchantedCurses). */
     public static final List<ResourceLocation> PLAGUE_IDS = List.of(id(CurseIds.INSANITY), id(CurseIds.SUSCEPTIBILITY));
     private static boolean deathHooked;
     // "type" is the key Enchanted's curse codec dispatches on

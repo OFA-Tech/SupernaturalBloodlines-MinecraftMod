@@ -8,9 +8,13 @@ public enum Part {
             List.of("enchanted", "tensura")),
     VAMPIRISM_ENCHANTED("vampirismEnchanted", "net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismEnchantedPart",
             List.of("vampirism", "enchanted")),
+    ENCHANTED_CURSES("enchantedCurses", "net.ofatech.supernaturalbloodlines.parts.enchantedcurses.EnchantedCursesPart",
+            List.of("enchanted")),
     VAMPIRISM_TENSURA("vampirismTensura", "net.ofatech.supernaturalbloodlines.parts.vampirismtensura.VampirismTensuraPart",
             List.of("vampirism", "tensura")),
     SPECIES("species", "net.ofatech.supernaturalbloodlines.parts.species.SpeciesPart",
+            List.of("vampirism")),
+    SPECIES_RITES("speciesRites", "net.ofatech.supernaturalbloodlines.parts.speciesrites.SpeciesRitesPart",
             List.of("vampirism", "enchanted")),
     SPECIES_TENSURA("speciesTensura", "net.ofatech.supernaturalbloodlines.parts.speciestensura.SpeciesTensuraPart",
             List.of("vampirism", "enchanted", "tensura")),
@@ -50,8 +54,9 @@ public enum Part {
         return switch (this) {
             case SPECIES -> Set.of();
             case SPECIES_TENSURA -> Set.of(SPECIES);
-            case EVOLUTION_RITES -> Set.of(SPECIES);
-            case BOSSES -> Set.of(SPECIES);
+            case SPECIES_RITES -> Set.of(SPECIES);
+            case EVOLUTION_RITES -> Set.of(SPECIES, SPECIES_RITES);
+            case BOSSES -> Set.of(SPECIES, SPECIES_RITES);
             case ARTIFACTS -> Set.of();
             case SUPERNATURAL_TENSURA -> Set.of(SUPERNATURAL);
             default -> Set.of();

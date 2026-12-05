@@ -20,8 +20,8 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.Genes.Knowledge;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.DoppelgangerRiteRules;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.RevelationRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.DoppelgangerRiteRules;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.RevelationRiteFactory;
 
 import static net.ofatech.supernaturalbloodlines.parts.species.gametest.DoppelgangerRiteGameTests.taglock;
 import static net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport.*;

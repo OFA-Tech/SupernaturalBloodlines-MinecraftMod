@@ -71,7 +71,7 @@ class MoonRuleTest {
         assertFalse(MoonRule.eclipseNight(true, 18000, true), "an eclipse in the Nether");
         assertFalse(MoonRule.eclipseNight(false, 18000, false), "no eclipse");
         for (String file : java.util.List.of("parts/evolutionrites/rite/EvolutionRiteFactory.java", "parts/evolutionrites/rite/MasteryRiteFactory.java",
-                "parts/species/rite/BrokenLineRiteFactory.java", "parts/species/rite/ImprisonedOriginalRiteFactory.java", "parts/bosses/rite/FrequencyRiteFactory.java")) {
+                "parts/speciesrites/rite/BrokenLineRiteFactory.java", "parts/speciesrites/rite/ImprisonedOriginalRiteFactory.java", "parts/bosses/rite/FrequencyRiteFactory.java")) {
             String src = net.ofatech.supernaturalbloodlines.SourceTree.read("src/main/java/net/ofatech/supernaturalbloodlines/" + file);
             assertTrue(src.contains("MoonRule.eclipseNight("), file + " does not read the one eclipse rule");
             assertFalse(src.contains("LunarEclipse.active("), file + " reads the eclipse without the night");
@@ -87,7 +87,7 @@ class MoonRuleTest {
     /** night_watch reads the one night window: 12787 is night, 12786 is not, 23215 is (it had its own 13000 to 23000). */
     @Test
     void nightWatchAndTheMoonRitesShareOneWindow() {
-        String src = net.ofatech.supernaturalbloodlines.SourceTree.read("src/main/java/net/ofatech/supernaturalbloodlines/parts/species/rite/NightWatchRiteFactory.java");
+        String src = net.ofatech.supernaturalbloodlines.SourceTree.read("src/main/java/net/ofatech/supernaturalbloodlines/parts/speciesrites/rite/NightWatchRiteFactory.java");
         assertTrue(src.contains("MoonRule.isNight("), "night_watch does not read MoonRule.isNight");
         assertFalse(src.matches("(?s).*\\b(13000|23000|13_000|23_000)\\b.*"), "night_watch keeps a night window of its own");
         assertFalse(src.contains("NIGHT_START ="), "night_watch keeps a night window of its own");

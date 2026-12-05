@@ -1,6 +1,6 @@
 # Part: species
 
-Requires: `vampirism`, `enchanted`, and the `VAMPIRISM_ENCHANTED` part (it reuses `FactionRiteFactory`, `RiteTargets`; `Part.requiredParts`). Hybrid, Original hybrid and tribrid also need `werewolves`. Package: `net.ofatech.supernaturalbloodlines.parts.species`. Plans: `docs/superpowers/plans/04-species.md`, `07-hunters.md`, `08-sirelines.md`, `09-werewolf-packs.md`.
+Requires: `vampirism` only (plan 22 fix 7). Everything that goes through Enchanted (the rite factories, the witch altar bonus and siphoning, the coven circle, three mixins) is the [species_rites](species_rites.md) part, which needs this one. The four faction rites (`faction_rite`: Immortality, the Five, Augustine, the Moon) stay data of `vampirismEnchanted`: with that part off and this one on, the Rite of the Five is absent. Hybrid, Original hybrid and tribrid also need `werewolves`. Package: `net.ofatech.supernaturalbloodlines.parts.species`. Plans: `docs/superpowers/plans/04-species.md`, `07-hunters.md`, `08-sirelines.md`, `09-werewolf-packs.md`.
 
 Rules live in `core/bloodline` (`BloodlineRules`, `PackRules`) and `docs/superpowers/specs/SPECIES-RULES.md` is the source of truth. Checklist from the design (sections 4, 7, 8, 9). Tick items as they ship.
 

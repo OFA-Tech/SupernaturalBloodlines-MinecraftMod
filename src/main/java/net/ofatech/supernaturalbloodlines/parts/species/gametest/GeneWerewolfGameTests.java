@@ -93,6 +93,10 @@ public final class GeneWerewolfGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void lineageRevealRiteRevealsTheWerewolfGene(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         RecordingPlayer target = RecordingPlayer.create(helper);
         place(helper, target);
         try {

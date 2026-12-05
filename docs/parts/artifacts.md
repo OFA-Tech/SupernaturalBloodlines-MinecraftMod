@@ -1,6 +1,6 @@
 # Part: artifacts
 
-Requires: `vampirism`, `enchanted` and the `vampirismEnchanted` part (`Part.requiredParts`: it reuses `RiteTargets` and `FactionRiteHooks`; with that part off, artifacts reports `disabled (requires [VAMPIRISM_ENCHANTED])`). Werewolves and Curios are optional (the Moon Ring needs Werewolves). Package: `net.ofatech.supernaturalbloodlines.parts.artifacts`. Plan: `docs/superpowers/plans/06-artifacts.md`.
+Requires: `vampirism` only (plan 22 fix 4; `Part.requiredParts` is empty). The rites (`ArtifactRites`) are registered only when Enchanted is loaded; the items, rings, ash and the Vervain work without it. Werewolves and Curios are optional (the Moon Ring needs Werewolves). Package: `net.ofatech.supernaturalbloodlines.parts.artifacts`. Plan: `docs/superpowers/plans/06-artifacts.md`.
 
 Checklist (from the design, section 6). Tick items as they ship.
 

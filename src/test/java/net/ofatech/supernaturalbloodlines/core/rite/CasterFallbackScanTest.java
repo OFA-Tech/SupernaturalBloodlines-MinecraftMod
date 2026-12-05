@@ -43,9 +43,9 @@ class CasterFallbackScanTest {
     @Test
     void theNineFactoriesThatNeededItUseThePerformerHelper() throws IOException {
         List<String> missing = new ArrayList<>();
-        for (String name : List.of("parts/vampirismenchanted/rite/FactionRiteFactory.java", "parts/artifacts/rite/BindItemRiteFactory.java", "parts/species/pack/LineageRiteFactory.java",
-                "parts/species/rite/SeveranceRiteFactory.java", "parts/species/rite/HybridBloodRiteFactory.java", "parts/species/rite/AncestralCallingRiteFactory.java",
-                "parts/species/rite/OriginalBloodRiteFactory.java", "parts/evolutionrites/rite/EvolutionRiteFactory.java", "parts/evolutionrites/rite/MasteryRiteFactory.java")) {
+        for (String name : List.of("parts/vampirismenchanted/rite/FactionRiteFactory.java", "parts/artifacts/rite/BindItemRiteFactory.java", "parts/speciesrites/pack/LineageRiteFactory.java",
+                "parts/speciesrites/rite/SeveranceRiteFactory.java", "parts/speciesrites/rite/HybridBloodRiteFactory.java", "parts/speciesrites/rite/AncestralCallingRiteFactory.java",
+                "parts/speciesrites/rite/OriginalBloodRiteFactory.java", "parts/evolutionrites/rite/EvolutionRiteFactory.java", "parts/evolutionrites/rite/MasteryRiteFactory.java")) {
             if (!Files.readString(base().resolve(name)).contains("RiteTargets.performer(")) {
                 missing.add(name);
             }

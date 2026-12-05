@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.RiteCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.RiteCost;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport;
 
 /** The altar cost of a rite on a Blue Moon and a super moon. Needs the species part (so Vampirism and Enchanted). */

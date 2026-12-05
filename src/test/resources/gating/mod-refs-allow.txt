@@ -48,7 +48,7 @@ parts/bosses/gametest/PeterGameTests.java | werewolves | parts/bosses/gametest/P
 parts/bosses/item/MantleEvents.java | werewolves | parts/bosses/item/MantleEvents.java#shifted | the one Werewolves use is the Wolves inner class, called by shifted() only after isLoaded("werewolves")
 # celestials (part needs Enhanced Celestials only)
 parts/celestials/BloodMoonBite.java | vampirism | parts/celestials/CelestialsPart.java#init | registered only after isLoaded("vampirism")
-parts/celestials/gametest/CelestialsRiteGameTests.java | enchanted | parts/celestials/CelestialsPart.java#init | registered only while the species part is on (EnabledParts.isEnabled("species")), which needs Enchanted
+parts/celestials/gametest/CelestialsRiteGameTests.java | enchanted | parts/celestials/CelestialsPart.java#init | registered only while the species rites part is on (EnabledParts.isEnabled("speciesRites")), which needs Enchanted
 parts/celestials/gametest/CelestialsVampireGameTests.java | vampirism | parts/celestials/CelestialsPart.java#init | registered only after isLoaded("vampirism"); CelestialsPartOffGameTests names it in a comment only
 parts/celestials/gametest/CelestialsWolfGameTests.java | vampirism | parts/celestials/CelestialsPart.java#init | registered only after isLoaded("werewolves") (inside the Vampirism check)
 parts/celestials/gametest/CelestialsWolfGameTests.java | werewolves | parts/celestials/CelestialsPart.java#init | registered only after isLoaded("werewolves")
@@ -116,39 +116,55 @@ parts/hud/gametest/WheelWerewolfGameTests.java | werewolves | parts/hud/HudPart.
 parts/species/npc/NpcLedger.java | werewolves | parts/species/SpeciesPart.java#init | registered only inside isLoaded("werewolves"); NpcCommands and NpcIndex name it in comments only
 parts/species/npc/NpcPackSpawner.java | werewolves | parts/species/SpeciesPart.java#init | registered (and NpcPackCommand) only inside isLoaded("werewolves"); BossDirector.spawnDeucalion calls DeucalionPack only after isLoaded("werewolves"); AlphaTrialBoss/AlphaTrialRiteFactory are Werewolves-only
 parts/species/npc/WeakSpark.java | werewolves | parts/species/SpeciesPart.java#init | registered only inside isLoaded("werewolves"); DeucalionEvents names it in a comment only
-parts/species/npc/WerewolfBrotherRiteFactory.java | werewolves | parts/species/SpeciesPart.java#init | registered with Enchanted only after isLoaded("werewolves"); its GameTests are registered only with Werewolves
+parts/speciesrites/npc/WerewolfBrotherRiteFactory.java | werewolves | parts/speciesrites/SpeciesRitesPart.java#init | registered with Enchanted only after isLoaded("werewolves"); its GameTests are registered only with Werewolves
 parts/species/pack/AlphaRoar.java | werewolves | parts/species/SpeciesPart.java#init | registered, its action installed, its payload handled and PackCommand registered only after isLoaded("werewolves")
 parts/species/pack/AlphaTrialBoss.java | werewolves | parts/species/SpeciesPart.java#init | registered only inside isLoaded("werewolves"); TargetChecks.isBoss asks it only after isLoaded("werewolves"); the rite factories that call it are Werewolves-only
-parts/species/pack/AlphaTrialRiteFactory.java | werewolves | parts/species/SpeciesPart.java#init | registered with Enchanted, read for notices and answered only after isLoaded("werewolves"); LineRiteGameTests only encodes its CODEC (FormHelper is reached through transformed(), from the rite's run, which checks isLoaded first)
+parts/species/pack/AlphaTrials.java | werewolves | parts/species/SpeciesPart.java#init | the hub notice (WorldNowHook) and the confirm payload ask only after isLoaded("werewolves"); the rite that starts it is registered only with Werewolves
 parts/species/pack/DemonRoar.java | werewolves | parts/species/pack/AlphaRoar.java#reset | reached only through AlphaRoar (itself allowed: registered only with Werewolves) and DeucalionGameTests (each test returns unless werewolves())
 parts/species/pack/FormBlocks.java | werewolves | parts/species/SpeciesPart.java#init | registered only inside isLoaded("werewolves"); ShockedEffect, Electricity and LunarEclipse name it in comments only
 parts/species/gametest/AlphaPackGameTests.java | werewolves | parts/species/SpeciesPart.java#init | registered as a GameTest only inside isLoaded("werewolves")
 parts/species/gametest/AlphaTrialGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/BloodBottleWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; BloodBottleGameTests names it in a comment only
 parts/species/gametest/BrotherCurseWolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/CovenCostGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
+parts/species/gametest/CovenDeathGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
+parts/species/gametest/CovenHookGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/CovenRingGameTests.java | werewolves | parts/species/gametest/CovenRingGameTests.java#make | registered unconditionally; the one Werewolves use is Wolves.make, which returns first without isLoaded("werewolves") (its callers also skip first: skip(helper, true))
+parts/species/gametest/CovenRiteGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
+parts/species/gametest/DoppelgangerRiteGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/EclipseElectricityGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/FreeWillGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/GiveBloodWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; GiveBloodGameTests names it in comments only
 parts/species/gametest/GroupWolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/HunterGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/HunterWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; HunterMarkGameTests names it in a comment only
-parts/species/gametest/HybridGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
-parts/species/gametest/HybridTraitsGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; VenomStageGameTests names it in a comment only
+parts/species/gametest/HybridGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
+parts/species/gametest/HybridGameTests.java | werewolves | parts/speciesrites/SpeciesRitesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/HybridTraitsGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
+parts/species/gametest/HybridTraitsGameTests.java | werewolves | parts/speciesrites/SpeciesRitesPart.java#init | as AlphaPackGameTests; VenomStageGameTests names it in a comment only
+parts/species/gametest/LineRiteRingGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/MoonWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; the other classes that name it do so in comments only
-parts/species/gametest/NpcMemberGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/NpcMemberGameTests.java | werewolves | parts/speciesrites/SpeciesRitesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/NpcPackGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
-parts/species/gametest/OriginalHybridGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; LineDeathGameTests names it in a comment only
+parts/species/gametest/OriginalGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
+parts/species/gametest/OriginalHybridGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
+parts/species/gametest/OriginalHybridGameTests.java | werewolves | parts/speciesrites/SpeciesRitesPart.java#init | as AlphaPackGameTests; LineDeathGameTests names it in a comment only
 parts/species/gametest/PackBonusGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/PackDuelGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; the classes that name it are Werewolves-only too
 parts/species/gametest/PackMoonGiftGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/PackReviewGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/RevelationGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
+parts/species/gametest/SeveranceRiteGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/SirelineHybridGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/SkillRuleGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/SparkRulesGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/TurningWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/WerewolfBiteGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
-parts/species/gametest/WerewolfPackGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/WerewolfPackGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
+parts/species/gametest/WerewolfPackGameTests.java | werewolves | parts/speciesrites/SpeciesRitesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/WerewolfSkillRuleGameTests.java | werewolves | parts/species/SpeciesPart.java#init | registered only after isLoaded("werewolves") with the supernatural part on
 parts/species/gametest/WerewolfSparkGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/WitchGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 # speciesTensura, supernaturalTensura, vampirismEnchanted, vampirismTensura (none needs Werewolves; supernaturalTensura does not need Vampirism)
 parts/speciestensura/gametest/ApexWerewolfGameTests.java | werewolves | parts/speciestensura/SpeciesTensuraPart.java#init | registered only after isLoaded("werewolves")
 parts/speciestensura/gametest/NpcSubordinatesGameTests.java | werewolves | parts/speciestensura/SpeciesTensuraPart.java#init | registered only after isLoaded("werewolves")

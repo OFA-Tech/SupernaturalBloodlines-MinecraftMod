@@ -1,4 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.species;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionHelpers;
 
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismAPI;
@@ -63,7 +64,7 @@ public final class OutcomeExecutor {
             IFactionPlayerHandler h = VampirismAPI.factionPlayerHandler(p);
             IPlayableFaction<?> oldFaction = h.getCurrentFaction();
             int oldLevel = h.getCurrentLevel();
-            FactionRiteFactory.runFactionActions(p, o);
+            FactionHelpers.runFactionActions(p, o);
             carryLevel(p, o, oldFaction, oldLevel);
             if (o.actions().contains(Outcome.Action.KILL_PLAYER) && !p.isCreative() && !p.isSpectator()) {
                 // failed_transition is in #bypasses_invulnerability, so a Totem of Undying does not save them

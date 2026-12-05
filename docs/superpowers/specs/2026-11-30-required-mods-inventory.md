@@ -109,7 +109,7 @@ Not declared although used: accessories, modopedia, ascension, mysticism, stextr
 | Werewolf pack stack: AlphaRoar, pack index/leader/duel, NPC packs, eclipse, gene awakening, EyeSync, `/pack`, `/npcpack`, `/eclipse` (`SpeciesPart.java:223-260`) | werewolves | `isLoaded("werewolves")` | n/a | Admin `npc_*` actions gated (`AdminPage.java:420,453`); `PackKeybinds` only with Werewolves (`SpeciesPart.java:290`) | OK |
 | Payloads Downed, DownedGiveUp, Roar, TrialWarn, TrialConfirm, RoarEffect (`SpeciesPart.java:261-289`) | vampirism, enchanted (+werewolves for roar/trial) | server handlers for Roar and TrialConfirm check `isLoaded("werewolves")` (`:271,:283`) | n/a | `.optional()` registrar | OK |
 | Turning, ghoul, blood bottles, sireline, lines, clan/coven/brotherhood groups, Siphoning, hunters | vampirism, enchanted | part | `part_enabled species` | hub pages guarded by `isLoaded` in `HubClient`, `HubView`, `ProfilePage` | OK |
-| Mixins `AltarRangeMixin`, `RiteCancelMixin`, `RiteCostMixin` | enchanted | `SpeciesMixinPlugin` (required:false) | n/a | n/a | OK |
+| Mixins `AltarRangeMixin`, `RiteCancelMixin`, `RiteCostMixin` | enchanted | `SpeciesRitesMixinPlugin` (required:false) | n/a | n/a | OK |
 | `LineageRiteFactory.awaken()` links `WerewolfFaction` at `parts/species/pack/LineageRiteFactory.java:87` | werewolves | caller `LineageRite.onStart` checks `isLoaded` at `:109`; `awaken` has no own check | | | LOW: add the check inside `awaken` |
 | Admin rows `ward_use_claims`, `opac_link_enabled` | openpartiesandclaims (soft) | | | rows listed whenever the owning part's config is loaded | LOW: needs OPAC; see "Admin rows" |
 | Loot modifier `old_rites_in_ancient_places` | | | `part_enabled species` | | OK |
@@ -217,7 +217,7 @@ Not declared although used: accessories, modopedia, ascension, mysticism, stextr
 | `client/EyeColorClient.java:4` imports Werewolves, `:87-88` | werewolves | `WerewolvesForm` inner class, called only behind `isLoaded` (`:60`) | | | OK (imports are in the inner class; confirm in Task 2) |
 | `client/DyingShots.java:104` | vampirism | dev flag only | | | LOW |
 | `shared/vampirism/Ghouls`, `shared/supernatural/PlayerRaces` (`:18` guarded), `VampirismSkillAccess` (see above), `shared/werewolves/{ForcedShift,MoonControl}` (callers register behind `isLoaded("werewolves")`), `shared/tensura/{PrimevalAlpha,RaceTags,SkillOwners}` (callers are tensura parts) | vampirism, werewolves, tensura | class linked only by guarded callers, except `Ghouls` called at `ModSkillService.java:52` | | | see ModSkillService |
-| Mixin plugins (`PartMixinPlugin.java:34-44`, `HudMixinPlugin`, `SupernaturalMixinPlugin`, `SpeciesMixinPlugin`, `SpeciesTensuraMixinPlugin`, `VampirismTensuraMixinPlugin`, `DevShotsMixinPlugin`): six `*.mixins.json`, all `required:false` | | gated by part and mod | | | OK |
+| Mixin plugins (`PartMixinPlugin.java:34-44`, `HudMixinPlugin`, `SupernaturalMixinPlugin`, `SpeciesRitesMixinPlugin`, `SpeciesTensuraMixinPlugin`, `VampirismTensuraMixinPlugin`, `DevShotsMixinPlugin`): six `*.mixins.json`, all `required:false` | | gated by part and mod | | | OK |
 | `LinkedMods` (version warnings, Accessories compat layer x Curios crash-pair warning) | all | n/a | | | OK |
 
 ### Admin rows and player settings (UI gates)

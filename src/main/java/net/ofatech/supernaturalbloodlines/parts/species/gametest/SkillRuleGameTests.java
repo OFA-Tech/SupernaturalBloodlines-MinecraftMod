@@ -57,9 +57,9 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.CallFollowers;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.Compulsion;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.SireCall;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.RiteCost;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.Siphoning;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.WitchAltarBonus;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.RiteCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.Siphoning;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.WitchAltarBonus;
 
 /**
  * Phase 12c Task 2, the skills that change a number of a rule of the species part (no Werewolves needed). Each test sets the same

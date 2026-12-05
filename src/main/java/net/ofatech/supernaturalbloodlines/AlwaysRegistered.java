@@ -38,7 +38,7 @@ public final class AlwaysRegistered {
         if (mods.isLoaded("enchanted") && !parts.contains(Part.ENCHANTED_TENSURA)) {
             DormantCurse.register(DormantCurse.IDS);
         }
-        if (mods.isLoaded("enchanted") && !parts.contains(Part.VAMPIRISM_ENCHANTED)) {
+        if (mods.isLoaded("enchanted") && !parts.contains(Part.ENCHANTED_CURSES)) {
             DormantCurse.register(DormantCurse.PLAGUE_IDS);
         }
     }

@@ -202,6 +202,10 @@ public final class SpeciesGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void doppelgangerRiteOnlyExistsWithWerewolves(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         boolean werewolves = ModList.get().isLoaded("werewolves");
         for (String hybrid : java.util.List.of("doppelganger_blood", "hybrid_blood", "rite_of_the_moon")) {
             boolean present = net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport.type(helper, hybrid) != null;

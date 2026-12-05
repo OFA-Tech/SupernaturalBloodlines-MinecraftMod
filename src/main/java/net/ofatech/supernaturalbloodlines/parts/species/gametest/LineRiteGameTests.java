@@ -57,15 +57,15 @@ public final class LineRiteGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void fullMoonRitesWithoutTheKeyStillNeedTheMoon(GameTestHelper helper) {
         var ops = com.mojang.serialization.JsonOps.INSTANCE;
-        var severance = net.ofatech.supernaturalbloodlines.parts.species.rite.SeveranceRiteFactory.CODEC.codec();
-        var trial = net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialRiteFactory.CODEC.codec();
+        var severance = net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.SeveranceRiteFactory.CODEC.codec();
+        var trial = net.ofatech.supernaturalbloodlines.parts.speciesrites.pack.AlphaTrialRiteFactory.CODEC.codec();
         helper.assertTrue(severance.parse(ops, json("{}")).getOrThrow().requiresFullMoon(), "Severance without the key");
         helper.assertTrue(trial.parse(ops, json("{\"faction\":\"werewolf\"}")).getOrThrow().requiresFullMoon(), "the Alpha Trial without the key");
         helper.assertTrue(!severance.parse(ops, json("{\"requires_full_moon\":false}")).getOrThrow().requiresFullMoon(), "Severance with the key off");
         helper.assertTrue(!trial.parse(ops, json("{\"requires_full_moon\":false}")).getOrThrow().requiresFullMoon(), "the Alpha Trial with the key off");
         // the hub learns of the moon from the encoded factory: a true that equals the default must be written
-        helper.assertTrue(severance.encodeStart(ops, new net.ofatech.supernaturalbloodlines.parts.species.rite.SeveranceRiteFactory(true)).getOrThrow().getAsJsonObject().get("requires_full_moon").getAsBoolean(), "Severance is written back");
-        helper.assertTrue(trial.encodeStart(ops, new net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialRiteFactory("werewolf", true)).getOrThrow().getAsJsonObject().get("requires_full_moon").getAsBoolean(), "the Alpha Trial is written back");
+        helper.assertTrue(severance.encodeStart(ops, new net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.SeveranceRiteFactory(true)).getOrThrow().getAsJsonObject().get("requires_full_moon").getAsBoolean(), "Severance is written back");
+        helper.assertTrue(trial.encodeStart(ops, new net.ofatech.supernaturalbloodlines.parts.speciesrites.pack.AlphaTrialRiteFactory("werewolf", true)).getOrThrow().getAsJsonObject().get("requires_full_moon").getAsBoolean(), "the Alpha Trial is written back");
         helper.succeed();
     }
 
@@ -420,7 +420,7 @@ public final class LineRiteGameTests {
         Rig rig = new Rig(helper, Species.WITCH);
         try {
             eclipse(helper, () -> perform(helper, rig));
-            helper.assertTrue(rig.target.received(net.ofatech.supernaturalbloodlines.parts.species.rite.BrokenLineRiteFactory.DONE), "the target was not told: " + rig.target.heard());
+            helper.assertTrue(rig.target.received(net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.BrokenLineRiteFactory.DONE), "the target was not told: " + rig.target.heard());
             helper.assertTrue(rig.target.chat() >= 1, "the message did not go to chat");
         } finally {
             rig.close();

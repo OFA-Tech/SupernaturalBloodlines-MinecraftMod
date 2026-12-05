@@ -36,10 +36,10 @@ import net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenCostGameTe
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleStage;
-import net.ofatech.supernaturalbloodlines.parts.species.group.circle.LinkWindow;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.LinkWindow;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.NightWatchRiteFactory;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.RiteCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.NightWatchRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.RiteCost;
 
 /** Plan 20b Task 9 (R254, R255, R264 to R268): the three grand rites and what gates them. A cast runs the cost hook around {@code Rite.start()} as the chalk does. */
 @PrefixGameTestTemplate(false)
@@ -316,7 +316,7 @@ public final class CovenRiteGameTests {
         try {
             cast(helper, c, "night_watch", nightItems());
             helper.assertTrue(RiteManager.getRiteAt(level, c.chalk()) == null, "Night Watch was raised by day");
-            helper.assertTrue(told(c.anchor(), net.ofatech.supernaturalbloodlines.parts.species.rite.NightWatchRiteFactory.DAY), "no word that it needs the night: " + c.anchor().countOnActionBar(net.ofatech.supernaturalbloodlines.parts.species.rite.NightWatchRiteFactory.DAY));
+            helper.assertTrue(told(c.anchor(), net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.NightWatchRiteFactory.DAY), "no word that it needs the night: " + c.anchor().countOnActionBar(net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.NightWatchRiteFactory.DAY));
             helper.assertTrue(dropped(helper, "minecraft:bell") == 1, "the items did not come back");
             for (TalkingDuelist m : c.all()) {
                 helper.assertTrue(GroupIndex.get(level).channelOf(m.getUUID()) == null, "a member paid for a rite that never started");
@@ -338,9 +338,9 @@ public final class CovenRiteGameTests {
             int solo = CovenCostGameTests.soloBill(helper, c, c.anchor().getUUID(), 6000);
             int staged = CovenCostGameTests.begin(helper, c, c.anchor().getUUID(), 6000, true);
             helper.assertTrue(CircleStage.current() != null && CircleStage.size() == 3 && staged < solo, "the control: a circle with covens on should split the bill");
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.rite.GrandGate.check(level, c.anchor().getUUID(), "fete_des_benedictions", 0).isEmpty(), "the control: the gate should open for a circle of three");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.GrandGate.check(level, c.anchor().getUUID(), "fete_des_benedictions", 0).isEmpty(), "the control: the gate should open for a circle of three");
             GroupsConfig.override("covens_enabled", false);
-            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.rite.GrandGate.check(level, c.anchor().getUUID(), "fete_des_benedictions", 0).orElse("").equals(CIRCLE), "the gate opened for a coven while covens are off");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.GrandGate.check(level, c.anchor().getUUID(), "fete_des_benedictions", 0).orElse("").equals(CIRCLE), "the gate opened for a coven while covens are off");
             RiteCost.discard();
             int off = CovenCostGameTests.begin(helper, c, c.anchor().getUUID(), 6000, true);
             helper.assertTrue(CircleStage.current() == null && off == solo, "a circle was planned while covens are off: altar " + off + ", solo " + solo);

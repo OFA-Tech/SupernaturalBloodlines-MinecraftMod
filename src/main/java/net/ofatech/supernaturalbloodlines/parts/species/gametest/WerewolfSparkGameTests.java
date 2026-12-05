@@ -1,4 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.species.gametest;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionHelpers;
 
 import de.teamlapen.vampirism.api.VampirismAPI;
 import de.teamlapen.vampirism.api.entity.player.actions.IAction;
@@ -394,7 +395,7 @@ public final class WerewolfSparkGameTests {
 
     /** A cure the way the Cure item and the Silver Moon run it: the rules, then the faction actions. */
     private static void cure(ServerPlayer p, BloodlineEvent event) {
-        var context = FactionRiteHooks.context(p, FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(p)), p.level().getGameTime());
+        var context = FactionRiteHooks.context(p, FactionHelpers.baseFaction(VampirismAPI.factionPlayerHandler(p)), p.level().getGameTime());
         OutcomeExecutor.run(p, BloodlineAccess.applyEvent(p, event, context));
     }
 

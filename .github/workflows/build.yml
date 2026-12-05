@@ -45,6 +45,12 @@ jobs:
       - name: Run GameTests with the evolution rites part off
         run: tools/ci-gametest.sh partsOff-evolutionRites -PpartsOff=evolutionRites
 
+      - name: Run GameTests with the species rites part off
+        run: tools/ci-gametest.sh partsOff-speciesRites -PpartsOff=speciesRites
+
+      - name: Run GameTests with the Enchanted curses part off
+        run: tools/ci-gametest.sh partsOff-enchantedCurses -PpartsOff=enchantedCurses
+
       - name: Run GameTests with the species and artifacts parts off
         run: tools/ci-gametest.sh partsOff-species+artifacts "-PpartsOff=species,artifacts"
 

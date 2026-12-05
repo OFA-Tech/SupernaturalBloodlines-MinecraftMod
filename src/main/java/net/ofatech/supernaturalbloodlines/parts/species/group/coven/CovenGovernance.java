@@ -285,7 +285,7 @@ public final class CovenGovernance {
         resolve(c, v, PackIndex.now());
     }
 
-    static long voteDeadline(Vote v) {
+    public static long voteDeadline(Vote v) {
         return v.opened + GroupsConfig.voteHours() * HOUR;
     }
 

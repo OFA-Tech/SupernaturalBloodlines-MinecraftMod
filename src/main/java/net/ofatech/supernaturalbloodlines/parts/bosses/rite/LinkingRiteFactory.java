@@ -23,7 +23,7 @@ import net.ofatech.supernaturalbloodlines.parts.bosses.entity.BossNpc;
 import net.ofatech.supernaturalbloodlines.parts.bosses.entity.NpcOriginalBoss;
 import net.ofatech.supernaturalbloodlines.parts.bosses.link.LinkIndex;
 import net.ofatech.supernaturalbloodlines.parts.bosses.link.Links;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.SeveranceRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.SeveranceRiteFactory;
 
 /**
  * The Linking Spell (R177): a witch-type performer; exactly two living creatures stand in the circle (the performer counts if they stand in it); neither is an

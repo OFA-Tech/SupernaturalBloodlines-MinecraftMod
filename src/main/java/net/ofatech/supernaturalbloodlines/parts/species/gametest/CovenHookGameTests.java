@@ -35,8 +35,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
-import net.ofatech.supernaturalbloodlines.mixin.SpeciesMixinPlugin;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.RiteCost;
+import net.ofatech.supernaturalbloodlines.mixin.SpeciesRitesMixinPlugin;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.RiteCost;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport;
 
 /**
@@ -98,7 +98,7 @@ public final class CovenHookGameTests {
             helper.succeed();
             return true;
         }
-        helper.assertTrue(SpeciesMixinPlugin.riteCostHooked(), "RiteCostMixin did not land in GoldChalkBlockEntity");
+        helper.assertTrue(SpeciesRitesMixinPlugin.riteCostHooked(), "RiteCostMixin did not land in GoldChalkBlockEntity");
         return false;
     }
 

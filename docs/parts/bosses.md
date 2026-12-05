@@ -1,6 +1,6 @@
 # Part: bosses
 
-Requires: **vampirism and enchanted** (the species part's lines, which the NPC Originals root) and **GeckoLib** (Enchanted already requires it, so it costs nobody anything). Needs the `species` part. Plan: `docs/superpowers/plans/2026-11-19-bosses.md`. This is phase **17d**: the NPC Original base, **Mikael** (17b), **Klaus** (17c), **Elijah and Rebekah** (17d). Elijah, Kol, Rebekah, Finn and the werewolf bosses come in 17d to 17h; their switches (`<boss>_enabled`) already exist and do nothing yet.
+Requires: **vampirism and enchanted** (the species part's lines, which the NPC Originals root) and **GeckoLib** (Enchanted already requires it, so it costs nobody anything). Needs the `species` and `speciesRites` parts (`SeveranceRiteFactory.isWitchType`, `CovenPotency`). Plan: `docs/superpowers/plans/2026-11-19-bosses.md`. This is phase **17d**: the NPC Original base, **Mikael** (17b), **Klaus** (17c), **Elijah and Rebekah** (17d). Elijah, Kol, Rebekah, Finn and the werewolf bosses come in 17d to 17h; their switches (`<boss>_enabled`) already exist and do nothing yet.
 
 **Mixin budget: 0 of 3** (see `docs/mixins.md`).
 

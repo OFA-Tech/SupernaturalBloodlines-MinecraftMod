@@ -38,7 +38,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.line.Imprisonment;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineDeath;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.LunarEclipse;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.ImprisonedOriginalRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.ImprisonedOriginalRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.SireRecorder;
 
 /**

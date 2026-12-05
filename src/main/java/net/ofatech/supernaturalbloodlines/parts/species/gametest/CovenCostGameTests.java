@@ -28,11 +28,11 @@ import net.ofatech.supernaturalbloodlines.core.group.circle.Consent;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers.TalkingDuelist;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
-import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.CircleCost;
 import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleLink;
 import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleStage;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.RiteCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.RiteCost;
 
 /**
  * Plan 20b Task 5 (R253, R257): the circle plan rides the rite cost hook. The direct tests call {@code RiteCost.begin / commit / discard} the way the

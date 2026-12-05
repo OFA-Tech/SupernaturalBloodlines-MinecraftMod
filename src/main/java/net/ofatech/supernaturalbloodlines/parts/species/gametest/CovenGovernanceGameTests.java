@@ -348,6 +348,10 @@ public final class CovenGovernanceGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void anOldHomeCardCannotAnswerAReplacementOfTheSameKind(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         Coven c = coven(helper, 2, 2);
         PackIndex.overrideClock(() -> 40_000_000L);
         try {
@@ -360,7 +364,7 @@ public final class CovenGovernanceGameTests {
             helper.assertTrue(CovenGovernance.elderAdd(c.regent(), name(c.members().get(1))) == null, "the replacement did not open");
             String fresh = CovenGovernance.cardsFor(elector).getFirst().token();
             var replacement = groups.openVote(group, VoteKind.ELDER_ADD).orElseThrow();
-            helper.assertTrue(fresh.equals(net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenViews.of(elector).vote().orElseThrow().token()),
+            helper.assertTrue(fresh.equals(net.ofatech.supernaturalbloodlines.parts.speciesrites.coven.CovenViews.of(elector).vote().orElseThrow().token()),
                     "the Group card names a different proposal from Home");
             var old = CovenGovernance.vote(elector, true, stale);
             helper.assertTrue(old != null && key(old).equals("supernaturalbloodlines.coven.err.vote_gone") && !replacement.ballots.containsKey(elector.getUUID()),

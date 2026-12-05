@@ -34,9 +34,9 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.AncestralCallingRiteFactory;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.Siphoning;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.WitchAltarBonus;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.AncestralCallingRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.Siphoning;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.WitchAltarBonus;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.PartBlocks;
 
 import static net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport.*;

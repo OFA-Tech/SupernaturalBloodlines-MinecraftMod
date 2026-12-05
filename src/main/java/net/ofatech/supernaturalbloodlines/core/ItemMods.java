@@ -10,7 +10,8 @@ import java.util.Optional;
  */
 public final class ItemMods {
     public static final Map<String, String> BY_PATH = Map.of("moon_ring", "werewolves", "silver_poppet", "werewolves", "valet_pike", "werewolves",
-            "mantle_of_the_beast", "werewolves", "the_cure", "enchanted");
+            "mantle_of_the_beast", "werewolves", "the_cure", "enchanted",
+            "sun_poppet", "vampirism");
 
     /** Families named by a part every path of theirs holds: the Wolfsbane strains with their seeds, plants and ashes. */
     public static final Map<String, String> FAMILIES = Map.of("wolfsbane", "werewolves", "wolf_lichen", "werewolves");

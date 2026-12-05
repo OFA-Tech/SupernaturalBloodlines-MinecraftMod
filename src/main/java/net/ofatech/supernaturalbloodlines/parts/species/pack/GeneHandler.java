@@ -1,4 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.species.pack;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionHelpers;
 
 import de.teamlapen.vampirism.api.VampirismAPI;
 import de.teamlapen.vampirism.api.entity.factions.IFactionPlayerHandler;
@@ -69,7 +70,7 @@ public final class GeneHandler {
     private static void onDeath(LivingDeathEvent e) {
         if (!(e.getSource().getEntity() instanceof ServerPlayer killer) || !GeneAwakening.isGeneVictim(killer, e.getEntity())
                 || !PackAccess.wolf(killer).latentGene()
-                || FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(killer)) != BaseFaction.NONE) {
+                || FactionHelpers.baseFaction(VampirismAPI.factionPlayerHandler(killer)) != BaseFaction.NONE) {
             return;
         }
         // R142: the awakening comes at a later dusk; 0 nights is at once
@@ -88,7 +89,7 @@ public final class GeneHandler {
     public static String awakenHuman(ServerPlayer p, PackEvent event) {
         BloodlineState before = BloodlineAccess.get(p);
         IFactionPlayerHandler h = VampirismAPI.factionPlayerHandler(p);
-        if (!FactionRiteFactory.joinAllowed(h, WerewolfFaction.faction(), false)) {
+        if (!FactionHelpers.joinAllowed(h, WerewolfFaction.faction(), false)) {
             return FactionRiteFactory.JOIN_DENIED;
         }
         PackOutcome out = PackAccess.applyPack(p, event, PackContext.defaults());

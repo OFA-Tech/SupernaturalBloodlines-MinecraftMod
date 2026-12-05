@@ -97,20 +97,6 @@ public record FactionRiteFactory(BloodlineEvent event, Faction faction, boolean 
 
     // ---- factions ----
 
-    public static BaseFaction baseFaction(IFactionPlayerHandler h) {
-        IPlayableFaction<?> f = h.getCurrentFaction();
-        if (f == null) {
-            return BaseFaction.NONE;
-        }
-        if (f == VReference.VAMPIRE_FACTION) {
-            return BaseFaction.VAMPIRE;
-        }
-        if (f == VReference.HUNTER_FACTION) {
-            return BaseFaction.HUNTER;
-        }
-        return WEREWOLF_ID.equals(f.getID()) ? BaseFaction.WEREWOLF : BaseFaction.NONE;
-    }
-
     /** Species that carry both layers or an Original's rules are judged by BloodlineRules, not by the faction. */
     private static boolean rulesDecide(Species s) {
         return switch (s) {
@@ -126,45 +112,6 @@ public record FactionRiteFactory(BloodlineEvent event, Faction faction, boolean 
             case JOIN_WEREWOLF -> ModList.get().isLoaded("werewolves") ? WerewolfFaction.faction() : null;
             default -> null;
         };
-    }
-
-    /**
-     * Vampirism's {@code canJoin} only says yes to a player without a faction, but the join comes after the leave, so
-     * ask the way it does (the CanJoinFaction event) as if the target had already left.
-     */
-    public static boolean joinAllowed(IFactionPlayerHandler h, IPlayableFaction<?> faction, boolean leaves) {
-        if (!leaves && h.getCurrentFaction() == faction) {
-            return true; // only a level change
-        }
-        PlayerFactionEvent.CanJoinFaction event = new PlayerFactionEvent.CanJoinFaction(h, null, faction);
-        NeoForge.EVENT_BUS.post(event);
-        return event.getBehavior() != PlayerFactionEvent.CanJoinFaction.Behavior.DENY;
-    }
-
-    /** The default {@link FactionRiteHooks.OutcomeRunner}: only the faction actions. */
-    public static void runFactionActions(ServerPlayer target, Outcome out) {
-        IFactionPlayerHandler h = VampirismAPI.factionPlayerHandler(target);
-        for (Outcome.Action a : out.actions()) {
-            if (a == Outcome.Action.LEAVE_FACTION) {
-                h.leaveFaction(false);
-                if (h.getCurrentFaction() != null) {
-                    SupernaturalBloodlines.LOGGER.warn("faction_rite: {} could not leave faction {}", target.getGameProfile().getName(), h.getCurrentFaction().getID());
-                }
-            } else if (a == Outcome.Action.KILL_PLAYER) {
-                SupernaturalBloodlines.LOGGER.debug("faction_rite ignores outcome action {}", a);
-            }
-        }
-        for (Outcome.Action a : out.actions()) {
-            if (a == Outcome.Action.JOIN_VAMPIRE) {
-                int level = h.getCurrentFaction() == VReference.VAMPIRE_FACTION ? Math.max(1, h.getCurrentLevel()) : 1;
-                if (!h.setFactionAndLevel(VReference.VAMPIRE_FACTION, level)) {
-                    SupernaturalBloodlines.LOGGER.warn("faction_rite: {} could not join the vampires", target.getGameProfile().getName());
-                }
-            } else if (a == Outcome.Action.JOIN_WEREWOLF && ModList.get().isLoaded("werewolves")
-                    && !WerewolfFaction.join(target)) {
-                SupernaturalBloodlines.LOGGER.warn("faction_rite: {} could not join the werewolves", target.getGameProfile().getName());
-            }
-        }
     }
 
     private static final class FactionRite extends Rite {
@@ -206,7 +153,7 @@ public record FactionRiteFactory(BloodlineEvent event, Faction faction, boolean 
                 }
             }
             IFactionPlayerHandler h = VampirismAPI.factionPlayerHandler(target);
-            BaseFaction current = baseFaction(h);
+            BaseFaction current = FactionHelpers.baseFaction(h);
             BloodlineState before = BloodlineAccess.get(target);
             // every refusal from here on is about the one on the centre: a caster who is someone else hears the one generic line (R201, R362)
             if (!factory.faction.accepts(current) && !rulesDecide(before.species())) {
@@ -228,7 +175,7 @@ public record FactionRiteFactory(BloodlineEvent event, Faction faction, boolean 
             boolean leaves = preview.actions().contains(Outcome.Action.LEAVE_FACTION);
             for (Outcome.Action a : preview.actions()) {
                 IPlayableFaction<?> to = joinTarget(a);
-                if (to != null && !joinAllowed(h, to, leaves)) {
+                if (to != null && !FactionHelpers.joinAllowed(h, to, leaves)) {
                     RiteTargets.refuseAbout(caster, target, JOIN_DENIED);
                     return cancel();
                 }

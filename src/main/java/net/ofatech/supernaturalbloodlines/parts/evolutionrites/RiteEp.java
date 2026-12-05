@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.core.group.circle.CirclePlan;
-import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.CircleCost;
 import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleStage;
 
 /**

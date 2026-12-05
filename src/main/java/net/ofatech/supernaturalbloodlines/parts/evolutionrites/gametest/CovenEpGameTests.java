@@ -30,7 +30,7 @@ import net.ofatech.supernaturalbloodlines.parts.evolutionrites.mastery.MasteryCh
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenCostGameTests;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenCostGameTests.Circle;
 import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleStage;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.RiteCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.RiteCost;
 
 /**
  * Plan 20b Task 5 (R253): the rite's EP is split like the altar bill. A Mastery rite of the Unique tier costs 750 000 EP; the rite starts through the cost
