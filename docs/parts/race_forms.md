@@ -44,6 +44,10 @@ The client's looks are `assets/supernaturalbloodlines/race_forms/looks.json`, ge
 - The Shed Skin rite has no human shape of its own yet (the slime's human form is the player model); a real one waits for Mimicry.
 - Families with no mob (~80 races: most dragons, chimeras, beholders, phoenixes, plants, fox, monkey, kobold, mantis, scorpion, beetle) are drawn with pieces only; full models need approved art.
 
+## Checking every addon race against the real registry
+
+`RaceInventoryGameTests.everyRegisteredRaceHasAFamily` needs the addon jars. Copy ascension, ascensioncore, mysticism, SlimeThroneExtras, Tensura_Horizons and tensura_kumodesu into a scratch folder (`ascension` will not boot without `ascensioncore`) and run `tools/ci-gametest.sh tensura+addons -PkeepOnly=tensura -PaddonJars=<folder>`. On 2026-12-05 the registry held 454 races (ascension 69, mysticism 186, stextras 13, tensura 68, kumodesu 22, horizons 87, ours 9) and every one has a family; removing one row makes the test fail. The same run writes `build/gating-run/race-inventory.txt`, the input of `tools/race_forms/seed_families.py`.
+
 ## Checklist
 
 - [x] Family table, fallback, loader and the 454 seeded races (R420)
