@@ -7,7 +7,9 @@ public final class HudIcons {
     private static final String PREFIX = "textures/gui/hud/";
     private static final String SUFFIX = ".png";
     /** The kit has icons of these. */
-    public static final Set<String> OURS = Set.of("bite", "alpha_roar", "unknown", "rip_heart", "neck_snap", "bottle_blood", "give_blood", "hybrid_leap", "vision");
+    public static final Set<String> OURS = Set.of("bite", "alpha_roar", "unknown", "rip_heart", "neck_snap", "bottle_blood", "give_blood", "hybrid_leap", "vision",
+            "copied_fire_bolt", "copied_spit", "copied_web_shot", "copied_venom_sting", "copied_acid_touch", "copied_coercion", "copied_flap", "copied_leap", "copied_blink",
+            "copied_flame_aura");
 
     /** The other pictures in the HUD's texture folder: not slot icons, so they have no outlined twin. A new picture there must be named in one of the two sets. */
     public static final Set<String> NOT_ICONS = Set.of("blood_empty", "blood_full", "slot_active");

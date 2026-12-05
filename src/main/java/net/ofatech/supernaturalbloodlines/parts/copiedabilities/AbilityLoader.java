@@ -34,31 +34,31 @@ public final class AbilityLoader extends SimpleJsonResourceReloadListener {
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
-        AbilityTable table = load(files, context);
+        AbilityTable table = load(files, context, p -> SupernaturalBloodlines.LOGGER.warn("Copied abilities: {}", p));
         table.problems().forEach(p -> SupernaturalBloodlines.LOGGER.warn("Copied abilities: {}", p));
         AbilityTables.set(table);
         SupernaturalBloodlines.LOGGER.info("Copied abilities: {} files, {} creature types", files.size(), table.size());
     }
 
     /** The table these files give, in path order, leaving out a file whose conditions do not hold. */
-    public static AbilityTable load(Map<ResourceLocation, JsonElement> files, ICondition.IContext context) {
+    public static AbilityTable load(Map<ResourceLocation, JsonElement> files, ICondition.IContext context, java.util.function.Consumer<String> warn) {
         List<AbilityTable.Source> sources = new ArrayList<>();
         new TreeMap<>(files).forEach((id, json) -> {
-            if (json instanceof JsonObject obj && conditionsHold(context, id, obj)) {
+            if (json instanceof JsonObject obj && conditionsHold(context, id, obj, warn)) {
                 sources.add(new AbilityTable.Source(id.toString(), GSON.toJson(obj)));
             }
         });
         return AbilityTable.parse(sources);
     }
 
-    private static boolean conditionsHold(ICondition.IContext context, ResourceLocation id, JsonObject obj) {
+    private static boolean conditionsHold(ICondition.IContext context, ResourceLocation id, JsonObject obj, java.util.function.Consumer<String> warn) {
         if (!obj.has(CONDITIONS)) {
             return true;
         }
         try {
             return ICondition.LIST_CODEC.parse(JsonOps.INSTANCE, obj.get(CONDITIONS)).getOrThrow().stream().allMatch(c -> c.test(context));
         } catch (RuntimeException e) {
-            SupernaturalBloodlines.LOGGER.warn("Copied abilities: {} skipped, its conditions do not parse ({})", id, e.getMessage());
+            warn.accept(id + " skipped, its conditions do not parse (" + e.getMessage() + ")");
             return false;
         }
     }

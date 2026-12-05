@@ -38,6 +38,14 @@ public final class CopiedEvents {
     public void onTick(PlayerTickEvent.Post e) {
         if (e.getEntity() instanceof ServerPlayer p && p.tickCount % PERIOD == 0) {
             CopiedService.refresh(p);
+            Toggles.tickSecond(p);
+        }
+    }
+
+    @SubscribeEvent
+    public void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) {
+            Toggles.stopAll(p);
         }
     }
 

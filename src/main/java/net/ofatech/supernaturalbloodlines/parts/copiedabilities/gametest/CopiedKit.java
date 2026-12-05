@@ -1,6 +1,7 @@
 package net.ofatech.supernaturalbloodlines.parts.copiedabilities.gametest;
 
 import io.github.manasmods.manascore.skill.api.SkillAPI;
+import io.github.manasmods.tensura.storage.TensuraStorages;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,6 +37,16 @@ final class CopiedKit {
         }
         p.setData(MimicSaved.BOOK, book);
         return p;
+    }
+
+    static void magicule(ServerPlayer p, double amount) {
+        var existence = TensuraStorages.getExistenceFrom(p);
+        existence.setMagicule(amount);
+        existence.markDirty();
+    }
+
+    static double magicule(ServerPlayer p) {
+        return TensuraStorages.getExistenceFrom(p).getMagicule();
     }
 
     /** A player holding the form. */

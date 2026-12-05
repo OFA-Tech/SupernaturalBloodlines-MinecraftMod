@@ -66,5 +66,6 @@ public final class CopiedService {
             p.setData(CopiedSaved.VIEW, want);
         }
         Traits.sync(p, want);
+        Toggles.endUnheld(p);
     }
 }

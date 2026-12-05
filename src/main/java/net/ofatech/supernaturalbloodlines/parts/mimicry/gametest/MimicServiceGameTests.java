@@ -69,7 +69,8 @@ public final class MimicServiceGameTests {
 
     private static long ago(ServerPlayer p, long ticks) {
         long at = p.level().getGameTime() - ticks;
-        return at == 0 ? -1 : at;
+        // 0 means "never", so a deadline that would be 0 moves one tick to the side that keeps the test's answer (inside the 400 tick cooldown or past it)
+        return at == 0 ? (ticks < 400 ? 1 : -1) : at;
     }
 
     @GameTest(template = "empty", templateNamespace = NS)

@@ -50,7 +50,7 @@ public final class AbilityLoaderGameTests {
         Map<ResourceLocation, JsonElement> files = Map.of(
                 id("x:a"), json("{\"neoforge:conditions\":[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"no_such_mod_here\"}]," + body + "}"),
                 id("x:b"), json("{\"neoforge:conditions\":[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"minecraft\"}],\"entries\":{\"minecraft:pig\":{\"traits\":[\"swift\"]}}}"));
-        AbilityTable t = AbilityLoader.load(files, ICondition.IContext.EMPTY);
+        AbilityTable t = AbilityLoader.load(files, ICondition.IContext.EMPTY, w -> { });
         helper.assertTrue(t.entry(id("minecraft:cow")).isEmpty(), "a file for a missing mod added an entry");
         helper.assertTrue(t.entry(id("minecraft:pig")).isPresent(), "a file whose mod is loaded was left out");
         helper.succeed();
@@ -63,7 +63,7 @@ public final class AbilityLoaderGameTests {
                 id("x:b"), json("[1,2,3]"),
                 id("x:c"), json("{\"entries\":{\"minecraft:pig\":{\"abilities\":[{\"kind\":\"leap\",\"cost\":\"lots\"}]}}}"),
                 id("x:d"), json("{\"entries\":{\"minecraft:sheep\":{\"traits\":[\"swift\"]}}}"));
-        AbilityTable t = AbilityLoader.load(files, ICondition.IContext.EMPTY);
+        AbilityTable t = AbilityLoader.load(files, ICondition.IContext.EMPTY, w -> { });
         helper.assertTrue(t.entry(id("minecraft:cow")).isEmpty(), "a file with unreadable conditions was applied");
         helper.assertTrue(t.entry(id("minecraft:sheep")).isPresent(), "the good file was lost with the bad ones");
         helper.assertTrue(t.entry(id("minecraft:pig")).map(e -> e.abilities().isEmpty()).orElse(false), "a bad number gave an ability");
