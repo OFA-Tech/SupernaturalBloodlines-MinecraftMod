@@ -25,11 +25,14 @@ public final class RaceFormsPart {
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new FamilyLoader(e.getConditionContext())));
         FormEvents.register();
         net.ofatech.supernaturalbloodlines.parts.raceforms.routes.SkillRoutes.register();
+        net.ofatech.supernaturalbloodlines.parts.raceforms.routes.HumanificationHook.register();
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(FamilyLoaderGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FormServiceGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.SkillRouteGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.PossessionRouteGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.HumanificationGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.HumanFormBonusGameTests.class);
             e.register(RaceInventoryGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");

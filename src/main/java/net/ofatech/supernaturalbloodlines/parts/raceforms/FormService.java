@@ -91,6 +91,7 @@ public final class FormService {
         if (!after.equals(before)) {
             p.setData(RaceFormSaved.VIEW, after);
         }
+        HumanFormBonus.sync(p);
     }
 
     private static FormView compute(ServerPlayer p) {

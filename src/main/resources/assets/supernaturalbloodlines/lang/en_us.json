@@ -2450,6 +2450,7 @@
   "supernaturalbloodlines.group.noun.brotherhood": "brotherhood",
   "supernaturalbloodlines.hub.admin.section.groups": "Groups",
   "supernaturalbloodlines.hub.admin.section.raceForms": "Race forms",
+  "supernaturalbloodlines.raceform.humanification": "Humanification only opens your human form. Switch to it from the Appearance button on your Profile page.",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-groups.toml:groups_enabled": "Groups on",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-groups.toml:clans_enabled": "Clans can be founded",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-groups.toml:covens_enabled": "Covens can be founded",
