@@ -72,6 +72,20 @@ jobs:
       - name: Run GameTests with Vampirism and Enchanted only
         run: tools/ci-gametest.sh vampirism+enchanted "-PkeepOnly=vampirism,enchanted"
 
+      - name: Run GameTests with Vampirism, Werewolves, Enchanted and Tensura only
+        run: tools/ci-gametest.sh vampirism+werewolves+enchanted+tensura "-PkeepOnly=vampirism,werewolves,enchanted,tensura"
+
+      - name: Run GameTests with Vampirism and Tensura only
+        run: tools/ci-gametest.sh vampirism+tensura "-PkeepOnly=vampirism,tensura"
+
+      - name: Run GameTests with Vampirism, Werewolves and Tensura only
+        run: tools/ci-gametest.sh vampirism+werewolves+tensura "-PkeepOnly=vampirism,werewolves,tensura"
+
+      - name: Run GameTests with Vampirism, Enchanted and Curios only
+        run: tools/ci-gametest.sh vampirism+enchanted+curios "-PkeepOnly=vampirism,enchanted,curios"
+
+      - name: Run GameTests with Vampirism, Enchanted and Accessories only
+        run: tools/ci-gametest.sh vampirism+enchanted+accessories "-PkeepOnly=vampirism,enchanted,accessories"
       # each step above only saves its log; this fails on a boot failure, an unknown required GameTest failure or a LogCheck problem
       - name: Check the GameTest logs
         run: ./gradlew test --tests '*LogCheckMatrixTest' --rerun --console=plain
