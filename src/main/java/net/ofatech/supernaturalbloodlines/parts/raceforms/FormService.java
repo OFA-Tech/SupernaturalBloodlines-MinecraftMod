@@ -166,6 +166,6 @@ public final class FormService {
     }
 
     private static boolean moonLocked(ServerPlayer p) {
-        return false;
+        return net.ofatech.supernaturalbloodlines.parts.raceforms.catches.MoonBoundCatch.lockedFor(p);
     }
 }

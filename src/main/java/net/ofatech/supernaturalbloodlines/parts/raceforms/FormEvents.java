@@ -5,6 +5,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.catches.FeastCatch;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.catches.MoonBoundCatch;
 
 /**
  * When the form service recomputes: on login, respawn, clone and dimension change, and every {@value #PERIOD} ticks, which also catches a race
@@ -22,8 +24,9 @@ public final class FormEvents {
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        refresh(e.getEntity());
         if (e.getEntity() instanceof ServerPlayer p) {
+            MoonBoundCatch.tick(p);
+            refresh(p);
             net.ofatech.supernaturalbloodlines.parts.raceforms.net.FormNet.send(p, null, true);
         }
     }
@@ -45,8 +48,12 @@ public final class FormEvents {
 
     @SubscribeEvent
     public void onTick(PlayerTickEvent.Post e) {
-        if (e.getEntity() instanceof ServerPlayer p && p.tickCount % PERIOD == 0) {
-            FormService.refresh(p);
+        if (e.getEntity() instanceof ServerPlayer p) {
+            FeastCatch.tick(p);
+            if (p.tickCount % PERIOD == 0) {
+                MoonBoundCatch.tick(p);
+                FormService.refresh(p);
+            }
         }
     }
 
