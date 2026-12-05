@@ -191,7 +191,7 @@ public final class RipperFeed {
         // no particles, but the icon stays for the Ripper. Slowness later still shows in the trackers' movement speed, so this hides the gene from a
         // glance, not from a modified client that reads attributes; the sense warning is the only thing the hunters are meant to cause.
         biter.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, RipperRules.STRENGTH_TICKS, 0, false, false, true));
-        // Remorse starts when the feed ends (owner decision #21): Weakness I would cancel the Strength if they began together
+        // Remorse starts when the feed ends: Weakness I would cancel the Strength if they began together
         REMORSE_AT.put(biter.getUUID(), new Pending(biter.level().getGameTime() + RipperRules.STRENGTH_TICKS, biter));
         if (result.woke()) {
             biter.sendSystemMessage(Component.translatable(AWAKE));

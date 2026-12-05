@@ -111,7 +111,7 @@ public final class RipperGameTests {
     }
 
     /**
-     * The GameTest server's own roll never passes (SpeciesPart installs {@code neverRoll}), so the other ~2900 tests' vampires are never Rippers by chance
+     * The GameTest server's own roll never passes (SpeciesPart installs {@code neverRoll}), so the other ~2900 tests' vampires are never Rippers by chance.
      * Asserted on the roll itself, not on a 5% outcome: delete the install and this fails every time.
      */
     @GameTest(template = "empty", templateNamespace = NS)
