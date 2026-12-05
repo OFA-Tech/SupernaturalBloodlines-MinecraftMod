@@ -39,7 +39,7 @@
 
 - `core/raceform/` (pure): `Look`, `Form`, `Dims`, `FormRoute`, `RaceFamily`, `FamilyTable`, `FormRules`, `HumanBonus`, `FormCost`, `PassAsHuman`, `FormState`, `FormView`.
 - `shared/raceform/`: `RaceFormSaved`, `LooksHuman`, `FormClientView`.
-- `parts/raceforms/`: `RaceFormsPart`, `RaceFormsConfig`, `FamilyLoader`, `FormService`, `routes/{SkillRoutes,PossessionRoute}`, `catch/{MoonBoundCatch,FeastCatch,CarvedBodyCatch,ShrinkCatch}`, `HumanFormBonus`, `FormSizing`, `net/FormNet`, `aside/{WerewolfAside,DisguiseAside,ShouldDraw}`, `client/{body,pieces,look}/`, `gametest/`, mixin `RaceFormsMixinPlugin` + `PlayerDimensionsMixin`.
+- `parts/raceforms/`: `RaceFormsPart`, `RaceFormsConfig`, `FamilyLoader`, `FormService`, `routes/{SkillRoutes,PossessionRoute}`, `catch/{MoonBoundCatch,FeastCatch,CarvedBodyCatch,ShrinkCatch}`, `HumanFormBonus`, `FormSizing`, `net/FormNet`, `aside/{WerewolfAside,DisguiseAside,ShouldDraw}`, `client/{body,pieces,look}/`, `gametest/` (no mixin: the hitbox is an `EntityEvent.Size` listener, spike S4).
 - `parts/enchantedtensura/`: `rite/FormRiteFactory`, `block/CocoonBlock`, rite JSON under `data/supernaturalbloodlines/enchanted/circle_magic/rite/`.
 - `parts/supernatural/client/hub/page/AppearancePanel` plus `shared/hub/profile/AppearanceModel`.
 - Data: `data/supernaturalbloodlines/race_forms/*.json`; client: `assets/supernaturalbloodlines/race_forms/looks.json`.
@@ -123,7 +123,7 @@ Jars: `C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods
 ### Task 5: Seed family table from the real race list
 
 **Files:**
-- Create: `src/main/resources/data/supernaturalbloodlines/race_forms/{tensura,kumodesu,mysticism,ascension,horizons,stextras,ours,fallback}.json` (file names follow S3's mod ids), `tools/race_forms/seed_families.py`, `tools/race_forms/patterns.txt`, `src/main/java/net/ofatech/supernaturalbloodlines/parts/raceforms/gametest/RaceInventoryGameTests.java`
+- Create: `src/main/resources/data/supernaturalbloodlines/race_forms/{tensura,tensura_kumodesu,mysticism,ascension,tensurahorizons,stextras,ours,fallback}.json` (file names are S3's mod ids), `tools/race_forms/seed_families.py`, `tools/race_forms/patterns.txt`, `src/main/java/net/ofatech/supernaturalbloodlines/parts/raceforms/gametest/RaceInventoryGameTests.java`
 - Test: `src/test/java/net/ofatech/supernaturalbloodlines/raceforms/FamilyDataTest.java`
 
 **Interfaces:**
@@ -196,7 +196,7 @@ Jars: `C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods
 
 **Interfaces:**
 - Consumes: S5 (the three skill ids and how ownership is read).
-- Produces: `SkillRoutes.owned(ServerPlayer): Set<String>` returning the route skill ids the player holds (`tensura:beast_transformation`, the Concealed Form id, `tensura_kumodesu:humanification`, restricted to the ids named by loaded family files).
+- Produces: `SkillRoutes.owned(ServerPlayer): Set<String>` returning the route skill ids the player holds (`tensura:beast_transformation` and `tensura_kumodesu:humanification`, restricted to the ids named by loaded family files). Spike change: no jar has a Concealed Form skill, so the dragonoid family takes the Second Shape rite and no third id exists; `FormEvents` refreshes one tick after `SkillEvents.UNLOCK_SKILL` / `REMOVE_SKILL` (both fire before the change) and on the 20-tick poll.
 
 - [ ] **Step 1: Write the failing GameTests.** `ownedSkillOpensTheHumanForm` (a kitsune with the skill: `FormService.switchTo(HUMAN)` is OK); `forgettingTheSkillForcesTrue` (view TRUE after the skill is removed, unlock gone); `noSkillIsLocked`; `evolutionFamilyHasNoSwitch` (a goblin: `NO_FORM`); `skillRouteNeverNamesAnAddonThatIsAbsent` (Kumodesu family file skipped without the mod, no class load).
 - [ ] **Step 2: Run** `tools/ci-gametest.sh tensura -PkeepOnly=tensura`. Expected: FAIL.
@@ -212,7 +212,7 @@ Jars: `C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods
 
 **Interfaces:**
 - Consumes: S1, S2.
-- Produces: `PossessionRoute.inGolemBody(ServerPlayer): boolean`; `PossessionRoute.spirit(ServerPlayer): boolean`; the view of a Possession family player is HUMAN while `inGolemBody`, TRUE otherwise, and a spirit player's `FormView` carries `spirit` through the family id suffix `:spirit` only if S1 shows Tensura's invisibility must be overridden (otherwise the render task draws the creature without it).
+- Produces: `PossessionRoute.inGolemBody(ServerPlayer): boolean` (`ManasRaceInstance.getTag().getBoolean("BoneGolem")`); `PossessionRoute.spirit(ServerPlayer): boolean` (`IExistence.isSpiritualForm()`); the view of a Possession family player is HUMAN while `inGolemBody`, TRUE otherwise. Spike change: S1 shows Tensura's invisibility needs no override (a hidden copy has its own visibility), so the `FormView` carries no spirit flag or `:spirit` suffix; the render task reads `isSpiritualForm` on the client. There is no golem-destroyed or reset-scroll event (S2), so the route polls every 20 ticks and refreshes on clone and respawn.
 
 - [ ] **Step 1: Write the failing GameTests.** `golemBodyShowsHuman` (set the `BoneGolem` flag on a daemon: view HUMAN); `leavingTheGolemShowsTrue`; `golemDestroyedReturnsToTrue` (the S2 death hook); `resetScrollReturnsToTrue`; `switchByButtonIsGolem` (`switchTo(HUMAN)` is `GOLEM`); `spiritualPlayerKeepsTrueForm`; `aNonPossessionFamilyIgnoresTheFlag`.
 - [ ] **Step 2: Run** the `tensura` set. Expected: FAIL.
@@ -222,12 +222,12 @@ Jars: `C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods
 
 ### Task 11: Kumodesu Humanification
 
-**Files:** by S5: either `parts/raceforms/routes/HumanificationHook.java` plus a mixin entry gated by `RaceFormsMixinPlugin` for Kumodesu, or text only (`en_us.json` description and the family file).
+**Files:** by S5 (spike change, no mixin): `parts/raceforms/routes/HumanificationHook.java` (a ManasCore `SkillEvents.ACTIVATE_SKILL` listener that matches the skill id string `tensura_kumodesu:humanification`, registered only when Kumodesu is loaded) and the `en_us.json` line.
 **Interfaces:** Consumes S5; produces nothing new for other tasks.
 
 - [ ] **Step 1: Write the failing GameTest** `humanificationOwnershipUnlocksSpiderHuman` (a spider race with the stub skill: `switchTo(HUMAN)` is OK) and, if S5 says it is hookable, `humanificationPressTellsWhereTheSwitchIs` (the press sends one chat line naming the Appearance button; no form change).
 - [ ] **Step 2: Run** the set that has Kumodesu (`tools/ci-gametest.sh all`). Expected: FAIL.
-- [ ] **Step 3: Implement** the S5 branch. A mixin needs the plugin's per-mod condition and, if it names a Kumodesu class, an allow line with `isLoaded("tensura_kumodesu")` as its guard.
+- [ ] **Step 3: Implement** the S5 branch: the listener names no Kumodesu class (id string only), so no allow line is needed.
 - [ ] **Step 4: Run** `CI=true ./gradlew test --rerun-tasks`, `./gradlew test --tests '*gating*'` and the `all` set. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(race-forms): humanification works for spiders`.
 
@@ -239,7 +239,7 @@ Jars: `C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods
 
 **Interfaces:**
 - Consumes: Task 3 `HumanBonus.scale`, S7.
-- Produces: `HumanFormBonus.sync(ServerPlayer)`: adds or removes one transient modifier per affected attribute, id `supernaturalbloodlines:race_form_human`, so that the race's positive contribution `v` becomes `HumanBonus.scale(v, true, penalty)`.
+- Produces: `HumanFormBonus.sync(ServerPlayer)`: for each `ManasRace.getAttributeModifiers()` template with `amount > 0` on an attribute other than `Attributes.SCALE`, adds or removes one transient modifier per attribute and operation, ids `supernaturalbloodlines:race_form_human_add`, `_mult_base`, `_mult_total` (spike change: an id is unique per attribute instance, so it carries the operation), so that the race's positive contribution `v` becomes `HumanBonus.scale(v, true, penalty)`.
 
 - [ ] **Step 1: Write the failing GameTests.** `humanFormScalesTheRaceBonusTo90Percent` (a race with +10 max health: 9 in human form); `trueFormIsFullStrength`; `switchingBackRemovesTheModifier` (no leftover modifier id); `loginReappliesIt` (transient modifier restored from the saved form); `penaltyZeroChangesNothing`; `negativeModifiersAreUntouched`.
 - [ ] **Step 2: Run** the `tensura` set. Expected: FAIL.
@@ -250,16 +250,15 @@ Jars: `C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods
 ### Task 13: Hitbox, eye height, scale
 
 **Files:**
-- Create: `parts/raceforms/FormSizing.java`, `src/main/java/net/ofatech/supernaturalbloodlines/mixin/raceforms/PlayerDimensionsMixin.java`, `src/main/java/net/ofatech/supernaturalbloodlines/mixin/RaceFormsMixinPlugin.java`, `src/main/resources/supernaturalbloodlines.race_forms.mixins.json`, `parts/raceforms/gametest/FormSizingGameTests.java`
-- Modify: the mod's mixin config registration (as `supernaturalbloodlines.species_tensura.mixins.json` is registered)
+- Create: `parts/raceforms/FormSizing.java`, `parts/raceforms/gametest/FormSizingGameTests.java`. Spike change: no mixin, no plugin and no mixin config; `FormSizing` registers an `EntityEvent.Size` listener (S4).
 
 **Interfaces:**
-- Consumes: S4 (the dimension hook), `FormView.dims`.
-- Produces: `FormSizing.dimsFor(Player, Pose): Optional<EntityDimensions>` (empty when the family has no `dims` or the form is HUMAN); the mixin returns it when present and refreshes the player's dimensions when the view changes; Shrink's scale offset: `FormSizing.syncScale(ServerPlayer)` adds a transient `Attributes.SCALE` modifier cancelling the race's scale in human form when the family is `shrink`.
+- Consumes: S4 (`EntityEvent.Size`), `FormView.dims`.
+- Produces: `FormSizing.dimsFor(Player, Pose): Optional<EntityDimensions>` (empty when the family has no `dims` or the form is HUMAN); the `EntityEvent.Size` listener (skipped while `!isAddedToLevel()`) sets it when present and the sleeping pose is left alone, and `refreshDimensions()` is called when the view changes (server in `FormService`, client when the synced view differs from the last applied one); Shrink's scale offset: `FormSizing.syncScale(ServerPlayer)` adds a transient `Attributes.SCALE` modifier cancelling the race's scale in human form when the family is `shrink` (computed from the live scale value with the offset removed, so no per-race table).
 
 - [ ] **Step 1: Write the failing GameTests.** `wolfDimsApplyInTrueForm` (a wolf: bounding box width and height are the family's, eye height is its `eye`); `humanFormUsesPlayerDims`; `noDimsFamilyKeepsTensuraScale` (an orc: box equals Tensura's SCALE result); `shrinkCancelsTheRaceScaleInHumanForm` (a giant: scale 1.0 human, the race value true); `dimsRefreshWhenTheViewChanges`.
 - [ ] **Step 2: Run** the `tensura` set. Expected: FAIL.
-- [ ] **Step 3: Implement** the mixin as `require = 0` with `postApply` logging whether the hook landed (as `SpeciesTensuraMixinPlugin`), plugin `extends PartMixinPlugin(Part.RACE_FORMS)`.
+- [ ] **Step 3: Implement** the listener (part-gated registration in `RaceFormsPart`; no mixin).
 - [ ] **Step 4: Run** `CI=true ./gradlew test --rerun-tasks`, `./gradlew test --tests '*gating*'`, the `tensura` and `none` sets. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(race-forms): hitbox, eye height and shrink`.
 
@@ -275,7 +274,7 @@ Jars: `C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods
 - [ ] **Step 1: Write the failing GameTests.** `switchRequestAppliesThroughTheService`; `switchRequestFromAPlayerWithoutFormsIsRefused` (reason `NO_FORM`, no state change); `unknownFormByteIsRefused`; `handlerIsAbsentWhenThePartIsOff` (no handler registered with `partsOff-raceForms`, a request does nothing); `stateIsSentOnlyToTheOwner`.
 - [ ] **Step 2: Run** `tools/ci-gametest.sh tensura -PkeepOnly=tensura`. Expected: FAIL.
 - [ ] **Step 3: Implement** the channel like `LadderNet` does (`registrar(PROTOCOL).optional()`), guarded by `ModList.isLoaded("tensura")` and `EnabledParts.isEnabled("raceForms")`; the handler runs on the server thread and calls `FormService.switchTo`.
-- [ ] **Step 4: Add the CHANGELOG entry** under a new `## Unreleased (race forms)` heading: new part `raceForms`, two new attachments (`race_form`, `race_form_state`), a new optional channel, a new mixin; **update client and server together**; an older jar drops the attachments as unknown ids; not checked in a client.
+- [ ] **Step 4: Add the CHANGELOG entry** under a new `## Unreleased (race forms)` heading: new part `raceForms`, two new attachments (`race_form`, `race_form_state`), a new optional channel; **update client and server together**; an older jar drops the attachments as unknown ids; not checked in a client.
 - [ ] **Step 5: Run** `CI=true ./gradlew test --rerun-tasks`, `./gradlew test --tests '*gating*'`, the `tensura` and `partsOff-raceForms` sets. Expected: PASS.
 - [ ] **Step 6: Commit** `feat(race-forms): form channel and changelog`.
 
@@ -293,9 +292,9 @@ Jars: `C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods
 - Consumes: Task 3 `PassAsHuman`, S8.
 - Produces: `LooksHuman.of(ServerPlayer, boolean raceHumanLike): boolean` (default `raceHumanLike`; the part installs `PassAsHuman.looksHuman(raceHumanLike, view.form)`), `LooksHuman.install(BiPredicate<ServerPlayer, Boolean>)`.
 
-- [ ] **Step 1: Write the failing GameTests,** one pair per S8 perception site (names `humanFormPassesAt<Site>` and `trueFormDoesNotPassAt<Site>`), plus `villagerTradesWithAHumanFormSlime` and `hunterSenseTreatsHumanFormAsHuman` per S8's mechanism, and the guard `biologyStaysOnTheRace`: a slime in human form is still not eligible to take a species (`SpeciesEligibility.isHumanLike` false) and `TurningHandler.isHumanLikeBlood` stays on the race.
-- [ ] **Step 2: Run** `tools/ci-gametest.sh vampirism+tensura "-PkeepOnly=vampirism,tensura"` (and `tensura` for sites that need no Vampirism). Expected: FAIL.
-- [ ] **Step 3: Implement** by routing each perception site through `LooksHuman.of`; leave biology sites alone.
+- [ ] **Step 1: Write the failing GameTests.** Spike change (S8): the only perception sites are Tensura's Falmuth Knight and Hinata Sakaguchi (race tag `human_like`), so the pairs are `humanFormPassesAtFalmuthKnight` / `trueFormDoesNotPassAtFalmuthKnight` and `humanFormPassesAtHinata` / `trueFormDoesNotPassAtHinata` (the NPC's `setTarget` on the player is dropped by a `LivingChangeTargetEvent` listener when `LooksHuman.of` says human); `villagerTradeIsNotRaceGated` and `hunterSenseReadsNoRace` pin that nothing there reads the race (a slime in true form can open a villager's trade; `HunterInstinct.senses` ignores the Tensura race); and the guard `biologyStaysOnTheRace`: a slime in human form is still not eligible to take a species (`SpeciesEligibility.isHumanLike` false) and `TurningHandler.isHumanLikeBlood` stays on the race.
+- [ ] **Step 2: Run** `tools/ci-gametest.sh tensura -PkeepOnly=tensura` (the NPC pairs and the guard need no Vampirism; the guard's two biology checks run in `vampirism+tensura "-PkeepOnly=vampirism,tensura"`). Expected: FAIL.
+- [ ] **Step 3: Implement** the listener (in `parts/raceforms`, which may name Tensura's entity classes) and the `LooksHuman` seam it calls; leave biology sites alone.
 - [ ] **Step 4: Run** `CI=true ./gradlew test --rerun-tasks`, `./gradlew test --tests '*gating*'`, the two sets. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(race-forms): pass as human through one predicate`.
 
@@ -303,7 +302,7 @@ Jars: `C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods
 
 **Files:**
 - Create: `shared/raceform/PackKin.java`, `parts/raceforms/gametest/PackKinGameTests.java`
-- Modify: the one pack-fact site from S10 (read `git diff c658a818..feature/plan-20e-multitype --stat` first; if that file changed there, add only a one-line call and note the rebase risk in the commit body)
+- Modify: `parts/species/group/Groups.java` (S10: lines 47 and 59 become one private `werewolfFact(p)` that ORs in `PackKin.werewolfLike(p)`; plan 20e is already merged in this base, so there is no rebase risk)
 
 **Interfaces:**
 - Produces: `PackKin.werewolfLike(ServerPlayer): boolean` (default false; the part installs "wolf family, human form, route `moon_bound` unlocked").
