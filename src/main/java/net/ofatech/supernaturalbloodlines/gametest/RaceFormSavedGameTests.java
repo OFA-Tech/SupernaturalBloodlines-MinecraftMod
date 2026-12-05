@@ -67,6 +67,16 @@ public final class RaceFormSavedGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void bothAreCopiedOnDeath(GameTestHelper helper) throws ReflectiveOperationException {
+        for (AttachmentType<?> type : new AttachmentType<?>[] {RaceFormSaved.VIEW.get(), RaceFormSaved.STATE.get()}) {
+            Field f = AttachmentType.class.getDeclaredField("copyOnDeath");
+            f.setAccessible(true);
+            helper.assertTrue(f.getBoolean(type), "an attachment is not copied on death");
+        }
+        helper.succeed();
+    }
+
     private static Object syncHandler(AttachmentType<?> type) throws ReflectiveOperationException {
         Field f = AttachmentType.class.getDeclaredField("syncHandler");
         f.setAccessible(true);
@@ -74,14 +84,12 @@ public final class RaceFormSavedGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void bothAreKeptThroughDeath(GameTestHelper helper) {
+    public static void theStateIsKeptThroughDeath(GameTestHelper helper) {
         ServerPlayer old = TestPlayers.create(helper);
         old.setData(RaceFormSaved.STATE, everyField());
-        old.setData(RaceFormSaved.VIEW, new FormView("orc", Form.HUMAN, Optional.empty()));
         ServerPlayer reborn = TestPlayers.create(helper);
         reborn.restoreFrom(old, false);
         helper.assertTrue(reborn.getData(RaceFormSaved.STATE).equals(everyField()), "a death cleared the state: " + reborn.getData(RaceFormSaved.STATE));
-        helper.assertTrue(reborn.getData(RaceFormSaved.VIEW).family().equals("orc"), "a death cleared the view: " + reborn.getData(RaceFormSaved.VIEW));
         helper.succeed();
     }
 

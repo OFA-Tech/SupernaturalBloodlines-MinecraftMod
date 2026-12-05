@@ -13,7 +13,8 @@ public final class FamilyTables {
         return current;
     }
 
-    static void set(FamilyTable table) {
+    /** The reload listener's write; a test may swap the table for its own and must put the old one back. */
+    public static void set(FamilyTable table) {
         current = table;
     }
 }

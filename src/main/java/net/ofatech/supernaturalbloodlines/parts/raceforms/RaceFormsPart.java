@@ -23,8 +23,10 @@ public final class RaceFormsPart {
         container.registerConfig(ModConfig.Type.COMMON, RaceFormsConfig.SPEC, RaceFormsConfig.FILE);
         AdminSpecs.register(RaceFormsConfig.FILE, RaceFormsConfig.SPEC);
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new FamilyLoader(e.getConditionContext())));
+        FormEvents.register();
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(FamilyLoaderGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FormServiceGameTests.class);
             e.register(RaceInventoryGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");
