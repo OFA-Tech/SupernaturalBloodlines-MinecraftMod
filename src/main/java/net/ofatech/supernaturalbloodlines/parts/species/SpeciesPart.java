@@ -161,6 +161,9 @@ public final class SpeciesPart {
         BloodlineAccess.useGeneVisibility(SpeciesConfig::genesAlwaysVisible);
         BloodlineAccess.useOriginalVisibility(SpeciesConfig::originalVisibilityAlways);
         DoppelgangerGene.register(); // genes and doppelgänger villagers need no Werewolves
+        net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle.register();
+        net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperFeed.register();
+        net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperReveal.register();
         DoppelgangerVillagers.register();
         net.ofatech.supernaturalbloodlines.shared.species.DoppelgangerIndex.set(DoppelgangerVillagers::loaded); // for the Vampire Compass
         SpeciesRegistries.register(modBus);
@@ -175,6 +178,8 @@ public final class SpeciesPart {
                 p -> HybridTraits.isHybrid(BloodlineAccess.get(p).species()) && ModList.get().isLoaded("werewolves")
                         && net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural.isWerewolf(p),
                 p -> BloodThirst.addThirst(p, BloodThirst.GAIN));
+        net.ofatech.supernaturalbloodlines.shared.supernatural.RipperFeedHook.set(
+                net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperFeed::hudBite);
         net.ofatech.supernaturalbloodlines.shared.supernatural.SireCount.set(
                 p -> net.ofatech.supernaturalbloodlines.parts.species.sireline.SirelineIndex.get(p.serverLevel()).childrenOf(p.getUUID()).size());
         SpeciesHub.register();
@@ -295,6 +300,11 @@ public final class SpeciesPart {
             net.ofatech.supernaturalbloodlines.client.DyingShots.registerIfRequested(); // the same, for the dying of the turning
         }
         modBus.addListener((RegisterGameTestsEvent e) -> {
+            // a GameTest server rolls no Ripper gene by chance (5% of the vampires the other tests make would drain their victims); the Ripper tests pin their own
+            // roll. A dev client or server that only has GameTests enabled keeps the settings and the real roll.
+            if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestServer()) {
+                net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle.neverRoll();
+            }
             e.register(SpeciesGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.EclipseFullMoonGameTests.class);
             e.register(OriginalGameTests.class);
@@ -332,6 +342,10 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TurningDyingGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.VenomStageGameTests.class);
             e.register(GeneGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RipperGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RipperFeedGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RipperRevealGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.SparkSyncGameTests.class);
             e.register(DoppelgangerVillagerGameTests.class);
             e.register(RevelationGameTests.class);
             if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("supernatural")) {

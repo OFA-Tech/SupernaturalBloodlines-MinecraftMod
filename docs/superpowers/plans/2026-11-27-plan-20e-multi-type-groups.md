@@ -1,6 +1,6 @@
 # Plan 20e: Multi-Type Groups (Design)
 
-> **Rule numbers (batch B, 2026-12-01):** R363-R369 are taken by unified blood (`SPECIES-RULES.md`, "Unified blood"). 20e must renumber its rules from R370 or later; the R363-R375 below are reserved no longer.
+> **Rule numbers (batch B, 2026-12-01):** R363-R369 are taken by unified blood (`SPECIES-RULES.md`, "Unified blood"). 20e must renumber its rules from R370 or later; the R363-R375 below are reserved no longer. **(batch B2, 2026-12-02)** R390-R396 are taken by the Ripper gene and R370-R389 by plan 25, so 20e starts at **R397**.
 
 > **Status:** DESIGN ONLY. No src changes, no Gradle, no CI. This document grounds the build plan in `2026-11-27-plan-20e-build.md`.
 

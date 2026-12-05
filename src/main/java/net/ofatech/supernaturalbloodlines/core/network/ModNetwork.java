@@ -36,6 +36,7 @@ public final class ModNetwork {
         NeoForge.EVENT_BUS.addListener(ModNetwork::onRespawn);
         NeoForge.EVENT_BUS.addListener(ModNetwork::onChangedDimension);
         NeoForge.EVENT_BUS.addListener(ModNetwork::onStartTracking);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> BloodlineAccess.forgetSent(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> SupernaturalAccess.flush());
     }
 

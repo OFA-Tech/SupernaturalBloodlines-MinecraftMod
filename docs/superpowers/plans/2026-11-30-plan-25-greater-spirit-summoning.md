@@ -224,7 +224,7 @@ Admin UI entries added to `AdminEntries.java` under section `"spiritCommunion"`.
 
 ## Rules Reserved
 
-- **R370–R389:** Greater Spirit Summoning rules
+- **R370–R389:** Greater Spirit Summoning rules (R390-R396 are the Ripper gene, batch B2; plan 20e starts at R397)
 - Protocol bump: current → current+1 (for contract data component sync)
 
 ---

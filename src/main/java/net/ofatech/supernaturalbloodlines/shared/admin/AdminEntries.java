@@ -131,6 +131,9 @@ public final class AdminEntries {
         species(all, "latent_gene_chance", DOUBLE, WOLF_ONLY);
         species(all, "alpha_bite_death_chance", DOUBLE, WOLF_ONLY);
         species(all, "lunar_eclipse_chance", DOUBLE, WOLF_ONLY);
+        species(all, "ripper_enabled", BOOL, NO_MOD);
+        species(all, "ripper_base_chance", DOUBLE, NO_MOD);
+        species(all, "ripper_sire_chance", DOUBLE, NO_MOD);
         species(all, "doppelganger_gene_chance", DOUBLE, NO_MOD);
         species(all, "doppelganger_villager_chance", DOUBLE, NO_MOD);
         species(all, "gene_visibility", CHOICE, NO_MOD);

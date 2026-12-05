@@ -37,6 +37,17 @@ Since the turning (above), the quick routes no longer hand out a full vampire. I
 - Vampires who joined before this update are **not** Ghouls.
 
 **Biting a vampire** never feeds you and costs you 1 point of your own blood (config `bite_vampire_cost`).
+## The Ripper gene
+
+Some vampires carry a hidden **Ripper gene**, as Stefan and his mother Lily do in the show. It is passed down the sire line, it sleeps until the carrier's first feed on a human, and then it is a curse with a gift.
+
+- **Who can carry it:** a plain vampire, an Augustine, a heretic, a hybrid or a tribrid. **Never an Original or an Original hybrid**, who neither carry nor pass it. It is rolled **once**, when you turn: **5%**, or **50%** when your sire carries it (an Original or a creature as sire counts as 5%; a Ripper sire never lowers the odds, so if an admin sets the base chance higher than the sire chance, the higher one is used). A cure and a new turning do not roll again. Changeable in [Configuration](Configuration).
+- **Waking:** your **first feed on a human** (a villager, a trader, a hunter, a player) after turning wakes it. Drinking a bottle never does.
+- **While it is awake,** every feed on a human drains the victim **completely** (they die) and gives you **Strength I for 10 seconds**. When the Strength ends comes **Remorse**: Weakness I and Slowness I for **60 seconds** (leaving the game does not skip it). Your Strength and Remorse show no particles, so nobody can read the gene off you. A held bite is **one** feed: the drain, the Strength and the Remorse happen once, however many sips the bite has. You cannot stop half way. A **player** is only brought down to 30% of their health when PvP is off, and is never killed that way; with PvP on they are drained whole.
+- **Keeping it down:** **three in-game days of feeding only on animals** suppress it, so a human feed is an ordinary one (the whole bite, not just its first sip). Any feed on a human starts the count again.
+- **Finding out:** your own message when it wakes (it names the gene and says that only animal blood calms it); the [Rite of Revelation](Rites#rite-of-revelation) tells you whether you carry it; a [Hunter of the Five's](Hunters-Of-The-Five#instinct) prey sense that picks you up tells **you**, once. Nobody else is told, ever: not the hunter, not a pack, not the caster of a rite, and it is not shown on the Bloodline page.
+- If you are cured or leave the vampires it falls asleep again (you keep the gene). Switching the setting or the species part off stops all of it and keeps what you carry.
+
 ## Clans
 A vampire-like leader (a vampire, an Original, an Augustine, a vampire-siphoner) leads a **clan**: Night Walkers and Day Walkers, shared feeding, a sire-line bonus and the Charter. See [Groups](Groups#clans). An Original who leads or joins a clan is a name like any other: nothing shows what they are.
 

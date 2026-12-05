@@ -17,6 +17,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
+import net.ofatech.supernaturalbloodlines.core.bloodline.RipperState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.core.hud.BiteAction;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
@@ -190,6 +191,50 @@ public final class BiteHybridGameTests {
         helper.assertTrue(BloodlineAccess.get(p).thirst() == 0 && golem.getHealth() == golem.getMaxHealth(), "a refused feed changed something");
         golem.discard();
         clean(p);
+        helper.succeed();
+    }
+
+    /** R391: a hybrid who carries the Ripper gene is fed by the same bite, and the bite is a Ripper feed (it is not Vampirism's event, so the hook carries it). */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aHybridsBiteOnAVillagerWakesTheRipperAndDrainsHim(GameTestHelper helper) {
+        ServerPlayer p = hybrid(helper, Species.HYBRID, 0);
+        BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ripper(new RipperState(true, true, false, false, 0)).build());
+        PathfinderMob v = BiteGameTests.villager(helper, 2.5);
+        BiteService.Result r = BiteService.press(p, v.getId());
+        helper.assertTrue(r.ok(), "the feed was refused: " + r.refusal());
+        helper.assertTrue(BloodlineAccess.get(p).thirst() == 5, "the thirst was not fed: " + BloodlineAccess.get(p).thirst());
+        helper.assertTrue(v.isDeadOrDying(), "the villager was not drained whole");
+        helper.assertTrue(BloodlineAccess.get(p).ripper().awake() && BloodlineAccess.get(p).ripper().known(), "the gene did not wake: " + BloodlineAccess.get(p).ripper());
+        // Strength now, Remorse when it ends (the Weakness that began with the feed cancelled the Strength)
+        helper.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST) && !p.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "no Strength, or Remorse came with it");
+        v.discard();
+        clean(p);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aHybridsBiteOnACowOnlyStartsTheClockOfAnAwakeRipper(GameTestHelper helper) {
+        ServerPlayer asleep = hybrid(helper, Species.HYBRID, 0);
+        BloodlineAccess.set(asleep, BloodlineAccess.get(asleep).toBuilder().ripper(new RipperState(true, true, false, false, 0)).build());
+        PathfinderMob cow = (PathfinderMob) EntityType.COW.create(helper.getLevel());
+        cow.setNoAi(true);
+        Vec3 at = helper.absoluteVec(new Vec3(2.5, 2, 1.5));
+        cow.moveTo(at.x, at.y, at.z);
+        helper.getLevel().addFreshEntity(cow);
+        helper.assertTrue(BiteService.press(asleep, cow.getId()).ok(), "the feed on a cow was refused");
+        helper.assertTrue(cow.isAlive() && !BloodlineAccess.get(asleep).ripper().awake(), "an animal woke the gene or died: " + BloodlineAccess.get(asleep).ripper());
+        PathfinderMob second = (PathfinderMob) EntityType.COW.create(helper.getLevel());
+        second.setNoAi(true);
+        second.moveTo(at.x, at.y, at.z);
+        helper.getLevel().addFreshEntity(second);
+        ServerPlayer awake = hybrid(helper, Species.HYBRID, 0);
+        BloodlineAccess.set(awake, BloodlineAccess.get(awake).toBuilder().ripper(new RipperState(true, true, true, true, 0)).build());
+        helper.assertTrue(BiteService.press(awake, second.getId()).ok(), "the second feed on a cow was refused");
+        helper.assertTrue(second.isAlive() && BloodlineAccess.get(awake).ripper().animalSince() > 0, "the animal clock did not start: " + BloodlineAccess.get(awake).ripper());
+        cow.discard();
+        second.discard();
+        clean(asleep);
+        clean(awake);
         helper.succeed();
     }
 

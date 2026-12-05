@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (batch B2: the Ripper gene)
+
+- **A hidden Ripper gene for vampires (R390-R396),** like Stefan and his mother Lily in the show. A plain vampire, an Augustine, a heretic, a hybrid or a tribrid is rolled **once** when they turn: **5%**, or **50%** if their sire is a Ripper (a Ripper sire never lowers the odds). **Originals and Original hybrids never carry it and never pass it.** It follows the sire line (a Ripper sire is known even when offline). The odds are guesses, not the show's.
+- **It wakes on the first feed on a human** after turning (not at the turning, and a bottle never wakes it). **Awake,** every feed on a human drains the victim completely and gives you Strength I for 10 seconds, then, when it ends, **Remorse**: Weakness I and Slowness I for 60 seconds (no particles on either, so no one else can read it). A held bite counts as one feed, however many sips it has. A **player** is left at 30% health (`force_feed_health_limit`) when PvP is off and is only killed with PvP on. A hybrid's HUD bite counts as a feed.
+- **Three in-game days of feeding only on animals hold it down;** any feed on a human starts the count again. There is no HUD meter and no new HUD element.
+- **Only the Ripper is told.** The Rite of Revelation tells its subject in a message of its own; a Hunter of the Five's prey sense tells the Ripper it picks up, once, and tells the hunter nothing. It is not one of the two genes on the Bloodline page and is never in a profile, a Memory Claws snapshot or a packet.
+- **Three settings in the species Admin section:** `ripper_enabled` (on), `ripper_base_chance` (0.05) and `ripper_sire_chance` (0.5). Off, nothing is rolled or woken and what players carry stays saved.
+- **Saved worlds:** old saves load unchanged. A vampire from before this update is rolled at their next login. A cure puts the gene to sleep and keeps it; it is not rolled again. **Going back to an older build drops the gene** when the world next saves (the older build does not know the field); if you update again, those vampires are rolled **again**, so some carriers change. **Back up the world before going back.**
+- **Not changed:** no new item, rite, command, hub page or key; Vampirism's feeding itself is untouched. Not checked in a real client yet.
 ## Unreleased (batch B: unified blood)
 
 - **One bottle of vampire blood: Vampire Blood (R363).** Original's Blood, Hybrid's Blood and Klaus's Blood are replaced by `vampire_blood`. Its tooltip is its name and nothing else, on our bottle and on Vampirism's: the "Common vampire blood" / "Strange blood" lines and the `blood_label` are gone (a common bottle can no longer be told from a secret one by its tooltip). Needs the species part (Vampirism and Enchanted); without them the item is hidden. Placeholder art (a copy of Original's Blood's) until the owner approves new art.

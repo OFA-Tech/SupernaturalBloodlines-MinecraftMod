@@ -40,7 +40,22 @@ public final class BloodlineAccess {
     // changes made by listeners while a player's fan-out is running; only exists during the outer call
     private static final ThreadLocal<Map<UUID, Deque<BloodlineChange>>> PENDING = ThreadLocal.withInitial(HashMap::new);
 
+    private static volatile BiConsumer<ServerPlayer, BloodlineSyncPayload> sendSpy;
+    private static volatile BiConsumer<ServerPlayer, BloodlineSyncPayload> othersSpy;
+
     private BloodlineAccess() {
+    }
+
+    /** For tests: sees the sync {@link #set} decides to send to the subject's trackers (with the subject), whether or not anyone tracks them; null clears it. */
+    @org.jetbrains.annotations.VisibleForTesting
+    public static void overrideOthersSpy(BiConsumer<ServerPlayer, BloodlineSyncPayload> value) {
+        othersSpy = value;
+    }
+
+    /** For tests: sees every sync {@link #set} sends to the subject, whether or not they can receive it (a fake player cannot); null clears it. */
+    @org.jetbrains.annotations.VisibleForTesting
+    public static void overrideSendSpy(BiConsumer<ServerPlayer, BloodlineSyncPayload> value) {
+        sendSpy = value;
     }
 
     public static BloodlineState get(Player p) {
@@ -49,17 +64,37 @@ public final class BloodlineAccess {
 
     public static void set(ServerPlayer p, BloodlineState s) {
         BloodlineState before = get(p);
+        // A packet must not tell a modified client that something it is never shown has changed (the hidden Ripper state): when the state changed but
+        // what a client is shown did not, nothing is sent. A state set again unchanged still sends, as it always did (a caller may rely on the resend).
+        boolean same = before.equals(s);
         p.setData(ModAttachments.BLOODLINE, s);
         bumpVersion();
-        // fake/mock players have no connection channel; sending to them would throw
-        if (canReceive(p)) {
-            PacketDistributor.sendToPlayer(p, new BloodlineSyncPayload(p.getId(), ownView(p, s)));
+        BloodlineState ownAfter = ownView(p, s);
+        // compared with what this player was last sent, not with the old state: a view that moved outside the state (a live spark count) rides this send
+        if (same || !ownAfter.equals(sentOwn.get(p.getUUID()))) {
+            sentOwn.put(p.getUUID(), ownAfter);
+            BloodlineSyncPayload own = new BloodlineSyncPayload(p.getId(), ownAfter);
+            BiConsumer<ServerPlayer, BloodlineSyncPayload> spy = sendSpy;
+            if (spy != null) {
+                spy.accept(p, own);
+            }
+            // fake/mock players have no connection channel; sending to them would throw
+            if (canReceive(p)) {
+                PacketDistributor.sendToPlayer(p, own);
+            }
         }
-        // one send per tracker, so a fake tracker cannot stop the real ones
-        BloodlineSyncPayload others = new BloodlineSyncPayload(p.getId(), clientView(s, false));
-        for (ServerPlayer tracker : ((ServerLevel) p.level()).getChunkSource().chunkMap.getPlayersWatching(p)) {
-            if (tracker != p && canReceive(tracker)) {
-                PacketDistributor.sendToPlayer(tracker, others);
+        BloodlineState othersAfter = clientView(s, false);
+        if (same || !othersAfter.equals(clientView(before, false))) {
+            // one send per tracker, so a fake tracker cannot stop the real ones
+            BloodlineSyncPayload others = new BloodlineSyncPayload(p.getId(), othersAfter);
+            BiConsumer<ServerPlayer, BloodlineSyncPayload> othersSeen = othersSpy;
+            if (othersSeen != null) {
+                othersSeen.accept(p, others);
+            }
+            for (ServerPlayer tracker : ((ServerLevel) p.level()).getChunkSource().chunkMap.getPlayersWatching(p)) {
+                if (tracker != p && canReceive(tracker)) {
+                    PacketDistributor.sendToPlayer(tracker, others);
+                }
             }
         }
         notifyListeners(LISTENERS, p, p.getUUID(), before, s);
@@ -112,7 +147,8 @@ public final class BloodlineAccess {
     public static BloodlineState clientView(BloodlineState s, boolean viewerIsSubject, boolean alwaysVisible) {
         // the layer's tracking is server business (which skills this mod granted), not something to send out
         BloodlineState stripped = Genes.forClient(s.withTrackingOf(BloodlineState.NONE), viewerIsSubject, alwaysVisible);
-        BloodlineState.Builder b = stripped.toBuilder().pendingSire(null).vampireBloodUntil(0).knownLine(null);
+        BloodlineState.Builder b = stripped.toBuilder().pendingSire(null).vampireBloodUntil(0).knownLine(null)
+                .ripper(net.ofatech.supernaturalbloodlines.core.bloodline.RipperState.NONE); // the Ripper gene is told to its owner in chat, never in data
         if (!viewerIsSubject || hidesSire(s)) {
             b.sire(null);
         }
@@ -162,9 +198,11 @@ public final class BloodlineAccess {
 
     private static volatile java.util.function.ToIntFunction<ServerPlayer> ownSparks = null;
 
-    /** The species part tells the core how many sparks the server counts for a player (a True Alpha holds the full count), so their own client shows the same. */
-    public static void useOwnSparks(java.util.function.ToIntFunction<ServerPlayer> count) {
+    /** The species part tells the core how many sparks the server counts for a player (a True Alpha holds the full count), so their own client shows the same. Returns the hook it replaced (null when none), so a test can put it back. */
+    public static java.util.function.ToIntFunction<ServerPlayer> useOwnSparks(java.util.function.ToIntFunction<ServerPlayer> count) {
+        java.util.function.ToIntFunction<ServerPlayer> old = ownSparks;
         ownSparks = count;
+        return old;
     }
 
     /** What the player's own client is told: their state with the sparks the server counts in the wolf layer (the client does not know the cap). */
@@ -187,14 +225,29 @@ public final class BloodlineAccess {
         DISCOVERY_LISTENERS.add(l);
     }
 
+    /** The own view each player's client was last sent. */
+    private static final java.util.Map<UUID, BloodlineState> sentOwn = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The player left: forget what they were told. */
+    public static void forgetSent(UUID id) {
+        sentOwn.remove(id);
+    }
+
     public static void syncToSelf(ServerPlayer p) {
         sendTo(p, p);
     }
 
     /** Sends {@code subject}'s state to {@code to}. */
     public static void sendTo(ServerPlayer to, Player subject) {
+        BloodlineState view;
+        if (to == subject) {
+            view = ownView(to, get(subject));
+            sentOwn.put(to.getUUID(), view);
+        } else {
+            view = clientView(get(subject), false);
+        }
         if (canReceive(to)) {
-            PacketDistributor.sendToPlayer(to, new BloodlineSyncPayload(subject.getId(), to == subject ? ownView(to, get(subject)) : clientView(get(subject), false)));
+            PacketDistributor.sendToPlayer(to, new BloodlineSyncPayload(subject.getId(), view));
         }
     }
 

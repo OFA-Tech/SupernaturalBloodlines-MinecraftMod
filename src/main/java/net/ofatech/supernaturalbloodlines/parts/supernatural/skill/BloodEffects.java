@@ -1,9 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.skill;
 
 import net.ofatech.supernaturalbloodlines.shared.supernatural.BiteProtection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismAPI;
 import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
@@ -18,6 +15,8 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.SupernaturalConfig;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HumanLikeBlood;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineRules;
+import net.ofatech.supernaturalbloodlines.core.bloodline.FeedChain;
+import net.ofatech.supernaturalbloodlines.core.bloodline.FeedWindow;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
 
 /**
@@ -34,11 +33,7 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
  * </ul>
  */
 public final class BloodEffects {
-    static final long CHAIN_TICKS = 5 * 20;
-    private record BiteKey(UUID biter, UUID victim) {
-    }
-
-    private static final Map<BiteKey, Long> LAST_BITE = new HashMap<>();
+    private static final FeedChain FEEDS = new FeedChain();
     private static final float DRAIN_DAMAGE = 2f;
     private static final int DRAIN_WEAKNESS_TICKS = 10 * 20;
 
@@ -48,6 +43,8 @@ public final class BloodEffects {
     public static void register() {
         if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) { // the BLOOD skills only exist on Vampirism's feed event
             NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BloodEffects::onDrinkBlood);
+            // a single-player JVM outlives its server: a world opened next must not inherit this one's last bites
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> FEEDS.clear());
         }
     }
 
@@ -68,19 +65,16 @@ public final class BloodEffects {
     }
 
     /**
-     * Keen Fangs is +1 per feed, not per bite: a victim bitten again within {@link #CHAIN_TICKS} of the last bite by the same biter is
+     * Keen Fangs is +1 per feed, not per bite: a victim bitten again within {@link FeedWindow#CHAIN_TICKS} of the last bite by the same biter is
      * the same feed. Each bite renews the window, so a bite chain counts once and a new feed starts after a pause. (Server thread only.)
      */
     static boolean firstBiteOfThisFeed(ServerPlayer biter, LivingEntity victim) {
-        long now = biter.level().getGameTime();
-        LAST_BITE.values().removeIf(t -> now - t > CHAIN_TICKS);
-        Long last = LAST_BITE.put(new BiteKey(biter.getUUID(), victim.getUUID()), now);
-        return last == null || now - last > CHAIN_TICKS;
+        return FEEDS.firstBite(biter.getUUID(), victim.getUUID(), biter.level().getGameTime());
     }
 
     @org.jetbrains.annotations.VisibleForTesting
     public static void forgetBitesForTest() {
-        LAST_BITE.clear();
+        FEEDS.clear();
     }
 
     private static void predatorsThirst(BloodDrinkEvent.PlayerDrinkBloodEvent e, LivingEntity victim) {

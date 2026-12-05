@@ -341,7 +341,7 @@ public final class BloodlineRules {
 
     // ---- Cures ----
 
-    private static boolean isOriginal(Species sp) {
+    static boolean isOriginal(Species sp) {
         return sp == Species.ORIGINAL || sp == Species.ORIGINAL_HYBRID;
     }
 

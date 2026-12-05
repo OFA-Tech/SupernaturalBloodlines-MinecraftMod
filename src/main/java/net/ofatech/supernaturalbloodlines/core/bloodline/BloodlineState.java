@@ -41,10 +41,10 @@ public record BloodlineState(Species species, boolean witchLayer, @Nullable UUID
                              WolfState wolf, Set<String> layerSkills, @Nullable UUID severedSire,
                              boolean ghoul, long vampireBloodUntil, int turningTicksLeft,
                              boolean doppelgangerGene, boolean doppelgangerRolled, Set<String> revealedGenes,
-                             @Nullable UUID knownLine) {
+                             @Nullable UUID knownLine, RipperState ripper) {
 
     public static final BloodlineState NONE = new BloodlineState(Species.NONE, false, null, false, false, 0, null,
-            0, 0, 20, null, 0, false, 0, false, WolfState.NONE, Set.of(), null, false, 0, 0, false, false, Set.of(), null);
+            0, 0, 20, null, 0, false, 0, false, WolfState.NONE, Set.of(), null, false, 0, 0, false, false, Set.of(), null, RipperState.NONE);
 
     // RecordCodecBuilder groups at most 16 fields, so layer_skills is a second map codec merged in by the pair below
     private static final MapCodec<BloodlineState> BASE_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -67,12 +67,12 @@ public record BloodlineState(Species species, boolean witchLayer, @Nullable UUID
     ).apply(i, (species, witch, sire, inTransition, unstable, ticks, pending, power, turnedAt, thirst, prev,
                 markKills, curse, lastKill, bound, wolf) -> new BloodlineState(species, witch, sire.orElse(null),
             inTransition, unstable, ticks, pending.orElse(null), power, turnedAt, thirst, prev.orElse(null),
-            markKills, curse, lastKill, bound, wolf, Set.of(), null, false, 0L, 0, false, false, Set.of(), null)));
+            markKills, curse, lastKill, bound, wolf, Set.of(), null, false, 0L, 0, false, false, Set.of(), null, RipperState.NONE)));
 
     /** The fields past the 16-field cap of a record codec group: the layer tracking, the severed sire, the turning (plan 11) and the genes (plan 12b). */
     private record Extra(java.util.List<String> layerSkills, @Nullable UUID severedSire, boolean ghoul, long vampireBloodUntil,
                          int turningTicksLeft, boolean doppelgangerGene, boolean doppelgangerRolled,
-                         java.util.List<String> revealedGenes, @Nullable UUID knownLine) {}
+                         java.util.List<String> revealedGenes, @Nullable UUID knownLine, RipperState ripper) {}
 
     private static final MapCodec<Extra> EXTRA_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.listOf().lenientOptionalFieldOf("layer_skills", java.util.List.of()).forGetter(Extra::layerSkills),
@@ -83,23 +83,25 @@ public record BloodlineState(Species species, boolean witchLayer, @Nullable UUID
             Codec.BOOL.lenientOptionalFieldOf("doppelganger_gene", false).forGetter(Extra::doppelgangerGene),
             Codec.BOOL.lenientOptionalFieldOf("doppelganger_rolled", false).forGetter(Extra::doppelgangerRolled),
             Codec.STRING.listOf().lenientOptionalFieldOf("revealed_genes", java.util.List.of()).forGetter(Extra::revealedGenes),
-            BloodlineCodecs.UUID_CODEC.lenientOptionalFieldOf("known_line").forGetter(e -> Optional.ofNullable(e.knownLine()))
-    ).apply(i, (skills, severed, ghoul, until, turning, gene, rolled, revealed, known) ->
-            new Extra(skills, severed.orElse(null), ghoul, until, turning, gene, rolled, revealed, known.orElse(null))));
+            BloodlineCodecs.UUID_CODEC.lenientOptionalFieldOf("known_line").forGetter(e -> Optional.ofNullable(e.knownLine())),
+            RipperState.CODEC.lenientOptionalFieldOf("ripper", RipperState.NONE).forGetter(Extra::ripper)
+    ).apply(i, (skills, severed, ghoul, until, turning, gene, rolled, revealed, known, ripper) ->
+            new Extra(skills, severed.orElse(null), ghoul, until, turning, gene, rolled, revealed, known.orElse(null), ripper)));
 
     public static final Codec<BloodlineState> CODEC = Codec.mapPair(BASE_CODEC, EXTRA_CODEC).codec().xmap(
             p -> p.getFirst().toBuilder().layerSkills(new HashSet<>(p.getSecond().layerSkills()))
                     .severedSire(p.getSecond().severedSire()).ghoul(p.getSecond().ghoul())
                     .vampireBloodUntil(p.getSecond().vampireBloodUntil()).turningTicksLeft(p.getSecond().turningTicksLeft())
                     .doppelgangerGene(p.getSecond().doppelgangerGene()).doppelgangerRolled(p.getSecond().doppelgangerRolled())
-                    .revealedGenes(new HashSet<>(p.getSecond().revealedGenes())).knownLine(p.getSecond().knownLine()).build(),
+                    .revealedGenes(new HashSet<>(p.getSecond().revealedGenes())).knownLine(p.getSecond().knownLine())
+                    .ripper(p.getSecond().ripper()).build(),
             s -> {
                 var sorted = new ArrayList<>(s.layerSkills());
                 Collections.sort(sorted);
                 var revealed = new ArrayList<>(s.revealedGenes());
                 Collections.sort(revealed);
                 return Pair.of(s, new Extra(sorted, s.severedSire(), s.ghoul(), s.vampireBloodUntil(), s.turningTicksLeft(),
-                        s.doppelgangerGene(), s.doppelgangerRolled(), revealed, s.knownLine()));
+                        s.doppelgangerGene(), s.doppelgangerRolled(), revealed, s.knownLine(), s.ripper()));
             });
 
     public BloodlineState {
@@ -110,6 +112,7 @@ public record BloodlineState(Species species, boolean witchLayer, @Nullable UUID
         turningTicksLeft = Math.max(0, turningTicksLeft);
         revealedGenes = revealedGenes == null ? Set.of() : Set.copyOf(revealedGenes);
         layerSkills = layerSkills == null ? Set.of() : Set.copyOf(layerSkills);
+        ripper = ripper == null ? RipperState.NONE : ripper;
         // a severance only means something against the sire it was done to: a new sire, or none, ends it
         severedSire = sire != null && sire.equals(severedSire) ? severedSire : null;
     }
@@ -170,6 +173,7 @@ public record BloodlineState(Species species, boolean witchLayer, @Nullable UUID
         private boolean doppelgangerRolled;
         private Set<String> revealedGenes;
         private UUID knownLine;
+        private RipperState ripper;
 
         private Builder(BloodlineState s) {
             species = s.species;
@@ -197,6 +201,7 @@ public record BloodlineState(Species species, boolean witchLayer, @Nullable UUID
             doppelgangerRolled = s.doppelgangerRolled;
             revealedGenes = s.revealedGenes;
             knownLine = s.knownLine;
+            ripper = s.ripper;
         }
 
         public Builder species(Species v) { species = v; return this; }
@@ -224,12 +229,13 @@ public record BloodlineState(Species species, boolean witchLayer, @Nullable UUID
         public Builder doppelgangerRolled(boolean v) { doppelgangerRolled = v; return this; }
         public Builder revealedGenes(Set<String> v) { revealedGenes = v; return this; }
         public Builder knownLine(@Nullable UUID v) { knownLine = v; return this; }
+        public Builder ripper(@Nullable RipperState v) { ripper = v == null ? RipperState.NONE : v; return this; }
 
         public BloodlineState build() {
             return new BloodlineState(species, witchLayer, sire, inTransition, unstable, transitionTicksLeft,
                     pendingSire, siphonedPower, turnedAt, thirst, previousRace, markKills, hunterCurse,
                     lastVampireKill, hybridCurseBound, wolf, layerSkills, severedSire, ghoul, vampireBloodUntil, turningTicksLeft,
-                    doppelgangerGene, doppelgangerRolled, revealedGenes, knownLine);
+                    doppelgangerGene, doppelgangerRolled, revealedGenes, knownLine, ripper);
         }
     }
 }

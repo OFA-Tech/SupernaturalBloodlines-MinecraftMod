@@ -4,6 +4,8 @@ Things that **don't work the way you may expect**, or are **not finished or not 
 
 ## Not possible
 
+- **The Ripper's animal diet is easy to meet.** One feed on an animal after the last human feed, and then three in-game days without feeding on a human, count as the diet (a zombie counts as an animal too). The two chances (5% and 50%) are guesses, not the show's.
+
 - **Infinity Stones: his wheel's favourites are gone while our wheel carries his powers.** His wheel key is covered, so his favourites (H, then 1 to 4) and his quick tap go with it. Our wheel's own quick tap repeats the last power you used (a stone power too); stone powers cannot be put in our slots. Turn off `infinity_compat_enabled` to get his wheel and favourites back.
 - **Infinity Stones: turning off `soul.regen` clears every effect.** The Reality/Soul power `soul.regen` ends with `effect clear @s`, which also removes Vampirism's and Werewolves' rage, our buffs and any potion the player had. It is Infinity Stones' own power: our no-stacking rule cannot prevent it and the wheel shows no warning. A bug report for his mod is in `docs/superpowers/research/infinity-soul-regen-bug-report.md`; we do not change his mod.
 
