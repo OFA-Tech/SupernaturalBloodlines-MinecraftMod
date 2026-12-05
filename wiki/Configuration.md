@@ -369,3 +369,15 @@ All rows are under Groups in the operator-only Admin page (`supernaturalbloodlin
 | `curse_extends_enabled` | true | Extend the old curse rule to unmarked brothers |
 | `brotherhood_curse_hours` | 48 | New timed curse duration in real hours |
 | `kol_warning_enabled` | true | Warn the other fitting online brothers |
+
+### Multi-type groups (plan 20e)
+Also in `supernaturalbloodlines-groups.toml`, all on the Admin page under Groups.
+
+| Key | Default | What it does |
+|---|---|---|
+| `multi_type_groups` | true | Off: a group has only its main type (the saved set is kept and read again when this is switched on). |
+| `join_rules_enabled` | true | Off: anyone joins any group and nobody is released. Perks are still by member. |
+| `release_unfit_members` | true | Off: a member who fits no type stays, with no perks. Turn this off before upgrading a world with mixed groups. |
+| `release_grace_seconds` | 30 (0-3600) | How long a member must fit nothing before they are released. |
+| `coven_npcs_enabled` | true | Off: no Tensura subordinate joins a coven, and those that did are released. |
+| `circle_npcs_per_member` | 1 (0-4) | Coven subordinates per linked witch that count toward a circle's potency and tier. 0 = none. |

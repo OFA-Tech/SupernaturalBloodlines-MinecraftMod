@@ -15,6 +15,7 @@ import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.ofatech.supernaturalbloodlines.core.group.GroupRank;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.core.group.GroupView;
 import net.ofatech.supernaturalbloodlines.core.group.GroupWire;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,83 @@ class GroupViewWireTest {
     void roundTrip() {
         GroupView v = new GroupView(GroupType.COVEN, true, GroupView.ELDER, "Morgana", 12, List.of(row(0), row(1), row(2)));
         assertEquals(new GroupViewPayload(v), roundTrip(new GroupViewPayload(v)));
+    }
+
+    private static GroupView mixed(int mask, GroupType main) {
+        return new GroupView(GroupTypeSet.ofMask(mask, main), true, GroupView.MEMBER, "Morgana", 3,
+                List.of(new GroupView.Row("A", "leader", GroupRank.NONE, true, Optional.empty(), (byte) 0), new GroupView.Row("B", "day_walker", GroupRank.DAY_WALKER, true, Optional.empty(), (byte) 3)),
+                (byte) (mask & 5), (byte) 2);
+    }
+
+    @Test
+    void everyValidSetRoundTripsWithItsFitAndRankMasks() {
+        for (int mask = 1; mask <= 15; mask++) {
+            for (GroupType main : GroupType.values()) {
+                if ((mask & GroupTypeSet.bit(main)) != 0) {
+                    GroupView v = mixed(mask, main);
+                    assertEquals(new GroupViewPayload(v), roundTrip(new GroupViewPayload(v)), mask + " " + main);
+                }
+            }
+        }
+    }
+
+    private static ByteBuf withTail(int mask, GroupType main, int fit, int ranks, int rowRanks) {
+        ByteBuf buf = Unpooled.buffer();
+        FriendlyByteBuf f = new FriendlyByteBuf(buf);
+        f.writeUtf(main.id(), GroupWire.MAX_RANK);
+        f.writeBoolean(true);
+        f.writeByte(GroupView.MEMBER);
+        f.writeUtf("L", GroupWire.MAX_NAME);
+        f.writeVarInt(0);
+        f.writeVarInt(1);
+        f.writeUtf("A", GroupWire.MAX_NAME);
+        f.writeUtf("member", GroupWire.MAX_RANK);
+        f.writeUtf("none", GroupWire.MAX_RANK);
+        f.writeBoolean(true);
+        f.writeBoolean(false);
+        f.writeByte(rowRanks);
+        f.writeByte(mask);
+        f.writeByte(fit);
+        f.writeByte(ranks);
+        return buf;
+    }
+
+    @Test
+    void aBadMaskOrFitOrRankFailsThatPacketCleanly() {
+        assertEquals(GroupTypeSet.ofMask(3, GroupType.PACK), GroupViewPayload.STREAM_CODEC.decode(withTail(3, GroupType.PACK, 1, 0, 0)).view().types());
+        assertThrows(DecoderException.class, () -> GroupViewPayload.STREAM_CODEC.decode(withTail(0, GroupType.PACK, 0, 0, 0)));
+        assertThrows(DecoderException.class, () -> GroupViewPayload.STREAM_CODEC.decode(withTail(16, GroupType.PACK, 0, 0, 0)));
+        assertThrows(DecoderException.class, () -> GroupViewPayload.STREAM_CODEC.decode(withTail(2, GroupType.PACK, 0, 0, 0)));
+        assertThrows(DecoderException.class, () -> GroupViewPayload.STREAM_CODEC.decode(withTail(3, GroupType.PACK, 4, 0, 0)));
+        assertThrows(DecoderException.class, () -> GroupViewPayload.STREAM_CODEC.decode(withTail(3, GroupType.PACK, 1, 4, 0)));
+        assertThrows(DecoderException.class, () -> GroupViewPayload.STREAM_CODEC.decode(withTail(3, GroupType.PACK, 1, 0, 4)));
+    }
+
+    @Test
+    void aViewThatEndsAfterTheMembersIsOneTypeTheViewerFits() {
+        ByteBuf buf = Unpooled.buffer();
+        FriendlyByteBuf f = new FriendlyByteBuf(buf);
+        f.writeUtf("clan", GroupWire.MAX_RANK);
+        f.writeBoolean(false);
+        f.writeByte(0);
+        f.writeUtf("", GroupWire.MAX_NAME);
+        f.writeVarInt(0);
+        f.writeVarInt(0);
+        GroupView v = GroupViewPayload.STREAM_CODEC.decode(buf).view();
+        assertEquals(GroupTypeSet.single(GroupType.CLAN), v.types());
+        assertTrue(v.fits(GroupType.CLAN));
+    }
+
+    @Test
+    void focusRewritesTheRowLabelsAndTheViewersRankAndLeavesAPackAlone() {
+        GroupView v = mixed(3, GroupType.PACK);
+        GroupView clan = v.focus(GroupType.CLAN);
+        assertEquals(GroupType.CLAN, clan.type());
+        assertEquals("leader", clan.members().get(0).rank());
+        assertEquals("day_walker", clan.members().get(1).rank());
+        assertEquals(v, v.focus(GroupType.COVEN));
+        assertEquals("day_walker", v.members().get(1).rank());
+        assertEquals(GroupType.PACK, clan.focus(GroupType.PACK).type());
     }
 
     @Test

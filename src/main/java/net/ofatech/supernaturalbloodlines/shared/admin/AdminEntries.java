@@ -326,9 +326,12 @@ public final class AdminEntries {
                 "code_strikes_days", "code_exile_days", "brotherhood_curse_hours")) {
             all.add(SettingEntry.of(GROUPS_FILE, gr, key, INT));
         }
-        all.add(SettingEntry.of(GROUPS_FILE, gr, "multi_type_groups", BOOL));
-        all.add(SettingEntry.of(GROUPS_FILE, gr, "circle_npcs_per_member", INT));
-        all.add(SettingEntry.of(GROUPS_FILE, gr, "type_lost_grace_seconds", INT));
+        for (String key : List.of("multi_type_groups", "join_rules_enabled", "release_unfit_members", "coven_npcs_enabled")) {
+            all.add(SettingEntry.of(GROUPS_FILE, gr, key, BOOL));
+        }
+        for (String key : List.of("release_grace_seconds", "circle_npcs_per_member")) {
+            all.add(SettingEntry.of(GROUPS_FILE, gr, key, INT));
+        }
         // plan 23 Task 10: race mapper config
         String rm = "supernaturalbloodlines-race_mapper.toml";
         for (String key : List.of("race_map_enabled", "race_map_ghoul", "race_map_wolves", "race_map_beastfolk", "race_map_login",

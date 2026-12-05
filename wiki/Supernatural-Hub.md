@@ -89,3 +89,6 @@ Change it in [Configuration](Configuration#supernatural-client-supernaturalblood
 ## The moon calendar
 
 Click the moon almanac on the Path page, or "Moon calendar" on Home, for the next 16 days of moons: full moons are in the accent colour, a ring marks a day with an Enhanced Celestials event, and the side shows tonight, the full moons and the events. Esc (or "Back") returns to the page you came from. Home's "The world now" also says when a full-moon sleep rule applies to you and when something stirs in your blood (it wakes at a coming dusk).
+
+## Group page with several types (plan 20e)
+A group with more than one type shows a row of **type pills** under the page's first lines; each pill is one of the group's types (the main first). Pick a pill to see that type's cards and the ranks of that type in the members list. A pill for a type you do not fit is dimmer and says so in one plain line, with no perk numbers. The Group tab's icon cycles through the types every two seconds (the main type only with Reduce motion) and its tooltip lists them. A group of one type looks exactly as before, and a player in no group sees neither pills nor list.

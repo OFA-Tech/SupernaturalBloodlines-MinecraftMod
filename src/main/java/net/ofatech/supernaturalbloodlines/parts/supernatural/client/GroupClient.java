@@ -8,6 +8,7 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.net.GroupViewPayloa
 public final class GroupClient {
     private static volatile GroupView view = GroupView.NONE;
     private static volatile boolean demo;
+    private static volatile net.ofatech.supernaturalbloodlines.core.group.GroupType selected;
     // Cache invalidation: monotonically increasing counter changed on every group view update
     private static volatile long version = 0;
 
@@ -31,7 +32,17 @@ public final class GroupClient {
         return version;
     }
 
+    /** The type whose cards the Group page shows (a pill the player picked); null is the main type. Kept for the session while the type stays in the set. */
+    public static net.ofatech.supernaturalbloodlines.core.group.GroupType selected() {
+        return selected;
+    }
+
+    public static void select(net.ofatech.supernaturalbloodlines.core.group.GroupType type) {
+        selected = type;
+    }
+
     public static void clear() {
+        selected = null;
         view = GroupView.NONE;
         demo = false;
     }

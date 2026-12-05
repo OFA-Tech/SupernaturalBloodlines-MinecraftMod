@@ -104,6 +104,7 @@ public final class SpeciesRitesPart {
             }
             e.register(CovenHookGameTests.class);
             e.register(CovenCostGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CircleNpcGameTests.class);
             e.register(CovenDeathGameTests.class);
             e.register(CovenRiteGameTests.class);
             if (werewolves) {

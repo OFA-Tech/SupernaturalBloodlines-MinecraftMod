@@ -10,7 +10,12 @@ import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Lineage;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
+import net.ofatech.supernaturalbloodlines.core.group.GroupKinds;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.core.group.GroupTypes;
+import net.ofatech.supernaturalbloodlines.core.group.JoinRules;
+import net.ofatech.supernaturalbloodlines.core.rite.RaceLinks;
+import net.ofatech.supernaturalbloodlines.shared.species.TensuraRaceId;
 import net.ofatech.supernaturalbloodlines.core.group.brotherhood.BrotherhoodFit;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesEligibility;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
@@ -48,11 +53,49 @@ public final class Groups {
         return BrotherhoodFit.fits(brotherFacts(p, false));
     }
 
-    /** The type this player's own kind leads, from the facts that can be read now. */
-    public static GroupType derive(ServerPlayer p) {
+    /** The one set of facts every derivation reads, for a leader and for a member alike. An Ascension Bloodfiend counts as a vampire; no other race is read. */
+    public static GroupTypes.Leader facts(ServerPlayer p) {
         var state = BloodlineAccess.get(p);
         boolean werewolf = VampirismSupernatural.isWerewolf(p) || state.wolf().lineage() != Lineage.NONE;
-        return GroupTypes.of(new GroupTypes.Leader(state.species(), VampirismSupernatural.isVampire(p), werewolf, isHunter(p), SpeciesEligibility.isHumanLike(p)));
+        boolean vampire = VampirismSupernatural.isVampire(p) || RaceLinks.isVampire(TensuraRaceId.of(p));
+        return new GroupTypes.Leader(state.species(), vampire, werewolf, isHunter(p), SpeciesEligibility.isHumanLike(p));
+    }
+
+    /** The main type this player's own kind leads, from the facts that can be read now. */
+    public static GroupType derive(ServerPlayer p) {
+        return GroupTypes.of(facts(p));
+    }
+
+    /** Every type this player's kinds lead; it holds {@link #derive}. */
+    public static GroupTypeSet deriveSet(ServerPlayer p) {
+        return GroupTypes.setOf(facts(p));
+    }
+
+    /** The types this person personally fits (a pack always). */
+    public static GroupTypeSet fitsSet(ServerPlayer p) {
+        return GroupKinds.fitsOf(facts(p));
+    }
+
+    /** The types of the group {@code leader} leads, as the rules read them: the switches applied, a group with no row a pack. */
+    public static GroupTypeSet typeSetOfGroup(ServerLevel level, UUID leader) {
+        GroupIndex groups = GroupIndex.get(level);
+        return groups.existingGroupOf(leader).map(g -> JoinRules.effective(groups.typeSet(g), Groups::enabled, GroupsConfig.multiOn())).orElse(GroupTypeSet.single(GroupType.PACK));
+    }
+
+    /** The types of the group the player is in, else the set their own kinds would lead. */
+    public static GroupTypeSet typeSetOf(ServerPlayer p) {
+        PackIndex packs = PackIndex.get(p.serverLevel());
+        return packs.inPack(p.getUUID()) ? typeSetOfGroup(p.serverLevel(), packs.leaderOf(p.getUUID())) : deriveSet(p);
+    }
+
+    /** Whether the type's own switch is on (a pack is always on). */
+    public static boolean enabled(GroupType type) {
+        return switch (type) {
+            case PACK -> true;
+            case CLAN -> GroupsConfig.groupsEnabled() && GroupsConfig.clansEnabled();
+            case COVEN -> GroupsConfig.groupsEnabled() && GroupsConfig.covensEnabled();
+            case BROTHERHOOD -> GroupsConfig.groupsEnabled() && GroupsConfig.brotherhoodEnabled();
+        };
     }
 
     /** The type of the group the player is in, else the type their own kind would lead. */

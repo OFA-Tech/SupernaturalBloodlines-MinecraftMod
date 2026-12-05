@@ -152,4 +152,12 @@ If you find something that behaves differently from this wiki, please [open an i
 
 ## Brotherhood
 
-A member who does not fit can stay but receives no perks. Type-specific joining is not part of 20d. The attack bonus display reflects the most recent hub snapshot, and a Potential is a roster label, not another rank. The map and ring use placeholder art; the Cure road and Mikael's call are not implemented here. After a rollback to a 20c jar (hub protocol 18), timed Hunter's Curses no longer expire by themselves.
+A member who does not fit can stay but receives no perks. Who may join a group is decided by its types (see the multi-type section below). The attack bonus display reflects the most recent hub snapshot, and a Potential is a roster label, not another rank. The map and ring use placeholder art; the Cure road and Mikael's call are not implemented here. After a rollback to a 20c jar (hub protocol 18), timed Hunter's Curses no longer expire by themselves.
+
+## Multi-type groups (plan 20e)
+- Accepted-versus-refused is the one signal a probe can read from a join; the full type set is shown to members only.
+- Only Ascension's Bloodfiends are read as vampire-like for groups; no Tensura werewolf race is read as werewolf-like.
+- A subordinate counts in a circle only beside its linked owner, only in a circle of at least two players, and one that walks off after the rite starts still counts.
+- The coven tag (`coven_subordinates`) is empty by default, so no subordinate joins a coven until a server or pack fills it.
+- `group challenge <player>` names a player called "accept" or "decline" as the command words, not a player.
+- The release grace is kept in memory: a restart starts it again.

@@ -116,8 +116,9 @@ public final class CovenViewGameTests {
         try {
             helper.assertTrue(join(leader, member), "the human could not join");
             CovenView v = CovenViews.of(member);
-            helper.assertTrue(v.size() == 2 && v.meterCap() == (int) Math.round(GroupsConfig.channelCap() * GroupsConfig.channelOtherFactor()), "the human's meter cap is " + v.meterCap());
-            helper.assertTrue(v.meter() == v.meterCap() && v.circle() == CovenView.Circle.NONE && v.vote().isEmpty(), "a fresh member: " + v);
+            helper.assertTrue(v.equals(CovenView.NONE), "a member who fits no coven got a card: " + v);
+            CovenView witchView = CovenViews.of(leader);
+            helper.assertTrue(witchView.size() == 2 && witchView.circle() == CovenView.Circle.NONE && witchView.vote().isEmpty(), "the witch's card: " + witchView);
             helper.assertTrue(CovenViews.of(human(helper, 5)).equals(CovenView.NONE), "somebody with no coven got a card");
         } finally {
             tidy(helper, leader, member);
@@ -128,9 +129,9 @@ public final class CovenViewGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theVoteShowsCountsAndTheViewersOwnBallotOnly(GameTestHelper helper) {
         TalkingDuelist regent = witch(helper, 1.5);
-        TalkingDuelist e1 = human(helper, 2.5);
-        TalkingDuelist e2 = human(helper, 3.5);
-        TalkingDuelist target = human(helper, 4.5);
+        TalkingDuelist e1 = witch(helper, 2.5);
+        TalkingDuelist e2 = witch(helper, 3.5);
+        TalkingDuelist target = witch(helper, 4.5);
         online(regent, e1, e2, target);
         try {
             for (TalkingDuelist m : List.of(e1, e2, target)) {
@@ -161,10 +162,10 @@ public final class CovenViewGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theViewShowsTheFirstVoteTheViewerHasNotAnswered(GameTestHelper helper) {
         TalkingDuelist regent = witch(helper, 1.5);
-        TalkingDuelist e1 = human(helper, 2.5);
-        TalkingDuelist e2 = human(helper, 3.5);
-        TalkingDuelist a = human(helper, 4.5);
-        TalkingDuelist b = human(helper, 5.5);
+        TalkingDuelist e1 = witch(helper, 2.5);
+        TalkingDuelist e2 = witch(helper, 3.5);
+        TalkingDuelist a = witch(helper, 4.5);
+        TalkingDuelist b = witch(helper, 5.5);
         online(regent, e1, e2, a, b);
         try {
             for (TalkingDuelist m : List.of(e1, e2, a, b)) {
@@ -208,7 +209,7 @@ public final class CovenViewGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aCalledMemberSeesTheCallAndTheShareIsTheWorstCaseUntilARiteLies(GameTestHelper helper) {
         Circle c = circleAt(helper, new BlockPos(8, 1, 8), 2);
-        TalkingDuelist third = human(helper, 3);
+        TalkingDuelist third = witch(helper, 3);
         try {
             online(c.anchor(), c.others().get(0), third);
             helper.assertTrue(join(c.anchor(), third), "the third did not join the coven");

@@ -332,9 +332,14 @@ public final class BookPackPage implements HubPageView {
         } else {
             y += 2;
         }
-        y = CovenCards.render(f, r, y, gv, chosen, style == Style.TENSURA);
-        y = ClanCards.render(f, r, y, gv, chosen);
-        y = BrotherhoodCards.render(f, r, y, gv);
+        y = GroupPillsDraw.render(f, r, y);
+        if (GroupLabels.unfit()) {
+            y = GroupPillsDraw.unfitLine(f, r, y);
+        } else {
+            y = CovenCards.render(f, r, y, gv, chosen, style == Style.TENSURA);
+            y = ClanCards.render(f, r, y, gv, chosen);
+            y = BrotherhoodCards.render(f, r, y, gv);
+        }
         t.drawRule(f.g, r.x(), y + 3, r.w());
         y += 9;
         if (style == Style.BOOK && chosen != null) {

@@ -14,6 +14,17 @@ public final class GroupSuccession {
     public record Candidate(UUID id, GroupRank rank, long joinedAt, boolean here, int mark) {
     }
 
+    /** The first type, in the order given, that has an heir wins. */
+    public static Optional<UUID> firstHeir(List<GroupType> orderedTypes, java.util.function.Function<GroupType, Optional<UUID>> heirOf) {
+        for (GroupType t : orderedTypes) {
+            Optional<UUID> heir = heirOf.apply(t);
+            if (heir.isPresent()) {
+                return heir;
+            }
+        }
+        return Optional.empty();
+    }
+
     public static Optional<UUID> heir(GroupType type, List<Candidate> members) {
         Comparator<Candidate> byTenure = Comparator.comparingLong(Candidate::joinedAt).thenComparing(Candidate::id);
         return switch (type) {

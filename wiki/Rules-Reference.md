@@ -239,3 +239,18 @@ Details are on [Tensura integration](Tensura-Integration#apex-evolutions).
 ## Brotherhood (R290–R299)
 
 See [Groups](Groups#brotherhood) for fit and leadership, and [Hunters of the Five](Hunters-Of-The-Five#in-a-brotherhood) for the Code and curse. The Map only changes the display.
+
+## Multi-type groups (R331-R339)
+See [Groups](Groups#several-types-at-once-plan-20e).
+
+| Rule | In short |
+|---|---|
+| **R331** | A leader's kinds give a set of types; the main type is the single-type answer and is always in it. |
+| **R332** | Who may join: a pack everyone, a clan vampire-like, a coven witch-like, a brotherhood humans and hunters; judged at accept with the generic refusal. |
+| **R333** | A perk needs the group to have the type and the member to fit it. |
+| **R334** | A member who fits no type is released after the grace: quietly, no ban, never the leader, never from a pack. |
+| **R335** | Every type's succession works; the first route to move the lead wins, the others end with no winner. |
+| **R336** | Coven NPCs: witch-like Tensura subordinates join a coven and stand in its circle; they never pay. |
+| **R337** | The group tab's icon cycles through the types; Reduce motion shows the main type; the tooltip lists them. |
+| **R338** | A lost type goes dormant and returns; each type has its own term; old builds read the main type. |
+| **R339** | The set reaches members only; a refusal and an invite say nothing about kinds. |

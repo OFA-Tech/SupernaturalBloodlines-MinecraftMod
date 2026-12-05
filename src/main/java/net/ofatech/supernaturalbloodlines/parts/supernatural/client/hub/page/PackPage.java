@@ -70,9 +70,14 @@ public final class PackPage implements HubPageView {
         if (!grp) {
             y = wolves.render(f, r, y + 2, wolf.lineage() != WolfState.Lineage.NONE, true);
         }
-        y = CovenCards.render(f, r, y, gv, null);
-        y = ClanCards.render(f, r, y, gv, null);
-        y = BrotherhoodCards.render(f, r, y, gv);
+        y = GroupPillsDraw.render(f, r, y);
+        if (GroupLabels.unfit()) {
+            y = GroupPillsDraw.unfitLine(f, r, y);
+        } else {
+            y = CovenCards.render(f, r, y, gv, null);
+            y = ClanCards.render(f, r, y, gv, null);
+            y = BrotherhoodCards.render(f, r, y, gv);
+        }
         f.end(y);
 
         Rect s = f.region(HubLayout.SIDE);

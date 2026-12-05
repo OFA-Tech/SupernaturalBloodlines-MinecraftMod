@@ -4,6 +4,7 @@ import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.group.MultiTypeSwitches;
 import net.ofatech.supernaturalbloodlines.core.group.brotherhood.BrotherhoodSwitches;
 import net.ofatech.supernaturalbloodlines.core.group.clan.CharterCost;
 import net.ofatech.supernaturalbloodlines.core.group.clan.ClanSwitches;
@@ -140,13 +141,18 @@ public final class GroupsConfig {
             "Real hours the curse for an unmarked brother's death lasts, unless a Potential awakens first. A curse already running keeps its end even when this is changed.");
     private static final Flag KOL_WARNING_ENABLED = flag("kol_warning_enabled", true, "The other brothers are warned when a brother is being hunted.");
 
-    // plan 20e: multi-type group config keys
-    private static final Flag MULTI_TYPE_GROUPS = flag("multi_type_groups", false,
-            "Multi-type groups on. Off: every group keeps its single type as before.");
-    private static final Whole CIRCLE_NPCS_PER_MEMBER = whole("circle_npcs_per_member", 1, 0, 10,
-            "The most NPC subordinates a coven circle counts per member for potency.");
-    private static final Whole TYPE_LOST_GRACE_SECONDS = whole("type_lost_grace_seconds", 30, 0, 3600,
-            "Seconds a member who no longer fits any of the group's types stays before being removed.");
+    private static final Flag MULTI_TYPE_GROUPS = flag("multi_type_groups", true,
+            "Off: a group has only its main type (the saved set is kept and read again when this is switched on).");
+    private static final Flag JOIN_RULES_ENABLED = flag("join_rules_enabled", true,
+            "Off: anyone may join any group, as before, and nobody is released. Perks are still by member.");
+    private static final Flag RELEASE_UNFIT_MEMBERS = flag("release_unfit_members", true,
+            "A member of a clan, coven or brotherhood who fits none of its types is removed. Turn this off before upgrading a world with mixed groups.");
+    private static final Whole RELEASE_GRACE_SECONDS = whole("release_grace_seconds", 30, 0, 3600,
+            "Seconds a member must fit none of the group's types before they are released. 0 = at the next check.");
+    private static final Flag COVEN_NPCS_ENABLED = flag("coven_npcs_enabled", true,
+            "Off: no Tensura subordinate joins a coven, and those that did are released. A pack's own switch is untouched.");
+    private static final Whole CIRCLE_NPCS_PER_MEMBER = whole("circle_npcs_per_member", 1, 0, 4,
+            "How many of each linked witch's coven subordinates standing in the circle count toward its potency and tier (never toward the cost split). 0 = none.");
 
     static {
         SPEC = B.build();
@@ -496,5 +502,50 @@ public final class GroupsConfig {
 
     public static boolean kolWarningEnabled() {
         return KOL_WARNING_ENABLED.get();
+    }
+
+    public static boolean multiTypeGroups() {
+        return MULTI_TYPE_GROUPS.get();
+    }
+
+    /** Groups on and the multi-type key on. */
+    public static boolean multiOn() {
+        return MultiTypeSwitches.multiOn(groupsEnabled(), multiTypeGroups());
+    }
+
+    public static boolean joinRulesEnabled() {
+        return JOIN_RULES_ENABLED.get();
+    }
+
+    public static boolean joinRulesOn() {
+        return MultiTypeSwitches.joinRulesOn(groupsEnabled(), joinRulesEnabled());
+    }
+
+    public static boolean releaseUnfitMembers() {
+        return RELEASE_UNFIT_MEMBERS.get();
+    }
+
+    public static boolean releaseOn() {
+        return MultiTypeSwitches.releaseOn(groupsEnabled(), joinRulesEnabled(), releaseUnfitMembers());
+    }
+
+    public static int releaseGraceSeconds() {
+        return RELEASE_GRACE_SECONDS.get();
+    }
+
+    public static boolean covenNpcsEnabled() {
+        return COVEN_NPCS_ENABLED.get();
+    }
+
+    public static boolean covenNpcsOn() {
+        return MultiTypeSwitches.covenNpcsOn(groupsEnabled(), covensEnabled(), covenNpcsEnabled());
+    }
+
+    public static int circleNpcsPerMember() {
+        return CIRCLE_NPCS_PER_MEMBER.get();
+    }
+
+    public static boolean circleNpcsOn() {
+        return MultiTypeSwitches.circleNpcsOn(groupsEnabled(), covensEnabled(), linkEnabled(), covenNpcsEnabled(), circleNpcsPerMember());
     }
 }

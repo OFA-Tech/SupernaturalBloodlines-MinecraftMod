@@ -293,6 +293,9 @@ public final class HubScreen extends Screen {
             if (p.group() != HubPage.Group.NONE) {
                 tabTip.add(Component.translatable(p.group().langKey()).withStyle(net.minecraft.ChatFormatting.GRAY));
             }
+            if (p == HubPage.PACK) {
+                tabTip.addAll(net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GroupLabels.tabTooltip());
+            }
             if (p == HubPage.HOME && !requests.isEmpty()) {
                 tabTip.add(Component.translatable("supernaturalbloodlines.hub.home.waiting", requests.size()).withStyle(net.minecraft.ChatFormatting.GOLD));
             }

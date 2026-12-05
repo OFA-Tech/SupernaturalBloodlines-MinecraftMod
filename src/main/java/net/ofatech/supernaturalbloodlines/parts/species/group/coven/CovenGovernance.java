@@ -42,7 +42,7 @@ public final class CovenGovernance {
     /** The coven the player is in and everything the actions need. */
     private record Ctx(ServerPlayer p, MinecraftServer server, UUID leader, UUID group, PackIndex index, GroupIndex groups) {
         Role roleOf(UUID id) {
-            return id.equals(leader) ? Role.REGENT : groups.rankOf(id, GroupType.COVEN) == GroupRank.ELDER ? Role.ELDER : Role.MEMBER;
+            return id.equals(leader) ? Role.REGENT : groups.rankOf(id, GroupType.COVEN) == GroupRank.ELDER && CovenScope.mayBeElder(server.overworld(), id) ? Role.ELDER : Role.MEMBER;
         }
 
         List<UUID> electors() {
@@ -371,7 +371,7 @@ public final class CovenGovernance {
             case REGENT -> {
                 String before = name(c.server, c.leader);
                 List<UUID> everyone = c.everyone();
-                GroupLead.handOver(c.server, c.index, c.leader, subject, GroupType.COVEN);
+                GroupLead.handOver(c.server, c.index, c.leader, subject, Groups.typeSetOfGroup(c.server.overworld(), c.leader));
                 for (UUID id : everyone) {
                     PackMembers.tell(c.server, id, CovenText.key(id.equals(subject) ? "regent_you" : "regent_new"), id.equals(subject) ? before : who);
                 }
@@ -390,7 +390,7 @@ public final class CovenGovernance {
         for (Vote v : groups.allVotes()) {
             UUID leader = groups.leaderOfGroup(v.group).orElse(null);
             Ctx c = leader == null ? null : ctxOf(server, leader);
-            if (c == null || groups.typeOf(v.group) != GroupType.COVEN) {
+            if (c == null || !CovenScope.isCoven(server.overworld(), leader)) {
                 continue;
             }
             resolve(c, v, now);
@@ -406,7 +406,7 @@ public final class CovenGovernance {
 
     public static void memberDeparted(MinecraftServer server, UUID leader, UUID member) {
         Ctx c = ctxOf(server, leader);
-        if (c == null || c.groups.typeOf(c.group) != GroupType.COVEN) {
+        if (c == null || !CovenScope.isCoven(server.overworld(), leader)) {
             return;
         }
         boolean changed = false;
@@ -449,6 +449,6 @@ public final class CovenGovernance {
     }
 
     public static boolean isCoven(ServerPlayer p) {
-        return Groups.typeOf(p) == GroupType.COVEN;
+        return Groups.typeSetOf(p).has(GroupType.COVEN);
     }
 }

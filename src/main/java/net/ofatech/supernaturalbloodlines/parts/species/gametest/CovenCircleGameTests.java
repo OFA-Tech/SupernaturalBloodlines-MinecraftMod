@@ -125,8 +125,8 @@ public final class CovenCircleGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void joiningNeedsTheToken(GameTestHelper helper) {
         TalkingDuelist w = witch(helper, 1.5);
-        TalkingDuelist h1 = human(helper, 2.0);
-        TalkingDuelist h2 = human(helper, 2.5);
+        TalkingDuelist h1 = witch(helper, 2.0);
+        TalkingDuelist h2 = witch(helper, 2.5);
         online(w, h1, h2);
         try {
             chalkAt(helper, 2);
@@ -152,7 +152,7 @@ public final class CovenCircleGameTests {
         TalkingDuelist w = witch(helper, 1.0);
         List<TalkingDuelist> crowd = new ArrayList<>();
         for (int i = 0; i < 13; i++) {
-            crowd.add(human(helper, 1.2 + 0.3 * i));
+            crowd.add(witch(helper, 1.2 + 0.3 * i));
         }
         List<ServerPlayer> everyone = new ArrayList<>(crowd);
         everyone.add(w);
@@ -178,7 +178,7 @@ public final class CovenCircleGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aPlayerIsInOneCircleAtATime(GameTestHelper helper) {
         TalkingDuelist w = witch(helper, 1.5);
-        TalkingDuelist h = human(helper, 2.5);
+        TalkingDuelist h = witch(helper, 2.5);
         online(w, h);
         try {
             chalkAt(helper, 2);
@@ -234,7 +234,7 @@ public final class CovenCircleGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aCircleClosesWhenTheAnchorLeavesTheDimension(GameTestHelper helper) {
         TalkingDuelist w = witch(helper, 1.5);
-        TalkingDuelist h = human(helper, 2.5);
+        TalkingDuelist h = witch(helper, 2.5);
         online(w, h);
         try {
             chalkAt(helper, 2);
@@ -252,8 +252,8 @@ public final class CovenCircleGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aMemberWhoLeavesTheCovenLeavesTheCircle(GameTestHelper helper) {
         TalkingDuelist w = witch(helper, 1.5);
-        TalkingDuelist h1 = human(helper, 2.0);
-        TalkingDuelist h2 = human(helper, 2.5);
+        TalkingDuelist h1 = witch(helper, 2.0);
+        TalkingDuelist h2 = witch(helper, 2.5);
         online(w, h1, h2);
         try {
             chalkAt(helper, 2);
@@ -316,7 +316,7 @@ public final class CovenCircleGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void consentIsKeptAcrossARelog(GameTestHelper helper) {
         TalkingDuelist w = witch(helper, 1.5);
-        TalkingDuelist h = human(helper, 2.5);
+        TalkingDuelist h = witch(helper, 2.5);
         online(w, h);
         try {
             helper.assertTrue(join(w, h), "no coven");
@@ -358,7 +358,7 @@ public final class CovenCircleGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aCardOpensForTheInvitee(GameTestHelper helper) {
         TalkingDuelist w = witch(helper, 1.5);
-        TalkingDuelist h = human(helper, 2.5);
+        TalkingDuelist h = witch(helper, 2.5);
         online(w, h);
         try {
             chalkAt(helper, 2);

@@ -277,6 +277,8 @@ public final class SpeciesPart {
             // roll. A dev client or server that only has GameTests enabled keeps the settings and the real roll.
             if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestServer()) {
                 net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle.neverRoll();
+                // the older group tests put every kind in every group: the join rules and the release are switched on by the tests about them
+                net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig.override("join_rules_enabled", false);
             }
             e.register(SpeciesGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RiteUnlockDormancyGameTests.class);
@@ -320,6 +322,7 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.FullMoonSleepGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GroupInviteGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GroupTypeSwitchGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.MultiTypeGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GroupAbsenceGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GroupNoWerewolvesGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenGovernanceGameTests.class);

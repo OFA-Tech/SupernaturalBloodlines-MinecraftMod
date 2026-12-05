@@ -210,7 +210,7 @@ public final class BrotherhoodScopeGameTests {
         try {
             SpeciesEligibility.setCheck(p -> false);
             helper.assertTrue(join(leader, a), "could not join");
-            helper.assertTrue(stored(helper, leader.getUUID()) == GroupType.COVEN && Groups.derive(leader) == GroupType.COVEN, "a race that is not human-like leads " + stored(helper, leader.getUUID()));
+            helper.assertTrue(stored(helper, leader.getUUID()) == GroupType.PACK && Groups.derive(leader) == GroupType.PACK, "a race that is not human-like leads " + stored(helper, leader.getUUID()));
             helper.assertTrue(!BrotherhoodScope.fits(a), "a race that is not human-like fits");
             SpeciesEligibility.setCheck(before);
             GroupSwitcher.refresh(leader);
@@ -288,7 +288,7 @@ public final class BrotherhoodScopeGameTests {
         try {
             helper.assertTrue(join(leader, member) && stored(helper, leader.getUUID()) == GroupType.COVEN, "no coven");
             VampirismAPI.factionPlayerHandler(leader).setFactionAndLevel(VReference.HUNTER_FACTION, 1);
-            helper.assertTrue(stored(helper, leader.getUUID()) == GroupType.BROTHERHOOD && member.count(NOW_BROTHERHOOD) == 1, "the group is " + stored(helper, leader.getUUID()));
+            helper.assertTrue(stored(helper, leader.getUUID()) == GroupType.BROTHERHOOD && Groups.typeSetOf(leader).has(GroupType.COVEN) && member.count("supernaturalbloodlines.group.types_changed.coven_brotherhood") == 1, "the group is " + stored(helper, leader.getUUID()));
         } finally {
             clean(helper, leader, member);
         }

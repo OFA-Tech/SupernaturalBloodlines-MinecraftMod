@@ -28,12 +28,12 @@ public final class ClanScope {
 
     /** Whether the group led by {@code leader} has the clan type. */
     public static boolean isClan(ServerLevel level, UUID leader) {
-        return Groups.typeOfGroup(level, leader) == GroupType.CLAN;
+        return Groups.typeSetOfGroup(level, leader).has(GroupType.CLAN);
     }
 
-    /** Whether this player personally fits the clan: the kind the type derivation gives a clan (a vampire, an Original, an Augustine, a vampire-siphoner), one definition. */
+    /** Whether this player personally fits the clan: a vampire-like kind (a vampire, an Original, an Augustine, a hybrid, a tribrid, a heretic), one definition. */
     public static boolean fits(ServerPlayer p) {
-        return Groups.derive(p) == GroupType.CLAN;
+        return Groups.fitsSet(p).has(GroupType.CLAN);
     }
 
     /** Whether a member may hold a Day Walker rank: they fit when they can be read (an offline member is read again when they are next on). */

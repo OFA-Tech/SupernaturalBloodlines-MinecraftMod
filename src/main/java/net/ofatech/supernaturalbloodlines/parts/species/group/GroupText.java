@@ -36,6 +36,11 @@ public final class GroupText {
         return PREFIX + base + "." + type.id();
     }
 
+    /** The notice key for a group that now holds several types: {@code group.types_changed.pack_clan}, in the fixed order. */
+    public static String typesKey(net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet set) {
+        return PREFIX + "types_changed." + set.ids().replace(",", "_");
+    }
+
     public static Component of(GroupType type, String base, Object... args) {
         return Component.translatable(key(type, base), args);
     }

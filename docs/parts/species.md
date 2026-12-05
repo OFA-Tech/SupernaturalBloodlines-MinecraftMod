@@ -718,3 +718,22 @@ All rows are under Groups in the operator-only Admin page (`supernaturalbloodlin
 - [x] `MoonRule.nightFor(needsFullMoon, fixedTime, phase, dayTime, eclipse)`: an eclipse counts as a full moon inside the night window. The species part installs `shared.moon.EclipseFeed` (`LunarEclipse::active`); with the species part off there is never an eclipse, so a moon rite of another part needs the real full moon. (R358)
 - [x] The Night Watch reads `MoonRule.isNight`; its own 13000 to 23000 are gone.
 - [x] The rite texts state the moon, the eclipse, the Moonstone recipe and the Werewolves need (`MoonTextTest`); the book is regenerated.
+
+## Multi-type groups (plan 20e)
+- [x] Pure rules: `GroupTypeSet`, `GroupKinds`, `GroupTypes.setOf`/`canFoundAny`, `JoinRules`, `ReleaseRules`, `ChallengeRoute`, set-aware `GroupSwitch`, `GroupSuccession.firstHeir`, `GroupIcons.frame`.
+- [x] `GroupIndex` rows `type_set` and `type_terms` (a missing row is the main type alone; unknown keys round-trip; single-type saves load unchanged).
+- [x] The set switch with silent adoption of a legacy group, hooks per lost type; scopes `ClanScope`, `CovenScope`, `PackScope`, `BrotherhoodScope` ask "the group has the type and this member fits it".
+- [x] Join rules at `accept`; `GroupRelease`; set-aware lead hand-over, absence heir and challenge routing; Regent call ends when the lead moves.
+- [x] Coven NPCs (`CovenNpcs`, tag `coven_subordinates`, `NpcRules.groupTakes`).
+- [x] `GroupView` with the set, the fit mask and rank masks; hub protocol 22.
+- [x] Subordinates standing in a circle (`CircleNpcs`, `CircleNpcSites`, `CircleStage.Staged.npcs`, `CovenView.npcs`; `circle_npcs_per_member` is read by `GroupsConfig.circleNpcsOn()`).
+- [x] Hub: pill row (`GroupPills`, `GroupPillsDraw`), cycling tab icon and tab tooltip; `NoRawTypeChecksTest`.
+- [ ] Not done: the E1-E248 mutant table, the hidden screenshots, a pixel/rectangle test of the pill row in the three themes.
+
+| Setting (`supernaturalbloodlines-groups.toml`) | Default |
+|---|---|
+| `multi_type_groups`, `join_rules_enabled`, `release_unfit_members`, `coven_npcs_enabled` | true |
+| `release_grace_seconds` (0-3600) | 30 |
+| `circle_npcs_per_member` (0-4) | 1 |
+
+What vanishes with the switches: `multi_type_groups` off: only the main type (rows kept); `join_rules_enabled` off: anyone joins and nobody is released; `release_unfit_members` off: members who fit nothing stay with no perks; `coven_npcs_enabled` off: no coven NPCs, those that joined are released; `circle_npcs_per_member` 0: subordinates never stand in a circle.

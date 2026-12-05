@@ -85,7 +85,8 @@ public final class CircleCost {
                 p.sendSystemMessage(CovenText.of("link_dropped." + d.reason().name().toLowerCase(java.util.Locale.ROOT)));
             }
         }
-        CircleStage.set(new CircleStage.Staged(caster, level.dimension(), chalk, result));
+        int npcs = result.shares().size() >= 2 ? CircleNpcSites.count(level, chalk, result.shares().keySet()) : 0;
+        CircleStage.set(new CircleStage.Staged(caster, level.dimension(), chalk, result, npcs));
         return result.altarPays();
     }
 

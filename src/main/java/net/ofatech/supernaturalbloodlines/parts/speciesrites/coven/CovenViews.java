@@ -17,6 +17,7 @@ import net.ofatech.supernaturalbloodlines.core.group.coven.CovenView;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
 import net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.CircleCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.CircleNpcSites;
 import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleLink;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackAbsence;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackAccess;
@@ -79,7 +80,8 @@ public final class CovenViews {
             int pool = (int) Math.floor(highestListedPower(level) * GroupsConfig.linkMemberShare() + 1e-9);
             sharePower = (int) CirclePlan.split(pool, n)[index];
         }
-        return new CovenView(tier, size, circle, anchorName, names, meter, cap, regen, groups.consentOf(me), sharePower, shunned, vote(p, groups, leader, now), callToken);
+        int npcs = session == null ? 0 : CircleNpcSites.count(level, session.key().chalk(), new java.util.HashSet<>(session.members()));
+        return new CovenView(tier, size, circle, anchorName, names, meter, cap, regen, groups.consentOf(me), sharePower, shunned, vote(p, groups, leader, now), callToken, npcs);
     }
 
     private static String name(ServerPlayer viewer, UUID id) {

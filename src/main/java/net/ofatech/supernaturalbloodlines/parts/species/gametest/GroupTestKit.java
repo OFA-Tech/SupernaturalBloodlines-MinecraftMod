@@ -39,13 +39,13 @@ public final class GroupTestKit {
         return p;
     }
 
-    static TalkingDuelist vampire(GameTestHelper helper, double x) {
+    public static TalkingDuelist vampire(GameTestHelper helper, double x) {
         TalkingDuelist p = human(helper, x);
         VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1);
         return p;
     }
 
-    static TalkingDuelist hunter(GameTestHelper helper, double x) {
+    public static TalkingDuelist hunter(GameTestHelper helper, double x) {
         TalkingDuelist p = human(helper, x);
         VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1);
         return p;
@@ -76,6 +76,7 @@ public final class GroupTestKit {
         PackIndex index = PackIndex.get(helper.getLevel());
         GroupIndex groups = GroupIndex.get(helper.getLevel());
         SireCall.overridePlayerLookup(null);
+        net.ofatech.supernaturalbloodlines.parts.species.group.GroupRelease.reset();
         PackIndex.overrideClock(null);
         net.ofatech.supernaturalbloodlines.parts.species.group.clan.CharterScan.overridePlayers(null);
         net.ofatech.supernaturalbloodlines.parts.species.group.clan.Contests.overrideDayTime(null);
@@ -87,9 +88,11 @@ public final class GroupTestKit {
         net.ofatech.supernaturalbloodlines.parts.species.group.brotherhood.Codes.resetLedger();
         for (String k : List.of("groups_enabled", "clans_enabled", "covens_enabled", "open_founding", "max_members", "daywalker_days", "exile_days", "charter_enabled", "charter_min_members", "challenger_min_days", "contest_cooldown_days", "feed_share_enabled", "sireline_bonus_percent", "sun_ring_day_walker_only", "contest_accept_minutes", "contest_min_minutes", "contest_max_hours", "feed_share_percent", "feed_share_max", "feed_share_radius", "feed_share_cap_per_minute", "sireline_bonus_max_percent", "charter_forge_cost", "charter_lost_days",
                 "brotherhood_enabled", "lead_by_mark", "arms_percent", "arms_max_percent", "arms_radius", "sight_share_enabled", "sight_radius", "code_enabled", "code_mark_penalty_percent",
-                "code_breaker_hours", "code_strikes", "code_strikes_days", "code_exile_days", "curse_extends_enabled", "brotherhood_curse_hours", "kol_warning_enabled")) {
+                "code_breaker_hours", "code_strikes", "code_strikes_days", "code_exile_days", "curse_extends_enabled", "brotherhood_curse_hours", "kol_warning_enabled",
+                "multi_type_groups", "release_unfit_members", "release_grace_seconds", "coven_npcs_enabled", "circle_npcs_per_member")) {
             GroupsConfig.override(k, null);
         }
+        GroupsConfig.override("join_rules_enabled", false);
         for (ServerPlayer p : players) {
             for (UUID member : index.betasOf(p.getUUID())) {
                 index.leave(member);

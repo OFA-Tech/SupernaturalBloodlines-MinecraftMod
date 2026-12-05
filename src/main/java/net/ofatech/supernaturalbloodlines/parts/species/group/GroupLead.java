@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.ofatech.supernaturalbloodlines.core.group.GroupRank;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.SparkHandler;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.party.PartyLink;
@@ -19,16 +20,25 @@ public final class GroupLead {
      * ex-leader holds none). The people told, and how, are the caller's.
      */
     public static void handOver(MinecraftServer server, PackIndex index, UUID old, UUID next, GroupType type) {
+        handOver(server, index, old, next, GroupTypeSet.single(type));
+    }
+
+    /** The same for a group of several types: the old leader takes the next rank of every type, and the new leader holds a row of none. */
+    public static void handOver(MinecraftServer server, PackIndex index, UUID old, UUID next, GroupTypeSet types) {
         List<UUID> members = index.betasOf(old);
         index.promote(old, next);
-        if (type == GroupType.PACK) {
+        if (types.has(GroupType.PACK)) {
             for (UUID id : members) {
                 if (!id.equals(next)) {
                     SparkHandler.repoint(server, id, next);
                 }
             }
-        } else {
-            GroupIndex groups = GroupIndex.get(server.overworld());
+        }
+        GroupIndex groups = GroupIndex.get(server.overworld());
+        for (GroupType type : types.ordered()) {
+            if (type == GroupType.PACK) {
+                continue;
+            }
             if (type == GroupType.CLAN) {
                 groups.setRank(old, GroupRank.DAY_WALKER);
             } else if (type == GroupType.COVEN) {

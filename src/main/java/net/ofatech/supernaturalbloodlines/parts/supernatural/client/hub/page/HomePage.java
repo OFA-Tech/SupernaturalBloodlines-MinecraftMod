@@ -259,7 +259,7 @@ public final class HomePage implements HubPageView {
         HubTheme t = f.theme();
         y = section(f, s, y, "people");
         var snap = f.view.snapshot();
-        net.ofatech.supernaturalbloodlines.core.group.GroupView gv = GroupLabels.view();
+        net.ofatech.supernaturalbloodlines.core.group.GroupView gv = GroupLabels.rawView();
         boolean grp = GroupLabels.active(gv);
         List<HubSocial.Member> pack = grp ? GroupLabels.members(gv) : snap.pack();
         if (pack.isEmpty()) {

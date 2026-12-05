@@ -82,7 +82,10 @@ public final class NpcSubordinates {
             return true; // a Brother that is also somebody's subordinate stays a Brother
         }
         UUID owner = packOwnerOf(level, sub.getOwnerUUID());
-        boolean joins = owner != null && NpcRules.tensuraJoins(SpeciesTensuraConfig.subordinatesJoin(), sub.isTame(), PackIndex.get(level).inPack(sub.getOwnerUUID()),
+        UUID leader = owner == null ? null : PackIndex.get(level).leaderOf(owner);
+        boolean groupTakes = leader != null && NpcRules.groupTakes(net.ofatech.supernaturalbloodlines.parts.species.group.Groups.typeSetOfGroup(level, leader), net.ofatech.supernaturalbloodlines.parts.species.npc.CovenNpcs.isWitchLike(m),
+                net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig.covenNpcsOn());
+        boolean joins = owner != null && groupTakes && NpcRules.tensuraJoins(SpeciesTensuraConfig.subordinatesJoin(), sub.isTame(), PackIndex.get(level).inPack(sub.getOwnerUUID()),
                 !PackIndex.get(level).inPack(sub.getOwnerUUID()), existing.isPresent() && existing.get().owner().equals(owner), NpcMembers.countInPack(level, owner, Source.TENSURA), SpeciesTensuraConfig.maxTensuraMembers());
         if (!joins) {
             if (existing.isPresent()) {

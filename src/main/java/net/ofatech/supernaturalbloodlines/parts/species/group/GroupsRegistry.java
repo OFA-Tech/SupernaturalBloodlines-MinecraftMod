@@ -25,6 +25,8 @@ public final class GroupsRegistry {
         net.ofatech.supernaturalbloodlines.parts.species.pack.FightLedger.register();
         GroupIndex.register();
         GroupSwitcher.register();
+        GroupRelease.register();
+        GroupLeadRivals.register();
         net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenRegistry.register();
         net.ofatech.supernaturalbloodlines.parts.species.group.clan.ClanRegistry.register();
         net.ofatech.supernaturalbloodlines.parts.species.group.brotherhood.BrotherhoodRegistry.register();

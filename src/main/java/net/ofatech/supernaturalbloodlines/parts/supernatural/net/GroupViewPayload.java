@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.supernatural.net;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
+import java.util.List;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -11,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.group.GroupRank;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.core.group.GroupView;
 import net.ofatech.supernaturalbloodlines.core.group.GroupWire;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HubGroups;
@@ -33,16 +35,65 @@ public record GroupViewPayload(GroupView view) implements CustomPacketPayload {
             GROUP_RANK, GroupView.Row::groupRank,
             ByteBufCodecs.BOOL, GroupView.Row::online,
             ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), GroupView.Row::id,
+            ByteBufCodecs.BYTE, GroupView.Row::ranks,
             GroupView.Row::new);
 
-    private static final StreamCodec<ByteBuf, GroupView> VIEW = StreamCodec.composite(
-            GROUP_TYPE, GroupView::type,
-            ByteBufCodecs.BOOL, GroupView::hasGroup,
-            ByteBufCodecs.BYTE, GroupView::viewerRank,
-            ByteBufCodecs.stringUtf8(GroupWire.MAX_NAME), GroupView::leaderName,
-            ByteBufCodecs.VAR_INT, GroupView::sinceDays,
-            ROW.apply(ByteBufCodecs.list(GroupWire.MAX_MEMBERS)), GroupView::members,
-            GroupView::new);
+    private static final StreamCodec<ByteBuf, List<GroupView.Row>> ROWS = ROW.apply(ByteBufCodecs.list(GroupWire.MAX_MEMBERS));
+
+    /**
+     * The main type first, as every build wrote it, then the fields in their old order, each row with its rank mask, then (after the members) the
+     * type mask, the viewer's fit and the viewer's ranks. A view that ends after the members is one type that the viewer fits.
+     */
+    private static final StreamCodec<ByteBuf, GroupView> VIEW = new StreamCodec<>() {
+        @Override
+        public GroupView decode(ByteBuf buf) {
+            GroupType main = GROUP_TYPE.decode(buf);
+            boolean hasGroup = ByteBufCodecs.BOOL.decode(buf);
+            byte viewerRank = ByteBufCodecs.BYTE.decode(buf);
+            String leader = ByteBufCodecs.stringUtf8(GroupWire.MAX_NAME).decode(buf);
+            int since = ByteBufCodecs.VAR_INT.decode(buf);
+            List<GroupView.Row> rows = ROWS.decode(buf);
+            if (!buf.isReadable()) {
+                return new GroupView(main, hasGroup, viewerRank, leader, since, rows);
+            }
+            int mask = buf.readByte();
+            byte fit = buf.readByte();
+            byte ranks = buf.readByte();
+            validate(mask, main, fit, ranks, rows);
+            return new GroupView(GroupTypeSet.ofMask(mask, main), hasGroup, viewerRank, leader, since, rows, fit, ranks);
+        }
+
+        @Override
+        public void encode(ByteBuf buf, GroupView v) {
+            GROUP_TYPE.encode(buf, v.type());
+            ByteBufCodecs.BOOL.encode(buf, v.hasGroup());
+            ByteBufCodecs.BYTE.encode(buf, v.viewerRank());
+            ByteBufCodecs.stringUtf8(GroupWire.MAX_NAME).encode(buf, v.leaderName());
+            ByteBufCodecs.VAR_INT.encode(buf, v.sinceDays());
+            ROWS.encode(buf, v.members());
+            buf.writeByte(v.types().mask());
+            buf.writeByte(v.fitMask());
+            buf.writeByte(v.viewerRanks());
+        }
+    };
+
+    /** A bad mask fails this one packet cleanly. */
+    static void validate(int mask, GroupType main, byte fit, byte ranks, List<GroupView.Row> rows) {
+        if (mask < 1 || mask > GroupWire.MAX_MASK || (mask & GroupTypeSet.bit(main)) == 0) {
+            throw new DecoderException("a group view with the type mask " + mask + " and the main " + main);
+        }
+        if ((fit & ~mask) != 0 || (fit & ~GroupWire.MAX_MASK) != 0) {
+            throw new DecoderException("a group view with the fit mask " + fit);
+        }
+        if (ranks < 0 || ranks > GroupWire.MAX_RANK_MASK) {
+            throw new DecoderException("a group view with the viewer rank mask " + ranks);
+        }
+        for (GroupView.Row r : rows) {
+            if (r.ranks() < 0 || r.ranks() > GroupWire.MAX_RANK_MASK) {
+                throw new DecoderException("a group view row with the rank mask " + r.ranks());
+            }
+        }
+    }
 
     public static final StreamCodec<ByteBuf, GroupViewPayload> STREAM_CODEC = VIEW.map(GroupViewPayload::new, GroupViewPayload::view);
 

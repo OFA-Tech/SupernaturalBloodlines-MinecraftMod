@@ -13,7 +13,9 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.core.group.ChallengeRoute;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackAccess;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackCommand;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackDuel;
@@ -73,26 +75,54 @@ public final class GroupCommand {
                 .then(net.ofatech.supernaturalbloodlines.parts.species.group.clan.ClanCommand.charter())
                 .then(Commands.literal("info").executes(c -> info(c.getSource(), self(c))))
                 .then(Commands.literal("challenge")
-                        .executes(c -> run(c, challenge(self(c), p -> GroupText.error(Groups.typeOf(p), "wrong_type"), net.ofatech.supernaturalbloodlines.parts.species.group.clan.Contests::challenge)))
-                        .then(Commands.literal("accept").executes(c -> run(c, challenge(self(c), p -> PackDuel.accept(p), net.ofatech.supernaturalbloodlines.parts.species.group.clan.Contests::accept))))
-                        .then(Commands.literal("decline").executes(c -> run(c, challenge(self(c), p -> PackDuel.decline(p), net.ofatech.supernaturalbloodlines.parts.species.group.clan.Contests::decline))))
+                        .executes(c -> run(c, challenge(self(c), p -> GroupText.error(Groups.typeOf(p), "wrong_type"), net.ofatech.supernaturalbloodlines.parts.species.group.clan.Contests::challenge, false)))
+                        .then(Commands.literal("accept").executes(c -> run(c, challenge(self(c), p -> PackDuel.accept(p), net.ofatech.supernaturalbloodlines.parts.species.group.clan.Contests::accept, true))))
+                        .then(Commands.literal("decline").executes(c -> run(c, challenge(self(c), p -> PackDuel.decline(p), net.ofatech.supernaturalbloodlines.parts.species.group.clan.Contests::decline, true))))
                         .then(Commands.argument("leader", StringArgumentType.word())
                                 .executes(c -> run(c, challengeWord(self(c), StringArgumentType.getString(c, "leader"))))));
     }
 
     /** The challenge with no name: a clan's is the Game of Kings (asked of ClanScope, not of the type alone), a pack's is the duel; the others have theirs in later plans. */
     @Nullable
-    private static Component challenge(ServerPlayer p, java.util.function.Function<ServerPlayer, Component> duel, java.util.function.Function<ServerPlayer, Component> clan) {
-        if (net.ofatech.supernaturalbloodlines.parts.species.group.clan.ClanScope.isClan(p.serverLevel(), PackIndex.get(p.serverLevel()).leaderOf(p.getUUID()))) {
+    private static Component challenge(ServerPlayer p, java.util.function.Function<ServerPlayer, Component> duel, java.util.function.Function<ServerPlayer, Component> clan, boolean answering) {
+        GroupTypeSet set = Groups.typeSetOf(p);
+        if (answering && set.has(GroupType.CLAN) && set.has(GroupType.PACK)) {
+            // a duel and a contest can both be open: accept and decline answer the older one
+            java.util.Optional<ChallengeRoute.Route> older = ChallengeRoute.acceptOrder(duelOpenedAt(p), contestOpenedAt(p));
+            if (older.isPresent()) {
+                return older.get() == ChallengeRoute.Route.PACK_DUEL ? packDuel(p, duel) : clan.apply(p);
+            }
+        }
+        if (ChallengeRoute.unnamed(set) == ChallengeRoute.Route.GAME_OF_KINGS) {
             return clan.apply(p);
         }
         return packDuel(p, duel);
     }
 
+    private static java.util.Optional<Long> duelOpenedAt(ServerPlayer leader) {
+        long game = leader.serverLevel().getGameTime();
+        return PackDuel.board().asked(leader.getUUID(), game)
+                .map(d -> PackIndex.now() - (game - (d.expires() - net.ofatech.supernaturalbloodlines.core.bloodline.DuelBoard.TIMEOUT_TICKS)) * 50L);
+    }
+
+    private static java.util.Optional<Long> contestOpenedAt(ServerPlayer leader) {
+        var clan = net.ofatech.supernaturalbloodlines.parts.species.group.clan.ClanScope.of(leader.serverLevel(), leader.getUUID());
+        if (clan == null) {
+            return java.util.Optional.empty();
+        }
+        return GroupIndex.get(leader.serverLevel()).contestOf(clan.group()).filter(r -> r.phase() == GroupIndex.ContestRow.Phase.PENDING)
+                .map(GroupIndex.ContestRow::openedAt);
+    }
+
     /** The challenge with a name: a coven's is the call for a new Regent, a pack's is the duel. */
     @Nullable
     private static Component challengeWord(ServerPlayer p, String word) {
-        if (Groups.typeOf(p) == GroupType.COVEN) {
+        GroupTypeSet set = Groups.typeSetOf(p);
+        UUID leader = PackIndex.get(p.serverLevel()).leaderOf(p.getUUID());
+        UUID named = PackIndex.get(p.serverLevel()).roster(leader).stream().filter(id -> name(p, id).equalsIgnoreCase(word)).findFirst().orElse(null);
+        boolean isLeader = named != null && named.equals(leader);
+        boolean isElder = named != null && !isLeader && GroupIndex.get(p.serverLevel()).rankOf(named, GroupType.COVEN) == net.ofatech.supernaturalbloodlines.core.group.GroupRank.ELDER;
+        if (ChallengeRoute.named(set, isLeader, isElder) == ChallengeRoute.Route.REGENT_CALL) {
             return net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenGovernance.callElection(p, word);
         }
         return packDuel(p, q -> PackDuel.challenge(q, word));
@@ -101,7 +131,7 @@ public final class GroupCommand {
     @Nullable
     private static Component packDuel(ServerPlayer p, java.util.function.Function<ServerPlayer, Component> duel) {
         GroupType type = Groups.typeOf(p);
-        if (type != GroupType.PACK || !ModList.get().isLoaded("werewolves")) {
+        if (!PackScope.isPack(p.serverLevel(), PackIndex.get(p.serverLevel()).leaderOf(p.getUUID())) || !ModList.get().isLoaded("werewolves")) {
             return GroupText.error(type, "wrong_type");
         }
         return duel.apply(p);
@@ -114,7 +144,7 @@ public final class GroupCommand {
             return 0;
         }
         GroupType type = Groups.typeOf(p);
-        if (type == GroupType.PACK && ModList.get().isLoaded("werewolves")) {
+        if (PackScope.isPack(p.serverLevel(), index.leaderOf(p.getUUID())) && ModList.get().isLoaded("werewolves")) {
             return PackCommand.info(source, p);
         }
         UUID leader = index.leaderOf(p.getUUID());

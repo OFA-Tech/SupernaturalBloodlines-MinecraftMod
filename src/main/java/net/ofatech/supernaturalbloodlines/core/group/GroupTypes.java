@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.core.group;
 
+import java.util.function.Predicate;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 
 /** Which type a leader's kind leads, and who may found one. */
@@ -32,7 +33,42 @@ public final class GroupTypes {
         if (l.species() == Species.NONE && l.humanLike()) {
             return GroupType.BROTHERHOOD;
         }
-        return GroupType.COVEN;
+        if (l.species().witchType()) {
+            return GroupType.COVEN;
+        }
+        return l.species() == Species.ORIGINAL || l.species() == Species.AUGUSTINE ? GroupType.CLAN : GroupType.PACK;
+    }
+
+    /** All the types the leader's kinds give; it always holds {@link #of}, the main. A race with no kind is a pack. */
+    public static GroupTypeSet setOf(Leader l) {
+        GroupType main = of(l);
+        int mask = GroupTypeSet.bit(main);
+        if (GroupKinds.packLike(l)) {
+            mask |= GroupTypeSet.bit(GroupType.PACK);
+        }
+        if (GroupKinds.clanLike(l)) {
+            mask |= GroupTypeSet.bit(GroupType.CLAN);
+        }
+        if (GroupKinds.covenLike(l)) {
+            mask |= GroupTypeSet.bit(GroupType.COVEN);
+        }
+        if (GroupKinds.brotherLike(l)) {
+            mask |= GroupTypeSet.bit(GroupType.BROTHERHOOD);
+        }
+        return GroupTypeSet.ofMask(mask, main);
+    }
+
+    /** Open founding, or some enabled type of the set that allows this founder. */
+    public static boolean canFoundAny(GroupTypeSet set, Fit fit, boolean openFounding, Predicate<GroupType> enabled) {
+        if (openFounding) {
+            return true;
+        }
+        for (GroupType t : set.ordered()) {
+            if (enabled.test(t) && canFound(t, fit, false)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean canFound(GroupType type, Fit fit, boolean openFounding) {

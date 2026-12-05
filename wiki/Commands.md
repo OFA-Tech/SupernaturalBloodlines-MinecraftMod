@@ -88,3 +88,5 @@ Events (any case): `RITE_OF_IMMORTALITY`, `DIED_WITH_ORIGINAL_BLOOD`, `DRANK_DOP
 ### Brotherhood
 
 Uses the shared `/group` commands (also available in the hub), including without Werewolves. The Map, Code and mark leadership add no commands. Operators change the sixteen settings in the Admin page.
+
+No new command came with multi-type groups. `/group challenge` with no name is the clan's Game of Kings; with the leader's name it is the pack's duel; with an Elder's name it is the coven's call for a new Regent. `challenge accept` and `challenge decline` answer the older open request.

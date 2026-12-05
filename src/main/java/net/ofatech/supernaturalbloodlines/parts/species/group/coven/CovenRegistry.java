@@ -37,13 +37,13 @@ public final class CovenRegistry {
             @Override
             public int staged() {
                 CircleStage.Staged s = CircleStage.current();
-                return s == null ? 0 : s.result().shares().size();
+                return s == null || s.result().shares().isEmpty() ? 0 : s.size();
             }
 
             @Override
             public boolean inPack(ServerLevel level, java.util.UUID player) {
                 PackIndex packs = PackIndex.get(level);
-                return packs.inPack(player) && Groups.typeOfGroup(level, packs.leaderOf(player)) == GroupType.PACK;
+                return packs.inPack(player) && net.ofatech.supernaturalbloodlines.parts.species.group.PackScope.isPack(level, packs.leaderOf(player));
             }
 
             @Override
@@ -62,8 +62,10 @@ public final class CovenRegistry {
             }
         });
         GroupSwitcher.onSwitched(e -> {
-            CircleLink.closeGroup(e.server(), e.leader());
-            CovenGovernance.cancelAll(e.server(), e.group());
+            if (e.lost().contains(net.ofatech.supernaturalbloodlines.core.group.GroupType.COVEN)) {
+                CircleLink.closeGroup(e.server(), e.leader());
+                CovenGovernance.cancelAll(e.server(), e.group());
+            }
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
