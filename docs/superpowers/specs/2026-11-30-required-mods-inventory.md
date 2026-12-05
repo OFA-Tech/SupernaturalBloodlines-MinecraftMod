@@ -209,6 +209,18 @@ Not declared although used: accessories, modopedia, ascension, mysticism, stextr
 | Rite factories evolution, mastery (`EvolutionRitesPart.java:35-36`), `/mastery`, `EvoGrant` | vampirism, enchanted, tensura | part | rites `part_enabled evolutionRites`; `mod_loaded` ascension (blood_sovereign, deus_sanguis, great_mage, king_of_curses), mysticism (butcher), stextras (imitator), greatsage (raphael) | | OK |
 | GameTests | ascension, greatsage | `isLoaded` per test | | | OK |
 
+### Compat: Jade and JEI (not a part; jade, jei)
+
+| Feature | Mods | Code gate | Data gate | UI gate | Status |
+|---|---|---|---|---|---|
+| Jade plugin class (compat/jade/SbJadePlugin, found by Jade's annotation scan) | jade | egister and egisterClient return early unless isLoaded("jade") | none | none | OK |
+| Jade blood of a mob (BloodServerProvider, BloodClientProvider, BloodSource) | jade, vampirism | registered only after isLoaded("vampirism"); ppendServerData returns early without it | none | drawn only from what the server sent | OK |
+| Jade cocoon line (CocoonServerProvider, CocoonClientProvider, CocoonSource) | jade + parts nchantedTensura, aceForms | registered only when EnabledParts.isEnabled("enchantedTensura"); the server side also needs aceForms | none | as above | OK |
+| JEI plugin class (compat/jei/SbJeiPlugin): information pages, hidden items | jei | annotation scan; methods return early unless isLoaded("jei"); a page is skipped when its item is not registered or its ItemMods mod is absent | none | JEI's own | OK |
+| JEI rite filter (compat/jei/RiteVisibility) | jei, enchanted (modopedia, for RiteLinks.known) | reached only after isLoaded("enchanted") | none | Enchanted's rite page | OK |
+
+Jade and JEI add no launcher, key, wheel provider, hub page, Admin row or setting, so VisibleGatingTest's tables are untouched; ten allow lines name the guards (mod-refs-allow.txt, compat/). Both mods are absent from 
+eoforge.mods.toml on purpose (docs/compat/jade-jei.md).
 ### Core / shared / client
 
 | Feature | Mods | Code gate | Data gate | UI gate | Status |

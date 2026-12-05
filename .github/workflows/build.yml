@@ -101,6 +101,10 @@ jobs:
 
       - name: Run GameTests with Vampirism, Enchanted and Accessories only
         run: tools/ci-gametest.sh vampirism+enchanted+accessories "-PkeepOnly=vampirism,enchanted,accessories"
+      - name: Run GameTests with Jade and JEI only (none of the linked mods they read)
+        run: tools/ci-gametest.sh jade+jei "-PkeepOnly=jade,jei"
+      - name: Run GameTests with every linked mod but Jade and JEI
+        run: tools/ci-gametest.sh all-noJade-noJei -PnoJade -PnoJei
       # each step above only saves its log; this fails on a boot failure, an unknown required GameTest failure or a LogCheck problem
       - name: Check the GameTest logs
         run: ./gradlew test --tests '*LogCheckMatrixTest' --rerun --console=plain
