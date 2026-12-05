@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    { "type": "supernaturalbloodlines:part_enabled", "part": "raceForms" }
+  ],
+  "patterns": [
+    { "regex": "^[a-z_0-9]+:(.*_)?(direwolf|wolf|fang)(_.*)?$", "family": "wolf" },
+    { "regex": "^[a-z_0-9]+:.*(dragon|wyrm|wyvern|drake|lindwurm|serpent|leviathan|hydra)", "family": "dragon" },
+    { "regex": "^[a-z_0-9]+:.*phoenix", "family": "phoenix" },
+    { "regex": "^[a-z_0-9]+:.*chimera", "family": "chimera" },
+    { "regex": "^[a-z_0-9]+:.*(colossus|golem|titan)", "family": "giant" },
+    { "regex": "^[a-z_0-9]+:.*(angel|seraph|cherub)", "family": "angel" },
+    { "regex": "^[a-z_0-9]+:.*(elemental|wisp|djinn)", "family": "spirit" },
+    { "regex": "^[a-z_0-9]+:.*(skeleton|zombie|lich|revenant|wight)", "family": "undead" }
+  ]
+}

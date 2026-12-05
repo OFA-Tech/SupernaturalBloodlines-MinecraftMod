@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura_kumodesu"
+    }
+  ],
+  "families": {
+    "taratect": {
+      "look": "addon",
+      "renders_itself": true,
+      "route": {
+        "kind": "skill",
+        "skill": "tensura_kumodesu:humanification"
+      }
+    }
+  },
+  "races": {
+    "tensura_kumodesu:arachne": "taratect",
+    "tensura_kumodesu:arch_taratect": "taratect",
+    "tensura_kumodesu:ede_saine": "taratect",
+    "tensura_kumodesu:great_poison_taratect": "taratect",
+    "tensura_kumodesu:great_taratect": "taratect",
+    "tensura_kumodesu:greater_taratect": "taratect",
+    "tensura_kumodesu:high_ogre": "ogre",
+    "tensura_kumodesu:lesser_poison_taratect": "taratect",
+    "tensura_kumodesu:lesser_taratect": "taratect",
+    "tensura_kumodesu:ogre_general": "ogre",
+    "tensura_kumodesu:ogre_king": "ogre",
+    "tensura_kumodesu:ogre_shaman": "ogre",
+    "tensura_kumodesu:orthocadinaht": "taratect",
+    "tensura_kumodesu:poison_taratect": "taratect",
+    "tensura_kumodesu:queen_taratect": "taratect",
+    "tensura_kumodesu:small_lesser_taratect": "taratect",
+    "tensura_kumodesu:small_poison_taratect": "taratect",
+    "tensura_kumodesu:small_taratect": "taratect",
+    "tensura_kumodesu:taratect": "taratect",
+    "tensura_kumodesu:wrath_oni": "ogre",
+    "tensura_kumodesu:zana_horowa": "taratect",
+    "tensura_kumodesu:zoa_ele": "taratect"
+  }
+}
