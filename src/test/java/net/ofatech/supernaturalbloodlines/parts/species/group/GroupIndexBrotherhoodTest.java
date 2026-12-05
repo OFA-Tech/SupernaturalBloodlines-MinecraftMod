@@ -69,12 +69,32 @@ class GroupIndexBrotherhoodTest {
         assertEquals(Optional.empty(), roundTrip(g).breakerOf(A));
     }
 
+    /** The index as a build before data version 2 wrote {@code name}: one compound row per entry, which a world of that age still holds. */
+    private static CompoundTag oldRows(GroupIndex g, String name) {
+        CompoundTag saved = g.save(new CompoundTag(), null);
+        long[] flat = ((net.minecraft.nbt.LongArrayTag) saved.get(name + "_v2")).getAsLongArray();
+        saved.remove(name + "_v2");
+        net.minecraft.nbt.ListTag rows = new net.minecraft.nbt.ListTag();
+        for (int at = 0; at < flat.length; at += 3) {
+            CompoundTag row = new CompoundTag();
+            row.put("key", net.minecraft.nbt.NbtUtils.createUUID(new UUID(flat[at], flat[at + 1])));
+            if (name.equals("marks")) {
+                row.putInt("value", (int) flat[at + 2]);
+            } else {
+                row.putLong("value", flat[at + 2]);
+            }
+            rows.add(row);
+        }
+        saved.put(name, rows);
+        return saved;
+    }
+
     @Test
     void aDamagedMarkRowCostsOnlyThatRow() {
         GroupIndex g = new GroupIndex();
         g.setMark(A, 3);
         g.setMark(B, 4);
-        CompoundTag saved = g.save(new CompoundTag(), null);
+        CompoundTag saved = oldRows(g, "marks");
         saved.getList("marks", 10).getCompound(0).put("key", StringTag.valueOf("junk"));
         assertEquals(1, GroupIndex.load(saved, null).marks().size());
     }
@@ -84,7 +104,7 @@ class GroupIndexBrotherhoodTest {
         GroupIndex g = new GroupIndex();
         g.setCurse(A, 3);
         g.setCurse(B, 4);
-        CompoundTag saved = g.save(new CompoundTag(), null);
+        CompoundTag saved = oldRows(g, "curses");
         saved.getList("curses", 10).getCompound(0).put("key", StringTag.valueOf("junk"));
         assertEquals(1, GroupIndex.load(saved, null).curses().size());
     }
@@ -110,8 +130,8 @@ class GroupIndexBrotherhoodTest {
         saved.putString("plan_20e_key", "kept");
         CompoundTag again = GroupIndex.load(saved, null).save(new CompoundTag(), null);
         assertEquals("kept", again.getString("plan_20e_key"));
-        assertEquals(1, again.getList("marks", 10).size());
-        assertEquals(1, again.getList("curses", 10).size());
+        assertEquals(3, ((net.minecraft.nbt.LongArrayTag) again.get("marks_v2")).getAsLongArray().length);
+        assertEquals(3, ((net.minecraft.nbt.LongArrayTag) again.get("curses_v2")).getAsLongArray().length);
         assertEquals(1, again.getList("code_breakers", 10).size());
     }
 
@@ -129,7 +149,7 @@ class GroupIndexBrotherhoodTest {
                 extras.put(key, written.get(key).copy());
             }
         }
-        assertEquals(Set.of("marks", "curses", "code_breakers"), extras.getAllKeys());
+        assertEquals(Set.of("marks_v2", "curses_v2", "code_breakers"), extras.getAllKeys());
         CompoundTag asOldJarWouldRead = new CompoundTag();
         for (String key : written.getAllKeys()) {
             asOldJarWouldRead.put(key, written.get(key).copy());
@@ -138,7 +158,7 @@ class GroupIndexBrotherhoodTest {
         for (String key : extras.getAllKeys()) {
             assertEquals(extras.get(key), rewritten.get(key), key);
         }
-        assertTrue(GroupIndex.knownKeys().containsAll(Set.of("marks", "curses", "code_breakers")), "this build must know its own rows");
+        assertTrue(GroupIndex.knownKeys().containsAll(Set.of("marks_v2", "curses_v2", "code_breakers")), "this build must know its own rows");
     }
 
     @Test

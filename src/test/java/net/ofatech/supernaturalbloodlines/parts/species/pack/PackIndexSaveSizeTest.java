@@ -8,7 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import org.junit.jupiter.api.Test;
 
-/** Task 4.3: verify that PackIndex save size stays under 256 KB after seeding realistic data. */
+/** The saved pack index of 500 packs stays small. */
 class PackIndexSaveSizeTest {
 
     private static byte[] toBytes(CompoundTag tag) throws Exception {
@@ -27,6 +27,6 @@ class PackIndexSaveSizeTest {
         }
         CompoundTag saved = packs.save(new CompoundTag(), null);
         byte[] bytes = toBytes(saved);
-        assertTrue(bytes.length < 256 * 1024, "save size " + bytes.length + " exceeds 256 KB");
+        assertTrue(bytes.length < 64 * 1024, "save size " + bytes.length + " exceeds 64 KB");
     }
 }

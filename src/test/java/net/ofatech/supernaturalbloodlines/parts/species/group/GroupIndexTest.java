@@ -197,7 +197,7 @@ class GroupIndexTest {
         tag.put("marks", marks);
         tag.putString("future", "kept");
         CompoundTag again = roundTrip(GroupIndex.load(tag, null)).save(new CompoundTag(), null);
-        assertEquals(marks, again.getList("marks", 10));
+        assertEquals(7, GroupIndex.load(again, null).markOf(A).orElseThrow());
         assertEquals("kept", again.getString("future"));
     }
 

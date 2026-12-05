@@ -50,6 +50,10 @@ class PackIndexDataSafetyTest {
             Collections.sort(keys);
             StringBuilder sb = new StringBuilder("{");
             for (String k : keys) {
+                // an absent list reads as an empty one: a file that still holds empty lists is the same world
+                if (c.get(k) instanceof ListTag empty && empty.isEmpty()) {
+                    continue;
+                }
                 sb.append(k).append('=').append(norm(c.get(k))).append(';');
             }
             return sb.append('}').toString();

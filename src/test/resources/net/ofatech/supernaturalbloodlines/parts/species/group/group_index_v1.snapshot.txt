@@ -1,0 +1,22 @@
+version>=true
+group 00000000-0000-000a-0000-000000000001 -> 06187410-1108-4bbd-8d80-4c48910809fc main=pack since=1796449218297 raw=- coven=1796449218297 clan=1796449218297 pack=1796449218297
+  cooldowns election=0 grand_rite=1700043200000
+  charter=Optional.empty contest=Optional.empty
+group 00000000-0000-000a-0000-000000000002 -> 88a4dff4-c740-419a-b602-ea9c783e0784 main=coven since=1700000000050 raw=coven coven=1700000000050 clan=1700000000050 pack=1796449218297
+  cooldowns election=1700086400000 grand_rite=0
+  charter=Optional.empty contest=Optional.empty
+  vote 36 SHUN 00000000-0000-0014-0000-000000000001 00000000-0000-000a-0000-000000000002 1700000000070 1700000000050 1700000000005 {00000000-0000-000a-0000-000000000002=true, 00000000-0000-0014-0000-000000000002=false}
+group 00000000-0000-000a-0000-000000000003 -> af61b012-fec2-44cd-8e18-a99ff56ad0c5 main=pack since=1796449218297 raw=- coven=1796449218297 clan=1796449218297 pack=1796449218297
+  cooldowns election=0 grand_rite=0
+  charter=Optional[CharterRow[id=00000000-0000-0028-0000-000000000001, holder=Optional[00000000-0000-000a-0000-000000000003], state=HELD, forgedAt=1700000000001, seenAt=1700000000002, entity=Optional.empty, lostAt=0, byHead=false]] contest=Optional[ContestRow[challenger=00000000-0000-0014-0000-000000000001, phase=PENDING, openedAt=1700000000003, acceptBy=1700000000004, startedAt=0, startedDayTime=0, headStored=false]]
+group 00000000-0000-000a-0000-000000000004 -> 50709c39-dc72-4088-a0aa-03fe5e83924d main=pack since=1700000000040 raw=pack,clan coven=1700000000040 clan=1700000000040 pack=1796449218297
+  cooldowns election=0 grand_rite=0
+  charter=Optional.empty contest=Optional.empty
+player 00000000-0000-000a-0000-000000000001 pack=none clan=none coven=none brotherhood=none channel=null consent=NONE mark=OptionalInt.empty curse=OptionalLong.empty breaker=Optional.empty ban=0
+player 00000000-0000-000a-0000-000000000002 pack=none clan=none coven=none brotherhood=none channel=null consent=NONE mark=OptionalInt.empty curse=OptionalLong.empty breaker=Optional.empty ban=0
+player 00000000-0000-000a-0000-000000000003 pack=none clan=none coven=none brotherhood=none channel=null consent=NONE mark=OptionalInt.empty curse=OptionalLong.empty breaker=Optional.empty ban=0
+player 00000000-0000-0014-0000-000000000001 pack=none clan=day_walker coven=none brotherhood=none channel=null consent=NONE mark=OptionalInt[7] curse=OptionalLong.empty breaker=Optional[BreakerRow[until=1700000123000, strikes=[1700000001000, 1700000002000]]] ban=0
+player 00000000-0000-0014-0000-000000000002 pack=none clan=none coven=elder brotherhood=none channel=ChannelRow[value=120, at=1700000000060] consent=DAMAGE mark=OptionalInt.empty curse=OptionalLong.empty breaker=Optional.empty ban=0
+player 00000000-0000-001e-0000-000000000001 pack=none clan=none coven=none brotherhood=none channel=ChannelRow[value=5, at=1700000000061] consent=NONE mark=OptionalInt[20] curse=OptionalLong[1700000099000] breaker=Optional.empty ban=1700003600000
+player 00000000-0000-000a-0000-000000000004 pack=none clan=none coven=none brotherhood=none channel=null consent=NONE mark=OptionalInt.empty curse=OptionalLong.empty breaker=Optional.empty ban=0
+marks={00000000-0000-0014-0000-000000000001=7, 00000000-0000-001e-0000-000000000001=20} curses={00000000-0000-001e-0000-000000000001=1700000099000}

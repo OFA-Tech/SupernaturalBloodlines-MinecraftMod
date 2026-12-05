@@ -872,7 +872,7 @@ public final class PackIndex extends SavedData {
     private static void writeIds(CompoundTag tag, String name, Set<UUID> from) {
         ListTag list = new ListTag();
         from.forEach(id -> list.add(NbtUtils.createUUID(id)));
-        tag.put(name, list);
+        putIfAny(tag, name, list);
     }
 
     private static void read(CompoundTag tag, String name, Map<UUID, UUID> into) {
@@ -894,7 +894,14 @@ public final class PackIndex extends SavedData {
             e.put(VALUE, NbtUtils.createUUID(v));
             list.add(e);
         });
-        tag.put(name, list);
+        putIfAny(tag, name, list);
+    }
+
+    /** A list is written only when it has a row: an absent list reads as an empty one. */
+    private static void putIfAny(CompoundTag tag, String name, ListTag list) {
+        if (!list.isEmpty()) {
+            tag.put(name, list);
+        }
     }
 
     @Override
@@ -916,7 +923,7 @@ public final class PackIndex extends SavedData {
             e.putString("arg", n[1]);
             notes.add(e);
         }));
-        tag.put(NOTICES, notes);
+        putIfAny(tag, NOTICES, notes);
         ListTag sp = new ListTag();
         sparks.forEach((id, n) -> {
             CompoundTag e = new CompoundTag();
@@ -924,7 +931,7 @@ public final class PackIndex extends SavedData {
             e.putInt(VALUE, n);
             sp.add(e);
         });
-        tag.put(SPARKS, sp);
+        putIfAny(tag, SPARKS, sp);
         ListTag seen = new ListTag();
         lastSeen.forEach((id, t) -> {
             CompoundTag e = new CompoundTag();
@@ -932,7 +939,7 @@ public final class PackIndex extends SavedData {
             e.putLong(VALUE, t);
             seen.add(e);
         });
-        tag.put(LAST_SEEN, seen);
+        putIfAny(tag, LAST_SEEN, seen);
         ListTag joined = new ListTag();
         joinedAt.forEach((id, t) -> {
             CompoundTag e = new CompoundTag();
@@ -940,7 +947,7 @@ public final class PackIndex extends SavedData {
             e.putLong(VALUE, t);
             joined.add(e);
         });
-        tag.put(JOINED_AT, joined);
+        putIfAny(tag, JOINED_AT, joined);
         tag.putLong(ALIVE_AT, aliveAt);
         ListTag strong = new ListTag();
         strengths.forEach((id, s) -> {
@@ -949,7 +956,7 @@ public final class PackIndex extends SavedData {
             e.putInt(VALUE, s);
             strong.add(e);
         });
-        tag.put(STRENGTHS, strong);
+        putIfAny(tag, STRENGTHS, strong);
         ListTag pairs = new ListTag();
         allies.forEach((a, set) -> set.forEach(b -> {
             if (a.compareTo(b) < 0) {
@@ -959,7 +966,7 @@ public final class PackIndex extends SavedData {
                 pairs.add(e);
             }
         }));
-        tag.put(ALLIES, pairs);
+        putIfAny(tag, ALLIES, pairs);
         return tag;
     }
 }

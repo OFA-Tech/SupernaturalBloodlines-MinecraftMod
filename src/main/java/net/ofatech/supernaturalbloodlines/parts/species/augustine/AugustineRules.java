@@ -41,7 +41,11 @@ public final class AugustineRules {
         // LOWEST: after the bite's other rules (BloodEffects, the vervain refusal, the ash dagger's starving), so a bite something emptied stays 0
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, AugustineRules::noteVictimBlood);
         // an entry is made and used within one bite; a bite that was cancelled in between must not leave one behind
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> VICTIM_BEFORE.clear());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+            if (!VICTIM_BEFORE.isEmpty()) {
+                VICTIM_BEFORE.clear();
+            }
+        });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> VICTIM_BEFORE.clear());
         // a single-player JVM outlives its server: a world opened next must not inherit this one's last bites
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> FEEDS.clear());

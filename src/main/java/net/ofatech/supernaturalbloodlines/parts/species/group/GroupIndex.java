@@ -32,7 +32,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
  */
 public final class GroupIndex extends SavedData {
     public static final String NAME = "supernaturalbloodlines_groups";
-    static final int DATA_VERSION = 1;
+    static final int DATA_VERSION = 2;
     private static final String VERSION = "data_version";
     private static final String IDS = "ids";
     private static final String TYPES = "types";
@@ -51,7 +51,13 @@ public final class GroupIndex extends SavedData {
     private static final String BREAKERS = "code_breakers";
     private static final String TYPE_SET = "type_set";
     private static final String TYPE_TERMS = "type_terms";
-    private static final Set<String> KNOWN = Set.of(VERSION, IDS, TYPES, TYPE_SINCE, RANKS, CHANNEL, CONSENT, VOTES, BANS, COOLDOWNS, CHARTERS, CONTESTS, MARKS, CURSES, BREAKERS, TYPE_SET, TYPE_TERMS);
+    // version 2 writes these four as flat long arrays (key high, key low, then the value); a list under the old name is a world an older build saved last, and wins
+    private static final String IDS_V2 = "ids_v2";
+    private static final String TYPE_SINCE_V2 = "type_since_v2";
+    private static final String MARKS_V2 = "marks_v2";
+    private static final String CURSES_V2 = "curses_v2";
+    private static final Set<String> KNOWN = Set.of(VERSION, IDS, TYPES, TYPE_SINCE, RANKS, CHANNEL, CONSENT, VOTES, BANS, COOLDOWNS, CHARTERS, CONTESTS, MARKS, CURSES, BREAKERS, TYPE_SET, TYPE_TERMS,
+            IDS_V2, TYPE_SINCE_V2, MARKS_V2, CURSES_V2);
     private static final String KEY = "key";
     private static final String VALUE = "value";
     private static final String TYPE = "type";
@@ -700,9 +706,22 @@ public final class GroupIndex extends SavedData {
     public static GroupIndex load(CompoundTag tag, HolderLookup.Provider registries) {
         GroupIndex i = new GroupIndex();
         i.dataVersion = tag.getInt(VERSION);
-        readPairs(tag, IDS, (k, v) -> i.ids.put(NbtUtils.loadUUID(k), NbtUtils.loadUUID(v)));
+        if (i.dataVersion == 1) {
+            // a world saved before the compact rows: it is written in the new form at the next save
+            i.dataVersion = DATA_VERSION;
+            i.setDirty();
+        }
+        if (tag.contains(IDS)) {
+            readPairs(tag, IDS, (k, v) -> i.ids.put(NbtUtils.loadUUID(k), NbtUtils.loadUUID(v)));
+        } else {
+            readLongs(tag, IDS_V2, 4, r -> i.ids.put(new UUID(r[0], r[1]), new UUID(r[2], r[3])));
+        }
         readPairs(tag, TYPES, (k, v) -> i.types.put(NbtUtils.loadUUID(k), v.getAsString()));
-        readPairs(tag, TYPE_SINCE, (k, v) -> i.typeSince.put(NbtUtils.loadUUID(k), ((net.minecraft.nbt.NumericTag) v).getAsLong()));
+        if (tag.contains(TYPE_SINCE)) {
+            readPairs(tag, TYPE_SINCE, (k, v) -> i.typeSince.put(NbtUtils.loadUUID(k), ((net.minecraft.nbt.NumericTag) v).getAsLong()));
+        } else {
+            readLongs(tag, TYPE_SINCE_V2, 3, r -> i.typeSince.put(new UUID(r[0], r[1]), r[2]));
+        }
         readPairs(tag, TYPE_SET, (k, v) -> i.typeSets.put(NbtUtils.loadUUID(k), v.getAsString()));
         for (Tag t : tag.getList(TYPE_TERMS, Tag.TAG_COMPOUND)) {
             try {
@@ -817,8 +836,16 @@ public final class GroupIndex extends SavedData {
                 net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("The group index skipped a damaged contest row: {}", bad.toString());
             }
         }
-        readPairs(tag, MARKS, (k, v) -> i.marks.put(NbtUtils.loadUUID(k), ((net.minecraft.nbt.NumericTag) v).getAsInt()));
-        readPairs(tag, CURSES, (k, v) -> i.curses.put(NbtUtils.loadUUID(k), ((net.minecraft.nbt.NumericTag) v).getAsLong()));
+        if (tag.contains(MARKS)) {
+            readPairs(tag, MARKS, (k, v) -> i.marks.put(NbtUtils.loadUUID(k), ((net.minecraft.nbt.NumericTag) v).getAsInt()));
+        } else {
+            readLongs(tag, MARKS_V2, 3, r -> i.marks.put(new UUID(r[0], r[1]), (int) r[2]));
+        }
+        if (tag.contains(CURSES)) {
+            readPairs(tag, CURSES, (k, v) -> i.curses.put(NbtUtils.loadUUID(k), ((net.minecraft.nbt.NumericTag) v).getAsLong()));
+        } else {
+            readLongs(tag, CURSES_V2, 3, r -> i.curses.put(new UUID(r[0], r[1]), r[2]));
+        }
         for (Tag t : tag.getList(BREAKERS, Tag.TAG_COMPOUND)) {
             try {
                 CompoundTag e = (CompoundTag) t;
@@ -843,6 +870,9 @@ public final class GroupIndex extends SavedData {
                 i.extras.put(key, tag.get(key).copy());
             }
         }
+        if (!i.extras.isEmpty()) {
+            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("The group index keeps {} key(s) this build does not know and writes them back unchanged: {}", i.extras.size(), i.extras.getAllKeys());
+        }
         return i;
     }
 
@@ -861,10 +891,36 @@ public final class GroupIndex extends SavedData {
         }
     }
 
+    private static void readLongs(CompoundTag tag, String name, int width, java.util.function.Consumer<long[]> row) {
+        if (!(tag.get(name) instanceof net.minecraft.nbt.LongArrayTag array)) {
+            return;
+        }
+        long[] all = array.getAsLongArray();
+        if (all.length % width != 0) {
+            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("The group index skipped {} stray value(s) at the end of '{}'", all.length % width, name);
+        }
+        for (int at = 0; at + width <= all.length; at += width) {
+            row.accept(java.util.Arrays.copyOfRange(all, at, at + width));
+        }
+    }
+
     private static CompoundTag row(UUID key) {
         CompoundTag e = new CompoundTag();
         e.put(KEY, NbtUtils.createUUID(key));
         return e;
+    }
+
+    /** A list is written only when it has a row: an absent list reads as an empty one. */
+    private static void putIfAny(CompoundTag tag, String name, ListTag list) {
+        if (!list.isEmpty()) {
+            tag.put(name, list);
+        }
+    }
+
+    private static void putLongs(CompoundTag tag, String name, long[] values, int used) {
+        if (used > 0) {
+            tag.put(name, new net.minecraft.nbt.LongArrayTag(java.util.Arrays.copyOf(values, used)));
+        }
     }
 
     @Override
@@ -873,36 +929,37 @@ public final class GroupIndex extends SavedData {
             tag.put(key, extras.get(key).copy());
         }
         tag.putInt(VERSION, dataVersion);
-        ListTag idList = new ListTag();
-        ids.forEach((k, v) -> {
-            CompoundTag e = row(k);
-            e.put(VALUE, NbtUtils.createUUID(v));
-            idList.add(e);
-        });
-        tag.put(IDS, idList);
+        long[] idRows = new long[ids.size() * 4];
+        int at = 0;
+        for (Map.Entry<UUID, UUID> e : ids.entrySet()) {
+            idRows[at++] = e.getKey().getMostSignificantBits();
+            idRows[at++] = e.getKey().getLeastSignificantBits();
+            idRows[at++] = e.getValue().getMostSignificantBits();
+            idRows[at++] = e.getValue().getLeastSignificantBits();
+        }
+        putLongs(tag, IDS_V2, idRows, at);
         ListTag typeList = new ListTag();
         types.forEach((k, v) -> {
             CompoundTag e = row(k);
             e.putString(VALUE, v);
             typeList.add(e);
         });
-        tag.put(TYPES, typeList);
-        ListTag sinceList = new ListTag();
-        typeSince.forEach((k, v) -> {
-            CompoundTag e = row(k);
-            e.putLong(VALUE, v);
-            sinceList.add(e);
-        });
-        tag.put(TYPE_SINCE, sinceList);
+        putIfAny(tag, TYPES, typeList);
+        long[] sinceRows = new long[typeSince.size() * 3];
+        at = 0;
+        for (Map.Entry<UUID, Long> e : typeSince.entrySet()) {
+            sinceRows[at++] = e.getKey().getMostSignificantBits();
+            sinceRows[at++] = e.getKey().getLeastSignificantBits();
+            sinceRows[at++] = e.getValue();
+        }
+        putLongs(tag, TYPE_SINCE_V2, sinceRows, at);
         ListTag setList = new ListTag();
         typeSets.forEach((k, v) -> {
             CompoundTag e = row(k);
             e.putString(VALUE, v);
             setList.add(e);
         });
-        if (!setList.isEmpty()) {
-            tag.put(TYPE_SET, setList);
-        }
+        putIfAny(tag, TYPE_SET, setList);
         ListTag termList = new ListTag();
         typeTerms.forEach((group, byType) -> byType.forEach((type, stamp) -> {
             CompoundTag e = row(group);
@@ -910,9 +967,7 @@ public final class GroupIndex extends SavedData {
             e.putLong(VALUE, stamp);
             termList.add(e);
         }));
-        if (!termList.isEmpty()) {
-            tag.put(TYPE_TERMS, termList);
-        }
+        putIfAny(tag, TYPE_TERMS, termList);
         ListTag rankList = new ListTag();
         ranks.forEach((member, byType) -> byType.forEach((type, rank) -> {
             CompoundTag e = row(member);
@@ -920,7 +975,7 @@ public final class GroupIndex extends SavedData {
             e.putString(VALUE, rank);
             rankList.add(e);
         }));
-        tag.put(RANKS, rankList);
+        putIfAny(tag, RANKS, rankList);
         ListTag channelList = new ListTag();
         channel.forEach((member, row) -> {
             CompoundTag e = row(member);
@@ -928,14 +983,14 @@ public final class GroupIndex extends SavedData {
             e.putLong(AT, row.at());
             channelList.add(e);
         });
-        tag.put(CHANNEL, channelList);
+        putIfAny(tag, CHANNEL, channelList);
         ListTag consentList = new ListTag();
         consent.forEach((member, level) -> {
             CompoundTag e = row(member);
             e.putString(VALUE, level);
             consentList.add(e);
         });
-        tag.put(CONSENT, consentList);
+        putIfAny(tag, CONSENT, consentList);
         ListTag voteList = new ListTag();
         votes.values().forEach(v -> {
             CompoundTag e = row(v.group);
@@ -956,7 +1011,7 @@ public final class GroupIndex extends SavedData {
             e.put("ballots", ballots);
             voteList.add(e);
         });
-        tag.put(VOTES, voteList);
+        putIfAny(tag, VOTES, voteList);
         ListTag banList = new ListTag();
         bans.forEach((scope, players) -> players.forEach((player, until) -> {
             CompoundTag e = new CompoundTag();
@@ -965,7 +1020,7 @@ public final class GroupIndex extends SavedData {
             e.putLong("until", until);
             banList.add(e);
         }));
-        tag.put(BANS, banList);
+        putIfAny(tag, BANS, banList);
         ListTag cooldownList = new ListTag();
         cooldowns.forEach((group, keys) -> keys.forEach((key, until) -> {
             CompoundTag e = row(group);
@@ -973,7 +1028,7 @@ public final class GroupIndex extends SavedData {
             e.putLong("until", until);
             cooldownList.add(e);
         }));
-        tag.put(COOLDOWNS, cooldownList);
+        putIfAny(tag, COOLDOWNS, cooldownList);
         ListTag charterList = new ListTag();
         charters.forEach((group, c) -> {
             CompoundTag e = row(group);
@@ -989,7 +1044,7 @@ public final class GroupIndex extends SavedData {
             }
             charterList.add(e);
         });
-        tag.put(CHARTERS, charterList);
+        putIfAny(tag, CHARTERS, charterList);
         ListTag contestList = new ListTag();
         contests.forEach((group, c) -> {
             CompoundTag e = row(group);
@@ -1004,21 +1059,23 @@ public final class GroupIndex extends SavedData {
             }
             contestList.add(e);
         });
-        tag.put(CONTESTS, contestList);
-        ListTag markList = new ListTag();
-        marks.forEach((member, mark) -> {
-            CompoundTag e = row(member);
-            e.putInt(VALUE, mark);
-            markList.add(e);
-        });
-        tag.put(MARKS, markList);
-        ListTag curseList = new ListTag();
-        curses.forEach((player, until) -> {
-            CompoundTag e = row(player);
-            e.putLong(VALUE, until);
-            curseList.add(e);
-        });
-        tag.put(CURSES, curseList);
+        putIfAny(tag, CONTESTS, contestList);
+        long[] markRows = new long[marks.size() * 3];
+        at = 0;
+        for (Map.Entry<UUID, Integer> e : marks.entrySet()) {
+            markRows[at++] = e.getKey().getMostSignificantBits();
+            markRows[at++] = e.getKey().getLeastSignificantBits();
+            markRows[at++] = e.getValue();
+        }
+        putLongs(tag, MARKS_V2, markRows, at);
+        long[] curseRows = new long[curses.size() * 3];
+        at = 0;
+        for (Map.Entry<UUID, Long> e : curses.entrySet()) {
+            curseRows[at++] = e.getKey().getMostSignificantBits();
+            curseRows[at++] = e.getKey().getLeastSignificantBits();
+            curseRows[at++] = e.getValue();
+        }
+        putLongs(tag, CURSES_V2, curseRows, at);
         ListTag breakerList = new ListTag();
         breakers.forEach((player, b) -> {
             CompoundTag e = row(player);
@@ -1026,10 +1083,9 @@ public final class GroupIndex extends SavedData {
             e.put("strikes", new net.minecraft.nbt.LongArrayTag(b.strikes().stream().mapToLong(Long::longValue).toArray()));
             breakerList.add(e);
         });
-        tag.put(BREAKERS, breakerList);
+        putIfAny(tag, BREAKERS, breakerList);
         return tag;
     }
-
     static Set<String> knownKeys() {
         return KNOWN;
     }
