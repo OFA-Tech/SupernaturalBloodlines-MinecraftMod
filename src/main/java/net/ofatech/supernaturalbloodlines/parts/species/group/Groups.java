@@ -28,6 +28,11 @@ public final class Groups {
     private Groups() {
     }
 
+    /** A werewolf, a wolf by lineage, or werewolf kin for a pack (a Moon-Bound wolf in human form, from the race forms part). */
+    private static boolean werewolfFact(ServerPlayer p, Lineage lineage) {
+        return VampirismSupernatural.isWerewolf(p) || lineage != Lineage.NONE || net.ofatech.supernaturalbloodlines.shared.raceform.PackKin.werewolfLike(p);
+    }
+
     public static boolean isHunter(ServerPlayer p) {
         Species s = BloodlineAccess.get(p).species();
         if (s == Species.HUNTER_OF_THE_FIVE || s == Species.POTENTIAL) {
@@ -44,7 +49,7 @@ public final class Groups {
     /** What the brotherhood's fit reads about a player: the hunter fact given, the rest live. */
     public static BrotherhoodFit.Facts brotherFacts(ServerPlayer p, boolean hunter) {
         var state = BloodlineAccess.get(p);
-        boolean werewolf = VampirismSupernatural.isWerewolf(p) || state.wolf().lineage() != Lineage.NONE;
+        boolean werewolf = werewolfFact(p, state.wolf().lineage());
         return new BrotherhoodFit.Facts(hunter, state.species(), VampirismSupernatural.isVampire(p), werewolf, SpeciesEligibility.isHumanLike(p));
     }
 
@@ -56,7 +61,7 @@ public final class Groups {
     /** The one set of facts every derivation reads, for a leader and for a member alike. An Ascension Bloodfiend counts as a vampire; no other race is read. */
     public static GroupTypes.Leader facts(ServerPlayer p) {
         var state = BloodlineAccess.get(p);
-        boolean werewolf = VampirismSupernatural.isWerewolf(p) || state.wolf().lineage() != Lineage.NONE;
+        boolean werewolf = werewolfFact(p, state.wolf().lineage());
         boolean vampire = VampirismSupernatural.isVampire(p) || RaceLinks.isVampire(TensuraRaceId.of(p));
         return new GroupTypes.Leader(state.species(), vampire, werewolf, isHunter(p), SpeciesEligibility.isHumanLike(p));
     }

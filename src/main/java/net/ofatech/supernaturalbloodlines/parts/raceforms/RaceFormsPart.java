@@ -25,6 +25,7 @@ public final class RaceFormsPart {
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new FamilyLoader(e.getConditionContext())));
         FormEvents.register();
         FormSizing.register();
+        PassAsHumanEvents.register();
         net.ofatech.supernaturalbloodlines.parts.raceforms.net.FormNet.register(modBus);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.register();
@@ -40,6 +41,7 @@ public final class RaceFormsPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.HumanFormBonusGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FormSizingGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FormNetGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.PassAsHumanGameTests.class);
             e.register(RaceInventoryGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");
