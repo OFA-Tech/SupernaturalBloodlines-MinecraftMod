@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class AdminEntriesTest {
     @Test
     void sixtyFiveKeysWithUniqueIds() {
-        assertEquals(261 + 18 + 24 + 6 + 5 + 3 + 11 + 13, AdminEntries.ALL.size()); // 13: the raceForms part switch and its twelve keys; 11: plan 25's
+        assertEquals(261 + 18 + 24 + 6 + 5 + 3 + 11 + 13 + 7, AdminEntries.ALL.size()); // 7: the mimicry part switch and its six keys; 13: the raceForms part switch and its twelve keys; 11: plan 25's
         org.junit.jupiter.api.Assertions.assertTrue(AdminEntries.ALL.size() <= net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminSnapshotPayload.MAX_ROWS, "the Admin snapshot has no room for every row: raise AdminSnapshotPayload.MAX_ROWS and the hub protocol"); 
         Set<String> seen = new HashSet<>();
         for (SettingEntry e : AdminEntries.ALL) {

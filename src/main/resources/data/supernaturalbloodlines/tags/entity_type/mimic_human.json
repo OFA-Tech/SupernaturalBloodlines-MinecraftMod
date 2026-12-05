@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:villager",
+    "minecraft:wandering_trader",
+    "minecraft:pillager",
+    "minecraft:vindicator",
+    "minecraft:evoker",
+    "minecraft:illusioner",
+    "minecraft:witch",
+    { "id": "tensura:dwarf", "required": false },
+    { "id": "tensura:gazel_dwargo", "required": false },
+    { "id": "tensura:falmuth_knight", "required": false },
+    { "id": "tensura:hinata_sakaguchi", "required": false },
+    { "id": "tensura:kirara_mizutani", "required": false },
+    { "id": "tensura:kyoya_tachibana", "required": false },
+    { "id": "tensura:mai_furuki", "required": false },
+    { "id": "tensura:mark_lauren", "required": false }
+  ]
+}

@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Mob;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.ofatech.supernaturalbloodlines.core.raceform.PassAsHuman;
+import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.LooksHuman;
 import net.ofatech.supernaturalbloodlines.shared.raceform.PackKin;
 
@@ -22,7 +23,7 @@ public final class PassAsHumanEvents {
     }
 
     public static void register() {
-        LooksHuman.install((p, raceHumanLike) -> PassAsHuman.looksHuman(raceHumanLike, FormService.view(p).form()));
+        LooksHuman.install((p, raceHumanLike) -> PassAsHuman.looksHuman(raceHumanLike, FormService.view(p).form(), p.getData(MimicSaved.VIEW)));
         PackKin.install(PassAsHumanEvents::moonBoundHuman);
         NeoForge.EVENT_BUS.addListener((LivingChangeTargetEvent e) -> {
             if (e.getNewAboutToBeSetTarget() instanceof ServerPlayer p && e.getEntity() instanceof Mob mob && isHumanNpc(mob) && mob.getLastHurtByMob() != p

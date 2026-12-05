@@ -197,3 +197,7 @@ No balance number changes: a power that several mods give is shown once and shar
 ## Race forms (rites and costs)
 
 Builder numbers, all tunable. The eight family rites are open to everyone with the book and refuse the wrong family. Altar power: `rite_of_moon_bound` 8000, `rite_of_feast` 6000, `rite_of_cocoon` 8000, `rite_of_carved_body` 6000, `rite_of_flesh` 10000, `rite_of_shrink` 8000, `rite_of_shed_skin` 4000, `rite_of_second_shape` 12000. Magicules taken from the caster on success (settings `ep_<rite>` in `supernaturalbloodlines-race_forms.toml`, before the factors): moon_bound 20000, feast 15000, cocoon 20000, carved_body 15000, flesh 25000, shrink 20000, shed_skin 10000, second_shape 30000; times 1, 2 or 4 for a normal, saint or divine tier and times 2 for the slow rite of a race that could evolve. Switch cooldown `switch_cooldown_ticks` 600 (30 s), human form bonus penalty `human_form_penalty` 0.10, `feast_hunger_factor` 1.5.
+
+## Mimicry
+
+Builder numbers, all tunable in `supernaturalbloodlines-mimicry.toml`. The black mist soaks `mist_shield` 10 damage (five hearts) once per form taken; after it dissolves `cooldown_ticks` 400 (20 s) must pass before another form is taken (returning is never blocked). A player holds at most `max_forms` 256 forms. Traits (`traits`): a form 0.9 blocks tall or less gives +3 safe fall distance, a form 1.4 wide or 2.5 tall or more gives +0.3 knockback resistance. `kin_ignore` makes a monster leave a player who holds the form of its own kind alone unless the player hurt it. No mob ability is given.

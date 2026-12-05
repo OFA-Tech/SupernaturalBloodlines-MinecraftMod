@@ -18,7 +18,9 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.Dims;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormRoute;
+import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
+import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /**
@@ -32,6 +34,7 @@ public final class FormSizing {
 
     /** The view each client player was last sized for; client thread only. */
     private static final Map<Player, FormView> APPLIED = new WeakHashMap<>();
+    private static final Map<Player, MimicView> APPLIED_MIMIC = new WeakHashMap<>();
 
     private FormSizing() {
     }
@@ -52,6 +55,11 @@ public final class FormSizing {
     public static Optional<EntityDimensions> dimsFor(Player p, Pose pose, EntityDimensions incoming) {
         if (pose != Pose.STANDING && pose != Pose.CROUCHING) {
             return Optional.empty();
+        }
+        Optional<Dims> held = p.getData(MimicSaved.VIEW).dims();
+        if (held.isPresent()) {
+            // a Mimicry form is a whole other body: its own box, whatever the race's scale and shape
+            return Optional.of(EntityDimensions.scalable(held.get().width(), held.get().height()).withEyeHeight(held.get().eye()));
         }
         FormView view = p.getData(RaceFormSaved.VIEW);
         if (view.dims().isEmpty()) {
@@ -80,7 +88,11 @@ public final class FormSizing {
         }
         FormView now = p.getData(RaceFormSaved.VIEW);
         FormView before = APPLIED.put(p, now);
+        MimicView heldNow = p.getData(MimicSaved.VIEW);
+        MimicView heldBefore = APPLIED_MIMIC.put(p, heldNow);
         if (before == null ? !now.equals(FormView.NONE) : !before.equals(now)) {
+            p.refreshDimensions();
+        } else if (heldBefore == null ? !heldNow.equals(MimicView.NONE) : !heldBefore.dims().equals(heldNow.dims())) {
             p.refreshDimensions();
         }
     }

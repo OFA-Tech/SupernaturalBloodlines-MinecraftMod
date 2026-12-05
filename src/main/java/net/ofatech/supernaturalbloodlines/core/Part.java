@@ -28,7 +28,8 @@ public enum Part {
     CELESTIALS("celestials", "net.ofatech.supernaturalbloodlines.parts.celestials.CelestialsPart", List.of(), List.of("enhancedcelestials2core")),
     BOSSES("bosses", "net.ofatech.supernaturalbloodlines.parts.bosses.BossesPart", List.of("vampirism", "enchanted", "geckolib")),
     EVOLUTION_RITES("evolutionRites", "net.ofatech.supernaturalbloodlines.parts.evolutionrites.EvolutionRitesPart", List.of("vampirism", "enchanted", "tensura")),
-    RACE_FORMS("raceForms", "net.ofatech.supernaturalbloodlines.parts.raceforms.RaceFormsPart", List.of("tensura"));
+    RACE_FORMS("raceForms", "net.ofatech.supernaturalbloodlines.parts.raceforms.RaceFormsPart", List.of("tensura")),
+    MIMICRY("mimicry", "net.ofatech.supernaturalbloodlines.parts.mimicry.MimicryPart", List.of("tensura"));
 
     private final String configKey;
     private final String initClass;
@@ -60,6 +61,7 @@ public enum Part {
             case BOSSES -> Set.of(SPECIES, SPECIES_RITES);
             case ARTIFACTS -> Set.of();
             case SUPERNATURAL_TENSURA -> Set.of(SUPERNATURAL);
+            case MIMICRY -> Set.of(RACE_FORMS);
             default -> Set.of();
         };
     }
