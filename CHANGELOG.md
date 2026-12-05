@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (form animation and config screen)
+
+- **Fix: a creature body now animates.** In a race's true form and in a Mimicry form the body walked, jumped and swam as a statue: GeckoLib (every Tensura creature) reads the entity's delta movement to decide whether it is moving, and the hidden copy's was never set. The copy now takes the distance its player covered in the last tick (so it also works for other players, whose own delta is 0 on a client), plus the in-water, fall-flying and fall-distance state.
+- **Fix: the mod-list "Config" button works.** It opens NeoForge's configuration screen for the mod's own files (one page per part's file; a part whose mods are absent registers none, so it shows no page).
+- **Punchy (Punchy, Punchy Moves, Better Combat):** nothing to configure; a creature body hides the player model, so their third-person player animations are not drawn on it, and first-person hands are untouched.
+
 ## Unreleased (copied abilities)
 
 - **New: copied abilities.** A player who holds a Mimicry form now gets what the creature gives: passive **traits** (fire immunity, water breathing, no fall damage, swimming, step height, jump, speed, and the drawbacks sunburn and water sensitivity) and up to two **abilities** (Fire Bolt, Spit, Web Shot, Venom Sting, Acid Touch, Coercion, Flap, Leap, Blink, Flame Aura). Abilities appear on the existing Supernatural slots and the wheel while the form is held and go when it ends; each costs magicules and has a cooldown. What each creature gives is data (`data/<ns>/copied_abilities/*.json`), so a datapack can add an addon's creatures. A race's true form gives nothing.
