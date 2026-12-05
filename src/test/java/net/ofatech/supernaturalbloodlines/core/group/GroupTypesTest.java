@@ -73,8 +73,10 @@ class GroupTypesTest {
     }
 
     @Test
-    void aRaceThatIsNotHumanLikeStillLeadsACoven() {
-        assertEquals(GroupType.COVEN, GroupTypes.of(new Leader(Species.NONE, false, false, false, false)));
+    void aRaceWithNoKindLeadsAPack() {
+        assertEquals(GroupType.PACK, GroupTypes.of(new Leader(Species.NONE, false, false, false, false)));
+        assertEquals(GroupType.COVEN, GroupTypes.of(new Leader(Species.WITCH, false, false, false, false)));
+        assertEquals(GroupType.CLAN, GroupTypes.of(new Leader(Species.ORIGINAL, false, false, false, false)));
     }
 
     @Test
@@ -100,7 +102,7 @@ class GroupTypesTest {
         assertEquals(GroupType.BROTHERHOOD, of(Species.NONE, true, false, true), "hunter before vampire");
         assertEquals(GroupType.CLAN, of(Species.NONE, true, false, false), "vampire before human");
         assertEquals(GroupType.BROTHERHOOD, of(Species.NONE, false, false, false), "human");
-        assertEquals(GroupType.COVEN, GroupTypes.of(new Leader(Species.NONE, false, false, false, false)), "the rest");
+        assertEquals(GroupType.PACK, GroupTypes.of(new Leader(Species.NONE, false, false, false, false)), "the rest: a race with no kind");
         assertEquals(GroupType.BROTHERHOOD, GroupTypes.of(new Leader(Species.NONE, false, false, true, false)), "a hunter needs no human-like check");
     }
 

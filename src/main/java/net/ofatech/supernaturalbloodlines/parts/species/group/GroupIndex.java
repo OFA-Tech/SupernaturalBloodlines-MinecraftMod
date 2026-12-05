@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.ofatech.supernaturalbloodlines.core.group.GroupRank;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
 import net.ofatech.supernaturalbloodlines.core.group.GroupSwitch;
-import net.ofatech.supernaturalbloodlines.core.group.MultiTypes;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.core.group.clan.CharterState;
 import net.ofatech.supernaturalbloodlines.core.group.circle.Consent;
 import net.ofatech.supernaturalbloodlines.core.group.coven.VoteKind;
@@ -49,10 +49,9 @@ public final class GroupIndex extends SavedData {
     private static final String MARKS = "marks";
     private static final String CURSES = "curses";
     private static final String BREAKERS = "code_breakers";
-    private static final String MULTI_TYPES = "multi_types";
-    private static final String TYPE_STAMPS = "type_stamps";
-    private static final String MAIN_TYPE = "main_type";
-    private static final Set<String> KNOWN = Set.of(VERSION, IDS, TYPES, TYPE_SINCE, RANKS, CHANNEL, CONSENT, VOTES, BANS, COOLDOWNS, CHARTERS, CONTESTS, MARKS, CURSES, BREAKERS, MULTI_TYPES, TYPE_STAMPS, MAIN_TYPE);
+    private static final String TYPE_SET = "type_set";
+    private static final String TYPE_TERMS = "type_terms";
+    private static final Set<String> KNOWN = Set.of(VERSION, IDS, TYPES, TYPE_SINCE, RANKS, CHANNEL, CONSENT, VOTES, BANS, COOLDOWNS, CHARTERS, CONTESTS, MARKS, CURSES, BREAKERS, TYPE_SET, TYPE_TERMS);
     private static final String KEY = "key";
     private static final String VALUE = "value";
     private static final String TYPE = "type";
@@ -78,10 +77,10 @@ public final class GroupIndex extends SavedData {
     // group -> its open challenge or running contest (plan 20c)
     private final Map<UUID, ContestRow> contests = new HashMap<>();
     // player rows of the brotherhood (plan 20d), not group rows: they outlive a lead change, a dissolved group and a type switch
-    // plan 20e: multi-type group rows (set of active types, per-type stamps, computed main type)
-    private final Map<UUID, Set<String>> multiTypes = new HashMap<>();
-    private final Map<UUID, Map<String, Long>> typeStamps = new HashMap<>();
-    private final Map<UUID, String> mainType = new HashMap<>();
+    // group -> the types it holds as "pack,clan" (raw: an unknown id is kept); no row is a group of its main type alone
+    private final Map<UUID, String> typeSets = new HashMap<>();
+    // group -> type id -> the stamp of that type's last entry into the set; a type lost keeps its row
+    private final Map<UUID, Map<String, Long>> typeTerms = new HashMap<>();
     private final Map<UUID, Integer> marks = new HashMap<>();
     private final Map<UUID, Long> curses = new HashMap<>();
     private final Map<UUID, BreakerRow> breakers = new HashMap<>();
@@ -242,72 +241,70 @@ public final class GroupIndex extends SavedData {
         return group;
     }
 
-    /** A type this build does not know answers {@code PACK} and stays stored as it was. Backward compat: returns main type. */
+    /** A type this build does not know answers {@code PACK} and stays stored as it was. This is the main type: the one row older builds read. */
     public GroupType typeOf(UUID group) {
-        Set<String> mt = multiTypes.get(group);
-        if (mt != null && !mt.isEmpty()) {
-            return MultiTypes.mainType(mt.stream().map(id -> GroupType.parse(id).orElse(null)).filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toSet()));
-        }
         return GroupType.parse(types.getOrDefault(group, GroupType.PACK.id())).orElse(GroupType.PACK);
     }
 
-    /** Backward compat: writes a singleton set alongside the old single-type keys. */
+    /** One type: the set a group holds is its main type alone. */
     public void setType(UUID group, GroupType type, long now) {
-        types.put(group, type.id());
-        typeSince.put(group, now);
-        setTypeSet(group, Set.of(type), now);
+        setTypes(group, GroupTypeSet.single(type), now);
     }
 
     public long typeSince(UUID group) {
-        Map<String, Long> stamps = typeStamps.get(group);
-        if (stamps != null) {
-            String main = mainTypeOf(group).id();
-            Long s = stamps.get(main);
-            if (s != null) {
-                return s;
-            }
-        }
         return typeSince.getOrDefault(group, 0L);
     }
 
-    /** The active type set for a group; empty when no row exists. */
-    public Set<GroupType> typesOf(UUID group) {
-        Set<String> raw = multiTypes.get(group);
-        if (raw == null || raw.isEmpty()) {
-            String single = types.get(group);
-            if (single != null) {
-                return GroupType.parse(single).map(Set::of).orElse(Set.of());
-            }
-            return Set.of();
-        }
-        return raw.stream().map(id -> GroupType.parse(id).orElse(null)).filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    /** What is stored, with the switch ignored: empty for a group with no row, or a stale row that does not hold the stored main type. */
+    public Optional<GroupTypeSet> rawTypeSet(UUID group) {
+        String raw = typeSets.get(group);
+        return raw == null ? Optional.empty() : GroupTypeSet.parse(raw, typeOf(group));
     }
 
-    /** Writes the full type set with per-type stamps and computed main type; also populates old single-type keys for backward compat. */
-    public void setTypeSet(UUID group, Set<GroupType> typeSet, long now) {
-        Set<String> ids = typeSet.stream().map(GroupType::id).sorted().collect(java.util.stream.Collectors.toUnmodifiableSet());
-        multiTypes.put(group, ids);
-        Map<String, Long> stamps = typeStamps.computeIfAbsent(group, k -> new HashMap<>());
-        for (String id : ids) {
-            stamps.putIfAbsent(id, now);
+    /** The types the group holds now: the stored set, or only the main type when there is no usable row or multi-type is off. */
+    public GroupTypeSet typeSet(UUID group) {
+        if (!GroupsConfig.multiOn()) {
+            return GroupTypeSet.single(typeOf(group));
         }
-        stamps.keySet().retainAll(ids);
-        GroupType main = MultiTypes.mainType(typeSet);
-        mainType.put(group, main.id());
-        types.put(group, main.id());
-        typeSince.put(group, stamps.getOrDefault(main.id(), now));
+        return rawTypeSet(group).orElseGet(() -> GroupTypeSet.single(typeOf(group)));
+    }
+
+    /**
+     * Writes the main into {@code types} (so an older build reads it), the set into {@code type_set}, stamps {@code type_since} when
+     * anything changed and a term for each type gained. A type that stays keeps its term; a type lost keeps its row.
+     */
+    public void setTypes(UUID group, GroupTypeSet set, long now) {
+        GroupTypeSet before = rawTypeSet(group).orElseGet(() -> GroupTypeSet.single(typeOf(group)));
+        boolean mainMoved = !set.main().id().equals(types.get(group));
+        boolean setMoved = !before.equals(set) || !set.ids().equals(typeSets.get(group));
+        Map<String, Long> terms = typeTerms.computeIfAbsent(group, k -> new HashMap<>());
+        if (mainMoved || setMoved) {
+            // a type that stays keeps the term it has: a legacy type with no row of its own takes the stamp it had
+            long old = typeSince(group);
+            for (GroupType t : before.ordered()) {
+                terms.putIfAbsent(t.id(), old);
+            }
+            typeSince.put(group, now);
+        }
+        types.put(group, set.main().id());
+        typeSets.put(group, set.ids());
+        for (GroupType t : set.ordered()) {
+            if (!before.has(t)) {
+                terms.put(t.id(), now);
+            }
+        }
+        if (terms.isEmpty()) {
+            typeTerms.remove(group);
+        }
         setDirty();
     }
 
-    /** The main type of a group (first in canonical order); PACK when no row exists. */
-    public GroupType mainTypeOf(UUID group) {
-        String m = mainType.get(group);
-        if (m != null) {
-            return GroupType.parse(m).orElse(GroupType.PACK);
-        }
-        return typeOf(group);
+    /** The stamp of the type's last entry into the set; a group with no row for it answers its type stamp. */
+    public long termOf(UUID group, GroupType type) {
+        Map<String, Long> terms = typeTerms.get(group);
+        Long t = terms == null ? null : terms.get(type.id());
+        return t != null ? t : typeSince(group);
     }
-
     /** The rank the member holds in a group of {@code type}; a rank of another type is dormant (kept, never shown), so it answers {@code NONE} here. */
     public GroupRank rankOf(UUID member, GroupType type) {
         Map<String, String> byType = ranks.get(member);
@@ -394,7 +391,7 @@ public final class GroupIndex extends SavedData {
 
     /** Opens a vote; one per kind per group, a cancelled row of the same kind is replaced. */
     public Vote openVote(UUID group, VoteKind kind, UUID subject, UUID caller, long now, long subjectSince) {
-        Vote v = new Vote(UUID.randomUUID(), group, kind, subject, caller, now, typeSince(group), subjectSince);
+        Vote v = new Vote(UUID.randomUUID(), group, kind, subject, caller, now, termOf(group, GroupType.COVEN), subjectSince);
         votes.put(voteKey(group, kind), v);
         setDirty();
         return v;
@@ -675,9 +672,8 @@ public final class GroupIndex extends SavedData {
     private void retire(UUID group) {
         types.remove(group);
         typeSince.remove(group);
-        multiTypes.remove(group);
-        typeStamps.remove(group);
-        mainType.remove(group);
+        typeSets.remove(group);
+        typeTerms.remove(group);
         votes.values().removeIf(v -> v.group.equals(group));
         cooldowns.remove(group);
         charters.remove(group);
@@ -712,6 +708,19 @@ public final class GroupIndex extends SavedData {
         readPairs(tag, IDS, (k, v) -> i.ids.put(NbtUtils.loadUUID(k), NbtUtils.loadUUID(v)));
         readPairs(tag, TYPES, (k, v) -> i.types.put(NbtUtils.loadUUID(k), v.getAsString()));
         readPairs(tag, TYPE_SINCE, (k, v) -> i.typeSince.put(NbtUtils.loadUUID(k), ((net.minecraft.nbt.NumericTag) v).getAsLong()));
+        readPairs(tag, TYPE_SET, (k, v) -> i.typeSets.put(NbtUtils.loadUUID(k), v.getAsString()));
+        for (Tag t : tag.getList(TYPE_TERMS, Tag.TAG_COMPOUND)) {
+            try {
+                CompoundTag e = (CompoundTag) t;
+                String type = e.getString(TYPE);
+                if (type.isEmpty() || !e.contains(VALUE)) {
+                    throw new IllegalArgumentException("a term row with no type or stamp");
+                }
+                i.typeTerms.computeIfAbsent(NbtUtils.loadUUID(e.get(KEY)), k -> new HashMap<>()).put(type, e.getLong(VALUE));
+            } catch (RuntimeException bad) {
+                net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("The group index skipped a damaged type term row: {}", bad.toString());
+            }
+        }
         for (Tag t : tag.getList(RANKS, Tag.TAG_COMPOUND)) {
             try {
                 CompoundTag e = (CompoundTag) t;
@@ -740,9 +749,9 @@ public final class GroupIndex extends SavedData {
                 UUID id = e.contains("id") ? NbtUtils.loadUUID(e.get("id")) : UUID.randomUUID();
                 UUID group = NbtUtils.loadUUID(e.get(KEY));
                 long opened = e.getLong("opened");
-                long currentTerm = i.typeSince(group);
+                long currentTerm = i.termOf(group, GroupType.COVEN);
                 long covenSince = e.contains("coven_since") ? e.getLong("coven_since") : currentTerm;
-                if (!i.ids.containsValue(group) || i.typeOf(group) != GroupType.COVEN || covenSince != currentTerm
+                if (!i.ids.containsValue(group) || !i.rawTypeSet(group).orElseGet(() -> GroupTypeSet.single(i.typeOf(group))).has(GroupType.COVEN) || covenSince != currentTerm
                         || (!e.contains("coven_since") && opened < currentTerm)) {
                     i.setDirty();
                     continue;
@@ -890,6 +899,25 @@ public final class GroupIndex extends SavedData {
             sinceList.add(e);
         });
         tag.put(TYPE_SINCE, sinceList);
+        ListTag setList = new ListTag();
+        typeSets.forEach((k, v) -> {
+            CompoundTag e = row(k);
+            e.putString(VALUE, v);
+            setList.add(e);
+        });
+        if (!setList.isEmpty()) {
+            tag.put(TYPE_SET, setList);
+        }
+        ListTag termList = new ListTag();
+        typeTerms.forEach((group, byType) -> byType.forEach((type, stamp) -> {
+            CompoundTag e = row(group);
+            e.putString(TYPE, type);
+            e.putLong(VALUE, stamp);
+            termList.add(e);
+        }));
+        if (!termList.isEmpty()) {
+            tag.put(TYPE_TERMS, termList);
+        }
         ListTag rankList = new ListTag();
         ranks.forEach((member, byType) -> byType.forEach((type, rank) -> {
             CompoundTag e = row(member);

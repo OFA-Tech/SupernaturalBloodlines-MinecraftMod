@@ -18,7 +18,6 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.group.GroupSwitch;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
-import net.ofatech.supernaturalbloodlines.core.group.MultiTypes;
 import net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenText;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackMembers;

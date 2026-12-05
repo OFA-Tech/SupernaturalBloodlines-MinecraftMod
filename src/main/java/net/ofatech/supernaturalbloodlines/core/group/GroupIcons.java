@@ -5,6 +5,18 @@ public final class GroupIcons {
     private GroupIcons() {
     }
 
+    /** Ticks each type's icon shows while a mixed group's tab cycles (2 seconds). */
+    public static final int CYCLE_TICKS = 40;
+
+    /** The icon at this tick: a viewer in no group sees the paw; Reduce motion or a single type shows the main; else the types take turns, the main first. */
+    public static String frame(GroupTypeSet types, boolean inGroup, long tick, boolean reduceMotion) {
+        if (!inGroup || reduceMotion || !types.multi()) {
+            return name(types.main(), inGroup);
+        }
+        java.util.List<GroupType> order = types.ordered();
+        return name(order.get((int) Math.floorMod(tick / CYCLE_TICKS, (long) order.size())), true);
+    }
+
     public static String name(GroupType type, boolean inGroup) {
         if (!inGroup) {
             return "pack";
