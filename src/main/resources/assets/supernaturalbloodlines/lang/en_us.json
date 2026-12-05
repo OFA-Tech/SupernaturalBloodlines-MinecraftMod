@@ -2449,6 +2449,7 @@
   "supernaturalbloodlines.group.noun.coven": "coven",
   "supernaturalbloodlines.group.noun.brotherhood": "brotherhood",
   "supernaturalbloodlines.hub.admin.section.groups": "Groups",
+  "supernaturalbloodlines.hub.admin.section.raceForms": "Race forms",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-groups.toml:groups_enabled": "Groups on",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-groups.toml:clans_enabled": "Clans can be founded",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-groups.toml:covens_enabled": "Covens can be founded",

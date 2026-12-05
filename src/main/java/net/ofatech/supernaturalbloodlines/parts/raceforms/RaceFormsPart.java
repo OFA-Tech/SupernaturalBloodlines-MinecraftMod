@@ -1,0 +1,32 @@
+package net.ofatech.supernaturalbloodlines.parts.raceforms;
+
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FamilyLoaderGameTests;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.RaceInventoryGameTests;
+import net.ofatech.supernaturalbloodlines.shared.admin.AdminSpecs;
+
+/**
+ * Race forms: a Tensura player is drawn as their race, reaches a human-like form by the show's route or a family rite, and
+ * passes as human in it. Needs Tensura only; the rites live in the enchantedTensura part.
+ */
+public final class RaceFormsPart {
+    private RaceFormsPart() {
+    }
+
+    public static void init(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, RaceFormsConfig.SPEC, RaceFormsConfig.FILE);
+        AdminSpecs.register(RaceFormsConfig.FILE, RaceFormsConfig.SPEC);
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new FamilyLoader(e.getConditionContext())));
+        modBus.addListener((RegisterGameTestsEvent e) -> {
+            e.register(FamilyLoaderGameTests.class);
+            e.register(RaceInventoryGameTests.class);
+        });
+        SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");
+    }
+}

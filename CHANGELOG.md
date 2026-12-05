@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (race forms)
+
+- **New part `raceForms`** (needs Tensura only): the family table of the 454 races of Tensura, Mysticism, Ascension, Horizons, SlimeThroneExtras and Kumodesu (`data/supernaturalbloodlines/race_forms/*.json`, one file per mod, loaded only when that mod is), the part's settings (`supernaturalbloodlines-race_forms.toml`, Admin section "Race forms") and the form service built on them.
+- **Protocol:** the Admin page lists more rows (the cap is raised to 400) and the hub protocol is 24. **Update client and server together.**
+- **Saved worlds:** nothing is saved by this step yet.
+
 ## Unreleased (batch G: plan 25, Greater Spirit Summoning)
 
 - **New: the Rite of Elemental Communion** (Enchanted and Tensura only; no Vampirism). Six rites call Ifrit, Undine, Sylphide, War Gnome, the Greater Light Spirit and the Greater Darkness Spirit into a medium circle, each with its own reagents (one High Quality Magic Crystal in every set), its own condition (day and clear sky; rain or water; height or thunder; underground; noon; a new-moon midnight) and a three-day cooldown per spirit. The spirit is a boss held in a 16-block arena for ten minutes; beat it and it drops its **Spirit Contract**, for the one who called it only. A caster must be a witch type **only when the species part is on**; the EP gate (50,000) takes nothing. The Light and Darkness Spirit are new creatures (Sylphide's and Undine's bodies, stats and EP, with their own texture).

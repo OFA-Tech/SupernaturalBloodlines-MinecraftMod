@@ -27,7 +27,8 @@ public enum Part {
     HUD("hud", "net.ofatech.supernaturalbloodlines.parts.hud.HudPart", List.of(), List.of("vampirism", "tensura")),
     CELESTIALS("celestials", "net.ofatech.supernaturalbloodlines.parts.celestials.CelestialsPart", List.of(), List.of("enhancedcelestials2core")),
     BOSSES("bosses", "net.ofatech.supernaturalbloodlines.parts.bosses.BossesPart", List.of("vampirism", "enchanted", "geckolib")),
-    EVOLUTION_RITES("evolutionRites", "net.ofatech.supernaturalbloodlines.parts.evolutionrites.EvolutionRitesPart", List.of("vampirism", "enchanted", "tensura"));
+    EVOLUTION_RITES("evolutionRites", "net.ofatech.supernaturalbloodlines.parts.evolutionrites.EvolutionRitesPart", List.of("vampirism", "enchanted", "tensura")),
+    RACE_FORMS("raceForms", "net.ofatech.supernaturalbloodlines.parts.raceforms.RaceFormsPart", List.of("tensura"));
 
     private final String configKey;
     private final String initClass;

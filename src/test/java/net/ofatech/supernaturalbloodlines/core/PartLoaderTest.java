@@ -109,6 +109,16 @@ class PartLoaderTest {
     }
 
     @Test
+    void raceFormsNeedOnlyTensura() {
+        assertEquals(List.of("tensura"), Part.RACE_FORMS.requiredMods());
+        assertEquals("raceForms", Part.RACE_FORMS.configKey());
+        assertTrue(Part.RACE_FORMS.requiredParts().isEmpty());
+        assertTrue(PartLoader.enabledParts(Set.of("tensura")::contains, p -> true).contains(Part.RACE_FORMS));
+        assertFalse(PartLoader.enabledParts(Set.of("vampirism")::contains, p -> true).contains(Part.RACE_FORMS));
+        assertFalse(PartLoader.enabledParts(id -> true, p -> p != Part.RACE_FORMS).contains(Part.RACE_FORMS));
+    }
+
+    @Test
     void artifactsNeedOnlyVampirism() {
         assertTrue(Part.ARTIFACTS.requiredParts().isEmpty());
         assertEquals(List.of("vampirism"), Part.ARTIFACTS.requiredMods());
