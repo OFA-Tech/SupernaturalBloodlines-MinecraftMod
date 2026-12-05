@@ -40,20 +40,13 @@ class RaceLinksTest {
     }
 
     @Test
-    void direwolfAndEverySpiritWolfAreWerewolvesAndNothingElseOfMysticismIs() throws IOException {
-        Set<String> mapped = new TreeSet<>();
+    void noWolfRaceAddsAKindByItself() throws IOException {
+        // a wolf pick that worked gives the Werewolves faction (RaceMapper), which is the one werewolf rule; the race alone adds nothing (R359)
         for (String id : ids("mysticism_races.txt")) {
-            boolean expected = id.equals("mysticism:direwolf") || id.endsWith("_spirit_wolf");
-            assertEquals(expected, RaceLinks.isWerewolf(id), id);
-            if (expected) {
-                mapped.add(id);
-                assertEquals(Set.of(RiteKind.WEREWOLF), RaceLinks.kindsOfRace(id), id);
-            }
+            assertEquals(Set.of(), RaceLinks.kindsOfRace(id), id);
         }
-        assertEquals(13, mapped.size(), "the direwolf and twelve spirit wolves: " + mapped);
-        for (String notLinked : List.of("mysticism:divine_wolf", "mysticism:frost_wolf", "mysticism:guitar_wolf", "mysticism:star_wolf", "mysticism:scorch_wolf",
-                "mysticism:tempest_star_wolf", "mysticism:blazing_scorch_wolf", "mysticism:nivalis_frost_wolf", "mysticism:amped_guitar_wolf")) {
-            assertFalse(RaceLinks.isWerewolf(notLinked), notLinked + " is not named by the decision");
+        for (String id : List.of("mysticism:direwolf", "mysticism:magic_spirit_wolf", "mysticism:divine_wolf", "tensura:beastfolk")) {
+            assertEquals(Set.of(), RaceLinks.kindsOfRace(id), id);
         }
     }
 
@@ -63,7 +56,6 @@ class RaceLinksTest {
             for (String id : ids(file)) {
                 boolean bloodfiend = RaceLinks.VAMPIRE_RACES.contains(id);
                 assertEquals(bloodfiend, RaceLinks.isVampire(id), id);
-                assertFalse(RaceLinks.isWerewolf(id), id + " is not a werewolf race");
                 assertEquals(bloodfiend ? Set.of(RiteKind.VAMPIRE) : Set.of(), RaceLinks.kindsOfRace(id), id);
             }
         }
@@ -71,20 +63,10 @@ class RaceLinksTest {
             assertEquals(Set.of(), RaceLinks.kindsOfRace(own), own);
         }
     }
-
-    @Test
-    void aForeignNamespaceNeverMatchesTheSuffix() {
-        assertFalse(RaceLinks.isWerewolf("tensura:magic_spirit_wolf"));
-        assertFalse(RaceLinks.isWerewolf("other:magic_spirit_wolf"));
-        assertFalse(RaceLinks.isWerewolf("mysticism:_spirit_wolf_x"));
-        assertTrue(RaceLinks.isWerewolf("mysticism:magic_spirit_wolf"));
-    }
-
     @Test
     void nothingAndNullAreNothing() {
         assertEquals(Set.of(), RaceLinks.kindsOfRace(""));
         assertEquals(Set.of(), RaceLinks.kindsOfRace(null));
         assertFalse(RaceLinks.isVampire(null));
-        assertFalse(RaceLinks.isWerewolf(null));
     }
 }

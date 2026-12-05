@@ -21,12 +21,20 @@ public final class RiteKinds {
         return out;
     }
 
+    /**
+     * The one answer to "is this player a werewolf" for the book and for casting (R359): in the Werewolves faction, or a wolf lineage (bitten or born), or a
+     * hybrid type by species. A Tensura race adds nothing: a wolf pick that worked is in the faction, and one that was refused is not.
+     */
+    public static boolean isWerewolf(Species species, boolean inWerewolfFaction, boolean wolfLineage) {
+        return inWerewolfFaction || wolfLineage || species.hybridType();
+    }
+
     public static Set<RiteKind> of(Species species, boolean vampire, boolean werewolf, boolean hunter) {
         Set<RiteKind> out = EnumSet.noneOf(RiteKind.class);
         if (vampire) {
             out.add(RiteKind.VAMPIRE);
         }
-        if (werewolf) {
+        if (isWerewolf(species, werewolf, false)) {
             out.add(RiteKind.WEREWOLF);
         }
         if (hunter) {

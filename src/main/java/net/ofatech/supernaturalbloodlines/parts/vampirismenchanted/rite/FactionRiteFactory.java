@@ -156,7 +156,10 @@ public record FactionRiteFactory(BloodlineEvent event, Faction faction, boolean 
             BaseFaction current = FactionHelpers.baseFaction(h);
             BloodlineState before = BloodlineAccess.get(target);
             // every refusal from here on is about the one on the centre: a caster who is someone else hears the one generic line (R201, R362)
-            if (!factory.faction.accepts(current) && !rulesDecide(before.species())) {
+            boolean wolfLineage = before.wolf().lineage() != net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Lineage.NONE;
+            boolean accepted = factory.faction == Faction.WEREWOLF ? net.ofatech.supernaturalbloodlines.core.rite.RiteKinds.isWerewolf(before.species(), current == BaseFaction.WEREWOLF, wolfLineage)
+                    : factory.faction.accepts(current);
+            if (!accepted && !rulesDecide(before.species())) {
                 RiteTargets.refuseAbout(caster, target, WRONG_FACTION);
                 return cancel();
             }
