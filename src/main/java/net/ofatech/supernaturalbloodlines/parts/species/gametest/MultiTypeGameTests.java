@@ -373,6 +373,7 @@ public final class MultiTypeGameTests {
         TalkingDuelist vamp = vampire(helper, 2.5);
         online(leader, vamp);
         GroupsConfig.override("join_rules_enabled", true);
+        GroupsConfig.override("open_founding", true);
         GroupsConfig.override("release_unfit_members", false);
         try {
             helper.assertTrue(join(leader, vamp), "no group");
