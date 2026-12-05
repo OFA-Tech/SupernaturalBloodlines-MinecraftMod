@@ -4,7 +4,9 @@
 
 - **New part `raceForms`** (needs Tensura only): the family table of the 454 races of Tensura, Mysticism, Ascension, Horizons, SlimeThroneExtras and Kumodesu (`data/supernaturalbloodlines/race_forms/*.json`, one file per mod, loaded only when that mod is), the part's settings (`supernaturalbloodlines-race_forms.toml`, Admin section "Race forms") and the form service built on them.
 - **Protocol:** the Admin page lists more rows (the cap is raised to 400) and the hub protocol is 24. **Update client and server together.**
-- **Saved worlds:** nothing is saved by this step yet.
+- **Saved worlds:** two new attachments, `race_form` (the public view: family, form, hitbox) and `race_form_state` (private: form, last switch, the routes that opened the human form, Carved Body's tree). Both are registered whether the part is on or off, so a world keeps them while Tensura or the part is away and has them again when it returns. An older jar drops both as unknown ids.
+- **New optional channel `raceforms`** (protocol 1): the client asks for a form, the server judges (cooldown, route, moon, golem) and tells the owner their state. A client without it shows nothing; **update client and server together**.
+- **No mixin** for the hitbox: NeoForge's `EntityEvent.Size` is used. Not checked in a client.
 
 ## Unreleased (batch G: plan 25, Greater Spirit Summoning)
 

@@ -23,6 +23,9 @@ public final class FormEvents {
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         refresh(e.getEntity());
+        if (e.getEntity() instanceof ServerPlayer p) {
+            net.ofatech.supernaturalbloodlines.parts.raceforms.net.FormNet.send(p, null, true);
+        }
     }
 
     @SubscribeEvent

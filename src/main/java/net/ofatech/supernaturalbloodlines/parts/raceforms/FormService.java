@@ -93,6 +93,7 @@ public final class FormService {
         }
         HumanFormBonus.sync(p);
         FormSizing.sync(p, before, after);
+        net.ofatech.supernaturalbloodlines.parts.raceforms.net.FormNet.send(p, null, false);
     }
 
     private static FormView compute(ServerPlayer p) {
@@ -120,6 +121,30 @@ public final class FormService {
         Optional<net.ofatech.supernaturalbloodlines.core.raceform.Dims> dims = current == Form.TRUE ? family.family().dims()
                 : family.family().route() instanceof FormRoute.Rite r && r.riteId().equals("shrink") ? Optional.of(FormSizing.PLAYER) : Optional.empty();
         return new FormView(family.family().id(), current, dims);
+    }
+
+    /** What the player's Appearance page needs to know, read now. {@code reason} answers "switch to the other form now". */
+    public record Status(boolean hasForms, String family, Form current, boolean humanAvailable, String route, String slow, String reason, long readyAt) {
+    }
+
+    public static Status status(ServerPlayer p) {
+        Optional<Resolved> found = familyOf(p);
+        if (found.isEmpty() || found.get().family().unchanged() || !RaceFormsConfig.enabled()) {
+            return new Status(false, "", Form.TRUE, false, "none", "", FormRules.Switch.NO_FORM.name(), 0L);
+        }
+        var family = found.get().family();
+        FormRules.Facts facts = facts(p, found.get());
+        Form other = facts.current() == Form.TRUE ? Form.HUMAN : Form.TRUE;
+        String route = switch (family.route()) {
+            case FormRoute.Rite r -> "rite:" + r.riteId();
+            case FormRoute.Skill s -> "skill:" + s.skillId();
+            case FormRoute.Possession x -> "possession";
+            case FormRoute.Evolution e -> "evolution:" + String.join(",", e.races());
+            case FormRoute.None n -> "none";
+        };
+        long readyAt = state(p).switchedAt() == 0 ? 0 : state(p).switchedAt() + facts.cooldownTicks();
+        return new Status(true, family.id(), facts.current(), FormRules.humanAvailable(family, facts.unlocked(), facts.ownedSkills(), facts.golemBody()), route,
+                family.slow().map(FormRoute.Rite::riteId).orElse(""), FormRules.canSwitch(facts, other).name(), readyAt);
     }
 
     private static FormRules.Facts facts(ServerPlayer p, Resolved family) {
