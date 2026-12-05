@@ -735,28 +735,23 @@ public final class PackIndex extends SavedData {
         }
     }
 
-    /** Removes stale entries for UUIDs not in any active pack. */
+    /**
+     * Forgets the strength, last-seen and joined-at stamps of people who are in no pack: those are recorded only for members, and written again when they join or
+     * log in. Notices, anchors, emissaries, mirrors, sparks and the hybrid flag are kept: they are told to, or kept for, somebody who may be in no pack now.
+     */
     public void deepPrune(long now) {
-        Set<UUID> validPlayers = new HashSet<>();
+        Set<UUID> inPack = new HashSet<>();
         for (UUID leader : leaders()) {
-            validPlayers.add(leader);
-            validPlayers.addAll(betasOf(leader));
+            inPack.add(leader);
+            inPack.addAll(betasOf(leader));
         }
-        boolean changed = false;
-        changed |= emissaryOf.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= anchorOf.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= strengths.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= mirrors.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= lastSeen.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= joinedAt.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= hybridLike.removeIf(k -> !validPlayers.contains(k));
-        changed |= notices.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= sparks.keySet().removeIf(k -> !validPlayers.contains(k));
+        boolean changed = strengths.keySet().removeIf(k -> !inPack.contains(k));
+        changed |= lastSeen.keySet().removeIf(k -> !inPack.contains(k));
+        changed |= joinedAt.keySet().removeIf(k -> !inPack.contains(k));
         if (changed) {
             setDirty();
         }
     }
-
     public Optional<UUID> emissaryOf(UUID alpha) {
         return Optional.ofNullable(emissaryOf.get(alpha));
     }

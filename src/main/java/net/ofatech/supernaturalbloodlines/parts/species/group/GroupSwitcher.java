@@ -93,7 +93,7 @@ public final class GroupSwitcher {
         GroupRelease.sweep(server);
         GroupIndex groups = GroupIndex.get(server.overworld());
         groups.prune(packs);
-        groups.deepPrune(packs, PackIndex.now());
+        groups.deepPrune(PackIndex.now(), GroupsConfig.channelRegenMinutes() * 60_000L);
         packs.deepPrune(PackIndex.now());
     }
 

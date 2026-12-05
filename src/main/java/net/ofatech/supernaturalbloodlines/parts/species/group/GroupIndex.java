@@ -621,28 +621,17 @@ public final class GroupIndex extends SavedData {
         return changed | bans.values().removeIf(Map::isEmpty);
     }
 
-    /** Removes stale entries from channel, consent, marks, curses, breakers for UUIDs not in packs and not in ids.values(), plus expired cooldowns. */
-    public void deepPrune(PackIndex packs, long now) {
-        Set<UUID> validPlayers = new HashSet<>();
-        for (UUID leader : packs.leaders()) {
-            validPlayers.add(leader);
-            validPlayers.addAll(packs.betasOf(leader));
-        }
-        validPlayers.addAll(ids.values());
-        boolean changed = false;
-        changed |= channel.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= consent.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= marks.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= curses.keySet().removeIf(k -> !validPlayers.contains(k));
-        changed |= breakers.keySet().removeIf(k -> !validPlayers.contains(k));
-        for (Iterator<Map.Entry<UUID, Map<String, Long>>> it = cooldowns.entrySet().iterator(); it.hasNext();) {
-            Map.Entry<UUID, Map<String, Long>> entry = it.next();
-            Map<String, Long> keys = entry.getValue();
-            keys.entrySet().removeIf(e -> e.getValue() <= now);
+    /**
+     * Forgets what is dead by its own data: a cooldown that has ended, and a meter that has had a whole refill window since it was stored (it is full for any
+     * capacity, which is what no row means). A curse, a Code-breaker row or a consent level belongs to a player, not to a group: it is kept until its own end.
+     */
+    public void deepPrune(long now, long channelWindowMillis) {
+        boolean changed = channel.values().removeIf(row -> now - row.at() >= channelWindowMillis);
+        for (Iterator<Map<String, Long>> it = cooldowns.values().iterator(); it.hasNext();) {
+            Map<String, Long> keys = it.next();
+            changed |= keys.values().removeIf(until -> until <= now);
             if (keys.isEmpty()) {
                 it.remove();
-                changed = true;
-            } else if (!keys.equals(entry.getValue())) {
                 changed = true;
             }
         }
@@ -650,7 +639,6 @@ public final class GroupIndex extends SavedData {
             setDirty();
         }
     }
-
     /** The id goes to the new leader; when that leader already has a group, the old leader's group is gone (its members joined theirs). */
     public void follow(UUID oldLeader, UUID newLeader) {
         UUID group = ids.remove(oldLeader);

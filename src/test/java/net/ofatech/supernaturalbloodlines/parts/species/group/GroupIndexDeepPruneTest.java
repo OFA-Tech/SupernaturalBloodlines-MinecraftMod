@@ -2,6 +2,8 @@ package net.ofatech.supernaturalbloodlines.parts.species.group;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -12,67 +14,85 @@ import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex.Breaker
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
 import org.junit.jupiter.api.Test;
 
-/** Task 1.6: verify that deepPrune removes stale entries. */
+/** The deep prune forgets what is dead by its own data and nothing a player still owns. */
 class GroupIndexDeepPruneTest {
+    private static final long NOW = 1_000_000_000L;
+    private static final long HOUR = 3_600_000L;
+    private static final long WINDOW = 30 * 60_000L;
+    private static final UUID LEADER = new UUID(1, 1);
+    private static final UUID MEMBER = new UUID(2, 2);
+    private static final UUID LONER = new UUID(3, 3);
 
- private static final UUID LEADER = new UUID(1, 1);
- private static final UUID MEMBER = new UUID(2, 2);
- private static final UUID STALE = new UUID(3, 3);
+    private static GroupIndex world() {
+        PackIndex packs = new PackIndex();
+        packs.join(LEADER, MEMBER);
+        GroupIndex groups = new GroupIndex();
+        groups.seed(packs);
+        return groups;
+    }
 
- @Test
- void deepPruneRemovesStaleEntries() {
- PackIndex packs = new PackIndex();
- packs.join(LEADER, MEMBER);
- GroupIndex groups = new GroupIndex();
- groups.seed(packs);
- UUID gid = groups.groupOf(LEADER);
+    private static GroupIndex roundTrip(GroupIndex groups) {
+        return GroupIndex.load(groups.save(new CompoundTag(), null), null);
+    }
 
- // Add stale entries for a UUID not in any pack
- groups.setChannel(STALE, 1, System.currentTimeMillis(), Integer.MAX_VALUE);
- groups.setConsent(STALE, Consent.NONE);
- groups.setMark(STALE, 5);
- groups.setCurse(STALE, System.currentTimeMillis() + 3600_000L);
- groups.setBreaker(STALE, new BreakerRow(System.currentTimeMillis() + 3600_000L, List.of(1L)));
- groups.setCooldown(gid, "test", System.currentTimeMillis() + 3600_000L);
+    @Test
+    void aRunningCurseOfSomebodyInNoPackStays() {
+        GroupIndex groups = world();
+        groups.setCurse(LONER, NOW + HOUR);
+        groups.deepPrune(NOW, WINDOW);
+        // BrotherhoodCurse.expire is the only thing that lifts it, and it walks this row
+        assertEquals(NOW + HOUR, roundTrip(groups).curseUntil(LONER).orElseThrow());
+    }
 
- // Save and reload to check persistence through NBT (since internal maps are private)
- CompoundTag saved = groups.save(new CompoundTag(), null);
- GroupIndex reloaded = GroupIndex.load(saved, null);
+    @Test
+    void aCodeBreakersDayOfSomebodyInNoPackStays() {
+        GroupIndex groups = world();
+        groups.setBreaker(LONER, new BreakerRow(NOW + HOUR, List.of(NOW - 1_000L)));
+        groups.deepPrune(NOW, WINDOW);
+        BreakerRow row = roundTrip(groups).breakerOf(LONER).orElseThrow();
+        assertEquals(NOW + HOUR, row.until());
+        assertEquals(List.of(NOW - 1_000L), row.strikes());
+    }
 
- long now = System.currentTimeMillis();
- reloaded.deepPrune(packs, now);
+    @Test
+    void aConsentLevelOfSomebodyInNoPackStays() {
+        GroupIndex groups = world();
+        groups.setConsent(LONER, Consent.DAMAGE);
+        groups.deepPrune(NOW, WINDOW);
+        assertEquals(Consent.DAMAGE, roundTrip(groups).consentOf(LONER));
+    }
 
- // Save again after prune and verify stale entries are gone
- CompoundTag pruned = reloaded.save(new CompoundTag(), null);
- // The stale UUID should not appear in the pruned output
- assertFalse(pruned.toString().contains(STALE.toString()), "stale UUID still present after deepPrune");
+    @Test
+    void anExpiredCooldownGoesAndARunningOneStays() {
+        GroupIndex groups = world();
+        UUID gid = groups.groupOf(LEADER);
+        groups.setCooldown(gid, "expired", NOW - HOUR);
+        groups.setCooldown(gid, "active", NOW + HOUR);
+        groups.deepPrune(NOW, WINDOW);
+        GroupIndex loaded = roundTrip(groups);
+        assertEquals(0, loaded.cooldownUntil(gid, "expired"));
+        assertEquals(NOW + HOUR, loaded.cooldownUntil(gid, "active"));
+    }
 
- // Valid entries should remain
- GroupIndex finalLoaded = GroupIndex.load(pruned, null);
- assertTrue(finalLoaded.existingGroupOf(LEADER).isPresent(), "valid leader group was removed");
- }
+    @Test
+    void aMeterRowOlderThanTheRefillWindowGoesAndAFreshOneStays() {
+        GroupIndex groups = world();
+        groups.setChannel(MEMBER, 10, NOW - WINDOW - 1, 1000);
+        groups.setChannel(LONER, 10, NOW - WINDOW / 2, 1000);
+        groups.deepPrune(NOW, WINDOW);
+        GroupIndex loaded = roundTrip(groups);
+        assertNull(loaded.channelOf(MEMBER), "a meter that has refilled for any capacity is the same as no row");
+        assertNotNull(loaded.channelOf(LONER), "a meter still refilling was dropped");
+    }
 
- @Test
- void deepPruneRemovesExpiredCooldowns() {
- PackIndex packs = new PackIndex();
- packs.join(LEADER, MEMBER);
- GroupIndex groups = new GroupIndex();
- groups.seed(packs);
- UUID gid = groups.groupOf(LEADER);
-
- long past = System.currentTimeMillis() - 3600_000L;
- long future = System.currentTimeMillis() + 3600_000L;
- groups.setCooldown(gid, "expired", past);
- groups.setCooldown(gid, "active", future);
-
- groups.deepPrune(packs, System.currentTimeMillis());
-
- // Save and reload to verify cooldown state
- CompoundTag saved = groups.save(new CompoundTag(), null);
- GroupIndex loaded = GroupIndex.load(saved, null);
- // The expired cooldown should be gone; only active remains
- String savedStr = saved.toString();
- assertFalse(savedStr.contains("expired"), "expired cooldown still present");
- assertTrue(savedStr.contains("active"), "active cooldown was incorrectly removed");
- }
+    @Test
+    void theGroupsThemselvesAreNotTouched() {
+        GroupIndex groups = world();
+        UUID gid = groups.groupOf(LEADER);
+        groups.deepPrune(NOW, WINDOW);
+        GroupIndex loaded = roundTrip(groups);
+        assertEquals(gid, loaded.existingGroupOf(LEADER).orElseThrow());
+        assertTrue(loaded.leaders().contains(LEADER));
+        assertFalse(loaded.leaders().isEmpty());
+    }
 }
