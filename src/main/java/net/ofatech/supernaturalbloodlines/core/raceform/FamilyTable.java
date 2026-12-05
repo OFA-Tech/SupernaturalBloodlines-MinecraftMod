@@ -182,6 +182,17 @@ public final class FamilyTable {
         return problems;
     }
 
+    /** The skill ids the loaded families name as a route. */
+    public java.util.Set<String> skillIds() {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        for (RaceFamily f : families.values()) {
+            if (f.route() instanceof FormRoute.Skill s) {
+                out.add(s.skillId());
+            }
+        }
+        return out;
+    }
+
     public boolean hasFamily(String id) {
         return families.containsKey(id);
     }

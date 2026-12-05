@@ -129,11 +129,11 @@ public final class FormService {
     }
 
     private static Set<String> ownedSkills(ServerPlayer p) {
-        return Set.of();
+        return net.ofatech.supernaturalbloodlines.parts.raceforms.routes.SkillRoutes.owned(p);
     }
 
     private static boolean golemBody(ServerPlayer p) {
-        return false;
+        return net.ofatech.supernaturalbloodlines.parts.raceforms.routes.PossessionRoute.inGolemBody(p);
     }
 
     private static boolean moonLocked(ServerPlayer p) {
