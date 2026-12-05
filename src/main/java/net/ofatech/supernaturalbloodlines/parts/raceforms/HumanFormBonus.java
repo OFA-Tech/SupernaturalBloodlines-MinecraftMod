@@ -1,6 +1,7 @@
 package net.ofatech.supernaturalbloodlines.parts.raceforms;
 
 import io.github.manasmods.manascore.race.api.RaceAPI;
+import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +20,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.HumanBonus;
 /**
  * In human form a race's positive attribute bonuses are ten percent lower (setting {@code human_form_penalty}). The bonuses are the race's own
  * attribute templates; the penalty is one transient modifier per attribute and operation that takes that share back, so true form is untouched and
- * nothing is saved (it is rebuilt on every refresh). Size ({@code Attributes.SCALE}) is not a bonus.
+ * nothing is saved (it is rebuilt on every refresh). Size is not a bonus: {@code Attributes.SCALE} and Tensura's width and height multipliers are left alone.
  */
 public final class HumanFormBonus {
     private static final AttributeModifier.Operation[] OPERATIONS = AttributeModifier.Operation.values();
@@ -60,7 +61,7 @@ public final class HumanFormBonus {
     private static Map<HumanBonus.Key, Double> offsets(ServerPlayer p) {
         List<HumanBonus.Template> templates = new ArrayList<>();
         RaceAPI.getRaceFrom(p).getRace().ifPresent(instance -> instance.getRace().getAttributeModifiers().forEach((holder, template) -> {
-            if (!holder.is(Attributes.SCALE)) {
+            if (!holder.is(Attributes.SCALE) && !holder.is(TensuraAttributes.WIDTH_MULTIPLIER) && !holder.is(TensuraAttributes.HEIGHT_MULTIPLIER)) {
                 templates.add(new HumanBonus.Template(holder.unwrapKey().map(k -> k.location().toString()).orElse(""), template.operation().ordinal(), template.amount()));
             }
         }));

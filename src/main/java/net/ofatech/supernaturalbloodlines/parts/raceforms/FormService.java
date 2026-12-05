@@ -92,6 +92,7 @@ public final class FormService {
             p.setData(RaceFormSaved.VIEW, after);
         }
         HumanFormBonus.sync(p);
+        FormSizing.sync(p, before, after);
     }
 
     private static FormView compute(ServerPlayer p) {
@@ -116,7 +117,9 @@ public final class FormService {
         if (!next.equals(s)) {
             p.setData(RaceFormSaved.STATE, next);
         }
-        return new FormView(family.family().id(), current, current == Form.TRUE ? family.family().dims() : Optional.empty());
+        Optional<net.ofatech.supernaturalbloodlines.core.raceform.Dims> dims = current == Form.TRUE ? family.family().dims()
+                : family.family().route() instanceof FormRoute.Rite r && r.riteId().equals("shrink") ? Optional.of(FormSizing.PLAYER) : Optional.empty();
+        return new FormView(family.family().id(), current, dims);
     }
 
     private static FormRules.Facts facts(ServerPlayer p, Resolved family) {

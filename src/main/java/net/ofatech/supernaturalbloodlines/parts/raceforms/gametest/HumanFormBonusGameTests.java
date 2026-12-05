@@ -42,7 +42,8 @@ public final class HumanFormBonusGameTests {
                 continue;
             }
             for (var e : race.getAttributeModifiers().entrySet()) {
-                if (e.getValue().amount() > 0 && !e.getKey().is(Attributes.SCALE)) {
+                if (e.getValue().amount() > 0 && !e.getKey().is(Attributes.SCALE) && !e.getKey().is(io.github.manasmods.tensura.registry.attribute.TensuraAttributes.WIDTH_MULTIPLIER)
+                        && !e.getKey().is(io.github.manasmods.tensura.registry.attribute.TensuraAttributes.HEIGHT_MULTIPLIER)) {
                     return new Pick(id, e.getKey(), e.getValue().operation(), e.getValue().amount());
                 }
             }
