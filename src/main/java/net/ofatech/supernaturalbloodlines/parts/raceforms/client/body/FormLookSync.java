@@ -12,6 +12,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
+import net.ofatech.supernaturalbloodlines.core.raceform.ShouldDraw;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.DisguiseAside;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.WerewolfAside;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
@@ -50,7 +53,7 @@ public final class FormLookSync {
     private static void apply(Player p) {
         FormView view = p.getData(RaceFormSaved.VIEW);
         Optional<ResourceLocation> creature = Optional.empty();
-        if (!view.equals(FormView.NONE) && view.form() == Form.TRUE && !hidden(p)) {
+        if (!view.equals(FormView.NONE) && view.form() == Form.TRUE && !hidden(p) && ShouldDraw.decide(false, WerewolfAside.transformed(p), DisguiseAside.active(p), true, false)) {
             creature = LookAssets.of(view.family()).flatMap(spec -> spec.creatureFor(raceOf(p)));
         }
         if (creature.isPresent()) {
