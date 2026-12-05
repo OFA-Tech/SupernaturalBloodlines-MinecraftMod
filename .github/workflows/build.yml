@@ -81,6 +81,12 @@ jobs:
       - name: Run GameTests with Vampirism, Werewolves and Tensura only
         run: tools/ci-gametest.sh vampirism+werewolves+tensura "-PkeepOnly=vampirism,werewolves,tensura"
 
+      - name: Run GameTests with Enchanted and Tensura only (the Rite of Elemental Communion works)
+        run: tools/ci-gametest.sh enchanted+tensura "-PkeepOnly=enchanted,tensura"
+
+      - name: Run GameTests with the Enchanted and Tensura part off
+        run: tools/ci-gametest.sh partsOff-enchantedTensura -PpartsOff=enchantedTensura
+
       - name: Run GameTests with Vampirism, Enchanted and Curios only
         run: tools/ci-gametest.sh vampirism+enchanted+curios "-PkeepOnly=vampirism,enchanted,curios"
 

@@ -10,6 +10,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.speciestensura.apex.ApexRaces;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural;
 import net.ofatech.supernaturalbloodlines.shared.enchanted.DormantCurse;
+import net.ofatech.supernaturalbloodlines.shared.spirit.SpiritSaved;
 
 /**
  * What the mod registers from the parts whatever parts are on, around {@link PartLoader#initAll}: the saved data of a part stays as it was while the part
@@ -28,6 +29,7 @@ public final class AlwaysRegistered {
         }
         // before the parts: the species part's own registers come after these
         SpeciesRegistries.registerSaved(modBus);
+        SpiritSaved.register(modBus);
         initParts.run();
         // after the parts: the wolfsbane coating's ids come after the artifacts part's
         WolfsbaneStrains.registerSaved(modBus);

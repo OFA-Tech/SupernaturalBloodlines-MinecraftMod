@@ -138,8 +138,9 @@ public final class RiteUnlockGameTests {
     public static void loreTeachesItsRitesOnce(GameTestHelper helper) {
         ServerPlayer p = player(helper, Species.NONE);
         RiteUnlocks.reconcile(p);
-        // the two Finn rites need the artifacts part too; the Blood Sovereign is there where Ascension is installed
-        int expected = present(p, "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "evolve_blood_sovereign");
+        // the two Finn rites need the artifacts part too; the Blood Sovereign is there where Ascension is installed; the seven rites of the Greater Spirits (plan 25) where Enchanted and Tensura are
+        int expected = present(p, "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "evolve_blood_sovereign",
+                "rite_of_elemental_communion_fire", "rite_of_elemental_communion_water", "rite_of_elemental_communion_wind", "rite_of_elemental_communion_earth", "rite_of_elemental_communion_light", "rite_of_elemental_communion_dark", "rite_of_the_hero_egg");
         helper.assertTrue(RiteUnlocks.learnLore(p, RiteUnlockTable.FINN) == expected, "Finn's Notes did not teach " + expected + " rites");
         helper.assertTrue(knownIfPresent(p, "rite_of_the_broken_line") && knownIfPresent(p, "rite_of_the_imprisoned_original"), "the rites are not known (or a rite that is off was taught)");
         helper.assertTrue(!known(p, "rite_of_the_cure"), "another lore's rite was taught");

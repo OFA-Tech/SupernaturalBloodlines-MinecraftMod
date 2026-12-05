@@ -10,6 +10,8 @@ import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
+import net.ofatech.supernaturalbloodlines.core.spirit.ContractMask;
+import net.ofatech.supernaturalbloodlines.core.spirit.Spirit;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubPageView;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
@@ -46,6 +48,7 @@ public final class BloodlinePage implements HubPageView {
             y = heading(f, r, y + 4, KEY + "sparks");
             y = PageKit.wrapped(f, Component.translatable(KEY + "sparks_count", sparks), r.x() + 4, y, r.w() - 4, t.ink());
         }
+        y = contracts(f, r, y + 4);
         f.end(y);
 
         Rect s = f.region(HubLayout.SIDE);
@@ -77,6 +80,54 @@ public final class BloodlinePage implements HubPageView {
                     s.x(), sy, s.w(), t.ink());
         }
         f.end(sy);
+    }
+
+    private static final int SLOT = 20;
+    private static final int GOLD = 0xFFE0B040;
+
+    /**
+     * The six Spirit Contracts of the Rite of Elemental Communion (R377), two rows of three: the ones held lit, the others dimmed. Drawn only where the
+     * part that has the rite has said what is held ({@link HubHooks#contracts}); with every contract held the grid has a gold border and says what to do.
+     */
+    private static int contracts(HubScreen.Frame f, Rect r, int y) {
+        java.util.OptionalInt held = HubHooks.contracts();
+        if (held.isEmpty()) {
+            return y;
+        }
+        HubTheme t = f.theme();
+        int mask = held.getAsInt();
+        y = heading(f, r, y, KEY + "contracts");
+        boolean all = ContractMask.complete(mask);
+        int cols = 3;
+        int rows = 2;
+        int gap = 4;
+        Rect box = new Rect(r.x() + 4, y, cols * SLOT + (cols - 1) * gap, rows * SLOT + (rows - 1) * gap);
+        for (Spirit sp : Spirit.values()) {
+            int col = sp.ordinal() % cols;
+            int row = sp.ordinal() / cols;
+            int x = box.x() + col * (SLOT + gap);
+            int sy = box.y() + row * (SLOT + gap);
+            boolean has = ContractMask.has(mask, sp);
+            Component name = Component.translatable("supernaturalbloodlines.spirit." + sp.id());
+            f.g.fill(x, sy, x + SLOT, sy + SLOT, has ? (t.accent() & 0x00FFFFFF) | 0x40000000 : 0x40000000);
+            f.g.renderOutline(x, sy, SLOT, SLOT, all ? GOLD : t.muted());
+            f.g.renderItem(new net.minecraft.world.item.ItemStack(net.ofatech.supernaturalbloodlines.shared.spirit.SpiritSaved.contract(sp).get()), x + 2, sy + 2);
+            if (!has) {
+                f.g.fill(x + 1, sy + 1, x + SLOT - 1, sy + SLOT - 1, 0xB0101010);
+            }
+            Rect hit = new Rect(x, sy, SLOT, SLOT);
+            String id = "contract:" + sp.id();
+            f.target(id, hit, List.of(has ? Component.translatable(KEY + "contract_held", name) : Component.translatable(KEY + "contract_missing", name)
+                    .withStyle(ChatFormatting.GRAY)), null);
+            if (f.focused(id)) {
+                t.drawFocus(f.g, hit);
+            }
+        }
+        y = box.y() + box.h() + 3;
+        if (all) {
+            y = PageKit.wrapped(f, Component.translatable(KEY + "contracts_ready"), r.x() + 4, y, r.w() - 4, GOLD);
+        }
+        return y;
     }
 
     /** The species that may call their sired (R43); the server decides, this only hides a button that would always be refused. */

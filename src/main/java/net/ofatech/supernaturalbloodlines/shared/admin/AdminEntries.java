@@ -26,6 +26,7 @@ public final class AdminEntries {
     public static final String HUD_FILE = MOD + "-hud.toml";
     public static final String ARTIFACTS_FILE = MOD + "-artifacts.toml";
     public static final String ENCHANTED_CURSES_FILE = MOD + "-enchanted_curses.toml";
+    public static final String ENCHANTED_TENSURA_FILE = MOD + "-enchanted_tensura.toml";
     public static final String SPECIES_FILE = MOD + "-species.toml";
     public static final String SPECIES_TENSURA_FILE = MOD + "-species_tensura.toml";
     public static final String CELESTIALS_FILE = MOD + "-celestials.toml";
@@ -34,7 +35,7 @@ public final class AdminEntries {
     public static final String GROUPS_FILE = MOD + "-groups.toml";
 
     /** The section ids, in the order the page lists them. */
-    public static final List<String> SECTIONS = List.of("core", "vampirismTensura", "supernatural", "hud", "artifacts", "enchantedCurses", "species", "speciesTensura", "celestials", "bosses",
+    public static final List<String> SECTIONS = List.of("core", "vampirismTensura", "supernatural", "hud", "artifacts", "enchantedCurses", "species", "enchantedTensura", "speciesTensura", "celestials", "bosses",
             "evolutionRites", "groups");
 
     public static final String RESERVED = "reserved: the key does nothing";
@@ -193,6 +194,16 @@ public final class AdminEntries {
         }
         for (String key : List.of("npc_pack_min_size", "npc_pack_max_size", "npc_max_packs_per_night", "weak_spark_grow_days", "weak_spark_max_held", "weak_spark_cooldown_days")) {
             species(all, key, INT, WOLF_ONLY);
+        }
+
+        String et = "enchantedTensura";
+        all.add(SettingEntry.of(ENCHANTED_TENSURA_FILE, et, "spirit_communion_enabled", BOOL));
+        for (String key : List.of("spirit_communion_ep_cost", "spirit_communion_cooldown_days", "spirit_communion_arena_radius", "spirit_communion_time_limit_ticks")) {
+            all.add(SettingEntry.of(ENCHANTED_TENSURA_FILE, et, key, INT));
+        }
+        for (String key : List.of("spirit_communion_ifrit_requires_clear_sky", "spirit_communion_undine_requires_rain", "spirit_communion_sylphide_requires_height",
+                "spirit_communion_war_gnome_requires_underground", "spirit_communion_light_requires_noon", "spirit_communion_dark_requires_midnight")) {
+            all.add(SettingEntry.of(ENCHANTED_TENSURA_FILE, et, key, BOOL));
         }
 
         String st = "speciesTensura";

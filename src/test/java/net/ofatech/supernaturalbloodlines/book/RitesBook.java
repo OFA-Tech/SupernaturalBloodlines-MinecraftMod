@@ -76,7 +76,9 @@ final class RitesBook {
                     List.of("ward_of_daylight", "ward_of_the_moon", "ward_of_return", "vampire_compass", "hearing_device", "cursed_dagger")),
             new Cat("tensura", "Tensura", "minecraft:soul_sand",
                     "Rites that need Tensura.",
-                    List.of("curse_magicule_drain", "curse_skill_seal", "magicule_offering", "purification", "purification_holy_water")),
+                    List.of("curse_magicule_drain", "curse_skill_seal", "magicule_offering", "purification", "purification_holy_water",
+                            "rite_of_elemental_communion_fire", "rite_of_elemental_communion_water", "rite_of_elemental_communion_wind", "rite_of_elemental_communion_earth",
+                            "rite_of_elemental_communion_light", "rite_of_elemental_communion_dark", "rite_of_the_hero_egg")),
             new Cat("evolutions", "Evolution Rites", "minecraft:nether_star",
                     "Rites that open a road to a skill that already exists, and bring one to mastery.",
                     List.of("evolve_great_sage", "evolve_deus_sanguis", "evolve_great_mage", "evolve_king_of_curses", "evolve_butcher", "evolve_imitator",
@@ -106,7 +108,11 @@ final class RitesBook {
             Map.entry("evolve_raphael", "minecraft:nether_star"), Map.entry("evolve_great_mage", "minecraft:enchanted_book"),
             Map.entry("evolve_king_of_curses", "minecraft:wither_skeleton_skull"), Map.entry("evolve_butcher", "minecraft:beef"), Map.entry("evolve_imitator", "minecraft:echo_shard"),
             Map.entry("mastery_common", "minecraft:diamond_block"), Map.entry("mastery_extra", "minecraft:echo_shard"), Map.entry("mastery_unique", "minecraft:nether_star"),
-            Map.entry("mastery_ultimate", "minecraft:dragon_breath"));
+            Map.entry("mastery_ultimate", "minecraft:dragon_breath"),
+            Map.entry("rite_of_elemental_communion_fire", "minecraft:blaze_rod"), Map.entry("rite_of_elemental_communion_water", "minecraft:prismarine_crystals"),
+            Map.entry("rite_of_elemental_communion_wind", "minecraft:feather"), Map.entry("rite_of_elemental_communion_earth", "minecraft:iron_block"),
+            Map.entry("rite_of_elemental_communion_light", "minecraft:glowstone"), Map.entry("rite_of_elemental_communion_dark", "minecraft:obsidian"),
+            Map.entry("rite_of_the_hero_egg", "minecraft:dragon_egg"));
 
     /** The items a rite makes: looking one up in the book opens the rite. */
     static final Map<String, String> MAKES = Map.of(
@@ -152,7 +158,10 @@ final class RitesBook {
             Map.entry("evolve_great_sage", "The Great Sage"), Map.entry("evolve_deus_sanguis", "Deus Sanguis"), Map.entry("evolve_blood_sovereign", "Blood Sovereign"), Map.entry("mastery_common", "Mastery: Common"),
             Map.entry("evolve_great_mage", "The Great Mage"), Map.entry("evolve_king_of_curses", "King of Curses"), Map.entry("evolve_butcher", "The Butcher"),
             Map.entry("evolve_imitator", "The Imitator"),
-            Map.entry("mastery_extra", "Mastery: Extra"), Map.entry("mastery_unique", "Mastery: Unique"), Map.entry("mastery_ultimate", "Mastery: Ultimate"));
+            Map.entry("mastery_extra", "Mastery: Extra"), Map.entry("mastery_unique", "Mastery: Unique"), Map.entry("mastery_ultimate", "Mastery: Ultimate"),
+            Map.entry("rite_of_elemental_communion_fire", "Communion: Ifrit"), Map.entry("rite_of_elemental_communion_water", "Communion: Undine"),
+            Map.entry("rite_of_elemental_communion_wind", "Communion: Sylph"), Map.entry("rite_of_elemental_communion_earth", "Communion: Gnome"),
+            Map.entry("rite_of_the_hero_egg", "The Hero Egg"), Map.entry("rite_of_elemental_communion_light", "Communion: Light"), Map.entry("rite_of_elemental_communion_dark", "Communion: Dark"));
 
     static String header(String path, String name) {
         return width(name) <= HEADER_WIDTH ? name : SHORT.getOrDefault(path, name);

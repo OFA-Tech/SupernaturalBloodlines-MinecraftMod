@@ -71,7 +71,8 @@ public final class GrimoireLoreGameTests {
             index.of(BossId.ELIJAH).rewarded = false;
             int fresh = RiteLoreBackfill.backfill(p);
             // Finn's Notes also teach the Blood Sovereign where Ascension is installed; his two rites need the artifacts part, so with it off they are not there
-            int expected = RiteUnlockGameTests.present(p, "rite_of_linking", "rite_of_severance", "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "evolve_blood_sovereign");
+            int expected = RiteUnlockGameTests.present(p, "rite_of_linking", "rite_of_severance", "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "evolve_blood_sovereign",
+                    "rite_of_elemental_communion_fire", "rite_of_elemental_communion_water", "rite_of_elemental_communion_wind", "rite_of_elemental_communion_earth", "rite_of_elemental_communion_light", "rite_of_elemental_communion_dark", "rite_of_the_hero_egg");
             helper.assertTrue(fresh == expected, "Finn's reward teaches the present rites of Esther and Finn (" + expected + "), not " + fresh + ": " + RiteUnlocks.known(p));
             helper.assertTrue(RiteUnlocks.done(p, RiteAdvancements.known("rite_of_linking"))
                     && RiteUnlocks.done(p, RiteAdvancements.known("rite_of_the_broken_line")) == RiteUnlocks.present(p, "rite_of_the_broken_line"), "Finn's lore is not known");
@@ -84,7 +85,8 @@ public final class GrimoireLoreGameTests {
                     "the backfill ran twice");
             // another player is a new login
             LineTestPlayer q = LineTestPlayer.createWithAdvancements(helper);
-            int kolAndFinn = RiteUnlockGameTests.present(q, "rite_of_cloaking", "rite_of_linking", "rite_of_severance", "rite_of_the_broken_line", "rite_of_the_imprisoned_original");
+            int kolAndFinn = RiteUnlockGameTests.present(q, "rite_of_cloaking", "rite_of_linking", "rite_of_severance", "rite_of_the_broken_line", "rite_of_the_imprisoned_original",
+                    "rite_of_elemental_communion_fire", "rite_of_elemental_communion_water", "rite_of_elemental_communion_wind", "rite_of_elemental_communion_earth", "rite_of_elemental_communion_light", "rite_of_elemental_communion_dark", "rite_of_the_hero_egg");
             helper.assertTrue(RiteLoreBackfill.backfill(q) >= kolAndFinn, "a second player did not get the lore of Kol and Finn: " + RiteUnlocks.known(q));
         } finally {
             index.of(BossId.KOL).rewarded = kol;

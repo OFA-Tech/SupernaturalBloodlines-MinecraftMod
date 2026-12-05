@@ -1,8 +1,8 @@
 # Plan 25: Rite of Elemental Communion (Greater Spirit Summoning)
 
 **Date:** 2026-11-30
-**Part:** `tensura_enchanted` (requires both Tensura AND Enchanted installed)
-**Status:** Design approved, awaiting build
+**Part:** `enchantedTensura` (`Part.ENCHANTED_TENSURA`, package `parts/enchantedtensura`; requires Enchanted AND Tensura, **not** Vampirism and not the species part)
+**Status:** BUILT 2026-12-05 on `feature/plan-25-spirit-summoning` (not yet merged). The audit against today's code, with every conflict and its pick, is `.superpowers/sdd/2026-12-05-plan-25/audit.md`; the rules are R370-R377 in `SPECIES-RULES.md`. Where this text and the audit disagree, the audit and the code win (no hero egg item, no light or dark shard, six rite files, config in `EnchantedTensuraConfig`, contracts in `shared/spirit`).
 **Owner decisions:** All 6 open questions answered with builder's recommended picks
 
 ---
@@ -37,7 +37,7 @@ Collecting all 6 contracts and combining them at an Enchanted altar forges the H
 ## Rite Mechanics
 
 ### Rite Identity
-- **Rite ID:** `supernaturalbloodlines:rite_of_elemental_communion`
+- **Rite IDs:** `supernaturalbloodlines:rite_of_elemental_communion_<fire|water|wind|earth|light|dark>` (one file per spirit, one factory) and `rite_of_the_hero_egg`
 - **Display name:** "Rite of Elemental Communion"
 - **Book entry:** Sealed until caster is witch-like AND has read Finn's Notes (lore gate, consistent with other ultimate rites like Ascension's Blood Sovereign)
 - **EP cost:** 50,000 per spirit (configurable via Admin row `spirit_communion_ep_cost`)
@@ -90,7 +90,7 @@ Refusal messages explain the exact condition not met (consistent with plan 23 ri
 ## New Items
 
 ### Spirit Contracts (6 items)
-All registered in `SpeciesRegistries` under the `tensura_enchanted` part:
+All registered by `shared/spirit/SpiritSaved` (always, so a world keeps them; they name no Tensura, Enchanted or Vampirism class):
 
 | Item ID | Display Name | Tooltip |
 |---------|-------------|---------|
@@ -139,7 +139,7 @@ Each contract:
 - Generated from JSON data files (consistent with plan 52 rites book system)
 
 ### Admin Configuration
-New config keys in `VampirismEnchantedConfig` (since this is tensura_enchanted part):
+New config keys in `EnchantedTensuraConfig` (`supernaturalbloodlines-enchanted_tensura.toml`; the enchantedTensura part had no config):
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
@@ -170,6 +170,25 @@ Admin UI entries added to `AdminEntries.java` under section `"spiritCommunion"`.
 
 ---
 
+## Build status (2026-12-05)
+
+| Plan task | Status |
+|---|---|
+| 0 contract items | built (`shared/spirit`, no component; six items carry the spirit) |
+| 1 lang | built |
+| 2 rite data | built (six files and the forge) |
+| 3 config and Admin | built (11 rows, section `enchantedTensura`) |
+| 4 rite logic | built (`ElementalCommunionRiteFactory`, `SpiritCommunion`, `CommunionRules`) |
+| 5 arena | built (`SpiritArena`) |
+| 6 spirits | built (four Tensura, two ours) |
+| 7 drop and cooldown | built |
+| 8 altar forge | built as the Rite of the Hero Egg (a rite on an altar-powered circle; the egg is a player state) |
+| 9 hub grid | built; not seen in a client |
+| 10 book and lore gate | built (generated; lore `finn`) |
+| 11-12 GameTests | built (`SpiritCommunionGameTests`, `SpiritSavedGameTests`; hub display states are not GameTest-able headless) |
+| 13 screenshots | not done (no client) |
+| 14 keepOnly boots | run; see the report |
+
 ## Build Phases
 
 ### Phase 25a: Spirit Contract Items & Data (Tasks 0–3)
@@ -193,28 +212,29 @@ Admin UI entries added to `AdminEntries.java` under section `"spiritCommunion"`.
 - **Task 11:** GameTests for each spirit's summoning conditions, contract drop, cooldown, and refusal messages
 - **Task 12:** GameTests for altar forging, Hub display states, and book entry sealing/unsealing
 - **Task 13:** Screenshots at scale 4 for all 3 themes (Grimoire, Blood Moon, Tensura) showing contracts grid, rite circle, and arena
-- **Task 14 (close):** the `keepOnly` boots (`tools/gating-matrix.ps1`; each set `state=ran`, no new `LogCheck` problem, then the gating scans green): `enchanted,tensura` (the rite works), `tensura` and `enchanted` (no rite, no contract, no grid, nothing throws), `vampirism,enchanted` (the contract items live in the species registry: they must name no Tensura class), `vampirism,enchanted,tensura`, `none`. A world saved with contracts and a cooldown loads with each of those and keeps them.
+- **Task 14 (close):** the `keepOnly` boots (`tools/ci-gametest.sh`, the sets of `build.yml`; each set `state=ran`, no new `LogCheck` problem, then the gating scans green): `enchanted,tensura` (the rite works; new CI step), `tensura` and `enchanted` (no rite, no grid, nothing throws), `vampirism,enchanted` (the contract items are in `shared/spirit` and name no Tensura class), `vampirism,enchanted,tensura`, `none`, and `-PpartsOff=enchantedTensura` (new CI step: the part off with every mod loaded). A world saved with contracts and a cooldown keeps them in each (`SpiritSavedGameTests`).
 
 ---
 
 ## Files to Create/Modify
 
 ### New Files
-- `src/main/java/net/ofatech/supernaturalbloodlines/parts/tensuraenchanted/item/SpiritContractItem.java`
-- `src/main/java/net/ofatech/supernaturalbloodlines/parts/tensuraenchanted/rite/ElementalCommunionRite.java`
-- `src/main/java/net/ofatech/supernaturalbloodlines/parts/tensuraenchanged/entity/LightSpiritEntity.java`
-- `src/main/java/net/ofatech/supernaturalbloodlines/parts/tensuraenchanted/entity/DarknessSpiritEntity.java`
-- `src/main/resources/data/supernaturalbloodlines/rites/rite_of_elemental_communion.json`
+- `src/main/java/net/ofatech/supernaturalbloodlines/shared/spirit/SpiritContractItem.java`, `SpiritSaved.java` (as built)
+- `src/main/java/net/ofatech/supernaturalbloodlines/core/spirit/` (pure rules)
+- `src/main/java/net/ofatech/supernaturalbloodlines/parts/enchantedtensura/rite/ElementalCommunionRiteFactory.java`, `HeroEggRiteFactory.java`
+- `src/main/java/net/ofatech/supernaturalbloodlines/parts/enchantedtensura/spirit/` (`LightSpiritEntity`, `DarknessSpiritEntity`, `SpiritCommunion`, `SpiritArena`, ...)
+- `src/main/resources/data/supernaturalbloodlines/enchanted/circle_magic/rite/rite_of_elemental_communion_*.json`, `rite_of_the_hero_egg.json`
 - `src/main/resources/assets/supernaturalbloodlines/textures/item/spirit_contract_*.png` (6 textures)
 - `src/main/resources/assets/supernaturalbloodlines/models/item/spirit_contract_*.json` (6 models)
 
 ### Modified Files
-- `src/main/java/net/ofatech/supernaturalbloodlines/parts/species/SpeciesRegistries.java` (register 6 contracts)
-- `src/main/java/net/ofatech/supernaturalbloodlines/parts/vampirismenchanted/VampirismEnchantedConfig.java` (10 new keys)
-- `src/main/java/net/ofatech/supernaturalbloodlines/shared/admin/AdminEntries.java` (10 new rows)
+- `src/main/java/net/ofatech/supernaturalbloodlines/AlwaysRegistered.java` (registers `SpiritSaved`)
+- `src/main/java/net/ofatech/supernaturalbloodlines/parts/enchantedtensura/EnchantedTensuraConfig.java` (new, 11 keys)
+- `src/main/java/net/ofatech/supernaturalbloodlines/shared/admin/AdminEntries.java` (11 new rows)
 - `src/main/resources/assets/supernaturalbloodlines/lang/en_us.json` (contract names, tooltips, rite text, refusals)
-- `src/main/java/net/ofatech/supernaturalbloodlines/parts/hub/client/pages/BloodlinePage.java` (contracts grid section)
-- `src/main/java/net/ofatech/supernaturalbloodlines/core/rite/RiteUnlockTable.java` (add communion lore ID)
+- `src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BloodlinePage.java` (contracts grid section)
+- `src/main/java/net/ofatech/supernaturalbloodlines/core/rite/RiteUnlockTable.java` (the seven rites, lore `finn`)
+- `src/test/java/net/ofatech/supernaturalbloodlines/book/RitesBook.java` (the book chapter and the advancements are generated from it)
 
 ---
 
@@ -225,7 +245,7 @@ Admin UI entries added to `AdminEntries.java` under section `"spiritCommunion"`.
 ## Rules Reserved
 
 - **R370–R389:** Greater Spirit Summoning rules (R390-R396 are the Ripper gene, batch B2; plan 20e starts at R397)
-- Protocol bump: current → current+1 (for contract data component sync)
+- Protocol: the hub protocol `LadderNet.PROTOCOL` went 22 → 23 (the Admin page lists more rows); the required `ModNetwork.PROTOCOL` is unchanged (no component, the grid uses an optional channel)
 
 ---
 
@@ -253,7 +273,7 @@ Admin UI entries added to `AdminEntries.java` under section `"spiritCommunion"`.
 ## Dependencies
 
 - **Required mods:** Tensura (any supported version), Enchanted (any supported version)
-- **Required parts:** `tensura_enchanted` (auto-enabled when both mods present)
+- **Required parts:** `enchantedTensura` (auto-enabled when both mods present)
 - **Existing infrastructure reused:**
   - Enchanted circle validation (`ChalkCircle`)
   - Enchanted altar crafting

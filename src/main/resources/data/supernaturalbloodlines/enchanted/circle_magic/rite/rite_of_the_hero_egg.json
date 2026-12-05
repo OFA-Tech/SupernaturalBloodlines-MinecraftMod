@@ -1,0 +1,20 @@
+{
+    "neoforge:conditions": [
+        { "type": "supernaturalbloodlines:part_enabled", "part": "enchantedTensura" }
+    ],
+    "items": [
+        { "id": "supernaturalbloodlines:spirit_contract_fire", "count": 1 },
+        { "id": "supernaturalbloodlines:spirit_contract_water", "count": 1 },
+        { "id": "supernaturalbloodlines:spirit_contract_wind", "count": 1 },
+        { "id": "supernaturalbloodlines:spirit_contract_earth", "count": 1 },
+        { "id": "supernaturalbloodlines:spirit_contract_light", "count": 1 },
+        { "id": "supernaturalbloodlines:spirit_contract_dark", "count": 1 }
+    ],
+    "shapes": {
+        "enchanted:medium_circle": "enchanted:nether_chalk"
+    },
+    "power": 3000,
+    "factory": {
+        "type": "supernaturalbloodlines:hero_egg"
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "enchantedTensura" }],
+  "type": "supernaturalbloodlines:darkness_spirit",
+  "abilities": [
+    "tensura:water_transform",
+    "tensura:water_manipulation",
+    "tensura:water_cutter",
+    "tensura:acid_rain",
+    "tensura:water_attack_nullification"
+  ],
+  "max_magicule": 150000,
+  "min_magicule": 120000,
+  "spiritualHealth": 2000
+}

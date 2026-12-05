@@ -1,0 +1,47 @@
+{
+  "title": "Rite of Elemental Communion: Light Spirit",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:glowstone"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_elemental_communion_light",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Calls Greater Light Spirit into the circle to be fought for its contract. It stays 10 minutes and fades if it is not beaten. Reagents: Glowstone x3, Elemental Essence x2, Totem of Undying, High Quality Magic Crystal.",
+          "header": "Communion: Light"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only At noon under a clear sky, in the Overworld. It needs 50,000 EP and a witch-type caster (a server can change both), and the same spirit cannot be called again for 3 days.",
+          "header": "Communion: Light"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "The circle asks no altar power. Win, and the spirit drops its contract for you alone; lose or let it fade, and the reagents are gone. Six contracts forge a Hero Egg.",
+          "header": "Communion: Light"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_elemental_communion_light",
+          "header": "Communion: Light"
+        }
+      ]
+    }
+  ]
+}

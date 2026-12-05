@@ -54,6 +54,10 @@ The faction rites act on the **player standing on the centre block of the circle
 
 "Full moon" for rites means the night of the overworld full moon (phase 0 and the time of day between 12786 and 23216; noon of the full-moon day is refused). In the Nether and the End (no day/night) it is never a full moon.
 
+## Greater Spirits (Enchanted and Tensura)
+
+Six Enchanted rites (Rite of Elemental Communion: Ifrit, Undine, Sylphide, War Gnome, Light, Darkness) call a Greater Spirit into a circle. Each needs its own reagents (a High Quality Magic Crystal in every set) and its own weather, time or height, and each can be called once every three days. The spirit fades after ten minutes; beat it inside the arena and it drops its Spirit Contract for you. Six contracts on a circle (the Rite of the Hero Egg) make you a Hero Egg. Everything is in `supernaturalbloodlines-enchanted_tensura.toml` and the Admin page. The rites are sealed in the book until Finn's Notes are read. This needs only Enchanted and Tensura.
+
 ## Poppets
 
 Poppets are made at Enchanted's **spinning wheel** and must be **bound** to a player first (the usual Enchanted way). As in Enchanted, a poppet only protects against a **lethal** hit: a hit that is at least as big as your current health. Hits that would not kill you land normally and the poppet is not used. Each save costs one durability, and all three have 1.
@@ -72,4 +76,4 @@ The Enchanted Mandrake and Familiar Cat have Tensura EP data (magicule 300-500 a
 
 ## Switching these parts off
 
-Block and items of a part vanish from a world when the part is switched off, and its rites and recipes are not loaded. See [For server owners](For-Server-Owners#switching-parts-off).
+Block and items of a part vanish from a world when the part is switched off, and its rites and recipes are not loaded. See [For server owners](For-Server-Owners#switching-parts-off). The one exception is the Spirit Contracts and a spirit's cooldown: they stay in the world and return with the part.
