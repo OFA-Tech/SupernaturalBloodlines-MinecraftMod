@@ -5,6 +5,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.catches.CarvedBodyCatch;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.catches.FeastCatch;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.catches.MoonBoundCatch;
 
@@ -26,6 +27,7 @@ public final class FormEvents {
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
             MoonBoundCatch.tick(p);
+            CarvedBodyCatch.check(p);
             refresh(p);
             net.ofatech.supernaturalbloodlines.parts.raceforms.net.FormNet.send(p, null, true);
         }
@@ -52,6 +54,9 @@ public final class FormEvents {
             FeastCatch.tick(p);
             if (p.tickCount % PERIOD == 0) {
                 MoonBoundCatch.tick(p);
+                if (p.tickCount % CarvedBodyCatch.CHECK_TICKS == 0) {
+                    CarvedBodyCatch.check(p);
+                }
                 FormService.refresh(p);
             }
         }

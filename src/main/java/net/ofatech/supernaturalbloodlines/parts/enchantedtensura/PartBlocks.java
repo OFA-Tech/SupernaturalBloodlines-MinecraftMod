@@ -17,6 +17,11 @@ public final class PartBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(3.0F, 6.0F)
                     .sound(SoundType.AMETHYST).lightLevel(s -> 5));
 
+    /** The bed-like block the Cocoon rite sets on the circle: sleeping a night in it opens an insect's human form. */
+    public static final DeferredBlock<net.ofatech.supernaturalbloodlines.parts.enchantedtensura.block.CocoonBlock> COCOON = BLOCKS.register("cocoon",
+            () -> new net.ofatech.supernaturalbloodlines.parts.enchantedtensura.block.CocoonBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.5F)
+                    .sound(SoundType.WOOL).noOcclusion()));
+
     private PartBlocks() {}
 
     static void register(IEventBus modBus) {

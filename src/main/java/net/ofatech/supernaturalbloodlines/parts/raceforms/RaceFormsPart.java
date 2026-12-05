@@ -45,6 +45,7 @@ public final class RaceFormsPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.PassAsHumanGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FormsWithoutEnchantedGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.CatchGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.CarvedBodyGameTests.class);
             e.register(RaceInventoryGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");

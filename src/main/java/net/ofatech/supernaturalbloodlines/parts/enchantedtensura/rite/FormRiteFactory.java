@@ -8,10 +8,13 @@ import io.github.manasmods.tensura.storage.ep.IExistence;
 import java.util.List;
 import net.favouriteless.enchanted.api.circle_magic.RiteFactory;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.rites.Rite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.PartBlocks;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.catches.CarvedBodyCatch;
 import net.ofatech.supernaturalbloodlines.core.raceform.FamilyTable.Resolved;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormCost;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormRules;
@@ -37,6 +40,8 @@ public record FormRiteFactory(String rite) implements RiteFactory {
     public static final String NAMING = REFUSAL + "naming";
     public static final String ALREADY_OPEN = REFUSAL + "already_open";
     public static final String SHORT_EP = REFUSAL + "short_ep";
+    public static final String NO_LOG = REFUSAL + "no_log";
+    public static final String NO_ROOM = REFUSAL + "no_room";
 
     @Override
     public Rite create(Rite.BaseRiteParams base, Rite.RiteParams params) {
@@ -101,9 +106,24 @@ public record FormRiteFactory(String rite) implements RiteFactory {
             if (existence.getMagicule() < cost) {
                 return refuse(caster, SHORT_EP, cost);
             }
+            BlockPos spot = pos.above();
+            if (rite.equals("carved_body") && CarvedBodyCatch.nearestLog(level, pos).isEmpty()) {
+                return refuse(caster, NO_LOG);
+            }
+            if (rite.equals("cocoon") && !level.getBlockState(spot).canBeReplaced()) {
+                return refuse(caster, NO_ROOM);
+            }
             existence.setMagicule(existence.getMagicule() - cost);
             existence.markDirty();
-            FormService.unlock(caster, routeId(rite));
+            switch (rite) {
+                // the form opens later: in a log that must keep standing, and after a night in a cocoon
+                case "carved_body" -> {
+                    FormService.unlock(caster, routeId(rite));
+                    CarvedBodyCatch.tie(caster, level, pos);
+                }
+                case "cocoon" -> level.setBlockAndUpdate(spot, PartBlocks.COCOON.get().defaultBlockState());
+                default -> FormService.unlock(caster, routeId(rite));
+            }
             return false;
         }
 

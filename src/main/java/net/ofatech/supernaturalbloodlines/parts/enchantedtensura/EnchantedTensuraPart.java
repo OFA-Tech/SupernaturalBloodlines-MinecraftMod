@@ -42,6 +42,7 @@ public final class EnchantedTensuraPart {
         RiteFactoryRegistry.get().register(HeroEggRiteFactory.ID, HeroEggRiteFactory.CODEC);
         RiteFactoryRegistry.get().register(FormRiteFactory.ID, FormRiteFactory.CODEC);
         PartBlocks.register(modBus);
+        net.ofatech.supernaturalbloodlines.parts.enchantedtensura.block.CocoonBlock.register();
         PartItems.register(modBus);
         SpiritEntities.register(modBus);
         SpiritArena.register();
@@ -56,6 +57,7 @@ public final class EnchantedTensuraPart {
             e.register(EnchantedTensuraGameTests.class);
             e.register(EnchantedTensuraRiteGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.FormRiteGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.CocoonGameTests.class);
             e.register(EnchantedTensuraPoppetGameTests.class);
             e.register(SpiritCommunionGameTests.class);
         });
