@@ -19,7 +19,13 @@ class MimicRulesTest {
     }
 
     private static Facts facts(boolean on, boolean skill, boolean listed, long now, long mistEndedAt) {
-        return new Facts(on, skill, listed, now, mistEndedAt, 400);
+        return new Facts(on, skill, listed, false, now, mistEndedAt, 400);
+    }
+
+    @Test
+    void anotherFormCannotBeTakenWhileTheMistIsUp() {
+        assertEquals(Assume.MIST_UP, MimicRules.canAssume(new Facts(true, true, true, true, 1000, 0, 400)));
+        assertEquals(Assume.UNKNOWN, MimicRules.canAssume(new Facts(true, true, false, true, 1000, 0, 400)), "an unknown form is the first thing said");
     }
 
     @Test

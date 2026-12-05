@@ -100,7 +100,12 @@ public final class MimicSavedGameTests {
         ServerPlayer reborn = TestPlayers.create(helper);
         reborn.restoreFrom(old, false);
         helper.assertTrue(reborn.getData(MimicSaved.BOOK).equals(book()), "a death cleared the book: " + reborn.getData(MimicSaved.BOOK));
-        helper.assertTrue(reborn.getData(MimicSaved.STATE).equals(everyField()), "a death cleared the state: " + reborn.getData(MimicSaved.STATE));
+        MimicState expected = everyField();
+        if (EnabledParts.isEnabled("mimicry")) {
+            // with the part on a death ends the form and its mist; the last form and the cooldown clock stay
+            expected = new MimicState(Optional.empty(), expected.last(), 0.0, expected.mistEndedAt());
+        }
+        helper.assertTrue(reborn.getData(MimicSaved.STATE).equals(expected), "a death changed the state: " + reborn.getData(MimicSaved.STATE));
         helper.succeed();
     }
 
