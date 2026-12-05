@@ -279,24 +279,9 @@ public final class ProfilePage implements HubPageView {
             Runnable run = switch (a.kind()) {
                 case COMMAND -> () -> HubClient.runCommand(a.rowId(), a.args(route.id()));
                 case OPEN_RITES -> () -> RiteLinks.open("rite_of_severance");
-                case OPEN_VAMPIRISM_APPEARANCE -> () -> {
-                    if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
-                        try {
-                            Class<?> screenClass = Class.forName("de.teamlapen.vampirism.client.gui.screens.VampirePlayerAppearanceScreen");
-                            var screen = screenClass.getDeclaredConstructor(net.minecraft.client.gui.screens.Screen.class).newInstance(f.screen());
-                            net.minecraft.client.Minecraft.getInstance().setScreen((net.minecraft.client.gui.screens.Screen) screen);
-                        } catch (Exception ignored) {}
-                    }
-                };
-                case OPEN_WEREWOLF_APPEARANCE -> () -> {
-                    if (net.neoforged.fml.ModList.get().isLoaded("werewolves")) {
-                        try {
-                            Class<?> screenClass = Class.forName("de.teamlapen.werewolves.client.gui.WerewolfPlayerAppearanceScreen");
-                            var screen = screenClass.getDeclaredConstructor(net.minecraft.client.gui.screens.Screen.class).newInstance(f.screen());
-                            net.minecraft.client.Minecraft.getInstance().setScreen((net.minecraft.client.gui.screens.Screen) screen);
-                        } catch (Exception ignored) {}
-                    }
-                };
+                case OPEN_VAMPIRISM_APPEARANCE -> () -> openVampirism(f);
+                case OPEN_WEREWOLF_APPEARANCE -> () -> openWerewolf(f);
+                case OPEN_APPEARANCE -> f.screen()::openAppearance;
                 case OPEN_ADMIN -> () -> {
                     // only where Admin can be reached: an offer to a page that is not there would wait for a later visit
                     if (HubPage.visiblePages(f.view.context()).contains(HubPage.ADMIN)) {
@@ -390,10 +375,9 @@ public final class ProfilePage implements HubPageView {
         WolfState wolf = f.view.bloodline().wolf();
         SupernaturalRace race = f.view.races().get(0);
         boolean alpha = wolf.rank() == WolfState.Rank.ALPHA || wolf.rank() == WolfState.Rank.TRUE_ALPHA;
-        boolean isVampire = net.neoforged.fml.ModList.get().isLoaded("vampirism")
-                && net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampireBlood.isVampire(f.view.player());
+        boolean isVampire = isVampire(f);
         ProfileActions.Viewer viewer = new ProfileActions.Viewer(!snap.pack().isEmpty(), leader, alpha && !leader, alpha, wolf.rank() == WolfState.Rank.TRUE_ALPHA,
-                HubPage.isWolfType(race), PackRules.pathOpen(wolf), wolf.protectPath(), isVampire);
+                HubPage.isWolfType(race), PackRules.pathOpen(wolf), wolf.protectPath(), isVampire, net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.get().hasForms());
         boolean sire = snap.sire().filter(n -> !n.isEmpty()).flatMap(snap::idOf).filter(route.id()::equals).isPresent();
         boolean sired = snap.people().stream().anyMatch(p -> p.id().equals(route.id()) && snap.sired().contains(p.name()));
         boolean npc = payload != null && payload.npc();
@@ -412,5 +396,38 @@ public final class ProfilePage implements HubPageView {
                     ClanCards.actionsFor(gv.viewerRank(), m.rank(), false, true).forEach(a -> list.add(new ProfileActions.Action(a.id(), ProfileActions.Kind.COMMAND, a.row(), true, false, true, null, a.confirm()))));
         }
         return new ActionView(list, sub, route.id(), npc);
+    }
+
+    /** The viewer is a vampire and Vampirism is there. */
+    static boolean isVampire(HubScreen.Frame f) {
+        return net.neoforged.fml.ModList.get().isLoaded("vampirism") && net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampireBlood.isVampire(f.view.player());
+    }
+
+    /** Vampirism's own appearance screen is offered: a vampire, with Vampirism there. */
+    static boolean vampireAppearance(HubScreen.Frame f) {
+        return isVampire(f);
+    }
+
+    /** Werewolves' own appearance screen is offered: a werewolf type, with Werewolves there. */
+    static boolean werewolfAppearance(HubScreen.Frame f) {
+        return net.neoforged.fml.ModList.get().isLoaded("werewolves") && HubPage.isWolfType(f.view.races().get(0));
+    }
+
+    static void openVampirism(HubScreen.Frame f) {
+        openScreen(f, "vampirism", "de.teamlapen.vampirism.client.gui.screens.VampirePlayerAppearanceScreen");
+    }
+
+    static void openWerewolf(HubScreen.Frame f) {
+        openScreen(f, "werewolves", "de.teamlapen.werewolves.client.gui.WerewolfPlayerAppearanceScreen");
+    }
+
+    private static void openScreen(HubScreen.Frame f, String mod, String screenClassName) {
+        if (net.neoforged.fml.ModList.get().isLoaded(mod)) {
+            try {
+                Class<?> screenClass = Class.forName(screenClassName);
+                var screen = screenClass.getDeclaredConstructor(net.minecraft.client.gui.screens.Screen.class).newInstance(f.screen());
+                net.minecraft.client.Minecraft.getInstance().setScreen((net.minecraft.client.gui.screens.Screen) screen);
+            } catch (Exception ignored) {}
+        }
     }
 }

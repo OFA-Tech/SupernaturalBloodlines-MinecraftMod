@@ -1,0 +1,40 @@
+{
+  "_comment": "Hand-set family definitions. seed_families.py copies them into tensura.json (and tensura_kumodesu.json for the ones listed under kumodesu). Dims are guesses, applied before the race's own scale.",
+  "tensura": {
+    "slime": {"look": "creature", "route": {"kind": "rite", "rite": "shed_skin"}, "dims": {"width": 1.6, "height": 1.2, "eye": 0.9}},
+    "goblin": {"look": "creature", "route": {"kind": "evolution", "races": ["tensura:hobgoblin"]}, "slow": {"rite": "second_shape"}},
+    "ogre": {"look": "pieces", "route": {"kind": "evolution", "races": ["tensura:kijin"]}, "slow": {"rite": "second_shape"}},
+    "orc": {"look": "creature", "route": {"kind": "rite", "rite": "feast"}},
+    "lizardman": {"look": "creature", "route": {"kind": "evolution", "races": ["tensura:dragonewt"]}, "slow": {"rite": "second_shape"}},
+    "dragon": {"look": "pieces", "route": {"kind": "rite", "rite": "second_shape"}},
+    "wolf": {"look": "creature", "route": {"kind": "rite", "rite": "moon_bound"}, "dims": {"width": 0.8, "height": 0.9, "eye": 0.75}},
+    "kitsune": {"look": "pieces", "route": {"kind": "skill", "skill": "tensura:beast_transformation"}},
+    "beast_misc": {"look": "pieces", "route": {"kind": "rite", "rite": "second_shape"}},
+    "ant": {"look": "creature", "route": {"kind": "rite", "rite": "cocoon"}},
+    "wasp": {"look": "creature", "route": {"kind": "rite", "rite": "cocoon"}},
+    "centipede": {"look": "creature", "route": {"kind": "rite", "rite": "cocoon"}},
+    "insect_other": {"look": "pieces", "route": {"kind": "rite", "rite": "cocoon"}},
+    "spider": {"look": "creature", "route": {"kind": "rite", "rite": "second_shape"}},
+    "spirit": {"look": "creature", "route": {"kind": "possession"}},
+    "angel": {"look": "pieces", "route": {"kind": "possession"}},
+    "daemon": {"look": "creature", "route": {"kind": "possession"}},
+    "undead": {"look": "creature", "route": {"kind": "rite", "rite": "flesh"}},
+    "sculk": {"look": "pieces", "route": {"kind": "rite", "rite": "second_shape"}},
+    "giant": {"look": "creature", "route": {"kind": "rite", "rite": "shrink"}},
+    "plant": {"look": "pieces", "route": {"kind": "rite", "rite": "carved_body"}},
+    "phoenix": {"look": "pieces", "route": {"kind": "rite", "rite": "second_shape"}},
+    "chimera": {"look": "pieces", "route": {"kind": "rite", "rite": "second_shape"}},
+    "beholder": {"look": "pieces", "route": {"kind": "rite", "rite": "second_shape"}},
+    "deity": {"look": "pieces", "route": {"kind": "rite", "rite": "second_shape"}},
+    "human_like": {"look": "none", "human": "unchanged"},
+    "vampire": {"look": "none", "human": "unchanged"},
+    "apex": {"look": "none", "human": "unchanged"},
+    "beastfolk": {"look": "none", "human": "unchanged"},
+    "harpy": {"look": "none", "human": "unchanged"},
+    "tengu": {"look": "none", "human": "unchanged"},
+    "evolved": {"look": "none", "human": "unchanged"}
+  },
+  "tensura_kumodesu": {
+    "taratect": {"look": "addon", "renders_itself": true, "route": {"kind": "skill", "skill": "tensura_kumodesu:humanification"}}
+  }
+}

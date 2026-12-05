@@ -56,6 +56,9 @@ public final class HubScreen extends Screen {
     private ProfileRoute profile;
     /** The moon calendar is a route over the page it was opened from, like a Profile: Esc goes back (R140). */
     private boolean moon;
+
+    /** The Appearance panel is a route over the Profile it was opened from: Esc goes back to that Profile. */
+    private boolean appearance;
     private String selectedTask;
     private String focus;
     private boolean scrollToFocus;
@@ -190,11 +193,25 @@ public final class HubScreen extends Screen {
     public void openProfile(java.util.UUID id, String name, boolean op) {
         HubPage origin = profile != null ? profile.origin() : page == HubPage.LOADOUT ? HubPage.SKILLS : page;
         moon = false;
+        appearance = false;
         profile = new ProfileRoute(id, name, op, origin);
         resetScroll();
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.ProfileClient.clear();
         HubClient.requestProfile(id, op);
         triggerImmediateNarration(true);
+    }
+
+    public boolean appearanceOpen() {
+        return appearance;
+    }
+
+    /** Opens the Appearance panel over the viewer's own Profile. */
+    public void openAppearance() {
+        if (!appearance) {
+            appearance = true;
+            resetScroll();
+            triggerImmediateNarration(true);
+        }
     }
 
     public boolean moonOpen() {
@@ -213,6 +230,12 @@ public final class HubScreen extends Screen {
 
     /** One step back: the moon calendar or a Profile to its origin, the Loadout to Skills. False when there is nothing to go back to (Esc then closes the hub). */
     public boolean back() {
+        if (appearance) {
+            appearance = false;
+            resetScroll();
+            triggerImmediateNarration(true);
+            return true;
+        }
         if (moon) {
             moon = false;
             resetScroll();
@@ -243,9 +266,10 @@ public final class HubScreen extends Screen {
     }
 
     public void setPage(HubPage p) {
-        if (p != page || profile != null || moon) {
+        if (p != page || profile != null || moon || appearance) {
             profile = null;
             moon = false;
+            appearance = false;
             page = p;
             resetScroll();
             HubClient.remember(p);
@@ -398,6 +422,9 @@ public final class HubScreen extends Screen {
     /** The view of a page in the current theme; the page answers keys and drags first, see {@link #keyPressed}. */
     private HubPageView viewOf(HubPage p, HubView view) {
         HubThemeViews views = theme instanceof HubThemeViews v ? v : null;
+        if (appearance) {
+            return HubPages.appearance();
+        }
         if (moon) {
             return HubPages.moon();
         }
@@ -861,7 +888,8 @@ public final class HubScreen extends Screen {
         Target t = target(focus);
         List<String> tip = t == null ? null : t.tooltip().stream().map(Component::getString).toList();
         String focused = dialog == null ? null : (dialog.confirmFocused() ? dialogYes : dialogSafe).getString();
-        String where = moon ? Component.translatable("supernaturalbloodlines.hub.moon.title").getString()
+        String where = appearance ? Component.translatable("supernaturalbloodlines.hub.appearance.title").getString()
+                : moon ? Component.translatable("supernaturalbloodlines.hub.moon.title").getString()
                 : profile != null ? Component.translatable("supernaturalbloodlines.hub.profile.narration", profile.name()).getString()
                 : Component.translatable(page.langKey()).getString();
         for (String line : Narration.lines(where, tip,

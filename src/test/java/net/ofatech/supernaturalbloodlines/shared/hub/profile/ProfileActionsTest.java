@@ -29,6 +29,38 @@ class ProfileActionsTest {
         return ProfileActions.of(v, s, false).stream().map(Action::id).toList();
     }
 
+    private static Viewer withForms(boolean vampire, boolean werewolf, boolean raceForm) {
+        return new Viewer(false, false, false, false, false, werewolf, false, false, vampire, raceForm);
+    }
+
+    @Test
+    void raceFormViewerGetsOpenAppearanceAndNoDirectScreens() {
+        assertEquals(List.of(ProfileActions.Kind.OPEN_APPEARANCE), ProfileActions.appearanceKinds(withForms(true, true, true), true, true));
+        assertEquals(List.of(ProfileActions.Kind.OPEN_APPEARANCE), ProfileActions.appearanceKinds(withForms(false, false, true), false, false));
+        List<Action> mine = ProfileActions.of(withForms(false, false, true), new Subject(ID, "Me", true, NONE, false, false), false);
+        assertEquals(List.of("appearance"), mine.stream().map(Action::id).toList());
+        assertEquals(ProfileActions.Kind.OPEN_APPEARANCE, mine.get(0).kind());
+    }
+
+    @Test
+    void noRaceFormKeepsTodaysButtons() {
+        assertEquals(List.of(ProfileActions.Kind.OPEN_VAMPIRISM_APPEARANCE), ProfileActions.appearanceKinds(withForms(true, false, false), true, true));
+        assertEquals(List.of(ProfileActions.Kind.OPEN_VAMPIRISM_APPEARANCE, ProfileActions.Kind.OPEN_WEREWOLF_APPEARANCE),
+                ProfileActions.appearanceKinds(withForms(true, true, false), true, true));
+        assertEquals(List.of(), ProfileActions.appearanceKinds(withForms(true, true, false), false, false), "a mod that is not there offers nothing");
+    }
+
+    @Test
+    void werewolfOnlyKeepsItsButton() {
+        assertEquals(List.of(ProfileActions.Kind.OPEN_WEREWOLF_APPEARANCE), ProfileActions.appearanceKinds(withForms(false, true, false), true, true));
+        assertEquals(List.of(), ProfileActions.appearanceKinds(withForms(false, true, false), true, false));
+    }
+
+    @Test
+    void raceFormForAnotherPersonAddsNothing() {
+        assertEquals(List.of(), ids(withForms(false, false, true), other(NONE)));
+    }
+
     @Test
     void aSecondAlphaMayChallengeOnlyTheLeader() {
         assertEquals(List.of("challenge", "heal", "anchor"), ids(AS_COALPHA, other(LEADER)));

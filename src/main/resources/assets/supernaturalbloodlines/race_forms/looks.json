@@ -1,0 +1,217 @@
+{
+  "slime": {
+    "creature": "tensura:slime",
+    "held": {
+      "x": 0.0,
+      "y": 0.3,
+      "z": 0.45,
+      "rot": 90
+    }
+  },
+  "goblin": {
+    "creature": "tensura:goblin",
+    "held": {
+      "x": 0.0,
+      "y": 0.35,
+      "z": 0.35,
+      "rot": 0
+    }
+  },
+  "ogre": {
+    "pieces": [
+      "horns_large"
+    ]
+  },
+  "orc": {
+    "creature": "tensura:orc",
+    "pieces": [
+      "tusks"
+    ],
+    "held": {
+      "x": 0.0,
+      "y": 0.9,
+      "z": 0.5,
+      "rot": 0
+    }
+  },
+  "lizardman": {
+    "creature": "tensura:lizardman",
+    "held": {
+      "x": 0.0,
+      "y": 0.9,
+      "z": 0.5,
+      "rot": 0
+    }
+  },
+  "dragon": {
+    "pieces": [
+      "horns_large",
+      "wings_leather",
+      "tail_lizard",
+      "scale_overlay"
+    ],
+    "races": {
+      "mysticism:scorchtail_salamander": "tensura:salamander",
+      "tensurahorizons:crowned_basilisk": "tensura:basilisk"
+    }
+  },
+  "wolf": {
+    "creature": "tensura:direwolf",
+    "pieces": [
+      "wolf_eyes"
+    ],
+    "held": {
+      "x": 0.0,
+      "y": 0.35,
+      "z": 0.35,
+      "rot": 0
+    }
+  },
+  "kitsune": {
+    "pieces": [
+      "tail_fox",
+      "fur_overlay"
+    ]
+  },
+  "beast_misc": {
+    "pieces": [
+      "fur_overlay",
+      "tail_fox"
+    ]
+  },
+  "ant": {
+    "creature": "tensura:giant_ant",
+    "held": {
+      "x": 0.0,
+      "y": 0.3,
+      "z": 0.45,
+      "rot": 90
+    }
+  },
+  "wasp": {
+    "creature": "tensura:army_wasp",
+    "held": {
+      "x": 0.0,
+      "y": 0.3,
+      "z": 0.45,
+      "rot": 90
+    }
+  },
+  "centipede": {
+    "creature": "tensura:evil_centipede",
+    "held": {
+      "x": 0.0,
+      "y": 0.3,
+      "z": 0.45,
+      "rot": 90
+    }
+  },
+  "insect_other": {
+    "pieces": [
+      "scale_overlay",
+      "eye_stalk"
+    ]
+  },
+  "spider": {
+    "creature": "tensura:black_spider",
+    "held": {
+      "x": 0.0,
+      "y": 0.3,
+      "z": 0.45,
+      "rot": 90
+    }
+  },
+  "spirit": {
+    "creature": "tensura:ifrit",
+    "held": {
+      "x": 0.0,
+      "y": 0.9,
+      "z": 0.5,
+      "rot": 0
+    },
+    "races": {
+      "stextras:gale_wisp": "tensura:sylphide",
+      "stextras:zephyr_wisp": "tensura:sylphide"
+    }
+  },
+  "angel": {
+    "pieces": [
+      "wings_feathered",
+      "halo"
+    ]
+  },
+  "daemon": {
+    "creature": "tensura:greater_daemon",
+    "held": {
+      "x": 0.0,
+      "y": 0.9,
+      "z": 0.5,
+      "rot": 0
+    },
+    "races": {
+      "tensura:lesser_daemon": "tensura:lesser_daemon",
+      "tensura:arch_daemon": "tensura:arch_daemon"
+    }
+  },
+  "undead": {
+    "creature": "tensura:skeleton",
+    "held": {
+      "x": 0.0,
+      "y": 0.9,
+      "z": 0.5,
+      "rot": 0
+    },
+    "races": {
+      "ascension:zombie": "tensura:zombie",
+      "tensura:ghoul": "tensura:zombie",
+      "tensura:wight": "tensura:zombie"
+    }
+  },
+  "sculk": {
+    "pieces": [
+      "scale_overlay",
+      "eye_stalk"
+    ]
+  },
+  "giant": {
+    "creature": "tensura:bone_golem",
+    "held": {
+      "x": 0.0,
+      "y": 0.9,
+      "z": 0.5,
+      "rot": 0
+    }
+  },
+  "plant": {
+    "pieces": [
+      "fur_overlay",
+      "horns_small"
+    ]
+  },
+  "phoenix": {
+    "pieces": [
+      "wings_feathered",
+      "tail_fox"
+    ]
+  },
+  "chimera": {
+    "pieces": [
+      "horns_small",
+      "wings_leather",
+      "tail_wolf",
+      "fur_overlay"
+    ]
+  },
+  "beholder": {
+    "pieces": [
+      "eye_stalk",
+      "halo"
+    ]
+  },
+  "deity": {
+    "pieces": [
+      "halo",
+      "wings_feathered"
+    ]
+  }
+}

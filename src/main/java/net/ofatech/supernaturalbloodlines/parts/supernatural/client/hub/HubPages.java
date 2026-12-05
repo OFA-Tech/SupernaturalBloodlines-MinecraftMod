@@ -47,6 +47,13 @@ public final class HubPages {
 
     private static final HubPageView MOON = new net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.MoonPage();
 
+    private static final HubPageView APPEARANCE = new net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.AppearancePanel();
+
+    /** The Appearance panel route (race forms and the links to Vampirism and Werewolves): one view for every theme, like the Profile. */
+    public static HubPageView appearance() {
+        return APPEARANCE;
+    }
+
     /** The moon calendar route: one view for every theme, like the Profile. */
     public static HubPageView moon() {
         return MOON;

@@ -1,0 +1,19 @@
+{
+    "neoforge:conditions": [
+        { "type": "supernaturalbloodlines:part_enabled", "part": "enchantedTensura" },
+        { "type": "supernaturalbloodlines:part_enabled", "part": "raceForms" }
+    ],
+    "items": [
+        { "id": "minecraft:bone", "count": 2 },
+        { "id": "minecraft:amethyst_shard", "count": 1 },
+        { "id": "minecraft:clock", "count": 1 }
+    ],
+    "shapes": {
+        "enchanted:medium_circle": "enchanted:ritual_chalk"
+    },
+    "power": 8000,
+    "factory": {
+        "type": "supernaturalbloodlines:form",
+        "rite": "moon_bound"
+    }
+}

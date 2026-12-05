@@ -66,6 +66,8 @@ public final class SpeciesTensuraPart {
         // the part is only initialised when its mods are present, so the tests only exist then
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(SpeciesLayerGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.RaceFormBiologyGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.PackKinGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.CovenNpcGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.SpeciesTensuraSyncGameTests.class);
             e.register(ApexGameTests.class);

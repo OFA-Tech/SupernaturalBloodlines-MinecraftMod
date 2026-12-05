@@ -1,0 +1,18 @@
+{
+    "neoforge:conditions": [
+        { "type": "supernaturalbloodlines:part_enabled", "part": "enchantedTensura" },
+        { "type": "supernaturalbloodlines:part_enabled", "part": "raceForms" }
+    ],
+    "items": [
+        { "id": "minecraft:slime_ball", "count": 6 },
+        { "id": "minecraft:honey_bottle", "count": 1 }
+    ],
+    "shapes": {
+        "enchanted:medium_circle": "enchanted:ritual_chalk"
+    },
+    "power": 4000,
+    "factory": {
+        "type": "supernaturalbloodlines:form",
+        "rite": "shed_skin"
+    }
+}

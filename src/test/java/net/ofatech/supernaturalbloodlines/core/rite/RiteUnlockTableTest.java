@@ -13,14 +13,22 @@ import org.junit.jupiter.api.Test;
 class RiteUnlockTableTest {
     @Test
     void theNumbersOfThePlan() {
-        // ten: the two Locator rites that take a bottle became one (batch B, R369)
-        assertEquals(10, RiteUnlockTable.OPEN.size());
+        // eighteen: ten, with the two Locator rites that take a bottle as one (batch B, R369), and the eight family rites of the race forms
+        assertEquals(18, RiteUnlockTable.OPEN.size());
         // 27, the twelve rites of plan 19 (eight evolutions, four masteries) and the four of plan 21 (two wards, two curses)
         // plus the three grand rites and the two coven ring rites of plan 20b (kind only)
         assertEquals(55, RiteUnlockTable.GATED.size());
         assertEquals(33, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
         assertEquals(18, RiteUnlockTable.GATED.values().stream().filter(g -> g.kinds().isEmpty()).count(), "lore only (the two Ultimate evolutions, plan 21's curses and plan 25's seven rites are)");
         assertEquals(4, RiteUnlockTable.GATED.values().stream().filter(g -> !g.kinds().isEmpty() && !g.lore().isEmpty()).count(), "kind or lore");
+    }
+
+    @Test
+    void theFamilyRitesAreOpen() {
+        for (String rite : List.of("moon_bound", "feast", "cocoon", "carved_body", "flesh", "shrink", "shed_skin", "second_shape")) {
+            assertTrue(RiteUnlockTable.OPEN.contains("rite_of_" + rite), rite);
+            assertFalse(RiteUnlockTable.isGated("rite_of_" + rite), rite);
+        }
     }
 
     @Test

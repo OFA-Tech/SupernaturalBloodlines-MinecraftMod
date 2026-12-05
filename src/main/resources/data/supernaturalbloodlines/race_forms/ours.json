@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceForms"
+    }
+  ],
+  "races": {
+    "supernaturalbloodlines:alpha_primeval": "apex",
+    "supernaturalbloodlines:ancestral_witch": "apex",
+    "supernaturalbloodlines:elder_vampire": "apex",
+    "supernaturalbloodlines:eternal_hunter": "apex",
+    "supernaturalbloodlines:moonblood_hybrid": "apex",
+    "supernaturalbloodlines:primordial_hybrid": "apex",
+    "supernaturalbloodlines:primordial_vampire": "apex",
+    "supernaturalbloodlines:tribrid_ascendant": "apex",
+    "supernaturalbloodlines:void_siphon": "apex"
+  }
+}

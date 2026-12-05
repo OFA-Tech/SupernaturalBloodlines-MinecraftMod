@@ -1,0 +1,20 @@
+{
+  "children": [],
+  "display_on_front_page": false,
+  "entries": [
+    "supernaturalbloodlines/rites/rite_of_moon_bound",
+    "supernaturalbloodlines/rites/rite_of_feast",
+    "supernaturalbloodlines/rites/rite_of_cocoon",
+    "supernaturalbloodlines/rites/rite_of_carved_body",
+    "supernaturalbloodlines/rites/rite_of_flesh",
+    "supernaturalbloodlines/rites/rite_of_shrink",
+    "supernaturalbloodlines/rites/rite_of_shed_skin",
+    "supernaturalbloodlines/rites/rite_of_second_shape"
+  ],
+  "icon": {
+    "count": 1,
+    "id": "minecraft:slime_ball"
+  },
+  "landing_text": "Rites that open the human form of a Tensura race.",
+  "title": "Race Forms"
+}

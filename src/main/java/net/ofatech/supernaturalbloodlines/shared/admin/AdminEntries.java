@@ -33,10 +33,11 @@ public final class AdminEntries {
     public static final String BOSSES_FILE = MOD + "-bosses.toml";
     public static final String EVOLUTION_RITES_FILE = MOD + "-evolution_rites.toml";
     public static final String GROUPS_FILE = MOD + "-groups.toml";
+    public static final String RACE_FORMS_FILE = MOD + "-race_forms.toml";
 
     /** The section ids, in the order the page lists them. */
     public static final List<String> SECTIONS = List.of("core", "vampirismTensura", "supernatural", "hud", "artifacts", "enchantedCurses", "species", "enchantedTensura", "speciesTensura", "celestials", "bosses",
-            "evolutionRites", "groups");
+            "evolutionRites", "groups", "raceForms");
 
     public static final String RESERVED = "reserved: the key does nothing";
 
@@ -350,6 +351,14 @@ public final class AdminEntries {
             all.add(SettingEntry.of(rm, "speciesTensura", key, BOOL));
         }
         all.add(SettingEntry.of(rm, "speciesTensura", "bloodfiend_level_floors", LIST));
+        String rf = "raceForms";
+        all.add(SettingEntry.of(RACE_FORMS_FILE, rf, "enabled", BOOL));
+        all.add(SettingEntry.of(RACE_FORMS_FILE, rf, "switch_cooldown_ticks", INT));
+        all.add(SettingEntry.of(RACE_FORMS_FILE, rf, "human_form_penalty", DOUBLE));
+        all.add(SettingEntry.of(RACE_FORMS_FILE, rf, "feast_hunger_factor", DOUBLE));
+        for (String rite : List.of("moon_bound", "feast", "cocoon", "carved_body", "flesh", "shrink", "shed_skin", "second_shape")) {
+            all.add(SettingEntry.of(RACE_FORMS_FILE, rf, "ep_" + rite, DOUBLE));
+        }
         ALL = List.copyOf(all);
     }
 

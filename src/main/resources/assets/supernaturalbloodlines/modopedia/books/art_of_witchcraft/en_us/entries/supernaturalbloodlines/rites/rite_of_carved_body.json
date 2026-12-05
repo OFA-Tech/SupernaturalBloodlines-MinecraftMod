@@ -1,0 +1,37 @@
+{
+  "title": "Rite of the Carved Body",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:oak_sapling"
+  },
+  "assigned_items": [],
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nTies a plant's human body to a log within six blocks of the circle. If that block ever stops being a log the body is lost: the human form locks and you return to your true form.",
+          "header": "The Carved Body"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only a plant race can work it, and there must be a log in reach. It costs altar power and magicules; a replanted log does not bring the body back.",
+          "header": "The Carved Body"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_carved_body",
+          "header": "The Carved Body"
+        }
+      ]
+    }
+  ]
+}

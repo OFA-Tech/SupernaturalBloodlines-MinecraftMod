@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/slab", "textures": { "bottom": "supernaturalbloodlines:block/cocoon", "top": "supernaturalbloodlines:block/cocoon", "side": "supernaturalbloodlines:block/cocoon" } }

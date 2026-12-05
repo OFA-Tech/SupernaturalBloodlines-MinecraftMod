@@ -1,0 +1,37 @@
+{
+  "title": "Rite of the Cocoon",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:string"
+  },
+  "assigned_items": [],
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nThe rite sets a cocoon on the circle. Sleep in it through one whole night, until morning, and the human form of an insect opens for you.",
+          "header": "Rite of the Cocoon"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only an insect race can work it, and it needs room for the cocoon. It costs altar power and magicules; being woken early opens nothing.",
+          "header": "Rite of the Cocoon"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_cocoon",
+          "header": "Rite of the Cocoon"
+        }
+      ]
+    }
+  ]
+}

@@ -16,6 +16,7 @@ public final class PartItems {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SupernaturalBloodlines.MODID);
 
     public static final DeferredItem<BlockItem> CONDENSED_MAGICULE = ITEMS.registerSimpleBlockItem(PartBlocks.CONDENSED_MAGICULE);
+    public static final DeferredItem<BlockItem> COCOON = ITEMS.registerSimpleBlockItem(PartBlocks.COCOON);
 
     // colour and durability copy Enchanted's magic poppet (durability 1, stacks to 1); the test pins both
     public static final DeferredItem<PlayerPoppetItem> SPIRIT_POPPET = ITEMS.register("spirit_poppet",

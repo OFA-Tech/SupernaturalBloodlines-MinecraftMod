@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "stextras"
+    }
+  ],
+  "races": {
+    "stextras:divine_fox": "kitsune",
+    "stextras:divine_kobold": "beast_misc",
+    "stextras:divine_wisp": "spirit",
+    "stextras:gale_wisp": "spirit",
+    "stextras:kobold": "beast_misc",
+    "stextras:kobold_chieftain": "beast_misc",
+    "stextras:kobold_trader": "beast_misc",
+    "stextras:kobold_warrior": "beast_misc",
+    "stextras:mystic_fox": "kitsune",
+    "stextras:ninetail": "kitsune",
+    "stextras:soul_beast": "beast_misc",
+    "stextras:wispfolk": "spirit",
+    "stextras:zephyr_wisp": "spirit"
+  }
+}
