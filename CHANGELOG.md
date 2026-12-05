@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (batch C: plan 22, dynamic gating)
+
+- **New part `enchantedCurses` (Enchanted only).** The Curses of Insanity and Susceptibility and the Sun and Silver poppets no longer need Vampirism: they come with Enchanted alone (the Sun poppet still needs Vampirism, it guards against its sun damage; the Silver poppet still needs Werewolves; the Susceptibility rite still takes a Vampirism blood bottle). The part has its own switch, `parts.enchantedCurses` (default on).
+- **Config moved:** the five curse settings (`insanity_enabled`, `insanity_interval_seconds`, `susceptibility_enabled`, `susceptibility_extra_percent`, `susceptibility_max_percent`) are now in `supernaturalbloodlines-enchanted_curses.toml` under `[enchanted_curses]`. Old values in `supernaturalbloodlines-vampirism_enchanted.toml` are not copied; set them again if you changed them. The Admin page section is now "Enchanted curses". **Update client and server together** (the Admin page rows changed).
+- **Saved worlds:** a player's curses are kept in every case. With `enchantedCurses` off they are held and come back with it; the item and rite ids are unchanged.
+
 ## Unreleased (batch B2: the Ripper gene)
 
 - **A hidden Ripper gene for vampires (R390-R396),** like Stefan and his mother Lily in the show. A plain vampire, an Augustine, a heretic, a hybrid or a tribrid is rolled **once** when they turn: **5%**, or **50%** if their sire is a Ripper (a Ripper sire never lowers the odds). **Originals and Original hybrids never carry it and never pass it.** It follows the sire line (a Ripper sire is known even when offline). The odds are guesses, not the show's.

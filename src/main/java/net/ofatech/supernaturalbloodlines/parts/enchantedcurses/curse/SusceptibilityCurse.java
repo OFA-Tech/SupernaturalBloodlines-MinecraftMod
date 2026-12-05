@@ -1,4 +1,4 @@
-package net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.curse;
+package net.ofatech.supernaturalbloodlines.parts.enchantedcurses.curse;
 
 import net.favouriteless.enchanted.api.curses.Curse;
 import net.minecraft.server.level.ServerPlayer;

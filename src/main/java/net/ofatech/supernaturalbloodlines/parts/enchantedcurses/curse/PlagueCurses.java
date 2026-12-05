@@ -1,4 +1,4 @@
-package net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.curse;
+package net.ofatech.supernaturalbloodlines.parts.enchantedcurses.curse;
 
 import com.mojang.serialization.MapCodec;
 import java.util.OptionalInt;
@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.curse.SusceptibilityRules;
 import net.ofatech.supernaturalbloodlines.core.death.DamageProbe;
-import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismEnchantedConfig;
+import net.ofatech.supernaturalbloodlines.parts.enchantedcurses.EnchantedCursesConfig;
 import net.ofatech.supernaturalbloodlines.shared.enchanted.CurseIds;
 
 /**
@@ -58,15 +58,15 @@ public final class PlagueCurses {
     }
 
     static void onDamage(LivingIncomingDamageEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !VampirismEnchantedConfig.susceptibilityEnabled()) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || !EnchantedCursesConfig.susceptibilityEnabled()) {
             return;
         }
         OptionalInt strength = susceptibility(p);
         if (strength.isEmpty()) {
             return;
         }
-        double multiplier = SusceptibilityRules.multiplier(strength.getAsInt(), VampirismEnchantedConfig.susceptibilityExtraPercent(),
-                VampirismEnchantedConfig.susceptibilityMaxPercent());
+        double multiplier = SusceptibilityRules.multiplier(strength.getAsInt(), EnchantedCursesConfig.susceptibilityExtraPercent(),
+                EnchantedCursesConfig.susceptibilityMaxPercent());
         e.setAmount(SusceptibilityRules.apply(e.getAmount(), multiplier, e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY), DamageProbe.active()));
     }
 }

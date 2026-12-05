@@ -1,10 +1,10 @@
-package net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.curse;
+package net.ofatech.supernaturalbloodlines.parts.enchantedcurses.curse;
 
 import net.favouriteless.enchanted.api.curses.Curse;
 import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.core.curse.InsanityRules;
 import net.ofatech.supernaturalbloodlines.core.network.HallucinationPayload;
-import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismEnchantedConfig;
+import net.ofatech.supernaturalbloodlines.parts.enchantedcurses.EnchantedCursesConfig;
 
 /**
  * The Curse of Insanity (R320, R321): every so often the cursed player sees one hallucination, the same ones the Hunter's Curse and werewolf venom
@@ -16,17 +16,17 @@ public final class InsanityCurse implements Curse {
 
     @Override
     public void tick(ServerPlayer target, int strength, long age) {
-        if (target.isRemoved() || !VampirismEnchantedConfig.insanityEnabled()) {
+        if (target.isRemoved() || !EnchantedCursesConfig.insanityEnabled()) {
             return;
         }
         if (wait < 0) {
-            wait = InsanityRules.nextDelay(VampirismEnchantedConfig.insanityIntervalSeconds(), strength, () -> target.getRandom().nextDouble());
+            wait = InsanityRules.nextDelay(EnchantedCursesConfig.insanityIntervalSeconds(), strength, () -> target.getRandom().nextDouble());
         }
         if (--wait > 0) {
             return;
         }
         HallucinationPayload.send(target, HallucinationPayload.Kind.random(target.getRandom()));
-        wait = InsanityRules.nextDelay(VampirismEnchantedConfig.insanityIntervalSeconds(), strength, () -> target.getRandom().nextDouble());
+        wait = InsanityRules.nextDelay(EnchantedCursesConfig.insanityIntervalSeconds(), strength, () -> target.getRandom().nextDouble());
     }
 
     @Override

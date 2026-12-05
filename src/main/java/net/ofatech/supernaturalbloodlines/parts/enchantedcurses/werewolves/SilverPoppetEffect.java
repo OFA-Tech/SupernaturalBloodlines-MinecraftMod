@@ -1,4 +1,4 @@
-package net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.werewolves;
+package net.ofatech.supernaturalbloodlines.parts.enchantedcurses.werewolves;
 
 import net.favouriteless.enchanted.api.poppets.PlayerPoppetEffect;
 import net.minecraft.core.registries.BuiltInRegistries;

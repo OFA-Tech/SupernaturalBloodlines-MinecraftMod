@@ -2,6 +2,8 @@
 
 Requires: `vampirism`, `enchanted`. Werewolves is optional. Package: `net.ofatech.supernaturalbloodlines.parts.vampirismenchanted`. Plan: `docs/superpowers/plans/03-vampirism-enchanted.md`.
 
+**Plan 22 (Fix 6):** the Curses of Insanity and Susceptibility, the Sun poppet and the Silver poppet moved to the [enchanted_curses](enchanted_curses.md) part (Enchanted only; the Sun poppet also needs Vampirism, the Silver poppet Werewolves). This part keeps the faction rites, Blood Offering and the Blood Stone, the Enchanted garlic and the faction helpers.
+
 Checklist (from the design, section 2). Tick items as they ship.
 
 - [x] Plant parity (data): Enchanted garlic is accepted where Vampirism garlic is (tags, `c:crops/garlic`). Recipes and the cauldron colour through the tag; a grown Enchanted garlic crop hurts a vampire standing in it (`EnchantedGarlic`, batch A). The diffusers do not read the tag. See "Data (Task 2)".

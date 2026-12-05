@@ -94,6 +94,20 @@ class PartLoaderTest {
     }
 
     @Test
+    void enchantedCursesNeedOnlyEnchanted() {
+        assertEquals(List.of("enchanted"), Part.ENCHANTED_CURSES.requiredMods());
+        assertTrue(Part.ENCHANTED_CURSES.requiredParts().isEmpty());
+        assertEquals("enchantedCurses", Part.ENCHANTED_CURSES.configKey());
+        Set<Part> enchantedOnly = PartLoader.enabledParts(Set.of("enchanted")::contains, p -> true);
+        assertTrue(enchantedOnly.contains(Part.ENCHANTED_CURSES));
+        assertFalse(enchantedOnly.contains(Part.VAMPIRISM_ENCHANTED));
+        assertFalse(PartLoader.enabledParts(id -> !id.equals("enchanted"), p -> true).contains(Part.ENCHANTED_CURSES));
+        // the curses and the Vampirism x Enchanted bridge switch independently
+        assertTrue(PartLoader.enabledParts(id -> true, p -> p != Part.VAMPIRISM_ENCHANTED).contains(Part.ENCHANTED_CURSES));
+        assertTrue(PartLoader.enabledParts(id -> true, p -> p != Part.ENCHANTED_CURSES).contains(Part.VAMPIRISM_ENCHANTED));
+    }
+
+    @Test
     void missingWerewolvesKeepsSpecies() {
         Set<Part> parts = PartLoader.enabledParts(id -> !id.equals("werewolves"), p -> true);
         assertTrue(parts.contains(Part.SPECIES));
@@ -103,7 +117,7 @@ class PartLoaderTest {
     @Test
     void vampirismAndEnchantedOnly() {
         Set<String> loaded = Set.of("vampirism", "enchanted");
-        assertEquals(EnumSet.of(Part.VAMPIRISM_ENCHANTED, Part.SPECIES, Part.ARTIFACTS, Part.SUPERNATURAL, Part.HUD),
+        assertEquals(EnumSet.of(Part.VAMPIRISM_ENCHANTED, Part.ENCHANTED_CURSES, Part.SPECIES, Part.ARTIFACTS, Part.SUPERNATURAL, Part.HUD),
                 PartLoader.enabledParts(loaded::contains, p -> true));
     }
 

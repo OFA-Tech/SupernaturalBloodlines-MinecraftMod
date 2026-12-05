@@ -1,6 +1,6 @@
 {
     "neoforge:conditions": [
-        { "type": "supernaturalbloodlines:part_enabled", "part": "vampirismEnchanted" }
+        { "type": "supernaturalbloodlines:part_enabled", "part": "enchantedCurses" }
     ],
     "items": [
         { "id": "enchanted:taglock", "count": 1 },

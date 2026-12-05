@@ -284,7 +284,7 @@ All data a part ships (rites, recipes, loot, tags, EP, altar blocks) is loaded o
 | `ward_spoken_invites`, `ward_alert_owner`, `ward_use_claims` | `true`, `false`, `true` | | "Come in" and "get out" in chat; tell the owner "your ward was tested" (never who); ask Open Parties and Claims whether the ground may be built on. |
 | `locator_enabled`, `locator_tell_target` | `true` | | The Rites of the Locator and the compass's third mode; tell the one looked for. In `supernaturalbloodlines-species.toml`. |
 | `locator_minutes`, `locator_range`, `locator_blur` | `30`, `2000`, `32` | 1 to 1440, 0 to 30000000, 8 to 512 | How long a compass stays attuned; how far it finds (0 = the dimension); the width of the square the needle points at. |
-| `insanity_enabled`, `insanity_interval_seconds` | `true`, `30` | 1 to 3600 | In `supernaturalbloodlines-vampirism_enchanted.toml`: the Curse of Insanity, and the base time between hallucinations. |
+| `insanity_enabled`, `insanity_interval_seconds` | `true`, `30` | 1 to 3600 | In `supernaturalbloodlines-enchanted_curses.toml` (the `enchantedCurses` part): the Curse of Insanity, and the base time between hallucinations. |
 | `susceptibility_enabled`, `susceptibility_extra_percent`, `susceptibility_max_percent` | `true`, `25`, `200` | 0 to 100, 100 to 1000 | The Curse of Susceptibility: extra damage per strength level plus one, and the most damage taken in percent of normal. |
 
 ## groups: `supernaturalbloodlines-groups.toml`

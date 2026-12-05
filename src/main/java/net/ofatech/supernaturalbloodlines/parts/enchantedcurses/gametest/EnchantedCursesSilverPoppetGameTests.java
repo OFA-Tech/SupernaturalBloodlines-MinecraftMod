@@ -1,4 +1,4 @@
-package net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest;
+package net.ofatech.supernaturalbloodlines.parts.enchantedcurses.gametest;
 
 import net.favouriteless.enchanted.common.enchanted.poppet.PoppetColour;
 import net.favouriteless.enchanted.common.items.poppets.PlayerPoppetItem;
@@ -17,17 +17,17 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
-import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.PartItems;
+import net.ofatech.supernaturalbloodlines.parts.enchantedcurses.PartItems;
 
 import static net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport.item;
-import static net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.VampirismEnchantedPoppetGameTests.*;
+import static net.ofatech.supernaturalbloodlines.parts.enchantedcurses.gametest.EnchantedCursesPoppetGameTests.*;
 
 /** The Silver Poppet. Registered by the part only when Werewolves is loaded, so the item is never null here. */
 @PrefixGameTestTemplate(false)
-public final class VampirismEnchantedSilverPoppetGameTests {
+public final class EnchantedCursesSilverPoppetGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;
 
-    private VampirismEnchantedSilverPoppetGameTests() {
+    private EnchantedCursesSilverPoppetGameTests() {
     }
 
     private static DamageSource silverHit(GameTestHelper helper, ItemStack weapon) {

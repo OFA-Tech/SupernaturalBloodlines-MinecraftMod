@@ -1,6 +1,7 @@
 {
     "neoforge:conditions": [
-        { "type": "supernaturalbloodlines:part_enabled", "part": "vampirismEnchanted" }
+        { "type": "supernaturalbloodlines:part_enabled", "part": "enchantedCurses" },
+        { "type": "neoforge:mod_loaded", "modid": "vampirism" }
     ],
     "type": "enchanted:wheel",
     "ingredients": [

@@ -1,4 +1,4 @@
-package net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.item;
+package net.ofatech.supernaturalbloodlines.parts.enchantedcurses.item;
 
 import net.favouriteless.enchanted.api.poppets.PlayerPoppetEffect;
 import net.minecraft.core.registries.Registries;

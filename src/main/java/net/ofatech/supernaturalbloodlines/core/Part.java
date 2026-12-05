@@ -8,6 +8,8 @@ public enum Part {
             List.of("enchanted", "tensura")),
     VAMPIRISM_ENCHANTED("vampirismEnchanted", "net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismEnchantedPart",
             List.of("vampirism", "enchanted")),
+    ENCHANTED_CURSES("enchantedCurses", "net.ofatech.supernaturalbloodlines.parts.enchantedcurses.EnchantedCursesPart",
+            List.of("enchanted")),
     VAMPIRISM_TENSURA("vampirismTensura", "net.ofatech.supernaturalbloodlines.parts.vampirismtensura.VampirismTensuraPart",
             List.of("vampirism", "tensura")),
     SPECIES("species", "net.ofatech.supernaturalbloodlines.parts.species.SpeciesPart",

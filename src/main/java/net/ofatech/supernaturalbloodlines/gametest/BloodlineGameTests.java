@@ -64,7 +64,7 @@ public final class BloodlineGameTests {
     @GameTest(template = "empty")
     public static void savedDataOfAnOffPartStays(GameTestHelper helper) {
         if (ModList.get().isLoaded("enchanted")) {
-            for (Part part : List.of(Part.ENCHANTED_TENSURA, Part.VAMPIRISM_ENCHANTED)) {
+            for (Part part : List.of(Part.ENCHANTED_TENSURA, Part.ENCHANTED_CURSES)) {
                 boolean off = !EnabledParts.snapshot().contains(part);
                 var ids = part == Part.ENCHANTED_TENSURA ? DormantCurse.IDS
                         : DormantCurse.PLAGUE_IDS;
@@ -162,6 +162,7 @@ public final class BloodlineGameTests {
         // explicit ids: each part owns exactly these rites (a prefix or a namespace count would mix the parts up)
         checkPartRites(helper, access, "enchantedTensura", Set.of("purification", "purification_holy_water", "curse_magicule_drain", "curse_skill_seal", "magicule_offering"));
         checkPartRites(helper, access, "vampirismEnchanted", Set.of("cleansing_blood", "blood_offering", "silver_moon"));
+        checkPartRites(helper, access, "enchantedCurses", Set.of("curse_insanity", "curse_susceptibility"));
         checkPartRites(helper, access, "artifacts", Set.of("ward_of_daylight", "ward_of_return", "rite_of_the_cure", "vampire_compass", "hearing_device"));
         // Tensura's registry has no namespace prefix and our files sit in its data namespace
         checkPartData(helper, access, "enchantedTensura", "entity_existence", "tensura", "supernaturalbloodlines_enchanted_");
@@ -195,6 +196,28 @@ public final class BloodlineGameTests {
         boolean log = BuiltInRegistries.BLOCK.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "mountain_ash_log"));
         helper.assertTrue(on == log, "artifacts enabled=" + on + " but block mountain_ash_log registered=" + log);
         helper.succeed();
+    }
+
+    // the curses part needs only Enchanted: its Sun poppet also needs Vampirism, its Silver poppet Werewolves, and the Susceptibility rite takes a Vampirism item
+    @GameTest(template = "empty")
+    public static void cursesPartContentFollowsItsMods(GameTestHelper helper) {
+        boolean on = EnabledParts.isEnabled("enchantedCurses");
+        boolean vampirism = ModList.get().isLoaded("vampirism");
+        boolean werewolves = ModList.get().isLoaded("werewolves");
+        helper.assertTrue(!on || ModList.get().isLoaded("enchanted"), "the curses part is on without Enchanted");
+        helper.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "sun_poppet")) == (on && vampirism),
+                "sun_poppet does not follow the curses part and Vampirism");
+        helper.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "silver_poppet")) == (on && werewolves),
+                "silver_poppet does not follow the curses part and Werewolves");
+        RegistryAccess access = helper.getLevel().registryAccess();
+        helper.assertTrue(riteCount(access, "curse_insanity") == (on ? 1 : 0), "curse_insanity does not follow the curses part");
+        helper.assertTrue(riteCount(access, "curse_susceptibility") == (on && vampirism ? 1 : 0), "curse_susceptibility does not follow the curses part and Vampirism");
+        helper.succeed();
+    }
+
+    private static long riteCount(RegistryAccess access, String path) {
+        return access.registries().filter(e -> e.key().location().getPath().equals("circle_magic/rite"))
+                .mapToLong(e -> e.value().keySet().stream().filter(id -> id.getNamespace().equals(SupernaturalBloodlines.MODID) && id.getPath().equals(path)).count()).sum();
     }
 
     private static void checkPartRites(GameTestHelper helper, RegistryAccess access, String part, Set<String> ids) {

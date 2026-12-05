@@ -1,4 +1,4 @@
-package net.ofatech.supernaturalbloodlines.parts.vampirismenchanted;
+package net.ofatech.supernaturalbloodlines.parts.enchantedcurses;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -7,9 +7,9 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import org.jetbrains.annotations.VisibleForTesting;
 
-/** The Vampirism and Enchanted part's own config file: the two curses (R320 to R324). */
-public final class VampirismEnchantedConfig {
-    public static final String FILE = SupernaturalBloodlines.MODID + "-vampirism_enchanted.toml";
+/** The Enchanted curses part's own config file: the two curses (R320 to R324). */
+public final class EnchantedCursesConfig {
+    public static final String FILE = SupernaturalBloodlines.MODID + "-enchanted_curses.toml";
     public static final ModConfigSpec SPEC;
 
     private static final ModConfigSpec.BooleanValue INSANITY_ENABLED;
@@ -21,7 +21,7 @@ public final class VampirismEnchantedConfig {
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        b.push("vampirism_enchanted");
+        b.push("enchanted_curses");
         INSANITY_ENABLED = b.comment("R320: the Curse of Insanity does something. Off: a cursed player sees nothing (the curse is kept, the rite still works, and it does nothing).")
                 .define("insanity_enabled", true);
         INSANITY_INTERVAL_SECONDS = b.comment("R320: the base time in seconds between two hallucinations; it shortens with the curse's strength and varies by a third either way.")
@@ -36,7 +36,7 @@ public final class VampirismEnchantedConfig {
         SPEC = b.build();
     }
 
-    private VampirismEnchantedConfig() {}
+    private EnchantedCursesConfig() {}
 
     /** For tests: pins one setting by its key; null clears it. */
     @VisibleForTesting
