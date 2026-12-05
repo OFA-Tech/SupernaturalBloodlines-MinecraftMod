@@ -135,8 +135,9 @@ public final class RaceMapperGameTests {
         pick(p, "tensura:ghoul");
         settleAll();
         helper.runAfterDelay(3, () -> {
-            helper.assertTrue(handler(p).getCurrentFaction() == VReference.HUNTER_FACTION && !BloodlineAccess.get(p).ghoul(),
-                    "a hunter was changed by a Ghoul pick: " + factionId(p));
+            // the Ghoul is an undead race, so the existing rule (R103) takes the hunter out of the hunters; the mapping adds no kind on top of that
+            helper.assertTrue(handler(p).getCurrentFaction() != VReference.VAMPIRE_FACTION && !BloodlineAccess.get(p).ghoul(),
+                    "a hunter was given a kind by a Ghoul pick: " + factionId(p) + " ghoul=" + BloodlineAccess.get(p).ghoul());
             helper.succeed();
         });
     }

@@ -77,6 +77,7 @@ public final class FactionRaceRules {
                 && !LayerQuery.isApexVampireType(p, newRace.getRaceId())) { // R103
             IFactionPlayerHandler handler = VampirismAPI.factionPlayerHandler(p);
             if (handler.getCurrentFaction() == VReference.HUNTER_FACTION) {
+                net.ofatech.supernaturalbloodlines.shared.tensura.HunterLeftOnPick.mark(p.getUUID(), p.level().getGameTime());
                 handler.leaveFaction(false);
                 p.sendSystemMessage(Component.translatable(HUNTER_LEFT));
             }

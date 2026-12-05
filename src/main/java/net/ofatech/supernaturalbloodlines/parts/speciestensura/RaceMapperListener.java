@@ -35,7 +35,11 @@ final class RaceMapperListener {
         if (RaceKindTable.kindOf(raceId).isPresent()) {
             SupernaturalBloodlines.LOGGER.debug("race_mapper: pick {} by {}", raceId, p.getName().getString());
             net.ofatech.supernaturalbloodlines.core.race.MapRules.Holds atPick = RaceMapper.heldNow(p);
-            RaceSettled.after(p, raceId, sp -> RaceMapper.map(sp, raceId, atPick));
+            if (net.ofatech.supernaturalbloodlines.shared.tensura.HunterLeftOnPick.consume(p.getUUID(), p.level().getGameTime())) {
+                atPick = net.ofatech.supernaturalbloodlines.core.race.MapRules.Holds.HUNTER;
+            }
+            final var held = atPick;
+            RaceSettled.after(p, raceId, sp -> RaceMapper.map(sp, raceId, held));
         }
         return EventResult.pass();
     }
