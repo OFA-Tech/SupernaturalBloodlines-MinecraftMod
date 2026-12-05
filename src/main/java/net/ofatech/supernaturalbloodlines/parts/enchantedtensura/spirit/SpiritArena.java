@@ -69,9 +69,8 @@ public final class SpiritArena {
             if (ArenaRules.expired(level.getGameTime(), s.deadline())) {
                 TRACKED.remove(mob.getUUID());
                 mob.discard();
-                if (level.getServer().getPlayerList().getPlayer(s.summoner()) instanceof ServerPlayer p) {
-                    p.sendSystemMessage(Component.translatable(SpiritCommunion.KEY + "faded", SpiritCommunion.name(s.spirit()), EnchantedTensuraConfig.cooldownDays()));
-                }
+                SpiritCommunion.summonerOf(level, s.summoner()).ifPresent(p ->
+                        p.sendSystemMessage(Component.translatable(SpiritCommunion.KEY + "faded", SpiritCommunion.name(s.spirit()), EnchantedTensuraConfig.cooldownDays())));
                 continue;
             }
             double radius = EnchantedTensuraConfig.arenaRadius();
@@ -102,8 +101,8 @@ public final class SpiritArena {
         drop.setTarget(s.summoner());
         drop.setUnlimitedLifetime();
         e.getDrops().add(drop);
-        if (dying.level() instanceof ServerLevel level && level.getServer().getPlayerList().getPlayer(s.summoner()) instanceof ServerPlayer p) {
-            p.sendSystemMessage(Component.translatable(SpiritCommunion.KEY + "won", SpiritCommunion.name(s.spirit())));
+        if (dying.level() instanceof ServerLevel level) {
+            SpiritCommunion.summonerOf(level, s.summoner()).ifPresent(p -> p.sendSystemMessage(Component.translatable(SpiritCommunion.KEY + "won", SpiritCommunion.name(s.spirit()))));
         }
     }
 }

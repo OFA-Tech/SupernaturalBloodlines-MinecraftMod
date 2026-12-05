@@ -74,6 +74,12 @@ public final class SpiritCommunion {
         return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(id));
     }
 
+    /** The player who called a spirit, if they are online (in the server's list or in this level). */
+    static Optional<ServerPlayer> summonerOf(ServerLevel level, UUID id) {
+        ServerPlayer listed = level.getServer().getPlayerList().getPlayer(id);
+        return Optional.ofNullable(listed != null ? listed : level.getPlayerByUUID(id) instanceof ServerPlayer p ? p : null);
+    }
+
     public static Component name(Spirit s) {
         return Component.translatable("supernaturalbloodlines.spirit." + s.id());
     }

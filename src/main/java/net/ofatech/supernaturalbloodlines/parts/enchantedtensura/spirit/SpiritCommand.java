@@ -28,7 +28,7 @@ public final class SpiritCommand {
                                 .executes(c -> reset(c.getSource(), EntityArgument.getPlayer(c, "player"), StringArgumentType.getString(c, "spirit"))))))));
     }
 
-    static int reset(CommandSourceStack source, ServerPlayer target, String spirit) {
+    public static int reset(CommandSourceStack source, ServerPlayer target, String spirit) {
         Optional<Spirit> one = spirit == null ? Optional.empty() : Spirit.byId(spirit);
         if (spirit != null && one.isEmpty()) {
             source.sendFailure(Component.translatable(SpiritCommunion.KEY + "reset.unknown", spirit));

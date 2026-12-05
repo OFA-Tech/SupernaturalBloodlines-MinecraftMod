@@ -160,7 +160,9 @@ public final class BloodlineGameTests {
     public static void partDataFollowsSwitch(GameTestHelper helper) {
         RegistryAccess access = helper.getLevel().registryAccess();
         // explicit ids: each part owns exactly these rites (a prefix or a namespace count would mix the parts up)
-        checkPartRites(helper, access, "enchantedTensura", Set.of("purification", "purification_holy_water", "curse_magicule_drain", "curse_skill_seal", "magicule_offering"));
+        checkPartRites(helper, access, "enchantedTensura", Set.of("purification", "purification_holy_water", "curse_magicule_drain", "curse_skill_seal", "magicule_offering",
+                "rite_of_elemental_communion_fire", "rite_of_elemental_communion_water", "rite_of_elemental_communion_wind", "rite_of_elemental_communion_earth",
+                "rite_of_elemental_communion_light", "rite_of_elemental_communion_dark", "rite_of_the_hero_egg"));
         checkPartRites(helper, access, "vampirismEnchanted", Set.of("cleansing_blood", "blood_offering", "silver_moon"));
         checkPartRites(helper, access, "enchantedCurses", Set.of("curse_insanity", "curse_susceptibility"));
         checkPartRites(helper, access, "artifacts", Set.of("ward_of_daylight", "ward_of_return", "rite_of_the_cure", "vampire_compass", "hearing_device"));

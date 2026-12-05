@@ -48,6 +48,17 @@ public final class SpiritSavedGameTests {
         helper.succeed();
     }
 
+    /** The spirits are the part's: present exactly when it is on. The contracts and the cooldown are not (the tests above), which is the whole point. */
+    @GameTest(template = "empty")
+    public static void theTwoSpiritsExistExactlyWhileThePartIsOn(GameTestHelper helper) {
+        boolean on = net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("enchantedTensura");
+        for (String name : java.util.List.of("light_spirit", "darkness_spirit")) {
+            boolean there = BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, name));
+            helper.assertTrue(there == on, name + (there ? " is registered" : " is not registered") + " with the enchantedTensura part " + (on ? "on" : "off"));
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void theSixContractsAreRegisteredAndSurviveSaving(GameTestHelper helper) {
         for (Spirit s : Spirit.values()) {

@@ -15,6 +15,7 @@ import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.Enchan
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.EnchantedTensuraGameTests;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.EnchantedTensuraPoppetGameTests;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.EnchantedTensuraRiteGameTests;
+import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.SpiritCommunionGameTests;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.rite.ElementalCommunionRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.rite.HeroEggRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.rite.MagiculeOfferingRiteFactory;
@@ -53,6 +54,7 @@ public final class EnchantedTensuraPart {
             e.register(EnchantedTensuraGameTests.class);
             e.register(EnchantedTensuraRiteGameTests.class);
             e.register(EnchantedTensuraPoppetGameTests.class);
+            e.register(SpiritCommunionGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("EnchantedTensuraPart enabled");
     }
