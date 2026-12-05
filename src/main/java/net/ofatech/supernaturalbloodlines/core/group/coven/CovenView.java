@@ -15,7 +15,13 @@ import net.ofatech.supernaturalbloodlines.core.group.circle.Consent;
  * @param sharePower an example share based on the highest listed rite and the current circle
  */
 public record CovenView(int tier, int size, Circle circle, String anchorName, List<String> circleNames, int meter, int meterCap, int regenSeconds, Consent consent,
-                        int sharePower, int shunnedDaysLeft, Optional<Vote> vote, String callToken) {
+                        int sharePower, int shunnedDaysLeft, Optional<Vote> vote, String callToken, int npcs) {
+    /** The view with no subordinates standing in the circle. */
+    public CovenView(int tier, int size, Circle circle, String anchorName, List<String> circleNames, int meter, int meterCap, int regenSeconds, Consent consent,
+                     int sharePower, int shunnedDaysLeft, Optional<Vote> vote, String callToken) {
+        this(tier, size, circle, anchorName, circleNames, meter, meterCap, regenSeconds, consent, sharePower, shunnedDaysLeft, vote, callToken, 0);
+    }
+
     /** The viewer's relation to a circle. */
     public enum Circle { NONE, ANCHOR, JOINED, CALLED }
 
@@ -35,6 +41,7 @@ public record CovenView(int tier, int size, Circle circle, String anchorName, Li
     public static final CovenView NONE = new CovenView(0, 0, Circle.NONE, "", List.of(), 0, 0, 0, Consent.NONE, 0, 0, Optional.empty(), "");
 
     public CovenView {
+        npcs = Math.max(0, Math.min(CovenWire.MAX_NPCS, npcs));
         anchorName = clip(anchorName, CovenWire.MAX_NAME);
         circleNames = circleNames.stream().limit(CovenWire.MAX_CIRCLE).map(n -> clip(n, CovenWire.MAX_NAME)).toList();
     }
@@ -45,6 +52,6 @@ public record CovenView(int tier, int size, Circle circle, String anchorName, Li
 
     /** The same view with only the shunning set (a player who is not in a coven can still be shunned from one). */
     public CovenView shunned(int days) {
-        return new CovenView(tier, size, circle, anchorName, circleNames, meter, meterCap, regenSeconds, consent, sharePower, days, vote, callToken);
+        return new CovenView(tier, size, circle, anchorName, circleNames, meter, meterCap, regenSeconds, consent, sharePower, days, vote, callToken, npcs);
     }
 }

@@ -37,7 +37,7 @@ public final class CovenRegistry {
             @Override
             public int staged() {
                 CircleStage.Staged s = CircleStage.current();
-                return s == null ? 0 : s.result().shares().size();
+                return s == null || s.result().shares().isEmpty() ? 0 : s.size();
             }
 
             @Override

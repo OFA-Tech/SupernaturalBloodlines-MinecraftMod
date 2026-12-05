@@ -1,4 +1,4 @@
-package net.ofatech.supernaturalbloodlines.parts.speciestensura;
+package net.ofatech.supernaturalbloodlines.parts.species.npc;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -19,13 +19,21 @@ public final class CovenNpcs {
     private CovenNpcs() {
     }
 
+    private static volatile java.util.function.Predicate<EntityType<?>> override;
+
+    /** For tests: stands in for the data tag (the deny-list still wins); null restores the tag. */
+    public static void overrideTag(java.util.function.Predicate<EntityType<?>> inTag) {
+        override = inTag;
+    }
+
     public static boolean isWitchLike(Mob m) {
         return isWitchLike(m.getType());
     }
 
     static boolean isWitchLike(EntityType<?> type) {
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-        return !denied(id) && type.is(TAG);
+        var o = override;
+        return !denied(id) && (o != null ? o.test(type) : type.is(TAG));
     }
 
     /** The vanilla witch and anything from Enchanted never count, whatever a data pack says. */

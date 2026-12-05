@@ -185,3 +185,6 @@ Tensura's vampire line (`vampire`, `vampire_overcomer`, `vampire_lord`, `divine_
 - Mastery of a dormant layer skill is lost (see above).
 - No race icon for the apex races.
 - Not played in a real client yet: the evolution screen offer, the automatic sire naming at a real login, and Alpha rank skills in the skill list. See [Known limits](Known-Limits).
+
+## Coven subordinates (plan 20e)
+A Tensura subordinate of a coven member joins the coven by itself when its entity type is in the tag `supernaturalbloodlines:coven_subordinates` (empty by default; the vanilla witch and anything from Enchanted never count, whatever a data pack says). A pack still takes every subordinate; a clan and a brotherhood take none, and release any they had bound as pack NPCs. A coven subordinate standing in a circle beside its linked owner adds to the circle's size, up to `circle_npcs_per_member`. Switch off with `coven_npcs_enabled`.

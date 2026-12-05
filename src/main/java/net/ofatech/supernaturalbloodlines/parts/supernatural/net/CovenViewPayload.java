@@ -79,7 +79,12 @@ public record CovenViewPayload(CovenView view) implements CustomPacketPayload {
             int power = ByteBufCodecs.VAR_INT.decode(buf);
             int shun = ByteBufCodecs.VAR_INT.decode(buf);
             java.util.Optional<CovenView.Vote> vote = ByteBufCodecs.optional(VOTE).decode(buf);
-            return new CovenView(tier, size, circle, anchor, names, meter, cap, regen, consent, power, shun, vote, CALL_TOKEN.decode(buf));
+            String token = CALL_TOKEN.decode(buf);
+            int npcs = buf.isReadable() ? ByteBufCodecs.VAR_INT.decode(buf) : 0;
+            if (npcs < 0 || npcs > CovenWire.MAX_NPCS) {
+                throw new DecoderException("a coven view with " + npcs + " subordinates");
+            }
+            return new CovenView(tier, size, circle, anchor, names, meter, cap, regen, consent, power, shun, vote, token, npcs);
         }
 
         @Override
@@ -97,6 +102,7 @@ public record CovenViewPayload(CovenView view) implements CustomPacketPayload {
             ByteBufCodecs.VAR_INT.encode(buf, v.shunnedDaysLeft());
             ByteBufCodecs.optional(VOTE).encode(buf, v.vote());
             CALL_TOKEN.encode(buf, v.callToken());
+            ByteBufCodecs.VAR_INT.encode(buf, v.npcs());
         }
     };
 

@@ -107,6 +107,20 @@ class CovenViewWireTest {
         assertThrows(DecoderException.class, () -> CovenViewPayload.STREAM_CODEC.decode(buf));
     }
 
+    @Test
+    void theSubordinateCountRoundTripsAndOverTheCapIsRejected() {
+        CovenView v = new CovenView(1, 3, CovenView.Circle.JOINED, "A", List.of("A", "B"), 5, 10, 0, net.ofatech.supernaturalbloodlines.core.group.circle.Consent.NONE, 0, 0, java.util.Optional.empty(), "", 2);
+        ByteBuf buf = Unpooled.buffer();
+        CovenViewPayload.STREAM_CODEC.encode(buf, new CovenViewPayload(v));
+        assertEquals(2, CovenViewPayload.STREAM_CODEC.decode(buf).view().npcs());
+        ByteBuf bad = Unpooled.buffer();
+        CovenViewPayload.STREAM_CODEC.encode(bad, new CovenViewPayload(v));
+        bad.writerIndex(bad.writerIndex() - 1);
+        ByteBufCodecs.VAR_INT.encode(bad, 65);
+        assertThrows(DecoderException.class, () -> CovenViewPayload.STREAM_CODEC.decode(bad));
+        assertEquals(0, new CovenView(0, 0, CovenView.Circle.NONE, "", List.of(), 0, 0, 0, net.ofatech.supernaturalbloodlines.core.group.circle.Consent.NONE, 0, 0, java.util.Optional.empty(), "").npcs());
+    }
+
     /** No person id or ballots by person: the vote UUID identifies the proposal, not a player. */
     @Test
     void theViewNeverCarriesAnotherMembersMeterConsentOrBallot() {
@@ -115,7 +129,7 @@ class CovenViewWireTest {
             top.add(c.getName() + ":" + c.getType().getSimpleName());
         }
         assertEquals(List.of("tier:int", "size:int", "circle:Circle", "anchorName:String", "circleNames:List", "meter:int", "meterCap:int", "regenSeconds:int", "consent:Consent",
-                "sharePower:int", "shunnedDaysLeft:int", "vote:Optional", "callToken:String"), top);
+                "sharePower:int", "shunnedDaysLeft:int", "vote:Optional", "callToken:String", "npcs:int"), top);
         List<String> vote = new ArrayList<>();
         for (RecordComponent c : CovenView.Vote.class.getRecordComponents()) {
             vote.add(c.getName() + ":" + c.getType().getSimpleName());

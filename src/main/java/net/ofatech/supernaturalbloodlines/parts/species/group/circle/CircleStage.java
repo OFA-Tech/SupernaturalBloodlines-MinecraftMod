@@ -13,10 +13,20 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class CircleStage {
     /** The anchor's plan for the chalk at {@code chalk}; {@code result} has no shares when the cast is solo. */
-    public record Staged(UUID anchor, ResourceKey<Level> dimension, BlockPos chalk, CirclePlan.Result result) {
-        /** The circle's size after the drops: the members who pay, 1 for a solo cast. */
-        public int size() {
+    public record Staged(UUID anchor, ResourceKey<Level> dimension, BlockPos chalk, CirclePlan.Result result, int npcs) {
+        /** A plan with no subordinates standing in the circle. */
+        public Staged(UUID anchor, ResourceKey<Level> dimension, BlockPos chalk, CirclePlan.Result result) {
+            this(anchor, dimension, chalk, result, 0);
+        }
+
+        /** The members who pay, 1 for a solo cast: what the cost split reads. */
+        public int payers() {
             return Math.max(1, result.shares().size());
+        }
+
+        /** The effective size: the payers and the subordinates standing beside them. Potency and the tier sizes read this, the split never. */
+        public int size() {
+            return payers() + npcs;
         }
     }
 
@@ -38,7 +48,7 @@ public final class CircleStage {
         return CURRENT.get();
     }
 
-    /** The members who pay, 1 when nothing is staged. */
+    /** The effective size (payers and subordinates), 1 when nothing is staged. */
     public static int size() {
         Staged s = CURRENT.get();
         return s == null ? 1 : s.size();

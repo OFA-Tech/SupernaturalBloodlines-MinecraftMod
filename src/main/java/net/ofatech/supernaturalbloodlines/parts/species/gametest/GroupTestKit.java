@@ -39,13 +39,13 @@ public final class GroupTestKit {
         return p;
     }
 
-    static TalkingDuelist vampire(GameTestHelper helper, double x) {
+    public static TalkingDuelist vampire(GameTestHelper helper, double x) {
         TalkingDuelist p = human(helper, x);
         VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1);
         return p;
     }
 
-    static TalkingDuelist hunter(GameTestHelper helper, double x) {
+    public static TalkingDuelist hunter(GameTestHelper helper, double x) {
         TalkingDuelist p = human(helper, x);
         VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1);
         return p;

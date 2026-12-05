@@ -83,7 +83,7 @@ public final class NpcSubordinates {
         }
         UUID owner = packOwnerOf(level, sub.getOwnerUUID());
         UUID leader = owner == null ? null : PackIndex.get(level).leaderOf(owner);
-        boolean groupTakes = leader != null && NpcRules.groupTakes(net.ofatech.supernaturalbloodlines.parts.species.group.Groups.typeSetOfGroup(level, leader), CovenNpcs.isWitchLike(m),
+        boolean groupTakes = leader != null && NpcRules.groupTakes(net.ofatech.supernaturalbloodlines.parts.species.group.Groups.typeSetOfGroup(level, leader), net.ofatech.supernaturalbloodlines.parts.species.npc.CovenNpcs.isWitchLike(m),
                 net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig.covenNpcsOn());
         boolean joins = owner != null && groupTakes && NpcRules.tensuraJoins(SpeciesTensuraConfig.subordinatesJoin(), sub.isTame(), PackIndex.get(level).inPack(sub.getOwnerUUID()),
                 !PackIndex.get(level).inPack(sub.getOwnerUUID()), existing.isPresent() && existing.get().owner().equals(owner), NpcMembers.countInPack(level, owner, Source.TENSURA), SpeciesTensuraConfig.maxTensuraMembers());
