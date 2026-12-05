@@ -78,6 +78,8 @@ Not declared although used: accessories, modopedia, ascension, mysticism, stextr
 | Rites purification, purification_holy_water, magicule_offering (factories `EnchantedTensuraPart.java:23-24`) | enchanted, tensura (+vampirism for holy water) | part | `part_enabled enchantedTensura`; holy water also `mod_loaded vampirism` | none | OK |
 | Curses magicule_drain, skill_seal | enchanted, tensura | part | rites `part_enabled enchantedTensura` | none | OK in code; saved-data issue below |
 | 13 Tensura altar blocks, 2 `entity_existence` entries (`data/tensura/...`) | enchanted, tensura | n/a | `cond` part | n/a | OK |
+| Rite of Elemental Communion (6 rites), Rite of the Hero Egg, Light and Darkness Spirit, arena, contract drop, config (plan 25: `spirit/`, `rite/`, `EnchantedTensuraConfig`) | enchanted, tensura | part | `part_enabled enchantedTensura` on every file | the hub grid is drawn only where the part's client code has set `HubHooks.contracts`; the optional `spirit_contracts` payload | OK |
+| Six Spirit Contracts, the `spirit_ready` cooldown (`shared/spirit/SpiritSaved`) | none (names no other mod's class) | always registered by `AlwaysRegistered` | none | creative-tab entries inside the part | OK: kept whatever is on (`SpiritSavedGameTests`) |
 | Saved curses of our types | | | | | MEDIUM: dropped when the part is off and not restored (docs/parts/enchanted_tensura.md:162) |
 
 ### VAMPIRISM_ENCHANTED (vampirism + enchanted)
