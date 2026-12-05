@@ -90,7 +90,7 @@ public final class GroupAbsenceGameTests {
     public static void aCovenLeaderAbsentSevenDaysLosesTheLeadToAnElder(GameTestHelper helper) {
         UUID gone = UUID.randomUUID();
         TalkingDuelist plain = human(helper, 1.5);
-        TalkingDuelist elder = human(helper, 2.5);
+        TalkingDuelist elder = GroupTestKit.witch(helper, 2.5);
         online(plain, elder);
         PackIndex index = PackIndex.get(helper.getLevel());
         GroupIndex groups = GroupIndex.get(helper.getLevel());

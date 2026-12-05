@@ -26,7 +26,8 @@ public final class GroupLabels {
     /** The sprite of the viewer's group type, for the Group page's tab and anywhere else the paw stood for "your group". */
     public static String iconName() {
         GroupView v = view();
-        return net.ofatech.supernaturalbloodlines.core.group.GroupIcons.name(v.type(), v.hasGroup());
+        return net.ofatech.supernaturalbloodlines.core.group.GroupIcons.frame(v.types(), v.hasGroup(), net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.tick(),
+                net.ofatech.supernaturalbloodlines.shared.hub.kit.ReduceMotion.on());
     }
 
     /** True for a clan, a coven or a brotherhood (and for a player whose own kind leads one): the page leaves the wolf parts out. */
