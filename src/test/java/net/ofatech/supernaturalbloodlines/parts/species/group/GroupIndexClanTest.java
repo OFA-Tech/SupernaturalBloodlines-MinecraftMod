@@ -117,7 +117,7 @@ class GroupIndexClanTest {
         for (String key : extras.getAllKeys()) {
             rewritten.put(key, extras.get(key).copy());
         }
-        rewritten.put("ids", written.get("ids").copy());
+        rewritten.put("ids_v2", written.get("ids_v2").copy());
         GroupIndex back = GroupIndex.load(rewritten, null);
         assertEquals(Optional.of(charter()), back.charterOf(group));
         assertEquals(Optional.of(contest()), back.contestOf(group));

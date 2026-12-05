@@ -9,7 +9,7 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.theme.Gr
 import org.junit.jupiter.api.Test;
 
 /**
- * Regression test for Task 3.1 (Plan 24 Phase 3): HubScreen caches the layout and keys it on the screen size and the page and launcher counts. Each of
+ * HubScreen caches the layout and keys it on the screen size and the page and launcher counts. Each of
  * those inputs must change the layout itself (not only give a new object), or a cache keyed on it would be needless, and one missing from the key would show
  * a stale layout.
  */

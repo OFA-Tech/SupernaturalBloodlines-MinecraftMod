@@ -415,21 +415,32 @@ tasks.named('test') {
     }
 }
 
-// perfCheck: CI-integrated performance gate for Phase 4 optimization benchmarks.
-// Runs TickSchedulerOrderingTest and FightLedgerPruneDistributionTest; fails if any threshold is exceeded.
+// perfCheck: the cost gate. It runs the tests that pin the optimizations of plan 24 against the real classes: the ledger's bounded prune,
+// the size of a saved GroupIndex and PackIndex, and the hub's layout cache. A run fails if any of them regresses.
 tasks.register('perfCheck', Test) {
-    description = 'Run performance benchmark gate tests'
+    description = 'Run the tests that bound the cost of the plan 24 optimizations'
     group = 'verification'
+    // the same setup as `test` (NeoForge on the classpath, the arguments NeoForge ModDev adds), with a smaller filter
+    def unit = tasks.named('test', Test).get()
     useJUnitPlatform()
-    include 'net/ofatech/supernaturalbloodlines/core/TickSchedulerOrderingTest.class'
-    include 'net/ofatech/supernaturalbloodlines/parts/species/pack/FightLedgerPruneDistributionTest.class'
-    // Fail the build if any test fails (default JUnit behavior), providing CI gating
+    testClassesDirs = unit.testClassesDirs
+    classpath = unit.classpath
+    workingDir = unit.workingDir
+    jvmArgs unit.jvmArgs
+    jvmArgumentProviders.addAll(unit.jvmArgumentProviders)
+    systemProperties unit.systemProperties
+    dependsOn unit.taskDependencies.getDependencies(unit)
+    filter {
+        includeTestsMatching '*FightLedgerPruneDistributionTest'
+        includeTestsMatching '*GroupIndexSaveSizeTest'
+        includeTestsMatching '*PackIndexSaveSizeTest'
+        includeTestsMatching '*HubLayoutCacheTest'
+        failOnNoMatchingTests = true
+    }
     testLogging {
         events 'passed', 'skipped', 'failed'
-        showStandardStreams = true
     }
 }
-
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }

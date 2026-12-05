@@ -80,7 +80,7 @@ public final class HubScreen extends Screen {
     private boolean dragEmblem;
     private Runnable dialogAction = () -> { };
 
-    // Task 3.1: Layout cache — only recalculate when dimensions or content count changes
+    // the layout is worked out again only when the size or the number of tabs and seals changes
     private int lastLayoutWidth;
     private int lastLayoutHeight;
     private int lastVisibleCount;
@@ -88,14 +88,14 @@ public final class HubScreen extends Screen {
     @Nullable
     private HubLayout cachedLayout;
 
-    // Task 3.2: HubView cache with invalidation on bloodline/group/permission/version change
+    // the view is built again only when the bloodline, the group or the operator level changes
     @Nullable
     private HubView cachedView;
     private long cachedBloodlineVersion;
     private long cachedGroupVersion;
     private boolean cachedOp;
 
-    // Task 3.3: Tooltip list pooling — reuse per-tab-slot lists across frames
+    // one tooltip list per tab slot, cleared and reused every frame
     private static final int MAX_TAB_SLOTS = 16;
     @SuppressWarnings("unchecked")
     private final ArrayList<Component>[] pooledTooltips = new ArrayList[MAX_TAB_SLOTS];
@@ -263,7 +263,7 @@ public final class HubScreen extends Screen {
         if (minecraft == null || minecraft.player == null) {
             return;
         }
-        // Task 3.2: Use cached HubView instead of rebuilding every frame
+        // the view is built again only when the bloodline, the group or the operator level changes
         HubView view = getCachedView();
         lastView = view; // the key and click handlers between two frames read this one, not a rebuild
         visible = HubPage.visiblePages(view.context());
@@ -275,7 +275,7 @@ public final class HubScreen extends Screen {
         }
         HubPage navPage = profile != null ? profile.origin() : page == HubPage.LOADOUT ? HubPage.SKILLS : page;
         List<HubHooks.Launcher> launchers = HubHooks.launchers();
-        // Task 3.1: Use cached layout instead of recalculating every frame
+        // the layout is worked out again only when the size or the number of tabs and seals changes
         layout = getCachedLayout(width, height, visible, launchers.size());
         theme.drawFrame(g, layout);
         maxScroll.clear();
@@ -287,7 +287,7 @@ public final class HubScreen extends Screen {
             HubPage p = visible.get(i);
             Rect r = layout.tabs().get(i);
             boolean locked = p.locked(view.context());
-            // Task 3.3: Use pooled tooltip list instead of allocating new ArrayList each frame
+            // one tooltip list per tab slot, cleared and reused every frame
  List<Component> tabTip = getTooltipPool(i);
             tabTip.add(Component.translatable(p.langKey()));
             if (p.group() != HubPage.Group.NONE) {

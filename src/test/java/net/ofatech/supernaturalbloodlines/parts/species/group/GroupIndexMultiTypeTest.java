@@ -223,7 +223,7 @@ class GroupIndexMultiTypeTest {
     }
 
     @Test
-    void theDataVersionStaysOne() {
-        assertEquals(1, GroupIndex.DATA_VERSION);
+    void theDataVersionIsTwoAfterTheCompactRows() {
+        assertEquals(2, GroupIndex.DATA_VERSION);
     }
 }

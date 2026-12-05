@@ -1,10 +1,10 @@
 package net.ofatech.supernaturalbloodlines.parts.species.pack;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.damagesource.DamageSource;
@@ -31,7 +31,6 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  */
 public final class FightLedger {
     public static final long WINDOW_MILLIS = 10_000L;
-    private static final int BUCKET_COUNT = 10;
     private static final long BUCKET_MILLIS = 1_000L;
 
     private record Key(UUID attacker, UUID target) {
@@ -46,20 +45,19 @@ public final class FightLedger {
     private record Fight(long first, long last) {
     }
 
+    /** The rows written during one second: when that second is older than the window, they can only be expired ones. */
     private static final class Bucket {
-        final long startMillis;
-        final List<Key> lastKeys = new ArrayList<>();
-        final List<Key> aggroKeys = new ArrayList<>();
-        final List<UUID> meleeUuids = new ArrayList<>();
+        final Set<Key> last = new HashSet<>();
+        final Set<Key> aggro = new HashSet<>();
+        final Set<UUID> melee = new HashSet<>();
 
-        Bucket(long startMillis) {
-            this.startMillis = startMillis;
+        int size() {
+            return last.size() + aggro.size() + melee.size();
         }
     }
 
-    private static final Deque<Bucket> PRUNE_BUCKETS = new ArrayDeque<>();
-    private static long nextBucketStartMillis = -1;
-
+    private static final NavigableMap<Long, Bucket> BUCKETS = new TreeMap<>();
+    private static int lastPruneScanned;
     private static final Map<Key, Long> LAST = new ConcurrentHashMap<>();
     private static final Map<Key, Fight> AGGRO = new ConcurrentHashMap<>();
     private static final Map<UUID, Hit> MELEE = new ConcurrentHashMap<>();
@@ -110,7 +108,7 @@ public final class FightLedger {
         UUID aggressor = deliberate(source) instanceof Player hitter ? hitter.getUUID()
                 : source.getEntity() instanceof OwnableEntity pet ? pet.getOwnerUUID() : null;
         if (victim != null && aggressor != null && !aggressor.equals(victim)) {
-            AGGRO.merge(new Key(aggressor, victim), new Fight(now, now), (old, fresh) -> now - old.last() > WINDOW_MILLIS ? fresh : new Fight(old.first(), now));
+            putAggro(new Key(aggressor, victim), now);
         }
         Player p = deliberate(source);
         if (p == null || p == target) {
@@ -121,7 +119,7 @@ public final class FightLedger {
             Swing swing = SWINGS.get(p.getUUID());
             if (source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == p && swing != null && swing.target().equals(target.getUUID())
                     && swing.tick() == target.level().getGameTime()) {
-                MELEE.put(target.getUUID(), new Hit(p.getUUID(), now));
+                putMelee(target.getUUID(), p.getUUID(), now);
             }
         } else if (target instanceof OwnableEntity pet && pet.getOwnerUUID() != null && !pet.getOwnerUUID().equals(p.getUUID())) {
             record(p.getUUID(), pet.getOwnerUUID(), now);
@@ -139,68 +137,40 @@ public final class FightLedger {
     }
 
     public static void record(UUID attacker, UUID target, long now) {
+        Key key = new Key(attacker, target);
+        track(now, b -> b.last.add(key));
+        LAST.put(key, now);
+    }
+
+    private static void putAggro(Key key, long now) {
+        track(now, b -> b.aggro.add(key));
+        AGGRO.merge(key, new Fight(now, now), (old, fresh) -> now - old.last() > WINDOW_MILLIS ? fresh : new Fight(old.first(), now));
+    }
+
+    private static void putMelee(UUID victim, UUID by, long now) {
+        track(now, b -> b.melee.add(victim));
+        MELEE.put(victim, new Hit(by, now));
+    }
+
+    /** Notes which second wrote a row, and forgets what the seconds that are past the window wrote (only the rows that are expired). */
+    private static synchronized void track(long now, java.util.function.Consumer<Bucket> note) {
         prune(now);
-        addToBucket(new Key(attacker, target), now);
-        LAST.put(new Key(attacker, target), now);
+        note.accept(BUCKETS.computeIfAbsent(now / BUCKET_MILLIS * BUCKET_MILLIS, s -> new Bucket()));
     }
 
-    private static synchronized void prune(long nowMillis) {
-        if (nextBucketStartMillis < 0) {
-            nextBucketStartMillis = ((nowMillis / BUCKET_MILLIS) + 1) * BUCKET_MILLIS;
-            return;
+    private static void prune(long now) {
+        int scanned = 0;
+        while (!BUCKETS.isEmpty() && BUCKETS.firstKey() + BUCKET_MILLIS - 1 + WINDOW_MILLIS < now) {
+            Bucket old = BUCKETS.pollFirstEntry().getValue();
+            scanned += old.size();
+            old.last.forEach(k -> LAST.computeIfPresent(k, (key, at) -> now - at > WINDOW_MILLIS ? null : at));
+            old.aggro.forEach(k -> AGGRO.computeIfPresent(k, (key, fight) -> now - fight.last() > WINDOW_MILLIS ? null : fight));
+            old.melee.forEach(u -> MELEE.computeIfPresent(u, (id, hit) -> now - hit.at() > WINDOW_MILLIS ? null : hit));
         }
-        if (nowMillis < nextBucketStartMillis) {
-            return;
-        }
-        if (!PRUNE_BUCKETS.isEmpty()) {
-            Bucket oldest = PRUNE_BUCKETS.pollFirst();
-            for (Key k : oldest.lastKeys) {
-                LAST.remove(k);
-            }
-            for (Key k : oldest.aggroKeys) {
-                AGGRO.remove(k);
-            }
-            for (UUID u : oldest.meleeUuids) {
-                MELEE.remove(u);
-            }
-        }
-        nextBucketStartMillis += BUCKET_MILLIS;
-        while (nowMillis >= nextBucketStartMillis) {
-            if (!PRUNE_BUCKETS.isEmpty()) {
-                Bucket skipped = PRUNE_BUCKETS.pollFirst();
-                for (Key k : skipped.lastKeys) {
-                    LAST.remove(k);
-                }
-                for (Key k : skipped.aggroKeys) {
-                    AGGRO.remove(k);
-                }
-                for (UUID u : skipped.meleeUuids) {
-                    MELEE.remove(u);
-                }
-            }
-            nextBucketStartMillis += BUCKET_MILLIS;
+        if (scanned > 0) {
+            lastPruneScanned = scanned;
         }
     }
-
-    private static synchronized void addToBucket(Key key, long nowMillis) {
-        long bucketStart = (nowMillis / BUCKET_MILLIS) * BUCKET_MILLIS;
-        Bucket bucket = null;
-        for (Bucket b : PRUNE_BUCKETS) {
-            if (b.startMillis == bucketStart) {
-                bucket = b;
-                break;
-            }
-        }
-        if (bucket == null) {
-            bucket = new Bucket(bucketStart);
-            PRUNE_BUCKETS.addLast(bucket);
-            while (PRUNE_BUCKETS.size() > BUCKET_COUNT) {
-                PRUNE_BUCKETS.pollFirst();
-            }
-        }
-        bucket.lastKeys.add(key);
-    }
-
     /** Whether {@code attacker} deliberately damaged {@code target} within the last 10 seconds. */
     public static boolean struck(UUID attacker, UUID target, long now) {
         Long at = LAST.get(new Key(attacker, target));
@@ -224,6 +194,36 @@ public final class FightLedger {
         }
         Fight theirs = AGGRO.get(new Key(other, brother));
         return theirs == null || mine.first() <= theirs.first();
+    }
+
+    @org.jetbrains.annotations.VisibleForTesting
+    static synchronized void resetForTest() {
+        LAST.clear();
+        AGGRO.clear();
+        MELEE.clear();
+        SWINGS.clear();
+        BUCKETS.clear();
+        lastPruneScanned = 0;
+    }
+
+    @org.jetbrains.annotations.VisibleForTesting
+    static int sizeForTest() {
+        return LAST.size() + AGGRO.size() + MELEE.size();
+    }
+
+    @org.jetbrains.annotations.VisibleForTesting
+    static void noteAggroForTest(UUID attacker, UUID victim, long now) {
+        putAggro(new Key(attacker, victim), now);
+    }
+
+    @org.jetbrains.annotations.VisibleForTesting
+    static void noteMeleeForTest(UUID victim, UUID by, long now) {
+        putMelee(victim, by, now);
+    }
+
+    @org.jetbrains.annotations.VisibleForTesting
+    static int lastPruneScannedForTest() {
+        return lastPruneScanned;
     }
 
     private static void forget(UUID player) {
