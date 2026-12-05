@@ -15,7 +15,6 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
-import net.ofatech.supernaturalbloodlines.parts.hud.net.SetLoadoutPayload;
 import net.ofatech.supernaturalbloodlines.core.hud.CoverPolicy;
 import net.ofatech.supernaturalbloodlines.core.hud.CoverRun;
 import net.ofatech.supernaturalbloodlines.core.hud.RecordFile;
@@ -44,7 +43,7 @@ public final class KeyCover {
     private static List<String> covered() {
         return net.ofatech.supernaturalbloodlines.core.hud.CoveredKeyIds.all(HudClientConfig.sprintLeap(), net.ofatech.supernaturalbloodlines.core.wheel.WheelBuild.screenPresent(),
                 net.ofatech.supernaturalbloodlines.core.wheel.StoneRules.wheelKeyCovered(net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityCompat.state()),
-                net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityCompat.soulControlCovered());
+                net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityCompat.soulControlCovered(), KeyReplacements.replaced());
     }
 
     /** The list the keys were last applied with: when {@code sprint_leap} changes, the plan runs again so the leap key is restored or covered at once. */
@@ -64,11 +63,9 @@ public final class KeyCover {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick(() -> false));
     }
 
-    /** The keys are taken only while the HUD can take over (see {@link CoverPolicy}): in a world whose server has the HUD channel. */
+    /** The keys are taken while the HUD is on and the player has not asked for them back (see {@link CoverPolicy}): on the title screen and on every server. */
     private static boolean wantCover() {
-        Minecraft mc = Minecraft.getInstance();
-        return CoverPolicy.cover(HudClientConfig.hudEnabled(), HudClientConfig.hideCoveredKeys(), mc.player != null && mc.level != null,
-                HudSend.canSend(SetLoadoutPayload.TYPE));
+        return CoverPolicy.cover(HudClientConfig.hudEnabled(), HudClientConfig.hideCoveredKeys());
     }
 
     /** Whether {@code name} is covered now: in the list the keys were last applied with (the leap key drops out while {@code sprint_leap} is off). */

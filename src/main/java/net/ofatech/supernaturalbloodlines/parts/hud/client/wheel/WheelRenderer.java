@@ -179,6 +179,7 @@ final class WheelRenderer {
             case TENSURA -> "tag_ten";
             case INFINITY -> "infinity_stones";
             case GREAT_SAGE -> "great_sage";
+            case CONTEXT -> "bloodline";
         };
     }
 

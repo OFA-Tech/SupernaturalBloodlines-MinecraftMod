@@ -27,6 +27,9 @@ public final class SpeciesTensuraConfig {
     private static final ModConfigSpec.IntValue MAX_TENSURA_MEMBERS;
     private static volatile Boolean subordinatesJoinOverride;
     private static volatile Integer maxTensuraMembersOverride;
+    private static final ModConfigSpec.BooleanValue HUMAN_LIKE_DYNAMIC;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> HUMAN_LIKE_EXTRA;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> HUMAN_LIKE_REMOVED;
     private static final ModConfigSpec.BooleanValue SIRE_NAMING;
     private static final ModConfigSpec.BooleanValue SEVERANCE_CLEARS_NAME;
     private static final ModConfigSpec.BooleanValue RESIRE_NAMING_REWARD;
@@ -134,12 +137,51 @@ public final class SpeciesTensuraConfig {
                         "Off: that re-naming still names the player and the sire still pays Tensura's cost, but the sired gets no EP and stat reward a second time.",
                         "Only a sire's naming of their bound or severed sired is affected; a naming by anyone else is Tensura's own.")
                 .define("resire_naming_reward", true);
+        HUMAN_LIKE_DYNAMIC = b.comment("Which races are human-like (human blood, who may be turned or take a species): read from Tensura's human_like tag and the evolutions of those races",
+                        "(minus undead, daemon and the vampire line), plus our own. Off: Tensura's five base races and the evolved races this mod lists.")
+                .define("human_like_dynamic", true);
+        HUMAN_LIKE_EXTRA = b.comment("Races that are human-like on top of the above, as \"namespace:race\". An OP also edits this per world with the humanlike commands.")
+                .defineListAllowEmpty("human_like_extra", List.of(), () -> "", o -> o instanceof String);
+        HUMAN_LIKE_REMOVED = b.comment("Races that are not human-like even if the above says so, as \"namespace:race\". Applied before human_like_extra.")
+                .defineListAllowEmpty("human_like_removed", List.of(), () -> "", o -> o instanceof String);
         SPEC = b.build();
         LAYER_TABLE = new Cached<>("layers", "SPECIES=skill,skill|magicule|aura|undead", LAYERS::get, LayerTable::parse);
         RANK_TABLE = new Cached<>("rank_skills", "ALPHA|TRUE_ALPHA|BORN_LEVEL5=skill,skill", RANK_SKILLS::get, RankSkillTable::parse);
     }
 
     private SpeciesTensuraConfig() {}
+
+    private static final java.util.regex.Pattern RACE_ID = java.util.regex.Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    private static volatile Boolean humanLikeDynamicOverride;
+    private static volatile List<String> humanLikeExtraOverride;
+    private static volatile List<String> humanLikeRemovedOverride;
+
+    /** A line of {@code human_like_extra} or {@code human_like_removed}: a race id, {@code namespace:path}. */
+    public static boolean validRaceId(String line) {
+        return line != null && RACE_ID.matcher(line).matches();
+    }
+
+    public static boolean humanLikeDynamic() {
+        Boolean forced = humanLikeDynamicOverride;
+        return forced != null ? forced : read(HUMAN_LIKE_DYNAMIC);
+    }
+
+    public static List<String> humanLikeExtra() {
+        List<String> forced = humanLikeExtraOverride;
+        return forced != null ? forced : ConfigAccess.get(HUMAN_LIKE_EXTRA).stream().map(String.class::cast).filter(SpeciesTensuraConfig::validRaceId).toList();
+    }
+
+    public static List<String> humanLikeRemoved() {
+        List<String> forced = humanLikeRemovedOverride;
+        return forced != null ? forced : ConfigAccess.get(HUMAN_LIKE_REMOVED).stream().map(String.class::cast).filter(SpeciesTensuraConfig::validRaceId).toList();
+    }
+
+    /** For tests: null goes back to the config. */
+    public static void overrideHumanLike(Boolean dynamic, List<String> extra, List<String> removed) {
+        humanLikeDynamicOverride = dynamic;
+        humanLikeExtraOverride = extra;
+        humanLikeRemovedOverride = removed;
+    }
 
     public static LayerTable table() {
         LayerTable pushed = pushedTable;

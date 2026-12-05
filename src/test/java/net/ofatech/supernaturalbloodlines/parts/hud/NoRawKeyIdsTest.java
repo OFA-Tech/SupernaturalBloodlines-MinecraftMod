@@ -28,6 +28,8 @@ import org.junit.jupiter.api.Test;
 class NoRawKeyIdsTest {
     /** Ids of mods the owner's pack does not ship, with the reason they are still listed. */
     private static final Map<String, String> NOT_IN_PACK = Map.of(
+            "key.tensura_trainer.open", "Tensura Skill Trainer, not in the pack copy; hidden for players who have it",
+            "key.tensura_trainer.toggle", "Tensura Skill Trainer, not in the pack copy; hidden for players who have it",
             "tensuraslots.keybinding.secondary_ability.slot_1", "Tensura Slots, removed from the pack on release; covered for players who still have it",
             "tensuraslots.keybinding.secondary_ability.slot_2", "Tensura Slots, removed from the pack on release; covered for players who still have it",
             "tensuraslots.keybinding.secondary_ability.slot_3", "Tensura Slots, removed from the pack on release; covered for players who still have it");

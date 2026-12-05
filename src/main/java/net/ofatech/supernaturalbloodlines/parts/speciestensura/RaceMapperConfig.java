@@ -1,6 +1,10 @@
 package net.ofatech.supernaturalbloodlines.parts.speciestensura;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.ofatech.supernaturalbloodlines.core.race.MapRules;
+import net.ofatech.supernaturalbloodlines.core.race.RaceKindTable;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
@@ -19,14 +23,29 @@ public final class RaceMapperConfig {
     private static final ModConfigSpec.BooleanValue SPIRIT_WOLF_TO_WEREWOLF;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BLOODFIEND_LEVEL_FLOORS;
 
+    private static final ModConfigSpec.BooleanValue ENABLED;
+    private static final ModConfigSpec.BooleanValue GHOUL;
+    private static final ModConfigSpec.BooleanValue WOLVES;
+    private static final ModConfigSpec.BooleanValue BEASTFOLK;
+    private static final ModConfigSpec.BooleanValue LOGIN;
+    private static final Map<String, ModConfigSpec.BooleanValue> BY_KEY;
+
     private static volatile Boolean bloodfiendOverride;
     private static volatile Boolean direwolfOverride;
     private static volatile Boolean spiritWolfOverride;
+    private static final Map<String, Boolean> OVERRIDES = new ConcurrentHashMap<>();
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Race mapping: Tensura reincarnation picks -> supernatural factions.",
                 "Only a player's own pick (reincarnation menu open) triggers mapping; admin commands and mod writes never do.");
+        ENABLED = b.comment("Master switch: off, no race gives a kind. Nobody already mapped is changed.").define("race_map_enabled", true);
+        GHOUL = b.comment("tensura:ghoul gives a Ghoul in transition (vampire faction level 1, the Ghoul flag).").define("race_map_ghoul", true);
+        WOLVES = b.comment("The Mysticism wolves (direwolf, spirit, fang, star, tempest, frost, scorch, divine) give the werewolves as an Omega, born.")
+                .define("race_map_wolves", true);
+        BEASTFOLK = b.comment("The Beastfolk line (beastfolk, beast lord, spirit beast, divine beast) gives the werewolves as an Omega, born.")
+                .define("race_map_beastfolk", true);
+        LOGIN = b.comment("Once at login, a player whose race maps and who lacks the kind is mapped, with a message.").define("race_map_login", true);
         BLOODFIEND_TO_VAMPIRE = b.comment("Ascension Bloodfiend races join the Vampirism vampire faction at level floors (see bloodfiend_level_floors).",
                         "Off: Bloodfiend picks keep their Tensura race with no faction change.")
                 .define("bloodfiend_to_vampire", true);
@@ -45,9 +64,40 @@ public final class RaceMapperConfig {
                         "ascension:elder_bloodfiend=10",
                         "ascension:progenitor_bloodfiend=-1"), () -> "", o -> o instanceof String);
         SPEC = b.build();
+        BY_KEY = Map.of("race_map_enabled", ENABLED, "race_map_ghoul", GHOUL, "race_map_wolves", WOLVES, "race_map_beastfolk", BEASTFOLK,
+                "race_map_login", LOGIN);
     }
 
     private RaceMapperConfig() {}
+
+    /** The switches that apply to a pick of {@code raceId}: the wolves switch folds in the older direwolf and spirit wolf ones for those races. */
+    public static MapRules.Switches switches(String raceId) {
+        boolean wolves = flag("race_map_wolves");
+        if ("mysticism:direwolf".equals(raceId)) {
+            wolves &= direwolfToWerewolf();
+        } else if (RaceKindTable.isSpiritWolf(raceId)) {
+            wolves &= spiritWolfToWerewolf();
+        }
+        return new MapRules.Switches(flag("race_map_enabled"), flag("race_map_ghoul"), wolves, flag("race_map_beastfolk"), bloodfiendToVampire());
+    }
+
+    public static boolean login() {
+        return flag("race_map_login");
+    }
+
+    private static boolean flag(String key) {
+        Boolean forced = OVERRIDES.get(key);
+        return forced != null ? forced : read(BY_KEY.get(key));
+    }
+
+    /** For tests: a switch by its key; null goes back to the config. */
+    public static void override(String key, Boolean value) {
+        if (value == null) {
+            OVERRIDES.remove(key);
+        } else {
+            OVERRIDES.put(key, value);
+        }
+    }
 
     public static boolean bloodfiendToVampire() {
         Boolean forced = bloodfiendOverride;

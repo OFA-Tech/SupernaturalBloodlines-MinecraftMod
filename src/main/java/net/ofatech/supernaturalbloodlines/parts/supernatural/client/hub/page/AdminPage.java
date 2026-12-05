@@ -78,6 +78,7 @@ public final class AdminPage implements HubPageView {
     private int eventAt;
     private int raceAt;
     private int riteAt;
+    private int humanRaceAt;
     private int bossAt;
     private int number = 100;
 
@@ -522,11 +523,15 @@ public final class AdminPage implements HubPageView {
         acts.add(new Act("rite_learn", "B9", List.of(riteNow)));
         acts.add(new Act("rite_forget", "B10", List.of(riteNow)));
         acts.add(new Act("npc_release", "D13", List.of()));
+        acts.add(new Act("racemap_sync", "R1", List.of()));
         acts.add(new Act("ward_dropall", "W5", List.of()));
         y = PageKit.wrapped(f, Component.translatable(KEY + "params").withStyle(ChatFormatting.BOLD), r.x(), y, r.w(), t.accent());
+        List<String> humanRaces = net.ofatech.supernaturalbloodlines.shared.admin.AdminHumanLike.CHOICES;
+        String humanRaceNow = cycle(humanRaces, humanRaceAt);
         List<Component> pl = List.of(Component.literal(cycle(species, speciesAt).name()), Component.literal(cycle(events, eventAt).name()),
-                Component.literal(cycle(races, raceAt).id()), Component.literal(String.valueOf(number)), Component.literal(riteNow));
-        List<Runnable> pr = List.of(() -> speciesAt++, () -> eventAt++, () -> raceAt++, () -> number = number >= 1000 ? -1000 : number + 100, () -> riteAt++);
+                Component.literal(cycle(races, raceAt).id()), Component.literal(String.valueOf(number)), Component.literal(riteNow), Component.literal(humanRaceNow));
+        List<Runnable> pr = List.of(() -> speciesAt++, () -> eventAt++, () -> raceAt++, () -> number = number >= 1000 ? -1000 : number + 100, () -> riteAt++,
+                () -> humanRaceAt++);
         Flow.Result pf = Flow.wrap(new Rect(r.x(), y, r.w(), 0), pl.stream().map(c -> PageWidgets.widthOf(f.font(), c)).toList(), PageWidgets.H, 3);
         for (int i = 0; i < pl.size(); i++) {
             PageWidgets.button(f, "stage:admin:param:" + i, pf.rects().get(i), pl.get(i), true, false, Component.translatable(KEY + "param_tip"), pr.get(i));
@@ -554,7 +559,9 @@ public final class AdminPage implements HubPageView {
         y = whyLines(f, r, af.bottom() + 1, acts) + 3;
         // the world commands take no player: the eclipse and the NPC packs
         List<Act> world = List.of(new Act("eclipse_start", "D9", List.of()), new Act("eclipse_stop", "D10", List.of()),
-                new Act("npc_pack", "D11", List.of()), new Act("npc_list", "D12", List.of()));
+                new Act("npc_pack", "D11", List.of()), new Act("npc_list", "D12", List.of()),
+                new Act("humanlike_list", "H1", List.of()), new Act("humanlike_add", "H2", List.of(humanRaceNow)),
+                new Act("humanlike_remove", "H3", List.of(humanRaceNow)), new Act("humanlike_reset", "H4", List.of()));
         List<Component> worldLabels = world.stream().map(a -> (Component) Component.translatable(KEY + "act." + a.id())).toList();
         Flow.Result ef = Flow.wrap(new Rect(r.x(), y, r.w(), 0), worldLabels.stream().map(c -> PageWidgets.widthOf(f.font(), c)).toList(), PageWidgets.H, 3);
         for (int i = 0; i < world.size(); i++) {
@@ -563,6 +570,7 @@ public final class AdminPage implements HubPageView {
             PageWidgets.button(f, "stage:admin:act:" + a.id(), ef.rects().get(i), worldLabels.get(i), off == null, false, off, () -> HubClient.runCommand(a.rowId(), List.of()));
         }
         y = whyLines(f, r, ef.bottom() + 1, world) - 1;
+        y = clientToggles(f, r, y);
         // the boss block follows its rows' gate (X1 to X6 share it; AdminCommandsTest checks that)
         Component bossesOff = offWhy(new Act("boss_spawn", "X1", List.of()));
         if (bossesOff == null) {
@@ -570,6 +578,28 @@ public final class AdminPage implements HubPageView {
         }
         y = PageKit.wrapped(f, Component.translatable(KEY + "bosses").withStyle(ChatFormatting.BOLD), r.x(), y + 4, r.w(), t.accent());
         return PageKit.wrapped(f, bossesOff, r.x(), y, r.w(), t.muted());
+    }
+
+    /**
+     * The debug keys of other mods, as OP toggles (R355). They change only this player's own client and send nothing to the server, so there is nothing for the
+     * server to check again; a player who is not an operator never sees this page.
+     */
+    private int clientToggles(HubScreen.Frame f, Rect r, int y) {
+        List<net.ofatech.supernaturalbloodlines.shared.hub.OtherMods.Entry> toggles = net.ofatech.supernaturalbloodlines.shared.hub.OtherMods.installedDebug();
+        if (toggles.isEmpty()) {
+            return y;
+        }
+        HubTheme t = f.theme();
+        y = PageKit.wrapped(f, Component.translatable(KEY + "debug_client").withStyle(ChatFormatting.BOLD), r.x(), y + 4, r.w(), t.accent());
+        y = PageKit.wrapped(f, Component.translatable(KEY + "debug_client_note"), r.x(), y, r.w(), t.muted());
+        List<Component> labels = toggles.stream().map(e -> (Component) Component.translatable(e.labelKey())).toList();
+        Flow.Result tf = Flow.wrap(new Rect(r.x(), y, r.w(), 0), labels.stream().map(c -> PageWidgets.widthOf(f.font(), c)).toList(), PageWidgets.H, 3);
+        for (int i = 0; i < toggles.size(); i++) {
+            String id = toggles.get(i).id();
+            PageWidgets.button(f, "stage:admin:client:" + id, tf.rects().get(i), labels.get(i), true, false, Component.translatable(KEY + "debug_client_note"),
+                    () -> net.ofatech.supernaturalbloodlines.shared.hub.OtherMods.open(id));
+        }
+        return tf.bottom() + 4;
     }
 
     /** A debug button: its command row and its arguments after the player. */

@@ -34,6 +34,8 @@ shared/supernatural/VampirismSkillAccess.java | vampirism | shared/supernatural/
 parts/artifacts/client/ItemShots.java | curios | parts/artifacts/client/ItemShots.java#equip | development only; the one Curios use is the WornCurios inner class, called only after isLoaded("curios")
 parts/artifacts/client/RingRenderers.java | curios | parts/artifacts/ArtifactsPart.java#init | registerModels is added only when the curios flag (isLoaded("curios")) is set; ArtifactsClient.onClientSetup enqueues register only after isLoaded("curios")
 parts/artifacts/gametest/ArtifactsWerewolfSkillRuleGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag (isLoaded("werewolves")) is set
+parts/artifacts/curios/WornBookRules.java | curios | parts/artifacts/ArtifactsPart.java#init | register is called only inside the branch where the curios flag (isLoaded("curios")) is set
+parts/artifacts/client/BookRenderer.java | curios | parts/artifacts/ArtifactsClient.java#onClientSetup | register is enqueued only inside the branch that checks isLoaded("curios")
 parts/artifacts/gametest/CuriosSlotsGameTests.java | curios | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the curios flag (isLoaded("curios")) is set
 parts/artifacts/gametest/AccessoriesSlotsGameTests.java | accessories | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only inside the artifacts part, which needs Vampirism, and only after isLoaded("accessories")
 parts/artifacts/gametest/MoonRingGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set
@@ -208,7 +210,7 @@ parts/supernatural/tweaks/VampirismTweaks.java | vampirism | parts/supernatural/
 # shared
 shared/supernatural/PlayerRaces.java | vampirism | shared/supernatural/PlayerRaces.java#of | of(Player) returns early without Vampirism before its one Vampirism read
 shared/tensura/PrimevalAlpha.java | tensura | parts/speciestensura/apex/PrimevalBoost.java#sync | every caller sits in a part that needs Tensura (speciesTensura's PrimevalBoost and ApexWerewolfGameTests, supernaturalTensura's PrimevalRoarGrant)
-shared/tensura/RaceTags.java | tensura | parts/speciestensura/HumanLikeSet.java#build | every caller sits in a part that needs Tensura (speciesTensura, vampirismTensura, evolutionRites) or in RaceUtilsMixin (applied only with speciesTensura)
+shared/tensura/RaceTags.java | tensura | parts/speciestensura/HumanLikeSource.java#excluded | every caller sits in a part that needs Tensura (speciesTensura, vampirismTensura, evolutionRites) or in RaceUtilsMixin (applied only with speciesTensura)
 shared/tensura/SkillOwners.java | tensura | parts/speciestensura/RankSkills.java#register | every caller sits in a part that needs Tensura (speciesTensura, supernaturalTensura, vampirismTensura, evolutionRites)
 shared/vampirism/Ghouls.java | vampirism | parts/species/turning/GhoulGates.java#isGhoul | every caller sits in a part that needs Vampirism (species, speciesTensura) or is ModSkillService.unlock (refuses without Vampirism first); BloodlineRules names it in a comment only
 shared/werewolves/ForcedShift.java | vampirism | parts/species/pack/AlphaRoar.java#register | as the werewolves line: AlphaRoar is allowed for Werewolves, which needs Vampirism

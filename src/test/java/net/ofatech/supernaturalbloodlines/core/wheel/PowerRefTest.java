@@ -32,7 +32,7 @@ class PowerRefTest {
     @Test
     void displayOrderIsTheSpecOrder() {
         assertEquals(java.util.List.of(PowerSource.BLOODLINE, PowerSource.VAMPIRISM, PowerSource.WEREWOLVES, PowerSource.TENSURA, PowerSource.INFINITY,
-                PowerSource.GREAT_SAGE), PowerSource.displayOrder());
+                PowerSource.GREAT_SAGE, PowerSource.CONTEXT), PowerSource.displayOrder());
     }
 
     @Test

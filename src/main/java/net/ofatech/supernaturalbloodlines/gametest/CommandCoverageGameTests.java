@@ -24,7 +24,7 @@ import net.ofatech.supernaturalbloodlines.shared.admin.AdminCommands;
 @GameTestHolder(SupernaturalBloodlines.MODID)
 @PrefixGameTestTemplate(false)
 public final class CommandCoverageGameTests {
-    private static final List<String> ROOTS = List.of("bloodline", "pack", "ward", "group", SupernaturalBloodlines.MODID);
+    private static final List<String> ROOTS = List.of("bloodline", "pack", "ward", "group", "racemap", "humanlike", SupernaturalBloodlines.MODID);
     /** The shapes of the shared {@code /group} tree are the pack's rows (P1 to P10 and P12): the same literal path under the other root needs no second row. */
     private static final Set<String> SHARED_WITH_PACK = Set.of("invite <>", "accept", "accept <>", "leave", "kick <>", "ally invite <>", "ally accept <>", "ally remove <>",
             "challenge <>", "challenge accept", "challenge decline", "info");

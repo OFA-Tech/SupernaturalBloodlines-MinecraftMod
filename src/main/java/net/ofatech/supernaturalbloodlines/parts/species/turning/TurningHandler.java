@@ -238,6 +238,25 @@ public final class TurningHandler {
         }
     }
 
+    /**
+     * A Ghoul of the vampires took Tensura's evolution into the vampire line: the Ghoul flag ends as a finished turning ends it (the pending sire is
+     * settled), and nothing joins, since the evolution is already in the faction (R349). Nothing happens for a player who is no Ghoul.
+     */
+    public static boolean ghoulEvolved(ServerPlayer p) {
+        if (!BloodlineAccess.get(p).ghoul()) {
+            return false;
+        }
+        boolean lineGone = PendingSire.settle(p, true);
+        BloodlineState settled = BloodlineAccess.get(p);
+        apply(p, BloodlineEvent.GHOUL_EVOLVED, null);
+        if (BloodlineAccess.get(p).ghoul()) {
+            return false;
+        }
+        p.sendSystemMessage(Component.translatable("supernaturalbloodlines.turning.completed"));
+        PendingSire.completed(p, settled, lineGone);
+        return true;
+    }
+
     /** The turning would do something for this player (a hunter or a werewolf in it would only end it quietly). */
     public static boolean wouldComplete(ServerPlayer p) {
         BloodlineState s = BloodlineAccess.get(p);

@@ -198,6 +198,9 @@ public final class AdminEntries {
         String st = "speciesTensura";
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "layers", LIST).withClientCopy());
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "rank_skills", LIST));
+        all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "human_like_dynamic", BOOL));
+        all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "human_like_extra", LIST));
+        all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "human_like_removed", LIST));
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "undead_treatment_enabled", BOOL).withClientCopy());
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "apex_evolutions_enabled", BOOL).withClientCopy());
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "evolution_progress_multiplier", DOUBLE));
@@ -328,7 +331,8 @@ public final class AdminEntries {
         all.add(SettingEntry.of(GROUPS_FILE, gr, "type_lost_grace_seconds", INT));
         // plan 23 Task 10: race mapper config
         String rm = "supernaturalbloodlines-race_mapper.toml";
-        for (String key : List.of("bloodfiend_to_vampire", "direwolf_to_werewolf", "spirit_wolf_to_werewolf")) {
+        for (String key : List.of("race_map_enabled", "race_map_ghoul", "race_map_wolves", "race_map_beastfolk", "race_map_login",
+                "bloodfiend_to_vampire", "direwolf_to_werewolf", "spirit_wolf_to_werewolf")) {
             all.add(SettingEntry.of(rm, "speciesTensura", key, BOOL));
         }
         all.add(SettingEntry.of(rm, "speciesTensura", "bloodfiend_level_floors", LIST));

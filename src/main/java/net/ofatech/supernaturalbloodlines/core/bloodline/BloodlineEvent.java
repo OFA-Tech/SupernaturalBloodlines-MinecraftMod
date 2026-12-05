@@ -13,6 +13,8 @@ public enum BloodlineEvent {
     /** The Rite of Augustine (R201) and Wes's syringe (R202) make a plain vampire an Augustine (R200). */
     RITE_OF_AUGUSTINE, AUGUSTINE_SYRINGE,
     /** A brother killed an innocent (plan 20d, R294): a Hunter of the Five loses a share of the mark. Never saved. */
-    CODE_BROKEN
+    CODE_BROKEN,
+    /** A Ghoul of the vampires took Tensura's evolution into the vampire line: the flag ends as a finished turning ends it, with no second join (R349). Never saved. */
+    GHOUL_EVOLVED
 }
 

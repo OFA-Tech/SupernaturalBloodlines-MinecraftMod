@@ -64,7 +64,20 @@ public final class BloodlineRules {
             case RITE_OF_AUGUSTINE, AUGUSTINE_SYRINGE -> madeAugustine(s, c);
             case CODE_BROKEN -> s.species() == Species.HUNTER_OF_THE_FIVE
                     ? Outcome.of(s.toBuilder().markKills(net.ofatech.supernaturalbloodlines.core.group.brotherhood.Marks.after(s.markKills(), c.codePenaltyPercent())).build()) : unchanged(s);
+            case GHOUL_EVOLVED -> ghoulEvolved(s);
         };
+    }
+
+    /** The end of a Ghoul by Tensura's evolution into the vampire line: the same end as a finished turning, with no join (the evolution is already in the faction). */
+    private static Outcome ghoulEvolved(BloodlineState s) {
+        if (!s.ghoul()) {
+            return unchanged(s);
+        }
+        BloodlineState.Builder done = s.toBuilder().turningTicksLeft(0).ghoul(false).pendingSire(null);
+        if (s.pendingSire() != null && (s.sire() == null || s.bondBroken())) {
+            done.sire(s.pendingSire());
+        }
+        return Outcome.of(done.build());
     }
 
     // ---- Ghouls and the turning (plan 11) ----

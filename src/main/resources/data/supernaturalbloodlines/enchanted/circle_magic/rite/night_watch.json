@@ -11,7 +11,7 @@
         "enchanted:large_circle": "enchanted:nether_chalk"
     },
     "power": 20000,
-    "time": [13000, 23000],
+    "time": [12787, 23215],
     "factory": {
         "type": "supernaturalbloodlines:night_watch"
     }

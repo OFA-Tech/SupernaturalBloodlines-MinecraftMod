@@ -20,6 +20,8 @@ public final class PlayerSettings {
             SettingEntry.of(HUD_FILE, "hud", "hud_visibility", SettingKind.CHOICE),
             SettingEntry.of(HUD_FILE, "hud", "sprint_leap", SettingKind.BOOL).needs("werewolves"),
             SettingEntry.of(HUD_FILE, "hud", "hide_covered_keys", SettingKind.BOOL),
+            SettingEntry.of(HUD_FILE, "hud", "contextual_wheel_actions", SettingKind.BOOL),
+            SettingEntry.of(HUD_FILE, "hud", "hide_vampirism_inventory_button", SettingKind.BOOL).needs("vampirism"),
             SettingEntry.of(HUD_FILE, "hud", "hide_tensura_skill_hud", SettingKind.BOOL).needs("tensura"),
             SettingEntry.of(HUD_FILE, "hud", "blood_in_food_spot", SettingKind.BOOL).needs("tensura", "vampirism"),
             SettingEntry.of(HUD_FILE, "hud", "mode", SettingKind.CHOICE),

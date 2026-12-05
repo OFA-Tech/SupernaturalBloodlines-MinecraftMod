@@ -12,7 +12,7 @@ import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace;
  */
 public enum HubPage {
     HOME(Group.NONE), PATH(Group.ME), SKILLS(Group.ME), QUESTS(Group.ME), BLOODLINE(Group.PEOPLE), PACK(Group.PEOPLE),
-    GUIDE(Group.HELP), SETTINGS(Group.SYSTEM), ADMIN(Group.OPERATOR), LOADOUT(Group.ME);
+    GUIDE(Group.HELP), SETTINGS(Group.SYSTEM), OTHER_MODS(Group.SYSTEM), ADMIN(Group.OPERATOR), LOADOUT(Group.ME);
 
     /** What the nav groups pages under: Me, Magic, People, Help, System (Home stands alone); Admin is apart, under Operator. */
     public enum Group {
@@ -56,6 +56,13 @@ public enum HubPage {
         }
     }
 
+    private static volatile java.util.function.BooleanSupplier otherMods = () -> false;
+
+    /** The Other mods page shows only when the client has a working button for it (the HUD part installs the answer). */
+    public static void useOtherMods(java.util.function.BooleanSupplier has) {
+        otherMods = has == null ? () -> false : has;
+    }
+
     private static volatile java.util.function.Supplier<String> packKey = () -> "supernaturalbloodlines.hub.page.pack";
 
     /** The Pack page keeps its constant and its saved layouts; only its label follows the group the viewer is in (the client installs this). */
@@ -75,12 +82,14 @@ public enum HubPage {
             // in a pack (any race: a witch Emissary, a Packmate), or a werewolf-type race with Werewolves; a former werewolf with no pack keeps none
             case PACK -> c.inPack() || (c.werewolves() && wolfRace(c.creature()));
             case ADMIN -> c.op();
+            // only while some other mod has a menu of its own that a hidden key used to open
+            case OTHER_MODS -> otherMods.getAsBoolean();
         };
     }
 
     /** A Ghoul keeps Home, Path, the Guide and Settings; every other page asks them to complete the turning first. */
     public boolean locked(Context c) {
-        return c.creature() == SupernaturalRace.GHOUL && this != HOME && this != PATH && this != GUIDE && this != SETTINGS;
+        return c.creature() == SupernaturalRace.GHOUL && this != HOME && this != PATH && this != GUIDE && this != SETTINGS && this != OTHER_MODS;
     }
 
     public static List<HubPage> visiblePages(Context c) {

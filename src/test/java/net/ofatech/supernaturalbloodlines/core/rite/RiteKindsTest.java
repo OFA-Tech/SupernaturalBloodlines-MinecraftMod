@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 class RiteKindsTest {
     @Test
     void theRaceAddsTheKindAndKeepsTheSpecies() {
-        assertEquals(Set.of(RiteKind.WITCH, RiteKind.WEREWOLF), RiteKinds.of(Species.WITCH, "mysticism:direwolf", false, false, false));
+        assertEquals(Set.of(RiteKind.WITCH), RiteKinds.of(Species.WITCH, "mysticism:direwolf", false, false, false), "a wolf race alone is no werewolf (R359)");
+        assertEquals(Set.of(RiteKind.WITCH, RiteKind.VAMPIRE), RiteKinds.of(Species.WITCH, "ascension:blood_noble", false, false, false));
         assertEquals(Set.of(RiteKind.VAMPIRE), RiteKinds.of(Species.NONE, "ascension:blood_noble", false, false, false));
         assertEquals(Set.of(RiteKind.HYBRID, RiteKind.WEREWOLF, RiteKind.VAMPIRE), RiteKinds.of(Species.HYBRID, "ascension:elder_bloodfiend", false, false, false));
         assertEquals(Set.of(RiteKind.WITCH), RiteKinds.of(Species.WITCH, "tensura:human", false, false, false), "a plain race adds nothing");
@@ -25,6 +26,28 @@ class RiteKindsTest {
         assertEquals(Set.of(RiteKind.VAMPIRE), RiteKinds.of(Species.NONE, null, true, false, false));
     }
 
+    @Test
+    void oneRuleSaysWhoIsAWerewolf() {
+        assertTrue(RiteKinds.isWerewolf(Species.NONE, true, false), "a member of the Werewolves faction");
+        assertTrue(RiteKinds.isWerewolf(Species.NONE, false, true), "a wolf lineage");
+        for (Species s : new Species[] {Species.HYBRID, Species.ORIGINAL_HYBRID, Species.TRIBRID}) {
+            assertTrue(RiteKinds.isWerewolf(s, false, false), s + " is a werewolf by species");
+        }
+        assertFalse(RiteKinds.isWerewolf(Species.NONE, false, false));
+        assertFalse(RiteKinds.isWerewolf(Species.WITCH, false, false));
+    }
+
+    @Test
+    void theBookAndTheCasterAgree() {
+        for (Species s : Species.values()) {
+            for (boolean faction : new boolean[] {false, true}) {
+                for (boolean lineage : new boolean[] {false, true}) {
+                    boolean book = RiteKinds.of(s, false, faction || lineage, false).contains(RiteKind.WEREWOLF);
+                    assertEquals(RiteKinds.isWerewolf(s, faction, lineage), book, s + " " + faction + " " + lineage);
+                }
+            }
+        }
+    }
     @Test
     void aHumanWithNothingIsNoKind() {
         assertEquals(Set.of(), RiteKinds.of(Species.NONE, false, false, false));

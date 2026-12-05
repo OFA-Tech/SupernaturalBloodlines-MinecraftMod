@@ -6,29 +6,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 class CoverPolicyTest {
+    /** The policy has no world and no server input: the title screen and a server without our channel are covered like every other place. */
     @Test
-    void coversOnlyWhenEverythingHolds() {
-        assertTrue(CoverPolicy.cover(true, true, true, true));
+    void coversOnTheTitleScreenAndOnAServerWithoutOurChannel() {
+        assertTrue(CoverPolicy.cover(true, true));
     }
 
     @Test
     void theHudOffGivesTheKeysBackEvenWithHideCoveredKeysOn() {
-        assertFalse(CoverPolicy.cover(false, true, true, true));
+        assertFalse(CoverPolicy.cover(false, true));
     }
 
     @Test
     void theOptionOffGivesTheKeysBack() {
-        assertFalse(CoverPolicy.cover(true, false, true, true));
-    }
-
-    @Test
-    void aServerWithoutTheHudChannelGivesTheKeysBack() {
-        assertFalse(CoverPolicy.cover(true, true, true, false));
-    }
-
-    @Test
-    void leavingTheWorldGivesTheKeysBack() {
-        assertFalse(CoverPolicy.cover(true, true, false, true));
-        assertFalse(CoverPolicy.cover(true, true, false, false));
+        assertFalse(CoverPolicy.cover(true, false));
+        assertFalse(CoverPolicy.cover(false, false));
     }
 }

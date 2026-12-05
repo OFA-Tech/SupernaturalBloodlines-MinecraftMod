@@ -256,7 +256,8 @@ class VisibleGatingTest {
     @Test
     void everyHubPageIsClassified() {
         // a new HubPage must be added to PAGE_MODS when it needs a mod; the pages that need none are the ones the nav always shows or gates on race, pack or permission
-        Set<HubPage> none = Set.of(HubPage.HOME, HubPage.PATH, HubPage.SKILLS, HubPage.QUESTS, HubPage.BLOODLINE, HubPage.GUIDE, HubPage.SETTINGS, HubPage.ADMIN, HubPage.LOADOUT);
+        Set<HubPage> none = Set.of(HubPage.HOME, HubPage.PATH, HubPage.SKILLS, HubPage.QUESTS, HubPage.BLOODLINE, HubPage.GUIDE, HubPage.SETTINGS, HubPage.OTHER_MODS, HubPage.ADMIN, HubPage.LOADOUT);
+        // OTHER_MODS is in the nav only while OtherMods.installed() has an entry whose mod is loaded and whose key exists: that check is its mod gate
         for (HubPage page : HubPage.values()) {
             assertTrue(none.contains(page) || PAGE_MODS.containsKey(page), "HubPage." + page + " is new: say which mod it needs (PAGE_MODS) or that it needs none");
         }
@@ -452,9 +453,10 @@ class VisibleGatingTest {
             "hide_tensura_skill_hud", List.of("tensura"),
             "sprint_leap", List.of("werewolves"), // and so Vampirism (GatingScan.REQUIRES)
             "blood_in_food_spot", List.of("tensura", "vampirism"),
-            "infinity_compat_enabled", List.of("infinity")));
+            "infinity_compat_enabled", List.of("infinity"),
+            "hide_vampirism_inventory_button", List.of("vampirism")));
 
-    private static final Set<String> NO_MOD_SETTINGS = Set.of("hub_theme", "open_on", "reduce_motion", "hud_enabled", "hud_visibility", "hide_covered_keys", "mode",
+    private static final Set<String> NO_MOD_SETTINGS = Set.of("contextual_wheel_actions", "hub_theme", "open_on", "reduce_motion", "hud_enabled", "hud_visibility", "hide_covered_keys", "mode",
             "tracker_anchor", "toast_anchor", "wheel_tap_ms", "wheel_remember_last");
 
     @Test

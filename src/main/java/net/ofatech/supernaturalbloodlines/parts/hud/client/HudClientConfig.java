@@ -15,6 +15,8 @@ public final class HudClientConfig {
     private static final ModConfigSpec.EnumValue<HudVisibility> VISIBILITY;
     private static final ModConfigSpec.BooleanValue SPRINT_LEAP;
     private static final ModConfigSpec.BooleanValue HIDE_COVERED_KEYS;
+    private static final ModConfigSpec.BooleanValue CONTEXTUAL_WHEEL_ACTIONS;
+    private static final ModConfigSpec.BooleanValue HIDE_VAMPIRISM_BUTTON;
     private static final ModConfigSpec.BooleanValue HIDE_TENSURA_SKILL_HUD;
     private static final ModConfigSpec.BooleanValue BLOOD_IN_FOOD_SPOT;
     private static final ModConfigSpec.EnumValue<Mode> MODE;
@@ -33,6 +35,10 @@ public final class HudClientConfig {
                 .define("sprint_leap", true);
         HIDE_COVERED_KEYS = b.comment("Unbind and hide the keys of other mods that the HUD covers. Off restores the binds recorded before.")
                 .define("hide_covered_keys", true);
+        CONTEXTUAL_WHEEL_ACTIONS = b.comment("The actions of other mods' hidden keys (arrow type, naming, dodge, Great Sage's voice and panic) on the wheel, in its Context group.",
+                "Off: none of them, and their keys are not hidden.").define("contextual_wheel_actions", true);
+        HIDE_VAMPIRISM_BUTTON = b.comment("Hide Vampirism's skill button on the inventory screen while the hub can open its menu (in memory only, never saved).",
+                "Off: the button stays.").define("hide_vampirism_inventory_button", true);
         HIDE_TENSURA_SKILL_HUD = b.comment("Hide Tensura's own skill HUD while ours is on.").define("hide_tensura_skill_hud", true);
         BLOOD_IN_FOOD_SPOT = b.comment("Draw a Vampirism vampire's blood in Tensura's food spot (only with Tensura and Vampirism).")
                 .define("blood_in_food_spot", true);
@@ -79,6 +85,14 @@ public final class HudClientConfig {
 
     public static boolean hideCoveredKeys() {
         return ConfigAccess.get(HIDE_COVERED_KEYS);
+    }
+
+    public static boolean contextualWheelActions() {
+        return ConfigAccess.get(CONTEXTUAL_WHEEL_ACTIONS);
+    }
+
+    public static boolean hideVampirismButton() {
+        return ConfigAccess.get(HIDE_VAMPIRISM_BUTTON);
     }
 
     public static boolean hideTensuraSkillHud() {

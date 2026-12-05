@@ -11,12 +11,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.race.RaceKindTable;
+import net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler;
 import net.ofatech.supernaturalbloodlines.shared.vampirism.Ghouls;
 
 /**
  * The Tensura side of the Ghoul (plan 11, R20e). A player whose race is exactly {@code tensura:human} shows {@code tensura:ghoul}
  * while they are a Ghoul and {@code tensura:vampire} once the turning is done; every other race is kept. While a Ghoul, no Tensura
- * evolution goes through.
+ * evolution goes through except into the vampire line, which ends the Ghoul flag a tick later (R349).
  *
  * Evolutions: {@code RaceHelper.evolveRace} ends in {@code Races.evolveRace}, which calls {@code RaceStorage.setRace(race, true, false, msg)}
  * and that posts ManasCore's {@code SET_RACE} with that first boolean as the evolution flag; an {@code EventResult.isFalse()} makes
@@ -39,6 +41,12 @@ final class GhoulRace {
     private static EventResult onSetRace(ManasRaceInstance oldRace, LivingEntity entity, ManasRaceInstance newRace, boolean evolution,
                                          Changeable<Boolean> teleport, Changeable<MutableComponent> message) {
         if (evolution && newRace != null && entity instanceof ServerPlayer p && !p.level().isClientSide && Ghouls.isGhoul(p)) {
+            String target = newRace.getRaceId().toString();
+            if (RaceKindTable.isVampireLine(target) && !GHOUL.equals(target)) {
+                // the one evolution a Ghoul may take: a tick later, if nothing refused it, the Ghoul flag ends
+                RaceSettled.after(p, target, TurningHandler::ghoulEvolved);
+                return EventResult.pass();
+            }
             p.sendSystemMessage(Component.translatable("supernaturalbloodlines.turning.ghoul_no_evolve"));
             return EventResult.interruptFalse();
         }
