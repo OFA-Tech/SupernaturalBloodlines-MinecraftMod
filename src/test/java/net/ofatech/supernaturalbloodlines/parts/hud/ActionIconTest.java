@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Our own actions never show the unknown picture (plan 23 Task 7). Every action icon of ours ({@code textures/gui/hud/<name>.png}, named in an action
- * class) is a real file, not the placeholder and not a copy of another action's icon. Two are waiting for art the owner has to approve: they are listed
+ * class) is a real file, not the placeholder and not a copy of another action's icon. One that is waiting for art the owner has to approve is listed
  * by the file they will use, and the test fails as soon as that file lands so the wiring is not forgotten.
  */
 class ActionIconTest {
@@ -37,7 +37,7 @@ class ActionIconTest {
     /** The icons in the HUD folder that are not actions. */
     private static final Set<String> NOT_ACTIONS = Set.of("blood_full", "blood_empty", "slot_active", "unknown");
     /** Action class -> the icon it will use once the owner approves the art; until then it shows the placeholder. */
-    static final Map<String, String> AWAITING_ART = Map.of("parts/hud/wheel/VampirismVision.java", "vision");
+    static final Map<String, String> AWAITING_ART = Map.of();
 
     private static Map<String, String> iconsByClass() throws IOException {
         Map<String, String> out = new TreeMap<>();

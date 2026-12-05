@@ -16,7 +16,7 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
  */
 public final class VampirismVision {
     public static final ResourceLocation ID = WheelService.VISION_ID;
-    public static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/gui/hud/unknown.png");
+    public static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/gui/hud/vision.png");
 
     private static MethodHandle handle;
     private static boolean resolved;
