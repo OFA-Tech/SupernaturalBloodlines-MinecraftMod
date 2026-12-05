@@ -22,6 +22,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex.Charter
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex.ContestRow;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupLead;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupSwitcher;
+import net.ofatech.supernaturalbloodlines.parts.species.group.Groups;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackAccess;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
@@ -70,7 +71,7 @@ public final class Contests {
         }
         registered = true;
         GroupSwitcher.onSwitched(s -> {
-            if (GroupIndex.get(s.server().overworld()).contestOf(s.group()).isPresent()) {
+            if (s.lost().contains(net.ofatech.supernaturalbloodlines.core.group.GroupType.CLAN) && GroupIndex.get(s.server().overworld()).contestOf(s.group()).isPresent()) {
                 voidContest(s.server(), s.leader(), s.group());
             }
         });
@@ -290,7 +291,7 @@ public final class Contests {
         UUID next = outcome.newLeader().get();
         resolving = true;
         try {
-            GroupLead.handOver(server, packs, leader, next, GroupType.CLAN);
+            GroupLead.handOver(server, packs, leader, next, Groups.typeSetOfGroup(server.overworld(), leader));
         } finally {
             resolving = false;
         }

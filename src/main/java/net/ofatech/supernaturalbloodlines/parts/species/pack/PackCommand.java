@@ -338,6 +338,10 @@ public final class PackCommand {
         if (joinedGroup != null && GroupGate.bringsExiled(p.server, p.getUUID(), joinedGroup)) {
             return GroupText.error(type, "refused");
         }
+        // a kind the group takes none of is refused with the same generic line; the invitation never looked, and the leader is told nothing
+        if (!GroupGate.accepts(p.server, alpha, p)) {
+            return GroupText.error(type, "refused");
+        }
         // the cap counts everybody who would be in the group afterwards: the joiner, and the members a joining leader brings
         List<UUID> own = index.betasOf(p.getUUID());
         int max = GroupsConfig.maxMembers();
@@ -380,7 +384,7 @@ public final class PackCommand {
         WolfState w = PackAccess.wolf(p);
         PackIndex index = PackIndex.get(p.serverLevel());
         GroupType type = Groups.typeOf(p);
-        boolean leads = PackAccess.isAlpha(w.rank()) || (type != GroupType.PACK && !index.betasOf(p.getUUID()).isEmpty());
+        boolean leads = PackAccess.isAlpha(w.rank()) || (Groups.typeSetOf(p).ordered().stream().anyMatch(t -> t != GroupType.PACK) && !index.betasOf(p.getUUID()).isEmpty());
         if (index.alphaOf(p.getUUID()).isEmpty() && leads) {
             return GroupText.error(type, "leader_cannot_leave");
         }

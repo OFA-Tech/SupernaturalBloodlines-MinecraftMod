@@ -90,7 +90,7 @@ public final class CircleLink {
             return null;
         }
         UUID leader = packs.leaderOf(p.getUUID());
-        return Groups.typeOfGroup(p.serverLevel(), leader) == GroupType.COVEN ? leader : null;
+        return net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenScope.isCoven(p.serverLevel(), leader) && net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenScope.fits(p) ? leader : null;
     }
 
     public static Component notACoven(ServerPlayer p) {

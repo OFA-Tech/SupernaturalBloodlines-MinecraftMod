@@ -2,9 +2,12 @@ package net.ofatech.supernaturalbloodlines.parts.species.group;
 
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.ofatech.supernaturalbloodlines.core.group.JoinRules;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.core.group.GroupTypes;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackCommand;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
@@ -33,17 +36,44 @@ public final class GroupGate {
         UUID id = p.getUUID();
         PackIndex packs = PackIndex.get(p.serverLevel());
         boolean hasMembers = !packs.betasOf(id).isEmpty();
-        GroupType type = hasMembers ? Groups.typeOfGroup(p.serverLevel(), id) : Groups.derive(p);
-        if (hasMembers && type != GroupType.PACK) {
+        GroupTypeSet set = hasMembers ? Groups.typeSetOfGroup(p.serverLevel(), id) : effective(Groups.deriveSet(p));
+        if (hasMembers && set.ordered().stream().anyMatch(t -> t != GroupType.PACK)) {
             return Optional.empty();
         }
-        if (!hasMembers && !enabled(type)) {
+        if (!hasMembers && set.ordered().stream().noneMatch(Groups::enabled)) {
             return Optional.of("group_off");
         }
-        if (!hasMembers && type == GroupType.COVEN && bringsShunned(p.server, id)) {
-            return Optional.of("not_fit");
+        if (!hasMembers && set.has(GroupType.COVEN) && shunned(p.server, id)) {
+            if (!set.multi()) {
+                return Optional.of("not_fit");
+            }
+            set = set.without(GroupType.COVEN);
+        }        return GroupTypes.canFoundAny(set, fit(p), GroupsConfig.openFounding(), Groups::enabled) ? Optional.empty() : Optional.of("not_fit");
+    }
+
+    private static GroupTypeSet effective(GroupTypeSet derived) {
+        return GroupsConfig.multiOn() ? derived : GroupTypeSet.single(derived.main());
+    }
+    /**
+     * Whether the group {@code leader} leads takes the joiner and every member of theirs who is online: a pack takes every kind, a clan
+     * vampire-like kinds, a coven witch-like kinds, a brotherhood humans and hunters, a mixed group anyone any of its types takes. A brought member
+     * who is offline is judged by the release at their login.
+     */
+    public static boolean accepts(net.minecraft.server.MinecraftServer server, ServerPlayer leader, ServerPlayer joiner) {
+        if (!GroupsConfig.joinRulesOn()) {
+            return true;
         }
-        return GroupTypes.canFound(type, fit(p), GroupsConfig.openFounding()) ? Optional.empty() : Optional.of("not_fit");
+        ServerLevel level = leader.serverLevel();
+        GroupTypeSet set = GroupIndex.get(level).existingGroupOf(leader.getUUID()).isPresent() ? Groups.typeSetOfGroup(level, leader.getUUID()) : effective(Groups.deriveSet(leader));
+        java.util.List<GroupTypes.Leader> facts = new java.util.ArrayList<>();
+        facts.add(Groups.facts(joiner));
+        for (UUID id : PackIndex.get(level).betasOf(joiner.getUUID())) {
+            ServerPlayer online = net.ofatech.supernaturalbloodlines.parts.species.sireline.SireCall.player(server, id);
+            if (online != null) {
+                facts.add(Groups.facts(online));
+            }
+        }
+        return JoinRules.allFit(set, facts);
     }
 
     /** Whether a shunning still bars the player from every coven. */
@@ -82,14 +112,5 @@ public final class GroupGate {
         }
         int max = GroupsConfig.maxMembers();
         return max > 0 && PackIndex.get(p.serverLevel()).betasOf(p.getUUID()).size() >= max ? Optional.of("full") : Optional.empty();
-    }
-
-    private static boolean enabled(GroupType type) {
-        return switch (type) {
-            case PACK -> true;
-            case CLAN -> GroupsConfig.groupsEnabled() && GroupsConfig.clansEnabled();
-            case COVEN -> GroupsConfig.groupsEnabled() && GroupsConfig.covensEnabled();
-            case BROTHERHOOD -> GroupsConfig.groupsEnabled() && GroupsConfig.brotherhoodEnabled();
-        };
     }
 }

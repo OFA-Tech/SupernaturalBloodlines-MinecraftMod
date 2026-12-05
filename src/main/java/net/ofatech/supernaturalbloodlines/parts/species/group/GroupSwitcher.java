@@ -18,6 +18,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.group.GroupSwitch;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenText;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackMembers;
@@ -35,7 +36,11 @@ public final class GroupSwitcher {
     private static final java.util.Set<UUID> BLOCKED = new java.util.HashSet<>();
 
     /** What the type-specific plans cancel when a group changes type (a contest, a vote, a circle). */
-    public record Switched(MinecraftServer server, UUID leader, UUID group, GroupType from, GroupType to) {
+    public record Switched(MinecraftServer server, UUID leader, UUID group, GroupType from, GroupType to, List<GroupType> lost, List<GroupType> gained) {
+        /** A switch between two single types. */
+        public Switched(MinecraftServer server, UUID leader, UUID group, GroupType from, GroupType to) {
+            this(server, leader, group, from, to, from == to ? List.of() : List.of(from), from == to ? List.of() : List.of(to));
+        }
     }
 
     private GroupSwitcher() {
@@ -85,48 +90,69 @@ public final class GroupSwitcher {
                 refresh(p);
             }
         }
+        GroupRelease.sweep(server);
         GroupIndex groups = GroupIndex.get(server.overworld());
         groups.prune(packs);
         groups.deepPrune(packs, PackIndex.now());
         packs.deepPrune(PackIndex.now());
     }
 
-    /** @return the switch made, empty when the group is the type its leader's kind says (or the player leads nobody) */
-    public static Optional<GroupSwitch.Switch> refresh(ServerPlayer leader) {
+    /** @return the switch made, empty when the group already holds the types its leader's kinds say (or the player leads nobody, or a legacy group only adopted its set) */
+    public static Optional<GroupSwitch.SetSwitch> refresh(ServerPlayer leader) {
         PackIndex packs = PackIndex.get(leader.serverLevel());
         UUID id = leader.getUUID();
         if (!packs.isLeader(id) || packs.betasOf(id).isEmpty()) {
             return Optional.empty();
         }
         GroupIndex groups = GroupIndex.get(leader.serverLevel());
-        GroupType derived = Groups.derive(leader);
+        boolean multi = GroupsConfig.multiOn();
+        GroupTypeSet derived = multi ? Groups.deriveSet(leader) : GroupTypeSet.single(Groups.derive(leader));
         long now = PackIndex.now();
         Optional<UUID> existing = groups.existingGroupOf(id);
-        if (derived == GroupType.COVEN && existing.map(groups::typeOf).orElse(GroupType.PACK) != GroupType.COVEN && GroupGate.bringsShunned(leader.server, id)) {
-            // told once until the block clears; nobody is named
-            if (BLOCKED.add(id)) {
-                PackMembers.tell(leader.server, id, CovenText.key("switch_blocked"), "");
+        if (existing.isEmpty()) {
+            UUID group = groups.ensure(id, derived.main(), now);
+            if (multi && derived.multi()) {
+                groups.setTypes(group, derived, now);
             }
             return Optional.empty();
         }
-        BLOCKED.remove(id);
-        if (existing.isEmpty()) {
-            groups.ensure(id, derived, now);
-            return Optional.empty();
-        }
         UUID group = existing.get();
-        Optional<GroupSwitch.Switch> plan = GroupSwitch.plan(groups.typeOf(group), derived);
+        Optional<GroupTypeSet> stored = groups.rawTypeSet(group);
+        GroupTypeSet before = multi ? stored.orElseGet(() -> GroupTypeSet.single(groups.typeOf(group))) : GroupTypeSet.single(groups.typeOf(group));
+        if (derived.has(GroupType.COVEN) && !before.has(GroupType.COVEN) && GroupGate.bringsShunned(leader.server, id)) {
+            // told once until the block clears; nobody is named; a group that has other types keeps them meanwhile
+            if (BLOCKED.add(id)) {
+                PackMembers.tell(leader.server, id, CovenText.key("switch_blocked"), "");
+            }
+            if (!derived.multi()) {
+                return Optional.empty();
+            }
+            derived = derived.without(GroupType.COVEN);
+        } else {
+            BLOCKED.remove(id);
+        }
+        Optional<GroupSwitch.SetSwitch> plan = GroupSwitch.plan(before, derived);
         if (plan.isEmpty()) {
             return plan;
         }
-        groups.setType(group, derived, now);
-        MinecraftServer server = leader.server;
-        // the per-type key names the type itself, so the notice carries no argument
-        PackMembers.tell(server, id, GroupText.key(derived, "type_changed"), "");
-        for (UUID member : packs.betasOf(id)) {
-            PackMembers.tell(server, member, GroupText.key(derived, "type_changed"), "");
+        if (!multi) {
+            groups.setMain(group, derived.main(), now);
+        } else {
+            groups.setTypes(group, derived, now);
         }
-        HOOKS.forEach(h -> h.accept(new Switched(server, id, group, plan.get().from(), derived)));
+        boolean adoption = multi && stored.isEmpty() && !plan.get().mainChanged() && plan.get().lost().isEmpty();
+        if (adoption) {
+            return Optional.empty();
+        }
+        MinecraftServer server = leader.server;
+        // the notice names the new set; one type keeps the per-type key, so a single-type switch reads as it always did
+        String key = derived.multi() ? GroupText.typesKey(derived) : GroupText.key(derived.main(), "type_changed");
+        PackMembers.tell(server, id, key, "");
+        for (UUID member : packs.betasOf(id)) {
+            PackMembers.tell(server, member, key, "");
+        }
+        GroupSwitch.SetSwitch s = plan.get();
+        HOOKS.forEach(h -> h.accept(new Switched(server, id, group, s.before().main(), s.after().main(), s.lost(), s.gained())));
         return plan;
     }
 }

@@ -299,6 +299,13 @@ public final class GroupIndex extends SavedData {
         setDirty();
     }
 
+    /** Moves only the main type (multi-type off): the set rows stay as they are and read again when it is switched on. */
+    public void setMain(UUID group, GroupType type, long now) {
+        types.put(group, type.id());
+        typeSince.put(group, now);
+        setDirty();
+    }
+
     /** The stamp of the type's last entry into the set; a group with no row for it answers its type stamp. */
     public long termOf(UUID group, GroupType type) {
         Map<String, Long> terms = typeTerms.get(group);

@@ -8,6 +8,7 @@ import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.group.GroupRank;
 import net.ofatech.supernaturalbloodlines.core.group.GroupSuccession;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupLead;
 import net.ofatech.supernaturalbloodlines.parts.species.group.Groups;
@@ -109,11 +110,12 @@ public final class PackAbsence {
             if (nowMillis - seen < limit) {
                 continue;
             }
-            GroupType type = Groups.typeOfGroup(server.overworld(), leader);
-            UUID next = type == GroupType.PACK ? SparkHandler.coAlphaHeir(index, leader, id -> here(server, index, id, nowMillis, limit))
-                    : groupHeir(server, index, leader, type, nowMillis, limit);
+            GroupTypeSet types = Groups.typeSetOfGroup(server.overworld(), leader);
+            UUID next = GroupSuccession.firstHeir(types.ordered(), type -> java.util.Optional.ofNullable(type == GroupType.PACK
+                    ? SparkHandler.coAlphaHeir(index, leader, id -> here(server, index, id, nowMillis, limit))
+                    : groupHeir(server, index, leader, type, nowMillis, limit))).orElse(null);
             if (next != null) {
-                depose(server, index, leader, next, type);
+                depose(server, index, leader, next, types);
                 changed++;
             }
         }
@@ -125,8 +127,13 @@ public final class PackAbsence {
         GroupIndex groups = GroupIndex.get(server.overworld());
         List<GroupSuccession.Candidate> candidates = index.betasOf(leader).stream().map(id -> {
             ServerPlayer online = SireCall.player(server, id);
+            boolean fits = switch (type) {
+                case CLAN -> net.ofatech.supernaturalbloodlines.parts.species.group.clan.ClanScope.mayBeDayWalker(server.overworld(), id);
+                case COVEN -> net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenScope.mayBeElder(server.overworld(), id);
+                default -> true;
+            };
             return new GroupSuccession.Candidate(id, groups.rankOf(id, type), index.inPackSince(id).orElse(Long.MAX_VALUE),
-                    here(server, index, id, nowMillis, limit), heirMark(server, type, id, online));
+                    fits && here(server, index, id, nowMillis, limit), heirMark(server, type, id, online));
         }).toList();
         return GroupSuccession.heir(type, candidates).orElse(null);
     }
@@ -149,9 +156,9 @@ public final class PackAbsence {
         return SireCall.player(server, id) != null || index.lastSeen(id).map(t -> nowMillis - t < limit).orElse(false);
     }
 
-    private static void depose(MinecraftServer server, PackIndex index, UUID old, UUID next, GroupType type) {
+    private static void depose(MinecraftServer server, PackIndex index, UUID old, UUID next, GroupTypeSet types) {
         List<UUID> members = index.betasOf(old);
-        GroupLead.handOver(server, index, old, next, type);
+        GroupLead.handOver(server, index, old, next, types);
         String name = PackAccess.nameOf(server, next);
         String shown = name != null ? name : next.toString().substring(0, 8);
         for (UUID id : members) {

@@ -8,6 +8,10 @@ public final class ScopeRules {
     }
 
     public static boolean appliesTo(GroupType type, boolean perksOn, boolean fits) {
-        return type == GroupType.BROTHERHOOD && perksOn && fits;
+        return appliesTo(net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet.single(type), perksOn, fits);
+    }
+
+    public static boolean appliesTo(net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet types, boolean perksOn, boolean fits) {
+        return types.has(GroupType.BROTHERHOOD) && perksOn && fits;
     }
 }

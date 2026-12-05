@@ -28,19 +28,19 @@ public final class BrotherhoodScope {
     private BrotherhoodScope() {
     }
 
-    /** The type the group led by {@code leader} has now. */
-    private static GroupType typeOf(ServerLevel level, UUID leader) {
-        return Groups.typeOfGroup(level, leader);
+    /** The types the group led by {@code leader} has now. */
+    private static net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet typeOf(ServerLevel level, UUID leader) {
+        return Groups.typeSetOfGroup(level, leader);
     }
 
     /** Whether the group led by {@code leader} is a brotherhood. */
     public static boolean isBrotherhood(ServerLevel level, UUID leader) {
-        return typeOf(level, leader) == GroupType.BROTHERHOOD;
+        return typeOf(level, leader).has(GroupType.BROTHERHOOD);
     }
 
     /** Whether this player personally fits the brotherhood: a hunter, or a plain human. */
     public static boolean fits(ServerPlayer p) {
-        return net.ofatech.supernaturalbloodlines.core.group.brotherhood.BrotherhoodFit.fits(Groups.brotherFacts(p, Groups.isHunter(p)));
+        return Groups.fitsSet(p).has(GroupType.BROTHERHOOD);
     }
 
     /** The brotherhood {@code player} leads or belongs to, whatever the switches say; null when they are in no group or in another type's. */
