@@ -6,6 +6,7 @@ import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.core.group.GroupRank;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.core.group.GroupView;
 import net.ofatech.supernaturalbloodlines.core.group.GroupWire;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesHub;
@@ -24,24 +25,26 @@ public final class GroupViews {
         PackIndex packs = PackIndex.get(p.serverLevel());
         UUID me = p.getUUID();
         if (!packs.inPack(me)) {
-            return GroupView.none(Groups.derive(p));
+            return GroupView.none(GroupsConfig.multiOn() ? Groups.deriveSet(p) : GroupTypeSet.single(Groups.derive(p)));
         }
         UUID leader = packs.leaderOf(me);
         GroupIndex groups = GroupIndex.get(p.serverLevel());
-        GroupType type = Groups.typeOfGroup(p.serverLevel(), leader);
+        GroupTypeSet types = Groups.typeSetOfGroup(p.serverLevel(), leader);
+        GroupType type = types.main();
         List<GroupView.Row> rows = new ArrayList<>();
         if (type == GroupType.PACK) {
             for (HubSocial.Member m : SpeciesHub.pack(p, p.server)) {
-                rows.add(new GroupView.Row(GroupView.clip(m.name(), GroupWire.MAX_NAME), GroupView.clip(m.rank(), GroupWire.MAX_RANK), GroupRank.NONE, m.online(), m.id()));
+                rows.add(new GroupView.Row(GroupView.clip(m.name(), GroupWire.MAX_NAME), GroupView.clip(m.rank(), GroupWire.MAX_RANK), GroupRank.NONE, m.online(), m.id(),
+                        rankMask(p.serverLevel(), groups, types, m.id().orElse(null))));
             }
         } else {
-            rows.add(row(p, leader, "leader", GroupRank.NONE));
+            rows.add(row(p, types, leader, "leader", GroupRank.NONE));
             for (UUID id : packs.betasOf(leader)) {
                 GroupRank rank = groups.rankOf(id, type);
-                rows.add(row(p, id, rank != GroupRank.NONE ? rank.id() : type == GroupType.BROTHERHOOD && isPotential(p, id) ? "potential" : "member", rank));
+                rows.add(row(p, types, id, rank != GroupRank.NONE ? rank.id() : type == GroupType.BROTHERHOOD && isPotential(p, id) ? "potential" : "member", rank));
             }
             for (UUID ally : packs.alliesOf(leader)) {
-                rows.add(row(p, ally, "ally", GroupRank.NONE));
+                rows.add(row(p, types, ally, "ally", GroupRank.NONE));
             }
         }
         GroupRank mine = groups.rankOf(me, type);
@@ -49,7 +52,24 @@ public final class GroupViews {
         long since = groups.existingGroupOf(leader).map(groups::typeSince).orElse(0L);
         int days = since <= 0 ? 0 : (int) Math.max(0, (PackIndex.now() - since) / PackAbsence.DAY_MILLIS);
         String name = PackAccess.nameOf(p.server, leader);
-        return new GroupView(type, true, viewer, GroupView.clip(name == null ? leader.toString().substring(0, 8) : name, GroupWire.MAX_NAME), days, rows);
+        byte fit = (byte) (Groups.fitsSet(p).mask() & types.mask());
+        return new GroupView(types, true, viewer, GroupView.clip(name == null ? leader.toString().substring(0, 8) : name, GroupWire.MAX_NAME), days, rows, fit,
+                rankMask(p.serverLevel(), groups, types, me));
+    }
+
+    /** A member's Day Walker (bit 0) and Elder (bit 1) ranks that count: only a member who fits the type holds its rank for something. */
+    static byte rankMask(net.minecraft.server.level.ServerLevel level, GroupIndex groups, GroupTypeSet types, UUID id) {
+        if (id == null) {
+            return 0;
+        }
+        int mask = 0;
+        if (types.has(GroupType.CLAN) && groups.rankOf(id, GroupType.CLAN) == GroupRank.DAY_WALKER && net.ofatech.supernaturalbloodlines.parts.species.group.clan.ClanScope.mayBeDayWalker(level, id)) {
+            mask |= GroupView.RANK_DAY_WALKER;
+        }
+        if (types.has(GroupType.COVEN) && groups.rankOf(id, GroupType.COVEN) == GroupRank.ELDER && net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenScope.mayBeElder(level, id)) {
+            mask |= GroupView.RANK_ELDER;
+        }
+        return (byte) mask;
     }
 
     /**
@@ -64,9 +84,9 @@ public final class GroupViews {
         return member != null && net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(member).species() == net.ofatech.supernaturalbloodlines.core.bloodline.Species.POTENTIAL;
     }
 
-    private static GroupView.Row row(ServerPlayer viewer, UUID id, String rank, GroupRank groupRank) {
+    private static GroupView.Row row(ServerPlayer viewer, GroupTypeSet types, UUID id, String rank, GroupRank groupRank) {
         String name = PackAccess.nameOf(viewer.server, id);
         return new GroupView.Row(GroupView.clip(name == null ? id.toString() : name, GroupWire.MAX_NAME), GroupView.clip(rank, GroupWire.MAX_RANK), groupRank,
-                SireCall.player(viewer.server, id) != null, java.util.Optional.of(id));
+                SireCall.player(viewer.server, id) != null, java.util.Optional.of(id), rankMask(viewer.serverLevel(), GroupIndex.get(viewer.serverLevel()), types, id));
     }
 }

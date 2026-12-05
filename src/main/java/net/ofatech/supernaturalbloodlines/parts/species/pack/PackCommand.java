@@ -363,7 +363,14 @@ public final class PackCommand {
             // the members who came along belong to another group's ranks no more
             own.forEach(groups::clearRanks);
         }
-        groups.ensure(leader, type, PackIndex.now());
+        UUID joinedId = groups.ensure(leader, type, PackIndex.now());
+        // a group born here holds all the types its leader's kinds give; an older group with no set row adopts it silently when the main type is the same
+        if (GroupsConfig.multiOn() && groups.rawTypeSet(joinedId).isEmpty()) {
+            net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet derived = Groups.deriveSet(alpha);
+            if (derived.multi() && derived.main() == groups.typeOf(joinedId)) {
+                groups.setTypes(joinedId, derived, PackIndex.now());
+            }
+        }
         PackLeader.refresh(p);
         PartyLink.sync(p.server, p.getUUID(), true);
         p.sendSystemMessage(GroupText.of(type, "joined", name(alpha)));
