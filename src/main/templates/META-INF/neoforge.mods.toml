@@ -55,9 +55,9 @@ ${mod_description}
 [[mixins]]
 config="${mod_id}.vampirism_tensura.mixins.json"
 
-# Applied only when the species part is possible (Vampirism and Enchanted present) and its switch is on (see SpeciesMixinPlugin).
+# Applied only when the species_rites part is possible (Vampirism and Enchanted present, species on) and its switch is on (see SpeciesRitesMixinPlugin).
 [[mixins]]
-config="${mod_id}.species.mixins.json"
+config="${mod_id}.species_rites.mixins.json"
 
 # Applied only when the species_tensura part is possible (Vampirism, Enchanted and Tensura present, species on) and its switch is on (see SpeciesTensuraMixinPlugin).
 [[mixins]]

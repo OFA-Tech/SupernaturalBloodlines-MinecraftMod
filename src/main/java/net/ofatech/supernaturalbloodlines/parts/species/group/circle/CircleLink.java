@@ -162,11 +162,11 @@ public final class CircleLink {
             return CovenText.error("shaken");
         }
         ServerLevel level = anchor.serverLevel();
-        var chalk = CircleSites.chalkNear(level, anchor.blockPosition());
+        BlockPos chalk = CovenCircle.chalkNear(level, anchor.blockPosition());
         if (chalk == null) {
             return CovenText.error("no_chalk");
         }
-        Key key = new Key(level.dimension(), chalk.getBlockPos().immutable());
+        Key key = new Key(level.dimension(), chalk.immutable());
         if (SESSIONS.containsKey(key) && prune(level.getServer(), SESSIONS.get(key))) {
             return CovenText.error("circle_taken");
         }
@@ -272,7 +272,7 @@ public final class CircleLink {
 
     /** One member goes (left the coven, was kicked or shunned, logged out); the circle stays. The anchor going closes it. */
     public static void dropMember(MinecraftServer server, UUID member, boolean tell) {
-        LinkWindow.drop(member);
+        CovenCircle.dropWindow(member);
         Session s = of(member);
         if (s == null) {
             return;

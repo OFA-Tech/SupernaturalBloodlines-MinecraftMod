@@ -2,7 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.species.pack;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import net.ofatech.supernaturalbloodlines.parts.species.witch.WitchAltarBonus;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.WitchAltarBonus;
 import org.junit.jupiter.api.Test;
 
 class PackBonusTest {

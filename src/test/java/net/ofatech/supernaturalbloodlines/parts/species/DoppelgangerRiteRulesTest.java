@@ -2,7 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.species;
 
 import org.junit.jupiter.api.Test;
 
-import static net.ofatech.supernaturalbloodlines.parts.species.rite.DoppelgangerRiteRules.*;
+import static net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.DoppelgangerRiteRules.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 

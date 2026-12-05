@@ -26,7 +26,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleLink;
 import net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenGovernance;
-import net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenViews;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.coven.CovenViews;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackAccess;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
 

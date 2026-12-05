@@ -1,4 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.species.moon;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionHelpers;
 
 import de.teamlapen.vampirism.api.VampirismAPI;
 import net.minecraft.network.chat.Component;
@@ -55,7 +56,7 @@ public final class DelayedAwakening {
             return;
         }
         boolean stillHuman = PackAccess.wolf(p).latentGene()
-                && FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(p)) == BaseFaction.NONE;
+                && FactionHelpers.baseFaction(VampirismAPI.factionPlayerHandler(p)) == BaseFaction.NONE;
         if (!stillHuman) {
             AwakeningQueue.clear(p);
             return;

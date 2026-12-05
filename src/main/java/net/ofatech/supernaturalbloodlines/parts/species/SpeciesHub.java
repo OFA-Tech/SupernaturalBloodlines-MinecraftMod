@@ -4,8 +4,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import java.util.ArrayList;
-import net.favouriteless.enchanted.common.enchanted.circle_magic.RiteType;
-import net.favouriteless.enchanted.common.init.EData;
+
+
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
@@ -49,7 +49,6 @@ public final class SpeciesHub {
                 && net.ofatech.supernaturalbloodlines.parts.species.pack.PackMoonGift.has(p));
         HubRequests.set(SpeciesHub::requests);
         net.ofatech.supernaturalbloodlines.shared.supernatural.HubGroups.set(net.ofatech.supernaturalbloodlines.parts.species.group.GroupViews::of);
-        net.ofatech.supernaturalbloodlines.shared.supernatural.HubCoven.set(net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenViews::of);
         net.ofatech.supernaturalbloodlines.shared.supernatural.HubClan.set(net.ofatech.supernaturalbloodlines.parts.species.group.clan.ClanViews::of);
         net.ofatech.supernaturalbloodlines.shared.supernatural.HubBrotherhood.set(net.ofatech.supernaturalbloodlines.parts.species.group.brotherhood.BrotherhoodViews::of);
     }
@@ -162,13 +161,6 @@ public final class SpeciesHub {
     /** An NPC Original goes as {@code npc:<id>} (the client translates it); a player's name as it is. */
     private static String rootName(MinecraftServer server, UUID root) {
         return NpcOriginal.byUuid(root).map(o -> "npc:" + o.id()).orElseGet(() -> Lines.rootName(server, root).getString());
-    }
-
-    /** The factory and its settings have no getters: read them back through Enchanted's own codec (a factory that cannot encode shows none). */
-    public static JsonObject factoryOf(net.minecraft.core.HolderLookup.Provider registries, RiteType rite) {
-        var ops = RegistryOps.create(JsonOps.INSTANCE, registries);
-        return RiteType.CODEC.encodeStart(ops, rite).result().filter(JsonElement::isJsonObject).map(JsonElement::getAsJsonObject)
-                .filter(j -> j.has("factory") && j.get("factory").isJsonObject()).map(j -> j.getAsJsonObject("factory")).orElse(new JsonObject());
     }
 
     /** {@code requires_full_moon} of a rite's factory where its codec defaults it to true and always writes it (Severance, the Alpha Trial): absent means true. */

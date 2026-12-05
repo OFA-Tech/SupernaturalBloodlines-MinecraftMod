@@ -1,4 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.species.pack;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionHelpers;
 
 import com.mojang.authlib.GameProfile;
 import de.teamlapen.vampirism.api.VampirismAPI;
@@ -92,7 +93,7 @@ public final class PackAccess {
     /** Runs the pack rules for {@code p} and stores the result. A blocked or refused event leaves everything as it was. */
     public static PackOutcome applyPack(ServerPlayer p, PackEvent e, PackContext c) {
         BloodlineState before = BloodlineAccess.get(p);
-        String reason = blocked(FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(p)), before.species(), e);
+        String reason = blocked(FactionHelpers.baseFaction(VampirismAPI.factionPlayerHandler(p)), before.species(), e);
         if (reason != null) {
             return new PackOutcome(before.wolf(), Outcome.REFUSAL_PREFIX + reason);
         }

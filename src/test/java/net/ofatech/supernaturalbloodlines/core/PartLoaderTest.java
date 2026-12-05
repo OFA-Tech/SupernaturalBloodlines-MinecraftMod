@@ -72,15 +72,40 @@ class PartLoaderTest {
     }
 
     @Test
-    void speciesNeedsVampirismAndEnchanted() {
-        // SPECIES requires both vampirism AND enchanted (requiredMods, not anyOf)
-        Set<Part> noEnchanted = PartLoader.enabledParts(id -> !id.equals("enchanted"), p -> true);
-        assertFalse(noEnchanted.contains(Part.SPECIES));
-        Set<Part> noVamp = PartLoader.enabledParts(id -> !id.equals("vampirism"), p -> true);
-        assertFalse(noVamp.contains(Part.SPECIES));
-        // With both present, SPECIES is enabled
-        Set<Part> both = PartLoader.enabledParts(Set.of("vampirism", "enchanted")::contains, p -> true);
-        assertTrue(both.contains(Part.SPECIES));
+    void speciesNeedsOnlyVampirism() {
+        assertEquals(List.of("vampirism"), Part.SPECIES.requiredMods());
+        assertTrue(PartLoader.enabledParts(Set.of("vampirism")::contains, p -> true).contains(Part.SPECIES));
+        assertTrue(PartLoader.enabledParts(id -> !id.equals("enchanted"), p -> true).contains(Part.SPECIES));
+        assertFalse(PartLoader.enabledParts(id -> !id.equals("vampirism"), p -> true).contains(Part.SPECIES));
+        assertFalse(PartLoader.enabledParts(Set.of("enchanted")::contains, p -> true).contains(Part.SPECIES));
+    }
+
+    @Test
+    void speciesRitesNeedSpeciesAndEnchanted() {
+        assertEquals("speciesRites", Part.SPECIES_RITES.configKey());
+        assertEquals(List.of("vampirism", "enchanted"), Part.SPECIES_RITES.requiredMods());
+        assertEquals(Set.of(Part.SPECIES), Part.SPECIES_RITES.requiredParts());
+        // Vampirism alone: the species runtime without a single rite
+        Set<Part> vampOnly = PartLoader.enabledParts(Set.of("vampirism")::contains, p -> true);
+        assertTrue(vampOnly.contains(Part.SPECIES));
+        assertFalse(vampOnly.contains(Part.SPECIES_RITES));
+        // Enchanted alone: nothing of the species runtime to hang the rites on
+        assertFalse(PartLoader.enabledParts(Set.of("enchanted")::contains, p -> true).contains(Part.SPECIES_RITES));
+        assertTrue(PartLoader.enabledParts(Set.of("vampirism", "enchanted")::contains, p -> true).contains(Part.SPECIES_RITES));
+        // species off takes the rites with it; the rites off leaves species on
+        assertFalse(PartLoader.enabledParts(id -> true, p -> p != Part.SPECIES).contains(Part.SPECIES_RITES));
+        Set<Part> ritesOff = PartLoader.enabledParts(id -> true, p -> p != Part.SPECIES_RITES);
+        assertTrue(ritesOff.contains(Part.SPECIES));
+        assertTrue(ritesOff.contains(Part.VAMPIRISM_ENCHANTED), "the faction rites do not depend on the species rites");
+    }
+
+    @Test
+    void whatUsesTheSpeciesRitesClassesNeedsThePart() {
+        for (Part dependent : List.of(Part.BOSSES, Part.EVOLUTION_RITES)) {
+            assertTrue(dependent.requiredParts().containsAll(Set.of(Part.SPECIES, Part.SPECIES_RITES)), dependent + " uses classes of the species rites");
+            assertFalse(PartLoader.enabledParts(id -> true, p -> p != Part.SPECIES_RITES).contains(dependent), dependent + " stays on without the species rites");
+        }
+        assertTrue(Part.SPECIES_TENSURA.requiredParts().contains(Part.SPECIES));
     }
 
     @Test
@@ -117,7 +142,7 @@ class PartLoaderTest {
     @Test
     void vampirismAndEnchantedOnly() {
         Set<String> loaded = Set.of("vampirism", "enchanted");
-        assertEquals(EnumSet.of(Part.VAMPIRISM_ENCHANTED, Part.ENCHANTED_CURSES, Part.SPECIES, Part.ARTIFACTS, Part.SUPERNATURAL, Part.HUD),
+        assertEquals(EnumSet.of(Part.VAMPIRISM_ENCHANTED, Part.ENCHANTED_CURSES, Part.SPECIES, Part.SPECIES_RITES, Part.ARTIFACTS, Part.SUPERNATURAL, Part.HUD),
                 PartLoader.enabledParts(loaded::contains, p -> true));
     }
 

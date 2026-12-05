@@ -7,7 +7,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
-import net.ofatech.supernaturalbloodlines.mixin.SpeciesMixinPlugin;
+import net.ofatech.supernaturalbloodlines.mixin.SpeciesRitesMixinPlugin;
 import net.ofatech.supernaturalbloodlines.mixin.SupernaturalMixinPlugin;
 
 /**
@@ -27,9 +27,9 @@ public final class MixinHooksGameTests {
             helper.succeed();
             return;
         }
-        if (EnabledParts.isEnabled("species")) {
+        if (EnabledParts.isEnabled("speciesRites")) {
             Class.forName("net.favouriteless.enchanted.common.blocks.entity.GoldChalkBlockEntity");
-            helper.assertTrue(SpeciesMixinPlugin.riteCostHooked(), "RiteCostMixin did not land in GoldChalkBlockEntity (an Enchanted update?)");
+            helper.assertTrue(SpeciesRitesMixinPlugin.riteCostHooked(), "RiteCostMixin did not land in GoldChalkBlockEntity (an Enchanted update?)");
         }
         if (EnabledParts.isEnabled("supernatural")) {
             Class.forName("net.favouriteless.enchanted.common.enchanted.circle_magic.rites.Rite");

@@ -6,17 +6,20 @@ A part is an optional feature set. It is enabled when every mod it requires is i
 |---|---|---|---|---|
 | `ENCHANTED_TENSURA` | `enchantedTensura` | enchanted, tensura | | [enchanted_tensura](parts/enchanted_tensura.md) |
 | `VAMPIRISM_ENCHANTED` | `vampirismEnchanted` | vampirism, enchanted | | [vampirism_enchanted](parts/vampirism_enchanted.md) |
+| `ENCHANTED_CURSES` | `enchantedCurses` | enchanted | | [enchanted_curses](parts/enchanted_curses.md) |
 | `VAMPIRISM_TENSURA` | `vampirismTensura` | vampirism, tensura | | [vampirism_tensura](parts/vampirism_tensura.md) |
-| `SPECIES` | `species` | vampirism, enchanted | `VAMPIRISM_ENCHANTED` | [species](parts/species.md) |
+| `SPECIES` | `species` | vampirism | | [species](parts/species.md) |
+| `SPECIES_RITES` | `speciesRites` | vampirism, enchanted | `SPECIES` | [species_rites](parts/species_rites.md) |
 | `SPECIES_TENSURA` | `speciesTensura` | vampirism, enchanted, tensura | `SPECIES` | [species_tensura](parts/species_tensura.md) |
-| `ARTIFACTS` | `artifacts` | vampirism, enchanted | `VAMPIRISM_ENCHANTED` | [artifacts](parts/artifacts.md) |
-| `SUPERNATURAL` | `supernatural` | vampirism | | [supernatural](parts/supernatural.md) |
-| `SUPERNATURAL_TENSURA` | `supernaturalTensura` | vampirism, tensura | `SUPERNATURAL` | [supernatural_tensura](parts/supernatural_tensura.md) |
-| `HUD` | `hud` | none (Tensura, Vampirism and Werewolves are optional extras inside it) | | [hud](parts/hud.md) |
-| `CELESTIALS` | `celestials` | none (Enhanced Celestials 2 is found at runtime, by reflection; without it the part does nothing) | | [celestials](parts/celestials.md) |
-| `BOSSES` | `bosses` | vampirism, enchanted, geckolib | `SPECIES` | [bosses](parts/bosses.md) |
-| `EVOLUTION_RITES` | `evolutionRites` | vampirism, enchanted, tensura | `SPECIES_TENSURA` | [evolution_rites](parts/evolution_rites.md) |
+| `ARTIFACTS` | `artifacts` | vampirism (its rites also need enchanted, checked inside the part) | | [artifacts](parts/artifacts.md) |
+| `SUPERNATURAL` | `supernatural` | any of vampirism, tensura, werewolves | | [supernatural](parts/supernatural.md) |
+| `SUPERNATURAL_TENSURA` | `supernaturalTensura` | tensura | `SUPERNATURAL` | [supernatural_tensura](parts/supernatural_tensura.md) |
+| `HUD` | `hud` | any of vampirism, tensura (Werewolves is an optional extra inside it) | | [hud](parts/hud.md) |
+| `CELESTIALS` | `celestials` | any of enhancedcelestials2core (found at runtime, by reflection) | | [celestials](parts/celestials.md) |
+| `BOSSES` | `bosses` | vampirism, enchanted, geckolib | `SPECIES`, `SPECIES_RITES` | [bosses](parts/bosses.md) |
+| `EVOLUTION_RITES` | `evolutionRites` | vampirism, enchanted, tensura | `SPECIES`, `SPECIES_RITES` | [evolution_rites](parts/evolution_rites.md) |
 
+An "any of" mod list loads the part when at least one of them is installed and guarantees none of them (`Part.anyOfMods`). Plan 22 split the Enchanted-only curses (`ENCHANTED_CURSES`) and the species rites (`SPECIES_RITES`) out of `VAMPIRISM_ENCHANTED` and `SPECIES`, so the species runtime (sirelines, hunters, turning, originals, packs, groups, the Ripper gene) runs with Vampirism alone. A part that needs the species rites classes lists `SPECIES_RITES` in `Part.requiredParts`.
 The server and clients need the same part switches and the same linked mods.
 
 ## Part data rule

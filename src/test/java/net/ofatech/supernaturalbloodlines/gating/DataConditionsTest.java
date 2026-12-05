@@ -537,7 +537,7 @@ public class DataConditionsTest {
         Map<String, Part> table = factoryParts();
         assertEquals(Part.VAMPIRISM_ENCHANTED, table.get("faction_rite"));
         assertEquals(Part.ARTIFACTS, table.get("ward"));
-        assertEquals(Part.SPECIES, table.get("lineage"));
+        assertEquals(Part.SPECIES_RITES, table.get("lineage"));
         assertEquals(Part.BOSSES, table.get("valet_pike"));
         assertEquals(Part.EVOLUTION_RITES, table.get("mastery"));
         assertEquals(Part.ENCHANTED_TENSURA, table.get("purification"));
@@ -545,8 +545,9 @@ public class DataConditionsTest {
 
     @Test
     void conditionsGuaranteeTheirMods() {
-        JsonElement part = JsonParser.parseString("[{\"type\":\"supernaturalbloodlines:part_enabled\",\"part\":\"species\"}]");
+        JsonElement part = JsonParser.parseString("[{\"type\":\"supernaturalbloodlines:part_enabled\",\"part\":\"speciesRites\"}]");
         assertEquals(Set.of("vampirism", "enchanted"), guaranteed(part));
+        assertEquals(Set.of("vampirism"), guaranteed(JsonParser.parseString("[{\"type\":\"supernaturalbloodlines:part_enabled\",\"part\":\"species\"}]")), "species needs Vampirism only");
         assertEquals(Set.of(), guaranteed(JsonParser.parseString("[{\"type\":\"supernaturalbloodlines:part_enabled\",\"part\":\"hud\"}]")), "an anyOf mod is not guaranteed");
         assertEquals(Set.of("tensura", "enchanted"), guaranteed(JsonParser.parseString(
                 "[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"tensura\"},{\"type\":\"supernaturalbloodlines:part_enabled\",\"part\":\"enchantedTensura\"}]")));
@@ -580,14 +581,14 @@ public class DataConditionsTest {
         // honoured: rung mods/parts, leaf task mod/part, any_of member mod, quest task part, tensura skill kind
         assertEquals(Map.of(), scanLoaderFile("ladder/x.json", """
                 {"rungs":[{"id":"a","mods":["vampirism"],"tasks":[{"faction":"vampirism:hunter"}]},
-                          {"id":"b","parts":["species"],"tasks":[{"x":"enchanted:y","mod":"enchanted"},
+                          {"id":"b","parts":["speciesRites"],"tasks":[{"x":"enchanted:y","mod":"enchanted"},
                                                                  {"id":"g","any_of":[{"mod":"werewolves","w":"werewolves:q"}]}]}]}"""));
         assertEquals(Map.of(), scanLoaderFile("ladder/x.json", """
-                {"rungs":[{"id":"b","parts":["species"],"tasks":[{"x":"enchanted:y"}]}]}"""), "a rung's parts alone excuse the mods those parts need");
+                {"rungs":[{"id":"b","parts":["speciesRites"],"tasks":[{"x":"enchanted:y"}]}]}"""), "a rung's parts alone excuse the mods those parts need");
         assertEquals(Map.of("enchanted", "enchanted:y"), scanLoaderFile("ladder/x.json", """
                 {"rungs":[{"id":"b","parts":["hud"],"tasks":[{"x":"enchanted:y"}]}]}"""), "a part that needs no Enchanted excuses nothing");
         assertEquals(Map.of(), scanLoaderFile("quest/x.json", """
-                {"tasks":[{"part":"species","x":"enchanted:y"}]}"""));
+                {"tasks":[{"part":"speciesRites","x":"enchanted:y"}]}"""));
         assertEquals(Map.of(), scanLoaderFile("skill/x.json", """
                 {"kinds":["tensura"],"tensura_skill":"tensura:z"}"""));
         assertEquals(Map.of(), scanLoaderFile("skill/x.json", """

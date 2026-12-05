@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.ofatech.supernaturalbloodlines.mixin.speciesrites",
+  "plugin": "net.ofatech.supernaturalbloodlines.mixin.SpeciesRitesMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AltarRangeMixin",
+    "RiteCancelMixin",
+    "RiteCostMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

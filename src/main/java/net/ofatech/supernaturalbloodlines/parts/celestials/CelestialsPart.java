@@ -89,7 +89,7 @@ public final class CelestialsPart {
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(CelestialsWolfGameTests.class);
                 }
-                if (EnabledParts.isEnabled("species")) {
+                if (EnabledParts.isEnabled("speciesRites")) {
                     e.register(CelestialsRiteGameTests.class);
                 }
             }

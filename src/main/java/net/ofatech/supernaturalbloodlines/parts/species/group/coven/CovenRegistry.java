@@ -61,7 +61,6 @@ public final class CovenRegistry {
                 };
             }
         });
-        net.ofatech.supernaturalbloodlines.parts.species.group.circle.LinkWindow.register();
         GroupSwitcher.onSwitched(e -> {
             CircleLink.closeGroup(e.server(), e.leader());
             CovenGovernance.cancelAll(e.server(), e.group());

@@ -1,6 +1,6 @@
 {
     "neoforge:conditions": [
-        { "type": "supernaturalbloodlines:part_enabled", "part": "species" }
+        { "type": "supernaturalbloodlines:part_enabled", "part": "speciesRites" }
     ],
     "items": [
         { "id": "minecraft:lantern", "count": 4 },

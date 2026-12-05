@@ -26,9 +26,11 @@ Switch a part off to keep it disabled even when its mods are installed. All defa
 | `enchantedTensura` | `true` | [enchanted_tensura](Enchanted-Integration) | Enchanted, Tensura |
 | `vampirismEnchanted` | `true` | [vampirism_enchanted](Enchanted-Integration) | Vampirism, Enchanted |
 | `vampirismTensura` | `true` | [vampirism_tensura](Tensura-Integration#vampirism-and-tensura-part-vampirism_tensura) | Vampirism, Tensura |
-| `species` | `true` | species (all the species pages) | Vampirism, Enchanted, and the vampirismEnchanted part |
+| `speciesRites` | `true` | species rites (every rite of the species, the witch altar bonus and siphoning, the coven circle) | Vampirism, Enchanted, and the species part |
+| `species` | `true` | species (all the species pages) | Vampirism |
+| `enchantedCurses` | `true` | [enchanted_curses](Enchanted-Integration) (the Curses of Insanity and Susceptibility, the Sun and Silver poppets) | Enchanted |
 | `speciesTensura` | `true` | [species_tensura](Tensura-Integration#the-species-layer-part-species_tensura) | Vampirism, Enchanted, Tensura, and the species part |
-| `artifacts` | `true` | artifacts ([items](Items-And-Blocks)) | Vampirism, Enchanted, and the vampirismEnchanted part |
+| `artifacts` | `true` | artifacts ([items](Items-And-Blocks)) | Vampirism (the rites also need Enchanted) |
 | `hud` | `true` | [hud](Ability-HUD) | none (Tensura, Vampirism and Werewolves are optional extras) |
 | `celestials` | `true` | [celestials](Enhanced-Celestials) | none (Enhanced Celestials 2 is optional; without it the part does nothing) |
 

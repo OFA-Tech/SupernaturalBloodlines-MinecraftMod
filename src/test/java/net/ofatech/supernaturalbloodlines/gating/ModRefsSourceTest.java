@@ -281,7 +281,8 @@ class ModRefsSourceTest {
     void partOfReadsThePackage() {
         assertEquals(Optional.of(Part.ARTIFACTS), GatingScan.partOf(Path.of("parts/artifacts/item/TheCureItem.java")));
         assertEquals(Optional.of(Part.SPECIES_TENSURA), GatingScan.partOf(Path.of(GatingScan.ROOT + "parts/speciestensura/RaceMapper.java")));
-        assertEquals(Optional.empty(), GatingScan.partOf(Path.of("parts/speciesrites/SpeciesRitesPart.java")));
+        assertEquals(Optional.of(Part.SPECIES_RITES), GatingScan.partOf(Path.of(GatingScan.ROOT + "parts/speciesrites/SpeciesRitesPart.java")));
+        assertEquals(Optional.empty(), GatingScan.partOf(Path.of("parts/nosuchpart/Foo.java")));
         assertEquals(Optional.empty(), GatingScan.partOf(Path.of("core/Part.java")));
     }
 
@@ -330,13 +331,14 @@ class ModRefsSourceTest {
 
     @Test
     void gatesAlsoReadsAPartThatNeedsTheMod() {
-        assertTrue(GatingScan.gates("{ if (EnabledParts.isEnabled(\"species\")) x(); }", "enchanted"), "the species part needs Enchanted");
+        assertTrue(GatingScan.gates("{ if (EnabledParts.isEnabled(\"speciesRites\")) x(); }", "enchanted"), "the species rites part needs Enchanted");
+        assertTrue(!GatingScan.gates("{ if (EnabledParts.isEnabled(\"species\")) x(); }", "enchanted"), "the species part needs Vampirism only");
         assertTrue(GatingScan.gates("{ if (EnabledParts.snapshot().contains(Part.VAMPIRISM_TENSURA)) x(); }", "tensura"));
         assertTrue(!GatingScan.gates("{ if (EnabledParts.isEnabled(\"hud\")) x(); }", "vampirism"), "the hud part needs no mod");
         assertTrue(!GatingScan.gates("{ if (EnabledParts.isEnabled(\"species\")) x(); }", "werewolves"));
-        assertTrue(!GatingScan.gates("{ if (!EnabledParts.isEnabled(\"species\")) return; x(); }", "enchanted"), "a negated part check never counts");
-        assertTrue(!GatingScan.gates("{ if (!EnabledParts.snapshot().contains(Part.SPECIES)) return; x(); }", "enchanted"));
-        assertTrue(!GatingScan.partCheckBefore("{ Foo.x(); if (EnabledParts.isEnabled(\"species\")) y(); }", "enchanted", "{ ".length()), "a part check after the name");
+        assertTrue(!GatingScan.gates("{ if (!EnabledParts.isEnabled(\"speciesRites\")) return; x(); }", "enchanted"), "a negated part check never counts");
+        assertTrue(!GatingScan.gates("{ if (!EnabledParts.snapshot().contains(Part.SPECIES_RITES)) return; x(); }", "enchanted"));
+        assertTrue(!GatingScan.partCheckBefore("{ Foo.x(); if (EnabledParts.isEnabled(\"speciesRites\")) y(); }", "enchanted", "{ ".length()), "a part check after the name");
     }
 
     @Test

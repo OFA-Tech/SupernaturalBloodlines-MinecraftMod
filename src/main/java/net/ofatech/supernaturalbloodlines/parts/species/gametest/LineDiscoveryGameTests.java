@@ -23,7 +23,7 @@ import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.line.Lines;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.RevelationRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.RevelationRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.SireRecorder;
 
 /** Discovering the Original of your line (R123): the Rite of Revelation reveals it, per player, and {@code original_visibility = always} shows it without. */
@@ -58,6 +58,10 @@ public final class LineDiscoveryGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void revelationRevealsTheOriginalOfTheLine(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         if (skip(helper)) {
             return;
         }
@@ -80,6 +84,10 @@ public final class LineDiscoveryGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void revelationIsPerPlayerNotTheirSired(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         if (skip(helper)) {
             return;
         }
@@ -104,6 +112,10 @@ public final class LineDiscoveryGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void revelationOnALinelessPlayerSaysNoLine(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         if (skip(helper)) {
             return;
         }
@@ -123,6 +135,10 @@ public final class LineDiscoveryGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void revelationStillRevealsGenes(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         if (skip(helper)) {
             return;
         }

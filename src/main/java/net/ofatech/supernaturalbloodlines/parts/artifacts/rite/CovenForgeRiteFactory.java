@@ -1,4 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts.rite;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionHelpers;
 
 import net.ofatech.supernaturalbloodlines.shared.rite.RiteTell;
 import com.mojang.serialization.Codec;
@@ -86,7 +87,7 @@ public record CovenForgeRiteFactory(Item output, Faction faction, int minCircle,
                 RiteTell.refuse(caster, CIRCLE);
                 return cancel();
             }
-            boolean factionOk = factory.faction.accepts(FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(receiver)));
+            boolean factionOk = factory.faction.accepts(FactionHelpers.baseFaction(VampirismAPI.factionPlayerHandler(receiver)));
             boolean receiverOk = factionOk && (!factory.needsPack || CircleQuery.inPack(level, receiver.getUUID()));
             if (receiverOk && factory.faction == Faction.VAMPIRE) {
                 receiverOk = RingRules.sunReceiverOk(true, CircleQuery.dayWalker(level, receiver.getUUID()), CircleQuery.switchOn("sun_ring_day_walker_only"));

@@ -1,4 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts.item;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionHelpers;
 
 import de.teamlapen.vampirism.api.VampirismAPI;
 import net.minecraft.server.level.ServerPlayer;
@@ -79,7 +80,7 @@ public class TheCureItem extends Item {
         if (!usable()) {
             return false;
         }
-        var ctx = FactionRiteHooks.context(p, FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(p)), p.level().getGameTime());
+        var ctx = FactionRiteHooks.context(p, FactionHelpers.baseFaction(VampirismAPI.factionPlayerHandler(p)), p.level().getGameTime());
         Outcome out = BloodlineAccess.applyEvent(p, event, ctx);
         FactionRiteHooks.run(p, out);
         return true;

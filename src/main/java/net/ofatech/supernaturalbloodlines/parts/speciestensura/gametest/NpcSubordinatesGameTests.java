@@ -34,7 +34,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.npc.NpcIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.npc.NpcMembers;
 import net.ofatech.supernaturalbloodlines.parts.species.npc.NpcOrders;
 import net.ofatech.supernaturalbloodlines.parts.species.npc.NpcPackSpawner;
-import net.ofatech.supernaturalbloodlines.parts.species.npc.WerewolfBrotherRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.npc.WerewolfBrotherRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaRoar;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackBonus;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;

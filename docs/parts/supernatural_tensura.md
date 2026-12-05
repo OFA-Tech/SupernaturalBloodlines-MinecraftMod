@@ -1,6 +1,6 @@
 # Part: supernatural_tensura
 
-Requires: `vampirism`, `tensura`, and the `supernatural` part. Optional: `werewolves`. Package: `net.ofatech.supernaturalbloodlines.parts.supernaturaltensura`. Config key `supernaturalTensura`; no config file. Plan: `docs/superpowers/plans/2026-11-14-supernatural-system.md` (phase 12a). Spec: `docs/superpowers/specs/2026-11-14-supernatural-system-design.md`.
+Requires: `tensura` and the `supernatural` part (plan 22 fix 5; `PrimevalRoarGrant` is touched only when Vampirism is loaded). Optional: `werewolves`. Package: `net.ofatech.supernaturalbloodlines.parts.supernaturaltensura`. Config key `supernaturalTensura`; no config file. Plan: `docs/superpowers/plans/2026-11-14-supernatural-system.md` (phase 12a). Spec: `docs/superpowers/specs/2026-11-14-supernatural-system-design.md`.
 
 **Mixin budget: 0 of 3 used.** One is reserved for Tensura's menu tab (phase 12e Task 5), only if `ScreenEvent.Init.Post` cannot place it.
 

@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.mojang.serialization.JsonOps;
 import java.util.UUID;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.VillagerDiscount;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.RiteCost;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.WitchAltarBonus;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.RiteCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.WitchAltarBonus;
 import net.ofatech.supernaturalbloodlines.shared.werewolves.MoonControl;
 import org.junit.jupiter.api.Test;
 

@@ -11,7 +11,7 @@ import net.favouriteless.enchanted.common.blocks.entity.GoldChalkBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.monster.Zombie;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.Siphoning;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.Siphoning;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;

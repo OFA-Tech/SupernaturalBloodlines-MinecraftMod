@@ -29,10 +29,10 @@ import net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenCostGameTe
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.group.circle.CircleLink;
-import net.ofatech.supernaturalbloodlines.parts.species.group.circle.LinkWindow;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.LinkWindow;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackCommand;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.RiteCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.RiteCost;
 
 /** Plan 20b Task 7 (R256): the anchor's death while the link is live. */
 @PrefixGameTestTemplate(false)

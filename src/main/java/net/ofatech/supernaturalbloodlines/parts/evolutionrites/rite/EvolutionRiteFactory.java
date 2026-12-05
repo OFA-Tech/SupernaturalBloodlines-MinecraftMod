@@ -29,10 +29,10 @@ import net.ofatech.supernaturalbloodlines.parts.evolutionrites.EvoSkills;
 import net.ofatech.supernaturalbloodlines.parts.evolutionrites.EvolutionRitesConfig;
 import net.ofatech.supernaturalbloodlines.parts.evolutionrites.Recipes;
 import net.ofatech.supernaturalbloodlines.parts.evolutionrites.RiteEp;
-import net.ofatech.supernaturalbloodlines.parts.species.group.circle.EpPriced;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.EpPriced;
 import net.ofatech.supernaturalbloodlines.parts.evolutionrites.probe.AddonProbe;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.LunarEclipse;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.SeveranceRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.SeveranceRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.species.unlock.RiteUnlocks;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.RiteTargets;
 

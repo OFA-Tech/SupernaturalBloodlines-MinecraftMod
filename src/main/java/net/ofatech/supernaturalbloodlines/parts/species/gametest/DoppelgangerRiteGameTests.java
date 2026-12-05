@@ -22,8 +22,8 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.DoppelgangerBloodRiteFactory;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.DoppelgangerRiteRules;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.DoppelgangerBloodRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.DoppelgangerRiteRules;
 
 import static net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport.*;
 

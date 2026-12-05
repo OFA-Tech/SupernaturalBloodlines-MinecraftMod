@@ -1,4 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.species.gametest;
+import net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrials;
 
 import de.teamlapen.vampirism.api.VampirismAPI;
 import de.teamlapen.werewolves.api.WReference;
@@ -36,7 +37,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrial;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialBoss;
-import net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialRiteFactory;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.pack.AlphaTrialRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackAccess;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.SireCall;
@@ -97,10 +98,10 @@ public final class AlphaTrialGameTests {
             }
             BloodlineAccess.set(p, BloodlineState.NONE);
             index.leave(p.getUUID());
-            AlphaTrialRiteFactory.LEDGER.consume(p.getUUID());
+            AlphaTrials.LEDGER.consume(p.getUUID());
         }
         AlphaTrialBoss.reset();
-        AlphaTrialRiteFactory.overrideTransformed(null);
+        AlphaTrials.overrideTransformed(null);
         SireCall.overridePlayerLookup(null);
         SpeciesConfig.overrideTrial(null);
     }
@@ -120,7 +121,7 @@ public final class AlphaTrialGameTests {
 
     /** Starts the trial for {@code p} at the circle and gives the boss back (null when it did not start). */
     private static Mob begin(GameTestHelper helper, ServerPlayer p) {
-        String refusal = AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), p, true, true);
+        String refusal = AlphaTrials.tryStart(helper.getLevel(), spot(helper), p, true, true);
         helper.assertTrue(refusal == null, "the trial did not start: " + refusal);
         Mob boss = AlphaTrialBoss.bossOf(helper.getLevel(), p.getUUID());
         helper.assertTrue(boss != null, "the trial started but no boss stands (found " + bosses(helper).size() + " in the area, at " + spot(helper).toShortString() + ")");
@@ -212,6 +213,10 @@ public final class AlphaTrialGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theRiteIsInTheDataWithItsIngredients(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         var type = RiteTestSupport.type(helper, "alpha_trial");
         helper.assertTrue(type != null && type.getPower() == 12000, "alpha_trial missing or wrong power");
         var ids = type.getItems().stream().map(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).toString() + "x" + s.getCount()).sorted().toList();
@@ -227,19 +232,19 @@ public final class AlphaTrialGameTests {
         try {
             SpeciesConfig.overrideTrial(EASY);
             atNight(helper, fullNight(), () -> {
-                String first = AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, true, true);
+                String first = AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, true, true);
                 helper.assertTrue(first != null && first.endsWith("warn_sent"), "the first start was " + first);
                 helper.assertTrue(bosses(helper).isEmpty(), "a boss came before the warning was answered");
                 helper.assertTrue(state(beta).rank() == Rank.BETA, "the spark was taken before the player chose");
-                String again = AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, true, true);
+                String again = AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, true, true);
                 helper.assertTrue(again != null && again.endsWith("warn_sent") && bosses(helper).isEmpty(), "a second start without an answer went through: " + again);
-                helper.assertTrue(!AlphaTrialRiteFactory.LEDGER.confirm(java.util.UUID.randomUUID(), helper.getLevel().getGameTime()), "a stranger was believed");
-                helper.assertTrue(AlphaTrialRiteFactory.LEDGER.confirm(beta.getUUID(), helper.getLevel().getGameTime()), "the answer to a sent warning was not believed");
+                helper.assertTrue(!AlphaTrials.LEDGER.confirm(java.util.UUID.randomUUID(), helper.getLevel().getGameTime()), "a stranger was believed");
+                helper.assertTrue(AlphaTrials.LEDGER.confirm(beta.getUUID(), helper.getLevel().getGameTime()), "the answer to a sent warning was not believed");
                 Mob boss = begin(helper, beta);
                 found.add(boss);
                 helper.assertTrue(boss instanceof IWerewolfAlpha, "the boss is not an Alpha");
                 helper.assertTrue(boss.getData(SpeciesRegistries.TRIAL_MARK).challenger().equals(beta.getUUID()), "the boss has the wrong challenger");
-                helper.assertTrue(AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, true, true).endsWith("already"), "a second trial for the same player started");
+                helper.assertTrue(AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, true, true).endsWith("already"), "a second trial for the same player started");
             });
         } finally {
             clean(helper, found, beta);
@@ -282,20 +287,20 @@ public final class AlphaTrialGameTests {
         try {
             SpeciesConfig.overrideTrial(new SpeciesConfig.TrialTuning(true, 13, 3.0));
             atNight(helper, fullNight(), () -> {
-                helper.assertTrue(AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, true, true).endsWith("level"), "level 12 under a minimum of 13 started");
+                helper.assertTrue(AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, true, true).endsWith("level"), "level 12 under a minimum of 13 started");
                 SpeciesConfig.overrideTrial(EASY);
-                helper.assertTrue(AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), alpha, true, true).endsWith("rank"), "an Alpha started");
-                helper.assertTrue(AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), human, true, true).endsWith("not_werewolf"), "a human started");
-                helper.assertTrue(AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, false, true).endsWith("not_transformed"), "a Beta in human shape started");
+                helper.assertTrue(AlphaTrials.tryStart(helper.getLevel(), spot(helper), alpha, true, true).endsWith("rank"), "an Alpha started");
+                helper.assertTrue(AlphaTrials.tryStart(helper.getLevel(), spot(helper), human, true, true).endsWith("not_werewolf"), "a human started");
+                helper.assertTrue(AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, false, true).endsWith("not_transformed"), "a Beta in human shape started");
                 SpeciesConfig.overrideTrial(new SpeciesConfig.TrialTuning(false, 1, 3.0));
-                helper.assertTrue(AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, true, true).endsWith("off"), "alpha_trial_enabled = false started");
+                helper.assertTrue(AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, true, true).endsWith("off"), "alpha_trial_enabled = false started");
             });
             atNight(helper, fullNight() - 13000 + 6000, () -> {
                 SpeciesConfig.overrideTrial(EASY);
-                helper.assertTrue(AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, true, true).endsWith("not_night"), "the trial started in daylight");
+                helper.assertTrue(AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, true, true).endsWith("not_night"), "the trial started in daylight");
             });
             atNight(helper, 24000L * 8 * NEXT.incrementAndGet() + 24000 + 13000, () -> {
-                helper.assertTrue(AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, true, true).endsWith("not_night"), "the trial started on a night with no full moon");
+                helper.assertTrue(AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, true, true).endsWith("not_night"), "the trial started on a night with no full moon");
             });
             helper.assertTrue(bosses(helper).isEmpty(), "a refused trial left a boss");
         } finally {
@@ -312,14 +317,14 @@ public final class AlphaTrialGameTests {
         try {
             SpeciesConfig.overrideTrial(EASY);
             atNight(helper, fullNight() - 13000 + 6000, () -> {
-                String refused = AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, true, false);
+                String refused = AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, true, false);
                 helper.assertTrue(refused != null && refused.endsWith("not_night_any"), "the trial started in daylight with the moon not asked for, or the refusal says full moon: " + refused);
             });
             helper.assertTrue(bosses(helper).isEmpty(), "a refused trial left a boss");
             atNight(helper, 24000L * 8 * NEXT.incrementAndGet() + 24000 + 13000, () -> {
-                String started = AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, true, false);
+                String started = AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, true, false);
                 helper.assertTrue(started == null, "a night with no full moon, and the moon not asked for, did not start the trial: " + started);
-                String strict = AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), beta, true, true);
+                String strict = AlphaTrials.tryStart(helper.getLevel(), spot(helper), beta, true, true);
                 helper.assertTrue(strict != null, "the same night with the moon asked for started a second trial");
                 helper.assertTrue(strict.endsWith("already") || strict.endsWith("not_night"), "the refusal with the moon asked for: " + strict);
             });
@@ -332,17 +337,21 @@ public final class AlphaTrialGameTests {
     /** Home's "the trial can be taken tonight" follows the rite's own setting: with the full moon switched off, a night of any phase is enough. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void homeSaysTheTrialIsPossibleByTheRitesOwnMoonRule(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         ServerPlayer beta = wolf(helper, Rank.BETA, true);
         online(beta);
         try {
             SpeciesConfig.overrideTrial(EASY);
             helper.assertTrue(AlphaTrialRiteFactory.needsFullMoon(helper.getLevel()), "the shipped rite does not ask for the full moon");
             atNight(helper, 24000L * 8 * NEXT.incrementAndGet() + 24000 + 13000, () -> {
-                helper.assertTrue(AlphaTrialRiteFactory.noticeOf(beta, false) == TrialRules.Notice.POSSIBLE, "a night with no full moon, the moon not asked for: no notice");
-                helper.assertTrue(AlphaTrialRiteFactory.noticeOf(beta, true) == TrialRules.Notice.NONE, "a night with no full moon, the moon asked for: a notice");
+                helper.assertTrue(AlphaTrials.noticeOf(beta, false) == TrialRules.Notice.POSSIBLE, "a night with no full moon, the moon not asked for: no notice");
+                helper.assertTrue(AlphaTrials.noticeOf(beta, true) == TrialRules.Notice.NONE, "a night with no full moon, the moon asked for: a notice");
             });
             atNight(helper, fullNight() - 13000 + 6000, () -> {
-                helper.assertTrue(AlphaTrialRiteFactory.noticeOf(beta, false) == TrialRules.Notice.NONE, "a notice in daylight");
+                helper.assertTrue(AlphaTrials.noticeOf(beta, false) == TrialRules.Notice.NONE, "a notice in daylight");
             });
         } finally {
             clean(helper, bosses(helper), beta);
@@ -353,11 +362,15 @@ public final class AlphaTrialGameTests {
     /** The real rite, started the way an altar does: the warning cancels it (the ingredients come back) and sends nothing a FakePlayer cannot take. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theRealRiteCancelsOnTheWarningAndGivesTheIngredientsBack(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         ServerPlayer beta = wolf(helper, Rank.BETA, false);
         online(beta);
         try {
             SpeciesConfig.overrideTrial(EASY);
-            AlphaTrialRiteFactory.overrideTransformed(p -> true);
+            AlphaTrials.overrideTransformed(p -> true);
             RiteTestSupport.place(helper, beta);
             atNight(helper, fullNight(), () -> {
                 RiteTestSupport.start(helper, "alpha_trial", beta, List.of(new ItemStack(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.MOONSTONE.get()),
@@ -365,7 +378,7 @@ public final class AlphaTrialGameTests {
             });
             helper.assertTrue(RiteTestSupport.dropped(helper, "minecraft:bone") == 8, "the bones did not come back: " + RiteTestSupport.dropped(helper, "minecraft:bone"));
             helper.assertTrue(state(beta).rank() == Rank.BETA, "the rite took the spark");
-            helper.assertTrue(AlphaTrialRiteFactory.LEDGER.confirm(beta.getUUID(), helper.getLevel().getGameTime()), "the rite did not send the warning");
+            helper.assertTrue(AlphaTrials.LEDGER.confirm(beta.getUUID(), helper.getLevel().getGameTime()), "the rite did not send the warning");
         } finally {
             RiteTestSupport.remove(helper, beta);
             clean(helper, List.of(), beta);
@@ -562,7 +575,7 @@ public final class AlphaTrialGameTests {
                 AlphaTrialBoss.reset(); // a restart forgets the maps
                 // the map is gone, but the loaded boss still carries the mark: a second trial for this player is refused (best effort, loaded bosses only)
                 helper.assertTrue(AlphaTrialBoss.running(helper.getLevel(), challenger.getUUID()), "a loaded boss with the mark was not seen after the map was forgotten");
-                helper.assertTrue(AlphaTrialRiteFactory.tryStart(helper.getLevel(), spot(helper), challenger, true, true).endsWith("already"), "a second trial started beside a loaded boss");
+                helper.assertTrue(AlphaTrials.tryStart(helper.getLevel(), spot(helper), challenger, true, true).endsWith("already"), "a second trial started beside a loaded boss");
                 AlphaTrialBoss.tickNow(boss);
                 helper.assertTrue(AlphaTrialBoss.running(helper.getLevel(), challenger.getUUID()), "the boss did not find its trial again");
                 helper.assertTrue(mark.challenger().equals(boss.getData(SpeciesRegistries.TRIAL_MARK).challenger()), "the challenger changed");
@@ -586,19 +599,23 @@ public final class AlphaTrialGameTests {
     /** The challenger is the caster: someone standing on the centre is never given a boss or a warning by another player's rite. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aRiteIsNeverStartedForSomeoneElseOnTheCentre(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
+            helper.succeed();
+            return;
+        }
         RecordingPlayer caster = recWolf(helper, Rank.BETA, true);
         ServerPlayer onCentre = wolf(helper, Rank.BETA, false); // an open path: a warning would be sent to them
         online(caster, onCentre);
         try {
             SpeciesConfig.overrideTrial(EASY);
-            AlphaTrialRiteFactory.overrideTransformed(p -> true);
+            AlphaTrials.overrideTransformed(p -> true);
             caster.setPos(RiteTestSupport.centre(helper).getX() + 6.5, RiteTestSupport.centre(helper).getY() + 1, RiteTestSupport.centre(helper).getZ() + 0.5);
             helper.getLevel().addNewPlayer(caster);
             RiteTestSupport.place(helper, onCentre);
             atNight(helper, fullNight(), () -> RiteTestSupport.start(helper, "alpha_trial", caster, trialItems()));
             helper.assertTrue(bosses(helper).isEmpty() && AlphaTrialBoss.bossOf(helper.getLevel(), onCentre.getUUID()) == null, "a boss came for the player on the centre");
             helper.assertTrue(AlphaTrialBoss.bossOf(helper.getLevel(), caster.getUUID()) == null, "the caster got a boss while someone else stood on the centre");
-            helper.assertTrue(!AlphaTrialRiteFactory.LEDGER.confirm(onCentre.getUUID(), helper.getLevel().getGameTime()), "a warning was recorded for the player on the centre");
+            helper.assertTrue(!AlphaTrials.LEDGER.confirm(onCentre.getUUID(), helper.getLevel().getGameTime()), "a warning was recorded for the player on the centre");
             helper.assertTrue(caster.receivedOnActionBar("supernaturalbloodlines.trial.not_alone"), "the caster was not told");
             helper.assertTrue(RiteTestSupport.dropped(helper, "minecraft:bone") == 8, "the ingredients did not come back: " + RiteTestSupport.dropped(helper, "minecraft:bone"));
             helper.assertTrue(state(onCentre).rank() == Rank.BETA, "the player on the centre was changed");
@@ -687,12 +704,12 @@ public final class AlphaTrialGameTests {
         online(p);
         try {
             long now = helper.getLevel().getGameTime();
-            helper.assertTrue(!AlphaTrialRiteFactory.answer(p), "an answer with no warning was believed");
+            helper.assertTrue(!AlphaTrials.answer(p), "an answer with no warning was believed");
             helper.assertTrue(p.received("supernaturalbloodlines.trial.warn_expired"), "the player was not told the warning ran out");
-            AlphaTrialRiteFactory.LEDGER.warn(p.getUUID(), now - 100000); // a warning that has run out
-            helper.assertTrue(!AlphaTrialRiteFactory.answer(p), "an expired warning was believed");
-            AlphaTrialRiteFactory.LEDGER.warn(p.getUUID(), now);
-            helper.assertTrue(AlphaTrialRiteFactory.answer(p), "a fresh warning was not believed");
+            AlphaTrials.LEDGER.warn(p.getUUID(), now - 100000); // a warning that has run out
+            helper.assertTrue(!AlphaTrials.answer(p), "an expired warning was believed");
+            AlphaTrials.LEDGER.warn(p.getUUID(), now);
+            helper.assertTrue(AlphaTrials.answer(p), "a fresh warning was not believed");
             helper.assertTrue(p.received("supernaturalbloodlines.trial.confirmed") && !p.receivedOnActionBar("supernaturalbloodlines.trial.confirmed"), "the confirmation is not a chat line");
         } finally {
             clean(helper, List.of(), p);

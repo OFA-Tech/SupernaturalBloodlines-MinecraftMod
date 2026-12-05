@@ -1,4 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts.rite;
+import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionHelpers;
 
 import net.ofatech.supernaturalbloodlines.shared.rite.RiteTell;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.TaskSignals;
@@ -84,7 +85,7 @@ public record BindItemRiteFactory(Item input, Item output, Faction faction) impl
                 RiteTell.refuse(caster, ALREADY_BOUND);
                 return cancel();
             }
-            if (!factory.faction.accepts(FactionRiteFactory.baseFaction(VampirismAPI.factionPlayerHandler(target)))) {
+            if (!factory.faction.accepts(FactionHelpers.baseFaction(VampirismAPI.factionPlayerHandler(target)))) {
                 RiteTargets.refuseAbout(caster, target, FactionRiteFactory.WRONG_FACTION); // the faction of the one on the centre is theirs to hear
                 return cancel();
             }

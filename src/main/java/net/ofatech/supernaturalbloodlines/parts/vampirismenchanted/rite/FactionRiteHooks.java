@@ -24,7 +24,8 @@ public final class FactionRiteHooks {
 
     private static volatile ContextProvider context = (p, faction, time) ->
             BloodlineContext.defaults().withFaction(faction).withGameTime(time);
-    private static volatile OutcomeRunner runner = FactionRiteFactory::runFactionActions;
+    // a lambda, not a method reference: the factory implements an Enchanted interface, so naming it here must not load it while the hooks are set up without Enchanted
+    private static volatile OutcomeRunner runner = (target, outcome) -> FactionHelpers.runFactionActions(target, outcome);
 
     private FactionRiteHooks() {
     }

@@ -1,7 +1,7 @@
 # Plan 22 — Dynamic gating / optional mods (design)
 
 **Date:** 2026-11-27
-**Status:** Draft design (no code changes in this PR)
+**Status:** Built (batch C, 2026-12-04) except Fix 8, which cannot reach its goal (see "As built" at the end). Fixes 1 to 5 landed earlier through other batches.
 **Source audit:** `C:\Users\caiom\AppData\Local\Temp\opencode\optional-audit\REPORT.md` (main @ 4be03c3b)
 **Owner rule:** #1236 — every other mod is optional; this mod never forces one.
 
@@ -274,3 +274,13 @@ The audit did not boot a client. Plan 22 implementation should include at least 
 | `src/test/java/.../parts/species/gametest/SeveranceGameTests.java` | 2 |
 | ~50 data JSONs (recipes, loot, altars, rites) | 4, 6, 7 |
 | CI config (location TBD) | 2 |
+
+---
+
+## As built (2026-12-04, batch C)
+
+- **Fixes 1 to 5:** as designed. Fix 2's CI is `.github/workflows/build.yml` with `tools/ci-gametest.sh` (single-mod sets use `-PkeepOnly`, not `-PaddonJars`). Fix 4 gates the rites with `isLoaded("enchanted")` inside `ArtifactsPart`; there is no second part.
+- **Fix 6:** `ENCHANTED_CURSES` (`enchantedCurses`, Enchanted only): Insanity, Susceptibility, Sun poppet and Silver poppet. The Sun poppet is registered only with Vampirism and the Silver poppet only with Werewolves; the Susceptibility rite file also carries `mod_loaded vampirism` (its ingredient is a Vampirism item). Config moved to `supernaturalbloodlines-enchanted_curses.toml`. `DormantCurse` stand-ins follow this part.
+- **Fix 7:** `SPECIES` needs `vampirism`; `SPECIES_RITES` (`speciesRites`) needs `vampirism, enchanted` and the species part. The plan's `requiredMods=[enchanted]` with no required part was wrong against the code: the rite factories, witch code and circles call into the species runtime (`SpeciesContext`, `SpeciesConfig`, sirelines, groups, packs), most of which imports Vampirism. So Enchanted alone still gets none of it. 15 rite files re-keyed from `species` to `speciesRites`; three mixins moved to `species_rites.mixins.json`; the species suites that start rites are registered by `SpeciesRitesPart`. `StalePartModifiers` needed no change (it lists only the `species` modifiers, which did not move).
+- **Fix 8:** not built. `EVOLUTION_RITES` uses the species rite classes, so it needs `SPECIES_RITES`, hence the species part, hence Vampirism. `requiredParts` of `EVOLUTION_RITES` and `BOSSES` is now `{SPECIES, SPECIES_RITES}`; `SPECIES_TENSURA` does not use the moved classes and stays `{SPECIES}`.
+- Details and file:line: `.superpowers/sdd/2026-12-04-plan-22/audit.md`.

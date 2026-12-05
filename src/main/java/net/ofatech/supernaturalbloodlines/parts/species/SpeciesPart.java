@@ -7,7 +7,6 @@ import net.ofatech.supernaturalbloodlines.client.PackKeybinds;
 import net.ofatech.supernaturalbloodlines.core.network.RoarPayload;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.WerewolfSkillRuleGameTests;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.SkillRuleGameTests;
-import net.favouriteless.enchanted.api.circle_magic.RiteFactoryRegistry;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -36,6 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.ofatech.supernaturalbloodlines.client.RoarClient;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.PackBonusGameTests;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaBite;
+import net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrials;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaRoar;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.Anchors;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.Electricity;
@@ -53,7 +53,6 @@ import net.ofatech.supernaturalbloodlines.parts.species.pack.SparkHandler;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.GeneHandler;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackCommand;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
-import net.ofatech.supernaturalbloodlines.parts.species.pack.LineageRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.HunterGameTests;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.HunterInstinctGameTests;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.HunterMarkGameTests;
@@ -86,21 +85,12 @@ import net.ofatech.supernaturalbloodlines.parts.species.gametest.DoppelgangerVil
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.GeneGameTests;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.GeneWerewolfGameTests;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.RevelationGameTests;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.DoppelgangerBloodRiteFactory;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.RevelationRiteFactory;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.AncestralCallingRiteFactory;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.HybridBloodRiteFactory;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.SeveranceRiteFactory;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.BrokenLineRiteFactory;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.ImprisonedOriginalRiteFactory;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.Siphoning;
 import net.ofatech.supernaturalbloodlines.parts.species.witch.VampireJoin;
 import net.ofatech.supernaturalbloodlines.parts.species.original.Downed;
 import net.ofatech.supernaturalbloodlines.parts.species.original.DownedGiveUpPayload;
 import net.ofatech.supernaturalbloodlines.parts.species.original.DownedPayload;
 import net.ofatech.supernaturalbloodlines.parts.species.original.DownedScreen;
 import net.ofatech.supernaturalbloodlines.parts.species.original.OriginalRules;
-import net.ofatech.supernaturalbloodlines.parts.species.rite.OriginalBloodRiteFactory;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
@@ -142,22 +132,6 @@ public final class SpeciesPart {
             }
         });
         // before the datapacks load, so the rite JSONs can name this factory
-        RiteFactoryRegistry.get().register(OriginalBloodRiteFactory.ID, OriginalBloodRiteFactory.CODEC);
-        RiteFactoryRegistry.get().register(HybridBloodRiteFactory.ID, HybridBloodRiteFactory.CODEC);
-        RiteFactoryRegistry.get().register(SeveranceRiteFactory.ID, SeveranceRiteFactory.CODEC);
-        RiteFactoryRegistry.get().register(BrokenLineRiteFactory.ID, BrokenLineRiteFactory.CODEC);
-        RiteFactoryRegistry.get().register(ImprisonedOriginalRiteFactory.ID, ImprisonedOriginalRiteFactory.CODEC);
-        RiteFactoryRegistry.get().register(AncestralCallingRiteFactory.ID, AncestralCallingRiteFactory.CODEC);
-        RiteFactoryRegistry.get().register(net.ofatech.supernaturalbloodlines.parts.species.rite.FeteRiteFactory.ID, net.ofatech.supernaturalbloodlines.parts.species.rite.FeteRiteFactory.CODEC);
-        RiteFactoryRegistry.get().register(net.ofatech.supernaturalbloodlines.parts.species.rite.NightWatchRiteFactory.ID, net.ofatech.supernaturalbloodlines.parts.species.rite.NightWatchRiteFactory.CODEC);
-        RiteFactoryRegistry.get().register(net.ofatech.supernaturalbloodlines.parts.species.rite.HarvestRiteFactory.ID, net.ofatech.supernaturalbloodlines.parts.species.rite.HarvestRiteFactory.CODEC);
-        RiteFactoryRegistry.get().register(LineageRiteFactory.ID, LineageRiteFactory.CODEC);
-        if (ModList.get().isLoaded("werewolves")) {
-            RiteFactoryRegistry.get().register(net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialRiteFactory.ID, net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialRiteFactory.CODEC);
-            RiteFactoryRegistry.get().register(net.ofatech.supernaturalbloodlines.parts.species.npc.WerewolfBrotherRiteFactory.ID, net.ofatech.supernaturalbloodlines.parts.species.npc.WerewolfBrotherRiteFactory.CODEC);
-        }
-        RiteFactoryRegistry.get().register(DoppelgangerBloodRiteFactory.ID, DoppelgangerBloodRiteFactory.CODEC);
-        RiteFactoryRegistry.get().register(RevelationRiteFactory.ID, RevelationRiteFactory.CODEC);
         BloodlineAccess.useGeneVisibility(SpeciesConfig::genesAlwaysVisible);
         BloodlineAccess.useOriginalVisibility(SpeciesConfig::originalVisibilityAlways);
         DoppelgangerGene.register(); // genes and doppelgänger villagers need no Werewolves
@@ -187,7 +161,6 @@ public final class SpeciesPart {
         // handler (below): a dying player cannot drink, and that handler has no guard of its own (a listener does not see an event an earlier one cancelled)
         OriginalRules.register();
         net.ofatech.supernaturalbloodlines.parts.species.augustine.AugustineRules.register();
-        Siphoning.register();
         VampireJoin.register();
         HunterEvents.register(); // hunters need no Werewolves
         SireRecorder.register();
@@ -222,7 +195,7 @@ public final class SpeciesPart {
                 net.ofatech.supernaturalbloodlines.core.moon.SleepRules.appliesTo(SpeciesConfig.fullMoonSleep(),
                         net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural.isWerewolf(p)),
                 net.ofatech.supernaturalbloodlines.parts.species.moon.AwakeningQueue.pending(p),
-                ModList.get().isLoaded("werewolves") ? net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialRiteFactory.noticeOf(p).ordinal() : 0));
+                ModList.get().isLoaded("werewolves") ? AlphaTrials.noticeOf(p).ordinal() : 0));
         net.ofatech.supernaturalbloodlines.parts.species.group.GroupsRegistry.registerAlways(); // every group type, with or without Werewolves
         net.ofatech.supernaturalbloodlines.shared.moon.EclipseFeed.install(LunarEclipse::active); // the evolution rites read it with or without Werewolves too
         if (ModList.get().isLoaded("werewolves")) {
@@ -255,7 +228,7 @@ public final class SpeciesPart {
             net.ofatech.supernaturalbloodlines.parts.species.npc.NpcOrders.register();
             net.ofatech.supernaturalbloodlines.parts.species.npc.NpcLedger.register();
             net.ofatech.supernaturalbloodlines.parts.species.npc.NpcHunt.register();
-            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialRiteFactory.LEDGER.clear());
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> AlphaTrials.LEDGER.clear());
             NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> net.ofatech.supernaturalbloodlines.parts.species.npc.NpcPackCommand.register(e.getDispatcher()));
             NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> PackCommand.register(e.getDispatcher()));
             FormControl.register();
@@ -286,7 +259,7 @@ public final class SpeciesPart {
             registrar.playToServer(net.ofatech.supernaturalbloodlines.core.network.TrialConfirmPayload.TYPE, net.ofatech.supernaturalbloodlines.core.network.TrialConfirmPayload.STREAM_CODEC,
                     (payload, ctx) -> ctx.enqueueWork(() -> {
                         if (ctx.player() instanceof ServerPlayer p && ModList.get().isLoaded("werewolves")) {
-                            net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialRiteFactory.answer(p);
+                            AlphaTrials.answer(p);
                         }
                     }));
             registrar.playToClient(RoarEffectPayload.TYPE, RoarEffectPayload.STREAM_CODEC, (payload, ctx) ->
@@ -306,34 +279,26 @@ public final class SpeciesPart {
                 net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle.neverRoll();
             }
             e.register(SpeciesGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.EclipseFullMoonGameTests.class);
-            e.register(OriginalGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RiteUnlockDormancyGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.AugustineGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TargetedSkillGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.HybridLeapGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.AugustineMakingGameTests.class);
-            e.register(WitchGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CommandAliasGameTests.class);
-            e.register(HunterGameTests.class);
             e.register(HunterMarkGameTests.class);
             e.register(HunterInstinctGameTests.class);
             e.register(SirelineGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.SpeciesHubGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RiteUnlockGameTests.class);
             e.register(SirelineCommandGameTests.class);
             e.register(SirelineCompulsionGameTests.class);
             e.register(LineGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.LineHubGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.LineRiteGameTests.class);
             // the ring tests need the artifacts part's mountain ash block, found by id: the species part does not import it
             if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(net.ofatech.supernaturalbloodlines.parts.species.line.Imprisonment.RING_BLOCK)) {
-                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.LineRiteRingGameTests.class);
             }
             e.register(LineDeathGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.LineDiscoveryGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.LineWarningGameTests.class);
             e.register(SeveranceGameTests.class);
-            e.register(SeveranceRiteGameTests.class);
             e.register(TurningGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodBottleGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.VampireBloodGameTests.class);
@@ -347,9 +312,7 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RipperRevealGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.SparkSyncGameTests.class);
             e.register(DoppelgangerVillagerGameTests.class);
-            e.register(RevelationGameTests.class);
             if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("supernatural")) {
-                e.register(SkillRuleGameTests.class);
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(WerewolfSkillRuleGameTests.class);
                 }
@@ -359,14 +322,7 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GroupTypeSwitchGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GroupAbsenceGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GroupNoWerewolvesGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenHookGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenCircleGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenCostGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenDeathGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenGovernanceGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenRiteGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenRingGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CovenViewGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.ClanHookGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.ClanRankGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CharterGameTests.class);
@@ -386,20 +342,14 @@ public final class SpeciesPart {
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GroupWolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.MoonWerewolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.NpcPackGameTests.class);
-                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.NpcMemberGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.AlphaTrialGameTests.class);
                 e.register(GeneWerewolfGameTests.class);
-                e.register(DoppelgangerRiteGameTests.class);
                 e.register(SirelineHybridGameTests.class);
                 e.register(HunterWerewolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BrotherCurseWolfGameTests.class);
-                e.register(HybridGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodBottleWerewolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GiveBloodWerewolfGameTests.class);
                 e.register(TurningWerewolfGameTests.class);
-                e.register(HybridTraitsGameTests.class);
-                e.register(OriginalHybridGameTests.class);
-                e.register(WerewolfPackGameTests.class);
                 e.register(WerewolfBiteGameTests.class);
                 e.register(WerewolfSparkGameTests.class);
                 e.register(PackBonusGameTests.class);

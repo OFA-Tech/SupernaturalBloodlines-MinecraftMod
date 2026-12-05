@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.RiteCost;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.SiphonCooldown;
-import net.ofatech.supernaturalbloodlines.parts.species.witch.WitchAltarBonus;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.RiteCost;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.SiphonCooldown;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.witch.WitchAltarBonus;
 import org.junit.jupiter.api.Test;
 
 class WitchSiphonerTest {
