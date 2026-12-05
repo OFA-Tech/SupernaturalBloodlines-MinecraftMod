@@ -2452,6 +2452,7 @@
   "supernaturalbloodlines.hub.admin.section.groups": "Groups",
   "supernaturalbloodlines.hub.admin.section.raceForms": "Race forms",
   "supernaturalbloodlines.hub.admin.section.mimicry": "Mimicry",
+  "supernaturalbloodlines.mimicry.learned": "You can now take the form of %s.",
   "supernaturalbloodlines.raceform.humanification": "Humanification only opens your human form. Switch to it from the Appearance button on your Profile page.",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-groups.toml:groups_enabled": "Groups on",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-groups.toml:clans_enabled": "Clans can be founded",

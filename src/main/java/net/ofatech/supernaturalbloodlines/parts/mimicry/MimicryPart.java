@@ -3,7 +3,9 @@ package net.ofatech.supernaturalbloodlines.parts.mimicry;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.parts.mimicry.gametest.AcquisitionGameTests;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminSpecs;
 
 /**
@@ -25,6 +27,10 @@ public final class MimicryPart {
         loaded = true;
         container.registerConfig(ModConfig.Type.COMMON, MimicryConfig.SPEC, MimicryConfig.FILE);
         AdminSpecs.register(MimicryConfig.FILE, MimicryConfig.SPEC);
+        Acquisition.register();
+        modBus.addListener((RegisterGameTestsEvent e) -> {
+            e.register(AcquisitionGameTests.class);
+        });
         SupernaturalBloodlines.LOGGER.info("MimicryPart enabled");
     }
 }
