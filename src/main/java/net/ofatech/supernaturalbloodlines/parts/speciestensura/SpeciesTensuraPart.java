@@ -33,6 +33,10 @@ public final class SpeciesTensuraPart {
         AdminSpecs.register(SpeciesTensuraConfig.FILE, SpeciesTensuraConfig.SPEC);
         AdminSpecs.lineCheck(SpeciesTensuraConfig.FILE + ":layers", line -> LayerTable.parse(List.of(line)).rejected().isEmpty());
         AdminSpecs.lineCheck(SpeciesTensuraConfig.FILE + ":rank_skills", line -> RankSkillTable.parse(List.of(line)).rejected().isEmpty());
+        AdminSpecs.lineCheck(SpeciesTensuraConfig.FILE + ":human_like_extra", SpeciesTensuraConfig::validRaceId);
+        AdminSpecs.lineCheck(SpeciesTensuraConfig.FILE + ":human_like_removed", SpeciesTensuraConfig::validRaceId);
+        HumanLikeSource.register();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) -> HumanLikeCommand.register(e.getDispatcher()));
         ConfigWarning.register(modBus);
         SpeciesTensuraSync.register(modBus);
         ApexRaces.register();
@@ -70,6 +74,7 @@ public final class SpeciesTensuraPart {
             e.register(HumanLikeProbeGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.RaceMapperGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.HumanLikeSetGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.HumanLikeCommandGameTests.class);
             if (EnabledParts.isEnabled("supernatural")) {
                 e.register(SpeciesTensuraSkillRuleGameTests.class);
             }

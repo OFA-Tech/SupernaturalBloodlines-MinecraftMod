@@ -198,6 +198,9 @@ public final class AdminEntries {
         String st = "speciesTensura";
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "layers", LIST).withClientCopy());
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "rank_skills", LIST));
+        all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "human_like_dynamic", BOOL));
+        all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "human_like_extra", LIST));
+        all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "human_like_removed", LIST));
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "undead_treatment_enabled", BOOL).withClientCopy());
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "apex_evolutions_enabled", BOOL).withClientCopy());
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "evolution_progress_multiplier", DOUBLE));

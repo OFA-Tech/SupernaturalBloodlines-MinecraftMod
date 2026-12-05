@@ -132,7 +132,7 @@ class ApexLinesTest {
 
     @Test
     void theLinesCoverTheOldSaintListAndOurNamespaceMatchesTheApexRaces() {
-        Set<String> all = new HashSet<>(ApexLines.HUMAN_LIKE);
+        Set<String> all = new HashSet<>(ApexLines.SAINT_TIER);
         all.addAll(ApexLines.BEASTFOLK);
         assertEquals(HumanLikeLine.SAINT_OR_HIGHER, all);
         assertEquals(ApexSpec.RACE_NAMESPACE + ":", ApexLines.OUR_NAMESPACE);

@@ -18,7 +18,7 @@ class HumanLikeLineTest {
         for (String id : new String[] {"tensurahorizons:ascendant_elf", "tensurahorizons:runeforged_dwarf", "tensurahorizons:tide_sovereign"}) {
             assertTrue(HumanLikeLine.isSaintOrHigher(id), id);
             assertTrue(HumanLikeLine.isEvolvedMember(id), id);
-            assertTrue(net.ofatech.supernaturalbloodlines.shared.tensura.ApexLines.HUMAN_LIKE.contains(id), id);
+            assertTrue(net.ofatech.supernaturalbloodlines.shared.tensura.ApexLines.SAINT_TIER.contains(id), id);
         }
     }
 

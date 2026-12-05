@@ -21,7 +21,7 @@ public final class HumanLikeLine {
             "tensurahorizons:ascendant_elf", "tensurahorizons:runeforged_dwarf", "tensurahorizons:tide_sovereign");
 
     /** Tier 3 and 4 of a line: the "saint or higher" races that may be offered an apex race. */
-    public static final Set<String> SAINT_OR_HIGHER = Stream.concat(ApexLines.HUMAN_LIKE.stream(), ApexLines.BEASTFOLK.stream()).collect(Collectors.toUnmodifiableSet());
+    public static final Set<String> SAINT_OR_HIGHER = Stream.concat(ApexLines.SAINT_TIER.stream(), ApexLines.BEASTFOLK.stream()).collect(Collectors.toUnmodifiableSet());
 
     private HumanLikeLine() {}
 

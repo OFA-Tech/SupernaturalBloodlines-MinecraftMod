@@ -65,7 +65,7 @@ class AdminCommandsTest {
         assertEquals(19, AdminCommands.ALL.stream().filter(r -> r.root().equals("supernaturalbloodlines")).count());
         assertEquals(5, AdminCommands.ALL.stream().filter(r -> r.root().equals("ward")).count());
         assertEquals(17, AdminCommands.ALL.stream().filter(r -> r.root().equals("group")).count());
-        assertEquals(79, AdminCommands.ALL.size());
+        assertEquals(83, AdminCommands.ALL.size());
     }
 
     @Test
