@@ -21,6 +21,8 @@ class DefaultsTest {
         assertEquals(HudClientConfig.Mode.AUTO, clientDefault("mode"));
         assertEquals(true, clientDefault("sprint_leap"));
         assertEquals(true, clientDefault("hide_covered_keys"));
+        assertEquals(true, clientDefault("contextual_wheel_actions"));
+        assertEquals(true, clientDefault("hide_vampirism_inventory_button"));
         assertEquals(true, clientDefault("hide_tensura_skill_hud"));
         assertEquals(true, clientDefault("blood_in_food_spot"));
         assertEquals(net.ofatech.supernaturalbloodlines.core.hud.TrackerAnchor.TOP_CENTER, clientDefault("tracker_anchor"));
@@ -28,7 +30,7 @@ class DefaultsTest {
         assertEquals(200, clientDefault("wheel_tap_ms"));
         assertEquals(true, clientDefault("wheel_remember_last"));
         assertEquals(true, clientDefault("infinity_compat_enabled"));
-        assertEquals(12, HudClientConfig.SPEC.getSpec().valueMap().size(), "a client setting was added or removed: decide its player-ready default and list it here");
+        assertEquals(14, HudClientConfig.SPEC.getSpec().valueMap().size(), "a client setting was added or removed: decide its player-ready default and list it here");
     }
 
     @Test

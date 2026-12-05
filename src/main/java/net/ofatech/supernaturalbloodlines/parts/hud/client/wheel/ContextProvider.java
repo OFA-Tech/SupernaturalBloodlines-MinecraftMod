@@ -64,7 +64,7 @@ public final class ContextProvider {
     static Ctx ctx(LocalPlayer p) {
         boolean crossbow = crossbowIn(p.getItemInHand(InteractionHand.MAIN_HAND)) || crossbowIn(p.getItemInHand(InteractionHand.OFF_HAND));
         ModList mods = ModList.get();
-        return new Ctx(true, mods.isLoaded("vampirism"), crossbow, mods.isLoaded("tensura"), mods.isLoaded("greatsage"));
+        return new Ctx(net.ofatech.supernaturalbloodlines.parts.hud.client.HudClientConfig.contextualWheelActions(), mods.isLoaded("vampirism"), crossbow, mods.isLoaded("tensura"), mods.isLoaded("greatsage"));
     }
 
     private static boolean keyThere(Id i) {
@@ -98,6 +98,9 @@ public final class ContextProvider {
     /** The keys whose entry can show: their mod is there and the key exists. A key in this set is covered, so it must be one an entry really replaces. */
     public static Set<String> replacedKeys() {
         Set<String> out = new HashSet<>();
+        if (!net.ofatech.supernaturalbloodlines.parts.hud.client.HudClientConfig.contextualWheelActions()) {
+            return out;
+        }
         ModList mods = ModList.get();
         for (Id i : Id.values()) {
             boolean mod = switch (i) {

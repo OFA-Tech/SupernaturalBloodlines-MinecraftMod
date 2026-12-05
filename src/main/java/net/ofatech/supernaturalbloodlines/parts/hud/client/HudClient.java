@@ -38,6 +38,7 @@ public final class HudClient {
             net.ofatech.supernaturalbloodlines.parts.hud.client.werewolves.SprintLeapClient.register();
         }
         OtherModsOpeners.install();
+        VampirismButton.register();
         KeyCover.register();
         KeyHiding.register();
     }
