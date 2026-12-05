@@ -1,0 +1,32 @@
+{
+  "entries": {
+    "minecraft:blaze": {"traits": ["fire_immune"], "abilities": [{"kind": "fire_bolt"}, {"kind": "flame_aura"}]},
+    "minecraft:ghast": {"traits": ["fire_immune", "no_fall"], "abilities": [{"kind": "fire_bolt", "cost": 600, "cooldown": 80}]},
+    "minecraft:magma_cube": {"traits": ["fire_immune"], "abilities": [{"kind": "leap"}]},
+    "minecraft:strider": {"traits": ["fire_immune"]},
+    "minecraft:spider": {"traits": ["step_up"], "abilities": [{"kind": "web_shot"}, {"kind": "leap"}]},
+    "minecraft:cave_spider": {"traits": ["swift"], "abilities": [{"kind": "venom_sting", "power": 8}]},
+    "minecraft:bee": {"traits": ["no_fall"], "abilities": [{"kind": "flap"}, {"kind": "venom_sting", "power": 4}]},
+    "minecraft:bat": {"traits": ["no_fall"], "abilities": [{"kind": "flap"}]},
+    "minecraft:parrot": {"traits": ["no_fall"], "abilities": [{"kind": "flap"}]},
+    "minecraft:allay": {"traits": ["no_fall"], "abilities": [{"kind": "flap", "power": 0.8}]},
+    "minecraft:phantom": {"traits": ["no_fall", "sunburn"], "abilities": [{"kind": "flap", "power": 0.9, "cooldown": 30}]},
+    "minecraft:chicken": {"traits": ["no_fall"]},
+    "minecraft:wolf": {"traits": ["swift"]},
+    "minecraft:fox": {"traits": ["swift", "leaper"], "abilities": [{"kind": "leap"}]},
+    "minecraft:rabbit": {"traits": ["leaper", "no_fall"], "abilities": [{"kind": "leap", "cost": 60, "cooldown": 40}]},
+    "minecraft:frog": {"traits": ["swimmer", "leaper"], "abilities": [{"kind": "leap"}]},
+    "minecraft:goat": {"traits": ["leaper", "step_up"]},
+    "minecraft:horse": {"traits": ["step_up", "swift"]},
+    "minecraft:donkey": {"traits": ["step_up"]},
+    "minecraft:mule": {"traits": ["step_up"]},
+    "minecraft:camel": {"traits": ["step_up"]},
+    "minecraft:llama": {"traits": ["step_up"], "abilities": [{"kind": "spit"}]},
+    "minecraft:trader_llama": {"traits": ["step_up"], "abilities": [{"kind": "spit"}]},
+    "minecraft:enderman": {"traits": ["water_sensitive"], "abilities": [{"kind": "blink"}]},
+    "minecraft:slime": {"traits": ["no_fall"], "abilities": [{"kind": "leap", "cost": 80}]},
+    "minecraft:ravager": {"abilities": [{"kind": "coercion", "cost": 1000}]},
+    "minecraft:drowned": {"traits": ["water_breathing", "swimmer"]},
+    "minecraft:snow_golem": {"traits": ["water_sensitive"]}
+  }
+}

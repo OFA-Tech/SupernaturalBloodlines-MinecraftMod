@@ -25,6 +25,8 @@ import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 public final class MimicService {
     public enum Press { RETURNED, ASSUMED, OPEN, REFUSED }
 
+    private static final List<java.util.function.Consumer<ServerPlayer>> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private MimicService() {
     }
 
@@ -110,5 +112,13 @@ public final class MimicService {
         }
         PhysicalTraits.sync(p, want);
         MimicNet.send(p, false, false);
+        for (java.util.function.Consumer<ServerPlayer> l : LISTENERS) {
+            l.accept(p);
+        }
+    }
+
+    /** Hears every {@link #refresh}: a part that gives something for the held form (copied abilities) follows the form from here. */
+    public static void onChange(java.util.function.Consumer<ServerPlayer> listener) {
+        LISTENERS.add(listener);
     }
 }

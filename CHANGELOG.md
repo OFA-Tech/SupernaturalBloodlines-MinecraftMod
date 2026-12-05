@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (copied abilities)
+
+- **New: copied abilities.** A player who holds a Mimicry form now gets what the creature gives: passive **traits** (fire immunity, water breathing, no fall damage, swimming, step height, jump, speed, and the drawbacks sunburn and water sensitivity) and up to two **abilities** (Fire Bolt, Spit, Web Shot, Venom Sting, Acid Touch, Coercion, Flap, Leap, Blink, Flame Aura). Abilities appear on the existing Supernatural slots and the wheel while the form is held and go when it ends; each costs magicules and has a cooldown. What each creature gives is data (`data/<ns>/copied_abilities/*.json`), so a datapack can add an addon's creatures. A race's true form gives nothing.
+- **New: skill copying.** With Predator or Gluttony and an analysis skill on, analysing or eating a creature may teach one of its resistance or common skills (10% once per creature type and route, 5,000 magicules, at most 5 per player). Extra, unique and ultimate skills are off by default (settings).
+- **New part `copiedAbilities`** (config key `copiedAbilities`; `supernaturalbloodlines-copied_abilities.toml`, Admin section "Copied abilities", 13 settings). It needs Tensura and the `mimicry` and `hud` parts. Part guide: `docs/parts/copied_abilities.md`.
+- **Saved worlds:** two new attachments, `copied_state` (private, kept through death) and `copied_view` (synced), registered whether the part is on or off. An older jar drops them as unknown ids.
+- **Protocol:** no new channel; the hub protocol is now 26 (new Admin rows). **Update client and server together.**
+- **Not checked in a client** (none is in the build): the placeholder icons, how an ability looks in a slot or on the wheel, the look of the Tensura projectiles.
 ## Unreleased (mimicry)
 
 - **New: Mimicry.** Tensura's Predator (mode 3) and Gluttony (mode 2) list Mimicry but only send "Coming Soon". Now a player who owns either and has **eaten a creature with the mist and analysed it** can take its look, hitbox and eye height, pass as it (a mimicked human passes as human, a mimicked monster as that monster; monsters of the same kind leave the player alone) and gain a few physical traits (a small form falls softly, a heavy one is hard to knock back). Black mist soaks damage while the form is held; after it dissolves there is a short cooldown. The creature's abilities are not copied. Villagers' trades and babies are forms of their own. Forms are picked in the new **Mimicry** section of the hub's Appearance panel (search, one button per form, Return) or toggled with the Predator / Gluttony Mimicry key.

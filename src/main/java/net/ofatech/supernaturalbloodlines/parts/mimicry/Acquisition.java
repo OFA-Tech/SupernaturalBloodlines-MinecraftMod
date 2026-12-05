@@ -44,14 +44,9 @@ public final class Acquisition {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
-            if (e.getSource().is(TensuraDamageTypes.DEVOURED)) {
-                Entity by = e.getSource().getEntity();
-                if (by == null && e.getSource().getDirectEntity() instanceof Projectile shot) {
-                    by = shot.getOwner();
-                }
-                if (by instanceof ServerPlayer p) {
-                    onDevoured(p, e.getEntity());
-                }
+            ServerPlayer p = devouredBy(e.getSource());
+            if (p != null) {
+                onDevoured(p, e.getEntity());
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post e) -> {
@@ -59,6 +54,19 @@ public final class Acquisition {
                 analyseTick(p);
             }
         });
+    }
+
+    /** The player whose mist (Predator's or Gluttony's) dealt this damage, or null when it is not the Devoured damage of a player. */
+    @org.jetbrains.annotations.Nullable
+    public static ServerPlayer devouredBy(net.minecraft.world.damagesource.DamageSource source) {
+        if (!source.is(TensuraDamageTypes.DEVOURED)) {
+            return null;
+        }
+        Entity by = source.getEntity();
+        if (by == null && source.getDirectEntity() instanceof Projectile shot) {
+            by = shot.getOwner();
+        }
+        return by instanceof ServerPlayer p ? p : null;
     }
 
     /** The player owns Predator or Gluttony (by id through ManasCore, so an addon's change to the skill classes does not matter). */

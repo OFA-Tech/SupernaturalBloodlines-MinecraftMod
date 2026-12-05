@@ -119,6 +119,17 @@ class PartLoaderTest {
     }
 
     @Test
+    void copiedAbilitiesNeedTensuraMimicryAndHud() {
+        assertEquals(List.of("tensura"), Part.COPIED_ABILITIES.requiredMods());
+        assertEquals("copiedAbilities", Part.COPIED_ABILITIES.configKey());
+        assertEquals(Set.of(Part.MIMICRY, Part.HUD), Part.COPIED_ABILITIES.requiredParts());
+        assertTrue(PartLoader.enabledParts(Set.of("tensura")::contains, p -> true).contains(Part.COPIED_ABILITIES));
+        assertFalse(PartLoader.enabledParts(Set.of("vampirism")::contains, p -> true).contains(Part.COPIED_ABILITIES));
+        assertFalse(PartLoader.enabledParts(id -> true, p -> p != Part.MIMICRY).contains(Part.COPIED_ABILITIES), "the form is Mimicry's");
+        assertFalse(PartLoader.enabledParts(id -> true, p -> p != Part.HUD).contains(Part.COPIED_ABILITIES), "the slots and the wheel are the HUD part's");
+    }
+
+    @Test
     void mimicryNeedsTensuraAndRaceForms() {
         assertEquals(List.of("tensura"), Part.MIMICRY.requiredMods());
         assertEquals("mimicry", Part.MIMICRY.configKey());

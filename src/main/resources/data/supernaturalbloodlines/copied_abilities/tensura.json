@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {"type": "neoforge:mod_loaded", "modid": "tensura"},
+    {"type": "supernaturalbloodlines:part_enabled", "part": "copiedAbilities"}
+  ],
+  "entries": {
+    "tensura:salamander": {"traits": ["fire_immune"], "abilities": [{"kind": "fire_bolt"}]},
+    "tensura:ifrit": {"traits": ["fire_immune"], "abilities": [{"kind": "flame_aura", "power": 3}, {"kind": "fire_bolt", "cost": 500}]},
+    "tensura:direwolf": {"traits": ["swift"], "abilities": [{"kind": "coercion"}]},
+    "tensura:black_spider": {"traits": ["step_up"], "abilities": [{"kind": "web_shot"}, {"kind": "venom_sting"}]},
+    "tensura:giant_ant": {"traits": ["step_up"], "abilities": [{"kind": "venom_sting"}]},
+    "tensura:slime": {"traits": ["no_fall"], "abilities": [{"kind": "acid_touch"}, {"kind": "leap", "cost": 80}]},
+    "tensura:undine": {"traits": ["water_breathing", "swimmer"]},
+    "tensura:sylphide": {"traits": ["no_fall"], "abilities": [{"kind": "flap", "power": 0.8}]},
+    "tensura:horned_rabbit": {"traits": ["leaper", "no_fall"], "abilities": [{"kind": "leap", "cost": 60, "cooldown": 40}]},
+    "tensura:giant_bat": {"traits": ["no_fall"], "abilities": [{"kind": "flap"}]},
+    "tensura:hell_moth": {"traits": ["no_fall", "fire_immune"], "abilities": [{"kind": "flap"}]},
+    "tensura:blade_tiger": {"traits": ["swift"], "abilities": [{"kind": "leap"}]},
+    "tensura:hound_dog": {"traits": ["swift"]},
+    "tensura:one_eyed_owl": {"traits": ["no_fall"], "abilities": [{"kind": "flap"}]},
+    "tensura:pegasus": {"traits": ["no_fall", "step_up"], "abilities": [{"kind": "flap", "power": 0.9}]},
+    "tensura:unicorn": {"traits": ["step_up", "swift"]},
+    "tensura:hover_lizard": {"traits": ["leaper"], "abilities": [{"kind": "leap"}]},
+    "tensura:hell_caterpillar": {"abilities": [{"kind": "spit"}]}
+  }
+}
