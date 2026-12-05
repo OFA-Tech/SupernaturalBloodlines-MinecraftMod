@@ -288,4 +288,125 @@ public final class MultiTypeGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theJoinTableByKind(GameTestHelper helper) {
+        TalkingDuelist wicca = witch(helper, 1.5);
+        TalkingDuelist vamp = vampire(helper, 2.5);
+        TalkingDuelist plain = human(helper, 3.5);
+        TalkingDuelist hunt = GroupTestKit.hunter(helper, 4.5);
+        TalkingDuelist boss = human(helper, 5.5);
+        TalkingDuelist coven2 = witch(helper, 6.5);
+        online(wicca, vamp, plain, hunt, boss, coven2);
+        GroupsConfig.override("join_rules_enabled", true);
+        GroupsConfig.override("open_founding", true);
+        try {
+            helper.assertTrue(!join(wicca, vamp), "a vampire joined a coven");
+            helper.assertTrue(!join(wicca, plain), "a human joined a coven");
+            helper.assertTrue(join(wicca, coven2), "a witch could not join a coven");
+            helper.assertTrue(join(boss, hunt) && Groups.typeOf(hunt) == GroupType.BROTHERHOOD, "a hunter could not join a brotherhood");
+            helper.assertTrue(!join(boss, vamp), "a vampire joined a brotherhood");
+            helper.assertTrue(!join(boss, GroupTestKit.witch(helper, 7.5)), "a witch joined a brotherhood");
+            online(wicca, vamp, plain, hunt, boss, coven2);
+        } finally {
+            clean(helper, wicca, vamp, plain, hunt, boss, coven2);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theUpgradeSweepReleasesAMixedLegacyCovenWithOneNoticeEach(GameTestHelper helper) {
+        TalkingDuelist leader = witch(helper, 1.5);
+        TalkingDuelist sister = witch(helper, 2.5);
+        TalkingDuelist plain = human(helper, 3.5);
+        online(leader, sister, plain);
+        long[] clock = {1_000_000L};
+        PackIndex.overrideClock(() -> clock[0]);
+        PackIndex index = PackIndex.get(helper.getLevel());
+        try {
+            helper.assertTrue(join(leader, sister) && join(leader, plain), "the legacy coven was not built (join rules off, as before the upgrade)");
+            GroupsConfig.override("join_rules_enabled", true);
+            GroupRelease.group(helper.getLevel().getServer(), leader.getUUID());
+            helper.assertTrue(index.inPack(plain.getUUID()), "released before the grace");
+            clock[0] += 31_000;
+            GroupRelease.sweep(helper.getLevel().getServer());
+            helper.assertTrue(!index.inPack(plain.getUUID()) && index.inPack(sister.getUUID()), "the sweep released the wrong member");
+            GroupRelease.sweep(helper.getLevel().getServer());
+            helper.assertTrue(plain.count("supernaturalbloodlines.group.released.coven") == 1, "the human heard " + plain.count("supernaturalbloodlines.group.released.coven") + " notices");
+            helper.assertTrue(!sister.received("supernaturalbloodlines.group.released.coven") && !leader.received("supernaturalbloodlines.group.released.coven"), "somebody else was told");
+        } finally {
+            clean(helper, leader, sister, plain);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void typesAreRecomputedFromTheNewLeaderAndWhoFitsNothingIsReleased(GameTestHelper helper) {
+        TalkingDuelist heretic = of(helper, 1.5, Species.HERETIC);
+        TalkingDuelist vamp = vampire(helper, 2.5);
+        TalkingDuelist wicca = witch(helper, 3.5);
+        online(heretic, vamp, wicca);
+        long[] clock = {1_000_000L};
+        PackIndex.overrideClock(() -> clock[0]);
+        GroupsConfig.override("join_rules_enabled", true);
+        PackIndex index = PackIndex.get(helper.getLevel());
+        try {
+            helper.assertTrue(join(heretic, vamp) && join(heretic, wicca), "no group");
+            helper.assertTrue(has(helper, heretic, GroupType.CLAN, GroupType.COVEN), "the set is " + set(helper, heretic.getUUID()).ids());
+            GroupLead.handOver(helper.getLevel().getServer(), index, heretic.getUUID(), vamp.getUUID(), Groups.typeSetOfGroup(helper.getLevel(), heretic.getUUID()));
+            GroupSwitcher.refresh(vamp);
+            helper.assertTrue(has(helper, vamp, GroupType.CLAN), "the new leader's set is " + set(helper, vamp.getUUID()).ids());
+            GroupRelease.group(helper.getLevel().getServer(), vamp.getUUID());
+            clock[0] += 31_000;
+            GroupRelease.group(helper.getLevel().getServer(), vamp.getUUID());
+            helper.assertTrue(!index.inPack(wicca.getUUID()), "the witch stayed in a clan");
+            helper.assertTrue(index.inPack(heretic.getUUID()), "the old leader, a heretic, was released from a clan she fits");
+        } finally {
+            clean(helper, heretic, vamp, wicca);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aLostTypeGoesDormantAndItsRankComesBackWithIt(GameTestHelper helper) {
+        TalkingDuelist leader = of(helper, 1.5, Species.TRIBRID);
+        TalkingDuelist vamp = vampire(helper, 2.5);
+        online(leader, vamp);
+        GroupsConfig.override("join_rules_enabled", true);
+        GroupsConfig.override("release_unfit_members", false);
+        try {
+            helper.assertTrue(join(leader, vamp), "no group");
+            GroupIndex.get(helper.getLevel()).setRank(vamp.getUUID(), GroupRank.DAY_WALKER);
+            helper.assertTrue(ClanScope.dayWalker(helper.getLevel(), vamp.getUUID()), "no Day Walker in a tribrid's group");
+            BloodlineAccess.set(leader, BloodlineState.NONE.toBuilder().species(Species.WITCH).witchLayer(true).build());
+            GroupSwitcher.refresh(leader);
+            helper.assertTrue(!set(helper, leader.getUUID()).has(GroupType.CLAN) && !ClanScope.dayWalker(helper.getLevel(), vamp.getUUID()), "the clan did not go dormant");
+            BloodlineAccess.set(leader, BloodlineState.NONE.toBuilder().species(Species.TRIBRID).witchLayer(true).build());
+            GroupSwitcher.refresh(leader);
+            helper.assertTrue(ClanScope.dayWalker(helper.getLevel(), vamp.getUUID()), "the Day Walker rank did not come back with the clan");
+        } finally {
+            clean(helper, leader, vamp);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aRegentCallEndsWhenTheLeadMovesByAnotherRoute(GameTestHelper helper) {
+        TalkingDuelist regent = witch(helper, 1.5);
+        TalkingDuelist a = witch(helper, 2.5);
+        TalkingDuelist b = witch(helper, 3.5);
+        online(regent, a, b);
+        try {
+            helper.assertTrue(join(regent, a) && join(regent, b), "no coven");
+            GroupIndex groups = GroupIndex.get(helper.getLevel());
+            UUID group = groups.existingGroupOf(regent.getUUID()).orElseThrow();
+            groups.openVote(group, net.ofatech.supernaturalbloodlines.core.group.coven.VoteKind.REGENT, a.getUUID(), b.getUUID(), PackIndex.now(), 0);
+            helper.assertTrue(groups.openVotes(group).size() == 1, "the call did not open");
+            GroupLead.handOver(helper.getLevel().getServer(), PackIndex.get(helper.getLevel()), regent.getUUID(), b.getUUID(), GroupTypeSet.single(GroupType.COVEN));
+            helper.assertTrue(groups.openVotes(group).stream().noneMatch(v -> v.kind == net.ofatech.supernaturalbloodlines.core.group.coven.VoteKind.REGENT), "the Regent call survived another route");
+        } finally {
+            clean(helper, regent, a, b);
+        }
+        helper.succeed();
+    }
 }

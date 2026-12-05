@@ -19,13 +19,38 @@ public final class GroupLabels {
     private GroupLabels() {
     }
 
-    public static GroupView view() {
+    /** What the server sent, whatever pill is picked: the tab, the icon and the Home page read this. */
+    public static GroupView rawView() {
         return GroupClient.view();
+    }
+
+    /** The group as the page of the selected type shows it (the main type unless a pill was picked). */
+    public static GroupView view() {
+        GroupView raw = rawView();
+        return raw.focus(GroupPills.selection(raw, GroupClient.selected()));
+    }
+
+    /** The selected pill is a type the viewer does not fit: one plain line instead of that type's cards. */
+    public static boolean unfit() {
+        return GroupPills.unfit(rawView(), GroupClient.selected());
+    }
+
+    /** The extra lines of the Group tab's tooltip: every type of a mixed group, the main first; nothing for a viewer in no group. */
+    public static List<Component> tabTooltip() {
+        List<GroupType> types = GroupPills.tooltipTypes(rawView());
+        if (types.isEmpty()) {
+            return List.of();
+        }
+        net.minecraft.network.chat.MutableComponent joined = Component.empty();
+        for (int i = 0; i < types.size(); i++) {
+            joined.append(i == 0 ? noun(types.get(i)) : Component.literal(", ").append(noun(types.get(i))));
+        }
+        return List.of(Component.translatable(HUB + "group.tooltip.types", joined).withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 
     /** The sprite of the viewer's group type, for the Group page's tab and anywhere else the paw stood for "your group". */
     public static String iconName() {
-        GroupView v = view();
+        GroupView v = rawView();
         return net.ofatech.supernaturalbloodlines.core.group.GroupIcons.frame(v.types(), v.hasGroup(), net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.tick(),
                 net.ofatech.supernaturalbloodlines.shared.hub.kit.ReduceMotion.on());
     }

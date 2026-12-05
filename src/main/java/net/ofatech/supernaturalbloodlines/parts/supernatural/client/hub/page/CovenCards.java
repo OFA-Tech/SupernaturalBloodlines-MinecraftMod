@@ -108,6 +108,9 @@ public final class CovenCards {
         y = PageKit.wrapped(f, state, r.x(), y, r.w(), t.ink());
         if (!cv.circleNames().isEmpty()) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "circle_names", String.join(", ", cv.circleNames())), r.x(), y, r.w(), t.muted());
+            if (cv.npcs() > 0) {
+                y = PageKit.wrapped(f, Component.translatable(KEY + "circle_npcs", cv.npcs()), r.x(), y, r.w(), t.muted());
+            }
         }
         y += 2;
         y = circleButtons(f, r, y, cv);

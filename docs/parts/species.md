@@ -726,12 +726,14 @@ All rows are under Groups in the operator-only Admin page (`supernaturalbloodlin
 - [x] Join rules at `accept`; `GroupRelease`; set-aware lead hand-over, absence heir and challenge routing; Regent call ends when the lead moves.
 - [x] Coven NPCs (`CovenNpcs`, tag `coven_subordinates`, `NpcRules.groupTakes`).
 - [x] `GroupView` with the set, the fit mask and rank masks; hub protocol 22.
-- [ ] Not built: subordinates standing in a circle (`circle_npcs_per_member` is read by nothing yet), the pill row, the cycling tab icon and tooltip, `NoRawTypeChecksTest`.
+- [x] Subordinates standing in a circle (`CircleNpcs`, `CircleNpcSites`, `CircleStage.Staged.npcs`, `CovenView.npcs`; `circle_npcs_per_member` is read by `GroupsConfig.circleNpcsOn()`).
+- [x] Hub: pill row (`GroupPills`, `GroupPillsDraw`), cycling tab icon and tab tooltip; `NoRawTypeChecksTest`.
+- [ ] Not done: the E1-E248 mutant table, the hidden screenshots, a pixel/rectangle test of the pill row in the three themes.
 
 | Setting (`supernaturalbloodlines-groups.toml`) | Default |
 |---|---|
 | `multi_type_groups`, `join_rules_enabled`, `release_unfit_members`, `coven_npcs_enabled` | true |
 | `release_grace_seconds` (0-3600) | 30 |
-| `circle_npcs_per_member` (0-4, reserved) | 1 |
+| `circle_npcs_per_member` (0-4) | 1 |
 
-What vanishes with the switches: `multi_type_groups` off: only the main type (rows kept); `join_rules_enabled` off: anyone joins and nobody is released; `release_unfit_members` off: members who fit nothing stay with no perks; `coven_npcs_enabled` off: no coven NPCs, those that joined are released.
+What vanishes with the switches: `multi_type_groups` off: only the main type (rows kept); `join_rules_enabled` off: anyone joins and nobody is released; `release_unfit_members` off: members who fit nothing stay with no perks; `coven_npcs_enabled` off: no coven NPCs, those that joined are released; `circle_npcs_per_member` 0: subordinates never stand in a circle.

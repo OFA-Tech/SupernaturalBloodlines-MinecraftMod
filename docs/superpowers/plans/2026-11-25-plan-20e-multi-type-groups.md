@@ -1,6 +1,6 @@
 # Plan 20e: Multi-type groups (one group, several types; who may join; perks by member; automatic release; every succession): Implementation Plan
 
-> **Status (2026-12-05, branch feature/plan-20e-multitype):** built: Tasks 1-8, 9 and 10 (server side, wire and protocol 22). Not built: Task 9b (subordinates in the circle), Task 11 (pills, cycling icon, tooltip), the full mutant table and NoRawTypeChecksTest. Rules R331-R339 are in SPECIES-RULES.md. The 2026-11-27 documents are superseded.
+> **Status (2026-12-05, branch feature/plan-20e-multitype):** built: Tasks 1-11 including 9b and the wire (protocol 22), NoRawTypeChecksTest, the wiki pages and the cheap named GameTests. Not done: the E1-E248 mutant table, the hidden screenshots, the Task 0 hook-proof GameTests and a rectangle test of the pill row per theme. Rules R331-R339 are in SPECIES-RULES.md. The 2026-11-27 documents are superseded.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
