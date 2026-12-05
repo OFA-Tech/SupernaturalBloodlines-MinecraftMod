@@ -1,0 +1,76 @@
+package net.ofatech.supernaturalbloodlines.parts.raceforms.client.body;
+
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.ofatech.supernaturalbloodlines.core.raceform.Form;
+import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
+import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
+
+/**
+ * Decides, ten ticks at a time, which tracked player is shown as which creature: from the synced view (the family and the form) and the look of that
+ * family. Players who are gone from the level lose their copy. A player in human form, or with no creature in their look, has no body here: they are drawn
+ * as themselves (the pieces layer adds what a family wears).
+ */
+public final class FormLookSync {
+    static final int PERIOD = 10;
+
+    private FormLookSync() {
+    }
+
+    public static void register() {
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+            ClientLevel level = Minecraft.getInstance().level;
+            if (level == null) {
+                return;
+            }
+            if (level.getGameTime() % PERIOD == 0) {
+                sync(level);
+            }
+        });
+    }
+
+    static void sync(ClientLevel level) {
+        Set<UUID> present = new HashSet<>();
+        for (Player p : level.players()) {
+            present.add(p.getUUID());
+            apply(p);
+        }
+        BodyRender.retainOnly(present);
+    }
+
+    private static void apply(Player p) {
+        FormView view = p.getData(RaceFormSaved.VIEW);
+        Optional<ResourceLocation> creature = Optional.empty();
+        if (!view.equals(FormView.NONE) && view.form() == Form.TRUE && !hidden(p)) {
+            creature = LookAssets.of(view.family()).flatMap(spec -> spec.creatureFor(raceOf(p)));
+        }
+        if (creature.isPresent()) {
+            BodyRender.setBody(p.getUUID(), creature.get(), null);
+        } else {
+            BodyRender.clear(p.getUUID());
+        }
+    }
+
+    /** An invisible player (a potion) is not drawn, a body or not; Tensura's spiritual form is invisible too, and is exactly what the creature stands in for. */
+    private static boolean hidden(Player p) {
+        return p.isInvisible() && !io.github.manasmods.tensura.storage.TensuraStorages.getExistenceFrom(p).isSpiritualForm();
+    }
+
+    /** The race id of a tracked player, when the client knows it (it is only used to pick a creature for one race of a family). */
+    private static String raceOf(Player p) {
+        try {
+            return io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse("");
+        } catch (RuntimeException | LinkageError e) {
+            return "";
+        }
+    }
+}

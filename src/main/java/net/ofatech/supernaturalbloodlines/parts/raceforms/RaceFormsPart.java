@@ -29,7 +29,7 @@ public final class RaceFormsPart {
         net.ofatech.supernaturalbloodlines.parts.raceforms.catches.FeastCatch.register();
         net.ofatech.supernaturalbloodlines.parts.raceforms.net.FormNet.register(modBus);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
-            net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.register();
+            net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.register(modBus);
         }
         net.ofatech.supernaturalbloodlines.parts.raceforms.routes.SkillRoutes.register();
         net.ofatech.supernaturalbloodlines.parts.raceforms.routes.HumanificationHook.register();
