@@ -65,7 +65,7 @@ public final class CovenGovernanceGameTests {
             es.add(witch(helper, 1.5 + 0.2 * i));
         }
         for (int i = 0; i < members; i++) {
-            ms.add(human(helper, 3.0 + 0.2 * i));
+            ms.add(witch(helper, 3.0 + 0.2 * i));
         }
         Coven c = new Coven(regent, es, ms);
         online(c.all());
