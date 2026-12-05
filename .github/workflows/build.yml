@@ -87,6 +87,9 @@ jobs:
       - name: Run GameTests with the Enchanted and Tensura part off
         run: tools/ci-gametest.sh partsOff-enchantedTensura -PpartsOff=enchantedTensura
 
+      - name: Run GameTests with the race forms part off (its saved data stays)
+        run: tools/ci-gametest.sh partsOff-raceForms -PpartsOff=raceForms
+
       - name: Run GameTests with Vampirism, Enchanted and Curios only
         run: tools/ci-gametest.sh vampirism+enchanted+curios "-PkeepOnly=vampirism,enchanted,curios"
 

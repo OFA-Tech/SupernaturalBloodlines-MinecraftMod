@@ -177,3 +177,9 @@ Rules: `SPECIES-RULES.md` R370-R377. Needs **Enchanted and Tensura only**: no Va
 - **Disabled part.** With `enchantedTensura` off (or Enchanted or Tensura missing) the rites, the spirits, the config and the hub grid are gone and the contracts and a running cooldown stay in the world; run `-PpartsOff=enchantedTensura` (all mods loaded) to see it.
 - **Placeholder art** (owner to approve): `textures/item/spirit_contract_*.png` (`tools/art/spirit_contract_placeholder.py`) and `textures/entity/{light,darkness}_spirit.png` (`tools/art/spirit_entity_placeholder.py`).
 - **Not checked in a client:** how the Light and Darkness Spirit and the grid look in the three hub themes.
+
+## Race forms: the family rites and the Cocoon
+
+The eight family rites (`rite_of_moon_bound`, `_feast`, `_cocoon`, `_carved_body`, `_flesh`, `_shrink`, `_shed_skin`, `_second_shape`) share one factory, `rite/FormRiteFactory` (`supernaturalbloodlines:form`, field `rite`), and need both `enchantedTensura` and `raceForms` (their files carry both `part_enabled` conditions; the factory is registered whether `raceForms` is on or off). They are in `RiteUnlockTable.OPEN`: known to everyone with the book; the factory refuses a caster of the wrong family and says why through `RiteTell` (R426). Magicule is taken from the caster only when the rite works (`ep_<rite>` in `supernaturalbloodlines-race_forms.toml`).
+
+The **Cocoon** (`block/CocoonBlock`, block and item `cocoon`, a low bed-like block, placeholder texture) is set on the circle by the Cocoon rite. Right-click at night to sleep; waking at morning (not woken early) opens an insect's human form and spends the block. It has no facing, so vanilla's bed rules (and the spawn point) do not apply. The block exists only with this part; a cocoon in a world loses its block when the part is off, like the condensed magicule. See `docs/parts/race_forms.md` and R426-R427.

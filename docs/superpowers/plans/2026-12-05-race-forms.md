@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status (2026-12-05):** built and verified on `feature/race-forms` (see `.superpowers/sdd/2026-12-05-race-forms/progress.md`); client rendering is not verified. Where the spike changed a task, the task says so.
+
 **Goal:** A Tensura player is drawn as their race (a mob copy or pieces), gets a human-like form by the show's route or a family rite, switches only from the hub Appearance button, and passes as human in that form.
 
 **Architecture:** Pure family, route, cooldown, bonus and pass-as-human rules in `core/raceform`; a new Tensura-only part `raceForms` (server form service, Tensura-driven routes, sizing, client body-render service and pieces layer); the family rites in `enchantedTensura`; saved data registered by core so it stays dormant; the Appearance panel in the supernatural client hub behind seams in `shared/raceform`.
