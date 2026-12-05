@@ -54,6 +54,7 @@ class AdminCoverageTest {
             new Known(net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceMapperConfig.FILE, net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceMapperConfig.SPEC, true, "RaceMapperConfig.java"),
             new Known(net.ofatech.supernaturalbloodlines.parts.raceforms.RaceFormsConfig.FILE, net.ofatech.supernaturalbloodlines.parts.raceforms.RaceFormsConfig.SPEC, true, "RaceFormsConfig.java"),
             new Known(net.ofatech.supernaturalbloodlines.parts.mimicry.MimicryConfig.FILE, net.ofatech.supernaturalbloodlines.parts.mimicry.MimicryConfig.SPEC, true, "MimicryConfig.java"),
+            new Known(net.ofatech.supernaturalbloodlines.parts.copiedabilities.CopiedConfig.FILE, net.ofatech.supernaturalbloodlines.parts.copiedabilities.CopiedConfig.SPEC, true, "CopiedConfig.java"),
             // EnchantedCursesConfig will be added when plan-22-fix6 creates the enchantedcurses package
             new Known(HudClientConfig.FILE, HudClientConfig.SPEC, false, "HudClientConfig.java"),
             new Known(HubClientConfig.FILE, HubClientConfig.SPEC, false, "HubClientConfig.java"));

@@ -93,6 +93,9 @@ jobs:
       - name: Run GameTests with the mimicry part off (its saved data stays)
         run: tools/ci-gametest.sh partsOff-mimicry -PpartsOff=mimicry
 
+      - name: Run GameTests with the copied abilities part off (its saved data stays)
+        run: tools/ci-gametest.sh partsOff-copiedAbilities -PpartsOff=copiedAbilities
+
       - name: Run GameTests with Vampirism, Enchanted and Curios only
         run: tools/ci-gametest.sh vampirism+enchanted+curios "-PkeepOnly=vampirism,enchanted,curios"
 

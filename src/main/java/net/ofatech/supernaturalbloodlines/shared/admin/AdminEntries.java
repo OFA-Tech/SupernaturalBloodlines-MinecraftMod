@@ -35,10 +35,11 @@ public final class AdminEntries {
     public static final String GROUPS_FILE = MOD + "-groups.toml";
     public static final String RACE_FORMS_FILE = MOD + "-race_forms.toml";
     public static final String MIMICRY_FILE = MOD + "-mimicry.toml";
+    public static final String COPIED_FILE = MOD + "-copied_abilities.toml";
 
     /** The section ids, in the order the page lists them. */
     public static final List<String> SECTIONS = List.of("core", "vampirismTensura", "supernatural", "hud", "artifacts", "enchantedCurses", "species", "enchantedTensura", "speciesTensura", "celestials", "bosses",
-            "evolutionRites", "groups", "raceForms", "mimicry");
+            "evolutionRites", "groups", "raceForms", "mimicry", "copiedAbilities");
 
     public static final String RESERVED = "reserved: the key does nothing";
 
@@ -367,6 +368,15 @@ public final class AdminEntries {
         all.add(SettingEntry.of(MIMICRY_FILE, mm, "max_forms", INT));
         all.add(SettingEntry.of(MIMICRY_FILE, mm, "traits", BOOL));
         all.add(SettingEntry.of(MIMICRY_FILE, mm, "kin_ignore", BOOL));
+        String ca = "copiedAbilities";
+        for (String key : List.of("enabled", "abilities", "traits", "heuristics", "copy_enabled", "copy_allow_extra", "copy_allow_unique", "copy_allow_ultimate")) {
+            all.add(SettingEntry.of(COPIED_FILE, ca, key, BOOL));
+        }
+        all.add(SettingEntry.of(COPIED_FILE, ca, "cost_factor", DOUBLE));
+        all.add(SettingEntry.of(COPIED_FILE, ca, "cooldown_factor", DOUBLE));
+        all.add(SettingEntry.of(COPIED_FILE, ca, "copy_chance", DOUBLE));
+        all.add(SettingEntry.of(COPIED_FILE, ca, "copy_cost", INT));
+        all.add(SettingEntry.of(COPIED_FILE, ca, "copy_max", INT));
         ALL = List.copyOf(all);
     }
 

@@ -2452,6 +2452,7 @@
   "supernaturalbloodlines.hub.admin.section.groups": "Groups",
   "supernaturalbloodlines.hub.admin.section.raceForms": "Race forms",
   "supernaturalbloodlines.hub.admin.section.mimicry": "Mimicry",
+  "supernaturalbloodlines.hub.admin.section.copiedAbilities": "Copied abilities",
   "supernaturalbloodlines.mimicry.learned": "You can now take the form of %s.",
   "supernaturalbloodlines.mimicry.mist_gone": "The black mist dissolves.",
   "supernaturalbloodlines.mimicry.no_hub": "Pick a form on the hub's Appearance page.",
