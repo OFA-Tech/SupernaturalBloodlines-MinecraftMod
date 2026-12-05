@@ -19,6 +19,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -325,27 +326,46 @@ public final class SpiritCommunionGameTests {
     public static void aSpiritThatStraysIsPutBackInsideTheArena(GameTestHelper helper) {
         Runnable back = calm();
         RecordingPlayer caster = witch(helper);
+        EnchantedTensuraConfig.override("spirit_communion_arena_radius", 4);
         try {
             helper.assertTrue(SpiritCommunion.summon(helper.getLevel(), centre(helper), caster, Spirit.LIGHT).isEmpty(), "Light was refused");
             Mob m = spirits(helper).get(0);
             quiet(m);
             double radius = EnchantedTensuraConfig.arenaRadius();
-            m.teleportTo(centre(helper).getX() + 0.5 + radius + 10, m.getY(), centre(helper).getZ() + 0.5);
+            double cx = centre(helper).getX() + 0.5;
+            double cz = centre(helper).getZ() + 0.5;
+            // The engine ends the tracking of an entity that moves into a chunk that does not tick entities, and the arena drops it from its list until
+            // it ticks again; the chunks beside a test structure are not always entity-ticking. So the stray stays in the circle's own chunk: it goes the
+            // way with the most room (at least 7.5 blocks), past the small radius this test sets.
+            double west = cx - Math.floor(cx / 16) * 16;
+            double north = cz - Math.floor(cz / 16) * 16;
+            double[] room = {16 - west, west, 16 - north, north};
+            int way = 0;
+            for (int i = 1; i < 4; i++) {
+                way = room[i] > room[way] ? i : way;
+            }
+            double stray = room[way] - 0.5;
+            helper.assertTrue(stray > radius + 2, "setup: " + stray + " blocks of room");
+            double sx = way == 0 ? stray : way == 1 ? -stray : 0;
+            double sz = way == 2 ? stray : way == 3 ? -stray : 0;
+            m.teleportTo(cx + sx, m.getY(), cz + sz);
             SpiritArena.step();
-            double dx = m.getX() - (centre(helper).getX() + 0.5);
-            double dz = m.getZ() - (centre(helper).getZ() + 0.5);
-            helper.assertTrue(Math.sqrt(dx * dx + dz * dz) <= radius, "the spirit is " + Math.sqrt(dx * dx + dz * dz) + " blocks from the centre, beyond " + radius);
-            m.teleportTo(centre(helper).getX() + 0.5 + 3, m.getY(), centre(helper).getZ() + 0.5);
+            double dx = m.getX() - cx;
+            double dz = m.getZ() - cz;
+            helper.assertTrue(Math.sqrt(dx * dx + dz * dz) <= radius + 1e-6, "the spirit is " + Math.sqrt(dx * dx + dz * dz) + " blocks from the centre, beyond " + radius
+                    + " (removed " + m.isRemoved() + ", alive " + m.isAlive() + ", tracked " + SpiritArena.tracked() + ")");
+            m.teleportTo(cx + sx / stray * 2, m.getY(), cz + sz / stray * 2);
+            double inside = m.getX();
             SpiritArena.step();
-            helper.assertTrue(Math.abs(m.getX() - (centre(helper).getX() + 0.5 + 3)) < 1e-6, "a spirit inside the arena was moved");
+            helper.assertTrue(Math.abs(m.getX() - inside) < 1e-6, "a spirit inside the arena was moved");
         } finally {
+            EnchantedTensuraConfig.override("spirit_communion_arena_radius", null);
             back.run();
             leave(helper, caster);
             clear(helper);
         }
         helper.succeed();
     }
-
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aSpiritNotBeatenInTimeFadesWithNoContractAndTheCooldownStays(GameTestHelper helper) {
         Runnable back = calm();
