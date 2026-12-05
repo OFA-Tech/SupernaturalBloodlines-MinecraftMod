@@ -43,11 +43,21 @@ public final class RaceMapper {
 
     /** Maps the kind of {@code raceId} onto the player. A race with no kind, a switch that is off or a player the rules leave alone: nothing, and no message. */
     public static void applyPick(ServerPlayer p, String raceId) {
-        map(p, raceId);
+        map(p, raceId, null);
+    }
+
+    /** What the player was when they picked: read in the SET_RACE event, before another rule (a bloodless race cannot be a hunter) changes it. */
+    public static Holds heldNow(ServerPlayer p) {
+        return holds(p);
     }
 
     /** As {@link #applyPick}; true when the rules asked for a change (it may still have been refused, and the player was told). */
     public static boolean map(ServerPlayer p, String raceId) {
+        return map(p, raceId, null);
+    }
+
+    /** As above; a hunter at the moment of the pick stays unmapped even when the pick itself made them leave the hunters. */
+    public static boolean map(ServerPlayer p, String raceId, @org.jetbrains.annotations.Nullable Holds atPick) {
         if (p.level().isClientSide) {
             return false;
         }
@@ -57,7 +67,7 @@ public final class RaceMapper {
         }
         BloodlineState state = BloodlineAccess.get(p);
         boolean ours = !ReentrancyGuard.run(p.getUUID(), GUARD, () -> { });
-        MapRules.Facts facts = new MapRules.Facts(kind, RaceMapperConfig.switches(raceId), holds(p), speciesBlocks(state.species()), state.ghoul(), ours);
+        MapRules.Facts facts = new MapRules.Facts(kind, RaceMapperConfig.switches(raceId), atPick == Holds.HUNTER ? Holds.HUNTER : holds(p), speciesBlocks(state.species()), state.ghoul(), ours);
         Do what = MapRules.decide(facts);
         if (what == Do.NONE) {
             return false;

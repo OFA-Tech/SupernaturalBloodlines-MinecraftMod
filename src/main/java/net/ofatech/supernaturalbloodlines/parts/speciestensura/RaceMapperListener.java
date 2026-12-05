@@ -34,7 +34,8 @@ final class RaceMapperListener {
         String raceId = newRace.getRaceId().toString();
         if (RaceKindTable.kindOf(raceId).isPresent()) {
             SupernaturalBloodlines.LOGGER.debug("race_mapper: pick {} by {}", raceId, p.getName().getString());
-            RaceSettled.after(p, raceId, sp -> RaceMapper.applyPick(sp, raceId));
+            net.ofatech.supernaturalbloodlines.core.race.MapRules.Holds atPick = RaceMapper.heldNow(p);
+            RaceSettled.after(p, raceId, sp -> RaceMapper.map(sp, raceId, atPick));
         }
         return EventResult.pass();
     }

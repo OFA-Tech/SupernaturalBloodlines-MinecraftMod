@@ -24,6 +24,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Lineage;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceMapSync;
+import net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceSettled;
 import net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceMapperConfig;
 
 /**
@@ -62,14 +63,22 @@ public final class RaceMapperGameTests {
     private static void pick(ServerPlayer p, String id) {
         p.containerMenu = new ReincarnationMenu(1, p.getInventory(), p);
         try {
-            setRace(p, id);
+            ReincarnationMenu.setRace(p, RaceAPI.getRaceRegistry().get(ResourceLocation.parse(id)), false, false);
         } finally {
             p.containerMenu = p.inventoryMenu;
         }
     }
 
+    private static final java.util.List<ServerPlayer> MADE = new java.util.ArrayList<>();
+
+    /** A test player is not in the player list, so the server tick does not find them: settle the queued mappings by hand. */
+    private static void settleAll() {
+        MADE.forEach(RaceSettled::settle);
+    }
+
     private static ServerPlayer human(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);
+        MADE.add(p);
         setRace(p, "tensura:human");
         return p;
     }
@@ -105,6 +114,7 @@ public final class RaceMapperGameTests {
         ServerPlayer p = human(helper);
         pick(p, "tensura:ghoul");
         helper.assertTrue(handler(p).getCurrentFaction() == null, "the faction was set in the event, not a tick later");
+        settleAll();
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(BloodlineAccess.get(p).ghoul(), "no Ghoul flag after the pick");
             helper.assertTrue(handler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION && handler(p).getCurrentLevel() == 1,
@@ -123,6 +133,7 @@ public final class RaceMapperGameTests {
         ServerPlayer p = human(helper);
         helper.assertTrue(handler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "setup: the hunter could not join");
         pick(p, "tensura:ghoul");
+        settleAll();
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(handler(p).getCurrentFaction() == VReference.HUNTER_FACTION && !BloodlineAccess.get(p).ghoul(),
                     "a hunter was changed by a Ghoul pick: " + factionId(p));
@@ -137,6 +148,7 @@ public final class RaceMapperGameTests {
         }
         ServerPlayer p = human(helper);
         pick(p, wolfRace());
+        settleAll();
         helper.runAfterDelay(3, () -> {
             BloodlineState s = BloodlineAccess.get(p);
             helper.assertTrue(WEREWOLF_FACTION.equals(factionId(p)), "not a werewolf: " + factionId(p));
@@ -159,12 +171,15 @@ public final class RaceMapperGameTests {
             players.add(p);
             pick(p, id);
         }
+        settleAll();
         helper.runAfterDelay(3, () -> {
             for (int i = 0; i < ids.size(); i++) {
                 ServerPlayer p = players.get(i);
                 BloodlineState s = BloodlineAccess.get(p);
-                boolean refusedRace = !ids.get(i).equals(race(p));
-                if (!refusedRace && (!WEREWOLF_FACTION.equals(factionId(p)) || s.wolf().rank() != Rank.OMEGA)) {
+                // the spiritual races are bloodless: the existing rule keeps them from the werewolves, so a pick of one is refused and grants nothing
+                boolean bloodless = ids.get(i).equals("tensura:spirit_beast") || ids.get(i).equals("tensura:divine_beast");
+                boolean mapped = WEREWOLF_FACTION.equals(factionId(p)) && s.wolf().rank() == Rank.OMEGA;
+                if (mapped == bloodless) {
                     failed.add(ids.get(i) + " -> " + factionId(p) + " " + s.wolf().rank());
                 }
             }
@@ -181,6 +196,7 @@ public final class RaceMapperGameTests {
         ServerPlayer p = human(helper);
         BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().species(Species.WITCH).build());
         pick(p, wolfRace());
+        settleAll();
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(WEREWOLF_FACTION.equals(factionId(p)), "a witch's wolf pick gave: " + factionId(p));
             helper.assertTrue(BloodlineAccess.get(p).species() == Species.WITCH, "the witch lost her species");
@@ -196,6 +212,7 @@ public final class RaceMapperGameTests {
         ServerPlayer p = human(helper);
         helper.assertTrue(handler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "setup: the hunter could not join");
         pick(p, wolfRace());
+        settleAll();
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(handler(p).getCurrentFaction() == VReference.HUNTER_FACTION, "a hunter was turned: " + factionId(p));
             helper.succeed();
@@ -210,6 +227,7 @@ public final class RaceMapperGameTests {
         ServerPlayer p = human(helper);
         helper.assertTrue(handler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 3), "setup: the vampire could not join");
         pick(p, wolfRace());
+        settleAll();
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(handler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION && handler(p).getCurrentLevel() == 3,
                     "a vampire was changed: " + factionId(p) + " " + handler(p).getCurrentLevel());
@@ -231,6 +249,7 @@ public final class RaceMapperGameTests {
         } finally {
             RaceEvents.SET_RACE.unregister(veto);
         }
+        settleAll();
         helper.runAfterDelay(3, () -> {
             helper.assertTrue("tensura:human".equals(race(p)), "setup: the pick was not refused: " + race(p));
             helper.assertTrue(!BloodlineAccess.get(p).ghoul() && handler(p).getCurrentFaction() == null,
@@ -246,6 +265,7 @@ public final class RaceMapperGameTests {
         }
         ServerPlayer p = human(helper);
         setRace(p, "tensura:ghoul");
+        settleAll();
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(!BloodlineAccess.get(p).ghoul() && handler(p).getCurrentFaction() == null,
                     "an admin race edit was mapped: " + factionId(p));
@@ -263,24 +283,21 @@ public final class RaceMapperGameTests {
         RaceMapperConfig.override("race_map_ghoul", false);
         try {
             pick(off, "tensura:ghoul");
+            settleAll();
         } finally {
             RaceMapperConfig.override("race_map_ghoul", null);
         }
         RaceMapperConfig.override("race_map_enabled", false);
         try {
             pick(master, "tensura:ghoul");
-            helper.runAfterDelay(3, () -> {
-                RaceMapperConfig.override("race_map_enabled", null);
-                helper.assertTrue(!BloodlineAccess.get(off).ghoul(), "the Ghoul switch off still mapped");
-                helper.assertTrue(!BloodlineAccess.get(master).ghoul(), "the master switch off still mapped");
-                helper.succeed();
-            });
-        } catch (RuntimeException e) {
+            settleAll();
+        } finally {
             RaceMapperConfig.override("race_map_enabled", null);
-            throw e;
         }
+        helper.assertTrue(!BloodlineAccess.get(off).ghoul(), "the Ghoul switch off still mapped");
+        helper.assertTrue(!BloodlineAccess.get(master).ghoul(), "the master switch off still mapped");
+        helper.succeed();
     }
-
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theLoginPassMapsOnceAndACureAfterItIsNeverUndone(GameTestHelper helper) {
         if (!runnable(helper)) {
@@ -323,11 +340,13 @@ public final class RaceMapperGameTests {
         }
         ServerPlayer p = human(helper);
         pick(p, "tensura:ghoul");
+        settleAll();
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(BloodlineAccess.get(p).ghoul(), "setup: not a Ghoul");
             boolean evolved = RaceAPI.getRaceFrom(p).evolveRace(ResourceLocation.parse("tensura:vampire"));
             helper.assertTrue(evolved, "the Ghoul evolution was refused");
-            helper.runAfterDelay(3, () -> {
+            settleAll();
+        helper.runAfterDelay(3, () -> {
                 helper.assertTrue(!BloodlineAccess.get(p).ghoul(), "the Ghoul flag stayed after the evolution");
                 helper.assertTrue(handler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION && handler(p).getCurrentLevel() == 1,
                         "the faction moved: " + factionId(p) + " " + handler(p).getCurrentLevel());
@@ -344,6 +363,7 @@ public final class RaceMapperGameTests {
         }
         ServerPlayer p = human(helper);
         pick(p, "tensura:ghoul");
+        settleAll();
         helper.runAfterDelay(3, () -> {
             boolean evolved = RaceAPI.getRaceFrom(p).evolveRace(ResourceLocation.parse("tensura:elf"));
             helper.assertTrue(!evolved && BloodlineAccess.get(p).ghoul() && "tensura:ghoul".equals(race(p)),
@@ -373,6 +393,7 @@ public final class RaceMapperGameTests {
         ServerPlayer tenth = human(helper);
         helper.assertTrue(handler(tenth).setFactionAndLevel(VReference.VAMPIRE_FACTION, 10), "setup: level 10");
         pick(tenth, "ascension:fledgling_bloodfiend");
+        settleAll();
         helper.runAfterDelay(3, () -> {
             int max = VReference.VAMPIRE_FACTION.getHighestReachableLevel();
             int[] want = {1, 4, 7, 10, max};

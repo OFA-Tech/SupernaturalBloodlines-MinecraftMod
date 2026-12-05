@@ -104,8 +104,8 @@ public final class GhoulTensuraGameTests {
             helper.assertTrue("tensura:ghoul".equals(race(ghoul)), "setup: race is " + race(ghoul));
             // RaceHelper.evolveRace answers true after the attempt whatever setRace said (its code returns true on every path
             // past the checks), so the race is what proves the refusal; ManasCore's own call answers false
-            evolveTo(helper, ghoul, "tensura:vampire");
-            helper.assertTrue(!RaceAPI.getRaceFrom(ghoul).evolveRace(ResourceLocation.parse("tensura:vampire")), "Races.evolveRace worked for a Ghoul");
+            evolveTo(helper, ghoul, "tensura:elf");
+            helper.assertTrue(!RaceAPI.getRaceFrom(ghoul).evolveRace(ResourceLocation.parse("tensura:elf")), "Races.evolveRace worked for a Ghoul");
             helper.assertTrue("tensura:ghoul".equals(race(ghoul)), "race is " + race(ghoul));
             helper.assertTrue(ghoul.received(NO_EVOLVE), "the player was not told why");
             // only evolutions are refused: a plain race change (a command, a cure) is not
