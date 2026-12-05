@@ -119,6 +119,17 @@ class PartLoaderTest {
     }
 
     @Test
+    void mimicryNeedsTensuraAndRaceForms() {
+        assertEquals(List.of("tensura"), Part.MIMICRY.requiredMods());
+        assertEquals("mimicry", Part.MIMICRY.configKey());
+        assertEquals(Set.of(Part.RACE_FORMS), Part.MIMICRY.requiredParts());
+        assertTrue(PartLoader.enabledParts(Set.of("tensura")::contains, p -> true).contains(Part.MIMICRY));
+        assertFalse(PartLoader.enabledParts(Set.of("vampirism")::contains, p -> true).contains(Part.MIMICRY));
+        assertFalse(PartLoader.enabledParts(id -> true, p -> p != Part.MIMICRY).contains(Part.MIMICRY));
+        assertFalse(PartLoader.enabledParts(id -> true, p -> p != Part.RACE_FORMS).contains(Part.MIMICRY), "it uses the race forms' renderer, sizing and panel");
+    }
+
+    @Test
     void artifactsNeedOnlyVampirism() {
         assertTrue(Part.ARTIFACTS.requiredParts().isEmpty());
         assertEquals(List.of("vampirism"), Part.ARTIFACTS.requiredMods());

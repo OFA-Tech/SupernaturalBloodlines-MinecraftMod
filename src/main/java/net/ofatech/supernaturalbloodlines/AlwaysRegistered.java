@@ -31,6 +31,7 @@ public final class AlwaysRegistered {
         SpeciesRegistries.registerSaved(modBus);
         SpiritSaved.register(modBus);
         net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.register(modBus);
+        net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved.register(modBus);
         initParts.run();
         // after the parts: the wolfsbane coating's ids come after the artifacts part's
         WolfsbaneStrains.registerSaved(modBus);

@@ -34,10 +34,11 @@ public final class AdminEntries {
     public static final String EVOLUTION_RITES_FILE = MOD + "-evolution_rites.toml";
     public static final String GROUPS_FILE = MOD + "-groups.toml";
     public static final String RACE_FORMS_FILE = MOD + "-race_forms.toml";
+    public static final String MIMICRY_FILE = MOD + "-mimicry.toml";
 
     /** The section ids, in the order the page lists them. */
     public static final List<String> SECTIONS = List.of("core", "vampirismTensura", "supernatural", "hud", "artifacts", "enchantedCurses", "species", "enchantedTensura", "speciesTensura", "celestials", "bosses",
-            "evolutionRites", "groups", "raceForms");
+            "evolutionRites", "groups", "raceForms", "mimicry");
 
     public static final String RESERVED = "reserved: the key does nothing";
 
@@ -359,6 +360,13 @@ public final class AdminEntries {
         for (String rite : List.of("moon_bound", "feast", "cocoon", "carved_body", "flesh", "shrink", "shed_skin", "second_shape")) {
             all.add(SettingEntry.of(RACE_FORMS_FILE, rf, "ep_" + rite, DOUBLE));
         }
+        String mm = "mimicry";
+        all.add(SettingEntry.of(MIMICRY_FILE, mm, "enabled", BOOL));
+        all.add(SettingEntry.of(MIMICRY_FILE, mm, "cooldown_ticks", INT));
+        all.add(SettingEntry.of(MIMICRY_FILE, mm, "mist_shield", DOUBLE));
+        all.add(SettingEntry.of(MIMICRY_FILE, mm, "max_forms", INT));
+        all.add(SettingEntry.of(MIMICRY_FILE, mm, "traits", BOOL));
+        all.add(SettingEntry.of(MIMICRY_FILE, mm, "kin_ignore", BOOL));
         ALL = List.copyOf(all);
     }
 
