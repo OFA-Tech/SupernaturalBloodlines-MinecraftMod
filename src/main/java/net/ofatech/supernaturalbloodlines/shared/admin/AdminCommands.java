@@ -195,6 +195,7 @@ public final class AdminCommands {
             row("D11", ROOT + " npcpack", 2, Ui.ADMIN_ACTION, "ADMIN").wolves(),
             row("D12", ROOT + " npcs list", 2, Ui.ADMIN_ACTION, "ADMIN").wolves(),
             row("D13", ROOT + " npcs release <player>", 2, Ui.ADMIN_ACTION, "ADMIN").wolves(),
+            row("R1", "racemap sync [player]", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
             row("H1", "humanlike list", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
             row("H2", "humanlike add <race>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
             row("H3", "humanlike remove <race>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),

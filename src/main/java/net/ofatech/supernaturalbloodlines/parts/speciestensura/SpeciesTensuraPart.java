@@ -59,6 +59,7 @@ public final class SpeciesTensuraPart {
         container.registerConfig(ModConfig.Type.COMMON, RaceMapperConfig.SPEC, RaceMapperConfig.FILE);
         AdminSpecs.register(RaceMapperConfig.FILE, RaceMapperConfig.SPEC);
         RaceMapperListener.register();
+        RaceMapSync.register();
         SubordinateLink.register();
         NpcSubordinates.register();
         SireNaming.register();

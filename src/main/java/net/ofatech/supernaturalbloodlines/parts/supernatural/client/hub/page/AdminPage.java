@@ -523,6 +523,7 @@ public final class AdminPage implements HubPageView {
         acts.add(new Act("rite_learn", "B9", List.of(riteNow)));
         acts.add(new Act("rite_forget", "B10", List.of(riteNow)));
         acts.add(new Act("npc_release", "D13", List.of()));
+        acts.add(new Act("racemap_sync", "R1", List.of()));
         acts.add(new Act("ward_dropall", "W5", List.of()));
         y = PageKit.wrapped(f, Component.translatable(KEY + "params").withStyle(ChatFormatting.BOLD), r.x(), y, r.w(), t.accent());
         List<String> humanRaces = net.ofatech.supernaturalbloodlines.shared.admin.AdminHumanLike.CHOICES;

@@ -23,6 +23,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Lineage;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
+import net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceMapSync;
 import net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceMapperConfig;
 
 /**
@@ -278,6 +279,41 @@ public final class RaceMapperGameTests {
             RaceMapperConfig.override("race_map_enabled", null);
             throw e;
         }
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theLoginPassMapsOnceAndACureAfterItIsNeverUndone(GameTestHelper helper) {
+        if (!runnable(helper)) {
+            return;
+        }
+        ServerPlayer p = human(helper);
+        setRace(p, "tensura:ghoul");
+        helper.assertTrue(!BloodlineAccess.get(p).ghoul(), "setup: a race edit already mapped");
+        RaceMapSync.loginPass(p, "tensura:ghoul");
+        helper.assertTrue(BloodlineAccess.get(p).ghoul(), "the login pass did not map a Ghoul race");
+        handler(p).leaveFaction(true);
+        BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ghoul(false).build());
+        RaceMapSync.loginPass(p, "tensura:ghoul");
+        helper.assertTrue(!BloodlineAccess.get(p).ghoul() && handler(p).getCurrentFaction() == null, "a cure was undone at the next login");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theLoginSwitchOffMapsNothingAndAnOpSyncStillWorks(GameTestHelper helper) {
+        if (!runnable(helper)) {
+            return;
+        }
+        ServerPlayer p = human(helper);
+        setRace(p, "tensura:ghoul");
+        RaceMapperConfig.override("race_map_login", false);
+        try {
+            RaceMapSync.loginPass(p, "tensura:ghoul");
+        } finally {
+            RaceMapperConfig.override("race_map_login", null);
+        }
+        helper.assertTrue(!BloodlineAccess.get(p).ghoul(), "the login switch off still mapped");
+        helper.assertTrue(RaceMapSync.sync(p) && BloodlineAccess.get(p).ghoul(), "an OP sync did not map");
+        helper.succeed();
     }
 
     @GameTest(template = "empty", templateNamespace = NS)

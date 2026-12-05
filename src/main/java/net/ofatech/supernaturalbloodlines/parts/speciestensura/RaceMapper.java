@@ -43,21 +43,27 @@ public final class RaceMapper {
 
     /** Maps the kind of {@code raceId} onto the player. A race with no kind, a switch that is off or a player the rules leave alone: nothing, and no message. */
     public static void applyPick(ServerPlayer p, String raceId) {
+        map(p, raceId);
+    }
+
+    /** As {@link #applyPick}; true when the rules asked for a change (it may still have been refused, and the player was told). */
+    public static boolean map(ServerPlayer p, String raceId) {
         if (p.level().isClientSide) {
-            return;
+            return false;
         }
         Kind kind = RaceKindTable.kindOf(raceId).orElse(null);
         if (kind == null) {
-            return;
+            return false;
         }
         BloodlineState state = BloodlineAccess.get(p);
         boolean ours = !ReentrancyGuard.run(p.getUUID(), GUARD, () -> { });
         MapRules.Facts facts = new MapRules.Facts(kind, RaceMapperConfig.switches(raceId), holds(p), speciesBlocks(state.species()), state.ghoul(), ours);
         Do what = MapRules.decide(facts);
         if (what == Do.NONE) {
-            return;
+            return false;
         }
         ReentrancyGuard.run(p.getUUID(), GUARD, () -> run(p, raceId, what));
+        return true;
     }
 
     private static void run(ServerPlayer p, String raceId, Do what) {

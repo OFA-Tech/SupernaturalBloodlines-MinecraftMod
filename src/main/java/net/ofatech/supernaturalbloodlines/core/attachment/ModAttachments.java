@@ -59,6 +59,10 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** The Tensura race last given its kind (R352): the login pass maps a race once, so a cure after it is never undone at a later login. Empty: none. Kept on death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<String>> RACE_MAP_LAST =
+            ATTACHMENTS.register("race_map_last", () -> AttachmentType.<String>builder(() -> "").serialize(com.mojang.serialization.Codec.STRING).copyOnDeath().build());
+
     /** The Tensura race this mod replaced (a werewolf's Beastfolk line), put back on a cure (plan 13d); kept on death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<RaceMemory>> RACE_MEMORY =
             ATTACHMENTS.register("race_memory", () -> AttachmentType.builder(() -> RaceMemory.NONE)
