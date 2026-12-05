@@ -33,7 +33,9 @@ public final class RiteUnlockTable {
 
     /** Known to everyone from the start: no advancement, no sealed entry. */
     public static final List<String> OPEN = List.of("ancestral_calling", "blood_offering", "hearing_device", "magicule_offering", "purification",
-            "purification_holy_water", "rite_of_revelation", "vampire_compass", "rite_of_the_locator", "rite_of_the_locator_original_blood");
+            "purification_holy_water", "rite_of_revelation", "vampire_compass", "rite_of_the_locator", "rite_of_the_locator_original_blood",
+            // the family rites of the race forms: open to all, the factory refuses the wrong family
+            "rite_of_moon_bound", "rite_of_feast", "rite_of_cocoon", "rite_of_carved_body", "rite_of_flesh", "rite_of_shrink", "rite_of_shed_skin", "rite_of_second_shape");
 
     public static final Map<String, Gate> GATED;
 

@@ -1,0 +1,37 @@
+{
+  "title": "Rite of the Feast",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:cooked_porkchop"
+  },
+  "assigned_items": [],
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nOpens the human form of an orc. The tusks stay, and the hunger of a feast follows you: in human form you get hungry half as fast again.",
+          "header": "Rite of the Feast"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only an orc can work it. It costs altar power and magicules; switch forms from the Appearance button on your Profile page.",
+          "header": "Rite of the Feast"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_feast",
+          "header": "Rite of the Feast"
+        }
+      ]
+    }
+  ]
+}

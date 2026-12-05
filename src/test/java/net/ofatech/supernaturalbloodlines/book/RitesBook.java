@@ -79,6 +79,9 @@ final class RitesBook {
                     List.of("curse_magicule_drain", "curse_skill_seal", "magicule_offering", "purification", "purification_holy_water",
                             "rite_of_elemental_communion_fire", "rite_of_elemental_communion_water", "rite_of_elemental_communion_wind", "rite_of_elemental_communion_earth",
                             "rite_of_elemental_communion_light", "rite_of_elemental_communion_dark", "rite_of_the_hero_egg")),
+            new Cat("forms", "Race Forms", "minecraft:slime_ball",
+                    "Rites that open the human form of a Tensura race.",
+                    List.of("rite_of_moon_bound", "rite_of_feast", "rite_of_cocoon", "rite_of_carved_body", "rite_of_flesh", "rite_of_shrink", "rite_of_shed_skin", "rite_of_second_shape")),
             new Cat("evolutions", "Evolution Rites", "minecraft:nether_star",
                     "Rites that open a road to a skill that already exists, and bring one to mastery.",
                     List.of("evolve_great_sage", "evolve_deus_sanguis", "evolve_great_mage", "evolve_king_of_curses", "evolve_butcher", "evolve_imitator",
@@ -112,7 +115,10 @@ final class RitesBook {
             Map.entry("rite_of_elemental_communion_fire", "minecraft:blaze_rod"), Map.entry("rite_of_elemental_communion_water", "minecraft:prismarine_crystals"),
             Map.entry("rite_of_elemental_communion_wind", "minecraft:feather"), Map.entry("rite_of_elemental_communion_earth", "minecraft:iron_block"),
             Map.entry("rite_of_elemental_communion_light", "minecraft:glowstone"), Map.entry("rite_of_elemental_communion_dark", "minecraft:obsidian"),
-            Map.entry("rite_of_the_hero_egg", "minecraft:dragon_egg"));
+            Map.entry("rite_of_the_hero_egg", "minecraft:dragon_egg"),
+            Map.entry("rite_of_moon_bound", "minecraft:bone"), Map.entry("rite_of_feast", "minecraft:cooked_porkchop"), Map.entry("rite_of_cocoon", "minecraft:string"),
+            Map.entry("rite_of_carved_body", "minecraft:oak_sapling"), Map.entry("rite_of_flesh", "minecraft:rotten_flesh"), Map.entry("rite_of_shrink", "minecraft:chorus_fruit"),
+            Map.entry("rite_of_shed_skin", "minecraft:slime_ball"), Map.entry("rite_of_second_shape", "minecraft:ender_pearl"));
 
     /** The items a rite makes: looking one up in the book opens the rite. */
     static final Map<String, String> MAKES = Map.of(
@@ -161,7 +167,7 @@ final class RitesBook {
             Map.entry("mastery_extra", "Mastery: Extra"), Map.entry("mastery_unique", "Mastery: Unique"), Map.entry("mastery_ultimate", "Mastery: Ultimate"),
             Map.entry("rite_of_elemental_communion_fire", "Communion: Ifrit"), Map.entry("rite_of_elemental_communion_water", "Communion: Undine"),
             Map.entry("rite_of_elemental_communion_wind", "Communion: Sylph"), Map.entry("rite_of_elemental_communion_earth", "Communion: Gnome"),
-            Map.entry("rite_of_the_hero_egg", "The Hero Egg"), Map.entry("rite_of_elemental_communion_light", "Communion: Light"), Map.entry("rite_of_elemental_communion_dark", "Communion: Dark"));
+            Map.entry("rite_of_the_hero_egg", "The Hero Egg"), Map.entry("rite_of_carved_body", "The Carved Body"), Map.entry("rite_of_second_shape", "The Second Shape"), Map.entry("rite_of_moon_bound", "The Moon-Bound"), Map.entry("rite_of_shed_skin", "The Shed Skin"), Map.entry("rite_of_elemental_communion_light", "Communion: Light"), Map.entry("rite_of_elemental_communion_dark", "Communion: Dark"));
 
     static String header(String path, String name) {
         return width(name) <= HEADER_WIDTH ? name : SHORT.getOrDefault(path, name);

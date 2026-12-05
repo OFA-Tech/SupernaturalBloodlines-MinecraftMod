@@ -193,3 +193,7 @@ No balance number changes. Three server settings were added to `supernaturalbloo
 ## Skill wheel, phase W2 (hud part)
 
 No balance number changes: a power that several mods give is shown once and shares one cooldown, the **main side's own** (the owner's rule), so using another side never makes the power cheaper or dearer than its main side. Two server settings were added to `supernaturalbloodlines-hud.toml`, both with Admin rows: `wheel_dedup_enabled` (true: one entry per duplicated power) and `wheel_stack_guard_enabled` (true: no second side while one is on, and the shared cooldown). The approved list is data (`data/supernaturalbloodlines/wheel/overlaps.json`).
+
+## Race forms (rites and costs)
+
+Builder numbers, all tunable. The eight family rites are open to everyone with the book and refuse the wrong family. Altar power: `rite_of_moon_bound` 8000, `rite_of_feast` 6000, `rite_of_cocoon` 8000, `rite_of_carved_body` 6000, `rite_of_flesh` 10000, `rite_of_shrink` 8000, `rite_of_shed_skin` 4000, `rite_of_second_shape` 12000. Magicules taken from the caster on success (settings `ep_<rite>` in `supernaturalbloodlines-race_forms.toml`, before the factors): moon_bound 20000, feast 15000, cocoon 20000, carved_body 15000, flesh 25000, shrink 20000, shed_skin 10000, second_shape 30000; times 1, 2 or 4 for a normal, saint or divine tier and times 2 for the slow rite of a race that could evolve. Switch cooldown `switch_cooldown_ticks` 600 (30 s), human form bonus penalty `human_form_penalty` 0.10, `feast_hunger_factor` 1.5.

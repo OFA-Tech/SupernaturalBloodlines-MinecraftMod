@@ -1,0 +1,37 @@
+{
+  "title": "Rite of Flesh",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:rotten_flesh"
+  },
+  "assigned_items": [],
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nOpens the living human form of the undead. Nothing is hidden by it: the race and the way the world treats the undead stay as they are.",
+          "header": "Rite of Flesh"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only an undead race can work it. It costs altar power and magicules; switch forms from the Appearance button on your Profile page.",
+          "header": "Rite of Flesh"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_flesh",
+          "header": "Rite of Flesh"
+        }
+      ]
+    }
+  ]
+}

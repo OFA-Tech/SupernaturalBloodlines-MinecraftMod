@@ -63,6 +63,25 @@ public final class FormRules {
         };
     }
 
+    /** How a family relates to a rite: its own rite, its slower rite, a rite it must not use because it reaches human form by evolving, or none. */
+    public enum Serve { PRIMARY, SLOW, NAMING, WRONG, NONE }
+
+    public static Serve serve(RaceFamily family, String rite) {
+        if (family.unchanged()) {
+            return Serve.NONE;
+        }
+        if (family.slow().isPresent() && family.slow().get().riteId().equals(rite)) {
+            return Serve.SLOW;
+        }
+        return switch (family.route()) {
+            case FormRoute.Rite r -> r.riteId().equals(rite) ? Serve.PRIMARY : Serve.WRONG;
+            case FormRoute.Evolution e -> Serve.NAMING;
+            case FormRoute.Skill s -> Serve.NONE;
+            case FormRoute.Possession p -> Serve.NONE;
+            case FormRoute.None n -> Serve.NONE;
+        };
+    }
+
     /** The unlocks that still mean something for the family the player now belongs to. */
     public static Set<String> keepUnlocked(Set<String> unlocked, RaceFamily family) {
         Set<String> valid = new HashSet<>();

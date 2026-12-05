@@ -1,0 +1,37 @@
+{
+  "title": "Rite of Shrinking",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:chorus_fruit"
+  },
+  "assigned_items": [],
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nOpens a human-sized form for giants and golems. Only the size goes: in human form your race and its strength stay, and your height is a person's.",
+          "header": "Rite of Shrinking"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only a giant, golem or construct can work it. It costs altar power and magicules; switch forms from the Appearance button on your Profile page.",
+          "header": "Rite of Shrinking"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_shrink",
+          "header": "Rite of Shrinking"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Rite of the Second Shape",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:ender_pearl"
+  },
+  "assigned_items": [],
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nOpens a human form for the kinds that have no road of their own: beasts, dragons, chimeras, phoenixes, beholders and the sculk. The slow road for races that otherwise reach it by evolving.",
+          "header": "The Second Shape"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Costs altar power and magicules, twice the magicules for a race that could evolve instead. Switch forms from the Appearance button on your Profile page.",
+          "header": "The Second Shape"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_second_shape",
+          "header": "The Second Shape"
+        }
+      ]
+    }
+  ]
+}

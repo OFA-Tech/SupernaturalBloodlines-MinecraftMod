@@ -1,0 +1,37 @@
+{
+  "title": "Rite of the Moon-Bound",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:bone"
+  },
+  "assigned_items": [],
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nOpens the human form of a wolf. In it your eyes stay a wolf's and packs count you as werewolf kin, but from dusk of every full moon until dawn the wolf takes you back.",
+          "header": "The Moon-Bound"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only a wolf of Tensura or its addons can work it. It costs altar power and magicules; switch forms from the Appearance button on your Profile page.",
+          "header": "The Moon-Bound"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_moon_bound",
+          "header": "The Moon-Bound"
+        }
+      ]
+    }
+  ]
+}

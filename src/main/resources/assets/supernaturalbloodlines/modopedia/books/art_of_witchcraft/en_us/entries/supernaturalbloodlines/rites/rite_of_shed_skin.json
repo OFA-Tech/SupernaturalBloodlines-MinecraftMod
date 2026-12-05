@@ -1,0 +1,37 @@
+{
+  "title": "Rite of the Shed Skin",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:slime_ball"
+  },
+  "assigned_items": [],
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nOpens one fixed human shape for a slime, until a slime can copy the shape of what it eats. The shape is a stand-in skin.",
+          "header": "The Shed Skin"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only a slime can work it. It costs altar power and magicules; switch forms from the Appearance button on your Profile page.",
+          "header": "The Shed Skin"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_shed_skin",
+          "header": "The Shed Skin"
+        }
+      ]
+    }
+  ]
+}

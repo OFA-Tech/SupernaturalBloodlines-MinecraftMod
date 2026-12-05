@@ -98,6 +98,18 @@ class FormRulesTest {
     }
 
     @Test
+    void aRiteServesItsOwnFamilyAndTheSlowOneAndRefusesTheRest() {
+        assertEquals(FormRules.Serve.PRIMARY, FormRules.serve(WOLF, "moon_bound"));
+        assertEquals(FormRules.Serve.WRONG, FormRules.serve(WOLF, "feast"));
+        RaceFamily goblin = family("goblin", new FormRoute.Evolution(java.util.List.of("tensura:hobgoblin")), Optional.of(new FormRoute.Rite("second_shape")), false);
+        assertEquals(FormRules.Serve.SLOW, FormRules.serve(goblin, "second_shape"));
+        assertEquals(FormRules.Serve.NAMING, FormRules.serve(goblin, "feast"));
+        assertEquals(FormRules.Serve.NONE, FormRules.serve(family("elf", new FormRoute.None(), Optional.empty(), true), "second_shape"));
+        assertEquals(FormRules.Serve.NONE, FormRules.serve(family("daemon", new FormRoute.Possession(), Optional.empty(), false), "second_shape"));
+        assertEquals(FormRules.Serve.NONE, FormRules.serve(family("kit", new FormRoute.Skill("tensura:beast_transformation"), Optional.empty(), false), "second_shape"));
+    }
+
+    @Test
     void keepUnlockedDropsRoutesTheNewFamilyLacks() {
         RaceFamily orc = family("orc", new FormRoute.Rite("feast"), Optional.empty(), false);
         Set<String> held = Set.of("rite:moon_bound", "rite:feast");
