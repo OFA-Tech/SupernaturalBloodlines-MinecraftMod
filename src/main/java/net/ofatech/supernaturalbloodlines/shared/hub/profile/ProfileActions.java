@@ -18,11 +18,16 @@ public final class ProfileActions {
      * @param leader the viewer leads their pack; {@code coalpha} is a second Alpha of it; {@code trueAlpha} cannot give up the spark;
      *               {@code pathOpen} their path to True Alpha is still open and {@code protecting} they chose to protect it
      */
-    public record Viewer(boolean inPack, boolean leader, boolean coalpha, boolean alphaRank, boolean trueAlpha, boolean werewolf, boolean pathOpen, boolean protecting, boolean vampire) {
-        public static final Viewer NONE = new Viewer(false, false, false, false, false, false, false, false, false);
+    public record Viewer(boolean inPack, boolean leader, boolean coalpha, boolean alphaRank, boolean trueAlpha, boolean werewolf, boolean pathOpen, boolean protecting, boolean vampire,
+                         boolean raceForm) {
+        public static final Viewer NONE = new Viewer(false, false, false, false, false, false, false, false, false, false);
 
         public Viewer(boolean inPack, boolean leader, boolean coalpha, boolean alphaRank, boolean trueAlpha, boolean werewolf) {
-            this(inPack, leader, coalpha, alphaRank, trueAlpha, werewolf, false, false, false);
+            this(inPack, leader, coalpha, alphaRank, trueAlpha, werewolf, false, false, false, false);
+        }
+
+        public Viewer(boolean inPack, boolean leader, boolean coalpha, boolean alphaRank, boolean trueAlpha, boolean werewolf, boolean pathOpen, boolean protecting, boolean vampire) {
+            this(inPack, leader, coalpha, alphaRank, trueAlpha, werewolf, pathOpen, protecting, vampire, false);
         }
     }
 
@@ -37,7 +42,7 @@ public final class ProfileActions {
         }
     }
 
-    public enum Kind { COMMAND, OPEN_RITES, OPEN_ADMIN, OPEN_VAMPIRISM_APPEARANCE, OPEN_WEREWOLF_APPEARANCE }
+    public enum Kind { COMMAND, OPEN_RITES, OPEN_ADMIN, OPEN_VAMPIRISM_APPEARANCE, OPEN_WEREWOLF_APPEARANCE, OPEN_APPEARANCE }
 
     /**
      * @param id        the lang key suffix of its label and reasons ({@code supernaturalbloodlines.hub.profile.action.<id>})
@@ -73,6 +78,24 @@ public final class ProfileActions {
         };
     }
 
+    /**
+     * The appearance buttons of the viewer's own Profile. A player who has race forms gets one button, to the hub's own Appearance panel, which also links
+     * the Vampirism and Werewolves screens; anyone else keeps the direct buttons (a vampire's with Vampirism, a werewolf's with Werewolves).
+     */
+    public static List<Kind> appearanceKinds(Viewer v, boolean vampirismLoaded, boolean werewolvesLoaded) {
+        if (v.raceForm()) {
+            return List.of(Kind.OPEN_APPEARANCE);
+        }
+        List<Kind> out = new ArrayList<>();
+        if (vampirismLoaded && v.vampire()) {
+            out.add(Kind.OPEN_VAMPIRISM_APPEARANCE);
+        }
+        if (werewolvesLoaded && v.werewolf()) {
+            out.add(Kind.OPEN_WEREWOLF_APPEARANCE);
+        }
+        return out;
+    }
+
     public static List<Action> of(Viewer v, Subject s, boolean op) {
         List<Action> out = new ArrayList<>();
         if (s.self()) {
@@ -85,13 +108,9 @@ public final class ProfileActions {
             if (v.pathOpen()) {
                 out.add(protectAction(v.protecting()));
             }
-            // Vampirism appearance customization: only for vampires with Vampirism loaded
-            if (net.neoforged.fml.ModList.get().isLoaded("vampirism") && v.vampire()) {
-                out.add(new Action("appearance", Kind.OPEN_VAMPIRISM_APPEARANCE, "", false, false, true, null, false));
-            }
-            // Werewolves appearance customization: only for werewolves with Werewolves loaded
-            if (net.neoforged.fml.ModList.get().isLoaded("werewolves") && v.werewolf()) {
-                out.add(new Action("werewolf_appearance", Kind.OPEN_WEREWOLF_APPEARANCE, "", false, false, true, null, false));
+            net.neoforged.fml.ModList mods = net.neoforged.fml.ModList.get();
+            for (Kind kind : appearanceKinds(v, mods.isLoaded("vampirism"), mods.isLoaded("werewolves"))) {
+                out.add(new Action(kind == Kind.OPEN_WEREWOLF_APPEARANCE ? "werewolf_appearance" : "appearance", kind, "", false, false, true, null, false));
             }
             return out;
         }
