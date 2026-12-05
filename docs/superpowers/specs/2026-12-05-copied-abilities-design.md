@@ -50,7 +50,7 @@ An ability is an **active action** on the existing Supernatural slot or the whee
 
 | Kind | Kind of action | Effect (power) | Used by (examples) |
 |---|---|---|---|
-| `fire_bolt` | instant | Tensura's `FireBoltProjectile` along the look vector (S2) | blaze, ghast, tensura:salamander, tensura:ifrit |
+| `fire_bolt` | instant | Tensura's `FireBoltProjectile` along the look vector (S2), 6 x `power` damage | blaze, ghast, tensura:salamander, tensura:ifrit |
 | `spit` | instant | Tensura's `MonsterSpitProjectile` | llama, trader llama, tensura:hell_caterpillar |
 | `web_shot` | aimed | Slowness III on the creature in sight within 16 blocks for `power` seconds (6) | spider, tensura:black_spider |
 | `venom_sting` | aimed | creature within reach 4: Poison II for `power` seconds (6) and 2 damage | cave spider, bee, spider, tensura:giant_ant |
@@ -84,7 +84,7 @@ A race's true form (Race Forms) does **not** get its family's abilities in this 
 Plunder's and Great Sage's idea, with our own limits. A player who owns **Predator or Gluttony** (the Mimicry gate) and has an analysis skill on (`Acquisition.analysisRange > 0`) may **learn one skill of a creature they analyse or eat**:
 
 - *Trigger:* every 10 ticks the creature in the crosshair within analysis range; and a creature that dies of the mist while the analysis covers it.
-- *Once per creature type and route:* the (type, route) pair is recorded in `copied_state.tried` (cap 512). A creature type gets one roll when analysed and one when eaten. This stops farming one mob; a skill the player already owns or that is not allowed does not use up the roll's candidate list, but the pair is still recorded.
+- *Once per creature type and route:* the (type, route) pair is recorded in `copied_state.tried` (cap 2048). A creature type gets one roll when analysed and one when eaten. This stops farming one mob. A failed roll and a creature whose skills are all out of bounds record the pair; a creature with no skill at all, a refusal for money and a refusal of the gate do not. Tensura gives every creature a set of skills of its own (a cow holds the same ones as a zombie, found by the GameTests), so candidates exist on any mob and the chance, the price and the cap are what limit it.
 - *Candidates:* the creature's learned skills whose Tensura `Skill.getType()` is **resistance or common** (always allowed), plus extra, unique, ultimate only if their setting is on (`copy_allow_extra`, `copy_allow_unique`, `copy_allow_ultimate`, **all off by default**); `INTRINSIC` (racial) never. Skills that are not Tensura `Skill` instances (an addon's own class) are not candidates. Skills the player owns are not candidates.
 - *Roll:* `copy_chance` (0.10), one uniformly chosen candidate. *Cost:* `copy_cost` magicules (5,000) taken from the current magicule on success only; short of it, the roll is refused with a line and the pair is **not** recorded.
 - *Cap:* `copy_max` (5) skills copied per player, ever (`copied_state.copied` counter); past it no roll is made.

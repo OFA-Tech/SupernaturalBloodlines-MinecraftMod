@@ -6,7 +6,7 @@ Requires: `tensura` and the part `raceForms` (config key `mimicry`, class `parts
 
 ## What it does
 
-Tensura's Predator (mode 3) and Gluttony (mode 2) list Mimicry, and 2.0.1.5 only sends "Coming Soon". With this part a player who owns Predator or Gluttony can take the **look, size, eye height, the "passes as" perception and a few physical traits** of a creature they have **eaten with the mist and analysed**. Black mist soaks damage while the form is held; once it dissolves there is a short cooldown before another form. The abilities of the creature are not given (project 3). See R430-R437.
+Tensura's Predator (mode 3) and Gluttony (mode 2) list Mimicry, and 2.0.1.5 only sends "Coming Soon". With this part a player who owns Predator or Gluttony can take the **look, size, eye height, the "passes as" perception and a few physical traits** of a creature they have **eaten with the mist and analysed**. Black mist soaks damage while the form is held; once it dissolves there is a short cooldown before another form. The abilities of the creature are given by the part ``copiedAbilities`` (`docs/parts/copied_abilities.md`), not by this one. See R430-R437.
 
 ## How a creature becomes a form
 
