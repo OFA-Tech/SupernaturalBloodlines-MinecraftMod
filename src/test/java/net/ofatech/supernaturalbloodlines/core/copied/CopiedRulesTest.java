@@ -98,6 +98,15 @@ class CopiedRulesTest {
     }
 
     @Test
+    void sunburnNeedsDaylightOpenSkyDryAndNoHelmet() {
+        assertTrue(TraitRules.burnsInSun(true, true, false, false));
+        assertFalse(TraitRules.burnsInSun(false, true, false, false));
+        assertFalse(TraitRules.burnsInSun(true, false, false, false));
+        assertFalse(TraitRules.burnsInSun(true, true, true, false));
+        assertFalse(TraitRules.burnsInSun(true, true, false, true));
+    }
+
+    @Test
     void heuristicsAreOnlyTheThreeFacts() {
         assertEquals(List.of(), Heuristics.traits(false, false, false));
         assertEquals(List.of("fire_immune"), Heuristics.traits(true, false, false));

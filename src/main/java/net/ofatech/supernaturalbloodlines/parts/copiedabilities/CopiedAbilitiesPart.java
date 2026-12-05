@@ -8,6 +8,8 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.copiedabilities.gametest.AbilityLoaderGameTests;
+import net.ofatech.supernaturalbloodlines.parts.copiedabilities.gametest.CopiedServiceGameTests;
+import net.ofatech.supernaturalbloodlines.parts.copiedabilities.gametest.TraitGameTests;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminSpecs;
 
 /**
@@ -30,8 +32,12 @@ public final class CopiedAbilitiesPart {
         container.registerConfig(ModConfig.Type.COMMON, CopiedConfig.SPEC, CopiedConfig.FILE);
         AdminSpecs.register(CopiedConfig.FILE, CopiedConfig.SPEC);
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new AbilityLoader(e.getConditionContext())));
+        CopiedEvents.register();
+        Traits.register();
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(AbilityLoaderGameTests.class);
+            e.register(CopiedServiceGameTests.class);
+            e.register(TraitGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("CopiedAbilitiesPart enabled");
     }
