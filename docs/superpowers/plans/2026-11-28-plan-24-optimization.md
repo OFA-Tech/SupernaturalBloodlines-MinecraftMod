@@ -1,7 +1,7 @@
 # Plan 24 — Optimization Round Design
 
 **Date:** 2026-11-28
-**Status:** Draft
+**Status:** Built 2026-12-05 on feature/plan-24-optimization (batch F), except what section 8 lists as not built
 **Scope:** Server tick time, allocation rate, heap pressure, save-file size, client hub/wheel rendering
 **Owner-chosen method:** Spark profiler on dedicated server + Holy Packs client, scripted test world, five scenes, before/after comparison
 
@@ -280,3 +280,27 @@ Tasks are ordered by expected impact on the acceptance criteria. Each task is in
 - **TickScheduler consolidation (§2.1):** Changing listener ordering could expose latent race conditions. Mitigate by preserving relative ordering within each period bucket.
 - **HubView caching (§3.2):** Missing an invalidation trigger would show stale data. Mitigate by over-invalidating (any bloodline/group/permission event) rather than under-invalidating.
 - **FightLedger ring buffer (§2.3):** Bucket boundary could split a fight record across buckets. Mitigate by using wall-clock alignment, not tick alignment.
+
+---
+
+## 8. Build result (2026-12-05)
+
+Audit: .superpowers/sdd/2026-12-05-plan-24/audit.md.
+
+| Task | Result |
+|---|---|
+| 1.1 skip empty lists | built (GroupIndex, PackIndex) |
+| 1.2 deep prune | built, narrowed: it forgets only what is dead by its own data (expired cooldowns, meters a whole refill window old, stamps of people in no pack). The plan's version deleted timed curses, Code-breaker rows, consent, notices and anchors of anybody in no pack |
+| 1.3 compact storage | built for ids, type_since, marks, curses (long arrays); old worlds load and upgrade |
+| 1.4 extras, DATA_VERSION 2 | DATA_VERSION is 2 with a migration test; unknown keys are kept and named once in the log, not dropped (dropping would delete the rows of a type whose mod is missing) |
+| 1.5 PackIndex | no empty list written; no format change |
+| 1.6 tests | GroupIndexMigrationTest (a real version 1 file), GroupIndexDeepPruneTest, PackIndexDeepPruneTest, PackIndexEmptyListsTest, both save-size tests (64 KB) |
+| 2.1 TickScheduler | **removed** (owner's pick; it had no caller) |
+| 2.2 hunter early exit | already in place (HunterCurse returns when no timer is set; HunterInstinct runs on its own 40 and 1200 tick beats) |
+| 2.3 FightLedger | rebuilt: second-wide buckets pruned only when past the window and only if the row is expired; aggro and melee rows included |
+| 2.4 Augustine clear | built |
+| 3.1 to 3.3 hub caches | already built; the task tags were removed from the comments |
+| 3.4 wheel revision | not built: removed on purpose (WheelSync.push says why) |
+| 4.1, 4.3 spark numbers | not measured (no live server); measured by unit test: GroupIndex of 500 groups with a rank, a mark and a curse each is 46 KB compressed, PackIndex of 500 packs 7 KB |
+| 4.2 perfCheck | ./gradlew perfCheck runs the ledger, save-size and layout-cache tests on real code |
+| 4.4 keepOnly boots | the 28-set matrix |
