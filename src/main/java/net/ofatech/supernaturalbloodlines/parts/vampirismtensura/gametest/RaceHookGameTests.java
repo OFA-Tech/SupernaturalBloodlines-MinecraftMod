@@ -185,7 +185,7 @@ public final class RaceHookGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void aGhoulEvolutionToVampireIsRefusedToday(GameTestHelper helper) {
+    public static void aGhoulEvolutionToVampireIsAllowedAndKeepsTheLevel(GameTestHelper helper) {
         if (!EnabledParts.isEnabled("species") || !EnabledParts.isEnabled("speciesTensura")) {
             note("P3", "SKIPPED: the Ghoul needs species and species_tensura");
             helper.succeed();
@@ -221,7 +221,7 @@ public final class RaceHookGameTests {
             NeoForge.EVENT_BUS.unregister(counter);
             note("P3", "ghoul evolve->vampire=" + evolved + " race=" + race(ghoul) + " told=" + ghoul.received(NO_EVOLVE)
                     + " level2=" + levelTwo + " level=" + ghoulLevel + "; level-1 vampire on tensura:vampire faction changes=" + afterRace + " control=" + changes);
-            helper.assertTrue(!evolved && "tensura:ghoul".equals(race(ghoul)) && ghoul.received(NO_EVOLVE), "the Ghoul evolution was not refused: " + race(ghoul));
+            helper.assertTrue(evolved && "tensura:vampire".equals(race(ghoul)) && !ghoul.received(NO_EVOLVE), "the Ghoul evolution into the vampire was refused: " + race(ghoul));
             helper.assertTrue(ghoulLevel == 1, "a Ghoul reached level " + ghoulLevel);
             helper.assertTrue(List.of("1>2").equals(changes), "the probe did not see the control level change: " + changes);
             helper.assertTrue(afterRace.isEmpty(), "raiseToRaceFloor changed a level-1 vampire: " + afterRace);
