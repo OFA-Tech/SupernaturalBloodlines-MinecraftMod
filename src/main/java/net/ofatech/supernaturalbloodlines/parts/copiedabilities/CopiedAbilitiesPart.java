@@ -12,6 +12,7 @@ import net.ofatech.supernaturalbloodlines.parts.copiedabilities.gametest.ActionR
 import net.ofatech.supernaturalbloodlines.parts.copiedabilities.gametest.ActionWheelGameTests;
 import net.ofatech.supernaturalbloodlines.parts.copiedabilities.gametest.CopiedServiceGameTests;
 import net.ofatech.supernaturalbloodlines.parts.copiedabilities.gametest.KindGameTests;
+import net.ofatech.supernaturalbloodlines.parts.copiedabilities.gametest.SkillCopyGameTests;
 import net.ofatech.supernaturalbloodlines.parts.copiedabilities.gametest.TraitGameTests;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminSpecs;
 
@@ -38,6 +39,7 @@ public final class CopiedAbilitiesPart {
         CopiedEvents.register();
         Traits.register();
         CopiedActions.install();
+        SkillCopy.register();
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(AbilityLoaderGameTests.class);
             e.register(CopiedServiceGameTests.class);
@@ -45,6 +47,7 @@ public final class CopiedAbilitiesPart {
             e.register(ActionRulesGameTests.class);
             e.register(KindGameTests.class);
             e.register(ActionWheelGameTests.class);
+            e.register(SkillCopyGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("CopiedAbilitiesPart enabled");
     }

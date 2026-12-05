@@ -14,7 +14,7 @@ import java.util.Set;
  */
 public record CopiedState(Map<String, Long> readyAt, Set<String> tried, int copied) {
     public static final CopiedState NONE = new CopiedState(Map.of(), Set.of(), 0);
-    public static final int MAX_TRIED = 512;
+    public static final int MAX_TRIED = 2048;
 
     public static final Codec<CopiedState> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(Codec.STRING, Codec.LONG).lenientOptionalFieldOf("ready", Map.<String, Long>of()).forGetter(CopiedState::readyAt),
