@@ -2,7 +2,9 @@ package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
 
 import java.util.List;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubModel;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubPageView;
@@ -11,6 +13,9 @@ import net.ofatech.supernaturalbloodlines.shared.hub.HubLayout;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 import net.ofatech.supernaturalbloodlines.shared.hub.profile.AppearanceModel;
+import net.ofatech.supernaturalbloodlines.shared.hub.profile.MimicryModel;
+import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicClientView;
+import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicStatePayload;
 import net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView;
 import net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload;
 
@@ -37,9 +42,10 @@ public final class AppearancePanel implements HubPageView {
         t.drawRule(f.g, r.x(), y + 2, r.w());
         y += 8;
         List<AppearanceModel.Card> cards = AppearanceModel.cards(state, FormClientView.cooldownLeftTicks());
-        if (cards.isEmpty()) {
+        MimicStatePayload mimic = MimicClientView.get();
+        if (cards.isEmpty() && !mimic.available()) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "no_forms"), r.x(), y, r.w(), t.muted());
-        } else {
+        } else if (!cards.isEmpty()) {
             y = PageKit.title(f, Component.translatable(KEY + "section"), r.x(), y, r.w(), t.accent());
             Component family = Component.translatableWithFallback("supernaturalbloodlines.raceform.family." + state.family(), HubModel.pretty(state.family()));
             y = PageKit.wrapped(f, Component.translatable(KEY + "kind", family), r.x(), y + 2, r.w(), t.muted());
@@ -49,12 +55,98 @@ public final class AppearancePanel implements HubPageView {
             }
             y = PageKit.wrapped(f, Component.translatable(KEY + "how"), r.x(), y + 2, r.w(), t.muted());
         }
+        if (mimic.available()) {
+            y = mimicry(f, r, y + 6, mimic);
+        }
         f.end(y);
 
         Rect s = f.region(HubLayout.SIDE);
         int sy = f.begin(HubLayout.SIDE);
         sy = side(f, s, sy);
         f.end(sy);
+    }
+
+    private static final int MAX_ROWS = 40;
+    private static final int BACKSPACE = 259;
+    private final StringBuilder query = new StringBuilder();
+
+    /** Typed text goes to the Mimicry search while the section is there. */
+    @Override
+    public boolean charTyped(char c, int modifiers) {
+        if (!MimicClientView.get().available() || c < 32 || c == 127 || query.length() >= 32) {
+            return false;
+        }
+        query.append(c);
+        return true;
+    }
+
+    /** Backspace edits the search; digits are the search's too, not the hub's page keys. */
+    @Override
+    public boolean keyPressed(int key, int modifiers) {
+        if (!MimicClientView.get().available()) {
+            return false;
+        }
+        if (key == BACKSPACE) {
+            if (query.length() > 0) {
+                query.setLength(query.length() - 1);
+            }
+            return true;
+        }
+        return (key >= 48 && key <= 57) || (key >= 320 && key <= 329);
+    }
+
+    /** The name of a form as the player reads it: the type's own name and, in brackets, the variant's words. */
+    private static String formName(MimicKey key) {
+        return MimicryModel.label(key, id -> BuiltInRegistries.ENTITY_TYPE.getOptional(id).map(t -> t.getDescription().getString()).orElse(id.toString()));
+    }
+
+    /** The Mimicry section: what is held, the mist and the cooldown, a search field, and one button per form that matches. The layout was not seen in a client. */
+    private int mimicry(HubScreen.Frame f, Rect r, int y, MimicStatePayload m) {
+        HubTheme t = f.theme();
+        int cooldown = MimicClientView.cooldownLeftTicks();
+        y = PageKit.title(f, Component.translatable(KEY + "mimicry.title"), r.x(), y, r.w(), t.accent());
+        y = PageKit.wrapped(f, Component.translatable(KEY + "mimicry.about"), r.x(), y + 2, r.w(), t.muted()) + 2;
+        MimicryModel.Summary summary = MimicryModel.summary(m, cooldown);
+        Component line = switch (summary) {
+            case HOLDING -> Component.translatable(KEY + "mimicry.holding", MimicKey.parse(m.current().orElse("")).map(AppearancePanel::formName).orElse("?"), m.shield());
+            case COOLING -> Component.translatable(KEY + "mimicry.cooling", (cooldown + 19) / 20);
+            case OWN -> Component.translatable(KEY + "mimicry.own");
+            case EMPTY -> Component.translatable(KEY + "mimicry.empty");
+        };
+        y = PageKit.wrapped(f, line, r.x(), y, r.w(), t.ink());
+        if (summary == MimicryModel.Summary.EMPTY) {
+            return y;
+        }
+        if (summary == MimicryModel.Summary.HOLDING) {
+            Component back = Component.translatable(KEY + "mimicry.return");
+            Rect b = new Rect(r.x(), y + 2, Math.min(r.w(), PageWidgets.widthOf(f.font(), back)), PageWidgets.H);
+            PageWidgets.button(f, "stage:appearance:mimic_return", b, back, true, true, null, () -> MimicClientView.request(""));
+            y = b.bottom() + 4;
+        }
+        Component hint = query.length() == 0 ? Component.translatable(KEY + "mimicry.search_hint") : Component.literal(query.toString() + "_");
+        Rect box = new Rect(r.x(), y + 2, r.w(), 14);
+        BookKit.card(f, box, t.muted());
+        f.g.drawString(f.font(), hint, box.x() + 4, box.y() + 3, query.length() == 0 ? t.muted() : t.ink(), false);
+        y = box.bottom() + 4;
+        List<MimicryModel.Row> rows = MimicryModel.rows(m, query.toString(), cooldown, AppearancePanel::formName);
+        if (rows.isEmpty()) {
+            return PageKit.wrapped(f, Component.translatable(KEY + "mimicry.no_match"), r.x(), y, r.w(), t.muted());
+        }
+        for (MimicryModel.Row row : rows.subList(0, Math.min(MAX_ROWS, rows.size()))) {
+            boolean open = row.state() == MimicryModel.State.AVAILABLE;
+            Component label = Component.literal(row.label());
+            Component why = Component.translatable(KEY + "mimicry.state." + row.state().name().toLowerCase(java.util.Locale.ROOT), row.secondsLeft());
+            Rect btn = new Rect(r.x(), y, Math.min(r.w(), PageWidgets.widthOf(f.font(), label) + 12), PageWidgets.H);
+            PageWidgets.button(f, "stage:appearance:mimic:" + row.key(), btn, label, open, row.state() == MimicryModel.State.CURRENT, open ? null : why, () -> MimicClientView.request(row.key()));
+            if (!open) {
+                f.g.drawString(f.font(), why, btn.right() + 6, y + 3, t.muted(), false);
+            }
+            y = btn.bottom() + 2;
+        }
+        if (rows.size() > MAX_ROWS) {
+            y = PageKit.wrapped(f, Component.translatable(KEY + "mimicry.more", rows.size() - MAX_ROWS), r.x(), y, r.w(), t.muted());
+        }
+        return y;
     }
 
     private static Component stateText(AppearanceModel.Card card) {

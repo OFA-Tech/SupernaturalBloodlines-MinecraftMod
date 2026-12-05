@@ -377,7 +377,8 @@ public final class ProfilePage implements HubPageView {
         boolean alpha = wolf.rank() == WolfState.Rank.ALPHA || wolf.rank() == WolfState.Rank.TRUE_ALPHA;
         boolean isVampire = isVampire(f);
         ProfileActions.Viewer viewer = new ProfileActions.Viewer(!snap.pack().isEmpty(), leader, alpha && !leader, alpha, wolf.rank() == WolfState.Rank.TRUE_ALPHA,
-                HubPage.isWolfType(race), PackRules.pathOpen(wolf), wolf.protectPath(), isVampire, net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.get().hasForms());
+                HubPage.isWolfType(race), PackRules.pathOpen(wolf), wolf.protectPath(), isVampire, net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.get().hasForms()
+                || net.ofatech.supernaturalbloodlines.shared.mimicry.MimicClientView.get().available());
         boolean sire = snap.sire().filter(n -> !n.isEmpty()).flatMap(snap::idOf).filter(route.id()::equals).isPresent();
         boolean sired = snap.people().stream().anyMatch(p -> p.id().equals(route.id()) && snap.sired().contains(p.name()));
         boolean npc = payload != null && payload.npc();

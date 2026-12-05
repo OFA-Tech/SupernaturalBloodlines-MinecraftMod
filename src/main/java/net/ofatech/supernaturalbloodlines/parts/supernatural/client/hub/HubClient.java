@@ -100,6 +100,7 @@ public final class HubClient {
                                             return 1;
                                         })))));
         HubHooks.setHubOpener(HubClient::open);
+        HubHooks.setAppearanceOpener(HubClient::openAppearancePanel);
         HubHooks.setCurrentTheme(HubClient::themeFor);
         HubHooks.addTheme(new HubHooks.Theme(HubClientConfig.ThemeId.GRIMOIRE.id(), () -> true, GrimoireTheme::new));
         HubHooks.addTheme(new HubHooks.Theme(HubClientConfig.ThemeId.BLOOD_MOON.id(), () -> true, BloodMoonTheme::new));
@@ -247,6 +248,14 @@ public final class HubClient {
         lastPage = page;
         mc.setScreen(new HubScreen(page));
         sendOpen(true);
+    }
+
+    /** The hub opened on its Appearance panel, over the viewer's own Profile (what the Mimicry key asks for when it has nothing to toggle). */
+    static void openAppearancePanel() {
+        open(lastPage);
+        if (Minecraft.getInstance().screen instanceof HubScreen screen) {
+            screen.openAppearance();
+        }
     }
 
     /** Runs one of our commands by its row id (see {@code AdminCommands}); the server rebuilds the typed command, Brigadier checks it, and the reply comes back. */

@@ -116,6 +116,23 @@ public final class HubHooks {
         openHub = opener;
     }
 
+    private static volatile Runnable appearanceOpener;
+
+    /** The hub installs the way to open its Appearance panel (the Mimicry key asks for it). */
+    public static void setAppearanceOpener(Runnable opener) {
+        appearanceOpener = opener;
+    }
+
+    /** Opens the hub on the Appearance panel; false when there is no hub (the supernatural part is off). */
+    public static boolean openAppearance() {
+        Runnable r = appearanceOpener;
+        if (r == null) {
+            return false;
+        }
+        r.run();
+        return true;
+    }
+
     /** Opens the hub; false when the supernatural part is off (nothing to open). */
     public static boolean openHub() {
         Runnable r = openHub;
