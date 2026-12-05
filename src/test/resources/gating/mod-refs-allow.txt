@@ -19,6 +19,9 @@ compat/jade/CocoonClientProvider.java | jade | compat/jade/SbJadePlugin.java#reg
 compat/jade/CocoonServerProvider.java | jade | compat/jade/SbJadePlugin.java#register | registered by SbJadePlugin.register only after isLoaded("jade")
 compat/jade/JadeGameTests.java | vampirism | compat/jade/JadeGameTests.java#vampire | the only Vampirism call is the vampire helper, which asserts isLoaded("vampirism") first; every test that calls it returns early without Vampirism
 compat/jade/SbJadePlugin.java | jade | compat/jade/SbJadePlugin.java#register | the plugin class is found by Jade's own annotation scan and never named by our code; register and registerClient return early unless isLoaded("jade")
+compat/jei/RiteVisibility.java | enchanted | compat/jei/SbJeiPlugin.java#onRuntimeAvailable | its only calls, RiteVisibility.reset and sync, sit behind isLoaded("enchanted") in onRuntimeAvailable
+compat/jei/RiteVisibility.java | jei | compat/jei/SbJeiPlugin.java#onRuntimeAvailable | called only from onRuntimeAvailable, after the early return unless isLoaded("jei")
+compat/jei/SbJeiPlugin.java | jei | compat/jei/SbJeiPlugin.java#registerRecipes | the plugin class is found by JEI's own annotation scan and never named by our code; its methods return early unless isLoaded("jei")
 parts/artifacts/gametest/LocatorGameTests.java | enchanted | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only after isLoaded("enchanted")
 parts/artifacts/rite/ArtifactRites.java | enchanted | parts/artifacts/ArtifactsPart.java#init | the part's only call, ArtifactRites.register(), comes after isLoaded("enchanted")
 parts/artifacts/rite/BindItemRiteFactory.java | enchanted | parts/artifacts/rite/ArtifactRites.java#register | registered with Enchanted by ArtifactRites.register, itself allowed (ArtifactsPart.init calls it only after isLoaded("enchanted")); only Enchanted's rite runner reaches it after that
