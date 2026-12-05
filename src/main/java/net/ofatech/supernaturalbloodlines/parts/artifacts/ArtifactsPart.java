@@ -53,6 +53,9 @@ public final class ArtifactsPart {
         }
         ArtifactItems.register(modBus);
         MountainAsh.register(modBus);
+        if (curios && ModList.get().isLoaded("modopedia")) {
+            net.ofatech.supernaturalbloodlines.parts.artifacts.curios.WornBookRules.register();
+        }
         if (FMLEnvironment.dist == Dist.CLIENT) {
             modBus.addListener(ArtifactsClient::onClientSetup);
             // the same ring models as ArtifactsClient's renderer choice: Curios first, else Accessories

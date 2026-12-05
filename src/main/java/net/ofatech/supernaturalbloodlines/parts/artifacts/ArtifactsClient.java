@@ -23,6 +23,9 @@ final class ArtifactsClient {
         // fall back to Accessories only when Curios is not loaded (avoids double-rendering on both hands)
         if (ModList.get().isLoaded("curios")) {
             event.enqueueWork(RingRenderers::register);
+            if (ModList.get().isLoaded("modopedia")) {
+                event.enqueueWork(net.ofatech.supernaturalbloodlines.parts.artifacts.client.BookRenderer::register);
+            }
         } else if (ModList.get().isLoaded("accessories")) {
             event.enqueueWork(AccessoriesRingRenderer::register);
         }
