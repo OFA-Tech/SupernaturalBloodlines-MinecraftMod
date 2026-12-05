@@ -1,0 +1,47 @@
+{
+  "title": "Rite of Elemental Communion: War Gnome",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:iron_block"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_elemental_communion_earth",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Calls War Gnome into the circle to be fought for its contract. It stays 10 minutes and fades if it is not beaten. Reagents: Iron Block x2, Earth Elemental Shard x2, Emerald x4, High Quality Magic Crystal.",
+          "header": "Communion: Gnome"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only Underground, below Y 40. It needs 50,000 EP and a witch-type caster (a server can change both), and the same spirit cannot be called again for 3 days.",
+          "header": "Communion: Gnome"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "The circle asks no altar power. Win, and the spirit drops its contract for you alone; lose or let it fade, and the reagents are gone. Six contracts forge a Hero Egg.",
+          "header": "Communion: Gnome"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_elemental_communion_earth",
+          "header": "Communion: Gnome"
+        }
+      ]
+    }
+  ]
+}

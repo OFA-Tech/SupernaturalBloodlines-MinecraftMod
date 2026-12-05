@@ -8,6 +8,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import org.junit.jupiter.api.Test;
 
 class CommunionRulesTest {
@@ -86,6 +87,15 @@ class CommunionRulesTest {
         assertEquals(0, CommunionRules.cooldownLeft(started, Spirit.FIRE, 1000 + 72000));
         assertEquals(0, CommunionRules.cooldownLeft(started, Spirit.WATER, 1000), "another spirit has its own clock");
         assertEquals(started.get("fire"), CommunionRules.startCooldown(started, Spirit.WATER, 1000, 3).get("fire"), "starting one keeps the others");
+    }
+
+    @Test
+    void aWitchTypeMayCallAndAnyoneMayWhenThereAreNoSpecies() {
+        for (Species s : Species.values()) {
+            boolean witchType = s == Species.WITCH || s == Species.HERETIC || s == Species.TRIBRID || s == Species.SIPHONER;
+            assertEquals(witchType, CommunionRules.casterAllowed(s, true), s + " with the species part on");
+            assertTrue(CommunionRules.casterAllowed(s, false), s + " with the species part off");
+        }
     }
 
     @Test

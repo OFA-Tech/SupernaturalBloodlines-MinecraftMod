@@ -1,0 +1,47 @@
+{
+  "title": "Rite of Elemental Communion: Ifrit",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:blaze_rod"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_elemental_communion_fire",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Calls Ifrit into the circle to be fought for its contract. It stays 10 minutes and fades if it is not beaten. Reagents: Blaze Rod x3, Fire Elemental Shard x2, Nether Wart Block, High Quality Magic Crystal.",
+          "header": "Communion: Ifrit"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only Daytime under a clear sky. It needs 50,000 EP and a witch-type caster (a server can change both), and the same spirit cannot be called again for 3 days.",
+          "header": "Communion: Ifrit"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "The circle asks no altar power. Win, and the spirit drops its contract for you alone; lose or let it fade, and the reagents are gone. Six contracts forge a Hero Egg.",
+          "header": "Communion: Ifrit"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_elemental_communion_fire",
+          "header": "Communion: Ifrit"
+        }
+      ]
+    }
+  ]
+}

@@ -135,6 +135,7 @@ public final class AdminCommands {
             row("B11", "bloodline mastery", 0, Ui.HUB_BUTTON, "SKILLS").needs("evolutionRites"),
             row("B12", "bloodline mastery choose <skill>", 0, Ui.HUB_BUTTON, "SKILLS").needs("evolutionRites"),
             row("B13", "bloodline mastery clear", 0, Ui.HUB_BUTTON, "SKILLS").needs("evolutionRites"),
+            row("B14", "bloodline spirit reset <player> [spirit]", 2, Ui.ADMIN_ACTION, "ADMIN").needs("enchantedTensura"),
             row("P1", "pack invite <player>", 0, Ui.HUB_BUTTON, "PACK").wolves(),
             row("P2", "pack accept [token]", 0, Ui.HUB_BUTTON, "REQUESTS").wolves(),
             row("P3", "pack leave", 0, Ui.HUB_BUTTON, "PACK").wolves(),

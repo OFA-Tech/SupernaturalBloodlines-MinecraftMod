@@ -4,12 +4,15 @@ import java.util.Optional;
 
 /** The six Greater Spirits of the Rite of Elemental Communion. Order is the bit order of {@link ContractMask}. Pure. */
 public enum Spirit {
-    FIRE("fire"), WATER("water"), WIND("wind"), EARTH("earth"), LIGHT("light"), DARK("dark");
+    FIRE("fire", "spirit_contract_fire"), WATER("water", "spirit_contract_water"), WIND("wind", "spirit_contract_wind"), EARTH("earth", "spirit_contract_earth"),
+    LIGHT("light", "spirit_contract_light"), DARK("dark", "spirit_contract_dark");
 
     private final String id;
+    private final String contractItem;
 
-    Spirit(String id) {
+    Spirit(String id, String contractItem) {
         this.id = id;
+        this.contractItem = contractItem;
     }
 
     public String id() {
@@ -18,7 +21,7 @@ public enum Spirit {
 
     /** The path of this spirit's contract item. */
     public String contractItem() {
-        return "spirit_contract_" + id;
+        return contractItem;
     }
 
     public static Optional<Spirit> byId(String id) {

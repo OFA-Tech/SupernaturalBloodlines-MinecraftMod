@@ -30,6 +30,9 @@ public final class PartItems {
                 e.accept(CONDENSED_MAGICULE);
             } else if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(SPIRIT_POPPET);
+                for (net.ofatech.supernaturalbloodlines.core.spirit.Spirit s : net.ofatech.supernaturalbloodlines.core.spirit.Spirit.values()) {
+                    e.accept(net.ofatech.supernaturalbloodlines.shared.spirit.SpiritSaved.contract(s));
+                }
             }
         });
     }

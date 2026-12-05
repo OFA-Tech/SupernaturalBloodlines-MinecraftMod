@@ -8,7 +8,21 @@
     "supernaturalbloodlines/rites/curse_skill_seal",
     "supernaturalbloodlines/rites/magicule_offering",
     "supernaturalbloodlines/rites/purification",
-    "supernaturalbloodlines/rites/purification_holy_water"
+    "supernaturalbloodlines/rites/purification_holy_water",
+    "supernaturalbloodlines/sealed/rite_of_elemental_communion_fire",
+    "supernaturalbloodlines/rites/rite_of_elemental_communion_fire",
+    "supernaturalbloodlines/sealed/rite_of_elemental_communion_water",
+    "supernaturalbloodlines/rites/rite_of_elemental_communion_water",
+    "supernaturalbloodlines/sealed/rite_of_elemental_communion_wind",
+    "supernaturalbloodlines/rites/rite_of_elemental_communion_wind",
+    "supernaturalbloodlines/sealed/rite_of_elemental_communion_earth",
+    "supernaturalbloodlines/rites/rite_of_elemental_communion_earth",
+    "supernaturalbloodlines/sealed/rite_of_elemental_communion_light",
+    "supernaturalbloodlines/rites/rite_of_elemental_communion_light",
+    "supernaturalbloodlines/sealed/rite_of_elemental_communion_dark",
+    "supernaturalbloodlines/rites/rite_of_elemental_communion_dark",
+    "supernaturalbloodlines/sealed/rite_of_the_hero_egg",
+    "supernaturalbloodlines/rites/rite_of_the_hero_egg"
   ],
   "icon": {
     "count": 1,

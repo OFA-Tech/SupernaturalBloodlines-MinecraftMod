@@ -522,6 +522,8 @@ public final class AdminPage implements HubPageView {
         acts.add(new Act("rites_list", "B8", List.of()));
         acts.add(new Act("rite_learn", "B9", List.of(riteNow)));
         acts.add(new Act("rite_forget", "B10", List.of(riteNow)));
+        // clears every spirit cooldown of the chosen player (the command takes one spirit too)
+        acts.add(new Act("spirit_reset", "B14", List.of()));
         acts.add(new Act("npc_release", "D13", List.of()));
         acts.add(new Act("racemap_sync", "R1", List.of()));
         acts.add(new Act("ward_dropall", "W5", List.of()));

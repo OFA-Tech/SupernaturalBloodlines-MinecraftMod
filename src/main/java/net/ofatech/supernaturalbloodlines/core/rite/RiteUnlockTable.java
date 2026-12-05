@@ -92,6 +92,11 @@ public final class RiteUnlockTable {
         for (String grand : List.of("fete_des_benedictions", "night_watch", "great_harvest")) {
             kind(m, grand, RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         }
+        // plan 25: the Greater Spirits are called with the same notes that open the lines of the Originals; the egg they forge opens with them
+        for (String element : List.of("fire", "water", "wind", "earth", "light", "dark")) {
+            lore(m, "rite_of_elemental_communion_" + element, FINN);
+        }
+        lore(m, "rite_of_the_hero_egg", FINN);
         lore(m, "curse_magicule_drain", CURSES);
         lore(m, "curse_skill_seal", CURSES);
         lore(m, "curse_insanity", CURSES);

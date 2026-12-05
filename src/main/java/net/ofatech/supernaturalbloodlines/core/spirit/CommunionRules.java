@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 
 /**
  * When a spirit may be called and how long its cooldown runs (R371, R372). Every refusal is a key suffix that says the exact condition not met.
@@ -43,6 +44,14 @@ public final class CommunionRules {
             case DARK -> !f.overworld() ? Optional.of("dark.dimension") : Math.abs(t - MIDNIGHT) > WINDOW ? Optional.of("dark.midnight")
                     : f.moonPhase() != NEW_MOON ? Optional.of("dark.moon") : Optional.empty();
         };
+    }
+
+    /**
+     * Who may call a spirit: a witch type (witch, heretic, tribrid, siphoner) while the species part knows what a player is; with that part off nobody has a
+     * species, and the rite asks nothing of the caster (it needs only Enchanted and Tensura).
+     */
+    public static boolean casterAllowed(Species species, boolean speciesPartOn) {
+        return !speciesPartOn || species == Species.WITCH || species == Species.HERETIC || species == Species.TRIBRID || species == Species.SIPHONER;
     }
 
     /** Ticks left of a spirit's cooldown at {@code now}; 0 when it is ready. */

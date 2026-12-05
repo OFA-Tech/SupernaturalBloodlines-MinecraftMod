@@ -100,6 +100,18 @@ public final class HubHooks {
         }
     }
 
+    private static volatile Supplier<java.util.OptionalInt> contracts = java.util.OptionalInt::empty;
+
+    /** The contracts of the Rite of Elemental Communion this player holds, one bit per spirit ({@code ContractMask}); the part that has the rite sets it. */
+    public static void setContracts(Supplier<java.util.OptionalInt> supplier) {
+        contracts = supplier;
+    }
+
+    /** The held contracts, or empty when there is no such rite on this client (no grid is drawn). */
+    public static java.util.OptionalInt contracts() {
+        return contracts.get();
+    }
+
     public static void setHubOpener(Runnable opener) {
         openHub = opener;
     }

@@ -1,0 +1,38 @@
+{
+  "title": "Rite of the Hero Egg",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:dragon_egg"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_the_hero_egg",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, infernal chalk.\n\nThrow the six Spirit Contracts on the circle and they become a Hero Egg: you are marked to awaken as a True Hero, as Tensura itself does it.",
+          "header": "The Hero Egg"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Costs altar power. Refused if you already are a Hero Egg or a True Hero: the contracts come back. Needs Tensura.",
+          "header": "The Hero Egg"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_the_hero_egg",
+          "header": "The Hero Egg"
+        }
+      ]
+    }
+  ]
+}

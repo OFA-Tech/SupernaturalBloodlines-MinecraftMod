@@ -17,9 +17,9 @@ class RiteUnlockTableTest {
         assertEquals(10, RiteUnlockTable.OPEN.size());
         // 27, the twelve rites of plan 19 (eight evolutions, four masteries) and the four of plan 21 (two wards, two curses)
         // plus the three grand rites and the two coven ring rites of plan 20b (kind only)
-        assertEquals(48, RiteUnlockTable.GATED.size());
+        assertEquals(55, RiteUnlockTable.GATED.size());
         assertEquals(33, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
-        assertEquals(11, RiteUnlockTable.GATED.values().stream().filter(g -> g.kinds().isEmpty()).count(), "lore only (the two Ultimate evolutions and plan 21's curses are)");
+        assertEquals(18, RiteUnlockTable.GATED.values().stream().filter(g -> g.kinds().isEmpty()).count(), "lore only (the two Ultimate evolutions, plan 21's curses and plan 25's seven rites are)");
         assertEquals(4, RiteUnlockTable.GATED.values().stream().filter(g -> !g.kinds().isEmpty() && !g.lore().isEmpty()).count(), "kind or lore");
     }
 
@@ -69,7 +69,9 @@ class RiteUnlockTableTest {
     void whatEachLoreSourceTeaches() {
         assertEquals(List.of("rite_of_cloaking"), RiteUnlockTable.taughtBy(RiteUnlockTable.KOL));
         assertEquals(List.of("rite_of_linking", "rite_of_severance"), RiteUnlockTable.taughtBy(RiteUnlockTable.ESTHER));
-        assertEquals(List.of("evolve_blood_sovereign", "evolve_raphael", "rite_of_the_broken_line", "rite_of_the_imprisoned_original"), RiteUnlockTable.taughtBy(RiteUnlockTable.FINN));
+        assertEquals(List.of("evolve_blood_sovereign", "evolve_raphael", "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "rite_of_elemental_communion_fire",
+                "rite_of_elemental_communion_water", "rite_of_elemental_communion_wind", "rite_of_elemental_communion_earth", "rite_of_elemental_communion_light",
+                "rite_of_elemental_communion_dark", "rite_of_the_hero_egg"), RiteUnlockTable.taughtBy(RiteUnlockTable.FINN));
         assertEquals(List.of("rite_of_the_cure"), RiteUnlockTable.taughtBy(RiteUnlockTable.ELIJAH));
         assertEquals(List.of("immortality", "ward_of_return"), RiteUnlockTable.taughtBy(RiteUnlockTable.OLD_RITES));
         assertEquals(List.of("curse_magicule_drain", "curse_skill_seal", "curse_insanity", "curse_susceptibility"), RiteUnlockTable.taughtBy(RiteUnlockTable.CURSES));

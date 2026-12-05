@@ -1,0 +1,47 @@
+{
+  "title": "Rite of Elemental Communion: Undine",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:prismarine_crystals"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_elemental_communion_water",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Calls Undine into the circle to be fought for its contract. It stays 10 minutes and fades if it is not beaten. Reagents: Prismarine Crystals x3, Water Elemental Shard x2, Heart of the Sea, High Quality Magic Crystal.",
+          "header": "Communion: Undine"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only In the rain, or within 16 blocks of water. It needs 50,000 EP and a witch-type caster (a server can change both), and the same spirit cannot be called again for 3 days.",
+          "header": "Communion: Undine"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "The circle asks no altar power. Win, and the spirit drops its contract for you alone; lose or let it fade, and the reagents are gone. Six contracts forge a Hero Egg.",
+          "header": "Communion: Undine"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_elemental_communion_water",
+          "header": "Communion: Undine"
+        }
+      ]
+    }
+  ]
+}
