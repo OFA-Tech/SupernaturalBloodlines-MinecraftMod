@@ -20,6 +20,21 @@ public final class OtherModsOpeners {
     private OtherModsOpeners() {
     }
 
+    /** A debug toggle presses its key at once, with the hub still open: it changes only this client. */
+    private static OtherMods.Opener direct(String keyId) {
+        return new OtherMods.Opener() {
+            @Override
+            public boolean works() {
+                return KeyPress.usable() && KeyPress.find(keyId).isPresent();
+            }
+
+            @Override
+            public void open() {
+                KeyPress.press(keyId);
+            }
+        };
+    }
+
     private static OtherMods.Opener of(String mod, String keyId) {
         return new OtherMods.Opener() {
             @Override
@@ -48,6 +63,10 @@ public final class OtherModsOpeners {
                 of("ascension", "key.ascension.codex"));
         OtherMods.install(new OtherMods.Entry("horizons_journal", "tensurahorizons", "key.tensurahorizons.journal", "supernaturalbloodlines.hub.other_mods.horizons_journal"),
                 of("tensurahorizons", "key.tensurahorizons.journal"));
+        OtherMods.install(new OtherMods.Entry("tensura_reload", "tensura", "tensura.keybinding.reload_configs", "supernaturalbloodlines.hub.admin.debug.tensura_reload", true),
+                direct("tensura.keybinding.reload_configs"));
+        OtherMods.install(new OtherMods.Entry("magic_growth_hud", "tensura_magic_growth", "key.tensura_magic_growth.toggle_magicule_debug_hud",
+                "supernaturalbloodlines.hub.admin.debug.magic_growth_hud", true), direct("key.tensura_magic_growth.toggle_magicule_debug_hud"));
         if (!registered) {
             registered = true;
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {

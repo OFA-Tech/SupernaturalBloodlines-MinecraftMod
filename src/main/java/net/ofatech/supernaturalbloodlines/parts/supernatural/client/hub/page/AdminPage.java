@@ -569,6 +569,7 @@ public final class AdminPage implements HubPageView {
             PageWidgets.button(f, "stage:admin:act:" + a.id(), ef.rects().get(i), worldLabels.get(i), off == null, false, off, () -> HubClient.runCommand(a.rowId(), List.of()));
         }
         y = whyLines(f, r, ef.bottom() + 1, world) - 1;
+        y = clientToggles(f, r, y);
         // the boss block follows its rows' gate (X1 to X6 share it; AdminCommandsTest checks that)
         Component bossesOff = offWhy(new Act("boss_spawn", "X1", List.of()));
         if (bossesOff == null) {
@@ -576,6 +577,28 @@ public final class AdminPage implements HubPageView {
         }
         y = PageKit.wrapped(f, Component.translatable(KEY + "bosses").withStyle(ChatFormatting.BOLD), r.x(), y + 4, r.w(), t.accent());
         return PageKit.wrapped(f, bossesOff, r.x(), y, r.w(), t.muted());
+    }
+
+    /**
+     * The debug keys of other mods, as OP toggles (R355). They change only this player's own client and send nothing to the server, so there is nothing for the
+     * server to check again; a player who is not an operator never sees this page.
+     */
+    private int clientToggles(HubScreen.Frame f, Rect r, int y) {
+        List<net.ofatech.supernaturalbloodlines.shared.hub.OtherMods.Entry> toggles = net.ofatech.supernaturalbloodlines.shared.hub.OtherMods.installedDebug();
+        if (toggles.isEmpty()) {
+            return y;
+        }
+        HubTheme t = f.theme();
+        y = PageKit.wrapped(f, Component.translatable(KEY + "debug_client").withStyle(ChatFormatting.BOLD), r.x(), y + 4, r.w(), t.accent());
+        y = PageKit.wrapped(f, Component.translatable(KEY + "debug_client_note"), r.x(), y, r.w(), t.muted());
+        List<Component> labels = toggles.stream().map(e -> (Component) Component.translatable(e.labelKey())).toList();
+        Flow.Result tf = Flow.wrap(new Rect(r.x(), y, r.w(), 0), labels.stream().map(c -> PageWidgets.widthOf(f.font(), c)).toList(), PageWidgets.H, 3);
+        for (int i = 0; i < toggles.size(); i++) {
+            String id = toggles.get(i).id();
+            PageWidgets.button(f, "stage:admin:client:" + id, tf.rects().get(i), labels.get(i), true, false, Component.translatable(KEY + "debug_client_note"),
+                    () -> net.ofatech.supernaturalbloodlines.shared.hub.OtherMods.open(id));
+        }
+        return tf.bottom() + 4;
     }
 
     /** A debug button: its command row and its arguments after the player. */

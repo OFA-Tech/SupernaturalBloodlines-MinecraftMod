@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The menus of other mods that a key used to open (R355): each is a button on the Other mods page, there only while its mod is installed and its opener
@@ -14,7 +15,10 @@ import java.util.stream.Collectors;
  */
 public final class OtherMods {
     /** {@code keyId} is the key this entry replaces; {@code labelKey} is the lang key of its button, {@code <labelKey>.tip} its tip. */
-    public record Entry(String id, String mod, String keyId, String labelKey) {
+    public record Entry(String id, String mod, String keyId, String labelKey, boolean debug) {
+        public Entry(String id, String mod, String keyId, String labelKey) {
+            this(id, mod, keyId, labelKey, false);
+        }
     }
 
     public interface Opener {
@@ -41,20 +45,29 @@ public final class OtherMods {
         OPENERS.clear();
     }
 
-    /** The entries whose opener works now, in install order. */
+    /** The menu entries (the page's buttons) whose opener works now, in install order. */
     public static synchronized List<Entry> installed() {
+        return working(false);
+    }
+
+    /** The debug entries (the Admin page's OP toggles) whose opener works now; they change only this client. */
+    public static synchronized List<Entry> installedDebug() {
+        return working(true);
+    }
+
+    private static List<Entry> working(boolean debug) {
         List<Entry> out = new ArrayList<>();
         ENTRIES.forEach((id, e) -> {
-            if (OPENERS.get(id).works()) {
+            if (e.debug() == debug && OPENERS.get(id).works()) {
                 out.add(e);
             }
         });
         return out;
     }
 
-    /** The ids of the keys these entries replace. */
-    public static Set<String> replacedKeys() {
-        return installed().stream().map(Entry::keyId).collect(Collectors.toUnmodifiableSet());
+    /** The ids of the keys these entries, menu and debug, replace. */
+    public static synchronized Set<String> replacedKeys() {
+        return Stream.concat(working(false).stream(), working(true).stream()).map(Entry::keyId).collect(Collectors.toUnmodifiableSet());
     }
 
     /** Opens the menu of {@code id}; false when there is no such working entry. */

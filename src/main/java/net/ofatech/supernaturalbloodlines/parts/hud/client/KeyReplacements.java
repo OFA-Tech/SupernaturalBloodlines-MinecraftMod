@@ -3,7 +3,6 @@ package net.ofatech.supernaturalbloodlines.parts.hud.client;
 import java.util.HashSet;
 import java.util.Set;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
-import net.ofatech.supernaturalbloodlines.core.hud.KeyPlan;
 import net.ofatech.supernaturalbloodlines.core.wheel.WheelBuild;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.ContextProvider;
 import net.ofatech.supernaturalbloodlines.shared.hub.OtherMods;
@@ -24,11 +23,6 @@ public final class KeyReplacements {
         }
         if (EnabledParts.isEnabled("supernatural")) {
             out.addAll(OtherMods.replacedKeys());
-            for (String id : KeyPlan.DEBUG) {
-                if (KeyPress.usable() && KeyPress.find(id).isPresent()) {
-                    out.add(id);
-                }
-            }
         }
         return out;
     }
