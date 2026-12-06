@@ -36,8 +36,32 @@ class GeneViewTest {
     }
 
     @Test
-    void theRipperIsOneOfTheListedGenes() {
-        assertEquals(java.util.List.of(WEREWOLF, DOPPELGANGER, RIPPER), Genes.ALL);
+    void theListedGenesAreTheSixOfTheGenesPageInOrder() {
+        assertEquals(java.util.List.of(WEREWOLF, DOPPELGANGER, RIPPER, Genes.WITCH, Genes.SIPHONER, Genes.VAMPIRE_LINEAGE), Genes.ALL);
+        assertEquals(java.util.List.of(WEREWOLF, Genes.WITCH, Genes.SIPHONER, Genes.VAMPIRE_LINEAGE), Genes.GIFTABLE, "the doppelgänger and the Ripper are not giftable");
+    }
+
+    @Test
+    void theMagicGenesAreUnknownUntilDiscoveredThenYesOrNoAndNeverReachAnyoneElse() {
+        BloodlineState witch = BloodlineState.NONE.toBuilder().magic(new MagicGenes(true, false, true, true)).build();
+        for (String g : Genes.MAGIC) {
+            assertEquals(Knowledge.UNKNOWN, Genes.ofClient(Genes.forClient(witch, true, false), g), g + " undiscovered");
+            assertEquals(Knowledge.UNKNOWN, Genes.ofClient(Genes.forClient(Genes.revealAll(witch), false, true), g), g + " of another player");
+        }
+        BloodlineState view = Genes.forClient(Genes.reveal(witch, Genes.WITCH), true, false);
+        assertEquals(Knowledge.TRUE, Genes.ofClient(view, Genes.WITCH));
+        assertEquals(Knowledge.UNKNOWN, Genes.ofClient(view, Genes.VAMPIRE_LINEAGE), "an undiscovered gene next to a discovered one");
+        assertFalse(view.magic().lineage(), "the undiscovered value must not be in what is sent");
+        assertFalse(view.magic().rolled(), "the roll never leaves the server");
+        assertEquals(Knowledge.FALSE, Genes.ofClient(Genes.forClient(Genes.reveal(witch, Genes.SIPHONER), true, false), Genes.SIPHONER));
+        assertEquals(Knowledge.TRUE, Genes.ofClient(Genes.forClient(witch, true, true), Genes.VAMPIRE_LINEAGE), "always: the own value");
+        assertEquals(MagicGenes.NONE, Genes.forClient(Genes.revealAll(witch), false, true).magic(), "nothing of it reaches another player");
+    }
+
+    @Test
+    void theMagicGenesAreRolledOnlyOnceTheyWereRolled() {
+        assertFalse(Genes.rolled(BloodlineState.NONE).contains(Genes.WITCH));
+        assertEquals(Genes.MAGIC, Genes.rolled(BloodlineState.NONE.toBuilder().magic(MagicGenes.NONE.withRolled(true)).build()));
     }
 
     @Test
@@ -131,7 +155,7 @@ class GeneViewTest {
         BloodlineState once = Genes.reveal(BloodlineState.NONE, WEREWOLF, "dragon");
         assertEquals(java.util.Set.of(WEREWOLF), once.revealedGenes());
         assertSame(once, Genes.reveal(once, WEREWOLF));
-        assertEquals(java.util.Set.of(WEREWOLF, DOPPELGANGER, RIPPER), Genes.revealAll(once).revealedGenes());
+        assertEquals(java.util.Set.copyOf(Genes.ALL), Genes.revealAll(once).revealedGenes());
     }
 
     @Test

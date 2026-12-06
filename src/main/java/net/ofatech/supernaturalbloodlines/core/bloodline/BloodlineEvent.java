@@ -15,6 +15,8 @@ public enum BloodlineEvent {
     /** A brother killed an innocent (plan 20d, R294): a Hunter of the Five loses a share of the mark. Never saved. */
     CODE_BROKEN,
     /** A Ghoul of the vampires took Tensura's evolution into the vampire line: the flag ends as a finished turning ends it, with no second join (R349). Never saved. */
-    GHOUL_EVOLVED
+    GHOUL_EVOLVED,
+    /** A witch-werewolf who carries the Vampire lineage gene died: the vampire side wakes and they come back a tribrid, through the end of the R64 transition (R512). Never saved. */
+    DIED_WITH_VAMPIRE_LINEAGE
 }
 

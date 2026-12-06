@@ -126,11 +126,11 @@ public final class WitchGameTests {
         RandomSource random = RandomSource.create(42);
         int siphoners = 0;
         for (int i = 0; i < 1000; i++) {
-            siphoners += AncestralCallingRiteFactory.pick(random, 0.25) == BloodlineEvent.ANCESTRAL_CALLING_SIPHONER ? 1 : 0;
+            siphoners += AncestralCallingRiteFactory.pick(random, net.ofatech.supernaturalbloodlines.core.bloodline.MagicGenes.NONE, 0.25) == BloodlineEvent.ANCESTRAL_CALLING_SIPHONER ? 1 : 0;
         }
         helper.assertTrue(siphoners > 200 && siphoners < 300, "25% should give about 250 siphoners in 1000, not " + siphoners);
-        helper.assertTrue(AncestralCallingRiteFactory.pick(random, 0.0) == BloodlineEvent.ANCESTRAL_CALLING_WITCH, "chance 0 still gave a siphoner");
-        helper.assertTrue(AncestralCallingRiteFactory.pick(random, 1.0) == BloodlineEvent.ANCESTRAL_CALLING_SIPHONER, "chance 1 still gave a witch");
+        helper.assertTrue(AncestralCallingRiteFactory.pick(random, net.ofatech.supernaturalbloodlines.core.bloodline.MagicGenes.NONE, 0.0) == BloodlineEvent.ANCESTRAL_CALLING_WITCH, "chance 0 still gave a siphoner");
+        helper.assertTrue(AncestralCallingRiteFactory.pick(random, net.ofatech.supernaturalbloodlines.core.bloodline.MagicGenes.NONE, 1.0) == BloodlineEvent.ANCESTRAL_CALLING_SIPHONER, "chance 1 still gave a witch");
         helper.assertTrue(SpeciesConfig.siphonerChance() == SpeciesConfig.DEFAULT_SIPHONER_CHANCE, "default siphoner_chance is " + SpeciesConfig.siphonerChance());
 
         // the rite itself, with the roll forced both ways

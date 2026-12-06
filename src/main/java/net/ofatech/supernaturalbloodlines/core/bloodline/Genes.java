@@ -17,7 +17,17 @@ public final class Genes {
     public static final String DOPPELGANGER = "doppelganger";
     /** Dormant in a human, a werewolf, a witch or a hunter; wakes in a vampire-like who can carry it (R390). */
     public static final String RIPPER = "ripper";
-    public static final List<String> ALL = List.of(WEREWOLF, DOPPELGANGER, RIPPER);
+    /** The show's witches: a carrier is a witch for sure at the Rite of Ancestral Calling (R511). Never with {@link #SIPHONER}. */
+    public static final String WITCH = "witch";
+    /** A carrier is a siphoner for sure at the Rite of Ancestral Calling (R511). */
+    public static final String SIPHONER = "siphoner";
+    /** Descended from an Original line, like Hope: with the Witch gene and the werewolf side, a death wakes the vampire side (R512). */
+    public static final String VAMPIRE_LINEAGE = "vampire_lineage";
+    /** The three that live in {@link MagicGenes}. */
+    public static final List<String> MAGIC = List.of(WITCH, SIPHONER, VAMPIRE_LINEAGE);
+    public static final List<String> ALL = List.of(WEREWOLF, DOPPELGANGER, RIPPER, WITCH, SIPHONER, VAMPIRE_LINEAGE);
+    /** The genes a gift rite may give (R513): the doppelgänger and the Ripper are lore-locked. */
+    public static final List<String> GIFTABLE = List.of(WEREWOLF, WITCH, SIPHONER, VAMPIRE_LINEAGE);
 
     /** What a client knows of one gene. */
     public enum Knowledge { UNKNOWN, TRUE, FALSE }
@@ -31,6 +41,7 @@ public final class Genes {
             case WEREWOLF -> s.wolf().latentGene();
             case DOPPELGANGER -> s.doppelgangerGene();
             case RIPPER -> s.ripper().gene();
+            case WITCH, SIPHONER, VAMPIRE_LINEAGE -> s.magic().has(gene);
             default -> false;
         };
     }
@@ -70,6 +81,9 @@ public final class Genes {
         if (s.ripper().rolled()) {
             out.add(RIPPER);
         }
+        if (s.magic().rolled()) {
+            out.addAll(MAGIC);
+        }
         return out;
     }
 
@@ -104,7 +118,14 @@ public final class Genes {
         if (ripper != Knowledge.UNKNOWN) {
             known.add(RIPPER);
         }
-        return s.toBuilder()
+        MagicGenes magic = MagicGenes.NONE;
+        for (String g : MAGIC) {
+            if (viewerIsSubject && knowledge(s, g, always) != Knowledge.UNKNOWN) {
+                known.add(g);
+                magic = magic.with(g, has(s, g));
+            }
+        }
+        return s.toBuilder().magic(magic)
                 .wolf(s.wolf().toBuilder().latentGene(wolf == Knowledge.TRUE).geneRolled(false).build())
                 .doppelgangerGene(doppel == Knowledge.TRUE).doppelgangerRolled(false)
                 .ripper(RipperState.NONE.withGene(ripper == Knowledge.TRUE))

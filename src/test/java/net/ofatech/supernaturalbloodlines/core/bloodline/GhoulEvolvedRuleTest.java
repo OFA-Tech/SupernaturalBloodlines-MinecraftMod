@@ -42,6 +42,7 @@ class GhoulEvolvedRuleTest {
     @Test
     void theEventIsAppendedLast() {
         BloodlineEvent[] all = BloodlineEvent.values();
-        assertEquals(BloodlineEvent.GHOUL_EVOLVED, all[all.length - 1]);
+        assertEquals(BloodlineEvent.GHOUL_EVOLVED, all[all.length - 2]);
+        assertEquals(BloodlineEvent.DIED_WITH_VAMPIRE_LINEAGE, all[all.length - 1]);
     }
 }

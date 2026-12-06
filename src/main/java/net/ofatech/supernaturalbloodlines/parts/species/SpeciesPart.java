@@ -135,6 +135,7 @@ public final class SpeciesPart {
         BloodlineAccess.useGeneVisibility(SpeciesConfig::genesAlwaysVisible);
         BloodlineAccess.useOriginalVisibility(SpeciesConfig::originalVisibilityAlways);
         DoppelgangerGene.register(); // genes and doppelgänger villagers need no Werewolves
+        net.ofatech.supernaturalbloodlines.parts.species.magicgene.MagicGeneHandler.register();
         net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle.register();
         net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperFeed.register();
         net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperReveal.register();
