@@ -33,28 +33,26 @@ class PanelLadderLayoutTest {
         for (int w : new int[] {320, 427, 480, 960}) {
             int h = w * 9 / 16;
             for (int tabs = 5; tabs <= 7; tabs++) {
-                for (int seals = 2; seals <= 4; seals++) {
-                    Rect stage = TensuraHubLayout.of(w, h, tabs, seals).region(TensuraHubLayout.MOON);
-                    for (int n = 5; n <= 8; n++) {
-                        String at = "gui " + w + " tabs " + tabs + " seals " + seals + " rungs " + n + " stage " + stage;
-                        List<LadderLabels.Placed> placed = LadderLabels.place(RUNGS.subList(0, n), stage, 18, 100, SMALL);
-                        List<Rect> all = new ArrayList<>();
-                        for (int i = 0; i < n; i++) {
-                            for (Rect box : placed.get(i).boxes()) {
-                                Rect t = text(box);
-                                if (t.x() < stage.x() || t.right() > stage.right()) {
-                                    problems.add(at + ": " + RUNGS.get(i) + " leaves the stage at " + t);
-                                }
-                                for (Rect other : all) {
-                                    if (t.overlaps(clearance(text(other)))) {
-                                        problems.add(at + ": " + RUNGS.get(i) + " " + t + " runs into " + text(other));
-                                    }
-                                    if (text(other).overlaps(clearance(t))) {
-                                        problems.add(at + ": " + RUNGS.get(i) + " " + text(other) + " runs into " + t);
-                                    }
-                                }
-                                all.add(box);
+                Rect stage = TensuraHubLayout.of(w, h, tabs).region(TensuraHubLayout.MOON);
+                for (int n = 5; n <= 8; n++) {
+                    String at = "gui " + w + " tabs " + tabs + " rungs " + n + " stage " + stage;
+                    List<LadderLabels.Placed> placed = LadderLabels.place(RUNGS.subList(0, n), stage, 18, 100, SMALL);
+                    List<Rect> all = new ArrayList<>();
+                    for (int i = 0; i < n; i++) {
+                        for (Rect box : placed.get(i).boxes()) {
+                            Rect t = text(box);
+                            if (t.x() < stage.x() || t.right() > stage.right()) {
+                                problems.add(at + ": " + RUNGS.get(i) + " leaves the stage at " + t);
                             }
+                            for (Rect other : all) {
+                                if (t.overlaps(clearance(text(other)))) {
+                                    problems.add(at + ": " + RUNGS.get(i) + " " + t + " runs into " + text(other));
+                                }
+                                if (text(other).overlaps(clearance(t))) {
+                                    problems.add(at + ": " + RUNGS.get(i) + " " + text(other) + " runs into " + t);
+                                }
+                            }
+                            all.add(box);
                         }
                     }
                 }

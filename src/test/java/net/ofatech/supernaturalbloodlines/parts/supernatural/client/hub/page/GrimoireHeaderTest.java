@@ -19,7 +19,7 @@ class GrimoireHeaderTest {
     @Test
     void theBookmarksNeverTouchThePointsLineOrThePageText() {
         for (int[] size : SIZES) {
-            HubLayout l = GrimoireLayout.of(size[0], size[1], 8, 3);
+            HubLayout l = GrimoireLayout.of(size[0], size[1], 8);
             Rect side = l.region(HubLayout.SIDE);
             Rect counters = l.chrome().counters();
             for (int ladders = 2; ladders <= 3; ladders++) {

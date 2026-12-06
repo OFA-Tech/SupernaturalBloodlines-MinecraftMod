@@ -10,7 +10,7 @@ import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 
 /**
  * The Blood Moon's geometry for a screen of {@code width x height} GUI pixels: a round icon rail down the left (a label flag shows beside the
- * chosen one when there is room), a round launcher rail down the right, the page title top left, the points and the look button and the close
+ * chosen one when there is room), the page title top left, the points and the look button and the close
  * mark top right, a stage in the middle for the moon, a card column on the right ({@link #RIGHT}) that Path and Pack use, two full height cards
  * ({@link HubLayout#MAIN} and {@link HubLayout#SIDE}) for the list pages, and a floating detail bar along the bottom ({@link Chrome#detail}).
  * Pure.
@@ -47,15 +47,15 @@ public final class BloodMoonLayout {
     /** The pixels of one gap unit between nav groups; a divider line is drawn in the middle of it. */
     static final int GROUP_GAP = 5;
 
-    public static HubLayout of(int width, int height, int tabs, int seals) {
-        return of(width, height, NavGroups.noGaps(tabs), List.of(), seals);
+    public static HubLayout of(int width, int height, int tabs) {
+        return of(width, height, NavGroups.noGaps(tabs), List.of());
     }
 
-    public static HubLayout of(int width, int height, List<HubPage> pages, int seals) {
-        return of(width, height, NavGroups.gaps(pages), NavGroups.headings(pages), seals);
+    public static HubLayout of(int width, int height, List<HubPage> pages) {
+        return of(width, height, NavGroups.gaps(pages), NavGroups.headings(pages));
     }
 
-    private static HubLayout of(int width, int height, int[] gaps, List<NavGroups.Heading> headings, int seals) {
+    private static HubLayout of(int width, int height, int[] gaps, List<NavGroups.Heading> headings) {
         int tabs = gaps.length;
         Rect screen = new Rect(0, 0, width, height);
         int step = Math.min(28, tabs <= 1 ? 28 : (height - TOP - EDGE - RAIL - NavGroups.total(gaps) * GROUP_GAP) / (tabs - 1));
@@ -75,12 +75,6 @@ public final class BloodMoonLayout {
         Rect close = new Rect(width - EDGE - 14, EDGE + 4, 14, 14);
         Rect themeButton = new Rect(close.x() - 6 - RAIL, EDGE, RAIL, RAIL);
         Rect counters = new Rect(themeButton.x() - 8 - 118, EDGE + 7, 118, 10);
-        List<Rect> portals = new ArrayList<>();
-        int launcherTop = TOP + 36;
-        int launcherStep = Math.min(26, seals <= 1 ? 26 : (height - launcherTop - EDGE - 20) / (seals - 1));
-        for (int i = 0; i < seals; i++) {
-            portals.add(new Rect(width - EDGE - 20, launcherTop + i * launcherStep, 20, 20));
-        }
         int left = EDGE + RAIL + 12 + (width >= FLAG_MIN_WIDTH ? 40 : 0); // wide screens leave room for the label flag of the chosen button
         int right = width - EDGE - RAIL - 12;
         Rect head = new Rect(left, EDGE, Math.max(60, counters.x() - left - 8), 30);
@@ -94,7 +88,7 @@ public final class BloodMoonLayout {
         int fullH = height - EDGE - fullTop;
         Rect main = new Rect(left, fullTop, half, fullH).inset(5);
         Rect side = new Rect(left + half + GAP, fullTop, right - left - half - GAP, fullH).inset(5);
-        return new HubLayout(screen, Map.of(MOON, stage, FULL, new Rect(left, fullTop, right - left, bar.y() - GAP - fullTop), RIGHT, col.inset(5), HEAD, head, HubLayout.MAIN, main, HubLayout.SIDE, side), rail, portals,
+        return new HubLayout(screen, Map.of(MOON, stage, FULL, new Rect(left, fullTop, right - left, bar.y() - GAP - fullTop), RIGHT, col.inset(5), HEAD, head, HubLayout.MAIN, main, HubLayout.SIDE, side), rail,
                 new HubLayout.Chrome(themeButton, close, stage, counters, bar), dividers);
     }
 

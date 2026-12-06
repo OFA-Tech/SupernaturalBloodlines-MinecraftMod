@@ -111,11 +111,9 @@ class SourceRulesTest {
     }
 
     @Test
-    void aSealLetterIsDrawnInAColourThatReadsOnTheFlatSealToo() throws IOException {
-        for (String theme : List.of("parts/supernatural/client/hub/theme/BloodMoonTheme.java", "parts/supernatural/client/hub/theme/GrimoireTheme.java")) {
-            String seal = body(source(theme), "public void drawSeal(");
-            assertTrue(seal.contains("UiKit.labelOver("), theme + ": the letter must follow the seal's face when its sprite is missing");
-        }
+    void aBadgeLetterIsDrawnInAColourThatReadsOnItsFace() throws IOException {
+        String badge = body(source("parts/supernatural/client/hub/page/OtherModsPage.java"), "private static void badge(");
+        assertTrue(badge.contains("Contrast.bestText(face)"), "the letter must follow the badge's face, whatever its colour");
     }
 
     @Test

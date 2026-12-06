@@ -24,7 +24,7 @@ import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
 import org.junit.jupiter.api.Test;
 
 /**
- * What a player sees and what a client can send, for a mod that may be missing (#1236): hub pages and launchers, key binds, book links, wheel providers,
+ * What a player sees and what a client can send, for a mod that may be missing (#1236): hub pages and Other mods badges, key binds, book links, wheel providers,
  * creative-tab entries, Admin rows, Settings keys, and payload handlers that reach another mod's classes. A source scan (the other mods are not on the test
  * runtime classpath) with today's offenders frozen in {@code gating/visible-known.txt}; fixing one means deleting its line. The lists that live on the server
  * (Admin rows of a part that is off, creative tabs, the wheel catalogue) are also read live by {@code PartOffVisibilityGameTests}.
@@ -146,11 +146,13 @@ class VisibleGatingTest {
         return GatingScan.javaFiles();
     }
 
-    // ---- hub pages, launchers, keys, book links, wheel providers -----------------------------------------------------------------------------------------
+    // ---- hub pages, Other mods badges, keys, book links, wheel providers -----------------------------------------------------------------------------------------
 
-    /** Hub launcher id -> the mods its seal needs (the Enchanted book is a Modopedia book). */
+    /** Other mods entry id -> the mods its badge needs (the Enchanted book is a Modopedia book). */
     private static final Map<String, List<String>> LAUNCHERS = Map.of(
-            "vampirism", List.of("vampirism"), "werewolves", List.of("werewolves"), "enchanted", List.of("enchanted", "modopedia"), "tensura", List.of("tensura"));
+            "tensura_status", List.of("tensura"), "vampirism_skills", List.of("vampirism"), "vampirism_tree", List.of("vampirism"),
+            "ascension_codex", List.of("ascension"), "horizons_journal", List.of("tensurahorizons"), "enchanted_book", List.of("enchanted", "modopedia"),
+            "tensura_reload", List.of("tensura"), "magic_growth_hud", List.of("tensura_magic_growth"));
 
     /** Key bind id -> the mod whose feature it drives (empty: none). Every {@code new KeyMapping("key...")} must be here. */
     private static final Map<String, List<String>> KEYS = Map.of(
@@ -164,7 +166,7 @@ class VisibleGatingTest {
     /** Hub page -> the mod its visibility rests on (a pack page shows for a werewolf type only with Werewolves; Admin is for operators). */
     private static final Map<HubPage, String> PAGE_MODS = Map.of(HubPage.PACK, "werewolves");
 
-    private static final Pattern LAUNCHER = Pattern.compile("new\\s+(?:HubHooks\\.)?Launcher\\(\\s*\"(\\w+)\"");
+    private static final Pattern LAUNCHER = Pattern.compile("(?:OtherMods\\.Entry|\\botherModsEntry)\\(\\s*\"(\\w+)\"");
     private static final Pattern KEY = Pattern.compile("new\\s+KeyMapping\\(\\s*\"([\\w.]+)\"");
     private static final Pattern INSTALL = Pattern.compile("WheelCatalogue\\.install\\(\\s*new\\s+(?:[\\w.]+\\.)?(\\w+)\\(");
     /** {@code RiteLinks.open} refuses without the book by itself (see {@link #riteLinksRefuseWithoutTheBook}); {@code openEnchantedBook} throws without Modopedia. */
@@ -177,7 +179,7 @@ class VisibleGatingTest {
             Matcher l = LAUNCHER.matcher(src.text());
             while (l.find()) {
                 List<String> mods = LAUNCHERS.get(l.group(1));
-                assertTrue(mods != null, file + ": launcher \"" + l.group(1) + "\" is not in LAUNCHERS: say which mods its seal needs");
+                assertTrue(mods != null, file + ": launcher \"" + l.group(1) + "\" is not in LAUNCHERS: say which mods its badge needs");
                 for (String mod : mods) {
                     if (!guarded(src, l.start(), mod)) {
                         out.add("launcher | " + file + "#" + l.group(1) + " | " + mod);
@@ -257,7 +259,7 @@ class VisibleGatingTest {
     void everyHubPageIsClassified() {
         // a new HubPage must be added to PAGE_MODS when it needs a mod; the pages that need none are the ones the nav always shows or gates on race, pack or permission
         Set<HubPage> none = Set.of(HubPage.HOME, HubPage.PATH, HubPage.SKILLS, HubPage.QUESTS, HubPage.BLOODLINE, HubPage.GUIDE, HubPage.SETTINGS, HubPage.OTHER_MODS, HubPage.ADMIN, HubPage.LOADOUT);
-        // OTHER_MODS is in the nav only while OtherMods.installed() has an entry whose mod is loaded and whose key exists: that check is its mod gate
+        // OTHER_MODS is in the nav only while OtherMods.installed() has an entry whose mod is loaded and whose opener works: that check is its mod gate
         for (HubPage page : HubPage.values()) {
             assertTrue(none.contains(page) || PAGE_MODS.containsKey(page), "HubPage." + page + " is new: say which mod it needs (PAGE_MODS) or that it needs none");
         }
@@ -728,7 +730,7 @@ class VisibleGatingTest {
             installs += (int) INSTALL.matcher(src.text()).results().count();
             bookLinks += file.endsWith("/HubClient.java") || file.endsWith("/DevBook.java") ? 0 : (int) BOOK_LINK.matcher(src.code()).results().count();
         }
-        assertEquals(4, launchers, "hub launchers seen (vampirism, werewolves, enchanted, tensura): a launcher moved or the pattern broke");
+        assertEquals(8, launchers, "Other mods entries seen (6 menus and 2 debug toggles): an entry moved or the pattern broke");
         assertEquals(3, keys, "KeyMapping literals seen");
         assertEquals(3, installs, "wheel providers installed");
         assertTrue(bookLinks > 0, "no caller of openEnchantedBook outside HubClient: the scan looks in the wrong place");

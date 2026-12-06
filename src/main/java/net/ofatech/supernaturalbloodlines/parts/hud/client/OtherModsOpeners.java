@@ -1,27 +1,53 @@
 package net.ofatech.supernaturalbloodlines.parts.hud.client;
 
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.client.Minecraft;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.TensuraScreens;
+import net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampirismScreens;
 import net.ofatech.supernaturalbloodlines.shared.hub.OtherMods;
 
 /**
- * The menus a hidden key opened, as buttons on the Other mods page (R355). Each is the press of the key it replaces ({@link KeyPress}), so it does what the key
- * did in every version of the mod. The hub closes first and the key is pressed on the next tick, because the mods' own handlers want no screen open. An entry
- * works only while its mod is loaded and its key exists; one that does not leaves its key bound.
+ * The menus of other mods, as badges on the Other mods page (R355). Each opens the mod's screen itself, or sends the mod's own open packet when the screen
+ * needs the server; no menu is opened by pressing a key (a mod that reads its key from a raw key event, or checks Controls, never sees such a press). An
+ * entry works only while its mod is loaded and what it needs is there; the key it replaces is hidden only while it works. The two debug toggles are not
+ * menus: each is one press of the mod's key, made at once ({@link KeyPress}).
  */
 public final class OtherModsOpeners {
-    private static final List<String> PENDING = new ArrayList<>();
-    private static boolean registered;
+    private static final String LABEL = "supernaturalbloodlines.hub.other_mods.";
 
     private OtherModsOpeners() {
     }
 
+    private record Direct(BooleanSupplier isThere, Supplier<String> why, String id, Runnable action) implements OtherMods.Opener {
+        @Override
+        public String blocked() {
+            return why.get();
+        }
+
+        @Override
+        public boolean works() {
+            return isThere.getAsBoolean();
+        }
+
+        @Override
+        public void open() {
+            try {
+                action.run();
+            } catch (RuntimeException | LinkageError e) {
+                // the other mod changed under us: say so in the log and leave the hub open
+                SupernaturalBloodlines.LOGGER.warn("Other mods entry {} failed", id, e);
+            }
+        }
+    }
+
+    private static OtherMods.Opener menu(String id, BooleanSupplier works, Supplier<String> blocked, Runnable open) {
+        return new Direct(works, blocked, id, open);
+    }
+
     /** A debug toggle presses its key at once, with the hub still open: it changes only this client. */
-    private static OtherMods.Opener direct(String keyId) {
+    private static OtherMods.Opener toggle(String keyId) {
         return new OtherMods.Opener() {
             @Override
             public boolean works() {
@@ -35,48 +61,36 @@ public final class OtherModsOpeners {
         };
     }
 
-    private static OtherMods.Opener of(String mod, String keyId) {
-        return new OtherMods.Opener() {
-            @Override
-            public boolean works() {
-                return ModList.get().isLoaded(mod) && KeyPress.usable() && KeyPress.find(keyId).isPresent();
-            }
-
-            @Override
-            public void open() {
-                Minecraft.getInstance().setScreen(null);
-                synchronized (PENDING) {
-                    PENDING.add(keyId);
-                }
-            }
-        };
+    private static OtherMods.Entry otherModsEntry(String id, String mod, String keyId) {
+        return new OtherMods.Entry(id, mod, keyId, LABEL + id);
     }
 
     public static void install() {
-        OtherMods.install(new OtherMods.Entry("tensura_status", "tensura", "tensura.keybinding.main_gui", "supernaturalbloodlines.hub.other_mods.tensura_status"),
-                of("tensura", "tensura.keybinding.main_gui"));
-        OtherMods.install(new OtherMods.Entry("vampirism_skills", "vampirism", "keys.vampirism.select_skills", "supernaturalbloodlines.hub.other_mods.vampirism_skills"),
-                of("vampirism", "keys.vampirism.select_skills"));
-        OtherMods.install(new OtherMods.Entry("vampirism_tree", "vampirism", "keys.vampirism.skill_screen", "supernaturalbloodlines.hub.other_mods.vampirism_tree"),
-                of("vampirism", "keys.vampirism.skill_screen"));
-        OtherMods.install(new OtherMods.Entry("ascension_codex", "ascension", "key.ascension.codex", "supernaturalbloodlines.hub.other_mods.ascension_codex"),
-                of("ascension", "key.ascension.codex"));
-        OtherMods.install(new OtherMods.Entry("horizons_journal", "tensurahorizons", "key.tensurahorizons.journal", "supernaturalbloodlines.hub.other_mods.horizons_journal"),
-                of("tensurahorizons", "key.tensurahorizons.journal"));
-        OtherMods.install(new OtherMods.Entry("tensura_reload", "tensura", "tensura.keybinding.reload_configs", "supernaturalbloodlines.hub.admin.debug.tensura_reload", true),
-                direct("tensura.keybinding.reload_configs"));
-        OtherMods.install(new OtherMods.Entry("magic_growth_hud", "tensura_magic_growth", "key.tensura_magic_growth.toggle_magicule_debug_hud",
-                "supernaturalbloodlines.hub.admin.debug.magic_growth_hud", true), direct("key.tensura_magic_growth.toggle_magicule_debug_hud"));
-        if (!registered) {
-            registered = true;
-            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
-                synchronized (PENDING) {
-                    if (!PENDING.isEmpty() && Minecraft.getInstance().screen == null) {
-                        PENDING.forEach(KeyPress::press);
-                        PENDING.clear();
-                    }
-                }
-            });
+        if (ModList.get().isLoaded("tensura")) {
+            OtherMods.install(otherModsEntry("tensura_status", "tensura", "tensura.keybinding.main_gui"),
+                    menu("tensura_status", () -> true, () -> null, TensuraScreens::openStatus));
+        }
+        if (ModList.get().isLoaded("vampirism")) {
+            OtherMods.install(otherModsEntry("vampirism_skills", "vampirism", "keys.vampirism.select_skills"),
+                    menu("vampirism_skills", VampirismScreens::menuReachable, () -> null, VampirismScreens::openMenu));
+            OtherMods.install(otherModsEntry("vampirism_tree", "vampirism", "keys.vampirism.skill_screen"),
+                    menu("vampirism_tree", () -> true, () -> VampirismScreens.hasFaction() ? null : LABEL + "no_faction", VampirismScreens::openSkillTree));
+        }
+        if (ModList.get().isLoaded("ascension")) {
+            OtherMods.install(otherModsEntry("ascension_codex", "ascension", "key.ascension.codex"),
+                    menu("ascension_codex", AddonScreens::codexReachable, () -> AddonScreens.codexAwake() ? null : LABEL + "codex_asleep", AddonScreens::openCodex));
+        }
+        if (ModList.get().isLoaded("tensurahorizons")) {
+            OtherMods.install(otherModsEntry("horizons_journal", "tensurahorizons", "key.tensurahorizons.journal"),
+                    menu("horizons_journal", AddonScreens::journalReachable, () -> null, AddonScreens::openJournal));
+        }
+        if (ModList.get().isLoaded("tensura")) {
+            OtherMods.install(new OtherMods.Entry("tensura_reload", "tensura", "tensura.keybinding.reload_configs", "supernaturalbloodlines.hub.admin.debug.tensura_reload", true),
+                    toggle("tensura.keybinding.reload_configs"));
+        }
+        if (ModList.get().isLoaded("tensura_magic_growth")) {
+            OtherMods.install(new OtherMods.Entry("magic_growth_hud", "tensura_magic_growth", "key.tensura_magic_growth.toggle_magicule_debug_hud",
+                    "supernaturalbloodlines.hub.admin.debug.magic_growth_hud", true), toggle("key.tensura_magic_growth.toggle_magicule_debug_hud"));
         }
     }
 }

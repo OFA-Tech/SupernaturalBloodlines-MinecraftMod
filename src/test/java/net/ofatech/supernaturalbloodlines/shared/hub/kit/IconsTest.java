@@ -53,6 +53,26 @@ class IconsTest {
     }
 
     @Test
+    void theOtherModsTabIsNotTheSettingsGear() throws Exception {
+        Icons tab = Icons.of(net.ofatech.supernaturalbloodlines.shared.hub.HubPage.OTHER_MODS);
+        assertTrue(tab != Icons.of(net.ofatech.supernaturalbloodlines.shared.hub.HubPage.SETTINGS), "the two tabs share a sprite");
+        try (InputStream in = IconsTest.class.getResourceAsStream(DIR + "icons.png")) {
+            BufferedImage img = ImageIO.read(in);
+            int differing = 0;
+            for (int y = 0; y < Icons.CELL; y++) {
+                for (int x = 0; x < Icons.CELL; x++) {
+                    int a = img.getRGB(tab.column() * Icons.CELL + x, tab.row() * Icons.CELL + y) >>> 24;
+                    int b = img.getRGB(Icons.SETTINGS.column() * Icons.CELL + x, Icons.SETTINGS.row() * Icons.CELL + y) >>> 24;
+                    if ((a != 0) != (b != 0)) {
+                        differing++;
+                    }
+                }
+            }
+            assertTrue(differing >= 60, "the two sprites differ in only " + differing + " pixels: they read as the same icon");
+        }
+    }
+
+    @Test
     void theMoonOfEachVanillaPhaseIsTheRightOne() {
         assertEquals(Icons.MOON_FULL, Icons.moon(0));
         assertEquals(Icons.MOON_NEW, Icons.moon(4));
