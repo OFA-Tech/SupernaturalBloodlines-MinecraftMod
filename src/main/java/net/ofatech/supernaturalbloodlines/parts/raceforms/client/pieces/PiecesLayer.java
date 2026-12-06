@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks;
@@ -39,7 +40,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             boolean legless = PieceNames.replacesLegs(entry.pieces().stream().map(PieceRef::name).toList());
             for (PieceRef ref : entry.pieces()) {
                 if (PieceNames.FACE.contains(ref.name())) {
-                    drawFace(pose, buffers, ref);
+                    drawFace(pose, buffers, light, ref);
                     continue;
                 }
                 List<PieceModels.Mounted> mounts = models.get(ref.name());
@@ -51,13 +52,20 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     }
 
     /**
-     * A face piece is the player's own head drawn once more with the mask as its texture and the additive "eyes" render type (what a spider's glowing
-     * eyes use): the same cubes through the same transform, so it lies on the face plane and moves with the head wherever an animation or another mod has
-     * put it, and the dark of the mask adds nothing.
+     * A face piece is the player's own head drawn once more with the mask as its texture: the same cubes through the same transform, so it lies on the
+     * face plane and moves with the head wherever an animation or another mod has put it. A glowing mark ({@link PieceNames#FACE_GLOW}) uses the additive
+     * "eyes" render type (what a spider's glowing eyes use), where the dark of the mask adds nothing; a painted one ({@link PieceNames#FACE_PAINTED}, the
+     * kakugan's black eyes and the veins) is first drawn over the skin as it is, lit like the skin.
      */
-    private void drawFace(PoseStack pose, MultiBufferSource buffers, PieceRef ref) {
-        int rgb = ref.tint() == Tint.NONE ? PieceNames.FACE_TINT : ref.tint();
-        getParentModel().head.render(pose, buffers.getBuffer(RenderType.eyes(PieceModels.texture(ref.name()))), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+    private void drawFace(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref) {
+        ResourceLocation mask = PieceModels.texture(ref.name());
+        if (PieceNames.FACE_PAINTED.contains(ref.name())) {
+            getParentModel().head.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        }
+        if (PieceNames.FACE_GLOW.contains(ref.name())) {
+            int rgb = ref.tint() == Tint.NONE ? PieceNames.FACE_TINT : ref.tint();
+            getParentModel().head.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+        }
     }
 
     private void draw(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, List<PieceModels.Mounted> mounts, boolean legless) {

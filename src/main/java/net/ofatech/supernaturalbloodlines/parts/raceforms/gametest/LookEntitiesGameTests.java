@@ -73,6 +73,20 @@ public final class LookEntitiesGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
+    public static void theGhoulIsThePlayersOwnGreySkinWithAKakuganAndNoZombie(GameTestHelper helper) {
+        var found = FamilyTables.current().resolve("tensura:ghoul");
+        helper.assertTrue(found.isPresent(), "tensura:ghoul is in no family");
+        LookAssets.LookSpec spec = looks().families().get(found.get().family().id());
+        helper.assertTrue(spec != null, "the ghoul's family has no look: " + found.get().family().id());
+        RaceLook ghoul = spec.of("tensura:ghoul");
+        helper.assertTrue(ghoul.creatures().isEmpty() && ghoul.model().isEmpty(), "the ghoul still copies a creature: " + ghoul.creatures());
+        helper.assertTrue(ghoul.plain() && ghoul.grey() > 0f, "the ghoul is not the player's own skin, greyed");
+        List<String> pieces = ghoul.pieces().stream().map(LookAssets.PieceRef::name).toList();
+        helper.assertTrue(pieces.contains("kakugan") && pieces.contains("ghoul_veins"), "the ghoul wears " + pieces);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
     public static void everyRegisteredRaceResolvesToALook(GameTestHelper helper) {
         Looks looks = looks();
         List<String> bad = new ArrayList<>();

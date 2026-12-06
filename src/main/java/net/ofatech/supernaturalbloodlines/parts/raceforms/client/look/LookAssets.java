@@ -27,7 +27,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
  * that does not parse is skipped, a family with no entry is not drawn at all. The server never sends a look, only the family id.
  *
  * <p>A family entry gives the look of every race in it; its {@code races} map overrides single races (a string is a creature; an object may carry
- * {@code creature}, {@code model}, {@code variant}, {@code tint}, {@code scale}, {@code pieces}, {@code plain}, {@code hide}, {@code held}). A race that names a creature
+ * {@code creature}, {@code model}, {@code variant}, {@code tint}, {@code scale}, {@code grey}, {@code pieces}, {@code plain}, {@code hide}, {@code held}). A race that names a creature
  * or a body drops the family's, {@code plain} drops both; everything it does not name it inherits. {@code worn} maps a race id to the pieces it always wears
  * (races of a family that already looks human). A piece is {@code "name"} or {@code "name:#rrggbb"}.
  */
@@ -46,11 +46,12 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
      * @param model one of our own bodies
      * @param variant NBT loaded into the creature copy (its colour or type)
      * @param tint multiplies the colours of the creature or the body
+     * @param grey 0 to 1: how far the player's own skin is drawn toward grey (the tint then darkens it), for a look that is {@code plain}
      * @param plain the player's own body, whatever the family drew
      * @param hide bones of a body left out
      */
-    public record RaceLook(List<ResourceLocation> creatures, Optional<String> model, CompoundTag variant, int tint, float scale, List<PieceRef> pieces, boolean plain,
-                           Set<String> hide, Optional<HeldSpot> held) {
+    public record RaceLook(List<ResourceLocation> creatures, Optional<String> model, CompoundTag variant, int tint, float scale, float grey, List<PieceRef> pieces,
+                           boolean plain, Set<String> hide, Optional<HeldSpot> held) {
         public Optional<ResourceLocation> pick(Predicate<ResourceLocation> exists) {
             return creatures.stream().filter(exists).findFirst();
         }
@@ -114,7 +115,7 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
         return new Looks(Map.copyOf(families), Map.copyOf(worn));
     }
 
-    private static final RaceLook BLANK = new RaceLook(List.of(), Optional.empty(), new CompoundTag(), Tint.NONE, 1.0f, List.of(), false, Set.of(), Optional.empty());
+    private static final RaceLook BLANK = new RaceLook(List.of(), Optional.empty(), new CompoundTag(), Tint.NONE, 1.0f, 0f, List.of(), false, Set.of(), Optional.empty());
 
     private static LookSpec family(JsonObject o) {
         RaceLook base = merge(BLANK, o);
@@ -161,6 +162,7 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
         CompoundTag variant = o.has("variant") ? variant(o.getAsJsonObject("variant")) : base.variant();
         int tint = o.has("tint") ? Tint.parse(o.get("tint").getAsString()) : base.tint();
         float scale = o.has("scale") ? o.get("scale").getAsFloat() : base.scale();
+        float grey = o.has("grey") ? Math.max(0f, Math.min(1f, o.get("grey").getAsFloat())) : base.grey();
         Set<String> hide = base.hide();
         if (o.has("hide")) {
             Set<String> h = new LinkedHashSet<>();
@@ -172,7 +174,7 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
             JsonObject h = o.getAsJsonObject("held");
             held = Optional.of(new HeldSpot(h.get("x").getAsFloat(), h.get("y").getAsFloat(), h.get("z").getAsFloat(), h.get("rot").getAsFloat()));
         }
-        return new RaceLook(List.copyOf(creatures), model, variant, tint, scale, pieces, plain, hide, held);
+        return new RaceLook(List.copyOf(creatures), model, variant, tint, scale, grey, pieces, plain, hide, held);
     }
 
     private static List<ResourceLocation> creatures(JsonElement e) {

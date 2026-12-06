@@ -3,10 +3,15 @@ package net.ofatech.supernaturalbloodlines.parts.raceforms.client.body;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
+import java.util.Optional;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.mimicry.HeldSpotDefault;
@@ -28,14 +33,21 @@ public final class BodyRenderEvents {
     private BodyRenderEvents() {
     }
 
+    /** True while the greyed skin is being drawn, so the render event it fires again passes through. The render thread only. */
+    private static boolean greying;
+
     public static void register() {
         NeoForge.EVENT_BUS.addListener(BodyRenderEvents::onRender);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> BodyRender.clearAll());
+        NeoForge.EVENT_BUS.addListener(BodyRenderEvents::onArm);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            BodyRender.clearAll();
+            GreySkins.clear();
+        });
     }
 
     private static void onRender(RenderPlayerEvent.Pre e) {
         Player player = e.getEntity();
-        if (player.isSpectator()) {
+        if (player.isSpectator() || greying) {
             return;
         }
         FormLooks.Entry entry = FormLooks.of(player.getUUID()).orElse(null);
@@ -54,6 +66,9 @@ public final class BodyRenderEvents {
         }
         LivingEntity copy = BodyRender.copyOf(player.getUUID()).orElse(null);
         if (copy == null) {
+            if (entry != null && entry.grey() > 0f && !greying && player instanceof AbstractClientPlayer client) {
+                drawGrey(client, entry, e);
+            }
             return;
         }
         try {
@@ -86,6 +101,52 @@ public final class BodyRenderEvents {
             }
         } catch (RuntimeException | LinkageError ex) {
             BodyRender.drawFailed(player.getUUID(), ex);
+        }
+    }
+
+    /**
+     * The player's own model once more, on a copy of the pose stack, with the renderer given the greyed copy of the skin; the event it fires again is let
+     * through ({@link #greying}). A skin that cannot be greyed leaves the event alone and the player is drawn as they are.
+     */
+    private static void drawGrey(AbstractClientPlayer player, FormLooks.Entry entry, RenderPlayerEvent.Pre e) {
+        ResourceLocation skin = player.getSkin().texture();
+        Optional<ResourceLocation> grey = GreySkins.of(skin, entry.grey(), entry.look().tint());
+        if (grey.isEmpty()) {
+            return;
+        }
+        e.setCanceled(true);
+        PoseStack own = new PoseStack();
+        own.last().pose().set(e.getPoseStack().last().pose());
+        own.last().normal().set(e.getPoseStack().last().normal());
+        greying = true;
+        try {
+            e.getRenderer().render(player, player.getYRot(), e.getPartialTick(), own, new GreyBuffers(e.getMultiBufferSource(), skin, grey.get()), e.getPackedLight());
+        } catch (RuntimeException | LinkageError ex) {
+            FormLooks.clear(player.getUUID());
+            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("Race forms: drawing the greyed skin failed ({}); the player is drawn as they are", ex.toString());
+        } finally {
+            greying = false;
+        }
+    }
+
+    /** The arm seen from the first person: the same grey skin. */
+    private static void onArm(RenderArmEvent e) {
+        AbstractClientPlayer player = e.getPlayer();
+        FormLooks.Entry entry = FormLooks.of(player.getUUID()).orElse(null);
+        if (entry == null || entry.grey() <= 0f || greying || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
+            return;
+        }
+        ResourceLocation skin = player.getSkin().texture();
+        Optional<ResourceLocation> grey = GreySkins.of(skin, entry.grey(), entry.look().tint());
+        if (grey.isEmpty()) {
+            return;
+        }
+        e.setCanceled(true);
+        MultiBufferSource buffers = new GreyBuffers(e.getMultiBufferSource(), skin, grey.get());
+        if (e.getArm() == HumanoidArm.RIGHT) {
+            renderer.renderRightHand(e.getPoseStack(), buffers, e.getPackedLight(), player);
+        } else {
+            renderer.renderLeftHand(e.getPoseStack(), buffers, e.getPackedLight(), player);
         }
     }
 
