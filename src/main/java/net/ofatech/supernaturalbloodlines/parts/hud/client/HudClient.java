@@ -26,6 +26,7 @@ public final class HudClient {
         net.ofatech.supernaturalbloodlines.shared.hud.TrackerAccess.installHud();
         HudInput.register();
         net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.WheelInput.register();
+        net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityWheel.register();
         net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.DevWheel.install();
         modBus.addListener(net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.WheelInput::registerLayers);
         // a language or resource pack change reloads resources: the descriptions, strings and measured text of the wheel are read again

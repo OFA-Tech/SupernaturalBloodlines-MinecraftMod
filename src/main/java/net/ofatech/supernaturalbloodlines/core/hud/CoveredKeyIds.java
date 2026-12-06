@@ -53,7 +53,18 @@ public final class CoveredKeyIds {
      *                      and no entry a player who is possessing something could not release it
      */
     public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean infinityWheel, boolean soulControl, java.util.Set<String> replaced) {
-        List<String> ids = new ArrayList<>(all(sprintLeap, wheelReady, infinityWheel, soulControl));
+        return all(sprintLeap, wheelReady, infinityWheel, soulControl, false, replaced);
+    }
+
+    /**
+     * @param infinityOwnsWheel our wheel key opens Infinity's wheel: our wheel screen never opens, so the keys it replaced work again, and only his wheel key stays hidden
+     *                          (ours opens his wheel); {@code wheelReady}, {@code infinityWheel} and {@code soulControl} are then ignored
+     */
+    public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean infinityWheel, boolean soulControl, boolean infinityOwnsWheel, java.util.Set<String> replaced) {
+        List<String> ids = new ArrayList<>(infinityOwnsWheel ? all(sprintLeap, false, false, false) : all(sprintLeap, wheelReady, infinityWheel, soulControl));
+        if (infinityOwnsWheel) {
+            ids.add(INFINITY_WHEEL_KEY);
+        }
         ids.addAll(KeyPlan.covered(replaced));
         return List.copyOf(ids);
     }

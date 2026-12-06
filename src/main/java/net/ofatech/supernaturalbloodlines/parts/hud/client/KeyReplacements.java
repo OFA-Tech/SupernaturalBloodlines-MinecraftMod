@@ -5,6 +5,7 @@ import java.util.Set;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.core.wheel.WheelBuild;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.ContextProvider;
+import net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityWheel;
 import net.ofatech.supernaturalbloodlines.shared.hub.OtherMods;
 
 /**
@@ -18,7 +19,7 @@ public final class KeyReplacements {
 
     public static Set<String> replaced() {
         Set<String> out = new HashSet<>();
-        if (WheelBuild.screenPresent()) {
+        if (WheelBuild.screenPresent() && !InfinityWheel.chosen()) {
             out.addAll(ContextProvider.replacedKeys());
         }
         if (EnabledParts.isEnabled("supernatural")) {
