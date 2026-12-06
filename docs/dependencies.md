@@ -23,6 +23,9 @@ Version values live in `gradle.properties`.
 | JEI | `mezz.jei:jei-1.21.1-common-api` and `jei-1.21.1-neoforge-api` for compile, `jei-1.21.1-neoforge` for runtime, `19.64.0.455` | `maven.blamejared.com` | api jars | full jar | `compat/jei`: information pages, hidden items, the sealed-rite filter (`jei_version`). Optional and not a part; not declared in `neoforge.mods.toml` |
 
 | Olaf's Relatively Placed Blocks (unofficial NeoForge port) | `curse.maven:olafs-relatively-placed-blocks-unofficial-neoforge-1691165:8870706` (1.0.3, `relativeblocks_file_id`) | `cursemaven.com` | yes | yes | optional compat: our crops and Enchanted's garlic stay out of its shared spaces (a data tag); one GameTest links `RelativePlacement`. Needs NeoForge 21.1.249+. Not in `neoforge.mods.toml`. See `docs/superpowers/specs/2026-12-05-orpb-compat-design.md` |
+| Burnt Basic (the fire engine) | `curse.maven:burnt-basic-1001031:9757225` (1.10.5.4, mod id `burnt`, `burnt_curse_file_id`); the owner's `burnt-1.10.5.4-neoforge-1.21.1.jar` is `burnt_combined`, which jar-in-jars it and Burnt Additions | `cursemaven.com` | yes | yes | optional compat (`compat/burnt`): our ritual blocks stay out of its fire and White Oak and wolfsbane leave ash when it burns them (data tags plus ids; no Burnt class is named outside one GameTest). Needs Cloth Config. Not in `neoforge.mods.toml`. See `docs/superpowers/specs/2026-12-06-burnt-smouldered-design.md` |
+| Cloth Config | `me.shedaniel.cloth:cloth-config-neoforge:15.0.140` (`clothconfig_version`) | `maven.shedaniel.me` | no | yes (with Burnt) | required by Burnt only; never on the compile classpath |
+| Smouldered (client side only) | `curse.maven:smouldered-1807773:9656513` (0.1.1, `smouldered_curse_file_id`) | `cursemaven.com` | yes | yes | optional compat (`compat/smouldered`): a sun hit chars a vampire and a creature or mimicry body copy shows the player's char, through its public `Tracker`; client code only, never loaded on a server. Not in `neoforge.mods.toml`. See the same design note |
 
 **Enhanced Celestials 2 is not in this table: it is not a dependency at all.** It is All Rights Reserved and has no public source or Maven artifact, so nothing of it is compiled against, bundled or copied, and the celestials part reads it by reflection (parts/celestials/EcReflect, resolved once; a missing member logs one warning and turns the lunar source off). Tested with Enhanced Celestials 2 Core 2.0.3.4 and Default Lunar Events 2.0.1.4 (which also need CorgiLib and Data Anchor). For a manual check in the dev client, download the four jars yourself and run Gradle with `-PecJars=<folder of the jars>`; they go to `localRuntime` only when that property is set (off by default, so CI and the GameTests never have EC).
 
@@ -51,12 +54,13 @@ Pass on the Gradle command line, e.g. `.\gradlew.bat runClient -PnoLinkedMods`. 
 | Property | Effect |
 |---|---|
 | `-PnoLinkedMods` | no linked mod on the runtime classpath (compile classpath unchanged). Use to prove the game starts with every part "disabled (missing mods)" |
-| `-PkeepOnly=<id>[,<id>...]` | only these linked mods on the runtime classpath, plus what they need (Werewolves brings Vampirism; Tensura and Enchanted bring GeckoLib). Ids: `vampirism`, `werewolves`, `tensura`, `enchanted`, `geckolib`, `curios`, `accessories`, `relativeblocks`, `jade`, `jei`; `none` keeps nothing; an unknown id fails the build. A `-Pno*` flag drops on top of it. `tools/gating-matrix.ps1` runs it per set |
+| `-PkeepOnly=<id>[,<id>...]` | only these linked mods on the runtime classpath, plus what they need (Werewolves brings Vampirism; Tensura and Enchanted bring GeckoLib). Ids: `vampirism`, `werewolves`, `tensura`, `enchanted`, `geckolib`, `curios`, `accessories`, `relativeblocks`, `jade`, `jei`, `burnt`, `smouldered`; `none` keeps nothing; an unknown id fails the build. A `-Pno*` flag drops on top of it. `tools/gating-matrix.ps1` runs it per set |
 | `./gradlew -q linkedMods` | prints the linked mods the run classpath will have under the flags given |
 | `-PnoWerewolves` | drops only Werewolves from runtime |
 | `-PnoCurios` | drops only Curios from runtime. The artifacts GameTests that need Curios are then not registered, and the inventory path must still pass |
 | `-PnoAccessories` | drops only Accessories from runtime |
 | `-PnoJade`, `-PnoJei` | drop only Jade, or only JEI, from runtime |
+| `-PnoBurnt`, `-PnoSmouldered` | drop only Burnt (and the Cloth Config it needs), or only Smouldered, from runtime |
 | `-PaddonJars=<folder>`, `-PtensuraSlotsJar=<jar>`, `-PecJars=<folder>` | add those jars to the dev run classpath **regardless of `-PkeepOnly`** (Tensura addons, Tensura Slots, Enhanced Celestials 2): do not combine them with a `keepOnly` set that is meant to leave Tensura out |
 
 ## `neoforge.mods.toml`

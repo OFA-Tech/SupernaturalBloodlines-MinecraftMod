@@ -112,6 +112,21 @@ jobs:
         run: tools/ci-gametest.sh jade+jei "-PkeepOnly=jade,jei"
       - name: Run GameTests with every linked mod but Jade and JEI
         run: tools/ci-gametest.sh all-noJade-noJei -PnoJade -PnoJei
+
+      - name: Run GameTests with Vampirism, Enchanted and Burnt only (White Oak ash, the protected ritual blocks)
+        run: tools/ci-gametest.sh vampirism+enchanted+burnt "-PkeepOnly=vampirism,enchanted,burnt"
+
+      - name: Run GameTests with Burnt only (our tags name blocks that are not there)
+        run: tools/ci-gametest.sh burnt "-PkeepOnly=burnt"
+
+      - name: Run GameTests with Vampirism and Smouldered only (the sun char)
+        run: tools/ci-gametest.sh vampirism+smouldered "-PkeepOnly=vampirism,smouldered"
+
+      - name: Run GameTests with Smouldered only (client side only, it must boot a server and do nothing)
+        run: tools/ci-gametest.sh smouldered "-PkeepOnly=smouldered"
+
+      - name: Run GameTests with every linked mod but Burnt and Smouldered
+        run: tools/ci-gametest.sh all-noBurnt-noSmouldered -PnoBurnt -PnoSmouldered
       # each step above only saves its log; this fails on a boot failure, an unknown required GameTest failure or a LogCheck problem
       - name: Check the GameTest logs
         run: ./gradlew test --tests '*LogCheckMatrixTest' --rerun --console=plain
