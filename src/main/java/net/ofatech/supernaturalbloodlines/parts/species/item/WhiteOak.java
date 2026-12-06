@@ -12,6 +12,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
@@ -26,7 +27,7 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.SbTabs;
 
 /**
- * White oak: a log, planks and sapling that grow a vanilla-shaped oak with our log (the tree is data:
+ * White oak: a log, planks, leaves and sapling that grow a big branching pale oak (the tree is data:
  * {@code worldgen/configured_feature/white_oak.json}), and the stake. Anything in the item tag {@link #TAG}, held in
  * the attacker's main hand, kills an Original outright (R32).
  */
@@ -45,11 +46,15 @@ public final class WhiteOak {
             () -> new net.ofatech.supernaturalbloodlines.compat.burnt.AshLogBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG)));
     public static final DeferredBlock<Block> PLANKS = BLOCKS.register("white_oak_planks",
             () -> new net.ofatech.supernaturalbloodlines.compat.burnt.AshBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
+    /** Its own leaves, so the tree stays soft green in every biome instead of taking the biome's foliage tint like oak leaves. */
+    public static final DeferredBlock<LeavesBlock> LEAVES = BLOCKS.register("white_oak_leaves",
+            () -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES)));
     public static final DeferredBlock<SaplingBlock> SAPLING = BLOCKS.register("white_oak_sapling",
             () -> new SaplingBlock(GROWER, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING)));
 
     public static final DeferredItem<BlockItem> LOG_ITEM = ITEMS.registerSimpleBlockItem(LOG);
     public static final DeferredItem<BlockItem> PLANKS_ITEM = ITEMS.registerSimpleBlockItem(PLANKS);
+    public static final DeferredItem<BlockItem> LEAVES_ITEM = ITEMS.registerSimpleBlockItem(LEAVES);
     public static final DeferredItem<BlockItem> SAPLING_ITEM = ITEMS.registerSimpleBlockItem(SAPLING);
     public static final DeferredItem<SwordItem> STAKE = ITEMS.register("white_oak_stake",
             () -> new SwordItem(Tiers.WOOD, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.WOOD, 3, -2.4F))));
@@ -63,6 +68,7 @@ public final class WhiteOak {
             if (e.getTabKey() == SbTabs.HERBS_AND_BLOCKS) {
                 e.accept(LOG_ITEM);
                 e.accept(PLANKS_ITEM);
+                e.accept(LEAVES_ITEM);
                 e.accept(SAPLING_ITEM);
             } else if (e.getTabKey() == SbTabs.WEAPONS) {
                 e.accept(STAKE);
