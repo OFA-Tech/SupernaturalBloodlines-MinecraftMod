@@ -4,6 +4,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
 import net.ofatech.supernaturalbloodlines.core.hud.HudVisibility;
+import net.ofatech.supernaturalbloodlines.core.wheel.WheelChoice;
 
 /** The HUD's client settings. Each player picks their own. */
 public final class HudClientConfig {
@@ -25,6 +26,7 @@ public final class HudClientConfig {
     private static final ModConfigSpec.IntValue WHEEL_TAP_MS;
     private static final ModConfigSpec.BooleanValue WHEEL_REMEMBER_LAST;
     private static final ModConfigSpec.BooleanValue INFINITY_COMPAT;
+    private static final ModConfigSpec.EnumValue<WheelChoice> WHEEL;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -52,13 +54,37 @@ public final class HudClientConfig {
                 .defineInRange("wheel_tap_ms", 200, 100, 500);
         WHEEL_REMEMBER_LAST = b.comment("Remember the power a tap of the wheel key repeats between sessions (a small file in the config folder). Off: it is forgotten when the game closes.")
                 .define("wheel_remember_last", true);
-        INFINITY_COMPAT = b.comment("Show Infinity Stones' powers on the skill wheel (one entry per carried stone, and soul control while possessing), read from his mod. Off: the stones stay plain Tensura skills in the Tensura ring and his own wheel key and soul control key come back.")
+        WHEEL = b.comment("Which wheel the skill wheel key opens (only with Infinity Stones installed). OURS_WITH_STONES: ours, with one entry per carried stone and soul control while possessing.",
+                "OURS_ONLY: ours; the stones stay plain Tensura skills and Infinity's own wheel key and soul control key come back.",
+                "INFINITY: the key opens Infinity's own wheel; your powers are reached through the six action slots, and the keys our wheel replaced (Great Sage, Vampirism's vision, the Context actions) come back.")
+                .defineEnum("wheel", WheelChoice.OURS_WITH_STONES);
+        INFINITY_COMPAT = b.comment("Old switch, read once and moved to 'wheel' (false becomes OURS_ONLY); it is reset to true after. Do not edit.")
                 .define("infinity_compat_enabled", true);
         SPEC = b.build();
     }
 
+    public static WheelChoice wheelChoice() {
+        return ConfigAccess.get(WHEEL);
+    }
+
+    /** Whether the stones are entries on our wheel: only for the default choice. */
     public static boolean infinityCompat() {
-        return ConfigAccess.get(INFINITY_COMPAT);
+        return wheelChoice().stonesOnOurWheel();
+    }
+
+    /** Moves an old {@code infinity_compat_enabled = false} to {@code wheel = OURS_ONLY}, once: the old key is reset to true after. Called when the file is loaded. */
+    public static void migrateLegacy() {
+        try {
+            boolean legacyOn = INFINITY_COMPAT.get();
+            if (legacyOn) {
+                return;
+            }
+            WHEEL.set(WheelChoice.migrated(false, WHEEL.get()));
+            INFINITY_COMPAT.set(true);
+            WHEEL.save();
+        } catch (RuntimeException notLoaded) {
+            // the config is not loaded yet (a test run): nothing to move
+        }
     }
 
     public static int wheelTapMs() {

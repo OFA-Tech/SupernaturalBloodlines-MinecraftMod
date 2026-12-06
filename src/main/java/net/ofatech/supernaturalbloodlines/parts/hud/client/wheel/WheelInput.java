@@ -19,6 +19,7 @@ import net.ofatech.supernaturalbloodlines.core.wheel.WheelPalette;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudClientConfig;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudKeys;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudSend;
+import net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityWheel;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.ClientCatalogue;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.WheelEntry;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.WheelViewPayload;
@@ -106,6 +107,9 @@ public final class WheelInput {
         if (action == GLFW.GLFW_PRESS) {
             if (!live()) {
                 return;
+            }
+            if (InfinityWheel.open(Minecraft.getInstance())) {
+                return; // the wheel choice is Infinity's: his wheel is open, he reads the release
             }
             if (!HudSend.canSend(WheelViewPayload.TYPE)) {
                 if (!toldNoChannel) {

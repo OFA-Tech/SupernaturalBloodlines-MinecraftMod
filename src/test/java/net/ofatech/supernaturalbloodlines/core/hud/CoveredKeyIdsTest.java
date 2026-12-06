@@ -79,6 +79,17 @@ class CoveredKeyIdsTest {
     }
 
     @Test
+    void whileTheKeyOpensInfinitysWheelHisWheelKeyStaysHiddenAndTheKeysOurWheelReplacedComeBack() {
+        List<String> list = CoveredKeyIds.all(true, true, true, true, true, Set.of());
+        assertTrue(list.contains("key.infinity.wheel"), "our key opens his wheel: his own key stays hidden");
+        for (String id : SPEC_WHEEL_IDS) {
+            assertEquals("key.infinity.wheel".equals(id), list.contains(id), id);
+        }
+        assertEquals(CoveredKeyIds.all(true, false, false, false, Set.of()).size() + 1, list.size(), "the slot keys stay covered; only the wheel keys differ");
+        assertEquals(CoveredKeyIds.all(true, true, true, true, Set.of()), CoveredKeyIds.all(true, true, true, true, false, Set.of()));
+    }
+
+    @Test
     void hudPartOffRestoresTheInfinityKeys() {
         assertFalse(CoveredKeyIds.all(true).contains("key.infinity.wheel"));
         assertFalse(CoveredKeyIds.all(true).contains("key.infinity.soul_control"));

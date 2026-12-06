@@ -40,6 +40,9 @@ public final class LoadoutTab {
         HubTheme t = f.theme();
         List<LoadoutAccess.Entry> entries = LoadoutAccess.assignable();
         y = PageKit.wrapped(f, Component.translatable(KEY + "hint"), r.x(), y, r.w(), t.ink()) + 2;
+        if (LoadoutAccess.wheelIsInfinitys()) {
+            y = PageKit.wrapped(f, Component.translatable(KEY + "infinity_wheel"), r.x(), y, r.w(), t.accent()) + 2;
+        }
         if (model.pickedAction() != null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "picked"), r.x(), y, r.w(), t.accent());
         } else if (model.pickedSlot() != null) {

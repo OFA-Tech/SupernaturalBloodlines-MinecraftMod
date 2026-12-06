@@ -34,6 +34,11 @@ public final class LoadoutAccess {
 
         default void hubClosed() {
         }
+
+        /** The wheel key opens Infinity's wheel, so the slots are the only way to reach our powers: the Loadout says so. */
+        default boolean wheelIsInfinitys() {
+            return false;
+        }
     }
 
     private static volatile Provider provider;
@@ -64,6 +69,11 @@ public final class LoadoutAccess {
         if (p != null) {
             p.set(slot, id);
         }
+    }
+
+    public static boolean wheelIsInfinitys() {
+        Provider p = provider;
+        return p != null && p.wheelIsInfinitys();
     }
 
     public static void hubOpened() {

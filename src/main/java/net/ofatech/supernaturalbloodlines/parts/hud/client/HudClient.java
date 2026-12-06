@@ -12,6 +12,11 @@ public final class HudClient {
     private HudClient() {}
 
     public static void register(IEventBus modBus) {
+        modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Loading e) -> {
+            if (e.getConfig().getSpec() == HudClientConfig.SPEC) {
+                HudClientConfig.migrateLegacy();
+            }
+        });
         modBus.addListener((RegisterKeyMappingsEvent e) -> HudKeys.register(e));
         modBus.addListener(AbilityHudLayer::register);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Pre e) -> net.ofatech.supernaturalbloodlines.shared.hud.HudPlacement.beginFrame());
@@ -21,6 +26,7 @@ public final class HudClient {
         net.ofatech.supernaturalbloodlines.shared.hud.TrackerAccess.installHud();
         HudInput.register();
         net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.WheelInput.register();
+        net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityWheel.register();
         net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.DevWheel.install();
         modBus.addListener(net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.WheelInput::registerLayers);
         // a language or resource pack change reloads resources: the descriptions, strings and measured text of the wheel are read again

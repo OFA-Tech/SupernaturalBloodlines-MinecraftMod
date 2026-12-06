@@ -29,8 +29,9 @@ class DefaultsTest {
         assertEquals(net.ofatech.supernaturalbloodlines.core.hud.TrackerAnchor.TOP_LEFT, clientDefault("toast_anchor"));
         assertEquals(200, clientDefault("wheel_tap_ms"));
         assertEquals(true, clientDefault("wheel_remember_last"));
-        assertEquals(true, clientDefault("infinity_compat_enabled"));
-        assertEquals(14, HudClientConfig.SPEC.getSpec().valueMap().size(), "a client setting was added or removed: decide its player-ready default and list it here");
+        assertEquals(net.ofatech.supernaturalbloodlines.core.wheel.WheelChoice.OURS_WITH_STONES, clientDefault("wheel"));
+        assertEquals(true, clientDefault("infinity_compat_enabled"), "kept only to migrate an old false");
+        assertEquals(15, HudClientConfig.SPEC.getSpec().valueMap().size(), "a client setting was added or removed: decide its player-ready default and list it here");
     }
 
     @Test

@@ -29,7 +29,10 @@ public final class PlayerSettings {
             SettingEntry.of(HUD_FILE, "hud", "toast_anchor", SettingKind.CHOICE),
             SettingEntry.of(HUD_FILE, "hud", "wheel_tap_ms", SettingKind.INT),
             SettingEntry.of(HUD_FILE, "hud", "wheel_remember_last", SettingKind.BOOL),
-            SettingEntry.of(HUD_FILE, "hud", "infinity_compat_enabled", SettingKind.BOOL).needs("infinity"));
+            SettingEntry.of(HUD_FILE, "hud", "wheel", SettingKind.CHOICE).needs("infinity"));
+
+    /** Client keys that are in a spec only so an old value can be read once and moved to a new key; not on the Settings page. */
+    public static final List<String> LEGACY = List.of(SettingEntry.of(HUD_FILE, "hud", "infinity_compat_enabled", SettingKind.BOOL).id());
 
     public static final List<String> ALL = ENTRIES.stream().map(SettingEntry::id).toList();
 

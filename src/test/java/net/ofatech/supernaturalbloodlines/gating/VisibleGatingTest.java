@@ -455,7 +455,7 @@ class VisibleGatingTest {
             "hide_tensura_skill_hud", List.of("tensura"),
             "sprint_leap", List.of("werewolves"), // and so Vampirism (GatingScan.REQUIRES)
             "blood_in_food_spot", List.of("tensura", "vampirism"),
-            "infinity_compat_enabled", List.of("infinity"),
+            "wheel", List.of("infinity"),
             "hide_vampirism_inventory_button", List.of("vampirism")));
 
     private static final Set<String> NO_MOD_SETTINGS = Set.of("contextual_wheel_actions", "hub_theme", "open_on", "reduce_motion", "hud_enabled", "hud_visibility", "hide_covered_keys", "mode",
