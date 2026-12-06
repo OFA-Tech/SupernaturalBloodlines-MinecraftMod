@@ -12,6 +12,7 @@
 # <file path> | <modid> | <guarding file>#<member> | <reason>
 client/EyeColorClient.java | vampirism | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves") (Werewolves needs Vampirism)
 client/EyeColorClient.java | werewolves | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves")
+compat/burnt/BurntGameTests.java | burnt | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("burnt")
 compat/jade/BloodClientProvider.java | jade | compat/jade/SbJadePlugin.java#registerClient | registered by SbJadePlugin.registerClient only after isLoaded("jade") (and "vampirism"); Jade finds the plugin by annotation, so none of these classes loads without Jade
 compat/jade/BloodServerProvider.java | jade | compat/jade/SbJadePlugin.java#register | registered by SbJadePlugin.register only after isLoaded("jade") (and "vampirism")
 compat/jade/BloodSource.java | vampirism | compat/jade/BloodServerProvider.java#appendServerData | the provider's only call, BloodSource.collect, comes after the early return unless isLoaded("vampirism"); the provider is registered only with Vampirism
@@ -22,6 +23,11 @@ compat/jade/SbJadePlugin.java | jade | compat/jade/SbJadePlugin.java#register | 
 compat/jei/RiteVisibility.java | enchanted | compat/jei/SbJeiPlugin.java#onRuntimeAvailable | its only calls, RiteVisibility.reset and sync, sit behind isLoaded("enchanted") in onRuntimeAvailable
 compat/jei/RiteVisibility.java | jei | compat/jei/SbJeiPlugin.java#onRuntimeAvailable | called only from onRuntimeAvailable, after the early return unless isLoaded("jei")
 compat/jei/SbJeiPlugin.java | jei | compat/jei/SbJeiPlugin.java#registerRecipes | the plugin class is found by JEI's own annotation scan and never named by our code; its methods return early unless isLoaded("jei")
+compat/smouldered/BodyChar.java | smouldered | compat/smouldered/SmoulderedClient.java#onRenderPlayer | its only caller; the handler returns at once unless isLoaded("smouldered") (the loaded() gate helper)
+compat/smouldered/Burns.java | smouldered | compat/smouldered/SmoulderedClient.java#burns | the interface is named only in SmoulderedClient (burns() hands it out, and returns null unless isLoaded("smouldered")) and by GameTests registered only with Smouldered
+compat/smouldered/SmoulderedGameTests.java | smouldered | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("smouldered")
+compat/smouldered/SmoulderedGameTests.java | vampirism | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("vampirism")
+compat/smouldered/TrackerBurns.java | smouldered | compat/smouldered/SmoulderedClient.java#burns | made only by burns(), after the loaded() gate helper (isLoaded("smouldered")); the class loads only in a client
 parts/artifacts/gametest/LocatorGameTests.java | enchanted | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only after isLoaded("enchanted")
 parts/artifacts/rite/ArtifactRites.java | enchanted | parts/artifacts/ArtifactsPart.java#init | the part's only call, ArtifactRites.register(), comes after isLoaded("enchanted")
 parts/artifacts/rite/BindItemRiteFactory.java | enchanted | parts/artifacts/rite/ArtifactRites.java#register | registered with Enchanted by ArtifactRites.register, itself allowed (ArtifactsPart.init calls it only after isLoaded("enchanted")); only Enchanted's rite runner reaches it after that

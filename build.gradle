@@ -82,6 +82,11 @@ repositories {
         url = 'https://maven.blamejared.com'
         content { includeGroup 'mezz.jei' }
     }
+    maven {
+        name = 'Shedaniel'
+        url = 'https://maven.shedaniel.me'
+        content { includeGroup 'me.shedaniel.cloth' }
+    }
 }
 
 base {
@@ -198,11 +203,13 @@ configurations {
 //   -PnoAccessories drop only Accessories
 //   -PnoJade        drop only Jade
 //   -PnoJei         drop only JEI
+//   -PnoBurnt       drop only Burnt (and the Cloth Config it needs)
+//   -PnoSmouldered  drop only Smouldered
 //   -PkeepOnly=<id>[,<id>...]  keep only these linked mods (and the mods they require); ids: vampirism, werewolves,
-//                   tensura, enchanted, geckolib, curios, accessories, relativeblocks, jade, jei; `none` keeps nothing. A no* flag drops on top of it.
+//                   tensura, enchanted, geckolib, curios, accessories, relativeblocks, jade, jei, burnt, smouldered; `none` keeps nothing. A no* flag drops on top of it.
 //   ./gradlew -q linkedMods  prints the linked mods the run classpath will have
 // transitive=false everywhere: published POMs point at repos/versions we do not use.
-def linkedModIds = ['vampirism', 'werewolves', 'tensura', 'enchanted', 'geckolib', 'curios', 'accessories', 'relativeblocks', 'jade', 'jei']
+def linkedModIds = ['vampirism', 'werewolves', 'tensura', 'enchanted', 'geckolib', 'curios', 'accessories', 'relativeblocks', 'jade', 'jei', 'burnt', 'smouldered']
 // mods that cannot load without another one (from their neoforge.mods.toml); the scans' copy is GatingScan.REQUIRES (src/test), keep the two in step
 def linkedModRequires = [werewolves: ['vampirism'], tensura: ['geckolib'], enchanted: ['geckolib']]
 def keptMods = new LinkedHashSet<String>(linkedModIds)
@@ -222,6 +229,8 @@ if (project.hasProperty('noCurios')) keptMods.remove('curios')
 if (project.hasProperty('noAccessories')) keptMods.remove('accessories')
 if (project.hasProperty('noJade')) keptMods.remove('jade')
 if (project.hasProperty('noJei')) keptMods.remove('jei')
+if (project.hasProperty('noBurnt')) keptMods.remove('burnt')
+if (project.hasProperty('noSmouldered')) keptMods.remove('smouldered')
 def vampirismRuntime = keptMods.contains('vampirism')
 def werewolvesRuntime = keptMods.contains('werewolves')
 def tensuraRuntime = keptMods.contains('tensura')
@@ -232,6 +241,8 @@ def accessoriesRuntime = keptMods.contains('accessories')
 def relativeblocksRuntime = keptMods.contains('relativeblocks')
 def jadeRuntime = keptMods.contains('jade')
 def jeiRuntime = keptMods.contains('jei')
+def burntRuntime = keptMods.contains('burnt')
+def smoulderedRuntime = keptMods.contains('smouldered')
 
 tasks.register('linkedMods') {
     def kept = keptMods.toList()
@@ -275,6 +286,9 @@ dependencies {
     compileOnly("curse.maven:jade-324717:${jade_curse_file_id}") { transitive = false }
     compileOnly("mezz.jei:jei-1.21.1-common-api:${jei_version}") { transitive = false }
     compileOnly("mezz.jei:jei-1.21.1-neoforge-api:${jei_version}") { transitive = false }
+    // Burnt Basic and Smouldered: optional; Smouldered is named only from compat/smouldered, Burnt only from one GameTest (docs/superpowers/specs/2026-12-06-burnt-smouldered-design.md)
+    compileOnly("curse.maven:burnt-basic-1001031:${burnt_curse_file_id}") { transitive = false }
+    compileOnly("curse.maven:smouldered-1807773:${smouldered_curse_file_id}") { transitive = false }
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -327,6 +341,14 @@ dependencies {
     }
     if (jeiRuntime) {
         localRuntime("mezz.jei:jei-1.21.1-neoforge:${jei_version}") { transitive = false }
+    }
+    if (burntRuntime) {
+        localRuntime("curse.maven:burnt-basic-1001031:${burnt_curse_file_id}") { transitive = false }
+        // required by Burnt (its neoforge.mods.toml)
+        localRuntime("me.shedaniel.cloth:cloth-config-neoforge:${clothconfig_version}") { transitive = false }
+    }
+    if (smoulderedRuntime) {
+        localRuntime("curse.maven:smouldered-1807773:${smouldered_curse_file_id}") { transitive = false }
     }
     // Enhanced Celestials 2 (All Rights Reserved, no Maven artifact): -PecJars=<folder with its jars> puts them on the dev run classpath, for a manual
     // check of the celestials part. The four jars are core, Default Lunar Events, CorgiLib and Data Anchor, downloaded by hand. Off by default, so CI and

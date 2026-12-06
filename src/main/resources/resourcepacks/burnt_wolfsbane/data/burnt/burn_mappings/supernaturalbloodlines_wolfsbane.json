@@ -1,0 +1,6 @@
+{
+  "mappings": [
+    { "from": "supernaturalbloodlines:yellow_wolfsbane", "to": "burnt:smoldering_wheat" },
+    { "from": "supernaturalbloodlines:northern_blue_wolfsbane", "to": "burnt:smoldering_wheat" }
+  ]
+}

@@ -42,9 +42,9 @@ public final class WhiteOak {
             Optional.empty(), Optional.of(TREE), Optional.empty());
 
     public static final DeferredBlock<RotatedPillarBlock> LOG = BLOCKS.register("white_oak_log",
-            () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG)));
+            () -> new net.ofatech.supernaturalbloodlines.compat.burnt.AshLogBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG)));
     public static final DeferredBlock<Block> PLANKS = BLOCKS.register("white_oak_planks",
-            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
+            () -> new net.ofatech.supernaturalbloodlines.compat.burnt.AshBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
     public static final DeferredBlock<SaplingBlock> SAPLING = BLOCKS.register("white_oak_sapling",
             () -> new SaplingBlock(GROWER, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING)));
 

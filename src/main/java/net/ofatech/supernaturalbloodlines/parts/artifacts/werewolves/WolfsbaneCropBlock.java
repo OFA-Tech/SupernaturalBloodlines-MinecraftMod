@@ -17,4 +17,12 @@ public class WolfsbaneCropBlock extends CropBlock {
     protected ItemLike getBaseSeedId() {
         return seeds.get();
     }
+
+    /** Burnt's fire leaves the plant's ash (compat/burnt, only with Burnt). */
+    @Override
+    protected void onRemove(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState newState, boolean movedByPiston) {
+        net.ofatech.supernaturalbloodlines.compat.burnt.BurntAsh.onReplaced(level, pos, state, newState);
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
 }

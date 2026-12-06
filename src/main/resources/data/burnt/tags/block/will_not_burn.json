@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "supernaturalbloodlines:mountain_ash_line", "required": false },
+    { "id": "supernaturalbloodlines:cocoon", "required": false },
+    { "id": "supernaturalbloodlines:blood_stone", "required": false },
+    { "id": "supernaturalbloodlines:condensed_magicule", "required": false },
+    { "id": "enchanted:ritual_chalk", "required": false },
+    { "id": "enchanted:nether_chalk", "required": false },
+    { "id": "enchanted:otherwhere_chalk", "required": false },
+    { "id": "enchanted:golden_chalk", "required": false },
+    { "id": "enchanted:altar", "required": false }
+  ]
+}
