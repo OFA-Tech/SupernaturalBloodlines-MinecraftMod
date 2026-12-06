@@ -173,6 +173,7 @@ public final class SpeciesPart {
         LineDeath.register();
         LineWarning.register();
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> BloodlineCommand.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> net.ofatech.supernaturalbloodlines.parts.species.testcmd.TestCommand.register(e.getDispatcher()));
         HybridTraits.register(); // always: it strips the saved modifier when Werewolves is gone
         RankEffects.register(); // always, for the same reason
         PackBonus.register(); // always, for the same reason
@@ -316,6 +317,7 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RipperRevealGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.SparkSyncGameTests.class);
             e.register(DoppelgangerVillagerGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TestCommandGameTests.class);
             if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("supernatural")) {
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(WerewolfSkillRuleGameTests.class);
@@ -349,6 +351,7 @@ public final class SpeciesPart {
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.NpcPackGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.AlphaTrialGameTests.class);
                 e.register(GeneWerewolfGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TestCommandWerewolfGameTests.class);
                 e.register(SirelineHybridGameTests.class);
                 e.register(HunterWerewolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BrotherCurseWolfGameTests.class);

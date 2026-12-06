@@ -1,8 +1,37 @@
 # Commands
 
-The mod has three command roots: `/bloodline`, `/pack` and `/supernaturalbloodlines`. Vampirism, Werewolves, Tensura and Enchanted have their own commands too (for example `/vampirism level`), which this mod follows.
+The mod has these command roots: `/bloodline` (also `/sb bloodline`), `/pack` (`/sb pack`), `/group` (`/clan`, `/coven`, `/brotherhood`, `/sb group`), `/ward`, `/supernaturalbloodlines`, `/racemap`, `/humanlike`, `/sbprofile` and the operator tree `/sb test`. Vampirism, Werewolves, Tensura and Enchanted have their own commands too (for example `/vampirism level`), which this mod follows.
 
 "Permission level 2" means an operator (the default `op-permission-level`) or a command block.
+
+## Everything that exists, at a glance
+
+| Command | Who | Part / mods | Page section |
+|---|---|---|---|
+| `/bloodline tree`, `call`, `accept`, `compel` | anyone (`tree <other>` level 2) | `species` | [`/bloodline`](#bloodline-part-species) |
+| `/bloodline gene doppelganger <player> <bool>` | level 2 | `species` | [`/bloodline`](#bloodline-part-species) |
+| `/bloodline rites list\|learn\|forget <player> [rite]` | level 2 | `species` | below |
+| `/bloodline mastery [choose <skill>\|clear]` | anyone (for themselves) | `evolutionRites` | below |
+| `/bloodline spirit reset <player> [spirit]` | level 2 | `enchantedTensura` | below |
+| `/pack ...` | pack members | `species` + Werewolves | [`/pack`](#pack-needs-werewolves-sb-pack--is-the-same-tree-for-servers-where-another-mod-also-has-a-pack) |
+| `/group ...` (`/clan`, `/coven`, `/brotherhood`) | group members | `species` | [`/group`](#group-clan-literals-also-clan--every-one-is-a-button-on-the-group-page) |
+| `/ward ...` | ward owners (`dropall` level 2) | `artifacts` | [`/ward`](#ward-part-artifacts) |
+| `/supernaturalbloodlines debug ...` | level 2 | core, `species`, `supernatural` | [`debug`](#supernaturalbloodlines-debug-permission-level-2) |
+| `/supernaturalbloodlines boss <boss> ...` | level 2 | `bosses` | [`boss`](#supernaturalbloodlines-boss-boss--part-bosses-permission-level-2) |
+| `/racemap sync [player]` | level 2 | `speciesTensura` | below |
+| `/humanlike list\|add\|remove\|reset` | level 2 | `speciesTensura` | below |
+| `/sbprofile` | the clicked player (client side) | `supernatural` hub | what the hub's profile links run; don't type it |
+| `/sb test ...` | level 2 | `species` (and the parts and mods each group names) | [`/sb test`](#sb-test-the-operators-test-tree) |
+
+`/sb bloodline`, `/sb pack` and `/sb group` are the same trees, for servers where another mod owns `/bloodline`, `/pack` or `/group`.
+
+### Smaller operator commands
+
+- `/bloodline rites list <player>`, `/bloodline rites learn|forget <player> <rite|lore id|all>`: what a player knows of the gated rites. A rite of an addon or a part that is off is skipped.
+- `/bloodline mastery`, `mastery choose <skill>`, `mastery clear`: the same choice the Skills page makes (a player on a client without the hub can use it).
+- `/bloodline spirit reset <player> [spirit]`: clears one Greater Spirit's cooldown, or all six.
+- `/racemap sync [player]`: asks Tensura to put the player's race where the bloodline says it should be.
+- `/humanlike list`, `add <race>`, `remove <race>`, `reset`: the list of Tensura races that count as human-like for the rites.
 
 ## `/bloodline` (part `species`)
 
@@ -68,6 +97,46 @@ Events (any case): `RITE_OF_IMMORTALITY`, `DIED_WITH_ORIGINAL_BLOOD`, `DRANK_DOP
 ## `/supernaturalbloodlines boss <boss> ...` (part `bosses`, permission level 2)
 
 `spawn` (a boss near you, if the rules allow it), `state` (state, days to return, reward paid, times seen), `desiccate` (bring an NPC Original down), `return` (they get up now), `change` (the Beast's waiting Host becomes the Beast now; `spawn` makes the Host), `reset` (forget the boss: the world has never seen them, a dead one can come back; asks first on the Admin page). Mikael, Klaus, Elijah, Rebekah, Kol and Finn are in this version (Klaus needs Werewolves). Each one has a button in the hub's Admin page, section Bosses.
+
+## `/sb test`: the operator's test tree
+
+Every way to put a player in a state, so any feature can be tried without playing up to it. **Permission level 2 only** (a player below it is told the command is unknown, and nothing runs). Each command takes an optional `[player]` at the end (the player must be online; default: you), says in chat what it did, and has tab completion for its words. Nothing here has rules of its own: species go through the mod's own events, outcomes and Vampirism/Werewolves faction handlers (so the sireline, the Vampirism level, the Werewolves faction and, with Tensura, the race follow as in play), blood bottles are sealed the way a bottle is sealed in play, and the rite, skill and mastery commands call the same services as the hub. The checks a rite makes about the world (human-like, the cap of Originals, the Five) are waived.
+
+A group is there only when its part and mods are: everything needs the `species` part (so Vampirism); the groups marked **W** also need Werewolves (without it the words are not in the tree and the game says "unknown or incomplete command"); `sp` and `skill` need the `supernatural` part; `mastery` needs `evolutionRites`.
+
+| Command | Does |
+|---|---|
+| `/sb test` | lists the groups that are available |
+| `gene <werewolf\|doppelganger\|ripper> <true\|false> [player]` | sets the gene and counts it as **rolled**, so the roll at login never overwrites it. Does not reveal it. (`werewolf` works without Werewolves; it is only a field.) |
+| `gene reveal <gene\|all> [player]`, `gene hide <gene\|all> [player]` | marks genes as discovered / not discovered (what the Genes page shows) |
+| `gene show [player]` | the raw value, whether it was rolled, and whether it is known, for each gene |
+| `species <kind> [player]` | makes the player this kind from a clean human: `human`, `vampire`, `ghoul`, `original`, `augustine`, `witch`, `siphoner`, `heretic`, `hunter`, `potential`, `hunter_of_the_five`; **W:** `werewolf`, `hybrid`, `tribrid`, `original_hybrid`. A kind the rules refuse says why |
+| `species show [player]` | species, faction and level, ghoul, wolf lineage and rank, sire |
+| `turning start [sire] [player]` | vampire blood, then death: the player is in the turning (`sire` is a player online or an NPC Original such as `klaus`: the sire they get when it completes) |
+| `turning complete`, `turning fail`, `turning time <ticks>` | human blood drunk (they join the vampires, the sire is written), the failure (they die), or the ticks left |
+| **W** `transition start [source] [player]` | a werewolf dies with Original's Blood (`source`: `klaus`, `elijah`...): the hybrid transition begins |
+| **W** `transition complete`, `transition fail`, `transition time <ticks>` | Doppelgänger Blood drunk (hybrid, or tribrid for a witch), the timeout (they die), or the ticks left |
+| `blood give <kind> [source] [player]` | a Vampire Blood bottle sealed with `common`, `original`, `original_hybrid`, `hybrid`, `tribrid`, `heretic`, or an NPC Original (`klaus`, `elijah`...). `original` and `original_hybrid` use Elijah and Klaus unless you name another Original |
+| `blood sires <source> [player]` | Sire's Blood of that player or NPC Original (drinkable when a vampire's) |
+| `blood effect <seconds> [player]` | vampire blood in the player's system for that long (0 clears it) |
+| `ripper wake\|sleep\|remorse\|show [player]`, `ripper animalclock reset [player]` | wakes the gene as a human feed does (the player must be a vampire-like who can carry it, else it says so), puts it to sleep, gives the Remorse now, prints the state, or resets the animal-only clock |
+| `sire set <player\|npc> [player]`, `sire clear [player]`, `sire show [player]` | the sire field (the sireline index follows) |
+| **W** `rank <alpha\|beta\|omega\|true_alpha\|none> [player]` | the wolf rank (a lineage is added if there is none) |
+| **W** `spark give\|take [player]` | one more Alpha spark (a non-Alpha becomes an Alpha); taking the last one makes a Beta |
+| `group type show [player]` | the group kinds the player is in |
+| `rite learn\|forget <rite\|lore id\|all> [player]`, `rite list [player]` | the rite unlocks of `/bloodline rites` |
+| `sp add <n> [player]` | skill points (negative takes them) |
+| `skill unlock <skill id\|all> [player]` | a Vampirism or Werewolves skill through the mod's own check (`all` goes as far as the points allow) |
+| `mastery show\|clear\|set <skill> [player]` | the mastery choice of any player |
+
+### Recipes
+
+- **The hybrid transition:** `/sb test species werewolf`, then `/sb test transition start klaus`. Check `/sb test species show`, then either `/sb test transition complete` (hybrid) or `/sb test transition fail` (they die). To see the real drink instead of the shortcut: `/sb test blood give original_hybrid` and drink it as a werewolf, then die.
+- **A tribrid:** `/sb test species tribrid`, or `/sb test species witch` then `/sb test species werewolf` and the transition.
+- **The Ripper:** `/sb test gene ripper true`, `/sb test species vampire`, `/sb test ripper wake`, `/sb test gene reveal ripper` (the Genes page shows it), `/sb test ripper remorse` (the Weakness and Slowness), `/sb test ripper sleep`. To test the diet: `/sb test ripper animalclock reset`.
+- **The turning:** `/sb test turning start klaus`, `/sb test turning time 100`, `/sb test turning complete` (the sire is Klaus) or `/sb test turning fail`.
+- **Sire's Blood and the Rite of Severance:** `/sb test sire set elijah`, `/sb test blood sires elijah`.
+- **A pack:** `/sb test species werewolf`, `/sb test spark give`, `/sb test rank beta`.
 
 ## Other commands you will use
 
