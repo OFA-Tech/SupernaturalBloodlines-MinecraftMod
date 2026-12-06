@@ -51,10 +51,12 @@ public final class GatingScan {
         PACKAGES.put("dev.dedek.greatsage", "greatsage");
         PACKAGES.put("com.simplygray.tensuraaddon", "ascension");
         PACKAGES.put("com.foxablazeultimate", "foxablazeultimate");
+        PACKAGES.put("snownee.jade", "jade");
+        PACKAGES.put("mezz.jei", "jei");
 
         for (String id : List.of("vampirism", "werewolves", "tensura", "enchanted", "modopedia", "curios", "accessories", "geckolib", "relativeblocks", "enhancedcelestials2core",
                 "openpartiesandclaims", "ascension", "mysticism", "stextras", "greatsage", "infinity", "foxablazeultimate", "tensurahorizons", "tensura_kumodesu",
-                "enhancedcelestials2defaultlunarevents")) {
+                "enhancedcelestials2defaultlunarevents", "jade", "jei")) {
             NAMESPACES.put(id, id);
         }
         NAMESPACES.put("manascore", "tensura");

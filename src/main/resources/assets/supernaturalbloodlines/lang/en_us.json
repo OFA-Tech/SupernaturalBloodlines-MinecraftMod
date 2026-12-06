@@ -3241,5 +3241,22 @@
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-enchanted_tensura.toml:spirit_communion_war_gnome_requires_underground": "War Gnome needs the underground",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-enchanted_tensura.toml:spirit_communion_light_requires_noon": "Light Spirit needs noon",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-enchanted_tensura.toml:spirit_communion_dark_requires_midnight": "Darkness Spirit needs a new moon midnight",
-  "supernaturalbloodlines.hub.admin.act.spirit_reset": "Reset spirit cooldowns"
+  "supernaturalbloodlines.hub.admin.act.spirit_reset": "Reset spirit cooldowns",
+  "jei.supernaturalbloodlines.info.vampire_blood": "A human who drinks it and dies while it lasts (about a day) rises as a vampire. Whose blood it is cannot be told by looking at it.",
+  "jei.supernaturalbloodlines.info.sun_ring": "Worn by the vampire it is bound to, it stops the sun's damage. It works from a charm slot or the inventory. It is made by a rite on a circle.",
+  "jei.supernaturalbloodlines.info.moon_ring": "Worn by the werewolf it is bound to, it keeps the full moon from forcing a shift. It is made by a rite on a circle.",
+  "jei.supernaturalbloodlines.info.resurrection_ring": "Cancels a death caused by a supernatural attacker. It has three charges. It is made by a rite on a circle.",
+  "jei.supernaturalbloodlines.info.the_cure": "Drink it and you are human again. It is made by a rite on a circle.",
+  "jei.supernaturalbloodlines.info.vampire_compass": "Points to the nearest vampire within 64 blocks, and spins when there is none.",
+  "jei.supernaturalbloodlines.info.hearing_device": "Used, it stuns every supernatural creature within 5 blocks for 5 seconds. It needs a minute to recover.",
+  "jei.supernaturalbloodlines.info.mountain_ash_dust": "Laid as a line on the ground, it bars vampires and werewolves. No one else is stopped.",
+  "jei.supernaturalbloodlines.info.vervain": "A herb that hurts vampires who eat or bite it. Brewed into a tea, it keeps the drinker from being compelled.",
+  "jei.supernaturalbloodlines.info.cocoon": "Set by a rite on its circle. Sleep in it through a whole night, until morning, and an insect opens a human form of its own; the cocoon is then spent.",
+  "jei.supernaturalbloodlines.info.condensed_magicule": "Made by offering magicules on a circle. Placed by an altar, it adds power to the rites worked there.",
+  "jei.supernaturalbloodlines.info.spirit_contract": "A pact with a Greater Spirit of one element, won in the fight that a circle called. Its tooltip says which.",
+  "jade.supernaturalbloodlines.blood": "Blood: %s / %s",
+  "jade.supernaturalbloodlines.cocoon.waiting": "Sleep here through a night to open a human form",
+  "jade.supernaturalbloodlines.cocoon.opened": "Your human form from the cocoon is open",
+  "config.jade.plugin_supernaturalbloodlines.blood": "Supernatural Bloodlines: blood of creatures",
+  "config.jade.plugin_supernaturalbloodlines.cocoon": "Supernatural Bloodlines: cocoon"
 }
