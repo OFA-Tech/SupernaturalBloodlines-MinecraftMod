@@ -4,6 +4,8 @@ Both are **optional** and neither is a part: no config key, no `neoforge.mods.to
 
 **Not verified in a client.** The build has no client. Jade's overlay lines and JEI's screens (the information pages, the item list after joining, the rite page's hide and unhide) have only been compiled and read. The rules, the wire format and every server side are tested.
 
+Verified 2026-12-05: 4022 unit tests (0 failed, 1 skipped), 38 GameTest sets all `state=ran` with every required test passed (including `jade+jei` and `all-noJade-noJei`), strict `LogCheckMatrixTest` green.
+
 ## JEI
 
 - **Recipes:** nothing to add. Our recipes are vanilla types or Enchanted's, which JEI lists by itself.
