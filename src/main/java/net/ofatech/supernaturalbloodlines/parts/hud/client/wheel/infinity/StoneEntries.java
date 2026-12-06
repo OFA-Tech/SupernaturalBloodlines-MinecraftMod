@@ -14,6 +14,7 @@ import net.ofatech.supernaturalbloodlines.core.wheel.PowerRef;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerSource;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerState;
 import net.ofatech.supernaturalbloodlines.core.wheel.StoneRules;
+import net.ofatech.supernaturalbloodlines.core.wheel.WheelIcons;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.WheelEntry;
 import org.jetbrains.annotations.Nullable;
 
@@ -129,8 +130,15 @@ public final class StoneEntries {
                 Component.empty(), List.of(), icon("space"), PowerState.READY, false, -1f);
     }
 
+    /** His stones are drawn by his own item renderer: their texture file is only a corner of the model, so the entry names the item and the wheel draws that. */
     private static ResourceLocation icon(String key) {
-        return ResourceLocation.fromNamespaceAndPath(MOD, "textures/item/" + key + "_stone.png");
+        return WheelIcons.stoneItem(key);
+    }
+
+    /** The lang key of what a stone entry says when none of its powers is unlocked (there is no power description to show); null otherwise. */
+    @Nullable
+    public static String stoneNote(StoneApi api, WheelEntry e) {
+        return e.ref().id().getPath().endsWith("_stone") && nodeOf(api, e) == null ? "supernaturalbloodlines.wheel.infinity.stone_locked.desc" : null;
     }
 
     /** The unlocked powers of a stone, in his order. */

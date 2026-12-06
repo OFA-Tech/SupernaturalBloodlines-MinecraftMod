@@ -18,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.core.wheel.LockReason;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerSource;
 import net.ofatech.supernaturalbloodlines.core.wheel.SlotPicker;
 import net.ofatech.supernaturalbloodlines.core.wheel.StoneMenus;
+import net.ofatech.supernaturalbloodlines.core.wheel.WheelIcons;
 import net.ofatech.supernaturalbloodlines.core.wheel.WheelLayout;
 import net.ofatech.supernaturalbloodlines.core.wheel.WheelLayout.Cell;
 import net.ofatech.supernaturalbloodlines.core.wheel.WheelLayout.Layout;
@@ -171,16 +172,14 @@ final class WheelRenderer {
         g.pose().popPose();
     }
 
-    static String iconName(PowerSource s) {
-        return switch (s) {
-            case BLOODLINE -> "bloodline";
-            case VAMPIRISM -> "tag_vmp";
-            case WEREWOLVES -> "tag_ww";
-            case TENSURA -> "tag_ten";
-            case INFINITY -> "infinity_stones";
-            case GREAT_SAGE -> "great_sage";
-            case CONTEXT -> "bloodline";
-        };
+    /** The picture of a category: its item when its mod draws one (the gauntlet), else its kit sprite. */
+    private static void categoryIcon(GuiGraphics g, PowerSource s, int x, int y) {
+        WheelIcons.Category c = WheelIcons.category(s);
+        if (c.item().isPresent() && ClientIcons.hasItem(c.item().get())) {
+            ClientIcons.draw(g, c.item().get(), x, y, 16, 1f);
+        } else {
+            UiKit.icon(g, c.sprite(), x, y, 16, 0);
+        }
     }
 
     static String modName(PowerSource s) {
@@ -191,7 +190,7 @@ final class WheelRenderer {
         for (Cell c : inner) {
             boolean on = c.index() == open;
             UiKit.draw(g, f.kit(), on ? Part.SLOT_ACTIVE : Part.SLOT, c.x() + 3, c.y() + 3, 22, 22);
-            UiKit.icon(g, iconName(f.model().mods().get(c.index())), c.x() + 6, c.y() + 6, 16, 0);
+            categoryIcon(g, f.model().mods().get(c.index()), c.x() + 6, c.y() + 6);
             if (f.hover() != null && f.hover().ring() == Ring.INNER && f.hover().index() == c.index()) {
                 corners(g, c.x() - 2, c.y() - 2, c.w() + 4, c.h() + 4, 4, bracket(f));
             }

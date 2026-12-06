@@ -80,8 +80,9 @@ public final class InfinityCompat {
         if (n != null) {
             return n.description();
         }
-        // the entries that are no stone (Pray, soul control) say what they do in our own lang file
-        String key = "supernaturalbloodlines.wheel.infinity." + e.ref().id().getPath() + ".desc";
+        // the entries that are no stone (Pray, soul control), and a stone with nothing unlocked, say what they are in our own lang file
+        String note = api == null ? null : StoneEntries.stoneNote(api, e);
+        String key = note != null ? note : "supernaturalbloodlines.wheel.infinity." + e.ref().id().getPath() + ".desc";
         return I18n.exists(key) ? I18n.get(key) : "";
     }
 

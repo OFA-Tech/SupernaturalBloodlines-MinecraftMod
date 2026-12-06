@@ -122,6 +122,29 @@ class InfinityRealJarTest {
     }
 
     @Test
+    void everyStoneKeyOfHisEnumIsAnItemHeRegistersWithAModelAndAName() throws Exception {
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {jar().toURI().toURL()}, getClass().getClassLoader());
+             java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar())) {
+            Class<?> stone = Class.forName(ROOT + "skill.Stone", false, loader);
+            Field key = stone.getDeclaredField("key");
+            key.setAccessible(true);
+            Class<?> items = Class.forName(ROOT + "registry.ModItems", false, loader);
+            String lang = new String(zip.getInputStream(zip.getEntry("assets/infinity/lang/en_us.json")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            Object[] values = stone.getEnumConstants();
+            assertEquals(6, values.length, "six stones");
+            for (Object s : values) {
+                String k = (String) key.get(s);
+                String id = net.ofatech.supernaturalbloodlines.core.wheel.WheelIcons.stoneItem(k).getPath();
+                items.getField(id.toUpperCase(java.util.Locale.ROOT)); // the item is registered under this name (throws when not)
+                assertNotNull(zip.getEntry("assets/infinity/models/item/" + id + ".json"), id + " has no item model");
+                assertTrue(lang.contains("\"item.infinity." + id + "\""), id + " has no name in his language file");
+            }
+            assertNotNull(items.getField("INFINITY_GAUNTLET"), "the category icon is his gauntlet item");
+            assertNotNull(zip.getEntry("assets/infinity/models/item/infinity_gauntlet.json"));
+        }
+    }
+
+    @Test
     void theListIsReadOncePerStateAndTheNamesAreReadAgainAfterAReload() throws Exception {
         Language before = Language.getInstance();
         try (URLClassLoader loader = new URLClassLoader(new URL[] {jar().toURI().toURL()}, getClass().getClassLoader())) {
