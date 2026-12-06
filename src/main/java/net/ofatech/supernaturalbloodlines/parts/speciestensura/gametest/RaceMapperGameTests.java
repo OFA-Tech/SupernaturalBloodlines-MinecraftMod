@@ -22,6 +22,9 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Lineage;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank;
+import net.ofatech.supernaturalbloodlines.core.ReentrancyGuard;
+import net.ofatech.supernaturalbloodlines.core.race.RaceKindTable;
+import net.ofatech.supernaturalbloodlines.parts.vampirismtensura.FactionRaceRules;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceMapSync;
 import net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceSettled;
@@ -259,8 +262,9 @@ public final class RaceMapperGameTests {
         });
     }
 
+    /** Tensura's race command, and any other mod, sets a race with no menu open: the player was still given that race, so it gives its kind. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void aRaceSetWithTheMenuClosedMapsNothing(GameTestHelper helper) {
+    public static void aGhoulRaceSetByCommandIsAGhoulInTransition(GameTestHelper helper) {
         if (!runnable(helper)) {
             return;
         }
@@ -268,8 +272,97 @@ public final class RaceMapperGameTests {
         setRace(p, "tensura:ghoul");
         settleAll();
         helper.runAfterDelay(3, () -> {
-            helper.assertTrue(!BloodlineAccess.get(p).ghoul() && handler(p).getCurrentFaction() == null,
-                    "an admin race edit was mapped: " + factionId(p));
+            helper.assertTrue(BloodlineAccess.get(p).ghoul() && handler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION,
+                    "a race set by command was not mapped: " + factionId(p));
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWolfRaceSetByCommandMakesAnOmegaBornAndNothingElse(GameTestHelper helper) {
+        if (!runnable(helper) || !werewolves(helper)) {
+            return;
+        }
+        ServerPlayer p = human(helper);
+        setRace(p, wolfRace());
+        settleAll();
+        helper.runAfterDelay(3, () -> {
+            BloodlineState s = BloodlineAccess.get(p);
+            helper.assertTrue(WEREWOLF_FACTION.equals(factionId(p)), "the race " + race(p) + " set by command gave: " + factionId(p));
+            helper.assertTrue(s.wolf().lineage() == Lineage.BORN && s.wolf().rank() == Rank.OMEGA && s.wolf().packAlpha() == null,
+                    "not an Omega, born, with no pack: " + s.wolf());
+            helper.succeed();
+        });
+    }
+
+    /** Every wolf and every beast of the table, by command: each is a werewolf, but the ones the faction rule keeps out (R103: no blood, undead, daemon). */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void everyWolfAndBeastRaceSetByCommandIsMapped(GameTestHelper helper) {
+        if (!runnable(helper) || !werewolves(helper)) {
+            return;
+        }
+        List<String> ids = new ArrayList<>(RaceKindTable.idsOf(RaceKindTable.Kind.WOLF));
+        ids.addAll(RaceKindTable.idsOf(RaceKindTable.Kind.BEASTFOLK));
+        ids.removeIf(id -> RaceAPI.getRaceRegistry().get(ResourceLocation.parse(id)) == null);
+        List<ServerPlayer> players = new ArrayList<>();
+        for (String id : ids) {
+            ServerPlayer p = human(helper);
+            players.add(p);
+            setRace(p, id);
+        }
+        List<Boolean> kept = new ArrayList<>();
+        for (ServerPlayer p : players) {
+            var instance = RaceAPI.getRaceFrom(p).getRace().orElse(null);
+            kept.add(FactionRaceRules.isBloodless(p) || net.ofatech.supernaturalbloodlines.shared.tensura.RaceTags.isUndeadOrDaemon(instance));
+        }
+        settleAll();
+        helper.runAfterDelay(3, () -> {
+            List<String> wrong = new ArrayList<>();
+            for (int i = 0; i < ids.size(); i++) {
+                boolean mapped = WEREWOLF_FACTION.equals(factionId(players.get(i)));
+                if (mapped == kept.get(i)) {
+                    wrong.add(ids.get(i) + " -> " + factionId(players.get(i)) + (kept.get(i) ? " (R103 refuses it)" : ""));
+                }
+            }
+            note("T14", "wolf and beast races set by command: " + ids.size() + ", wrong: " + wrong);
+            helper.assertTrue(!ids.isEmpty() && wrong.isEmpty(), "races set by command not mapped as the rules say: " + wrong);
+            helper.succeed();
+        });
+    }
+
+    /** Without Werewolves a wolf race gives no faction (the mod is not there to join); the race itself stays. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWolfRaceSetByCommandMapsNothingWithoutWerewolves(GameTestHelper helper) {
+        if (!runnable(helper)) {
+            return;
+        }
+        if (ModList.get().isLoaded("werewolves")) {
+            note("T14", "SKIPPED: Werewolves is loaded (the no-Werewolves sets run this)");
+            helper.succeed();
+            return;
+        }
+        ServerPlayer p = human(helper);
+        setRace(p, wolfRace());
+        settleAll();
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(handler(p).getCurrentFaction() == null && BloodlineAccess.get(p).wolf().rank() == Rank.NONE,
+                    "a wolf race gave something without Werewolves: " + factionId(p) + " " + BloodlineAccess.get(p).wolf());
+            helper.assertTrue(wolfRace().equals(race(p)), "the race changed: " + race(p));
+            helper.succeed();
+        });
+    }
+
+    /** A race written inside one of this mod's own guards (a cure, a werewolf's beastfolk) is not a pick. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aRaceOurOwnCodeWritesIsNotAPick(GameTestHelper helper) {
+        if (!runnable(helper)) {
+            return;
+        }
+        ServerPlayer p = human(helper);
+        ReentrancyGuard.run(p.getUUID(), "test_own_write", () -> setRace(p, "tensura:ghoul"));
+        settleAll();
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(!BloodlineAccess.get(p).ghoul() && handler(p).getCurrentFaction() == null, "an own race write was mapped: " + factionId(p));
             helper.succeed();
         });
     }

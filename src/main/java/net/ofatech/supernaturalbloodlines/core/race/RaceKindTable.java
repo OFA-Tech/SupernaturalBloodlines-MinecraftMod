@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The kind a race gives when it is picked (R347): an exact-id table, never a pattern ({@code mysticism:rimefang_drake} is no fang). Pure.
- * The guitar wolves are not in it.
+ * Every Direwolf line is in it, the guitar wolves too.
  */
 public final class RaceKindTable {
     public enum Kind { GHOUL, WOLF, BEASTFOLK, BLOODFIEND }
@@ -27,7 +27,8 @@ public final class RaceKindTable {
     static {
         add(Kind.GHOUL, "tensura:ghoul");
         List<String> wolves = new ArrayList<>(List.of("mysticism:direwolf", "mysticism:divine_wolf", "mysticism:star_wolf", "mysticism:tempest_star_wolf",
-                "mysticism:frost_wolf", "mysticism:nivalis_frost_wolf", "mysticism:scorch_wolf", "mysticism:blazing_scorch_wolf"));
+                "mysticism:frost_wolf", "mysticism:nivalis_frost_wolf", "mysticism:scorch_wolf", "mysticism:blazing_scorch_wolf",
+                "mysticism:guitar_wolf", "mysticism:amped_guitar_wolf"));
         SPIRIT_WOLVES.forEach(w -> wolves.add("mysticism:" + w + "_spirit_wolf"));
         for (String colour : FANG_COLOURS) {
             wolves.add("mysticism:" + colour + "_fang");

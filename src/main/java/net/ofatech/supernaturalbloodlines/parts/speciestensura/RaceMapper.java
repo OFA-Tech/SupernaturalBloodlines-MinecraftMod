@@ -26,8 +26,8 @@ import net.ofatech.supernaturalbloodlines.parts.species.pack.GeneHandler;
 import net.ofatech.supernaturalbloodlines.parts.vampirismtensura.FactionRaceRules;
 
 /**
- * What a Tensura race pick gives (R347 to R351). Called a tick after the pick, once the race is known to have stuck ({@link RaceSettled}); only a
- * player's own pick reaches it (the reincarnation menu is open), never an admin command, an evolution or one of our own race writes.
+ * What a Tensura race pick gives (R347 to R351). Called a tick after the pick, once the race is known to have stuck ({@link RaceSettled}); a race
+ * given in the reincarnation menu or by Tensura's race command reaches it, never an evolution or one of our own race writes.
  */
 public final class RaceMapper {
     private static final String GUARD = "race_kind";

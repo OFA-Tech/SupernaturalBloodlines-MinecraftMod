@@ -4,16 +4,16 @@ import dev.architectury.event.EventResult;
 import io.github.manasmods.manascore.network.api.util.Changeable;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
 import io.github.manasmods.manascore.race.api.RaceEvents;
-import io.github.manasmods.tensura.menu.ReincarnationMenu;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.ReentrancyGuard;
 import net.ofatech.supernaturalbloodlines.core.race.RaceKindTable;
 
 /**
- * Listens on SET_RACE and, only while the player's reincarnation menu is open (their own pick), queues the mapping for the next tick through
- * {@link RaceSettled}. Admin commands, evolutions and our own writes have the menu closed and are ignored.
+ * Listens on SET_RACE and queues the mapping for the next tick through {@link RaceSettled} when a player is given a race, whether they chose it in the
+ * reincarnation menu or Tensura's race command set it. Evolutions and our own writes are ignored.
  */
 final class RaceMapperListener {
     private RaceMapperListener() {}
@@ -28,7 +28,8 @@ final class RaceMapperListener {
         if (evolution || newRace == null || !(entity instanceof ServerPlayer p) || p.level().isClientSide) {
             return EventResult.pass();
         }
-        if (!(p.containerMenu instanceof ReincarnationMenu)) {
+        // a race another part of this mod writes (a cure, a werewolf's beastfolk, a Ghoul's turning) is never a pick
+        if (ReentrancyGuard.anyActive(p.getUUID())) {
             return EventResult.pass();
         }
         String raceId = newRace.getRaceId().toString();
