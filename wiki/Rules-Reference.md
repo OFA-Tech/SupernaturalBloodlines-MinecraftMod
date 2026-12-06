@@ -261,3 +261,6 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R337** | The group tab's icon cycles through the types; Reduce motion shows the main type; the tooltip lists them. |
 | **R338** | A lost type goes dormant and returns; each type has its own term; old builds read the main type. |
 | **R339** | The set reaches members only; a refusal and an invite say nothing about kinds. |
+| **R517** | Hidden pieces: hide a tail, ears or marks while in a human-like form (the true form shows everything); cosmetic only, saved and seen by everyone. |
+| **R518** | The Appearance Studio: a rotatable live preview, a tab per form you own (Human, True, each Werewolves form, Mimicry tiles, Vampire), Vampirism and Werewolves options kept by those mods. |
+| **R519** | Three saved looks you apply in one click (what is missing is skipped); a live preview of each race beside Tensura's race picker. |
