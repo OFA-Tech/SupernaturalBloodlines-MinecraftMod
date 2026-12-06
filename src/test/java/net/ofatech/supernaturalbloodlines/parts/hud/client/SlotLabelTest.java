@@ -46,6 +46,40 @@ class SlotLabelTest {
         assertFalse(of("Fireball", false, "Ready in 4 s", null, null, null, 500).cut());
     }
 
+    private static SlotLabel.Label withMode(String mode, boolean blocked, String state, String stateWidest, String mastery, String masteryWidest, int room) {
+        return SlotLabel.of("Predator", blocked, state, stateWidest, mastery, masteryWidest, mode, room, SlotLabelTest::width);
+    }
+
+    @Test
+    void aMultiModeSkillSaysItsModeOnTheSecondLine() {
+        assertArrayEquals(new String[] {"Predator", "2/5 Analysis"}, withMode("2/5 Analysis", false, null, null, null, null, 500).lines());
+        assertArrayEquals(new String[] {"Predator", "2/5 Analysis"}, SlotLabel.of("Predator", false, null, null, null, null, "2/5 Analysis", 500, SlotLabelTest::width).lines());
+    }
+
+    @Test
+    void theModeLeadsTheStateAndTheMasteryWhenTheyFit() {
+        assertArrayEquals(new String[] {"Predator", "2/5 Analysis \u00b7 Ready in 4 s"}, withMode("2/5 Analysis", false, "Ready in 4 s", "Ready in 99 s", null, null, 500).lines());
+        // "2/5 Analysis" and the widest state do not fit 100 px together: the mode stays and the state goes (the slot itself shows the seconds)
+        assertArrayEquals(new String[] {"Predator", "2/5 Analysis"}, withMode("2/5 Analysis", false, "Ready in 4 s", "Ready in 99 s", null, null, 100).lines());
+    }
+
+    @Test
+    void aBlockedSkillSaysWhyAndNotItsMode() {
+        assertArrayEquals(new String[] {"Predator", "Can't use now"}, withMode("2/5 Analysis", true, "Can't use now", null, null, null, 500).lines());
+    }
+
+    @Test
+    void aSkillWithoutModesIsLabelledAsBefore() {
+        assertArrayEquals(of("Fireball", false, "Ready in 4 s", null, null, null, 500).lines(),
+                SlotLabel.of("Fireball", false, "Ready in 4 s", null, null, null, null, 500, SlotLabelTest::width).lines());
+    }
+
+    @Test
+    void theModeIsCutToTheRoomNotLeftToOverflow() {
+        String[] lines = withMode("2/5 A very long mode name", false, null, null, null, null, 60).lines();
+        assertTrue(width(lines[1]) <= 60, lines[1]);
+    }
+
     @Test
     void theMasteryFollowsTheStateOnlyWhereBothFitAtTheirWidest() {
         assertArrayEquals(new String[] {"Fireball", "Ready in 4 s \u00b7 42%"}, of("Fireball", false, "Ready in 4 s", "Ready in 99 s", "42%", "100%", 200).lines());

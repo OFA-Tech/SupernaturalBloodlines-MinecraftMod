@@ -5,6 +5,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.ofatech.supernaturalbloodlines.core.hud.HudLayout;
+import net.ofatech.supernaturalbloodlines.core.hud.ModePips;
 import net.ofatech.supernaturalbloodlines.core.hud.MoonClock;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotMode;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotShape;
@@ -173,7 +174,24 @@ final class HudChrome {
     private static SlotLabel.Label label(SlotView v, int room, java.util.function.ToIntFunction<String> measure) {
         String state = v.greyed() ? Component.translatable(v.greyedReason()).getString() : cooldown(v.cooldownSeconds());
         String widest = v.greyed() ? state : v.cooldownSeconds() > 0 ? cooldown(99) : null;
-        return SlotLabel.of(v.name(), v.greyed(), state, widest, mastery(v.mastery(), -1), mastery(v.mastery(), 100), room, measure);
+        return SlotLabel.of(v.name(), v.greyed(), state, widest, mastery(v.mastery(), -1), mastery(v.mastery(), 100), v.modes() == null ? null : v.modes().compact(), room, measure);
+    }
+
+    /** The modes of a multi-mode Tensura skill as small squares along the top of its icon, the current one lit: the slot says "this skill has modes, and this is the one". */
+    static void modePips(GuiGraphics g, HudStyle.Style style, HudLayout.Box slot, SlotView v, float alpha) {
+        if (v.modes() == null) {
+            return;
+        }
+        HudKit kit = HudKit.of(style);
+        int lit = SlotArt.fade(HudFaces.labelName(kit), Math.max(alpha, 0.95f));
+        int dim = SlotArt.fade(HudFaces.labelBody(kit), Math.max(alpha, 0.95f) * 0.45f);
+        java.util.List<ModePips.Pip> pips = ModePips.layout(slot, v.modes());
+        for (ModePips.Pip p : pips) {
+            g.fill(p.x() - 1, p.y() - 1, p.x() + p.w() + 1, p.y() + p.h() + 1, SlotArt.fade(0xFF000000, Math.max(alpha, 0.95f) * 0.6f));
+        }
+        for (ModePips.Pip p : pips) {
+            g.fill(p.x(), p.y(), p.x() + p.w(), p.y() + p.h(), p.current() ? lit : dim);
+        }
     }
 
     private static String cooldown(int seconds) {
@@ -265,7 +283,7 @@ final class HudChrome {
                 continue;
             }
             String state = join(cooldown(v.greyed() ? 0 : v.cooldownSeconds()), mastery(v.mastery(), -1));
-            entries.add(new PanelText.Entry((v.keyLabel().isEmpty() ? "" : v.keyLabel() + "  ") + v.name(), v.greyed() ? longReason(v.greyedReason()) : null, state, join(v.detail(), v.description())));
+            entries.add(new PanelText.Entry((v.keyLabel().isEmpty() ? "" : v.keyLabel() + "  ") + v.name(), v.greyed() ? longReason(v.greyedReason()) : null, state, join(v.modes() != null ? v.modes().full() : v.detail(), v.description())));
         }
         java.util.List<PanelText.Line> lines = PanelText.lines(entries, textW, maxLines, font::width);
         if (lines.isEmpty()) {

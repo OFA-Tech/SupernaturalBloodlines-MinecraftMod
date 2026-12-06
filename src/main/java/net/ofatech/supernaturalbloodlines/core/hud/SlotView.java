@@ -16,14 +16,21 @@ import org.jetbrains.annotations.Nullable;
  * @param detail          a second tooltip line (the mode, or what Bite does for the form), null for none
  * @param mastery         how far a Tensura skill has got, null for a slot without mastery (Supernatural mode, an empty slot)
  * @param description     a short description of the skill for the Alt label, null for none
+ * @param modes           every mode of a multi-mode Tensura skill and the current one, built only while the mode key is held; null for none
  */
 public record SlotView(@Nullable ResourceLocation icon, String keyLabel, float cooldown, int cooldownSeconds, boolean active,
-                       @Nullable String greyedReason, String name, @Nullable String detail, @Nullable Mastery mastery, @Nullable String description) {
+                       @Nullable String greyedReason, String name, @Nullable String detail, @Nullable Mastery mastery, @Nullable String description,
+                       @Nullable ModeList modes) {
     public static final SlotView EMPTY = new SlotView(null, "", 0f, 0, false, null, "", null);
 
     public SlotView(@Nullable ResourceLocation icon, String keyLabel, float cooldown, int cooldownSeconds, boolean active,
+                    @Nullable String greyedReason, String name, @Nullable String detail, @Nullable Mastery mastery, @Nullable String description) {
+        this(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, null);
+    }
+
+    public SlotView(@Nullable ResourceLocation icon, String keyLabel, float cooldown, int cooldownSeconds, boolean active,
                     @Nullable String greyedReason, String name, @Nullable String detail) {
-        this(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, null, null);
+        this(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, null, null, null);
     }
 
     public boolean isEmpty() {
@@ -35,14 +42,18 @@ public record SlotView(@Nullable ResourceLocation icon, String keyLabel, float c
     }
 
     public SlotView withKey(String key) {
-        return new SlotView(icon, key, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description);
+        return new SlotView(icon, key, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, modes);
     }
 
     public SlotView withMastery(@Nullable Mastery m) {
-        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, m, description);
+        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, m, description, modes);
     }
 
     public SlotView withDescription(@Nullable String d) {
-        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, d);
+        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, d, modes);
+    }
+
+    public SlotView withModes(@Nullable ModeList m) {
+        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, m);
     }
 }

@@ -93,6 +93,9 @@ public final class AbilityHudLayer implements LayeredDraw.Layer {
             for (int i = 0; i < boxes.length; i++) {
                 boolean bite = !views[i].isEmpty() && ClientLoadout.BITE_ICON.equals(views[i].icon());
                 SlotArt.draw(g, mc.font, style, SlotShape.of(src.mode()), boxes[i], views[i], alpha, bite ? blood : -1f, pulse, glow[i]);
+                if (alt) {
+                    HudChrome.modePips(g, style, boxes[i], views[i], alpha);
+                }
             }
             SlotMode mode = src.mode();
             if (mode != null) {

@@ -13,6 +13,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.TriggerActionPayload;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.hud.Loadout;
+import net.ofatech.supernaturalbloodlines.core.hud.ModeKeyRule;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotMode;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.TensuraInput;
 import org.lwjgl.glfw.GLFW;
@@ -56,7 +57,7 @@ public final class HudInput {
             if (action == GLFW.GLFW_PRESS) {
                 // a key held over a screen needs a fresh press: events only come for presses, and a screen swallows its own
                 PENDING_PRESS[i] = Minecraft.getInstance().screen == null && !screenWasOpen && modifierHeld(HudKeys.SLOTS[i].getKeyModifier())
-                    && slotAllowed(Screen.hasControlDown(), Screen.hasShiftDown());
+                    && slotAllowed(Screen.hasControlDown(), Screen.hasShiftDown(), modeKeyHeld());
             } else {
                 PENDING_RELEASE[i] = true;
             }
@@ -155,9 +156,17 @@ public final class HudInput {
         }
     }
 
-    /** A slot key fires with no modifier or with Alt (Alt + a slot key is Tensura's mode change); Ctrl and Shift are other shortcuts' (Ctrl + Z), so the slot ignores them. */
-    static boolean slotAllowed(boolean ctrl, boolean shift) {
-        return !ctrl && !shift;
+    /**
+     * A slot key fires with no modifier or while the player's mode key is held (Alt by default: Alt + a slot key is Tensura's mode change, Alt + Shift + a slot key
+     * changes it back); Ctrl and Shift on their own are other shortcuts' (Ctrl + Z), so the slot ignores them.
+     */
+    static boolean slotAllowed(boolean ctrl, boolean shift, boolean modeKeyHeld) {
+        return ModeKeyRule.slotAllowed(ctrl, shift, modeKeyHeld);
+    }
+
+    /** Only Tensura has modes to change: without it a held Alt is not a mode key and Shift keeps being ignored. */
+    private static boolean modeKeyHeld() {
+        return net.neoforged.fml.ModList.get().isLoaded("tensura") && ModeKey.anyHeld();
     }
 
     private static boolean modifierHeld(net.neoforged.neoforge.client.settings.KeyModifier m) {
@@ -185,7 +194,7 @@ public final class HudInput {
         return !mappingHasModifier && down && !wasDown && modifierHeld;
     }
 
-    private static boolean physicallyDown(Minecraft mc, KeyMapping km) {
+    static boolean physicallyDown(Minecraft mc, KeyMapping km) {
         InputConstants.Key key = km.getKey();
         if (key.equals(InputConstants.UNKNOWN) || !modifierHeld(km.getKeyModifier())) {
             return false;

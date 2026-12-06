@@ -42,6 +42,28 @@ final class SlotLabel {
      */
     static Label of(String name, boolean blocked, @Nullable String state, @Nullable String stateWidest, @Nullable String mastery, @Nullable String masteryWidest,
                     int room, ToIntFunction<String> measure) {
+        return of(name, blocked, state, stateWidest, mastery, masteryWidest, null, room, measure);
+    }
+
+    /**
+     * With {@code mode} ("2/5 Analysis", only while the mode key is held): the second line starts with the mode, followed by the state (and mastery) when they fit
+     * beside it at their widest, so the line does not change as a countdown does. A blocked slot says why it is blocked instead: it cannot change its mode either.
+     */
+    static Label of(String name, boolean blocked, @Nullable String state, @Nullable String stateWidest, @Nullable String mastery, @Nullable String masteryWidest,
+                    @Nullable String mode, int room, ToIntFunction<String> measure) {
+        Label base = state(name, blocked, state, stateWidest, mastery, masteryWidest, room, measure);
+        if (mode == null || mode.isBlank() || blocked) {
+            return base;
+        }
+        String m = mode.strip();
+        String rest = base.lines()[1];
+        String widest = stateWidest != null ? stateWidest.strip() : state != null ? state.strip() : "";
+        boolean together = !rest.isEmpty() && measure.applyAsInt(m + SEP + rest) <= room && measure.applyAsInt(m + SEP + widest) <= room;
+        return new Label(new String[] {base.lines()[0], LabelFit.cut(together ? m + SEP + rest : m, room, measure)}, base.cut());
+    }
+
+    private static Label state(String name, boolean blocked, @Nullable String state, @Nullable String stateWidest, @Nullable String mastery, @Nullable String masteryWidest,
+                               int room, ToIntFunction<String> measure) {
         String first = LabelFit.cut(name, room, measure);
         boolean hasState = state != null && !state.isBlank();
         boolean hasMastery = mastery != null && !mastery.isBlank();

@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.core.hud.InputPlan;
 import net.ofatech.supernaturalbloodlines.core.hud.KeyPlan;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudSend;
+import net.ofatech.supernaturalbloodlines.parts.hud.client.ModeKey;
 
 /**
  * Tensura mode: a slot key sends what Tensura's own key sends, in the same order ({@link InputPlan} is the tested table): a mode change when Next or
@@ -40,8 +41,8 @@ public final class TensuraInput {
         AbilitySlot slot = TensuraSlots.slot(p, hudSlot);
         ResourceLocation skill = slot == null || slot.isEmpty() || slot.getSkill() == null ? null : slot.getSkill().getRegistryName();
         IAbility ab = TensuraStorages.getAbilityFrom(p);
-        // Tensura's own mode keys are covered (hidden), so a mode change is Alt (next) or Alt and Shift (previous) with the slot key
-        KeyPlan.Mode change = KeyPlan.modeChange(Screen.hasAltDown(), Screen.hasShiftDown());
+        // the player's own mode keys (Tensura's next and previous ability mode, Left Alt by default): next, or back with Shift or the previous key, plus the slot key
+        KeyPlan.Mode change = KeyPlan.modeChange(ModeKey.nextHeld(), ModeKey.previousHeld(), Screen.hasShiftDown());
         InputPlan.Step step = InputPlan.forPress(hudSlot, skill, slot == null ? 0 : slot.getMode(), change == KeyPlan.Mode.NEXT,
                 change == KeyPlan.Mode.PREVIOUS, ab.getActivePreset(), ab.getPresets().size());
         switch (step.kind()) {
