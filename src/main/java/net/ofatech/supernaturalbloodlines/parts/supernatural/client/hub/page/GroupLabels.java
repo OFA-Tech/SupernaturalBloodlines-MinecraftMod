@@ -35,9 +35,10 @@ public final class GroupLabels {
         return GroupPills.unfit(rawView(), GroupClient.selected());
     }
 
-    /** The extra lines of the Group tab's tooltip: every type of a mixed group, the main first; nothing for a viewer in no group. */
+    /** The extra lines of the Group tab's tooltip: every type of a mixed group, or of the kinds a viewer in no group would lead, the main first. */
     public static List<Component> tabTooltip() {
-        List<GroupType> types = GroupPills.tooltipTypes(rawView());
+        GroupView raw = rawView();
+        List<GroupType> types = raw.hasGroup() || general(raw) || !raw.types().multi() ? GroupPills.tooltipTypes(raw) : raw.types().ordered();
         if (types.isEmpty()) {
             return List.of();
         }
@@ -48,53 +49,46 @@ public final class GroupLabels {
         return List.of(Component.translatable(HUB + "group.tooltip.types", joined).withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 
-    /** The sprite of the viewer's group type, for the Group page's tab and anywhere else the paw stood for "your group"; the general Groups sprite for a visitor. */
+    /**
+     * The sprite of the viewer's group type, for the Group page's tab and anywhere else the paw stood for "your group". A viewer in no group has the icon
+     * of the kinds they would lead (cycling when there are several); one who would lead none, the general Groups sprite.
+     */
     public static String iconName() {
         GroupView v = rawView();
-        return iconFor(v, wolfNow(), net.ofatech.supernaturalbloodlines.core.group.GroupIcons.frame(v.types(), v.hasGroup(),
+        return iconFor(v, net.ofatech.supernaturalbloodlines.core.group.GroupIcons.frame(v.types(), true,
                 net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.tick(), net.ofatech.supernaturalbloodlines.shared.hub.kit.ReduceMotion.on()));
     }
 
-    static String iconFor(GroupView v, boolean wolf, String groupFrame) {
-        return general(v, wolf) ? net.ofatech.supernaturalbloodlines.core.group.GroupIcons.GENERAL : groupFrame;
-    }
-
-    /** Whether the viewer is of a wolf type now (a werewolf or a hybrid): the pack is theirs even with no group. Client only. */
-    private static boolean wolfNow() {
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        net.minecraft.world.entity.player.Player p = mc == null ? null : mc.player;
-        return p != null && net.ofatech.supernaturalbloodlines.core.bloodline.WolfRankRules.wolfType(net.ofatech.supernaturalbloodlines.shared.supernatural.PlayerRaces.of(p).get(0));
+    static String iconFor(GroupView v, String groupFrame) {
+        return general(v) ? net.ofatech.supernaturalbloodlines.core.group.GroupIcons.GENERAL : groupFrame;
     }
 
     /**
-     * The viewer is in no group, could not found one and has no pack by nature: the tab, the icon and the page say "Groups" and explain them, with no
-     * rank and no type. A wolf with no group keeps the pack page.
+     * The viewer is in no group and would lead no kind (a race with no kind of its own, or every kind they lead switched off): the tab, the icon and the
+     * page say "Groups" and explain them, with no rank and no type. A viewer who would lead a kind, a wolf included, has that kind's tab, icon and page.
      */
-    static boolean general(GroupView v, boolean wolf) {
-        return !v.hasGroup() && v.viewerRank() != GroupView.LEADER && (v.type() != GroupType.PACK || !wolf);
+    static boolean general(GroupView v) {
+        return net.ofatech.supernaturalbloodlines.core.group.NoGroup.general(v);
     }
 
     /** True for a clan, a coven or a brotherhood (and for a player whose own kind leads one) and for a visitor with no group: the page leaves the wolf parts out. */
     public static boolean active(GroupView v) {
-        return active(v, wolfNow());
+        return v.type() != GroupType.PACK || general(v);
     }
 
-    static boolean active(GroupView v, boolean wolf) {
-        return v.type() != GroupType.PACK || general(v, wolf);
-    }
-
-    /** The viewer is in no group and could not found one: the page says "Groups" and what a leader is, with no rank and no type. */
+    /** The viewer is in no group and would lead no kind: the page says "Groups" and what a leader is, with no rank and no type. */
     public static boolean neutral(GroupView v) {
-        return general(v, wolfNow());
+        return general(v);
     }
 
-    /** The type's word in a lang key, or {@code none} for a viewer with no group who could found none. */
+    /** A page of a group the viewer is not in yet (the general one, or the kind they would found): it shows no rank of theirs. */
+    public static boolean unfounded(GroupView v) {
+        return active(v) && !v.hasGroup();
+    }
+
+    /** The type's word in a lang key, or {@code none} for a viewer with no group who would lead none. */
     public static String slot(GroupView v) {
-        return slot(v, wolfNow());
-    }
-
-    static String slot(GroupView v, boolean wolf) {
-        return general(v, wolf) ? "none" : v.type().id();
+        return general(v) ? "none" : v.type().id();
     }
 
     /** The command root the shared buttons type. Always {@code group}: {@code /pack} does not exist in a world without Werewolves, and a pack's shared actions are the group tree's too. */
@@ -106,13 +100,9 @@ public final class GroupLabels {
         return Component.translatable(HUB + "group.noun." + type.id());
     }
 
-    /** The key of the hub tab: "Pack" for a pack, the noun for a group the player is in or could found, "Groups" for anyone else. */
+    /** The key of the hub tab: "Pack" for a pack, the noun for a group the player is in or would lead, "Groups" for anyone else. */
     public static String tabKey(GroupView v) {
-        return tabKey(v, wolfNow());
-    }
-
-    static String tabKey(GroupView v, boolean wolf) {
-        if (general(v, wolf)) {
+        if (general(v)) {
             return HUB + "group.noun.none";
         }
         return v.type() == GroupType.PACK ? TAB_PACK : HUB + "group.noun." + v.type().id();

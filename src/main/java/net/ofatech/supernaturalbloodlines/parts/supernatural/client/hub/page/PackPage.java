@@ -37,7 +37,7 @@ public final class PackPage implements HubPageView {
         int y = f.begin(HubLayout.MAIN);
         y = PageKit.title(f, GroupLabels.t(gv, KEY + "title", "title"), r.x(), y, r.w(), t.accent());
         t.drawRule(f.g, r.x(), y + 2, r.w());
-        if (!GroupLabels.neutral(gv)) {
+        if (!GroupLabels.unfounded(gv)) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "rank", grp ? GroupLabels.myRank(gv, f.view.player().getUUID()) : BookPackPage.rankLabel(f, wolf)),
                     r.x(), y + 6, r.w(), t.ink()) + 3;
         }

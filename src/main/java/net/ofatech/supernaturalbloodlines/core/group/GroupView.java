@@ -32,7 +32,8 @@ public record GroupView(GroupTypeSet types, boolean hasGroup, byte viewerRank, S
     public static final byte RANK_DAY_WALKER = 1;
     public static final byte RANK_ELDER = 2;
 
-    public static final GroupView NONE = new GroupView(GroupType.PACK, false, NOT_IN, "", 0, List.of());
+    /** A viewer the server told nothing: in no group and leading no kind (the general page). */
+    public static final GroupView NONE = general(GroupTypeSet.single(GroupType.PACK));
 
     public GroupView {
         members = List.copyOf(members.subList(0, Math.min(members.size(), GroupWire.MAX_MEMBERS)));
@@ -99,6 +100,11 @@ public record GroupView(GroupTypeSet types, boolean hasGroup, byte viewerRank, S
     /** No group yet: the type is the one the viewer's own kind would found, for the page's hint. */
     public static GroupView none(GroupType kind) {
         return new GroupView(kind, false, NOT_IN, "", 0, List.of());
+    }
+
+    /** A viewer in no group who would lead no kind: {@code couldJoin} are the kinds they fit as a member, and the fit mask is empty (see {@link NoGroup}). */
+    public static GroupView general(GroupTypeSet couldJoin) {
+        return new GroupView(couldJoin, false, NOT_IN, "", 0, List.of(), (byte) 0, (byte) 0);
     }
 
     /** A viewer in no group: a group needs a type set to hold, and the viewer fits what their own kinds lead. */

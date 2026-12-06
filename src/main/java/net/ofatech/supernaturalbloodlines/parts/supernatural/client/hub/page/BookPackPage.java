@@ -277,7 +277,7 @@ public final class BookPackPage implements HubPageView {
             f.reserve(ledgerRegion, !grp || !leaderFirst() ? BookKit.sealReserve() : footer(f, pack) + 4);
         }
         int y = BookKit.head(f, ledgerRegion, t(KEY + "title", "title"), t(BOOK + "subtitle", "subtitle"));
-        if (!GroupLabels.neutral(gv)) {
+        if (!GroupLabels.unfounded(gv)) {
             y = PageKit.title(f, Component.translatable(KEY + "rank", grp ? GroupLabels.myRank(gv, f.view.player().getUUID()) : rankLabel(f, wolf)), r.x(), y, r.w(), t.accent());
         }
         if (!grp && weakLine(wolf).isPresent()) {
@@ -435,7 +435,7 @@ public final class BookPackPage implements HubPageView {
         Component body = chosen != null ? Component.translatable(KEY + (chosen.online() ? "online" : "offline")) : t(BOOK + "subtitle", "subtitle");
         Detail.Builder d = Detail.of(title).body(body);
         if (style == Style.TENSURA) {
-            if (!GroupLabels.neutral(gv)) {
+            if (!GroupLabels.unfounded(gv)) {
                 d.field(Component.translatable(KEY + "rank", grp ? GroupLabels.myRank(gv, f.view.player().getUUID()) : rankLabel(f, wolf)), Component.empty());
             }
             if (chosen != null && !pack.isEmpty() && chosen == pack.get(0) && !chosen.base().equals("ally")) {
@@ -548,7 +548,7 @@ public final class BookPackPage implements HubPageView {
         int radius = PackRing.radiusFor(areaW, s.bottom() - legend - top, face);
         int inner = Math.max(14, radius * 2 / 5);
         f.emblem(new Rect(cx - inner - 2, cy - inner - 2, 2 * inner + 4, 2 * inner + 4));
-        if (grp && !GroupLabels.neutral(gv)) {
+        if (grp && !GroupLabels.unfounded(gv)) {
             ownRing(f, cx, cy, inner + 2);
         }
         Component you = Component.translatable(BOOK + "you", f.view.player().getName(),
