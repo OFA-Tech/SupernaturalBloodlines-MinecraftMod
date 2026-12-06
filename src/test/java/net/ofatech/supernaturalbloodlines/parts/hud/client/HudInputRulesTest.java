@@ -16,10 +16,11 @@ class HudInputRulesTest {
     }
 
     @Test
-    void aSlotKeyIgnoresCtrlAndShiftButNotAlt() {
-        assertTrue(HudInput.slotAllowed(false, false), "plain");
-        assertFalse(HudInput.slotAllowed(true, false), "Ctrl + Z is undo, not slot 4");
-        assertFalse(HudInput.slotAllowed(false, true), "Shift + R");
-        assertFalse(HudInput.slotAllowed(true, true));
+    void aSlotKeyIgnoresCtrlAndShiftUnlessTheModeKeyIsHeld() {
+        assertTrue(HudInput.slotAllowed(false, false, false), "plain");
+        assertFalse(HudInput.slotAllowed(true, false, false), "Ctrl + Z is undo, not slot 4");
+        assertFalse(HudInput.slotAllowed(false, true, false), "Shift + R");
+        assertFalse(HudInput.slotAllowed(true, true, false));
+        assertTrue(HudInput.slotAllowed(false, true, true), "Alt + Shift + slot changes the mode back");
     }
 }

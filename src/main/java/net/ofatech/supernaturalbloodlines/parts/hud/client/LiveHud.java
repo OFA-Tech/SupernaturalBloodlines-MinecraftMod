@@ -61,7 +61,7 @@ final class LiveHud implements HudSource {
     @Override
     public boolean alt() {
         Minecraft mc = Minecraft.getInstance();
-        return net.minecraft.client.gui.screens.Screen.hasAltDown() && mc.screen == null;
+        return (net.minecraft.client.gui.screens.Screen.hasAltDown() || ModeKey.anyHeld()) && mc.screen == null;
     }
 
     @Override

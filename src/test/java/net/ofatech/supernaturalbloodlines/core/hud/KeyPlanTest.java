@@ -44,10 +44,35 @@ class KeyPlanTest {
     }
 
     @Test
-    void theModeNoReplacementKeysAreAlwaysCovered() {
+    void theNoReplacementKeysAreAlwaysCoveredAndTheModeKeysNever() {
         List<String> none = KeyPlan.covered(Set.of());
-        assertTrue(none.containsAll(KeyPlan.MODE));
         assertTrue(none.containsAll(KeyPlan.NO_REPLACEMENT));
+        for (String id : KeyPlan.MODE) {
+            assertFalse(none.contains(id), id + " is the player's mode key: Tensura reads it for Alt + scroll, so it stays bound");
+            assertFalse(KeyPlan.covered(EVERYTHING).contains(id), id);
+            assertFalse(CoveredKeyIds.all(true, true, true, true, EVERYTHING).contains(id), id);
+        }
+    }
+
+    @Test
+    void aModeKeyAnEarlierRunCoveredComesBackWithTheBindThePlayerHad() {
+        String alt = "key.keyboard.left.alt";
+        for (String id : KeyPlan.MODE) {
+            CoveredKeys.Plan plan = CoveredKeys.plan(java.util.Map.of(id, CoveredKeys.UNBOUND), java.util.Map.of(id, alt), CoveredKeyIds.all(true, true, true, true, EVERYTHING),
+                    java.util.Map.of(id, alt), true);
+            assertEquals(java.util.Map.of(id, alt), plan.set(), id);
+            assertTrue(plan.record().isEmpty(), id);
+        }
+    }
+
+    @Test
+    void aModeKeyThePlayerRebindIsLeftExactlyAsTheyBoundIt() {
+        for (String id : KeyPlan.MODE) {
+            CoveredKeys.Plan plan = CoveredKeys.plan(java.util.Map.of(id, "key.keyboard.g"), java.util.Map.of(id, "key.keyboard.left.alt"),
+                    CoveredKeyIds.all(true, true, true, true, EVERYTHING), java.util.Map.of(), true);
+            assertTrue(plan.set().isEmpty(), id);
+            assertFalse(plan.record().containsKey(id), id);
+        }
     }
 
     @Test
@@ -94,10 +119,24 @@ class KeyPlanTest {
     }
 
     @Test
-    void theHiddenModeKeysAreNotReadByOurInput() {
+    void ourInputReadsTheModeKeyThroughThePlayersBindingNotAHardCodedAlt() {
         String input = net.ofatech.supernaturalbloodlines.SourceTree.read(
                 "src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/tensura/TensuraInput.java");
-        assertFalse(input.contains("NEXT_ABILITY_MODE") || input.contains("PREVIOUS_ABILITY_MODE"), "a covered key is read as if it were still bound");
+        assertFalse(input.contains("hasAltDown"), "the mode modifier is Tensura's next_mode binding, which the player may have moved");
+        assertTrue(input.contains("ModeKey.nextHeld()") && input.contains("ModeKey.previousHeld()"));
+        assertFalse(input.contains("TensuraKeybinds"), "Tensura's key objects are read by name through ModeKey, not linked");
+    }
+
+    @Test
+    void noHandlerOfOursTouchesTheMouseWheelSoTensurasAltScrollAndTheHotbarKeepWorking() {
+        for (String f : net.ofatech.supernaturalbloodlines.SourceTree.javaFiles("main")) {
+            if (!f.contains("/parts/hud/") || f.endsWith("/WheelScreen.java")) {
+                continue; // the wheel screen has its own scroll while it is open
+            }
+            String text = net.ofatech.supernaturalbloodlines.SourceTree.read(f);
+            // the world's scroll (the hotbar, Tensura's presets) is nobody's but the game's and Tensura's
+            assertFalse(text.contains("MouseScrollingEvent") || text.contains("mouseScrolled(Minecraft"), f + " intercepts the world's mouse wheel");
+        }
     }
 
     @Test
@@ -119,5 +158,18 @@ class KeyPlanTest {
         assertEquals(KeyPlan.Mode.PREVIOUS, KeyPlan.modeChange(true, true));
         assertEquals(KeyPlan.Mode.NONE, KeyPlan.modeChange(false, true));
         assertEquals(KeyPlan.Mode.NONE, KeyPlan.modeChange(false, false));
+    }
+
+    @Test
+    void theBindingAwarePlanTable() {
+        // next held: next, and back with Shift
+        assertEquals(KeyPlan.Mode.NEXT, KeyPlan.modeChange(true, false, false));
+        assertEquals(KeyPlan.Mode.PREVIOUS, KeyPlan.modeChange(true, false, true));
+        // a bound previous key goes back by itself, and wins over next
+        assertEquals(KeyPlan.Mode.PREVIOUS, KeyPlan.modeChange(false, true, false));
+        assertEquals(KeyPlan.Mode.PREVIOUS, KeyPlan.modeChange(true, true, false));
+        // Shift alone is nothing
+        assertEquals(KeyPlan.Mode.NONE, KeyPlan.modeChange(false, false, true));
+        assertEquals(KeyPlan.Mode.NONE, KeyPlan.modeChange(false, false, false));
     }
 }

@@ -15,7 +15,10 @@ public final class KeyPlan {
     /** Replaced by an entry on the wheel, in its Context group. */
     public static final List<String> CONTEXT = List.of("keys.vampirism.select_ammo", "keys.vampirism.minion_task", "tensura.keybinding.name",
             "tensura.keybinding.dodge", "key.greatsage.voice", "key.greatsage.panic", "key.infinity.soul_release");
-    /** Tensura's mode change: our slot keys read Alt (and Shift) instead, so these two are never read. */
+    /**
+     * Tensura's mode keys, never covered: they are the player's mode modifier (Left Alt out of the box). Our slot keys read them by name ({@code ModeKey}), and
+     * Tensura's own handler reads them for Alt + scroll through the skill presets, which stops working if the key is unbound.
+     */
     public static final List<String> MODE = List.of("tensura.keybinding.next_mode", "tensura.keybinding.previous_mode");
     /** Debug keys: an OP toggle on the Admin page. */
     public static final List<String> DEBUG = List.of("tensura.keybinding.reload_configs", "key.tensura_magic_growth.toggle_magicule_debug_hud");
@@ -35,8 +38,7 @@ public final class KeyPlan {
      * right now; an id of any other list, or of none, adds nothing.
      */
     public static List<String> covered(Set<String> replaced) {
-        List<String> ids = new ArrayList<>(MODE);
-        ids.addAll(NO_REPLACEMENT);
+        List<String> ids = new ArrayList<>(NO_REPLACEMENT);
         for (List<String> list : List.of(MENU, CONTEXT, DEBUG)) {
             list.stream().filter(replaced::contains).forEach(ids::add);
         }
@@ -46,5 +48,18 @@ public final class KeyPlan {
     /** What an ability slot key does with its modifiers: Alt changes the mode, Alt and Shift change it back, anything else is a plain press. */
     public static Mode modeChange(boolean alt, boolean shift) {
         return alt ? (shift ? Mode.PREVIOUS : Mode.NEXT) : Mode.NONE;
+    }
+
+    /**
+     * The same with the player's own mode keys: the previous-mode key, when bound, goes back by itself; the next-mode key goes forward and, with Shift, back.
+     *
+     * @param next     the next-mode key is held ({@link ModeKeyRule#next})
+     * @param previous the previous-mode key is held ({@link ModeKeyRule#previous})
+     */
+    public static Mode modeChange(boolean next, boolean previous, boolean shift) {
+        if (previous) {
+            return Mode.PREVIOUS;
+        }
+        return modeChange(next, shift);
     }
 }

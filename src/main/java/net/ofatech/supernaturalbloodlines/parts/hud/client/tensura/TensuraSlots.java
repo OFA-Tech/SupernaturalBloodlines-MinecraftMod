@@ -8,9 +8,13 @@ import io.github.manasmods.tensura.ability.skill.resist.ResistSkill;
 import io.github.manasmods.tensura.storage.TensuraStorages;
 import io.github.manasmods.tensura.storage.ability.AbilitySlot;
 import io.github.manasmods.tensura.storage.ability.IAbility;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.player.LocalPlayer;
 import net.ofatech.supernaturalbloodlines.core.hud.InputPlan;
 import net.ofatech.supernaturalbloodlines.core.hud.Mastery;
+import net.ofatech.supernaturalbloodlines.core.hud.ModeList;
+import net.ofatech.supernaturalbloodlines.parts.hud.client.ModeKey;
 import net.ofatech.supernaturalbloodlines.core.hud.PresetPair;
 import net.ofatech.supernaturalbloodlines.core.hud.SkillCooldown;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotView;
@@ -66,7 +70,19 @@ public final class TensuraSlots {
         float fraction = SkillCooldown.fraction(left, PEAK[hudSlot]);
         String detail = skill instanceof TensuraSkill ts && inst.getModes() > 1 ? ts.getModeName(inst, mode).getString() : null;
         return new SlotView(skill.getSkillIcon(), key, fraction, SkillCooldown.seconds(left), inst.isToggled(),
-                inst.canInteractSkill(p) ? null : GREY_BLOCKED, name, detail, mastery(p, skill, inst), skill.getSkillDescription().getString());
+                inst.canInteractSkill(p) ? null : GREY_BLOCKED, name, detail, mastery(p, skill, inst), skill.getSkillDescription().getString(), modes(skill, inst, mode));
+    }
+
+    /** Every mode of a multi-mode skill by Tensura's own names, only while the mode key is held (the names are translated, so not every tick). */
+    private static ModeList modes(ManasSkill skill, ManasSkillInstance inst, int mode) {
+        if (!(skill instanceof TensuraSkill ts) || inst.getModes() < 2 || !ModeKey.anyHeld()) {
+            return null;
+        }
+        List<String> names = new ArrayList<>();
+        for (int m = 0; m < inst.getModes(); m++) {
+            names.add(ts.getModeName(inst, m).getString());
+        }
+        return ModeList.of(names, mode);
     }
 
     /** The same two numbers Tensura's own skill HUD reads on the client: {@code getMastery} against {@code getMaxMastery}, below zero while a resist skill is still being learned. */
