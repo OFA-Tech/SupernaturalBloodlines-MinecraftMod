@@ -1,1 +1,27 @@
-{ "variants": { "": { "model": "supernaturalbloodlines:block/mountain_ash_line" } } }
+{
+    "multipart": [
+        { "when": { "AND": [ { "floor": "true" }, { "OR": [
+            { "north": "none", "east": "none", "south": "none", "west": "none" },
+            { "north": "side|up", "east": "side|up" },
+            { "east": "side|up", "south": "side|up" },
+            { "south": "side|up", "west": "side|up" },
+            { "west": "side|up", "north": "side|up" } ] } ] },
+          "apply": { "model": "supernaturalbloodlines:block/mountain_ash_dot" } },
+
+        { "when": { "north": "side|up" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_side" } },
+        { "when": { "east": "side|up" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_side", "y": 90 } },
+        { "when": { "south": "side|up" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_side", "y": 180 } },
+        { "when": { "west": "side|up" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_side", "y": 270 } },
+
+        { "when": { "north": "up" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_up" } },
+        { "when": { "east": "up" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_up", "y": 90 } },
+        { "when": { "south": "up" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_up", "y": 180 } },
+        { "when": { "west": "up" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_up", "y": 270 } },
+
+        { "when": { "wall_north": "true" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_wall" } },
+        { "when": { "wall_east": "true" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_wall", "y": 90 } },
+        { "when": { "wall_south": "true" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_wall", "y": 180 } },
+        { "when": { "wall_west": "true" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_wall", "y": 270 } },
+        { "when": { "ceiling": "true" }, "apply": { "model": "supernaturalbloodlines:block/mountain_ash_ceiling" } }
+    ]
+}
