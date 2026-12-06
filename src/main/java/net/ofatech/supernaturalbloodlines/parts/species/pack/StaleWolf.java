@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.species.pack;
 
+import java.util.Set;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
@@ -36,7 +37,13 @@ public final class StaleWolf {
         if (p.level().isClientSide || !WolfRankRules.stale(s.wolf(), s.species(), VampirismSupernatural.isWerewolf(p))) {
             return false;
         }
+        // the rank skills this mod granted are tracked in the wolf layer: they stay listed until the skill sync takes them back
+        Set<String> granted = s.wolf().grantedSkills();
         BloodlineAccess.applyEvent(p, BloodlineEvent.LEFT_BASE_FACTION, SpeciesContext.of(p, BaseFaction.WEREWOLF, p.level().getGameTime(), null));
+        BloodlineState cleared = BloodlineAccess.get(p);
+        if (!granted.isEmpty() && cleared.wolf().grantedSkills().isEmpty()) {
+            BloodlineAccess.set(p, cleared.toBuilder().wolf(cleared.wolf().toBuilder().grantedSkills(granted).build()).build());
+        }
         PackLeader.refresh(p);
         return true;
     }
