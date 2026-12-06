@@ -29,8 +29,11 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
  * marks always; in human form only the catch pieces stay. A body or creature that is not there leaves the pieces to stand in.
  */
 public final class FormLooks {
-    /** @param look the race's look (its tint, scale and held spot are used by the draw); null for a race that only wears marks */
-    public record Entry(RaceLook look, List<PieceRef> pieces, Optional<String> model) {
+    /**
+     * @param look the race's look (its tint, scale and held spot are used by the draw); null for a race that only wears marks
+     * @param grey how far the player's own skin is drawn toward grey, in true form only (the look's tint then darkens it); 0 for everything else
+     */
+    public record Entry(RaceLook look, List<PieceRef> pieces, Optional<String> model, float grey) {
     }
 
     private static final Map<UUID, Entry> ENTRIES = new ConcurrentHashMap<>();
@@ -71,7 +74,7 @@ public final class FormLooks {
             if (worn.isEmpty()) {
                 ENTRIES.remove(id);
             } else {
-                ENTRIES.put(id, new Entry(null, worn, Optional.empty()));
+                ENTRIES.put(id, new Entry(null, worn, Optional.empty(), 0f));
             }
             return;
         }
@@ -86,12 +89,12 @@ public final class FormLooks {
             if (catches.isEmpty()) {
                 ENTRIES.remove(id);
             } else {
-                ENTRIES.put(id, new Entry(look, catches, Optional.empty()));
+                ENTRIES.put(id, new Entry(look, catches, Optional.empty(), 0f));
             }
             return;
         }
         Optional<String> model = look.model().filter(ModelBodies::has);
         boolean bodied = model.isPresent() || BodyRender.has(id);
-        ENTRIES.put(id, new Entry(look, bodied ? List.of() : look.pieces(), model));
+        ENTRIES.put(id, new Entry(look, bodied ? List.of() : look.pieces(), model, bodied ? 0f : look.grey()));
     }
 }

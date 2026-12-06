@@ -10,7 +10,7 @@ The patterns that put races into families (patterns.txt) and the families themse
 data files from them. "Drawn as today" is read from the files at the commit this work started from (BASE).
 
 Look keys: c creature (id or list of candidates, the first that exists is used), m model (our own body, assets/.../race_forms/geo/models/<m>.json),
-v variant NBT of the creature, tint "#rrggbb", s scale, p pieces ("name" or "name:#rrggbb"), plain (the player's own body), hide (model bones left out),
+v variant NBT of the creature, tint "#rrggbb", s scale, grey (0-1, the player's own skin drawn toward grey), p pieces ("name" or "name:#rrggbb"), plain (the player's own body), hide (model bones left out),
 held (item spot), dims are family-level in families.json.
 """
 import json
@@ -542,7 +542,8 @@ DOLL = {
 
 UNDEAD = {
     "zombie": ("OK", {"c": "tensura:zombie"}, "Tensura's Zombie"),
-    "ghoul": ("OK", {"c": "tensura:zombie", "tint": "#d8c8c8"}, "a vampiric thrall: a zombie, paler"),
+    "ghoul": ("OK", {"plain": True, "grey": 0.75, "tint": "#d2d2d2", "p": ["kakugan:#ff2a2a", "ghoul_veins"]},
+              "a Tokyo Ghoul: the player's own skin drawn grey and a little darker, as if desiccated, with a kakugan (black eyes, red irises) and dark veins round the eyes"),
     "wight": ("wrong", {"c": "tensura:skeleton"}, "a demi-spiritual skeletal undead: the skeleton (it was drawn as a zombie)"),
     "wight_king": ("weak", {"c": "tensura:skeleton", "s": 1.15, "tint": "#d8d8ff"}, "a wight king: a larger, cold-tinted skeleton"),
     "undead_skeleton": ("OK", {"c": "tensura:skeleton"}, "Tensura's Skeleton"),
@@ -751,7 +752,7 @@ def build_looks():
         if not look or nf not in out:
             continue
         e = {}
-        for k, key in (("c", "creature"), ("m", "model"), ("v", "variant"), ("tint", "tint"), ("s", "scale"), ("p", "pieces"), ("hide", "hide"), ("plain", "plain")):
+        for k, key in (("c", "creature"), ("m", "model"), ("v", "variant"), ("tint", "tint"), ("s", "scale"), ("grey", "grey"), ("p", "pieces"), ("hide", "hide"), ("plain", "plain")):
             if k in look:
                 e[key] = look[k]
         # a race that names a creature or a model replaces the family's, and the other way round

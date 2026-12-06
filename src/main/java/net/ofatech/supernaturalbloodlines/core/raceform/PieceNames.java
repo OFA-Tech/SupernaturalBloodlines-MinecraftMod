@@ -11,7 +11,7 @@ import java.util.Set;
 public final class PieceNames {
     public static final List<String> ALL = List.of(
             // head
-            "horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "eye_stalk", "extra_eyes", "wolf_eyes", "tusks", "mandibles", "antennae",
+            "horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "eye_stalk", "extra_eyes", "wolf_eyes", "kakugan", "ghoul_veins", "tusks", "mandibles", "antennae",
             "beast_ears", "fox_ears", "ears_pointed", "gill_fins", "skull_mask", "void_head", "tentacles_face", "leaf_crown",
             // back and tail
             "wings_feathered", "wings_leather", "wings_insect", "tail_fox", "tails_fox_three", "tails_fox_six", "tails_fox_nine", "tail_lizard", "tail_wolf", "tail_monkey",
@@ -29,7 +29,13 @@ public final class PieceNames {
      * Marks on the face with no model of their own: the texture is a mask in the skin's layout, drawn over the player's own head, so it sits on the
      * face whatever the head is made of and follows it wherever an animation moves it.
      */
-    public static final Set<String> FACE = Set.of("wolf_eyes");
+    public static final Set<String> FACE = Set.of("wolf_eyes", "kakugan", "ghoul_veins");
+
+    /** Face marks painted over the skin in their own colours (a kakugan's black eyes, the veins); the others only add light. */
+    public static final Set<String> FACE_PAINTED = Set.of("kakugan", "ghoul_veins");
+
+    /** Face marks that glow: drawn once more with the additive eyes render type. */
+    public static final Set<String> FACE_GLOW = Set.of("wolf_eyes", "kakugan");
 
     /** The pieces that have a geometry file and a model. */
     public static final List<String> GEOMETRY = ALL.stream().filter(n -> !FACE.contains(n)).toList();

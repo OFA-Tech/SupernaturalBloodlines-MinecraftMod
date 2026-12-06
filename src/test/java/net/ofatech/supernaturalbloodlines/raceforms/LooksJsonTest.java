@@ -88,6 +88,32 @@ class LooksJsonTest {
         assertTrue(arachne.creatures().isEmpty() && arachne.model().isEmpty() && !arachne.plain());
     }
 
+    @Test
+    void theGhoulIsThePlayersOwnSkinGreyedWithKakuganAndNoCreature() throws Exception {
+        LookAssets.LookSpec undead = LookAssets.parse(looks()).families().get("undead");
+        RaceLook ghoul = undead.of("tensura:ghoul");
+        assertTrue(ghoul.creatures().isEmpty() && ghoul.model().isEmpty(), "no zombie, no creature copy");
+        assertTrue(ghoul.plain(), "the player's own body");
+        assertTrue(ghoul.grey() >= 0.5f && ghoul.grey() <= 1f, "greyed: " + ghoul.grey());
+        assertTrue(ghoul.tint() != net.ofatech.supernaturalbloodlines.core.raceform.Tint.NONE, "slightly darkened");
+        List<String> names = ghoul.pieces().stream().map(LookAssets.PieceRef::name).toList();
+        assertTrue(names.contains("kakugan") && names.contains("ghoul_veins"), names.toString());
+        assertTrue(ghoul.pieces().stream().noneMatch(p -> PieceNames.CATCH.contains(p.name())), "the kakugan shows in true form only");
+        RaceLook wight = undead.of("tensura:wight");
+        assertEquals("tensura:skeleton", wight.creatures().get(0).toString());
+        assertEquals(0f, wight.grey());
+    }
+
+    @Test
+    void theGreyOfALookIsReadAndClamped() {
+        Looks parsed = LookAssets.parse("{\"f\":{\"plain\":true,\"grey\":0.6,\"races\":{\"x:a\":{\"grey\":9},\"x:b\":{\"grey\":-1},\"x:c\":{}}}}");
+        LookAssets.LookSpec f = parsed.families().get("f");
+        assertEquals(0.6f, f.family().grey());
+        assertEquals(1f, f.of("x:a").grey());
+        assertEquals(0f, f.of("x:b").grey());
+        assertEquals(0.6f, f.of("x:c").grey(), "a race inherits the family's grey");
+    }
+
     private static List<RaceLook> all(LookAssets.LookSpec spec) {
         List<RaceLook> out = new java.util.ArrayList<>(List.of(spec.family()));
         out.addAll(spec.races().values());

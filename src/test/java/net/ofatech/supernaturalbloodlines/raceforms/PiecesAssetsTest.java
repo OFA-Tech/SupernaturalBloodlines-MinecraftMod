@@ -78,14 +78,65 @@ class PiecesAssetsTest {
             for (int y = 0; y < 64; y++) {
                 for (int x = 0; x < 64; x++) {
                     int argb = img.getRGB(x, y);
-                    if ((argb & 0xFFFFFF) != 0) {
+                    if (argb >>> 24 > 0) {
                         lit++;
-                        assertTrue(x >= 8 && x < 16 && y >= 8 && y < 16, name + " lights (" + x + "," + y + "), outside the front face of the head");
+                        assertTrue(x >= 8 && x < 16 && y >= 8 && y < 16, name + " marks (" + x + "," + y + "), outside the front face of the head");
                     }
                 }
             }
-            assertTrue(lit >= 4, name + " lights nothing");
+            assertTrue(lit >= 4, name + " marks nothing");
         }
+    }
+
+    @Test
+    void theFaceKindsAreNamedAndNestedRight() {
+        assertEquals(Set.of("wolf_eyes", "kakugan", "ghoul_veins"), PieceNames.FACE);
+        assertEquals(Set.of("kakugan", "ghoul_veins"), PieceNames.FACE_PAINTED);
+        assertEquals(Set.of("wolf_eyes", "kakugan"), PieceNames.FACE_GLOW);
+        assertTrue(PieceNames.FACE.containsAll(PieceNames.FACE_PAINTED) && PieceNames.FACE.containsAll(PieceNames.FACE_GLOW));
+        assertTrue(!PieceNames.CATCH.contains("kakugan") && !PieceNames.CATCH.contains("ghoul_veins"), "the kakugan is a true-form mark only");
+    }
+
+    /** The eyes of the skin sit at y 12, x 9-10 and 13-14; a kakugan is black round a red iris, and glows red where the iris is. */
+    @Test
+    void theKakuganIsBlackEyesWithRedIrisesAndTheVeinsAreDarkAndFaint() throws Exception {
+        java.awt.image.BufferedImage kakugan = javax.imageio.ImageIO.read(TEXTURES.resolve("kakugan.png").toFile());
+        int blacks = 0;
+        int reds = 0;
+        for (int y = 0; y < 64; y++) {
+            for (int x = 0; x < 64; x++) {
+                int argb = kakugan.getRGB(x, y);
+                if (argb >>> 24 == 0) {
+                    continue;
+                }
+                assertEquals(12, y, "the kakugan paints only the eye row, (" + x + "," + y + ")");
+                int r = argb >> 16 & 0xff;
+                int g = argb >> 8 & 0xff;
+                int b = argb & 0xff;
+                if (r == 0 && g == 0 && b == 0) {
+                    blacks++;
+                } else {
+                    reds++;
+                    assertTrue(r >= 0xc0 && g <= 0x20 && b <= 0x20, "an iris is red: " + Integer.toHexString(argb));
+                }
+            }
+        }
+        assertEquals(4, blacks + reds, "four eye pixels");
+        assertEquals(2, reds, "one iris per eye");
+        java.awt.image.BufferedImage veins = javax.imageio.ImageIO.read(TEXTURES.resolve("ghoul_veins.png").toFile());
+        int marks = 0;
+        for (int y = 0; y < 64; y++) {
+            for (int x = 0; x < 64; x++) {
+                int argb = veins.getRGB(x, y);
+                if (argb >>> 24 > 0) {
+                    marks++;
+                    assertTrue(argb >>> 24 < 255, "a vein is faint");
+                    assertTrue((argb >> 16 & 0xff) < 0x80 && (argb >> 8 & 0xff) < 0x40, "a vein is dark: " + Integer.toHexString(argb));
+                    assertTrue(x == 8 || x == 9 || x == 14 || x == 15, "veins run round the outside of the eyes: " + x);
+                }
+            }
+        }
+        assertTrue(marks >= 6, "the veins mark " + marks);
     }
 
     @Test

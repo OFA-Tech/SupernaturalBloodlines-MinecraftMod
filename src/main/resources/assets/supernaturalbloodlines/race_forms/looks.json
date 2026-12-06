@@ -1919,8 +1919,13 @@
         "scale": 1.1
       },
       "tensura:ghoul": {
-        "creature": "tensura:zombie",
-        "tint": "#d8c8c8"
+        "tint": "#d2d2d2",
+        "grey": 0.75,
+        "pieces": [
+          "kakugan:#ff2a2a",
+          "ghoul_veins"
+        ],
+        "plain": true
       },
       "tensura:spirit_skeleton": {
         "creature": "tensura:skeleton",
