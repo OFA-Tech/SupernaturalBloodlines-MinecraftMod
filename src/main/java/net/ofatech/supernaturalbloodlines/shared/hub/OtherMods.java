@@ -3,7 +3,6 @@ package net.ofatech.supernaturalbloodlines.shared.hub;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -37,16 +36,13 @@ public final class OtherMods {
         void open();
     }
 
-    /** The round badge of a mod: one letter and the colour of its face. */
-    public record Badge(String letter, int color) {
-    }
+    /**
+     * The entries that have art of ours, a 24 x 24 colour texture each under {@link #ICON_DIR} (drawn by {@code tools/gen_icons.py}). The mods' own jars
+     * have no item or GUI texture for most of these menus (no codex, journal or status item), so every badge uses ours and they look alike.
+     */
+    private static final Set<String> ART = Set.of("enchanted_book", "tensura_status", "vampirism_skills", "vampirism_tree", "ascension_codex", "horizons_journal");
 
-    private static final Map<String, Badge> BADGES = Map.of(
-            "tensura", new Badge("T", 0xFF9fd8e6),
-            "vampirism", new Badge("V", 0xFFf4c9c9),
-            "enchanted", new Badge("E", 0xFFb7f0c4),
-            "ascension", new Badge("A", 0xFFe8c77a),
-            "tensurahorizons", new Badge("H", 0xFFc5b3ef));
+    public static final String ICON_DIR = "textures/gui/other_mods/";
 
     private static final Map<String, Entry> ENTRIES = new LinkedHashMap<>();
     private static final Map<String, Opener> OPENERS = new LinkedHashMap<>();
@@ -132,10 +128,14 @@ public final class OtherMods {
         return out;
     }
 
-    /** The badge of a mod; one this mod has no art for is its first letter on a neutral face. */
-    public static Badge badge(String mod) {
-        Badge b = BADGES.get(mod);
-        return b != null ? b : new Badge(mod.isEmpty() ? "?" : mod.substring(0, 1).toUpperCase(Locale.ROOT), 0xFFd0d0d8);
+    /** The texture path (under the mod's assets) of an entry's badge, or null for an entry with no art (the page draws the kit's puzzle piece). */
+    public static String iconPath(String id) {
+        return ART.contains(id) ? ICON_DIR + id + ".png" : null;
+    }
+
+    /** The ids that have art. */
+    public static Set<String> artIds() {
+        return ART;
     }
 
     /** The lang key of a mod's name over its badges. */

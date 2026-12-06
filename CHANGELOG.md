@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: the yellow sun vignette now goes away for a Sun Ring.** Vampirism's sun overlay is skipped for anyone wearing a Sun Ring in any slot (Accessories, Curios, inventory, offhand; bound or not) and for a hybrid, tribrid or Original hybrid; any other vampire keeps it. It no longer depends on Tensura being installed.
+- **Changed: the Other mods page has two pages.** The description and the list of menus are on the left page, the badges on the right. Each badge is now a 24 px colour icon (placeholder art, pending approval) instead of a letter on a circle.
+
 ## 0.3.0-beta (2026-12-05)
 
 First beta. Back up worlds before updating: the group and pack save format changed (plan 24) and older builds cannot read it. Server and every client must run the same version (hub protocol changed).

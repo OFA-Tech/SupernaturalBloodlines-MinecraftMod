@@ -2,13 +2,16 @@
 """Draws the hub and HUD icon atlas: 16 x 16 sprites, 16 to a row, white on transparent (a theme tints them).
 
 Writes src/main/resources/assets/supernaturalbloodlines/textures/gui/icons.png and icons.txt (the names in cell order, which
-shared/hub/kit/Icons.java must match; a unit test compares them). Needs only the Python standard library:
+shared/hub/kit/Icons.java must match; a unit test compares them), and the 24 x 24 colour badges of the Other mods page (tools/mod_badges.py) into
+textures/gui/other_mods/. Needs only the Python standard library:
     py tools/gen_icons.py
 """
 import math
 import os
 import struct
 import zlib
+
+import mod_badges
 
 CELL = 16
 COLUMNS = 16
@@ -285,6 +288,14 @@ def main():
     with open(os.path.join(out, "icons.txt"), "w", newline="\n") as f:
         f.write("\n".join(NAMES) + "\n")
     print("wrote", len(NAMES), "icons to", os.path.normpath(out))
+    badges = os.path.join(out, "other_mods")
+    os.makedirs(badges, exist_ok=True)
+    for ident, art in mod_badges.BADGES.items():
+        with open(os.path.join(badges, ident + ".png"), "wb") as f:
+            f.write(png(mod_badges.SIZE, mod_badges.SIZE, mod_badges.rgba(art())))
+    with open(os.path.join(badges, "ids.txt"), "w", newline="\n") as f:
+        f.write("\n".join(mod_badges.BADGES) + "\n")
+    print("wrote", len(mod_badges.BADGES), "other mods badges to", os.path.normpath(badges))
 
 
 if __name__ == "__main__":

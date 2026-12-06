@@ -44,6 +44,14 @@ public final class SunRing {
         });
     }
 
+    /**
+     * Is a Sun Ring worn, bound to anyone or to no one (Accessories, Curios, inventory)? The client's sun vignette asks this; the protection
+     * itself asks {@link ArtifactItems#isBoundWorn}. False when the artifacts part is off.
+     */
+    public static boolean wornBy(Player p) {
+        return ArtifactItems.SUN_RING.isBound() && ArtifactSlots.isWorn(p, ArtifactItems.SUN_RING.get());
+    }
+
     private static void onIncomingDamage(LivingIncomingDamageEvent e) {
         if (e.getEntity() instanceof Player p && e.getSource().is(SUN_DAMAGE) && ArtifactItems.isBoundWorn(p, ArtifactItems.SUN_RING.get())) {
             e.setCanceled(true);

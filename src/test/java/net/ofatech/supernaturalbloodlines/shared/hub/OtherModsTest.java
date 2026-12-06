@@ -101,19 +101,16 @@ class OtherModsTest {
     }
 
     @Test
-    void everyModTheMenusComeFromHasItsOwnBadge() {
-        List<String> mods = List.of("tensura", "vampirism", "enchanted", "ascension", "tensurahorizons");
-        java.util.Set<String> letters = new java.util.HashSet<>();
-        java.util.Set<Integer> colours = new java.util.HashSet<>();
-        for (String m : mods) {
-            OtherMods.Badge b = OtherMods.badge(m);
-            assertEquals(1, b.letter().length(), m);
-            letters.add(b.letter());
-            colours.add(b.color());
+    void everyMenuHasItsOwnArtAndAnUnknownOneHasNone() {
+        List<String> menus = List.of("enchanted_book", "tensura_status", "vampirism_skills", "vampirism_tree", "ascension_codex", "horizons_journal");
+        Set<String> paths = new java.util.HashSet<>();
+        for (String id : menus) {
+            assertEquals("textures/gui/other_mods/" + id + ".png", OtherMods.iconPath(id));
+            paths.add(OtherMods.iconPath(id));
         }
-        assertEquals(mods.size(), letters.size(), "two mods share a letter");
-        assertEquals(mods.size(), colours.size(), "two mods share a colour");
-        assertEquals("X", OtherMods.badge("xyz").letter(), "an unknown mod is its first letter");
+        assertEquals(menus.size(), paths.size(), "two menus share a texture");
+        assertEquals(Set.copyOf(menus), OtherMods.artIds());
+        assertEquals(null, OtherMods.iconPath("xyz"), "an unknown entry has no art of ours");
     }
 
     @Test

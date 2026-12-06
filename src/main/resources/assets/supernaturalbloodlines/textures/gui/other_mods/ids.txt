@@ -1,0 +1,6 @@
+enchanted_book
+tensura_status
+vampirism_skills
+vampirism_tree
+ascension_codex
+horizons_journal
