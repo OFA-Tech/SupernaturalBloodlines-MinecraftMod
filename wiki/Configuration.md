@@ -69,6 +69,8 @@ All under `[species]`.
 | `bottle_blood_daily_limit` | `8` | 1 to 1000 | How many times one player may use **Bottle my blood** in one game day. |
 | `give_blood_cooldown_seconds` | `120` | 1 to 3600 | Seconds before a vampire can use **Force-feed my blood** again, whatever came of it. |
 | `vampire_blood_regen_cooldown_seconds` | `600` | 0 to 86400 | A player gets the 90 second Regeneration II pulse of vampire blood once per this many seconds, whatever the source (a forced feed, a bottle, a bite). 0 = every drink gives it. |
+| `forced_rites` | `true` | | A rite that asks the one on the centre to sneak can be forced on someone who cannot resist (down, desiccated, at the health limit below, or in a closed Mountain Ash ring). PvP and claims still apply. Off: only a willing target. |
+| `forced_rite_cost_multiplier` | `1.5` | 1 to 10 | A forced rite costs this many times its power. |
 | `force_feed_health_limit` | `0.30` | 0 to 1 | An unwilling player can be force-fed vampire blood only with PvP on and while they are down or at or under this fraction of their health. A player who sneaks accepts at any health. Vervain and claims block it. Forced blood never names a sire. |
 | `vampire_blood_buff_enabled` | `true` | | Vampire blood in a player's system (a bottle, a bite or a forced drink) eases their hunger for the whole window and gives 90 seconds of Regeneration II once per `vampire_blood_regen_cooldown_seconds`. Off: the blood only marks them. |
 | `vampire_blood_ticks` | `24000` | 20 to 24,000,000 | How long vampire blood stays in a player's system, in game ticks. Dying while it is there starts the turning. |

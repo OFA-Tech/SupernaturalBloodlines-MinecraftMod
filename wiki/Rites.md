@@ -149,6 +149,15 @@ Four rites give a hidden [gene](Werewolves-And-Packs#genes) to whoever stands on
 
 All four use a medium circle with ritual chalk. The Old Blood is the rarest: it never says what kind a refused bottle was. A carrier of the Vampire lineage gene cannot be made an Original by the Rite of Immortality (the root of a line cannot descend from one), and a lineage tribrid's vampire side stays below an Original's.
 
+## Forcing a rite
+
+The rites that ask the one on the centre to sneak (Original's Blood, Hybrid's Blood, Lineage: Awaken and the four gene rites above) can also be **forced** on someone who cannot resist. Sneaking is still the willing way.
+
+- **Who:** another player on the centre who is not sneaking and is **down**, **desiccated**, at or under 30% of their health (`force_feed_health_limit`), or **inside a closed Mountain Ash ring**. PvP, friendly fire and claims must allow a blow from you, as for force-feeding blood. A healthy player, PvP off, or `forced_rites` off is the usual refusal: you hear "The rite would change nothing" and they are asked to sneak.
+- **Cost:** 1.5 times the rite's power (`forced_rite_cost_multiplier`).
+- **What they are told:** which rite was worked on them, never who cast it. You learn nothing about them from a refusal.
+- **NPC Originals:** a blood rite with a downed or desiccated NPC Original on the centre (and no player there) gives a bottle sealed as theirs (Klaus's as an Original hybrid's). Hybrid's Blood takes only Klaus's. The gene rites and Lineage work on players only.
+
 ## Rite of Purification
 
 | | |

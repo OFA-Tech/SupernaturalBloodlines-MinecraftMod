@@ -32,6 +32,20 @@ public final class RecordingPlayer extends FakePlayer {
         return (RecordingPlayer) net.ofatech.supernaturalbloodlines.gametest.TestPlayers.noSpawnProtection(helper, p); // the respawn protection only ticks down in tick()
     }
 
+    private boolean pvpAware;
+
+    /** One that can be hurt, and that other players can hurt while the server's PvP is on, as a real player (FakePlayer.canHarmPlayer is always false). */
+    public static RecordingPlayer createPvpAware(GameTestHelper helper) {
+        RecordingPlayer p = createVulnerable(helper);
+        p.pvpAware = true;
+        return p;
+    }
+
+    @Override
+    public boolean canHarmPlayer(net.minecraft.world.entity.player.Player other) {
+        return pvpAware ? level().getServer().isPvpAllowed() : super.canHarmPlayer(other);
+    }
+
     @Override
     public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
         return !vulnerable && super.isInvulnerableTo(source);

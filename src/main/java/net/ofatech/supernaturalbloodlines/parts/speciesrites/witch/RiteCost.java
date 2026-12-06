@@ -68,7 +68,7 @@ public final class RiteCost {
         if (emissary) {
             cost = WitchAltarBonus.scaledEmissaryCost(cost, emissaryMultiplier);
         }
-        if (extra < 1 && cost > 0) {
+        if (extra != 1 && cost > 0) {
             cost = (int) Math.ceil(cost * extra - WitchAltarBonus.EPSILON);
         }
         int pool = Math.max(0, siphonedAvailable);
@@ -133,11 +133,24 @@ public final class RiteCost {
             siphonFactor = LadderQuery.value(performer, "S-SIP-4", "payment_factor", 1.0);
         }
         extra *= LunarMoods.riteCost(level, () -> isRite(level, type, LunarMood.FULL_MOON_RITES));
+        if (start) {
+            extra *= forcedFactor(level, caster, chalk, type);
+        }
         Split s = split(base, witch, WitchAltarBonus.emissaryApplies(level, caster), emissary, extra, siphonFactor, available);
         if (s.siphoned() > 0) {
             PENDING.set(new Pending(p, s.siphoned()));
         }
         return s.altarCost();
+    }
+
+    /** R516: a rite of ours that asks consent costs more when it is forced on the one on the centre. */
+    private static double forcedFactor(Level level, UUID caster, BlockPos chalk, @Nullable RiteType type) {
+        if (type == null) {
+            return 1.0;
+        }
+        ResourceLocation id = level.registryAccess().registryOrThrow(EData.RITE_TYPES_REGISTRY).getKey(type);
+        return id == null || !id.getNamespace().equals(SupernaturalBloodlines.MODID) ? 1.0
+                : net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.ForcedRites.costFactor(level, chalk, caster, id.getPath());
     }
 
     /** The two Rites of Lineage (data type {@code supernaturalbloodlines:lineage}): their cost is the ones Ancestral Voice halves. */

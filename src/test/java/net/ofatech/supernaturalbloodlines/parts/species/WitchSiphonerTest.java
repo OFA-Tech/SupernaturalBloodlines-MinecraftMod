@@ -74,6 +74,13 @@ class WitchSiphonerTest {
     }
 
     @Test
+    void aForcedRitesFactorAboveOneRaisesTheCost() {
+        assertEquals(13_500, RiteCost.split(9_000, false, false, 0.9, 1.5, 1.0, 0).altarCost(), "x1.5 (R516)");
+        assertEquals(10_125, RiteCost.split(9_000, true, false, 0.9, 1.5, 1.0, 0).altarCost(), "the witch discount first, then the force: 6750 x 1.5");
+        assertEquals(9_000, RiteCost.split(9_000, false, false, 0.9, 1.0, 1.0, 0).altarCost(), "no factor, no change");
+    }
+
+    @Test
     void witchDiscountComesBeforeSiphoning() {
         RiteCost.Split s = RiteCost.split(1000, true, 100);
         assertEquals(650, s.altarCost());

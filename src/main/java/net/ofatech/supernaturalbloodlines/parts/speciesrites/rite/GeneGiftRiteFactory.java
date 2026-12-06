@@ -100,7 +100,8 @@ public record GeneGiftRiteFactory(String gene, boolean requiresFullMoon) impleme
             if (Genes.VAMPIRE_LINEAGE.equals(gene) && !oldBlood(params)) {
                 return refuse(caster, GeneGiftRules.NOT_OLD_ENOUGH); // says nothing of what the bottle is
             }
-            RiteTargets.Told asked = RiteTargets.consentAnswer(caster == target, target.isShiftKeyDown(), RiteTargets.SNEAK_TO_ACCEPT);
+            boolean forced = ForcedRites.forces(caster, target); // someone who cannot resist is not asked (R516)
+            RiteTargets.Told asked = RiteTargets.consentAnswer(caster == target, target.isShiftKeyDown() || forced, RiteTargets.SNEAK_TO_ACCEPT);
             if (asked != null) {
                 RiteTargets.tell(caster, target, asked);
                 return cancel();
@@ -112,6 +113,9 @@ public record GeneGiftRiteFactory(String gene, boolean requiresFullMoon) impleme
             }
             BloodlineAccess.set(target, GeneGiftRules.give(gene, BloodlineAccess.get(target)));
             RiteTell.say(target, GIVEN + gene);
+            if (forced) {
+                ForcedRites.tellVictim(target, ForcedRites.riteOfGene(gene)); // which rite, never who cast it
+            }
             return false;
         }
 

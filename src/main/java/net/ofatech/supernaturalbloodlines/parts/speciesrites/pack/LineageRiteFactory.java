@@ -130,7 +130,8 @@ public record LineageRiteFactory(Mode mode) implements RiteFactory {
                 return cancel(); // silent: the performer left: only the performer may stand for themselves, so nobody is asked and nobody is changed
             }
             // it changes the target, so it asks them first, and the caster is never told why it did not work (an Augustine, a hybrid and a human all answer the same)
-            RiteTargets.Told asked = RiteTargets.consentAnswer(caster == target, target.isShiftKeyDown(), RiteTargets.SNEAK_TO_ACCEPT);
+            boolean forced = net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.ForcedRites.forces(caster, target); // someone who cannot resist is not asked (R516)
+            RiteTargets.Told asked = RiteTargets.consentAnswer(caster == target, target.isShiftKeyDown() || forced, RiteTargets.SNEAK_TO_ACCEPT);
             if (asked != null) {
                 RiteTargets.tell(caster, target, asked);
                 return cancel();
@@ -139,6 +140,9 @@ public record LineageRiteFactory(Mode mode) implements RiteFactory {
             if (refusal != null) {
                 RiteTargets.refuseAbout(caster, target, refusal);
                 return cancel();
+            }
+            if (forced) {
+                net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.ForcedRites.tellVictim(target, "rite_of_lineage_awaken");
             }
             return false;
         }

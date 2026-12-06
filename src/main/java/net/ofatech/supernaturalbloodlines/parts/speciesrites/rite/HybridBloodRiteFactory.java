@@ -55,6 +55,19 @@ public record HybridBloodRiteFactory() implements RiteFactory {
 
         @Override
         protected boolean onStart(RiteParams params) {
+            if (RiteTargets.centrePlayer(level, pos).isEmpty()) {
+                Optional<net.minecraft.world.entity.LivingEntity> npc = ForcedRites.npcOriginal(level, pos);
+                if (npc.isPresent()) {
+                    if (!(findEntity(params.caster) instanceof ServerPlayer performer)) {
+                        return cancel(); // silent: the performer left
+                    }
+                    if (!ForcedRites.npcBlood(level, pos, performer, npc.get(), true)) {
+                        RiteTell.refuseGeneric(performer, RiteTell.NO_EFFECT); // a healthy one, or any other, is the one generic line
+                        return cancel();
+                    }
+                    return false;
+                }
+            }
             Optional<ServerPlayer> found = RiteTargets.centrePlayerOrCaster(this, params, level);
             if (found.isEmpty()) {
                 return cancel(); // silent: no player on the centre
@@ -64,8 +77,12 @@ public record HybridBloodRiteFactory() implements RiteFactory {
             if (caster == null) {
                 return cancel(); // silent: the performer left: only the performer may stand for themselves, so nobody is asked and nobody is changed
             }
-            if (!RiteTargets.askForBlood(caster, target, HybridTraits.isHybrid(BloodlineAccess.get(target).species()), NOT_HYBRID, NO_HYBRID_BLOOD)) {
+            boolean forced = ForcedRites.forces(caster, target); // someone who cannot resist is not asked (R516)
+            if (!RiteTargets.askForBlood(caster, target, target.isShiftKeyDown() || forced, HybridTraits.isHybrid(BloodlineAccess.get(target).species()), NOT_HYBRID, NO_HYBRID_BLOOD)) {
                 return cancel();
+            }
+            if (forced) {
+                ForcedRites.tellVictim(target, "hybrid_blood");
             }
             ItemStack blood = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
             BloodStamp.write(blood, new BloodSource(target.getUUID(), target.getGameProfile().getName(), false, BloodKind.of(BloodlineAccess.get(target).species())));

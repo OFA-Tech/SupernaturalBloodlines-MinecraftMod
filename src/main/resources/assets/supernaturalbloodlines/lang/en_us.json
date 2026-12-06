@@ -1872,6 +1872,7 @@
   "supernaturalbloodlines.refusal.has_vampire_lineage": "Old blood already stirs in you. The Immortality Spell cannot make you an Original.",
   "supernaturalbloodlines.refusal.gene_original_line": "The root of a line cannot descend from one.",
   "supernaturalbloodlines.refusal.blood_not_old_enough": "This blood is not old enough.",
+  "supernaturalbloodlines.rite.forced_on": "The %s was worked on you, and you could not stop it.",
   "supernaturalbloodlines.refusal.gene_already": "You already carry that gene.",
   "supernaturalbloodlines.refusal.gene_excluded": "The Witch gene and the Siphoner gene cannot be carried together.",
   "supernaturalbloodlines.refusal.gene_wrong_caster": "This rite is not yours to work.",

@@ -73,6 +73,7 @@ The species rules, with their ids (the "R" numbers used in the code, the changel
 | **R512** | A witch-werewolf with the Vampire lineage gene becomes a tribrid at death with no Original hybrid's blood. A witch who turns vampire still loses magic. |
 | **R513** | Rites that give a gene: Kindred Magic (Witch), the Drained Vessel (Siphoner), the Moonblood (werewolf). The doppelgänger and the Ripper cannot be given. |
 | **R515** | Rite of the Old Blood (Vampire lineage gene): needs an Original's sealed Vampire Blood, refuses an Original subject, a carrier and any other bottle without naming it; a carrier cannot receive the Rite of Immortality (R30). |
+| **R516** | Forced rites: a consent rite can be forced on someone who is down, desiccated, at the health limit or in a closed ash ring, for 1.5x the power; the victim is told which rite; NPC Originals only give blood. |
 | **R514** | An existing witch, siphoner, heretic or tribrid gets their gene, known, at the next login. |
 | **R394** | Only the Ripper is told: the Rite of Revelation tells its subject, a hunter's sense tells the Ripper it picks up. Nobody else is told, and it is not one of the listed genes. |
 | **R395** | `ripper_enabled` and the two chances are settings; with them, the part or a mod off the gene is dormant, not lost. |
