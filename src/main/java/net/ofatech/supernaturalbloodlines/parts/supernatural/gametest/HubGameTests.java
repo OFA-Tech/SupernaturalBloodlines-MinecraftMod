@@ -52,6 +52,25 @@ public final class HubGameTests {
         helper.succeed();
     }
 
+    /**
+     * A plain human who is in no pack and no group still has the Group tab: the server says they are in no group, their race is no wolf type, and the nav lists the
+     * tab. Which text the page then shows is the client's (GroupLabelsTest); a group type whose mod is absent is left out of it.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aPlainHumanWithNoPackAndNoGroupHasTheGroupTab(GameTestHelper helper) {
+        ServerPlayer human = TestPlayers.create(helper);
+        List<net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace> races = net.ofatech.supernaturalbloodlines.shared.supernatural.PlayerRaces.of(human);
+        net.ofatech.supernaturalbloodlines.shared.hub.HubPage.Context ctx = new net.ofatech.supernaturalbloodlines.shared.hub.HubPage.Context(races.get(0), Optional.empty(),
+                ModList.get().isLoaded("werewolves"), ModList.get().isLoaded("enchanted"));
+        helper.assertTrue(HubSnapshotPayload.of(human).pack().isEmpty(), "setup: the human is in a pack");
+        helper.assertTrue(!net.ofatech.supernaturalbloodlines.core.bloodline.WolfRankRules.wolfType(races.get(0)), "setup: the human is a wolf type: " + races);
+        var group = net.ofatech.supernaturalbloodlines.shared.supernatural.HubGroups.of(human);
+        helper.assertTrue(!group.hasGroup() && group.viewerRank() != net.ofatech.supernaturalbloodlines.core.group.GroupView.LEADER, "setup: the human has a group: " + group);
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.hub.HubPage.visiblePages(ctx).contains(net.ofatech.supernaturalbloodlines.shared.hub.HubPage.PACK),
+                "no Group tab for a human with no pack and no group");
+        helper.succeed();
+    }
+
     /** The line of the player crosses the wire as it is: states, names, the freed kind and which ancestors are hidden. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void snapshotRoundTripsTheOrigin(GameTestHelper helper) {

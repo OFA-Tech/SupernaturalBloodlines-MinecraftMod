@@ -163,8 +163,8 @@ class VisibleGatingTest {
     /** Wheel provider class -> the mod it reads: the table PartOffVisibilityGameTests reads too. */
     private static final Map<String, String> PROVIDERS = net.ofatech.supernaturalbloodlines.core.wheel.ProviderMods.BY_PROVIDER;
 
-    /** Hub page -> the mod its visibility rests on (a pack page shows for a werewolf type only with Werewolves; Admin is for operators). */
-    private static final Map<HubPage, String> PAGE_MODS = Map.of(HubPage.PACK, "werewolves");
+    /** Hub page -> the mod its visibility rests on: none does; a page that shows only some of the time gates on race, a group or permission, and the Group tab's text leaves a type of an absent mod out. */
+    private static final Map<HubPage, String> PAGE_MODS = Map.of();
 
     private static final Pattern LAUNCHER = Pattern.compile("(?:OtherMods\\.Entry|\\botherModsEntry)\\(\\s*\"(\\w+)\"");
     private static final Pattern KEY = Pattern.compile("new\\s+KeyMapping\\(\\s*\"([\\w.]+)\"");
@@ -258,7 +258,7 @@ class VisibleGatingTest {
     @Test
     void everyHubPageIsClassified() {
         // a new HubPage must be added to PAGE_MODS when it needs a mod; the pages that need none are the ones the nav always shows or gates on race, pack or permission
-        Set<HubPage> none = Set.of(HubPage.HOME, HubPage.PATH, HubPage.SKILLS, HubPage.QUESTS, HubPage.BLOODLINE, HubPage.GUIDE, HubPage.SETTINGS, HubPage.OTHER_MODS, HubPage.ADMIN, HubPage.LOADOUT);
+        Set<HubPage> none = Set.of(HubPage.HOME, HubPage.PATH, HubPage.SKILLS, HubPage.QUESTS, HubPage.BLOODLINE, HubPage.PACK, HubPage.GUIDE, HubPage.SETTINGS, HubPage.OTHER_MODS, HubPage.ADMIN, HubPage.LOADOUT);
         // OTHER_MODS is in the nav only while OtherMods.installed() has an entry whose mod is loaded and whose opener works: that check is its mod gate
         for (HubPage page : HubPage.values()) {
             assertTrue(none.contains(page) || PAGE_MODS.containsKey(page), "HubPage." + page + " is new: say which mod it needs (PAGE_MODS) or that it needs none");

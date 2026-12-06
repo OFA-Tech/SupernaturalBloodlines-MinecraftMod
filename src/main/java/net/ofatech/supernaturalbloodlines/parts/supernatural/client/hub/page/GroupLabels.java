@@ -48,26 +48,53 @@ public final class GroupLabels {
         return List.of(Component.translatable(HUB + "group.tooltip.types", joined).withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 
-    /** The sprite of the viewer's group type, for the Group page's tab and anywhere else the paw stood for "your group". */
+    /** The sprite of the viewer's group type, for the Group page's tab and anywhere else the paw stood for "your group"; the general Groups sprite for a visitor. */
     public static String iconName() {
         GroupView v = rawView();
-        return net.ofatech.supernaturalbloodlines.core.group.GroupIcons.frame(v.types(), v.hasGroup(), net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.tick(),
-                net.ofatech.supernaturalbloodlines.shared.hub.kit.ReduceMotion.on());
+        return iconFor(v, wolfNow(), net.ofatech.supernaturalbloodlines.core.group.GroupIcons.frame(v.types(), v.hasGroup(),
+                net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.tick(), net.ofatech.supernaturalbloodlines.shared.hub.kit.ReduceMotion.on()));
     }
 
-    /** True for a clan, a coven or a brotherhood (and for a player whose own kind leads one): the page leaves the wolf parts out. */
+    static String iconFor(GroupView v, boolean wolf, String groupFrame) {
+        return general(v, wolf) ? net.ofatech.supernaturalbloodlines.core.group.GroupIcons.GENERAL : groupFrame;
+    }
+
+    /** Whether the viewer is of a wolf type now (a werewolf or a hybrid): the pack is theirs even with no group. Client only. */
+    private static boolean wolfNow() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        net.minecraft.world.entity.player.Player p = mc == null ? null : mc.player;
+        return p != null && net.ofatech.supernaturalbloodlines.core.bloodline.WolfRankRules.wolfType(net.ofatech.supernaturalbloodlines.shared.supernatural.PlayerRaces.of(p).get(0));
+    }
+
+    /**
+     * The viewer is in no group, could not found one and has no pack by nature: the tab, the icon and the page say "Groups" and explain them, with no
+     * rank and no type. A wolf with no group keeps the pack page.
+     */
+    static boolean general(GroupView v, boolean wolf) {
+        return !v.hasGroup() && v.viewerRank() != GroupView.LEADER && (v.type() != GroupType.PACK || !wolf);
+    }
+
+    /** True for a clan, a coven or a brotherhood (and for a player whose own kind leads one) and for a visitor with no group: the page leaves the wolf parts out. */
     public static boolean active(GroupView v) {
-        return v.type() != GroupType.PACK;
+        return active(v, wolfNow());
+    }
+
+    static boolean active(GroupView v, boolean wolf) {
+        return v.type() != GroupType.PACK || general(v, wolf);
     }
 
     /** The viewer is in no group and could not found one: the page says "Groups" and what a leader is, with no rank and no type. */
     public static boolean neutral(GroupView v) {
-        return active(v) && !v.hasGroup() && v.viewerRank() != GroupView.LEADER;
+        return general(v, wolfNow());
     }
 
     /** The type's word in a lang key, or {@code none} for a viewer with no group who could found none. */
     public static String slot(GroupView v) {
-        return neutral(v) ? "none" : v.type().id();
+        return slot(v, wolfNow());
+    }
+
+    static String slot(GroupView v, boolean wolf) {
+        return general(v, wolf) ? "none" : v.type().id();
     }
 
     /** The command root the shared buttons type. Always {@code group}: {@code /pack} does not exist in a world without Werewolves, and a pack's shared actions are the group tree's too. */
@@ -81,10 +108,14 @@ public final class GroupLabels {
 
     /** The key of the hub tab: "Pack" for a pack, the noun for a group the player is in or could found, "Groups" for anyone else. */
     public static String tabKey(GroupView v) {
-        if (v.type() == GroupType.PACK) {
-            return TAB_PACK;
+        return tabKey(v, wolfNow());
+    }
+
+    static String tabKey(GroupView v, boolean wolf) {
+        if (general(v, wolf)) {
+            return HUB + "group.noun.none";
         }
-        return v.hasGroup() || v.viewerRank() == GroupView.LEADER ? HUB + "group.noun." + v.type().id() : HUB + "group.noun.none";
+        return v.type() == GroupType.PACK ? TAB_PACK : HUB + "group.noun." + v.type().id();
     }
 
     /** {@code packKey} for a pack (exactly as before), {@code hub.group.<name>.<type>} for the other types. */

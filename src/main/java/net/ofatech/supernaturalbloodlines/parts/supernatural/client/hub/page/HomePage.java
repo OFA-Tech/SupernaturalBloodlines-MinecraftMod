@@ -113,7 +113,7 @@ public final class HomePage implements HubPageView {
         int ty = PageKit.title(f, Component.literal(name), tx, y + 2, r.right() - tx, t.ink());
         WolfState wolf = f.view.bloodline().wolf();
         List<Component> chips = new ArrayList<>();
-        if (wolf.rank() != WolfState.Rank.NONE) {
+        if (BookPackPage.shownRank(f, wolf) != WolfState.Rank.NONE) {
             chips.add(BookPackPage.rankLabel(f, wolf));
         }
         List<Component> races = new ArrayList<>();

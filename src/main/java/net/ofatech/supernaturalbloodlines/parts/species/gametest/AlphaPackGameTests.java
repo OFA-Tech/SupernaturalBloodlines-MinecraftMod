@@ -273,7 +273,7 @@ public final class AlphaPackGameTests {
             helper.assertTrue(index.leaderOf(beta.getUUID()).equals(second.getUUID()), "the pack did not go to the co-Alpha");
             helper.assertTrue(second.getUUID().equals(state(beta).packAlpha()) && state(beta).rank() == Rank.BETA, "the Beta is " + state(beta));
             helper.assertTrue(state(second).rank() == Rank.ALPHA, "the co-Alpha is " + state(second));
-            helper.assertTrue(state(leader).rank() == Rank.OMEGA && index.alphaOf(leader.getUUID()).isEmpty(), "the old leader is " + state(leader));
+            helper.assertTrue(state(leader).rank() == Rank.NONE && index.alphaOf(leader.getUUID()).isEmpty(), "the old leader is " + state(leader));
         } finally {
             clean(helper, leader, second, beta);
         }

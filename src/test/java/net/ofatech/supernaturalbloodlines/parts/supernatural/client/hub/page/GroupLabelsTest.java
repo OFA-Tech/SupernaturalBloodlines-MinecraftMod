@@ -51,6 +51,47 @@ class GroupLabelsTest {
         assertEquals("supernaturalbloodlines.hub.group.title.coven", key(GroupLabels.t(coven, "supernaturalbloodlines.hub.pack.title", "title")));
     }
 
+    private static final GroupView NOBODY = GroupView.none(GroupType.PACK);
+
+    @Test
+    void aNonWolfInNoGroupGetsTheGeneralTabAndPage() {
+        // a human, a vampire, a slime: the view is none whatever type their kind would found, and the pack is not theirs
+        for (GroupType type : GroupType.values()) {
+            GroupView none = GroupView.none(type);
+            assertTrue(GroupLabels.general(none, false), type.name());
+            assertEquals("supernaturalbloodlines.hub.group.noun.none", GroupLabels.tabKey(none, false), type.name());
+            assertEquals("groups", GroupLabels.iconFor(none, false, "pack"), type.name());
+        }
+    }
+
+    @Test
+    void aWerewolfInNoGroupKeepsThePackTabAndThePaw() {
+        assertFalse(GroupLabels.general(NOBODY, true));
+        assertEquals("supernaturalbloodlines.hub.page.pack", GroupLabels.tabKey(NOBODY, true));
+        assertEquals("pack", GroupLabels.iconFor(NOBODY, true, "pack"));
+    }
+
+    @Test
+    void aGroupMemberOrLeaderKeepsTheirGroupsOwnTabWhateverTheyAre() {
+        GroupView inPack = new GroupView(GroupType.PACK, true, GroupView.MEMBER, "L", 0, List.of());
+        assertFalse(GroupLabels.general(inPack, false));
+        assertEquals("supernaturalbloodlines.hub.page.pack", GroupLabels.tabKey(inPack, false));
+        GroupView inCoven = new GroupView(GroupType.COVEN, true, GroupView.MEMBER, "L", 0, List.of());
+        assertEquals("supernaturalbloodlines.hub.group.noun.coven", GroupLabels.tabKey(inCoven, false));
+        assertEquals("coven", GroupLabels.iconFor(inCoven, false, "coven"));
+        GroupView leader = new GroupView(GroupType.CLAN, false, GroupView.LEADER, "", 0, List.of());
+        assertFalse(GroupLabels.general(leader, false), "someone who could found a group is a leader, not a visitor");
+    }
+
+    @Test
+    void theGeneralPageUsesTheNeutralWords() {
+        assertEquals("none", GroupLabels.slot(GroupView.none(GroupType.BROTHERHOOD), false));
+        assertEquals("none", GroupLabels.slot(NOBODY, false), "a pack-kind viewer who is no wolf reads the neutral words too");
+        assertEquals("pack", GroupLabels.slot(NOBODY, true));
+        assertTrue(GroupLabels.active(NOBODY, false));
+        assertFalse(GroupLabels.active(NOBODY, true), "a wolf with no group sees the pack page as before");
+    }
+
     @Test
     void theRowsOfTheViewKeepTheirOrderForTheLedger() {
         GroupView v = new GroupView(GroupType.CLAN, true, GroupView.LEADER, "Dev", 1, List.of(

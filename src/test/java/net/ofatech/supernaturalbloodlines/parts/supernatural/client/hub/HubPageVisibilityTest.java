@@ -25,32 +25,26 @@ class HubPageVisibilityTest {
     }
 
     @Test
-    void vampireWithNoPackHasNoPackPage() {
-        assertEquals(List.of(HOME, PATH, SKILLS, QUESTS, BLOODLINE, GUIDE, SETTINGS), visiblePages(ctx(VAMPIRE, true, true, false)));
-    }
-
-    @Test
-    void currentWolvesAndHybridTypesSeeThePackAndAnyoneInAPackDoes() {
-        for (SupernaturalRace r : List.of(WEREWOLF, HYBRID, ORIGINAL_HYBRID, TRIBRID)) {
-            assertTrue(PACK.visible(ctx(r, true, true, false)), r.id());
-        }
-        // a former werewolf with no pack (cured, or turned a vampire) has none; a witch Emissary or a Packmate who is in one does
-        for (SupernaturalRace r : List.of(HUMAN, VAMPIRE, ORIGINAL, HERETIC, HUNTER, GHOUL)) {
-            assertFalse(PACK.visible(ctx(r, true, true, true)), r.id());
-            assertTrue(PACK.visible(ctx(r, true, true, true).withPack(true)), r.id() + " in a pack");
+    void theGroupTabShowsForEveryoneEvenAHumanWithNoPackAndNoGroup() {
+        assertEquals(List.of(HOME, PATH, SKILLS, QUESTS, BLOODLINE, PACK, GUIDE, SETTINGS), visiblePages(ctx(VAMPIRE, true, true, false)));
+        for (SupernaturalRace r : SupernaturalRace.values()) {
+            for (boolean werewolves : new boolean[] {true, false}) {
+                assertTrue(PACK.visible(ctx(r, werewolves, true, false)), r.id() + " werewolves=" + werewolves);
+                assertTrue(PACK.visible(ctx(r, werewolves, false, false).withPack(true)), r.id() + " in a pack");
+            }
         }
     }
 
     @Test
-    void withoutWerewolvesAWolfRaceWithNoPackHasNoPackPage() {
-        for (SupernaturalRace r : List.of(WEREWOLF, HYBRID, ORIGINAL_HYBRID, TRIBRID)) {
-            assertFalse(PACK.visible(ctx(r, false, true, true)), r.id());
-        }
+    void aGhoulStillFindsTheGroupTabLockedLikeTheRest() {
+        HubPage.Context ghoul = ctx(GHOUL, true, true, false);
+        assertTrue(PACK.visible(ghoul));
+        assertTrue(PACK.locked(ghoul));
     }
 
     @Test
     void withoutEnchantedTheRitesAreGone() {
-        assertEquals(List.of(HOME, PATH, SKILLS, QUESTS, BLOODLINE, GUIDE, SETTINGS), visiblePages(ctx(VAMPIRE, false, false, false)));
+        assertEquals(List.of(HOME, PATH, SKILLS, QUESTS, BLOODLINE, PACK, GUIDE, SETTINGS), visiblePages(ctx(VAMPIRE, false, false, false)));
     }
 
     @Test
@@ -95,7 +89,7 @@ class HubPageVisibilityTest {
 
     @Test
     void aPageThatWentAwayFallsBackToHome() {
-        assertEquals(HOME, orFirst(PACK, ctx(VAMPIRE, true, true, false)));
+        assertEquals(HOME, orFirst(OTHER_MODS, ctx(VAMPIRE, true, true, false)));
         assertEquals(QUESTS, orFirst(QUESTS, ctx(VAMPIRE, true, true, false)));
     }
 
@@ -128,7 +122,8 @@ class HubPageVisibilityTest {
     void arrowsWalkTheVisiblePagesOnly() {
         List<HubPage> pages = visiblePages(ctx(VAMPIRE, false, false, false));
         assertEquals(BLOODLINE, HubFocus.page(pages, QUESTS, 1));
-        assertEquals(GUIDE, HubFocus.page(pages, BLOODLINE, 1));
+        assertEquals(PACK, HubFocus.page(pages, BLOODLINE, 1));
+        assertEquals(GUIDE, HubFocus.page(pages, PACK, 1));
         assertEquals(SETTINGS, HubFocus.page(pages, GUIDE, 1));
         assertEquals(HOME, HubFocus.page(pages, SETTINGS, 1));
         assertEquals(SETTINGS, HubFocus.page(pages, HOME, -1));

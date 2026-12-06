@@ -5,6 +5,9 @@ public final class GroupIcons {
     private GroupIcons() {
     }
 
+    /** The neutral picture of the Group tab for a viewer who has no group and no pack by nature (three figures); a pack's paw is for the wolves. */
+    public static final String GENERAL = "groups";
+
     /** Ticks each type's icon shows while a mixed group's tab cycles (2 seconds). */
     public static final int CYCLE_TICKS = 40;
 

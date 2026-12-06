@@ -34,6 +34,7 @@ class RaceKindTableTest {
             assertEquals(Optional.of(Kind.WOLF), RaceKindTable.kindOf(id), id);
         }
         assertEquals(8 + 12 + 16, ownersWolves().size());
+        assertEquals(ownersWolves().size() + 2, RaceKindTable.idsOf(Kind.WOLF).size(), "the table holds the owner's wolves and the two guitar wolves, nothing else");
     }
 
     @Test
@@ -57,9 +58,9 @@ class RaceKindTableTest {
     }
 
     @Test
-    void guitarWolvesAreNotMapped() {
-        assertEquals(Optional.empty(), RaceKindTable.kindOf("mysticism:guitar_wolf"));
-        assertEquals(Optional.empty(), RaceKindTable.kindOf("mysticism:amped_guitar_wolf"));
+    void guitarWolvesAreDirewolvesAndSoWolves() {
+        assertEquals(Optional.of(Kind.WOLF), RaceKindTable.kindOf("mysticism:guitar_wolf"));
+        assertEquals(Optional.of(Kind.WOLF), RaceKindTable.kindOf("mysticism:amped_guitar_wolf"));
     }
 
     @Test

@@ -37,6 +37,21 @@ class ReentrancyGuardTest {
     }
 
     @Test
+    void anyActiveSeesAChannelOfThatPlayerOnly() {
+        UUID p = UUID.randomUUID();
+        assertFalse(ReentrancyGuard.anyActive(p));
+        AtomicBoolean seen = new AtomicBoolean();
+        AtomicBoolean other = new AtomicBoolean(true);
+        ReentrancyGuard.run(p, "sync", () -> {
+            seen.set(ReentrancyGuard.anyActive(p));
+            other.set(ReentrancyGuard.anyActive(UUID.randomUUID()));
+        });
+        assertTrue(seen.get());
+        assertFalse(other.get());
+        assertFalse(ReentrancyGuard.anyActive(p), "released after the action");
+    }
+
+    @Test
     void guardReleasedAfterException() {
         UUID p = UUID.randomUUID();
         assertThrows(IllegalStateException.class, () ->

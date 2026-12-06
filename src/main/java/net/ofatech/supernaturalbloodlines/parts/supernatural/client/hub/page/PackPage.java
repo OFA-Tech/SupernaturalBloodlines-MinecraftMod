@@ -70,6 +70,9 @@ public final class PackPage implements HubPageView {
         if (!grp) {
             y = wolves.render(f, r, y + 2, wolf.lineage() != WolfState.Lineage.NONE, true);
         }
+        if (GroupLabels.neutral(gv)) {
+            y = GroupsIntro.render(f, r, y, GroupLabels.rawView());
+        }
         y = GroupPillsDraw.render(f, r, y);
         if (GroupLabels.unfit()) {
             y = GroupPillsDraw.unfitLine(f, r, y);

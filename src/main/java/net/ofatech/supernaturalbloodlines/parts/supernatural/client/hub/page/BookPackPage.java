@@ -164,10 +164,16 @@ public final class BookPackPage implements HubPageView {
 
     /** "Alpha", or "Alpha ×3" with stacked sparks. */
     static Component rankLabel(HubScreen.Frame f, WolfState wolf) {
-        Component name = Component.translatable("supernaturalbloodlines.hub.pack.rank." + wolf.rank().name().toLowerCase(Locale.ROOT));
+        WolfState.Rank rank = shownRank(f, wolf);
+        Component name = Component.translatable("supernaturalbloodlines.hub.pack.rank." + rank.name().toLowerCase(Locale.ROOT));
         int sparks = ownSparks(f); // the server's count: a True Alpha's full sparks are in their own row of the pack
-        return sparks > 1 && (wolf.rank() == WolfState.Rank.ALPHA || wolf.rank() == WolfState.Rank.TRUE_ALPHA)
+        return sparks > 1 && (rank == WolfState.Rank.ALPHA || rank == WolfState.Rank.TRUE_ALPHA)
                 ? Component.empty().append(name).append(" \u00d7" + sparks) : name;
+    }
+
+    /** The viewer's own rank as the page may say it: a rank held dormant (a True Alpha who is no werewolf now) is not drawn. */
+    static WolfState.Rank shownRank(HubScreen.Frame f, WolfState wolf) {
+        return net.ofatech.supernaturalbloodlines.core.bloodline.WolfRankRules.shown(wolf, f.view.races().get(0));
     }
 
     /** For a weak spark that carries no growth time (a save from before the field): the default of {@code weak_spark_grow_days}. */
@@ -331,6 +337,9 @@ public final class BookPackPage implements HubPageView {
             y = wolves.render(f, r, y + 2, wolf.lineage() != WolfState.Lineage.NONE, false);
         } else {
             y += 2;
+        }
+        if (GroupLabels.neutral(gv)) {
+            y = GroupsIntro.render(f, r, y, GroupLabels.rawView());
         }
         y = GroupPillsDraw.render(f, r, y);
         if (GroupLabels.unfit()) {
@@ -543,7 +552,7 @@ public final class BookPackPage implements HubPageView {
             ownRing(f, cx, cy, inner + 2);
         }
         Component you = Component.translatable(BOOK + "you", f.view.player().getName(),
-                grp ? GroupLabels.myRank(gv, f.view.player().getUUID()) : Component.translatable(KEY + "rank." + wolf.rank().name().toLowerCase(Locale.ROOT)));
+                grp ? GroupLabels.myRank(gv, f.view.player().getUUID()) : Component.translatable(KEY + "rank." + shownRank(f, wolf).name().toLowerCase(Locale.ROOT)));
         PackRing.Layout ring = PackRing.layout(members, cx, cy, radius, face);
         // the line under the model is for a ring with room: where a face stands in its way it is left out (the ledger has the rank)
         int yw = BookKit.smallWidth(f, you.getString());

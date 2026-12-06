@@ -63,6 +63,13 @@ public enum HubPage {
         otherMods = has == null ? () -> false : has;
     }
 
+    private static volatile java.util.function.BooleanSupplier groups = () -> true;
+
+    /** The Group tab shows only while the part that owns groups is on (the client installs the answer; null restores the default, on). */
+    public static void useGroups(java.util.function.BooleanSupplier on) {
+        groups = on == null ? () -> true : on;
+    }
+
     private static volatile java.util.function.Supplier<String> packKey = () -> "supernaturalbloodlines.hub.page.pack";
 
     /** The Pack page keeps its constant and its saved layouts; only its label follows the group the viewer is in (the client installs this). */
@@ -79,8 +86,8 @@ public enum HubPage {
             case HOME, PATH, SKILLS, QUESTS, BLOODLINE, GUIDE, SETTINGS -> true;
             // the alias of a Skills tab: never a page of its own
             case LOADOUT -> false;
-            // in a pack (any race: a witch Emissary, a Packmate), or a werewolf-type race with Werewolves; a former werewolf with no pack keeps none
-            case PACK -> c.inPack() || (c.werewolves() && wolfRace(c.creature()));
+            // everyone has it while groups exist: the page says what a group is and, for a werewolf, shows the pack. A type whose mod is absent is left out of its text
+            case PACK -> groups.getAsBoolean();
             case ADMIN -> c.op();
             // only while some other mod has a menu of its own that a hidden key used to open
             case OTHER_MODS -> otherMods.getAsBoolean();
@@ -108,6 +115,6 @@ public enum HubPage {
     }
 
     private static boolean wolfRace(SupernaturalRace r) {
-        return r == SupernaturalRace.WEREWOLF || r == SupernaturalRace.HYBRID || r == SupernaturalRace.ORIGINAL_HYBRID || r == SupernaturalRace.TRIBRID;
+        return net.ofatech.supernaturalbloodlines.core.bloodline.WolfRankRules.wolfType(r);
     }
 }
