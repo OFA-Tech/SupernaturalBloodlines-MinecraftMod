@@ -149,7 +149,7 @@ public final class StageBloodlinePage extends LinePageBase {
 
     private void node(HubScreen.Frame f, LineTree.Model m, LineTree.Node n, Rect r, Rect stage, HubTheme t, boolean moon) {
         boolean you = n.kind() == LineTree.Kind.YOU;
-        boolean crowned = n.kind() == LineTree.Kind.ROOT || (you && m.state() == LineRules.State.ORIGINAL);
+        boolean crowned = n.crowned() || (you && m.state() == LineRules.State.ORIGINAL);
         Shapes.Shape shape = moon ? Shapes.Shape.ROUND : Shapes.Shape.HEX;
         int border = you ? (moon ? RED : t.accent()) : crowned ? LineColors.gold(t) : n.hidden() ? t.muted() : (moon ? MOON_RING : t.muted());
         if (n.id().equals(selected)) {

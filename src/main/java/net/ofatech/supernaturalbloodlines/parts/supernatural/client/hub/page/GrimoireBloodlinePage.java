@@ -112,7 +112,7 @@ public final class GrimoireBloodlinePage extends LinePageBase {
 
     private void node(HubScreen.Frame f, LineTree.Model m, LineTree.Node n, Rect r, Rect area, HubTheme t) {
         boolean you = n.kind() == LineTree.Kind.YOU;
-        boolean crowned = n.kind() == LineTree.Kind.ROOT || (you && m.state() == LineRules.State.ORIGINAL);
+        boolean crowned = n.crowned() || (you && m.state() == LineRules.State.ORIGINAL);
         boolean selected = n.id().equals(this.selected);
         if (selected) {
             KitDraw.shape(f.g, Shapes.Shape.ROUND, r.x() - 2, r.y() - 2, r.w() + 4, t.accent() & 0xFFFFFF | 0x66000000);

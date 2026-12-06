@@ -59,8 +59,8 @@ public final class SpeciesHub {
         UUID sireId = BloodlineAccess.get(p).sire();
         // a creature sire (or one whose name is not known) is "?" like a creature ancestor: an empty name, so the page knows there is a sire
         Optional<String> sire = sireId == null ? Optional.empty()
-                : sirelines.isCreature(sireId) ? Optional.of("")
-                : sirelines.nameOf(sireId).or(() -> Optional.ofNullable(PackAccess.nameOf(server, sireId))).or(() -> Optional.of(""));
+                : npcName(p, sireId).map(Optional::of).orElseGet(() -> sirelines.isCreature(sireId) ? Optional.of("")
+                : sirelines.nameOf(sireId).or(() -> Optional.ofNullable(PackAccess.nameOf(server, sireId))).or(() -> Optional.of("")));
         List<String> sired = sirelines.childrenOf(p.getUUID()).stream().map(SirelineIndex.Node::name).toList();
         List<HubSocial.Kin> line = SirelineTree.below(sirelines, p.getUUID()).stream().limit(MAX_LINE)
                 .map(l -> new HubSocial.Kin(l.name(), l.depth())).toList();
@@ -69,12 +69,19 @@ public final class SpeciesHub {
         ancestors(server, sirelines, sireId, names, hidden);
         List<HubSocial.Member> pack = pack(p, server);
         List<HubSocial.Person> people = new ArrayList<>();
-        sire.filter(n -> !n.isEmpty() && sireId != null).ifPresent(n -> people.add(new HubSocial.Person(n, sireId)));
+        sire.filter(n -> !n.isEmpty() && sireId != null && npcName(p, sireId).isEmpty()).ifPresent(n -> people.add(new HubSocial.Person(n, sireId)));
         sirelines.childrenOf(p.getUUID()).forEach(c -> people.add(new HubSocial.Person(c.name(), c.id())));
         return new HubSocial.Social(sire, sired, pack, FiveRoster.get(p.serverLevel()).size(), names, line, origin(p, hidden), people);
     }
 
     static final int MAX_LINE = 64;
+
+    /** An NPC Original as {@code npc:<id>} (the client names and draws them as the boss), but only to a player who may see their line: else it is the "?" of any creature. */
+    static Optional<String> npcName(ServerPlayer p, UUID id) {
+        return NpcOriginal.byUuid(id)
+                .filter(o -> LineRules.showsRoot(BloodlineAccess.get(p).knownLine(), id, SpeciesConfig.originalVisibilityAlways()))
+                .map(o -> "npc:" + o.id());
+    }
 
     /** The pack, its requests and its duels exist only with the Werewolves mod. */
     private static boolean werewolves() {

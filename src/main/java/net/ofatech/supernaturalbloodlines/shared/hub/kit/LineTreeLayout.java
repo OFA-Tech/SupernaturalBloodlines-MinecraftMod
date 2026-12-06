@@ -79,7 +79,7 @@ public final class LineTreeLayout {
     public static Map<String, Rect> moon(Rect region, Rect bar, LineTree.Model m) {
         Rect usable = region.bottom() > bar.y() ? new Rect(region.x(), region.y(), region.w(), Math.max(20, bar.y() - 4 - region.y())) : region;
         Map<String, Rect> out = new LinkedHashMap<>();
-        boolean crowned = m.nodes().stream().anyMatch(n -> n.kind() == LineTree.Kind.ROOT)
+        boolean crowned = m.nodes().stream().anyMatch(LineTree.Node::crowned)
                 || m.state() == LineRules.State.ORIGINAL;
         LineTree.Node first = m.nodes().get(0);
         // a chain of three or more under the moon, or a broken link in it, asks for a smaller disc so the nodes keep their gaps

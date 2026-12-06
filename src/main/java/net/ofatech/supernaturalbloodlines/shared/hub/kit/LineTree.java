@@ -24,8 +24,14 @@ public final class LineTree {
 
     public enum Kind { ROOT, ANCESTOR, SIRE, YOU, DESCENDANT }
 
-    /** @param name the raw name, or {@code npc:<id>} for an NPC Original; {@code hidden} means draw "?" and ignore it */
-    public record Node(String id, Kind kind, String name, boolean hidden, int depth) {
+    /**
+     * @param name    the raw name, or {@code npc:<id>} for an NPC Original; {@code hidden} means draw "?" and ignore it
+     * @param crowned the Original of the line: the root, or the sire when the sire is the Original (no second node for the same person)
+     */
+    public record Node(String id, Kind kind, String name, boolean hidden, int depth, boolean crowned) {
+        public Node(String id, Kind kind, String name, boolean hidden, int depth) {
+            this(id, kind, name, hidden, depth, kind == Kind.ROOT);
+        }
     }
 
     public enum LinkStyle { SOLID, BROKEN, FAINT }
@@ -71,10 +77,13 @@ public final class LineTree {
         List<Link> links = new ArrayList<>();
         int row = 0;
         String upper = null;
+        boolean sireIsRoot = false;
 
         if (!crown) {
             boolean hasRoot = state == LineRules.State.IN_LINE || (free && (sire.isPresent() || origin.freedFrom().isPresent()));
-            if (hasRoot) {
+            // the sire is the Original (Klaus sired the player): one crowned node above the player, not the same name twice
+            sireIsRoot = state == LineRules.State.IN_LINE && ancestors.isEmpty() && sire.isPresent() && !sire.get().isEmpty() && origin.root().equals(sire);
+            if (hasRoot && !sireIsRoot) {
                 Optional<String> name = free ? origin.freedFrom() : origin.root();
                 nodes.add(new Node(ROOT, Kind.ROOT, name.orElse(""), name.isEmpty(), row++));
                 upper = ROOT;
@@ -92,7 +101,7 @@ public final class LineTree {
                 upper = id;
             }
             if (sire.isPresent()) {
-                nodes.add(new Node(SIRE, Kind.SIRE, sire.get(), sire.get().isEmpty(), row++));
+                nodes.add(new Node(SIRE, Kind.SIRE, sire.get(), sire.get().isEmpty(), row++, sireIsRoot));
                 if (upper != null) {
                     links.add(new Link(upper, SIRE, LinkStyle.SOLID));
                 }
@@ -172,7 +181,7 @@ public final class LineTree {
     /** What the narrator says about a node: a lang key under {@link #NARR} and its arguments, the node's name and the Original's (or "?"). */
     public static Narr narrate(Model m, Node n) {
         String name = n.hidden() ? "?" : n.name();
-        String root = m.node(ROOT).filter(r -> !r.hidden()).map(Node::name).orElse("?");
+        String root = m.nodes().stream().filter(r -> r.crowned() && !r.hidden() && r.kind() != Kind.YOU).map(Node::name).findFirst().orElse("?");
         boolean free = m.state() == LineRules.State.FREE;
         // freed from an Original the player has not discovered: the words never name them
         String hiddenRoot = m.node(ROOT).filter(r -> !r.hidden()).isPresent() ? "" : "_unknown";

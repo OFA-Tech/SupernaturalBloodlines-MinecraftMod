@@ -310,12 +310,13 @@ public final class HomePage implements HubPageView {
         Rect row = new Rect(s.x(), y, s.w(), 18);
         boolean drawn = f.whole(y, 18);
         String tid = "stage:person:" + name;
+        Component shown = LinePageSupport.display(name, false); // an NPC Original is "npc:klaus" on the wire
         if (drawn) {
             BookKit.face(f.g, name, s.x(), y + 1, 16);
-            f.g.drawString(f.font(), LabelFit.cut(name, s.w() - 24 - f.font().width(role), f.font()::width), s.x() + 20, y + 5, id != null && (f.hovered(row) || f.focused(tid)) ? t.accent() : t.ink(), false);
+            f.g.drawString(f.font(), LabelFit.cut(shown.getString(), s.w() - 24 - f.font().width(role), f.font()::width), s.x() + 20, y + 5, id != null && (f.hovered(row) || f.focused(tid)) ? t.accent() : t.ink(), false);
             f.g.drawString(f.font(), role, row.right() - f.font().width(role), y + 5, t.muted(), false);
         }
-        f.target(tid, row, List.of(Component.literal(name), role), id == null ? null : () -> f.screen().openProfile(id, name));
+        f.target(tid, row, List.of(shown, role), id == null ? null : () -> f.screen().openProfile(id, name));
         if (drawn && f.focused(tid)) {
             t.drawFocus(f.g, row);
         }
