@@ -1,0 +1,1822 @@
+{
+ "ascension:abyssal_dragonewt": {
+  "desc": "Half dragon, half dimensional horror. Their colossal frame tears space.",
+  "name": "Abyssal Dragonewt"
+ },
+ "ascension:angel": {
+  "desc": "A winged being of holy light. The first step on the angelic path.",
+  "name": "Angel"
+ },
+ "ascension:archangel": {
+  "desc": "A higher angel commanding sacred aura and divine ki.",
+  "name": "Archangel"
+ },
+ "ascension:ascended_djinn": {
+  "desc": "A djinn crossed into divinity, commanding the laws of the world.",
+  "name": "Ascended Djinn"
+ },
+ "ascension:beholder": {
+  "desc": "Apex of the aberrant lineage. Central eye negates magic; stalks rain devastation.",
+  "name": "Beholder"
+ },
+ "ascension:blood_noble": {
+  "desc": "A noble of blood and shadow. Charming, very hard to hurt, and strongest at night.",
+  "name": "Blood Noble"
+ },
+ "ascension:bog_ancient": {
+  "desc": "A Named Swamp Sovereign of immense age, in tune with the earth itself.",
+  "name": "Bog Ancient"
+ },
+ "ascension:chaos_dragon": {
+  "desc": "Sovereign of the void. Reality bends around their presence.",
+  "name": "Chaos Dragon"
+ },
+ "ascension:chaotic_deity": {
+  "desc": "A Fallen Angel ascended into a force of primordial chaos.",
+  "name": "Chaotic Deity"
+ },
+ "ascension:corrupted_dragon": {
+  "desc": "Corruption blossomed into full draconic form. Shadow magic flows in its veins.",
+  "name": "Corrupted Dragon"
+ },
+ "ascension:corrupted_dragonkin": {
+  "desc": "A Dragonewt touched by the first whisper of demonic corruption.",
+  "name": "Corrupted Dragonkin"
+ },
+ "ascension:cosmic_deity": {
+  "desc": "A Divine Angel ascended past divinity itself, governing the fabric of the cosmos.",
+  "name": "Cosmic Deity"
+ },
+ "ascension:cursed_dragon": {
+  "desc": "A named Corrupted Dragon. Its black flame breath burns both body and soul.",
+  "name": "Cursed Dragon"
+ },
+ "ascension:cursed_dreadnaught": {
+  "desc": "A Cursed Mariner hardened by battle. Commands the storm and fractures into shadow.",
+  "name": "Cursed Dreadnaught"
+ },
+ "ascension:cursed_mariner": {
+  "desc": "A Wight who gave their soul to the cursed sea. Deathless and waterborne.",
+  "name": "Cursed Mariner"
+ },
+ "ascension:dark_lord_dullahan": {
+  "desc": "Apex of the warrior path. Mortal Fear, Majesty, and a Multilayer Barrier wreathe the throneless king.",
+  "name": "Dark Lord Dullahan"
+ },
+ "ascension:davy_jones": {
+  "desc": "Lord of the deep. A True Demon Lord whose will reshapes the ocean.",
+  "name": "Davy Jones"
+ },
+ "ascension:death_knight": {
+  "desc": "Armored death given purpose. Magic Resistance and command of Lesser Undead.",
+  "name": "Death Knight"
+ },
+ "ascension:death_tyrant": {
+  "desc": "A Beholder that has gone beyond death, ruling over life and the void.",
+  "name": "Death Tyrant"
+ },
+ "ascension:demon_dragon_god": {
+  "desc": "The final form of the corrupted dragons, a god of shadow and flame.",
+  "name": "Demon Dragon God"
+ },
+ "ascension:demonic_dragon": {
+  "desc": "A Cursed Dragon awakened as a True Demon Lord. Wields darkness absolutely.",
+  "name": "Demonic Dragon"
+ },
+ "ascension:divine_angel": {
+  "desc": "A Seraphim who walked the hero's path and ascended to true divinity.",
+  "name": "Divine Angel"
+ },
+ "ascension:divine_king": {
+  "desc": "A Monkey King who crossed into divinity.",
+  "name": "Divine King"
+ },
+ "ascension:divine_kitsune": {
+  "desc": "An Inari-tier celestial fox transcending the count of tails. Gains Mana Manipulation.",
+  "name": "Divine Kitsune"
+ },
+ "ascension:dullahan": {
+  "desc": "The headless rider. Physical Attack Nullification and a spectral Skeleton Horse.",
+  "name": "Dullahan"
+ },
+ "ascension:elder_bloodfiend": {
+  "desc": "An ancient predator who moves between shadows like a wraith.",
+  "name": "Elder Bloodfiend"
+ },
+ "ascension:elder_lich": {
+  "desc": "A skeletal sage of long centuries. Sage skill at Lich-tier mastery.",
+  "name": "Elder Lich"
+ },
+ "ascension:ender_dragonewt": {
+  "desc": "A Dragonewt changed by the End. Its scales soak up darkness and its eyes burn with ender flame.",
+  "name": "Ender Dragonewt"
+ },
+ "ascension:fallen_angel": {
+  "desc": "A Seraphim who consumed daemonic remains and fell into corruption. Alignment shifts to Majin.",
+  "name": "Fallen Angel"
+ },
+ "ascension:fledgling_bloodfiend": {
+  "desc": "A newly turned bloodfiend, still raw and hungry.",
+  "name": "Fledgling Bloodfiend"
+ },
+ "ascension:frog": {
+  "desc": "A small amphibian with a knack for water and poison. The first step.",
+  "name": "Frog"
+ },
+ "ascension:frog_monarch": {
+  "desc": "The pinnacle of frogkind. Combines the wisdom of the bog with the corruption of venom.",
+  "name": "Frog Monarch"
+ },
+ "ascension:gauth": {
+  "desc": "A lesser beholder of armored body and unraveling eyestalks.",
+  "name": "Gauth"
+ },
+ "ascension:gazer": {
+  "desc": "A floating majin of countless eyes, born from the void.",
+  "name": "Gazer"
+ },
+ "ascension:giant_frog": {
+  "desc": "A frog grown massive, all raw physical strength.",
+  "name": "Giant Frog"
+ },
+ "ascension:infinite_djinn": {
+  "desc": "A djinn fused with element, daemon, and dragon essences. Power without ceiling.",
+  "name": "Infinite Djinn"
+ },
+ "ascension:kindred_bloodfiend": {
+  "desc": "A bloodfiend who has come into their kin and their craft.",
+  "name": "Kindred Bloodfiend"
+ },
+ "ascension:kitsune": {
+  "desc": "A Named beastfolk fox spirit awakened to mystical potential.",
+  "name": "Kitsune"
+ },
+ "ascension:lich": {
+  "desc": "A true necromancer. Spatial Manipulation and Magic Darkness Transform unlock.",
+  "name": "Lich"
+ },
+ "ascension:lich_king": {
+  "desc": "Apex of the mage path. Spatial Domination, All-Seeing Eye, Mortal Fear and Majesty.",
+  "name": "Lich King"
+ },
+ "ascension:mage_skeleton": {
+  "desc": "A skeleton schooled in arcane sciences. Magic Resistance, Thought Acceleration, Magic Sense, all four elemental Manipulations.",
+  "name": "Mage Skeleton"
+ },
+ "ascension:mindwitness": {
+  "desc": "A Spectator that fuses perception with domination.",
+  "name": "Mindwitness"
+ },
+ "ascension:monkey": {
+  "desc": "A clever, nimble beast brimming with potential.",
+  "name": "Monkey"
+ },
+ "ascension:monkey_king": {
+  "desc": "A sovereign of beasts, claimed via Royal Blood.",
+  "name": "Monkey King"
+ },
+ "ascension:monkey_martial_artist": {
+  "desc": "A master of unarmed combat, body forged into a weapon.",
+  "name": "Monkey Martial Artist"
+ },
+ "ascension:monkey_warrior": {
+  "desc": "A monkey hardened through battle into raw physical strength.",
+  "name": "Monkey Warrior"
+ },
+ "ascension:nine_tail_fox": {
+  "desc": "The legendary nine-tailed fox, the hero of its kind.",
+  "name": "9 Tailed Fox"
+ },
+ "ascension:omniversal_djinn": {
+  "desc": "The highest form a djinn can reach, with power over every layer of reality.",
+  "name": "Omniversal Djinn"
+ },
+ "ascension:phantom_corsair": {
+  "desc": "A pirate turned into a ghost. It slips through walls and rules the deep sea.",
+  "name": "Phantom Corsair"
+ },
+ "ascension:phantom_djinn": {
+  "desc": "A djinn that has left its physical body behind and flickers in and out of sight.",
+  "name": "Phantom Djinn"
+ },
+ "ascension:poison_toad": {
+  "desc": "A toad whose body secretes lethal venom.",
+  "name": "Poison Toad"
+ },
+ "ascension:primordial_djinn": {
+  "desc": "An original djinn from before civilization. Their presence alone breaks lesser wills.",
+  "name": "Primordial Djinn"
+ },
+ "ascension:progenitor_bloodfiend": {
+  "desc": "The first and strongest of all bloodfiends. Even death bends to it.",
+  "name": "Progenitor Bloodfiend"
+ },
+ "ascension:royal_djinn": {
+  "desc": "A noble djinn blessed with divine ki.",
+  "name": "Royal Djinn"
+ },
+ "ascension:seraphim": {
+  "desc": "The peak of angelic existence. Branches into Divine Angel (true hero) or Fallen Angel (consume 10 daemon essences).",
+  "name": "Seraphim"
+ },
+ "ascension:six_tail_fox": {
+  "desc": "A fox spirit of six tails, brimming with spiritual force.",
+  "name": "6 Tailed Fox"
+ },
+ "ascension:skeleton_warrior": {
+  "desc": "A skeleton tempered for war. Strengthen Body, Corrosion, Self Regen. No longer burns in sunlight.",
+  "name": "Skeleton Warrior"
+ },
+ "ascension:sovereign_djinn": {
+  "desc": "Sovereign of all djinnkind, wreathed in dread majesty.",
+  "name": "Sovereign Djinn"
+ },
+ "ascension:spectator_gazer": {
+  "desc": "A Gazer with sharper sight that sees through lies and illusions.",
+  "name": "Spectator"
+ },
+ "ascension:sun_wukong": {
+  "desc": "The Great Sage Equal to Heaven. Reshapes the laws of the world.",
+  "name": "Sun Wukong"
+ },
+ "ascension:swamp_sovereign": {
+  "desc": "Ruler of the wetlands, master of water and miasma.",
+  "name": "Swamp Sovereign"
+ },
+ "ascension:three_tail_fox": {
+  "desc": "A Kitsune whose power has bloomed into three tails.",
+  "name": "3 Tailed Fox"
+ },
+ "ascension:trickster_djinn": {
+  "desc": "A djinn who has mastered misdirection and trickery.",
+  "name": "Trickster Djinn"
+ },
+ "ascension:undead_skeleton": {
+  "desc": "Bones bound by death. Faster, immune to pain/poison/pierce/paralysis. No need for food. Still burns in sunlight; splits next into Warrior or Mage.",
+  "name": "Skeleton"
+ },
+ "ascension:venom_lord": {
+  "desc": "A Swamp Sovereign that awakened as a True Demon Lord.",
+  "name": "Venom Lord"
+ },
+ "ascension:void_dragonewt": {
+  "desc": "A dragonewt flickering between presence and void. Bends space and gravity.",
+  "name": "Void Dragonewt"
+ },
+ "ascension:whisper_djinn": {
+  "desc": "A newborn djinn of small stature and great magical potential.",
+  "name": "Whisper Djinn"
+ },
+ "ascension:wishbound_djinn": {
+  "desc": "A djinn whose power rivals myth, bound only by the wishes they grant.",
+  "name": "Wishbound Djinn"
+ },
+ "ascension:zombie": {
+  "desc": "A risen corpse and the first step of the Undead line, branching off the Wight race. Pain Resistance and Majin alignment, but burns and weakens in sunlight.",
+  "name": "Zombie"
+ },
+ "mysticism:amped_guitar_wolf": {
+  "desc": "An evolved Guitar Wolf that has a deep connection to sound. It can disrupt the magic of nearby enemies, typically being a highly-feared and regarded monster.",
+  "name": "Amped Guitar Wolf"
+ },
+ "mysticism:ant": {
+  "desc": "Ants are fearless critters that have absurdly tanky exoskeletons, known for being bulky and hard to take down. Prepare for a long, drawn out battle if you encounter one!",
+  "name": "Ant"
+ },
+ "mysticism:antumbra_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Light Fangs bow to this creature.",
+  "name": "Antumbra Spirit Wolf"
+ },
+ "mysticism:arch_angel": {
+  "desc": "Only few Angels make it to this point because of their lack of ego.",
+  "name": "Arch Angel"
+ },
+ "mysticism:arch_doll": {
+  "desc": "The result of an Arch Daemon possessing a magisteel body.",
+  "name": "Arch Doll"
+ },
+ "mysticism:arch_fallen": {
+  "desc": "An arch angel that got corrupted by magicules, then chose to abandon the light for the darkness.",
+  "name": "Arch Fallen"
+ },
+ "mysticism:army_wasp": {
+  "desc": "An evolved scorpion, with the capability of manipulating gravity itself. It floats around aimlessly and randomly stings things it finds interesting. It has never been hunted excessively due to its nature, so its defenses are extremely weak.",
+  "name": "Army Wasp"
+ },
+ "mysticism:army_wasp_insectar": {
+  "desc": "WIP",
+  "name": "Army Wasp Insectar"
+ },
+ "mysticism:army_wasp_savant": {
+  "desc": "WIP",
+  "name": "Army Wasp Savant"
+ },
+ "mysticism:ascended": {
+  "desc": "It will be fine if you never remember your past. That is what they tell themselves. Being able to accept this truth and embrace it. That is why they Ascend past all odds to become Spiritual Lifeforms despite their challenges.",
+  "name": "Ascended"
+ },
+ "mysticism:attuned_wyrm": {
+  "desc": "A race of wyrm that as yet to find a element to evolve into, it searches for ways to evolve while it wanders the world.",
+  "name": "Attuned Wyrm"
+ },
+ "mysticism:beetle": {
+  "desc": "Beetles are heavy-hitting insects, focusing everything into their power. Though they are one of the stronger races, their defences are lacklustre, to put it nicely.",
+  "name": "Beetle"
+ },
+ "mysticism:black_fang": {
+  "desc": "A Direwolf that has a connection to magic. It can tune in to the nearby magicules and use it to sense its surroundings.",
+  "name": "Black Fang"
+ },
+ "mysticism:blazing_scorch_wolf": {
+  "desc": "An evolved Scorch Wolf that has a deep connection to pure heat and energy. It can create deadly fire storms, typically being a highly-feared and regarded monster.",
+  "name": "Blazing Scorch Wolf"
+ },
+ "mysticism:blue_centipede": {
+  "desc": "An evolved centipede, leaning into its swimming ability. It loves to hunt in the vast oceans, making use of its ability to paralyze targets.",
+  "name": "Blue Centipede"
+ },
+ "mysticism:blue_centipede_insectar": {
+  "desc": "WIP",
+  "name": "Blue Centipede Insectar"
+ },
+ "mysticism:blue_centipede_savant": {
+  "desc": "WIP",
+  "name": "Blue Centipede Savant"
+ },
+ "mysticism:blue_fang": {
+  "desc": "A Direwolf that has a connection to water. It can tune in to the nearby magicules and use it to sense its surroundings.",
+  "name": "Blue Fang"
+ },
+ "mysticism:bound_enlightenment": {
+  "desc": "",
+  "name": "Bound Enlightenment"
+ },
+ "mysticism:brown_fang": {
+  "desc": "A Direwolf that has a connection to the earth. It can tune in to the nearby magicules and use it to sense its surroundings.",
+  "name": "Brown Fang"
+ },
+ "mysticism:centipede": {
+  "desc": "Centipedes are fast, speed-oriented insects that can escape virtually any fight. Their many legs makes up for their lack of power.",
+  "name": "Centipede"
+ },
+ "mysticism:chaos_doll": {
+  "desc": "The result of an Arch Doll reversing its alignment to become Chaos aligned.",
+  "name": "Chaos Doll"
+ },
+ "mysticism:chaos_metalloid": {
+  "desc": "The result of a Chaos Doll  achieving Divinity and awakening.",
+  "name": "Chaos Metalloid"
+ },
+ "mysticism:charged_perforator": {
+  "desc": "A rare mutation of a sculk worm. It consumed essence of Lightning itself and gained specific abilities. But this one... Seems weird.",
+  "name": "Charged Perforator"
+ },
+ "mysticism:cherub": {
+  "desc": "The second most powerful type of pure Angel known.",
+  "name": "Cherub"
+ },
+ "mysticism:corrosion_soul_insect": {
+  "desc": "WIP",
+  "name": "Corrosion Soul Insect"
+ },
+ "mysticism:daemon_doll": {
+  "desc": "The result of an Arch Doll acquiring a name.",
+  "name": "Daemon Doll"
+ },
+ "mysticism:darkness_fang": {
+  "desc": "A Direwolf that has a connection to the dark. It can blend in with the shadows and become invisible, as dark as night.",
+  "name": "Darkness Fang"
+ },
+ "mysticism:devil_doll": {
+  "desc": "The result of a Daemon Doll achieving Divinity and awakening.",
+  "name": "Devil Doll"
+ },
+ "mysticism:direwolf": {
+  "desc": "Direwolves are a species of monster that love to cause havoc. The more intelligent and friendly ones are capable of giving others a ride on their back. They have great potential for growth.",
+  "name": "Direwolf"
+ },
+ "mysticism:dissonance_deity": {
+  "desc": "What was once a sculk worm has truly disappeared. \"The beast stretched from one horizon to the next and belched storms that reminded all of the hero’s promise: that this land – and all those who live here - would never suffer again...\" It has achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Dissonance Deity"
+ },
+ "mysticism:divine_army_wasp": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Army Wasp that has gained Divinity.",
+  "name": "Divine Army Wasp"
+ },
+ "mysticism:divine_blue_centipede": {
+  "desc": "WIP",
+  "name": "Divine Blue Centipede"
+ },
+ "mysticism:divine_drone_beetle": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Drone Beetle that has gained Divinity.",
+  "name": "Divine Drone Beetle"
+ },
+ "mysticism:divine_elemental": {
+  "desc": "An aspect of perfection that embodies its element to perfection. This being possesses God-level Spiritual Magic rivaling King-Tier Ultimate Skills that can wipe out continents should they be cast.",
+  "name": "Divine Elemental"
+ },
+ "mysticism:divine_excelsius": {
+  "desc": "The culmination of one who has lost their past. They find meaning in their new life, pushing past all their worries and transgressions to attain Divinity.",
+  "name": "Divine Excelsius"
+ },
+ "mysticism:divine_fire_ant": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Fire Ant that has gained Divinity.",
+  "name": "Divine Fire Ant"
+ },
+ "mysticism:divine_hardshell_ant": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Hardshell Ant that has gained Divinity.",
+  "name": "Divine Hardshell Ant"
+ },
+ "mysticism:divine_inferius": {
+  "desc": "The culmination of one who has lost their past. They find meaning in death, defeating all, even one who has truly forgotten the world, just to attain Divinity.",
+  "name": "Divine Inferius"
+ },
+ "mysticism:divine_lixivant_mantis": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Lixivant Mantis that has gained Divinity.",
+  "name": "Divine Lixivant Mantis"
+ },
+ "mysticism:divine_loxodrome_scorpion": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Loxodrome Scorpion that has gained Divinity.",
+  "name": "Divine Loxodrome Scorpion"
+ },
+ "mysticism:divine_majin_elemental": {
+  "desc": "An aspect of perfection that embodies its element to perfection. This being possesses God-level Spiritual Magic rivaling King-Tier Ultimate Skills that can wipe out continents should they be cast.",
+  "name": "Divine Majin Elemental"
+ },
+ "mysticism:divine_preying_mantis": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Preying Mantis that has gained Divinity.",
+  "name": "Divine Preying Mantis"
+ },
+ "mysticism:divine_purple_centipede": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Purple Centipede that has gained Divinity.",
+  "name": "Divine Purple Centipede"
+ },
+ "mysticism:divine_queen_wasp": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Queen Wasp that has gained Divinity.",
+  "name": "Divine Queen Wasp"
+ },
+ "mysticism:divine_singularity_scorpion": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Singularity Scorpion that has gained Divinity.",
+  "name": "Divine Singularity Scorpion"
+ },
+ "mysticism:divine_stag_beetle": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Stag Beetle that has gained Divinity.",
+  "name": "Divine Stag Beetle"
+ },
+ "mysticism:divine_tengu": {
+  "desc": "The result of a Tengu achieving Divinity.",
+  "name": "Divine Tengu"
+ },
+ "mysticism:divine_wolf": {
+  "desc": "Direwolf that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Wolf"
+ },
+ "mysticism:divine_yellow_centipede": {
+  "desc": "Such a presence commands everyone's attention. Be warned that you may not make it out in one piece encountering this monster of a Yellow Centipede that has gained Divinity.",
+  "name": "Divine Yellow Centipede"
+ },
+ "mysticism:dragonoid": {
+  "desc": "A child of the stars and hopes of the world. Can you obtain true power? You can only ever evolve once, but your stats grow with your EP.",
+  "name": "Dragonoid"
+ },
+ "mysticism:drone_beetle": {
+  "desc": "An evolved beetle, leaning into its speed. Trading damage for speed, it is now capable of flight. However, it is still too young.",
+  "name": "Drone Beetle"
+ },
+ "mysticism:drone_beetle_insectar": {
+  "desc": "A Drone Beetle that has gained a humanoid body. Its wings are much stronger and capable of traveling much quicker.",
+  "name": "Drone Beetle Insectar"
+ },
+ "mysticism:drone_beetle_savant": {
+  "desc": "A Drone Beetle that has evolved \"the right way\" and became a spiritual life-form. It flies at tremendous speeds, almost capable of breaking the sound barrier with how fast it flies.",
+  "name": "Drone Beetle Savant"
+ },
+ "mysticism:earth_soul_insect": {
+  "desc": "A Hardshell Ant that has evolved \"the right way\" and became a spiritual life-form. It embodies the element of Earth perfectly, defending the weak and fighting off those who wrong it.",
+  "name": "Earth Soul Insect"
+ },
+ "mysticism:elemental_lord": {
+  "desc": "A graceful and elegant evolved Elemental that wields powerful Lord-level Spiritual Magic, capable of going toe-to-toe with Ultimate Skills.",
+  "name": "Elemental Lord"
+ },
+ "mysticism:empty": {
+  "desc": "A Remnant that chose the hard way out. Instead of accepting their forgotten past, they chose to fight it, to no avail. A greater, emptier husk awaits.",
+  "name": "Empty"
+ },
+ "mysticism:enflamed_aberration": {
+  "desc": "These creatures have evolved to look eerily similar to their overworld counterparts. Pray that its power is not truly unleashed. It is a demi-spiritual lifeform.",
+  "name": "Enflamed Aberration"
+ },
+ "mysticism:fallen": {
+  "desc": "A seraph that got corrupted by magicules, then chose to abandon the light for the darkness.",
+  "name": "Fallen"
+ },
+ "mysticism:fallen_arch_angel": {
+  "desc": "An arch angel that got corrupted by magicules, despite that, they still retain the light element.",
+  "name": "Fallen Arch Angel"
+ },
+ "mysticism:fallen_cherub": {
+  "desc": "A cherub that got corrupted by magicules, despite that, they still retain the light element.",
+  "name": "Fallen SoulAberration"
+ },
+ "mysticism:fallen_greater_angel": {
+  "desc": "A greater angel that got corrupted by magicules, despite that, they still retain the light element.",
+  "name": "Fallen Greater Angel"
+ },
+ "mysticism:fallen_lesser_angel": {
+  "desc": "A lesser angel that got corrupted by magicules, despite that, they still retain the light element.",
+  "name": "Fallen Lesser Angel"
+ },
+ "mysticism:fallen_lord": {
+  "desc": "A cherub that got corrupted by magicules, then chose to abandon the light for the darkness.",
+  "name": "Fallen Lord"
+ },
+ "mysticism:fallen_seraph": {
+  "desc": "A seraph that got corrupted by magicules, despite that, they still retain the light element.",
+  "name": "Fallen ReaperAberration"
+ },
+ "mysticism:fantasy_soul_insect": {
+  "desc": "A Stag Beetle that has evolved \"the right way\" and became a spiritual life-form. It embodies the element of Fantasy perfectly, distorting magic and removing threats with pure might alone.",
+  "name": "Fantasy Soul Insect"
+ },
+ "mysticism:field_officer": {
+  "desc": "The evolution of a Phantom with an ego, now having the ability to split bodies.",
+  "name": "Field Officer"
+ },
+ "mysticism:fire_ant": {
+  "desc": "An evolved ant, leaning into its offenses. They are able to ignite their physical attacks, akin to the Fire Aspect enchantment.",
+  "name": "Fire Ant"
+ },
+ "mysticism:fire_ant_insectar": {
+  "desc": "A Fire Ant that has gained a humanoid body. It delivers painful, stinging bites and fights ferociously.",
+  "name": "Fire Ant Insectar"
+ },
+ "mysticism:fire_ant_savant": {
+  "desc": "A Fire Ant that has evolved \"the right way\" and became a spiritual life-form. It carries out the will of the army, being a shining beacon for other Fire Ants.",
+  "name": "Fire Ant Savant"
+ },
+ "mysticism:flame_soul_insect": {
+  "desc": "A Fire Ant that has evolved \"the right way\" and became a spiritual life-form. It embodies the element of Flames perfectly, singing its foes to a fiery demise.",
+  "name": "Flame Soul Insect"
+ },
+ "mysticism:forgotten": {
+  "desc": "The Forgotten Race struggle to remember. A ghost, an apparition of something that used to be. The remains of a soul from someone long departed, that couldn’t be reused in reincarnation. Left behind to linger the world eternally.",
+  "name": "Forgotten"
+ },
+ "mysticism:frost_wolf": {
+  "desc": "A Direwolf that has a connection to ice. Temperatures drop to lethal freezing points when one exists nearby.",
+  "name": "Frost Wolf"
+ },
+ "mysticism:frostcoil_sea_serpent": {
+  "desc": "A sea dragon race that lives in the coldest depths of the Ocean's tundra's, using its enhanced ears to find its prey, and its speed to catch them.",
+  "name": "Frostcoil Sea Serpent"
+ },
+ "mysticism:frostwrought_leviathan": {
+  "desc": "A deadly dragon that lives near the bottom of the ocean's, a tame but deadly race able to manipulate sound to find and catch threads.",
+  "name": "Frostwrought Leviathan"
+ },
+ "mysticism:gale_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Black Fangs bow to this creature.",
+  "name": "Magic Spirit Wolf"
+ },
+ "mysticism:general": {
+  "desc": "A commanding officer of the Phantom army.",
+  "name": "General"
+ },
+ "mysticism:glacier_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Frost Wolves bow to this creature.",
+  "name": "Glacier Spirit Wolf"
+ },
+ "mysticism:gravity_soul_insect": {
+  "desc": "WIP",
+  "name": "Gravity Soul Insect"
+ },
+ "mysticism:greater_angel": {
+  "desc": "The evolution of a Lesser Angel with a more developed ego.",
+  "name": "Greater Angel"
+ },
+ "mysticism:greater_doll": {
+  "desc": "The result of a Greater Daemon possessing a magisteel body.",
+  "name": "Greater Doll"
+ },
+ "mysticism:greater_elemental": {
+  "desc": "An Elemental that evolved to take on a more human-like shape. Beware its powerful Greater Spiritual Magic!",
+  "name": "Greater Elemental"
+ },
+ "mysticism:greater_fallen": {
+  "desc": "A greater angel that got corrupted by magicules, then chose to abandon the light for the darkness.",
+  "name": "Greater Fallen"
+ },
+ "mysticism:greater_glacier_wyrm": {
+  "desc": "A higher evolution of the wyrm that live in the Icy Tundras, even more powerful and deadly then their previous evolutions, using its icy breath to freeze all those who come across it.A higher evolution of the wyrm that live in the Icy Tundras, even more powerful and deadly then their previous evolutions, using its icy breath to freeze all those who come across it.",
+  "name": "Greater Glacier Wyrm"
+ },
+ "mysticism:greater_pyre_wyrm": {
+  "desc": "A higher evolution of the wyrm that lives in the deserts, using its flaming breath to scorch its preys as it hunts those unprepared for the heat.",
+  "name": "Greater Pyre Wyrm"
+ },
+ "mysticism:green_fang": {
+  "desc": "A Direwolf that has a connection to wind. It can tune in to the nearby magicules and use it to sense its surroundings.",
+  "name": "Green Fang"
+ },
+ "mysticism:guitar_wolf": {
+  "desc": "A Direwolf that has a connection to sound. It can tune in to the nearby magicules and use it to sense its surroundings.",
+  "name": "Guitar Wolf"
+ },
+ "mysticism:hardshell_ant": {
+  "desc": "An evolved ant, leaning into its defenses. They naturally have good bulk, making them extremely tough to take out of a fight.",
+  "name": "Hardshell Ant"
+ },
+ "mysticism:hardshell_ant_insectar": {
+  "desc": "A Hardshell Ant that has gained a humanoid body. Its shell has only become tougher, and it will continue to become stronger.",
+  "name": "Hardshell Ant Insectar"
+ },
+ "mysticism:hardshell_ant_savant": {
+  "desc": "A Hardshell Ant that has evolved \"the right way\" and became a spiritual life-form. It carries out the will of the army, being a shining beacon for other Hardshell Ants.",
+  "name": "Hardshell Ant Savant"
+ },
+ "mysticism:heavenly_restriction": {
+  "desc": "",
+  "name": "Heavenly Restriction"
+ },
+ "mysticism:insect": {
+  "desc": "A cryptid from another world. They excel in physical combat, and specialise in different things. Which one will you be? (Selecting this will RE-ROLL your race among the races in the Mysticism General config file!)",
+  "name": "Insect"
+ },
+ "mysticism:lesser_angel": {
+  "desc": "A spiritual life-form similar to Daemons known to wreck havoc on the world every 500 years.",
+  "name": "Lesser Angel"
+ },
+ "mysticism:lesser_elemental": {
+  "desc": "A curious Elemental with a mind not yet formed. What shape will it take?",
+  "name": "Lesser Elemental"
+ },
+ "mysticism:lesser_fallen": {
+  "desc": "A lesser angel that got corrupted by magicules, then chose to abandon the light for the darkness.",
+  "name": "Lesser Fallen"
+ },
+ "mysticism:lesser_glacier_wyrm": {
+  "desc": "A Race of Wyrm that live in the depth of the Icy Tundras, thriving on the cold and all those live in it.",
+  "name": "Lesser Glacier Wyrm"
+ },
+ "mysticism:lesser_pyre_wyrm": {
+  "desc": "A race of wyrm that live hottest deserts, thriving on the heat and all those that live in it.",
+  "name": "Lesser Pyre Wyrm"
+ },
+ "mysticism:light_fang": {
+  "desc": "A Direwolf that has a connection to the light. It blinds its prey before striking.",
+  "name": "Light Fang"
+ },
+ "mysticism:lightning_aberration": {
+  "desc": "Pray that its power is not truly unleashed. Know the fear and drive behind an aberration of pure electricity. It is a demi-spiritual lifeform.",
+  "name": "Lightning Aberration"
+ },
+ "mysticism:lightning_soul_insect": {
+  "desc": "A Drone Beetle that has evolved \"the right way\" and became a spiritual life-form. It embodies the element of Lightning perfectly, rupturing the battlefield and being nigh untouchable.",
+  "name": "Lightning Soul Insect"
+ },
+ "mysticism:lixivant_mantis": {
+  "desc": "An evolved mantis, gaining the ability to corrode things. It melts through enemy defenses and cripples them before they even know what hit them.",
+  "name": "Lixivant Mantis"
+ },
+ "mysticism:lixivant_mantis_insectar": {
+  "desc": "WIP",
+  "name": "Lixivant Mantis Insectar"
+ },
+ "mysticism:lixivant_mantis_savant": {
+  "desc": "WIP",
+  "name": "Lixivant Mantis Savant"
+ },
+ "mysticism:loxodrome_scorpion": {
+  "desc": "An evolved scorpion, becoming the king of the pack. It uses deadly and lethal venom to destroy all of its targets from the inside.",
+  "name": "Loxodrome Scorpion"
+ },
+ "mysticism:loxodrome_scorpion_insectar": {
+  "desc": "WIP",
+  "name": "Loxodrome Scorpion Insectar"
+ },
+ "mysticism:loxodrome_scorpion_savant": {
+  "desc": "WIP",
+  "name": "Loxodrome Scorpion Savant"
+ },
+ "mysticism:magic_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Black Fangs bow to this creature.",
+  "name": "Magic Spirit Wolf"
+ },
+ "mysticism:magma_worm": {
+  "desc": "\"And his brother loved worms...\" A powerful evolved variant of the sculk worm, gaining a long, worm-like appendage.",
+  "name": "Magma Worm"
+ },
+ "mysticism:majin_lord": {
+  "desc": "A very powerful majinised Elemental that wields powerful Lord-level Spiritual Magic, capable of going toe-to-toe with Ultimate Skills.",
+  "name": "Majin Elemental Lord"
+ },
+ "mysticism:mantis": {
+  "desc": "Mantises are fast-hitting insects that whittle down their opponents with quick strikes and their powerful melee skills. Some variants have even been known to melt through armor.",
+  "name": "Mantis"
+ },
+ "mysticism:medium_elemental": {
+  "desc": "An Elemental that has evolved, taking the form of a mythological creature. Its arsenal of Spiritual Magic is now stronger as well.",
+  "name": "Medium Elemental"
+ },
+ "mysticism:molten_perforator": {
+  "desc": "A rare mutation of a sculk worm achieved through forcibly devouring Flame Essence. Now it thrives in the Nether.",
+  "name": "Molten Perforator"
+ },
+ "mysticism:molten_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Scorch Wolves bow to this creature.",
+  "name": "Molten Spirit Wolf"
+ },
+ "mysticism:mountain_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Brown Fangs bow to this creature.",
+  "name": "Mountain Spirit Wolf"
+ },
+ "mysticism:mystic_angel": {
+  "desc": "A ReaperAberration that got corrupted by the magicules of the World Destroying Dragon, but still kept their status as holy beings.",
+  "name": "Mystic Angel"
+ },
+ "mysticism:mystical_black_fang": {
+  "desc": "An evolved Black Fang that has a deep connection to magic. It can disrupt the magic of nearby enemies, typically being a highly-feared and regarded monster.",
+  "name": "Mystical Black Fang"
+ },
+ "mysticism:mystical_blue_fang": {
+  "desc": "An evolved Black Fang that has a deep connection to water. It can disrupt the magic of nearby enemies, typically being a highly-feared and regarded monster.",
+  "name": "Mystical Black Fang"
+ },
+ "mysticism:mystical_brown_fang": {
+  "desc": "An evolved Black Fang that has a deep connection to the earth. It can disrupt the magic of nearby enemies, typically being a highly-feared and regarded monster.",
+  "name": "Mystical Brown Fang"
+ },
+ "mysticism:mystical_darkness_fang": {
+  "desc": "An evolved Darkness Fang that has a deep connection to the dark. It can disrupt the magic of nearby enemies, typically being a highly-feared and regarded monster.",
+  "name": "Mystical Darkness Fang"
+ },
+ "mysticism:mystical_green_fang": {
+  "desc": "An evolved Black Fang that has a deep connection to wind. It can disrupt the magic of nearby enemies, typically being a highly-feared and regarded monster.",
+  "name": "Mystical Green Fang"
+ },
+ "mysticism:mystical_light_fang": {
+  "desc": "An evolved Light Fang that has a deep connection to the light. It can illuminate its surroundings instantly, typically being a highly-feared and regarded monster.",
+  "name": "Mystical Light Fang"
+ },
+ "mysticism:mystical_purple_fang": {
+  "desc": "An evolved Purple Fang that has a deep connection to space. It can appear at any place at any time, typically being a highly-feared and regarded monster.",
+  "name": "Mystical Purple Fang"
+ },
+ "mysticism:mystical_red_fang": {
+  "desc": "An evolved Red Fang that has a deep connection to fire. It can destroy its surroundings in mere moments, typically being a highly-feared and regarded monster.",
+  "name": "Mystical Red Fang"
+ },
+ "mysticism:nivalis_frost_wolf": {
+  "desc": "An evolved Frost Wolf that has a deep connection to ice. It can freeze entire landscapes easily, typically being a highly-feared and regarded monster.",
+  "name": "Nivalis Frost Wolf"
+ },
+ "mysticism:ocean_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Blue Fangs bow to this creature.",
+  "name": "Magic Spirit Wolf"
+ },
+ "mysticism:overloading_worm": {
+  "desc": "\"The Reminder.\" When two brothers played, this one watched.",
+  "name": "Overloading Worm"
+ },
+ "mysticism:paralysis_soul_insect": {
+  "desc": "WIP",
+  "name": "Paralysis Soul Insect"
+ },
+ "mysticism:penumbra_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Darkness Fangs bow to this creature.",
+  "name": "Penumbra Spirit Wolf"
+ },
+ "mysticism:phantom": {
+  "desc": "A demi-spiritual creature born in the Underworld by the magicules of the World Destroying Dragon.",
+  "name": "Phantom"
+ },
+ "mysticism:planet_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Purple Fangs bow to this creature.",
+  "name": "Planet Spirit Wolf"
+ },
+ "mysticism:poison_soul_insect": {
+  "desc": "WIP",
+  "name": "Poison Soul Insect"
+ },
+ "mysticism:preying_mantis": {
+  "desc": "An evolved mantis, leaning into its attack speed. It punches quick and deals decisive blows that almost guarantees victory.",
+  "name": "Preying Mantis"
+ },
+ "mysticism:preying_mantis_insectar": {
+  "desc": "WIP",
+  "name": "Preying Mantis Insectar"
+ },
+ "mysticism:preying_mantis_savant": {
+  "desc": "WIP",
+  "name": "Preying Mantis Savant"
+ },
+ "mysticism:purple_centipede": {
+  "desc": "An evolved centipede, leaning into its offenses. It creates spatial distortions to disorient its prey before striking.",
+  "name": "Purple Centipede"
+ },
+ "mysticism:purple_centipede_insectar": {
+  "desc": "WIP",
+  "name": "Purple Centipede Insectar"
+ },
+ "mysticism:purple_centipede_savant": {
+  "desc": "WIP",
+  "name": "Purple Centipede Savant"
+ },
+ "mysticism:purple_fang": {
+  "desc": "A Direwolf that has a connection to space. It creates portals to move quickly.",
+  "name": "Purple Fang"
+ },
+ "mysticism:queen_wasp": {
+  "desc": "An evolved scorpion, with the capability of manipulating gravity itself. It floats around aimlessly and randomly stings things it finds interesting. It has never been hunted excessively due to its nature, so its defenses are extremely weak.",
+  "name": "Queen Wasp"
+ },
+ "mysticism:queen_wasp_insectar": {
+  "desc": "WIP",
+  "name": "Queen Wasp Insectar"
+ },
+ "mysticism:queen_wasp_savant": {
+  "desc": "WIP",
+  "name": "Queen Wasp Savant"
+ },
+ "mysticism:reaper_aberration": {
+  "desc": "One can only hope this thing does not find you. It has achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Reaper Aberration"
+ },
+ "mysticism:red_fang": {
+  "desc": "A Direwolf that has a connection to fire. It incinerates its surroundings for fun, making trouble for travelers.",
+  "name": "Red Fang"
+ },
+ "mysticism:remnant": {
+  "desc": "These lost souls piece their past back together slowly. They have regained some semblance of self-being, but it's still not enough.",
+  "name": "Remnant"
+ },
+ "mysticism:restricted_human": {
+  "desc": "",
+  "name": "Restricted Human"
+ },
+ "mysticism:restricted_saint": {
+  "desc": "",
+  "name": "Restricted Saint"
+ },
+ "mysticism:revenant": {
+  "desc": "A husk of what could have been. Revenants carve their way out of the hell they have created for themselves, one soul at a time.",
+  "name": "Revenant"
+ },
+ "mysticism:rimeblight_hydra": {
+  "desc": "A deadly, three headed dragon monster that thrives in the cold mountains of the tundra, using its 3 heads to Poison, Paralyze and freeze its foes.",
+  "name": "Rimeblight Hydra"
+ },
+ "mysticism:rimefang_drake": {
+  "desc": "A wingless dragon monster that lives in the icy tundras, thanks to its improved eyesight, its able to see its prey from far distances.",
+  "name": "Rimefang Drake"
+ },
+ "mysticism:scorch_wolf": {
+  "desc": "A Direwolf that has a connection to pure heat and energy. Simply being near one causes the environment to heat up. It can create deadly fire storms and harnesses pure scorch itself.",
+  "name": "Scorch Wolf"
+ },
+ "mysticism:scorchtail_salamander": {
+  "desc": "A monster race that soars through the skies as it hunts for its next meal, diving down as it breaths its flaming breath on unsuspecting prey below.",
+  "name": "Scorchtail Salamander"
+ },
+ "mysticism:scorchtalon_wyvern": {
+  "desc": "A dragon monster race that scorches all those who come across it. Even its own kind is not safe from it.",
+  "name": "Scorchtalon Wyvern"
+ },
+ "mysticism:scorpion": {
+  "desc": "Scorpions deliver strikes with their powerful stinger, which can inflict a potent venom on their targets. In rare cases, some even gain the ability to manipulate Gravity itself.",
+  "name": "Scorpion"
+ },
+ "mysticism:sculk_worm": {
+  "desc": "An ancient family of sculk inhabitants, where evolution has given them permanent darkness. Starts off weak, but grows to become a monstrosity.",
+  "name": "Sculk Worm"
+ },
+ "mysticism:seraph": {
+  "desc": "Only the most powerful pure Angels with the most developed ego can attain Divinity.",
+  "name": "Seraph"
+ },
+ "mysticism:singularity_scorpion": {
+  "desc": "An evolved scorpion, with the capability of manipulating gravity itself. It floats around aimlessly and randomly stings things it finds interesting. It has never been hunted excessively due to its nature, so its defenses are extremely weak.",
+  "name": "Singularity Scorpion"
+ },
+ "mysticism:singularity_scorpion_insectar": {
+  "desc": "WIP",
+  "name": "Singularity Scorpion Insectar"
+ },
+ "mysticism:singularity_scorpion_savant": {
+  "desc": "WIP",
+  "name": "Singularity Scorpion Savant"
+ },
+ "mysticism:soul_aberration": {
+  "desc": "Very rarely, a Warden can evolve to an even bigger monstrosity. What this one will do with its power is still unknown. It is a demi-spiritual lifeform.",
+  "name": "Soul Aberration"
+ },
+ "mysticism:soul_shrieker": {
+  "desc": "A sculk worm has tapped into their inner potential as a sculk inhabitant, and learned how to utilize its sound-based organs to fire projectiles.",
+  "name": "Soul Shrieker"
+ },
+ "mysticism:spatial_soul_insect": {
+  "desc": "WIP",
+  "name": "Spatial Soul Insect"
+ },
+ "mysticism:staff_officer": {
+  "desc": "A high graded officer of the Phantom army.",
+  "name": "Staff Officer"
+ },
+ "mysticism:stag_beetle": {
+  "desc": "An evolved beetle, leaning into its offenses. Their tough horn allows them to jab opponents to deal great damage.",
+  "name": "Stag Beetle"
+ },
+ "mysticism:stag_beetle_insectar": {
+  "desc": "A Stag Beetle that has gained a humanoid body. It can now funnel its strength into its fists, allowing it to dominate the battlefield.",
+  "name": "Stag Beetle Insectar"
+ },
+ "mysticism:stag_beetle_savant": {
+  "desc": "A Stag Beetle that has evolved \"the right way\" and became a spiritual life-form. Its exoskeleton hardens evermore, capable of utilising Mithril Strength to further enhance its capabilities.",
+  "name": "Stag Beetle Savant"
+ },
+ "mysticism:star_soul_insect": {
+  "desc": "WIP",
+  "name": "Star Soul Insect"
+ },
+ "mysticism:star_wolf": {
+  "desc": "A Direwolf that has a connection to storms. Their tails can create strong winds when wagging and they are able to reduce their size.",
+  "name": "Star Wolf"
+ },
+ "mysticism:steel_soul_insect": {
+  "desc": "WIP",
+  "name": "Steel Soul Insect"
+ },
+ "mysticism:storm_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Star Wolves bow to this creature.",
+  "name": "Storm Spirit Wolf"
+ },
+ "mysticism:string_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Guitar Fangs bow to this creature.",
+  "name": "String Spirit Wolf"
+ },
+ "mysticism:sundeity_loong": {
+  "desc": "Having learned to fly without wings, it soars through the air, using magic to rain down light on its foes and save others.",
+  "name": "Sundeity Loong"
+ },
+ "mysticism:sunfire_lindwurm": {
+  "desc": "A wingless spiritual dragon race that crawls across the ground, it helps those that it can, while also hunting for its own prey, it shows mercy, making sure to end the lives of prey quick and swiftly using rays of light.",
+  "name": "Sunfire Lindwurm"
+ },
+ "mysticism:tempest_star_wolf": {
+  "desc": "An evolved Star Wolf that has a deep connection to storms. It can create storms without a care, typically being a highly-feared and regarded monster.",
+  "name": "Tempest Star Wolf"
+ },
+ "mysticism:tengu": {
+  "desc": "The result of an angel possessing an Okami.",
+  "name": "Tengu"
+ },
+ "mysticism:tengu_saint": {
+  "desc": "The result of a Tengu becoming once more a spiritual being.",
+  "name": "Tengu Saint"
+ },
+ "mysticism:true_dragonoid": {
+  "desc": "A child of the stars and hopes of the world. A being that has achieved divinity, challenging the existence that brought you into this world.",
+  "name": "True Dragonoid"
+ },
+ "mysticism:violence_deity": {
+  "desc": "What was once a sculk worm has truly disappeared. This is a monstrosity and there is no going back. It has achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Violence Deity"
+ },
+ "mysticism:volcanic_spirit_wolf": {
+  "desc": "A truly scary being. This is a Direwolf that has \"evolved the correct way\" and become a Spiritual Lifeform. One is rarely born once in a millennium, and all normal Direwolves and Red Fangs bow to this creature.",
+  "name": "Volcanic Spirit Wolf"
+ },
+ "mysticism:warden": {
+  "desc": "Wardens are terrible creatures that inhabit the Deep Dark, always waiting and always ready to strike.",
+  "name": "Warden"
+ },
+ "mysticism:wasp": {
+  "desc": "Wasps are frail insects that have the innate ability to fly. Though they aren't quick, they have great versatility, and it all exists to protect the Queen.",
+  "name": "Wasp"
+ },
+ "mysticism:water_soul_insect": {
+  "desc": "WIP",
+  "name": "Water Soul Insect"
+ },
+ "mysticism:whole": {
+  "desc": "Acceptance. The first step to becoming complete. When the remnants of your past collide together, only when you accept your struggles can you become Whole.",
+  "name": "Whole"
+ },
+ "mysticism:wind_soul_insect": {
+  "desc": "WIP",
+  "name": "Wind Soul Insect"
+ },
+ "mysticism:yellow_centipede": {
+  "desc": "An evolved centipede, leaning into its speed. It swiftly dodges its target's attacks before paralyzing them, finishing the job.",
+  "name": "Yellow Centipede"
+ },
+ "mysticism:yellow_centipede_insectar": {
+  "desc": "WIP",
+  "name": "Yellow Centipede Insectar"
+ },
+ "mysticism:yellow_centipede_savant": {
+  "desc": "WIP",
+  "name": "Yellow Centipede Savant"
+ },
+ "stextras:divine_fox": {
+  "desc": "",
+  "name": "Divine Fox"
+ },
+ "stextras:divine_kobold": {
+  "desc": "",
+  "name": "Divine Kobold"
+ },
+ "stextras:divine_wisp": {
+  "desc": "The pinnacle of Wisp evolution, Divine Wisps are both spiritual and divine beings.",
+  "name": "Divine Wisp"
+ },
+ "stextras:gale_wisp": {
+  "desc": "An evolved Wispfolk with enhanced speed and magical potential. Gale Wisps harness the wind and possess a stronger connection to spiritual energy.",
+  "name": "Gale Wisp"
+ },
+ "stextras:kobold": {
+  "desc": "A race of bestial demi-humans originating from degenerated Lycanthropes. Kobolds are intelligent but lack significant fighting capabilities. They lead nomadic lifestyles as merchants, traveling through demon lord territories and trading with various races.",
+  "name": "Kobold"
+ },
+ "stextras:kobold_chieftain": {
+  "desc": "",
+  "name": "Kobold Chieftain"
+ },
+ "stextras:kobold_trader": {
+  "desc": "",
+  "name": "Kobold Trader"
+ },
+ "stextras:kobold_warrior": {
+  "desc": "",
+  "name": "Kobold Warrior"
+ },
+ "stextras:mystic_fox": {
+  "desc": "Are an elusive race of demi-spiritual monsters born from the residual magicules of the World Destroying Dragon, Ivaragé. As a subspecies of Cryptids, they embody the elegance of spiritual beings and the primal cunning of magical beasts.",
+  "name": "Mystic Fox"
+ },
+ "stextras:ninetail": {
+  "desc": "",
+  "name": "Ninetail"
+ },
+ "stextras:soul_beast": {
+  "desc": "",
+  "name": "Soul Beast"
+ },
+ "stextras:wispfolk": {
+  "desc": "Born from the whispers of the forest and the lingering spirits of those long gone, Wispfolk are small, glowing demi-humans. Wispfolk move swiftly, gathering resources and tending to their realms.",
+  "name": "Wispfolk"
+ },
+ "stextras:zephyr_wisp": {
+  "desc": "A master of wind and spiritual energy, Zephyr Wisps are formidable in both agility and magical power.",
+  "name": "Zephyr Wisp"
+ },
+ "supernaturalbloodlines:alpha_primeval": {
+  "desc": "A werewolf's apex form: the first wolf of the pack. A True Alpha's bonuses are half again as large, and the Primeval Roar is theirs.",
+  "name": "Primeval Alpha"
+ },
+ "supernaturalbloodlines:ancestral_witch": {
+  "desc": "A witch's apex form: magic carried by the blood of every witch before her.",
+  "name": "Ancestral Witch"
+ },
+ "supernaturalbloodlines:elder_vampire": {
+  "desc": "A vampire's apex form: centuries of blood in one undead body, still bitten like anyone else.",
+  "name": "Elder Vampire"
+ },
+ "supernaturalbloodlines:eternal_hunter": {
+  "desc": "A Hunter of the Five's apex form: the mark made permanent.",
+  "name": "Eternal Hunter"
+ },
+ "supernaturalbloodlines:moonblood_hybrid": {
+  "desc": "A hybrid's apex form: the wolf's senses with the vampire's thirst.",
+  "name": "Moonblood Hybrid"
+ },
+ "supernaturalbloodlines:primordial_hybrid": {
+  "desc": "An Original hybrid's apex form: vampire and wolf in one undying body.",
+  "name": "Primordial Hybrid"
+ },
+ "supernaturalbloodlines:primordial_vampire": {
+  "desc": "The first blood made flesh. An Original's apex form: undead, bloodless and nearly impossible to kill.",
+  "name": "Primordial Vampire"
+ },
+ "supernaturalbloodlines:tribrid_ascendant": {
+  "desc": "A tribrid's apex form: vampire, wolf and witch, no longer at war.",
+  "name": "Tribrid Ascendant"
+ },
+ "supernaturalbloodlines:void_siphon": {
+  "desc": "A siphoner's or heretic's apex form: a hunger that swallows power whole.",
+  "name": "Void Siphon"
+ },
+ "tensura:ancient_giant": {
+  "desc": "Ancient form of Giants with even more incredible physical capabilities and abilities.",
+  "name": "Ancient Giant"
+ },
+ "tensura:arch_daemon": {
+  "desc": "The peak evolutionary stage that can be reached by daemons in the Daemon Realm. Only the most powerful of greater daemons can ascend to this height.",
+  "name": "Arch Daemon"
+ },
+ "tensura:beast_lord": {
+  "desc": "Beastfolk that has \"evolved the correct way\" and became a Demi-Spiritual Lifeform.",
+  "name": "Beast Lord"
+ },
+ "tensura:beastfolk": {
+  "desc": "A race that can freely change between their true animal form and a more a human form. They possess immense physical prowess and regenerative capabilities that let them fight without rest.",
+  "name": "Beastfolk"
+ },
+ "tensura:cooldown": {
+  "desc": "",
+  "name": "%s's Ability is on Cooldown."
+ },
+ "tensura:daemon_lord": {
+  "desc": "One of the most powerful evolutionary stages of daemons, achieved only by the most powerful arch daemons.",
+  "name": "Daemon Lord"
+ },
+ "tensura:death_oni": {
+  "desc": "Wicked Oni that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Death Oni"
+ },
+ "tensura:demon_slime": {
+  "desc": "The ultimate stage of evolution of Slimes. They evolve to this stage by awakening as a True Demon Lord during the Harvest Festival.",
+  "name": "Demon Slime"
+ },
+ "tensura:devil_lord": {
+  "desc": "The final stage of evolution for daemons. One emerges when a daemon meets all three requirements of a name, material body, and divinity.",
+  "name": "Devil Lord"
+ },
+ "tensura:divine_beast": {
+  "desc": "Beastfolk that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Beast"
+ },
+ "tensura:divine_bird": {
+  "desc": "Harpy that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Bird"
+ },
+ "tensura:divine_boar": {
+  "desc": "Orc that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Boar"
+ },
+ "tensura:divine_dragon": {
+  "desc": "Dragonewt that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Dragon"
+ },
+ "tensura:divine_dwarf": {
+  "desc": "Dwarf that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Dwarf"
+ },
+ "tensura:divine_elf": {
+  "desc": "Elf that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Elf"
+ },
+ "tensura:divine_fighter": {
+  "desc": "Wicked Oni that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Fighter"
+ },
+ "tensura:divine_fish": {
+  "desc": "Merfolk that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Fish"
+ },
+ "tensura:divine_giant": {
+  "desc": "A divine titan born from the earth itself, possessing an immortal physical body that will never age.",
+  "name": "Divine Titan"
+ },
+ "tensura:divine_human": {
+  "desc": "Human that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Human"
+ },
+ "tensura:divine_oni": {
+  "desc": "Oni that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Oni"
+ },
+ "tensura:divine_skeleton": {
+  "desc": "Wight that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Skeleton"
+ },
+ "tensura:divine_vampire": {
+  "desc": "Vampire that achieved divinity, possessing an immortal physical body that will never age.",
+  "name": "Divine Vampire"
+ },
+ "tensura:dragonewt": {
+  "desc": " The evolved form of Lizardmen and descendants of dragons. They have an average lifespan of about two hundred years.",
+  "name": "Dragonewt"
+ },
+ "tensura:dwarf": {
+  "desc": "A sprite race descended from earth elementals. They possess an immense will and make for fierce albeit rather short soldiers.",
+  "name": "Dwarf"
+ },
+ "tensura:dwarf_saint": {
+  "desc": "Dwarf that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Dwarf Saint"
+ },
+ "tensura:elf": {
+  "desc": "A sprite race descended from wind elementals. They possess a fierce talent for elemental magic and are more in tune with nature than most.",
+  "name": "Elf"
+ },
+ "tensura:elf_saint": {
+  "desc": "Elf that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Elf Saint"
+ },
+ "tensura:enlightened_dwarf": {
+  "desc": "Dwarf that has \"evolved the correct way\" and became a Demi-Spiritual Lifeform.",
+  "name": "Enlightened Dwarf"
+ },
+ "tensura:enlightened_elf": {
+  "desc": "Elf that has \"evolved the correct way\" and became a Demi-Spiritual Lifeform.",
+  "name": "Enlightened Elf"
+ },
+ "tensura:enlightened_hobgoblin": {
+  "desc": "Hobgoblin that has \"evolved the correct way\" and became a Demi-Spiritual Lifeform.",
+  "name": "Enlightened Hobgoblin"
+ },
+ "tensura:enlightened_human": {
+  "desc": "Human that has \"evolved the correct way\" and became a Demi-Spiritual Lifeform.",
+  "name": "Enlightened Human"
+ },
+ "tensura:enlightened_merfolk": {
+  "desc": "Merfolk that has \"evolved the correct way\" and became a Demi-Spiritual Lifeform.",
+  "name": "Enlightened Merfolk"
+ },
+ "tensura:enlightened_ogre": {
+  "desc": "Ogre that has \"evolved the correct way\" and became a Demi-Spiritual Lifeform.",
+  "name": "Enlightened Ogre"
+ },
+ "tensura:ghoul": {
+  "desc": "A vampiric thrall brought about by Blood Raise, highly weakened by sunlight.",
+  "name": "Ghoul"
+ },
+ "tensura:giant": {
+  "desc": "A race of powerful Majin most notable for their incredible physical capabilities and Magic Resistance.",
+  "name": "Giant"
+ },
+ "tensura:goblin": {
+  "desc": "A race of Sprite Demi-Humans. They seem to be descended from the offspring of Dwarves and Oni.",
+  "name": "Goblin"
+ },
+ "tensura:god_slime": {
+  "desc": "The divine stage of evolution of Slimes.",
+  "name": "God Slime"
+ },
+ "tensura:greater_daemon": {
+  "desc": "The daemon race that lesser daemons evolve to when they develop their ego and accumulate enough power.",
+  "name": "Greater Daemon"
+ },
+ "tensura:harpy": {
+  "desc": "A race of winged Majin with capability to cancel out flight spell and are often referred to as the rulers of the skies.",
+  "name": "Harpy"
+ },
+ "tensura:harpy_queen": {
+  "desc": "A Queen Species of Harpy with the ability to reproduce through Parthenogenesis or Virgin Birth.",
+  "name": "Harpy Queen"
+ },
+ "tensura:high_orc": {
+  "desc": "The evolved form of Orcs. They are smarter than Orcs while preserving the Orc race's special characteristics, with appearance virtually identical to regular Orcs.",
+  "name": "High Orc"
+ },
+ "tensura:hobgoblin": {
+  "desc": "The evolved form of male Goblins that is ranked D on average.",
+  "name": "Hobgoblin"
+ },
+ "tensura:hobgoblin_saint": {
+  "desc": "Hobgoblin that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Hobgoblin Saint"
+ },
+ "tensura:human": {
+  "desc": "A weak but populous race that relies more on technology and numbers than brute force. Their low magicule count makes skills and magic users a rarity among them, instead favouring battlewill.",
+  "name": "Human"
+ },
+ "tensura:human_saint": {
+  "desc": "Human that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Human Saint"
+ },
+ "tensura:kijin": {
+  "desc": "A race of Sprite Demi-Humans descended from Fire Elementals. They have an average lifespan of over a thousand years",
+  "name": "Kijin"
+ },
+ "tensura:lesser_daemon": {
+  "desc": "The lowest level of the daemon race. They spontaneously come into existence within the Daemon Realm where they slowly accumulate experience from fighting and being summoned before eventually evolving into greater daemons.",
+  "name": "Lesser Daemon"
+ },
+ "tensura:lizardman": {
+  "desc": "A race of scaled people descended from dragons. Their webbed feet give them an advantage in wet terrain.",
+  "name": "Lizardman"
+ },
+ "tensura:merfolk": {
+  "desc": "A sprite race descended from water elementals. Their fish-like bodies give them an insurmountable advantage in water.",
+  "name": "Merfolk"
+ },
+ "tensura:merfolk_saint": {
+  "desc": "Merfolk that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Merfolk Saint"
+ },
+ "tensura:metal_slime": {
+  "desc": "A slime that has taken in large quantities of Magic Ore. The dissolved ore inside of it provides a strong resistance towards most forms of damage.",
+  "name": "Metal Slime"
+ },
+ "tensura:mystic_oni": {
+  "desc": "The result of Kijin fully returning to their roots as Elementals, making them Spiritual Lifeforms.",
+  "name": "Mystic Oni"
+ },
+ "tensura:ogre": {
+  "desc": "A sprite race descended from fire elementals. They possess immense physical capabilities and a strong Japanese lineage.",
+  "name": "Ogre"
+ },
+ "tensura:orc": {
+  "desc": "A race of beastfolk who lost the ability to shift between man and beast, resulting in a permanent mix of the two. Their physical strength is greater than average but pails in comparison to their original strength as beastfolk.",
+  "name": "Orc"
+ },
+ "tensura:orc_disaster": {
+  "desc": "The evolution of an Orc Lord that is a Demon Lord Seed.",
+  "name": "Orc Disaster"
+ },
+ "tensura:orc_lord": {
+  "desc": "A very rare and powerful member of the Orc race with high intelligence who appears roughly every few centuries.",
+  "name": "Orc Lord"
+ },
+ "tensura:slime": {
+  "desc": "A Spectral race of monster that lacks intelligence and ambition. They’re usually passive but are incredibly ruthless once provoked.",
+  "name": "Slime"
+ },
+ "tensura:spirit_beast": {
+  "desc": "Beastfolk that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Spirit Beast"
+ },
+ "tensura:spirit_bird": {
+  "desc": "Harpy that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Spirit Bird"
+ },
+ "tensura:spirit_boar": {
+  "desc": "Orc that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Spirit Boar"
+ },
+ "tensura:spirit_oni": {
+  "desc": "Oni that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Spirit Oni"
+ },
+ "tensura:spirit_skeleton": {
+  "desc": "Wight that has \"evolved the correct way\" and became a Spiritual Lifeform.",
+  "name": "Spirit Skeleton"
+ },
+ "tensura:true_dragonewt": {
+  "desc": "The evolution of Dragonewts and complete Spiritual Lifeforms. They are the second-highest evolutionary stage of Dragonewt known to exist.",
+  "name": "True Dragonewt"
+ },
+ "tensura:vampire": {
+  "desc": "A race of Majin with nearly eternal life. Although they can reproduce, they normally abstain. Hosting overwhelming magical energy and vitality, their flesh never decays.",
+  "name": "Vampire"
+ },
+ "tensura:vampire_lord": {
+  "desc": "A vampire among the loftiest levels of power, comparable to a Demon Lord.",
+  "name": "Vampire Lord"
+ },
+ "tensura:vampire_overcomer": {
+  "desc": "Vampires that have evolved to overcome their weakness against the sun.",
+  "name": "Vampire Overcomer"
+ },
+ "tensura:wicked_oni": {
+  "desc": "A variant of Oni, possessing an essence that leans closer towards that of a Daemon rather than that of a pure Elemental.",
+  "name": "Wicked Oni"
+ },
+ "tensura:wight": {
+  "desc": "A Demi-Spiritual skeletal Undead Monster, highly weakened by sunlight.",
+  "name": "Wight"
+ },
+ "tensura:wight_king": {
+  "desc": "A type of Undead Monster and an evolution of Wights. They possess fearsome power comparable to that of Demon Lord Seeds.",
+  "name": "Wight King"
+ },
+ "tensura_kumodesu:arachne": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Arachne"
+ },
+ "tensura_kumodesu:arch_taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Arch Taratect"
+ },
+ "tensura_kumodesu:ede_saine": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Ede Saine"
+ },
+ "tensura_kumodesu:great_poison_taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Great Poison Taratect"
+ },
+ "tensura_kumodesu:great_taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Great Taratect"
+ },
+ "tensura_kumodesu:greater_taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Greater Taratect"
+ },
+ "tensura_kumodesu:high_ogre": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "High Ogre"
+ },
+ "tensura_kumodesu:lesser_poison_taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Lesser Poison Taratect"
+ },
+ "tensura_kumodesu:lesser_taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Lesser Taratect"
+ },
+ "tensura_kumodesu:ogre_general": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Ogre General"
+ },
+ "tensura_kumodesu:ogre_king": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Ogre King"
+ },
+ "tensura_kumodesu:ogre_shaman": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Ogre Shaman"
+ },
+ "tensura_kumodesu:orthocadinaht": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Orthocadinaht"
+ },
+ "tensura_kumodesu:poison_taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Poison Taratect"
+ },
+ "tensura_kumodesu:queen_taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Queen Taratect"
+ },
+ "tensura_kumodesu:small_lesser_taratect": {
+  "desc": "The weakest possible species, all it knows how to do is charge at opponents head-on.",
+  "name": "Small Lesser Taratect"
+ },
+ "tensura_kumodesu:small_poison_taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Small Poison Taratect"
+ },
+ "tensura_kumodesu:small_taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Small Taratect"
+ },
+ "tensura_kumodesu:taratect": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Taratect"
+ },
+ "tensura_kumodesu:wrath_oni": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Wrath Oni"
+ },
+ "tensura_kumodesu:zana_horowa": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Zana Horowa"
+ },
+ "tensura_kumodesu:zoa_ele": {
+  "desc": "If you're reading this then you are skipping progression.",
+  "name": "Zoa Ele"
+ },
+ "tensurahorizons:abyss_chimera": {
+  "desc": "A deep-sea Chimera adapted to immense pressure, unrestricted underwater movement and the manipulation of water.",
+  "name": "Abyss Chimera"
+ },
+ "tensurahorizons:adamant_chimera": {
+  "desc": "A fortress-like Chimera whose extraordinarily dense armour and reinforced body can endure devastating physical attacks.",
+  "name": "Adamant Chimera"
+ },
+ "tensurahorizons:adamant_colossus": {
+  "desc": "The defensive apex of Golem evolution. Living Fortress protects allies and repeatedly damages and repels enemies. Retains shields, charge, repair, fists and stomp.",
+  "name": "Adamant Colossus"
+ },
+ "tensurahorizons:adaptive_chimeran": {
+  "desc": "A versatile Chimeran capable of rapidly adjusting its senses, movement and physiology to unfamiliar environments.",
+  "name": "Adaptive Chimeran"
+ },
+ "tensurahorizons:ancient_dragon": {
+  "desc": "The pinnacle of balanced draconic evolution. Wields all four elements and unleashes Primordial Convergence, a charged elemental devastation field.",
+  "name": "Ancient Dragon"
+ },
+ "tensurahorizons:ancient_nature_spirit": {
+  "desc": "An ancient forest guardian with Spirit Step and Ancient Grove, a stationary healing and hindering field. Retains earlier plant skills.",
+  "name": "Ancient Nature Spirit"
+ },
+ "tensurahorizons:apex_chimera": {
+  "desc": "A supreme predator whose enhanced senses, speed and strength allow it to hunt even calamity-class prey.",
+  "name": "Apex Chimera"
+ },
+ "tensurahorizons:arachne": {
+  "desc": "An advanced arachnid with barbed needle volleys and passive projectile protection. Branches toward venom marks or defensive silk weaving.",
+  "name": "Arachne"
+ },
+ "tensurahorizons:arachnid": {
+  "desc": "A silk-producing monster resistant to ordinary poison. Silk Thread can lash enemies or grapple solid terrain. Evolves into Greater Arachnid.",
+  "name": "Arachnid"
+ },
+ "tensurahorizons:arcane_chimera": {
+  "desc": "A living magical phenomenon capable of manipulating immense magicule reserves with exceptional speed and precision.",
+  "name": "Arcane Chimera"
+ },
+ "tensurahorizons:ascendant_elf": {
+  "desc": "An Elf Saint approaching divinity. Increases aura, magicules, health and combat attributes while retaining your spiritual nature and native Elf traits. Evolves into Divine Elf.",
+  "name": "Ascendant Elf"
+ },
+ "tensurahorizons:aspect_dragon": {
+  "desc": "",
+  "name": "Aspect Dragon"
+ },
+ "tensurahorizons:astral_archon": {
+  "desc": "A supreme spiritual existence whose transcendent senses and command of space allow it to observe and influence the world from beyond the physical plane.",
+  "name": "Astral Archon"
+ },
+ "tensurahorizons:astral_chimera": {
+  "desc": "A spiritually transcendent Chimera whose soul can reach beyond the limits of its physical body.",
+  "name": "Astral Chimera"
+ },
+ "tensurahorizons:balanced_dragon": {
+  "desc": "A dragon that cultivates every element equally. All four breaths gain 25% power, and Elemental Equilibrium provides brief protection.",
+  "name": "Balanced Dragon"
+ },
+ "tensurahorizons:blazing_phoenix": {
+  "desc": "A solar-fire specialist with flame domination, Ultraspeed Regeneration, and Solar Dive: a burning dash that strikes enemies along its path.",
+  "name": "Blazing Phoenix"
+ },
+ "tensurahorizons:brood_sovereign": {
+  "desc": "A venom hunter that marks one enemy to amplify its own damage. Retains earlier abilities; evolves into Eclipse Broodmother.",
+  "name": "Brood Sovereign"
+ },
+ "tensurahorizons:calamity_chimera": {
+  "desc": "A calamity-class Chimera that combines supreme predatory power with corrosive toxins capable of devastating entire battlefields.",
+  "name": "Calamity Chimera"
+ },
+ "tensurahorizons:carapace_chimeran": {
+  "desc": "A heavily protected Chimeran whose body formed dense natural armour and exceptional physical resilience.",
+  "name": "Carapace Chimeran"
+ },
+ "tensurahorizons:celestial_dragon": {
+  "desc": "",
+  "name": "Celestial Dragon"
+ },
+ "tensurahorizons:chimera_overlord": {
+  "desc": "The supreme ruler of Chimeran life, possessing overwhelming predatory power, deadly adaptations and an aura capable of subjugating lesser beings.",
+  "name": "Chimera Overlord"
+ },
+ "tensurahorizons:chimeran": {
+  "desc": "An unstable composite lifeform whose body contains the traits and evolutionary potential of numerous monster species.",
+  "name": "Chimeran"
+ },
+ "tensurahorizons:clay_golem": {
+  "desc": "A young living clay construct. Stone Fists strengthen empty-handed attacks; Construct Body grants physical durability. Needs neither food nor air and cannot keep ordinary poison.",
+  "name": "Clay Golem"
+ },
+ "tensurahorizons:coil_guardian": {
+  "desc": "A defensive serpent with a toggleable damage-reducing scale aegis. Retains earlier abilities; evolves into World Serpent.",
+  "name": "Coil Guardian"
+ },
+ "tensurahorizons:crowned_basilisk": {
+  "desc": "The venom branch's final form. Basilisk Gaze damages and heavily slows enemies in a forward cone; it is not an unconditional petrification stun.",
+  "name": "Crowned Basilisk"
+ },
+ "tensurahorizons:dawn_phoenix": {
+  "desc": "A restorative Phoenix whose Renewing Flames improve healing below half health. Retains flight, Rebirth, flame skills, feathers, and regeneration.",
+  "name": "Dawn Phoenix"
+ },
+ "tensurahorizons:divine_automaton": {
+  "desc": "The ranged apex of Golem evolution. Six floating cannons converge in Annihilation Array. Retains Overdrive, Cannon, repair, fists and stomp.",
+  "name": "Divine Automaton"
+ },
+ "tensurahorizons:dragon": {
+  "desc": "",
+  "name": "Dragon"
+ },
+ "tensurahorizons:dryad": {
+  "desc": "A woodland spirit with physical Thorn Volley and Verdant Bloom, healing nearby teammates and owned pets. Retains roots, bark armour and vines.",
+  "name": "Dryad"
+ },
+ "tensurahorizons:eclipse_broodmother": {
+  "desc": "The brood branch's final form. Place a temporary venom eclipse field that poisons and repeatedly damages visible enemies.",
+  "name": "Eclipse Broodmother"
+ },
+ "tensurahorizons:elder_dragon": {
+  "desc": "A seasoned master of four elements. Retains balanced breaths and Elemental Equilibrium, and gains Prismatic Fang: four successive elemental strikes.",
+  "name": "Elder Dragon"
+ },
+ "tensurahorizons:empyrean_chimera": {
+  "desc": "A transcendent Chimera whose immense magical power and perfected spiritual body allow it to influence the laws governing the world.",
+  "name": "Empyrean Chimera"
+ },
+ "tensurahorizons:eternal_behemoth": {
+  "desc": "An immortal behemoth whose colossal body, limitless regeneration and absolute physical defences allow it to withstand almost any attack.",
+  "name": "Eternal Behemoth"
+ },
+ "tensurahorizons:eternal_colossus": {
+  "desc": "A colossal living fortress that combines impenetrable natural defences with regeneration powerful enough to restore even catastrophic damage.",
+  "name": "Eternal Colossus"
+ },
+ "tensurahorizons:eternal_phoenix": {
+  "desc": "The restorative apex of Phoenix evolution. Eternal Dawn damages nearby enemies while healing and shielding you, teammates, and owned pets.",
+  "name": "Eternal Phoenix"
+ },
+ "tensurahorizons:ether_chimera": {
+  "desc": "A highly magical Chimera whose mind and body have adapted to manipulate vast concentrations of magicules.",
+  "name": "Ether Chimera"
+ },
+ "tensurahorizons:fate_weaver": {
+  "desc": "The silk branch's final form. Place a woven dome that shields allies and heavily slows enemies, without hard stuns or terrain changes.",
+  "name": "Fate Weaver"
+ },
+ "tensurahorizons:feral_chimeran": {
+  "desc": "A Chimeran that embraced its predatory instincts, developing heightened senses, speed and overwhelming physical aggression.",
+  "name": "Feral Chimeran"
+ },
+ "tensurahorizons:flame_dragon": {
+  "desc": "",
+  "name": "Flame Dragon"
+ },
+ "tensurahorizons:frost_dragon": {
+  "desc": "",
+  "name": "Frost Dragon"
+ },
+ "tensurahorizons:grand_automaton": {
+  "desc": "A versatile magical construct with Core Overdrive and an Arcane Cannon. Charge floating artillery upon reaching Divine Automaton.",
+  "name": "Grand Automaton"
+ },
+ "tensurahorizons:greater_arachnid": {
+  "desc": "A wall-climbing silk hunter that can place temporary web traps. Master Wall Crawl to progress toward Arachne.",
+  "name": "Greater Arachnid"
+ },
+ "tensurahorizons:greater_giant": {
+  "desc": "An evolved Giant whose immense body has begun accumulating the power of an ancient titan.",
+  "name": "Greater Giant"
+ },
+ "tensurahorizons:greater_phoenix": {
+  "desc": "A powerful firebird with flight, flame transformation, burning feather volleys, and Rapid Regeneration. Choose destructive solar fire or restorative dawn flames.",
+  "name": "Greater Phoenix"
+ },
+ "tensurahorizons:greater_serpentfolk": {
+  "desc": "A stronger scaled monster with toggleable venom fangs and ranged venom spit. Master Venom Fangs to progress toward Naga.",
+  "name": "Greater Serpentfolk"
+ },
+ "tensurahorizons:greater_slime": {
+  "desc": "A strengthened Slime with improved health, magicules and charged jumps. Retains Absorb and Dissolve, Self-Regeneration and native Slime traits. Awakening leads to Demon Slime; consuming Magic Ore unlocks Metal Slime.",
+  "name": "Greater Slime"
+ },
+ "tensurahorizons:greater_wyvern": {
+  "desc": "",
+  "name": "Greater Wyvern"
+ },
+ "tensurahorizons:harpy_empress": {
+  "desc": "A stronger Harpy Queen with improved health, magicules and upward flight boosts. Retains gliding and Magic Jamming. Evolves into Spirit Bird, then Divine Bird.",
+  "name": "Harpy Empress"
+ },
+ "tensurahorizons:ice_dragon": {
+  "desc": "",
+  "name": "Ice Dragon"
+ },
+ "tensurahorizons:inferno_phoenix": {
+  "desc": "An offensive Phoenix with Solar Heart, which strengthens fire damage. Retains flight, Rebirth, flame skills, feathers, and regeneration.",
+  "name": "Inferno Phoenix"
+ },
+ "tensurahorizons:iron_colossus": {
+  "desc": "A heavy melee construct with frontal Bastion Guard shields and Titan Rush. Slower, tougher and built to protect allies.",
+  "name": "Iron Colossus"
+ },
+ "tensurahorizons:lesser_phoenix": {
+  "desc": "A young firebird with permanent wings, fire immunity, gliding, basic regeneration, and Rebirth. Grow into a Phoenix to unlock fire abilities.",
+  "name": "Lesser Phoenix"
+ },
+ "tensurahorizons:lesser_wyvern": {
+  "desc": "A young draconic monster with sharp claws and developing wings. Glide to safety, grow into a Greater Wyvern, and awaken four elemental breaths upon evolving into a Dragon.",
+  "name": "Lesser Wyvern"
+ },
+ "tensurahorizons:leviathan_chimera": {
+  "desc": "A colossal oceanic Chimera protected by immense scales and capable of dominating the waters around it.",
+  "name": "Leviathan Chimera"
+ },
+ "tensurahorizons:lightning_dragon": {
+  "desc": "",
+  "name": "Lightning Dragon"
+ },
+ "tensurahorizons:living_construct": {
+  "desc": "A fully awakened construct with Seismic Stomp. Choose the ranged Automaton branch or the shield-bearing Colossus branch.",
+  "name": "Living Construct"
+ },
+ "tensurahorizons:magic_golem": {
+  "desc": "A magic-powered golem with Reconstruction, repairing health using current magicules after combat. Retains stone gauntlets and physical durability.",
+  "name": "Magic Golem"
+ },
+ "tensurahorizons:mystic_chimeran": {
+  "desc": "A magically developed Chimeran whose composite body channels immense magicule and spiritual power.",
+  "name": "Mystic Chimeran"
+ },
+ "tensurahorizons:naga": {
+  "desc": "An advanced serpent able to bind enemies with coils and reveal visible threats. Branches toward venom offence or protective serpent wards.",
+  "name": "Naga"
+ },
+ "tensurahorizons:phoenix": {
+  "desc": "A reborn firebird that breathes and manipulates flames. Its permanent wings can glide; Greater Phoenix unlocks wing-powered flight.",
+  "name": "Phoenix"
+ },
+ "tensurahorizons:plague_chimera": {
+  "desc": "A virulent Chimera whose body produces corrosive toxins capable of poisoning entire battlefields.",
+  "name": "Plague Chimera"
+ },
+ "tensurahorizons:predator_chimera": {
+  "desc": "A highly evolved hunter whose senses, speed and physical strength are specialised for pursuing and overpowering powerful prey.",
+  "name": "Predator Chimera"
+ },
+ "tensurahorizons:primordial_chimera": {
+  "desc": "A primordial Chimera that rules both sea and sky, commanding violent weather and the ancient power of the world's oceans.",
+  "name": "Primordial Chimera"
+ },
+ "tensurahorizons:radiant_phoenix": {
+  "desc": "A restorative specialist with flame domination, Ultraspeed Regeneration, and Lifeflame Mantle for temporary damage reduction and healing.",
+  "name": "Radiant Phoenix"
+ },
+ "tensurahorizons:regenerator_chimera": {
+  "desc": "A remarkably resilient Chimera whose highly evolved biology rapidly repairs even severe bodily damage.",
+  "name": "Regenerator Chimera"
+ },
+ "tensurahorizons:runeforged_dwarf": {
+  "desc": "A Dwarf Saint tempered beyond ordinary sainthood. Improves vitality, aura, magicules and combat attributes while retaining spiritual nature and native Dwarf traits. Evolves into Divine Dwarf.",
+  "name": "Runeforged Dwarf"
+ },
+ "tensurahorizons:scorch_dragon": {
+  "desc": "",
+  "name": "Scorch Dragon"
+ },
+ "tensurahorizons:serpentfolk": {
+  "desc": "A scaled monster that resists ordinary poison. Shed Skin cleanses harmful effects and restores health. Evolves into Greater Serpentfolk.",
+  "name": "Serpentfolk"
+ },
+ "tensurahorizons:siege_chimera": {
+  "desc": "A living fortress whose immense carapace and layered barriers can withstand prolonged attacks from entire armies.",
+  "name": "Siege Chimera"
+ },
+ "tensurahorizons:silk_sovereign": {
+  "desc": "A defensive weaver with a toggleable projectile-reducing silk mantle. Retains earlier abilities; evolves into Fate Weaver.",
+  "name": "Silk Sovereign"
+ },
+ "tensurahorizons:sky_chimera": {
+  "desc": "An aerial Chimera whose lightweight body, magical flight and command of wind allow it to dominate the skies.",
+  "name": "Sky Chimera"
+ },
+ "tensurahorizons:sky_dragon": {
+  "desc": "",
+  "name": "Sky Dragon"
+ },
+ "tensurahorizons:solar_phoenix": {
+  "desc": "The offensive apex of Phoenix evolution. Sunfall summons a colossal fiery Phoenix to dive into an aimed area, striking and burning nearby enemies.",
+  "name": "Solar Phoenix"
+ },
+ "tensurahorizons:soul_chimera": {
+  "desc": "A spiritually awakened Chimera whose composite soul has stabilised into a powerful and resilient existence.",
+  "name": "Soul Chimera"
+ },
+ "tensurahorizons:sproutling": {
+  "desc": "A young plant spirit. Rooted Renewal heals you using magicules while you remain grounded near your root anchor. Grow into a Treant for bark armour and vines.",
+  "name": "Sproutling"
+ },
+ "tensurahorizons:star_king_dragon": {
+  "desc": "",
+  "name": "Star King Dragon"
+ },
+ "tensurahorizons:storm_dragon": {
+  "desc": "",
+  "name": "Storm Dragon"
+ },
+ "tensurahorizons:tempest_chimera": {
+  "desc": "A sovereign of the skies whose wings and magicules command wind, lightning and violent weather.",
+  "name": "Tempest Chimera"
+ },
+ "tensurahorizons:tempest_leviathan": {
+  "desc": "A supreme primordial beast that commands oceans, storms, wind and lightning as extensions of its colossal body.",
+  "name": "Tempest Leviathan"
+ },
+ "tensurahorizons:tide_sovereign": {
+  "desc": "A Merfolk Saint nearing divinity. Improves health, magicules, swimming and underwater mining. Retains Water Breathing, Hydraulic Propulsion and the need for moisture. Evolves into Divine Fish.",
+  "name": "Tide Sovereign"
+ },
+ "tensurahorizons:titan": {
+  "desc": "A colossal existence that has surpassed the limits of Ancient Giants and awakened the power of Titanification.",
+  "name": "Titan"
+ },
+ "tensurahorizons:treant": {
+  "desc": "A living woodland guardian that no longer needs food. Barkskin adds armour; Vine Lash pulls and slows enemies. Retains Rooted Renewal.",
+  "name": "Treant"
+ },
+ "tensurahorizons:undying_chimera": {
+  "desc": "A relentlessly regenerating Chimera capable of recovering from wounds that would destroy lesser lifeforms.",
+  "name": "Undying Chimera"
+ },
+ "tensurahorizons:venom_chimera": {
+  "desc": "A toxic Chimeran that produces deadly poisons and releases them through its breath, blood and predatory attacks.",
+  "name": "Venom Chimera"
+ },
+ "tensurahorizons:venom_sovereign": {
+  "desc": "A venom specialist with a poisonous area burst. Retains all earlier serpent abilities; evolves into Crowned Basilisk.",
+  "name": "Venom Sovereign"
+ },
+ "tensurahorizons:world_serpent": {
+  "desc": "The guardian branch's final form. Place a great serpent ward to protect nearby allies and slow enemies without changing terrain.",
+  "name": "World Serpent"
+ },
+ "tensurahorizons:world_tree_guardian": {
+  "desc": "The apex of Plantfolk evolution. World Tree Sanctuary heals and protects allies while damaging and slowing enemies. Retains every earlier Plantfolk skill.",
+  "name": "World Tree Guardian"
+ }
+}
