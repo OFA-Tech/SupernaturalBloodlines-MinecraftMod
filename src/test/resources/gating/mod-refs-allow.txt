@@ -121,6 +121,7 @@ parts/hud/gametest/LoadoutVampirismGameTests.java | werewolves | parts/hud/gamet
 parts/hud/gametest/TensuraFeedGameTests.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura") inside the Vampirism check
 parts/hud/gametest/TensuraFeedGameTests.java | vampirism | parts/hud/HudPart.java#init | as above
 parts/hud/gametest/TensuraKindProbe.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura") (and only with WHEEL_PROBE set)
+parts/hud/gametest/TensuraMobBloodGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("tensura") inside the Vampirism check
 parts/hud/gametest/TensuraPresetGameTests.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura")
 parts/hud/gametest/TurningBiteGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("vampirism") with the species part on
 parts/hud/gametest/WheelCatalogueGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("vampirism"); the classes that name it are Vampirism-only too
