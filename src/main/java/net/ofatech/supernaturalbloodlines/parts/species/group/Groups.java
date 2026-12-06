@@ -103,6 +103,17 @@ public final class Groups {
         };
     }
 
+    /** The kinds {@link #enabled} says are on, a bit each. */
+    public static int enabledMask() {
+        int mask = 0;
+        for (GroupType type : GroupType.values()) {
+            if (enabled(type)) {
+                mask |= GroupTypeSet.bit(type);
+            }
+        }
+        return mask;
+    }
+
     /** The type of the group the player is in, else the type their own kind would lead. */
     public static GroupType typeOf(ServerPlayer p) {
         PackIndex packs = PackIndex.get(p.serverLevel());

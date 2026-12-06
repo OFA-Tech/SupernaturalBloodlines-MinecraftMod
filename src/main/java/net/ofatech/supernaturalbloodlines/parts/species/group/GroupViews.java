@@ -21,7 +21,12 @@ public final class GroupViews {
     private GroupViews() {
     }
 
+    /** The view with the server's own switches on it: which kinds are on, and whether multi-type is. */
     public static GroupView of(ServerPlayer p) {
+        return view(p).withSwitches(Groups.enabledMask(), GroupsConfig.multiOn());
+    }
+
+    private static GroupView view(ServerPlayer p) {
         PackIndex packs = PackIndex.get(p.serverLevel());
         UUID me = p.getUUID();
         if (!packs.inPack(me)) {

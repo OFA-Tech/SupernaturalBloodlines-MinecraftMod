@@ -10,8 +10,11 @@ import java.util.UUID;
  *
  * @param viewerRank one of the constants below
  * @param members    at most {@link GroupWire#MAX_MEMBERS}, the leader first
+ * @param enabledMask the group kinds the server has switched on (a bit per {@link GroupTypeSet#bit}); the server's own switches, nothing about anybody
+ * @param multi       whether the server lets one group hold several kinds
  */
-public record GroupView(GroupTypeSet types, boolean hasGroup, byte viewerRank, String leaderName, int sinceDays, List<Row> members, byte fitMask, byte viewerRanks) {
+public record GroupView(GroupTypeSet types, boolean hasGroup, byte viewerRank, String leaderName, int sinceDays, List<Row> members, byte fitMask, byte viewerRanks,
+        byte enabledMask, boolean multi) {
     public static final byte NOT_IN = 0;
     public static final byte LEADER = 1;
     public static final byte MEMBER = 2;
@@ -35,6 +38,21 @@ public record GroupView(GroupTypeSet types, boolean hasGroup, byte viewerRank, S
         members = List.copyOf(members.subList(0, Math.min(members.size(), GroupWire.MAX_MEMBERS)));
     }
 
+    /** A view that says nothing about the server's switches: every kind on, multi-type off. */
+    public GroupView(GroupTypeSet types, boolean hasGroup, byte viewerRank, String leaderName, int sinceDays, List<Row> members, byte fitMask, byte viewerRanks) {
+        this(types, hasGroup, viewerRank, leaderName, sinceDays, members, fitMask, viewerRanks, (byte) GroupWire.MAX_MASK, false);
+    }
+
+    /** The same view with the server's switches: {@code enabledMask} has a bit for each kind that is on. */
+    public GroupView withSwitches(int enabledMask, boolean multi) {
+        return new GroupView(types, hasGroup, viewerRank, leaderName, sinceDays, members, fitMask, viewerRanks, (byte) enabledMask, multi);
+    }
+
+    /** Whether the server has this kind of group switched on. */
+    public boolean enabled(GroupType type) {
+        return (enabledMask & GroupTypeSet.bit(type)) != 0;
+    }
+
     /** A group of one type that the viewer fits (the shape every earlier build sent). */
     public GroupView(GroupType type, boolean hasGroup, byte viewerRank, String leaderName, int sinceDays, List<Row> members) {
         this(GroupTypeSet.single(type), hasGroup, viewerRank, leaderName, sinceDays, members, (byte) GroupTypeSet.bit(type), (byte) 0);
@@ -56,7 +74,7 @@ public record GroupView(GroupTypeSet types, boolean hasGroup, byte viewerRank, S
      */
     public GroupView focus(GroupType type) {
         if (!types.has(type) || type == types.main()) {
-            return type == types.main() || !types.has(type) ? this : new GroupView(types.focus(type), hasGroup, viewerRank, leaderName, sinceDays, members, fitMask, viewerRanks);
+            return type == types.main() || !types.has(type) ? this : new GroupView(types.focus(type), hasGroup, viewerRank, leaderName, sinceDays, members, fitMask, viewerRanks, enabledMask, multi);
         }
         byte bit = type == GroupType.CLAN ? RANK_DAY_WALKER : type == GroupType.COVEN ? RANK_ELDER : 0;
         List<Row> rows = members;
@@ -70,7 +88,7 @@ public record GroupView(GroupTypeSet types, boolean hasGroup, byte viewerRank, S
                 viewer = (viewerRanks & bit) != 0 ? (type == GroupType.CLAN ? DAY_WALKER : ELDER) : MEMBER;
             }
         }
-        return new GroupView(types.focus(type), hasGroup, viewer, leaderName, sinceDays, rows, fitMask, viewerRanks);
+        return new GroupView(types.focus(type), hasGroup, viewer, leaderName, sinceDays, rows, fitMask, viewerRanks, enabledMask, multi);
     }
 
     /** A name or a rank longer than the wire allows is cut, never refused. */
