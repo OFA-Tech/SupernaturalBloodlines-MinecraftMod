@@ -542,9 +542,14 @@ public final class AppearanceStudioScreen extends Screen {
         }
     }
 
+    /** Nothing: Screen.render calls this again after our own panels are drawn, and a blur pass then blurs them too. The one dim is drawn in {@link #render}. */
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+    }
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
-        renderBackground(g, mx, my, partial);
+        renderTransparentBackground(g);
         pendingGraphics = g;
         g.drawString(font, title, 8, 8, 0xFFFFFF, false);
         drawPreview(g, mx, my);
