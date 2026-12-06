@@ -96,6 +96,9 @@ public final class HudPart {
                 if (ModList.get().isLoaded("tensura")) {
                     e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.TensuraFeedGameTests.class);
                     e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.MobBloodJoinGameTests.class);
+                    if (EnabledParts.isEnabled("vampirismTensura")) {
+                        e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.TensuraMobBloodGameTests.class);
+                    }
                 }
                 if (EnabledParts.isEnabled("species")) {
                     e.register(TurningBiteGameTests.class);

@@ -143,6 +143,178 @@
     "tensura:zombie": {
       "blood": 0,
       "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:armorsaurus": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:barghest": {
+      "blood": 6,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:basilisk": {
+      "blood": 12,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:blade_tiger": {
+      "blood": 10,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:cattledeer": {
+      "blood": 10,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:direwolf": {
+      "blood": 8,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:dragon_peacock": {
+      "blood": 2,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:dwarf": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:gazel_dwargo": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:falmuth_knight": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:folgen": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:giant_bat": {
+      "blood": 4,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:giant_bear": {
+      "blood": 13,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:giant_cod": {
+      "blood": 3,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:giant_salmon": {
+      "blood": 3,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:goblin": {
+      "blood": 8,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:hinata_sakaguchi": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:horned_bear": {
+      "blood": 13,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:horned_rabbit": {
+      "blood": 3,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:hound_dog": {
+      "blood": 6,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:hover_lizard": {
+      "blood": 6,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:kirara_mizutani": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:kyoya_tachibana": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:landfish": {
+      "blood": 4,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:leech_lizard": {
+      "blood": 6,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:lizardman": {
+      "blood": 12,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:mai_furuki": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:mark_lauren": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:one_eyed_owl": {
+      "blood": 2,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:orc": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:orc_disaster": {
+      "blood": 20,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:orc_lord": {
+      "blood": 20,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:pegacorn": {
+      "blood": 13,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:pegasus": {
+      "blood": 13,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:shin_ryusei": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:shinji_tanimura": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:shizu": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:shogo_taguchi": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:sissie": {
+      "blood": 20,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:spear_toro": {
+      "blood": 15,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:tempest_serpent": {
+      "blood": 10,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "tensura:unicorn": {
+      "blood": 13,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }]
+    },
+    "mysticism:okami": {
+      "blood": 10,
+      "neoforge:conditions": [{ "type": "supernaturalbloodlines:part_enabled", "part": "vampirismTensura" }, { "type": "neoforge:mod_loaded", "modid": "mysticism" }]
     }
   }
 }
