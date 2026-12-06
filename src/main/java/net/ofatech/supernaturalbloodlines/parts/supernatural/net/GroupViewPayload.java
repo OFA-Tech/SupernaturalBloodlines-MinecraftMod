@@ -42,7 +42,8 @@ public record GroupViewPayload(GroupView view) implements CustomPacketPayload {
 
     /**
      * The main type first, as every build wrote it, then the fields in their old order, each row with its rank mask, then (after the members) the
-     * type mask, the viewer's fit and the viewer's ranks. A view that ends after the members is one type that the viewer fits.
+     * type mask, the viewer's fit, the viewer's ranks, and the server's own switches (the kinds it has on, and whether one group may hold several).
+     * A view that ends after the members is one type that the viewer fits, with every kind on.
      */
     private static final StreamCodec<ByteBuf, GroupView> VIEW = new StreamCodec<>() {
         @Override
@@ -59,8 +60,13 @@ public record GroupViewPayload(GroupView view) implements CustomPacketPayload {
             int mask = buf.readByte();
             byte fit = buf.readByte();
             byte ranks = buf.readByte();
+            byte enabled = buf.readByte();
+            boolean multi = buf.readBoolean();
             validate(mask, main, fit, ranks, rows);
-            return new GroupView(GroupTypeSet.ofMask(mask, main), hasGroup, viewerRank, leader, since, rows, fit, ranks);
+            if (enabled < 0 || enabled > GroupWire.MAX_MASK) {
+                throw new DecoderException("a group view with the switch mask " + enabled);
+            }
+            return new GroupView(GroupTypeSet.ofMask(mask, main), hasGroup, viewerRank, leader, since, rows, fit, ranks, enabled, multi);
         }
 
         @Override
@@ -74,6 +80,8 @@ public record GroupViewPayload(GroupView view) implements CustomPacketPayload {
             buf.writeByte(v.types().mask());
             buf.writeByte(v.fitMask());
             buf.writeByte(v.viewerRanks());
+            buf.writeByte(v.enabledMask());
+            buf.writeBoolean(v.multi());
         }
     };
 

@@ -24,6 +24,7 @@ import net.ofatech.supernaturalbloodlines.gametest.TestPlayers.TalkingDuelist;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupCommand;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupGate;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex;
+import net.ofatech.supernaturalbloodlines.parts.species.group.GroupViews;
 import net.ofatech.supernaturalbloodlines.parts.species.group.Groups;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackCommand;
@@ -137,6 +138,32 @@ public final class GroupInviteGameTests {
             helper.assertTrue(join(w, h2), "switching clans off stopped a coven");
         } finally {
             clean(helper, v, w, h, h2);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theViewOfAPlainHumanLeavesOutASwitchedOffClan(GameTestHelper helper) {
+        TalkingDuelist h = human(helper, 1.5);
+        online(h);
+        GroupsConfig.override("join_rules_enabled", true);
+        try {
+            var on = GroupViews.of(h);
+            helper.assertTrue(on.enabled(GroupType.PACK) && on.enabled(GroupType.CLAN) && on.enabled(GroupType.COVEN) && on.enabled(GroupType.BROTHERHOOD), "a kind is off by default: " + on.enabledMask());
+            helper.assertTrue(on.multi() == GroupsConfig.multiOn(), "the view says multi " + on.multi());
+            GroupsConfig.override("clans_enabled", false);
+            var off = GroupViews.of(h);
+            helper.assertTrue(!off.enabled(GroupType.CLAN), "the switched-off clan is still in the view");
+            helper.assertTrue(off.enabled(GroupType.PACK) && off.enabled(GroupType.COVEN) && off.enabled(GroupType.BROTHERHOOD), "another kind went off with the clan: " + off.enabledMask());
+            GroupsConfig.override("multi_type_groups", false);
+            helper.assertTrue(!GroupViews.of(h).multi(), "multi-type is off but the view says on");
+            GroupsConfig.override("multi_type_groups", true);
+            GroupsConfig.override("groups_enabled", false);
+            var none = GroupViews.of(h);
+            helper.assertTrue(!none.enabled(GroupType.CLAN) && !none.enabled(GroupType.COVEN) && !none.enabled(GroupType.BROTHERHOOD) && none.enabled(GroupType.PACK) && !none.multi(),
+                    "groups off leaves only the pack: " + none.enabledMask() + " " + none.multi());
+        } finally {
+            clean(helper, h);
         }
         helper.succeed();
     }

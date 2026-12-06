@@ -56,7 +56,36 @@ class GroupViewWireTest {
         }
     }
 
+    @Test
+    void theServersSwitchesRoundTripAndNothingElseRidesWithThem() {
+        for (int enabled = 0; enabled <= GroupWire.MAX_MASK; enabled++) {
+            for (boolean multi : new boolean[] {false, true}) {
+                GroupView v = mixed(3, GroupType.PACK).withSwitches(enabled, multi);
+                GroupView back = roundTrip(new GroupViewPayload(v)).view();
+                assertEquals(v, back, enabled + " " + multi);
+                assertEquals(multi, back.multi());
+                for (GroupType t : GroupType.values()) {
+                    assertEquals((enabled & GroupTypeSet.bit(t)) != 0, back.enabled(t), enabled + " " + t);
+                }
+            }
+        }
+        GroupView plain = roundTrip(new GroupViewPayload(GroupView.none(GroupTypeSet.single(GroupType.BROTHERHOOD)).withSwitches(0b1011, true))).view();
+        assertFalse(plain.enabled(GroupType.COVEN));
+        assertTrue(plain.enabled(GroupType.PACK) && plain.enabled(GroupType.CLAN) && plain.enabled(GroupType.BROTHERHOOD));
+        assertTrue(plain.multi());
+    }
+
+    @Test
+    void aSwitchMaskOutsideTheFourTypesFailsThatPacketCleanly() {
+        assertThrows(DecoderException.class, () -> GroupViewPayload.STREAM_CODEC.decode(withTail(3, GroupType.PACK, 1, 0, 0, 16, 0)));
+        assertThrows(DecoderException.class, () -> GroupViewPayload.STREAM_CODEC.decode(withTail(3, GroupType.PACK, 1, 0, 0, -1, 0)));
+    }
+
     private static ByteBuf withTail(int mask, GroupType main, int fit, int ranks, int rowRanks) {
+        return withTail(mask, main, fit, ranks, rowRanks, 15, 0);
+    }
+
+    private static ByteBuf withTail(int mask, GroupType main, int fit, int ranks, int rowRanks, int enabled, int multi) {
         ByteBuf buf = Unpooled.buffer();
         FriendlyByteBuf f = new FriendlyByteBuf(buf);
         f.writeUtf(main.id(), GroupWire.MAX_RANK);
@@ -74,6 +103,8 @@ class GroupViewWireTest {
         f.writeByte(mask);
         f.writeByte(fit);
         f.writeByte(ranks);
+        f.writeByte(enabled);
+        f.writeByte(multi);
         return buf;
     }
 
@@ -101,6 +132,8 @@ class GroupViewWireTest {
         GroupView v = GroupViewPayload.STREAM_CODEC.decode(buf).view();
         assertEquals(GroupTypeSet.single(GroupType.CLAN), v.types());
         assertTrue(v.fits(GroupType.CLAN));
+        assertTrue(v.enabled(GroupType.PACK) && v.enabled(GroupType.CLAN) && v.enabled(GroupType.COVEN) && v.enabled(GroupType.BROTHERHOOD), "no switches sent means none is off");
+        assertFalse(v.multi());
     }
 
     @Test

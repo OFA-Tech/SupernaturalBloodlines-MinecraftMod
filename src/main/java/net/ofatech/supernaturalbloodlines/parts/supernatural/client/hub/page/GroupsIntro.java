@@ -13,7 +13,8 @@ import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 
 /**
  * What the Group tab says to someone with no group and no pack by nature: what a group is, one line for each kind that exists in this install (a pack
- * only with Werewolves, the others with Vampirism) and which of them the viewer fits.
+ * only with Werewolves, the others with Vampirism) and that the server has switched on, a line on hybrid groups while multi-type is on, and which kinds
+ * the viewer fits.
  */
 final class GroupsIntro {
     private static final String KEY = PageKit.HUB + "groups.";
@@ -21,8 +22,8 @@ final class GroupsIntro {
     private GroupsIntro() {
     }
 
-    /** The kinds of group this install has, in the order the page names them. */
-    static List<GroupType> types(boolean vampirism, boolean werewolves) {
+    /** The kinds of group this install has and the server has switched on, in the order the page names them. */
+    static List<GroupType> types(boolean vampirism, boolean werewolves, GroupView server) {
         List<GroupType> out = new ArrayList<>();
         if (werewolves) {
             out.add(GroupType.PACK);
@@ -32,6 +33,7 @@ final class GroupsIntro {
             out.add(GroupType.COVEN);
             out.add(GroupType.BROTHERHOOD);
         }
+        out.removeIf(type -> !server.enabled(type));
         return out;
     }
 
@@ -42,10 +44,13 @@ final class GroupsIntro {
 
     /** Draws the explanation from {@code y} and returns the y under it. */
     static int render(HubScreen.Frame f, Rect r, int y, GroupView raw) {
-        List<GroupType> shown = types(ModList.get().isLoaded("vampirism"), ModList.get().isLoaded("werewolves"));
+        List<GroupType> shown = types(ModList.get().isLoaded("vampirism"), ModList.get().isLoaded("werewolves"), raw);
         y = PageKit.wrapped(f, Component.translatable(KEY + "intro"), r.x(), y + 4, r.w(), f.theme().ink()) + 3;
         for (GroupType type : shown) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "type." + type.id()), r.x() + 4, y, r.w() - 4, f.theme().muted()) + 2;
+        }
+        if (raw.multi()) {
+            y = PageKit.wrapped(f, Component.translatable(KEY + "multi"), r.x(), y + 2, r.w(), f.theme().ink()) + 3;
         }
         List<GroupType> fit = fits(raw, shown);
         if (!fit.isEmpty()) {
