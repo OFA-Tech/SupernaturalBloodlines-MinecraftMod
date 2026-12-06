@@ -47,6 +47,19 @@ public final class RaceFormsClient {
         }
     }
 
+    /** The pieces of the viewer's race that draw in a human-like form: a family's catches, or a human-like race's marks. */
+    private static List<String> hideable() {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player == null) {
+            return List.of();
+        }
+        String race = FormLookSync.raceOf(player);
+        var view = player.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW);
+        List<LookAssets.PieceRef> refs = view.family().isEmpty() ? LookAssets.worn(race)
+                : LookAssets.of(view.family()).map(spec -> spec.of(race).pieces().stream().filter(r -> PieceNames.CATCH.contains(r.name())).toList()).orElse(List.of());
+        return refs.stream().map(LookAssets.PieceRef::name).filter(PieceNames.ALL::contains).distinct().toList();
+    }
+
     public static void register(IEventBus modBus) {
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(new LookAssets()));
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
@@ -58,6 +71,8 @@ public final class RaceFormsClient {
         LowerBodyEvents.register();
         FormLookSync.register();
         RacePreview.register();
+        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installPieces(RaceFormsClient::hideable);
+        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installBodies(net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.BodyRender::copyOf);
         FormClientView.installSender(form -> PacketDistributor.sendToServer(new FormNet.SwitchRequest((byte) (form == Form.HUMAN ? 1 : 0))));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             FormClientView.clear();

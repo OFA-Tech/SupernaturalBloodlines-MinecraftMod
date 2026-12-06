@@ -105,7 +105,7 @@ public final class FormLookSync {
     }
 
     /** The race id of a tracked player, when the client knows it (it is only used to pick a creature for one race of a family). */
-    static String raceOf(Player p) {
+    public static String raceOf(Player p) {
         Optional<String> shown = PreviewOverride.race(p.getUUID());
         if (shown.isPresent()) {
             return shown.get();

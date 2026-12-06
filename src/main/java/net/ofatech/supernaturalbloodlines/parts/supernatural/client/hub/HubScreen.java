@@ -204,11 +204,7 @@ public final class HubScreen extends Screen {
 
     /** Opens the Appearance panel over the viewer's own Profile. */
     public void openAppearance() {
-        if (!appearance) {
-            appearance = true;
-            resetScroll();
-            triggerImmediateNarration(true);
-        }
+        net.minecraft.client.Minecraft.getInstance().setScreen(new net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.AppearanceStudioScreen(this));
     }
 
     public boolean moonOpen() {
