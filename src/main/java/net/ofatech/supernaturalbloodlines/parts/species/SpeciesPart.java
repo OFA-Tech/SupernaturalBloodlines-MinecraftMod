@@ -216,6 +216,7 @@ public final class SpeciesPart {
             LineageBackfill.register();
             AlphaBite.register();
             SparkHandler.register(); // after GeneHandler: an awakening comes before the innocent kill that caused it
+            net.ofatech.supernaturalbloodlines.parts.species.pack.StaleWolf.register();
             DefenderKills.register();
             EyeSync.register();
             // plan 15b: the NPC packs, the weaker spark and the two pack abilities

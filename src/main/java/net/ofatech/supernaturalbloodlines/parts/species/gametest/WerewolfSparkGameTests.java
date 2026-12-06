@@ -52,6 +52,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.pack.DefenderKills;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackCommand;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.RankEffects;
+import net.ofatech.supernaturalbloodlines.parts.species.pack.StaleWolf;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.SireCall;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionRiteFactory;
@@ -197,10 +198,69 @@ public final class WerewolfSparkGameTests {
             helper.assertTrue(s.rank() == Rank.ALPHA && s.packAlpha() == null && !s.stoleSpark(), "the strongest Beta is " + s);
             helper.assertTrue(state(weak).rank() == Rank.BETA && strong.getUUID().equals(state(weak).packAlpha()), "the weaker Beta is " + state(weak));
             helper.assertTrue(isIn(index, strong.getUUID(), weak), "the pack was not moved in the index");
-            helper.assertTrue(state(alpha).rank() == Rank.OMEGA && state(alpha).packAlpha() == null, "the cured Alpha is " + state(alpha));
+            helper.assertTrue(state(alpha).rank() == Rank.NONE && state(alpha).lineage() == Lineage.NONE && state(alpha).packAlpha() == null,
+                    "the Alpha who left the werewolves kept a rank: " + state(alpha));
             helper.assertTrue(index.betasOf(alpha.getUUID()).isEmpty(), "the cured Alpha still has a pack");
         } finally {
             clean(alpha, weak, strong);
+        }
+        helper.succeed();
+    }
+
+    // ---- leaving the werewolves ----
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anOmegaBetaOrAlphaWhoLeavesTheWerewolvesKeepsNoRank(GameTestHelper helper) {
+        ServerPlayer omega = wolf(helper, Rank.OMEGA, null);
+        ServerPlayer alpha = wolf(helper, Rank.ALPHA, null);
+        ServerPlayer beta = wolf(helper, Rank.BETA, alpha.getUUID());
+        online(omega, alpha, beta);
+        try {
+            VampirismAPI.factionPlayerHandler(omega).leaveFaction(false);
+            VampirismAPI.factionPlayerHandler(beta).leaveFaction(false);
+            VampirismAPI.factionPlayerHandler(alpha).leaveFaction(false);
+            for (ServerPlayer p : List.of(omega, beta, alpha)) {
+                helper.assertTrue(state(p).rank() == Rank.NONE && state(p).lineage() == Lineage.NONE && state(p).packAlpha() == null,
+                        "someone who left the werewolves kept " + state(p));
+            }
+            helper.assertTrue(state(omega).geneRolled(), "the human gene is not part of the rank and stays");
+        } finally {
+            clean(omega, alpha, beta);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aTrueAlphaWhoLeavesKeepsTheRankDormant(GameTestHelper helper) {
+        ServerPlayer trueAlpha = wolf(helper, Rank.TRUE_ALPHA, null);
+        online(trueAlpha);
+        try {
+            VampirismAPI.factionPlayerHandler(trueAlpha).leaveFaction(false);
+            helper.assertTrue(state(trueAlpha).rank() == Rank.TRUE_ALPHA, "a True Alpha's rank was wiped: " + state(trueAlpha));
+            helper.assertTrue(!StaleWolf.clear(trueAlpha) && state(trueAlpha).rank() == Rank.TRUE_ALPHA, "the dormant rank counts as stale");
+        } finally {
+            clean(trueAlpha);
+        }
+        helper.succeed();
+    }
+
+    /** A save from before this rule, or from a world the faction was left in by a command with this part off: the rank is cleared at login, a werewolf's is not. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aRankLeftInASaveIsClearedAtLoginAndAWerewolfsIsNot(GameTestHelper helper) {
+        WolfState stale = WolfState.NONE.toBuilder().lineage(Lineage.BITTEN).rank(Rank.OMEGA).geneRolled(true).build();
+        ServerPlayer left = TestPlayers.createDuelist(helper);
+        BloodlineAccess.set(left, BloodlineState.NONE.toBuilder().wolf(stale).build());
+        ServerPlayer hybrid = TestPlayers.createDuelist(helper);
+        BloodlineAccess.set(hybrid, BloodlineState.NONE.toBuilder().species(net.ofatech.supernaturalbloodlines.core.bloodline.Species.HYBRID).wolf(stale).build());
+        ServerPlayer kept = wolf(helper, Rank.OMEGA, null);
+        try {
+            helper.assertTrue(StaleWolf.clear(left), "a leftover rank was not found");
+            helper.assertTrue(state(left).rank() == Rank.NONE && state(left).lineage() == Lineage.NONE, "the leftover rank is still " + state(left));
+            helper.assertTrue(!StaleWolf.clear(left), "a second pass found something");
+            helper.assertTrue(!StaleWolf.clear(hybrid) && state(hybrid).rank() == Rank.OMEGA, "a hybrid's wolf layer was cleared: " + state(hybrid));
+            helper.assertTrue(!StaleWolf.clear(kept) && state(kept).rank() == Rank.OMEGA, "a werewolf's rank was cleared: " + state(kept));
+        } finally {
+            clean(left, hybrid, kept);
         }
         helper.succeed();
     }
@@ -213,7 +273,7 @@ public final class WerewolfSparkGameTests {
         try {
             PackIndex index = PackIndex.get(helper.getLevel());
             VampirismAPI.factionPlayerHandler(alpha).leaveFaction(false);
-            helper.assertTrue(state(alpha).rank() == Rank.OMEGA, "the cured Alpha is " + state(alpha));
+            helper.assertTrue(state(alpha).rank() == Rank.NONE, "the Alpha who left the werewolves is " + state(alpha));
             helper.assertTrue(index.betasOf(alpha.getUUID()).isEmpty() && index.alphaOf(away.getUUID()).isEmpty(), "the pack was not dissolved");
             helper.assertTrue(state(away).rank() == Rank.BETA, "the offline Beta was changed before they logged in");
             PackIndex.login(away);

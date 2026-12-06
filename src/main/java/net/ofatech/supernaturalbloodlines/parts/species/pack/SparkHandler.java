@@ -235,10 +235,14 @@ public final class SparkHandler {
             return;
         }
         if (!(e.getPlayer().getPlayer() instanceof ServerPlayer p) || p.level().isClientSide || e.getOldFaction() != WerewolfFaction.faction()
-                || e.getCurrentFaction() == WerewolfFaction.faction() || !PackAccess.isAlpha(PackAccess.wolf(p).rank())) {
+                || e.getCurrentFaction() == WerewolfFaction.faction()) {
             return;
         }
-        passOn(p);
+        if (PackAccess.isAlpha(PackAccess.wolf(p).rank())) {
+            passOn(p);
+        }
+        // after the pack went to its heir: the Omega, Beta or old Alpha that is left is no wolf now (a True Alpha stays, dormant)
+        StaleWolf.clear(p);
     }
 
     /** The best heir of {@code alpha}: the highest-level online Beta of their pack who is still a werewolf. A protected True Alpha path covers kills only (owner ruling): the heir takes the spark even with an open path, and that closes it. */
