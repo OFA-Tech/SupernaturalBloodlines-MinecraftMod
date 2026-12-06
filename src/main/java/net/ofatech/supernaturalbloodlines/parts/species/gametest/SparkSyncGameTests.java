@@ -37,7 +37,7 @@ public final class SparkSyncGameTests {
             BloodlineState base = BloodlineState.NONE.toBuilder().ripper(new RipperState(true, true, true, false, 0)).build();
             BloodlineAccess.set(p, base);
             sent[0] = 0;
-            BloodlineAccess.set(p, base.toBuilder().ripper(base.ripper().withKnown(true)).build());
+            BloodlineAccess.set(p, base.toBuilder().ripper(base.ripper().withSireRolled(true)).build());
             helper.assertTrue(sent[0] == 0, "a hidden-only change with the same spark count was sent");
             sparks[0] = 3; // a form switch or a config change: nobody called sendTo
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().ripper(BloodlineAccess.get(p).ripper().withAnimalSince(9)).build());
@@ -70,7 +70,7 @@ public final class SparkSyncGameTests {
             sparks[0] = 3;
             BloodlineAccess.syncToSelf(p); // the moved count goes out here
             sent[0] = 0;
-            BloodlineAccess.set(p, base.toBuilder().ripper(base.ripper().withKnown(true)).build());
+            BloodlineAccess.set(p, base.toBuilder().ripper(base.ripper().withSireRolled(true)).build());
             helper.assertTrue(sent[0] == 0, "a hidden-only change sent again a view syncToSelf had already sent: " + sent[0]);
         } finally {
             BloodlineAccess.overrideSendSpy(null);

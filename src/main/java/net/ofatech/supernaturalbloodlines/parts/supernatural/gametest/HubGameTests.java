@@ -121,7 +121,8 @@ public final class HubGameTests {
         ServerPlayer child = TestPlayers.create(helper);
         // the sire carries a secret werewolf gene; the child knows its own doppelgänger gene
         BloodlineState secret = BloodlineState.NONE.toBuilder()
-                .wolf(BloodlineState.NONE.wolf().toBuilder().latentGene(true).geneRolled(true).build()).build();
+                .wolf(BloodlineState.NONE.wolf().toBuilder().latentGene(true).geneRolled(true).build())
+                .ripper(net.ofatech.supernaturalbloodlines.core.bloodline.RipperState.NONE.withGene(true).withRolled(true)).build();
         BloodlineAccess.set(sire, secret);
         BloodlineAccess.set(child, BloodlineState.NONE.toBuilder().sire(sire.getUUID()).doppelgangerGene(true).doppelgangerRolled(true)
                 .revealedGenes(Set.of(Genes.DOPPELGANGER)).build());
@@ -138,6 +139,12 @@ public final class HubGameTests {
             }
             helper.assertTrue(ofChild.genes().get(Genes.DOPPELGANGER) == Genes.Knowledge.TRUE, "the child's own discovered gene is missing");
             helper.assertTrue(ofChild.genes().get(Genes.WEREWOLF) == Genes.Knowledge.UNKNOWN, "the child's werewolf gene was never discovered");
+            helper.assertTrue(ofChild.genes().get(Genes.RIPPER) == Genes.Knowledge.UNKNOWN, "an unknown Ripper is not listed as Unknown on the page");
+            BloodlineAccess.set(sire, BloodlineAccess.get(sire).toBuilder().revealedGenes(Set.of(Genes.RIPPER)).build());
+            helper.assertTrue(HubSnapshotPayload.of(sire).genes().get(Genes.RIPPER) == Genes.Knowledge.TRUE, "a discovered Ripper gene is not shown as Yes");
+            BloodlineAccess.set(sire, BloodlineAccess.get(sire).toBuilder().ripper(net.ofatech.supernaturalbloodlines.core.bloodline.RipperState.NONE.withRolled(true)).build());
+            helper.assertTrue(HubSnapshotPayload.of(sire).genes().get(Genes.RIPPER) == Genes.Knowledge.FALSE, "a discovered Ripper that is not carried is not shown as No");
+            helper.assertTrue(HubSnapshotPayload.of(child).genes().get(Genes.RIPPER) == Genes.Knowledge.UNKNOWN, "another player's discovery reached this one");
             if (EnabledParts.isEnabled("species")) {
                 String childName = child.getGameProfile().getName();
                 helper.assertTrue(ofSire.sired().equals(List.of(childName)), "sired " + ofSire.sired());

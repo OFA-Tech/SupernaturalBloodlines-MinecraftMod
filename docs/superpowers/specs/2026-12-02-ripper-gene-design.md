@@ -18,7 +18,7 @@ One new saved record in core, `RipperState`, held in `BloodlineState.ripper` (li
 
 Codec: sub-keys `gene`, `rolled`, `awake`, `known`, `animal_since`, all `lenientOptionalFieldOf` with `false`/`0`; in `BloodlineState` it is a tenth field of `EXTRA_CODEC` (key `ripper`, default `RipperState.NONE`). An old save loads as `NONE`. `BloodlineState.NONE`, the `Builder` (`ripper(RipperState)`) and the positional constructor (`BloodlineStateTest`) get the new last component.
 
-**Not a `Genes.ALL` gene.** The two listed genes are shown to pack-mates (`SpeciesProfiles.genes`), copied by Memory Claws and drawn in the hub vials. The owner wants the Ripper shown "to the user only", so it stays out of `Genes` (no vial, no `Genes.ALL` entry, no snapshot field, no protocol change). `BloodlineAccess.clientView` sets `ripper` back to `NONE` for the subject and for everyone else: no client is ever sent it.
+**Superseded 2026-12-06 (R474): it is a `Genes.ALL` gene.** The first design kept the Ripper out of `Genes` so that pack-mates, Memory Claws and the hub vials never read it. The owner then decided: "it's a dormant gene when human/werewolf/witch, so it should be in `Genes.ALL` and it should always show in the genes page." It is now the third gene (`Genes.RIPPER`): everyone is rolled once, `known` is the discovered set, and what a client may know follows R10a (Unknown until discovered). The roll, the waking and the diet clock still never leave the server; see R474 in `SPECIES-RULES.md` for the roll, the migration and the secrecy rules.
 
 **One world index for offline sires.** `parts/species/ripper/RipperIndex` (a `SavedData`, file `supernaturalbloodlines_ripper`) holds the UUIDs of players who are Rippers now (gene and a carrier kind). It exists only so a turning can ask "is the sire a Ripper?" when the sire is offline. It is kept by the lifecycle (below), healed at login, and never sent anywhere.
 
@@ -101,13 +101,13 @@ Numbers: R363-R369 are unified blood. `plan 25` reserves R370-R389; `plan 20e` (
 - **R391 (waking).** The first feed on a human-like victim after the turning wakes it, and that feed is already a Ripper feed. A bottle is not a feed. A bite that gives nothing (vervain, the Ash Dagger, a victim a claim protects, a player at the PvP-off floor) wakes nothing. The bite that completes a Ghoul's turning wakes nothing.
 - **R392 (the Ripper feed).** While awake and not suppressed, a feed on a human drains the victim whole in the first drink event (a kill; a player with PvP off is brought down to `force_feed_health_limit` of their health and no lower), gives Strength I for 10 s, and then Remorse: Weakness I and Slowness I for 60 s. It cannot be stopped half way.
 - **R393 (the animal diet).** Three game days (72000 ticks) of animal feeds only, counted from the first animal feed after the last human one, suppress it: a human feed in that time is normal. Any human feed resets the count.
-- **R394 (reveal).** The Rite of Revelation tells its subject (a carrier or a vampire-like who was rolled); a hunter's prey sense tells the Ripper it picks up, once. Nobody else is told anything, by any rite, sense, profile, snapshot or client data. It is not one of the two listed genes.
+- **R394 (reveal).** The Rite of Revelation tells its subject (a carrier or a vampire-like who was rolled); a hunter's prey sense tells the Ripper it picks up, once. Nobody else is told anything, by any rite, sense, profile, snapshot or client data (R474: it is one of the listed genes now, and an undiscovered one is never sent).
 - **R395 (settings and dormancy).** `ripper_enabled` (on), `ripper_base_chance` (0.05) and `ripper_sire_chance` (0.50) are Admin rows of the species part. With the setting, the part or a mod off, nothing runs and the saved data stays.
 - **R396 (leaving).** Stopping being a carrier (a cure, leaving the faction, becoming an Original) clears `awake` and the diet count and keeps `gene`, `rolled` and `known`; the next turning needs a new first human feed to wake it.
 
 ## 9. Decisions the owner's list did not cover (my picks, kept small)
 
-1. **Not a `Genes.ALL` gene**, because pack-mates and Memory Claws read that list. Separate `RipperState`, stripped from every client view.
+1. ~~Not a `Genes.ALL` gene~~ (superseded by R474: it is one; a separate `RipperState` still holds its server-only parts).
 2. **Hunter instinct tells the Ripper, not the hunter** (a hunter told about another player's gene is a probe).
 3. **The waking feed is already a Ripper feed**, and the whole drain happens in one drink event ("cannot stop" without touching Vampirism's feeding or key release).
 4. **Hybrids count** as carriers and their HUD bite as a feed; a bottle never does.

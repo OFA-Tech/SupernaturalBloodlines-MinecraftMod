@@ -16,18 +16,28 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperReveal;
+import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.RevelationRiteFactory;
 
 import static net.ofatech.supernaturalbloodlines.parts.species.gametest.DoppelgangerRiteGameTests.taglock;
 import static net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport.*;
 
-/** Who is told about the Ripper gene (R394): the Rite of Revelation tells its subject, a hunter's sense tells the Ripper, nobody else hears anything. */
+/** How the Ripper gene is discovered (R394, R474): the Rite of Revelation reveals and reports it like any gene, a hunter's sense tells the Ripper, nobody else hears anything. */
 @PrefixGameTestTemplate(false)
 public final class RipperRevealGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;
-    private static final RipperState CARRIER = new RipperState(true, true, false, false, 0);
-    private static final RipperState ROLLED_NO = new RipperState(false, true, false, false, 0);
+    private static final RipperState CARRIER = new RipperState(true, true, false, true, 0);
+    private static final RipperState ROLLED_NO = new RipperState(false, true, false, true, 0);
 
     private RipperRevealGameTests() {
+    }
+
+    private static boolean told(BloodlineState s, String key) {
+        net.minecraft.network.chat.Component report = net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.RevelationRiteFactory.report(s, null);
+        return report.getSiblings().stream().anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals(key));
+    }
+
+    private static boolean discovered(ServerPlayer p) {
+        return BloodlineAccess.get(p).revealedGenes().contains(Genes.RIPPER);
     }
 
     private static boolean skip(GameTestHelper helper) {
@@ -50,7 +60,7 @@ public final class RipperRevealGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void theRiteTellsTheSubjectAndOnlyTheSubject(GameTestHelper helper) {
+    public static void theRiteRevealsTheRipperToItsSubjectAndOnlyTheSubject(GameTestHelper helper) {
         if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
             helper.succeed();
             return;
@@ -65,16 +75,16 @@ public final class RipperRevealGameTests {
         RecordingPlayer never = subject(helper, RipperState.NONE);
         try {
             reveal(helper, caster, carrier);
-            helper.assertTrue(carrier.received(RipperReveal.YES), "the carrier was not told: " + carrier.heard());
-            helper.assertTrue(BloodlineAccess.get(carrier).ripper().known(), "a carrier was not marked as knowing");
-            helper.assertTrue(!caster.received(RipperReveal.YES) && !caster.received(RipperReveal.NO), "the caster was told: " + caster.heard());
+            helper.assertTrue(carrier.received(RevelationRiteFactory.HEADER) && told(BloodlineAccess.get(carrier), RipperReveal.YES), "the carrier was not told yes");
+            helper.assertTrue(discovered(carrier), "a carrier did not discover the gene");
+            helper.assertTrue(!caster.received(RevelationRiteFactory.HEADER) && !discovered(caster), "the caster was told or discovered something: " + caster.heard());
             reveal(helper, caster, notCarrier);
-            helper.assertTrue(notCarrier.received(RipperReveal.NO) && !notCarrier.received(RipperReveal.YES), "a rolled non-carrier was not told no: " + notCarrier.heard());
-            helper.assertTrue(!BloodlineAccess.get(notCarrier).ripper().known(), "someone without the gene was marked as knowing");
+            helper.assertTrue(told(BloodlineAccess.get(notCarrier), RipperReveal.NO) && !told(BloodlineAccess.get(notCarrier), RipperReveal.YES), "a rolled non-carrier was not told no");
+            helper.assertTrue(discovered(notCarrier), "a rolled non-carrier did not discover the gene (as a No)");
             reveal(helper, caster, never);
-            helper.assertTrue(!never.received(RipperReveal.YES) && !never.received(RipperReveal.NO), "a human who was never rolled got a Ripper line: " + never.heard());
-            helper.assertTrue(!caster.received(RipperReveal.YES) && !caster.received(RipperReveal.NO), "the caster was told by a later rite: " + caster.heard());
-            helper.assertTrue(BloodlineAccess.get(carrier).revealedGenes().stream().allMatch(Genes.ALL::contains), "the Ripper became one of the listed genes");
+            helper.assertTrue(!told(BloodlineAccess.get(never), RipperReveal.YES) && !told(BloodlineAccess.get(never), RipperReveal.NO), "a player who was never rolled got a Ripper line");
+            helper.assertTrue(!discovered(never), "a gene nobody rolled was revealed");
+            helper.assertTrue(!caster.received(RevelationRiteFactory.HEADER) && !discovered(caster), "the caster was told by a later rite: " + caster.heard());
         } finally {
             remove(helper, caster);
             remove(helper, carrier);
@@ -97,7 +107,8 @@ public final class RipperRevealGameTests {
         SpeciesConfig.overrideRipperEnabled(false);
         try {
             reveal(helper, carrier, carrier);
-            helper.assertTrue(!carrier.received(RipperReveal.YES) && !carrier.received(RipperReveal.NO), "told with the setting off");
+            helper.assertTrue(!told(BloodlineAccess.get(carrier), RipperReveal.YES), "told with the setting off");
+            helper.assertTrue(!discovered(carrier), "revealed with the setting off");
             helper.assertTrue(BloodlineAccess.get(carrier).ripper().equals(CARRIER), "the state changed with the setting off");
         } finally {
             SpeciesConfig.overrideRipperEnabled(null);
@@ -118,6 +129,7 @@ public final class RipperRevealGameTests {
         RecordingPlayer ripper = subject(helper, new RipperState(true, true, true, false, 0));
         RecordingPlayer bystander = subject(helper, ROLLED_NO);
         RecordingPlayer known = subject(helper, new RipperState(true, true, true, true, 0));
+        BloodlineAccess.reveal(known, Genes.RIPPER);
         inLevel(helper, hunter);
         inLevel(helper, ripper);
         inLevel(helper, bystander);
@@ -125,12 +137,13 @@ public final class RipperRevealGameTests {
         try {
             List<Integer> ids = List.of(ripper.getId(), bystander.getId(), known.getId());
             RipperReveal.sensed(hunter, ids);
-            helper.assertTrue(ripper.count(RipperReveal.INSTINCT) == 1 && BloodlineAccess.get(ripper).ripper().known(), "the Ripper was not told once: " + ripper.heard());
+            helper.assertTrue(ripper.count(RipperReveal.INSTINCT) == 1 && discovered(ripper), "the Ripper was not told once: " + ripper.heard());
             RipperReveal.sensed(hunter, ids);
             helper.assertTrue(ripper.count(RipperReveal.INSTINCT) == 1, "the Ripper was told twice");
             helper.assertTrue(hunter.heardKeys().isEmpty(), "the hunter was told something: " + hunter.heard());
             helper.assertTrue(bystander.heardKeys().isEmpty() && known.heardKeys().isEmpty(), "someone else was told: " + bystander.heard() + " / " + known.heard());
             helper.assertTrue(BloodlineAccess.get(hunter).ripper().equals(RipperState.NONE) && BloodlineAccess.get(hunter).revealedGenes().isEmpty(), "the hunter's own data changed");
+            helper.assertTrue(!discovered(bystander), "a rolled non-carrier discovered the gene by a hunter's sense");
         } finally {
             for (Entity e : new Entity[] {hunter, ripper, bystander, known}) {
                 helper.getLevel().removePlayerImmediately((ServerPlayer) e, Entity.RemovalReason.DISCARDED);
@@ -154,7 +167,7 @@ public final class RipperRevealGameTests {
             HunterMarkGameTests.online(hunter);
             net.ofatech.supernaturalbloodlines.parts.species.hunter.HunterInstinct.overrideRange(8.0);
             net.ofatech.supernaturalbloodlines.parts.species.hunter.HunterInstinct.tick(server, 40);
-            helper.assertTrue(BloodlineAccess.get(ripper).ripper().known(), "the sense tick never reached the Ripper: " + BloodlineAccess.get(ripper).ripper());
+            helper.assertTrue(discovered(ripper), "the sense tick never reached the Ripper: " + BloodlineAccess.get(ripper).ripper());
             helper.assertTrue(BloodlineAccess.get(hunter).ripper().equals(RipperState.NONE), "the hunter's own data changed");
         } finally {
             net.ofatech.supernaturalbloodlines.parts.species.hunter.HunterInstinct.overrideRange(null);
@@ -174,7 +187,7 @@ public final class RipperRevealGameTests {
         SpeciesConfig.overrideRipperEnabled(false);
         try {
             RipperReveal.sensed(hunter, List.of(ripper.getId()));
-            helper.assertTrue(ripper.heardKeys().isEmpty() && !BloodlineAccess.get(ripper).ripper().known(), "told with the setting off");
+            helper.assertTrue(ripper.heardKeys().isEmpty() && !discovered(ripper), "told with the setting off");
         } finally {
             SpeciesConfig.overrideRipperEnabled(null);
             helper.getLevel().removePlayerImmediately(hunter, Entity.RemovalReason.DISCARDED);

@@ -27,6 +27,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.FeedWindow;
+import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
 import net.ofatech.supernaturalbloodlines.core.bloodline.RipperRules;
 import net.ofatech.supernaturalbloodlines.core.bloodline.RipperState;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
@@ -187,6 +188,9 @@ public final class RipperFeed {
             return amount;
         }
         store(biter, result.state());
+        if (result.woke()) {
+            BloodlineAccess.reveal(biter, Genes.RIPPER);
+        }
         BITES.put(pair, new Bite(now, true));
         // no particles, but the icon stays for the Ripper. Slowness later still shows in the trackers' movement speed, so this hides the gene from a
         // glance, not from a modified client that reads attributes; the sense warning is the only thing the hunters are meant to cause.
