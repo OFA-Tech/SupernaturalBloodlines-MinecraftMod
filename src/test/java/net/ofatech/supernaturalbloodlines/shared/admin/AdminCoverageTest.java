@@ -90,6 +90,7 @@ class AdminCoverageTest {
         Set<String> admin = new HashSet<>();
         AdminEntries.ALL.forEach(e -> admin.add(e.id()));
         Set<String> player = new HashSet<>(PlayerSettings.ALL);
+        player.addAll(PlayerSettings.LEGACY);
         List<String> missing = new ArrayList<>();
         for (Known k : CONFIGS) {
             for (String id : keysOf(k).keySet()) {

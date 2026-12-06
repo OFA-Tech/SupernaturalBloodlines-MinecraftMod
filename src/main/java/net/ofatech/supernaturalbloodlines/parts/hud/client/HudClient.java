@@ -12,6 +12,11 @@ public final class HudClient {
     private HudClient() {}
 
     public static void register(IEventBus modBus) {
+        modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Loading e) -> {
+            if (e.getConfig().getSpec() == HudClientConfig.SPEC) {
+                HudClientConfig.migrateLegacy();
+            }
+        });
         modBus.addListener((RegisterKeyMappingsEvent e) -> HudKeys.register(e));
         modBus.addListener(AbilityHudLayer::register);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Pre e) -> net.ofatech.supernaturalbloodlines.shared.hud.HudPlacement.beginFrame());
