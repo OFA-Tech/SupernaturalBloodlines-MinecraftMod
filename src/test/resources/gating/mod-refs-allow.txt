@@ -38,6 +38,7 @@ parts/artifacts/curios/WornBookRules.java | curios | parts/artifacts/ArtifactsPa
 parts/artifacts/client/BookRenderer.java | curios | parts/artifacts/ArtifactsClient.java#onClientSetup | register is enqueued only inside the branch that checks isLoaded("curios")
 parts/artifacts/gametest/CuriosSlotsGameTests.java | curios | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the curios flag (isLoaded("curios")) is set
 parts/artifacts/gametest/AccessoriesSlotsGameTests.java | accessories | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only inside the artifacts part, which needs Vampirism, and only after isLoaded("accessories")
+parts/artifacts/gametest/OrpbSharingGameTests.java | relativeblocks | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only inside the artifacts part, which needs Vampirism, and only after isLoaded("relativeblocks")
 parts/artifacts/gametest/MoonRingGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set
 parts/artifacts/gametest/MountainAshWerewolfGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered only when the werewolves flag is set; MountainAshGameTests names it in a comment only
 parts/artifacts/gametest/WolfsbaneGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set

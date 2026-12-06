@@ -20,6 +20,7 @@ Version values live in `gradle.properties`.
 | TerraBlender | `com.github.glitchfiend:TerraBlender-neoforge:1.21.1-4.1.0.8` | `maven.minecraftforge.net` | no | yes | Tensura needs `>=4.1.0.0` |
 | Curios | `top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1` (`api` classifier for compile) | `maven.theillusivec4.top` | api jar | full jar | artifacts part: rings in a Curios `ring` slot (`curios_version`). Optional: without it rings work from the inventory |
 
+| Olaf's Relatively Placed Blocks (unofficial NeoForge port) | `curse.maven:olafs-relatively-placed-blocks-unofficial-neoforge-1691165:8870706` (1.0.3, `relativeblocks_file_id`) | `cursemaven.com` | yes | yes | optional compat: our crops and Enchanted's garlic stay out of its shared spaces (a data tag); one GameTest links `RelativePlacement`. Needs NeoForge 21.1.249+. Not in `neoforge.mods.toml`. See `docs/superpowers/specs/2026-12-05-orpb-compat-design.md` |
 
 **Enhanced Celestials 2 is not in this table: it is not a dependency at all.** It is All Rights Reserved and has no public source or Maven artifact, so nothing of it is compiled against, bundled or copied, and the celestials part reads it by reflection (parts/celestials/EcReflect, resolved once; a missing member logs one warning and turns the lunar source off). Tested with Enhanced Celestials 2 Core 2.0.3.4 and Default Lunar Events 2.0.1.4 (which also need CorgiLib and Data Anchor). For a manual check in the dev client, download the four jars yourself and run Gradle with `-PecJars=<folder of the jars>`; they go to `localRuntime` only when that property is set (off by default, so CI and the GameTests never have EC).
 
@@ -48,7 +49,7 @@ Pass on the Gradle command line, e.g. `.\gradlew.bat runClient -PnoLinkedMods`. 
 | Property | Effect |
 |---|---|
 | `-PnoLinkedMods` | no linked mod on the runtime classpath (compile classpath unchanged). Use to prove the game starts with every part "disabled (missing mods)" |
-| `-PkeepOnly=<id>[,<id>...]` | only these linked mods on the runtime classpath, plus what they need (Werewolves brings Vampirism; Tensura and Enchanted bring GeckoLib). Ids: `vampirism`, `werewolves`, `tensura`, `enchanted`, `geckolib`, `curios`, `accessories`; `none` keeps nothing; an unknown id fails the build. A `-Pno*` flag drops on top of it. `tools/gating-matrix.ps1` runs it per set |
+| `-PkeepOnly=<id>[,<id>...]` | only these linked mods on the runtime classpath, plus what they need (Werewolves brings Vampirism; Tensura and Enchanted bring GeckoLib). Ids: `vampirism`, `werewolves`, `tensura`, `enchanted`, `geckolib`, `curios`, `accessories`, `relativeblocks`; `none` keeps nothing; an unknown id fails the build. A `-Pno*` flag drops on top of it. `tools/gating-matrix.ps1` runs it per set |
 | `./gradlew -q linkedMods` | prints the linked mods the run classpath will have under the flags given |
 | `-PnoWerewolves` | drops only Werewolves from runtime |
 | `-PnoCurios` | drops only Curios from runtime. The artifacts GameTests that need Curios are then not registered, and the inventory path must still pass |

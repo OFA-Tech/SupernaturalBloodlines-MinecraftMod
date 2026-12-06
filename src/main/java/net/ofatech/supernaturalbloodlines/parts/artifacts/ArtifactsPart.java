@@ -102,6 +102,9 @@ public final class ArtifactsPart {
             if (ModList.get().isLoaded("accessories")) {
                 e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.AccessoriesSlotsGameTests.class);
             }
+            if (ModList.get().isLoaded("relativeblocks")) {
+                e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.OrpbSharingGameTests.class);
+            }
             if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("supernatural")) {
                 e.register(ArtifactsSkillRuleGameTests.class);
                 if (werewolves) {
