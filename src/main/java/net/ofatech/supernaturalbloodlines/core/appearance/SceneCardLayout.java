@@ -38,6 +38,21 @@ public final class SceneCardLayout {
         return Optional.of(new Box(left, top, (int) (w * 0.4f), bottom - top));
     }
 
+    /** How a model is drawn in a slot: pixels per block, and the height offset (blocks) that puts the middle of its box on the slot's middle. */
+    public record Fit(int scale, float yOffset) {
+    }
+
+    /**
+     * The scale that makes the model's box fill 90% of the slot on its tighter side, and the offset to hand {@code renderEntityInInventoryFollowsMouse}, which
+     * centres on half of the height of the entity it is given ({@code drawnHeight}) rather than of the model that is really shown ({@code bbHeight}).
+     */
+    public static Fit fit(int slotW, int slotH, float bbWidth, float bbHeight, float drawnHeight) {
+        float w = Math.max(0.3f, bbWidth);
+        float h = Math.max(0.3f, bbHeight);
+        int scale = Math.max(4, (int) Math.min(slotH * 0.9f / h, slotW * 0.9f / w));
+        return new Fit(scale, (h - drawnHeight) / 2f);
+    }
+
     /** The panel shared by the shots: a lone shot takes it all, two put the true form big on top and the second one small under it. */
     public static List<Box> split(Box panel, int shots) {
         if (shots <= 0) {

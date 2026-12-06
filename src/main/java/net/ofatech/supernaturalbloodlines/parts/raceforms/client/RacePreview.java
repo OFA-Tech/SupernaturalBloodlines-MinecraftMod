@@ -9,13 +9,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
@@ -27,7 +30,6 @@ import net.ofatech.supernaturalbloodlines.core.raceform.FamilyTable;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.FamilyTables;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.BodyRender;
-import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
 import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
 
 /**
@@ -36,13 +38,41 @@ import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
  * through exactly the draw a real player of that race goes through (a creature copy, a body of ours, or the pieces). Placed by {@link PreviewPlacement} in the
  * free strip around the screen, so it never covers Tensura's own picture. Kumodesu's accessor mixin on the same screen is not touched. When the Great Sage mod
  * replaces Tensura's screen with its race carousel (the owner's pack does), the look is drawn over the open card's model panel instead, which that mod fills
- * with the player's own skin ({@link GreatSageScene}, {@link SceneCardLayout}). Never seen in a client.
+ * with the player's own skin ({@link GreatSageScene}, {@link SceneCardLayout}); an opaque panel colour is laid over it first. Never seen in a client.
  */
 public final class RacePreview {
     private static final int BOX_W = 66;
     private static final int BOX_H = 112;
+    private static final int PANEL = 0xFF04060A;
+    private static final int LABEL_H = 12;
 
     private record Dummy(RemotePlayer player, Shot shot) {
+    }
+
+    /** The preview model: wears the local player's own skin and skin options, and shows no name tag (it would draw as a faint "preview" box over the panel). */
+    private static final class Standin extends RemotePlayer {
+        Standin(ClientLevel level) {
+            super(level, new GameProfile(UUID.randomUUID(), ""));
+            Options options = Minecraft.getInstance().options;
+            int mask = 0;
+            for (PlayerModelPart part : PlayerModelPart.values()) {
+                if (options.isModelPartEnabled(part)) {
+                    mask |= part.getMask();
+                }
+            }
+            getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte) mask);
+        }
+
+        @Override
+        public PlayerSkin getSkin() {
+            Minecraft mc = Minecraft.getInstance();
+            return mc.player != null ? mc.player.getSkin() : mc.getSkinManager().getInsecureSkin(mc.getGameProfile());
+        }
+
+        @Override
+        public boolean isVehicle() {
+            return true;
+        }
     }
 
     private static boolean broken;
@@ -111,7 +141,7 @@ public final class RacePreview {
         PreviewPlacement.Box p = panel.get();
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
-        g.fill(p.x() + 3, p.y() + 3, p.x() + p.w() - 3, p.y() + p.h() - 3, 0xF7000000);
+        g.fill(p.x() + 1, p.y() + 1, p.x() + p.w() - 1, p.y() + p.h() - 1, PANEL);
         List<PreviewPlacement.Box> boxes = SceneCardLayout.split(p, DUMMIES.size());
         for (int i = 0; i < boxes.size(); i++) {
             PreviewPlacement.Box b = boxes.get(i);
@@ -128,12 +158,11 @@ public final class RacePreview {
     }
 
     private static void drawShot(GuiGraphics g, Dummy d, int x, int y, int w, int h, int mouseX, int mouseY) {
-        g.drawCenteredString(Minecraft.getInstance().font, Component.translatable("supernaturalbloodlines.race_preview." + d.shot().name().toLowerCase(java.util.Locale.ROOT)), x + w / 2, y, 0xFFFFFF);
+        g.drawCenteredString(Minecraft.getInstance().font, Component.translatable(RacePreviewPlan.labelKey(d.shot())), x + w / 2, y, 0xFFFFFF);
         LivingEntity shown = BodyRender.copyOf(d.player().getUUID()).orElse(d.player());
-        float size = Math.max(shown.getBbHeight(), shown.getBbWidth());
-        int scale = Math.max(6, Math.min(60, (int) ((h - 26) / Math.max(0.3f, size))));
+        SceneCardLayout.Fit fit = SceneCardLayout.fit(w, h - LABEL_H, shown.getBbWidth(), shown.getBbHeight(), d.player().getBbHeight());
         g.enableScissor(x, y, x + w, y + h);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y + 12, x + w, y + h, scale, 0.0625F, mouseX, mouseY, d.player());
+        InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y + LABEL_H, x + w, y + h, fit.scale(), fit.yOffset(), mouseX, mouseY, d.player());
         g.disableScissor();
     }
 
@@ -169,10 +198,9 @@ public final class RacePreview {
         release();
         shownRace = raceId;
         FamilyTable.Resolved resolved = FamilyTables.current().resolve(raceId).orElse(null);
-        boolean marks = !LookAssets.worn(raceId).isEmpty();
-        List<Shot> shots = RacePreviewPlan.of(resolved != null, resolved != null && resolved.family().unchanged(), resolved != null && resolved.family().rendersItself(), marks);
+        List<Shot> shots = RacePreviewPlan.of(resolved != null, resolved != null && resolved.family().unchanged(), resolved != null && resolved.family().rendersItself());
         for (Shot shot : shots) {
-            RemotePlayer dummy = new RemotePlayer(level, new GameProfile(UUID.randomUUID(), "preview"));
+            RemotePlayer dummy = new Standin(level);
             String family = resolved == null || shot == Shot.MARKS ? "" : resolved.family().id();
             PreviewOverride.track(dummy, new PreviewOverride.Spec(Optional.of(family), Optional.of(raceId), Optional.of(shot == Shot.HUMAN ? Form.HUMAN : Form.TRUE)));
             DUMMIES.add(new Dummy(dummy, shot));

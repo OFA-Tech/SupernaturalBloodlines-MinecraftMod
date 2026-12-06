@@ -9,23 +9,24 @@ import org.junit.jupiter.api.Test;
 class RacePreviewPlanTest {
     @Test
     void aChangingRaceShowsBothForms() {
-        assertEquals(List.of(Shot.TRUE, Shot.HUMAN), RacePreviewPlan.of(true, false, false, false));
+        assertEquals(List.of(Shot.TRUE, Shot.HUMAN), RacePreviewPlan.of(true, false, false));
     }
 
     @Test
-    void aHumanLikeRaceShowsItsMarksOrNothing() {
-        assertEquals(List.of(Shot.MARKS), RacePreviewPlan.of(true, true, false, true));
-        assertEquals(List.of(), RacePreviewPlan.of(true, true, false, false));
-        assertEquals(List.of(Shot.MARKS), RacePreviewPlan.of(false, false, false, true));
+    void aHumanLikeOrUnknownRaceShowsOneAsYouLookShot() {
+        assertEquals(List.of(Shot.MARKS), RacePreviewPlan.of(true, true, false));
+        assertEquals(List.of(Shot.MARKS), RacePreviewPlan.of(false, false, false));
     }
 
     @Test
     void aRaceAnotherModDrawsShowsNothing() {
-        assertEquals(List.of(), RacePreviewPlan.of(true, false, true, true));
+        assertEquals(List.of(), RacePreviewPlan.of(true, false, true));
     }
 
     @Test
-    void anUnknownRaceWithNoMarksShowsNothing() {
-        assertEquals(List.of(), RacePreviewPlan.of(false, false, false, false));
+    void labelsAreTrueAndHumanFormTogetherOrAsYouLookAlone() {
+        assertEquals("supernaturalbloodlines.race_preview.true", RacePreviewPlan.labelKey(Shot.TRUE));
+        assertEquals("supernaturalbloodlines.race_preview.human", RacePreviewPlan.labelKey(Shot.HUMAN));
+        assertEquals("supernaturalbloodlines.race_preview.marks", RacePreviewPlan.labelKey(Shot.MARKS));
     }
 }
