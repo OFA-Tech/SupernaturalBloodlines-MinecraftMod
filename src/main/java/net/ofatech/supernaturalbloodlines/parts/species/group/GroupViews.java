@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.core.group.GroupRank;
+import net.ofatech.supernaturalbloodlines.core.group.NoGroup;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
 import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.core.group.GroupView;
@@ -30,7 +31,7 @@ public final class GroupViews {
         PackIndex packs = PackIndex.get(p.serverLevel());
         UUID me = p.getUUID();
         if (!packs.inPack(me)) {
-            return GroupView.none(GroupsConfig.multiOn() ? Groups.deriveSet(p) : GroupTypeSet.single(Groups.derive(p)));
+            return NoGroup.view(Groups.facts(p), GroupGate.canLead(p).isEmpty(), Groups.enabledMask(), net.neoforged.fml.ModList.get().isLoaded("werewolves"), GroupsConfig.multiOn());
         }
         UUID leader = packs.leaderOf(me);
         GroupIndex groups = GroupIndex.get(p.serverLevel());

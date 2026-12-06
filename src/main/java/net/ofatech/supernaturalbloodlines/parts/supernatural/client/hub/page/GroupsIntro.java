@@ -39,7 +39,7 @@ final class GroupsIntro {
 
     /** Of the {@code shown} kinds, those the viewer's own kinds fit. */
     static List<GroupType> fits(GroupView v, List<GroupType> shown) {
-        return shown.stream().filter(v::fits).toList();
+        return shown.stream().filter(v.types()::has).toList();
     }
 
     /** Draws the explanation from {@code y} and returns the y under it. */

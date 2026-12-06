@@ -22,6 +22,8 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.group.GroupRank;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
 import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
+import net.ofatech.supernaturalbloodlines.core.group.GroupView;
+import net.ofatech.supernaturalbloodlines.core.group.NoGroup;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers.TalkingDuelist;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupCommand;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupGate;
@@ -80,6 +82,70 @@ public final class GroupInviteGameTests {
             helper.assertTrue(join(hu, h) && Groups.typeOf(h) == GroupType.BROTHERHOOD, "no brotherhood: " + Groups.typeOf(hu));
         } finally {
             clean(helper, hu, h);
+        }
+        helper.succeed();
+    }
+
+    /** R476: the tab, icon and page of a player in no group are those of the kind they would lead, and the server says so without naming anybody. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aPlayerWithNoGroupIsShownTheKindTheyWouldLead(GameTestHelper helper) {
+        TalkingDuelist v = vampire(helper, 1.5);
+        TalkingDuelist w = witch(helper, 2.5);
+        TalkingDuelist hu = hunter(helper, 3.5);
+        TalkingDuelist h = human(helper, 4.5);
+        online(v, w, hu, h);
+        try {
+            GroupView clan = GroupViews.of(v);
+            helper.assertTrue(!clan.hasGroup() && clan.types().equals(GroupTypeSet.single(GroupType.CLAN)) && clan.viewerRank() == GroupView.LEADER && clan.fits(GroupType.CLAN),
+                    "a vampire with no group is not shown a clan they may found: " + clan);
+            GroupView coven = GroupViews.of(w);
+            helper.assertTrue(coven.types().equals(GroupTypeSet.single(GroupType.COVEN)) && coven.viewerRank() == GroupView.LEADER, "a witch is not shown a coven: " + coven);
+            GroupView brotherhood = GroupViews.of(hu);
+            helper.assertTrue(brotherhood.types().equals(GroupTypeSet.single(GroupType.BROTHERHOOD)) && brotherhood.viewerRank() == GroupView.LEADER, "a hunter is not shown a brotherhood: " + brotherhood);
+            GroupView human = GroupViews.of(h);
+            helper.assertTrue(human.types().equals(GroupTypeSet.single(GroupType.BROTHERHOOD)) && human.viewerRank() == GroupView.NOT_IN && !NoGroup.general(human),
+                    "a plain human leads a brotherhood in name only: " + human);
+            for (GroupView v0 : new GroupView[] {clan, coven, brotherhood, human}) {
+                helper.assertTrue(v0.members().isEmpty() && v0.leaderName().isEmpty() && v0.viewerRanks() == 0, "the view names somebody: " + v0);
+            }
+            GroupsConfig.override("brotherhood_enabled", false);
+            helper.assertTrue(NoGroup.general(GroupViews.of(h)), "a kind the server has off is still shown to a human");
+            helper.assertTrue(!NoGroup.general(GroupViews.of(v)), "the clan went with the brotherhood switch");
+            GroupsConfig.override("clans_enabled", false);
+            helper.assertTrue(NoGroup.general(GroupViews.of(v)), "a vampire with clans off is shown a clan");
+        } finally {
+            clean(helper, v, w, hu, h);
+        }
+        helper.succeed();
+    }
+
+    /** R476: a vampire inviting a vampire founds a clan, a witch a coven, a hunter a brotherhood; the member's own view says so too. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void foundingByInviteMakesTheGroupOfTheLeadersKind(GameTestHelper helper) {
+        TalkingDuelist v1 = vampire(helper, 1.5);
+        TalkingDuelist v2 = vampire(helper, 2.5);
+        TalkingDuelist w1 = witch(helper, 3.5);
+        TalkingDuelist w2 = witch(helper, 4.5);
+        TalkingDuelist h1 = hunter(helper, 5.5);
+        TalkingDuelist h2 = hunter(helper, 6.5);
+        online(v1, v2, w1, w2, h1, h2);
+        try {
+            GroupType[] kinds = {GroupType.CLAN, GroupType.COVEN, GroupType.BROTHERHOOD};
+            TalkingDuelist[][] pairs = {{v1, v2}, {w1, w2}, {h1, h2}};
+            for (int i = 0; i < pairs.length; i++) {
+                TalkingDuelist leader = pairs[i][0];
+                TalkingDuelist member = pairs[i][1];
+                helper.assertTrue(join(leader, member), kinds[i] + ": the invite was refused");
+                GroupIndex groups = GroupIndex.get(helper.getLevel());
+                UUID group = groups.existingGroupOf(leader.getUUID()).orElseThrow();
+                helper.assertTrue(groups.typeOf(group) == kinds[i] && groups.typeSet(group).equals(GroupTypeSet.single(kinds[i])), kinds[i] + ": the stored group is " + groups.typeSet(group));
+                GroupView theirs = GroupViews.of(member);
+                helper.assertTrue(theirs.hasGroup() && theirs.type() == kinds[i] && theirs.viewerRank() == GroupView.MEMBER && theirs.fits(kinds[i]), kinds[i] + ": the member's view is " + theirs);
+                GroupView mine = GroupViews.of(leader);
+                helper.assertTrue(mine.hasGroup() && mine.type() == kinds[i] && mine.viewerRank() == GroupView.LEADER, kinds[i] + ": the leader's view is " + mine);
+            }
+        } finally {
+            clean(helper, v1, v2, w1, w2, h1, h2);
         }
         helper.succeed();
     }

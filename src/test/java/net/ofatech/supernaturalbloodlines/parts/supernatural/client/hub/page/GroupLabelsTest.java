@@ -51,45 +51,51 @@ class GroupLabelsTest {
         assertEquals("supernaturalbloodlines.hub.group.title.coven", key(GroupLabels.t(coven, "supernaturalbloodlines.hub.pack.title", "title")));
     }
 
-    private static final GroupView NOBODY = GroupView.none(GroupType.PACK);
+    private static final GroupView VISITOR = GroupView.general(net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet.single(GroupType.PACK));
 
     @Test
-    void aNonWolfInNoGroupGetsTheGeneralTabAndPage() {
-        // a human, a vampire, a slime: the view is none whatever type their kind would found, and the pack is not theirs
-        for (GroupType type : GroupType.values()) {
-            GroupView none = GroupView.none(type);
-            assertTrue(GroupLabels.general(none, false), type.name());
-            assertEquals("supernaturalbloodlines.hub.group.noun.none", GroupLabels.tabKey(none, false), type.name());
-            assertEquals("groups", GroupLabels.iconFor(none, false, "pack"), type.name());
-        }
+    void aViewerWhoWouldLeadNoKindGetsTheGeneralTabAndPage() {
+        assertTrue(GroupLabels.general(VISITOR));
+        assertTrue(GroupLabels.general(GroupView.NONE), "before the server has said anything");
+        assertEquals("supernaturalbloodlines.hub.group.noun.none", GroupLabels.tabKey(VISITOR));
+        assertEquals("groups", GroupLabels.iconFor(VISITOR, "pack"));
+        assertEquals("none", GroupLabels.slot(VISITOR));
+        assertTrue(GroupLabels.active(VISITOR) && GroupLabels.neutral(VISITOR));
     }
 
     @Test
-    void aWerewolfInNoGroupKeepsThePackTabAndThePaw() {
-        assertFalse(GroupLabels.general(NOBODY, true));
-        assertEquals("supernaturalbloodlines.hub.page.pack", GroupLabels.tabKey(NOBODY, true));
-        assertEquals("pack", GroupLabels.iconFor(NOBODY, true, "pack"));
+    void aViewerWithNoGroupWhoWouldLeadAKindGetsThatKindsTabIconAndPage() {
+        String[] nouns = {"supernaturalbloodlines.hub.page.pack", "supernaturalbloodlines.hub.group.noun.clan", "supernaturalbloodlines.hub.group.noun.coven",
+                "supernaturalbloodlines.hub.group.noun.brotherhood"};
+        for (GroupType type : GroupType.values()) {
+            GroupView mine = GroupView.none(type);
+            assertFalse(GroupLabels.general(mine), type.name());
+            assertEquals(nouns[type.ordinal()], GroupLabels.tabKey(mine), type.name());
+            assertEquals(type.id(), GroupLabels.iconFor(mine, type.id()), type.name());
+            assertEquals(type.id(), GroupLabels.slot(mine), type.name());
+            assertEquals(type != GroupType.PACK, GroupLabels.active(mine), "only a pack keeps the wolf page: " + type);
+            assertEquals(type != GroupType.PACK, GroupLabels.unfounded(mine), "a page of a group they are not in shows no rank: " + type);
+        }
     }
 
     @Test
     void aGroupMemberOrLeaderKeepsTheirGroupsOwnTabWhateverTheyAre() {
         GroupView inPack = new GroupView(GroupType.PACK, true, GroupView.MEMBER, "L", 0, List.of());
-        assertFalse(GroupLabels.general(inPack, false));
-        assertEquals("supernaturalbloodlines.hub.page.pack", GroupLabels.tabKey(inPack, false));
+        assertFalse(GroupLabels.general(inPack));
+        assertEquals("supernaturalbloodlines.hub.page.pack", GroupLabels.tabKey(inPack));
         GroupView inCoven = new GroupView(GroupType.COVEN, true, GroupView.MEMBER, "L", 0, List.of());
-        assertEquals("supernaturalbloodlines.hub.group.noun.coven", GroupLabels.tabKey(inCoven, false));
-        assertEquals("coven", GroupLabels.iconFor(inCoven, false, "coven"));
+        assertEquals("supernaturalbloodlines.hub.group.noun.coven", GroupLabels.tabKey(inCoven));
+        assertEquals("coven", GroupLabels.iconFor(inCoven, "coven"));
+        assertFalse(GroupLabels.unfounded(inCoven), "a member sees their own rank");
         GroupView leader = new GroupView(GroupType.CLAN, false, GroupView.LEADER, "", 0, List.of());
-        assertFalse(GroupLabels.general(leader, false), "someone who could found a group is a leader, not a visitor");
+        assertFalse(GroupLabels.general(leader), "someone who could found a group is a leader, not a visitor");
     }
 
     @Test
     void theGeneralPageUsesTheNeutralWords() {
-        assertEquals("none", GroupLabels.slot(GroupView.none(GroupType.BROTHERHOOD), false));
-        assertEquals("none", GroupLabels.slot(NOBODY, false), "a pack-kind viewer who is no wolf reads the neutral words too");
-        assertEquals("pack", GroupLabels.slot(NOBODY, true));
-        assertTrue(GroupLabels.active(NOBODY, false));
-        assertFalse(GroupLabels.active(NOBODY, true), "a wolf with no group sees the pack page as before");
+        assertEquals("none", GroupLabels.slot(VISITOR));
+        assertEquals("clan", GroupLabels.slot(GroupView.none(GroupType.CLAN)));
+        assertFalse(GroupLabels.active(GroupView.none(GroupType.PACK)), "a wolf with no group sees the pack page as before");
     }
 
     @Test
