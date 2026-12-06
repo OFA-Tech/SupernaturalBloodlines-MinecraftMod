@@ -64,8 +64,8 @@ public final class BloodlineAccess {
 
     public static void set(ServerPlayer p, BloodlineState s) {
         BloodlineState before = get(p);
-        // A packet must not tell a modified client that something it is never shown has changed (the hidden Ripper state): when the state changed but
-        // what a client is shown did not, nothing is sent. A state set again unchanged still sends, as it always did (a caller may rely on the resend).
+        // A packet must not tell a modified client that something it is never shown has changed (the Ripper's roll, wake and diet clock): when the state
+        // changed but what a client is shown did not, nothing is sent. A state set again unchanged still sends, as it always did (a caller may rely on the resend).
         boolean same = before.equals(s);
         p.setData(ModAttachments.BLOODLINE, s);
         bumpVersion();
@@ -147,8 +147,7 @@ public final class BloodlineAccess {
     public static BloodlineState clientView(BloodlineState s, boolean viewerIsSubject, boolean alwaysVisible) {
         // the layer's tracking is server business (which skills this mod granted), not something to send out
         BloodlineState stripped = Genes.forClient(s.withTrackingOf(BloodlineState.NONE), viewerIsSubject, alwaysVisible);
-        BloodlineState.Builder b = stripped.toBuilder().pendingSire(null).vampireBloodUntil(0).knownLine(null)
-                .ripper(net.ofatech.supernaturalbloodlines.core.bloodline.RipperState.NONE); // the Ripper gene is told to its owner in chat, never in data
+        BloodlineState.Builder b = stripped.toBuilder().pendingSire(null).vampireBloodUntil(0).knownLine(null);
         if (!viewerIsSubject || hidesSire(s)) {
             b.sire(null);
         }

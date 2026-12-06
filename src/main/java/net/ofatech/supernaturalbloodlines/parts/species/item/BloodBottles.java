@@ -146,7 +146,8 @@ public final class BloodBottles {
     }
 
     private static Optional<Held> held(ServerPlayer p, ItemStack stack) {
-        if (stack.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) || stack.is(TurningHandler.VAMPIRISM_VAMPIRE_BLOOD)) {
+        if (stack.is(SpeciesRegistries.VAMPIRE_BLOOD.get()) || stack.is(TurningHandler.VAMPIRISM_VAMPIRE_BLOOD)
+                || stack.is(SpeciesRegistries.SIRES_BLOOD.get()) && SiresBloodItem.isDrinkable(stack)) {
             BloodSource source = sourceOf(p.server, stack);
             return Optional.of(new Held(source, drink(p.server, source)));
         }
@@ -242,7 +243,7 @@ public final class BloodBottles {
                 BloodDrink.drank(p, source.id(), source.kind().speciesName(), warn);
                 TurningHandler.drankVampireBlood(p);
             }
-            case TRANSITION_BLOOD -> BloodDrink.drank(p, source.id(), source.kind().speciesName());
+            case TRANSITION_BLOOD -> BloodDrink.drankForTransition(p, source.id(), source.kind().speciesName());
             case UNSTABLE -> TransitionHandler.drankOtherBlood(p);
             case FEED_TURNING -> TurningHandler.drankHumanBlood(p);
             case THIRST -> BloodThirst.addThirst(p, BloodThirst.GAIN);

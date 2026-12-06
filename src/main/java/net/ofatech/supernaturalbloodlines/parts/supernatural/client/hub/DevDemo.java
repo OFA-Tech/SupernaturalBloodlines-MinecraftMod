@@ -320,7 +320,7 @@ final class DevDemo {
     /** Nothing yet: no pack, no sire or children, no open task (the three empty states). */
     private static HubView empty(HubView v) {
         HubSnapshotPayload.Family none = HubSnapshotPayload.Family.NONE;
-        HubSnapshotPayload snap = new HubSnapshotPayload(none, List.of(), 0, Map.of(Genes.WEREWOLF, Genes.Knowledge.TRUE, Genes.DOPPELGANGER, Genes.Knowledge.UNKNOWN));
+        HubSnapshotPayload snap = new HubSnapshotPayload(none, List.of(), 0, Map.of(Genes.WEREWOLF, Genes.Knowledge.TRUE, Genes.DOPPELGANGER, Genes.Knowledge.UNKNOWN, Genes.RIPPER, Genes.Knowledge.UNKNOWN));
         List<HubModel.LadderView> done = v.ladders().stream().map(l -> new HubModel.LadderView(l.race(), l.rungs(), Optional.empty(), List.of())).toList();
         return new HubView(v.player(), v.bloodline(), v.state().toBuilder().skills(Set.of()).build(), v.races(), done, v.skills(), snap, v.context());
     }
@@ -341,7 +341,7 @@ final class DevDemo {
                         new HubSocial.Kin("Di", 0)), HubSocial.Origin.NONE);
         List<HubSocial.Person> people = new ArrayList<>(List.of(new HubSocial.Person("Klaus", id("Klaus"))));
         family.sired().forEach(n -> people.add(new HubSocial.Person(n, id(n))));
-        HubSnapshotPayload snap = new HubSnapshotPayload(family, pack, 2, Map.of(Genes.WEREWOLF, Genes.Knowledge.TRUE, Genes.DOPPELGANGER, Genes.Knowledge.UNKNOWN),
+        HubSnapshotPayload snap = new HubSnapshotPayload(family, pack, 2, Map.of(Genes.WEREWOLF, Genes.Knowledge.TRUE, Genes.DOPPELGANGER, Genes.Knowledge.UNKNOWN, Genes.RIPPER, Genes.Knowledge.UNKNOWN),
                 people, new net.ofatech.supernaturalbloodlines.shared.supernatural.WorldNowHook.Flags(true, true, "running".equals(System.getProperty("supernaturalbloodlines.devshots.demo.trial")) ? 2 : 1).withBossNear(new net.ofatech.supernaturalbloodlines.shared.supernatural.WorldNowHook.BossNear("fallen".equals(System.getProperty("supernaturalbloodlines.devshots.demo.boss")) ? 2 : 1, "mikael")), npcs(),
                 "true".equals(System.getProperty("supernaturalbloodlines.devshots.demo.moongift"))); // demo.moongift=true: the pack's moon gift line
         // one person, everywhere: Dev is the hybrid werewolf who leads the demo pack as an Alpha with a bitten-then-born line

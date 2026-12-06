@@ -28,9 +28,52 @@ public final class RipperRules {
         return BloodlineRules.isPlainVampireLike(species) ? vampireFaction : BloodlineRules.isVampireSpecies(species) && !BloodlineRules.isOriginal(species);
     }
 
-    /** The roll must be strictly below the chance; a Ripper sire never lowers it (the two settings are independent, so the base may be the higher). */
-    public static boolean passesRoll(double roll, boolean sireIsRipper, double baseChance, double sireChance) {
-        return roll < (sireIsRipper ? Math.max(baseChance, sireChance) : baseChance);
+    /** An Original and an Original hybrid never carry it (R390): their gene is false, whatever was rolled. */
+    public static boolean neverCarries(Species species) {
+        return BloodlineRules.isOriginal(species);
+    }
+
+    /** The roll must be strictly below the chance. */
+    public static boolean passesRoll(double roll, double chance) {
+        return roll < chance;
+    }
+
+    /**
+     * The chance of the sire's second roll, made once at the turning by someone the first roll missed: it brings the whole chance up to the higher of the two
+     * settings, so a Ripper sire never lowers the odds (the settings are independent, so the base may be the higher: then nothing is added).
+     */
+    public static double sireRollChance(double baseChance, double sireChance) {
+        return baseChance >= 1.0 ? 0.0 : Math.max(0.0, (Math.max(baseChance, sireChance) - baseChance) / (1.0 - baseChance));
+    }
+
+    public static boolean passesSireRoll(double roll, double baseChance, double sireChance) {
+        return roll < sireRollChance(baseChance, sireChance);
+    }
+
+    /**
+     * What a player's Ripper state is now (R390, R474), the one place the roll is decided. Everyone is rolled once at the base chance, whoever they are; an
+     * Original never carries it (the gene is false whatever was rolled, and an old one is cleared). The first time someone is a carrier whose sire is a Ripper
+     * and who has no gene yet, the sire's second roll is made, once. Not being a carrier puts it to sleep and keeps the gene. The same instance comes back
+     * when nothing changes.
+     */
+    public static RipperState settle(RipperState r, boolean original, boolean carrier, boolean sireIsRipper, java.util.function.DoubleSupplier roll,
+                                     double baseChance, double sireChance) {
+        RipperState next = r;
+        if (!next.rolled()) {
+            next = next.withRolled(true).withGene(!original && passesRoll(roll.getAsDouble(), baseChance));
+        }
+        if (original) {
+            next = next.withGene(false).withSireRolled(true);
+        } else if (carrier && !next.sireRolled()) {
+            next = next.withSireRolled(true);
+            if (!next.gene() && sireIsRipper && passesSireRoll(roll.getAsDouble(), baseChance, sireChance)) {
+                next = next.withGene(true);
+            }
+        }
+        if (!carrier && (next.awake() || next.animalSince() > 0)) {
+            next = leftCarrier(next);
+        }
+        return next.equals(r) ? r : next;
     }
 
     /** A human-like victim is human; otherwise a player or a vampire is neither (no effect at all), and any other creature is an animal. */
@@ -54,7 +97,7 @@ public final class RipperRules {
             return new FeedResult(next, false, false);
         }
         if (!r.awake()) {
-            return new FeedResult(r.withAwake(true).withKnown(true).withAnimalSince(0), true, true);
+            return new FeedResult(r.withAwake(true).withAnimalSince(0), true, true);
         }
         return new FeedResult(r.withAnimalSince(0), !suppressed(r, now), false);
     }

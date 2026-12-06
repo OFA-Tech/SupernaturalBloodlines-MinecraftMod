@@ -184,7 +184,7 @@ public final class RipperGameTests {
                     ServerPlayer p = vampire(helper);
                     BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().species(sp).sire(ripperSire).build());
                     RipperLifecycle.recheck(p);
-                    helper.assertTrue(!ripper(p).rolled() && !ripper(p).gene(), sp + " was rolled: " + ripper(p));
+                    helper.assertTrue(ripper(p).rolled() && !ripper(p).gene(), sp + " carries it, or was never rolled: " + ripper(p));
                     helper.assertTrue(!RipperIndex.get(helper.getLevel().getServer()).has(p.getUUID()), sp + " is in the index");
                 }
             });
@@ -211,8 +211,61 @@ public final class RipperGameTests {
             ServerPlayer witch = vampire(helper);
             BloodlineAccess.set(witch, BloodlineAccess.get(witch).toBuilder().species(Species.WITCH).build());
             RipperLifecycle.recheck(witch);
-            helper.assertTrue(!ripper(witch).rolled(), "a witch was rolled");
+            helper.assertTrue(ripper(witch).rolled() && !ripper(witch).awake() && !RipperIndex.get(helper.getLevel().getServer()).has(witch.getUUID()),
+                    "a witch's gene is not dormant: " + ripper(witch));
         });
+        helper.succeed();
+    }
+
+    /** R474: everyone is rolled once, whatever they are; the gene is dormant (not awake, not in the sire index) in anyone who cannot carry it. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void everyPlayerIsRolledOnceAndTheGeneIsDormantInANonCarrier(GameTestHelper helper) {
+        ServerPlayer human = TestPlayers.createMortal(helper);
+        ServerPlayer witch = TestPlayers.createMortal(helper);
+        BloodlineAccess.set(witch, BloodlineAccess.get(witch).toBuilder().species(Species.WITCH).build());
+        ServerPlayer unlucky = TestPlayers.createMortal(helper);
+        rolling(0.0, () -> {
+            for (ServerPlayer p : java.util.List.of(human, witch)) {
+                helper.assertTrue(!ripper(p).rolled(), "rolled before anything touched it");
+                RipperLifecycle.recheck(p);
+                helper.assertTrue(ripper(p).rolled() && ripper(p).gene() && !ripper(p).awake(), "not rolled, or woke: " + ripper(p));
+                helper.assertTrue(!RipperIndex.get(helper.getLevel().getServer()).has(p.getUUID()), "a human's dormant gene is passed on through the index");
+            }
+            RipperLifecycle.useRoll(() -> 0.99);
+            RipperLifecycle.recheck(human);
+            helper.assertTrue(ripper(human).gene(), "a second check rolled again");
+            RipperLifecycle.recheck(unlucky);
+            helper.assertTrue(ripper(unlucky).rolled() && !ripper(unlucky).gene(), "a high roll gave the gene: " + ripper(unlucky));
+        });
+        helper.succeed();
+    }
+
+    /** R474: a human who missed the base roll and is turned by a Ripper sire gets the sire's higher chance once, at the turning, and never a lower one. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aHumanTurnedByARipperSireIsRolledAgainOnlyUpward(GameTestHelper helper) {
+        UUID ripperSire = UUID.randomUUID();
+        RipperIndex.get(helper.getLevel().getServer()).set(ripperSire, true);
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        ServerPlayer withBetterBase = TestPlayers.createMortal(helper);
+        try {
+            rolling(0.4, () -> {
+                BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().sire(ripperSire).build());
+                RipperLifecycle.recheck(p);
+                helper.assertTrue(ripper(p).rolled() && !ripper(p).gene() && !ripper(p).sireRolled(), "a human was not rolled at the base chance alone: " + ripper(p));
+                helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not turn");
+                RipperLifecycle.recheck(p);
+                helper.assertTrue(ripper(p).gene() && ripper(p).sireRolled(), "the sire's chance was not used at the turning: " + ripper(p));
+                SpeciesConfig.overrideRipperBaseChance(0.8);
+                BloodlineAccess.set(withBetterBase, BloodlineAccess.get(withBetterBase).toBuilder().sire(ripperSire).build());
+                RipperLifecycle.useRoll(() -> 0.9);
+                RipperLifecycle.recheck(withBetterBase);
+                helper.assertTrue(VampirismAPI.factionPlayerHandler(withBetterBase).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not turn");
+                RipperLifecycle.recheck(withBetterBase);
+                helper.assertTrue(!ripper(withBetterBase).gene(), "a Ripper sire lowered a higher base chance: " + ripper(withBetterBase));
+            });
+        } finally {
+            RipperIndex.get(helper.getLevel().getServer()).set(ripperSire, false);
+        }
         helper.succeed();
     }
 
@@ -224,7 +277,7 @@ public final class RipperGameTests {
         pinnedUntilDelay(helper, 0.4, 3, () -> {
             BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().ghoul(true).turningTicksLeft(1000).pendingSire(ripperSire).build());
             RipperLifecycle.recheck(p);
-            helper.assertTrue(!ripper(p).rolled(), "a Ghoul in the turning was rolled: " + ripper(p));
+            helper.assertTrue(ripper(p).rolled() && !ripper(p).gene() && !ripper(p).sireRolled(), "a Ghoul in the turning had more than the base roll: " + ripper(p));
             TurningHandler.drankHumanBlood(p);
         }, () -> {
             try {

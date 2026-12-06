@@ -204,7 +204,7 @@ public final class BiteHybridGameTests {
         helper.assertTrue(r.ok(), "the feed was refused: " + r.refusal());
         helper.assertTrue(BloodlineAccess.get(p).thirst() == 5, "the thirst was not fed: " + BloodlineAccess.get(p).thirst());
         helper.assertTrue(v.isDeadOrDying(), "the villager was not drained whole");
-        helper.assertTrue(BloodlineAccess.get(p).ripper().awake() && BloodlineAccess.get(p).ripper().known(), "the gene did not wake: " + BloodlineAccess.get(p).ripper());
+        helper.assertTrue(BloodlineAccess.get(p).ripper().awake() && BloodlineAccess.get(p).revealedGenes().contains(net.ofatech.supernaturalbloodlines.core.bloodline.Genes.RIPPER), "the gene did not wake and show: " + BloodlineAccess.get(p).ripper());
         // Strength now, Remorse when it ends (the Weakness that began with the feed cancelled the Strength)
         helper.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST) && !p.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "no Strength, or Remorse came with it");
         v.discard();

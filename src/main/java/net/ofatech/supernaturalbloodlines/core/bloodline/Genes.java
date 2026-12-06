@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The two hidden genes (R10a, R10b) and what a client may know of them. Pure rules, no game classes.
+ * The hidden genes (R10a, R10b, R474) and what a client may know of them. Pure rules, no game classes.
  * <p>
- * The server keeps the raw values ({@code wolf.latentGene}, {@code doppelgangerGene}) and the discovered set
+ * The server keeps the raw values ({@code wolf.latentGene}, {@code doppelgangerGene}, {@code ripper.gene}) and the discovered set
  * ({@code revealedGenes}). A client never gets an undiscovered value: {@link #forClient} fills the value fields and the set only
  * for the genes the client may know (discovered, or all of the subject's own under {@code gene_visibility=always}), and
  * {@link #ofClient} reads that back as {@link Knowledge}. Other players' genes are never sent.
@@ -15,7 +15,9 @@ import java.util.Set;
 public final class Genes {
     public static final String WEREWOLF = "werewolf";
     public static final String DOPPELGANGER = "doppelganger";
-    public static final List<String> ALL = List.of(WEREWOLF, DOPPELGANGER);
+    /** Dormant in a human, a werewolf, a witch or a hunter; wakes in a vampire-like who can carry it (R390). */
+    public static final String RIPPER = "ripper";
+    public static final List<String> ALL = List.of(WEREWOLF, DOPPELGANGER, RIPPER);
 
     /** What a client knows of one gene. */
     public enum Knowledge { UNKNOWN, TRUE, FALSE }
@@ -28,6 +30,7 @@ public final class Genes {
         return switch (gene) {
             case WEREWOLF -> s.wolf().latentGene();
             case DOPPELGANGER -> s.doppelgangerGene();
+            case RIPPER -> s.ripper().gene();
             default -> false;
         };
     }
@@ -64,6 +67,9 @@ public final class Genes {
         if (s.doppelgangerRolled()) {
             out.add(DOPPELGANGER);
         }
+        if (s.ripper().rolled()) {
+            out.add(RIPPER);
+        }
         return out;
     }
 
@@ -82,11 +88,12 @@ public final class Genes {
 
     /**
      * {@code s} as the client may see it: the gene fields are cleared, then filled again for the genes the subject's own client may
-     * know. A viewer who is not the subject gets none.
+     * know. A viewer who is not the subject gets none. The Ripper's roll, wake and diet clock are never in it.
      */
     public static BloodlineState forClient(BloodlineState s, boolean viewerIsSubject, boolean always) {
         Knowledge wolf = viewerIsSubject ? knowledge(s, WEREWOLF, always) : Knowledge.UNKNOWN;
         Knowledge doppel = viewerIsSubject ? knowledge(s, DOPPELGANGER, always) : Knowledge.UNKNOWN;
+        Knowledge ripper = viewerIsSubject ? knowledge(s, RIPPER, always) : Knowledge.UNKNOWN;
         Set<String> known = new HashSet<>();
         if (wolf != Knowledge.UNKNOWN) {
             known.add(WEREWOLF);
@@ -94,9 +101,13 @@ public final class Genes {
         if (doppel != Knowledge.UNKNOWN) {
             known.add(DOPPELGANGER);
         }
+        if (ripper != Knowledge.UNKNOWN) {
+            known.add(RIPPER);
+        }
         return s.toBuilder()
                 .wolf(s.wolf().toBuilder().latentGene(wolf == Knowledge.TRUE).geneRolled(false).build())
                 .doppelgangerGene(doppel == Knowledge.TRUE).doppelgangerRolled(false)
+                .ripper(RipperState.NONE.withGene(ripper == Knowledge.TRUE))
                 .revealedGenes(known).build();
     }
 

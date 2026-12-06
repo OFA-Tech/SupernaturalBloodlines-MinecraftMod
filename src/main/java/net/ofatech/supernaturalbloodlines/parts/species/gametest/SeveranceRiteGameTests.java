@@ -145,6 +145,22 @@ public final class SeveranceRiteGameTests {
         helper.succeed();
     }
 
+    /** R475: a Sire's Blood that can be drunk (Klaus's, sealed with his kind) is still the Rite of Severance's reagent, unused. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aDrinkableSiresBloodStillBreaksTheBond(GameTestHelper helper) {
+        UUID klaus = net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.KLAUS.uuid();
+        RecordingPlayer witch = caster(helper, Species.WITCH);
+        RecordingPlayer sired = sired(helper, klaus, false);
+        try {
+            helper.assertTrue(SiresBloodItem.isDrinkable(SiresBloodItem.of(klaus, "Klaus")), "control: Klaus's Sire's Blood is not the drinkable kind");
+            atFullMoon(helper, true, () -> start(helper, RITE, witch, items(klaus)));
+            helper.assertTrue(BloodlineAccess.get(sired).bondBroken() && sired.receivedOnActionBar(SeveranceRiteFactory.DONE), "the rite did not work with Klaus's blood");
+        } finally {
+            done(helper, witch, sired);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void everyWitchTypeMayPerformIt(GameTestHelper helper) {
         for (Species species : new Species[] {Species.WITCH, Species.SIPHONER, Species.HERETIC, Species.TRIBRID}) {

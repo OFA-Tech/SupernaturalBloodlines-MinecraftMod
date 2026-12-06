@@ -27,7 +27,7 @@ public final class BloodlineGenes {
             String gene = Genes.ALL.get(i);
             Genes.Knowledge k = snap.genes().getOrDefault(gene, Genes.Knowledge.UNKNOWN);
             int vx = area.x() + step * i + (step - 26) / 2;
-            vial(f, vx, y, k);
+            vial(f, vx, y, k, gene);
             Component name = Component.translatable(LinePageSupport.KEY + "gene." + gene);
             Component value = Component.translatable(LinePageSupport.KEY + "gene_value." + k.name().toLowerCase(Locale.ROOT));
             int mid = vx + 13;
@@ -41,7 +41,7 @@ public final class BloodlineGenes {
         return y + HEIGHT + 4;
     }
 
-    /** Two genes side by side, each a small vial with its name and value beside it: for a page too short for the tall vials. */
+    /** The genes side by side, each a small vial with its name and value beside it: for a page too short for the tall vials. */
     public static int drawCompact(HubScreen.Frame f, Rect area, int y, HubSnapshotPayload snap) {
         HubTheme t = f.theme();
         int n = Genes.ALL.size();
@@ -54,7 +54,7 @@ public final class BloodlineGenes {
             f.g.fill(vx, y + 3, vx + 10, y + 26, t.ink());
             f.g.fill(vx + 1, y + 4, vx + 9, y + 25, t.paper());
             int level = k == Genes.Knowledge.TRUE ? 15 : k == Genes.Knowledge.FALSE ? 5 : 4;
-            f.g.fill(vx + 1, y + 25 - level, vx + 9, y + 25, k == Genes.Knowledge.TRUE ? 0xFFB8903A : 0xFFC8BBA0);
+            f.g.fill(vx + 1, y + 25 - level, vx + 9, y + 25, liquid(gene, k));
             Component name = Component.translatable(LinePageSupport.KEY + "gene." + gene);
             Component value = Component.translatable(LinePageSupport.KEY + "gene_value." + k.name().toLowerCase(Locale.ROOT));
             int tx = vx + 15;
@@ -66,15 +66,19 @@ public final class BloodlineGenes {
         return y + 29;
     }
 
+    /** Gold when known and carried (a placeholder dark red for the Ripper), pale otherwise. */
+    private static int liquid(String gene, Genes.Knowledge k) {
+        return k != Genes.Knowledge.TRUE ? 0xFFC8BBA0 : Genes.RIPPER.equals(gene) ? 0xFF9A2A2A : 0xFFB8903A;
+    }
+
     /** A stoppered vial: the cork, a glass body, and a liquid that is full and gold when known, low and pale when not. */
-    private static void vial(HubScreen.Frame f, int x, int y, Genes.Knowledge k) {
+    private static void vial(HubScreen.Frame f, int x, int y, Genes.Knowledge k, String gene) {
         HubTheme t = f.theme();
         f.g.fill(x + 8, y, x + 18, y + 6, 0xFF7A5238);
         f.g.fill(x, y + 6, x + 26, y + 48, t.ink());
         f.g.fill(x + 1, y + 7, x + 25, y + 47, t.paper());
         int level = k == Genes.Knowledge.TRUE ? 34 : k == Genes.Knowledge.FALSE ? 10 : 8;
-        int liquid = k == Genes.Knowledge.TRUE ? 0xFFB8903A : 0xFFC8BBA0;
-        f.g.fill(x + 1, y + 47 - level, x + 25, y + 47, liquid);
+        f.g.fill(x + 1, y + 47 - level, x + 25, y + 47, liquid(gene, k));
         if (k == Genes.Knowledge.UNKNOWN) {
             f.g.drawString(f.font(), "?", x + 13 - f.font().width("?") / 2, y + 22, t.muted(), false);
         }

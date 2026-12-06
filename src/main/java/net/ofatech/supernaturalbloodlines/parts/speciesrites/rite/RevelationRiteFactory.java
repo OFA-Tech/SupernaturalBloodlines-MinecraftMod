@@ -15,13 +15,14 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
+import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.line.Lines;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * The Rite of Revelation (R10b): the filled taglock of a player makes every gene that player was rolled for known to them, those they
- * carry and those they do not, and tells them which is which. A gene that was never rolled (the werewolf gene without Werewolves) is
- * neither revealed nor reported. The owner is the subject: the message goes to them only, and nothing is sent to
+ * carry and those they do not (the Ripper gene too, R474), and tells them which is which. A gene that was never rolled (the werewolf gene
+ * without Werewolves) is neither revealed nor reported. The owner is the subject: the message goes to them only, and nothing is sent to
  * the caster beyond the rite working. It also reveals the Original of their line (discovery is per player, never shared with their sired). A villager's taglock, or an owner who is not loaded or online, is refused and the ingredients
  * come back.
  */
@@ -55,12 +56,17 @@ public record RevelationRiteFactory() implements RiteFactory {
      */
     public static Component report(BloodlineState s, @Nullable Component original) {
         var out = Component.translatable(HEADER);
-        for (String gene : Genes.rolled(s)) {
+        for (String gene : rolled(s)) {
             out.append("\n").append(Component.translatable("supernaturalbloodlines.gene.revelation." + gene
                     + (Genes.has(s, gene) ? ".yes" : ".no")));
         }
         out.append("\n").append(original != null ? Component.translatable(LINE, original) : Component.translatable(NO_LINE));
         return out;
+    }
+
+    /** The genes the rite works on: those rolled, and not the Ripper while its setting is off (nothing about it is rolled, woken or told then). */
+    static List<String> rolled(BloodlineState s) {
+        return Genes.rolled(s).stream().filter(g -> !Genes.RIPPER.equals(g) || SpeciesConfig.ripperEnabled()).toList();
     }
 
     private static final class RevelationRite extends Rite {
@@ -81,11 +87,10 @@ public record RevelationRiteFactory() implements RiteFactory {
                 return cancel();
             }
             ServerPlayer player = (ServerPlayer) owner;
-            BloodlineAccess.reveal(player, Genes.rolled(BloodlineAccess.get(player)).toArray(String[]::new));
+            BloodlineAccess.reveal(player, rolled(BloodlineAccess.get(player)).toArray(String[]::new));
             Lines.reveal(player);
             player.sendSystemMessage(report(BloodlineAccess.get(player),
                     Lines.rootOf(player.server, player.getUUID()).map(root -> Lines.rootName(player.server, root)).orElse(null)));
-            net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperReveal.revelation(player); // R394: the Ripper is not one of the listed genes
             return false;
         }
     }

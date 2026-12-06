@@ -52,10 +52,28 @@ public final class BloodlineSyncGameTests {
         ServerPlayer p = TestPlayers.create(helper);
         BloodlineState base = BloodlineState.NONE.toBuilder().ripper(new RipperState(true, true, true, false, 0)).build();
         BloodlineAccess.set(p, base);
-        helper.assertTrue(none(sends(p, base.toBuilder().ripper(base.ripper().withKnown(true)).build())), "the hunter-sense mark (known) was sent to the player or to trackers");
+        helper.assertTrue(none(sends(p, base.toBuilder().ripper(base.ripper().withSireRolled(true)).build())), "the sire's roll was sent to the player or to trackers");
         helper.assertTrue(none(sends(p, BloodlineAccess.get(p).toBuilder().ripper(BloodlineAccess.get(p).ripper().withAnimalSince(500)).build())), "the animal clock was sent");
         helper.assertTrue(none(sends(p, BloodlineAccess.get(p).toBuilder().ripper(BloodlineAccess.get(p).ripper().withAwake(false)).build())), "going to sleep was sent");
-        helper.assertTrue(BloodlineAccess.get(p).ripper().known() && BloodlineAccess.get(p).ripper().animalSince() == 500, "the state itself was not stored");
+        helper.assertTrue(none(sends(p, BloodlineAccess.get(p).toBuilder().ripper(BloodlineAccess.get(p).ripper().withGene(false)).build())),
+                "an undiscovered gene that changed was sent");
+        helper.assertTrue(BloodlineAccess.get(p).ripper().sireRolled() && BloodlineAccess.get(p).ripper().animalSince() == 500, "the state itself was not stored");
+        BloodlineAccess.set(p, BloodlineState.NONE);
+        helper.succeed();
+    }
+
+    /** The one thing of the Ripper a client is shown is the discovered gene: finding it sends, to the player alone, and what is found is in the player's own view only. */
+    @GameTest(template = "empty")
+    public static void discoveringTheRipperSendsToThePlayerAloneAndNeverTheValueToTrackers(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.create(helper);
+        BloodlineState base = BloodlineState.NONE.toBuilder().ripper(new RipperState(true, true, false, true, 0)).build();
+        BloodlineAccess.set(p, base);
+        int[] found = sends(p, net.ofatech.supernaturalbloodlines.core.bloodline.Genes.reveal(base, net.ofatech.supernaturalbloodlines.core.bloodline.Genes.RIPPER));
+        helper.assertTrue(found[0] == 1, "the discovery was not sent to the player: " + found[0]);
+        helper.assertTrue(found[1] == 0, "the discovery of a gene was sent to the trackers: " + found[1]);
+        helper.assertTrue(BloodlineAccess.ownView(p, BloodlineAccess.get(p)).ripper().gene(), "the player's own view does not carry the discovered gene");
+        helper.assertTrue(!BloodlineAccess.clientView(BloodlineAccess.get(p), false).ripper().gene() && BloodlineAccess.clientView(BloodlineAccess.get(p), false).revealedGenes().isEmpty(),
+                "another player's view carries the gene");
         BloodlineAccess.set(p, BloodlineState.NONE);
         helper.succeed();
     }

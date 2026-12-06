@@ -109,6 +109,10 @@ public final class SpeciesRegistries {
     public static final DeferredItem<net.ofatech.supernaturalbloodlines.parts.species.item.CharterItem> CLAN_CHARTER =
             ITEMS.register("clan_charter", () -> new net.ofatech.supernaturalbloodlines.parts.species.item.CharterItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
 
+    /** Set on a Sire's Blood taken from a vampire (R475): only such a bottle is drunk like Vampire Blood. One from a human or a beast, or an old one, is not drinkable. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SIRES_BLOOD_DRINKABLE_COMPONENT =
+            COMPONENTS.registerComponentType("sires_blood_drinkable", b -> b.persistent(Codec.BOOL).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL));
+
     /** Whose blood a bottle is (the old plain form; a seal carries it now, R210). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BLOOD_SOURCE_NAME_COMPONENT =
             COMPONENTS.registerComponentType("blood_source_name", b -> b.persistent(com.mojang.serialization.Codec.STRING).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));

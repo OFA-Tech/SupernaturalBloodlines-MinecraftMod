@@ -31,7 +31,7 @@ import java.util.UUID;
  * @param doppelgangerGene the player carries the doppelgänger gene (plan 12b, R14). The werewolf gene is {@code wolf.latentGene}.
  * @param doppelgangerRolled the gene was rolled (once, at the first login after it existed; also set by the admin command)
  * @param knownLine       the root Original of this player's line that they have discovered (R123); server only, never sent to a client
- * @param revealedGenes   the genes ({@link Genes#WEREWOLF}, {@link Genes#DOPPELGANGER}) the player has discovered. On the client this is the set of
+ * @param revealedGenes   the genes ({@link Genes#ALL}: werewolf, doppelgänger, Ripper) the player has discovered. On the client this is the set of
  *                        genes the client may know, and the gene fields are only filled for those (see {@link Genes#forClient}).
  */
 public record BloodlineState(Species species, boolean witchLayer, @Nullable UUID sire, boolean inTransition,
@@ -84,9 +84,17 @@ public record BloodlineState(Species species, boolean witchLayer, @Nullable UUID
             Codec.BOOL.lenientOptionalFieldOf("doppelganger_rolled", false).forGetter(Extra::doppelgangerRolled),
             Codec.STRING.listOf().lenientOptionalFieldOf("revealed_genes", java.util.List.of()).forGetter(Extra::revealedGenes),
             BloodlineCodecs.UUID_CODEC.lenientOptionalFieldOf("known_line").forGetter(e -> Optional.ofNullable(e.knownLine())),
-            RipperState.CODEC.lenientOptionalFieldOf("ripper", RipperState.NONE).forGetter(Extra::ripper)
-    ).apply(i, (skills, severed, ghoul, until, turning, gene, rolled, revealed, known, ripper) ->
-            new Extra(skills, severed.orElse(null), ghoul, until, turning, gene, rolled, revealed, known.orElse(null), ripper)));
+            // a Ripper who knew, in a save from before the gene was listed, is in the discovered set now (the old flag is read and never written)
+            RipperState.WITH_OLD_KNOWN.lenientOptionalFieldOf("ripper", com.mojang.datafixers.util.Pair.of(RipperState.NONE, false))
+                    .forGetter(e -> com.mojang.datafixers.util.Pair.of(e.ripper(), false))
+    ).apply(i, (skills, severed, ghoul, until, turning, gene, rolled, revealed, known, ripper) -> {
+        java.util.List<String> shown = revealed;
+        if (ripper.getSecond() && !revealed.contains(Genes.RIPPER)) {
+            shown = new ArrayList<>(revealed);
+            shown.add(Genes.RIPPER);
+        }
+        return new Extra(skills, severed.orElse(null), ghoul, until, turning, gene, rolled, shown, known.orElse(null), ripper.getFirst());
+    }));
 
     public static final Codec<BloodlineState> CODEC = Codec.mapPair(BASE_CODEC, EXTRA_CODEC).codec().xmap(
             p -> p.getFirst().toBuilder().layerSkills(new HashSet<>(p.getSecond().layerSkills()))

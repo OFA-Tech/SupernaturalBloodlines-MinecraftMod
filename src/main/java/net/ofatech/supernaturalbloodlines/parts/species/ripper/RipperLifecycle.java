@@ -20,7 +20,8 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.RipperState;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 
 /**
- * When the Ripper gene is rolled (R390) and when it is put to sleep (R396). {@link #recheck} is the one entry point: it runs after a change of
+ * When the Ripper gene is rolled (R390, R474: everyone, once, at their first login or first state change) and when it is put to sleep (R396); the rules are
+ * {@link RipperRules#settle}. {@link #recheck} is the one entry point: it runs after a change of
  * species, Ghoul flag, turning or sire, at login, and after a faction change. Every trigger but the login is deferred to the end of the tick, so the
  * sire a turning or an infection writes in the same event is already there. Nothing runs while {@code ripper_enabled} is off, so a saved gene stays as it was.
  */
@@ -103,14 +104,9 @@ public final class RipperLifecycle {
             return;
         }
         BloodlineState s = BloodlineAccess.get(p);
-        RipperState r = s.ripper();
         boolean carrier = isCarrier(p);
-        if (carrier && !r.rolled()) {
-            boolean sireIsRipper = RipperIndex.get(p.server).has(s.sire());
-            r = r.withRolled(true).withGene(RipperRules.passesRoll(roll.getAsDouble(), sireIsRipper, SpeciesConfig.ripperBaseChance(), SpeciesConfig.ripperSireChance()));
-        } else if (!carrier && (r.awake() || r.animalSince() > 0)) {
-            r = RipperRules.leftCarrier(r);
-        }
+        RipperState r = RipperRules.settle(s.ripper(), RipperRules.neverCarries(s.species()), carrier, RipperIndex.get(p.server).has(s.sire()), roll,
+                SpeciesConfig.ripperBaseChance(), SpeciesConfig.ripperSireChance());
         if (!r.equals(s.ripper())) {
             BloodlineAccess.set(p, s.toBuilder().ripper(r).build());
         }

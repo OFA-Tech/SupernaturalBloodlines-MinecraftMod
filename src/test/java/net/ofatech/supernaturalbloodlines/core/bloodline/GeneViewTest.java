@@ -4,6 +4,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.Genes.Knowledge;
 import org.junit.jupiter.api.Test;
 
 import static net.ofatech.supernaturalbloodlines.core.bloodline.Genes.DOPPELGANGER;
+import static net.ofatech.supernaturalbloodlines.core.bloodline.Genes.RIPPER;
 import static net.ofatech.supernaturalbloodlines.core.bloodline.Genes.WEREWOLF;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,16 +22,42 @@ class GeneViewTest {
         assertNull(net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(s, false).knownLine());
     }
 
+    /** Only the one bit a client may know (the gene, and only once discovered) is in what is sent: never the roll, the wake or the diet clock. */
     @Test
-    void theRipperNeverReachesAnyClient() {
+    void onlyADiscoveredRipperGeneReachesTheSubjectAndNeverAnythingElseOfIt() {
         BloodlineState s = BloodlineState.NONE.toBuilder().ripper(new RipperState(true, true, true, true, 99L)).build();
-        for (boolean subject : new boolean[]{false, true}) {
-            for (boolean always : new boolean[]{false, true}) {
-                assertEquals(RipperState.NONE, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(s, subject, always).ripper(),
-                        "subject=" + subject + " always=" + always);
-            }
+        assertEquals(RipperState.NONE, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(s, true, false).ripper(), "undiscovered: nothing");
+        assertEquals(RipperState.NONE.withGene(true), net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(Genes.reveal(s, RIPPER), true, false).ripper());
+        assertEquals(RipperState.NONE.withGene(true), net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(s, true, true).ripper(), "always: the own value");
+        for (boolean always : new boolean[]{false, true}) {
+            assertEquals(RipperState.NONE, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(Genes.revealAll(s), false, always).ripper(),
+                    "another player's, always=" + always);
         }
-        assertEquals(RipperState.NONE, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(s, true).ripper());
+    }
+
+    @Test
+    void theRipperIsOneOfTheListedGenes() {
+        assertEquals(java.util.List.of(WEREWOLF, DOPPELGANGER, RIPPER), Genes.ALL);
+    }
+
+    @Test
+    void theRipperIsUnknownUntilDiscoveredThenYesOrNo() {
+        BloodlineState gene = BloodlineState.NONE.toBuilder().ripper(new RipperState(true, true, false, false, 0)).build();
+        BloodlineState none = BloodlineState.NONE.toBuilder().ripper(new RipperState(false, true, false, false, 0)).build();
+        assertEquals(Knowledge.UNKNOWN, Genes.ofClient(Genes.forClient(gene, true, false), RIPPER));
+        assertEquals(Knowledge.UNKNOWN, Genes.ofClient(Genes.forClient(none, true, false), RIPPER));
+        assertEquals(Knowledge.TRUE, Genes.ofClient(Genes.forClient(Genes.reveal(gene, RIPPER), true, false), RIPPER));
+        assertEquals(Knowledge.FALSE, Genes.ofClient(Genes.forClient(Genes.reveal(none, RIPPER), true, false), RIPPER));
+        assertEquals(Knowledge.TRUE, Genes.ofClient(Genes.forClient(gene, true, true), RIPPER), "always: the own value");
+        assertEquals(Knowledge.FALSE, Genes.ofClient(Genes.forClient(none, true, true), RIPPER));
+        assertEquals(Knowledge.UNKNOWN, Genes.ofClient(Genes.forClient(Genes.reveal(gene, RIPPER), false, true), RIPPER), "nobody else's");
+    }
+
+    @Test
+    void theRipperIsRolledOnlyOnceItWasRolled() {
+        assertEquals(java.util.List.of(RIPPER), Genes.rolled(BloodlineState.NONE.toBuilder().ripper(RipperState.NONE.withRolled(true)).build()));
+        assertFalse(Genes.rolled(BloodlineState.NONE).contains(RIPPER));
+        assertTrue(Genes.has(BloodlineState.NONE.toBuilder().ripper(RipperState.NONE.withGene(true)).build(), RIPPER));
     }
 
     @Test
@@ -45,11 +72,6 @@ class GeneViewTest {
         assertNotEquals(net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(a, false, false),
                 net.ofatech.supernaturalbloodlines.core.BloodlineAccess.clientView(a.toBuilder().species(Species.WITCH).build(), false, false),
                 "control: a visible change must differ");
-    }
-
-    @Test
-    void theRipperIsNotOneOfTheListedGenes() {
-        assertEquals(java.util.List.of(WEREWOLF, DOPPELGANGER), Genes.ALL);
     }
 
     @Test
@@ -109,7 +131,7 @@ class GeneViewTest {
         BloodlineState once = Genes.reveal(BloodlineState.NONE, WEREWOLF, "dragon");
         assertEquals(java.util.Set.of(WEREWOLF), once.revealedGenes());
         assertSame(once, Genes.reveal(once, WEREWOLF));
-        assertEquals(java.util.Set.of(WEREWOLF, DOPPELGANGER), Genes.revealAll(once).revealedGenes());
+        assertEquals(java.util.Set.of(WEREWOLF, DOPPELGANGER, RIPPER), Genes.revealAll(once).revealedGenes());
     }
 
     @Test
@@ -150,6 +172,7 @@ class GeneViewTest {
                 .wolf(WolfState.NONE.toBuilder().geneRolled(true).build()).build()));
         assertEquals(java.util.List.of(DOPPELGANGER), Genes.rolled(BloodlineState.NONE.toBuilder().doppelgangerRolled(true).build()));
         assertEquals(java.util.List.of(WEREWOLF, DOPPELGANGER), Genes.rolled(carrier()));
+        assertEquals(java.util.List.of(WEREWOLF, DOPPELGANGER, RIPPER), Genes.rolled(carrier().toBuilder().ripper(RipperState.NONE.withRolled(true)).build()));
     }
 
     @Test

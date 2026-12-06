@@ -31,6 +31,11 @@ public abstract class BloodDrinkItem extends Item {
     /** Whose blood this stack holds, as the drink sees it. */
     protected abstract BloodSource sourceOf(MinecraftServer server, ItemStack stack);
 
+    /** Whether this stack can be drunk at all; one that cannot does nothing and is kept. */
+    protected boolean drinkable(ItemStack stack) {
+        return true;
+    }
+
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
         return UseAnim.DRINK;
@@ -47,13 +52,16 @@ public abstract class BloodDrinkItem extends Item {
         if (level.isClientSide || !(player instanceof ServerPlayer p)) {
             return ItemUtils.startUsingInstantly(level, player, hand);
         }
+        if (!drinkable(stack)) {
+            return InteractionResultHolder.fail(stack);
+        }
         Effect effect = BloodBottles.decideOrRefuse(p, BloodBottles.drink(p.server, sourceOf(p.server, stack)));
         return BloodBottleRules.usesUpBottle(effect) ? ItemUtils.startUsingInstantly(level, player, hand) : InteractionResultHolder.fail(stack);
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer p)) {
+        if (!(entity instanceof ServerPlayer p) || !drinkable(stack)) {
             return stack;
         }
         BloodSource source = sourceOf(p.server, stack);

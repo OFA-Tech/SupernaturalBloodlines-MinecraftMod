@@ -37,7 +37,7 @@ public final class RipperFeedGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;
     private static final String AWAKE_LINE = "supernaturalbloodlines.ripper.awake";
     private static final String REMORSE_LINE = "supernaturalbloodlines.ripper.remorse";
-    private static final RipperState ASLEEP = new RipperState(true, true, false, false, 0);
+    private static final RipperState ASLEEP = new RipperState(true, true, false, true, 0);
     private static final RipperState AWAKE = new RipperState(true, true, true, true, 0);
 
     private RipperFeedGameTests() {
@@ -94,7 +94,7 @@ public final class RipperFeedGameTests {
         RecordingPlayer biter = carrier(helper, ASLEEP);
         Villager v = villager(helper);
         var e = feed(biter, v, 2);
-        helper.assertTrue(ripper(biter).awake() && ripper(biter).known(), "the first human feed did not wake it: " + ripper(biter));
+        helper.assertTrue(ripper(biter).awake() && BloodlineAccess.get(biter).revealedGenes().contains(net.ofatech.supernaturalbloodlines.core.bloodline.Genes.RIPPER), "the first human feed did not wake and show it: " + ripper(biter));
         helper.assertTrue(v.isDeadOrDying(), "the villager was not drained whole");
         helper.assertTrue(e.getAmount() >= RipperRules.FULL_FEED, "the feed gave " + e.getAmount());
         MobEffectInstance strength = biter.getEffect(MobEffects.DAMAGE_BOOST);
