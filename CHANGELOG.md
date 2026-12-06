@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (race cosmetics)
+
+- **Changed: every race is drawn as itself.** The 454 races were audited (docs/superpowers/specs/2026-12-05-race-cosmetics-audit.md): wolves, slimes, orcs, undead, centipedes and ants now show their own variant, colour and size; spirits, djinn, giants, golems, dolls, liches, dullahans, arachne, monkeys, frogs, dragonoids and nagas are no longer the Ifrit, the Bone Golem, a skeleton or a fox; kijin, oni, elves, harpies, tengu, beastfolk, merfolk and dragonewts wear their marks. Nine new bodies (dragon, beetle, mantis, scorpion, phoenix, chimera, treant, beholder, wisp) and 45 pieces were made in Blockbench (	ools/art/blockbench/). Hitboxes were added for the families whose body is not a player's size. Needs the same mods as before. **Not seen in a client.**
+
 ## Unreleased (form animation and config screen)
 
 - **Fix: a creature body now animates.** In a race's true form and in a Mimicry form the body walked, jumped and swam as a statue: GeckoLib (every Tensura creature) reads the entity's delta movement to decide whether it is moving, and the hidden copy's was never set. The copy now takes the distance its player covered in the last tick (so it also works for other players, whose own delta is 0 on a client), plus the in-water, fall-flying and fall-distance state.
