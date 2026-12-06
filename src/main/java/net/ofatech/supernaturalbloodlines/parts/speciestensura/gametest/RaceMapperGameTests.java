@@ -109,6 +109,49 @@ public final class RaceMapperGameTests {
         return true;
     }
 
+    /**
+     * "Klaus drink -> hybrid": a werewolf made the way the owner was (a wolf race written with the menu closed, as Tensura's race command does) drinks
+     * Klaus's blood, is killed as /kill kills, and is in the hybrid transition with Klaus as the pending sire.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWolfRaceWerewolfWhoDrinksKlausesBloodAndIsKilledIsInTheHybridTransition(GameTestHelper helper) {
+        if (!runnable(helper) || !werewolves(helper)) {
+            return;
+        }
+        java.util.UUID klaus = net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.KLAUS.uuid();
+        List<java.util.function.Supplier<net.minecraft.world.item.ItemStack>> bottles = List.of(
+                () -> net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem.of(klaus, "Klaus"),
+                () -> {
+                    var b = new net.minecraft.world.item.ItemStack(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.VAMPIRE_BLOOD.get());
+                    net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp.write(b, new net.ofatech.supernaturalbloodlines.core.blood.BloodSource(
+                            klaus, "Klaus", true, net.ofatech.supernaturalbloodlines.core.blood.BloodKind.ORIGINAL_HYBRID));
+                    return b;
+                });
+        ServerPlayer[] players = new ServerPlayer[bottles.size()];
+        for (int i = 0; i < players.length; i++) {
+            players[i] = TestPlayers.createMortal(helper); // one that dies, announced to the other listeners: a plain test player is invulnerable
+            MADE.add(players[i]);
+            setRace(players[i], "tensura:human");
+            setRace(players[i], wolfRace());
+        }
+        settleAll();
+        helper.runAfterDelay(3, () -> {
+            for (int i = 0; i < players.length; i++) {
+                ServerPlayer p = players[i];
+                helper.assertTrue(WEREWOLF_FACTION.equals(factionId(p)), "bottle " + i + ": not a werewolf: " + factionId(p));
+                helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.gametest.SiresBloodDrinkGameTests.drink(helper, p, bottles.get(i).get()),
+                        "bottle " + i + ": the drink did not start");
+                helper.assertTrue(p.hasEffect(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "bottle " + i + ": no blood effect");
+                helper.assertTrue("ORIGINAL_HYBRID".equals(p.getData(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.BLOOD_SOURCE_SPECIES)),
+                        "bottle " + i + ": the recorded kind is " + p.getData(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.BLOOD_SOURCE_SPECIES));
+                p.kill();
+                BloodlineState s = BloodlineAccess.get(p);
+                helper.assertTrue(s.inTransition() && klaus.equals(s.pendingSire()), "bottle " + i + ": no hybrid transition after /kill: " + s + " " + p.isAlive());
+            }
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aGhoulPickMakesAGhoulInTransition(GameTestHelper helper) {
         if (!runnable(helper)) {

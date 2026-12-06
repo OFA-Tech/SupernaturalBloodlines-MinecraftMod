@@ -94,6 +94,52 @@ public final class BloodBottleWerewolfGameTests {
         helper.succeed();
     }
 
+    /** R475: Klaus's Sire's Blood is drunk by a werewolf exactly as his Vampire Blood: the transition starts in his line when the werewolf dies. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWerewolfDrinksKlausesSiresBloodDiesAndIsInTheHybridTransition(GameTestHelper helper) {
+        for (boolean anyOriginal : new boolean[] {false, true}) {
+            ServerPlayer p = net.ofatech.supernaturalbloodlines.gametest.TestPlayers.createMortal(helper);
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not make a werewolf");
+            SpeciesConfig.overrideTransitionBloodAnyOriginal(anyOriginal);
+            try {
+                helper.assertTrue(SiresBloodDrinkGameTests.drink(helper, p, net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem.of(KLAUS, "Klaus")),
+                        "the drink did not start, any_original=" + anyOriginal);
+                helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was not used up");
+                helper.assertTrue(p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && KLAUS.equals(p.getData(SpeciesRegistries.BLOOD_SOURCE)), "the drinker is not marked with Klaus's blood");
+                p.hurt(helper.getLevel().damageSources().generic(), 1000f);
+                BloodlineState s = BloodlineAccess.get(p);
+                helper.assertTrue(s.inTransition() && KLAUS.equals(s.pendingSire()), "no transition in Klaus's line, any_original=" + anyOriginal + ": " + s);
+            } finally {
+                SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
+                BloodlineAccess.set(p, BloodlineState.NONE);
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The hybrid transition is silent in the owner's game: the save held the transition and Klaus as the pending sire, and the player believed nothing had
+     * happened. A werewolf is told at the drink that dying with it starts a change, and told at the death that the change has begun and what ends it.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWerewolfIsToldWhatTheBloodDoesAtTheDrinkAndThatTheChangeBeganAtTheDeath(GameTestHelper helper) {
+        var p = net.ofatech.supernaturalbloodlines.gametest.TestPlayers.createTalkingDuelist(helper);
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not make a werewolf");
+        try {
+            helper.assertTrue(SiresBloodDrinkGameTests.drink(helper, p, net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem.of(KLAUS, "Klaus")), "the drink did not start");
+            helper.assertTrue(p.heardAnywhere("supernaturalbloodlines.blood.drunk_transition") && !p.heardAnywhere("supernaturalbloodlines.blood.drunk"),
+                    "the drink did not say what dying with it does: " + p.heard());
+            helper.assertTrue(!p.heardAnywhere("supernaturalbloodlines.transition.started"), "told the change began before any death");
+            p.kill();
+            helper.assertTrue(BloodlineAccess.get(p).inTransition(), "no transition: " + BloodlineAccess.get(p));
+            helper.assertTrue(p.chatKeys().stream().filter("supernaturalbloodlines.transition.started"::equals).count() == 1,
+                    "the player was not told once that the change began: " + p.heard());
+        } finally {
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void werewolfDrinksAStampedCommonBottleForNothing(GameTestHelper helper) {
         RecordingPlayer p = wolf(helper);

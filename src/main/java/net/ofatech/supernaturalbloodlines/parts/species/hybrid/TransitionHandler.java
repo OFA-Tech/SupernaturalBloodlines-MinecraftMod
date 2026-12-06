@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.parts.species.hybrid;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -88,8 +89,14 @@ public final class TransitionHandler {
             return;
         }
         UUID source = p.hasData(SpeciesRegistries.BLOOD_SOURCE) ? p.getData(SpeciesRegistries.BLOOD_SOURCE) : null;
-        apply(p, BloodlineEvent.DIED_WITH_ORIGINAL_BLOOD, source);
+        Outcome out = apply(p, BloodlineEvent.DIED_WITH_ORIGINAL_BLOOD, source);
+        if (out.state().inTransition()) {
+            // nothing else shows it: the transition has no effect of its own, and a death that starts it looks like any other death
+            p.sendSystemMessage(Component.translatable(STARTED, net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig.transitionTicks() / 1200));
+        }
     }
+
+    public static final String STARTED = "supernaturalbloodlines.transition.started";
 
     /** 20 ticks of online time passed for a player. */
     public static void secondPassed(ServerPlayer p) {

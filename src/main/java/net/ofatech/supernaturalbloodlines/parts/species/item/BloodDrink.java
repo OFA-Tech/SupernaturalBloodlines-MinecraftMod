@@ -20,6 +20,9 @@ public final class BloodDrink {
     /** The same, for a drink that also puts vampire blood in a human: it says what that does. */
     public static final String DRUNK_MARKED = "supernaturalbloodlines.blood.drunk_marked";
 
+    /** The same, for a werewolf whose drink starts the hybrid transition if they die while it lasts. */
+    public static final String DRUNK_TRANSITION = "supernaturalbloodlines.blood.drunk_transition";
+
     private BloodDrink() {
     }
 
@@ -31,8 +34,17 @@ public final class BloodDrink {
         drank(player, source, species, false);
     }
 
+    /** A werewolf's drink of blood that starts the hybrid transition when they die with it: the message says so. */
+    public static void drankForTransition(ServerPlayer player, UUID source, @Nullable String species) {
+        drank(player, source, species, false, DRUNK_TRANSITION);
+    }
+
     /** @param marks the drink also marks the drinker with vampire blood: the message warns what dying with it does */
     public static void drank(ServerPlayer player, UUID source, @Nullable String species, boolean marks) {
+        drank(player, source, species, marks, marks ? DRUNK_MARKED : DRUNK);
+    }
+
+    private static void drank(ServerPlayer player, UUID source, @Nullable String species, boolean marks, String messageKey) {
         player.setData(SpeciesRegistries.BLOOD_SOURCE, source);
         if (species == null) {
             player.removeData(SpeciesRegistries.BLOOD_SOURCE_SPECIES);
@@ -42,9 +54,9 @@ public final class BloodDrink {
         player.addEffect(new MobEffectInstance(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT, OriginalBloodEffect.DURATION_TICKS));
         Component name = Lines.shownName(player.server, player, source);
         if (marks) {
-            player.sendSystemMessage(Component.translatable(DRUNK_MARKED, name, OriginalBloodEffect.DURATION_TICKS / 1200, BloodBottles.vampireBloodMinutes()));
+            player.sendSystemMessage(Component.translatable(messageKey, name, OriginalBloodEffect.DURATION_TICKS / 1200, BloodBottles.vampireBloodMinutes()));
         } else {
-            player.sendSystemMessage(Component.translatable(DRUNK, name, OriginalBloodEffect.DURATION_TICKS / 1200));
+            player.sendSystemMessage(Component.translatable(messageKey, name, OriginalBloodEffect.DURATION_TICKS / 1200));
         }
     }
 }
