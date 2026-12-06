@@ -167,6 +167,11 @@ public final class SpeciesRegistries {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> DOWNED_MODE =
             ATTACHMENTS.register("downed_mode", () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).build());
 
+    /** What downed the player (damage type and attacker), so giving up after a relog still kills with that blow. Saved with {@link #DOWNED}. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ofatech.supernaturalbloodlines.parts.species.original.DownedCause>> DOWNED_CAUSE =
+            ATTACHMENTS.register("downed_cause", () -> AttachmentType.builder(() -> net.ofatech.supernaturalbloodlines.parts.species.original.DownedCause.NONE)
+                    .serialize(net.ofatech.supernaturalbloodlines.parts.species.original.DownedCause.CODEC, c -> !c.equals(net.ofatech.supernaturalbloodlines.parts.species.original.DownedCause.NONE)).build());
+
     /** Game time each of this player's timed actions is ready again, by action id (see {@code ActionClock}). Saved and kept through death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<java.util.Map<String, Long>>> ACTION_READY =
             ATTACHMENTS.register("action_ready", () -> AttachmentType.<java.util.Map<String, Long>>builder(() -> new java.util.HashMap<String, Long>())

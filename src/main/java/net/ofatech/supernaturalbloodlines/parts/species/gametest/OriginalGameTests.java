@@ -373,6 +373,32 @@ public final class OriginalGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
+    public static void giveUpAfterARelogStillKillsWithTheOriginalDamageType(GameTestHelper helper) {
+        ServerPlayer p = original(helper, Species.ORIGINAL_HYBRID);
+        List<DamageSource> deaths = new ArrayList<>();
+        Consumer<LivingDeathEvent> spy = e -> {
+            if (e.getEntity() == p) {
+                deaths.add(e.getSource());
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, LivingDeathEvent.class, spy);
+        try {
+            Zombie z = zombie(helper, false);
+            p.hurt(hitBy(helper, z), 1000f);
+            helper.assertTrue(Downed.isDowned(p), "not downed");
+            Downed.forgetSourceForTest(p);
+            deaths.clear();
+            Downed.giveUp(p);
+            helper.assertTrue(deaths.size() == 1 && deaths.get(0).is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK) && deaths.get(0).getEntity() == z,
+                    "the death after a relog was not the blow that downed them: " + deaths);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(spy);
+            reset(p);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
     public static void whiteOakKillsHybridsInstantlyAndWhileDowned(GameTestHelper helper) {
         ServerPlayer instant = original(helper, Species.ORIGINAL_HYBRID);
         ServerPlayer downed = original(helper, Species.ORIGINAL_HYBRID);

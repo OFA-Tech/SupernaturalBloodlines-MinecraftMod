@@ -60,7 +60,7 @@ public final class Downed {
     public static final int MODE_SNAPPED = 2;
     private static final ResourceLocation MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "downed");
 
-    /** What downed each player; lost on relog, then giving up kills with a plain /kill source. */
+    /** The blow that downed each player, while they stay online; after a relog the saved {@link DownedCause} rebuilds it. */
     private static final Map<UUID, DamageSource> SOURCES = new ConcurrentHashMap<>();
     /** Players whose own death is on its way through: the Original rules must let it happen. */
     private static final Set<UUID> LETTING_DIE = ConcurrentHashMap.newKeySet();
@@ -134,6 +134,7 @@ public final class Downed {
         p.setData(SpeciesRegistries.DOWNED_MODE, mode);
         p.setData(SpeciesRegistries.DOWNED, TICKS);
         SOURCES.put(p.getUUID(), cause);
+        p.setData(SpeciesRegistries.DOWNED_CAUSE, DownedCause.of(cause));
         p.setHealth(1.0F);
         p.stopUsingItem();
         p.setSprinting(false);
@@ -229,7 +230,10 @@ public final class Downed {
         if (!isDowned(p) || isSnapped(p)) {
             return; // out cold: there is no choice to make
         }
-        DamageSource cause = SOURCES.getOrDefault(p.getUUID(), p.damageSources().genericKill());
+        DamageSource cause = SOURCES.get(p.getUUID());
+        if (cause == null) {
+            cause = p.getData(SpeciesRegistries.DOWNED_CAUSE).rebuild(p);
+        }
         if (isDyingForTurning(p)) {
             BloodlineAccess.applyEvent(p, BloodlineEvent.TURNING_GAVE_UP, SpeciesContext.of(p, null)); // a given-up turning is over: this death is a plain one
         }
@@ -244,8 +248,14 @@ public final class Downed {
         }
         p.setData(SpeciesRegistries.DOWNED, 0);
         p.setData(SpeciesRegistries.DOWNED_MODE, MODE_DYING);
+        p.setData(SpeciesRegistries.DOWNED_CAUSE, DownedCause.NONE);
         SOURCES.remove(p.getUUID());
         hold(p, false);
+    }
+
+    /** Forgets the in-memory blow as a relog or a restart does, for a test. */
+    public static void forgetSourceForTest(ServerPlayer p) {
+        SOURCES.remove(p.getUUID());
     }
 
     /** Ends the state, for a test's cleanup. */
