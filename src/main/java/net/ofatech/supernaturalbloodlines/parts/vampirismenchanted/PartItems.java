@@ -1,12 +1,12 @@
 package net.ofatech.supernaturalbloodlines.parts.vampirismenchanted;
 
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.SbTabs;
 
 public final class PartItems {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SupernaturalBloodlines.MODID);
@@ -18,7 +18,7 @@ public final class PartItems {
     static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            if (e.getTabKey() == SbTabs.HERBS_AND_BLOCKS) {
                 e.accept(BLOOD_STONE);
             }
         });

@@ -3,13 +3,13 @@ package net.ofatech.supernaturalbloodlines.parts.enchantedtensura;
 import net.favouriteless.enchanted.common.enchanted.poppet.PoppetColour;
 import net.favouriteless.enchanted.common.items.poppets.PlayerPoppetItem;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.SbTabs;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.item.SpiritPoppetEffect;
 
 public final class PartItems {
@@ -27,9 +27,10 @@ public final class PartItems {
     static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            if (e.getTabKey() == SbTabs.HERBS_AND_BLOCKS) {
                 e.accept(CONDENSED_MAGICULE);
-            } else if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+                e.accept(COCOON);
+            } else if (e.getTabKey() == SbTabs.RELICS) {
                 e.accept(SPIRIT_POPPET);
                 for (net.ofatech.supernaturalbloodlines.core.spirit.Spirit s : net.ofatech.supernaturalbloodlines.core.spirit.Spirit.values()) {
                     e.accept(net.ofatech.supernaturalbloodlines.shared.spirit.SpiritSaved.contract(s));

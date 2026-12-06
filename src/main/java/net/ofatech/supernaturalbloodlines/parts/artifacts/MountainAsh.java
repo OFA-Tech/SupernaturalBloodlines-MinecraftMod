@@ -7,7 +7,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +27,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.SbTabs;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlockEntity;
 
@@ -106,14 +106,11 @@ public final class MountainAsh {
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            if (e.getTabKey() == SbTabs.HERBS_AND_BLOCKS) {
                 e.accept(LOG_ITEM);
                 e.accept(PLANKS_ITEM);
-            } else if (e.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
-                e.accept(LOG_ITEM);
                 e.accept(LEAVES_ITEM);
                 e.accept(SAPLING_ITEM);
-            } else if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
                 e.accept(DUST);
             }
         });
