@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 class NavLayoutTest {
     private static final int[][] SCREENS = {{320, 240}, {480, 270}, {640, 360}, {960, 540}};
     private static final int TABS = 10;
-    private static final int SEALS = 4;
     private static final int MIN_REGION_W = 90;
     private static final int MIN_REGION_H = 100;
 
@@ -27,9 +26,9 @@ class NavLayoutTest {
     }
 
     private static final List<Theme> THEMES = List.of(
-            new Theme("grimoire", (s, tabs) -> GrimoireLayout.of(s[0], s[1], tabs, SEALS)),
-            new Theme("blood moon", (s, tabs) -> BloodMoonLayout.of(s[0], s[1], tabs, SEALS)),
-            new Theme("tensura", (s, tabs) -> TensuraHubLayout.of(s[0], s[1], tabs, SEALS)));
+            new Theme("grimoire", (s, tabs) -> GrimoireLayout.of(s[0], s[1], tabs)),
+            new Theme("blood moon", (s, tabs) -> BloodMoonLayout.of(s[0], s[1], tabs)),
+            new Theme("tensura", (s, tabs) -> TensuraHubLayout.of(s[0], s[1], tabs)));
 
     @Test
     void everyTabIsOnScreenAndOnTopOfNothing() {

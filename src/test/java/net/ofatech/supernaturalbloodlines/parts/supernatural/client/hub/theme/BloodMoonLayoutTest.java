@@ -15,11 +15,9 @@ class BloodMoonLayoutTest {
     // the smallest GUI, GUI scale 4 on 1080p, 3 and 2 at 1920x1080
     private static final int[][] SCREENS = {{320, 240}, {480, 270}, {640, 360}, {960, 540}};
     private static final int TABS = 8;
-    private static final int SEALS = 4;
 
     private static List<Rect> fixed(HubLayout l) {
         List<Rect> all = new ArrayList<>(l.tabs());
-        all.addAll(l.seals());
         all.add(l.chrome().themeButton());
         all.add(l.chrome().close());
         all.add(l.chrome().counters());
@@ -41,7 +39,7 @@ class BloodMoonLayoutTest {
         for (int[] s : SCREENS) {
             String at = s[0] + "x" + s[1];
             Rect screen = new Rect(0, 0, s[0], s[1]);
-            HubLayout l = BloodMoonLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = BloodMoonLayout.of(s[0], s[1], TABS);
             for (Rect r : fixed(l)) {
                 assertTrue(r.inside(screen), at + " off screen: " + r);
             }
@@ -56,7 +54,7 @@ class BloodMoonLayoutTest {
     @Test
     void theRailsTheCornerButtonsAndTheTitleDoNotTouchEachOther() {
         for (int[] s : SCREENS) {
-            List<Rect> all = fixed(BloodMoonLayout.of(s[0], s[1], TABS, SEALS));
+            List<Rect> all = fixed(BloodMoonLayout.of(s[0], s[1], TABS));
             for (int i = 0; i < all.size(); i++) {
                 for (int j = i + 1; j < all.size(); j++) {
                     assertFalse(all.get(i).overlaps(all.get(j)), s[0] + "x" + s[1] + ": " + all.get(i) + " on " + all.get(j));
@@ -69,15 +67,12 @@ class BloodMoonLayoutTest {
     void theStageAndTheBarAreClearOfTheRailsAndOfEachOther() {
         for (int[] s : SCREENS) {
             String at = s[0] + "x" + s[1];
-            HubLayout l = BloodMoonLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = BloodMoonLayout.of(s[0], s[1], TABS);
             Rect stage = l.region(BloodMoonLayout.MOON);
             Rect bar = l.chrome().detail();
             assertFalse(stage.overlaps(bar), at + " stage on the bar");
             for (Rect r : l.tabs()) {
                 assertFalse(stage.overlaps(r) || bar.overlaps(r), at + " rail on the stage or the bar: " + r);
-            }
-            for (Rect r : l.seals()) {
-                assertFalse(stage.overlaps(r) || bar.overlaps(r), at + " launcher on the stage or the bar: " + r);
             }
             assertTrue(stage.w() >= 150 && stage.h() >= 90, at + " the stage is too small for a moon: " + stage);
         }
@@ -87,7 +82,7 @@ class BloodMoonLayoutTest {
     void theRightCardSitsOnTheStageAndTheListCardsAreTwinHalves() {
         for (int[] s : SCREENS) {
             String at = s[0] + "x" + s[1];
-            HubLayout l = BloodMoonLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = BloodMoonLayout.of(s[0], s[1], TABS);
             Rect stage = l.region(BloodMoonLayout.MOON);
             assertTrue(BloodMoonLayout.card(l.region(BloodMoonLayout.RIGHT)).inside(stage), at);
             Rect main = BloodMoonLayout.card(l.region(HubLayout.MAIN));
@@ -97,9 +92,6 @@ class BloodMoonLayoutTest {
             for (Rect r : l.tabs()) {
                 assertFalse(main.overlaps(r), at + " list card on the rail");
             }
-            for (Rect r : l.seals()) {
-                assertFalse(side.overlaps(r), at + " list card on a launcher");
-            }
             assertTrue(main.w() >= 100, at + " the list cards are too narrow to read");
         }
     }
@@ -107,7 +99,7 @@ class BloodMoonLayoutTest {
     @Test
     void theLookButtonIsRoundAndTheCountersSitLeftOfIt() {
         for (int[] s : SCREENS) {
-            HubLayout l = BloodMoonLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = BloodMoonLayout.of(s[0], s[1], TABS);
             assertNotNull(l.chrome().themeButton());
             assertEquals(BloodMoonLayout.RAIL, l.chrome().themeButton().w());
             assertTrue(l.chrome().counters().right() <= l.chrome().themeButton().x());
@@ -117,7 +109,7 @@ class BloodMoonLayoutTest {
     @Test
     void aGuideCardEndsAboveTheFloatingBarNotUnderIt() {
         for (int[] s : SCREENS) {
-            HubLayout l = BloodMoonLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = BloodMoonLayout.of(s[0], s[1], TABS);
             Rect bar = l.chrome().detail();
             assertNotNull(bar);
             for (String name : List.of(HubLayout.MAIN, HubLayout.SIDE)) {

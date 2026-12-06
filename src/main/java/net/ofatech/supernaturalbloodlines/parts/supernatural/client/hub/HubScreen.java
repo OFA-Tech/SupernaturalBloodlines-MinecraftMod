@@ -83,11 +83,10 @@ public final class HubScreen extends Screen {
     private boolean dragEmblem;
     private Runnable dialogAction = () -> { };
 
-    // the layout is worked out again only when the size or the number of tabs and seals changes
+    // the layout is worked out again only when the size or the number of tabs changes
     private int lastLayoutWidth;
     private int lastLayoutHeight;
     private int lastVisibleCount;
-    private int lastLauncherCount;
     @Nullable
     private HubLayout cachedLayout;
 
@@ -150,16 +149,14 @@ public final class HubScreen extends Screen {
     }
 
     /** Build or retrieve the cached layout, invalidating when dimensions or content counts change. */
-    private HubLayout getCachedLayout(int width, int height, List<HubPage> visible, int launcherCount) {
-        if (cachedLayout != null && lastLayoutWidth == width && lastLayoutHeight == height
-                && lastVisibleCount == visible.size() && lastLauncherCount == launcherCount) {
+    private HubLayout getCachedLayout(int width, int height, List<HubPage> visible) {
+        if (cachedLayout != null && lastLayoutWidth == width && lastLayoutHeight == height && lastVisibleCount == visible.size()) {
             return cachedLayout;
         }
-        cachedLayout = theme.layout(width, height, visible, launcherCount);
+        cachedLayout = theme.layout(width, height, visible);
         lastLayoutWidth = width;
         lastLayoutHeight = height;
         lastVisibleCount = visible.size();
-        lastLauncherCount = launcherCount;
         return cachedLayout;
     }
 
@@ -298,9 +295,8 @@ public final class HubScreen extends Screen {
             }
         }
         HubPage navPage = profile != null ? profile.origin() : page == HubPage.LOADOUT ? HubPage.SKILLS : page;
-        List<HubHooks.Launcher> launchers = HubHooks.launchers();
-        // the layout is worked out again only when the size or the number of tabs and seals changes
-        layout = getCachedLayout(width, height, visible, launchers.size());
+        // the layout is worked out again only when the size or the number of tabs changes
+        layout = getCachedLayout(width, height, visible);
         theme.drawFrame(g, layout);
         maxScroll.clear();
         reserved.clear();
@@ -341,24 +337,6 @@ public final class HubScreen extends Screen {
         var headings = net.ofatech.supernaturalbloodlines.shared.hub.NavGroups.headings(visible);
         for (int i = 0; i < Math.min(headings.size(), layout.headings().size()); i++) {
             theme.drawGroupHeading(g, layout.headings().get(i), headings.get(i).group());
-        }
-        for (int i = 0; i < launchers.size(); i++) {
-            HubHooks.Launcher l = launchers.get(i);
-            Rect r = layout.seals().get(i);
-            String id = "seal:" + l.id();
-            // a seal that is blocked (The Art of Witchcraft is not in the inventory) says why in its tooltip and does nothing
-            Component blocked = l.blocked().get();
-            f.targets.add(new Target(id, r, null, true, blocked == null ? List.of(l.name(), Component.translatable("supernaturalbloodlines.hub.launcher.hint", l.name()))
-                    : List.of(l.name(), blocked.copy().withStyle(net.minecraft.ChatFormatting.RED)),
-                    blocked == null ? () -> HubClient.launch(l, page) : () -> net.minecraft.client.gui.components.toasts.SystemToast.add(net.minecraft.client.Minecraft.getInstance().getToasts(),
-                            net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION, blocked, null)));
-            theme.drawLauncher(g, r, blocked == null ? l : l.dimmed(), r.contains(mouseX, mouseY) || f.focused(id));
-            if (blocked != null) {
-                g.fill(r.x(), r.y(), r.right(), r.bottom(), 0x66101010); // a theme that draws its own seal colour is dimmed too
-            }
-            if (f.focused(id)) {
-                theme.drawFocus(g, r);
-            }
         }
         chrome(f, mouseX, mouseY);
         HubThemeViews views = theme instanceof HubThemeViews v ? v : null;
@@ -473,11 +451,6 @@ public final class HubScreen extends Screen {
      * Asks before something that cannot be undone. Esc and a click outside cancel, Enter on the safe button cancels, so only a deliberate move
      * to {@code yes} confirms.
      */
-    /** Opens another mod's screen from the hub; Esc out of it brings the hub back on this page. */
-    public void launch(HubHooks.Launcher launcher) {
-        HubClient.launch(launcher, page);
-    }
-
     private boolean menu;
     private int menuIndex;
     private int ladderChoice;

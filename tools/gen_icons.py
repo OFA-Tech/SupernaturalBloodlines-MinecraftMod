@@ -19,7 +19,7 @@ NAMES = [
     "moon_new", "moon_waxing_crescent", "moon_first_quarter", "moon_waxing_gibbous", "moon_full", "moon_waning_gibbous",
     "moon_last_quarter", "moon_waning_crescent",
     "sun", "shield", "fang", "vial", "question", "info", "plus", "arrow_left", "arrow_right", "claw", "heart", "key",
-    "boot", "eye", "voice", "spark", "bolt", "home", "settings", "admin", "bell",
+    "boot", "eye", "voice", "spark", "bolt", "home", "settings", "admin", "bell", "puzzle",
 ]
 
 
@@ -246,6 +246,13 @@ def draw(name):
         c.rect(3, 7, 12, 11)
         c.rect(2, 11, 13, 12)
         c.disc(8, 14, 1.6)
+    elif name == "puzzle":
+        # a jigsaw piece: a square body, a knob on the top and on the right, a notch cut into the left and the bottom
+        c.rect(3, 5, 12, 14)
+        c.disc(7.5, 3.4, 2.5)
+        c.disc(13.8, 9.5, 2.0)
+        c.erase_disc(3.0, 9.5, 2.0)
+        c.erase_disc(8.0, 14.6, 2.0)
     else:
         raise SystemExit("no drawing for " + name)
     return c

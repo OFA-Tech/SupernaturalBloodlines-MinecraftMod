@@ -15,31 +15,25 @@ class GrimoireLayoutTest {
     // the smallest GUI Minecraft allows, GUI scale 4 at 1920x1080 (480 x 270), scale 3 and 2 at 1920x1080, and a big screen
     private static final int[][] SCREENS = {{320, 240}, {480, 270}, {640, 360}, {960, 540}};
     private static final int TABS = 8;
-    private static final int SEALS = 4;
 
     private static List<Rect> everything(HubLayout l) {
         List<Rect> all = new ArrayList<>(l.tabs());
-        all.addAll(l.seals());
         all.add(l.chrome().themeButton());
         all.add(l.chrome().close());
         return all;
     }
 
     @Test
-    void theBookItsTabsAndItsSealsFitEveryScreen() {
+    void theBookAndItsTabsFitEveryScreen() {
         for (int[] s : SCREENS) {
             Rect screen = new Rect(0, 0, s[0], s[1]);
-            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS);
             String at = s[0] + "x" + s[1];
             assertTrue(l.frame().inside(screen), at);
             assertEquals(TABS, l.tabs().size(), at);
             for (Rect r : l.tabs()) {
                 assertTrue(new Rect(r.x(), r.y(), r.w() + 4, r.h()).inside(screen), at + " tab " + r); // a selected tab is 4 wider
                 assertTrue(r.bottom() <= l.frame().bottom(), at + " tab below the book");
-            }
-            for (Rect r : l.seals()) {
-                assertTrue(r.inside(screen), at + " seal off screen " + r);
-                assertTrue(r.y() >= l.frame().bottom(), at + " the seals hang below the book");
             }
             assertTrue(l.chrome().themeButton().inside(screen) && l.chrome().close().inside(screen), at);
         }
@@ -48,7 +42,7 @@ class GrimoireLayoutTest {
     @Test
     void nothingOnTheEdgesTouchesAnythingElse() {
         for (int[] s : SCREENS) {
-            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS);
             List<Rect> all = everything(l);
             for (int i = 0; i < all.size(); i++) {
                 for (int j = i + 1; j < all.size(); j++) {
@@ -61,7 +55,7 @@ class GrimoireLayoutTest {
     @Test
     void thePagesAreTwinsEitherSideOfTheSpine() {
         for (int[] s : SCREENS) {
-            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS);
             assertEquals(l.region(HubLayout.MAIN).w(), l.region(HubLayout.SIDE).w());
             assertEquals(l.region(HubLayout.MAIN).h(), l.region(HubLayout.SIDE).h());
             assertEquals(l.region(HubLayout.MAIN).y(), l.region(HubLayout.SIDE).y());
@@ -76,7 +70,7 @@ class GrimoireLayoutTest {
     @Test
     void theMarginNoteSitsInTheLeftPagesHeaderAndOverNoContent() {
         for (int[] s : SCREENS) {
-            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS);
             Rect counters = l.chrome().counters();
             assertNotNull(counters);
             Rect page = GrimoireLayout.page(l.region(HubLayout.MAIN));
@@ -89,7 +83,7 @@ class GrimoireLayoutTest {
     @Test
     void thePageNumbersSitUnderTheTextInsideThePage() {
         for (int[] s : SCREENS) {
-            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS);
             Rect content = l.region(HubLayout.MAIN);
             Rect page = GrimoireLayout.page(content);
             Rect number = GrimoireLayout.number(page);
@@ -101,7 +95,7 @@ class GrimoireLayoutTest {
     @Test
     void tabsDoNotTouchEachOtherAndStayBelowTheToasts() {
         for (int[] s : SCREENS) {
-            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS, SEALS);
+            HubLayout l = GrimoireLayout.of(s[0], s[1], TABS);
             assertTrue(l.tabs().get(0).y() >= GrimoireLayout.TOAST_CLEAR);
             for (int i = 1; i < l.tabs().size(); i++) {
                 assertFalse(l.tabs().get(i).overlaps(l.tabs().get(i - 1)));
@@ -111,7 +105,7 @@ class GrimoireLayoutTest {
 
     @Test
     void theBookStopsGrowingOnABigScreen() {
-        HubLayout l = GrimoireLayout.of(1920, 1080, 4, 0);
+        HubLayout l = GrimoireLayout.of(1920, 1080, 4);
         assertEquals(GrimoireLayout.MAX_W, l.frame().w());
         assertEquals(GrimoireLayout.MAX_H, l.frame().h());
     }
@@ -120,16 +114,13 @@ class GrimoireLayoutTest {
     void theThemeButtonFitsEveryScreenAndTouchesNothing() {
         for (int[] s : SCREENS) {
             String at = s[0] + "x" + s[1];
-            HubLayout l = GrimoireLayout.of(s[0], s[1], 6, 3);
+            HubLayout l = GrimoireLayout.of(s[0], s[1], 6);
             Rect b = l.chrome().themeButton();
             assertNotNull(b, at + " has no theme button");
             assertTrue(b.inside(new Rect(0, 0, s[0], s[1])), at + " button off screen " + b);
             assertTrue(b.w() >= 14 && b.h() >= 12, at + " button too small to hit");
             for (Rect r : l.tabs()) {
                 assertFalse(b.overlaps(r), at + " button on a tab");
-            }
-            for (Rect r : l.seals()) {
-                assertFalse(b.overlaps(r), at + " button on a seal");
             }
             for (Rect r : l.regions().values()) {
                 assertFalse(b.overlaps(r), at + " button on a region " + r);

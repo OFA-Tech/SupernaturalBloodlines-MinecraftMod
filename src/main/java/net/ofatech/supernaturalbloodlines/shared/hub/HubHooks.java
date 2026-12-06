@@ -9,37 +9,10 @@ import net.minecraft.network.chat.Component;
 
 /**
  * What the hub (in the supernatural part) and the parts around it give each other on the client, without importing each other:
- * the parts add launchers and Tensura's live numbers; the supernatural part says how to open the hub (for Tensura's menu tab).
+ * the parts add hub themes and Tensura's live numbers; the supernatural part says how to open the hub (for Tensura's menu tab).
  * Touched on the client only; nothing here loads a client class.
  */
 public final class HubHooks {
-    /**
-     * Another mod's own screen, opened unchanged from a wax seal.
-     *
-     * @param letter        one letter drawn on the seal
-     * @param color         the letter's colour
-     * @param screenPackage the package of the screens it opens: while one of those is open the hub waits to come back; any other screen
-     *                      (another mod's, the death screen) cancels the return
-     */
-    public record Launcher(String id, String letter, int color, Component name, String screenPackage, BooleanSupplier available, Runnable open,
-                           Supplier<Component> blocked) {
-        public Launcher(String id, String letter, int color, Component name, String screenPackage, BooleanSupplier available, Runnable open) {
-            this(id, letter, color, name, screenPackage, available, open, () -> null);
-        }
-
-        /** The same seal drawn dimmed (a blocked one): its colour half way to grey. */
-        public Launcher dimmed() {
-            return new Launcher(id, letter, dim(color), name, screenPackage, available, open, blocked);
-        }
-
-        public static int dim(int argb) {
-            int r = (((argb >> 16) & 0xFF) * 3 + 0x60 * 7) / 10;
-            int g = (((argb >> 8) & 0xFF) * 3 + 0x60 * 7) / 10;
-            int b = ((argb & 0xFF) * 3 + 0x60 * 7) / 10;
-            return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
-        }
-    }
-
     /** A hub theme a part brings, by the id {@code hub_theme} names (lower case). */
     public record Theme(String id, BooleanSupplier available, Supplier<HubTheme> factory) {
     }
@@ -71,21 +44,10 @@ public final class HubHooks {
     public record TensuraInfo(Component race, double ep, double magicule) {
     }
 
-    private static final List<Launcher> LAUNCHERS = new CopyOnWriteArrayList<>();
     private static volatile Supplier<Optional<TensuraInfo>> tensura = Optional::empty;
     private static volatile Runnable openHub;
 
     private HubHooks() {
-    }
-
-    public static void addLauncher(Launcher l) {
-        LAUNCHERS.removeIf(o -> o.id().equals(l.id()));
-        LAUNCHERS.add(l);
-    }
-
-    /** The launchers that can open now, in the order they were added. */
-    public static List<Launcher> launchers() {
-        return LAUNCHERS.stream().filter(l -> l.available().getAsBoolean()).toList();
     }
 
     public static void setTensura(Supplier<Optional<TensuraInfo>> supplier) {

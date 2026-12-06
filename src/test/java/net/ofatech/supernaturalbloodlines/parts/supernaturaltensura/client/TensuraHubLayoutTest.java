@@ -18,7 +18,7 @@ class TensuraHubLayoutTest {
     void theListTheStageAndThePaneFitWithoutOverlap() {
         for (int[] s : SCREENS) {
             String at = s[0] + "x" + s[1];
-            HubLayout l = TensuraHubLayout.of(s[0], s[1], 8, 4);
+            HubLayout l = TensuraHubLayout.of(s[0], s[1], 8);
             Rect frame = l.frame();
             assertTrue(frame.inside(new Rect(0, 0, s[0], s[1])), at);
             Rect nav = TensuraHubLayout.nav(frame);
@@ -29,12 +29,11 @@ class TensuraHubLayoutTest {
             assertTrue(stage.inside(frame) && pane.inside(frame) && nav.inside(frame), at);
             assertTrue(stage.w() >= 90 && pane.w() >= 110, at + " the stage or the pane is too narrow");
             List<Rect> rows = new ArrayList<>(l.tabs());
-            rows.addAll(l.seals());
             for (int i = 0; i < rows.size(); i++) {
                 assertTrue(rows.get(i).inside(nav), at + " row out of the list: " + rows.get(i));
                 assertTrue(rows.get(i).h() >= 11, at + " row too short");
                 for (int j = i + 1; j < rows.size(); j++) {
-                    assertFalse(rows.get(i).overlaps(rows.get(j)), at + ": the page and mod lists run into each other");
+                    assertFalse(rows.get(i).overlaps(rows.get(j)), at + ": the page rows run into each other");
                 }
             }
             // the toasts are drawn at the top right: the lists are on the left, clear of them
@@ -45,7 +44,7 @@ class TensuraHubLayoutTest {
     @Test
     void theGapBetweenTheColumnsHoldsTheScrollBarWithAirOnBothSides() {
         for (int[] s : SCREENS) {
-            HubLayout l = TensuraHubLayout.of(s[0], s[1], 8, 4);
+            HubLayout l = TensuraHubLayout.of(s[0], s[1], 8);
             int gap = l.region(HubLayout.SIDE).x() - l.region(HubLayout.MAIN).right();
             // the bar is drawn one pixel off the main column, 7 wide: a pixel of air must be left before the side column
             assertTrue(gap >= 1 + net.ofatech.supernaturalbloodlines.shared.hub.kit.KitMetrics.SCROLL_W + 1, s[0] + "x" + s[1] + " gap " + gap);
@@ -56,7 +55,7 @@ class TensuraHubLayoutTest {
     void theTwoColumnsSplitTheStage() {
         for (int[] s : SCREENS) {
             String at = s[0] + "x" + s[1];
-            HubLayout l = TensuraHubLayout.of(s[0], s[1], 8, 4);
+            HubLayout l = TensuraHubLayout.of(s[0], s[1], 8);
             Rect stage = l.region(TensuraHubLayout.FULL);
             Rect main = TensuraHubLayout.panel(l.region(HubLayout.MAIN));
             Rect side = TensuraHubLayout.panel(l.region(HubLayout.SIDE));
@@ -67,14 +66,14 @@ class TensuraHubLayoutTest {
 
     @Test
     void itStopsGrowingOnABigScreen() {
-        assertEquals(TensuraHubLayout.MAX_W, TensuraHubLayout.of(1920, 1080, 8, 4).frame().w());
+        assertEquals(TensuraHubLayout.MAX_W, TensuraHubLayout.of(1920, 1080, 8).frame().w());
     }
 
     @Test
     void theTitleBarHoldsTheStatsTheThemeButtonAndTheCloseMarkApart() {
         for (int[] s : SCREENS) {
             String at = s[0] + "x" + s[1];
-            HubLayout l = TensuraHubLayout.of(s[0], s[1], 8, 4);
+            HubLayout l = TensuraHubLayout.of(s[0], s[1], 8);
             Rect b = l.chrome().themeButton();
             Rect c = l.chrome().close();
             Rect n = l.chrome().counters();
@@ -91,14 +90,13 @@ class TensuraHubLayoutTest {
             }
             // every page of the window fits in its list at the smallest screen, with the rows tall enough to read
             assertEquals(8, l.tabs().size());
-            assertEquals(4, l.seals().size());
         }
     }
 
     @Test
     void theScrollBarOfTheMainColumnHasAirBeforeTheSideColumnAtEveryScreen() {
         for (int[] s : new int[][] {{320, 180}, {427, 240}, {480, 270}, {640, 360}, {960, 540}}) {
-            var layout = TensuraHubLayout.of(s[0], s[1], 10, 3);
+            var layout = TensuraHubLayout.of(s[0], s[1], 10);
             var main = layout.region(net.ofatech.supernaturalbloodlines.shared.hub.HubLayout.MAIN);
             var side = layout.region(net.ofatech.supernaturalbloodlines.shared.hub.HubLayout.SIDE);
             int barRight = main.right() + 1 + net.ofatech.supernaturalbloodlines.shared.hub.kit.KitMetrics.SCROLL_W;
@@ -110,7 +108,7 @@ class TensuraHubLayoutTest {
     @Test
     void theScrollBarOfTheSideColumnHasAirBeforeTheInfoPaneAtEveryScreen() {
         for (int[] s : new int[][] {{320, 180}, {427, 240}, {480, 270}, {640, 360}, {960, 540}}) {
-            var layout = TensuraHubLayout.of(s[0], s[1], 10, 3);
+            var layout = TensuraHubLayout.of(s[0], s[1], 10);
             var side = layout.region(HubLayout.SIDE);
             int barRight = side.right() + 1 + net.ofatech.supernaturalbloodlines.shared.hub.kit.KitMetrics.SCROLL_W;
             int air = layout.chrome().detail().x() - barRight;

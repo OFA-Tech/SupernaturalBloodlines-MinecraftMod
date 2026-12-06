@@ -137,6 +137,7 @@ Not declared although used: accessories, modopedia, ascension, mysticism, stextr
 | Kettle recipe `recipe/kettle/vervain_tea.json` | enchanted | n/a | type `enchanted:kettle`, condition only `part_enabled artifacts` | | **HIGH** data: without Enchanted the recipe fails to decode. Use `part_enabled vampirismEnchanted`, or add `mod_loaded enchanted` |
 | Ward (door, claims, expel), `/ward` | vampirism (+openpartiesandclaims soft) | part; `ClaimGuard.java:67` `isLoaded("openpartiesandclaims")` | rites `part_enabled artifacts` | Admin rows `ward_*` from the part's config | OK |
 | Ring slot access (Curios / Accessories) | curios or accessories | `ArtifactSlots.java:24,27,40,46` each behind `isLoaded`; `CuriosSlots` only reached behind `isLoaded("curios")` | `data/curios/tags`, `data/accessories/tags` (our items) and `data/supernaturalbloodlines/curios/entities/player.json` (Curios folder) | | OK |
+| Olaf's Relatively Placed Blocks denylist (2026-12-05, `2026-12-05-orpb-compat-design.md`) | relativeblocks (optional, not declared in `neoforge.mods.toml`) | only `OrpbSharingGameTests`, registered by `ArtifactsPart.init` after `isLoaded("relativeblocks")` (allow line) | `data/relativeblocks/tags/block/relative_placement_denied.json`: other mods' entries `required: false` | | OK |
 | Ring renderers | curios, accessories | `ArtifactsPart.java:58-60` registers `RingRenderers::registerModels` only with Curios; `AccessoriesRingRenderer.registerModels` (`accessories/AccessoriesRingRenderer.java:58`) has **no caller** | | | MEDIUM rendering fault, not a crash: Accessories ring arm models are never baked (not only in an Accessories-only world) |
 | Vampire Compass third mode `LocatorBridge`, `WardHub` source | species (soft, via shared hooks) | shared hooks | | | OK |
 
@@ -152,7 +153,7 @@ Not declared although used: accessories, modopedia, ascension, mysticism, stextr
 | Skill `S-VAM-7` (`vampirism_skill`, `vampirism:less_sundamage`) | vampirism | `SkillSpec.mod()` returns `tensura` for the tensura kind and **null for the vampirism kind** (`core/supernatural/SkillSpec.java:77-79`: "the supernatural part itself needs Vampirism", which is wrong for a Tensura-only or Werewolves-only install) | skill JSON `skill/s-vam-7.json` has no mod | shown in the Vampire tree only when the race exists | LOW: `mod()` should return `vampirism` for the vampirism kind |
 | Ladder tasks `level` with `faction: vampirism:*` (augustine, vampire, hunter, heretic, original) have no `mod` key | vampirism | task detectors need the Vampirism listeners | `data/.../ladder/*.json`; `LadderTable.java:150`, `SkillTable.java:135` accept a missing `mod` | a task that can never complete would show | LOW: add `"mod": "vampirism"`. Werewolf ladder tasks already carry `mod` |
 | Skills `s-vam-5`, `s-hun-4`, `s-wit-5`, `s-wol-3` (`tensura_skill`) | tensura | `SkillSpec.mod()` returns `tensura` for them | | hidden without Tensura | OK (audit lead was wrong, see below) |
-| Hub launchers Vampirism, Werewolves, Enchanted (`HubClient.java:104-119`) | vampirism / werewolves / enchanted + modopedia | `isLoaded` per launcher | n/a | gated | OK |
+| Other mods badges Tensura, Vampirism, Ascension, Horizons (`OtherModsOpeners.install`) and Enchanted (`HubClient.register`); they replaced the hub launchers | tensura / vampirism / ascension / tensurahorizons / enchanted + modopedia | `isLoaded` per entry | n/a | gated | OK |
 | Hub skills page, profile actions, `factionNamespace()`, `SettingsPage.applies` (`:39-46`) | per row | `isLoaded` | n/a | gated | OK |
 | Rites button `HomePage.java:413-414` and every `RiteLinks.open` caller | enchanted + modopedia | `f.view.context().enchanted()` (= `isLoaded("enchanted")`, `HubView.java:31`); the button is disabled, not hidden, when `RiteLinks.hasBook()` is false | n/a | disabled with a tooltip | LOW: `HubClient.openEnchantedBook` (`:166-173`) throws `IllegalStateException` without Modopedia, but only reachable through the disabled state; Modopedia is undeclared |
 | Mixin `RiteCompleteMixin` (calls `RiteSignal`) | enchanted | `SupernaturalMixinPlugin` (required:false) | n/a | n/a | OK; `RiteSignal` imports Enchanted (`task/RiteSignal.java:5-6`), called from the mixin and from `HubClient.java:113` behind `isLoaded("enchanted")` |
@@ -209,6 +210,18 @@ Not declared although used: accessories, modopedia, ascension, mysticism, stextr
 | Rite factories evolution, mastery (`EvolutionRitesPart.java:35-36`), `/mastery`, `EvoGrant` | vampirism, enchanted, tensura | part | rites `part_enabled evolutionRites`; `mod_loaded` ascension (blood_sovereign, deus_sanguis, great_mage, king_of_curses), mysticism (butcher), stextras (imitator), greatsage (raphael) | | OK |
 | GameTests | ascension, greatsage | `isLoaded` per test | | | OK |
 
+### Compat: Jade and JEI (not a part; jade, jei)
+
+| Feature | Mods | Code gate | Data gate | UI gate | Status |
+|---|---|---|---|---|---|
+| Jade plugin class (compat/jade/SbJadePlugin, found by Jade's annotation scan) | jade | egister and egisterClient return early unless isLoaded("jade") | none | none | OK |
+| Jade blood of a mob (BloodServerProvider, BloodClientProvider, BloodSource) | jade, vampirism | registered only after isLoaded("vampirism"); ppendServerData returns early without it | none | drawn only from what the server sent | OK |
+| Jade cocoon line (CocoonServerProvider, CocoonClientProvider, CocoonSource) | jade + parts nchantedTensura, aceForms | registered only when EnabledParts.isEnabled("enchantedTensura"); the server side also needs aceForms | none | as above | OK |
+| JEI plugin class (compat/jei/SbJeiPlugin): information pages, hidden items | jei | annotation scan; methods return early unless isLoaded("jei"); a page is skipped when its item is not registered or its ItemMods mod is absent | none | JEI's own | OK |
+| JEI rite filter (compat/jei/RiteVisibility) | jei, enchanted (modopedia, for RiteLinks.known) | reached only after isLoaded("enchanted") | none | Enchanted's rite page | OK |
+
+Jade and JEI add no launcher, key, wheel provider, hub page, Admin row or setting, so VisibleGatingTest's tables are untouched; ten allow lines name the guards (mod-refs-allow.txt, compat/). Both mods are absent from 
+eoforge.mods.toml on purpose (docs/compat/jade-jei.md).
 ### Core / shared / client
 
 | Feature | Mods | Code gate | Data gate | UI gate | Status |

@@ -17,7 +17,7 @@
 # The script exits 1 when a set's state is not ran (Gradle's exit code is 1 for any failed required test, so it is only recorded); each set's line is added to build/gating/summary.csv as it ends.
 param(
     [string[]]$Sets = @('all', 'all|-PnoAccessories', 'none', 'vampirism', 'vampirism,werewolves', 'tensura', 'enchanted', 'vampirism,enchanted',
-        'vampirism,tensura', 'enchanted,tensura', 'vampirism,enchanted,geckolib', 'geckolib', 'curios', 'vampirism,curios', 'accessories'),
+        'vampirism,tensura', 'enchanted,tensura', 'vampirism,enchanted,geckolib', 'geckolib', 'curios', 'vampirism,curios', 'accessories', 'relativeblocks', 'vampirism,enchanted,relativeblocks'),
     [int]$TimeoutMinutes = 25
 )
 $ErrorActionPreference = 'Stop'

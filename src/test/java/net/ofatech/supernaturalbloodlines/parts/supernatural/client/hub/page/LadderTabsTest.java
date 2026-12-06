@@ -18,7 +18,7 @@ class LadderTabsTest {
     @Test
     void theBookmarksStayLeftOfTheMarginNoteAtEveryScale() {
         for (int[] s : new int[][] {{320, 240}, {426, 240}, {480, 270}, {640, 360}, {960, 540}}) {
-            HubLayout l = GrimoireLayout.of(s[0], s[1], 8, 3);
+            HubLayout l = GrimoireLayout.of(s[0], s[1], 8);
             Rect main = l.region(HubLayout.SIDE);
             Rect note = l.chrome().counters();
             int noteLeft = note.right() - NOTE;

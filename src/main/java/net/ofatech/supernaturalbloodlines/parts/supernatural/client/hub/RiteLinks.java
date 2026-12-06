@@ -100,12 +100,6 @@ public final class RiteLinks {
         return AdvancementHelper.hasAdvancement(ResourceLocation.parse(RiteAdvancements.known(rite)));
     }
 
-    /** Why a link to a rite cannot be used now, or null when it can (the book is carried). */
-    @Nullable
-    public static Component blocked() {
-        return hasBook() ? null : Component.translatable(NEEDS_BOOK);
-    }
-
     /** The tooltip of a button that opens a rite: why it cannot be used (no book), or that the rite is still sealed, or {@code normal}. */
     @Nullable
     public static Component tip(String rite, @Nullable Component normal) {

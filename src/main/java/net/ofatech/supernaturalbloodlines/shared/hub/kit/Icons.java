@@ -13,7 +13,7 @@ public enum Icons {
     MOON_NEW, MOON_WAXING_CRESCENT, MOON_FIRST_QUARTER, MOON_WAXING_GIBBOUS, MOON_FULL, MOON_WANING_GIBBOUS, MOON_LAST_QUARTER,
     MOON_WANING_CRESCENT,
     SUN, SHIELD, FANG, VIAL, QUESTION, INFO, PLUS, ARROW_LEFT, ARROW_RIGHT, CLAW, HEART, KEY,
-    BOOT, EYE, VOICE, SPARK, BOLT, HOME, SETTINGS, ADMIN, BELL;
+    BOOT, EYE, VOICE, SPARK, BOLT, HOME, SETTINGS, ADMIN, BELL, PUZZLE;
 
     public static final int CELL = 16;
     public static final int COLUMNS = 16;
@@ -37,7 +37,8 @@ public enum Icons {
     public static Icons of(net.ofatech.supernaturalbloodlines.shared.hub.HubPage page) {
         return switch (page) {
             case HOME -> HOME;
-            case SETTINGS, OTHER_MODS -> SETTINGS;
+            case SETTINGS -> SETTINGS;
+            case OTHER_MODS -> PUZZLE;
             case ADMIN -> ADMIN;
             case PATH -> PATH;
             case SKILLS -> SKILLS;

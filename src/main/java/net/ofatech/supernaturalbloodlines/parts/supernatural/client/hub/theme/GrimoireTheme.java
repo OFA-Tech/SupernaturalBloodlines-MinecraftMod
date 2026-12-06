@@ -32,7 +32,7 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion;
 
 /**
  * The default theme, a real open book: a leather cover with a gold line, two parchment pages with spine shading and stacked page edges,
- * page numbers, index tabs out of the right edge, wax seals on cords below, a brass clasp that switches the look, SP and EP as a margin note
+ * page numbers, index tabs out of the right edge, a brass clasp that switches the look, SP and EP as a margin note
  * in red ink, and an ink sigil round the live player model. Everything on the pages is the shared kit and the shared page views.
  */
 public final class GrimoireTheme implements HubTheme, HubThemeViews {
@@ -61,13 +61,13 @@ public final class GrimoireTheme implements HubTheme, HubThemeViews {
     }
 
     @Override
-    public HubLayout layout(int width, int height, int tabs, int seals) {
-        return GrimoireLayout.of(width, height, tabs, seals);
+    public HubLayout layout(int width, int height, int tabs) {
+        return GrimoireLayout.of(width, height, tabs);
     }
 
     @Override
-    public HubLayout layout(int width, int height, java.util.List<HubPage> pages, int seals) {
-        return GrimoireLayout.of(width, height, pages, seals);
+    public HubLayout layout(int width, int height, java.util.List<HubPage> pages) {
+        return GrimoireLayout.of(width, height, pages);
     }
 
     @Override
@@ -146,19 +146,6 @@ public final class GrimoireTheme implements HubTheme, HubThemeViews {
             KitDraw.focusRing(g, new Rect(r.x(), r.y(), w, r.h()), focusColor());
         }
     }
-
-    /** A wax seal hanging on a cord from the book's bottom edge. */
-    @Override
-    public void drawSeal(GuiGraphics g, Rect r, String letter, int color, boolean lit) {
-        int cx = r.x() + r.w() / 2;
-        g.fill(cx, r.y() - GrimoireLayout.CORD, cx + 1, r.y(), GOLD);
-        int size = Math.min(r.w(), r.h());
-        UiKit.draw(g, this, lit ? Part.SEAL_HOVER : Part.SEAL, r.x() + (size - SEAL_PX) / 2, r.y() + (size - SEAL_PX) / 2, SEAL_PX, SEAL_PX);
-        Font font = Minecraft.getInstance().font;
-        g.drawString(font, letter, r.x() + (r.w() - font.width(letter)) / 2 + 1, r.y() + (r.h() - 8) / 2 + 1, UiKit.labelOver(this, lit ? Part.SEAL_HOVER : Part.SEAL, 0xFFF0DCB0), false);
-    }
-
-    private static final int SEAL_PX = 20;
 
     /** The brass clasp that switches the look. */
     @Override

@@ -10,7 +10,7 @@ import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 
 /**
  * The Tensura expansion's geometry, a status window: a title bar along the top (the page's name on the left, the stats line in the middle, the Theme
- * button and the close mark on the right), a list on the left (the pages from the top, "Other mods" under them), a stage in the middle and an info
+ * button and the close mark on the right), a list of the pages on the left, a stage in the middle and an info
  * pane down the right that holds the selection and its buttons ({@link HubLayout.Chrome#detail}). The stage is {@code moon}, {@code full} and, split in two,
  * {@link HubLayout#MAIN} and {@link HubLayout#SIDE} for the pages that read as two columns. Pure.
  */
@@ -22,12 +22,12 @@ public final class TensuraHubLayout {
     static final int MARGIN = 6;
     static final int INSET = 8;
     static final int TITLE = 22;
-    /** Room over the page list for its "Pages" caption, and over the mod list for "Other mods". */
+    /** Room over the page list for its "Pages" caption. */
     static final int CAPTION = 11;
     static final int GAP = 8;
     /** Between the two columns: the main one's scroll bar (7 px, one off its edge) and a pixel of air on each side of it. */
     static final int COLUMN_GAP = net.ofatech.supernaturalbloodlines.shared.hub.kit.KitMetrics.SCROLL_W + 1 + net.ofatech.supernaturalbloodlines.shared.hub.kit.KitMetrics.SCROLL_AIR;
-    /** Below this window width the page and mod lists show icons only. */
+    /** Below this window width the page list shows icons only. */
     static final int NARROW = 340;
 
     private TensuraHubLayout() {
@@ -39,20 +39,19 @@ public final class TensuraHubLayout {
     /** A row is never squeezed below this; when headings would, the groups get a plain gap instead. */
     static final int MIN_STEP = 13;
 
-    public static HubLayout of(int width, int height, int tabs, int seals) {
-        return of(width, height, NavGroups.noGaps(tabs), List.of(), seals, false);
+    public static HubLayout of(int width, int height, int tabs) {
+        return of(width, height, NavGroups.noGaps(tabs), List.of(), false);
     }
 
-    public static HubLayout of(int width, int height, List<HubPage> pages, int seals) {
+    public static HubLayout of(int width, int height, List<HubPage> pages) {
         int[] gaps = NavGroups.gaps(pages);
         List<NavGroups.Heading> heads = NavGroups.headings(pages);
         Rect nav = nav(frameOf(width, height));
         boolean wide = nav.w() > 40;
-        int rows = pages.size() + seals;
-        int mods = seals > 0 ? 6 + CAPTION : 0;
+        int rows = pages.size();
         // headings when they fit with rows of at least MIN_STEP, a plain gap otherwise (and the old "Pages" caption on top)
-        boolean withHeadings = wide && rows > 0 && (nav.h() - heads.size() * HEADING - mods) / rows >= MIN_STEP;
-        return of(width, height, gaps, withHeadings ? heads : List.of(), seals, withHeadings);
+        boolean withHeadings = wide && rows > 0 && (nav.h() - heads.size() * HEADING) / rows >= MIN_STEP;
+        return of(width, height, gaps, withHeadings ? heads : List.of(), withHeadings);
     }
 
     static Rect frameOf(int width, int height) {
@@ -61,16 +60,16 @@ public final class TensuraHubLayout {
         return new Rect((width - w) / 2, (height - h) / 2, w, h);
     }
 
-    private static HubLayout of(int width, int height, int[] gaps, List<NavGroups.Heading> headings, int seals, boolean withHeadings) {
+    private static HubLayout of(int width, int height, int[] gaps, List<NavGroups.Heading> headings, boolean withHeadings) {
         int tabs = gaps.length;
         int w = Math.min(MAX_W, width - 2 * MARGIN);
         int h = Math.min(MAX_H, height - 2 * MARGIN);
         Rect frame = new Rect((width - w) / 2, (height - h) / 2, w, h);
         Rect nav = nav(frame);
         // every row fits: the step shrinks on a small screen
-        int rows = tabs + seals;
+        int rows = tabs;
         int gapPx = withHeadings ? 0 : NavGroups.total(gaps) * GROUP_GAP;
-        int avail = nav.h() - (withHeadings ? headings.size() * HEADING + CAPTION : 2 * CAPTION) - gapPx - (seals > 0 ? 6 : 0);
+        int avail = nav.h() - (withHeadings ? headings.size() * HEADING + CAPTION : 2 * CAPTION) - gapPx;
         int step = Math.max(MIN_STEP, Math.min(18, rows == 0 ? 18 : avail / rows));
         int rowH = step - 2;
         List<Rect> pages = new ArrayList<>();
@@ -88,11 +87,6 @@ public final class TensuraHubLayout {
             pages.add(new Rect(nav.x(), y, nav.w(), rowH));
             y += step;
         }
-        List<Rect> mods = new ArrayList<>();
-        int modsTop = y + 6 + CAPTION;
-        for (int i = 0; i < seals; i++) {
-            mods.add(new Rect(nav.x(), modsTop + i * step, nav.w(), rowH));
-        }
         Rect pane = pane(frame);
         int left = nav.right() + GAP;
         // the side column's scroll bar needs its room before the info pane, as the main one has before the side column
@@ -104,7 +98,7 @@ public final class TensuraHubLayout {
         Rect themeButton = new Rect(close.x() - 6 - 52, frame.y() + 4, 52, 14);
         int counterW = Math.max(60, Math.min(250, themeButton.x() - (frame.x() + 150) - 8));
         Rect counters = new Rect(themeButton.x() - 8 - counterW, frame.y() + 7, counterW, 10);
-        return new HubLayout(frame, Map.of(MOON, stage, FULL, stage, HubLayout.MAIN, main, HubLayout.SIDE, side), pages, mods,
+        return new HubLayout(frame, Map.of(MOON, stage, FULL, stage, HubLayout.MAIN, main, HubLayout.SIDE, side), pages,
                 new HubLayout.Chrome(themeButton, close, stage, counters, pane), heads);
     }
 

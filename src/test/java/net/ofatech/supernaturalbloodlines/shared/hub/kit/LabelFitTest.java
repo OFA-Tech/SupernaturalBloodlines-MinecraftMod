@@ -72,7 +72,7 @@ class LabelFitTest {
         List<Rect> stages = new ArrayList<>();
         for (int w : WIDTHS) {
             int h = w * 9 / 16;
-            stages.add(TensuraHubLayout.of(w, h, 8, 4).region(TensuraHubLayout.MOON));
+            stages.add(TensuraHubLayout.of(w, h, 8).region(TensuraHubLayout.MOON));
         }
         return stages;
     }
@@ -166,7 +166,7 @@ class LabelFitTest {
 
     private static HubLayout layoutOf(int guiWidth) {
         int height = guiWidth * 9 / 16;
-        return net.ofatech.supernaturalbloodlines.parts.supernaturaltensura.client.TensuraHubLayout.of(guiWidth, height, 8, 4);
+        return net.ofatech.supernaturalbloodlines.parts.supernaturaltensura.client.TensuraHubLayout.of(guiWidth, height, 8);
     }
 
     @Test

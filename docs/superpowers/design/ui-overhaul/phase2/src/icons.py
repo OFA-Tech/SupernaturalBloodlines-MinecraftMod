@@ -466,6 +466,12 @@ def _(I):
     I.shape('gold', [('d', 16, 13, 7.6), ('p', [(8.4, 13), (23.6, 13), (26, 22), (6, 22)]), ('r', 5, 21.5, 22, 3.4), ('d', 16, 5, 1.9)])
 
 
+@icon('puzzle')
+def _(I):
+    # a jigsaw piece: a square body, a knob on the top and the right, a notch cut into the left and the bottom (the Other mods tab; not the settings gear)
+    I.shape('violet', [('r', 7, 10, 18, 18), ('d', 14, 8, 3.6), ('d', 26, 19, 3.2), ('-d', 7, 19, 3.2), ('-d', 16, 28, 3.2)])
+
+
 @icon('key')
 def _(I):
     I.shape('gold', [('d', 10, 16, 6.4), ('-d', 10, 16, 2.6), ('r', 15, 14.4, 13.5, 3.2), ('r', 21.5, 17, 2.6, 4.5), ('r', 25.9, 17, 2.6, 3.4)])
@@ -1306,7 +1312,7 @@ def _(I):
 
 GROUPS = [('pages', ['home', 'path', 'skills', 'quests', 'rites', 'bloodline', 'pack', 'guide', 'loadout', 'settings', 'admin']),
           ('group types', ['coven', 'clan', 'brotherhood']),
-          ('controls', ['check', 'lock', 'crown', 'dot', 'close', 'theme', 'launch', 'question', 'info', 'plus', 'arrow_left', 'arrow_right', 'bell', 'key', 'unknown']),
+          ('controls', ['check', 'lock', 'crown', 'dot', 'close', 'theme', 'launch', 'question', 'info', 'plus', 'arrow_left', 'arrow_right', 'bell', 'puzzle', 'key', 'unknown']),
           ('sky', ['moon_new', 'moon_waxing_crescent', 'moon_first_quarter', 'moon_waxing_gibbous', 'moon_full', 'moon_waning_gibbous', 'moon_last_quarter', 'moon_waning_crescent', 'sun']),
           ('motifs', ['drop', 'shield', 'fang', 'vial', 'claw', 'heart', 'boot', 'eye', 'voice', 'spark', 'bolt']),
           ('actions', ['bite', 'alpha_roar', 'thirst', 'moonblood_surge', 'wolf_spirits', 'leap', 'rip_heart', 'neck_snap', 'bottle_blood', 'hybrid_leap']),

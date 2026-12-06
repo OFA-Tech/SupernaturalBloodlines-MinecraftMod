@@ -692,6 +692,16 @@
    "use": "controls icon, 16 px"
   },
   {
+   "path": "sprites/icons/16/puzzle.png",
+   "sprite": "icons/16/puzzle",
+   "w": 16,
+   "h": 16,
+   "scaling": "stretch",
+   "slice": null,
+   "glow": false,
+   "use": "controls icon, 16 px"
+  },
+  {
    "path": "sprites/icons/16/question.png",
    "sprite": "icons/16/question",
    "w": 16,
@@ -1954,6 +1964,16 @@
   {
    "path": "sprites/icons/32/plus.png",
    "sprite": "icons/32/plus",
+   "w": 32,
+   "h": 32,
+   "scaling": "stretch",
+   "slice": null,
+   "glow": false,
+   "use": "controls icon, 32 px"
+  },
+  {
+   "path": "sprites/icons/32/puzzle.png",
+   "sprite": "icons/32/puzzle",
    "w": 32,
    "h": 32,
    "scaling": "stretch",

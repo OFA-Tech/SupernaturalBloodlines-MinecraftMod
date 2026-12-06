@@ -9,7 +9,7 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.theme.Gr
 import org.junit.jupiter.api.Test;
 
 /**
- * HubScreen caches the layout and keys it on the screen size and the page and launcher counts. Each of
+ * HubScreen caches the layout and keys it on the screen size and the page count. Each of
  * those inputs must change the layout itself (not only give a new object), or a cache keyed on it would be needless, and one missing from the key would show
  * a stale layout.
  */
@@ -20,22 +20,17 @@ class HubLayoutCacheTest {
 
     @Test
     void widthChangesTheFrame() {
-        assertNotEquals(THEME.layout(1920, 1080, VISIBLE, 2).frame(), THEME.layout(1280, 1080, VISIBLE, 2).frame(), "the width changed nothing");
+        assertNotEquals(THEME.layout(1920, 1080, VISIBLE).frame(), THEME.layout(1280, 1080, VISIBLE).frame(), "the width changed nothing");
     }
 
     @Test
     void heightChangesTheFrame() {
-        assertNotEquals(THEME.layout(1920, 1080, VISIBLE, 2).frame(), THEME.layout(1920, 720, VISIBLE, 2).frame(), "the height changed nothing");
+        assertNotEquals(THEME.layout(1920, 1080, VISIBLE).frame(), THEME.layout(1920, 720, VISIBLE).frame(), "the height changed nothing");
     }
 
     @Test
     void visibleCountChangesTheTabs() {
-        assertNotEquals(THEME.layout(1920, 1080, VISIBLE, 2).tabs().size(), THEME.layout(1920, 1080, List.of(HubPage.HOME, HubPage.SKILLS), 2).tabs().size(),
+        assertNotEquals(THEME.layout(1920, 1080, VISIBLE).tabs().size(), THEME.layout(1920, 1080, List.of(HubPage.HOME, HubPage.SKILLS)).tabs().size(),
                 "one page fewer kept the tab count");
-    }
-
-    @Test
-    void launcherCountChangesTheSeals() {
-        assertNotEquals(THEME.layout(1920, 1080, VISIBLE, 2).seals().size(), THEME.layout(1920, 1080, VISIBLE, 3).seals().size(), "one launcher more kept the seal count");
     }
 }

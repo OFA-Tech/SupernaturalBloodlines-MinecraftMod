@@ -45,15 +45,18 @@ public final class GatingScan {
         PACKAGES.put("top.theillusivec4.curios", "curios");
         PACKAGES.put("io.wispforest.accessories", "accessories");
         PACKAGES.put("software.bernie.geckolib", "geckolib");
+        PACKAGES.put("com.lukeolafp.relativeblocks", "relativeblocks");
         PACKAGES.put("dev.corgitaco", "enhancedcelestials2core");
         PACKAGES.put("xaero.pac", "openpartiesandclaims");
         PACKAGES.put("dev.dedek.greatsage", "greatsage");
         PACKAGES.put("com.simplygray.tensuraaddon", "ascension");
         PACKAGES.put("com.foxablazeultimate", "foxablazeultimate");
+        PACKAGES.put("snownee.jade", "jade");
+        PACKAGES.put("mezz.jei", "jei");
 
-        for (String id : List.of("vampirism", "werewolves", "tensura", "enchanted", "modopedia", "curios", "accessories", "geckolib", "enhancedcelestials2core",
+        for (String id : List.of("vampirism", "werewolves", "tensura", "enchanted", "modopedia", "curios", "accessories", "geckolib", "relativeblocks", "enhancedcelestials2core",
                 "openpartiesandclaims", "ascension", "mysticism", "stextras", "greatsage", "infinity", "foxablazeultimate", "tensurahorizons", "tensura_kumodesu",
-                "enhancedcelestials2defaultlunarevents")) {
+                "enhancedcelestials2defaultlunarevents", "jade", "jei")) {
             NAMESPACES.put(id, id);
         }
         NAMESPACES.put("manascore", "tensura");

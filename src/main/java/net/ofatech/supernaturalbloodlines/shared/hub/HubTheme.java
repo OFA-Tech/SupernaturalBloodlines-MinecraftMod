@@ -16,11 +16,11 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiContext;
  * fit the shared views also implements that part's {@code HubThemeViews}.
  */
 public interface HubTheme extends net.ofatech.supernaturalbloodlines.shared.hub.kit.KitColors {
-    HubLayout layout(int width, int height, int tabs, int seals);
+    HubLayout layout(int width, int height, int tabs);
 
     /** The layout for these visible pages: a theme that marks the nav groups overrides it (a gap, a divider, a heading). */
-    default HubLayout layout(int width, int height, java.util.List<HubPage> pages, int seals) {
-        return layout(width, height, pages.size(), seals);
+    default HubLayout layout(int width, int height, java.util.List<HubPage> pages) {
+        return layout(width, height, pages.size());
     }
 
     /** A group heading or divider in the rect the layout gave it; most themes only leave a gap. */
@@ -30,14 +30,6 @@ public interface HubTheme extends net.ofatech.supernaturalbloodlines.shared.hub.
     void drawFrame(GuiGraphics g, HubLayout layout);
 
     void drawTab(GuiGraphics g, Rect r, HubPage page, boolean selected, boolean focused);
-
-    /** A launcher (another mod's screen), marked with {@code letter}. */
-    void drawSeal(GuiGraphics g, Rect r, String letter, int color, boolean lit);
-
-    /** A launcher in its place; a theme with room for the name draws it too. */
-    default void drawLauncher(GuiGraphics g, Rect r, HubHooks.Launcher launcher, boolean lit) {
-        drawSeal(g, r, launcher.letter(), launcher.color(), lit);
-    }
 
     /** A rung's mark, {@link #MARK} square. */
     void drawRungMark(GuiGraphics g, int x, int y, RungStatus status);

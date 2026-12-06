@@ -77,6 +77,11 @@ repositories {
         url = 'https://maven.wispforest.io/releases'
         content { includeGroupAndSubgroups 'io.wispforest' }
     }
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
 }
 
 base {
@@ -191,11 +196,13 @@ configurations {
 //   -PnoWerewolves  drop only Werewolves
 //   -PnoCurios      drop only Curios
 //   -PnoAccessories drop only Accessories
+//   -PnoJade        drop only Jade
+//   -PnoJei         drop only JEI
 //   -PkeepOnly=<id>[,<id>...]  keep only these linked mods (and the mods they require); ids: vampirism, werewolves,
-//                   tensura, enchanted, geckolib, curios, accessories; `none` keeps nothing. A no* flag drops on top of it.
+//                   tensura, enchanted, geckolib, curios, accessories, relativeblocks, jade, jei; `none` keeps nothing. A no* flag drops on top of it.
 //   ./gradlew -q linkedMods  prints the linked mods the run classpath will have
 // transitive=false everywhere: published POMs point at repos/versions we do not use.
-def linkedModIds = ['vampirism', 'werewolves', 'tensura', 'enchanted', 'geckolib', 'curios', 'accessories']
+def linkedModIds = ['vampirism', 'werewolves', 'tensura', 'enchanted', 'geckolib', 'curios', 'accessories', 'relativeblocks', 'jade', 'jei']
 // mods that cannot load without another one (from their neoforge.mods.toml); the scans' copy is GatingScan.REQUIRES (src/test), keep the two in step
 def linkedModRequires = [werewolves: ['vampirism'], tensura: ['geckolib'], enchanted: ['geckolib']]
 def keptMods = new LinkedHashSet<String>(linkedModIds)
@@ -213,6 +220,8 @@ if (project.hasProperty('noLinkedMods')) keptMods.clear()
 if (project.hasProperty('noWerewolves')) keptMods.remove('werewolves')
 if (project.hasProperty('noCurios')) keptMods.remove('curios')
 if (project.hasProperty('noAccessories')) keptMods.remove('accessories')
+if (project.hasProperty('noJade')) keptMods.remove('jade')
+if (project.hasProperty('noJei')) keptMods.remove('jei')
 def vampirismRuntime = keptMods.contains('vampirism')
 def werewolvesRuntime = keptMods.contains('werewolves')
 def tensuraRuntime = keptMods.contains('tensura')
@@ -220,6 +229,9 @@ def enchantedRuntime = keptMods.contains('enchanted')
 def geckolibRuntime = keptMods.contains('geckolib')
 def curiosRuntime = keptMods.contains('curios')
 def accessoriesRuntime = keptMods.contains('accessories')
+def relativeblocksRuntime = keptMods.contains('relativeblocks')
+def jadeRuntime = keptMods.contains('jade')
+def jeiRuntime = keptMods.contains('jei')
 
 tasks.register('linkedMods') {
     def kept = keptMods.toList()
@@ -249,6 +261,8 @@ dependencies {
     compileOnly("net.favouriteless.modopedia:modopedia-neoforge-1.21.1:${modopedia_version}") { transitive = false }
     compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}:api") { transitive = false }
     compileOnly("curse.maven:accessories-938917:${accessories_curse_file_id}") { transitive = false }
+    // Olaf's Relatively Placed Blocks, unofficial NeoForge port (CurseForge only)
+    compileOnly("curse.maven:olafs-relatively-placed-blocks-unofficial-neoforge-1691165:${relativeblocks_file_id}") { transitive = false }
     // Tensura and ManasCore (CurseForge only)
     compileOnly("curse.maven:tensura-reincarnated-643695:${tensura_file_id}") { transitive = false }
     manascoreOuter("curse.maven:manascore-619025:${manascore_file_id}")
@@ -257,6 +271,10 @@ dependencies {
     compileOnly("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
     compileOnly("software.bernie.geckolib:geckolib-neoforge-1.21.1:${geckolib_version}") { transitive = false }
     compileOnly("net.tslat.smartbrainlib:SmartBrainLib-neoforge-1.21.1:${smartbrainlib_version}") { transitive = false }
+    // Jade and JEI: optional, reached only from compat/jade and compat/jei (docs/compat/jade-jei.md)
+    compileOnly("curse.maven:jade-324717:${jade_curse_file_id}") { transitive = false }
+    compileOnly("mezz.jei:jei-1.21.1-common-api:${jei_version}") { transitive = false }
+    compileOnly("mezz.jei:jei-1.21.1-neoforge-api:${jei_version}") { transitive = false }
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -298,8 +316,17 @@ dependencies {
         // required by Accessories (its neoforge.mods.toml asks for owo 0.12.15.0+1.21 or above)
         localRuntime("io.wispforest:owo-lib-neoforge:${owo_version}") { transitive = false }
     }
+    if (relativeblocksRuntime) {
+        localRuntime("curse.maven:olafs-relatively-placed-blocks-unofficial-neoforge-1691165:${relativeblocks_file_id}") { transitive = false }
+    }
     if (werewolvesRuntime) {
         localRuntime("de.teamlapen.werewolves:Werewolves:${werewolves_version}") { transitive = false }
+    }
+    if (jadeRuntime) {
+        localRuntime("curse.maven:jade-324717:${jade_curse_file_id}") { transitive = false }
+    }
+    if (jeiRuntime) {
+        localRuntime("mezz.jei:jei-1.21.1-neoforge:${jei_version}") { transitive = false }
     }
     // Enhanced Celestials 2 (All Rights Reserved, no Maven artifact): -PecJars=<folder with its jars> puts them on the dev run classpath, for a manual
     // check of the celestials part. The four jars are core, Default Lunar Events, CorgiLib and Data Anchor, downloaded by hand. Off by default, so CI and

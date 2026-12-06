@@ -10,6 +10,24 @@
 - **Fix: the mod-list "Config" button works.** It opens NeoForge's configuration screen for the mod's own files (one page per part's file; a part whose mods are absent registers none, so it shows no page).
 - **Punchy (Punchy, Punchy Moves, Better Combat):** nothing to configure; a creature body hides the player model, so their third-person player animations are not drawn on it, and first-person hands are untouched.
 
+
+## Unreleased (Relatively Placed Blocks compat)
+
+- **New: optional compat with Olaf's Relatively Placed Blocks** (unofficial NeoForge port 1.0.3, tested). Wolf lichen can share a block space with other small blocks; vervain, wolfsbane and Enchanted's garlic cannot (crops fill their patch, and the garlic hurt reads the block at a vampire's feet). Chalk, the Mountain Ash line, the Cocoon and the altar blocks are kept out by the mod's own rules. No new setting or required mod; design note `docs/superpowers/specs/2026-12-05-orpb-compat-design.md`.
+- **Not checked in a client:** how a cluster and the lichen inside it look.
+
+## Unreleased (Jade and JEI)
+
+- **New: optional Jade and JEI support** (neither is required; neither is a part, so there is no config key). **JEI** gets information pages for the items whose use is not a recipe (Vampire Blood, Wes's Syringe, the three rings, The Cure, The Elixir, The True Cure, the Vampire Compass, the Hearing Device, Mountain Ash Dust, Vervain, the Cocoon, Condensed Magicule and the six Spirit Contracts), hides the items no creative tab lists (Klaus's Blood, the old Hybrid's Blood, items of a mod that is not there), and, with Enchanted, keeps the rites a player has not learned off Enchanted's rite page until they are learned. **Jade** shows Blood: n / max on a mob to a viewer who is a vampire, and tells the viewer whether their own cocoon form is open.
+- **Nothing hidden is shown.** Nothing about a player is ever sent to Jade; the only data on the wire is sb_blood, sb_max and sb_cocoon_open, written through one class that the tests hold to that list; no JEI page names a sire, a gene, a kind of blood or a sealed rite.
+- **Build:** Jade 15.10.6 and JEI 19.64.0.455 are compile-only and dev-run only (-PkeepOnly=jade,jei, -PnoJade, -PnoJei); two new CI sets, jade+jei and ll-noJade-noJei. Guide: docs/compat/jade-jei.md; design: docs/superpowers/specs/2026-12-05-jade-jei-design.md.
+- **Not checked in a client** (none is in the build): how the Jade lines look, the JEI pages, the item list and the rite page's hide and unhide.
+## Unreleased (other mods page)
+
+- **Fixed: the Other mods page opens its menus.** Tensura's status, Vampirism's skills and menu, Vampirism's skill tree and Ascension's Codex did nothing; they now open the mod's own screen (or ask the mod's server side for it, as Vampirism's menu and the Horizons journal do) instead of pressing a hidden key, which only a mod that reads keys per tick ever saw. Enchanted's book is on the page too. Each menu is a round badge (the mod's letter on its colour, with the menu's name), grouped by mod; one that cannot open now (no book, Codex not awakened, no faction) is grey and says why.
+- **Changed: the page's tab has its own icon** (a puzzle piece), no longer the Settings gear. Placeholder art, drawn by `tools/gen_icons.py` and the phase 2 icon kit.
+- **Removed: the round E, T and V (and W) badges under the hub book**, their rail and list rows in the other two looks, and the return-to-hub after Esc. The Other mods page does their job.
+- **Not checked in a client** (none is in the build): that each badge opens its screen, how the badges and the new icon look.
 ## Unreleased (copied abilities)
 
 - **New: copied abilities.** A player who holds a Mimicry form now gets what the creature gives: passive **traits** (fire immunity, water breathing, no fall damage, swimming, step height, jump, speed, and the drawbacks sunburn and water sensitivity) and up to two **abilities** (Fire Bolt, Spit, Web Shot, Venom Sting, Acid Touch, Coercion, Flap, Leap, Blink, Flame Aura). Abilities appear on the existing Supernatural slots and the wheel while the form is held and go when it ends; each costs magicules and has a cooldown. What each creature gives is data (`data/<ns>/copied_abilities/*.json`), so a datapack can add an addon's creatures. A race's true form gives nothing.

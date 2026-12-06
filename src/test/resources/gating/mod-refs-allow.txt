@@ -12,6 +12,16 @@
 # <file path> | <modid> | <guarding file>#<member> | <reason>
 client/EyeColorClient.java | vampirism | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves") (Werewolves needs Vampirism)
 client/EyeColorClient.java | werewolves | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves")
+compat/jade/BloodClientProvider.java | jade | compat/jade/SbJadePlugin.java#registerClient | registered by SbJadePlugin.registerClient only after isLoaded("jade") (and "vampirism"); Jade finds the plugin by annotation, so none of these classes loads without Jade
+compat/jade/BloodServerProvider.java | jade | compat/jade/SbJadePlugin.java#register | registered by SbJadePlugin.register only after isLoaded("jade") (and "vampirism")
+compat/jade/BloodSource.java | vampirism | compat/jade/BloodServerProvider.java#appendServerData | the provider's only call, BloodSource.collect, comes after the early return unless isLoaded("vampirism"); the provider is registered only with Vampirism
+compat/jade/CocoonClientProvider.java | jade | compat/jade/SbJadePlugin.java#registerClient | registered by SbJadePlugin.registerClient only after isLoaded("jade")
+compat/jade/CocoonServerProvider.java | jade | compat/jade/SbJadePlugin.java#register | registered by SbJadePlugin.register only after isLoaded("jade")
+compat/jade/JadeGameTests.java | vampirism | compat/jade/JadeGameTests.java#vampire | the only Vampirism call is the vampire helper, which asserts isLoaded("vampirism") first; every test that calls it returns early without Vampirism
+compat/jade/SbJadePlugin.java | jade | compat/jade/SbJadePlugin.java#register | the plugin class is found by Jade's own annotation scan and never named by our code; register and registerClient return early unless isLoaded("jade")
+compat/jei/RiteVisibility.java | enchanted | compat/jei/SbJeiPlugin.java#onRuntimeAvailable | its only calls, RiteVisibility.reset and sync, sit behind isLoaded("enchanted") in onRuntimeAvailable
+compat/jei/RiteVisibility.java | jei | compat/jei/SbJeiPlugin.java#onRuntimeAvailable | called only from onRuntimeAvailable, after the early return unless isLoaded("jei")
+compat/jei/SbJeiPlugin.java | jei | compat/jei/SbJeiPlugin.java#registerRecipes | the plugin class is found by JEI's own annotation scan and never named by our code; its methods return early unless isLoaded("jei")
 parts/artifacts/gametest/LocatorGameTests.java | enchanted | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only after isLoaded("enchanted")
 parts/artifacts/rite/ArtifactRites.java | enchanted | parts/artifacts/ArtifactsPart.java#init | the part's only call, ArtifactRites.register(), comes after isLoaded("enchanted")
 parts/artifacts/rite/BindItemRiteFactory.java | enchanted | parts/artifacts/rite/ArtifactRites.java#register | registered with Enchanted by ArtifactRites.register, itself allowed (ArtifactsPart.init calls it only after isLoaded("enchanted")); only Enchanted's rite runner reaches it after that
@@ -24,7 +34,8 @@ parts/artifacts/curios/CuriosSlots.java | curios | parts/artifacts/ArtifactSlots
 parts/hud/wheel/VampirismGate.java | vampirism | parts/hud/wheel/VampirismGate.java#loaded | gate helper: every method returns early unless loaded()
 client/DyingShots.java | vampirism | client/DyingShots.java#tick | development only (the devshots.dying property); the one Vampirism call sits behind isLoaded("vampirism")
 parts/supernatural/client/hub/DevShots.java | vampirism | parts/supernatural/client/hub/DevShots.java#asSpecies | development only (the devshots property); both Vampirism uses (logKind, asSpecies) sit behind isLoaded("vampirism")
-parts/supernatural/client/hub/HubClient.java | vampirism | parts/supernatural/client/hub/HubClient.java#register | openSkillScreen is reached only through the launchers register adds behind isLoaded("vampirism") / isLoaded("werewolves"); factionNamespace returns early without Vampirism
+parts/hud/client/vampirism/VampirismScreens.java | vampirism | parts/hud/client/OtherModsOpeners.java#install | the only callers are the two Vampirism badges install adds inside isLoaded("vampirism"); their method references run only from those badges
+parts/hud/client/tensura/TensuraScreens.java | tensura | parts/hud/client/OtherModsOpeners.java#install | the only caller is the Tensura status badge install adds inside isLoaded("tensura")
 parts/supernatural/gametest/RiteSignalGameTests.java | enchanted | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("enchanted")
 parts/supernatural/skill/ModSkillService.java | vampirism | parts/supernatural/skill/ModSkillService.java#unlock | unlock is the only entry (LadderNet's UnlockModSkillPayload handler, ModSkillGameTests registered with Vampirism only) and refuses with no_vampirism before any Vampirism call
 parts/supernatural/task/RiteSignal.java | enchanted | parts/supernatural/client/hub/HubClient.java#register | callers: RiteCompleteMixin (SupernaturalMixinPlugin applies it only with Enchanted), HubClient.register behind isLoaded("enchanted"), RiteSignalGameTests (registered only with Enchanted)
@@ -38,6 +49,7 @@ parts/artifacts/curios/WornBookRules.java | curios | parts/artifacts/ArtifactsPa
 parts/artifacts/client/BookRenderer.java | curios | parts/artifacts/ArtifactsClient.java#onClientSetup | register is enqueued only inside the branch that checks isLoaded("curios")
 parts/artifacts/gametest/CuriosSlotsGameTests.java | curios | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the curios flag (isLoaded("curios")) is set
 parts/artifacts/gametest/AccessoriesSlotsGameTests.java | accessories | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only inside the artifacts part, which needs Vampirism, and only after isLoaded("accessories")
+parts/artifacts/gametest/OrpbSharingGameTests.java | relativeblocks | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only inside the artifacts part, which needs Vampirism, and only after isLoaded("relativeblocks")
 parts/artifacts/gametest/MoonRingGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set
 parts/artifacts/gametest/MountainAshWerewolfGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered only when the werewolves flag is set; MountainAshGameTests names it in a comment only
 parts/artifacts/gametest/WolfsbaneGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set

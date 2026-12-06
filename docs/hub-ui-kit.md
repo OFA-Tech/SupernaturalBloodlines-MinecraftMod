@@ -30,7 +30,7 @@ The shared pieces every hub theme is built from. Package `net.ofatech.supernatur
 
 ## The theme API
 
-`HubLayout` has a `Chrome` as well as the regions, tabs and seals: the theme switch button, a close button, the emblem rectangle, and the detail rectangle (the nav style and the detail kind were removed in the 16a review: a theme draws its own tabs and its own detail). A rectangle that is null means the theme has none of it. The four-argument constructor stays, with an empty chrome.
+`HubLayout` has a `Chrome` as well as the regions and tabs: the theme switch button, a close button, the emblem rectangle, and the detail rectangle (the nav style and the detail kind were removed in the 16a review: a theme draws its own tabs and its own detail). A rectangle that is null means the theme has none of it. The three-argument constructor stays, with an empty chrome.
 
 `HubTheme` has default methods for the new chrome (`drawThemeButton`, `drawClose`, `drawDetail`, `focusColor`), so an old theme needs no change; a theme restyles them when it is rebuilt (16b to 16d).
 
