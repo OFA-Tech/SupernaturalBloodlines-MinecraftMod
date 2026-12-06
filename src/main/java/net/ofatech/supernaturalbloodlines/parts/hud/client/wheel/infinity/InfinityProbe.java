@@ -2,7 +2,6 @@ package net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import net.ofatech.supernaturalbloodlines.core.wheel.StoneRules;
 import net.ofatech.supernaturalbloodlines.core.wheel.StoneRules.State;
 import org.jetbrains.annotations.Nullable;
 
@@ -73,11 +72,5 @@ public final class InfinityProbe {
             broken = true;
             warn.accept("Infinity Stones compat off: " + other);
         }
-    }
-
-    /** True when the soul control entry can work (and its key may be covered). */
-    public boolean soulControlCovered() {
-        StoneApi a = api();
-        return StoneRules.soulControlKeyCovered(state(), a != null && a.soulSupported());
     }
 }

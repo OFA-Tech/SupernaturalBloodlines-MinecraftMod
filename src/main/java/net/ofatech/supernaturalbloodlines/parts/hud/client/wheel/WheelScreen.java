@@ -41,6 +41,7 @@ import net.ofatech.supernaturalbloodlines.core.wheel.WheelRules;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudClientConfig;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudKeys;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityCompat;
+import net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityWheel;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.StoneView;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.WheelEntry;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.Radial.Dir;
@@ -480,6 +481,9 @@ public final class WheelScreen extends Screen {
                 if (heldByKey == key || keyOpen.waiting(key)) {
                     return true; // key repeat of the press that is holding a power, or waiting to open one of his screens
                 }
+                if (openedInfinity(cursor.focus().orElse(null))) {
+                    return true;
+                }
                 StoneMenus.Input input = hasControlDown() ? StoneMenus.Input.MENU : hasShiftDown() ? StoneMenus.Input.SECOND : StoneMenus.Input.USE;
                 WheelEntry onKey = entryAt(active());
                 if (onKey != null && !onKey.state().locked() && StoneMenus.opensScreen(InfinityCompat.route(onKey, input))) {
@@ -522,7 +526,16 @@ public final class WheelScreen extends Screen {
     }
 
     private void gUp() {
+        if (openedInfinity(active())) {
+            return; // let go over the Infinity Stones category: his wheel is open, ours is closed
+        }
         feed(Input.G_UP, entryAt(active()) != null);
+    }
+
+    /** Selecting the Infinity Stones category (a click, Enter, or the wheel key let go over it) closes ours and opens his wheel; true when it did. */
+    private boolean openedInfinity(Hit h) {
+        var mods = model.mods();
+        return h != null && h.ring() == Ring.INNER && h.index() < mods.size() && mods.get(h.index()) == PowerSource.INFINITY && InfinityWheel.openFromCategory(minecraft);
     }
 
     /** A key moved the focus: the pointer does not decide again until it moves. */
@@ -627,6 +640,9 @@ public final class WheelScreen extends Screen {
         Hit h = layout.hit(x, y).orElse(null);
         WheelEntry e = entryAt(h);
         if (h != null && h.ring() != Ring.OUTER) {
+            if (button == 0) {
+                openedInfinity(h);
+            }
             return true;
         }
         if (e == null) {

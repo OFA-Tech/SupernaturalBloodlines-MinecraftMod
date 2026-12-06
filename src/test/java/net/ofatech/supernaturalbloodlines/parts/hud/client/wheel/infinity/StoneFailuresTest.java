@@ -35,14 +35,11 @@ class StoneFailuresTest {
         FakeStoneApi api = new FakeStoneApi();
         InfinityProbe probe = new InfinityProbe(() -> true, () -> true, () -> api, warnings::add);
         assertEquals(net.ofatech.supernaturalbloodlines.core.wheel.StoneRules.State.ACTIVE, probe.state());
-        assertTrue(net.ofatech.supernaturalbloodlines.core.wheel.StoneRules.wheelKeyCovered(probe.state()));
         StoneFailures failures = new StoneFailures(warnings::add, probe::broke);
         failures.broken("reading his wheel state", new IllegalStateException("x"));
         failures.broken("reading his wheel state", new IllegalStateException("x"));
         assertEquals(net.ofatech.supernaturalbloodlines.core.wheel.StoneRules.State.OFF_BROKEN, probe.state());
         assertEquals(null, probe.api(), "the stones are plain Tensura skills again");
-        assertTrue(!net.ofatech.supernaturalbloodlines.core.wheel.StoneRules.wheelKeyCovered(probe.state()), "KeyCover gives his key back on the next tick");
-        assertTrue(!probe.soulControlCovered());
         assertEquals(1, warnings.size(), "one warning: " + warnings);
         assertTrue(warnings.get(0).startsWith("Infinity Stones compat off: reading his wheel state"));
     }

@@ -42,8 +42,7 @@ public final class KeyCover {
 
     private static List<String> covered() {
         return net.ofatech.supernaturalbloodlines.core.hud.CoveredKeyIds.all(HudClientConfig.sprintLeap(), net.ofatech.supernaturalbloodlines.core.wheel.WheelBuild.screenPresent(),
-                net.ofatech.supernaturalbloodlines.core.wheel.StoneRules.wheelKeyCovered(net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityCompat.state()),
-                net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityCompat.soulControlCovered(),
+                false, false, // his wheel and soul-control keys keep working: the category on ours opens his wheel, and Pray and soul control are his
                 net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityWheel.chosen(), KeyReplacements.replaced());
     }
 

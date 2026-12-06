@@ -54,8 +54,8 @@ public final class HudClientConfig {
                 .defineInRange("wheel_tap_ms", 200, 100, 500);
         WHEEL_REMEMBER_LAST = b.comment("Remember the power a tap of the wheel key repeats between sessions (a small file in the config folder). Off: it is forgotten when the game closes.")
                 .define("wheel_remember_last", true);
-        WHEEL = b.comment("Which wheel the skill wheel key opens (only with Infinity Stones installed). OURS_WITH_STONES: ours, with one entry per carried stone and soul control while possessing.",
-                "OURS_ONLY: ours; the stones stay plain Tensura skills and Infinity's own wheel key and soul control key come back.",
+        WHEEL = b.comment("Which wheel the skill wheel key opens (only with Infinity Stones installed). OURS_WITH_STONES: ours, with an Infinity Stones button (only while you carry a stone, a Mini Gem or the gauntlet) that opens Infinity's own wheel; Infinity's own keys keep working.",
+                "OURS_ONLY: ours, with no Infinity Stones button; the stones stay plain Tensura skills.",
                 "INFINITY: the key opens Infinity's own wheel; your powers are reached through the six action slots, and the keys our wheel replaced (Great Sage, Vampirism's vision, the Context actions) come back.")
                 .defineEnum("wheel", WheelChoice.OURS_WITH_STONES);
         INFINITY_COMPAT = b.comment("Old switch, read once and moved to 'wheel' (false becomes OURS_ONLY); it is reset to true after. Do not edit.")
@@ -67,7 +67,7 @@ public final class HudClientConfig {
         return ConfigAccess.get(WHEEL);
     }
 
-    /** Whether the stones are entries on our wheel: only for the default choice. */
+    /** Whether our wheel works with Infinity Stones (its category, and the plain Tensura stone skills hidden behind it): only for the default choice. */
     public static boolean infinityCompat() {
         return wheelChoice().stonesOnOurWheel();
     }

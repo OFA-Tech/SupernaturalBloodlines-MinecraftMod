@@ -27,6 +27,8 @@ public final class StoneEntries {
     public static final ResourceLocation SOUL_CONTROL = ResourceLocation.fromNamespaceAndPath(MOD, "soul_control");
     /** Where his wheel key prays to the Space Stone holder while no stone is carried: his key is covered, so the prayer is an entry. */
     public static final ResourceLocation PRAY = ResourceLocation.fromNamespaceAndPath(MOD, "pray");
+    /** The one entry of the Infinity Stones category on our wheel: it opens his wheel (selecting the category does the same at once). */
+    public static final ResourceLocation OPEN_WHEEL = ResourceLocation.fromNamespaceAndPath(MOD, "open_wheel");
     private static final int SOUL_STONE = 4;
 
     private StoneEntries() {
@@ -128,6 +130,12 @@ public final class StoneEntries {
     private static WheelEntry prayEntry() {
         return new WheelEntry(new PowerRef(PowerSource.INFINITY, PRAY), PowerGroup.MAIN, PowerKind.INSTANT, Component.translatable("supernaturalbloodlines.wheel.infinity.pray"),
                 Component.empty(), List.of(), icon("space"), PowerState.READY, false, -1f);
+    }
+
+    /** What stands in the Infinity Stones category: a power that opens his wheel, so the category has a cell to use with the keyboard and a name for the narrator. */
+    public static WheelEntry openWheelEntry() {
+        return new WheelEntry(new PowerRef(PowerSource.INFINITY, OPEN_WHEEL), PowerGroup.MAIN, PowerKind.INSTANT, Component.translatable("supernaturalbloodlines.wheel.infinity.open_wheel"),
+                Component.empty(), List.of(), WheelIcons.GAUNTLET, PowerState.READY, false, -1f);
     }
 
     /** His stones are drawn by his own item renderer: their texture file is only a corner of the model, so the entry names the item and the wheel draws that. */

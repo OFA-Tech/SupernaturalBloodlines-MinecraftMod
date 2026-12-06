@@ -84,20 +84,12 @@ class StoneRulesTest {
     }
 
     @Test
-    void hisWheelKeyIsCoveredWhileTheCompatWorksAndComesBackWhenItDoesNot() {
-        assertTrue(StoneRules.wheelKeyCovered(State.ACTIVE), "every stone power, menus included, is on our wheel");
-        for (State s : new State[] {State.OFF_MISSING, State.OFF_BROKEN, State.OFF_SETTING}) {
-            assertFalse(StoneRules.wheelKeyCovered(s), s + ": his wheel is the only way to use a stone");
-        }
-    }
-
-    @Test
-    void theSoulKeyIsCoveredOnlyWhenTheWheelCanDoItsJob() {
-        assertTrue(StoneRules.soulControlKeyCovered(State.ACTIVE, true));
-        assertFalse(StoneRules.soulControlKeyCovered(State.ACTIVE, false), "no SoulNet.Action: a covered key would strand the player");
-        for (State s : new State[] {State.OFF_MISSING, State.OFF_BROKEN, State.OFF_SETTING}) {
-            assertFalse(StoneRules.soulControlKeyCovered(s, true), s.name());
-        }
+    void aPlayerCarriesInfinityStuffWhenAnyOfTheFourSignsIsThere() {
+        assertFalse(StoneRules.carries(false, false, false, false));
+        assertTrue(StoneRules.carries(true, false, false, false), "a stone in the inventory");
+        assertTrue(StoneRules.carries(false, true, false, false), "the gauntlet, even empty");
+        assertTrue(StoneRules.carries(false, false, true, false), "a Mini Gem");
+        assertTrue(StoneRules.carries(false, false, false, true), "his server lists powers for this player: the check of his older versions");
     }
 
     @Test

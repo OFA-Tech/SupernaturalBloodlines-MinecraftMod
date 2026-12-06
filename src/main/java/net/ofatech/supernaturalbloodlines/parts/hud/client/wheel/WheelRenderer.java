@@ -305,6 +305,13 @@ final class WheelRenderer {
         if (e == null) {
             String head = source == null ? text("hint.open") : modName(source);
             g.drawString(font, WheelStrings.bold(cut(font, head, w)), x, y, pal.ink(), false);
+            if (source == PowerSource.INFINITY) {
+                int ty = y + 14;
+                for (String line : wrap(font, text("infinity.open_hint"), w, 5)) {
+                    g.drawString(font, line, x, ty, pal.muted(), false);
+                    ty += 10;
+                }
+            }
             helpLines(g, font, x, rows - 4 * 10, w, f, helpText(f, StoneView.NONE));
             return;
         }

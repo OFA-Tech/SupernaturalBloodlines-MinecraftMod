@@ -47,10 +47,9 @@ public final class CoveredKeyIds {
     }
 
     /**
-     * @param infinityWheel Infinity's own wheel key is covered only while the compat shows the stones on our wheel: with the compat off (the setting, his mod changed) his wheel
-     *                      is the only way to use a stone, so its key must work
-     * @param soulControl   Infinity's soul-control key is covered only when its wheel entry can do the job (the compat works and reaches his soul classes): with a key covered
-     *                      and no entry a player who is possessing something could not release it
+     * @param infinityWheel whether Infinity's own wheel key is covered; the HUD passes false (the Infinity Stones button of our wheel opens his wheel, and his key still prays
+     *                      for a player with no stone)
+     * @param soulControl   whether Infinity's soul-control key is covered; the HUD passes false (a possessed player releases with his own key)
      */
     public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean infinityWheel, boolean soulControl, java.util.Set<String> replaced) {
         return all(sprintLeap, wheelReady, infinityWheel, soulControl, false, replaced);

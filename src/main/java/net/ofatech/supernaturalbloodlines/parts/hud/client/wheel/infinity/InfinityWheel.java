@@ -1,6 +1,8 @@
 package net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,11 +15,13 @@ import net.ofatech.supernaturalbloodlines.core.wheel.WheelChoice;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudClientConfig;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudKeys;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 /**
- * The wheel choice {@code INFINITY}: our wheel key opens Infinity Stones' own wheel screen (client only, by reflection, his mod unchanged, nothing of it copied). His screen
- * is hold-to-open and reads his own wheel key to know when it is released; his key is hidden, so while his screen is open from ours it reads our key
- * ({@link KeyLoan}), and gets its own back when the screen is no longer the open one. If his classes are not what we read, one warning, and our own wheel opens.
+ * Opening Infinity Stones' own wheel screen from ours (client only, by reflection, his mod unchanged, nothing of it copied): the wheel choice {@code INFINITY} (our wheel key
+ * opens it) and the Infinity Stones category of our wheel (selecting it closes ours and opens his). His screen is hold-to-open and reads his own wheel key to know when it is
+ * released; while his screen is open from ours it reads our key ({@link KeyLoan}), and gets its own back when the screen is no longer the open one. If his classes are not
+ * what we read, one warning, and our own wheel stays.
  */
 public final class InfinityWheel {
     private static final String ROOT = "com.infinitystones.tensura.client.wheel.";
@@ -53,26 +57,57 @@ public final class InfinityWheel {
 
     /** Opens his wheel from our key, true when it opened (false: the caller opens ours). */
     public static boolean open(Minecraft mc) {
-        if (!chosen()) {
-            return false;
-        }
+        return chosen() && show(mc, true);
+    }
+
+    /**
+     * Opens his wheel from the Infinity Stones category of ours, which closes ours. Still holding our wheel key: his screen reads that key (lent to it) and closes when it is let
+     * go. Not holding it (a click, or the key was let go over the category): his screen is told its opening key is already up, so it stays open until closed and is not taken
+     * for a tap of the key (which would repeat his last power).
+     */
+    public static boolean openFromCategory(Minecraft mc) {
+        return readable() && show(mc, false);
+    }
+
+    private static boolean show(Minecraft mc, boolean ourKeyOpened) {
         try {
             Screen screen = (Screen) screenConstructor.newInstance();
-            LOAN.lend(theirKey, HudKeys.WHEEL.getKey());
-            open = screen;
+            if (ourKeyOpened || physicallyDown(mc, HudKeys.WHEEL)) {
+                LOAN.lend(theirKey, HudKeys.WHEEL.getKey());
+                open = screen;
+            } else {
+                Field held = screen.getClass().getDeclaredField("openKeyHeld");
+                held.setAccessible(true);
+                held.setBoolean(screen, false);
+            }
             mc.setScreen(screen);
             return true;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             giveBack();
             usable = false;
-            SupernaturalBloodlines.LOGGER.warn("Infinity's wheel could not be opened from our key, our wheel opens instead: {}", e.toString());
+            SupernaturalBloodlines.LOGGER.warn("Infinity's wheel could not be opened from our wheel, ours stays: {}", e.toString());
             return false;
         }
+    }
+
+    /** Whether the key is down on the keyboard or mouse itself: while a screen is open the game's own down state is cleared. */
+    private static boolean physicallyDown(Minecraft mc, KeyMapping mapping) {
+        InputConstants.Key key = mapping.getKey();
+        long window = mc.getWindow().getWindow();
+        if (key.getType() == InputConstants.Type.KEYSYM) {
+            return InputConstants.isKeyDown(window, key.getValue());
+        }
+        return key.getType() == InputConstants.Type.MOUSE && GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
     }
 
     private static void giveBack() {
         open = null;
         LOAN.giveBack();
+    }
+
+    /** His mod is there and his wheel screen is the shape we read. */
+    public static boolean readable() {
+        return ModList.get().isLoaded(InfinityCompat.MOD) && screenReadable();
     }
 
     private static boolean screenReadable() {

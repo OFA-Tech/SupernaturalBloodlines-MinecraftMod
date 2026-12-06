@@ -64,6 +64,17 @@ class StoneEntriesTest {
     }
 
     @Test
+    void theEntryOfTheInfinityCategoryOpensHisWheelAndIsNeverASlotPower() {
+        WheelEntry e = StoneEntries.openWheelEntry();
+        assertEquals(PowerSource.INFINITY, e.ref().source());
+        assertEquals("infinity:open_wheel", e.ref().id().toString());
+        assertEquals(PowerKind.INSTANT, e.kind());
+        assertFalse(e.slottable());
+        assertEquals("infinity:infinity_gauntlet", e.icon().toString());
+        assertFalse(e.state().locked());
+    }
+
+    @Test
     void aStoneNotCarriedHasNoEntry() {
         assertTrue(build(new FakeStoneApi(), Map.of()).isEmpty());
     }

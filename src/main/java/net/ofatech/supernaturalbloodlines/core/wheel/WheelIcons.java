@@ -18,7 +18,8 @@ public final class WheelIcons {
         }
     }
 
-    private static final ResourceLocation GAUNTLET = ResourceLocation.fromNamespaceAndPath("infinity", "infinity_gauntlet");
+    /** His gauntlet item: the picture of everything of Infinity Stones that is not one stone. */
+    public static final ResourceLocation GAUNTLET = ResourceLocation.fromNamespaceAndPath("infinity", "infinity_gauntlet");
 
     private WheelIcons() {
     }

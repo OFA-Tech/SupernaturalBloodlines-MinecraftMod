@@ -19,8 +19,9 @@ import net.ofatech.supernaturalbloodlines.core.wheel.StoneMenus.Kind;
 import org.junit.jupiter.api.Test;
 
 /**
- * Runs {@link ReflectiveStoneApi} against his real classes: his client wheel state is set to a few real powers and what the wheel reads out of it is checked. The jar is the
- * version this was written for (8.0.0-alpha.6); a machine without it (CI) skips the test, as {@link InfinityProbeTest} does.
+ * Runs {@link ReflectiveStoneApi} against his real classes: his client wheel state is set to a few real powers and what the wheel reads out of it is checked, and the screen
+ * and helpers the Infinity Stones category uses are looked up. The jar is the version this was written for (1.1.0; 1.0.0 shares the state and screen shape); a machine without
+ * it (CI) skips the test, as {@link InfinityProbeTest} does.
  */
 class InfinityRealJarTest {
     private static final String ROOT = "com.infinitystones.tensura.";
@@ -141,6 +142,24 @@ class InfinityRealJarTest {
             }
             assertNotNull(items.getField("INFINITY_GAUNTLET"), "the category icon is his gauntlet item");
             assertNotNull(zip.getEntry("assets/infinity/models/item/infinity_gauntlet.json"));
+        }
+    }
+
+    @Test
+    void hisWheelScreenCanBeOpenedFromOurCategoryAndTheCarryChecksAreHis() throws Exception {
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {jar().toURI().toURL()}, getClass().getClassLoader());
+             java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar())) {
+            Class<?> screen = Class.forName(ROOT + "client.wheel.WheelScreen", false, loader);
+            assertTrue(net.minecraft.client.gui.screens.Screen.class.isAssignableFrom(screen));
+            assertNotNull(screen.getConstructor(), "a public no-argument constructor: InfinityWheel makes the screen with it");
+            Field held = screen.getDeclaredField("openKeyHeld");
+            assertEquals(boolean.class, held.getType(), "the flag we clear when our key is already up, so the screen is not taken for a tap");
+            Field key = Class.forName(ROOT + "client.wheel.WheelKeys", false, loader).getField("WHEEL");
+            assertEquals(net.minecraft.client.KeyMapping.class, key.getType());
+            String toml = new String(zip.getInputStream(zip.getEntry("META-INF/neoforge.mods.toml")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            org.junit.jupiter.api.Assumptions.assumeTrue(toml.contains("version = \"1.1"), "the carry helpers are 1.1.0's; an older jar is read through the state list only");
+            StoneCarry carry = StoneCarry.create(name -> Class.forName(name, false, loader));
+            assertEquals(3, carry.helpers(), "Stone.heldMask, GauntletStones.primary and ShardClientState.pages");
         }
     }
 
