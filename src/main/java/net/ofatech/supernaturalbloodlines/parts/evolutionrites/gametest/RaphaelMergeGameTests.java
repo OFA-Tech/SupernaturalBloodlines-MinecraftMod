@@ -201,7 +201,7 @@ public final class RaphaelMergeGameTests {
             on.set(true);
             FoxAblazeProbe.ownedHook = x -> true;
             helper.assertTrue(!EvoGrant.learnFree(holderOfSource, skill(SOURCE)), "a learn of what is already held was reported as a success");
-            helper.assertTrue(!holderOfSource.received(RESTORED) && holderOfSource.receivedOnActionBar(NOT_READY), "the owner's answer was asked of a player who holds a Raphael: " + holderOfSource.heard());
+            helper.assertTrue(!holderOfSource.received(RESTORED) && !holderOfSource.receivedOnActionBar(NOT_READY), "the owner's answer was asked of a player who holds a Raphael: " + holderOfSource.heard());
         } finally {
             clean(helper, holder, holderOfSource);
         }
