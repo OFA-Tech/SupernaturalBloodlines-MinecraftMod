@@ -315,6 +315,9 @@ public final class PackCommand {
         if (gate.isPresent()) {
             return GroupText.error(type, "leader_gone");
         }
+        if (GroupGate.closed(alpha)) {
+            return GroupText.error(type, "group_off");
+        }
         WolfState w = PackAccess.wolf(p);
         PackIndex index = PackIndex.get(p.serverLevel());
         // the inviter must still lead: a group that changed hands since the invitation is no longer the one they were asked to join
@@ -330,7 +333,7 @@ public final class PackCommand {
             return GroupText.error(type, "self");
         }
         // a shunned witch, or a leader who would bring one, is refused with the one refusal everything else has: nothing says who is shunned
-        if (type == GroupType.COVEN && GroupGate.bringsShunned(p.server, p.getUUID())) {
+        if (GroupGate.setOf(alpha).has(GroupType.COVEN) && GroupGate.bringsShunned(p.server, p.getUUID())) {
             return GroupText.error(type, "refused");
         }
         // an exiled member, or a leader who would bring one, is refused the same generic way

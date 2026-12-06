@@ -10,6 +10,7 @@ import static net.ofatech.supernaturalbloodlines.parts.species.gametest.GroupTes
 import static net.ofatech.supernaturalbloodlines.parts.species.gametest.GroupTestKit.witch;
 
 import com.mojang.brigadier.CommandDispatcher;
+import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -20,12 +21,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.group.GroupRank;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
+import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers.TalkingDuelist;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupCommand;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupGate;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupViews;
 import net.ofatech.supernaturalbloodlines.parts.species.group.Groups;
+import net.ofatech.supernaturalbloodlines.parts.species.group.coven.CovenGovernance;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackCommand;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
@@ -138,6 +141,54 @@ public final class GroupInviteGameTests {
             helper.assertTrue(join(w, h2), "switching clans off stopped a coven");
         } finally {
             clean(helper, v, w, h, h2);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aGroupWhoseEveryTypeIsOffAdmitsNobodyNewNorAPendingInvite(GameTestHelper helper) {
+        TalkingDuelist v = vampire(helper, 1.5);
+        TalkingDuelist a = human(helper, 2.5);
+        TalkingDuelist b = human(helper, 3.5);
+        TalkingDuelist c = human(helper, 4.5);
+        online(v, a, b, c);
+        try {
+            helper.assertTrue(join(v, a), "the first member could not join the clan");
+            helper.assertTrue(PackCommand.invite(v, b) == null, "setup: the invite to the second member was refused");
+            GroupsConfig.override("clans_enabled", false);
+            var late = PackCommand.acceptLatest(b);
+            helper.assertTrue(late != null && key(late).equals("supernaturalbloodlines.group.group_off.clan"), "a clan with clans off took a member on a pending invite: " + (late == null ? "joined" : key(late)));
+            var refused = PackCommand.invite(v, c);
+            helper.assertTrue(refused != null && key(refused).equals("supernaturalbloodlines.group.group_off.clan"), "a clan with clans off invited: " + (refused == null ? "invited" : key(refused)));
+            helper.assertTrue(PackIndex.get(helper.getLevel()).betasOf(v.getUUID()).size() == 1, "the group grew while it was off");
+        } finally {
+            clean(helper, v, a, b, c);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aShunnedWitchIsRefusedFromAPackMainGroupThatHoldsACoven(GameTestHelper helper) {
+        TalkingDuelist w = witch(helper, 1.5);
+        TalkingDuelist h = human(helper, 2.5);
+        TalkingDuelist shunned = witch(helper, 3.5);
+        online(w, h, shunned);
+        long[] clock = {40_000_000L};
+        PackIndex.overrideClock(() -> clock[0]);
+        try {
+            helper.assertTrue(join(w, h), "setup: the human could not join the coven");
+            GroupIndex groups = GroupIndex.get(helper.getLevel());
+            UUID group = groups.existingGroupOf(w.getUUID()).orElseThrow();
+            groups.setTypes(group, GroupTypeSet.of(GroupType.PACK, GroupType.COVEN), clock[0]);
+            helper.assertTrue(groups.typeOf(group) == GroupType.PACK && groups.typeSet(group).has(GroupType.COVEN), "setup: the group is not a pack that holds a coven");
+            groups.ban(CovenGovernance.SHUN_SCOPE, shunned.getUUID(), clock[0] + 20);
+            helper.assertTrue(PackCommand.invite(w, shunned) == null, "setup: the invite was refused");
+            var refused = PackCommand.acceptLatest(shunned);
+            helper.assertTrue(refused != null && !key(refused).contains("shun"), "a shunned witch joined a pack that holds a coven, or the refusal named the ban: " + (refused == null ? "joined" : key(refused)));
+            helper.assertTrue(PackIndex.get(helper.getLevel()).alphaOf(shunned.getUUID()).isEmpty(), "the shunned witch is in the group");
+        } finally {
+            PackIndex.overrideClock(null);
+            clean(helper, w, h, shunned);
         }
         helper.succeed();
     }

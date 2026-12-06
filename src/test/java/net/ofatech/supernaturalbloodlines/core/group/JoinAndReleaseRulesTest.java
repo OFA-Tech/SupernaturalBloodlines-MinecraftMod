@@ -102,6 +102,15 @@ class JoinAndReleaseRulesTest {
     }
 
     @Test
+    void aGroupWhoseEveryTypeIsOffIsOffAndOneHoldingAPackNever() {
+        GroupTypeSet clanCoven = GroupTypeSet.of(CLAN, COVEN);
+        assertTrue(JoinRules.allOff(JoinRules.effective(clanCoven, t -> false, true), t -> false));
+        assertFalse(JoinRules.allOff(JoinRules.effective(clanCoven, t -> t != CLAN, true), t -> t != CLAN));
+        assertFalse(JoinRules.allOff(JoinRules.effective(GroupTypeSet.of(PACK, CLAN), t -> t == PACK, true), t -> t == PACK));
+        assertTrue(JoinRules.allOff(JoinRules.effective(one(CLAN), t -> false, false), t -> false));
+    }
+
+    @Test
     void multiOffUsesOnlyTheMain() {
         GroupTypeSet effective = JoinRules.effective(GroupTypeSet.of(PACK, CLAN), t -> true, false);
         assertEquals(one(PACK), effective);

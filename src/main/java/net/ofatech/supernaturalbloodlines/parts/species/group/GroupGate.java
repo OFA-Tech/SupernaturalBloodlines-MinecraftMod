@@ -54,6 +54,13 @@ public final class GroupGate {
     private static GroupTypeSet effective(GroupTypeSet derived) {
         return GroupsConfig.multiOn() ? derived : GroupTypeSet.single(derived.main());
     }
+
+    /** The types of the group {@code leader} leads, or would found: the existing group's, else the set their own kinds give. */
+    public static GroupTypeSet setOf(ServerPlayer leader) {
+        ServerLevel level = leader.serverLevel();
+        return GroupIndex.get(level).existingGroupOf(leader.getUUID()).isPresent() ? Groups.typeSetOfGroup(level, leader.getUUID()) : effective(Groups.deriveSet(leader));
+    }
+
     /**
      * Whether the group {@code leader} leads takes the joiner and every member of theirs who is online: a pack takes every kind, a clan
      * vampire-like kinds, a coven witch-like kinds, a brotherhood humans and hunters, a mixed group anyone any of its types takes. A brought member
@@ -64,7 +71,7 @@ public final class GroupGate {
             return true;
         }
         ServerLevel level = leader.serverLevel();
-        GroupTypeSet set = GroupIndex.get(level).existingGroupOf(leader.getUUID()).isPresent() ? Groups.typeSetOfGroup(level, leader.getUUID()) : effective(Groups.deriveSet(leader));
+        GroupTypeSet set = setOf(leader);
         java.util.List<GroupTypes.Leader> facts = new java.util.ArrayList<>();
         facts.add(Groups.facts(joiner));
         for (UUID id : PackIndex.get(level).betasOf(joiner.getUUID())) {
@@ -104,11 +111,19 @@ public final class GroupGate {
         return PackIndex.get(server.overworld()).betasOf(joiner).stream().filter(id -> exiled(server, group, id)).findFirst();
     }
 
-    /** {@link #canLead} and room for one more member. */
+    /** Whether the group {@code leader} leads takes no new member now: every type of it is switched off (a pack is never off). */
+    public static boolean closed(ServerPlayer leader) {
+        return GroupIndex.get(leader.serverLevel()).existingGroupOf(leader.getUUID()).isPresent() && JoinRules.allOff(setOf(leader), Groups::enabled);
+    }
+
+    /** {@link #canLead}, the group still open, and room for one more member. */
     public static Optional<String> canInvite(ServerPlayer p) {
         Optional<String> lead = canLead(p);
         if (lead.isPresent()) {
             return lead;
+        }
+        if (closed(p)) {
+            return Optional.of("group_off");
         }
         int max = GroupsConfig.maxMembers();
         return max > 0 && PackIndex.get(p.serverLevel()).betasOf(p.getUUID()).size() >= max ? Optional.of("full") : Optional.empty();
