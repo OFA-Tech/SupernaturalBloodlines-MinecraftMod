@@ -34,6 +34,22 @@ public final class MountainAshWerewolfGameTests {
         helper.succeed();
     }
 
+    /** The owner's report: a werewolf jumps higher than the wall, and a closed ring must still hold it, in and out. */
+    @GameTest(template = "tall", templateNamespace = NS)
+    public static void aWerewolfCannotJumpOverAClosedRingNorIntoIt(GameTestHelper helper) {
+        AshBarrierGameTests.ring(helper);
+        ServerPlayer wolf = TestPlayers.createMortal(helper);
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(wolf).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not make a werewolf");
+        boolean back = AshBarrierGameTests.fly(helper, wolf, new Vec3(9.5, 1, 8.5), AshBarrierGameTests.HIGH_JUMP_EAST, 30);
+        helper.assertTrue(back && AshBarrierGameTests.x(helper, wolf) < 10.0, "the werewolf jumped out of the ring: ended at x " + AshBarrierGameTests.x(helper, wolf));
+
+        ServerPlayer outside = TestPlayers.createMortal(helper);
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(outside).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not make a werewolf");
+        back = AshBarrierGameTests.fly(helper, outside, new Vec3(11.8, 1, 8.5), new Vec3(-0.25, 0.9, 0), 30);
+        helper.assertTrue(back && AshBarrierGameTests.x(helper, outside) > 11.0, "the werewolf jumped into the ring: ended at x " + AshBarrierGameTests.x(helper, outside));
+        helper.succeed();
+    }
+
     /** The species part answers "who is an Emissary"; here a stand-in does, so this test needs no packs. */
     @GameTest(template = "tall", templateNamespace = NS)
     public static void emissaryPlacedLineIsFlagged(GameTestHelper helper) {

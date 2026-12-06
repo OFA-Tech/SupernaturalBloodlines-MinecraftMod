@@ -161,9 +161,9 @@ public final class MountainAshGameTests {
             double p = walk(helper, vampirePlayer(helper), feetY);
             helper.assertTrue(p < LINE.getX(), "a vampire player jumping at " + feetY + " crossed the line: ended at x " + p);
         }
-        // above the wall (top at 2.5) nothing stops them: the limit is the wall's height
-        double over = walk(helper, vampirePlayer(helper), 2.6);
-        helper.assertTrue(over > LINE.getX() + 1, "a vampire above the wall was stopped: ended at x " + over);
+        // above the wall (top at 3.0) the shape alone stops nothing: the tick rule of AshBarrier does (AshBarrierGameTests)
+        double over = walk(helper, vampirePlayer(helper), 3.1);
+        helper.assertTrue(over > LINE.getX() + 1, "a vampire above the wall was stopped by the shape: ended at x " + over);
 
         // the others still jump over and through
         double human = walk(helper, player(helper), 2.2);
@@ -193,14 +193,14 @@ public final class MountainAshGameTests {
 
     /** A hand-made check of the shape itself, for the entities whose movement is not worth simulating. */
     @GameTest(template = "tall", templateNamespace = NS)
-    public static void lineShapeIsOneAndAHalfBlocksForPreyOnly(GameTestHelper helper) {
+    public static void lineShapeIsTwoBlocksHighForPreyOnly(GameTestHelper helper) {
         BlockState line = lay(helper);
         var level = helper.getLevel();
         BlockPos abs = helper.absolutePos(LINE);
         var vampire = vampirePlayer(helper);
         var human = player(helper);
         var shape = line.getCollisionShape(level, abs, net.minecraft.world.phys.shapes.CollisionContext.of(vampire));
-        helper.assertTrue(!shape.isEmpty() && shape.max(Direction.Axis.Y) == 1.5, "prey shape: " + shape);
+        helper.assertTrue(!shape.isEmpty() && shape.max(Direction.Axis.Y) == 2.0, "prey shape: " + shape);
         helper.assertTrue(line.getCollisionShape(level, abs, net.minecraft.world.phys.shapes.CollisionContext.of(human)).isEmpty(), "a human has a shape");
         helper.assertTrue(line.getCollisionShape(level, abs, net.minecraft.world.phys.shapes.CollisionContext.empty()).isEmpty(), "an unknown walker has a shape");
         helper.assertTrue(!line.isSignalSource() && line.getSignal(level, abs, Direction.UP) == 0, "the line gives power");
