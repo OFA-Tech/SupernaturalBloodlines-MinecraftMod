@@ -45,7 +45,7 @@ class VampireBloodTextTest {
         String name = lang.get("effect.supernaturalbloodlines.original_blood").getAsString();
         String desc = lang.get("effect.supernaturalbloodlines.original_blood.description").getAsString();
         assertFalse(name.contains("Original") || desc.contains("Original") || name.contains("ybrid") || desc.contains("ybrid"), name + " / " + desc);
-        assertEquals("Vampire Blood in You", name);
+        assertEquals("Vampire Blood", name);
     }
 
     @Test

@@ -82,7 +82,7 @@
   "block.supernaturalbloodlines.white_oak_planks": "White Oak Planks",
   "block.supernaturalbloodlines.white_oak_leaves": "White Oak Leaves",
   "block.supernaturalbloodlines.white_oak_sapling": "White Oak Sapling",
-  "effect.supernaturalbloodlines.original_blood": "Vampire Blood in You",
+  "effect.supernaturalbloodlines.original_blood": "Vampire Blood",
   "effect.supernaturalbloodlines.original_blood.description": "Vampire blood is in you. If you turn while it lasts, its giver becomes your sire.",
   "supernaturalbloodlines.blood.drunk_transition": "%s's blood is in you for %s minutes. If you die while it lasts, you begin to change into a hybrid, and they become your sire.",
   "supernaturalbloodlines.transition.started": "The change has begun. Drink a doppelgänger's blood within %s minutes to finish it. Any other blood, or the time running out, will kill you.",
