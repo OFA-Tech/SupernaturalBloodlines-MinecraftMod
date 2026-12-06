@@ -68,6 +68,11 @@ The species rules, with their ids (the "R" numbers used in the code, the changel
 | **R391** | It wakes at the first feed on a human (not a bottle); a bite that gives nothing wakes nothing. |
 | **R392** | An awake Ripper's feed on a human drains the victim whole, gives Strength I for 10 s, then, when it ends, Remorse (Weakness I and Slowness I for 60 s). A held bite is one feed. A player is left at 30% health when PvP is off. |
 | **R393** | Three in-game days of animal feeds only suppress it; any human feed resets the count. |
+| **R510** | Witch, Siphoner and Vampire lineage are hidden genes, rolled once (10%, 3% never with Witch, 2%), Unknown until discovered, never shown to others. Six vials, two rows of three. |
+| **R511** | The Rite of Ancestral Calling: no gene, the old 75% witch and 25% siphoner (nobody is locked out); a Witch or Siphoner carrier gets that result for sure and 1 skill point. |
+| **R512** | A witch-werewolf with the Vampire lineage gene becomes a tribrid at death with no Original hybrid's blood. A witch who turns vampire still loses magic. |
+| **R513** | Rites that give a gene: Kindred Magic (Witch), the Drained Vessel (Siphoner), the Moonblood (werewolf). The doppelgänger and the Ripper cannot be given. |
+| **R514** | An existing witch, siphoner, heretic or tribrid gets their gene, known, at the next login. |
 | **R394** | Only the Ripper is told: the Rite of Revelation tells its subject, a hunter's sense tells the Ripper it picks up. Nobody else is told, and it is not one of the listed genes. |
 | **R395** | `ripper_enabled` and the two chances are settings; with them, the part or a mod off the gene is dormant, not lost. |
 | **R396** | A cure or leaving the vampires puts it to sleep and keeps the gene; the next turning needs a new first human feed. |

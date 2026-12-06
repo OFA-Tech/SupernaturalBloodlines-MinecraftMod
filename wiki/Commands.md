@@ -107,7 +107,7 @@ A group is there only when its part and mods are: everything needs the `species`
 | Command | Does |
 |---|---|
 | `/sb test` | lists the groups that are available |
-| `gene <werewolf\|doppelganger\|ripper> <true\|false> [player]` | sets the gene and counts it as **rolled**, so the roll at login never overwrites it. Does not reveal it. (`werewolf` works without Werewolves; it is only a field.) |
+| `gene <werewolf\|doppelganger\|ripper\|witch\|siphoner\|vampire_lineage> <true\|false> [player]` | sets the gene and counts it as **rolled**, so the roll at login never overwrites it. Does not reveal it. (`werewolf` works without Werewolves; it is only a field. Setting `witch` clears `siphoner`, and the other way round.) |
 | `gene reveal <gene\|all> [player]`, `gene hide <gene\|all> [player]` | marks genes as discovered / not discovered (what the Genes page shows) |
 | `gene show [player]` | the raw value, whether it was rolled, and whether it is known, for each gene |
 | `species <kind> [player]` | makes the player this kind from a clean human: `human`, `vampire`, `ghoul`, `original`, `augustine`, `witch`, `siphoner`, `heretic`, `hunter`, `potential`, `hunter_of_the_five`; **W:** `werewolf`, `hybrid`, `tribrid`, `original_hybrid`. A kind the rules refuse says why |
@@ -133,6 +133,7 @@ A group is there only when its part and mods are: everything needs the `species`
 
 - **The hybrid transition:** `/sb test species werewolf`, then `/sb test transition start klaus`. Check `/sb test species show`, then either `/sb test transition complete` (hybrid) or `/sb test transition fail` (they die). To see the real drink instead of the shortcut: `/sb test blood give original_hybrid` and drink it as a werewolf, then die.
 - **A tribrid:** `/sb test species tribrid`, or `/sb test species witch` then `/sb test species werewolf` and the transition.
+- **A tribrid by birth:** `/sb test species witch`, then `/sb test gene vampire_lineage true`, join the werewolves, and die: you come back a tribrid with no Original hybrid's blood. `/sb test gene reveal all` shows the three new vials.
 - **The Ripper:** `/sb test gene ripper true`, `/sb test species vampire`, `/sb test ripper wake`, `/sb test gene reveal ripper` (the Genes page shows it), `/sb test ripper remorse` (the Weakness and Slowness), `/sb test ripper sleep`. To test the diet: `/sb test ripper animalclock reset`.
 - **The turning:** `/sb test turning start klaus`, `/sb test turning time 100`, `/sb test turning complete` (the sire is Klaus) or `/sb test turning fail`.
 - **Sire's Blood and the Rite of Severance:** `/sb test sire set elijah`, `/sb test blood sires elijah`.
