@@ -72,7 +72,7 @@ public final class LinePageSupport {
         return switch (n.kind()) {
             case ROOT -> Component.translatable(KEY + (n.hidden() ? shortIfTight(f, "cap.root_hidden", room) : "cap.root"));
             case ANCESTOR -> Component.translatable(KEY + (n.hidden() ? shortIfTight(f, "cap.ancestor_hidden", room) : "cap.ancestor"));
-            case SIRE -> Component.translatable(KEY + (n.hidden() ? "cap.sire_unknown" : "cap.sire"));
+            case SIRE -> Component.translatable(KEY + (n.hidden() ? "cap.sire_unknown" : n.crowned() ? "cap.root" : "cap.sire"));
             case YOU -> m.state() == LineRules.State.ORIGINAL ? Component.translatable(KEY + "cap.you_original") : Component.translatable(KEY + "cap.you", race(f));
             case DESCENDANT -> Component.translatable(KEY + "cap.down");
         };
@@ -133,7 +133,7 @@ public final class LinePageSupport {
         HubSnapshotPayload snap = f.view.snapshot();
         boolean sired = snap.hasSire();
         b.field(Component.translatable(KEY + "field.species"), race(f));
-        b.field(Component.translatable(KEY + "field.sire"), snap.sire().filter(s -> !s.isEmpty()).<Component>map(Component::literal)
+        b.field(Component.translatable(KEY + "field.sire"), snap.sire().filter(s -> !s.isEmpty()).map(s -> display(s, false))
                 .orElse(Component.translatable(sired ? KEY + "sire_unknown" : KEY + "no_sire")));
         b.field(Component.translatable(KEY + "field.line"), lineText(m, o));
         if (genes) {

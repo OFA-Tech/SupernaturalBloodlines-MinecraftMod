@@ -234,6 +234,11 @@ public final class BookKit {
 
     /** The face of a player by name: their own skin when they are known to the client, the default skin otherwise. */
     public static void face(GuiGraphics g, String name, int x, int y, int size) {
+        // an NPC Original (the server sends "npc:<id>") is the boss's own portrait, never a default skin
+        if (net.ofatech.supernaturalbloodlines.shared.hub.kit.NpcFaces.textureOf(name)
+                .filter(t -> net.ofatech.supernaturalbloodlines.shared.hub.kit.client.NpcFaceTex.draw(g, t, x, y, size)).isPresent()) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         PlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(name);
         var skin = info != null ? info.getSkin() : DefaultPlayerSkin.get(java.util.UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(java.nio.charset.StandardCharsets.UTF_8)));

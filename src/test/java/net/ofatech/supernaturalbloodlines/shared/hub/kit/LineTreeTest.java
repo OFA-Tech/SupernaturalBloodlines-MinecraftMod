@@ -217,4 +217,28 @@ class LineTreeTest {
         Model known = LineTree.build(freed("Klaus", FreedKind.BROKEN_LINE), "Me", Optional.of("Tyler"), false, List.of(), List.of());
         assertEquals("supernaturalbloodlines.hub.bloodline.narr.you_free", LineTree.narrate(known, known.node("line:you").orElseThrow()).key());
     }
+
+    /** Klaus sired the player himself: he is the one crowned node right above them, not "?" under a second Klaus. */
+    @Test
+    void aSireWhoIsTheOriginalIsOneCrownedNodeDirectlyAboveThePlayer() {
+        Model m = LineTree.build(origin(State.IN_LINE, "npc:klaus"), "Me", Optional.of("npc:klaus"), false, List.of(), kids(2));
+        assertEquals(List.of("line:sire", "line:you", "line:down:0", "line:down:1"), ids(m));
+        LineTree.Node sire = m.node("line:sire").orElseThrow();
+        assertEquals("npc:klaus", sire.name());
+        assertFalse(sire.hidden());
+        assertTrue(sire.crowned());
+        assertTrue(m.links().contains(new Link("line:sire", "line:you", LinkStyle.SOLID)));
+        assertTrue(m.links().stream().noneMatch(l -> l.style() == LinkStyle.FAINT), "a thread to a root that is the sire");
+        assertEquals(List.of("npc:klaus", "npc:klaus"), LineTree.narrate(m, sire).args());
+    }
+
+    /** A sire who is not the Original keeps the root above; only the root is crowned. */
+    @Test
+    void aSireBelowTheOriginalKeepsTheCrownOnTheRoot() {
+        Model m = inLine(1);
+        assertTrue(m.node("line:root").orElseThrow().crowned());
+        assertFalse(m.node("line:sire").orElseThrow().crowned());
+        Model hiddenRoot = LineTree.build(origin(State.IN_LINE, null), "Me", Optional.of(""), false, List.of(), List.of());
+        assertEquals(List.of("line:root", "line:sire", "line:you"), ids(hiddenRoot), "an undiscovered Original is not merged with a '?' sire");
+    }
 }

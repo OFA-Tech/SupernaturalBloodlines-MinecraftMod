@@ -171,7 +171,7 @@ public final class BloodlinePage implements HubPageView {
     }
 
     static Component name(String n) {
-        return n.isEmpty() ? Component.translatable(KEY + "name_lost") : Component.literal(n);
+        return n.isEmpty() ? Component.translatable(KEY + "name_lost") : LinePageSupport.display(n, false);
     }
 
     static void command(String command) {

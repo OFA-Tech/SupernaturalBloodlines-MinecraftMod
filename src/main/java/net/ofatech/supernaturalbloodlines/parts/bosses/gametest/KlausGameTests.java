@@ -667,6 +667,47 @@ public final class KlausGameTests {
         helper.succeed();
     }
 
+    /**
+     * The owner's report: the werewolf drank Klaus's Sire's Blood taken from a real Klaus, became a hybrid, and the Bloodline page showed "?" as the sire (a
+     * creature) with Klaus a second node above. The sire is Klaus's canonical id, and the page names him as the sire once the line is known.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void siresBloodTakenFromKlausMakesHimTheDirectSireTheBloodlinePageNames(GameTestHelper helper) {
+        if (!werewolves()) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer taker = TestPlayers.createDuelist(helper);
+        taker.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SpeciesRegistries.SILVER_DAGGER.get()));
+        taker.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        try (BossTestRig rig = new BossTestRig(helper)) {
+            KlausEntity klaus = rig.spawnKlaus();
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.sireline.SiresBlood.take(taker, klaus), "no blood was taken");
+            ItemStack blood = taker.getInventory().items.stream().filter(s -> s.is(SpeciesRegistries.SIRES_BLOOD.get())).findFirst().orElseThrow();
+            helper.assertTrue(BossTestRig.KLAUS.equals(net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem.sourceOf(blood)),
+                    "the blood is bound to " + net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem.sourceOf(blood) + ", not Klaus's canonical id");
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not make a werewolf");
+            helper.assertTrue(drink(helper, p, blood), "the drink did not start");
+            p.hurt(helper.getLevel().damageSources().generic(), 1000f);
+            net.ofatech.supernaturalbloodlines.parts.species.hybrid.TransitionHandler.drankDoppelganger(p);
+            helper.assertTrue(BloodlineAccess.get(p).species() == Species.HYBRID, "not a hybrid: " + BloodlineAccess.get(p));
+            helper.assertTrue(BossTestRig.KLAUS.equals(BloodlineAccess.get(p).sire()), "the sire is " + BloodlineAccess.get(p).sire());
+            var hidden = net.ofatech.supernaturalbloodlines.shared.supernatural.HubSocial.of(p);
+            helper.assertTrue(hidden.sire().filter(String::isEmpty).isPresent(), "the undiscovered Original is named: " + hidden.sire());
+            Lines.learn(p, BossTestRig.KLAUS);
+            var social = net.ofatech.supernaturalbloodlines.shared.supernatural.HubSocial.of(p);
+            helper.assertTrue(social.sire().equals(java.util.Optional.of("npc:klaus")) && social.origin().root().equals(java.util.Optional.of("npc:klaus")),
+                    "the page does not name Klaus as the sire: " + social.sire() + " root " + social.origin().root());
+            var tree = net.ofatech.supernaturalbloodlines.shared.hub.kit.LineTree.build(social.origin(), "Me", social.sire(), false, social.ancestors(), social.line());
+            helper.assertTrue(tree.node("line:root").isEmpty() && tree.node("line:sire").filter(n -> n.name().equals("npc:klaus") && !n.hidden() && n.crowned()).isPresent(),
+                    "the tree is not Klaus directly above the player: " + tree.nodes());
+        } finally {
+            forgetAll(helper, p);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void klausBloodThenVampireBloodDeathAndHumanBloodMakesKlausTheSire(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.createMortal(helper);
