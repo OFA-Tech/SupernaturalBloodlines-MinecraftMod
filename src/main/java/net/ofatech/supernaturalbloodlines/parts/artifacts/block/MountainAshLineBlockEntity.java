@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.AshBarrier;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.MountainAsh;
 
 /**
@@ -34,6 +35,16 @@ public class MountainAshLineBlockEntity extends BlockEntity {
         super.onLoad();
         if (level instanceof ServerLevel server) {
             server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+            AshBarrier.add(server, worldPosition);
+        }
+    }
+
+    /** Broken, or its chunk unloaded: a ring that reaches into an unloaded chunk is open until it is back. */
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level != null) {
+            AshBarrier.remove(level, worldPosition);
         }
     }
 

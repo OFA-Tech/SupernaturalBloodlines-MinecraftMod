@@ -37,14 +37,16 @@ import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.ofatech.supernaturalbloodlines.core.Supernatural;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.AshBarrier;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.MountainAsh;
 import net.ofatech.supernaturalbloodlines.shared.werewolves.EmissaryLines;
 
 /**
  * A line of mountain ash (R95), carrying no power. Walkers that are {@link Supernatural#isPrey}
- * (vampire and werewolf types; witches and siphoners pass) meet a wall 1.5 blocks high; everyone else walks through, and so
+ * (vampire and werewolf types; witches and siphoners pass) meet a wall 2 blocks high; everyone else walks through, and so
  * do their arrows... except that a projectile whose owner is prey hits the wall. A line laid by a pack Emissary (the block
- * entity flag) also stops the mobs in {@code #supernaturalbloodlines:supernatural_mobs}.
+ * entity flag) also stops the mobs in {@code #supernaturalbloodlines:supernatural_mobs}. What the shape cannot do (a jump over it,
+ * everything about a closed ring) is {@link AshBarrier}'s.
  *
  * <p>One cell holds ash on any of its six faces (like glow lichen): {@link #FLOOR} is the line that looks like redstone dust and
  * joins its neighbours (the {@code north/east/south/west} states are vanilla's {@link RedstoneSide}: connected on the level, up a
@@ -66,7 +68,8 @@ public class MountainAshLineBlock extends BaseEntityBlock {
             Direction.DOWN, Block.box(0, 0, 0, 16, 1, 16), Direction.UP, Block.box(0, 15, 0, 16, 16, 16),
             Direction.NORTH, Block.box(0, 0, 0, 16, 16, 1), Direction.EAST, Block.box(15, 0, 0, 16, 16, 16),
             Direction.SOUTH, Block.box(0, 0, 15, 16, 16, 16), Direction.WEST, Block.box(0, 0, 0, 1, 16, 16));
-    private static final VoxelShape WALL = Shapes.box(0, 0, 0, 1, 1.5, 1);
+    /** The tallest wall the collision code can see: it looks one block below the feet, so a shape over 2 high would never be met. */
+    private static final VoxelShape WALL = Shapes.box(0, 0, 0, 1, 2.0, 1);
 
     public MountainAshLineBlock(Properties properties) {
         super(properties);
@@ -364,6 +367,7 @@ public class MountainAshLineBlock extends BaseEntityBlock {
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (!level.isClientSide) {
+            AshBarrier.add(level, pos);
             refreshSteps(level, pos);
         }
     }
@@ -372,6 +376,7 @@ public class MountainAshLineBlock extends BaseEntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         super.onRemove(state, level, pos, newState, movedByPiston);
         if (!level.isClientSide && !state.is(newState.getBlock())) {
+            AshBarrier.remove(level, pos);
             refreshSteps(level, pos);
         }
     }

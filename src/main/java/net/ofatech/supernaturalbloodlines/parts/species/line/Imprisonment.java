@@ -31,14 +31,14 @@ public final class Imprisonment {
     private Imprisonment() {
     }
 
-    /** Mountain ash on the centre's level, or one above or below it, closing within {@code maxRadius} blocks. A world without the block is never closed. */
+    /** Mountain ash (floor lines, wall coats or ceiling coats: all are the block) one below to three above the centre's level, closing within {@code maxRadius} blocks. A world without the block is never closed. */
     public static boolean ringClosed(ServerLevel level, BlockPos centre, int maxRadius) {
         Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(RING_BLOCK);
         if (block.isEmpty()) {
             return false;
         }
         return RingFill.enclosed((dx, dz) -> {
-            for (int dy = -1; dy <= 1; dy++) {
+            for (int dy = -1; dy <= 3; dy++) {
                 BlockPos at = centre.offset(dx, dy, dz);
                 if (level.isLoaded(at) && level.getBlockState(at).is(block.get())) {
                     return true;
