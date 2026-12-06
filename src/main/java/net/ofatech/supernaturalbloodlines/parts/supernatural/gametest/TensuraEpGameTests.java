@@ -52,6 +52,30 @@ public final class TensuraEpGameTests {
         helper.succeed();
     }
 
+    /**
+     * The owner's Insanity IX: a rung's EP was written as a current aura and magicule (half each) without raising either maximum, so a player whose magicule pool
+     * was far larger than their aura pool ended with an aura far over its maximum, and Tensura answers that with the Insanity effect every few seconds. The EP raises
+     * the maximums and fills the pools by the same amount.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aRungsEpRaisesTheMaximumsAndNeverLeavesAnAuraOverIt(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.create(helper);
+        var ex = TensuraStorages.getExistenceFrom(p);
+        p.getAttribute(io.github.manasmods.tensura.registry.attribute.TensuraAttributes.MAX_AURA).setBaseValue(1_000);
+        p.getAttribute(io.github.manasmods.tensura.registry.attribute.TensuraAttributes.MAX_MAGICULE).setBaseValue(9_000);
+        ex.setAura(1_000);
+        ex.setMagicule(9_000);
+        double maxEp = io.github.manasmods.tensura.util.EnergyHelper.getBaseMaxEP(p);
+        double ep = ex.getEP();
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.supernatural.EpReward.pay(p, 5_000) == 5_000, "the EP was not paid");
+        double maxAura = p.getAttributeValue(io.github.manasmods.tensura.registry.attribute.TensuraAttributes.MAX_AURA);
+        double maxMagicule = p.getAttributeValue(io.github.manasmods.tensura.registry.attribute.TensuraAttributes.MAX_MAGICULE);
+        helper.assertTrue(ex.getAura() <= maxAura && ex.getMagicule() <= maxMagicule, "a pool is over its maximum: aura " + ex.getAura() + "/" + maxAura + ", magicule " + ex.getMagicule() + "/" + maxMagicule);
+        helper.assertTrue(ex.getEP() == ep + 5_000, "the pools did not gain the 5,000: " + (ex.getEP() - ep));
+        helper.assertTrue(io.github.manasmods.tensura.util.EnergyHelper.getBaseMaxEP(p) == maxEp + 5_000, "the maximum did not gain the 5,000: " + (io.github.manasmods.tensura.util.EnergyHelper.getBaseMaxEP(p) - maxEp));
+        helper.succeed();
+    }
+
     private static ServerPlayer atRung(GameTestHelper helper, Species species, SupernaturalRace race, int rung, String tensuraRace) {
         ServerPlayer p = TestPlayers.create(helper);
         BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().species(species).build());
