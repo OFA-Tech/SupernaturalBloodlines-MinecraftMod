@@ -22,6 +22,21 @@ Playtest fixes (groups and races). No save format change (the hub protocol is 27
 - **Fixed: the Group tab only showed for werewolves.** It shows for everyone while the species part is on (R471): a human with no group sees "Groups" with a new neutral icon (placeholder art, to be approved) and a page that says what a pack, clan, coven and brotherhood are and which the player fits; a kind whose mod is not installed is left out. A werewolf still sees the Pack page, and a member of another kind of group their group's page.
 - **Fixed: a pack rank stayed after leaving the werewolves.** Leaving the werewolf faction (level 0, the Vampirism menu, a cure) clears the rank and the lineage of a player with no wolf species (R472); a world that still holds such a rank is cleaned a tick after login. A True Alpha keeps theirs, dormant, and it is no longer drawn on the Home page while dormant (R473). The old "a cured Alpha ends as an Omega" is gone: they end with no rank.
 
+### pre-release check-up fixes
+
+- **Fixed: a Bloodfiend race pick no longer makes a player with another species a vampire.** An Original (or any species that is not a witch or a siphoner) with no faction who picks an Ascension Bloodfiend race is left as they are, like the Ghoul and wolf picks.
+- **Fixed: a broken FoxAblaze hook can no longer let a second player take Raphael.** An owner check that cannot be read counts as "owned" and the learn is refused with the usual "not ready" line; a player who already holds a Raphael is told "not ready" too, instead of silence.
+- **Fixed: a shunned witch could join a pack-led group that holds a coven.** The check reads the group's types, not only its main type.
+- **Fixed: a group whose every type is switched off no longer takes new members** by invite or accept; it answers with the "switched off" line.
+- **Fixed: a desiccated vampire can no longer start a bite from the bite key.** Vampirism's own bite key still starts one, and it drinks nothing.
+- **Fixed: giving up while downed after a relog or a restart kills with the blow that downed you** (its damage type and attacker are saved), not a plain kill.
+- **Fixed: a released wolf had pack id 0** and shared one hunt board with every other released wolf; each gets its own id.
+- **Fixed: the notice of a member released from a group** no longer names the kind or the cause: "You have left this group."
+- **Fixed: an Augustine counts as a vampire type for the apex race rule (R103).** The Hero Egg forge says it on the action bar only. An empty Vampirism bottle no longer counts as holding blood.
+- **Fixed: the Rite of Severance only clears the custom name when it cleared a Tensura name.**
+- **Note: `original_line_death` is on by default** (R122): when an Original dies for good, the line dies with them. Turn it off in the species config to keep the old behaviour.
+- **Known gaps (not in this release):** plan 22 Fix 8; plan 23's Appearance and Minions buttons and the keys that are still bound; plan 24's spark profile; boss 17i's super-moon weight; the Beast fleeing from ash; the 20e audit tests. With Accessories alone (no Curios) the worn book slot takes any Modopedia book, not only the Art of Witchcraft. Vampirism's own bite key can still start a bite for a desiccated vampire.
+
 ## 0.3.0-beta (2026-12-05)
 
 First beta. Back up worlds before updating: the group and pack save format changed (plan 24) and older builds cannot read it. Server and every client must run the same version (hub protocol changed).

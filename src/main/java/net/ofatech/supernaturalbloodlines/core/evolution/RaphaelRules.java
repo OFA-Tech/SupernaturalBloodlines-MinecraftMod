@@ -33,6 +33,16 @@ public final class RaphaelRules {
         return f.ownedByOther() ? Verdict.REFUSE : Verdict.REDIRECT;
     }
 
+    /** The owner read, failing closed: a read that throws is reported and counts as owned, so a changed addon never lets a second player take Raphael. */
+    public static boolean ownedUnlessReadable(java.util.function.BooleanSupplier read, java.util.function.Consumer<Throwable> onError) {
+        try {
+            return read.getAsBoolean();
+        } catch (RuntimeException | LinkageError e) {
+            onError.accept(e);
+            return true;
+        }
+    }
+
     public static Sweep onLogin(boolean merged, boolean holdsSource, boolean holdsTarget, boolean ownedByOther) {
         if (!merged || !holdsSource) {
             return Sweep.NOTHING;

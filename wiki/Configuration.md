@@ -186,7 +186,7 @@ Only does anything with [Enhanced Celestials 2](Enhanced-Celestials). A factor o
 
 ## bosses: `supernaturalbloodlines-bosses.toml`
 
-Needs the species part and GeckoLib. All of them are on the hub's Admin page (section Bosses). Mikael, Klaus, Elijah, Rebekah, Kol and Finn are in the game so far; the other `<boss>_enabled` switches are there for the next phases and do nothing yet. Klaus needs Werewolves.
+Needs the species part and GeckoLib. All of them are on the hub's Admin page (section Bosses). Mikael, Klaus, Elijah, Rebekah, Kol, Finn, Deucalion, Peter Hale and the Beast of Gévaudan are all in the game, and each `<boss>_enabled` switch decides whether that boss can appear. Klaus needs Werewolves.
 
 | Key | Default | What it does |
 |---|---|---|

@@ -151,7 +151,6 @@ public final class NpcRules {
         return alreadyMember || countInPack < Math.max(0, max);
     }
 
-    /** Only a player takes a spark (R148): the credit of a pack member (a Brother, a subordinate) never reaches the owner or anyone. */
     /** Whether a group takes a Tensura subordinate: a pack takes every one; a coven only a witch-like one (when its switch is on); a clan and a brotherhood none. */
     public static boolean groupTakes(net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet effective, boolean witchLike, boolean covenNpcsOn) {
         if (effective.has(net.ofatech.supernaturalbloodlines.core.group.GroupType.PACK)) {
@@ -160,6 +159,7 @@ public final class NpcRules {
         return effective.has(net.ofatech.supernaturalbloodlines.core.group.GroupType.COVEN) && witchLike && covenNpcsOn;
     }
 
+    /** Only a player takes a spark (R148): the credit of a pack member (a Brother, a subordinate) never reaches the owner or anyone. */
     public static boolean mayTakeSpark(boolean killerIsPlayer, boolean killerIsMember) {
         return killerIsPlayer && !killerIsMember;
     }

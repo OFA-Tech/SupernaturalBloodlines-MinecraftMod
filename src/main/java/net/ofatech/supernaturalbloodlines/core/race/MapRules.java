@@ -42,7 +42,7 @@ public final class MapRules {
         return switch (f.kind()) {
             case GHOUL -> f.holds() == Holds.NOTHING && !f.speciesBlocks() && !f.ghoul() ? Do.MAKE_GHOUL : Do.NONE;
             case WOLF, BEASTFOLK -> f.holds() == Holds.NOTHING && !f.speciesBlocks() && !f.ghoul() ? Do.MAKE_WEREWOLF : Do.NONE;
-            case BLOODFIEND -> !f.ghoul() && (f.holds() == Holds.NOTHING || f.holds() == Holds.VAMPIRE) ? Do.JOIN_OR_RAISE_VAMPIRE : Do.NONE;
+            case BLOODFIEND -> !f.ghoul() && (f.holds() == Holds.VAMPIRE || f.holds() == Holds.NOTHING && !f.speciesBlocks()) ? Do.JOIN_OR_RAISE_VAMPIRE : Do.NONE;
         };
     }
 

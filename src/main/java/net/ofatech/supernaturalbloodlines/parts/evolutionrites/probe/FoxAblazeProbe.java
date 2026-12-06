@@ -8,14 +8,16 @@ import java.util.function.Predicate;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
+import net.ofatech.supernaturalbloodlines.core.evolution.RaphaelRules;
 import net.ofatech.supernaturalbloodlines.parts.evolutionrites.Recipes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * FoxAblaze's one-owner rule for Raphael, read the way its own fusion reads it (its check is private, so this repeats it from public parts: the game rule key and
- * Tensura's unique storage). The rule is on and, for the Raphael or the Ciel id, the storage names an owner who is not the player. Never throws: a hook that moved
- * means "not owned" and one warning, so a changed addon cannot make the merge refuse or grant by accident (the real-jar test pins the happy path).
+ * Tensura's unique storage). The rule is on and, for the Raphael or the Ciel id, the storage names an owner who is not the player. Never throws: a hook that
+ * moved means "owned" and one warning, so a changed addon can make the merge refuse but never lets a second player take Raphael (the real-jar test pins the
+ * happy path).
  */
 public final class FoxAblazeProbe {
     public static final String MOD = "foxablazeultimate";
@@ -37,7 +39,7 @@ public final class FoxAblazeProbe {
         return hook != null ? hook.getAsBoolean() : Recipes.modLoaded(MOD);
     }
 
-    /** Whether the world's single-owner rule for Raphael is on (the game rule {@code RAPHAEL_TRULY_UNIQUE}); a missing rule is off. */
+    /** Whether the world's single-owner rule for Raphael is on (the game rule {@code RAPHAEL_TRULY_UNIQUE}); a rule that cannot be read counts as on. */
     @SuppressWarnings("unchecked")
     public static boolean ruleOn(ServerPlayer player) {
         Hooks.FieldHit hit = Hooks.staticField(RULES, "RAPHAEL_TRULY_UNIQUE");
@@ -45,7 +47,7 @@ public final class FoxAblazeProbe {
             return player.level().getGameRules().getBoolean((GameRules.Key<GameRules.BooleanValue>) key);
         }
         warnOnce(hit.missing().orElse("RAPHAEL_TRULY_UNIQUE is not a game rule key"));
-        return false;
+        return true;
     }
 
     /** Owned by another player: the storage names an owner for any of these ids and it is not the asker. */
@@ -67,18 +69,15 @@ public final class FoxAblazeProbe {
         if (hook != null) {
             return hook.test(player);
         }
-        try {
-            return ruleOn(player) && ownedBy(TensuraStorages.getUniqueStorageFrom(player.server.overworld()), player.getUUID(), RAPHAEL, CIEL);
-        } catch (RuntimeException | LinkageError e) {
-            warnOnce(e.toString());
-            return false;
-        }
+        return RaphaelRules.ownedUnlessReadable(
+                () -> ruleOn(player) && ownedBy(TensuraStorages.getUniqueStorageFrom(player.server.overworld()), player.getUUID(), RAPHAEL, CIEL),
+                e -> warnOnce(e.toString()));
     }
 
     private static void warnOnce(String what) {
         if (!warned) {
             warned = true;
-            LOGGER.warn("FoxAblaze's single-owner rule could not be read ({}): Raphael is treated as owned by nobody.", what);
+            LOGGER.warn("FoxAblaze's single-owner rule could not be read ({}): Raphael is treated as owned, so the merge refuses.", what);
         }
     }
 }

@@ -17,7 +17,10 @@ import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 public final class RaceFormSaved {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, SupernaturalBloodlines.MODID);
 
-    /** Everyone who can see the holder gets it (and the holder, if a player). Saved and kept through death. */
+    /**
+     * Everyone who can see the holder gets it (and the holder, if a player). Saved and kept through death. The family is no secret from them: ManasCore's
+     * race storage, where Tensura keeps the race, is synced to every tracker and carries the race id.
+     */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<FormView>> VIEW = ATTACHMENTS.register("race_form",
             () -> AttachmentType.builder(() -> FormView.NONE).serialize(FormView.CODEC, v -> !v.equals(FormView.NONE)).copyOnDeath().sync(FormView.STREAM).build());
 

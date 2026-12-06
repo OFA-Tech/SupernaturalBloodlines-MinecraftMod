@@ -98,10 +98,10 @@ public final class SubordinateLink {
             if (existence.getName() != null) {
                 p.getPersistentData().putBoolean(SEVERED_KEY, true);
                 p.sendSystemMessage(Component.translatable("supernaturalbloodlines.rite.name_cleared"));
+                existence.setName(null);
+                // Tensura's naming also sets the entity's visible custom name
+                p.setCustomName(null);
             }
-            existence.setName(null);
-            // Tensura's naming also sets the entity's visible custom name
-            p.setCustomName(null);
         }
         existence.markDirty();
     }

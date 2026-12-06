@@ -94,6 +94,9 @@ public final class RiteRefusalChatGameTests {
     private static final java.util.Set<String> CHAT_ANSWERS = java.util.Set.of("supernaturalbloodlines.lineage.gene_yes", "supernaturalbloodlines.lineage.gene_no",
             "manascore.skill.learn_skill");
 
+    /** A success a plain caster can get (the Hero Egg forge when the species part is off, so nobody has to be a witch): the action bar only. */
+    private static final java.util.Set<String> BAR_ANSWERS = java.util.Set.of("supernaturalbloodlines.communion.forge.done");
+
     @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
     public static void everyRiteRefusesAPlainCasterOnBothChannels(GameTestHelper helper) {
         long timeBefore = helper.getLevel().getDayTime();
@@ -127,7 +130,7 @@ public final class RiteRefusalChatGameTests {
                     wrong.add(id.getPath() + ": " + key + " bar=" + bar + " chat=" + chat);
                 }
                 refusedHere |= bar == 1 && chat == 1;
-                if (bar == 1 && chat == 0) {
+                if (bar == 1 && chat == 0 && !BAR_ANSWERS.contains(key)) {
                     wrong.add(id.getPath() + ": " + key + " came to a plain caster at noon on the action bar only");
                 }
             }

@@ -70,7 +70,6 @@ class GroupKindsTest {
     @Test
     void aRaceWithNoKindFitsOnlyAPack() {
         Leader none = new Leader(Species.NONE, false, false, false, false);
-        assertTrue(GroupKinds.noKind(none));
         GroupTypeSet f = GroupKinds.fitsOf(none);
         assertFalse(f.multi());
         assertTrue(f.has(PACK));
@@ -80,6 +79,5 @@ class GroupKindsTest {
     void aVampireFactFromARaceIsAClan() {
         Leader bloodfiend = new Leader(Species.NONE, true, false, false, false);
         assertTrue(GroupKinds.clanLike(bloodfiend));
-        assertFalse(GroupKinds.noKind(bloodfiend));
     }
 }

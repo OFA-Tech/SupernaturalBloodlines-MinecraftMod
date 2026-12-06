@@ -91,6 +91,12 @@ class MapRulesTest {
     }
 
     @Test
+    void aSpeciesWithNoFactionIsNotMadeAVampireByABloodfiendPick() {
+        assertEquals(Do.NONE, MapRules.decide(facts(Kind.BLOODFIEND, ON, Holds.NOTHING, true, false, false)));
+        assertEquals(Do.JOIN_OR_RAISE_VAMPIRE, MapRules.decide(facts(Kind.BLOODFIEND, ON, Holds.VAMPIRE, true, false, false)));
+    }
+
+    @Test
     void aGhoulIsNeverRemadeAsABloodfiendOrWolf() {
         for (Kind k : new Kind[] {Kind.WOLF, Kind.BEASTFOLK}) {
             assertEquals(Do.NONE, MapRules.decide(facts(k, ON, Holds.VAMPIRE, false, true, false)));

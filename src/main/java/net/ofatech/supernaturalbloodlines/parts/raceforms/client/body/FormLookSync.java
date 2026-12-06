@@ -74,7 +74,9 @@ public final class FormLookSync {
         }
         FormView view = p.getData(RaceFormSaved.VIEW);
         LookAssets.RaceLook look = null;
-        if (!view.equals(FormView.NONE) && view.form() == Form.TRUE && !hidden(p) && ShouldDraw.decide(false, WerewolfAside.transformed(p), DisguiseAside.active(p), true, false)) {
+        // a family another mod draws has no entry in the looks (LooksJsonTest), so "renders itself" is never true for a family that gets this far
+        if (!view.equals(FormView.NONE) && view.form() == Form.TRUE && !hidden(p)
+                && ShouldDraw.decide(false, WerewolfAside.transformed(p), DisguiseAside.active(p), view.form() == Form.TRUE, view.form() == Form.HUMAN)) {
             look = LookAssets.of(view.family()).map(spec -> spec.of(raceOf(p))).orElse(null);
         }
         Optional<ResourceLocation> creature = look == null ? Optional.empty() : look.pick(BuiltInRegistries.ENTITY_TYPE::containsKey);

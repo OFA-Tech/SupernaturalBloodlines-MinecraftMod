@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class ApexRuleTest {
     @Test
     void vampireTypeSpeciesWithAnApexRaceAreExempt() {
-        for (Species s : new Species[] {Species.ORIGINAL, Species.ORIGINAL_HYBRID, Species.HYBRID, Species.HERETIC, Species.TRIBRID}) {
+        for (Species s : new Species[] {Species.ORIGINAL, Species.ORIGINAL_HYBRID, Species.HYBRID, Species.HERETIC, Species.TRIBRID, Species.AUGUSTINE}) {
             assertTrue(ApexRule.isApexVampire(s, "supernaturalbloodlines"), s + " with an apex race");
         }
     }

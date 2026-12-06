@@ -72,7 +72,8 @@ public final class NpcMembers {
         NpcIndex.get(level).remove(mob.getUUID());
         mob.removeData(SpeciesRegistries.NPC_BOND);
         mob.setTarget(null);
-        mob.setData(SpeciesRegistries.NPC_MARK, NpcMark.wild(0, Math.floorDiv(level.getDayTime(), 24000L)));
+        // a pack id of its own: id 0 would put every released wolf on one shared hunt board
+        mob.setData(SpeciesRegistries.NPC_MARK, NpcMark.wild(NpcPackNights.get(level).newPackId(), Math.floorDiv(level.getDayTime(), 24000L)));
     }
 
     /** Takes the bond off a mob and forgets it, touching nothing else: a Tensura subordinate that is no longer a member. */

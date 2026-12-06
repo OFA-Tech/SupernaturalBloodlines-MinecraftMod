@@ -31,6 +31,11 @@ public final class JoinRules {
         return GroupTypeSet.single(set.main());
     }
 
+    /** No type of the set is switched on: {@link #effective} falls back to the main when every type is off, so a group in that state is off, not open. */
+    public static boolean allOff(GroupTypeSet effective, Predicate<GroupType> enabled) {
+        return effective.ordered().stream().noneMatch(enabled);
+    }
+
     public static boolean accepts(GroupTypeSet effective, Leader member) {
         return effective.has(GroupType.PACK) || effective.intersects(GroupKinds.fitsOf(member));
     }
