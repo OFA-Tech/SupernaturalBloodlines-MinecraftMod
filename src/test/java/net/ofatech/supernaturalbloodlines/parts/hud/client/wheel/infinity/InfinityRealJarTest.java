@@ -37,7 +37,9 @@ class InfinityRealJarTest {
 
     private static void setState(ClassLoader l, String holding, Object... entries) throws Exception {
         Class<?> state = Class.forName(ROOT + "wheel.WheelPayloads$State", true, l);
-        Object value = state.getConstructor(List.class, String.class).newInstance(List.of(entries), holding);
+        // 8.0.0-alpha.6 has (entries, holding); 1.0.0 added (tiers, gauntlet) after them
+        var ctor = state.getConstructors()[0];
+        Object value = ctor.getParameterCount() == 2 ? ctor.newInstance(List.of(entries), holding) : ctor.newInstance(List.of(entries), holding, 0, 0);
         Field f = Class.forName(ROOT + "wheel.WheelClientState", true, l).getDeclaredField("state");
         f.setAccessible(true);
         f.set(null, value);
