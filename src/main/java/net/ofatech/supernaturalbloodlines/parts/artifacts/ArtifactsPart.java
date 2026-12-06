@@ -97,6 +97,7 @@ public final class ArtifactsPart {
             if (enchanted) {
                 e.register(WardHomeGameTests.class);
                 e.register(LocatorGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.ForcedRiteRingGameTests.class);
             }
             if (curios) {
                 e.register(CuriosSlotsGameTests.class);

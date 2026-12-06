@@ -17,9 +17,9 @@ class RiteUnlockTableTest {
         assertEquals(18, RiteUnlockTable.OPEN.size());
         // 27, the twelve rites of plan 19 (eight evolutions, four masteries) and the four of plan 21 (two wards, two curses)
         // plus the three grand rites and the two coven ring rites of plan 20b (kind only)
-        // plus the three rites that give a gene (kind only, R513)
-        assertEquals(58, RiteUnlockTable.GATED.size());
-        assertEquals(36, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
+        // plus the four rites that give a gene (kind only, R513, R515)
+        assertEquals(59, RiteUnlockTable.GATED.size());
+        assertEquals(37, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
         assertEquals(18, RiteUnlockTable.GATED.values().stream().filter(g -> g.kinds().isEmpty()).count(), "lore only (the two Ultimate evolutions, plan 21's curses and plan 25's seven rites are)");
         assertEquals(4, RiteUnlockTable.GATED.values().stream().filter(g -> !g.kinds().isEmpty() && !g.lore().isEmpty()).count(), "kind or lore");
     }

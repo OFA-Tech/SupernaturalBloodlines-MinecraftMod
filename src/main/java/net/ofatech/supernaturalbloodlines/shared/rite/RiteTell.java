@@ -80,6 +80,11 @@ public final class RiteTell {
         }
     }
 
+    /** Something worked on the player that they must not miss (a rite forced on them): the action bar and chat, as a refusal. */
+    public static void notice(@Nullable Entity to, Component line) {
+        refuse(to, line);
+    }
+
     /** A refusal whose words are already made (a line with its own arguments). */
     public static void refuse(@Nullable Entity to, Component line) {
         if (to instanceof ServerPlayer p) {

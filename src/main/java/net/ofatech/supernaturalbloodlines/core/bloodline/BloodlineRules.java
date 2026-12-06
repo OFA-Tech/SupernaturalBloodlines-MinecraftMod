@@ -286,6 +286,9 @@ public final class BloodlineRules {
         if (s.species() != Species.NONE) {
             return Outcome.refuse(s, "has_species");
         }
+        if (s.magic().lineage()) {
+            return Outcome.refuse(s, "has_vampire_lineage"); // an Original is the root of a line, one born of a line is not (R515)
+        }
         if (c.maxOriginals() > 0 && c.originalsInWorld() >= c.maxOriginals()) {
             return Outcome.refuse(s, "original_cap");
         }

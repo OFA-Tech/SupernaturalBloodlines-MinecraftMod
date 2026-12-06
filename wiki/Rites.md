@@ -35,6 +35,7 @@ Every rite in this mod is an **Enchanted circle-magic rite**: you draw a chalk c
 | [Rite of Kindred Magic](#rites-that-give-a-gene) | medium | 9,000 | | species_rites |
 | [Rite of the Drained Vessel](#rites-that-give-a-gene) | medium | 6,000 | | species_rites |
 | [Rite of the Moonblood](#rites-that-give-a-gene) | medium | 8,000 | Werewolves | species_rites |
+| [Rite of the Old Blood](#rites-that-give-a-gene) | medium | 15,000 | | species_rites |
 | [Rite of Cleansing Blood](#species-and-cures) | medium | 4,000 | | vampirism_enchanted |
 | [Rite of the Silver Moon](#species-and-cures) | medium | 4,000 | Werewolves | vampirism_enchanted |
 | [Rite of Blood Offering](#altar-blocks) | small | 1,000 | | vampirism_enchanted |
@@ -137,15 +138,25 @@ Small circle, 1,000 power, one **filled Taglock** (Enchanted) of the subject. It
 - Needs only the species part (not Werewolves).
 ## Rites that give a gene
 
-Three rites give a hidden [gene](Werewolves-And-Packs#genes) to whoever stands on the centre. A gene is not a species: it changes what a rite or a death can do later, and the doppelgänger and the Ripper genes cannot be given. Each tells the subject, reveals the gene to them alone, and refuses with the ingredients back when the subject already carries it. Someone other than the caster on the centre must sneak to accept. They are sealed in the book until you become a witch (Kindred Magic), a witch type (Drained Vessel) or a werewolf (Moonblood).
+Four rites give a hidden [gene](Werewolves-And-Packs#genes) to whoever stands on the centre. A gene is not a species: it changes what a rite or a death can do later, and the doppelgänger and the Ripper genes cannot be given. Each tells the subject, reveals the gene to them alone, and refuses with the ingredients back when the subject already carries it. Someone other than the caster on the centre must sneak to accept. They are sealed in the book until you become a witch (Kindred Magic), a witch type (Drained Vessel, Old Blood) or a werewolf (Moonblood).
 
 | Rite | Gene | Caster | Items | Power | Refuses |
 |---|---|---|---|---|---|
 | Kindred Magic | Witch | witch or tribrid | spirit of otherwhere, 4 amethyst shards, 2 diamonds | 9,000 | a Siphoner carrier |
 | the Drained Vessel | Siphoner | witch, siphoner, heretic or tribrid | spirit of otherwhere, 2 amethyst shards, 2 fermented spider eyes | 6,000 | a Witch carrier |
 | the Moonblood | werewolf (latent; it does not awaken it) | a werewolf | Sire's Blood of a werewolf who is online, 4 bones, 2 amethyst shards | 8,000 | |
+| the Old Blood | Vampire lineage | witch, siphoner, heretic or tribrid | a Vampire Blood sealed as an Original's (an Original, an Original hybrid, an NPC Original's drop), spirit of otherwhere, 6 amethyst shards, 4 diamonds | 15,000 | any other bottle ("This blood is not old enough."), an Original or Original hybrid subject, a carrier |
 
-All three use a medium circle with ritual chalk. A Rite of the Old Blood for the Vampire lineage gene is planned.
+All four use a medium circle with ritual chalk. The Old Blood is the rarest: it never says what kind a refused bottle was. A carrier of the Vampire lineage gene cannot be made an Original by the Rite of Immortality (the root of a line cannot descend from one), and a lineage tribrid's vampire side stays below an Original's.
+
+## Forcing a rite
+
+The rites that ask the one on the centre to sneak (Original's Blood, Hybrid's Blood, Lineage: Awaken and the four gene rites above) can also be **forced** on someone who cannot resist. Sneaking is still the willing way.
+
+- **Who:** another player on the centre who is not sneaking and is **down**, **desiccated**, at or under 30% of their health (`force_feed_health_limit`), or **inside a closed Mountain Ash ring**. PvP, friendly fire and claims must allow a blow from you, as for force-feeding blood. A healthy player, PvP off, or `forced_rites` off is the usual refusal: you hear "The rite would change nothing" and they are asked to sneak.
+- **Cost:** 1.5 times the rite's power (`forced_rite_cost_multiplier`).
+- **What they are told:** which rite was worked on them, never who cast it. You learn nothing about them from a refusal.
+- **NPC Originals:** a blood rite with a downed or desiccated NPC Original on the centre (and no player there) gives a bottle sealed as theirs (Klaus's as an Original hybrid's). Hybrid's Blood takes only Klaus's. The gene rites and Lineage work on players only.
 
 ## Rite of Purification
 

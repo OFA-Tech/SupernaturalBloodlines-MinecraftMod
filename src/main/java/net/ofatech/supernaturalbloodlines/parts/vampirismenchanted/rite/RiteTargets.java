@@ -116,11 +116,26 @@ public final class RiteTargets {
      * Enchanted keeps the caster id private to the rite and only hands it to {@code onStart}.
      */
     public static Optional<ServerPlayer> centrePlayerOrCaster(Rite rite, Rite.RiteParams params, ServerLevel level) {
-        Vec3 centre = Vec3.atBottomCenterOf(rite.getPos());
-        return level.getEntitiesOfClass(ServerPlayer.class, new AABB(rite.getPos()).expandTowards(0, 1, 0),
-                        p -> p.isAlive() && !p.isSpectator()).stream()
-                .min(Comparator.comparingDouble(p -> p.distanceToSqr(centre)))
+        return centrePlayer(level, rite.getPos())
                 .or(() -> Optional.ofNullable(level.getPlayerByUUID(params.caster)).filter(ServerPlayer.class::isInstance)
                         .map(ServerPlayer.class::cast));
+    }
+
+    /** The player standing on the centre block, nearest first; nobody when none does. */
+    public static Optional<ServerPlayer> centrePlayer(ServerLevel level, net.minecraft.core.BlockPos pos) {
+        Vec3 centre = Vec3.atBottomCenterOf(pos);
+        return level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).expandTowards(0, 1, 0),
+                        p -> p.isAlive() && !p.isSpectator()).stream()
+                .min(Comparator.comparingDouble(p -> p.distanceToSqr(centre)));
+    }
+
+    /** {@link #askForBlood} with the target's agreement already decided: they sneak, or the rite is forced on them. */
+    public static boolean askForBlood(ServerPlayer caster, ServerPlayer target, boolean agrees, boolean right, String selfKey, String targetKey) {
+        Told told = bloodAnswer(caster == target, agrees, right, selfKey, targetKey);
+        if (told == null) {
+            return true;
+        }
+        tell(caster, target, told);
+        return false;
     }
 }

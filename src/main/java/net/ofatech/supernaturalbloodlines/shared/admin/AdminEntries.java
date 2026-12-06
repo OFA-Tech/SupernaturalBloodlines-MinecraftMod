@@ -165,6 +165,8 @@ public final class AdminEntries {
         species(all, "bottle_blood_daily_limit", INT, NO_MOD);
         species(all, "give_blood_cooldown_seconds", INT, NO_MOD);
         species(all, "force_feed_health_limit", DOUBLE, NO_MOD);
+        species(all, "forced_rites", BOOL, NO_MOD);
+        species(all, "forced_rite_cost_multiplier", DOUBLE, NO_MOD);
         species(all, "vampire_blood_buff_enabled", BOOL, NO_MOD);
         species(all, "vampire_blood_regen_cooldown_seconds", INT, NO_MOD);
         species(all, "rip_heart_health", DOUBLE, NO_MOD);

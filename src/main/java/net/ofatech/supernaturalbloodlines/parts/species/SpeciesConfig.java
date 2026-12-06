@@ -198,6 +198,10 @@ public final class SpeciesConfig {
     private static final ModConfigSpec.IntValue VAMPIRE_BLOOD_REGEN_COOLDOWN_SECONDS;
     private static final ModConfigSpec.IntValue GIVE_BLOOD_COOLDOWN_SECONDS;
     private static final ModConfigSpec.DoubleValue FORCE_FEED_HEALTH_LIMIT;
+    public static final boolean DEFAULT_FORCED_RITES = true;
+    public static final double DEFAULT_FORCED_RITE_COST_MULTIPLIER = 1.5;
+    private static final ModConfigSpec.BooleanValue FORCED_RITES;
+    private static final ModConfigSpec.DoubleValue FORCED_RITE_COST_MULTIPLIER;
     private static final ModConfigSpec.BooleanValue VAMPIRE_BLOOD_BUFF_ENABLED;
 
     public static final double DEFAULT_AUGUSTINE_ATTACK_BONUS = 0.10;
@@ -499,6 +503,10 @@ public final class SpeciesConfig {
                 .defineInRange("give_blood_cooldown_seconds", DEFAULT_GIVE_BLOOD_COOLDOWN_SECONDS, 1, 3600);
         FORCE_FEED_HEALTH_LIMIT = b.comment("R208: an unwilling player can be fed vampire blood only while PvP is on and they are down or at or under this fraction of their health (0.30 = 30%). A target who sneaks accepts at any health.")
                 .defineInRange("force_feed_health_limit", DEFAULT_FORCE_FEED_HEALTH_LIMIT, 0.0, 1.0);
+        FORCED_RITES = b.comment("R516: a rite that asks the one on the centre to sneak (Original's Blood, Hybrid's Blood, Lineage: Awaken, and the four gene rites) can be forced on someone who cannot resist: down, desiccated, at or under force_feed_health_limit of their health, or inside a closed Mountain Ash ring; PvP and claims still apply. Off: only a willing target.")
+                .define("forced_rites", DEFAULT_FORCED_RITES);
+        FORCED_RITE_COST_MULTIPLIER = b.comment("R516: a forced rite costs this many times its altar power.")
+                .defineInRange("forced_rite_cost_multiplier", DEFAULT_FORCED_RITE_COST_MULTIPLIER, 1.0, 10.0);
         VAMPIRE_BLOOD_BUFF_ENABLED = b.comment("R207: vampire blood in a player's system eases their hunger for the whole window (vampire_blood_ticks) and, once per vampire_blood_regen_cooldown_seconds, gives 90 seconds of Regeneration II. Anyone the blood marks gets it, a bottle included. Off: the blood only marks them.")
                 .define("vampire_blood_buff_enabled", DEFAULT_VAMPIRE_BLOOD_BUFF_ENABLED);
         VAMPIRE_BLOOD_REGEN_COOLDOWN_SECONDS = b.comment("R207: a player gets the 90 second Regeneration II pulse of vampire blood once per this many seconds, whatever the source (a forced feed, a bottle, a bite), so drinking more does not keep it going. 0 = every drink gives it.")
@@ -1048,6 +1056,25 @@ public final class SpeciesConfig {
     /** {@code force_feed_health_limit}. */
     public static double forceFeedHealthLimit() {
         return ConfigAccess.get(FORCE_FEED_HEALTH_LIMIT);
+    }
+
+    private static volatile Boolean forcedRitesOverride;
+
+    /** For tests: pins {@link #forcedRites()}; null clears it. */
+    @VisibleForTesting
+    public static void overrideForcedRites(Boolean value) {
+        forcedRitesOverride = value;
+    }
+
+    /** {@code forced_rites}: a rite that needs consent can be forced on someone who cannot resist (R516). */
+    public static boolean forcedRites() {
+        Boolean pinned = forcedRitesOverride;
+        return pinned != null ? pinned : ConfigAccess.get(FORCED_RITES);
+    }
+
+    /** {@code forced_rite_cost_multiplier}. */
+    public static double forcedRiteCostMultiplier() {
+        return ConfigAccess.get(FORCED_RITE_COST_MULTIPLIER);
     }
 
     private static volatile Boolean bloodBuffOverride;

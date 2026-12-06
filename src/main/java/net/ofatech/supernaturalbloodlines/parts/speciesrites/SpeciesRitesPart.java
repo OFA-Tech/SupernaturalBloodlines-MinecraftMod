@@ -102,6 +102,7 @@ public final class SpeciesRitesPart {
             e.register(SeveranceRiteGameTests.class);
             e.register(RevelationGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.MagicGeneGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.ForcedRiteGameTests.class);
             if (EnabledParts.isEnabled("supernatural")) {
                 e.register(SkillRuleGameTests.class);
             }
@@ -118,6 +119,7 @@ public final class SpeciesRitesPart {
                 e.register(OriginalHybridGameTests.class);
                 e.register(WerewolfPackGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.MagicGeneWerewolfGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.ForcedRiteWerewolfGameTests.class);
             }
         });
         SupernaturalBloodlines.LOGGER.info("SpeciesRitesPart enabled");

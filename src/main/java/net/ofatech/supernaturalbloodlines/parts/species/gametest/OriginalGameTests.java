@@ -191,6 +191,25 @@ public final class OriginalGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
+    public static void immortalityRefusesACarrierOfTheVampireLineageGene(GameTestHelper helper) {
+        RecordingPlayer caster = RecordingPlayer.create(helper);
+        place(helper, caster);
+        try {
+            BloodlineState carrier = BloodlineState.NONE.toBuilder().magic(new net.ofatech.supernaturalbloodlines.core.bloodline.MagicGenes(false, false, true, true)).build();
+            BloodlineAccess.set(caster, carrier);
+            atFullMoon(helper, true, () -> start(helper, "immortality", caster, immortalityItems()));
+            helper.assertTrue(BloodlineAccess.get(caster).equals(carrier), "the carrier changed: " + BloodlineAccess.get(caster));
+            helper.assertTrue(caster.refusedOnBothChannels("supernaturalbloodlines.refusal.has_vampire_lineage"), "no refusal was told: " + caster.heard());
+            helper.assertTrue(handler(caster).getCurrentFaction() == null, "the refused player joined " + handler(caster).getCurrentFaction());
+            helper.assertTrue(dropped(helper, "minecraft:golden_apple") == 1, "the ingredients did not come back");
+        } finally {
+            remove(helper, caster);
+            reset(caster);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
     public static void immortalityRefusedWhenCapReached(GameTestHelper helper) {
         RecordingPlayer caster = RecordingPlayer.create(helper);
         place(helper, caster);
@@ -418,6 +437,25 @@ public final class OriginalGameTests {
     }
 
     // ---- attributes (R31) ----
+
+    /** A lineage tribrid is the plain tribrid: the Original's health and attack bonuses are an Original's alone, so its vampire side is weaker (R515). */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aLineageTribridsVampireSideIsWeakerThanAnOriginals(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.create(helper);
+        double health = p.getAttributeValue(Attributes.MAX_HEALTH);
+        try {
+            BloodlineAccess.set(p, species(Species.TRIBRID).toBuilder().magic(new net.ofatech.supernaturalbloodlines.core.bloodline.MagicGenes(true, false, true, true)).build());
+            double tribrid = p.getAttributeValue(Attributes.MAX_HEALTH);
+            helper.assertTrue(!p.getAttribute(Attributes.MAX_HEALTH).hasModifier(OriginalRules.MODIFIER_ID)
+                    && !p.getAttribute(Attributes.ATTACK_DAMAGE).hasModifier(OriginalRules.MODIFIER_ID), "the tribrid carries an Original's bonus");
+            BloodlineAccess.set(p, species(Species.ORIGINAL));
+            helper.assertTrue(tribrid == health && tribrid < p.getAttributeValue(Attributes.MAX_HEALTH),
+                    "the tribrid has " + tribrid + " health, the Original " + p.getAttributeValue(Attributes.MAX_HEALTH));
+        } finally {
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void originalsGetTheirBonusesAndLoseThem(GameTestHelper helper) {

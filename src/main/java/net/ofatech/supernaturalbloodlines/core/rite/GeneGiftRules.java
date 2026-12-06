@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.core.rite;
 
+import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
@@ -17,6 +18,10 @@ public final class GeneGiftRules {
     public static final String EXCLUDED = "supernaturalbloodlines.refusal.gene_excluded";
     public static final String WRONG_CASTER = "supernaturalbloodlines.refusal.gene_wrong_caster";
     public static final String NO_BLOOD = "supernaturalbloodlines.refusal.gene_no_blood";
+    /** The Old Blood's subject is an Original or an Original hybrid: the root of a line cannot descend from one (R515). */
+    public static final String ORIGINAL_ROOT = "supernaturalbloodlines.refusal.gene_original_line";
+    /** The bottle is not an Original's. It names nothing of what the bottle is (R210, R368). */
+    public static final String NOT_OLD_ENOUGH = "supernaturalbloodlines.refusal.blood_not_old_enough";
 
     private GeneGiftRules() {
     }
@@ -31,6 +36,9 @@ public final class GeneGiftRules {
         if (!giftable(gene)) {
             return WRONG_CASTER;
         }
+        if (Genes.VAMPIRE_LINEAGE.equals(gene) && (subject.species() == Species.ORIGINAL || subject.species() == Species.ORIGINAL_HYBRID)) {
+            return ORIGINAL_ROOT;
+        }
         if (Genes.has(subject, gene)) {
             return ALREADY;
         }
@@ -42,16 +50,21 @@ public final class GeneGiftRules {
 
     /**
      * Whether a caster of this species may work the rite of {@code gene}: Kindred Magic a witch or a tribrid, the Drained Vessel any witch type
-     * (witch, siphoner, heretic, tribrid), the Moonblood a werewolf. The Old Blood's caster is set by its own rules.
+     * (witch, siphoner, heretic, tribrid), the Moonblood a werewolf, the Old Blood any witch type like the Drained Vessel (lead's pick: these are spells).
      */
     public static boolean casterMay(String gene, Species species, boolean werewolf) {
         boolean witch = species == Species.WITCH || species == Species.TRIBRID;
         return switch (gene) {
             case Genes.WITCH -> witch;
-            case Genes.SIPHONER -> witch || species == Species.SIPHONER || species == Species.HERETIC;
+            case Genes.SIPHONER, Genes.VAMPIRE_LINEAGE -> witch || species == Species.SIPHONER || species == Species.HERETIC;
             case Genes.WEREWOLF -> werewolf;
             default -> false;
         };
+    }
+
+    /** Whether a bottle of this kind is old enough for the Old Blood: an Original's, or an Original hybrid's (Klaus's). */
+    public static boolean oldEnough(BloodKind kind) {
+        return kind == BloodKind.ORIGINAL || kind == BloodKind.ORIGINAL_HYBRID;
     }
 
     /** {@code subject} with the gene given and discovered: the one place a gift changes anything. Another gene id changes nothing. */
