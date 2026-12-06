@@ -19,6 +19,7 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.ModelBodies;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
 import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
@@ -63,7 +64,7 @@ public final class FormLooks {
             return;
         }
         String race = FormLookSync.raceOf(p);
-        FormView view = p.getData(RaceFormSaved.VIEW);
+        FormView view = PreviewOverride.view(id, p.getData(RaceFormSaved.VIEW));
         Set<String> hide = p.getData(AppearanceSaved.HIDDEN).names();
         if (view.equals(FormView.NONE)) {
             List<PieceRef> worn = PieceHide.visible(LookAssets.worn(race), PieceRef::name, hide, Form.HUMAN);

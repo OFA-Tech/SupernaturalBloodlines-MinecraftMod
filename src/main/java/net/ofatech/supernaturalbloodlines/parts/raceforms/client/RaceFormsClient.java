@@ -57,6 +57,7 @@ public final class RaceFormsClient {
         BodyRenderEvents.register();
         LowerBodyEvents.register();
         FormLookSync.register();
+        RacePreview.register();
         FormClientView.installSender(form -> PacketDistributor.sendToServer(new FormNet.SwitchRequest((byte) (form == Form.HUMAN ? 1 : 0))));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             FormClientView.clear();
