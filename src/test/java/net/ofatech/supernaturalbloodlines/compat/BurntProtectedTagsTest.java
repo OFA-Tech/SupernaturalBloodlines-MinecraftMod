@@ -47,14 +47,27 @@ class BurntProtectedTagsTest {
     void ourBurnableBlocksAreInBurntsBurnsToTags() {
         assertEquals(Set.of("supernaturalbloodlines:white_oak_log"), ids(tag("burns_to_smoldering_log.json")));
         assertEquals(Set.of("supernaturalbloodlines:white_oak_planks"), ids(tag("burns_to_smoldering_planks.json")));
-        assertEquals(Set.of("supernaturalbloodlines:yellow_wolfsbane", "supernaturalbloodlines:northern_blue_wolfsbane"), ids(tag("burns_to_smoldering_crops.json")),
-                "vervain has no ash item, so it is not made to burn");
-        for (String file : List.of("burns_to_smoldering_log.json", "burns_to_smoldering_planks.json", "burns_to_smoldering_crops.json")) {
+        for (String file : List.of("burns_to_smoldering_log.json", "burns_to_smoldering_planks.json")) {
             assertFalse(tag(file).has("replace") && tag(file).get("replace").getAsBoolean(), file + " would replace Burnt's own entries");
             for (JsonElement value : tag(file).getAsJsonArray("values")) {
                 assertTrue(!value.getAsJsonObject().get("required").getAsBoolean(), file + ": an entry that is not optional: " + value);
             }
         }
+    }
+
+    /** Burnt's crop code names four vanilla crops, so a crop of ours burns only through its destination map, in a pack added only with Burnt and the crops. */
+    @Test
+    void theWolfsbaneCropsBurnThroughABurnMappingInTheirOwnPack() {
+        String pack = "src/main/resources/resourcepacks/burnt_wolfsbane/";
+        JsonObject file = JsonParser.parseString(SourceTree.read(pack + "data/burnt/burn_mappings/supernaturalbloodlines_wolfsbane.json")).getAsJsonObject();
+        Set<String> from = new LinkedHashSet<>();
+        for (JsonElement m : file.getAsJsonArray("mappings")) {
+            from.add(m.getAsJsonObject().get("from").getAsString());
+            assertEquals("burnt:smoldering_wheat", m.getAsJsonObject().get("to").getAsString());
+        }
+        assertEquals(Set.of("supernaturalbloodlines:yellow_wolfsbane", "supernaturalbloodlines:northern_blue_wolfsbane"), from,
+                "the crops that leave ash (BurntAshRules) are the crops Burnt may burn: vervain has no ash item, so it is not made to burn");
+        assertTrue(SourceTree.read(pack + "pack.mcmeta").contains("pack_format"));
     }
 
     @Test

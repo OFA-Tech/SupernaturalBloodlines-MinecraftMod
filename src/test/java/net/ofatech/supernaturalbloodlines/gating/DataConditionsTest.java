@@ -50,6 +50,7 @@ public class DataConditionsTest {
      * {@code AddPackFindersEvent}), and a file read only by a mod-gated class ({@code TensuraProvider} reads {@code tensura_kinds.json}).
      */
     private static final Map<String, String> PACK_MODS = Map.of("resourcepacks/vampirism_blood/", "vampirism",
+            "resourcepacks/burnt_wolfsbane/", "burnt",
             "data/supernaturalbloodlines/wheel/tensura_kinds.json", "tensura");
     /** Our own loaders ({@code LadderTable}, {@code SkillTable}) drop a rung, task or skill whose {@code mod}/{@code mods}/{@code part}/{@code parts} is missing, or a {@code tensura} or {@code vampirism} skill without that mod; see {@link #loaderGuard}. */
     private static final String LOADER_FOLDER = "data/supernaturalbloodlines/supernatural/";
