@@ -49,6 +49,21 @@ public final class SkillsPage implements HubPageView {
     @Nullable
     private String selected;
 
+    /** R500: the tree chooser asked for our own skills (a hybrid's vampire side); the next Skills page drawn shows the OURS tab, whatever tab was last open. */
+    private static volatile boolean oursRequested;
+
+    public static void requestOurs() {
+        oursRequested = true;
+    }
+
+    /** Called first thing by every view of the Skills page. */
+    void applyRequest() {
+        if (oursRequested) {
+            oursRequested = false;
+            tab(Tab.OURS);
+        }
+    }
+
     Tab tab() {
         return tab;
     }
@@ -70,6 +85,7 @@ public final class SkillsPage implements HubPageView {
 
     @Override
     public void render(HubScreen.Frame f) {
+        applyRequest();
         Optional<Object> faction = faction(f.view.player());
         if (tab == Tab.FACTION && faction.isEmpty() || tab == Tab.LOADOUT && !LoadoutTab.available() || tab == Tab.MASTERY && !MasteryTab.available()) {
             tab = Tab.OURS;

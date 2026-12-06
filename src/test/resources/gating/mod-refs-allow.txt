@@ -213,6 +213,8 @@ parts/supernatural/gametest/LadderDataGameTests.java | vampirism | parts/superna
 parts/supernatural/gametest/LadderDataGameTests.java | werewolves | parts/supernatural/gametest/LadderDataGameTests.java#maxLevelStepsMatchTheFactions | the one Werewolves use is the WerewolfMax inner class, reached only after isLoaded("werewolves")
 parts/supernatural/gametest/MigrationGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")
 parts/supernatural/gametest/ModSkillGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")
+parts/supernatural/gametest/HybridSkillTreeGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")
+parts/supernatural/gametest/HybridSkillTreeGameTests.java | werewolves | parts/supernatural/gametest/HybridSkillTreeGameTests.java#aHybridInTheWerewolfFactionIsOfferedBothTrees | the one Werewolves use is the Wolves inner class, reached only after the tests' early return without Werewolves
 parts/supernatural/gametest/ModSkillGameTests.java | werewolves | parts/supernatural/gametest/ModSkillGameTests.java#werewolfSkillUnlock | the one Werewolves use is the Wolves inner class, reached only after werewolfSkillUnlock's early return without Werewolves
 parts/supernatural/gametest/PredatorsThirstGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")
 parts/supernatural/gametest/SkillGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")

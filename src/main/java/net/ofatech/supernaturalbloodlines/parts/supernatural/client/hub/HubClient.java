@@ -86,6 +86,7 @@ public final class HubClient {
                                         })))));
         HubHooks.setHubOpener(HubClient::open);
         HubHooks.setAppearanceOpener(HubClient::openAppearancePanel);
+        HubHooks.setSkillsOpener(HubClient::openOurSkills);
         HubHooks.setCurrentTheme(HubClient::themeFor);
         HubHooks.addTheme(new HubHooks.Theme(HubClientConfig.ThemeId.GRIMOIRE.id(), () -> true, GrimoireTheme::new));
         HubHooks.addTheme(new HubHooks.Theme(HubClientConfig.ThemeId.BLOOD_MOON.id(), () -> true, BloodMoonTheme::new));
@@ -198,6 +199,12 @@ public final class HubClient {
         lastPage = page;
         mc.setScreen(new HubScreen(page));
         sendOpen(true);
+    }
+
+    /** The hub opened on the Skills page, on our own skills (R500: a hybrid's vampire side lives there). */
+    static void openOurSkills() {
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.SkillsPage.requestOurs();
+        open(HubPage.SKILLS);
     }
 
     /** The hub opened on its Appearance panel, over the viewer's own Profile (what the Mimicry key asks for when it has nothing to toggle). */
