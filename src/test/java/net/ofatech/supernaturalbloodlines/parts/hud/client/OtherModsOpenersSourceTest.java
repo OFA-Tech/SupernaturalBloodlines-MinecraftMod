@@ -63,6 +63,7 @@ class OtherModsOpenersSourceTest {
         ids.add("enchanted_book");
         assertEquals(6, ids.size());
         for (String id : ids) {
+            assertTrue(net.ofatech.supernaturalbloodlines.shared.hub.OtherMods.iconPath(id) != null, id + " has no badge art");
             for (String suffix : List.of("", ".short", ".tip")) {
                 assertTrue(lang.has("supernaturalbloodlines.hub.other_mods." + id + suffix), id + suffix + " has no text");
             }

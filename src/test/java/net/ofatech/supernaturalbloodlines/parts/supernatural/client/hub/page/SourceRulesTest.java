@@ -111,9 +111,11 @@ class SourceRulesTest {
     }
 
     @Test
-    void aBadgeLetterIsDrawnInAColourThatReadsOnItsFace() throws IOException {
-        String badge = body(source("parts/supernatural/client/hub/page/OtherModsPage.java"), "private static void badge(");
-        assertTrue(badge.contains("Contrast.bestText(face)"), "the letter must follow the badge's face, whatever its colour");
+    void aBadgeNameFollowsTheThemeAndAGreyedBadgeIsDimmed() throws IOException {
+        String page = source("parts/supernatural/client/hub/page/OtherModsPage.java");
+        String badge = body(page, "private static void badge(");
+        assertTrue(badge.contains("t.ink()") && badge.contains("t.muted()"), "the name must be in the theme's own ink, so it reads on every theme");
+        assertTrue(body(page, "private static void drawIcon(").contains("f.g.setColor(DIM"), "a badge that cannot open is not dimmed");
     }
 
     @Test
