@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Playtest fixes (groups and races). No save format change, no hub protocol change. Rolling back: the old build ignores nothing new; a rank cleared by the new rule is not restored.
+
+- **Fixed: a Direwolf or Beastfolk race you were given did not make you a werewolf.** The race mapping reacted only to a race picked in the reincarnation menu; Tensura's `/tensura race` command (what the playtest used) sets the same race with no menu open, so nothing mapped. A race given either way now gives its kind (R470), unless it is an evolution or one of this mod's own race writes; hunters, vampires and werewolves are left as they are and the rule that keeps undead, daemon and no-blood races out of the werewolves still applies. The Guitar Wolf and Amped Guitar Wolf (Direwolf lines) are in the table now. Without Werewolves a wolf race gives no faction. Setting: the existing `race_map_*` switches.
+- **Fixed: the Group tab only showed for werewolves.** It shows for everyone while the species part is on (R471): a human with no group sees "Groups" with a new neutral icon (placeholder art, to be approved) and a page that says what a pack, clan, coven and brotherhood are and which the player fits; a kind whose mod is not installed is left out. A werewolf still sees the Pack page, and a member of another kind of group their group's page.
+- **Fixed: a pack rank stayed after leaving the werewolves.** Leaving the werewolf faction (level 0, the Vampirism menu, a cure) clears the rank and the lineage of a player with no wolf species (R472); a world that still holds such a rank is cleaned a tick after login. A True Alpha keeps theirs, dormant, and it is no longer drawn on the Home page while dormant (R473). The old "a cured Alpha ends as an Omega" is gone: they end with no rank.
+
 ## 0.3.0-beta (2026-12-05)
 
 First beta. Back up worlds before updating: the group and pack save format changed (plan 24) and older builds cannot read it. Server and every client must run the same version (hub protocol changed).

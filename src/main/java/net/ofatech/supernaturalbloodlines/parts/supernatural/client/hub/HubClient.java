@@ -55,6 +55,7 @@ public final class HubClient {
             default -> net.ofatech.supernaturalbloodlines.shared.hud.HudStyle.Style.GRIMOIRE;
         });
         net.ofatech.supernaturalbloodlines.shared.hub.HubPage.useOtherMods(() -> !net.ofatech.supernaturalbloodlines.shared.hub.OtherMods.installed().isEmpty());
+        net.ofatech.supernaturalbloodlines.shared.hub.HubPage.useGroups(() -> net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("species"));
         net.ofatech.supernaturalbloodlines.shared.hub.HubPage.usePackKey(() -> net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GroupLabels.tabKey(
                 net.ofatech.supernaturalbloodlines.parts.supernatural.client.GroupClient.view()));
         DevShots.registerIfRequested(); // development only: a no-op unless the JVM property is set
