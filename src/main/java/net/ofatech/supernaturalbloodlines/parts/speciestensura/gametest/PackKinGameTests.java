@@ -53,12 +53,16 @@ public final class PackKinGameTests {
         }
         FamilyTable saved = FamilyTables.current();
         FamilyTables.set(FamilyTable.parse(List.of(new FamilyTable.Source("test", MOON_BOUND)), "{}"));
+        // the shared world's clock moves between runs; a full moon night locks the human form and refuses the setup switch, so pin noon
+        long day = helper.getLevel().getDayTime();
+        helper.getLevel().setDayTime(6000);
         try {
             ServerPlayer p = wolf(helper, true);
             boolean werewolves = ModList.get().isLoaded("werewolves");
             helper.assertTrue(Groups.facts(p).werewolf() == werewolves, "the pack fact of a Moon-Bound human is " + Groups.facts(p).werewolf() + " with Werewolves " + (werewolves ? "loaded" : "absent"));
             helper.assertTrue(Groups.brotherFacts(p, false).werewolf() == werewolves, "the brotherhood fact of a Moon-Bound human is " + Groups.brotherFacts(p, false).werewolf());
         } finally {
+            helper.getLevel().setDayTime(day);
             FamilyTables.set(saved);
         }
         helper.succeed();
