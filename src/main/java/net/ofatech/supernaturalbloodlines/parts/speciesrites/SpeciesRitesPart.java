@@ -74,6 +74,8 @@ public final class SpeciesRitesPart {
         }
         RiteFactoryRegistry.get().register(DoppelgangerBloodRiteFactory.ID, DoppelgangerBloodRiteFactory.CODEC);
         RiteFactoryRegistry.get().register(RevelationRiteFactory.ID, RevelationRiteFactory.CODEC);
+        RiteFactoryRegistry.get().register(net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.GeneGiftRiteFactory.ID,
+                net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.GeneGiftRiteFactory.CODEC);
         Siphoning.register();
         LinkWindow.register();
         CovenCircle.use((level, feet) -> {
@@ -99,6 +101,7 @@ public final class SpeciesRitesPart {
             }
             e.register(SeveranceRiteGameTests.class);
             e.register(RevelationGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.MagicGeneGameTests.class);
             if (EnabledParts.isEnabled("supernatural")) {
                 e.register(SkillRuleGameTests.class);
             }
@@ -114,6 +117,7 @@ public final class SpeciesRitesPart {
                 e.register(HybridTraitsGameTests.class);
                 e.register(OriginalHybridGameTests.class);
                 e.register(WerewolfPackGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.MagicGeneWerewolfGameTests.class);
             }
         });
         SupernaturalBloodlines.LOGGER.info("SpeciesRitesPart enabled");

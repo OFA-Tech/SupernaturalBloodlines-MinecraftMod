@@ -1,0 +1,38 @@
+{
+  "title": "Rite of the Moonblood",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:bone"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_the_moonblood",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nGives the werewolf gene to whoever stands on the centre, and shows it to them. In a medium circle: the sire's blood of a werewolf, four bones and two amethyst shards.",
+          "header": "The Moonblood"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "A werewolf works it, and the blood must be a werewolf's who is here. Someone else on the centre must sneak to accept. One who already carries the gene is refused. It does not awaken it.\n\nThis rite needs the Werewolves mod.",
+          "header": "The Moonblood"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_the_moonblood",
+          "header": "The Moonblood"
+        }
+      ]
+    }
+  ]
+}
