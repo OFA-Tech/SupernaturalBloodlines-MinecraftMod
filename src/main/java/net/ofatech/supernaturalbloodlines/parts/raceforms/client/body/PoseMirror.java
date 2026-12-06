@@ -10,7 +10,20 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class PoseMirror {
     public static final List<String> FIELDS = List.of("position", "yRot", "yBodyRot", "yHeadRot", "xRot", "pose", "sneaking", "sprinting", "swimming", "onGround",
-            "walkAnimationPosition", "walkAnimationSpeed", "swingTime", "hurtTime", "deathTime", "tickCount");
+            "walkAnimationPosition", "walkAnimationSpeed", "swingTime", "hurtTime", "deathTime", "tickCount", "deltaMovement", "inWater", "fallFlying");
+
+    private static final int FLAG_FALL_FLYING = 7;
+
+    /**
+     * What the copy's delta movement is set to. The copy is never ticked, so nothing moves it, and GeckoLib reads the delta movement of the entity (not its walk
+     * animation) to decide {@code isMoving}; another player's own delta is 0 on this client (players are not tracked for motion), so the motion is the
+     * distance the player covered in the last tick, which is right for the local player and the others alike.
+     */
+    public record Motion(double x, double y, double z) {
+        public static Motion between(double x, double y, double z, double xo, double yo, double zo) {
+            return new Motion(x - xo, y - yo, z - zo);
+        }
+    }
 
     /** The copy is never added to the world, so it cannot ride a mount or carry a rider: both are left as they are. */
     public static final List<String> NOT_MIRRORED = List.of("vehicle", "passengers");
@@ -39,6 +52,11 @@ public final class PoseMirror {
         to.setSprinting(from.isSprinting());
         to.setSwimming(from.isSwimming());
         to.setOnGround(from.onGround());
+        Motion m = Motion.between(from.getX(), from.getY(), from.getZ(), from.xo, from.yo, from.zo);
+        to.setDeltaMovement(m.x(), m.y(), m.z());
+        to.wasTouchingWater = from.isInWater();
+        to.setSharedFlag(FLAG_FALL_FLYING, from.isFallFlying());
+        to.fallDistance = from.fallDistance;
         to.walkAnimation.position = from.walkAnimation.position();
         to.walkAnimation.speed = from.walkAnimation.speed();
         to.walkAnimation.speedOld = from.walkAnimation.speed(0);
