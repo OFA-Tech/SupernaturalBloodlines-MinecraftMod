@@ -20,7 +20,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
+import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
+import net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler;
+import net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceSettled;
 
 /** The Tensura side of the Ghoul (R20e): the race shown, and no evolution while a Ghoul. Needs species and species_tensura. */
 @PrefixGameTestTemplate(false)
@@ -168,6 +171,93 @@ public final class GhoulTensuraGameTests {
             helper.assertTrue("tensura:ghoul".equals(race(p)), "setup: race is " + race(p));
             BloodlineAccess.set(p, BloodlineState.NONE);
             helper.assertTrue("tensura:human".equals(race(p)), "race is " + race(p));
+        } finally {
+            reset(p);
+        }
+        helper.succeed();
+    }
+
+    private static ServerPlayer dyingWithVampireBlood(GameTestHelper helper, String raceId) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        setRace(p, raceId);
+        BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().vampireBloodUntil(helper.getLevel().getGameTime() + 1000).build());
+        p.hurt(helper.getLevel().damageSources().generic(), 1000f);
+        RaceSettled.settle(p);
+        return p;
+    }
+
+    /** The owner's playtest: a human with vampire blood died and stayed human; the turning shows the Ghoul race (R480). */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void humanWhoDiesWithVampireBloodIsTheGhoulRace(GameTestHelper helper) {
+        ServerPlayer p = dyingWithVampireBlood(helper, "tensura:human");
+        try {
+            helper.assertTrue(BloodlineAccess.get(p).inTurning(), "not in the turning: " + BloodlineAccess.get(p));
+            helper.assertTrue("tensura:ghoul".equals(race(p)), "race is " + race(p));
+            // the race mapper did not take the write for a pick: no Ghoul flag, no faction
+            helper.assertTrue(!BloodlineAccess.get(p).ghoul() && VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == null,
+                    "the ghoul race was mapped: " + BloodlineAccess.get(p) + " " + VampirismAPI.factionPlayerHandler(p).getCurrentFaction());
+        } finally {
+            reset(p);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void drinkingHumanBloodInTheTurningMakesTheVampireRace(GameTestHelper helper) {
+        ServerPlayer p = dyingWithVampireBlood(helper, "tensura:human");
+        try {
+            helper.assertTrue("tensura:ghoul".equals(race(p)), "setup: race is " + race(p));
+            TurningHandler.drankHumanBlood(p);
+            RaceSettled.settle(p);
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION && !BloodlineAccess.get(p).inTurning(),
+                    "the turning did not complete: " + BloodlineAccess.get(p));
+            helper.assertTrue("tensura:vampire".equals(race(p)), "race is " + race(p));
+        } finally {
+            reset(p);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aFailedTurningBringsTheOldRaceBack(GameTestHelper helper) {
+        // not through the dying state: its wake holds the player, and this is about the end of the clock
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        try {
+            setRace(p, "tensura:human");
+            BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().turningTicksLeft(20).build());
+            helper.assertTrue("tensura:ghoul".equals(race(p)), "setup: race is " + race(p));
+            TurningHandler.secondPassed(p);
+            helper.assertTrue(p.isDeadOrDying() && !BloodlineAccess.get(p).inTurning(), "the turning did not fail: " + BloodlineAccess.get(p));
+            helper.assertTrue("tensura:human".equals(race(p)), "race is " + race(p));
+        } finally {
+            reset(p);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aTurningThatEndsQuietlyBringsTheOldRaceBack(GameTestHelper helper) {
+        ServerPlayer p = dyingWithVampireBlood(helper, "tensura:human");
+        try {
+            helper.assertTrue("tensura:ghoul".equals(race(p)), "setup: race is " + race(p));
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
+            TurningHandler.drankHumanBlood(p);
+            RaceSettled.settle(p);
+            helper.assertTrue(!BloodlineAccess.get(p).inTurning() && "tensura:human".equals(race(p)), "race is " + race(p));
+        } finally {
+            reset(p);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void otherRacesKeepTheirRaceInTheTurning(GameTestHelper helper) {
+        ServerPlayer p = dyingWithVampireBlood(helper, "tensura:elf");
+        try {
+            helper.assertTrue(BloodlineAccess.get(p).inTurning() && "tensura:elf".equals(race(p)), "race is " + race(p));
+            TurningHandler.drankHumanBlood(p);
+            RaceSettled.settle(p);
+            helper.assertTrue("tensura:elf".equals(race(p)), "race is " + race(p));
         } finally {
             reset(p);
         }

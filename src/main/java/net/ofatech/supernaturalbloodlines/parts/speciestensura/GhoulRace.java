@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.ReentrancyGuard;
 import net.ofatech.supernaturalbloodlines.core.race.RaceKindTable;
 import net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler;
 import net.ofatech.supernaturalbloodlines.shared.vampirism.Ghouls;
@@ -33,6 +34,8 @@ final class GhoulRace {
     private GhoulRace() {
     }
 
+    private static final String CHANNEL = "ghoul_race";
+
     static void register() {
         RaceEvents.SET_RACE.register(GhoulRace::onSetRace);
         BloodlineAccess.addListener(GhoulRace::onBloodlineChange);
@@ -53,13 +56,44 @@ final class GhoulRace {
         return EventResult.pass();
     }
 
+    private static String raceOf(ServerPlayer p) {
+        return RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse(null);
+    }
+
+    /**
+     * The turning (R480): an exact human who comes back in it shows the Ghoul race until it ends. It ends in the vampire race when they joined the
+     * vampires, and in human again otherwise (a failed turning, a cure, a hunter's or a werewolf's quiet end).
+     */
+    private static void onTurningChange(ServerPlayer p, BloodlineAccess.BloodlineChange change) {
+        if (change.after().ghoul() || change.before().ghoul()) { // a Sanguinare Ghoul has its own end, below
+            return;
+        }
+        if (!change.before().inTurning() && change.after().inTurning()) {
+            if (HUMAN.equals(raceOf(p))) {
+                setRace(p, GHOUL);
+            }
+        } else if (change.before().inTurning() && !change.after().inTurning() && GHOUL.equals(raceOf(p))) {
+            // human first, before the caller joins or kills them (a Ghoul race did not die of the failed turning); a join then makes the vampire race
+            // (VampireSync, R20a), and a tick later this does when vampirism_tensura is off
+            setRace(p, HUMAN);
+            RaceSettled.after(p, HUMAN, GhoulRace::settleTurningRace);
+        }
+    }
+
+    private static void settleTurningRace(ServerPlayer p) {
+        if (Ghouls.inVampireFaction(p) && !BloodlineAccess.get(p).ghoul() && HUMAN.equals(raceOf(p))) {
+            setRace(p, VAMPIRE);
+        }
+    }
+
     private static void onBloodlineChange(ServerPlayer p, BloodlineAccess.BloodlineChange change) {
+        onTurningChange(p, change);
         boolean was = change.before().ghoul();
         boolean is = change.after().ghoul();
         if (was == is) {
             return;
         }
-        String race = RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse(null);
+        String race = raceOf(p);
         if (is && HUMAN.equals(race)) {
             setRace(p, GHOUL);
         } else if (!is && GHOUL.equals(race)) {
@@ -69,7 +103,8 @@ final class GhoulRace {
         }
     }
 
+    /** Through our guard channel: the race mapper takes the write for a pick of the race and would make a Ghoul of the player (R470). */
     private static void setRace(ServerPlayer p, String race) {
-        RaceAPI.getRaceFrom(p).setRace(ResourceLocation.parse(race), false);
+        ReentrancyGuard.run(p.getUUID(), CHANNEL, () -> RaceAPI.getRaceFrom(p).setRace(ResourceLocation.parse(race), false));
     }
 }
