@@ -16,6 +16,7 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactSlots;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.SunRing;
 
 /** Links Accessories: registered only inside the artifacts part, which needs Vampirism, and only with Accessories loaded. The Resurrection Ring works from an Accessories slot as from Curios. */
 @PrefixGameTestTemplate(false)
@@ -33,6 +34,17 @@ public final class AccessoriesSlotsGameTests {
         SlotReference ref = cap.attemptToEquipAccessory(ring);
         helper.assertTrue(ref != null, "the Resurrection Ring could not be put in an Accessories slot");
         return ref;
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void sunRingInAnAccessoriesSlotIsSeenForTheVignette(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        helper.assertTrue(!SunRing.wornBy(p), "control: a Sun Ring is worn with none");
+        AccessoriesCapability cap = AccessoriesCapability.get(p);
+        helper.assertTrue(cap != null, "the player has no Accessories capability");
+        helper.assertTrue(cap.attemptToEquipAccessory(new ItemStack(ArtifactItems.SUN_RING.get())) != null, "the Sun Ring could not be put in an Accessories slot");
+        helper.assertTrue(SunRing.wornBy(p), "an unbound Sun Ring in an Accessories slot is not seen");
+        helper.succeed();
     }
 
     @GameTest(template = "empty", templateNamespace = NS)

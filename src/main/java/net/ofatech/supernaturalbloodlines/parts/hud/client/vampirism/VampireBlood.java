@@ -11,8 +11,8 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
-import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
-import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
+import net.ofatech.supernaturalbloodlines.core.hud.SunVignetteRule;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.SunRing;
 
 /**
  * The one blood value, read from Vampirism, and the hiding of Vampirism's own HUD overlays while they are shown in our Hub.
@@ -30,8 +30,7 @@ public final class VampireBlood {
             VIngameOverlays.RAGE,
             VIngameOverlays.BAT,
             VIngameOverlays.DISGUISE,
-            VIngameOverlays.NEARBY_VAMPIRE,
-            VIngameOverlays.SUN
+            VIngameOverlays.NEARBY_VAMPIRE
     );
 
     private VampireBlood() {
@@ -65,33 +64,31 @@ public final class VampireBlood {
     }
 
     /**
-     * Suppresses all Vampirism HUD overlays (sun vignette, faction level, rage, nearby vampire,
+     * Suppresses the Vampirism HUD overlays in {@link #HIDDEN_OVERLAYS} (faction level, rage, nearby vampire,
      * action cooldown/duration, disguise, bat) — these are redirected to our Hub's Other Mods tab.
-     * The sun overlay is additionally suppressed when the player has the Sun Ring equipped or is Hybrid/Tribrid.
      */
     public static void registerAllOverlayHiding() {
         NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre e) -> {
-            ResourceLocation name = e.getName();
-            if (!HIDDEN_OVERLAYS.contains(name)) return;
-
-            // Sun overlay: only suppress when Sun Ring is equipped or player is Hybrid/Tribrid;
-            // otherwise let Vampirism render it normally (vampire without protection sees the vignette)
-            if (VIngameOverlays.SUN.equals(name)) {
-                Player p = Minecraft.getInstance().player;
-                if (p != null) {
-                    Species species = BloodlineAccess.get(p).species();
-                    boolean isHybridOrTribrid = species == Species.HYBRID || species == Species.TRIBRID
-                            || species == Species.ORIGINAL_HYBRID;
-                    // the species first: the ring check scans the worn slots every frame (unbound when the artifacts part is off or failed to start)
-                    if (isHybridOrTribrid || ArtifactItems.SUN_RING.isBound() && ArtifactItems.isBoundWorn(p, ArtifactItems.SUN_RING.get())) {
-                        e.setCanceled(true);
-                    }
-                }
-                return; // never unconditionally cancel the sun overlay
+            if (HIDDEN_OVERLAYS.contains(e.getName())) {
+                e.setCanceled(true);
             }
+        });
+    }
 
-            // All other Vampirism overlays: always suppress (redirected to Hub)
-            e.setCanceled(true);
+    /**
+     * Skips Vampirism's yellow sun vignette (the {@code vampirism:sun} layer, the only thing that draws it) as {@link SunVignetteRule} says:
+     * a Sun Ring worn in any slot, a hybrid or a tribrid. Needs only Vampirism (Tensura is not involved).
+     */
+    public static void registerSunVignetteHiding() {
+        NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre e) -> {
+            if (!VIngameOverlays.SUN.equals(e.getName())) {
+                return;
+            }
+            Player p = Minecraft.getInstance().player;
+            // the ring is looked for only when the species alone does not hide it: it scans the worn slots every frame
+            if (p != null && (SunVignetteRule.hidden(BloodlineAccess.get(p).species(), false) || SunRing.wornBy(p))) {
+                e.setCanceled(true);
+            }
         });
     }
 }

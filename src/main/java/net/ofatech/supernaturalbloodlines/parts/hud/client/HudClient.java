@@ -27,6 +27,9 @@ public final class HudClient {
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.WheelInput.resourcesReloaded()));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> HudModeState.reset());
+        if (ModList.get().isLoaded("vampirism")) {
+            net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampireBlood.registerSunVignetteHiding();
+        }
         if (ModList.get().isLoaded("tensura")) {
             boolean blood = ModList.get().isLoaded("vampirism");
             if (blood) {

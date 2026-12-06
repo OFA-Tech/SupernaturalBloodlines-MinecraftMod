@@ -10,7 +10,9 @@ import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactSlots;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.SunRing;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.curios.CuriosSlots;
 import top.theillusivec4.curios.api.CuriosApi;
 
@@ -54,6 +56,14 @@ public final class CuriosSlotsGameTests {
         helper.assertTrue(ArtifactSlots.isWorn(p, Items.GOLD_INGOT), "not worn from the Curios ring slot");
         helper.assertTrue(ArtifactSlots.findWorn(p, Items.GOLD_INGOT).orElseThrow() == ring,
                 "findWorn did not return the equipped stack itself");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void sunRingInACuriosSlotIsSeenForTheVignette(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.create(helper);
+        equipInRingSlot(helper, p, new ItemStack(ArtifactItems.SUN_RING.get()));
+        helper.assertTrue(SunRing.wornBy(p), "an unbound Sun Ring in a Curios ring slot is not seen");
         helper.succeed();
     }
 

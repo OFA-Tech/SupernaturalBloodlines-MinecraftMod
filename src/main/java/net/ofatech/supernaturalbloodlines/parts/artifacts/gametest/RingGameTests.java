@@ -107,6 +107,24 @@ public final class RingGameTests {
         helper.succeed();
     }
 
+    /** The client's sun vignette goes by this: a Sun Ring worn, bound to the wearer, to someone else or to no one. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void sunRingWornIsSeenWhoeverItIsBoundTo(GameTestHelper helper) {
+        ServerPlayer p = vampire(helper);
+        helper.assertTrue(!SunRing.wornBy(p), "control: a Sun Ring is worn with none");
+        p.getInventory().items.set(5, new ItemStack(ArtifactItems.RESURRECTION_RING.get()));
+        helper.assertTrue(!SunRing.wornBy(p), "another ring counted as a Sun Ring");
+
+        p.getInventory().items.set(5, ring(ArtifactItems.SUN_RING.get(), null));
+        helper.assertTrue(SunRing.wornBy(p), "an unbound Sun Ring in the inventory is not seen");
+        p.getInventory().items.set(5, ring(ArtifactItems.SUN_RING.get(), UUID.randomUUID()));
+        helper.assertTrue(SunRing.wornBy(p), "a Sun Ring bound to someone else is not seen");
+        p.getInventory().items.set(5, ItemStack.EMPTY);
+        p.getInventory().offhand.set(0, ring(ArtifactItems.SUN_RING.get(), p.getUUID()));
+        helper.assertTrue(SunRing.wornBy(p), "a Sun Ring in the offhand is not seen");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void sunRingKeepsSunscreenForBoundVampire(GameTestHelper helper) {
         Holder<MobEffect> sunscreen = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse("vampirism:sunscreen")).orElseThrow();
