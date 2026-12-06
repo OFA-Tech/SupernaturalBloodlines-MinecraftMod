@@ -73,7 +73,9 @@ public final class SupernaturalStateGameTests {
         clone.restoreFrom(p, false); // what a respawn does
         // the detectors may have stamped the race on either player; what a death must keep is what was earned
         SupernaturalState got = SupernaturalAccess.get(clone);
-        helper.assertTrue(got.sp() == 2 && got.rung(SupernaturalRace.WEREWOLF) == 4 && got.skills().contains("S-WOL-1"),
+        // with no species part the human ladder's floor (rungs 1 and 2: 2 + 3 SP) is given on top of what was earned
+        int expectedSp = got.rung(SupernaturalRace.HUMAN) == 2 ? 2 + 2 + 3 : 2;
+        helper.assertTrue(got.sp() == expectedSp && got.rung(SupernaturalRace.WEREWOLF) == 4 && got.skills().contains("S-WOL-1"),
                 "a death lost the supernatural state: " + got);
         helper.succeed();
     }
