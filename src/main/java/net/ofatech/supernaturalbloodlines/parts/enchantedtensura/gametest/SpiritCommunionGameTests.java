@@ -452,7 +452,7 @@ public final class SpiritCommunionGameTests {
             existence.setTrueHero(false);
             start(helper, "rite_of_the_hero_egg", caster);
             helper.assertTrue(existence.isHeroEgg(), "the forge did not make a Hero Egg: " + caster.heard());
-            helper.assertTrue(caster.heard().contains(KEY + "forge.done"), "the caster was not told: " + caster.heard());
+            helper.assertTrue(caster.countOnActionBar(KEY + "forge.done") == 1 && caster.countInChat(KEY + "forge.done") == 0, "the caster was not told on the action bar only: " + caster.heard());
             existence.setHeroEgg(false);
             existence.setTrueHero(true);
             start(helper, "rite_of_the_hero_egg", caster);

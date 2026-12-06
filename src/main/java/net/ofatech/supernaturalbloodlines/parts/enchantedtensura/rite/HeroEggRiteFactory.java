@@ -62,7 +62,6 @@ public record HeroEggRiteFactory() implements RiteFactory {
         existence.setHeroEgg(true);
         existence.markDirty();
         RiteTell.say(caster, SpiritCommunion.KEY + "forge.done");
-        caster.sendSystemMessage(Component.translatable(SpiritCommunion.KEY + "forge.done"));
     }
 
     private static final class HeroEggRite extends Rite {

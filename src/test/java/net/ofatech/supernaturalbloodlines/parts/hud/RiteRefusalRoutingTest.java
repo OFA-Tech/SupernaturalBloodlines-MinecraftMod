@@ -27,18 +27,11 @@ class RiteRefusalRoutingTest {
      * The chat lines a rite file may send itself, per file: answers and notices that were always chat (a gene revealed, a ward invitation, the
      * trial confirmed, a line broken), never a refusal. A new one fails here by file.
      */
-    static final java.util.Map<String, Integer> CHAT_ANSWERS = withHeroEgg(java.util.Map.of(
+    static final java.util.Map<String, Integer> CHAT_ANSWERS = java.util.Map.of(
             "artifacts/rite/LocatorNotices.java", 2, "artifacts/ward/WardService.java", 6, "speciesrites/npc/WerewolfBrotherRiteFactory.java", 1,
             "species/pack/AlphaTrials.java", 3, "speciesrites/pack/LineageRiteFactory.java", 1, "speciesrites/rite/BrokenLineRiteFactory.java", 1,
             "speciesrites/rite/DoppelgangerBloodRiteFactory.java", 1, "speciesrites/rite/ImprisonedOriginalRiteFactory.java", 1, "speciesrites/rite/RevelationRiteFactory.java", 1,
-            "species/unlock/RiteUnlocks.java", 2));
-
-    /** The Hero Egg rite says in chat, once, that the egg is forged (it is a success, not a refusal). */
-    private static java.util.Map<String, Integer> withHeroEgg(java.util.Map<String, Integer> others) {
-        java.util.Map<String, Integer> all = new java.util.HashMap<>(others);
-        all.put("enchantedtensura/rite/HeroEggRiteFactory.java", 1);
-        return java.util.Map.copyOf(all);
-    }
+            "species/unlock/RiteUnlocks.java", 2);
 
     private static List<Path> riteFiles() throws IOException {
         try (Stream<Path> all = Files.walk(PARTS)) {
