@@ -1,34 +1,38 @@
 # Changelog
 
-## Unreleased (race cosmetics)
+## 0.3.0-beta (2026-12-05)
 
-- **Changed: every race is drawn as itself.** The 454 races were audited (docs/superpowers/specs/2026-12-05-race-cosmetics-audit.md): wolves, slimes, orcs, undead, centipedes and ants now show their own variant, colour and size; spirits, djinn, giants, golems, dolls, liches, dullahans, arachne, monkeys, frogs, dragonoids and nagas are no longer the Ifrit, the Bone Golem, a skeleton or a fox; kijin, oni, elves, harpies, tengu, beastfolk, merfolk and dragonewts wear their marks. Nine new bodies (dragon, beetle, mantis, scorpion, phoenix, chimera, treant, beholder, wisp) and 45 pieces were made in Blockbench (	ools/art/blockbench/). Hitboxes were added for the families whose body is not a player's size. Needs the same mods as before. **Not seen in a client.**
+First beta. Back up worlds before updating: the group and pack save format changed (plan 24) and older builds cannot read it. Server and every client must run the same version (hub protocol changed).
 
-## Unreleased (form animation and config screen)
+### race cosmetics
+
+- **Changed: every race is drawn as itself.** The 454 races were audited (docs/superpowers/specs/2026-12-05-race-cosmetics-audit.md): wolves, slimes, orcs, undead, centipedes and ants now show their own variant, colour and size; spirits, djinn, giants, golems, dolls, liches, dullahans, arachne, monkeys, frogs, dragonoids and nagas are no longer the Ifrit, the Bone Golem, a skeleton or a fox; kijin, oni, elves, harpies, tengu, beastfolk, merfolk and dragonewts wear their marks. Nine new bodies (dragon, beetle, mantis, scorpion, phoenix, chimera, treant, beholder, wisp) and 45 pieces were made in Blockbench (tools/art/blockbench/). Hitboxes were added for the families whose body is not a player's size. Needs the same mods as before. **Not seen in a client.**
+
+### form animation and config screen
 
 - **Fix: a creature body now animates.** In a race's true form and in a Mimicry form the body walked, jumped and swam as a statue: GeckoLib (every Tensura creature) reads the entity's delta movement to decide whether it is moving, and the hidden copy's was never set. The copy now takes the distance its player covered in the last tick (so it also works for other players, whose own delta is 0 on a client), plus the in-water, fall-flying and fall-distance state.
 - **Fix: the mod-list "Config" button works.** It opens NeoForge's configuration screen for the mod's own files (one page per part's file; a part whose mods are absent registers none, so it shows no page).
 - **Punchy (Punchy, Punchy Moves, Better Combat):** nothing to configure; a creature body hides the player model, so their third-person player animations are not drawn on it, and first-person hands are untouched.
 
 
-## Unreleased (Relatively Placed Blocks compat)
+### Relatively Placed Blocks compat
 
 - **New: optional compat with Olaf's Relatively Placed Blocks** (unofficial NeoForge port 1.0.3, tested). Wolf lichen can share a block space with other small blocks; vervain, wolfsbane and Enchanted's garlic cannot (crops fill their patch, and the garlic hurt reads the block at a vampire's feet). Chalk, the Mountain Ash line, the Cocoon and the altar blocks are kept out by the mod's own rules. No new setting or required mod; design note `docs/superpowers/specs/2026-12-05-orpb-compat-design.md`.
 - **Not checked in a client:** how a cluster and the lichen inside it look.
 
-## Unreleased (Jade and JEI)
+### Jade and JEI
 
 - **New: optional Jade and JEI support** (neither is required; neither is a part, so there is no config key). **JEI** gets information pages for the items whose use is not a recipe (Vampire Blood, Wes's Syringe, the three rings, The Cure, The Elixir, The True Cure, the Vampire Compass, the Hearing Device, Mountain Ash Dust, Vervain, the Cocoon, Condensed Magicule and the six Spirit Contracts), hides the items no creative tab lists (Klaus's Blood, the old Hybrid's Blood, items of a mod that is not there), and, with Enchanted, keeps the rites a player has not learned off Enchanted's rite page until they are learned. **Jade** shows Blood: n / max on a mob to a viewer who is a vampire, and tells the viewer whether their own cocoon form is open.
 - **Nothing hidden is shown.** Nothing about a player is ever sent to Jade; the only data on the wire is sb_blood, sb_max and sb_cocoon_open, written through one class that the tests hold to that list; no JEI page names a sire, a gene, a kind of blood or a sealed rite.
 - **Build:** Jade 15.10.6 and JEI 19.64.0.455 are compile-only and dev-run only (-PkeepOnly=jade,jei, -PnoJade, -PnoJei); two new CI sets, jade+jei and ll-noJade-noJei. Guide: docs/compat/jade-jei.md; design: docs/superpowers/specs/2026-12-05-jade-jei-design.md.
 - **Not checked in a client** (none is in the build): how the Jade lines look, the JEI pages, the item list and the rite page's hide and unhide.
-## Unreleased (other mods page)
+### other mods page
 
 - **Fixed: the Other mods page opens its menus.** Tensura's status, Vampirism's skills and menu, Vampirism's skill tree and Ascension's Codex did nothing; they now open the mod's own screen (or ask the mod's server side for it, as Vampirism's menu and the Horizons journal do) instead of pressing a hidden key, which only a mod that reads keys per tick ever saw. Enchanted's book is on the page too. Each menu is a round badge (the mod's letter on its colour, with the menu's name), grouped by mod; one that cannot open now (no book, Codex not awakened, no faction) is grey and says why.
 - **Changed: the page's tab has its own icon** (a puzzle piece), no longer the Settings gear. Placeholder art, drawn by `tools/gen_icons.py` and the phase 2 icon kit.
 - **Removed: the round E, T and V (and W) badges under the hub book**, their rail and list rows in the other two looks, and the return-to-hub after Esc. The Other mods page does their job.
 - **Not checked in a client** (none is in the build): that each badge opens its screen, how the badges and the new icon look.
-## Unreleased (copied abilities)
+### copied abilities
 
 - **New: copied abilities.** A player who holds a Mimicry form now gets what the creature gives: passive **traits** (fire immunity, water breathing, no fall damage, swimming, step height, jump, speed, and the drawbacks sunburn and water sensitivity) and up to two **abilities** (Fire Bolt, Spit, Web Shot, Venom Sting, Acid Touch, Coercion, Flap, Leap, Blink, Flame Aura). Abilities appear on the existing Supernatural slots and the wheel while the form is held and go when it ends; each costs magicules and has a cooldown. What each creature gives is data (`data/<ns>/copied_abilities/*.json`), so a datapack can add an addon's creatures. A race's true form gives nothing.
 - **New: skill copying.** With Predator or Gluttony and an analysis skill on, analysing or eating a creature may teach one of its resistance or common skills (10% once per creature type and route, 5,000 magicules, at most 5 per player). Extra, unique and ultimate skills are off by default (settings).
@@ -36,14 +40,14 @@
 - **Saved worlds:** two new attachments, `copied_state` (private, kept through death) and `copied_view` (synced), registered whether the part is on or off. An older jar drops them as unknown ids.
 - **Protocol:** no new channel; the hub protocol is now 26 (new Admin rows). **Update client and server together.**
 - **Not checked in a client** (none is in the build): the placeholder icons, how an ability looks in a slot or on the wheel, the look of the Tensura projectiles.
-## Unreleased (mimicry)
+### mimicry
 
 - **New: Mimicry.** Tensura's Predator (mode 3) and Gluttony (mode 2) list Mimicry but only send "Coming Soon". Now a player who owns either and has **eaten a creature with the mist and analysed it** can take its look, hitbox and eye height, pass as it (a mimicked human passes as human, a mimicked monster as that monster; monsters of the same kind leave the player alone) and gain a few physical traits (a small form falls softly, a heavy one is hard to knock back). Black mist soaks damage while the form is held; after it dissolves there is a short cooldown. The creature's abilities are not copied. Villagers' trades and babies are forms of their own. Forms are picked in the new **Mimicry** section of the hub's Appearance panel (search, one button per form, Return) or toggled with the Predator / Gluttony Mimicry key.
 - **New part `mimicry`** (config key `mimicry`; `supernaturalbloodlines-mimicry.toml`, Admin section "Mimicry": `enabled`, `cooldown_ticks`, `mist_shield`, `max_forms`, `traits`, `kin_ignore`). It needs Tensura and the `raceForms` part (it reuses its body renderer, hitbox listener, perception seam and panel). Data tags `supernaturalbloodlines:mimic_forbidden` and `mimic_human` can be extended by a datapack. Part guide: `docs/parts/mimicry.md`.
 - **Saved worlds:** three new attachments, `mimic_book` and `mimic_state` (private, kept through death) and `mimic_view` (public), registered whether the part is on or off, so a world keeps them while Tensura or the part is away. An older jar drops them as unknown ids.
 - **Protocol:** a new optional channel `mimicry` (protocol 1); the hub protocol is now 25 (new Admin rows). **Update client and server together.** A client without the channel shows no Mimicry section.
 - **Not checked in a client** (none is in the build): how the copy of a form looks, armor and held items on it, the panel's layout and search field.
-## Unreleased (race forms)
+### race forms
 
 - **New: race forms.** A Tensura player is drawn as their race (a hidden copy of the creature for families that have one, shared pieces for the rest), reaches a human-like form by the show's route (naming and evolution, Possession into a Bone Golem, Beast Transformation, Kumodesu's Humanification, which now does something) or by a family rite, and switches only from the **Appearance** button of the Profile page (30 seconds between switches). In human form human NPCs (Tensura's Falmuth knights and Hinata) do not take you for a monster and your race's bonuses are 10% lower. Villagers and the Hunter's sense never looked at the race. Needs Tensura; the rites need Enchanted too; Vampirism, Werewolves and Kumodesu are not needed (Werewolves' forms, Vampirism's Disguise and Kumodesu's taratects are not drawn over).
 - **New part `raceForms`** (config key `raceForms`; `supernaturalbloodlines-race_forms.toml`, Admin section "Race forms": `enabled`, `switch_cooldown_ticks`, `human_form_penalty`, `feast_hunger_factor`, `ep_<rite>`). Its data is `data/supernaturalbloodlines/race_forms/<mod>.json`, one file per mod (loaded only when the mod is): the 454 races of Tensura, Mysticism, Ascension, Horizons, SlimeThroneExtras and Kumodesu, and ours. A race in no file changes nothing. How an OP adds a race: `docs/parts/race_forms.md`.
@@ -51,7 +55,7 @@
 - **Saved worlds:** two new attachments, `race_form` (the public view) and `race_form_state` (private), registered whether the part is on or off, so a world keeps them while Tensura or the part is away. An older jar drops both as unknown ids.
 - **Protocol:** a new optional channel `raceforms` (protocol 1); the hub protocol is now 24 and the Admin page lists up to 400 rows. **Update client and server together.** A client without the channel shows no Race form section.
 - **Not checked in a client** (none is in the build): how the creature copy and the pieces look, the Appearance panel's layout and preview, first-person hands. The piece textures and the Cocoon texture are **placeholders** from `tools/art/` for the owner's approval; families with no mob (about 80 races) get pieces only. No mixin is added (the hitbox is NeoForge's `EntityEvent.Size`); one access transformer line opens a vanilla walk-animation field.
-## Unreleased (batch G: plan 25, Greater Spirit Summoning)
+### batch G: plan 25, Greater Spirit Summoning
 
 - **New: the Rite of Elemental Communion** (Enchanted and Tensura only; no Vampirism). Six rites call Ifrit, Undine, Sylphide, War Gnome, the Greater Light Spirit and the Greater Darkness Spirit into a medium circle, each with its own reagents (one High Quality Magic Crystal in every set), its own condition (day and clear sky; rain or water; height or thunder; underground; noon; a new-moon midnight) and a three-day cooldown per spirit. The spirit is a boss held in a 16-block arena for ten minutes; beat it and it drops its **Spirit Contract**, for the one who called it only. A caster must be a witch type **only when the species part is on**; the EP gate (50,000) takes nothing. The Light and Darkness Spirit are new creatures (Sylphide's and Undine's bodies, stats and EP, with their own texture).
 - **New: the Rite of the Hero Egg.** Six contracts on one circle (3000 altar power) make the caster a Hero Egg (Tensura has no egg item; it is a state of the player, and the awakening is Tensura's). The contracts are shown in a grid on the hub's Bloodline page (pack and ender chest). All seven rites are sealed in the book until Finn's Notes are read (every rite is known at login when the species part is off).
@@ -60,7 +64,7 @@
 - **Protocol:** the Admin page lists more rows (the cap is raised) and the hub protocol is 23; there are two new creatures and six new items. **Update client and server together.** The required payload protocol (`ModNetwork.PROTOCOL`) is unchanged: the contract grid uses an optional channel.
 - **Placeholders:** the six contract icons and the two spirit textures are generated placeholders (`tools/art/spirit_contract_placeholder.py`, `tools/art/spirit_entity_placeholder.py`) until the owner approves real art.
 - **Not checked in a client:** the look of the two new spirits and of the grid in the three hub themes (no client in the build); no real Tensura fight beyond the GameTests.
-## Unreleased (batch F: plan 24, optimization)
+### batch F: plan 24, optimization
 
 - **Saved worlds, the group file:** `supernaturalbloodlines_groups.dat` is now data version 2. The group ids, the group stamps, the marks and the curses are stored as flat number arrays (`ids_v2`, `type_since_v2`, `marks_v2`, `curses_v2`) and a list with no row is no longer written. A world saved by an earlier build loads with every row and is written in the new form at its next save. A group file of 500 busy groups is about 46 KB. The pack file (`supernaturalbloodlines_packs.dat`) only stops writing empty lists; an older build reads it as before.
 - **Rolling back:** **an older build cannot read a data version 2 group file**: it finds no `ids`, so every group gets a new id and the votes, charters, contests and cooldowns that hang on the old ids are orphaned. Back up the world before updating; do not go back after the world has been saved by this build. If an older build did save a world, then this build loads the lists the older build wrote and ignores the compact rows it kept as unknown keys, so going forward again is safe.
@@ -69,7 +73,7 @@
 - **Removed `TickScheduler`** (nothing used it; the tick listeners keep their own registration, so their order does not change) and the test that only re-implemented its arithmetic. `perfCheck` now runs the tests that bound the cost on real code (the ledger's bounded prune and early deletion, the two save sizes, the hub layout cache): `./gradlew perfCheck`.
 - **Not built, on purpose:** the wheel catalogue revision skip (the wheel is built only for a player who has it open, and what it lists changes without any provider changing); the consolidated tick dispatcher; "drop unknown keys" from the group file (that would delete the rows of a type whose mod is missing, so an unknown key is kept and named once in the log). Not measured: the spark profile, tick time and heap rows of the plan (no live server here).
 - **No protocol change.**
-## Unreleased (batch E: plan 20e, multi-type groups)
+### batch E: plan 20e, multi-type groups
 
 - **Upgrade note: groups now refuse and release members who fit none of their types.** On the first boot, every member of a clan, coven or brotherhood who fits none of its types (a human in a coven, a vampire in a brotherhood: earlier builds never refused anyone) is removed at the next sweep, 30 seconds after the group is judged, with one notice to them, no ban. Tensura subordinates a clan or brotherhood had bound as pack NPCs are released too. **Before upgrading a world with mixed groups, set `release_unfit_members` (or `join_rules_enabled`) to false** in `supernaturalbloodlines-groups.toml`. Also on first boot a group led by a race with no supernatural kind flips from coven to pack once (one notice, nobody released).
 - **One group, several types.** A hybrid or Original hybrid leads a pack and clan, a tribrid a pack, clan and coven, a heretic or a vampire-siphoner a clan and coven, a witch-werewolf a pack and coven, a witch who is also a hunter a coven and brotherhood. A pack takes every kind, a clan vampire-like kinds, a coven witch-like kinds, a brotherhood humans and hunters; a mixed group takes anyone any of its types takes. Each member gets only the perks of the types they fit (a hybrid now fits a clan). A member who stops fitting every type is released quietly. Every type's succession works (the duel, the Game of Kings, the Regent election, the absence heir; the first to move the lead wins). Witch-like Tensura subordinates of coven members join the coven (the tag `coven_subordinates` is empty by default); a clan or brotherhood takes none.
@@ -78,7 +82,7 @@
 - **Circle and hub.** A coven subordinate standing within 5.5 blocks of the chalk beside its linked owner (at most `circle_npcs_per_member` each, only in a circle of two or more players) adds to the circle's size for potency and the tier sizes 3 / 7 / 13; it never pays a share, takes strain or the anchor's death penalty. The Group page of a group with several types has a row of type pills (one type's cards at a time; a type you do not fit shows one line), the tab icon cycles through the types (the main only with Reduce motion) and the tab tooltip lists them; a group of one type looks as before.
 - **Not done:** the hidden screenshots of the pill row in the three themes were not taken (no client in the build), so its look is unchecked.
 - **Rolling back:** set `multi_type_groups` to false for the soft way (every group has only its main type, no row is lost). The rows `type_set` and `type_terms` stay in `supernaturalbloodlines_groups.dat`; an older jar keeps them as unknown keys and reads the `types` row, which is the main type, so a world saved with multi-type data is single-type there: a tribrid-led group is a pack, a heretic-led group a coven; members who fit only a dropped type stay with no perks; the join rules are gone; a Tensura subordinate of any group's member binds as a pack NPC again. Going forward again, a set row that does not hold the stored main type is ignored and re-derived. Back up the world and the groups config before changing builds; an older build can rewrite the config without the new keys. The old `type_lost_grace_seconds` and the draft keys of the superseded design are ignored.
-## Unreleased (batch D: plan 23, playtest fixes)
+### batch D: plan 23, playtest fixes
 
 - **Race mapping, rebuilt.** A Tensura race picked in the reincarnation menu now gives its kind a tick later, and only if the pick stuck (a refusal by another mod leaves nothing granted). `tensura:ghoul` makes a **Ghoul in transition** (vampire faction level 1 plus the Ghoul flag, no blood given); the direwolf, divine wolf, the spirit, fang, star, tempest, frost and scorch wolves and the four Beastfolk races (`beastfolk`, `beast_lord`, `spirit_beast`, `divine_beast`) make an **Omega, born** (never a rank, Alpha or spark); the Beastfolk line is mapped only for the races that have blood: `spirit_beast` and `divine_beast` are spiritual (bloodless) races, which the existing werewolf rule already refuses, so a pick of one maps nothing; the five Ascension Bloodfiends join the vampires at their level floor and are never lowered. The table is an exact list of ids, not a name pattern. A hunter or a vampire who picks a wolf race gets no kind. (A Ghoul pick still takes a hunter out of the hunters, as any undead race already did.) A witch or a siphoner may take a wolf pick. A Ghoul may now take Tensura's evolution into the vampire line (it ends the Ghoul flag); every other evolution is still refused.
 - **New settings** (`supernaturalbloodlines-species_tensura.toml`): `race_map_enabled`, `race_map_ghoul`, `race_map_wolves`, `race_map_beastfolk`, `race_map_login` (all on), next to the older `bloodfiend_to_vampire`, `direwolf_to_werewolf`, `spirit_wolf_to_werewolf`. **New command** `/racemap sync [player]` (OP) and an Admin button. At login, once per race, a player whose race maps and who lacks the kind is mapped with a message; the race is remembered, so a later cure is not undone.
@@ -89,7 +93,7 @@
 - **Icons.** Vision has its own (placeholder) icon in the four HUD sizes instead of the unknown picture.
 - **Protocol:** the Admin page lists more rows, the hub has one more page and the wheel one more power source. **Update client and server together.**
 - **Saved worlds:** the race memory is a new attachment (`race_map_last`) and the human-like edits a new world file; both are ignored by an older jar and kept while a mod is missing.
-## Unreleased (batch C: plan 22, dynamic gating)
+### batch C: plan 22, dynamic gating
 
 - **New part `enchantedCurses` (Enchanted only).** The Curses of Insanity and Susceptibility and the Sun and Silver poppets no longer need Vampirism: they come with Enchanted alone (the Sun poppet still needs Vampirism, it guards against its sun damage; the Silver poppet still needs Werewolves; the Susceptibility rite still takes a Vampirism blood bottle). The part has its own switch, `parts.enchantedCurses` (default on).
 - **Config moved:** the five curse settings (`insanity_enabled`, `insanity_interval_seconds`, `susceptibility_enabled`, `susceptibility_extra_percent`, `susceptibility_max_percent`) are now in `supernaturalbloodlines-enchanted_curses.toml` under `[enchanted_curses]`. Old values in `supernaturalbloodlines-vampirism_enchanted.toml` are not copied; set them again if you changed them. The Admin page section is now "Enchanted curses". **Update client and server together** (the Admin page rows changed).
@@ -99,7 +103,7 @@
 - **Mixins:** the three Enchanted mixins (witch altar range and rite cost, rite cancel) are now in `supernaturalbloodlines.species_rites.mixins.json`, applied only with `speciesRites`.
 - **Saved worlds:** nothing a player carries moved. Learned rites are advancements that are always loaded, so they are kept with `speciesRites` off or Enchanted missing and come back with it. **Update client and server together** (the Admin page has two more part rows and a renamed section).
 - **Not done (plan 22 fix 8):** Evolution Rites still need Vampirism: they use the species rite classes, which call into the species runtime.
-## Unreleased (batch B2: the Ripper gene)
+### batch B2: the Ripper gene
 
 - **A hidden Ripper gene for vampires (R390-R396),** like Stefan and his mother Lily in the show. A plain vampire, an Augustine, a heretic, a hybrid or a tribrid is rolled **once** when they turn: **5%**, or **50%** if their sire is a Ripper (a Ripper sire never lowers the odds). **Originals and Original hybrids never carry it and never pass it.** It follows the sire line (a Ripper sire is known even when offline). The odds are guesses, not the show's.
 - **It wakes on the first feed on a human** after turning (not at the turning, and a bottle never wakes it). **Awake,** every feed on a human drains the victim completely and gives you Strength I for 10 seconds, then, when it ends, **Remorse**: Weakness I and Slowness I for 60 seconds (no particles on either, so no one else can read it). A held bite counts as one feed, however many sips it has. A **player** is left at 30% health (`force_feed_health_limit`) when PvP is off and is only killed with PvP on. A hybrid's HUD bite counts as a feed.
@@ -108,7 +112,7 @@
 - **Three settings in the species Admin section:** `ripper_enabled` (on), `ripper_base_chance` (0.05) and `ripper_sire_chance` (0.5). Off, nothing is rolled or woken and what players carry stays saved.
 - **Saved worlds:** old saves load unchanged. A vampire from before this update is rolled at their next login. A cure puts the gene to sleep and keeps it; it is not rolled again. **Going back to an older build drops the gene** when the world next saves (the older build does not know the field); if you update again, those vampires are rolled **again**, so some carriers change. **Back up the world before going back.**
 - **Not changed:** no new item, rite, command, hub page or key; Vampirism's feeding itself is untouched. Not checked in a real client yet.
-## Unreleased (batch B: unified blood)
+### batch B: unified blood
 
 - **One bottle of vampire blood: Vampire Blood (R363).** Original's Blood, Hybrid's Blood and Klaus's Blood are replaced by `vampire_blood`. Its tooltip is its name and nothing else, on our bottle and on Vampirism's: the "Common vampire blood" / "Strange blood" lines and the `blood_label` are gone (a common bottle can no longer be told from a secret one by its tooltip). Needs the species part (Vampirism and Enchanted); without them the item is hidden. Placeholder art (a copy of Original's Blood's) until the owner approves new art.
 - **Saved worlds keep their bottles (R367).** `original_blood` is a registry alias of `vampire_blood`, so stacks in inventories, chests, shulker boxes, bundles, item frames and on the ground load as Vampire Blood with their seal. **A bare old Original's Blood (no seal; only `/give` or creative made those) becomes common vampire blood.** `hybrid_blood` and `klaus_blood` stay as hidden legacy items and turn into Vampire Blood the first time they are carried, opened in a container, dropped or used: a sealed Hybrid's Blood keeps its seal, a bare one (the first release's rite output) becomes a hybrid's bottle that still cures venom, Klaus's becomes a Klaus-sealed one. Old tooltip labels are stripped the same way.
@@ -120,7 +124,7 @@
 - **The drink warning is gone on purpose.** "Drinking it may harm or change you." and the other tooltip lines are removed (owner decision: the tooltip says only "Vampire Blood"; what a drink does is told when you drink). The effect that shows on the HUD is called "Blood in you" and no longer says it is an Original's. Every Vampire Blood (and the two legacy items) is fire resistant, as Klaus's Blood was: a flag only Klaus's bottle had would tell it apart. A drinker who loses werewolf venom to a hybrid-kind bottle is told "The venom leaves you." whatever else the drink did, and "does nothing" and the dead-line line also go to chat.
 - **Not changed:** Doppelganger Blood and Sire's Blood are their own items; no recipe was added.
 
-## Unreleased (batch A: bug fixes)
+### batch A: bug fixes
 
 - **Resurrection Ring with Accessories:** a ring (and every other artifact) worn in an Accessories slot is seen again; the Resurrection Ring there saves you and loses a charge, as it does from Curios. Before, nothing in an Accessories slot was ever found. Checked by a GameTest, not yet in a real client.
 - **The skill wheel updates while it is open:** cooldowns starting and ending, toggles and powers that come and go reach an open wheel again.
@@ -132,7 +136,7 @@
 - **Enchanted garlic hurts vampires:** a vampire standing in grown Enchanted garlic takes the garlic effect, as with Vampirism's garlic (needs Vampirism and Enchanted).
 - Great Sage 0.0.7 and FoxAblaze 1.0.6 no longer log an "untested version" warning.
 
-## Unreleased (required-mods sweep)
+### required-mods sweep
 
 Every mod but NeoForge is optional: a feature loads and shows only when the mods it needs are installed.
 
@@ -148,7 +152,7 @@ Every mod but NeoForge is optional: a feature loads and shows only when the mods
 
 Revert the commits, on the client and the server together: the hub channel goes back to protocol 20. A world saved with a part off keeps its dormant curses and rite advancements; an older build drops the curses of an off part on load (Enchanted does not know their ids) and the rite advancements whose conditions fail, as it did before. Back up the world before rolling back with a part off.
 
-## Unreleased (plan 23 PR-1c: skills and HUD)
+### plan 23 PR-1c: skills and HUD
 
 - **The Loadout page lists only what a slot can hold.** Vampirism's Vision is not listed (it is a one-key cycle the wheel runs), and a right click on it in the wheel no longer tries a slot. Bite is offered only to a player who can bite, and the server refuses it to anyone else. A grey row now says on the page why: "Can't use now: <reason>".
 - **A slot is freed when its power is gone** (a cure, a faction change, an Alpha who lost the rank): once, with one line on the action bar, and that power is offered again when it comes back. A power you cleared by hand still stays cleared. An old save that put Bite in a human's first slot has it freed.
@@ -160,7 +164,7 @@ Revert the commits, on the client and the server together: the hub channel goes 
 
 Revert the commits. The loadout save format is unchanged; slots freed by the new pass stay empty after a rollback.
 
-## Unreleased (plan 23 PR-1b: rites)
+### plan 23 PR-1b: rites
 
 - **Every rite refusal now also goes to chat**, once, as well as the action bar, so a refusal is not lost when the bar fades. Successes stay on the action bar. A rite of the werewolves without the Werewolves mod says so. Three vague refusals now name what is missing (a closed evolution rite, the item a binding rite needs, the circle's experience levels).
 - **An eclipse counts as a full moon** for every rite that needs one (the Rite of the Moon, the Silver Moon, Immortality, Severance, the Alpha Trial, the Valet Pike, the Frequency, and the evolution and mastery rites below Ultimate), between dusk and dawn.
@@ -173,7 +177,7 @@ Revert the commits. The loadout save format is unchanged; slots freed by the new
 
 Nothing is stored: revert the commit.
 
-## Unreleased (plan 23 PR-1a: portraits)
+### plan 23 PR-1a: portraits
 
 - **A player's face sits in a square frame everywhere** (Home, Profile, and the pack, clan, coven and brotherhood rings): the frame is the face plus 4 pixels, its four corner pixels cut, so no corner of the face sticks out of a round ring any more. The faces are 2 px larger inside the same footprint; Home's and Profile's frame no longer starts a pixel left of its column.
 - A ring now keeps a pixel between the square frames of two neighbours, so it holds fewer faces at full size than before (for example 11 instead of 14 for 16 px faces on the widest ring): a big pack shows its faces a step smaller sooner, or counts one or two more under "+N more". Ring names keep 4 px of air from a frame and from each other.
@@ -182,7 +186,7 @@ Nothing is stored: revert the commit.
 
 Nothing is stored: revert the commit.
 
-## Unreleased (plan 23 PR-0: proofs)
+### plan 23 PR-0: proofs
 
 - No player-visible change. New game tests record what the race, human-like, menu and key hooks of the playtest fixes really do (`docs/superpowers/research/plan-23-hooks.md`), and a unit test checks every covered key id against the pack's key list.
 
@@ -190,7 +194,7 @@ Nothing is stored: revert the commit.
 
 Nothing is stored: revert the commit.
 
-## Unreleased (plan 20d: brotherhoods)
+### plan 20d: brotherhoods
 
 - A plain human now leads a Brotherhood rather than a Coven. Founding still requires a hunter unless open founding is enabled. Members stay when a leader changes the group's type.
 - The Code's "innocent" is a villager, or a player who did not deliberately damage the killer, or any brother of the killer's brotherhood, in the last 10 real seconds: a melee hit, or a projectile, potion or TNT of their own. Defending a brother does not count when that brother started the fight, and a prey player who started a fight with a brother is not shielded by that brother hitting back. A Hybrid Leap's blow counts like a punch. A willing feed or a skill's check is never a hit. A hit a shield or Resistance soaked up counts, a 0-damage snowball does not, and a hit on a brother's tamed pet counts as a hit on him. Thorns and the attacker's pets do not count. A brother is judged for their killing blow and their tamed pet's kill. A death by fire, lava, a fall, poison or drowning goes to whoever last landed a direct melee hit on the victim in the last 10 seconds; a sweep, TNT or stray arrow does not count. The void, /kill and kill credit alone are not judged. The werewolf spark's innocent kill uses the same hit rule.
@@ -204,7 +208,7 @@ Nothing is stored: revert the commit.
 
 Turn `brotherhood_enabled` off to disable founding and perks without deleting rows; timed curses still expire. Before swapping jars, stop the server and back up the world and `supernaturalbloodlines-groups.toml`. A 20c jar preserves the unknown `marks`, `curses` and `code_breakers` rows in `supernaturalbloodlines_groups.dat`; the existing `bans` rows survive too. Human-led groups derive Coven again, with Brotherhood data dormant. A 20c jar (hub protocol 18) does not know the 48-hour deadline, so timed curses never expire after a rollback: let them expire on 20d or apply `HUNTER_CURSE_LIFTED` via `/sb debug` before downgrading. The `CODE_BROKEN` event itself is never saved. An older jar can rewrite the config without the new settings.
 
-## Unreleased (plan 20c: clans)
+### plan 20c: clans
 
 ### Added
 - **Clans have ranks.** A new member is a **Night Walker**; the head promotes a member to **Day Walker** (`group promote|demote <player>`), or the clock does after 14 real days (`daywalker_days`; 0 means only the head). A demoted member is promoted again only by the head.
@@ -232,7 +236,7 @@ Turn `brotherhood_enabled` off to disable founding and perks without deleting ro
 ### Rolling back
 Set `clans_enabled` or `charter_enabled` to false for the soft way: Charters are inert, no shares, no bonus, no contest; ranks and rows are kept. The rows `charters` and `contests` stay in `supernaturalbloodlines_groups.dat`; a 20b jar keeps them as unknown keys; Day Walker rows are 20a's. **Pick every dropped Charter up first** (a dropped one is an item entity a 20b jar removes; the row then says dropped for good until `charter_lost_days` passes and the clan reforges). **The `clan_charter` item does not exist in a 20b jar: held Charters are removed when the world loads there, so before installing 20b put every Charter in a safe place you do not mind losing, or expect to reforge after the roll-forward** (the row still says held; the scan finds nothing, the row goes stored, then lost, and the head reforges). Let every running contest resolve (they end at the next midnight) before swapping jars: a 20b build does not know the row and would leave the head waiting on nothing. With the server stopped, back up the world and `supernaturalbloodlines-groups.toml` before changing builds; a 20b build can rewrite the file without the new keys.
 
-## Unreleased (plan 20b: covens)
+### plan 20b: covens
 
 ### Added
 - **Covens have a circle.** A coven member standing at a gold chalk opens a circle, calls the rest of the coven and the linked witches **split the cost of a rite**: 70% of the altar's bill (a share in `link_member_share`) and the rite's EP are shared out, so a rite too big for one witch can be worked by a coven. A witch's **channel meter** (3000 power, refilling in 10 minutes) says what she can give before it hurts; each member sets how much she accepts (**Strictly my meter**, **Allow a nosebleed**, **Allow pain**) and nobody can be linked against their will. A larger circle also makes a rite stronger (potency). If the anchor dies while the rite runs, the linked members are hurt.
@@ -252,7 +256,7 @@ Set `clans_enabled` or `charter_enabled` to false for the soft way: Charters are
 
 ### Rolling back
 Set `link_enabled` to false: no new circle, every rite is a solo cast and Mastery's Ultimate needs no circle again. Shares already paid are gone (a debt is never saved). Before installing 20a, end all active Night Watches on the 20b build: keep their chalks loaded through dawn and confirm the rites have ended. With the server stopped, back up the world and `supernaturalbloodlines-groups.toml`; restore the saved 20b groups TOML before starting 20b again, since the older build can rewrite it without the new settings. The rows `channel`, `consent`, `votes`, `bans` and `cooldowns` stay in `supernaturalbloodlines_groups.dat`, and a 20a jar keeps them as unknown keys; an Elder rank row stays dormant. The five new rite files (`fete_des_benedictions`, `night_watch`, `great_harvest`, `coven_moon_ring`, `coven_sun_ring`) vanish with their jar.
-## Unreleased (skill wheel, phase W5b: Infinity's menus on our wheel)
+### skill wheel, phase W5b: Infinity's menus on our wheel
 
 ### Added
 - **Infinity's own wheel key is covered again: every stone power, menus included, is on our wheel.** The menu powers open Infinity's own screens (his server stays the only authority); our wheel keeps left click = use and right click = slot picker, so his extra clicks sit on other inputs, and each one is a row in the side panel for that power:
@@ -281,7 +285,7 @@ No payload changed (hud network version stays 4; `LadderNet.PROTOCOL` stays "15"
 ### Rolling back
 Set `infinity_compat_enabled` to false: his wheel key and his own menus work as before. Nothing is saved or migrated.
 
-## Unreleased (skill wheel, phase W5: Infinity Stones on the wheel)
+### skill wheel, phase W5: Infinity Stones on the wheel
 
 ### Added
 - **Infinity Stones on the skill wheel.** Each stone you carry is one entry in the Infinity Stones ring and its unlocked powers are its modes: left click uses (a switch flips and the wheel stays open, a power that needs aim aims first, a channel starts and the same click stops it), Shift + left click is the second option of a power that has one, Alt + click changes the power, scroll over a power with levels changes the level. **Soul control** is an entry next to the Soul stone while you are possessing something. Everything is read from Infinity Stones by reflection and his server checks every use. Setting `infinity_compat_enabled` (`hud`, default on).
@@ -296,7 +300,7 @@ Set `infinity_compat_enabled` to false: his wheel key and his own menus work as 
 
 ### Rolling back
 - Set `infinity_compat_enabled` to false: the stones return to the Tensura ring and his own keys work again. No payload changed (network version stays 4).
-## Unreleased (skill wheel, phase W4b: round-2 notes on the screen)
+### skill wheel, phase W4b: round-2 notes on the screen
 
 ### Fixed
 - **The side panel's lock box is as tall as what it says**, so a power locked for a one-line reason leaves the description a line more instead of being cut short; the narrator now reads the description after the name and what the power covers.
@@ -309,7 +313,7 @@ No payload changed (hud network version 4).
 
 ### Rolling back
 Nothing is saved or migrated; reverting the build restores the old panel.
-## Unreleased (plan 21: TVD rites)
+### plan 21: TVD rites
 
 ### Added
 - **Rites of the Ward (R300 to R314, R325).** *Rite of the Ward* raises an **area ward** on the altar (`ward_radius`, default 10 blocks each way) and *Rite of the Door Ward* a ward of one **door, trapdoor or gate** within four blocks. A vampire of any kind who is not invited is pushed out with Ashwarden's push and, after `ward_expel_seconds` (5) inside, moved out; a closed door stays shut for them. Werewolves are not blocked (`ward_blocks_werewolves` turns that on). Witch-type casters; whoever sneaks on the circle's centre owns it (a standing player cancels it and everything comes back); **only a non-vampiric owner** can have one. It **falls when its owner dies or becomes a vampire**. Invite with the Path page's *Your ward* card, `/ward invite|uninvite|drop|info`, or by saying **"come in"** / **"get out"** near the ward; withdrawing an invitation throws the vampire out (`ward_expel_on_revoke`). Open Parties and Claims is only asked whether the ground may be built on.
@@ -326,7 +330,7 @@ Nothing is saved or migrated; reverting the build restores the old panel.
 
 ### Rolling back
 A ward is kept in the world's `supernaturalbloodlines_wards` data and does nothing without the mod; the compass's new components are ignored by 12. **Protocol 15 to 14:** update all sides together.
-## Unreleased (plan 20a: the groups base)
+### plan 20a: the groups base
 
 ### Added
 - **Groups.** The pack system is now one system for four kinds of group, with the kind taken from the leader: a werewolf or hybrid-type leader leads a **pack**, a vampire a **clan**, a witch, siphoner, heretic or human a **coven**, a hunter a **brotherhood** (first match wins). Clan, coven and brotherhood have **no perks yet** (plans 20b to 20d): here they are a name, a founding gate, a leader title, ranks and a way to pass the lead on.
@@ -356,7 +360,7 @@ Delete `supernaturalbloodlines_groups.dat`. The pack file `supernaturalbloodline
 
 ### Verified
 - Unit tests 2,499 pass. The 12-run GameTest matrix passes in every run (1,994 with everything on; 1,456 with `-PnoWerewolves -PnoCurios`; 30 with `-PnoLinkedMods`; 494, 1,871, 1,826, 1,844, 1,984, 1,825, 1,978, 1,667 and 382 for the part-off runs). 16 mutants of the groups rules, all caught.
-## Unreleased (plan 19d: the other Tensura addons and the race links)
+### plan 19d: the other Tensura addons and the race links
 
 - **Four more evolution rites.** Each is a Unique and needs a full moon. A witch-type performer works it for a consenting target, and it costs 200,000 base Max EP, taken after the learn:
   - **Great Mage** and **King of Curses**, with Ascension installed. Ascension's own switch for each skill still decides.
@@ -370,13 +374,13 @@ Delete `supernaturalbloodlines_groups.dat`. The pack file `supernaturalbloodline
 - No network protocol change and no new setting: the rites use the part's existing per-recipe switches.
 - **Rolling back:** a granted skill is an ordinary Tensura skill and stays. The rite files and their unlock advancements go away.
 
-## Unreleased (plan 19b: Raphael)
+### plan 19b: Raphael
 
 - With FoxAblaze installed, learning Great Sage's Raphael redirects to FoxAblaze's, subject to its single-owner rule. The Rite of Raphael stays dormant until Great Sage opens its own road.
 - A refused Great Sage evolution can reset the mastery of Great Sage and Degenerate: the redirect attempts to restore missing skills at default mastery.
 - Disabling `evolutionRites` removes the redirect and rite. It does not undo prior login conversions. No network protocol change.
 
-## Unreleased (skill wheel, phase W4: the wheel screen)
+### skill wheel, phase W4: the wheel screen
 
 ### Added
 - **The skill wheel.** Hold G (key `Skill wheel (hold)`, default G, in our key category) and the wheel opens: the mods in the inner ring (Bloodline, Vampirism, Werewolves, Tensura, Infinity Stones, Great Sage: only those that are installed and have a power), Tensura's groups (Skills, Magic, Battlewill) in the middle ring when it has at least two, and the powers of the open group in the outer ring, 12 to a page. Let go of G over a power to use it, or over nothing to keep it open (a click, G or Esc closes it). A tap shorter than `wheel_tap_ms` (default 200) opens nothing and repeats the last power. Left click uses; right click opens the slot picker (our Loadout, or Tensura's active and next preset, saved through Tensura); Alt + click or Alt + scroll cycles a power's mode; scroll turns the page; arrows, Tab and Enter work without a mouse and every state is read to the narrator in words. A held power is released wherever the pointer is, and when the screen closes, loses focus or the player dies. An aimed power closes the wheel and waits for a click at the crosshair (right click, Esc or a tap of G cancels).
@@ -404,7 +408,7 @@ W4 changes no payload (the hud network version is 4, from W2 round 3).
 
 ### Rolling back
 Turn `hide_covered_keys` or `hud_enabled` off in the hub (Settings) and every covered key is back at once. The saved last power is one small file and can be deleted.
-## Unreleased (skill wheel, phase W2: rule C, one entry per duplicated power)
+### skill wheel, phase W2: rule C, one entry per duplicated power
 
 ### Added
 - **One entry for a power that several mods give.** The approved list (`data/supernaturalbloodlines/wheel/overlaps.json`: invisibility, night vision, bat form, flight, regeneration, rage, fear, teleport, sense, appraisal and bite) is shown once on the wheel, as the main side's. The tiers of one Tensura skill (the three regenerations) show only the highest tier owned. Nothing changes in either mod's unlocks, levels, costs or mastery. A skill with several modes is never merged, and no Infinity Stones power is in a group.
@@ -418,7 +422,7 @@ Turn `hide_covered_keys` or `hud_enabled` off in the hub (Settings) and every co
 ### Rolling back
 - **Roll the server and every client back together** (the network version goes back to 2). The saved `wheel_clock` is dropped by an older build, which is harmless: it only held a cooldown of at most a few minutes. With both settings off the wheel lists every side and no key is stopped.
 
-## Unreleased (plan 19c: the Rite of the Blood Sovereign)
+### plan 19c: the Rite of the Blood Sovereign
 
 ### Added
 - **Rite of the Blood Sovereign** (`evolve_blood_sovereign`, only with Ascension installed): on a night of the lunar eclipse a witch-type performer opens the road from **Deus Sanguis to Blood Sovereign** for the consenting target on the circle (or for herself). **Ascension's own requirements stand**, read live from the addon: the game rule `doAscensionUltimate`, Max EP at or above its threshold (5,000,000 by default), a true Hero or true Demon Lord, Deus Sanguis held and mastered, and the wait since the last awakening. It costs an Ultimate Catalyst, a nether star, a spirit of otherwhere and altar power; Deus Sanguis is given up, as the altar does. **It gives no bonus Max EP and no witness share**: those stay the altar's. Learned permanently (`GrantForm.PERMANENT`, remove time -1). Sealed in the book until the player has read Finn's Notes.
@@ -435,7 +439,7 @@ Turn `hide_covered_keys` or `hud_enabled` off in the hub (Settings) and every co
 
 ### Not verified
 - A real eclipse rite with a real Ascension altar next to it on a client (the book entry and the circle look), and Skill Books' price hooks on `ascension:blood_sovereign`.
-## Unreleased (plan 19a: the evolution rites engine and the Rite of Mastery)
+### plan 19a: the evolution rites engine and the Rite of Mastery
 
 ### Added
 - **New part `evolutionRites`** (needs Vampirism, Enchanted and Tensura; off by default only if you switch it off; `docs/parts/evolution_rites.md`). A witch-type performer (witch, siphoner, heretic, tribrid) opens a road to a skill that already exists, for the one on the circle who agrees by sneaking, or for herself. Uniques and below need a full-moon night, an Ultimate a lunar eclipse. Nothing is invented, and every refusal about the target is the same one line to the performer.
@@ -461,7 +465,7 @@ Turn `hide_covered_keys` or `hud_enabled` off in the hub (Settings) and every co
 - Unit tests 2,422 pass. The 13-run GameTest matrix passes in every run (1,944 GameTests with everything on), and so does the same suite with eight real addon jars (Ascension, Great Sage, FoxAblaze, Mysticism, Horizons, Kumo Desu ga, Slime Throne Extras and what they need) and with the pack set; a real dedicated server boots with them and with the part off. 28 mutants, all caught.
 - Mysticism charges Soul Energy for every skill learned and vetoes when the player cannot pay: the rite keeps that rule and refuses cleanly (nothing taken).
 
-## Unreleased (plan 18i: Vampirism tweaks)
+### plan 18i: Vampirism tweaks
 
 ### Added
 - **Four optional Vampirism tweaks (R213), all off by default**, COMMON keys in `supernaturalbloodlines-supernatural.toml` with Admin rows: `tweak_sunlight_ignites_vampires` (every time Vampirism's own sun damage hurts a player they are also set on fire for 4 s, so its level gate, grace period, Sun Ring, umbrella and creative all still apply), `tweak_cleansing_altar_disabled` (the cleansing altar refuses its click on the server and on every client, and the server refuses the altar's revert packet from any client, with or without this mod; Vampirism's med chair is untouched), `tweak_hostile_mobs_attack_vampires` (zombies, husks, drowned, zombie villagers, skeletons and strays also attack vampire players) and `tweak_skeletons_attack_werewolves` (skeletons and strays also attack werewolf players; needs Werewolves). The mob switches work at once, also on mobs already loaded, in both directions.
@@ -472,7 +476,7 @@ Turn `hide_covered_keys` or `hud_enabled` off in the hub (Settings) and every co
 
 ### Rolling back
 Turning a switch off, or rolling back, puts nothing permanent on a player, and the extra goals are not saved. Burning stops with the fire. **Protocol 12 to 11:** a build on 11 and a client on 12 (or the other way round) have no channel to each other, so the hub shows nothing from the server until both are on the same number; roll back the server and every client together. The old build does not know the four `tweak_*` keys in `supernaturalbloodlines-supernatural.toml` and removes them when it rewrites the file, so after rolling forward again they are back at `false`: set them again.
-## Unreleased (plan 18h: staged venom)
+### plan 18h: staged venom
 
 ### Changed
 - **Werewolf venom goes through stages (R206).** Mild, then sick, then death. For the first `venom_sick_after_ticks` (4000 of the 12000) the venom is only its 1 damage a pulse that cannot kill. After that the vampire is sick: Nausea and Slowness I are kept up at every pulse, the hallucinations start (every 600 ticks, as before) and a line on the action bar says so once. The last tick still kills a non-Original. Originals keep Weakness II only, with no stages; the Venom Fang's 5 s of Slowness is unchanged. Hybrid's Blood and Klaus's Blood cure it at every stage.
@@ -489,7 +493,7 @@ A venom that is already running continues in the new stages: the clock is the ef
 
 ### Rolling back
 Rolling back puts the old single stage back: the damage, the hallucinations from the first minute, and death at the end. Nothing is stored, so nothing is left on a player. The old build does not know `venom_sick_after_ticks` in `supernaturalbloodlines-species.toml` and removes the key when it rewrites the file: after rolling forward again it is back at the default (4000), so set your value again.
-## Unreleased (pack moon gift)
+### pack moon gift
 
 ### Added
 - **The pack's gift (R96, `hybrid_pack_moon_control`, default on; needs Werewolves).** As in The Originals: while the **current leader** of a pack is a hybrid, an Original hybrid or a tribrid (curse not bound), every **werewolf member** of that pack has moon control, as with a Moon Ring: half forms at will, full forms from Werewolves level 8 (`full_form_level`), and the forced full-moon shift is skipped. It is read from the pack each time, so leaving, a kick, a dissolved pack or the lead passing to someone who is not hybrid-like ends it at once. A hybrid co-Alpha who does not lead gives nothing; Packmates who are no werewolves are not changed. A member who loses it mid-shift keeps the form they are in until the next forced or normal change (as with a Moon Ring taken off).
@@ -510,7 +514,7 @@ Rolling back puts the old single stage back: the damage, the hallucinations from
 
 ### Migration
 - The pack index remembers who was hybrid-like when last seen (saved with it, nothing else changes). A pack led by an offline hybrid gives the gift once its leader has logged in after the update.
-## Unreleased (skill wheel, phase W1: catalogue and server path)
+### skill wheel, phase W1: catalogue and server path
 
 Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/superpowers/specs/2026-11-22-skill-wheel-design.md`). The wheel screen comes in a later phase.
 
@@ -530,8 +534,8 @@ Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/su
 ### Rolling back
 - **Roll the server and every client back together** (the network version goes back to 1; a mixed pair cannot connect). The saved `wheel_modes` value is dropped by an older build, which is harmless: it only held the mode of a Tensura skill that was in no slot. With `wheel_enabled = false` the wheel's server side answers an empty list and refuses every use, and the six slots are untouched.
 
-## Unreleased (art: the plan 18 icons)
-## Unreleased (plan 18g: the Cursed White Oak Ash Dagger)
+### art: the plan 18 icons
+### plan 18g: the Cursed White Oak Ash Dagger
 
 ### Changed
 - **R33: the plain White Oak Ash Dagger no longer desiccates an Original hybrid.** It still desiccates an Original. A new item, the **Cursed White Oak Ash Dagger**, desiccates both. The two blades hit the same (2 damage, same speed), cost the wielder the same backlash, lodge for the same 30 minutes and drop as the stack that was used.
@@ -546,7 +550,7 @@ Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/su
 ### Migration
 - Plain daggers keep working on Originals and are **not converted**. A plain dagger already lodged in an Original hybrid stays lodged until it is pulled, runs out (30 minutes) or the player dies. Players who relied on the plain dagger against an Original hybrid now need the rite. NPC Original fights (Klaus, Mikael, Rebekah, Elijah, Kol, Finn) are unchanged for players: either dagger works on them (a mob's dagger no longer does, see above). No payload or save format changed (no network bump); a world saved with a Cursed dagger and rolled back to an older build loses the item (unknown item ids are dropped) and a Cursed dagger lodged in a player vanishes from them.
 
-## Unreleased (UI overhaul phase 6: boss bars)
+### UI overhaul phase 6: boss bars
 
 - The nine bosses draw their own boss bar on the art kit, in the look of the hub's theme: a card with a portrait for each form, a name plate, the health bar with ticks, the health in numbers and the form chips (Klaus, Deucalion and Peter: HUMAN, SHIFTING, BEAST; the Beast of Gevaudan: HOST, BEAST, SPIRIT). The bar is one row, one card tall: the boss you hit last (else the nearest) is the full card and every other boss is a small token beside it with a health ring and a form mark, with a "+N" token when the width runs out. Narration and tooltips list every boss. Another mod's bar stays vanilla and starts under the row at every GUI scale, unless it came before ours in the overlay (then it stays above, and the row follows it); the row stays clear of the Tensura/Vampirism status corner.
 - Network: the bosses part's payload version goes from "1" to "2", so **the server and every client must update together** (and roll back together): a client with the old bosses part is refused at login because the versions differ. A client with no bosses part at all still joins and keeps the vanilla bar. Two server-to-client payloads (`boss_bar_info`: the boss, its form chips, its health and its entity id; `boss_hit`: you have just hit this boss) are sent only to a player whose connection has their channel.
@@ -555,7 +559,7 @@ Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/su
 - Tensura's Path pane lists every task of the next step: one line each when the pane is short, and "+N more tasks" for the rest. A label on a kit button or surface reads on the pack's own picture, so a recoloured pack keeps its 4.5:1.
 - The Grimoire's boss name plate has seven rows of leather for its text (the brass lines inside it were removed). The health on a card is rounded up (a boss that is alive never reads 0) and grouped by the player's language. A boss's card is taken from a player who changes dimension or logs out.
 
-## Unreleased (plan 18f: Force-feed my blood)
+### plan 18f: Force-feed my blood
 
 ### Added
 - **Force-feed my blood (R208).** A HUD / hub Slots action for **every vampire type** (whoever the mod counts as vampiric: plain vampires, a Ghoul as with Bottle my blood, hybrids, heretics, Originals, Augustines; no skill): put your blood in the player you look at. It does what a bottle of your kind does to them (a human is marked with vampire blood for `vampire_blood_ticks`; a werewolf follows the existing rules, so one in the transition goes unstable). **A sneaking target accepts** at any health, and is told so ("you accepted it by sneaking": **do not sneak near a vampire you do not trust**). Anyone else needs **PvP on** and to be **down** or at or under `force_feed_health_limit` (30%) of their health. Consent is checked before **vervain**, which blocks even a willing target, and a **claim, duel or protection** blocks it (asked as a blow, never as a click). **Blood forced on someone who did not accept it never names a sire:** an Original's forced blood marks a human as common vampire blood, leaves a player in the turning with the pending sire they had, and does not start or hold a werewolf's transition; only an accepted drink does. The giver hears the same "You give X your blood" line and starts the same cooldown (`give_blood_cooldown_seconds`, 120) **whatever the blood did**, and **every refusal after a target is found costs that cooldown too**, so it cannot be used to find out who is human, protected or carrying vervain. The target is told who gave it (an Original's name only as the "unknown Original" line until they know that line), then what is in them.
@@ -575,7 +579,7 @@ Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/su
 ### Art needed
 - `textures/gui/hud/give_blood.png` for Fable 5.2 (the action uses `unknown.png` until then).
 
-## Unreleased (UI overhaul phase 7: transformation animations)
+### UI overhaul phase 7: transformation animations
 
 ### Added
 - **Klaus, Deucalion, Peter Hale and the Beast of Gevaudan change body in a 2 second morph** (R161). For the first second the man bends (a pose table per boss, anticipation, a hunch that is not mirrored, a held breath) with a growl, dust climbing his body and two bone cracks; at the midpoint the wolf arrives (the same body swap as before, hidden by smoke) and plays a new `shift_in` clip, landing on its forepaws at 0.6 s with a puff of dust; then the howl clip plays, re-timed to 2.2 s. Everything is drawn from the form and ticks the server already syncs, and the shift itself (2 s, swap at 20, the same 64 tick howl) did not change.
@@ -593,7 +597,7 @@ Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/su
 
 ### Rolling back
 - Reverting the PR restores the old shift. Saves are fine: the Beast's `form` and `shift_ticks` tags are optional and ignored by the old build, and a Beast saved mid-change comes back a whole Beast. **A Beast saved during its first second still carries the Host's tricorn in its head slot** (it comes off at the swap, and on any load after the swap); the old build does not know the swap, so it keeps the hat on a wolf until the Beast is killed or collapses (the hat is never dropped: its drop chance is 0). Going back also puts the protocol back to "1".
-## Unreleased (UI overhaul phase 8: logo, mod icon, store art)
+### UI overhaul phase 8: logo, mod icon, store art
 
 ### Added
 - **The mod icon is in the mod list.** `logoFile="logo.png"` (the 64 px "Drop" logo: a blood drop with the moon cut in, inside a red corona) and `logoBlur=false`, so the pixel art is drawn with hard edges. `pack.png` is the same picture.
@@ -603,7 +607,7 @@ Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/su
 ### Changed
 - No in-game drawing changed: the design doc asks for the logo in the mod list and the store, not in the hub.
 
-## Unreleased (plan 18e: Hybrid Leap)
+### plan 18e: Hybrid Leap
 
 ### Added
 - **Hybrid Leap (R212, skill S-HYB-3, 1 SP).** A HUD action for the Hybrid and the Original hybrid (rung 3 of their trees): throw yourself at the creature you are looking at, up to `hybrid_leap_range` (12, at most 16) blocks away, from the ground only. If you reach it (and still see it) you strike it for `hybrid_leap_damage` (6, half hearts) and weaken it for `hybrid_leap_weakness_ticks` (100). It is an ordinary attack, so PvP, claims, duels, armour and totems apply, and an Original is hurt like anyone. It needs no werewolf form. The fall of the landing is eased for a moment (the first 8 blocks only). A refusal about the target says only that it cannot be done, whoever the target is, and costs nothing; a refusal about the leaper (riding, in the water, already leaping, not on the ground) says so; the cooldown is `hybrid_leap_cooldown_seconds` (20). Config (all with Admin rows): `hybrid_leap_range`, `hybrid_leap_damage`, `hybrid_leap_weakness_ticks`, `hybrid_leap_cooldown_seconds`.
@@ -622,14 +626,14 @@ Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/su
 ### Migration
 - No existing player changes. Rolled back to an older build the skill stays in the skills list, dormant.
 
-## Unreleased (art: the plan 18 icons)
+### art: the plan 18 icons
 
 ### Changed
 - **Rip Heart, Neck Snap, Bottle my blood, Garlic Ward and Blessed Skin have their own pictures** (the heart in a clawed hand, a head knocked off its neck, an open bottle filling with blood, a garlic bulb behind a shield, holy water under a halo) instead of a letter on a tile, the unknown rune or another skill's icon. One picture for a skill and its HUD action, drawn at 32 px for the hub and at 16 px for the slots (with the pale outline of the other slot icons). Hybrid Leap's picture (`s-hyb-3`, `hybrid_leap`) is in the kit for plan 18e.
 - **Wes's Syringe** has its own item picture, and in the hand it is that picture (it was the bottle of Hybrid's Blood). The **Snapped** effect has its own icon (it was Shocked's).
 - The icons come from `docs/superpowers/design/ui-overhaul/phase2/src/icons.py` (`build.py icons`), which now also writes the HUD's pale-outlined copies; the contact sheet is `docs/superpowers/design/art-icons/contact-sheet.png`.
 
-## Unreleased (plan 18d: Rip Heart and Neck Snap)
+### plan 18d: Rip Heart and Neck Snap
 
 ### Added
 - **Rip Heart (R204, skill S-VAM-8, 2 SP).** A HUD action for every vampire-like (rung 4 of the tree for all seven vampiric types; the two Tensura rungs stay untouched): tear the heart out of the creature you look at, if it has `rip_heart_health` (default 10, half hearts) health or less. It is final (the Elixir, the Resurrection Ring and a Totem do not take it back, **nor does any other mod's revive**: whatever cancels the death event is overridden, though its own side effects, a charge or a teleport, still happen) and reaches a downed, dying or snapped target. An **Original is never killed by it, and neither is a boss**; the user gets the same "You tear into X" line and the same cooldown (`rip_heart_cooldown_seconds`, default 60) as for anyone, so nobody learns what the target is. A target that is too strong, a claim, PvP off, a creative player: one refusal line, no cooldown.
@@ -662,7 +666,7 @@ Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/su
 
 ### Migration
 - No existing player changes. Rolled back to an older build, the two skills stay in the skills list, dormant, and a saved `snapped` effect is dropped with its mob.
-## Unreleased (plan 18c: Augustine vampires)
+### plan 18c: Augustine vampires
 
 ### Added
 - **Augustines (R200 to R203).** A new species of the vampire side: a plain vampire who took Wes's serum is a little stronger (+10% attack, +2 health, configurable), takes triple blood from the first bite of a feed on a vampire (a vampire player who is bitten pays it, so two Augustines cannot feed each other) and a third from anyone else, a bottle or a station (rounded at random, so it is a third on average, never a floor of 1), and is not refused by R20f when it bites a vampire. Two skills of its own: Garlic Ward (no garlic effect, no blindness in strong garlic) and Blessed Skin (holy water halved). Its ladder is seven rungs; the last is a plain vampire's Tensura rung.
@@ -678,7 +682,7 @@ Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/su
 ### Migration
 - No existing player changes. A world saved with an Augustine and rolled back to an older build loads the Augustine as a player with no species (the codec reads an unknown species as none); their Augustine skills stay in the skills list, dormant. The attack and health modifiers an Augustine had are saved with the player: after a rollback they stay as two leftover attribute modifiers (`supernaturalbloodlines:augustine`) that nothing removes until the player is made an Augustine and cured again, or an operator clears them. No payload changed, so no network version is bumped.
 - The placeholder art: the syringe uses Hybrid's Blood's icon and the two skills use the shield and sun icons, until the art lands.
-## Unreleased (plan 18b: dying with vampire blood stands you up)
+### plan 18b: dying with vampire blood stands you up
 
 ### Changed
 - **Update the server and every client together.** The "downed" payload of the species part carries a mode now, and the species part's network version is 2. A client on the old version would not understand the dying screen of the turning.
@@ -695,7 +699,7 @@ Nothing is drawn yet: this phase is the server half of the skill wheel (`docs/su
 
 ### Rolling back
 Rolling back removes the dying of the turning: a lethal blow with vampire blood in the system kills and respawns them in the turning as before. Someone who is dying at that moment is left with a saved dying counter (`downed`, `downed_mode`) that the old build reads as a plain dying state: they wake at half health after the rest of their 30 s, and the turning goes on. The old build ignores the mode.
-## Unreleased (fix: compatibility with big Tensura packs, from the OFA Holy Packs audit)
+### fix: compatibility with big Tensura packs, from the OFA Holy Packs audit
 
 ### Fixed
 - **No more loot and tag errors without Vampirism.** The Torn Page loot tables (`rite_page_curses`, `rite_page_old_rites`) carry the `species` part condition, so a pack without that part no longer logs "No component with type rite_lore". The `silver_ingots` and `silver_blades` tags list every entry as optional. `DataGatingTest` fails when a loot file names a part's item or component without that part's condition, or a tag has a required entry outside vanilla.
@@ -704,7 +708,7 @@ Rolling back removes the dying of the turning: a lethal blow with vampire blood 
 - A startup WARN when `accessories_compat_layer` and Curios are both installed (a known crash pair; remove the compat layer). Nothing is blocked.
 - The apex evolution offer (`ApexOffer.merged`) was refactored and is tested with immutable lists (`List.of`); duplicate ids are removed. Werewolf race following is by race id (Ascension's Beastfolk `kitsune` branch is never touched or chosen).
 
-## Unreleased (plan 18a: blood bottles carry their source)
+### plan 18a: blood bottles carry their source
 
 ### Changed
 - **Update the server and every client together.** A bottle's source is now one sealed component, `blood_seal`, and the item component types changed. A client on the old version would read the new stacks wrongly.
@@ -721,7 +725,7 @@ Rolling back removes the dying of the turning: a lethal blow with vampire blood 
 ### Rolling back
 Downgrading loses stamped blood bottles. Rolling back drops the stamps (an old build discards the unknown data components `blood_seal`, `blood_label` and the `action_ready` attachment, with some log noise the first time such a stack loads) and keeps every bottle drinkable. Bottles then count as unrecorded, that is common vampire blood, except old Original's Blood bottles that were not yet moved into a seal (they are exactly what they were). A sealed bottle loses its source for good, and a sealed Sire's Blood stops working with the Severance and the Pike (its public name stays). Bottle my blood disappears with the build.
 
-## Unreleased (plan rites-unlock: rites live in Enchanted's book and unlock through species and lore)
+### plan rites-unlock: rites live in Enchanted's book and unlock through species and lore
 
 ### Changed
 - **The network protocol is now 9** (upgrade note: update the server and every client together; a client on 8 and a server on 9 cannot talk, so the hub shows nothing from the server). The hub snapshot no longer carries the rite list, and a Torn Page's lore is a synchronized item component.
@@ -740,7 +744,7 @@ Downgrading loses stamped blood bottles. Rolling back drops the stamps (an old b
 ### Rolling back
 Rolling back to a build without this loses the Torn Pages in inventories and chests, and the `rites/known` and `rites/sealed` advancement progress (the game drops the progress of an advancement it does not have at the next save). The hub Rites page comes back with the build.
 
-## Unreleased (fix: the hitbox of a body that lies)
+### fix: the hitbox of a body that lies
 
 ### Fixed
 - **A desiccated NPC Original (Mikael, Klaus, Elijah, Rebekah, Kol, Finn) can be hit where the body lies.** The body was drawn lying down but the box was the standing one, so the white oak stake had to be aimed where the Original would have stood. A desiccated Original now has a low, wide box (1.8 by 0.5) and is drawn on its back with its middle over that box; the standing box comes back when they get up (R184). It stays on the floor (vanilla's search for room used to put the lying body 0.725 above it), is not pushed and pushes nobody, and Klaus's wolf has a box of its own (3.0 by 1.0, measured from its death pose).
@@ -750,7 +754,7 @@ Rolling back to a build without this loses the Torn Pages in inventories and che
 Nothing is stored: rolling back brings the old, standing box back.
 
 
-## Unreleased (HUD mastery bars, side labels, Klaus's Blood sires)
+### HUD mastery bars, side labels, Klaus's Blood sires
 
 ### Added
 - **A mastery bar on every Tensura slot.** A bar along the bottom edge of the slot (a dark track, a fill 2 px tall) shows the skill's mastery, in the colour of the hub's theme (red for Grimoire, crimson for Blood Moon, teal for Tensura); a mastered skill has a full gold bar, and a resist skill that is still being learned has a grey-violet bar that fills up to the start of mastery. The key badge and the cooldown seconds that stood at the bottom move up 5 px to clear it. The numbers are the two ManasCore keeps on the skill instance and Tensura's own HUD reads on the client (`getMastery`, `getMaxMastery`); a skill with no maximum, an empty slot, and every Supernatural-mode slot show nothing. No setting: the bar follows `hud_enabled`.
@@ -763,7 +767,7 @@ Nothing is stored: rolling back brings the old, standing box back.
 - **Second panel round.** The species of the blood's source is remembered with the drink (`blood_source_species`), so a human who drank a plain Original's Blood and later becomes a werewolf starts no hybrid transition under `hybrid_transition_blood = original_hybrid`; only a werewolf, someone with no faction, a Ghoul or someone in the turning may drink Original's Blood. A sire the hub cannot name (a creature, an undiscovered NPC Original, an unknown name) is an empty name in the snapshot, not an absent one, so the Bloodline page says "A sire you have not discovered" instead of "None". The drink message names the source only as far as the drinker has discovered the line (Klaus's Blood keeps his name), "the line is gone" is only said when the turning completes, and the Klaus's Blood tooltip takes its minutes from the effect and says a late drink counts for the vampire turning only.
 - **Alt labels, second pass.** Line 2 is now: why the slot cannot be used or its cooldown, then the mastery ("42%", "Mastered", "Learning 60%", "Learned ┬╖ 42%" for a resist skill whose learning is done), the mode, the description. A blocked slot wraps its reason over up to three more lines instead of cutting it. A column with no room outside it falls back to the old panel above the column while Alt is held. Supernatural-mode labels show Vampirism's own one-line action descriptions (`action.<mod>.<action>.desc`), Bite's note and the Roar's note. The Grimoire mastery fill is lighter (3:1 against the track, tested for every bar colour).
 
-## Unreleased (plan 17h: the Beast of G├⌐vaudan)
+### plan 17h: the Beast of G├⌐vaudan
 
 ### Added
 - **The Beast of G├⌐vaudan** (part `bosses`; **needs Werewolves**; no Werewolves, no Beast): the **Host** (a man in an old soldier's coat and tricorn) is made once on a full moon night for an Alpha, a True Alpha or a Hunter of the Five (`beast_host_chance`, 0.25; the notice never names it), is invulnerable to everything but the void and `/kill`, and changes into the **Beast** (GeckoLib, 420 health) on a later full moon night. The Beast Roars (Alphas and True Alphas are immune), heals unless wolfsbane is on it, takes less from shots, and collapses at a quarter of its health or inside a closed ring of mountain ash. The **Spirit** that rises from it runs for `beast_spirit_seconds`: only the **Valet Pike** hurts it, and one blow ends the Beast for good. If it escapes it comes back once at half health, and the second time it is gone. The reward is the **Mantle of the Beast**, once, to the player who did the most damage over the whole encounter: no spark, no pike.
@@ -783,7 +787,7 @@ Nothing is stored: rolling back brings the old, standing box back.
 ### Rolling back
 Rolling back to a build without 17h loses the Host, the Beast and the Spirit (a Beast in the world is dropped), the Valet Pike and the Mantle in an inventory or a chest, and the encounter's record (its phase, how many Hosts were made, the damage tally) in the boss index; a Beast that was in the middle of the story is simply not there.
 
-## Unreleased (plan 17g: Peter Hale and the Hale house)
+### plan 17g: Peter Hale and the Hale house
 
 ### Added
 - **Peter Hale** (part `bosses`; **needs Werewolves**; no Werewolves, no Peter, no houses). He waits in a **burned Hale house**, a one-piece jigsaw structure (`structure/hale_house.nbt`, two storeys and a cellar, a cold fireplace, a charred chest) in forests and taigas, spacing 40. Many houses can generate and there is **one Peter**: he is made when a player in the overworld comes within 24 blocks of a piece of any house and he has not been seen; the other houses stay empty. He is a burned man until he has met a full moon, then a whole one (`peter_hale_burned.png`, `peter_hale.png`); at half health, or on a full moon night, he shifts into the quadruped Alpha (GeckoLib) for good. As the wolf on a full moon night he is **feral**: he attacks anything alive that is not a boss, and he pounces from 3 to 4 blocks away (R181).
@@ -796,7 +800,7 @@ Rolling back to a build without 17h loses the Host, the Beast and the Spirit (a 
 ### Rolling back
 Rolling back to a build without 17g loses the Peter entity (a Peter in the world is dropped), the Memory Claws in an inventory or a chest, the generated Hale houses (the blocks stay, the structure is forgotten), and `BossIndex` keeps a `peter_hale` entry that is ignored. The snapshots the claws saved (`supernaturalbloodlines_memory_snapshots`) are ignored, and a profile read of an older build shows what it did.
 
-## Unreleased (PR #52: the rites in Enchanted's book)
+### PR #52: the rites in Enchanted's book
 
 ### Changed
 - **The network protocol is now 8**: the hub snapshot's rites carry the chalk of their circle, the creatures they sacrifice, whether they need the full moon and their tick power. A client on 7 and a server on 8 (or the other way round) will not exchange hub data; update both.
@@ -805,7 +809,7 @@ Rolling back to a build without 17g loses the Peter entity (a Peter in the world
 - **Original's Blood and Hybrid's Blood need the consent of someone else's blood** (R31a): when the one on the centre is not the caster they must sneak. Without it the caster is told only that the rite would change nothing (the same for an Original and for anyone else, with every ingredient back), and the one on the centre is asked to sneak; the bottle used to tell the caster who is an Original or a hybrid, and its species. A target who agreed but is of the wrong kind is told so in their own words.
 - The Alpha Trial's "can be taken tonight" notice on Home and its night refusal follow the rite's own `requires_full_moon` (a trial that does not need the full moon says "at night").
 
-## Unreleased (HUD polish)
+### HUD polish
 
 ### Upgrading (read first)
 - **Update the server and every client together.** With the HUD the Alpha Roar is an action in a slot and its key is hidden and unbound (it is registered always, and comes back when the HUD cannot take over, so a server without the HUD still has a key). An old client has no slot for the new action, and a new client on an old server has no Roar slot; the server keeps accepting the old `RoarPayload` (now rate-limited, and refusing a sleeper). Players who had bound the Roar key find the action in the hub, Slots tab.
@@ -827,7 +831,7 @@ Rolling back to a build without 17g loses the Peter entity (a Peter in the world
 - **Tensura skill cooldowns stuck at "1s".** ManasCore's `ManasSkillInstance.getCoolDown` counts seconds (`SkillStorage.checkSkillTimers` runs every 20 server ticks and lowers it by 1); the HUD treated it as ticks and showed `(n + 19) / 20`, which is 1 for any cooldown up to 20 s. It now shows the seconds (`SkillCooldown`).
 - Two labels drawn on top of each other at the pill (the pill and the vanilla action bar line stand on the same pixels): they no longer show together. The pill, the mode panel and the slots do not overlap at GUI scales 2 to 4 (`HudLayoutTest`).
 
-## Unreleased (plan 17f: Deucalion)
+### plan 17f: Deucalion
 
 ### Added
 - **Deucalion** (part `bosses`; **needs Werewolves**; no Werewolves, no Deucalion). On a full moon night, once per world, he comes for a **player Alpha who stacks at least `deucalion_min_sparks` (3) sparks**, in the overworld, and brings `deucalion_pack_alphas` (3) Alphas of his own pack. He walks as a man in glasses, drops to fours below three quarters of his health or when his target is within 8 blocks at night, and does not change back (R178). One entity with a synced form, like Klaus (GeckoLib wolf with a glow mask; the player model for the man). **The glasses are the only thing on the hat layer and go from the first tick of the shift** (`ShiftRules.hatVisible`). He leaves with the dawn (and his pack), or after a minute with nobody to hunt, or four minutes without a hit. The hunted Alpha is told with a howl for them alone.
@@ -843,7 +847,7 @@ Rolling back to a build without 17g loses the Peter entity (a Peter in the world
 ### Rolling back
 Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in the world is dropped), the skill `S-WOL-11` in a player's saved skills (ignored), and `BOSS_PACK` marks (a pack Alpha already in the world reads as a wild one). Nothing else of the world changes. A killer's sparks stay as they are.
 
-## Unreleased (plan 17e: Kol and Finn)
+### plan 17e: Kol and Finn
 
 ### Changed (PR #49, round 2)
 - **A player Original can be linked** like anyone who agrees (Esther linked her children); only the NPC Originals, which are visibly bosses, are refused. It also removes the last way to learn who is an Original from a refusal.
@@ -875,7 +879,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 - Nothing to do. `CLOAK_UNTIL` is a new attachment; a world without it reads "never cloaked". The boss index and the link list are new saved data.
 - **Rolling back to a version without Kol and Finn loses their entities, both grimoires and every running link**; the rites' data files are ignored.
 
-## Unreleased (plan 17d: Elijah and Rebekah)
+### plan 17d: Elijah and Rebekah
 
 ### Added
 - **Elijah** (part `bosses`). Calm. Once a day (`elijah_chance_per_day`, 0.05), by day or night, he comes to a player who has discovered an Original or carries an NPC Original's blood. **Right-click: the deal.** A small dialog offers the blood of one Original (never his own, and never the line you are in until you have discovered it) for an oath of `elijah_oath_days` (7): do not harm or desiccate any NPC Original but Mikael, and do not strike Elijah. One deal per player. Breaking the oath makes him hostile for good. His reward is **The Elixir**: carried, it brings you back from your next death that is not a line death, `/kill` or the white oak end of an Original, once (`elixir_heal_fraction`, 0.5); the Resurrection Ring goes first.
@@ -897,7 +901,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 ### Upgrading
 - Nothing to do. The boss index gains `hostile` and the list of oaths. New network messages (`elijah_offer`, `elijah_choice`) are optional: an older client is not refused, it just never sees the dialog.
 - **Rolling back to a version without Elijah and Rebekah loses their entities, the Elixir and the True Cure**; Elijah's oaths and anger stay in the boss index and are ignored. Take a backup before you try the update.
-## Unreleased (plan 17c: Klaus)
+### plan 17c: Klaus
 
 ### Changed
 - A plain mountain ash line never held Mikael or Klaus (only a pack Emissary's line stops the mobs of `#supernatural_mobs`): the hints and the Guide now say so, instead of "Mountain ash will hold him."
@@ -911,7 +915,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 ### Upgrading
 - Nothing to do. The boss index gains two fields (`arrive_at`, `reminded`); an old index reads as "nobody is coming".
 - **Rolling back to a version without Klaus loses the Klaus entity and Klaus's Blood**: the world removes entities and items it does not know. The boss index entry for Klaus stays in the data and is ignored, and a Klaus who was out there is simply gone. Take a backup before you try the update.
-## Unreleased (plan 17b: the first boss)
+### plan 17b: the first boss
 
 ### Added
 - **Mikael** (new part `bosses`; needs Vampirism, Enchanted and GeckoLib, which Enchanted already needs). About once every few nights he comes for a vampire of rung 3 or higher who is on the ground outside a mountain ash ring, and tells them with a message. He feeds on the vampires he hits. A mountain ash line laid by a pack Emissary holds him (a plain one does not). He drops **Mikael's Stake** (a white oak sword that never breaks) the first time he is brought down.
@@ -924,7 +928,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 ### Changed
 - The hub's network protocol is now **7** (the Home snapshot says which boss is near and, when you may know it, its name). A client of the old version cannot join; update both sides.
 
-## Unreleased (plan 17a: art lands, rings are worn)
+### plan 17a: art lands, rings are worn
 
 ### Changed
 - **Item art:** about 30 existing items and the Vampire Compass look different. Each item has a 16x16 sprite in the inventory and a small 3D model in the hand, on the ground and in frames. Ids, names and behaviour are unchanged; the compass still has its 32 needle frames.
@@ -936,7 +940,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 ### Developer
 - `ItemShots` (hidden-window item and ring screenshots), `ItemModelCoverageTest` and `ItemModelCoverageGameTests` (every item model has an item, every item has a model and a lang key), `CompassModelTest`, `RingPoseTest`. The four superseded Werewolves-model boss textures moved to `art/legacy`. Plan 17 (the bosses) is in `docs/superpowers/plans/2026-11-19-bosses.md`; its 15 open questions are decided.
 
-## Unreleased (cleanup 1)
+### cleanup 1
 
 ### Upgrading
 - **The network protocol is now 5**: the hub snapshot carries whether an Alpha Trial can be taken tonight or is running (Home shows it). Update the client and the server together.
@@ -948,7 +952,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 ### Fixed
 - A pinned almanac on the Path page that would take more than half of the page stays in the flow instead. A broken Enhanced Celestials call and a broken mirror each get their own warning in the log. The almanac ring contrast uses the hub's one contrast function.
 
-## Unreleased (plan 15d: NPC pack members)
+### plan 15d: NPC pack members
 
 ### Upgrading
 - **New rite, the Werewolf Brother** (`npc_recruit_enabled`, default on; needs Werewolves). Any werewolf may call a wild werewolf beast that stands in a small circle and has been wounded to half its health or less (never an Alpha, a trial boss or a wolf that already has a pack). **2 Brothers per player, 6 per pack** (`max_npc_members_per_player`, `max_npc_members_per_pack`). A Brother has Follow, Guard and Rest, can hunt on quiet nights (`npc_hunt_trips`) and tidy a chest (`npc_chest_sort`), counts as half a Beta toward the pack bonus (`npc_weight_brother`, its share of the bonus capped by `npc_bonus_share`), gets the pack's Regeneration, Roar and protection, and **never takes a spark**. A Brother keeps its bond and rests where it stands while its owner is offline or dead.
@@ -966,7 +970,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 ### Added
 - Pack page: a "Pack wolves" section (rows, an inline profile for the chosen one, orders, Hunt, Sort, Release, Recruit). Admin > Debug: list the pack wolves, release a player's. 11 new settings in Admin > Species and 2 in Admin > Species and Tensura.
 
-## Unreleased (plan 15c: the Alpha Trial)
+### plan 15c: the Alpha Trial
 
 ### Upgrading
 - **New rite, the Alpha Trial** (`alpha_trial_enabled`, default on; needs Werewolves). A transformed werewolf Beta or Omega of level 10 or more (`alpha_trial_min_level`) performs it on a full-moon night; a moon-crowned Alpha (`alpha_trial_hp_factor` times the health, default 3) answers. Winning gives the performer a spark of their own (a Beta becomes a second Alpha of their pack, an Omega the Alpha of a new pack), so it ends their path to True Alpha for good. A Beta or Omega whose path is still open is **refused once and shown the True Alpha warning in the hub** before anything is taken; the server then lets the rite start for two minutes. Set `alpha_trial_enabled = false` to take the rite away.
@@ -978,7 +982,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 ### Added
 - Admin: 3 new settings (Admin > Species). The Rites page has the Alpha Trial card with what it asks and the warning.
 
-## Plan 15b: NPC werewolf packs (merged)
+### Plan 15b: NPC werewolf packs
 
 ### Upgrading
 - **Wild werewolf packs now roam on full-moon nights** (`npc_packs_enabled`, default on): once per player per night an Alpha of the Werewolves mod and 3 to 5 wolves, and sometimes a lone wolf, appear 24 to 48 blocks away in the dark, away from villages, and hunt vampires first, then hunters, then players, then prey. A Blood Moon on another night does it at half the chance. Set `npc_packs_enabled = false` to keep the old world. Wild wolves bite like any wild werewolf (a bitten human becomes an Omega).
@@ -992,7 +996,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 - Admin: 17 new settings (Admin > Species) and a "Spawn NPC pack" debug button.
 - **Limit:** a pack spawns once per player per night, so a night with a pack is a fact of the world for that player; there is no "leave the area" cancel. A weak spark grows with online time, not active time (an AFK holder grows it).
 
-## Unreleased (plan 15a: the moon calendar)
+### plan 15a: the moon calendar
 
 ### Upgrading
 - **A werewolf gene now awakens at dusk, not at once** (`delayed_awakening_nights`, default 1). A human with the hidden gene who kills a villager or a player is told "something stirs in your blood" and awakens at the next dusk (the overworld clock). The Rite of Lineage and a wild bite are not delayed. Set it to 0 for the old behaviour. The wait is kept through death and logout; joining a faction ends it. **Limit (shortcut):** a player who is offline at dusk awakens at their next login (the check runs only for online players).
@@ -1003,7 +1007,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 ### Added
 - The hub's **moon calendar**: the next 16 days of moons with the full moons marked and Enhanced Celestials events ringed. Click the almanac on the Path page, or "Moon calendar" on Home; Esc goes back. Home's "The world now" also says what tonight is, and tells you when the sleep rule applies to you or an awakening is waiting. Both settings have Admin rows.
 
-## Unreleased (spark rules)
+### spark rules
 
 ### Upgrading
 - **Alpha and True Alpha are now two separate paths.** Anyone who has ever held a normal spark can never become a True Alpha, however they got it (stolen, inherited, won in the Alpha Trial). The old rule only looked at stolen sparks. **Migration:** everyone who is an Alpha when you update counts as having held a spark (it is read from the rank on load, so nothing is rewritten and nothing to run); existing True Alphas are unchanged. A Beta or Omega who has never held a spark keeps their path. An ex-Alpha the pack index still has a tombstone for is marked at their next login. **Limit (shortcut):** an ex-Alpha who lost the spark before this version and has no tombstone in the pack index is not caught: they count as never having held one, and nothing can recover it because the history was never recorded.
@@ -1020,7 +1024,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 ### Changed
 - The "+N more" of the Invite picker is a plain line with its reason, a cut label that only fits the ellipsis shows it, and a pack request from an offline sender says "request" for invites and alliances alike.
 
-## Unreleased (celestials: Enhanced Celestials 2)
+### celestials: Enhanced Celestials 2
 
 ### Upgrading
 - **Nothing changes unless Enhanced Celestials 2 is installed.** There is a new part switch `parts.celestials` (on by default, restart required) and a new file `supernaturalbloodlines-celestials.toml`. Enhanced Celestials is optional (any version loads; 2.0.3.x is the tested one) and is never bundled.
@@ -1036,7 +1040,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 - `EclipseClient` no longer draws its own moon disc when Enhanced Celestials already colours the moon for our eclipse (the fog and sky tint stay).
 - The Admin page has a section Celestials, and the Parts list one more switch.
 
-## Unreleased (UI first: the hub pages)
+### UI first: the hub pages
 
 ### Upgrading
 - **Update the server and every client together.** The hub payloads moved to protocol `2`: a client and a server on different versions have no channel to each other (nothing breaks, but the hub shows no server data).
@@ -1046,7 +1050,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 - **Pack invitations:** an invitation or alliance request is voided when the player it was sent TO logs out. One whose sender is only offline stays open until it runs out; answering it then says the sender is offline and keeps it.
 - **Back the world up before updating.** A downgrade is safe for the rest of the world but not lossless: an older version does not know the join times in the pack index, so its next save drops them, and re-upgrading starts the day counts again. The discoveries file `supernaturalbloodlines_profile_knowledge` is left untouched and unused by an older version, so the discoveries are back when you upgrade again.
 
-## Unreleased (plan 17a, Original bloodlines)
+### plan 17a, Original bloodlines
 
 ### Upgrading
 - Line death is now ON by default, offline players included. Set `original_line_death = false` to keep the old behaviour. `sireline_death` is ignored. The server logs one warning at start if its species config still has the old key.
@@ -1065,7 +1069,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 ### Removed
 - `sireline_death` (it was off by default; the old key is ignored, and an offline death it owed turns into one of the new line at the player's next login).
 
-## Unreleased (plan 16b, Grimoire v2)
+### plan 16b, Grimoire v2
 
 ### Changed
 
@@ -1135,7 +1139,7 @@ Rolling back to a build without 17f loses the Deucalion entity (a Deucalion in t
 
 Skill ranks (there is one pip per skill), the Counts and Resets lines of a quest, the pack's name, its attack bonus and Anchor, "Bite into a Beta" and "Remove from pack" (no server command for them yet), the family tree's roles and "you cannot harm him" note, and the eclipse in the almanac need data that does not exist yet. The tab labels under the icons are tooltips. "Track on HUD" works with the ability HUD (see 16f).
 
-## Unreleased (plan 16a, hub UI kit)
+### plan 16a, hub UI kit
 
 ### Added
 
@@ -1143,7 +1147,7 @@ Skill ranks (there is one pip per skill), the Counts and Resets lines of a quest
 - **Number keys 1 to 8 jump to a page** in the hub (not with Ctrl, Alt, Shift or Super held, and the hub key wins if it is bound to a digit). Tab goes through the navigation (page tabs, launchers, the look button) before the page; the buttons of a page's detail come last once a page uses the new detail contract.
 - **The UI kit for plan 16** (docs/hub-ui-kit.md; pages ask first for keys and drags, themes own the emblem and the counters): a model-in-ring emblem, tick progress ring, radial layout with arrow navigation, rank pips, source tags (SB, VMP, WW, ENC, TEN), round and hex medallions, the pack portrait ring (ready for plans 14 and 15), a shared detail contract each theme draws in its own place, a confirm dialog (Esc cancels, Enter alone never confirms) and a 36-sprite icon atlas drawn by `tools/gen_icons.py`. The Grimoire, the Blood Moon and Tensura's status window are built on them (16b to 16d).
 
-## Unreleased (plan 13d, compatibility hardening)
+### plan 13d, compatibility hardening
 
 Checked against Vampirism 1.10.13, Werewolves 2.0.3.4, Tensura 2.0.1.5 and Enchanted 4.2.7.
 
