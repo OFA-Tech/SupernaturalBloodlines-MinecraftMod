@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.MountainAsh;
@@ -25,6 +26,15 @@ public class MountainAshLineBlockEntity extends BlockEntity {
 
     public MountainAshLineBlockEntity(BlockPos pos, BlockState state) {
         super(MountainAsh.LINE_ENTITY.get(), pos, state);
+    }
+
+    /** Asks for one tick so a line saved before the connections existed (a bare dot) joins up with its neighbours. */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel server) {
+            server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+        }
     }
 
     public boolean isEmissary() {

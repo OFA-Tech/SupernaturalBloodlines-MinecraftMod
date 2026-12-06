@@ -70,7 +70,7 @@ public final class MountainAshGameTests {
     }
 
     @SuppressWarnings("unchecked")
-    private static Mob spawn(GameTestHelper helper, String id, BlockPos at) {
+    static Mob spawn(GameTestHelper helper, String id, BlockPos at) {
         return helper.spawnWithNoFreeWill((EntityType<Mob>) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)), at);
     }
 
@@ -80,7 +80,7 @@ public final class MountainAshGameTests {
         return p;
     }
 
-    private static ServerPlayer vampirePlayer(GameTestHelper helper) {
+    static ServerPlayer vampirePlayer(GameTestHelper helper) {
         ServerPlayer p = player(helper);
         helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
         return p;
