@@ -79,6 +79,15 @@ class LooksJsonTest {
         }
     }
 
+    @Test
+    void theArachneIsAPlayersUpperBodyOnASpiderBodyWithNoCreatureOrBodyOfOurOwnToDrawOverIt() throws Exception {
+        RaceLook arachne = LookAssets.parse(looks()).families().get("arachne").of("tensurahorizons:arachne");
+        List<String> names = arachne.pieces().stream().map(LookAssets.PieceRef::name).toList();
+        assertTrue(names.contains("spider_lower"), names.toString());
+        assertTrue(PieceNames.replacesLegs(names), "the player's legs must give way to the spider body");
+        assertTrue(arachne.creatures().isEmpty() && arachne.model().isEmpty() && !arachne.plain());
+    }
+
     private static List<RaceLook> all(LookAssets.LookSpec spec) {
         List<RaceLook> out = new java.util.ArrayList<>(List.of(spec.family()));
         out.addAll(spec.races().values());

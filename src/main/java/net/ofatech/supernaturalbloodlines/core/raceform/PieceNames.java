@@ -25,6 +25,26 @@ public final class PieceNames {
     /** Drawn in human form too. */
     public static final Set<String> CATCH = Set.of("wolf_eyes", "tusks");
 
+    /**
+     * Marks on the face with no model of their own: the texture is a mask in the skin's layout, drawn over the player's own head, so it sits on the
+     * face whatever the head is made of and follows it wherever an animation moves it.
+     */
+    public static final Set<String> FACE = Set.of("wolf_eyes");
+
+    /** The pieces that have a geometry file and a model. */
+    public static final List<String> GEOMETRY = ALL.stream().filter(n -> !FACE.contains(n)).toList();
+
+    /** A body from the hips down that stands in for the player's legs. */
+    public static final Set<String> LOWER = Set.of("ghost_lower", "serpent_lower", "spider_lower");
+
+    /** The colour of a face piece unless a race asks for another. */
+    public static final int FACE_TINT = 0xFFD060;
+
+    /** True when one of these pieces is a lower body: the player's legs (and what is drawn on them) are left out. */
+    public static boolean replacesLegs(java.util.Collection<String> pieces) {
+        return pieces.stream().anyMatch(LOWER::contains);
+    }
+
     private PieceNames() {
     }
 }

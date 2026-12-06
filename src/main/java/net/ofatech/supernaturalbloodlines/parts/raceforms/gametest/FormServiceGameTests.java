@@ -135,7 +135,7 @@ public final class FormServiceGameTests {
         helper.assertTrue(v.family().equals("slime") && v.form() == Form.TRUE && v.dims().isPresent(), "the slime's view is " + v);
         FormService.unlock(p, "rite:shed_skin");
         FormService.switchTo(p, Form.HUMAN);
-        helper.assertTrue(FormService.view(p).dims().isEmpty(), "the human form carries a hitbox: " + FormService.view(p));
+        helper.assertTrue(FormService.view(p).dims().equals(java.util.Optional.of(net.ofatech.supernaturalbloodlines.core.raceform.FormDims.PLAYER)), "the human form is not a player's box: " + FormService.view(p));
         helper.succeed();
     }
 

@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.FamilyTable.Resolved;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
+import net.ofatech.supernaturalbloodlines.core.raceform.FormDims;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormRoute;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormRules;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormState;
@@ -118,9 +119,7 @@ public final class FormService {
         if (!next.equals(s)) {
             p.setData(RaceFormSaved.STATE, next);
         }
-        Optional<net.ofatech.supernaturalbloodlines.core.raceform.Dims> dims = current == Form.TRUE ? family.family().dims()
-                : family.family().route() instanceof FormRoute.Rite r && r.riteId().equals("shrink") ? Optional.of(FormSizing.PLAYER) : Optional.empty();
-        return new FormView(family.family().id(), current, dims);
+        return new FormView(family.family().id(), current, FormDims.of(current, family.family().dims()));
     }
 
     /** What the player's Appearance page needs to know, read now. {@code reason} answers "switch to the other form now". */

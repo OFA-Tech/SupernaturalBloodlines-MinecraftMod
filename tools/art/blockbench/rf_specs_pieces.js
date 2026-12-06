@@ -49,7 +49,7 @@
   add('eye_stalk', [32, 32], '#e8d8f0', { head: [B('stalk', [0, 32, 0], [C([-0.6, 32, -0.6], [1.2, 4, 1.2], 'skin')], [B('stalk_eye', [0, 36, 0], [C([-1.6, 36, -1.6], [3.2, 3.2, 3.2], 'skin', { faces: { front: 'eye' } })], [], [-8, 0, 0])], [0, 0, 4])] });
   add('extra_eyes', [32, 32], '#ffe060', { head: [B('eyes', [0, 28, -4], [C([-3.2, 29.6, -4.5], [1.6, 1.4, 0.6], 'eye'), C([-0.8, 30.4, -4.5], [1.6, 1.4, 0.6], 'eye'), C([1.6, 29.6, -4.5], [1.6, 1.4, 0.6], 'eye'),
     C([-3.4, 31.2, -4.5], [1, 1, 0.6], 'eye'), C([2.4, 31.2, -4.5], [1, 1, 0.6], 'eye')])] }, { glow: true });
-  add('wolf_eyes', [32, 32], '#ffd060', { head: [B('eyes', [0, 28, -4], [C([-3, 27.4, -4.2], [2, 1, 0.3], 'eye'), C([1, 27.4, -4.2], [2, 1, 0.3], 'eye')])] }, { glow: true });
+  // wolf_eyes is not a model: it is a mask over the player's own head, made by tools/art/wolf_eyes_face.py
   add('tusks', [32, 32], '#f0e8d0', { head: pair('tusk', [-2.6, 25, -4], [0, 0, 0], [C([-3.2, 24.6, -4.6], [1.2, 2, 1.2], 'horn')], [B('tusk_tip_r', [-2.6, 26.6, -4.2], [C([-3.1, 26.6, -4.5], [0.9, 1.6, 0.9], 'horn')], [], [-12, 0, -8])]) });
   add('mandibles', [32, 32], '#5a4a3a', { head: pair('mandible', [-2, 25.5, -4], [0, -18, 0], [C([-2.8, 25.2, -6.4], [1.2, 1.2, 2.6], 'chitin')], [B('mandible_tip_r', [-2.2, 25.8, -6.4], [C([-2.2, 25.2, -8.2], [0.9, 1, 2], 'chitin')], [], [0, 28, 0])]) });
   add('antennae', [32, 32], '#3a2a2a', { head: pair('antenna', [-1.5, 32, -2.5], [-30, 0, 12], [C([-2, 32, -3], [0.7, 3.5, 0.7], 'solid')], [B('antenna_tip_r', [-1.9, 35.4, -3.6], [C([-2.2, 35.4, -3.8], [0.7, 3, 0.7], 'solid'), C([-2.4, 38, -4], [1.1, 1.1, 1.1], 'glow')], [], [-26, 0, 6])]) });
@@ -131,15 +131,19 @@
     B('wisp_tail', [0, 2, 1], [C([-1.6, -3, 0.2], [3.2, 3.2, 3.2], 'ghost'), C([-0.9, -5, 1.8], [1.8, 2.4, 1.8], 'ghost')], [], [26, 0, 0])])] }, { glow: false });
   add('serpent_lower', [64, 64], '#6a9a5a', { body: [B('coil', [0, 12, 0], [C([-4.5, 5, -2.6], [9, 7.5, 5.2], 'scale'), C([-4.3, 0, -2.5], [8.6, 5.2, 5], 'scale')], [
     B('coil_1', [0, 1.5, 2.4], [C([-3.4, 0, 2.4], [6.8, 3.6, 6], 'scale')], [B('coil_2', [0, 1.2, 8], [C([-2.6, 0, 8], [5.2, 2.8, 6], 'scale')], [B('coil_3', [0, 1, 14], [C([-1.8, 0, 14], [3.6, 2, 5.4], 'scale')], [B('coil_4', [0, 0.8, 19], [C([-1, 0, 19], [2, 1.4, 5], 'scale')], [], [0, -26, 0])], [0, 20, 0])], [0, -16, 0])], [0, 10, 0])])] });
+  // The lower body of an arachne: the player's legs are left out (LowerBodyEvents), the torso's hips (y 12) stand on the thorax, the abdomen rises behind and four
+  // legs a side spread from the thorax's flanks to the ground.
   const spiderLeg = (side, i) => {
-    const s = side, zz = 1 + i * 1.6, tilt = 30 + i * 4;
-    return B('leg_' + (s < 0 ? 'r' : 'l') + (i + 1) + '_arach', [3 * s, 13, zz], [C([s < 0 ? -9 : 3, 12.4, zz - 0.5], [6, 1.1, 1.1], 'chitin')], [
-      B('leg_' + (s < 0 ? 'r' : 'l') + (i + 1) + '_arach_b', [9 * s, 12.6, zz], [C([s < 0 ? -10.4 : 9.4, 3, zz - 0.5], [1, 9.8, 1], 'chitin')], [], [0, 0, s * -12])], [0, s * (tilt - 55), s * -14]);
+    // the upper segment rises 18 degrees from the flank and fans front to back; the lower hangs from its end to the ground (its own turn is the parent's)
+    const s = side, zz = -3 + i * 2.6, yaw = s * (32 - i * 21.3);
+    const name = 'leg_' + (s < 0 ? 'r' : 'l') + (i + 1) + '_arach';
+    const up = 6, down = 12.9;
+    return B(name, [5 * s, 10.4, zz], [C([s < 0 ? -5 - up : 5, 9.8, zz - 0.6], [up, 1.2, 1.2], 'chitin')], [
+      B(name + '_b', [(5 + up) * s, 10.4, zz], [C([s < 0 ? -(5 + up) - 0.6 : 5 + up - 0.6, 10.4 - down, zz - 0.6], [1.2, down, 1.2], 'chitin')])], [0, yaw, s * 18]);
   };
   add('spider_lower', [128, 64], '#3a2a2a', {
-    body: [B('abdomen', [0, 12, 3], [C([-4.5, 6, 3], [9, 8, 9], 'chitin'), C([-3.5, 5, 11.5], [7, 6.5, 5], 'chitin'), C([-2.2, 5.2, 15.5], [4.4, 4.6, 3.4], 'chitin')]),
+    body: [B('thorax', [0, 12, 0], [C([-5, 5.5, -4.5], [10, 7, 9.5], 'chitin')]), B('abdomen', [0, 12, 4.5], [C([-4.5, 4.5, 4.5], [9, 8.5, 9.5], 'chitin'), C([-2.6, 5.5, 13.5], [5.2, 5.5, 4], 'chitin')]),
       ...[0, 1, 2, 3].map((i) => spiderLeg(-1, i)), ...[0, 1, 2, 3].map((i) => spiderLeg(1, i))],
-    right_leg: [B('leg_cover_r', [-1.9, 12, 0], [C([-3.9, 0, -2], [4, 12, 4], 'chitin', { inf: 0.4 })])], left_leg: [B('leg_cover_l', [1.9, 12, 0], [C([-0.1, 0, -2], [4, 12, 4], 'chitin', { inf: 0.4 })])],
   });
   add('doll_joints', [64, 32], '#8a9ab0', {
     head: [B('neck', [0, 24, 0], [C([-2.4, 23.4, -2.4], [4.8, 1.2, 4.8], 'metal')])],

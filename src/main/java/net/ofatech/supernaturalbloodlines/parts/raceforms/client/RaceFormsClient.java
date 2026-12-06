@@ -11,6 +11,7 @@ import net.minecraft.client.resources.PlayerSkin;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.LowerBodyEvents;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.ModelBodies;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PieceModels;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PiecesLayer;
@@ -35,7 +36,7 @@ public final class RaceFormsClient {
     @SuppressWarnings("unchecked")
     private static void addLayers(EntityRenderersEvent.AddLayers e) {
         Map<String, List<PieceModels.Mounted>> models = new HashMap<>();
-        for (String name : PieceNames.ALL) {
+        for (String name : PieceNames.GEOMETRY) {
             models.put(name, PieceModels.mounts(name, e.getEntityModels().bakeLayer(PieceModels.layer(name))));
         }
         ModelBodies.bake(e.getEntityModels());
@@ -49,11 +50,12 @@ public final class RaceFormsClient {
     public static void register(IEventBus modBus) {
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(new LookAssets()));
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
-            PieceNames.ALL.forEach(n -> e.registerLayerDefinition(PieceModels.layer(n), () -> PieceModels.layerDefinition(n)));
+            PieceNames.GEOMETRY.forEach(n -> e.registerLayerDefinition(PieceModels.layer(n), () -> PieceModels.layerDefinition(n)));
             ModelBodies.registerLayers(e);
         });
         modBus.addListener(RaceFormsClient::addLayers);
         BodyRenderEvents.register();
+        LowerBodyEvents.register();
         FormLookSync.register();
         FormClientView.installSender(form -> PacketDistributor.sendToServer(new FormNet.SwitchRequest((byte) (form == Form.HUMAN ? 1 : 0))));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {

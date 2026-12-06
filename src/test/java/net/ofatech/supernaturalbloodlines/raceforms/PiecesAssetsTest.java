@@ -60,15 +60,37 @@ class PiecesAssetsTest {
 
     @Test
     void everyPieceHasGeometryThatParsesAndNoGeometryIsLeftOver() throws Exception {
-        for (String name : PieceNames.ALL) {
+        for (String name : PieceNames.GEOMETRY) {
             assertTrue(Files.isRegularFile(GEO.resolve(name + ".json")), name + ".json is missing");
         }
-        assertEquals(Set.copyOf(PieceNames.ALL), stems(GEO, ".json"));
+        assertEquals(Set.copyOf(PieceNames.GEOMETRY), stems(GEO, ".json"));
+    }
+
+    /** A face piece has no model: it is a mask in the skin's own layout, drawn over the player's head, so it can only sit on the face. */
+    @Test
+    void aFacePieceLightsOnlyPixelsOfTheHeadsFrontFaceInTheSkinLayout() throws Exception {
+        assertTrue(PieceNames.ALL.containsAll(PieceNames.FACE));
+        for (String name : PieceNames.FACE) {
+            java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(TEXTURES.resolve(name + ".png").toFile());
+            assertEquals(64, img.getWidth(), name);
+            assertEquals(64, img.getHeight(), name);
+            int lit = 0;
+            for (int y = 0; y < 64; y++) {
+                for (int x = 0; x < 64; x++) {
+                    int argb = img.getRGB(x, y);
+                    if ((argb & 0xFFFFFF) != 0) {
+                        lit++;
+                        assertTrue(x >= 8 && x < 16 && y >= 8 && y < 16, name + " lights (" + x + "," + y + "), outside the front face of the head");
+                    }
+                }
+            }
+            assertTrue(lit >= 4, name + " lights nothing");
+        }
     }
 
     @Test
     void theTexturesAreTheSizeTheirGeometrySaysAndNotFlatColour() throws Exception {
-        for (String name : PieceNames.ALL) {
+        for (String name : PieceNames.GEOMETRY) {
             Geometry g = Geometry.parse(Files.readString(GEO.resolve(name + ".json"), StandardCharsets.UTF_8));
             int[] size = pngSize(TEXTURES.resolve(name + ".png"));
             assertEquals(g.texWidth(), size[0], name + " width");
