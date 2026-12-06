@@ -1,20 +1,29 @@
 package net.ofatech.supernaturalbloodlines.parts.raceforms.gametest;
 
+import io.github.manasmods.manascore.race.api.ManasRace;
 import io.github.manasmods.manascore.race.api.RaceAPI;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.FamilyTable;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
+import net.ofatech.supernaturalbloodlines.core.raceform.FormDims;
+import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.FamilyTables;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.FormService;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.FormSizing;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.RaceFormsConfig;
+import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /** Hitbox, eye height and scale: a family's own shape in true form, the player's in human form, Tensura's scale kept, Shrink's cancelled. */
 @PrefixGameTestTemplate(false)
@@ -74,14 +83,54 @@ public final class FormSizingGameTests {
             float shaped = p.getBbHeight();
             FormService.unlock(p, "rite:shed_skin");
             FormService.switchTo(p, Form.HUMAN);
-            float[] plain = plainBox(helper, "tensura:slime");
-            helper.assertTrue(near(p.getBbHeight(), plain[1]) && near(p.getBbWidth(), plain[0]),
-                    "the human form is " + p.getBbWidth() + " x " + p.getBbHeight() + " but a plain slime is " + plain[0] + " x " + plain[1] + " (the shaped form was " + shaped + " high)");
+            helper.assertTrue(near(p.getBbHeight(), Player.STANDING_DIMENSIONS.height()) && near(p.getBbWidth(), Player.STANDING_DIMENSIONS.width()),
+                    "the human form is " + p.getBbWidth() + " x " + p.getBbHeight() + ", not a player's (the shaped form was " + shaped + " high)");
             FormService.forceTrue(p, "test");
             helper.assertTrue(near(p.getBbHeight(), shaped), "the shape did not come back with the true form: " + p.getBbHeight());
         } finally {
             FamilyTables.set(saved);
         }
+        helper.succeed();
+    }
+
+    /** What vanilla gives every player: width, height and eye height by pose. */
+    private static final Map<Pose, float[]> VANILLA = Map.of(Pose.STANDING, new float[] {0.6f, 1.8f, 1.62f}, Pose.CROUCHING, new float[] {0.6f, 1.5f, 1.27f},
+            Pose.SWIMMING, new float[] {0.6f, 0.6f, 0.4f}, Pose.FALL_FLYING, new float[] {0.6f, 0.6f, 0.4f});
+
+    /**
+     * Every race that has a human form, put in it: the box, the eyes and the scale are the vanilla player's in every pose, whatever the race's own size,
+     * Tensura's width and height multipliers or the family's shape. (The routes into the form are the other tests': this one is about what the form is.)
+     */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 600)
+    public static void everyHumanFormIsAVanillaPlayersBox(GameTestHelper helper) {
+        List<String> bad = new ArrayList<>();
+        int checked = 0;
+        for (ManasRace race : RaceAPI.getRaceRegistry()) {
+            ResourceLocation id = RaceAPI.getRaceRegistry().getId(race);
+            Optional<FamilyTable.Resolved> found = id == null ? Optional.empty() : FamilyTables.current().resolve(id.toString());
+            if (found.isEmpty() || found.get().family().unchanged()) {
+                continue;
+            }
+            ServerPlayer p = playerOf(helper, id.toString());
+            FormView before = FormService.view(p);
+            FormView human = new FormView(found.get().family().id(), Form.HUMAN, FormDims.of(Form.HUMAN, found.get().family().dims()));
+            p.setData(RaceFormSaved.VIEW, human);
+            FormSizing.sync(p, before, human);
+            checked++;
+            if (!near(p.getScale(), 1.0)) {
+                bad.add(id + ": scale " + p.getScale());
+            }
+            for (Map.Entry<Pose, float[]> pose : VANILLA.entrySet()) {
+                p.setPose(pose.getKey());
+                p.refreshDimensions();
+                float[] want = pose.getValue();
+                if (!near(p.getBbWidth(), want[0]) || !near(p.getBbHeight(), want[1]) || !near(p.getEyeHeight(), want[2])) {
+                    bad.add(id + " " + pose.getKey() + ": " + p.getBbWidth() + " x " + p.getBbHeight() + ", eyes " + p.getEyeHeight());
+                }
+            }
+        }
+        helper.assertTrue(checked > 10, "setup: only " + checked + " races have a human form");
+        helper.assertTrue(bad.isEmpty(), bad.size() + " human forms are not a vanilla player's: " + bad.subList(0, Math.min(8, bad.size())));
         helper.succeed();
     }
 

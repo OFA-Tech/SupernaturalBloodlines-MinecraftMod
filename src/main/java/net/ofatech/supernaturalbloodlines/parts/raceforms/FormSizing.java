@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.parts.raceforms;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityDimensions;
@@ -11,13 +12,14 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.Dims;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
-import net.ofatech.supernaturalbloodlines.core.raceform.FormRoute;
+import net.ofatech.supernaturalbloodlines.core.raceform.FormDims;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
@@ -26,11 +28,13 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 /**
  * Hitbox and eye height. Tensura already sizes races through {@code Attributes.SCALE}; that stays the base. Where a family has its own
  * shape (a wolf, a slime) the synced view carries it and NeoForge's {@code EntityEvent.Size} (fired by {@code refreshDimensions}, no mixin) swaps the
- * unscaled dimensions in, scaled by the player's own scale. In human form the player is the normal size. The Shrink rite cancels the race's own
- * scale in human form (race and bonuses stay).
+ * unscaled dimensions in, scaled by the player's own scale. In human form every family is exactly a vanilla player: the box of the pose (whatever Tensura's
+ * scale and width and height multipliers say) and, by a last-step modifier, a scale of 1 (race and bonuses stay).
  */
 public final class FormSizing {
     static final ResourceLocation SHRINK = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "race_form_shrink");
+
+    private static final ResourceLocation KUMODESU_EYE_HEIGHT = ResourceLocation.fromNamespaceAndPath("tensura_kumodesu", "eye_height");
 
     /** The view each client player was last sized for; client thread only. */
     private static final Map<Player, FormView> APPLIED = new WeakHashMap<>();
@@ -40,37 +44,37 @@ public final class FormSizing {
     }
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(FormSizing::onSize);
+        // last, so the form has the final word after Tensura's own width and height multipliers and any other listener
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, FormSizing::onSize);
         NeoForge.EVENT_BUS.addListener(FormSizing::onClientTick);
     }
 
-    /** A player's own box: what the human form of a shrunk family is. */
-    public static final Dims PLAYER = new Dims(0.6f, 1.8f, 1.62f);
-
     /**
-     * The dimensions the form gives in this pose, if it gives any; standing or crouching only. In true form the view's dims are a shape: they
-     * rescale {@code incoming} (the box Tensura has already sized, with its scale and width and height multipliers) by their ratio to a player's box,
-     * so the race's size is kept. In human form dims are present only for a shrunk family and are the plain player's box, unscaled.
+     * The dimensions the form gives in this pose, if it gives any. In human form: the vanilla player's box for the pose, whatever the pose and the race's scale
+     * and multipliers. In true form (standing or crouching only) the view's dims are a shape: they rescale {@code incoming} (the box Tensura has already sized,
+     * with its scale and width and height multipliers) by their ratio to a player's box, so the race's size is kept.
      */
     public static Optional<EntityDimensions> dimsFor(Player p, Pose pose, EntityDimensions incoming) {
-        if (pose != Pose.STANDING && pose != Pose.CROUCHING) {
-            return Optional.empty();
-        }
+        boolean upright = pose == Pose.STANDING || pose == Pose.CROUCHING;
         Optional<Dims> held = p.getData(MimicSaved.VIEW).dims();
         if (held.isPresent()) {
             // a Mimicry form is a whole other body: its own box, whatever the race's scale and shape
-            return Optional.of(EntityDimensions.scalable(held.get().width(), held.get().height()).withEyeHeight(held.get().eye()));
+            return upright ? Optional.of(EntityDimensions.scalable(held.get().width(), held.get().height()).withEyeHeight(held.get().eye())) : Optional.empty();
         }
         FormView view = p.getData(RaceFormSaved.VIEW);
         if (view.dims().isEmpty()) {
             return Optional.empty();
         }
-        Dims d = view.dims().get();
         if (view.form() == Form.HUMAN) {
             return Optional.of(p.getDefaultDimensions(pose));
         }
-        return Optional.of(EntityDimensions.scalable(incoming.width() * d.width() / PLAYER.width(), incoming.height() * d.height() / PLAYER.height())
-                .withEyeHeight(incoming.eyeHeight() * d.eye() / PLAYER.eye()));
+        if (!upright) {
+            return Optional.empty();
+        }
+        Dims d = view.dims().get();
+        Dims player = FormDims.PLAYER;
+        return Optional.of(EntityDimensions.scalable(incoming.width() * d.width() / player.width(), incoming.height() * d.height() / player.height())
+                .withEyeHeight(incoming.eyeHeight() * d.eye() / player.eye()));
     }
 
     private static void onSize(EntityEvent.Size e) {
@@ -107,16 +111,22 @@ public final class FormSizing {
     }
 
     /**
-     * The Shrink rite: in human form a transient last-step multiplier makes the player's scale exactly 1. Recomputed from the live value on every call,
+     * In human form a transient last-step multiplier makes the player's scale exactly 1 (it also sizes the drawn model). Recomputed from the live value on every call,
      * so a scale Tensura changes later is followed. Returns whether the modifier changed.
      */
     static boolean syncScale(ServerPlayer p, FormView view) {
-        AttributeInstance scale = p.getAttribute(Attributes.SCALE);
+        boolean changed = syncOne(p, view, p.getAttribute(Attributes.SCALE));
+        // Kumodesu multiplies a taratect's eye height by this attribute after the box is sized (a mixin in refreshDimensions); found by id, never loaded as a class
+        AttributeInstance eye = BuiltInRegistries.ATTRIBUTE.getHolder(KUMODESU_EYE_HEIGHT).map(p::getAttribute).orElse(null);
+        return syncOne(p, view, eye) | changed;
+    }
+
+    private static boolean syncOne(ServerPlayer p, FormView view, AttributeInstance scale) {
         if (scale == null) {
             return false;
         }
         AttributeModifier held = scale.getModifier(SHRINK);
-        boolean wanted = view.form() == Form.HUMAN && FormService.familyOf(p).map(f -> f.family().route() instanceof FormRoute.Rite r && r.riteId().equals("shrink")).orElse(false);
+        boolean wanted = view.form() == Form.HUMAN;
         if (!wanted) {
             if (held != null) {
                 scale.removeModifier(SHRINK);

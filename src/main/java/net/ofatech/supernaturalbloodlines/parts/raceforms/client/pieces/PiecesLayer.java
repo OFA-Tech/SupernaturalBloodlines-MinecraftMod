@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.PieceRef;
@@ -35,20 +36,38 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             return;
         }
         FormLooks.of(player.getUUID()).ifPresent(entry -> {
+            boolean legless = PieceNames.replacesLegs(entry.pieces().stream().map(PieceRef::name).toList());
             for (PieceRef ref : entry.pieces()) {
+                if (PieceNames.FACE.contains(ref.name())) {
+                    drawFace(pose, buffers, ref);
+                    continue;
+                }
                 List<PieceModels.Mounted> mounts = models.get(ref.name());
                 if (mounts != null) {
-                    draw(pose, buffers, light, ref, mounts);
+                    draw(pose, buffers, light, ref, mounts, legless);
                 }
             }
         });
     }
 
-    private void draw(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, List<PieceModels.Mounted> mounts) {
+    /**
+     * A face piece is the player's own head drawn once more with the mask as its texture and the additive "eyes" render type (what a spider's glowing
+     * eyes use): the same cubes through the same transform, so it lies on the face plane and moves with the head wherever an animation or another mod has
+     * put it, and the dark of the mask adds nothing.
+     */
+    private void drawFace(PoseStack pose, MultiBufferSource buffers, PieceRef ref) {
+        int rgb = ref.tint() == Tint.NONE ? PieceNames.FACE_TINT : ref.tint();
+        getParentModel().head.render(pose, buffers.getBuffer(RenderType.eyes(PieceModels.texture(ref.name()))), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+    }
+
+    private void draw(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, List<PieceModels.Mounted> mounts, boolean legless) {
         int rgb = ref.tint() == Tint.NONE ? PieceModels.defaultTint(ref.name()) : ref.tint();
         int lit = PieceModels.geometry(ref.name()).glow() ? 0xF000F0 : light;
         VertexConsumer buffer = null;
         for (PieceModels.Mounted m : mounts) {
+            if (legless && m.attach().endsWith("_leg")) {
+                continue;
+            }
             pose.pushPose();
             try {
                 m.on(getParentModel()).translateAndRotate(pose);

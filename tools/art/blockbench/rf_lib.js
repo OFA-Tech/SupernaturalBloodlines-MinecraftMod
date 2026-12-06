@@ -177,6 +177,7 @@
     const refMeshes = [];
     if (RF.ref) {
       const parts = [[-4, 24, -4, 8, 8, 8], [-4, 12, -2, 8, 12, 4], [-8, 12, -2, 4, 12, 4], [4, 12, -2, 4, 12, 4], [-3.9, 0, -2, 4, 12, 4], [-0.1, 0, -2, 4, 12, 4]];
+      if (opts.noLegs) parts.length = 4; // a lower body stands in for the legs (the game leaves them out)
       parts.forEach((p, i) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(p[3], p[4], p[5]), new THREE.MeshBasicMaterial({ color: i === 0 ? 0x6a7288 : 0x4e566c }));
         m.position.set(p[0] + p[3] / 2, p[1] + p[4] / 2, p[2] + p[5] / 2);

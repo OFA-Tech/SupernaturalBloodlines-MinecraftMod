@@ -4,6 +4,12 @@
 
 - **Fixed: the yellow sun vignette now goes away for a Sun Ring.** Vampirism's sun overlay is skipped for anyone wearing a Sun Ring in any slot (Accessories, Curios, inventory, offhand; bound or not) and for a hybrid, tribrid or Original hybrid; any other vampire keeps it. It no longer depends on Tensura being installed.
 - **Changed: the Other mods page has two pages.** The description and the list of menus are on the left page, the badges on the right. Each badge is now a 24 px colour icon (placeholder art, pending approval) instead of a letter on a circle.
+### race forms (playtest fixes)
+
+- **Fix: the human form is exactly a normal player.** Every race that has one (not only those with the Shrink rite) is 0.6 x 1.8 with eyes at 1.62 in every pose (crouching and swimming as vanilla) and a scale of 1, whatever Tensura's size for the race says; the direwolf in human form was shorter than a player. The true form keeps the race's size.
+- **Fix: the Arachne (Tensura Horizons) looks like one creature.** The player's legs are left out and the torso stands on a spider's thorax with the abdomen behind and eight legs on the flanks; the same goes for the serpentfolk and naga (snake body) and the spirits and ghosts (wisp), whose lower bodies the legs used to swing through. Armour on the legs is still drawn. Kumodesu's Arachne is drawn by Kumodesu itself and is unchanged.
+- **Fix: the wolf's eyes sit on the face.** They are now a mask drawn over the player's own head (same cubes, same transform), so they follow the head wherever an animation or a face mod puts it, instead of a box in front of it. Punchy! Expressions (nested in Punchy Moves) draws its own face through the skin; Fluid & Foolish is animations only.
+- **Not seen in a client:** the arachne, the wolf's eyes with Punchy! Expressions, the human sizes in first person.
 
 ## 0.3.0-beta (2026-12-05)
 

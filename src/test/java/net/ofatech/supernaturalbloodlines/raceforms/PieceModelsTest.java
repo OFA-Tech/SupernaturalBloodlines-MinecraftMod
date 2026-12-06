@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class PieceModelsTest {
     @Test
     void everyPieceBuildsALayerFromItsGeometry() {
-        for (String name : PieceNames.ALL) {
+        for (String name : PieceNames.GEOMETRY) {
             assertNotNull(PieceModels.layerDefinition(name), name);
             assertFalse(PieceModels.geometry(name).mounts().isEmpty(), name);
             assertEquals("supernaturalbloodlines", PieceModels.texture(name).getNamespace());
@@ -34,13 +34,30 @@ class PieceModelsTest {
     @Test
     void theCatchPiecesSitOnTheHead() {
         for (String name : PieceNames.CATCH) {
-            assertTrue(PieceModels.geometry(name).mounts().stream().allMatch(m -> m.attach().equals("head")), name);
+            if (!PieceNames.FACE.contains(name)) {
+                assertTrue(PieceModels.geometry(name).mounts().stream().allMatch(m -> m.attach().equals("head")), name);
+            }
         }
     }
 
     @Test
+    void aLowerPieceIsOneBodyOnTheTorosHipsAndTheLegsAreLeftOut() {
+        assertEquals(java.util.Set.of("spider_lower", "serpent_lower", "ghost_lower"), PieceNames.LOWER);
+        for (String name : PieceNames.LOWER) {
+            assertTrue(PieceModels.geometry(name).mounts().stream().allMatch(m -> m.attach().equals("body")), name + " must hang from the torso");
+        }
+    }
+
+    @Test
+    void aLookWithALowerPieceReplacesTheLegsAndNoOtherDoes() {
+        assertTrue(PieceNames.replacesLegs(java.util.List.of("chitin_overlay", "spider_lower", "extra_eyes")));
+        assertFalse(PieceNames.replacesLegs(java.util.List.of("horns_small", "tail_wolf", "fur_overlay")));
+        assertFalse(PieceNames.replacesLegs(java.util.List.of()));
+    }
+
+    @Test
     void aPieceNeverMountsOnTheRootAndABodyAlwaysDoes() {
-        for (String name : PieceNames.ALL) {
+        for (String name : PieceNames.GEOMETRY) {
             assertTrue(PieceModels.geometry(name).mounts().stream().noneMatch(m -> m.attach().equals("root")), name);
         }
     }

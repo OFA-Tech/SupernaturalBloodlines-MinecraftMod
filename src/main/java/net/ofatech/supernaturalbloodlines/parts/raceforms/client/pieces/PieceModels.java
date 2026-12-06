@@ -71,6 +71,6 @@ public final class PieceModels {
     }
 
     public static List<String> names() {
-        return PieceNames.ALL;
+        return PieceNames.GEOMETRY;
     }
 }
