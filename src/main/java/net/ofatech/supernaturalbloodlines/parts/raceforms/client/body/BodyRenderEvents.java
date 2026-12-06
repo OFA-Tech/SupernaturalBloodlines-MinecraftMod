@@ -143,10 +143,19 @@ public final class BodyRenderEvents {
         }
         e.setCanceled(true);
         MultiBufferSource buffers = new GreyBuffers(e.getMultiBufferSource(), skin, grey.get());
-        if (e.getArm() == HumanoidArm.RIGHT) {
-            renderer.renderRightHand(e.getPoseStack(), buffers, e.getPackedLight(), player);
-        } else {
-            renderer.renderLeftHand(e.getPoseStack(), buffers, e.getPackedLight(), player);
+        // other mods (first-person arm mods) fire RenderArmEvent again from renderRightHand/LeftHand: guard against re-entry
+        greying = true;
+        try {
+            if (e.getArm() == HumanoidArm.RIGHT) {
+                renderer.renderRightHand(e.getPoseStack(), buffers, e.getPackedLight(), player);
+            } else {
+                renderer.renderLeftHand(e.getPoseStack(), buffers, e.getPackedLight(), player);
+            }
+        } catch (RuntimeException | LinkageError ex) {
+            FormLooks.clear(player.getUUID());
+            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("Race forms: drawing the greyed arm failed ({}); the arm is drawn as it is", ex.toString());
+        } finally {
+            greying = false;
         }
     }
 
