@@ -1,0 +1,25 @@
+package net.ofatech.supernaturalbloodlines.compat;
+
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+
+/** Registers the GameTests of the Burnt and Smouldered compat, each only when the mod it links is loaded. */
+@EventBusSubscriber(modid = SupernaturalBloodlines.MODID)
+public final class CompatGameTests {
+    private CompatGameTests() {
+    }
+
+    @SubscribeEvent
+    public static void register(RegisterGameTestsEvent e) {
+        ModList mods = ModList.get();
+        if (mods.isLoaded("burnt")) {
+            e.register(net.ofatech.supernaturalbloodlines.compat.burnt.BurntGameTests.class);
+        }
+        if (mods.isLoaded("smouldered") && mods.isLoaded("vampirism")) {
+            e.register(net.ofatech.supernaturalbloodlines.compat.smouldered.SmoulderedGameTests.class);
+        }
+    }
+}
