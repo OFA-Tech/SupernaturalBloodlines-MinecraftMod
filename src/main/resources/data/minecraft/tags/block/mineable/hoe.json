@@ -1,6 +1,7 @@
 {
     "replace": false,
     "values": [
+        { "id": "supernaturalbloodlines:white_oak_leaves", "required": false },
         { "id": "supernaturalbloodlines:mountain_ash_leaves", "required": false }
     ]
 }

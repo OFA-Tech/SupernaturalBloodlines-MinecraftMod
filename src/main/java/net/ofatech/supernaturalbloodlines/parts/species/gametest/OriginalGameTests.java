@@ -827,4 +827,28 @@ public final class OriginalGameTests {
             reset(source);
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "tall", templateNamespace = NS)
+    public static void whiteOakSaplingGrowsATreeOfWhiteOakLogAndWhiteOakLeaves(GameTestHelper helper) {
+        BlockPos base = new BlockPos(8, 1, 8);
+        helper.setBlock(base.below(), net.minecraft.world.level.block.Blocks.DIRT);
+        helper.setBlock(base, WhiteOak.SAPLING.get());
+        var level = helper.getLevel();
+        WhiteOak.SAPLING.get().advanceTree(level, helper.absolutePos(base), helper.getBlockState(base).setValue(net.minecraft.world.level.block.SaplingBlock.STAGE, 1), level.getRandom());
+        helper.assertTrue(helper.getBlockState(base).is(WhiteOak.LOG.get()), "the sapling did not grow a white oak log: " + helper.getBlockState(base));
+        boolean leaves = false;
+        boolean vanillaLeaves = false;
+        for (int y = 2; y < 20; y++) {
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    var s = helper.getBlockState(base.offset(dx, y, dz));
+                    leaves |= s.is(WhiteOak.LEAVES.get());
+                    vanillaLeaves |= s.is(net.minecraft.world.level.block.Blocks.OAK_LEAVES);
+                }
+            }
+        }
+        helper.assertTrue(leaves, "the tree has no white oak leaves");
+        helper.assertTrue(!vanillaLeaves, "the tree has vanilla oak leaves, which take the biome tint");
+        helper.succeed();
     }}
