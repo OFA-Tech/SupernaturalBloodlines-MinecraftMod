@@ -36,11 +36,6 @@ public final class GroupKinds {
         return hunterLike(l) || plainHuman(l);
     }
 
-    /** A race that is none of the four: not human-like, no species, no faction. */
-    public static boolean noKind(Leader l) {
-        return !packLike(l) && !clanLike(l) && !covenLike(l) && !brotherLike(l);
-    }
-
     /** The types this person personally fits: a pack always, the others by kind. The main is only the first by the fixed order. */
     public static GroupTypeSet fitsOf(Leader l) {
         int mask = GroupTypeSet.bit(GroupType.PACK);

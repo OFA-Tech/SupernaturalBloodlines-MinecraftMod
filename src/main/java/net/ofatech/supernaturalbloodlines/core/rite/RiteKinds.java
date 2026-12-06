@@ -9,11 +9,6 @@ public final class RiteKinds {
     private RiteKinds() {
     }
 
-    /**
-     * @param vampire     the Vampirism vampire faction
-     * @param werewolf    the Werewolves faction, or a wolf lineage (bitten, born)
-     * @param hunter      the Vampirism hunter faction
-     */
     /** As {@link #of(Species, boolean, boolean, boolean)}, plus what the player's Tensura race adds ({@link RaceLinks}; empty or null: nothing). */
     public static Set<RiteKind> of(Species species, String tensuraRace, boolean vampire, boolean werewolf, boolean hunter) {
         Set<RiteKind> out = of(species, vampire, werewolf, hunter);
@@ -29,6 +24,11 @@ public final class RiteKinds {
         return inWerewolfFaction || wolfLineage || species.hybridType();
     }
 
+    /**
+     * @param vampire     the Vampirism vampire faction
+     * @param werewolf    the Werewolves faction, or a wolf lineage (bitten, born)
+     * @param hunter      the Vampirism hunter faction
+     */
     public static Set<RiteKind> of(Species species, boolean vampire, boolean werewolf, boolean hunter) {
         Set<RiteKind> out = EnumSet.noneOf(RiteKind.class);
         if (vampire) {
