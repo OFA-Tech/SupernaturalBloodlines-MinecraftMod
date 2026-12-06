@@ -1,0 +1,35 @@
+package net.ofatech.supernaturalbloodlines.shared.appearance;
+
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.appearance.HiddenPieces;
+import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
+
+/**
+ * What the Appearance Studio saves. Core registers both whether the parts are on or off, so a world saved with hidden pieces or presets keeps them while
+ * Tensura or the part is away and has them again when it returns. Nothing here names another mod's class.
+ */
+public final class AppearanceSaved {
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, SupernaturalBloodlines.MODID);
+
+    /** Everyone who can see the holder gets it (and the holder): the pieces hidden in a human-like form. Saved and kept through death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<HiddenPieces>> HIDDEN = ATTACHMENTS.register("appearance_hidden",
+            () -> AttachmentType.builder(() -> HiddenPieces.NONE).serialize(HiddenPieces.CODEC, h -> !h.names().isEmpty()).copyOnDeath().sync(HiddenPieces.STREAM).build());
+
+    /** The three saved looks: saved and kept through death, sent to their owner only. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<PresetBook>> PRESETS = ATTACHMENTS.register("appearance_presets",
+            () -> AttachmentType.builder(() -> PresetBook.EMPTY).serialize(PresetBook.CODEC, b -> !b.equals(PresetBook.EMPTY)).copyOnDeath()
+                    .sync((holder, to) -> holder == to, ByteBufCodecs.fromCodec(PresetBook.CODEC)).build());
+
+    private AppearanceSaved() {
+    }
+
+    public static void register(IEventBus modBus) {
+        ATTACHMENTS.register(modBus);
+    }
+}

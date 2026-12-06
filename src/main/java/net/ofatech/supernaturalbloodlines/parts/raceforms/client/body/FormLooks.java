@@ -3,9 +3,11 @@ package net.ofatech.supernaturalbloodlines.parts.raceforms.client.body;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.entity.player.Player;
+import net.ofatech.supernaturalbloodlines.core.appearance.PieceHide;
 import net.ofatech.supernaturalbloodlines.core.mimicry.BodyChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
@@ -16,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.PieceRef;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.ModelBodies;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
@@ -61,8 +64,9 @@ public final class FormLooks {
         }
         String race = FormLookSync.raceOf(p);
         FormView view = p.getData(RaceFormSaved.VIEW);
+        Set<String> hide = p.getData(AppearanceSaved.HIDDEN).names();
         if (view.equals(FormView.NONE)) {
-            List<PieceRef> worn = LookAssets.worn(race);
+            List<PieceRef> worn = PieceHide.visible(LookAssets.worn(race), PieceRef::name, hide, Form.HUMAN);
             if (worn.isEmpty()) {
                 ENTRIES.remove(id);
             } else {
@@ -77,7 +81,7 @@ public final class FormLooks {
         }
         RaceLook look = spec.get().of(race);
         if (view.form() == Form.HUMAN) {
-            List<PieceRef> catches = look.pieces().stream().filter(r -> PieceNames.CATCH.contains(r.name())).toList();
+            List<PieceRef> catches = PieceHide.visible(look.pieces().stream().filter(r -> PieceNames.CATCH.contains(r.name())).toList(), PieceRef::name, hide, Form.HUMAN);
             if (catches.isEmpty()) {
                 ENTRIES.remove(id);
             } else {

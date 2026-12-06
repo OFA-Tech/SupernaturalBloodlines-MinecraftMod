@@ -37,6 +37,7 @@ public final class MimicryPart {
         MistShield.register();
         PredatorKey.register();
         MimicNet.register(modBus);
+        net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.installMimic(MimicNet::handleRequest);
         if (FMLEnvironment.dist.isClient()) {
             net.ofatech.supernaturalbloodlines.parts.mimicry.client.MimicryClient.register(modBus);
         }
