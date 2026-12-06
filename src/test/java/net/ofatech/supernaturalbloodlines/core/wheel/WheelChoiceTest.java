@@ -33,6 +33,14 @@ class WheelChoiceTest {
     }
 
     @Test
+    void theInfinityCategoryIsOnOurWheelOnlyForTheDefaultChoiceAndAPlayerWhoCarriesSomething() {
+        assertTrue(WheelChoice.stoneCategoryShown(OURS_WITH_STONES, true));
+        assertFalse(WheelChoice.stoneCategoryShown(OURS_WITH_STONES, false), "nothing carried: no Infinity category");
+        assertFalse(WheelChoice.stoneCategoryShown(OURS_ONLY, true), "the player chose a wheel without the stones");
+        assertFalse(WheelChoice.stoneCategoryShown(INFINITY, true), "his wheel opens on the key: ours has no category for it");
+    }
+
+    @Test
     void theStonesAreOnOurWheelOnlyForTheDefaultChoice() {
         assertTrue(OURS_WITH_STONES.stonesOnOurWheel());
         assertFalse(OURS_ONLY.stonesOnOurWheel());

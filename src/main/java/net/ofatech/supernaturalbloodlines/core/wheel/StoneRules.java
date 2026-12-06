@@ -80,15 +80,10 @@ public final class StoneRules {
     }
 
     /**
-     * His wheel key is covered while the compat works: every stone power, his menus included, is then on our wheel. With the compat off (his mod missing, the setting, a
-     * class we cannot read) his wheel is the only way to use a stone, so its key must work.
+     * Whether a player has something of Infinity Stones, by the four signs the client can read: a stone (or a carrier of one) in the inventory, the gauntlet, a Mini Gem, or
+     * his server listing powers for the player (the one sign every version of his mod gives).
      */
-    public static boolean wheelKeyCovered(State state) {
-        return state == State.ACTIVE;
-    }
-
-    /** His soul-control key is covered only when the wheel can do its job, or the player would have no way to release a possession. */
-    public static boolean soulControlKeyCovered(State state, boolean soulSupported) {
-        return state == State.ACTIVE && soulSupported;
+    public static boolean carries(boolean heldStone, boolean gauntlet, boolean miniGem, boolean serverListsPowers) {
+        return heldStone || gauntlet || miniGem || serverListsPowers;
     }
 }

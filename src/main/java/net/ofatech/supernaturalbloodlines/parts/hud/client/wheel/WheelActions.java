@@ -129,6 +129,9 @@ public final class WheelActions {
         if (e.state().locked()) {
             return false;
         }
+        if (InfinityCompat.opensHisWheel(e)) {
+            return InfinityCompat.use(e, second); // not remembered as the last power: a tap of the key would open his wheel instead of repeating a power
+        }
         last().set(e.ref(), mode);
         if (InfinityCompat.owns(e)) {
             problem = null;

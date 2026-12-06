@@ -30,7 +30,6 @@ class InfinityProbeTest {
         InfinityProbe p = probe(false, true, FakeStoneApi::new, warnings, created);
         assertEquals(State.OFF_MISSING, p.state());
         assertNull(p.api());
-        assertFalse(p.soulControlCovered());
         assertTrue(warnings.isEmpty(), "no warning for a mod the player does not have");
         assertEquals(0, created.get(), "his classes are never touched");
     }
@@ -42,7 +41,6 @@ class InfinityProbeTest {
         InfinityProbe p = probe(true, false, FakeStoneApi::new, warnings, created);
         assertEquals(State.OFF_SETTING, p.state());
         assertNull(p.api());
-        assertFalse(p.soulControlCovered());
         assertEquals(0, created.get());
         assertTrue(warnings.isEmpty());
     }
@@ -57,7 +55,6 @@ class InfinityProbeTest {
         for (int i = 0; i < 5; i++) {
             assertEquals(State.OFF_BROKEN, p.state());
             assertNull(p.api());
-            assertFalse(p.soulControlCovered());
         }
         assertEquals(List.of("Infinity Stones compat off: method AbilityMeta.needsAim"), warnings, "one warning, naming what");
         assertEquals(1, created.get(), "resolved once, not on every frame");
@@ -71,17 +68,6 @@ class InfinityProbeTest {
         }, warnings, new AtomicInteger());
         assertEquals(State.OFF_BROKEN, p.state());
         assertEquals(1, warnings.size());
-    }
-
-    @Test
-    void anActiveCompatCoversTheSoulKeyOnlyWithHisSoulClasses() {
-        FakeStoneApi api = new FakeStoneApi();
-        InfinityProbe p = probe(true, true, () -> api, new ArrayList<>(), new AtomicInteger());
-        assertEquals(State.ACTIVE, p.state());
-        assertTrue(p.soulControlCovered());
-        api.soulSupported = false;
-        assertEquals(State.ACTIVE, p.state());
-        assertFalse(p.soulControlCovered(), "no SoulNet.Action: a covered key would leave a possessed player no way out");
     }
 
     @Test

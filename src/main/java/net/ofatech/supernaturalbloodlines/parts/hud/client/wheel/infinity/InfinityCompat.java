@@ -3,11 +3,14 @@ package net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerRef;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerSource;
+import net.ofatech.supernaturalbloodlines.core.wheel.WheelChoice;
 import net.ofatech.supernaturalbloodlines.core.wheel.StoneMenus;
 import net.ofatech.supernaturalbloodlines.core.wheel.StoneRules;
 import net.ofatech.supernaturalbloodlines.core.wheel.StoneRules.State;
@@ -28,7 +31,9 @@ public final class InfinityCompat {
             () -> ReflectiveStoneApi.create(Class::forName, FAILURES), m -> SupernaturalBloodlines.LOGGER.warn(m));
     /** The power each stone was last on (stone ordinal to node id); his server takes the node explicitly, so the choice lives only here. */
     private static final Map<Integer, String> CURRENT = new HashMap<>();
-    private static final StoneEntries.Cache ENTRIES = new StoneEntries.Cache();
+    private static final List<WheelEntry> OPEN = List.of(StoneEntries.openWheelEntry());
+    @Nullable
+    private static StoneCarry CARRY;
     private static long joinedAt;
 
     private InfinityCompat() {
@@ -40,7 +45,6 @@ public final class InfinityCompat {
         if (api != null) {
             api.reload();
         }
-        ENTRIES.clear();
     }
 
     public static State state() {
@@ -53,19 +57,31 @@ public final class InfinityCompat {
         CURRENT.clear();
     }
 
-    /** Whether his soul-control key may be covered: only while the wheel can do its job. */
-    public static boolean soulControlCovered() {
-        return PROBE.soulControlCovered();
-    }
-
     /** The plain Tensura entries of namespace {@code infinity} are not shown while the compat works (the stones come from {@link #entries()}). */
     public static boolean hidesTensura(String namespace) {
         return StoneRules.hidesTensuraEntry(state(), namespace);
     }
 
+    /**
+     * What our wheel lists under Infinity Stones: one entry that opens his wheel, and only for a player who carries a stone, a Mini Gem or the gauntlet (his own helpers say
+     * so; his server listing powers is the sign of the versions that have no such helper). The stones themselves are on his wheel, not on ours.
+     */
     public static List<WheelEntry> entries() {
         StoneApi api = PROBE.api();
-        return api == null ? List.of() : ENTRIES.get(api, CURRENT, joinedAt);
+        Player player = Minecraft.getInstance().player;
+        if (api == null || player == null || !InfinityWheel.readable()) {
+            return List.of();
+        }
+        if (CARRY == null) {
+            CARRY = StoneCarry.create(Class::forName);
+        }
+        boolean listed = !StoneRules.stale(api.receivedAt(), joinedAt) && !api.nodes().isEmpty();
+        return WheelChoice.stoneCategoryShown(HudClientConfig.wheelChoice(), CARRY.any(player, listed)) ? OPEN : List.of();
+    }
+
+    /** Whether an entry is the one that opens his wheel. */
+    public static boolean opensHisWheel(WheelEntry e) {
+        return e.ref().source() == PowerSource.INFINITY && e.ref().id().equals(StoneEntries.OPEN_WHEEL);
     }
 
     /** Whether an entry is one of ours while the compat works, so the wheel routes it here and never to our own server (which refuses it). */
@@ -80,8 +96,9 @@ public final class InfinityCompat {
         if (n != null) {
             return n.description();
         }
-        // the entries that are no stone (Pray, soul control) say what they do in our own lang file
-        String key = "supernaturalbloodlines.wheel.infinity." + e.ref().id().getPath() + ".desc";
+        // the entries that are no stone (Pray, soul control), and a stone with nothing unlocked, say what they are in our own lang file
+        String note = api == null ? null : StoneEntries.stoneNote(api, e);
+        String key = note != null ? note : "supernaturalbloodlines.wheel.infinity." + e.ref().id().getPath() + ".desc";
         return I18n.exists(key) ? I18n.get(key) : "";
     }
 
@@ -92,6 +109,9 @@ public final class InfinityCompat {
     }
 
     public static boolean use(WheelEntry e, boolean second) {
+        if (opensHisWheel(e)) {
+            return InfinityWheel.openFromCategory(Minecraft.getInstance());
+        }
         StoneApi api = PROBE.api();
         return api != null && StoneActions.use(api, CURRENT, e, second);
     }

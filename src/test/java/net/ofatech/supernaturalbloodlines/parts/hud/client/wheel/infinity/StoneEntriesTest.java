@@ -46,6 +46,35 @@ class StoneEntriesTest {
     }
 
     @Test
+    void aStoneIsDrawnAsItsItemNotAsTheTextureFileOfItsModel() {
+        // his stone items are drawn by his own renderer: textures/item/<key>_stone.png is only a corner of that model (the garbled L on a dark square)
+        FakeStoneApi api = new FakeStoneApi().plain(0, "a", true).plain(1, "b", false);
+        List<WheelEntry> all = build(api, Map.of());
+        assertEquals("infinity:mind_stone", stone(all, "mind").icon().toString());
+        assertEquals("infinity:power_stone", stone(all, "power").icon().toString(), "a stone with nothing unlocked has the same picture");
+        for (WheelEntry e : all) {
+            assertTrue(net.ofatech.supernaturalbloodlines.core.wheel.WheelIcons.isItem(e.icon()), e.icon().toString());
+        }
+    }
+
+    @Test
+    void aStoneWithNothingUnlockedStillSaysWhatItIs() {
+        FakeStoneApi api = new FakeStoneApi().plain(1, "b", false);
+        assertEquals("supernaturalbloodlines.wheel.infinity.stone_locked.desc", StoneEntries.stoneNote(api, stone(build(api, Map.of()), "power")));
+    }
+
+    @Test
+    void theEntryOfTheInfinityCategoryOpensHisWheelAndIsNeverASlotPower() {
+        WheelEntry e = StoneEntries.openWheelEntry();
+        assertEquals(PowerSource.INFINITY, e.ref().source());
+        assertEquals("infinity:open_wheel", e.ref().id().toString());
+        assertEquals(PowerKind.INSTANT, e.kind());
+        assertFalse(e.slottable());
+        assertEquals("infinity:infinity_gauntlet", e.icon().toString());
+        assertFalse(e.state().locked());
+    }
+
+    @Test
     void aStoneNotCarriedHasNoEntry() {
         assertTrue(build(new FakeStoneApi(), Map.of()).isEmpty());
     }
