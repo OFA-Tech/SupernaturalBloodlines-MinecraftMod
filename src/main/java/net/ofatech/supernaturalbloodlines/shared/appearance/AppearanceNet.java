@@ -1,0 +1,108 @@
+package net.ofatech.supernaturalbloodlines.shared.appearance;
+
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
+
+/**
+ * The optional channel {@code appearance} (protocol 1): the Appearance Studio asks, the server judges ({@link AppearanceService}). The answers are the attachments
+ * themselves ({@link AppearanceSaved}) and the mods' own syncs. A client without the channel never sends. Always registered; the sections gate themselves.
+ */
+public final class AppearanceNet {
+    public static final String PROTOCOL = "1";
+    public static final int OP_SAVE = 0;
+    public static final int OP_APPLY = 1;
+    public static final int OP_CLEAR = 2;
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, path);
+    }
+
+    public record Hide(String piece, boolean hide) implements CustomPacketPayload {
+        public static final Type<Hide> TYPE = new Type<>(id("appearance_hide"));
+        public static final StreamCodec<ByteBuf, Hide> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(32), Hide::piece, ByteBufCodecs.BOOL, Hide::hide, Hide::new);
+
+        @Override
+        public Type<Hide> type() {
+            return TYPE;
+        }
+    }
+
+    public record Preset(int op, int slot, String name) implements CustomPacketPayload {
+        public static final Type<Preset> TYPE = new Type<>(id("appearance_preset"));
+        public static final StreamCodec<ByteBuf, Preset> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Preset::op, ByteBufCodecs.VAR_INT, Preset::slot,
+                ByteBufCodecs.stringUtf8(LookPreset.MAX_NAME * 4), Preset::name, Preset::new);
+
+        @Override
+        public Type<Preset> type() {
+            return TYPE;
+        }
+    }
+
+    public record Vampire(int fang, int eye, boolean glowing) implements CustomPacketPayload {
+        public static final Type<Vampire> TYPE = new Type<>(id("appearance_vampire"));
+        public static final StreamCodec<ByteBuf, Vampire> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Vampire::fang, ByteBufCodecs.VAR_INT, Vampire::eye,
+                ByteBufCodecs.BOOL, Vampire::glowing, Vampire::new);
+
+        @Override
+        public Type<Vampire> type() {
+            return TYPE;
+        }
+    }
+
+    public record Wolf(String form, int skin, int eye, boolean glowing) implements CustomPacketPayload {
+        public static final Type<Wolf> TYPE = new Type<>(id("appearance_wolf"));
+        public static final StreamCodec<ByteBuf, Wolf> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(16), Wolf::form, ByteBufCodecs.VAR_INT, Wolf::skin,
+                ByteBufCodecs.VAR_INT, Wolf::eye, ByteBufCodecs.BOOL, Wolf::glowing, Wolf::new);
+
+        @Override
+        public Type<Wolf> type() {
+            return TYPE;
+        }
+    }
+
+    private AppearanceNet() {
+    }
+
+    public static void register(IEventBus modBus) {
+        modBus.addListener((RegisterPayloadHandlersEvent e) -> {
+            var registrar = e.registrar(PROTOCOL).optional();
+            registrar.playToServer(Hide.TYPE, Hide.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    AppearanceService.toggle(sp, p.piece(), p.hide());
+                }
+            }));
+            registrar.playToServer(Preset.TYPE, Preset.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    handlePreset(sp, p);
+                }
+            }));
+            registrar.playToServer(Vampire.TYPE, Vampire.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    AppearanceService.setVampire(sp, new LookPreset.Vampire(p.fang(), p.eye(), p.glowing()));
+                }
+            }));
+            registrar.playToServer(Wolf.TYPE, Wolf.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (net.neoforged.fml.ModList.get().isLoaded("werewolves") && ctx.player() instanceof ServerPlayer sp) {
+                    AppearanceService.setWolf(sp, p.form(), new LookPreset.Wolf(p.skin(), p.eye(), p.glowing()));
+                }
+            }));
+        });
+    }
+
+    public static boolean handlePreset(ServerPlayer p, Preset r) {
+        return switch (r.op()) {
+            case OP_SAVE -> AppearanceService.save(p, r.slot(), r.name());
+            case OP_APPLY -> AppearanceService.apply(p, r.slot());
+            case OP_CLEAR -> AppearanceService.clear(p, r.slot());
+            default -> false;
+        };
+    }
+}

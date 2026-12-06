@@ -75,3 +75,10 @@ The audit of all 454 races, with what each was drawn as, a verdict (OK, weak, wr
 - [x] Saved data dormant and back (R429)
 - [x] Cosmetics of every race: looks per race, our bodies and pieces from Blockbench, hitbox dims (the audit)
 - [ ] The body draw, the pieces and bodies, the Appearance panel and the Cocoon checked in a client
+
+## The Appearance Studio (R517-R519)
+
+Pure rules in `core/appearance` (`PieceHide`, `StudioTabs`, `LookPreset`, `PresetBook`, `PreviewPlacement`, `RacePreviewPlan`); saved data `appearance_hidden` (synced to trackers) and `appearance_presets` (owner only) registered by core; the server side is `shared/appearance/AppearanceService` behind the optional channel `appearance` (protocol 1). The draw: `FormLooks.update` filters the pieces with `PieceHide` in a human-like form; `PreviewOverride` lets the studio (the viewer, a chosen form) and `RacePreview` (a client-only dummy standing for the race on Tensura's race picker) go through the same draw as a real player. Client: `parts/supernatural/client/studio/AppearanceStudioScreen`, `parts/raceforms/client/RacePreview`.
+
+- [x] Rules, saved data, channel, service and GameTests (toggle, sync to a second view, presets, Vampirism and Werewolves round trips, sections absent without their mods)
+- [ ] The studio screen, the Mimicry tiles, the race preview and the placement at GUI scales 1-4 checked in a client (art: the tile palette button and frames are placeholders for owner approval)

@@ -1,0 +1,57 @@
+package net.ofatech.supernaturalbloodlines.core.appearance;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Which tabs the Appearance Studio shows a player: one per form they own, and only for a mod or part that is there. Pure; the screen draws what this says.
+ */
+public final class StudioTabs {
+    public enum Kind { HUMAN, TRUE, WEREWOLF, MIMICRY, VAMPIRE }
+
+    /** The Werewolves forms a tab can be for, in the order they are shown (the names of {@code WerewolfForm}). */
+    public static final List<String> WOLF_FORMS = List.of("HUMAN", "BEAST", "BEAST4L", "SURVIVALIST");
+
+    /** @param arg the Werewolves form name for a WEREWOLF tab, empty for the others */
+    public record Tab(Kind kind, String arg) {
+    }
+
+    /** What the player has: race forms, the Werewolves forms they can take, a Mimicry form or more, a vampire type. */
+    public record Owned(boolean raceForms, Set<String> wolfForms, boolean mimicry, boolean vampire) {
+    }
+
+    /** Which sections are there at all: Tensura with the raceForms part, the mimicry part, Vampirism, Werewolves. */
+    public record Gates(boolean raceForms, boolean mimicry, boolean vampirism, boolean werewolves) {
+    }
+
+    private StudioTabs() {
+    }
+
+    public static List<Tab> of(Owned o, Gates g) {
+        List<Tab> out = new ArrayList<>();
+        if (g.raceForms() && o.raceForms()) {
+            out.add(new Tab(Kind.HUMAN, ""));
+            out.add(new Tab(Kind.TRUE, ""));
+        }
+        if (g.werewolves()) {
+            for (String form : WOLF_FORMS) {
+                if (o.wolfForms().contains(form)) {
+                    out.add(new Tab(Kind.WEREWOLF, form));
+                }
+            }
+        }
+        if (g.mimicry() && o.mimicry()) {
+            out.add(new Tab(Kind.MIMICRY, ""));
+        }
+        if (g.vampirism() && o.vampire()) {
+            out.add(new Tab(Kind.VAMPIRE, ""));
+        }
+        return out;
+    }
+
+    /** The Profile offers the studio button to a player with at least one tab. */
+    public static boolean hasStudio(Owned o, Gates g) {
+        return !of(o, g).isEmpty();
+    }
+}

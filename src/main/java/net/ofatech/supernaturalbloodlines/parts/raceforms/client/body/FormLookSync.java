@@ -22,6 +22,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.ShouldDraw;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.DisguiseAside;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.WerewolfAside;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
+import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /**
@@ -36,6 +37,12 @@ public final class FormLookSync {
     }
 
     public static void register() {
+        PreviewOverride.installRefresh(() -> {
+            ClientLevel level = Minecraft.getInstance().level;
+            if (level != null) {
+                sync(level);
+            }
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             ClientLevel level = Minecraft.getInstance().level;
             if (level == null) {
@@ -53,6 +60,11 @@ public final class FormLookSync {
             present.add(p.getUUID());
             apply(p);
             FormLooks.update(p);
+        }
+        for (Player dummy : PreviewOverride.dummies()) {
+            present.add(dummy.getUUID());
+            apply(dummy);
+            FormLooks.update(dummy);
         }
         BodyRender.retainOnly(present);
         FormLooks.retainOnly(present);
@@ -72,7 +84,7 @@ public final class FormLookSync {
             }
             case RACE -> { }
         }
-        FormView view = p.getData(RaceFormSaved.VIEW);
+        FormView view = PreviewOverride.view(p.getUUID(), p.getData(RaceFormSaved.VIEW));
         LookAssets.RaceLook look = null;
         // a family another mod draws has no entry in the looks (LooksJsonTest), so "renders itself" is never true for a family that gets this far
         if (!view.equals(FormView.NONE) && view.form() == Form.TRUE && !hidden(p)
@@ -93,7 +105,11 @@ public final class FormLookSync {
     }
 
     /** The race id of a tracked player, when the client knows it (it is only used to pick a creature for one race of a family). */
-    static String raceOf(Player p) {
+    public static String raceOf(Player p) {
+        Optional<String> shown = PreviewOverride.race(p.getUUID());
+        if (shown.isPresent()) {
+            return shown.get();
+        }
         try {
             return io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse("");
         } catch (RuntimeException | LinkageError e) {

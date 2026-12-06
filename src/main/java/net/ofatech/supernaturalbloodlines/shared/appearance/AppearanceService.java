@@ -1,0 +1,108 @@
+package net.ofatech.supernaturalbloodlines.shared.appearance;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.function.BiConsumer;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.core.EnabledParts;
+import net.ofatech.supernaturalbloodlines.core.appearance.HiddenPieces;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
+import net.ofatech.supernaturalbloodlines.core.appearance.PieceHide;
+import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
+import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
+import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
+import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
+
+/**
+ * The server's side of the Appearance Studio: every request is judged here, nothing is trusted from the client. Cosmetic only: none of it touches the race, the
+ * perception or a rule. A section whose mod or part is absent refuses (returns false) and changes nothing.
+ */
+public final class AppearanceService {
+    private static volatile BiConsumer<ServerPlayer, String> mimic = (p, text) -> { };
+
+    private AppearanceService() {
+    }
+
+    /** The mimicry part installs how a preset takes a form (its text, empty to return to the own shape). */
+    public static void installMimic(BiConsumer<ServerPlayer, String> assume) {
+        mimic = assume == null ? (p, t) -> { } : assume;
+    }
+
+    public static boolean piecesOn() {
+        return EnabledParts.isEnabled("raceForms");
+    }
+
+    public static boolean mimicryOn() {
+        return EnabledParts.isEnabled("mimicry");
+    }
+
+    /** Hides or shows one piece; false for an unknown piece or with the race forms part off. */
+    public static boolean toggle(ServerPlayer p, String piece, boolean hide) {
+        if (!piecesOn() || piece == null || !PieceHide.sanitize(java.util.List.of(piece)).contains(piece)) {
+            return false;
+        }
+        HiddenPieces now = p.getData(AppearanceSaved.HIDDEN);
+        HiddenPieces next = now.with(piece, hide);
+        if (!next.equals(now)) {
+            p.setData(AppearanceSaved.HIDDEN, next);
+        }
+        return true;
+    }
+
+    public static boolean setVampire(ServerPlayer p, LookPreset.Vampire v) {
+        return VampireLook.write(p, v);
+    }
+
+    public static boolean setWolf(ServerPlayer p, String form, LookPreset.Wolf w) {
+        return StudioTabs.WOLF_FORMS.contains(form) && WolfLook.write(p, form, w);
+    }
+
+    /** The look the player has now, as a preset with this name. */
+    public static LookPreset capture(ServerPlayer p, String name) {
+        Map<String, LookPreset.Wolf> wolves = new TreeMap<>();
+        for (String form : WolfLook.owned(p)) {
+            WolfLook.read(p, form).ifPresent(w -> wolves.put(form, w));
+        }
+        Optional<String> form = mimicryOn() ? p.getData(MimicSaved.VIEW).form().map(MimicKey::text) : Optional.empty();
+        return new LookPreset(name, piecesOn() ? p.getData(AppearanceSaved.HIDDEN).names() : java.util.Set.of(),
+                VampireLook.isVampire(p) ? VampireLook.read(p) : Optional.empty(), wolves, form).sanitized();
+    }
+
+    /** Saves the current look in a slot; false for a slot out of range. */
+    public static boolean save(ServerPlayer p, int slot, String name) {
+        PresetBook book = p.getData(AppearanceSaved.PRESETS);
+        if (!book.valid(slot)) {
+            return false;
+        }
+        String clean = LookPreset.cleanName(name);
+        p.setData(AppearanceSaved.PRESETS, book.with(slot, capture(p, clean.isEmpty() ? "Look " + (slot + 1) : clean)));
+        return true;
+    }
+
+    public static boolean clear(ServerPlayer p, int slot) {
+        PresetBook book = p.getData(AppearanceSaved.PRESETS);
+        if (!book.valid(slot)) {
+            return false;
+        }
+        p.setData(AppearanceSaved.PRESETS, book.with(slot, LookPreset.EMPTY));
+        return true;
+    }
+
+    /** Applies what a slot holds that this server can: the rest is skipped. False for an empty slot or one out of range. */
+    public static boolean apply(ServerPlayer p, int slot) {
+        LookPreset preset = p.getData(AppearanceSaved.PRESETS).slot(slot);
+        if (preset.isEmpty()) {
+            return false;
+        }
+        LookPreset use = preset.sanitized().allowing(piecesOn(), ModList.get().isLoaded("vampirism"), WolfLook.loaded(), mimicryOn());
+        if (piecesOn()) {
+            p.setData(AppearanceSaved.HIDDEN, new HiddenPieces(use.hidden()));
+        }
+        use.vampire().ifPresent(v -> VampireLook.write(p, v));
+        use.wolf().forEach((form, w) -> WolfLook.write(p, form, w));
+        use.mimicVariant().ifPresent(text -> mimic.accept(p, text));
+        return true;
+    }
+}
