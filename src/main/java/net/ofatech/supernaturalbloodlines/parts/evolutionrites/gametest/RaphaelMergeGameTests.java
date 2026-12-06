@@ -182,7 +182,7 @@ public final class RaphaelMergeGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void holdingEitherRaphaelBlocksTheLearnWithoutAWord(GameTestHelper helper) {
+    public static void holdingEitherRaphaelBlocksTheLearnAndSaysNotReady(GameTestHelper helper) {
         if (!open(helper)) {
             return;
         }
@@ -193,16 +193,15 @@ public final class RaphaelMergeGameTests {
             RaphaelMerge.override(stand(on::get));
             give(holder, TARGET, 10);
             on.set(true);
-            String before = holder.heard();
             helper.assertTrue(!EvoGrant.learnFree(holder, skill(SOURCE)), "the second Raphael was learned");
             helper.assertTrue(!has(holder, SOURCE) && has(holder, TARGET), "after the blocked learn: source " + has(holder, SOURCE) + ", target " + has(holder, TARGET));
-            helper.assertTrue(holder.heard().equals(before), "a blocked learn said something: " + holder.heard());
+            helper.assertTrue(holder.receivedOnActionBar(NOT_READY) && !holder.received(RESTORED), "a blocked learn did not say not ready: " + holder.heard());
             on.set(false);
             helper.assertTrue(EvoGrant.learnFree(holderOfSource, skill(SOURCE)), "setup: the source was not learned with the merge off");
             on.set(true);
             FoxAblazeProbe.ownedHook = x -> true;
             helper.assertTrue(!EvoGrant.learnFree(holderOfSource, skill(SOURCE)), "a learn of what is already held was reported as a success");
-            helper.assertTrue(!holderOfSource.received(RESTORED) && !holderOfSource.receivedOnActionBar(NOT_READY), "the owner's answer was asked of a player who holds a Raphael: " + holderOfSource.heard());
+            helper.assertTrue(!holderOfSource.received(RESTORED) && holderOfSource.receivedOnActionBar(NOT_READY), "the owner's answer was asked of a player who holds a Raphael: " + holderOfSource.heard());
         } finally {
             clean(helper, holder, holderOfSource);
         }

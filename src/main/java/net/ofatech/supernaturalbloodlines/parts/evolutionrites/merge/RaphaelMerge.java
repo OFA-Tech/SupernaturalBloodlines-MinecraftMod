@@ -102,6 +102,7 @@ public final class RaphaelMerge {
                 return EventResult.pass();
             }
             case ALREADY_HELD -> {
+                player.displayClientMessage(Component.translatable(NOT_READY), true);
                 return EventResult.interruptFalse();
             }
             case REFUSE -> refuse(player, m);

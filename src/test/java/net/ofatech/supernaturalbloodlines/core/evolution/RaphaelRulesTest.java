@@ -63,4 +63,22 @@ class RaphaelRulesTest {
     void aFreeTargetIsConverted() {
         assertEquals(Sweep.CONVERT, RaphaelRules.onLogin(true, true, false, false));
     }
+
+    @Test
+    void anOwnerReadThatBreaksCountsAsOwned() {
+        java.util.List<Throwable> seen = new java.util.ArrayList<>();
+        assertEquals(true, RaphaelRules.ownedUnlessReadable(() -> {
+            throw new IllegalStateException("hook moved");
+        }, seen::add));
+        assertEquals(true, RaphaelRules.ownedUnlessReadable(() -> {
+            throw new NoSuchMethodError("hook moved");
+        }, seen::add));
+        assertEquals(2, seen.size());
+    }
+
+    @Test
+    void anOwnerReadThatWorksIsTaken() {
+        assertEquals(true, RaphaelRules.ownedUnlessReadable(() -> true, t -> { throw new AssertionError(); }));
+        assertEquals(false, RaphaelRules.ownedUnlessReadable(() -> false, t -> { throw new AssertionError(); }));
+    }
 }
