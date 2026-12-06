@@ -192,7 +192,7 @@ DRAGON = {
     "dragon": ("plain", 1.0, []), "ancient_dragon": ("gold", 1.4, []), "aspect_dragon": ("plain", 1.1, []), "balanced_dragon": ("plain", 1.2, []),
     "celestial_dragon": ("star", 1.4, []), "elder_dragon": ("plain", 1.3, []), "flame_dragon": ("fire", 1.1, []), "scorch_dragon": ("fire", 1.0, []),
     "frost_dragon": ("ice", 1.1, []), "ice_dragon": ("ice", 1.1, []), "lightning_dragon": ("storm", 1.1, []), "storm_dragon": ("storm", 1.2, []),
-    "sky_dragon": ("storm", 1.0, []), "star_king_dragon": ("star", 1.6, []), "lesser_wyvern": ("plain", 0.7, ["wing_front_l", "wing_front_r"]),
+    "sky_dragon": ("storm", 1.0, []), "star_king_dragon": ("star", 1.6, []), "lesser_wyvern": ("plain", 0.7, []),
     "greater_wyvern": ("plain", 1.0, []), "coil_guardian": ("plain", 1.0, ["wing_l", "wing_r"]),
     # mysticism
     "attuned_wyrm": ("plain", 0.9, []), "lesser_pyre_wyrm": ("fire", 0.8, []), "greater_pyre_wyrm": ("fire", 1.1, []), "lesser_glacier_wyrm": ("ice", 0.8, []),

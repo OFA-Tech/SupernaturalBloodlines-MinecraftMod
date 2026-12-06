@@ -8,6 +8,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FamilyLoaderGameTests;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.LookEntitiesGameTests;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.RaceInventoryGameTests;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminSpecs;
 
@@ -47,6 +48,7 @@ public final class RaceFormsPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.CatchGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.CarvedBodyGameTests.class);
             e.register(RaceInventoryGameTests.class);
+            e.register(LookEntitiesGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");
     }
