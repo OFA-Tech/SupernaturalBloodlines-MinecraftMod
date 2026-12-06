@@ -1,0 +1,47 @@
+{
+  "title": "Rite of the Old Blood",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:glass_bottle"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_the_old_blood",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Gives the Vampire lineage gene to whoever stands on the centre, and shows it to them. In a medium circle: an Original's Vampire Blood, a spirit of otherwhere, six amethyst shards, four diamonds.",
+          "header": "The Old Blood"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "A witch type works it. Someone else on the centre must sneak to accept. Only an Original's blood answers. An Original, or one who already has the gene, is refused; everything comes back.",
+          "header": "The Old Blood"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "A gene is not a species. It lets a witch-werewolf who dies come back a tribrid, and bars the Rite of Immortality.",
+          "header": "The Old Blood"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_the_old_blood",
+          "header": "The Old Blood"
+        }
+      ]
+    }
+  ]
+}

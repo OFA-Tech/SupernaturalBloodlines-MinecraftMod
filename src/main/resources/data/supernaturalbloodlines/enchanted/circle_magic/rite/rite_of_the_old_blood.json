@@ -1,0 +1,19 @@
+{
+    "neoforge:conditions": [
+        { "type": "supernaturalbloodlines:part_enabled", "part": "speciesRites" }
+    ],
+    "items": [
+        { "id": "supernaturalbloodlines:vampire_blood", "count": 1 },
+        { "id": "enchanted:spirit_of_otherwhere", "count": 1 },
+        { "id": "minecraft:amethyst_shard", "count": 6 },
+        { "id": "minecraft:diamond", "count": 4 }
+    ],
+    "shapes": {
+        "enchanted:medium_circle": "enchanted:ritual_chalk"
+    },
+    "power": 15000,
+    "factory": {
+        "type": "supernaturalbloodlines:gene_gift",
+        "gene": "vampire_lineage"
+    }
+}

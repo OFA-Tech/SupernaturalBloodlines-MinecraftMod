@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
 import net.ofatech.supernaturalbloodlines.core.bloodline.MagicGenes;
@@ -59,6 +61,28 @@ class GeneGiftRulesTest {
         assertTrue(GeneGiftRules.casterMay(Genes.WEREWOLF, Species.NONE, true), "Moonblood: a werewolf");
         assertFalse(GeneGiftRules.casterMay(Genes.WEREWOLF, Species.NONE, false), "Moonblood: not a human");
         assertFalse(GeneGiftRules.casterMay(Genes.WEREWOLF, Species.WITCH, false));
+    }
+
+    @Test
+    void theOldBloodIsRefusedToTheRootOfALineAndToACarrierAndNeedsAnOriginalsBottle() {
+        for (Species root : List.of(Species.ORIGINAL, Species.ORIGINAL_HYBRID)) {
+            BloodlineState original = BloodlineState.NONE.toBuilder().species(root).build();
+            assertEquals(GeneGiftRules.ORIGINAL_ROOT, GeneGiftRules.refusal(Genes.VAMPIRE_LINEAGE, original), root.name());
+        }
+        assertNull(GeneGiftRules.refusal(Genes.VAMPIRE_LINEAGE, BloodlineState.NONE.toBuilder().species(Species.WITCH).build()));
+        assertNull(GeneGiftRules.refusal(Genes.WITCH, BloodlineState.NONE.toBuilder().species(Species.ORIGINAL).build()), "only the Old Blood asks who is the root");
+        for (BloodKind kind : BloodKind.values()) {
+            boolean old = kind == BloodKind.ORIGINAL || kind == BloodKind.ORIGINAL_HYBRID;
+            assertEquals(old, GeneGiftRules.oldEnough(kind), kind.name());
+        }
+    }
+
+    @Test
+    void anyWitchTypeMayWorkTheOldBlood() {
+        for (Species s : Species.values()) {
+            boolean magic = s == Species.WITCH || s == Species.TRIBRID || s == Species.SIPHONER || s == Species.HERETIC;
+            assertEquals(magic, GeneGiftRules.casterMay(Genes.VAMPIRE_LINEAGE, s, false), s.name());
+        }
     }
 
     @Test

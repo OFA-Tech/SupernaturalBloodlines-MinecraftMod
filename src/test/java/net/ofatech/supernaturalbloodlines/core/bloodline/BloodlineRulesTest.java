@@ -323,6 +323,14 @@ class BloodlineRulesTest {
         assertRefused(run(witch, RITE_OF_IMMORTALITY, ctx()), witch, "has_species");
     }
 
+    @Test
+    void refusalImmortalityCarriesTheVampireLineageGene() {
+        BloodlineState carrier = BloodlineState.NONE.toBuilder().magic(new MagicGenes(false, false, true, true)).build();
+        assertRefused(run(carrier, RITE_OF_IMMORTALITY, ctx()), carrier, "has_vampire_lineage");
+        BloodlineState witchGene = BloodlineState.NONE.toBuilder().magic(new MagicGenes(true, false, false, true)).build();
+        assertEquals(Species.ORIGINAL, run(witchGene, RITE_OF_IMMORTALITY, ctx()).state().species(), "only the lineage gene blocks it");
+    }
+
     // ---- Hybrid transition ----
 
     @Test

@@ -77,8 +77,9 @@ public final class RiteUnlockTable {
             kind(m, "mastery_" + tier, RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         }
         kind(m, "cursed_dagger", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
-        // R513: the rites that give a gene (the Old Blood's is set by its own rules)
+        // R513, R515: the rites that give a gene
         kind(m, "rite_of_kindred_magic", RiteKind.WITCH, RiteKind.TRIBRID);
+        kind(m, "rite_of_the_old_blood", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         kind(m, "rite_of_the_drained_vessel", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         kind(m, "rite_of_the_moonblood", RiteKind.WEREWOLF);
         lore(m, "rite_of_cloaking", KOL);

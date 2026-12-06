@@ -1,6 +1,7 @@
 package net.ofatech.supernaturalbloodlines.parts.species.gametest;
 
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
@@ -9,6 +10,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
+import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
+import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
 import net.ofatech.supernaturalbloodlines.core.bloodline.MagicGenes;
@@ -17,6 +20,8 @@ import net.ofatech.supernaturalbloodlines.core.rite.GeneGiftRules;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalAccess;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
+import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
+import net.ofatech.supernaturalbloodlines.parts.species.item.BloodStamp;
 import net.ofatech.supernaturalbloodlines.parts.species.magicgene.MagicGeneHandler;
 import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.AncestralCallingRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.GeneGiftRiteFactory;
@@ -293,6 +298,119 @@ public final class MagicGeneGameTests {
             remove(helper, subject);
             BloodlineAccess.set(caster, BloodlineState.NONE);
             BloodlineAccess.set(subject, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    // ---- the Rite of the Old Blood (R515) ----
+
+    private static List<ItemStack> oldBloodItems(BloodKind kind) {
+        ItemStack blood = new ItemStack(SpeciesRegistries.VAMPIRE_BLOOD.get());
+        if (kind != null) {
+            BloodStamp.write(blood, new BloodSource(UUID.randomUUID(), "Source", false, kind));
+        }
+        return List.of(blood, new ItemStack(item("enchanted:spirit_of_otherwhere")), new ItemStack(item("minecraft:amethyst_shard"), 6),
+                new ItemStack(item("minecraft:diamond"), 4));
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theOldBloodGivesAndRevealsTheLineageGeneWithAnOriginalsSealedBlood(GameTestHelper helper) {
+        if (skip(helper, "rite_of_the_old_blood")) {
+            return;
+        }
+        for (BloodKind old : List.of(BloodKind.ORIGINAL, BloodKind.ORIGINAL_HYBRID)) {
+            RecordingPlayer witch = RecordingPlayer.create(helper);
+            place(helper, witch);
+            try {
+                BloodlineAccess.set(witch, with(Species.WITCH, MagicGenes.NONE.withRolled(true)));
+                start(helper, "rite_of_the_old_blood", witch, oldBloodItems(old));
+                BloodlineState s = BloodlineAccess.get(witch);
+                helper.assertTrue(s.magic().lineage() && s.revealedGenes().contains(Genes.VAMPIRE_LINEAGE), old + ": the gene was not given and shown: " + s.magic());
+                helper.assertTrue(s.species() == Species.WITCH, old + ": a gene changed the species to " + s.species());
+                helper.assertTrue(witch.receivedOnActionBar(GeneGiftRiteFactory.GIVEN + Genes.VAMPIRE_LINEAGE), old + ": the subject was not told");
+                helper.assertTrue(dropped(helper, "minecraft:diamond") == 0, old + ": the diamonds came back from a good rite");
+            } finally {
+                remove(helper, witch);
+                BloodlineAccess.set(witch, BloodlineState.NONE);
+                clearDropped(helper);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theOldBloodRefusesEveryOtherBottleWithoutNamingItsKind(GameTestHelper helper) {
+        if (skip(helper, "rite_of_the_old_blood")) {
+            return;
+        }
+        RecordingPlayer witch = null;
+        try {
+            BloodlineState before = with(Species.WITCH, MagicGenes.NONE.withRolled(true));
+            for (BloodKind kind : List.of(BloodKind.COMMON_VAMPIRE, BloodKind.HYBRID, BloodKind.TRIBRID, BloodKind.HERETIC)) {
+                if (witch != null) {
+                    remove(helper, witch);
+                    BloodlineAccess.set(witch, BloodlineState.NONE);
+                }
+                witch = RecordingPlayer.create(helper); // a fresh one each time: the refusal is counted once per player
+                place(helper, witch);
+                BloodlineAccess.set(witch, before);
+                start(helper, "rite_of_the_old_blood", witch, oldBloodItems(kind));
+                helper.assertTrue(BloodlineAccess.get(witch).equals(before), kind + ": a lesser blood gave the gene");
+                helper.assertTrue(witch.refusedOnBothChannels(GeneGiftRules.NOT_OLD_ENOUGH), kind + ": the refusal was not told: " + witch.heard());
+                helper.assertTrue(dropped(helper, "minecraft:diamond") == 4, kind + ": the ingredients did not come back");
+                String heard = witch.heard().toLowerCase();
+                for (String name : List.of("common", "hybrid", "tribrid", "heretic", "original")) {
+                    helper.assertTrue(!heard.contains(name), kind + ": the refusal names the bottle (" + name + "): " + heard);
+                }
+                clearDropped(helper);
+            }
+            start(helper, "rite_of_the_old_blood", witch, oldBloodItems(null));
+            helper.assertTrue(!BloodlineAccess.get(witch).magic().lineage() && dropped(helper, "minecraft:diamond") == 4, "a bottle with no seal gave the gene");
+        } finally {
+            remove(helper, witch);
+            BloodlineAccess.set(witch, BloodlineState.NONE);
+            clearDropped(helper);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theOldBloodRefusesAnExistingCarrierAndAnOriginalSubject(GameTestHelper helper) {
+        if (skip(helper, "rite_of_the_old_blood")) {
+            return;
+        }
+        RecordingPlayer caster = RecordingPlayer.create(helper);
+        RecordingPlayer subject = RecordingPlayer.create(helper);
+        place(helper, subject);
+        place(helper, caster);
+        caster.setPos(Vec3.atBottomCenterOf(centre(helper)).add(6, 1, 0)); // off the centre: the subject is the one standing on it
+        try {
+            BloodlineAccess.set(caster, with(Species.WITCH, MagicGenes.NONE.withRolled(true)));
+            subject.setShiftKeyDown(true);
+            BloodlineState carrier = with(Species.NONE, new MagicGenes(false, false, true, true));
+            BloodlineAccess.set(subject, carrier);
+            start(helper, "rite_of_the_old_blood", caster, oldBloodItems(BloodKind.ORIGINAL));
+            helper.assertTrue(BloodlineAccess.get(subject).equals(carrier) && subject.countInChat(GeneGiftRules.ALREADY) == 1, "a second gift: " + subject.heard());
+            helper.assertTrue(dropped(helper, "minecraft:diamond") == 4, "the ingredients did not come back");
+            clearDropped(helper);
+
+            for (Species root : List.of(Species.ORIGINAL, Species.ORIGINAL_HYBRID)) {
+                BloodlineAccess.set(subject, with(root, MagicGenes.NONE.withRolled(true)));
+                BloodlineState original = BloodlineAccess.get(subject); // as stored: setting an Original may settle other fields
+                start(helper, "rite_of_the_old_blood", caster, oldBloodItems(BloodKind.ORIGINAL));
+                helper.assertTrue(!BloodlineAccess.get(subject).magic().lineage() && BloodlineAccess.get(subject).equals(original),
+                        root + ": the root of a line was given the gene: " + BloodlineAccess.get(subject).magic() + " / " + original.magic());
+                helper.assertTrue(subject.received(GeneGiftRules.ORIGINAL_ROOT), root + ": the subject was not told: " + subject.heard());
+                helper.assertTrue(!caster.received(GeneGiftRules.ORIGINAL_ROOT), root + ": the caster learned who is an Original: " + caster.heard());
+                helper.assertTrue(dropped(helper, "minecraft:diamond") == 4, root + ": the ingredients did not come back");
+                clearDropped(helper);
+            }
+        } finally {
+            remove(helper, caster);
+            remove(helper, subject);
+            BloodlineAccess.set(caster, BloodlineState.NONE);
+            BloodlineAccess.set(subject, BloodlineState.NONE);
+            clearDropped(helper);
         }
         helper.succeed();
     }
