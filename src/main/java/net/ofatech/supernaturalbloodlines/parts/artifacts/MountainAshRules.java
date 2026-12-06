@@ -36,20 +36,22 @@ final class MountainAshRules {
      * skill (dormant included) only blocks, as before. A line never pushes its own placer (a tribrid witch is prey to their own line). (The skill reads the placer, so it follows them: no skill, no effect.)
      */
     // tests run side by side, so this is a set of players, not one lookup that the next test would replace
-    private static final java.util.Map<java.util.UUID, Player> PINNED_OWNERS = new java.util.concurrent.ConcurrentHashMap<>();
+    // weak: a pin a test forgets to remove must not keep its player (and the level it stands in) alive
+    private static final java.util.Map<java.util.UUID, java.lang.ref.WeakReference<Player>> PINNED_OWNERS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** For tests: lets a player the player list does not have (a fake player) own lines; {@code null} as the player removes the id. */
     static void pinOwner(java.util.UUID id, Player player) {
         if (player == null) {
             PINNED_OWNERS.remove(id);
         } else {
-            PINNED_OWNERS.put(id, player);
+            PINNED_OWNERS.put(id, new java.lang.ref.WeakReference<>(player));
         }
     }
 
     /** The line's owner when online anywhere on the server (the player list, not just this dimension). */
     private static Player owner(Level level, java.util.UUID id) {
-        Player p = PINNED_OWNERS.get(id);
+        java.lang.ref.WeakReference<Player> pinned = PINNED_OWNERS.get(id);
+        Player p = pinned == null ? null : pinned.get();
         return p != null || level.getServer() == null ? p : level.getServer().getPlayerList().getPlayer(id);
     }
 

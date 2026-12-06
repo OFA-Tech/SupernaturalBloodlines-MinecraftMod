@@ -140,12 +140,15 @@ public final class HunterCurse {
         if (NEXT.isEmpty()) {
             return;
         }
-        List<ServerPlayer> online = HunterEvents.online(server);
+        List<ServerPlayer> online = null;
         Iterator<Map.Entry<UUID, Long>> it = NEXT.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<UUID, Long> entry = it.next();
             if (now < entry.getValue()) {
                 continue;
+            }
+            if (online == null) {
+                online = HunterEvents.online(server); // only when somebody is due
             }
             ServerPlayer p = online.stream().filter(o -> o.getUUID().equals(entry.getKey())).findFirst().orElse(null);
             if (p == null) {

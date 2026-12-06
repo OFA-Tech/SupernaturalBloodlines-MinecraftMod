@@ -49,6 +49,7 @@ public final class RipperLifecycle {
         });
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> drain());
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> WAITING.remove(e.getEntity()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> WAITING.clear());
     }
 
     /** Every trigger but the login waits for the end of the tick: a sire written in the same event (a turning, an infection) must be there when the roll is made. */

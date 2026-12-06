@@ -17,7 +17,7 @@ public final class ApexRule {
     /** The species whose members count as vampires for R103 (what the species is, not what the config gives it). */
     public static boolean isVampireType(Species species) {
         return switch (species) {
-            case ORIGINAL, ORIGINAL_HYBRID, HYBRID, HERETIC, TRIBRID -> true;
+            case ORIGINAL, ORIGINAL_HYBRID, HYBRID, HERETIC, TRIBRID, AUGUSTINE -> true;
             default -> false;
         };
     }

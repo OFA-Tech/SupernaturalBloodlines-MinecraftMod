@@ -62,6 +62,7 @@ public final class BloodBottles {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(BloodBottles::onRightClick);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> LAST_REFUSAL.remove(e.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> LAST_REFUSAL.clear());
         // bottles made before sealing: the player's own are sealed at login (the rest, when used)
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
@@ -158,7 +159,7 @@ public final class BloodBottles {
     /** An item with no fluid handler (a datapack's) counts as holding blood; Vampirism's bottle only when it is not empty. */
     private static boolean holdsBlood(ItemStack stack) {
         ItemStack one = stack.copyWithCount(1);
-        return FluidUtil.getFluidHandler(one).isEmpty() || FluidUtil.getFluidContained(one).isPresent();
+        return FluidUtil.getFluidHandler(one).isEmpty() || FluidUtil.getFluidContained(one).filter(fluid -> fluid.getAmount() > 0).isPresent();
     }
 
     /** What one drink of {@code drink} would do to {@code p}, without doing it. */
