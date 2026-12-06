@@ -351,7 +351,7 @@ public final class BrotherhoodViewGameTests {
             BrotherhoodViewPayload.STREAM_CODEC.encode(buf, new BrotherhoodViewPayload(v));
             helper.assertTrue(BrotherhoodViewPayload.STREAM_CODEC.decode(buf).view().equals(v), "the live view does not survive the codec");
             LadderNet.sendRequests(g.a());
-            helper.assertTrue(g.a().connection == null || !g.a().connection.hasChannel(BrotherhoodViewPayload.TYPE), "a fake player's connection has the optional channel");
+            helper.assertTrue(g.a().connection == null || !g.a().connection.getConnection().isConnected() || !g.a().connection.hasChannel(BrotherhoodViewPayload.TYPE), "a fake player's connection has the optional channel");
         } finally {
             finish(helper, g);
         }

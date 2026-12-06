@@ -124,10 +124,19 @@ public final class SirelineCommandGameTests {
 
     /** A dimension change asks the connection which channels it has; a fake player's connection has no netty channel. */
     private static void withChannel(ServerPlayer p) {
+        setChannel(p, new EmbeddedChannel());
+    }
+
+    /** All fake players share ONE dummy Connection (NeoForge's FakePlayer), so a test that gives it a channel must take it away again. */
+    private static void withoutChannel(ServerPlayer p) {
+        setChannel(p, null);
+    }
+
+    private static void setChannel(ServerPlayer p, EmbeddedChannel channel) {
         try {
             Field f = Connection.class.getDeclaredField("channel");
             f.setAccessible(true);
-            f.set(p.connection.getConnection(), new EmbeddedChannel());
+            f.set(p.connection.getConnection(), channel);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -358,6 +367,7 @@ public final class SirelineCommandGameTests {
             helper.assertTrue(helper.getLevel().noCollision(EntityType.PLAYER.getDimensions().makeBoundingBox(spot.x, spot.y, spot.z)), "the spot is inside a block: " + spot + " caller " + caller.position() + " feet " + helper.getLevel().getBlockState(net.minecraft.core.BlockPos.containing(spot)) + " head " + helper.getLevel().getBlockState(net.minecraft.core.BlockPos.containing(spot).above()));
             helper.assertTrue(run(sired, 0, new Capture(), "bloodline accept " + token) == 0, "a token worked twice");
         } finally {
+            withoutChannel(sired);
             cleanUp(caller, sired, stranger);
             sired.discard();
         }
