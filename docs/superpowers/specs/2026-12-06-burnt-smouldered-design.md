@@ -1,0 +1,60 @@
+# Burnt and Smouldered compat (design note)
+
+Optional. Without the mods nothing changes. Four ideas approved by the owner (a fifth, "a burning vampire ignites grass", is rejected: it would set a forest alight on every sunny day). All open calls are "lead's picks" with the reason.
+
+## The mods (read from the jars: signatures, tags and ids only; nothing copied)
+
+| Mod | Id and version | Where from | Licence |
+|---|---|---|---|
+| Burnt Basic (the fire engine) | `burnt` 1.10.5.4 (CurseForge project 1001031, file 9757225). The owner's `burnt-1.10.5.4-neoforge-1.21.1.jar` is `burnt_combined`, which jar-in-jars `burnt` and `burnt_additions` 0.1.6 | CurseMaven for build and tests | All Rights Reserved |
+| Cloth Config | `cloth_config` 15.0.140, required by Burnt | `maven.shedaniel.me`, run classpath only | LGPL |
+| Smouldered | `smouldered` 0.1.1 (project 1807773, file 9656513), **client side only** | CurseMaven | the jar carries an MIT licence file (the owner's note said All Rights Reserved; we connect through public classes either way) |
+
+Burnt is MCreator-built: no event bus API. What it exposes: block tags (`burnt:will_not_burn`, `burnt:fire_resistant`, `burnt:burns_to_*`, `burnt:will_burn`), a block-to-block data map (`data/<ns>/burn_mappings`, destination must be a Burnt block), and `net.pixelbank.burnt.util.BurntProtection.register(BurnBlocker)` for claim mods. Its ash drop (`BurntAshDrops`) is charcoal and Supplementaries' ash from a broken burnt block; it knows nothing of where the block came from.
+
+Smouldered keeps a client map `Tracker.BURNS` (entity id to `core.Burn`: `charge`, `heat`, `hold`) filled from what the client already sees: `LivingEntity.isOnFire`, lava, water, and `handleDamageEvent` with a damage source in `#minecraft:is_fire`. Public: `Tracker.hurt(LivingEntity, DamageSource)`, `Tracker.get(int)`, `Tracker.now()`. Its renderers read `Tracker.get(entity.getId())` for the entity being drawn.
+
+## Idea 1: sun damage chars a vampire (Smouldered)
+
+**Mechanism (lead's pick).** Smouldered has no server state and no packet, so there is nothing server-side to add to or sync. We read the same thing it reads: every client receives the damage event of a landed hit, and `handleDamageEvent` stores its source in `LivingEntity.getLastDamageSource()`. A client tick listener (`compat/smouldered/SunChar`) looks at each player's last damage source; a **new** source (identity, so one hit counts once) of type `vampirism:sun_damage` calls Smouldered's own `Tracker.hurt(player, inFire)` three times. Smouldered then grows the char, glows embers, washes it in water and fades it as it does for fire. No flames, no fire damage, no packet, no server change.
+
+Why not the alternatives: tagging `vampirism:sun_damage` as `#minecraft:is_fire` also makes Fire Resistance and Fire Protection stop sun damage (a rules change); our own packet changes the protocol for every client without Smouldered; `igniteForSeconds` would show flames and add Vampirism's x3 fire damage.
+
+**Who gets char:** follow the damage. A hit that Vampirism or we cancel (Sun Ring in any slot, hybrids, tribrids, Original hybrids, creative, shade, night) sends no damage event, so no char. The rule is pure (`SunHits`): a source of the sun type, not seen before. Weight: three `fireHit`s per sun hit (Smouldered's own fire adds 1/140 per tick, a hit adds 0.04): the sun hurts every 2 s, so a full char takes about 8 hits (16 s) instead of 25. Players only (Vampirism's vampire mobs already burn with real fire, which Smouldered handles).
+
+## Idea 2: the creature body copy shows the char (Smouldered)
+
+The hidden copy (`BodyRender`, used by true forms and Mimicry) is drawn through the vanilla entity renderer, which asks `Tracker.get(copy.getId())`; the copy is never in the level, so Smouldered never fills it. A `RenderPlayerEvent.Pre` listener at `HIGHEST` priority (so before `BodyRenderEvents` draws) mirrors the player's `Burn` onto the copy: `Tracker.hurt(copy, inFire)` makes the copy's `Burn` the first time, then `charge`, `heat`, `hold` are copied and `seen` refreshed every frame. A player with no char zeroes the copy's. A fire-immune creature type gets none (Smouldered refuses it). No edit to the render code. Our own model bodies (`ModelBodies`, the piece models) are not entity-drawn and stay uncharred.
+
+## Idea 3: ash where Burnt leaves its burnt block (Burnt)
+
+Burnt gives no burn-out hook and its destination map only accepts Burnt blocks, so the mechanism is a narrowly scoped block-change listener, in our own blocks: `White Oak log`, `White Oak planks`, the two wolfsbane crops, and `vervain` override `onRemove`; when the new state is a block of namespace `burnt` or `burnt_additions` (Burnt took the block) and Burnt is loaded, the position goes in a small saved ledger (`BurntAshLedger`, one entry: position, ash item, count, tick). Every 40 ticks the server checks the ledger: a position that now holds a finished Burnt block (path starts with `burnt_` or contains `_burnt_`) or air leaves the ash item there; a position still in a smouldering, blazing or ember Burnt block waits; anything else, or 10 minutes, forgets it. Dropping the ash at the moment of ignition would burn it up (an item in fire dies).
+
+| Burnt block | Ash left |
+|---|---|
+| `white_oak_log` | 1 `white_oak_ash` |
+| `white_oak_planks` | 1 `white_oak_ash`, one time in four (a log makes four planks and smelts to one ash) |
+| `yellow_wolfsbane` / `northern_blue_wolfsbane`, fully grown | `yellow_wolfsbane_ash` / `northern_blue_wolfsbane_ash` |
+| `vervain` | **nothing**: the mod has no vervain ash item, and a new item is outside this task |
+
+The crops are not in `#minecraft:crops`, so Burnt does not burn them today: two data tags in `data/burnt/tags/block/` (`burns_to_smoldering_crops`, `will_burn`; every entry optional) make them burn the way Burnt's crops do. Wolf lichen is a one-pixel carpet and is left alone.
+
+## Idea 4: our special blocks do not burn (Burnt)
+
+Data only: `data/burnt/tags/block/will_not_burn.json` and `fire_resistant.json` (the two tags Burnt's ignition path asks first), every entry `required: false`: `mountain_ash_line`, `cocoon`, `blood_stone`, `condensed_magicule`, and Enchanted's `ritual_chalk`, `nether_chalk`, `otherwhere_chalk`, `golden_chalk`, `altar`. The dust is an item and rides on the line. Mountain Ash, White Oak logs, planks and leaves burn on purpose (they are trees); the sapling is not listed. No `BurnBlocker` is registered: nothing of ours is a claim.
+
+## Required-mods rule (`required-mods-rule.md`)
+
+- Burnt ids (`burnt`; `burnt_combined` is the owner's outer jar) and `smouldered` live in `isLoaded` checks; our code names no Burnt class at all (ids and tags only). Smouldered classes are named in `compat/smouldered/` only, behind the `@EventBusSubscriber` classes' `isLoaded("smouldered")` flag, with allow lines; `GatingScan` learns the packages `net.pixelbank.burnt`, `dev.vitral.smouldered` and the namespaces. The three known lists stay empty. Neither mod is in `neoforge.mods.toml`.
+- Build: both are `compileOnly` always and `localRuntime` when kept (`keepOnly` ids `burnt`, `smouldered`; `-PnoBurnt`, `-PnoSmouldered`); Burnt brings Cloth Config. CI sets: `burnt`, `vampirism+enchanted+burnt`, `smouldered`, `vampirism+smouldered`, `all-noBurnt-noSmouldered` (30 to 35; `LogCheckMatrixTest` counts them).
+- Without Burnt the ash blocks behave as before (the override returns on a flag); the tags in `data/burnt/` are read by nobody.
+
+## Tests
+
+- Unit: `SunHitsTest` (who gets char, one hit once, three weights), `BurntAshRulesTest` (which block gives which ash, finished-block names, namespaces), `BurntProtectedTagsTest` (the tag files hold every block our registries make for the listed ritual blocks, every entry optional, nothing replaced, only ids of mods the gating table knows), the gating scans.
+- GameTests: set `vampirism+smouldered`: a real Vampirism sun cycle on a vampire adds char (`Tracker.get(id)`), a Sun Ring wearer none, a shaded vampire none, the mirror copies charge onto a copy; set `vampirism+enchanted+burnt`: a White Oak log replaced by a Burnt smouldering block gives ash once it becomes a burnt block, a protected block is in the tags and survives Burnt's own burn call.
+- Mutation checks: with the sun hook returning early the char test fails; with the tag emptied the survive test fails.
+
+## Not verified
+
+No client run: how the char looks on a creature copy, the embers over it, and the speed of the sun char are not seen. Burnt's own stage names after `burnt_` were read from lang and tags, not from a long play. Only Burnt Basic 1.10.5.4 and Smouldered 0.1.1 were tested.
