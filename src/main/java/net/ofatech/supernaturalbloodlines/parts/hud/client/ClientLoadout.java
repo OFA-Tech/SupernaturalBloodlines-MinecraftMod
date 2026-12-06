@@ -38,6 +38,11 @@ public final class ClientLoadout implements LoadoutAccess.Provider {
     }
 
     @Override
+    public boolean wheelIsInfinitys() {
+        return net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityWheel.chosen();
+    }
+
+    @Override
     public void hubOpened() {
         net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.WheelActions.view(net.ofatech.supernaturalbloodlines.core.wheel.WheelViewState.Viewer.HUB, true);
     }

@@ -40,6 +40,9 @@ public final class StageLoadoutPage implements HubPageView {
         Map<ResourceLocation, LoadoutAccess.Entry> byId = new HashMap<>();
         entries.forEach(e -> byId.put(e.id(), e));
         List<Optional<ResourceLocation>> slots = LoadoutAccess.get();
+        if (LoadoutAccess.wheelIsInfinitys()) {
+            y = PageKit.wrapped(f, Component.translatable(KEY + "infinity_wheel"), r.x(), y, r.w(), t.accent()) + 4;
+        }
         y = BookKit.caps(f, Component.translatable(PageKit.HUB + "loadout.hand"), r.x(), y, t.muted());
         int tile = 36;
         int gap = 8;
