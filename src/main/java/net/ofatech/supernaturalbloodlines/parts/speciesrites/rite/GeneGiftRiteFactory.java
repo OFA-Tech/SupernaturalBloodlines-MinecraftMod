@@ -37,7 +37,8 @@ public record GeneGiftRiteFactory(String gene, boolean requiresFullMoon) impleme
     public static final String GIVEN = "supernaturalbloodlines.gene.gift.";
     public static final MapCodec<GeneGiftRiteFactory> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.fieldOf("gene").forGetter(GeneGiftRiteFactory::gene),
-            FactionRiteFactory.fullMoonByDefault().forGetter(GeneGiftRiteFactory::requiresFullMoon)
+            // unlike the faction rites, a gift needs no full moon unless its file says so: the cost is in the ingredients and the power
+            Codec.BOOL.optionalFieldOf("requires_full_moon", false).forGetter(GeneGiftRiteFactory::requiresFullMoon)
     ).apply(i, GeneGiftRiteFactory::new));
 
     @Override

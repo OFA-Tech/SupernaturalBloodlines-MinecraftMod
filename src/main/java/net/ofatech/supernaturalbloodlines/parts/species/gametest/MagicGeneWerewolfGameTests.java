@@ -20,6 +20,7 @@ import net.ofatech.supernaturalbloodlines.core.rite.GeneGiftRules;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.gametest.RecordingPlayer;
 import net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.magicgene.MagicGeneHandler;
+import net.ofatech.supernaturalbloodlines.parts.species.sireline.SireCall;
 import net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.GeneGiftRiteFactory;
 
 import static net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.gametest.RiteTestSupport.*;
@@ -109,6 +110,7 @@ public final class MagicGeneWerewolfGameTests {
         RecordingPlayer giver = RecordingPlayer.create(helper);
         place(helper, caster);
         helper.getLevel().addNewPlayer(giver);
+        SireCall.overridePlayerLookup(id -> id.equals(giver.getUUID()) ? giver : null); // a fake player is not in the player list
         try {
             BloodlineAccess.set(caster, BloodlineState.NONE.toBuilder().wolf(WolfState.NONE.toBuilder().lineage(WolfState.Lineage.BITTEN).build()).build());
             BloodlineAccess.set(giver, BloodlineState.NONE.toBuilder().wolf(WOLF).build());
@@ -123,6 +125,7 @@ public final class MagicGeneWerewolfGameTests {
             start(helper, "rite_of_the_moonblood", caster, items(giver));
             helper.assertTrue(caster.countInChat(GeneGiftRules.ALREADY) == 1 && dropped(helper, "minecraft:bone") == 4, "a second gift: " + caster.heard());
         } finally {
+            SireCall.overridePlayerLookup(null);
             remove(helper, caster);
             giver.discard();
             BloodlineAccess.set(caster, BloodlineState.NONE);
