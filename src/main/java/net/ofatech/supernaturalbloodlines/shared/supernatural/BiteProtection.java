@@ -29,6 +29,22 @@ public final class BiteProtection {
         VICTIM_GUARDS.add(guard);
     }
 
+    private static final List<Predicate<LivingEntity>> BITER_GUARDS = new CopyOnWriteArrayList<>();
+
+    /** @param guard a biter who may not start a bite at all (a desiccated vampire), whoever the victim is */
+    public static void registerBiter(Predicate<LivingEntity> guard) {
+        BITER_GUARDS.add(guard);
+    }
+
+    public static boolean biterBlocked(LivingEntity biter) {
+        for (Predicate<LivingEntity> g : BITER_GUARDS) {
+            if (g.test(biter)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean victimProtected(LivingEntity victim) {
         for (Predicate<LivingEntity> g : VICTIM_GUARDS) {
             if (g.test(victim)) {

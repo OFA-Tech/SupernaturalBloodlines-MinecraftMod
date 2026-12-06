@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.shared.supernatural.BiteProtection;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HumanLikeBlood;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.TurningFeed;
 import java.util.UUID;
@@ -110,6 +111,9 @@ public final class BiteService {
 
     private static Result doPress(ServerPlayer p, int targetId) {
         if (p.isSpectator() || !p.isAlive() || p.isSleeping()) {
+            return new Result(BiteAction.NONE, KEY + "cannot_bite");
+        }
+        if (BiteProtection.biterBlocked(p)) {
             return new Result(BiteAction.NONE, KEY + "cannot_bite");
         }
         BiteAction action = actionFor(p);

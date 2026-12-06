@@ -508,8 +508,27 @@ public final class AshDaggerGameTests {
         helper.succeed();
     }
 
+    /** A desiccated vampire cannot start a bite from the bite key. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void desiccatedVampireCannotStartABite(GameTestHelper helper) {
+        ServerPlayer biter = TestPlayers.createMortal(helper);
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(biter).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
+        ServerPlayer victim = TestPlayers.createMortal(helper);
+        victim.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 2.5)));
+        biter.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5)));
+        biter.addEffect(new MobEffectInstance(ArtifactItems.DESICCATED, 1000, 0, false, true, true));
+        var refused = net.ofatech.supernaturalbloodlines.parts.hud.bite.BiteService.press(biter, victim.getId());
+        helper.assertTrue(!refused.ok() && refused.refusal().endsWith("cannot_bite"), "a desiccated vampire started a bite: " + refused);
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.hud.bite.BiteService.cooldownLeft(biter) == 0, "a refused bite started the cooldown");
+        biter.removeEffect(ArtifactItems.DESICCATED);
+        helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.hud.bite.BiteService.press(biter, victim.getId()).refusal().endsWith("cannot_bite"),
+                "the bite stayed blocked after the effect ended");
+        net.ofatech.supernaturalbloodlines.parts.hud.bite.BiteService.release(biter);
+        helper.succeed();
+    }
+
     /** Pinned by the plan's review focus: a desiccated Original who logs out is still desiccated on login, with the dagger. */
-    /** The packet path still lets a desiccated vampire start a bite; it drinks nothing. */
+    /** Vampirism's own key can still start a bite; it drinks nothing. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void desiccatedVampireDrinksNothing(GameTestHelper helper) {
         ServerPlayer biter = TestPlayers.createMortal(helper);
