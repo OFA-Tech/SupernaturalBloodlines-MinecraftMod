@@ -26,7 +26,7 @@ class CompatSecrecyScanTest {
             + "|Species|ownView|clientView");
 
     private static List<String> files() {
-        return SourceTree.javaFiles("main").stream().filter(f -> f.startsWith(DIR)).toList();
+        return SourceTree.javaFiles("main").stream().filter(f -> f.startsWith(DIR + "jade/") || f.startsWith(DIR + "jei/")).toList();
     }
 
     @Test

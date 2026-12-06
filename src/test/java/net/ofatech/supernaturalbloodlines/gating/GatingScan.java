@@ -53,12 +53,15 @@ public final class GatingScan {
         PACKAGES.put("com.foxablazeultimate", "foxablazeultimate");
         PACKAGES.put("snownee.jade", "jade");
         PACKAGES.put("mezz.jei", "jei");
+        PACKAGES.put("net.pixelbank.burnt", "burnt");
+        PACKAGES.put("dev.vitral.smouldered", "smouldered");
 
         for (String id : List.of("vampirism", "werewolves", "tensura", "enchanted", "modopedia", "curios", "accessories", "geckolib", "relativeblocks", "enhancedcelestials2core",
                 "openpartiesandclaims", "ascension", "mysticism", "stextras", "greatsage", "infinity", "foxablazeultimate", "tensurahorizons", "tensura_kumodesu",
-                "enhancedcelestials2defaultlunarevents", "jade", "jei")) {
+                "enhancedcelestials2defaultlunarevents", "jade", "jei", "burnt", "smouldered")) {
             NAMESPACES.put(id, id);
         }
+        NAMESPACES.put("burnt_additions", "burnt");
         NAMESPACES.put("manascore", "tensura");
         NAMESPACES.put("manascore_race", "tensura");
     }
