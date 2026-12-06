@@ -3,80 +3,216 @@ package net.ofatech.supernaturalbloodlines.parts.raceforms.client.look;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 
 /**
- * What each family looks like on the client: a creature to copy, pieces to wear, and where a held item is drawn on a copy. Read from
- * {@code assets/supernaturalbloodlines/race_forms/looks.json} on every resource reload; an entry that does not parse is skipped, a family with no entry
- * is not drawn at all. The server never sends a look, only the family id.
+ * What each family and race looks like on the client, read from {@code assets/supernaturalbloodlines/race_forms/looks.json} on every resource reload; an entry
+ * that does not parse is skipped, a family with no entry is not drawn at all. The server never sends a look, only the family id.
+ *
+ * <p>A family entry gives the look of every race in it; its {@code races} map overrides single races (a string is a creature; an object may carry
+ * {@code creature}, {@code model}, {@code variant}, {@code tint}, {@code scale}, {@code pieces}, {@code plain}, {@code hide}, {@code held}). A race that names a creature
+ * or a body drops the family's, {@code plain} drops both; everything it does not name it inherits. {@code worn} maps a race id to the pieces it always wears
+ * (races of a family that already looks human). A piece is {@code "name"} or {@code "name:#rrggbb"}.
  */
-public final class LookAssets extends SimplePreparableReloadListener<Map<String, LookAssets.LookSpec>> {
+public final class LookAssets extends SimplePreparableReloadListener<LookAssets.Looks> {
     public static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "race_forms/looks.json");
 
     public record HeldSpot(float x, float y, float z, float rot) {
     }
 
-    /** @param raceCreature a creature for single races of the family, by race id */
-    public record LookSpec(Optional<ResourceLocation> creature, List<String> pieces, Optional<HeldSpot> held, Map<String, ResourceLocation> raceCreature) {
-        /** The creature to copy for this race: its own, else the family's. */
-        public Optional<ResourceLocation> creatureFor(String raceId) {
-            ResourceLocation own = raceCreature.get(raceId);
-            return own != null ? Optional.of(own) : creature;
+    /** @param tint 0xrrggbb, or {@link Tint#NONE} for the piece's own colour */
+    public record PieceRef(String name, int tint) {
+    }
+
+    /**
+     * @param creatures candidates for the creature to copy; the first that exists is used
+     * @param model one of our own bodies
+     * @param variant NBT loaded into the creature copy (its colour or type)
+     * @param tint multiplies the colours of the creature or the body
+     * @param plain the player's own body, whatever the family drew
+     * @param hide bones of a body left out
+     */
+    public record RaceLook(List<ResourceLocation> creatures, Optional<String> model, CompoundTag variant, int tint, float scale, List<PieceRef> pieces, boolean plain,
+                           Set<String> hide, Optional<HeldSpot> held) {
+        public Optional<ResourceLocation> pick(Predicate<ResourceLocation> exists) {
+            return creatures.stream().filter(exists).findFirst();
+        }
+
+        /** Every creature named, for the checks. */
+        public Set<ResourceLocation> allCreatures() {
+            return new LinkedHashSet<>(creatures);
         }
     }
 
-    private static volatile Map<String, LookSpec> current = Map.of();
-
-    public static Optional<LookSpec> of(String familyId) {
-        return Optional.ofNullable(current.get(familyId));
+    public record LookSpec(RaceLook family, Map<String, RaceLook> races) {
+        /** The look of this race: its own entry on top of the family's. */
+        public RaceLook of(String raceId) {
+            RaceLook own = races.get(raceId);
+            return own != null ? own : family;
+        }
     }
 
-    /** The pure parse: a family with a bad entry is left out, not thrown for. */
-    public static Map<String, LookSpec> parse(String json) {
-        Map<String, LookSpec> out = new LinkedHashMap<>();
+    public record Looks(Map<String, LookSpec> families, Map<String, List<PieceRef>> worn) {
+        static final Looks EMPTY = new Looks(Map.of(), Map.of());
+    }
+
+    private static volatile Looks current = Looks.EMPTY;
+
+    public static Optional<LookSpec> of(String familyId) {
+        return Optional.ofNullable(current.families().get(familyId));
+    }
+
+    /** The pieces a race always wears; empty for most. */
+    public static List<PieceRef> worn(String raceId) {
+        return current.worn().getOrDefault(raceId, List.of());
+    }
+
+    /** The pure parse: an entry that is bad is left out, not thrown for. */
+    public static Looks parse(String json) {
         JsonObject root;
         try {
             root = JsonParser.parseString(json).getAsJsonObject();
         } catch (RuntimeException e) {
-            return out;
+            return Looks.EMPTY;
         }
+        Map<String, LookSpec> families = new LinkedHashMap<>();
+        Map<String, List<PieceRef>> worn = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> e : root.entrySet()) {
             try {
-                out.put(e.getKey(), spec(e.getValue().getAsJsonObject()));
+                if (e.getKey().equals("worn")) {
+                    for (Map.Entry<String, JsonElement> w : e.getValue().getAsJsonObject().entrySet()) {
+                        try {
+                            worn.put(w.getKey(), pieces(w.getValue()));
+                        } catch (RuntimeException ex) {
+                            SupernaturalBloodlines.LOGGER.warn("Race forms: worn pieces of {} skipped ({})", w.getKey(), ex.getMessage());
+                        }
+                    }
+                } else {
+                    families.put(e.getKey(), family(e.getValue().getAsJsonObject()));
+                }
             } catch (RuntimeException ex) {
                 SupernaturalBloodlines.LOGGER.warn("Race forms: look of {} skipped ({})", e.getKey(), ex.getMessage());
             }
         }
-        return out;
+        return new Looks(Map.copyOf(families), Map.copyOf(worn));
     }
 
-    private static LookSpec spec(JsonObject o) {
-        Optional<ResourceLocation> creature = o.has("creature") ? Optional.of(location(o.get("creature").getAsString())) : Optional.empty();
-        List<String> pieces = new ArrayList<>();
-        if (o.has("pieces")) {
-            o.getAsJsonArray("pieces").forEach(p -> pieces.add(p.getAsString()));
+    private static final RaceLook BLANK = new RaceLook(List.of(), Optional.empty(), new CompoundTag(), Tint.NONE, 1.0f, List.of(), false, Set.of(), Optional.empty());
+
+    private static LookSpec family(JsonObject o) {
+        RaceLook base = merge(BLANK, o);
+        Map<String, RaceLook> races = new LinkedHashMap<>();
+        if (o.has("races")) {
+            for (Map.Entry<String, JsonElement> r : o.getAsJsonObject("races").entrySet()) {
+                try {
+                    JsonElement v = r.getValue();
+                    JsonObject entry = new JsonObject();
+                    if (v.isJsonPrimitive()) {
+                        entry.addProperty("creature", v.getAsString());
+                    } else {
+                        entry = v.getAsJsonObject();
+                    }
+                    races.put(r.getKey(), merge(base, entry));
+                } catch (RuntimeException ex) {
+                    SupernaturalBloodlines.LOGGER.warn("Race forms: look of race {} skipped ({})", r.getKey(), ex.getMessage());
+                }
+            }
         }
-        Optional<HeldSpot> held = Optional.empty();
+        return new LookSpec(base, Map.copyOf(races));
+    }
+
+    private static RaceLook merge(RaceLook base, JsonObject o) {
+        List<ResourceLocation> creatures = base.creatures();
+        Optional<String> model = base.model();
+        boolean plain = base.plain();
+        if (o.has("creature")) {
+            creatures = creatures(o.get("creature"));
+            model = Optional.empty();
+            plain = false;
+        }
+        if (o.has("model")) {
+            model = Optional.of(o.get("model").getAsString());
+            creatures = List.of();
+            plain = false;
+        }
+        if (o.has("plain") && o.get("plain").getAsBoolean()) {
+            creatures = List.of();
+            model = Optional.empty();
+            plain = true;
+        }
+        List<PieceRef> pieces = o.has("pieces") ? pieces(o.get("pieces")) : base.pieces();
+        CompoundTag variant = o.has("variant") ? variant(o.getAsJsonObject("variant")) : base.variant();
+        int tint = o.has("tint") ? Tint.parse(o.get("tint").getAsString()) : base.tint();
+        float scale = o.has("scale") ? o.get("scale").getAsFloat() : base.scale();
+        Set<String> hide = base.hide();
+        if (o.has("hide")) {
+            Set<String> h = new LinkedHashSet<>();
+            o.getAsJsonArray("hide").forEach(b -> h.add(b.getAsString()));
+            hide = Set.copyOf(h);
+        }
+        Optional<HeldSpot> held = base.held();
         if (o.has("held")) {
             JsonObject h = o.getAsJsonObject("held");
             held = Optional.of(new HeldSpot(h.get("x").getAsFloat(), h.get("y").getAsFloat(), h.get("z").getAsFloat(), h.get("rot").getAsFloat()));
         }
-        Map<String, ResourceLocation> races = new LinkedHashMap<>();
-        if (o.has("races")) {
-            o.getAsJsonObject("races").entrySet().forEach(r -> races.put(r.getKey(), location(r.getValue().getAsString())));
+        return new RaceLook(List.copyOf(creatures), model, variant, tint, scale, pieces, plain, hide, held);
+    }
+
+    private static List<ResourceLocation> creatures(JsonElement e) {
+        List<ResourceLocation> out = new ArrayList<>();
+        if (e.isJsonArray()) {
+            e.getAsJsonArray().forEach(c -> out.add(location(c.getAsString())));
+        } else {
+            out.add(location(e.getAsString()));
         }
-        return new LookSpec(creature, List.copyOf(pieces), held, Map.copyOf(races));
+        return out;
+    }
+
+    private static List<PieceRef> pieces(JsonElement e) {
+        List<PieceRef> out = new ArrayList<>();
+        for (JsonElement p : e.getAsJsonArray()) {
+            String text = p.getAsString();
+            int colon = text.indexOf(':');
+            out.add(colon < 0 ? new PieceRef(text, Tint.NONE) : new PieceRef(text.substring(0, colon), Tint.parse(text.substring(colon + 1))));
+        }
+        return List.copyOf(out);
+    }
+
+    private static CompoundTag variant(JsonObject o) {
+        CompoundTag tag = new CompoundTag();
+        for (Map.Entry<String, JsonElement> e : o.entrySet()) {
+            JsonPrimitive p = e.getValue().getAsJsonPrimitive();
+            if (p.isBoolean()) {
+                tag.putBoolean(e.getKey(), p.getAsBoolean());
+            } else if (p.isNumber()) {
+                String s = p.getAsString();
+                if (s.contains(".")) {
+                    tag.putDouble(e.getKey(), p.getAsDouble());
+                } else {
+                    tag.putInt(e.getKey(), p.getAsInt());
+                }
+            } else {
+                tag.putString(e.getKey(), p.getAsString());
+            }
+        }
+        return tag;
     }
 
     private static ResourceLocation location(String id) {
@@ -88,12 +224,12 @@ public final class LookAssets extends SimplePreparableReloadListener<Map<String,
     }
 
     @Override
-    protected Map<String, LookSpec> prepare(ResourceManager manager, ProfilerFiller profiler) {
+    protected Looks prepare(ResourceManager manager, ProfilerFiller profiler) {
         try (Reader reader = manager.getResourceOrThrow(FILE).openAsReader()) {
             return parse(readAll(reader));
         } catch (IOException | RuntimeException e) {
             SupernaturalBloodlines.LOGGER.warn("Race forms: looks.json could not be read ({})", e.getMessage());
-            return Map.of();
+            return Looks.EMPTY;
         }
     }
 
@@ -108,7 +244,7 @@ public final class LookAssets extends SimplePreparableReloadListener<Map<String,
     }
 
     @Override
-    protected void apply(Map<String, LookSpec> looks, ResourceManager manager, ProfilerFiller profiler) {
-        current = Map.copyOf(looks);
+    protected void apply(Looks looks, ResourceManager manager, ProfilerFiller profiler) {
+        current = looks;
     }
 }

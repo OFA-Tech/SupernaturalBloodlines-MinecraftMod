@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -51,8 +52,10 @@ public final class FormLookSync {
         for (Player p : level.players()) {
             present.add(p.getUUID());
             apply(p);
+            FormLooks.update(p);
         }
         BodyRender.retainOnly(present);
+        FormLooks.retainOnly(present);
     }
 
     private static void apply(Player p) {
@@ -70,12 +73,13 @@ public final class FormLookSync {
             case RACE -> { }
         }
         FormView view = p.getData(RaceFormSaved.VIEW);
-        Optional<ResourceLocation> creature = Optional.empty();
+        LookAssets.RaceLook look = null;
         if (!view.equals(FormView.NONE) && view.form() == Form.TRUE && !hidden(p) && ShouldDraw.decide(false, WerewolfAside.transformed(p), DisguiseAside.active(p), true, false)) {
-            creature = LookAssets.of(view.family()).flatMap(spec -> spec.creatureFor(raceOf(p)));
+            look = LookAssets.of(view.family()).map(spec -> spec.of(raceOf(p))).orElse(null);
         }
+        Optional<ResourceLocation> creature = look == null ? Optional.empty() : look.pick(BuiltInRegistries.ENTITY_TYPE::containsKey);
         if (creature.isPresent()) {
-            BodyRender.setBody(p.getUUID(), creature.get(), null);
+            BodyRender.setBody(p.getUUID(), creature.get(), look.variant());
         } else {
             BodyRender.clear(p.getUUID());
         }
@@ -87,7 +91,7 @@ public final class FormLookSync {
     }
 
     /** The race id of a tracked player, when the client knows it (it is only used to pick a creature for one race of a family). */
-    private static String raceOf(Player p) {
+    static String raceOf(Player p) {
         try {
             return io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse("");
         } catch (RuntimeException | LinkageError e) {

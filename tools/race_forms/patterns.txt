@@ -1,4 +1,16 @@
 # family<TAB>regex, matched with re.search against the whole race id; the first match wins. Used by seed_families.py.
+dragonkin	^(mysticism:(dragonoid|true_dragonoid)|ascension:corrupted_dragonkin)$
+serpentfolk	^tensurahorizons:(serpentfolk|greater_serpentfolk|naga)$
+frog	^ascension:(frog|giant_frog|poison_toad|frog_monarch|swamp_sovereign|bog_ancient|venom_lord)$
+insectar	^mysticism:(insect|.*_insectar|.*_savant|.*_soul_insect)$
+arachne	^tensurahorizons:arachne$
+doll	^mysticism:(.*doll|chaos_metalloid)$
+warden	^mysticism:(warden|soul_aberration|enflamed_aberration|lightning_aberration|reaper_aberration)$
+golem	^tensurahorizons:(clay_golem|magic_golem|living_construct|iron_colossus|adamant_colossus|eternal_colossus)$
+automaton	^tensurahorizons:(grand_automaton|divine_automaton)$
+treant	^tensurahorizons:(treant|world_tree_guardian|ancient_nature_spirit)$
+spirit	^mysticism:(majin_lord|phantom)$
+beholder	^ascension:mindwitness$
 vampire	^(tensura:(vampire|vampire_lord|vampire_overcomer|divine_vampire)|ascension:(fledgling_bloodfiend|kindred_bloodfiend|blood_noble|elder_bloodfiend|progenitor_bloodfiend))$
 apex	^supernaturalbloodlines:
 taratect	^tensura_kumodesu:.*(taratect|arachne|orthocadinaht|ede_saine|zana_horowa|zoa_ele)

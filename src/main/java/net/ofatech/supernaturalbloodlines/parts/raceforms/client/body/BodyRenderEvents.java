@@ -2,6 +2,8 @@ package net.ofatech.supernaturalbloodlines.parts.raceforms.client.body;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -10,14 +12,17 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.mimicry.HeldSpotDefault;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
+import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.ModelBodies;
 import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /**
- * Draws the creature copy in a player's place. {@code RenderPlayerEvent.Pre} fires before the player model is touched (and for an invisible player too); when
- * the player has a body it is cancelled and the copy is drawn on a copy of the pose stack, so a draw that throws can leave nothing unbalanced behind. Any
- * exception ends in one warning and the player is drawn as themselves from then on.
+ * Draws the creature copy, or a body of ours, in a player's place. {@code RenderPlayerEvent.Pre} fires before the player model is touched (and for an invisible
+ * player too); when the player has a body it is cancelled and the body is drawn on a copy of the pose stack, so a draw that throws can leave nothing unbalanced
+ * behind. A creature copy is multiplied by the race's tint and resized by its scale. Any exception ends in one warning and the player is drawn as themselves
+ * from then on.
  */
 public final class BodyRenderEvents {
     private BodyRenderEvents() {
@@ -30,8 +35,25 @@ public final class BodyRenderEvents {
 
     private static void onRender(RenderPlayerEvent.Pre e) {
         Player player = e.getEntity();
+        if (player.isSpectator()) {
+            return;
+        }
+        FormLooks.Entry entry = FormLooks.of(player.getUUID()).orElse(null);
+        if (entry != null && entry.model().isPresent() && entry.look() != null && player instanceof AbstractClientPlayer client) {
+            try {
+                if (ModelBodies.draw(entry.model().get(), entry.look(), client, e.getPartialTick(), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight())) {
+                    e.setCanceled(true);
+                    drawHeld(player, entry, e);
+                    return;
+                }
+            } catch (RuntimeException | LinkageError ex) {
+                FormLooks.clear(player.getUUID());
+                net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("Race forms: drawing the body {} failed ({}); the race wears pieces", entry.model().get(), ex.toString());
+                return;
+            }
+        }
         LivingEntity copy = BodyRender.copyOf(player.getUUID()).orElse(null);
-        if (copy == null || player.isSpectator()) {
+        if (copy == null) {
             return;
         }
         try {
@@ -41,7 +63,17 @@ public final class BodyRenderEvents {
             PoseStack own = new PoseStack();
             own.last().pose().set(e.getPoseStack().last().pose());
             own.last().normal().set(e.getPoseStack().last().normal());
-            Minecraft.getInstance().getEntityRenderDispatcher().render(copy, 0, 0, 0, copy.getYRot(), e.getPartialTick(), own, e.getMultiBufferSource(), e.getPackedLight());
+            MultiBufferSource buffers = e.getMultiBufferSource();
+            if (entry != null && entry.look() != null && !held.active()) {
+                float s = entry.look().scale();
+                if (s != 1.0f) {
+                    own.scale(s, s, s);
+                }
+                if (entry.look().tint() != Tint.NONE) {
+                    buffers = new TintedBuffers(buffers, entry.look().tint());
+                }
+            }
+            Minecraft.getInstance().getEntityRenderDispatcher().render(copy, 0, 0, 0, copy.getYRot(), e.getPartialTick(), own, buffers, e.getPackedLight());
             e.setCanceled(true);
             Form form = player.getData(RaceFormSaved.VIEW).form();
             if (held.active()) {
@@ -50,11 +82,16 @@ public final class BodyRenderEvents {
                     HeldItemSpot.draw(player, new LookAssets.HeldSpot(s[0], s[1], s[2], s[3]), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
                 }
             } else if (form == Form.TRUE) {
-                LookAssets.of(player.getData(RaceFormSaved.VIEW).family()).flatMap(LookAssets.LookSpec::held).ifPresent(spot ->
-                        HeldItemSpot.draw(player, spot, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick()));
+                drawHeld(player, entry, e);
             }
         } catch (RuntimeException | LinkageError ex) {
             BodyRender.drawFailed(player.getUUID(), ex);
+        }
+    }
+
+    private static void drawHeld(Player player, FormLooks.Entry entry, RenderPlayerEvent.Pre e) {
+        if (entry != null && entry.look() != null) {
+            entry.look().held().ifPresent(spot -> HeldItemSpot.draw(player, spot, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick()));
         }
     }
 }

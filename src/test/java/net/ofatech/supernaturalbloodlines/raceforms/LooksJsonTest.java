@@ -10,24 +10,26 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
-import java.util.Map;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.SourceTree;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.Looks;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook;
 import org.junit.jupiter.api.Test;
 
-/** looks.json: every family that is drawn has a look, every piece it names exists, every creature is a resource location, and a bad entry is skipped. */
+/** looks.json: every family that is drawn has a look, every piece and body it names exists, and a bad entry is skipped, not thrown for. */
 class LooksJsonTest {
     private static final Path ROOT = SourceTree.root();
 
-    private static String looks() throws Exception {
+    static String looks() throws Exception {
         return Files.readString(ROOT.resolve("src/main/resources/assets/supernaturalbloodlines/race_forms/looks.json"), StandardCharsets.UTF_8);
     }
 
     /** The families the data files define that are drawn: not unchanged and not drawn by another mod. */
-    private static Set<String> drawnFamilies() throws Exception {
+    static Set<String> drawnFamilies() throws Exception {
         Set<String> out = new HashSet<>();
         try (var files = Files.list(ROOT.resolve("src/main/resources/data/supernaturalbloodlines/race_forms"))) {
             for (Path f : files.toList()) {
@@ -50,53 +52,124 @@ class LooksJsonTest {
 
     @Test
     void everyDrawnFamilyHasALook() throws Exception {
-        Map<String, LookAssets.LookSpec> parsed = LookAssets.parse(looks());
+        Looks parsed = LookAssets.parse(looks());
         Set<String> missing = new HashSet<>(drawnFamilies());
-        missing.removeAll(parsed.keySet());
+        missing.removeAll(parsed.families().keySet());
         assertTrue(missing.isEmpty(), "families with no look: " + missing);
-        Set<String> extra = new HashSet<>(parsed.keySet());
+        Set<String> extra = new HashSet<>(parsed.families().keySet());
         extra.removeAll(drawnFamilies());
         assertTrue(extra.isEmpty(), "looks of no family: " + extra);
     }
 
     @Test
-    void everyPieceNameExists() throws Exception {
-        for (var e : LookAssets.parse(looks()).entrySet()) {
-            for (String piece : e.getValue().pieces()) {
-                assertTrue(PieceNames.ALL.contains(piece), e.getKey() + " names the unknown piece " + piece);
+    void everyPieceAndBodyNamedExists() throws Exception {
+        Looks parsed = LookAssets.parse(looks());
+        for (var e : parsed.families().entrySet()) {
+            for (RaceLook look : all(e.getValue())) {
+                for (LookAssets.PieceRef p : look.pieces()) {
+                    assertTrue(PieceNames.ALL.contains(p.name()), e.getKey() + " names the unknown piece " + p.name());
+                }
+                look.model().ifPresent(m -> assertTrue(PieceNames.MODELS.contains(m), e.getKey() + " names the unknown body " + m));
+                assertTrue(draws(look), e.getKey() + " draws nothing");
             }
-            assertTrue(e.getValue().creature().isPresent() || !e.getValue().pieces().isEmpty(), e.getKey() + " draws nothing");
         }
+        for (var e : parsed.worn().entrySet()) {
+            assertFalse(e.getValue().isEmpty(), e.getKey() + " is worn with nothing");
+            e.getValue().forEach(p -> assertTrue(PieceNames.ALL.contains(p.name()), e.getKey() + " wears the unknown piece " + p.name()));
+        }
+    }
+
+    private static List<RaceLook> all(LookAssets.LookSpec spec) {
+        List<RaceLook> out = new java.util.ArrayList<>(List.of(spec.family()));
+        out.addAll(spec.races().values());
+        return out;
+    }
+
+    static boolean draws(RaceLook look) {
+        return !look.creatures().isEmpty() || look.model().isPresent() || !look.pieces().isEmpty() || look.plain();
     }
 
     @Test
     void creatureIdsAreResourceLocations() throws Exception {
         JsonObject root = JsonParser.parseString(looks()).getAsJsonObject();
         for (var e : root.entrySet()) {
-            JsonObject o = e.getValue().getAsJsonObject();
-            if (o.has("creature")) {
-                assertTrue(ResourceLocation.tryParse(o.get("creature").getAsString()) != null, e.getKey());
+            if (e.getKey().equals("worn")) {
+                continue;
             }
+            JsonObject o = e.getValue().getAsJsonObject();
+            checkCreature(o, e.getKey());
             if (o.has("races")) {
-                o.getAsJsonObject("races").entrySet().forEach(r -> assertTrue(ResourceLocation.tryParse(r.getValue().getAsString()) != null, r.getKey()));
+                o.getAsJsonObject("races").entrySet().forEach(r -> {
+                    if (r.getValue().isJsonObject()) {
+                        checkCreature(r.getValue().getAsJsonObject(), r.getKey());
+                    } else {
+                        assertTrue(ResourceLocation.tryParse(r.getValue().getAsString()) != null, r.getKey());
+                    }
+                });
             }
         }
     }
 
-    @Test
-    void parseOfABadEntryIsSkippedNotThrown() {
-        Map<String, LookAssets.LookSpec> parsed = LookAssets.parse("{\"good\":{\"creature\":\"tensura:slime\"},\"bad\":{\"creature\":\"Not A Location!\"},\"worse\":5}");
-        assertEquals(Set.of("good"), parsed.keySet());
-        assertTrue(LookAssets.parse("not json").isEmpty());
-        assertFalse(parsed.get("good").held().isPresent());
+    private static void checkCreature(JsonObject o, String where) {
+        if (!o.has("creature")) {
+            return;
+        }
+        if (o.get("creature").isJsonArray()) {
+            o.getAsJsonArray("creature").forEach(c -> assertTrue(ResourceLocation.tryParse(c.getAsString()) != null, where));
+        } else {
+            assertTrue(ResourceLocation.tryParse(o.get("creature").getAsString()) != null, where);
+        }
     }
 
     @Test
-    void aRaceOverrideBeatsTheFamilyCreature() throws Exception {
-        LookAssets.LookSpec dragon = LookAssets.parse(looks()).get("dragon");
-        assertEquals("tensura:salamander", dragon.creatureFor("mysticism:scorchtail_salamander").orElseThrow().toString());
-        assertTrue(dragon.creatureFor("tensura:something").isEmpty());
-        LookAssets.LookSpec orc = LookAssets.parse(looks()).get("orc");
-        assertEquals("tensura:orc", orc.creatureFor("tensura:orc_lord").orElseThrow().toString());
+    void aBadEntryIsSkippedNotThrown() {
+        Looks parsed = LookAssets.parse("{\"good\":{\"creature\":\"tensura:slime\"},\"bad\":{\"creature\":\"Not A Location!\"},\"worse\":5,"
+                + "\"badtint\":{\"creature\":\"tensura:slime\",\"tint\":\"red\"},\"worn\":{\"a:b\":[\"halo\"],\"c:d\":5}}");
+        assertEquals(Set.of("good", "badtint"), parsed.families().keySet());
+        assertEquals(net.ofatech.supernaturalbloodlines.core.raceform.Tint.NONE, parsed.families().get("badtint").family().tint());
+        assertEquals(Set.of("a:b"), parsed.worn().keySet());
+        assertTrue(LookAssets.parse("not json").families().isEmpty());
+        assertFalse(parsed.families().get("good").family().held().isPresent());
+    }
+
+    @Test
+    void aRaceOverrideBeatsTheFamilyCreatureAndInheritsTheRest() throws Exception {
+        LookAssets.LookSpec orc = LookAssets.parse(looks()).families().get("orc");
+        assertEquals("tensura:orc_lord", orc.of("tensura:orc_lord").creatures().get(0).toString());
+        assertEquals("tensura:orc", orc.of("tensura:something").creatures().get(0).toString());
+        assertTrue(orc.of("tensura:orc_lord").held().isPresent(), "the held spot comes from the family");
+        assertTrue(orc.of("tensura:orc_lord").pieces().stream().anyMatch(p -> p.name().equals("tusks")), "so do the pieces");
+    }
+
+    @Test
+    void anObjectEntryCarriesVariantTintScaleAndAList() {
+        Looks parsed = LookAssets.parse("{\"wolf\":{\"creature\":\"tensura:direwolf\",\"pieces\":[\"wolf_eyes\"],\"races\":{\"x:red\":{\"variant\":{\"Variant\":1,\"Flag\":true},"
+                + "\"tint\":\"#ff8a50\",\"scale\":1.5},\"x:golem\":{\"creature\":[\"mysticism:clay_golem\",\"minecraft:iron_golem\"]},\"x:model\":{\"model\":\"dragon\",\"hide\":[\"wing_l\"]},"
+                + "\"x:plain\":{\"plain\":true,\"pieces\":[\"halo:#fff0a0\"]},\"x:short\":\"tensura:slime\"}}}");
+        LookAssets.LookSpec wolf = parsed.families().get("wolf");
+        RaceLook red = wolf.of("x:red");
+        assertEquals(1, red.variant().getInt("Variant"));
+        assertTrue(red.variant().getBoolean("Flag"));
+        assertEquals(0xff8a50, red.tint());
+        assertEquals(1.5f, red.scale());
+        assertEquals("tensura:direwolf", red.creatures().get(0).toString());
+        assertEquals(2, wolf.of("x:golem").creatures().size());
+        RaceLook model = wolf.of("x:model");
+        assertTrue(model.creatures().isEmpty());
+        assertEquals("dragon", model.model().orElseThrow());
+        assertEquals(Set.of("wing_l"), model.hide());
+        RaceLook plain = wolf.of("x:plain");
+        assertTrue(plain.plain() && plain.creatures().isEmpty());
+        assertEquals("halo", plain.pieces().get(0).name());
+        assertEquals(0xfff0a0, plain.pieces().get(0).tint());
+        assertEquals("tensura:slime", wolf.of("x:short").creatures().get(0).toString());
+        assertEquals(1.0f, wolf.of("x:unknown").scale());
+    }
+
+    @Test
+    void theFirstCandidateThatExistsIsTheCreature() {
+        RaceLook look = LookAssets.parse("{\"f\":{\"creature\":[\"a:one\",\"b:two\",\"minecraft:pig\"]}}").families().get("f").family();
+        assertEquals("b:two", look.pick(id -> !id.toString().equals("a:one")).orElseThrow().toString());
+        assertTrue(look.pick(id -> false).isEmpty());
     }
 }
