@@ -59,7 +59,7 @@ class PageRowsLayoutTest {
     void everyButtonRowFitsEveryRegionAtEveryScale() throws Exception {
         JsonObject lang = lang();
         for (int[] s : SCREENS) {
-            List<HubLayout> layouts = List.of(GrimoireLayout.of(s[0], s[1], 10, 3), BloodMoonLayout.of(s[0], s[1], 10, 3), TensuraHubLayout.of(s[0], s[1], 10, 3));
+            List<HubLayout> layouts = List.of(GrimoireLayout.of(s[0], s[1], 10), BloodMoonLayout.of(s[0], s[1], 10), TensuraHubLayout.of(s[0], s[1], 10));
             for (HubLayout l : layouts) {
                 for (String region : List.of(HubLayout.MAIN, HubLayout.SIDE)) {
                     Rect r = l.region(region);

@@ -21,10 +21,9 @@ class ContrastTest {
 
     /** Every colour the same: the check must fail it. */
     private record FakeTheme(int c) implements HubTheme {
-        public HubLayout layout(int w, int h, int t, int s) { throw new UnsupportedOperationException(); }
+        public HubLayout layout(int w, int h, int t) { throw new UnsupportedOperationException(); }
         public void drawFrame(net.minecraft.client.gui.GuiGraphics g, HubLayout l) { }
         public void drawTab(net.minecraft.client.gui.GuiGraphics g, Rect r, HubPage p, boolean s, boolean f) { }
-        public void drawSeal(net.minecraft.client.gui.GuiGraphics g, Rect r, String l, int c, boolean lit) { }
         public void drawRungMark(net.minecraft.client.gui.GuiGraphics g, int x, int y, RungStatus s) { }
         public void drawTaskBox(net.minecraft.client.gui.GuiGraphics g, int x, int y, TaskState s) { }
         public void drawStamp(net.minecraft.client.gui.GuiGraphics g, int x, int y, boolean lit) { }

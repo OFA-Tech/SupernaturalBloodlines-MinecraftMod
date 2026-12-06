@@ -45,7 +45,7 @@ import net.ofatech.supernaturalbloodlines.shared.hub.HubHooks;
 
 /**
  * Blood Moon: a dark full screen. The moon at the top fills with progress to the next rung of the creature ladder (a magic race's
- * ladder is the ring around it), the rungs are phases around it, pages are a rail on the left and launchers a rail on the right, and the
+ * ladder is the ring around it), the rungs are phases around it, pages are a rail on the left, and the
  * page's content sits in two cards under the moon. Every page but Path uses the shared views; Path has its own
  * ({@link BloodMoonPathPage}) because the moon already shows the ladder. All drawn with fills: no textures but our page icons.
  */
@@ -69,13 +69,13 @@ public final class BloodMoonTheme implements HubTheme, HubThemeViews {
     private final HubPageView loadout = new StageLoadoutPage();
 
     @Override
-    public HubLayout layout(int width, int height, int tabs, int seals) {
-        return BloodMoonLayout.of(width, height, tabs, seals);
+    public HubLayout layout(int width, int height, int tabs) {
+        return BloodMoonLayout.of(width, height, tabs);
     }
 
     @Override
-    public HubLayout layout(int width, int height, java.util.List<HubPage> pages, int seals) {
-        return BloodMoonLayout.of(width, height, pages, seals);
+    public HubLayout layout(int width, int height, java.util.List<HubPage> pages) {
+        return BloodMoonLayout.of(width, height, pages);
     }
 
     @Override
@@ -203,7 +203,7 @@ public final class BloodMoonTheme implements HubTheme, HubThemeViews {
 
     private static final int SEAL_PX = 20;
 
-    /** The round ring of a rail button, launcher or switch: the seal picture (20 px) centred on the box, brighter when lit. */
+    /** The round ring of a rail button or switch: the seal picture (20 px) centred on the box, brighter when lit. */
     private void round(GuiGraphics g, Rect r, boolean lit) {
         UiKit.draw(g, this, lit ? Part.SEAL_HOVER : Part.SEAL, r.x() + (r.w() - SEAL_PX) / 2, r.y() + (r.h() - SEAL_PX) / 2, SEAL_PX, SEAL_PX);
     }
@@ -335,14 +335,6 @@ public final class BloodMoonTheme implements HubTheme, HubThemeViews {
         if (focused) {
             KitDraw.focusRing(g, r, GOLD);
         }
-    }
-
-    /** A round launcher: the other mod's letter. */
-    @Override
-    public void drawSeal(GuiGraphics g, Rect r, String letter, int color, boolean lit) {
-        round(g, r, lit);
-        Font font = Minecraft.getInstance().font;
-        g.drawString(font, letter, r.x() + (r.w() - font.width(letter)) / 2 + 1, r.y() + (r.h() - 8) / 2 + 1, UiKit.labelOver(this, lit ? Part.SEAL_HOVER : Part.SEAL, GOLD), false);
     }
 
     @Override

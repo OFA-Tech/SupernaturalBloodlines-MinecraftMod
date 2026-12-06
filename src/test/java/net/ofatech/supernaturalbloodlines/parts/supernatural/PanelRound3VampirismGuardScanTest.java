@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
  */
 final class PanelRound3VampirismGuardScanTest {
     private static final String TASK = "src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/task/Detectors.java";
+    private static final String OPENERS = "src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/OtherModsOpeners.java";
     private static final String HUB = "src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/HubClient.java";
 
     @Test
@@ -28,13 +29,13 @@ final class PanelRound3VampirismGuardScanTest {
     }
 
     @Test
-    void hubClientFactionNamespaceReadsVampirismOnlyBehindTheModGuard() {
-        String src = SourceTree.read(HUB);
-        int method = src.indexOf("private static String factionNamespace()");
-        int guard = src.indexOf("isLoaded(\"vampirism\")", method);
-        int read = src.indexOf("VampirismAPI.factionPlayerHandler", method);
-        assertTrue(method >= 0 && guard > method && read > guard,
-                "HubClient.factionNamespace() reads Vampirism before a ModList.isLoaded(\"vampirism\") guard; "
-                        + "the vampirism launcher supplier calls it unconditionally");
+    void theVampirismBadgesAreInstalledOnlyBehindTheModGuard() {
+        String src = SourceTree.read(OPENERS);
+        int guard = src.indexOf("isLoaded(\"vampirism\")");
+        int skills = src.indexOf("\"vampirism_skills\"");
+        int tree = src.indexOf("\"vampirism_tree\"");
+        assertTrue(guard >= 0 && guard < skills && guard < tree,
+                "OtherModsOpeners installs a Vampirism badge before its isLoaded(\"vampirism\") guard; the badge reaches Vampirism's classes every frame");
+        assertTrue(!SourceTree.read(HUB).contains("VampirismAPI"), "HubClient reads Vampirism again: its skill tree opens from the Other mods page only");
     }
 }

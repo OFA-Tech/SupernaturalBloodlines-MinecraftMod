@@ -85,13 +85,13 @@ public final class TensuraHubTheme implements HubTheme, HubThemeViews {
     }
 
     @Override
-    public HubLayout layout(int width, int height, int tabs, int seals) {
-        return TensuraHubLayout.of(width, height, tabs, seals);
+    public HubLayout layout(int width, int height, int tabs) {
+        return TensuraHubLayout.of(width, height, tabs);
     }
 
     @Override
-    public HubLayout layout(int width, int height, List<HubPage> pages, int seals) {
-        return TensuraHubLayout.of(width, height, pages, seals);
+    public HubLayout layout(int width, int height, List<HubPage> pages) {
+        return TensuraHubLayout.of(width, height, pages);
     }
 
     @Override
@@ -190,10 +190,6 @@ public final class TensuraHubTheme implements HubTheme, HubThemeViews {
             Rect first = layout.tabs().get(0);
             caption(g, font, Component.translatable("supernaturalbloodlines.hub.tensura.pages"), first.x(), first.y() - 9);
         }
-        if (wide && !layout.seals().isEmpty()) {
-            Rect first = layout.seals().get(0);
-            caption(g, font, Component.translatable("supernaturalbloodlines.hub.tensura.mods"), first.x(), first.y() - 9);
-        }
     }
 
     /** The stats line from the fullest to the barest: race, SP, EP and the days to the full moon (after the \u0001 mark, drawn with a gold square), dropped in turn. */
@@ -260,24 +256,6 @@ public final class TensuraHubTheme implements HubTheme, HubThemeViews {
         if (focused) {
             drawFocus(g, r);
         }
-    }
-
-    @Override
-    public void drawSeal(GuiGraphics g, Rect r, String letter, int color, boolean lit) {
-        row(g, this, r, false, lit, letter, TEXT, () -> { });
-    }
-
-    @Override
-    public void drawLauncher(GuiGraphics g, Rect r, HubHooks.Launcher launcher, boolean lit) {
-        // the mod's short name (the full one does not fit the list; the tooltip has it)
-        Component label = Component.translatableWithFallback("supernaturalbloodlines.hub.launcher.short." + launcher.id(), launcher.id());
-        row(g, this, r, false, lit, label.getString(), GOLD, () -> {
-            if (r.w() > 40) {
-                rowIcon(g, r, Icons.LAUNCH, 0xFFFFFFFF);
-            } else {
-                g.drawString(Minecraft.getInstance().font, launcher.letter(), r.x() + (r.w() - 6) / 2, r.y() + (r.h() - 8) / 2, GOLD, false);
-            }
-        });
     }
 
     @Override

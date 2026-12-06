@@ -2,10 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub;
 
 import net.ofatech.supernaturalbloodlines.client.Toasts;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
-import de.teamlapen.vampirism.api.VampirismAPI;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.DeathScreen;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.theme.BloodMoonTheme;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.theme.GrimoireTheme;
 import net.minecraft.network.chat.Component;
@@ -21,15 +18,14 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.client.RequestsClie
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.HubOpenPayload;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.HubSnapshotRequestPayload;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubHooks;
+import net.ofatech.supernaturalbloodlines.shared.hub.OtherMods;
 
 /**
- * Client only: opens the hub, keeps the last snapshot the server sent (asked for on every open, never kept in sync), and brings the hub
- * back after a launcher's screen is closed ({@link HubReturn}).
+ * Client only: opens the hub and keeps the last snapshot the server sent (asked for on every open, never kept in sync).
  */
 public final class HubClient {
     private static volatile HubSnapshotPayload snapshot = HubSnapshotPayload.EMPTY;
     private static HubPage lastPage = HubPage.HOME;
-    private static final HubReturn RETURN = new HubReturn();
     static final String RITES_MOVED = "supernaturalbloodlines.rites.moved";
 
     private HubClient() {
@@ -65,17 +61,11 @@ public final class HubClient {
         // forget the last snapshot when leaving a world, so another world never shows its names
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             snapshot = HubSnapshotPayload.EMPTY;
-            RETURN.clear();
             RequestsClient.clear();
             net.ofatech.supernaturalbloodlines.parts.supernatural.client.WardClient.clear();
             net.ofatech.supernaturalbloodlines.parts.supernatural.client.GroupClient.clear();
             net.ofatech.supernaturalbloodlines.parts.supernatural.client.ClanClient.clear();
             net.ofatech.supernaturalbloodlines.parts.supernatural.client.BrotherhoodClient.clear();
-        });
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.Opening e) -> {
-            if (e.getNewScreen() instanceof DeathScreen) {
-                RETURN.clear();
-            }
         });
         // the one-time "rites moved" line comes at login, often while a screen (the book, the hub) hides the chat: it is shown as a toast too
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System e) -> {
@@ -83,12 +73,6 @@ public final class HubClient {
                     && tc.getKey().equals(RITES_MOVED)) {
                 Toasts.tell(e.getMessage());
             }
-        });
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
-            Minecraft mc = Minecraft.getInstance();
-            HubReturn.OnScreen now = mc.screen == null ? HubReturn.OnScreen.NONE
-                    : mc.screen instanceof HubScreen ? HubReturn.OnScreen.HUB : HubReturn.OnScreen.OTHER;
-            RETURN.tick(now, mc.screen == null ? null : mc.screen.getClass().getName()).ifPresent(HubClient::open);
         });
         // a name in a request message links here: the hub opens on that person (client only, the server is never asked to run it)
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RegisterClientCommandsEvent e) -> e.getDispatcher().register(
@@ -104,20 +88,27 @@ public final class HubClient {
         HubHooks.setCurrentTheme(HubClient::themeFor);
         HubHooks.addTheme(new HubHooks.Theme(HubClientConfig.ThemeId.GRIMOIRE.id(), () -> true, GrimoireTheme::new));
         HubHooks.addTheme(new HubHooks.Theme(HubClientConfig.ThemeId.BLOOD_MOON.id(), () -> true, BloodMoonTheme::new));
-        if (ModList.get().isLoaded("vampirism")) {
-            HubHooks.addLauncher(new HubHooks.Launcher("vampirism", "V", 0xFFf4c9c9, Component.translatable("supernaturalbloodlines.hub.launcher.vampirism"),
-                    VAMPIRISM_SCREENS, () -> factionNamespace().equals("vampirism"), HubClient::openSkillScreen));
-        }
-        if (ModList.get().isLoaded("werewolves")) {
-            HubHooks.addLauncher(new HubHooks.Launcher("werewolves", "W", 0xFFf0c890, Component.translatable("supernaturalbloodlines.hub.launcher.werewolves"),
-                    VAMPIRISM_SCREENS, () -> factionNamespace().equals("werewolves"), HubClient::openSkillScreen));
-        }
         if (ModList.get().isLoaded("enchanted")) {
             HubModel.ritesCountWhen(() -> net.ofatech.supernaturalbloodlines.parts.supernatural.task.RiteSignal.countable());
         }
         if (RiteLinks.available()) {
-            HubHooks.addLauncher(new HubHooks.Launcher("enchanted", "E", 0xFFb7f0c4, Component.translatable("supernaturalbloodlines.hub.launcher.enchanted"),
-                    "net.favouriteless.", () -> true, HubClient::openEnchantedBook, RiteLinks::blocked));
+            // Enchanted's book is a Modopedia book, opened the way its item opens it; without the book in the inventory (or worn) the badge says so and does nothing
+            OtherMods.install(new OtherMods.Entry("enchanted_book", "enchanted", "", "supernaturalbloodlines.hub.other_mods.enchanted_book"), new OtherMods.Opener() {
+                @Override
+                public boolean works() {
+                    return RiteLinks.available();
+                }
+
+                @Override
+                public String blocked() {
+                    return RiteLinks.hasBook() ? null : RiteLinks.NEEDS_BOOK;
+                }
+
+                @Override
+                public void open() {
+                    openEnchantedBook();
+                }
+            });
             net.ofatech.supernaturalbloodlines.parts.supernatural.client.book.EnchantedBook.register();
         }
     }
@@ -130,36 +121,6 @@ public final class HubClient {
         HubClientConfig.ThemeId wanted = id == null ? HubClientConfig.theme() : HubClientConfig.ThemeId.valueOf(id.toUpperCase(java.util.Locale.ROOT));
         HubClientConfig.ThemeId shown = HubClientConfig.resolve(wanted, other -> HubHooks.theme(other).isPresent());
         return java.util.Optional.of(HubHooks.theme(shown.id()).map(t -> t.factory().get()).orElseGet(GrimoireTheme::new));
-    }
-
-    // Werewolves draws its skill tree with Vampirism's own skills screen, so both seals open it and both own its package
-    private static final String VAMPIRISM_SCREENS = "de.teamlapen.";
-
-    private static String factionNamespace() {
-        if (!ModList.get().isLoaded("vampirism")) return "";
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) {
-            return "";
-        }
-        var faction = VampirismAPI.factionPlayerHandler(mc.player).getCurrentFaction();
-        return faction == null ? "" : faction.getID().getNamespace();
-    }
-
-    /**
-     * Vampirism's skills screen for the current faction (Werewolves uses the same one), as its own key opens it.
-     * shortcut: by reflection, because only Vampirism's api jar is on our compile classpath; switch to a direct call if the full jar is added.
-     */
-    private static void openSkillScreen() {
-        Minecraft mc = Minecraft.getInstance();
-        var factionPlayer = VampirismAPI.factionPlayerHandler(mc.player).getCurrentFactionPlayer().orElseThrow();
-        try {
-            Class<?> screen = Class.forName("de.teamlapen.vampirism.client.gui.screens.skills.SkillsScreen");
-            mc.setScreen((net.minecraft.client.gui.screens.Screen) screen
-                    .getConstructor(de.teamlapen.vampirism.api.entity.player.IFactionPlayer.class, net.minecraft.client.gui.screens.Screen.class)
-                    .newInstance(factionPlayer, null));
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Vampirism's SkillsScreen(IFactionPlayer, Screen) is not there", e);
-        }
     }
 
     /**
@@ -185,18 +146,6 @@ public final class HubClient {
 
     static void remember(HubPage page) {
         lastPage = page;
-    }
-
-    /** Opens another mod's screen from the hub; Esc out of it brings the hub back on {@code page}. */
-    static void launch(HubHooks.Launcher launcher, HubPage page) {
-        RETURN.launched(page, launcher.screenPackage());
-        try {
-            launcher.open().run();
-        } catch (RuntimeException | LinkageError e) {
-            // a launcher reaches into another mod: if that mod changed, say so once in the log and stay in the hub
-            SupernaturalBloodlines.LOGGER.warn("Hub launcher {} failed", launcher.id(), e);
-            RETURN.clear();
-        }
     }
 
     private static boolean openedThisSession;

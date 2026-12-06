@@ -12,4 +12,4 @@ Without Tensura, or with this part off, the ladders have no EP rewards, no Tensu
 
 ## The hub (phase 12e)
 
-Client only, `client/TensuraHubClient`: the hub's Tensura launcher (Tensura's status menu, unchanged), Tensura's live race, EP and magicules for the Path and Bloodline pages, and `TensuraMenuTab`, the hub's tab under Tensura's three "coming soon" tabs, added with `ScreenEvent.Init.Post` (no mixin; see `docs/parts/supernatural.md`). With this part off there is no tab and no Tensura seal; the hub key still works.
+Client only, `client/TensuraHubClient`: Tensura's live race, EP and magicules for the Path and Bloodline pages, and `TensuraMenuTab`, the hub's tab under Tensura's three "coming soon" tabs, added with `ScreenEvent.Init.Post` (no mixin; see `docs/parts/supernatural.md`). With this part off there is no tab; the hub key still works.

@@ -19,7 +19,7 @@ class BarPlanTest {
     private static final List<Integer> QUESTS = List.of(13 * 6, 12 * 6, 5 * 6);
 
     private static Rect bar(int guiWidth) {
-        HubLayout l = BloodMoonLayout.of(guiWidth, guiWidth * 9 / 16 < 240 ? 240 : guiWidth * 9 / 16, 8, 3);
+        HubLayout l = BloodMoonLayout.of(guiWidth, guiWidth * 9 / 16 < 240 ? 240 : guiWidth * 9 / 16, 8);
         return l.chrome().detail();
     }
 

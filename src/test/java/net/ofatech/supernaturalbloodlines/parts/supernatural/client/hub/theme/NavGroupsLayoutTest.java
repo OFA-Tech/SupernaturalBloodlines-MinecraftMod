@@ -23,11 +23,11 @@ class NavGroupsLayoutTest {
             List.of(HOME, PATH, GUIDE, SETTINGS));
 
     private static List<HubLayout> layouts(int[] s, List<HubPage> pages) {
-        return List.of(GrimoireLayout.of(s[0], s[1], pages, 4), BloodMoonLayout.of(s[0], s[1], pages, 4), TensuraHubLayout.of(s[0], s[1], pages, 4));
+        return List.of(GrimoireLayout.of(s[0], s[1], pages), BloodMoonLayout.of(s[0], s[1], pages), TensuraHubLayout.of(s[0], s[1], pages));
     }
 
     @Test
-    void everyTabHeadingAndLauncherIsOnScreenAndOnTopOfNothing() {
+    void everyTabAndHeadingIsOnScreenAndOnTopOfNothing() {
         for (int[] s : SCREENS) {
             for (List<HubPage> pages : SETS) {
                 int k = 0;
@@ -37,9 +37,6 @@ class NavGroupsLayoutTest {
                     assertEquals(pages.size(), l.tabs().size(), at);
                     List<Rect> all = new ArrayList<>(l.tabs());
                     all.addAll(l.headings());
-                    if (s[0] >= 480) { // the smallest GUI only has to keep the nav usable; the launchers need 480 x 270
-                        all.addAll(l.seals());
-                    }
                     if (l.chrome().themeButton() != null) {
                         all.add(l.chrome().themeButton());
                     }
@@ -86,7 +83,7 @@ class NavGroupsLayoutTest {
 
     @Test
     void tensuraHeadingsAreOneForEachGroupAndSitOverTheirFirstRow() {
-        HubLayout l = TensuraHubLayout.of(960, 540, SETS.get(0), 4);
+        HubLayout l = TensuraHubLayout.of(960, 540, SETS.get(0));
         var heads = NavGroups.headings(SETS.get(0));
         assertEquals(heads.size(), l.headings().size());
         for (int i = 0; i < heads.size(); i++) {
@@ -98,7 +95,7 @@ class NavGroupsLayoutTest {
 
     @Test
     void whenHeadingsWouldSqueezeTheRowsTensuraKeepsPlainGaps() {
-        HubLayout l = TensuraHubLayout.of(320, 240, SETS.get(0), 4);
+        HubLayout l = TensuraHubLayout.of(320, 240, SETS.get(0));
         assertTrue(l.headings().isEmpty());
         for (Rect r : l.tabs()) {
             assertTrue(r.h() >= 11, "a row is " + r.h());
