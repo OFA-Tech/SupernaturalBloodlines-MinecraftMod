@@ -66,6 +66,7 @@ public final class BookSkillsPage implements HubPageView {
 
     @Override
     public void render(HubScreen.Frame f) {
+        legacy.applyRequest();
         if (legacy.tab() != SkillsPage.Tab.OURS) {
             legacy.render(f);
             return;

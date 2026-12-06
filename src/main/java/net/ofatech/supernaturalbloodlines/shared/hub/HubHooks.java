@@ -95,6 +95,23 @@ public final class HubHooks {
         return true;
     }
 
+    private static volatile Runnable skillsOpener;
+
+    /** The hub installs the way to open its Skills page on our own skills (R500: a hybrid's vampire side). */
+    public static void setSkillsOpener(Runnable opener) {
+        skillsOpener = opener;
+    }
+
+    /** Opens the hub on our own skills; false when there is no hub (the supernatural part is off). */
+    public static boolean openSkills() {
+        Runnable r = skillsOpener;
+        if (r == null) {
+            return false;
+        }
+        r.run();
+        return true;
+    }
+
     /** Opens the hub; false when the supernatural part is off (nothing to open). */
     public static boolean openHub() {
         Runnable r = openHub;

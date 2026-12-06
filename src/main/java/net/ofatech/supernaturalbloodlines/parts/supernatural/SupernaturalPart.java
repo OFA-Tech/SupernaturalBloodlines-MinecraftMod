@@ -130,6 +130,7 @@ public final class SupernaturalPart {
                 e.register(BloodSkillGameTests.class);
                 e.register(PredatorsThirstGameTests.class);
                 e.register(ModSkillGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.HybridSkillTreeGameTests.class);
                 e.register(TweaksGameTests.class);
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(TweaksWerewolfGameTests.class);
