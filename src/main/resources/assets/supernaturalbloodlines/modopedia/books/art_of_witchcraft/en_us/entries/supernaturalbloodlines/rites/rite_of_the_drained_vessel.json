@@ -1,0 +1,47 @@
+{
+  "title": "Rite of the Drained Vessel",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:fermented_spider_eye"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_the_drained_vessel",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nGives the Siphoner gene to whoever stands on the centre, and shows it to them. In a medium circle: a spirit of otherwhere, two amethyst shards and two fermented spider eyes.",
+          "header": "Drained Vessel"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "A witch, a siphoner, a heretic or a tribrid works it. Someone else on the centre must sneak to accept. A carrier of the Witch gene is refused, and so is one who already has the Siphoner gene.",
+          "header": "Drained Vessel"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "A gene is not a species: the Rite of Ancestral Calling still turns its carrier into a siphoner for sure.",
+          "header": "Drained Vessel"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_the_drained_vessel",
+          "header": "Drained Vessel"
+        }
+      ]
+    }
+  ]
+}

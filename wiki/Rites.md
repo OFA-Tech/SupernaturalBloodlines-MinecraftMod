@@ -32,6 +32,9 @@ Every rite in this mod is an **Enchanted circle-magic rite**: you draw a chalk c
 | [Rite of Lineage (Reveal)](#rite-of-lineage) | small | 3,000 | Werewolves | species |
 | [Rite of Lineage (Awaken)](#rite-of-lineage) | medium | 9,000 | Werewolves | species |
 | [Rite of Revelation](#rite-of-revelation) | small | 1,000 | | species |
+| [Rite of Kindred Magic](#rites-that-give-a-gene) | medium | 9,000 | | species_rites |
+| [Rite of the Drained Vessel](#rites-that-give-a-gene) | medium | 6,000 | | species_rites |
+| [Rite of the Moonblood](#rites-that-give-a-gene) | medium | 8,000 | Werewolves | species_rites |
 | [Rite of Cleansing Blood](#species-and-cures) | medium | 4,000 | | vampirism_enchanted |
 | [Rite of the Silver Moon](#species-and-cures) | medium | 4,000 | Werewolves | vampirism_enchanted |
 | [Rite of Blood Offering](#altar-blocks) | small | 1,000 | | vampirism_enchanted |
@@ -97,7 +100,7 @@ Makes an **Original hybrid**, or breaks a hybrid's curse. See [Hybrids](Hybrids-
 
 ## Rite of Ancestral Calling
 
-Makes a witch (75%) or siphoner (25%). See [Witches and siphoners](Witches-And-Siphoners#how-to-become-one-rite-of-ancestral-calling).
+Makes a witch (75%) or siphoner (25%). See [Witches and siphoners](Witches-And-Siphoners#how-to-become-one-rite-of-ancestral-calling). **Genes are a bonus, never a lock:** with no Witch or Siphoner [gene](Werewolves-And-Packs#genes) the roll is as above; a carrier of the Witch gene is a witch for sure, a carrier of the Siphoner gene a siphoner for sure, and either gets 1 extra skill point. The rite gives and shows the matching gene to whoever it makes.
 
 | | |
 |---|---|
@@ -132,6 +135,18 @@ Small circle, 1,000 power, one **filled Taglock** (Enchanted) of the subject. It
 - It also tells the owner, in a message of its own, whether they carry the hidden [Ripper gene](Vampires-And-Originals#the-ripper-gene), but only if they were ever rolled for it (a human who has never been a vampire hears nothing about it). The Ripper gene is not one of the two genes on the Bloodline page.
 - The caster learns nothing except that the rite worked; with someone else's taglock only the owner gets the message.
 - Needs only the species part (not Werewolves).
+## Rites that give a gene
+
+Three rites give a hidden [gene](Werewolves-And-Packs#genes) to whoever stands on the centre. A gene is not a species: it changes what a rite or a death can do later, and the doppelgänger and the Ripper genes cannot be given. Each tells the subject, reveals the gene to them alone, and refuses with the ingredients back when the subject already carries it. Someone other than the caster on the centre must sneak to accept. They are sealed in the book until you become a witch (Kindred Magic), a witch type (Drained Vessel) or a werewolf (Moonblood).
+
+| Rite | Gene | Caster | Items | Power | Refuses |
+|---|---|---|---|---|---|
+| Kindred Magic | Witch | witch or tribrid | spirit of otherwhere, 4 amethyst shards, 2 diamonds | 9,000 | a Siphoner carrier |
+| the Drained Vessel | Siphoner | witch, siphoner, heretic or tribrid | spirit of otherwhere, 2 amethyst shards, 2 fermented spider eyes | 6,000 | a Witch carrier |
+| the Moonblood | werewolf (latent; it does not awaken it) | a werewolf | Sire's Blood of a werewolf who is online, 4 bones, 2 amethyst shards | 8,000 | |
+
+All three use a medium circle with ritual chalk. A Rite of the Old Blood for the Vampire lineage gene is planned.
+
 ## Rite of Purification
 
 | | |

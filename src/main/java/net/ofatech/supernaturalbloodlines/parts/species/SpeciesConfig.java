@@ -71,6 +71,12 @@ public final class SpeciesConfig {
     private static final ModConfigSpec.DoubleValue LUNAR_ECLIPSE_CHANCE;
     public static final double DEFAULT_DOPPELGANGER_GENE_CHANCE = 0.05;
     private static final ModConfigSpec.DoubleValue DOPPELGANGER_GENE_CHANCE;
+    public static final double DEFAULT_WITCH_GENE_CHANCE = 0.10;
+    public static final double DEFAULT_SIPHONER_GENE_CHANCE = 0.03;
+    public static final double DEFAULT_VAMPIRE_LINEAGE_GENE_CHANCE = 0.02;
+    private static final ModConfigSpec.DoubleValue WITCH_GENE_CHANCE;
+    private static final ModConfigSpec.DoubleValue SIPHONER_GENE_CHANCE;
+    private static final ModConfigSpec.DoubleValue VAMPIRE_LINEAGE_GENE_CHANCE;
     public static final double DEFAULT_DOPPELGANGER_VILLAGER_CHANCE = 0.005;
     private static final ModConfigSpec.DoubleValue DOPPELGANGER_VILLAGER_CHANCE;
     public static final String GENES_DISCOVERED = "discovered";
@@ -397,6 +403,12 @@ public final class SpeciesConfig {
                 .defineInRange("lunar_eclipse_chance", DEFAULT_LUNAR_ECLIPSE_CHANCE, 0.0, 1.0);
         DOPPELGANGER_GENE_CHANCE = b.comment("Chance that a player carries the hidden doppelgänger gene, rolled once at their first login after it existed. It can sit next to the werewolf gene.")
                 .defineInRange("doppelganger_gene_chance", DEFAULT_DOPPELGANGER_GENE_CHANCE, 0.0, 1.0);
+        WITCH_GENE_CHANCE = b.comment("Chance that a player carries the hidden Witch gene, rolled once at login. A carrier is a witch for sure at the Rite of Ancestral Calling; nobody else is locked out of it. Never together with the Siphoner gene.")
+                .defineInRange("witch_gene_chance", DEFAULT_WITCH_GENE_CHANCE, 0.0, 1.0);
+        SIPHONER_GENE_CHANCE = b.comment("Chance that a player carries the hidden Siphoner gene (never together with the Witch gene), rolled once with it. A carrier is a siphoner for sure at the Rite of Ancestral Calling.")
+                .defineInRange("siphoner_gene_chance", DEFAULT_SIPHONER_GENE_CHANCE, 0.0, 1.0);
+        VAMPIRE_LINEAGE_GENE_CHANCE = b.comment("Chance that a player descends from an Original line and carries the hidden Vampire lineage gene, rolled once at login. A witch-werewolf who carries it becomes a tribrid at death without Original hybrid blood.")
+                .defineInRange("vampire_lineage_gene_chance", DEFAULT_VAMPIRE_LINEAGE_GENE_CHANCE, 0.0, 1.0);
         DOPPELGANGER_VILLAGER_CHANCE = b.comment("Chance that a villager is a doppelgänger, rolled once the first time the villager is loaded (a new spawn, or an old villager after the update). Unlimited per world.")
                 .defineInRange("doppelganger_villager_chance", DEFAULT_DOPPELGANGER_VILLAGER_CHANCE, 0.0, 1.0);
         GENE_VISIBILITY = b.comment("discovered: a gene shows as Unknown to its player until the Rite of Revelation, a Doppelgänger Blood rite with their taglock, or a werewolf awakening finds it. always: a player always sees their own genes.")
@@ -712,6 +724,33 @@ public final class SpeciesConfig {
             return pinned;
         }
         return ConfigAccess.get(DOPPELGANGER_GENE_CHANCE);
+    }
+
+    private static volatile Double witchGeneChanceOverride;
+    private static volatile Double siphonerGeneChanceOverride;
+    private static volatile Double vampireLineageGeneChanceOverride;
+
+    /** For tests: pins the three magic gene chances; null clears one. */
+    @VisibleForTesting
+    public static void overrideMagicGeneChances(Double witch, Double siphoner, Double lineage) {
+        witchGeneChanceOverride = witch;
+        siphonerGeneChanceOverride = siphoner;
+        vampireLineageGeneChanceOverride = lineage;
+    }
+
+    public static double witchGeneChance() {
+        Double pinned = witchGeneChanceOverride;
+        return pinned != null ? pinned : ConfigAccess.get(WITCH_GENE_CHANCE);
+    }
+
+    public static double siphonerGeneChance() {
+        Double pinned = siphonerGeneChanceOverride;
+        return pinned != null ? pinned : ConfigAccess.get(SIPHONER_GENE_CHANCE);
+    }
+
+    public static double vampireLineageGeneChance() {
+        Double pinned = vampireLineageGeneChanceOverride;
+        return pinned != null ? pinned : ConfigAccess.get(VAMPIRE_LINEAGE_GENE_CHANCE);
     }
 
     private static volatile Double doppelgangerVillagerChanceOverride;

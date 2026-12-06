@@ -164,6 +164,7 @@ parts/species/gametest/HybridGameTests.java | werewolves | parts/speciesrites/Sp
 parts/species/gametest/HybridTraitsGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/HybridTraitsGameTests.java | werewolves | parts/speciesrites/SpeciesRitesPart.java#init | as AlphaPackGameTests; VenomStageGameTests names it in a comment only
 parts/species/gametest/LineRiteRingGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
+parts/species/gametest/MagicGeneWerewolfGameTests.java | werewolves | parts/speciesrites/SpeciesRitesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/MoonWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; the other classes that name it do so in comments only
 parts/species/gametest/NpcMemberGameTests.java | werewolves | parts/speciesrites/SpeciesRitesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/NpcPackGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests

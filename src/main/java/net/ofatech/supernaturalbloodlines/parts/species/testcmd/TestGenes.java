@@ -18,7 +18,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.doppelganger.Doppelgange
 import net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle;
 
 /**
- * {@code /sb test gene <werewolf|doppelganger|ripper> <true|false>}, {@code gene reveal|hide <gene|all>} and {@code gene show}. A gene set here counts as rolled, so
+ * {@code /sb test gene <werewolf|doppelganger|ripper|witch|siphoner|vampire_lineage> <true|false>}, {@code gene reveal|hide <gene|all>} and {@code gene show}. A gene set here counts as rolled, so
  * the roll at login never overwrites it, and is not revealed: the player finds it the way a player does (or with {@code gene reveal}).
  */
 final class TestGenes {
@@ -47,6 +47,9 @@ final class TestGenes {
         switch (gene) {
             case Genes.WEREWOLF -> BloodlineAccess.set(p, s.toBuilder().wolf(s.wolf().toBuilder().geneRolled(true).latentGene(value).build()).build());
             case Genes.DOPPELGANGER -> DoppelgangerGene.set(p, value);
+            case Genes.WITCH, Genes.SIPHONER, Genes.VAMPIRE_LINEAGE ->
+                    // counts as rolled, so the login roll never overwrites it; the Witch and Siphoner genes never sit together
+                    BloodlineAccess.set(p, s.toBuilder().magic(s.magic().with(gene, value).withRolled(true)).build());
             default -> {
                 // sireRolled too: the sire's second roll must not turn a gene set to false back on
                 BloodlineAccess.set(p, s.toBuilder().ripper(s.ripper().withRolled(true).withSireRolled(true).withGene(value)).build());

@@ -1,0 +1,47 @@
+{
+  "title": "Rite of Kindred Magic",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:amethyst_shard"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_kindred_magic",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nGives the Witch gene to whoever stands on the centre, and shows it to them. In a medium circle: a spirit of otherwhere, four amethyst shards and two diamonds.",
+          "header": "Kindred Magic"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "A witch or a tribrid works it. Someone else on the centre must sneak to accept. A carrier of the Siphoner gene is refused, and so is one who already has the Witch gene; everything comes back.",
+          "header": "Kindred Magic"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "A gene is not a species: the Rite of Ancestral Calling still turns its carrier into a witch for sure.",
+          "header": "Kindred Magic"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_kindred_magic",
+          "header": "Kindred Magic"
+        }
+      ]
+    }
+  ]
+}

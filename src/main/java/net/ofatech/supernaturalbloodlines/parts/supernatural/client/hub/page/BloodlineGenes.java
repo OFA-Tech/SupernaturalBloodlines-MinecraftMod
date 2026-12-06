@@ -13,20 +13,29 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit;
 
 /** The genes in stoppered vials, as the server lets this client know them (Unknown until discovered). Shared by the three Bloodline pages. */
 public final class BloodlineGenes {
-    public static final int HEIGHT = 72;
+    /** The six vials stand in two rows of three. */
+    public static final int PER_ROW = 3;
+    private static final int ROW = 72;
+    private static final int COMPACT_ROW = 29;
+    public static final int HEIGHT = ROW * rows();
 
     private BloodlineGenes() {
     }
 
-    /** Draws one vial per gene across {@code area} from {@code y}; returns the y under them. */
-    public static int draw(HubScreen.Frame f, Rect area, int y, HubSnapshotPayload snap) {
+    private static int rows() {
+        return (Genes.ALL.size() + PER_ROW - 1) / PER_ROW;
+    }
+
+    /** Draws one vial per gene across {@code area} from {@code y}, {@link #PER_ROW} to a row; returns the y under them. */
+    public static int draw(HubScreen.Frame f, Rect area, int y0, HubSnapshotPayload snap) {
         HubTheme t = f.theme();
         int n = Genes.ALL.size();
-        int step = area.w() / Math.max(1, n);
+        int step = area.w() / PER_ROW;
         for (int i = 0; i < n; i++) {
+            int y = y0 + (i / PER_ROW) * ROW;
             String gene = Genes.ALL.get(i);
             Genes.Knowledge k = snap.genes().getOrDefault(gene, Genes.Knowledge.UNKNOWN);
-            int vx = area.x() + step * i + (step - 26) / 2;
+            int vx = area.x() + step * (i % PER_ROW) + (step - 26) / 2;
             vial(f, vx, y, k, gene);
             Component name = Component.translatable(LinePageSupport.KEY + "gene." + gene);
             Component value = Component.translatable(LinePageSupport.KEY + "gene_value." + k.name().toLowerCase(Locale.ROOT));
@@ -38,18 +47,19 @@ public final class BloodlineGenes {
             f.target("gene:" + gene, new Rect(vx - 4, y, 34, HEIGHT), List.of(name.copy().append(": ").append(value),
                     Component.translatable(LinePageSupport.KEY + "gene_hint").withStyle(ChatFormatting.GRAY)), null);
         }
-        return y + HEIGHT + 4;
+        return y0 + HEIGHT + 4;
     }
 
-    /** The genes side by side, each a small vial with its name and value beside it: for a page too short for the tall vials. */
-    public static int drawCompact(HubScreen.Frame f, Rect area, int y, HubSnapshotPayload snap) {
+    /** The genes in two rows of three, each a small vial with its name and value beside it: for a page too short for the tall vials. */
+    public static int drawCompact(HubScreen.Frame f, Rect area, int y0, HubSnapshotPayload snap) {
         HubTheme t = f.theme();
         int n = Genes.ALL.size();
-        int step = area.w() / Math.max(1, n);
+        int step = area.w() / PER_ROW;
         for (int i = 0; i < n; i++) {
+            int y = y0 + (i / PER_ROW) * COMPACT_ROW;
             String gene = Genes.ALL.get(i);
             Genes.Knowledge k = snap.genes().getOrDefault(gene, Genes.Knowledge.UNKNOWN);
-            int vx = area.x() + step * i + 2;
+            int vx = area.x() + step * (i % PER_ROW) + 2;
             f.g.fill(vx + 3, y, vx + 7, y + 3, 0xFF7A5238);
             f.g.fill(vx, y + 3, vx + 10, y + 26, t.ink());
             f.g.fill(vx + 1, y + 4, vx + 9, y + 25, t.paper());
@@ -63,12 +73,21 @@ public final class BloodlineGenes {
             f.target("gene:" + gene, new Rect(vx - 2, y, step, 27), List.of(name.copy().append(": ").append(value),
                     Component.translatable(LinePageSupport.KEY + "gene_hint").withStyle(ChatFormatting.GRAY)), null);
         }
-        return y + 29;
+        return y0 + COMPACT_ROW * rows();
     }
 
-    /** Gold when known and carried (a placeholder dark red for the Ripper), pale otherwise. */
-    private static int liquid(String gene, Genes.Knowledge k) {
-        return k != Genes.Knowledge.TRUE ? 0xFFC8BBA0 : Genes.RIPPER.equals(gene) ? 0xFF9A2A2A : 0xFFB8903A;
+    /** Pale when not known to be carried; a placeholder colour per gene when it is (gold for the werewolf and the doppelgänger, dark red for the Ripper). */
+    static int liquid(String gene, Genes.Knowledge k) {
+        if (k != Genes.Knowledge.TRUE) {
+            return 0xFFC8BBA0;
+        }
+        return switch (gene) {
+            case Genes.RIPPER -> 0xFF9A2A2A;
+            case Genes.WITCH -> 0xFF6A4AA8;
+            case Genes.SIPHONER -> 0xFF3E8F7A;
+            case Genes.VAMPIRE_LINEAGE -> 0xFF7A1F4A;
+            default -> 0xFFB8903A;
+        };
     }
 
     /** A stoppered vial: the cork, a glass body, and a liquid that is full and gold when known, low and pale when not. */

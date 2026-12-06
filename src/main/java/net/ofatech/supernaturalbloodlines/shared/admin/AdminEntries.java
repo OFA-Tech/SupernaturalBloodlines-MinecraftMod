@@ -140,6 +140,9 @@ public final class AdminEntries {
         species(all, "ripper_sire_chance", DOUBLE, NO_MOD);
         species(all, "doppelganger_gene_chance", DOUBLE, NO_MOD);
         species(all, "doppelganger_villager_chance", DOUBLE, NO_MOD);
+        species(all, "witch_gene_chance", DOUBLE, NO_MOD);
+        species(all, "siphoner_gene_chance", DOUBLE, NO_MOD);
+        species(all, "vampire_lineage_gene_chance", DOUBLE, NO_MOD);
         species(all, "gene_visibility", CHOICE, NO_MOD);
         species(all, "doppelganger_rite_taglock", CHOICE, NO_MOD);
         species(all, "hybrid_transition_blood", CHOICE, NO_MOD);

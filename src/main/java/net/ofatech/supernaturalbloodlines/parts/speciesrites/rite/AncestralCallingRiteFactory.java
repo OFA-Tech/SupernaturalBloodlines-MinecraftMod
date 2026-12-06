@@ -14,8 +14,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineContext;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineEvent;
+import net.ofatech.supernaturalbloodlines.core.bloodline.MagicGenes;
+import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalAccess;
+import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineRules;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Outcome;
@@ -24,16 +28,31 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesContext;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.RiteTargets;
 
 /**
- * Rite of Ancestral Calling (R60): the player on the circle becomes a siphoner with the config chance
- * {@code siphoner_chance}, else a witch. The roll uses the level's random; the rules decide who may (no vampires, no
- * hunters, no second species), and a refusal is shown to the caster before anything changes.
+ * Rite of Ancestral Calling (R60, R511): the player on the circle becomes a witch or a siphoner. With no magic gene it is the old roll, a siphoner
+ * with the config chance {@code siphoner_chance}, else a witch, so nobody is locked out. A carrier of the Witch or the Siphoner gene gets that
+ * result for sure, and a small bonus ({@link #CARRIER_SP} skill point). The roll uses the level's random; the rules decide who may (no vampires,
+ * no hunters, no second species), and a refusal is shown to the caster before anything changes.
  */
 public record AncestralCallingRiteFactory() implements RiteFactory {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "ancestral_calling");
     public static final MapCodec<AncestralCallingRiteFactory> CODEC = MapCodec.unit(AncestralCallingRiteFactory::new);
+    /** Lead's pick: the small bonus of answering the call with the gene for it. */
+    public static final int CARRIER_SP = 1;
 
-    public static BloodlineEvent pick(RandomSource random, double siphonerChance) {
-        return random.nextDouble() < siphonerChance ? BloodlineEvent.ANCESTRAL_CALLING_SIPHONER : BloodlineEvent.ANCESTRAL_CALLING_WITCH;
+    public static BloodlineEvent pick(RandomSource random, MagicGenes genes, double siphonerChance) {
+        return MagicGenes.calling(genes, random.nextDouble(), siphonerChance);
+    }
+
+    /** Whether {@code before} carried the gene of the species the rite made: the bonus is for them. */
+    static boolean carried(BloodlineState before, BloodlineEvent event) {
+        return event == BloodlineEvent.ANCESTRAL_CALLING_WITCH ? before.magic().witch() : before.magic().siphoner();
+    }
+
+    private static void bonus(ServerPlayer target) {
+        if (EnabledParts.isEnabled("supernatural")) {
+            SupernaturalState s = SupernaturalAccess.get(target);
+            SupernaturalAccess.set(target, s.toBuilder().sp(s.sp() + CARRIER_SP).spEarned(s.spEarned() + CARRIER_SP).build());
+        }
     }
 
     @Override
@@ -63,9 +82,9 @@ public record AncestralCallingRiteFactory() implements RiteFactory {
                 return cancel(); // silent: no player on the centre
             }
             ServerPlayer target = found.get();
-            BloodlineEvent event = pick(level.random, SpeciesConfig.siphonerChance());
-            BloodlineContext ctx = SpeciesContext.of(target, null);
             BloodlineState before = BloodlineAccess.get(target);
+            BloodlineEvent event = pick(level.random, before.magic(), SpeciesConfig.siphonerChance());
+            BloodlineContext ctx = SpeciesContext.of(target, null);
             Outcome preview = BloodlineRules.apply(before, event, ctx);
             if (preview.refused()) {
                 ServerPlayer caster = RiteTargets.performer(findEntity(params.caster), params.caster, target).orElse(null);
@@ -76,6 +95,9 @@ public record AncestralCallingRiteFactory() implements RiteFactory {
                 return cancel();
             }
             BloodlineAccess.applyEvent(target, event, ctx);
+            if (carried(before, event)) {
+                bonus(target);
+            }
             return false;
         }
     }

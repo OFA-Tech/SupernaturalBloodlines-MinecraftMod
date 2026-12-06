@@ -17,7 +17,9 @@
     "supernaturalbloodlines/sealed/alpha_trial",
     "supernaturalbloodlines/rites/alpha_trial",
     "supernaturalbloodlines/sealed/rite_of_the_frequency",
-    "supernaturalbloodlines/rites/rite_of_the_frequency"
+    "supernaturalbloodlines/rites/rite_of_the_frequency",
+    "supernaturalbloodlines/sealed/rite_of_the_moonblood",
+    "supernaturalbloodlines/rites/rite_of_the_moonblood"
   ],
   "icon": {
     "count": 1,

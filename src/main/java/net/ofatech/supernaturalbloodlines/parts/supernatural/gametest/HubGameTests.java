@@ -122,7 +122,8 @@ public final class HubGameTests {
         // the sire carries a secret werewolf gene; the child knows its own doppelgänger gene
         BloodlineState secret = BloodlineState.NONE.toBuilder()
                 .wolf(BloodlineState.NONE.wolf().toBuilder().latentGene(true).geneRolled(true).build())
-                .ripper(net.ofatech.supernaturalbloodlines.core.bloodline.RipperState.NONE.withGene(true).withRolled(true)).build();
+                .ripper(net.ofatech.supernaturalbloodlines.core.bloodline.RipperState.NONE.withGene(true).withRolled(true))
+                .magic(new net.ofatech.supernaturalbloodlines.core.bloodline.MagicGenes(true, false, true, true)).build();
         BloodlineAccess.set(sire, secret);
         BloodlineAccess.set(child, BloodlineState.NONE.toBuilder().sire(sire.getUUID()).doppelgangerGene(true).doppelgangerRolled(true)
                 .revealedGenes(Set.of(Genes.DOPPELGANGER)).build());
@@ -145,6 +146,16 @@ public final class HubGameTests {
             BloodlineAccess.set(sire, BloodlineAccess.get(sire).toBuilder().ripper(net.ofatech.supernaturalbloodlines.core.bloodline.RipperState.NONE.withRolled(true)).build());
             helper.assertTrue(HubSnapshotPayload.of(sire).genes().get(Genes.RIPPER) == Genes.Knowledge.FALSE, "a discovered Ripper that is not carried is not shown as No");
             helper.assertTrue(HubSnapshotPayload.of(child).genes().get(Genes.RIPPER) == Genes.Knowledge.UNKNOWN, "another player's discovery reached this one");
+            helper.assertTrue(ofSire.genes().keySet().equals(Set.copyOf(Genes.ALL)) && Genes.ALL.size() == 6, "the page does not list all six genes: " + ofSire.genes().keySet());
+            BloodlineAccess.set(sire, BloodlineAccess.get(sire).toBuilder().revealedGenes(Set.of(Genes.WITCH, Genes.SIPHONER)).build());
+            HubSnapshotPayload found = HubSnapshotPayload.of(sire);
+            helper.assertTrue(found.genes().get(Genes.WITCH) == Genes.Knowledge.TRUE && found.genes().get(Genes.SIPHONER) == Genes.Knowledge.FALSE,
+                    "a discovered Witch gene is Yes and a discovered Siphoner gene that is not carried is No: " + found.genes());
+            helper.assertTrue(found.genes().get(Genes.VAMPIRE_LINEAGE) == Genes.Knowledge.UNKNOWN, "an undiscovered Vampire lineage gene next to discovered ones was sent");
+            for (String gene : Genes.MAGIC) {
+                helper.assertTrue(HubSnapshotPayload.of(child).genes().get(gene) == Genes.Knowledge.UNKNOWN, "the sire's " + gene + " reached the child");
+            }
+            BloodlineAccess.set(sire, BloodlineAccess.get(sire).toBuilder().revealedGenes(Set.of()).build());
             if (EnabledParts.isEnabled("species")) {
                 String childName = child.getGameProfile().getName();
                 helper.assertTrue(ofSire.sired().equals(List.of(childName)), "sired " + ofSire.sired());

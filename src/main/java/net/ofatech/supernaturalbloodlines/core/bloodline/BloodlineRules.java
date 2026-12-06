@@ -65,7 +65,20 @@ public final class BloodlineRules {
             case CODE_BROKEN -> s.species() == Species.HUNTER_OF_THE_FIVE
                     ? Outcome.of(s.toBuilder().markKills(net.ofatech.supernaturalbloodlines.core.group.brotherhood.Marks.after(s.markKills(), c.codePenaltyPercent())).build()) : unchanged(s);
             case GHOUL_EVOLVED -> ghoulEvolved(s);
+            case DIED_WITH_VAMPIRE_LINEAGE -> diedWithVampireLineage(s, c);
         };
+    }
+
+    /**
+     * R512: a witch-werewolf with the Vampire lineage gene (born with vampire blood, like Hope) is woken at death: the end of the R64 transition, with no blood to drink.
+     * Nothing happens without the gene, without both sides, or for a hybrid type or a running transition (the normal route is still R64).
+     */
+    private static Outcome diedWithVampireLineage(BloodlineState s, BloodlineContext c) {
+        boolean witch = s.witchLayer() || s.species() == Species.WITCH;
+        if (!s.magic().lineage() || !witch || c.faction() != BaseFaction.WEREWOLF || s.inTransition() || isHybridType(s.species())) {
+            return unchanged(s);
+        }
+        return Outcome.of(Genes.reveal(clearTransition(to(s, Species.TRIBRID, c)).build(), Genes.VAMPIRE_LINEAGE));
     }
 
     /** The end of a Ghoul by Tensura's evolution into the vampire line: the same end as a finished turning, with no join (the evolution is already in the faction). */
@@ -437,7 +450,10 @@ public final class BloodlineRules {
         if (s.species() != Species.NONE) {
             return Outcome.refuse(s, "has_species");
         }
-        return Outcome.of(to(s, target, c).witchLayer(target == Species.WITCH).build());
+        // R511: whoever the rite makes a witch or a siphoner now has the matching gene, known (a carrier already had it)
+        MagicGenes magic = s.magic().with(target == Species.WITCH ? Genes.WITCH : Genes.SIPHONER, true).withRolled(true);
+        BloodlineState made = to(s, target, c).witchLayer(target == Species.WITCH).magic(magic).build();
+        return Outcome.of(Genes.reveal(made, target == Species.WITCH ? Genes.WITCH : Genes.SIPHONER));
     }
 
     // ---- Hunters of the Five ----
