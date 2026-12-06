@@ -242,7 +242,7 @@ A leader may `/clan exile <p>`: the member is removed like a kick, loses Day Wal
 
 Lore: any member can challenge; the leader must accept; whoever holds the Charter at midnight leads (Strix, lore 2.1).
 
-**The item.** `supernaturalbloodlines:clan_charter`, max stack 1, not in any creative tab and not craftable. The server's `charters` row is the truth; the item is only a token carrying `charter_id` and `group_id`.
+**The item.** `supernaturalbloodlines:clan_charter`, max stack 1, in the SB: Relics creative tab only (a bare one is dust) and not craftable. The server's `charters` row is the truth; the item is only a token carrying `charter_id` and `group_id`.
 
 **Created.** A clan with at least `charter_min_members` (3) members: the leader presses **Forge the Charter** (`/clan charter forge`) holding the forge cost (config item list, default a written book and a gold block; taken on success). One live Charter per clan.
 

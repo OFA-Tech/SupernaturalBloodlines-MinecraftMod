@@ -14,7 +14,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +30,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.SbTabs;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.item.AshDaggerItem;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.item.BoundRingItem;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.item.ResurrectionRingItem;
@@ -146,22 +146,22 @@ public final class ArtifactItems {
         COMPONENTS.register(modBus);
         ATTACHMENTS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            if (e.getTabKey() == SbTabs.RELICS) {
                 e.accept(SUN_RING);
                 if (MOON_RING != null) {
                     e.accept(MOON_RING);
                 }
                 e.accept(RESURRECTION_RING);
-                e.accept(ASH_DAGGER);
-                e.accept(CURSED_ASH_DAGGER);
                 e.accept(VAMPIRE_COMPASS);
                 e.accept(HEARING_DEVICE);
-            } else if (e.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            } else if (e.getTabKey() == SbTabs.WEAPONS) {
+                e.accept(ASH_DAGGER);
+                e.accept(CURSED_ASH_DAGGER);
+            } else if (e.getTabKey() == SbTabs.HERBS_AND_BLOCKS) {
                 e.accept(VERVAIN_SEEDS);
-            } else if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
                 e.accept(VERVAIN);
                 e.accept(WHITE_OAK_ASH);
-            } else if (e.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            } else if (e.getTabKey() == SbTabs.BLOOD_AND_CURES) {
                 e.accept(VERVAIN_TEA);
                 if (TheCureItem.usable()) {
                     e.accept(THE_CURE);

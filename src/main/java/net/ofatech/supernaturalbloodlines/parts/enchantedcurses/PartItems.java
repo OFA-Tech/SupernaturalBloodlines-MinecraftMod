@@ -2,7 +2,6 @@ package net.ofatech.supernaturalbloodlines.parts.enchantedcurses;
 
 import net.favouriteless.enchanted.common.enchanted.poppet.PoppetColour;
 import net.favouriteless.enchanted.common.items.poppets.PlayerPoppetItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -10,6 +9,7 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.SbTabs;
 import net.ofatech.supernaturalbloodlines.parts.enchantedcurses.item.SunPoppetEffect;
 import net.ofatech.supernaturalbloodlines.parts.enchantedcurses.werewolves.SilverPoppetEffect;
 
@@ -34,7 +34,7 @@ public final class PartItems {
     static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            if (e.getTabKey() == SbTabs.RELICS) {
                 if (SUN_POPPET != null) {
                     e.accept(SUN_POPPET);
                 }

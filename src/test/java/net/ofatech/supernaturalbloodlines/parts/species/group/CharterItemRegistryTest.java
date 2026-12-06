@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-/** The Charter is one item with a model and a name, in no tab, no recipe and no loot, stacking to one, carrying two components. */
+/** The Charter is one item with a model and a name, in the Relics tab only, no recipe and no loot, stacking to one, carrying two components. */
 class CharterItemRegistryTest {
     private static Path root() {
         Path at = Path.of("").toAbsolutePath();
@@ -39,17 +39,20 @@ class CharterItemRegistryTest {
     }
 
     @Test
-    void itIsInNoCreativeTab() throws Exception {
+    void itIsInTheRelicsTabAndNoOther() throws Exception {
         try (Stream<Path> files = Files.walk(root().resolve("src/main/java"))) {
-            List<String> bad = new ArrayList<>();
+            List<String> listing = new ArrayList<>();
             for (Path p : files.filter(f -> f.toString().endsWith(".java")).toList()) {
                 String text = Files.readString(p);
                 if (text.contains("BuildCreativeModeTabContentsEvent") && java.util.regex.Pattern.compile("accept\\(\\s*[\\w.]*CLAN_CHARTER").matcher(text).find()) {
-                    bad.add(p.getFileName().toString());
+                    listing.add(p.getFileName().toString());
                 }
             }
-            assertEquals(List.of(), bad, "a class that fills a creative tab names the Charter");
+            assertEquals(List.of("SpeciesRegistries.java"), listing, "only the species part lists the Charter");
         }
+        String reg = read(REG);
+        String before = reg.substring(0, reg.indexOf("e.accept(CLAN_CHARTER)"));
+        assertTrue(before.substring(before.lastIndexOf("SbTabs.")).startsWith("SbTabs.RELICS"), "the Charter is listed under the Relics tab");
     }
 
     @Test

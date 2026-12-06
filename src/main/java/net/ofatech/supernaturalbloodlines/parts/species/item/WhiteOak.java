@@ -7,7 +7,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
@@ -24,6 +23,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.SbTabs;
 
 /**
  * White oak: a log, planks and sapling that grow a vanilla-shaped oak with our log (the tree is data:
@@ -60,13 +60,11 @@ public final class WhiteOak {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            if (e.getTabKey() == SbTabs.HERBS_AND_BLOCKS) {
                 e.accept(LOG_ITEM);
                 e.accept(PLANKS_ITEM);
-            } else if (e.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
-                e.accept(LOG_ITEM);
                 e.accept(SAPLING_ITEM);
-            } else if (e.getTabKey() == CreativeModeTabs.COMBAT) {
+            } else if (e.getTabKey() == SbTabs.WEAPONS) {
                 e.accept(STAKE);
             }
         });

@@ -48,6 +48,7 @@ public final class SupernaturalBloodlines {
         CONDITIONS.register(modBus);
         CONDITIONS.register("part_enabled", () -> PartEnabledCondition.CODEC);
         ModAttachments.register(modBus);
+        net.ofatech.supernaturalbloodlines.core.SbTabs.register(modBus);
         ModNetwork.register(modBus);
         ModList mods = ModList.get();
         if (mods.isLoaded("vampirism") && mods.isLoaded("tensura")) {

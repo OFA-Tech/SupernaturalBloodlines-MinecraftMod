@@ -37,7 +37,7 @@ Part `artifacts`. Rings sit in an **Accessories slot** if Accessories is install
 ## Clan Charter (part `species`)
 | In-game name | What it does | How to get it |
 |---|---|---|
-| **Clan Charter** | The word of a clan. At midnight in a contest, the Day Walker who holds it leads. Only the clan can pick it up; it cannot be hurt and never despawns. Not in a creative tab. | The head of a clan of three forges it (`/group charter forge`: a book and quill and a gold block). A `/give` copy is dust. |
+| **Clan Charter** | The word of a clan. At midnight in a contest, the Day Walker who holds it leads. Only the clan can pick it up; it cannot be hurt and never despawns. In the SB: Relics creative tab (a bare one is dust). | The head of a clan of three forges it (`/group charter forge`: a book and quill and a gold block). A `/give` copy is dust. |
 
 ## Boss items (part `bosses`)
 

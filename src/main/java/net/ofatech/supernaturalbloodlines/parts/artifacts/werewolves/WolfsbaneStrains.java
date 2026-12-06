@@ -27,7 +27,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -44,6 +43,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.SbTabs;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural;
 
@@ -207,11 +207,10 @@ public final class WolfsbaneStrains {
         EFFECTS.register(modBus);
         POTIONS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            if (e.getTabKey() == SbTabs.HERBS_AND_BLOCKS) {
                 e.accept(YELLOW_SEEDS);
                 e.accept(NORTHERN_BLUE_SEEDS);
                 e.accept(LICHEN);
-            } else if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
                 e.accept(YELLOW_PLANT);
                 e.accept(NORTHERN_BLUE_PLANT);
                 e.accept(YELLOW_ASH);

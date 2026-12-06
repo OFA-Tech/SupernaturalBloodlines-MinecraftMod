@@ -8,7 +8,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
@@ -20,6 +19,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.SbTabs;
 import net.ofatech.supernaturalbloodlines.parts.species.item.DoppelgangerBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.item.HybridVenomEffect;
 import net.ofatech.supernaturalbloodlines.parts.species.item.LegacyHybridBloodItem;
@@ -105,7 +105,7 @@ public final class SpeciesRegistries {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> CHARTER_GROUP =
             COMPONENTS.registerComponentType("charter_group", b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
 
-    /** The Clan Charter (plan 20c): not craftable, in no tab, one per clan. */
+    /** The Clan Charter (plan 20c): not craftable, one per clan. The Relics tab lists a bare one, which is dust until a clan's head forges it. */
     public static final DeferredItem<net.ofatech.supernaturalbloodlines.parts.species.item.CharterItem> CLAN_CHARTER =
             ITEMS.register("clan_charter", () -> new net.ofatech.supernaturalbloodlines.parts.species.item.CharterItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
 
@@ -259,11 +259,21 @@ public final class SpeciesRegistries {
         EFFECTS.register(modBus);
         WhiteOak.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.COMBAT) {
+            if (e.getTabKey() == SbTabs.WEAPONS) {
                 e.accept(TASER);
                 e.accept(SILVER_DAGGER);
             }
-            if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            if (e.getTabKey() == SbTabs.BLOOD_AND_CURES) {
+                e.accept(VAMPIRE_BLOOD);
+                e.accept(DOPPELGANGER_BLOOD);
+                e.accept(SIRES_BLOOD);
+                e.accept(AUGUSTINE_SYRINGE);
+            }
+            if (e.getTabKey() == SbTabs.HERBS_AND_BLOCKS) {
+                e.accept(MOONSTONE);
+            }
+            if (e.getTabKey() == SbTabs.RELICS) {
+                e.accept(CLAN_CHARTER);
                 for (String lore : net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockTable.loreIds()) {
                     if (net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockTable.isPage(lore)) {
                         e.accept(net.ofatech.supernaturalbloodlines.parts.species.unlock.RitePageItem.of(lore));

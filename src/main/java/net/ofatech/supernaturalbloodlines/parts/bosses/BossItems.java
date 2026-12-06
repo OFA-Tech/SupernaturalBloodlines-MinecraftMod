@@ -1,7 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.bosses;
 
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
@@ -12,6 +11,7 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.SbTabs;
 import net.ofatech.supernaturalbloodlines.parts.bosses.item.EstherGrimoireItem;
 import net.ofatech.supernaturalbloodlines.parts.bosses.item.KlausBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.bosses.item.KolGrimoireItem;
@@ -68,21 +68,21 @@ public final class BossItems {
     static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.COMBAT) {
+            if (e.getTabKey() == SbTabs.WEAPONS) {
                 e.accept(MIKAELS_STAKE);
                 if (ModList.get().isLoaded("werewolves")) {
                     e.accept(VALET_PIKE);
                 }
             }
-            if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            if (e.getTabKey() == SbTabs.BLOOD_AND_CURES) {
+                e.accept(THE_ELIXIR);
+                e.accept(THE_TRUE_CURE);
+            }
+            if (e.getTabKey() == SbTabs.RELICS) {
                 if (ModList.get().isLoaded("werewolves")) {
                     e.accept(MANTLE_OF_THE_BEAST);
                 }
                 e.accept(SEBASTIEN_TRICORN);
-            }
-            if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-                e.accept(THE_ELIXIR);
-                e.accept(THE_TRUE_CURE);
                 e.accept(KOL_GRIMOIRE);
                 e.accept(ESTHER_GRIMOIRE);
                 e.accept(MEMORY_CLAWS);
