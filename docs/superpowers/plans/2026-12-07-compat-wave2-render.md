@@ -21,7 +21,7 @@
 - Skin Layers 3D injects its sleeve mesh into the shared PlayerModel parts: our flat-colour first-person arm must not draw it.
 - The Compatibility Layer replaces Curios' storage and cancels Curios' render layer: a stack is then listed by both APIs and must be counted once, drawn once.
 - The Compatibility Layer is built to run beside Curios 9.5.1 and newer; the old "known crash pair" warning is wrong for the pack.
-- ImmediatelyFast defers GuiGraphics draws: our raw Tesselator draws and `setShaderColor` fades must flush first.
+- ImmediatelyFast: read from the jar, its 1.21.1 batching API is a logging stub and its compat mixin flushes before raw `BufferUploader` draws, so no hook is needed (dropped from the first draft).
 - Entity Culling decides glowing once per tick; the hunter sense writes its flag per frame.
 
 ### Task 1 (I2): player-renderer stack
@@ -43,10 +43,10 @@
 
 ### Task 3 (I16): boss bars and HUD
 
-**Files:** Create `compat/immediatelyfast/HudBatching.java`, `compat/horizons/HorizonsHud.java`; modify `skillmap/Gfx.java`, `BossBarView.java`, `BloodInFoodSpot.java`; tests `HudBatchingTest`, `HorizonsHudTest`.
+**Files:** Create `compat/horizons/HorizonsHud.java`; modify `BloodInFoodSpot.java`; test `HorizonsHudTest`.
 
-- [ ] Tests: `HudBatchingTest.flushesOnlyWhenBatchingHasData`, `HorizonsHudTest.foodSpotIsNotReadyWhenHorizonsMovesIt`. Run: FAIL.
-- [ ] Implement both; flush before `Gfx.draw` and around the portrait `setShaderColor`; `BloodInFoodSpot.ready()` also asks `HorizonsHud`.
+- [ ] Test `HorizonsHudTest` (moved panel or unreadable answer: not free). Run: FAIL.
+- [ ] Implement `HorizonsHud.foodSpotFree`; `BloodInFoodSpot.ready()` also asks it.
 - [ ] Commit.
 
 ### Task 4 (I18): entity culling

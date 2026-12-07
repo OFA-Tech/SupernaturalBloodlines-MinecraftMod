@@ -87,3 +87,5 @@ All six are `type="optional"`, `ordering="AFTER"`:
 | `curios` | `[9.5,10)` |
 
 The real versions (Tensura 2.0.1.5, ManasCore 4.0.0.2, Vampirism 1.10.13, Werewolves 2.0.3.4, Enchanted 4.2.7) all fall inside these ranges, so no change was needed.
+
+**Compat wave 2 (render and HUD) adds no dependency:** Skin Layers 3D, Entity Culling and Tensura Horizons are reached by name through reflection (Protective or All Rights Reserved licences), ImmediatelyFast needs no call; see `docs/compat/modpack-wave2-render.md`.

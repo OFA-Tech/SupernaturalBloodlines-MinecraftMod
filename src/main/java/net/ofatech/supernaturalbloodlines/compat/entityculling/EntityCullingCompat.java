@@ -15,7 +15,7 @@ import net.ofatech.supernaturalbloodlines.client.HunterSenseClient;
 
 /**
  * Entity Culling (tr7zw, Protective licence: reached by name through reflection, behind {@code isLoaded("entityculling")}). It hides entities behind blocks and asks
- * {@code Minecraft.shouldEntityAppearGlowing} once per tick; the Hunter's sense writes the glow flag every frame (R680), so a server flag update between two frames
+ * {@code Minecraft.shouldEntityAppearGlowing} once per tick; the Hunter's sense writes the glow flag every frame (R683), so a server flag update between two frames
  * could read as "not glowing" and a culled outline would blink. Its public {@code EntityCullingModBase.addDynamicEntityWhitelist(Function)} is given the sense's own list,
  * so an outlined entity is never culled. A real glowing effect (the Night Watch rite, a spectral arrow) is already kept by the mod itself. More Culling culls block faces
  * only; Astran Optimisation culls by distance and view angle with no hook (documented). Client only.
