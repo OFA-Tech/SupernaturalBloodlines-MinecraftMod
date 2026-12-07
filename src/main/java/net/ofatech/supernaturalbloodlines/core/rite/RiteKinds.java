@@ -60,7 +60,12 @@ public final class RiteKinds {
                 out.add(RiteKind.HYBRID);
                 out.add(RiteKind.WEREWOLF);
             }
-            case HERETIC, AUGUSTINE -> out.add(RiteKind.VAMPIRE);
+            case HERETIC -> {
+                // a heretic is a siphoner who turned: still a witch-type caster (R610), so it keeps the siphoner's rites
+                out.add(RiteKind.VAMPIRE);
+                out.add(RiteKind.SIPHONER);
+            }
+            case AUGUSTINE -> out.add(RiteKind.VAMPIRE);
             case WITCH -> out.add(RiteKind.WITCH);
             case SIPHONER -> out.add(RiteKind.SIPHONER);
             case HUNTER_OF_THE_FIVE -> out.add(RiteKind.HUNTER);

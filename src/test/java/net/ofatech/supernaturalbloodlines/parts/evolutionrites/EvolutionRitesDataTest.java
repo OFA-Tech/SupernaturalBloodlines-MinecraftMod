@@ -230,7 +230,7 @@ class EvolutionRitesDataTest {
                 assertFalse(gate.kinds().isEmpty(), name + ": a Unique rite unlocks by kind (E7)");
             }
         }
-        assertEquals(java.util.Set.of(RiteUnlockTable.FINN), RiteUnlockTable.GATED.get("evolve_blood_sovereign").lore(), "Finn's Notes, the rites of the eclipse (Q4)");
+        assertEquals(java.util.Set.of(RiteUnlockTable.FINN, RiteUnlockTable.OLD_RITES), RiteUnlockTable.GATED.get("evolve_blood_sovereign").lore(), "Finn's Notes, the rites of the eclipse (Q4), or an old page (R610)");
     }
 
     @Test

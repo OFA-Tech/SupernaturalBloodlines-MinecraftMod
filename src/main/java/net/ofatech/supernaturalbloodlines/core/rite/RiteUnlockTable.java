@@ -1,12 +1,15 @@
 package net.ofatech.supernaturalbloodlines.core.rite;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Which rites are open to everyone, which unlock by kind, which by lore (2026-11-21, plan {@code rites-unlock}): the one table the server, the book
@@ -47,21 +50,23 @@ public final class RiteUnlockTable {
 
     static {
         Map<String, Gate> m = new LinkedHashMap<>();
-        kind(m, "cleansing_blood", RiteKind.VAMPIRE);
+        // R610: whoever casts a rite can learn it before needing its result; the one it is done to need not know it
+        put(m, "cleansing_blood", witchesAnd(RiteKind.VAMPIRE, RiteKind.HYBRID));
         kind(m, "augustine", RiteKind.VAMPIRE);
-        kind(m, "ward_of_daylight", RiteKind.VAMPIRE, RiteKind.WITCH);
+        put(m, "ward_of_daylight", witchesAnd(RiteKind.VAMPIRE));
         kind(m, "rite_of_the_five", RiteKind.HUNTER);
         kind(m, "alpha_trial", RiteKind.WEREWOLF);
         kind(m, "rite_of_the_frequency", RiteKind.WEREWOLF);
-        kind(m, "silver_moon", RiteKind.WEREWOLF);
+        put(m, "silver_moon", witchesAnd(RiteKind.WEREWOLF));
         kind(m, "werewolf_brother", RiteKind.WEREWOLF);
         kind(m, "doppelganger_blood", RiteKind.WEREWOLF, RiteKind.HYBRID);
-        kind(m, "rite_of_lineage_reveal", RiteKind.WEREWOLF, RiteKind.WITCH);
-        kind(m, "rite_of_lineage_awaken", RiteKind.WEREWOLF, RiteKind.TRIBRID);
-        kind(m, "ward_of_the_moon", RiteKind.WEREWOLF, RiteKind.WITCH);
-        kind(m, "hybrid_blood", RiteKind.HYBRID);
-        kind(m, "original_blood", RiteKind.ORIGINAL);
-        kind(m, "rite_of_the_moon", RiteKind.ORIGINAL);
+        put(m, "rite_of_lineage_reveal", witchesAnd(RiteKind.WEREWOLF));
+        put(m, "rite_of_lineage_awaken", witchesAnd(RiteKind.WEREWOLF));
+        put(m, "ward_of_the_moon", witchesAnd(RiteKind.WEREWOLF));
+        put(m, "hybrid_blood", witchesAnd(RiteKind.HYBRID, RiteKind.VAMPIRE));
+        put(m, "original_blood", witchesAnd(RiteKind.ORIGINAL));
+        // the curse that binds a hybrid is lifted by the Moon: every hybrid kind (a kill-awakened one starts bound, R24) learns it, with the Originals
+        kind(m, "rite_of_the_moon", RiteKind.ORIGINAL, RiteKind.HYBRID);
         // plan 19: the evolution rites and the Rite of Mastery, sealed in the book and known by kind (D5, D15): a witch type works them, a vampire learns that Deus Sanguis exists
         kind(m, "evolve_great_sage", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         kind(m, "evolve_deus_sanguis", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID, RiteKind.VAMPIRE);
@@ -70,9 +75,9 @@ public final class RiteUnlockTable {
         kind(m, "evolve_king_of_curses", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         kind(m, "evolve_butcher", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID, RiteKind.WEREWOLF);
         kind(m, "evolve_imitator", RiteKind.SIPHONER, RiteKind.WITCH, RiteKind.TRIBRID);
-        // the Ultimates: sealed until Finn's Notes, "the rites of the eclipse" (E7, Q4)
-        lore(m, "evolve_blood_sovereign", FINN);
-        lore(m, "evolve_raphael", FINN);
+        // the Ultimates: sealed until Finn's Notes, "the rites of the eclipse" (E7, Q4), or an old page found in a chest (a second road when Finn is out of reach)
+        lore(m, "evolve_blood_sovereign", FINN, OLD_RITES);
+        lore(m, "evolve_raphael", FINN, OLD_RITES);
         for (String tier : List.of("common", "extra", "unique", "ultimate")) {
             kind(m, "mastery_" + tier, RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         }
@@ -82,15 +87,16 @@ public final class RiteUnlockTable {
         kind(m, "rite_of_the_old_blood", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         kind(m, "rite_of_the_drained_vessel", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         kind(m, "rite_of_the_moonblood", RiteKind.WEREWOLF);
-        lore(m, "rite_of_cloaking", KOL);
-        lore(m, "rite_of_linking", ESTHER);
-        both(m, "rite_of_severance", Set.of(RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID), ESTHER);
-        lore(m, "rite_of_the_broken_line", FINN);
-        lore(m, "rite_of_the_imprisoned_original", FINN);
-        both(m, "rite_of_the_cure", Set.of(RiteKind.WITCH), ELIJAH);
-        both(m, "rite_of_the_valet_pike", Set.of(RiteKind.WITCH), BEAST);
-        lore(m, "immortality", OLD_RITES);
-        both(m, "ward_of_return", Set.of(RiteKind.WITCH), OLD_RITES);
+        both(m, "rite_of_cloaking", witchesAnd(), KOL);
+        both(m, "rite_of_linking", witchesAnd(), ESTHER);
+        both(m, "rite_of_severance", witchesAnd(), ESTHER);
+        lore(m, "rite_of_the_broken_line", FINN, OLD_RITES);
+        lore(m, "rite_of_the_imprisoned_original", FINN, OLD_RITES);
+        both(m, "rite_of_the_cure", witchesAnd(), ELIJAH);
+        both(m, "rite_of_the_valet_pike", witchesAnd(), BEAST);
+        // the rite that starts the Original path: a witch learns it (Esther cast it), and the old page still turns up in chests
+        both(m, "immortality", witchesAnd(), OLD_RITES);
+        both(m, "ward_of_return", witchesAnd(), OLD_RITES);
         kind(m, "rite_of_the_ward", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         kind(m, "rite_of_the_door_ward", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         // plan 20b: the three grand rites of a coven
@@ -99,11 +105,12 @@ public final class RiteUnlockTable {
         for (String grand : List.of("fete_des_benedictions", "night_watch", "great_harvest")) {
             kind(m, grand, RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         }
-        // plan 25: the Greater Spirits are called with the same notes that open the lines of the Originals; the egg they forge opens with them
+        // plan 25: the Greater Spirits are called with the same notes that open the lines of the Originals; the egg they forge opens with them.
+        // Calling a spirit is a witch art (the 50,000 EP is its real gate), so a witch type knows them without Finn
         for (String element : List.of("fire", "water", "wind", "earth", "light", "dark")) {
-            lore(m, "rite_of_elemental_communion_" + element, FINN);
+            both(m, "rite_of_elemental_communion_" + element, witchesAnd(), FINN);
         }
-        lore(m, "rite_of_the_hero_egg", FINN);
+        both(m, "rite_of_the_hero_egg", witchesAnd(), FINN);
         lore(m, "curse_magicule_drain", CURSES);
         lore(m, "curse_skill_seal", CURSES);
         lore(m, "curse_insanity", CURSES);
@@ -119,12 +126,23 @@ public final class RiteUnlockTable {
         m.put(rite, new Gate(kinds, Set.of()));
     }
 
-    private static void lore(Map<String, Gate> m, String rite, String lore) {
-        m.put(rite, new Gate(Set.of(), Set.of(lore)));
+    private static void lore(Map<String, Gate> m, String rite, String first, String... more) {
+        m.put(rite, new Gate(Set.of(), Stream.concat(Stream.of(first), Arrays.stream(more)).collect(Collectors.toSet())));
     }
 
     private static void both(Map<String, Gate> m, String rite, Set<RiteKind> kinds, String lore) {
         m.put(rite, new Gate(kinds, Set.of(lore)));
+    }
+
+    private static void put(Map<String, Gate> m, String rite, Set<RiteKind> kinds) {
+        m.put(rite, new Gate(kinds, Set.of()));
+    }
+
+    /** The witch types (witch, siphoner, tribrid; a heretic is a siphoner for the rites, {@link RiteKinds}) and these: who casts what they cast. */
+    private static Set<RiteKind> witchesAnd(RiteKind... more) {
+        Set<RiteKind> kinds = EnumSet.of(RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
+        kinds.addAll(Arrays.asList(more));
+        return kinds;
     }
 
     public static boolean isOpen(String rite) {
