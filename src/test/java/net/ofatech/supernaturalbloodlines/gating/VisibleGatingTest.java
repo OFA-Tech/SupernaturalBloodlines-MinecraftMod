@@ -378,6 +378,8 @@ class VisibleGatingTest {
             Map.entry("skill_map_previews", List.of("vampirism")),
             Map.entry("show_accurate_skills", List.of("vampirism")),
             Map.entry("tweak_skeletons_attack_werewolves", List.of("werewolves")),
+            Map.entry("witch_magicule_per_mana", List.of("tensura")),
+            Map.entry("witch_tensura_boost", List.of("tensura")),
             Map.entry("bite_reach", List.of("vampirism")),
             Map.entry("wheel_unslotted_tensura", List.of("tensura")),
             Map.entry("mixins.next_preset_active", List.of("tensura")),

@@ -84,6 +84,13 @@ public final class AdminEntries {
         all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "skill_map_previews", BOOL).withClientCopy().needs(VAMPIRISM));
         all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "show_accurate_skills", BOOL).withClientCopy().needs(VAMPIRISM));
         all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_skeletons_attack_werewolves", BOOL).needs(WEREWOLVES));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "witch_spells", BOOL));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "witch_mana_max", INT));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "witch_mana_regen_per_second", DOUBLE));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "witch_siphon_per_mana", DOUBLE));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "witch_magicule_per_mana", DOUBLE).needs(TENSURA));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "witch_tensura_boost", BOOL).needs(TENSURA));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "witch_vados_destroys_blocks", BOOL));
 
         all.add(SettingEntry.of(HUD_FILE, "hud", "rate_limit_per_second", INT));
         all.add(SettingEntry.of(HUD_FILE, "hud", "bite_reach", DOUBLE).needs(VAMPIRISM));
