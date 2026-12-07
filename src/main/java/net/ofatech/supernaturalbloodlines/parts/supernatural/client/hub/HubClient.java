@@ -78,13 +78,13 @@ public final class HubClient {
         });
         // a name in a request message links here: the hub opens on that person (client only, the server is never asked to run it)
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RegisterClientCommandsEvent e) -> e.getDispatcher().register(
-                net.minecraft.commands.Commands.literal(net.ofatech.supernaturalbloodlines.shared.supernatural.ProfileLink.COMMAND)
+                net.ofatech.supernaturalbloodlines.core.command.ModCommands.root().then(net.minecraft.commands.Commands.literal(net.ofatech.supernaturalbloodlines.shared.supernatural.ProfileLink.COMMAND)
                         .then(net.minecraft.commands.Commands.argument("id", net.minecraft.commands.arguments.UuidArgument.uuid())
                                 .then(net.minecraft.commands.Commands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                                         .executes(ctx -> {
                                             openProfile(net.minecraft.commands.arguments.UuidArgument.getUuid(ctx, "id"), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name"));
                                             return 1;
-                                        })))));
+                                        }))))));
         HubHooks.setHubOpener(HubClient::open);
         HubHooks.setAppearanceOpener(HubClient::openAppearancePanel);
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.AppearanceRedirect.register();

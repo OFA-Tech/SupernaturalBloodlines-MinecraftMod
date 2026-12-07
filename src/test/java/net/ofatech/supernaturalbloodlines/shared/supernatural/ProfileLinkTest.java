@@ -13,7 +13,7 @@ class ProfileLinkTest {
         var c = ProfileLink.name("Hayley Marshall", id);
         assertEquals("Hayley Marshall", c.getString());
         assertEquals(ClickEvent.Action.RUN_COMMAND, c.getStyle().getClickEvent().getAction());
-        assertEquals("/sbprofile " + id + " Hayley Marshall", c.getStyle().getClickEvent().getValue());
+        assertEquals("/supernaturalbloodlines profile " + id + " Hayley Marshall", c.getStyle().getClickEvent().getValue());
     }
 }
 

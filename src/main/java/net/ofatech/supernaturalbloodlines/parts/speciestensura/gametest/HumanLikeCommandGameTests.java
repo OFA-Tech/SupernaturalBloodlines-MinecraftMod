@@ -9,7 +9,7 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.parts.speciestensura.HumanLikeSource;
 
-/** {@code /humanlike}: the OP's edits of the human-like set in a world (R361). */
+/** {@code /supernaturalbloodlines admin humanlike}: the OP's edits of the human-like set in a world (R361). */
 @PrefixGameTestTemplate(false)
 public final class HumanLikeCommandGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;
@@ -27,7 +27,7 @@ public final class HumanLikeCommandGameTests {
 
     private static void run(MinecraftServer server, int permission, String command) {
         CommandSourceStack source = server.createCommandSourceStack().withPermission(permission).withSuppressedOutput();
-        server.getCommands().performPrefixedCommand(source, command);
+        server.getCommands().performPrefixedCommand(source, net.ofatech.supernaturalbloodlines.core.command.ModCommands.typed("admin " + command));
     }
 
     @GameTest(template = "empty", templateNamespace = NS)

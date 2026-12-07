@@ -1596,20 +1596,20 @@ public final class KlausGameTests {
             var commands = rig.server.getCommands();
             BossDirector.useMods(b -> false);
             try {
-                helper.assertTrue(commands.getDispatcher().execute("supernaturalbloodlines boss klaus spawn", source) == 0, "the spawn command was not refused without Werewolves");
+                helper.assertTrue(commands.getDispatcher().execute("supernaturalbloodlines admin boss klaus spawn", source) == 0, "the spawn command was not refused without Werewolves");
             } catch (com.mojang.brigadier.exceptions.CommandSyntaxException bad) {
                 throw new AssertionError(bad);
             }
             helper.assertTrue(klausOf(rig) == null, "the spawn command made him without Werewolves");
             BossDirector.useMods(b -> true);
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss klaus spawn");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss klaus spawn");
             KlausEntity k = klausOf(rig);
             helper.assertTrue(k != null && k.isAlive(), "the spawn command made no Klaus");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss klaus desiccate");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss klaus desiccate");
             helper.assertTrue(k.isDesiccated(), "the desiccate command did nothing");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss klaus return");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss klaus return");
             helper.assertTrue(!k.isDesiccated() && rig.index.state(BossId.KLAUS) == BossState.ACTIVE, "the return command did nothing");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss klaus reset");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss klaus reset");
             helper.assertTrue(!k.isAlive() && rig.index.state(BossId.KLAUS) == BossState.UNSEEN, "the reset left him or his record");
         }
         helper.succeed();

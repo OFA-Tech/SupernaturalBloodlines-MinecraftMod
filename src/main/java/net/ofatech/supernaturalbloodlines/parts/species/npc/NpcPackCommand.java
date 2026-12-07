@@ -9,11 +9,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
-import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.command.ModCommands;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcSpawnRules;
 
 /**
- * {@code /supernaturalbloodlines debug npcpack} (permission 2): a pack of three wolves and an Alpha 8 blocks from the operator, whatever the night
+ * {@code /supernaturalbloodlines admin debug npcpack} (permission 2): a pack of three wolves and an Alpha 8 blocks from the operator, whatever the night
  * is, for looking at them and for testing the hunt and the weaker spark. The same root and {@code debug} literals as the eclipse command.
  */
 public final class NpcPackCommand {
@@ -21,9 +21,7 @@ public final class NpcPackCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal(SupernaturalBloodlines.MODID)
-                .requires(s -> s.hasPermission(2))
-                .then(Commands.literal("debug")
+        d.register(ModCommands.root().then(ModCommands.admin().then(Commands.literal("debug")
                         .then(Commands.literal("npcpack").executes(NpcPackCommand::run))
                         .then(Commands.literal("npcs")
                                 .then(Commands.literal("list").executes(c -> {
@@ -44,7 +42,7 @@ public final class NpcPackCommand {
                                         c.getSource().sendSuccess(() -> Component.translatable("supernaturalbloodlines.npc.released_all", n, who.getName()), true);
                                     }
                                     return Math.max(1, total);
-                                }))))));
+                                })))))));
     }
 
     private static int run(CommandContext<CommandSourceStack> c) {

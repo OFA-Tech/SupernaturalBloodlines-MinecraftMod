@@ -177,7 +177,7 @@ public final class BloodlinePage implements HubPageView {
     static void command(String command) {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         if (player != null) {
-            player.connection.sendCommand(command);
+            player.connection.sendCommand(net.ofatech.supernaturalbloodlines.core.command.ModCommands.typed(command));
         }
     }
 

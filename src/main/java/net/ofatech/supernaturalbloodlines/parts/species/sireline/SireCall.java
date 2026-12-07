@@ -147,7 +147,7 @@ public final class SireCall {
 
     public static Component requestMessage(Component callerName, String token) {
         Component accept = Component.translatable(KEY + "accept").withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/bloodline accept " + token))
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/supernaturalbloodlines bloodline accept " + token))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable(KEY + "accept_hover", callerName))));
         return Component.translatable(KEY + "request", callerName).append(" ").append(accept);
     }

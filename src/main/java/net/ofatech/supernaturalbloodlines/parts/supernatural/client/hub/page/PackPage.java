@@ -115,7 +115,7 @@ public final class PackPage implements HubPageView {
     static void command(String command) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            mc.player.connection.sendCommand(command);
+            mc.player.connection.sendCommand(net.ofatech.supernaturalbloodlines.core.command.ModCommands.typed(command));
         }
     }
 }

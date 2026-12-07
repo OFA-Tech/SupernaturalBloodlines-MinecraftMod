@@ -59,11 +59,12 @@ class AdminCommandsTest {
     }
 
     @Test
-    void rowsPerRootAreFourteenTwentyFiveTenNineteenAndFive() {
-        assertEquals(14, AdminCommands.ALL.stream().filter(r -> r.root().equals("bloodline")).count());
+    void rowsPerBranchOfTheOneRoot() {
+        assertEquals(9, AdminCommands.ALL.stream().filter(r -> r.root().equals("bloodline")).count());
         assertEquals(25, AdminCommands.ALL.stream().filter(r -> r.root().equals("pack")).count());
-        assertEquals(19, AdminCommands.ALL.stream().filter(r -> r.root().equals("supernaturalbloodlines")).count());
-        assertEquals(5, AdminCommands.ALL.stream().filter(r -> r.root().equals("ward")).count());
+        assertEquals(26, AdminCommands.ALL.stream().filter(r -> r.root().equals("admin")).count());
+        assertEquals(4, AdminCommands.ALL.stream().filter(r -> r.root().equals("edit")).count());
+        assertEquals(4, AdminCommands.ALL.stream().filter(r -> r.root().equals("ward")).count());
         assertEquals(17, AdminCommands.ALL.stream().filter(r -> r.root().equals("group")).count());
         assertEquals(85, AdminCommands.ALL.size());
     }
@@ -134,7 +135,7 @@ class AdminCommandsTest {
         assertEquals(Optional.of("pack emissary"), AdminCommands.command(row("P13"), List.of()));
         assertEquals(Optional.of("pack emissary " + ALEX), AdminCommands.command(row("P13"), List.of(ALEX)));
         assertEquals(Optional.of("bloodline compel ab12cd34 follow"), AdminCommands.command(row("B6"), List.of("ab12cd34")));
-        assertEquals(Optional.of("supernaturalbloodlines debug supernatural " + STEVE + " rung vampire 3"),
+        assertEquals(Optional.of("admin debug supernatural " + STEVE + " rung vampire 3"),
                 AdminCommands.command(row("D8"), List.of(STEVE, "vampire", "3")));
         assertEquals(Optional.of("pack accept"), AdminCommands.command(row("P2"), List.of()));
     }
@@ -148,6 +149,7 @@ class AdminCommandsTest {
         assertTrue(AdminCommands.command(row("B4"), List.of("not-a-token")).isEmpty(), "a token is 8 hex digits");
         assertTrue(AdminCommands.command(row("D7"), List.of(STEVE, "ten")).isEmpty(), "n is a number");
         assertTrue(AdminCommands.command(row("B7"), List.of(STEVE, "maybe")).isEmpty(), "value is true or false");
+        assertEquals(Optional.of("edit " + STEVE + " gene doppelganger true"), AdminCommands.command(row("B7"), List.of(STEVE, "true")));
     }
 
     @Test
@@ -162,7 +164,7 @@ class AdminCommandsTest {
         // EntityArgument.player refuses a UUID, so the server looks the online player up
         assertEquals(Optional.of("pack invite Steve"), AdminCommands.command(row("P1"), List.of(STEVE), uuid -> "Steve"));
         assertEquals(Optional.of("pack invite " + STEVE), AdminCommands.command(row("P1"), List.of(STEVE), uuid -> uuid), "offline: the UUID stays");
-        assertEquals(Optional.of("supernaturalbloodlines debug supernatural Steve sp 5"), AdminCommands.command(row("D7"), List.of(STEVE, "5"), uuid -> "Steve"));
+        assertEquals(Optional.of("admin debug supernatural Steve sp 5"), AdminCommands.command(row("D7"), List.of(STEVE, "5"), uuid -> "Steve"));
         // only people are looked up, and what the lookup returns is checked again
         assertEquals(Optional.of("bloodline compel ab12cd34 follow"), AdminCommands.command(row("B6"), List.of("ab12cd34"), uuid -> "never called"));
         assertTrue(AdminCommands.command(row("P1"), List.of(STEVE), uuid -> "Steve extra").isEmpty());

@@ -268,7 +268,7 @@ public final class AdminGameTests {
             List<HubCommandReplyPayload> answered = new ArrayList<>();
             helper.assertTrue(!HubCommands.run(p, 1, new HubCommandPayload(row.id(), sampleArgs(row)), x -> stack(x, 4), answered::add) && answered.isEmpty(),
                     row.id() + " ran or was answered for a level 1 sender");
-            String command = AdminCommands.command(row, sampleArgs(row), uuid -> "Steve").orElseThrow(() -> new AssertionError("no command for " + row.id()));
+            String command = net.ofatech.supernaturalbloodlines.core.command.ModCommands.typed(AdminCommands.command(row, sampleArgs(row), uuid -> "Steve").orElseThrow(() -> new AssertionError("no command for " + row.id())));
             if (row.id().equals("B2")) {
                 continue; // Brigadier lets everyone parse "bloodline tree <player>": the command itself refuses another player's tree below level 2 (SirelineCommandGameTests)
             }
@@ -321,6 +321,11 @@ public final class AdminGameTests {
         helper.succeed();
     }
 
+    /** Whether the one root has this branch (the part that owns it is on). */
+    private static boolean branch(ServerPlayer p, String name) {
+        return p.server.getCommands().getDispatcher().getRoot().getChild(SupernaturalBloodlines.MODID).getChild(name) != null;
+    }
+
     private static boolean says(HubCommandReplyPayload r, String key) {
         return r != null && !r.success() && r.lines().stream().anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("supernaturalbloodlines.hub.command." + key));
     }
@@ -330,13 +335,13 @@ public final class AdminGameTests {
     public static void aClosedTokenAndAMissingCommandAreAnsweredNotRun(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);
         List<HubCommandReplyPayload> out = new ArrayList<>();
-        boolean bloodline = p.server.getCommands().getDispatcher().getRoot().getChild("bloodline") != null;
+        boolean bloodline = branch(p, "bloodline");
         if (bloodline) {
             HubCommandReplyPayload closed = run(p, 0, 0, "B4", List.of("deadbeef"), out);
             helper.assertTrue(says(closed, "answered"), "a token nothing is open under was answered " + closed);
         }
         out.clear();
-        if (p.server.getCommands().getDispatcher().getRoot().getChild("pack") == null) {
+        if (!branch(p, "pack")) {
             // P3 (leave) is a shared row now and runs as /group; the roar is wolf-only
             HubCommandReplyPayload missing = run(p, 0, 0, "P14", List.of(), out);
             helper.assertTrue(says(missing, "unavailable"), "a command of a part that is off was answered " + missing);
@@ -391,7 +396,7 @@ public final class AdminGameTests {
     public static void opDebugRowRunsAndAnswersInPageAndChat(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);
         List<HubCommandReplyPayload> out = new ArrayList<>();
-        if (!executable(p, 4, "supernaturalbloodlines debug eclipse start")) {
+        if (!executable(p, 4, "supernaturalbloodlines admin debug eclipse start")) {
             helper.succeed(); // the eclipse needs the species part and Werewolves
             return;
         }

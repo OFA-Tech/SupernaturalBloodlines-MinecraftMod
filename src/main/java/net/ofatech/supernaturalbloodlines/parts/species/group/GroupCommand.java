@@ -4,7 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.mojang.brigadier.tree.CommandNode;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
@@ -13,6 +13,8 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.command.ModCommands;
 import net.ofatech.supernaturalbloodlines.core.group.ChallengeRoute;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
 import net.ofatech.supernaturalbloodlines.core.group.GroupTypeSet;
@@ -23,8 +25,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * {@code /group}, with {@code /clan}, {@code /coven} and {@code /brotherhood} as the same tree and {@code /sb group} under our
- * own prefix. The shared actions are {@link PackCommand}'s, behind {@link GroupGate}; a literal that is one type's only answers
+ * {@code /supernaturalbloodlines group}, with {@code clan}, {@code coven} and {@code brotherhood} next to it as the same tree. The shared actions are {@link PackCommand}'s, behind {@link GroupGate}; a literal that is one type's only answers
  * {@code wrong_type} on another. Registered whether or not Werewolves is installed.
  */
 public final class GroupCommand {
@@ -32,11 +33,12 @@ public final class GroupCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        LiteralCommandNode<CommandSourceStack> group = d.register(tree("group"));
-        d.register(Commands.literal("clan").redirect(group));
-        d.register(Commands.literal("coven").redirect(group));
-        d.register(Commands.literal("brotherhood").redirect(group));
-        d.register(Commands.literal("sb").then(Commands.literal("group").redirect(group)));
+        d.register(ModCommands.root().then(tree("group")));
+        CommandNode<CommandSourceStack> group = d.getRoot().getChild(SupernaturalBloodlines.MODID).getChild("group");
+        d.register(ModCommands.root()
+                .then(Commands.literal("clan").redirect(group))
+                .then(Commands.literal("coven").redirect(group))
+                .then(Commands.literal("brotherhood").redirect(group)));
     }
 
     /** The tree as a plain builder, so a test can build it in a dispatcher of its own. */

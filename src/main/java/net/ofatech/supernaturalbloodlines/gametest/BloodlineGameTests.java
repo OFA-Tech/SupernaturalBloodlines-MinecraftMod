@@ -248,16 +248,16 @@ public final class BloodlineGameTests {
         ServerPlayer player = TestPlayers.create(helper);
         MinecraftServer server = helper.getLevel().getServer();
 
-        server.getCommands().performPrefixedCommand(asOp(player), "supernaturalbloodlines debug set @s WITCH");
+        server.getCommands().performPrefixedCommand(asOp(player), "supernaturalbloodlines admin debug set @s WITCH");
         helper.assertTrue(BloodlineAccess.get(player).species() == Species.WITCH,
                 "species after debug set was " + BloodlineAccess.get(player).species());
 
         // the same command line in lower case, through the "/" form a player would type
         // performPrefixedCommand logs a throwing command and carries on, so the rest use the dispatcher, which rethrows
-        server.getCommands().getDispatcher().execute("supernaturalbloodlines debug set @s hunter_of_the_five", asOp(player));
+        server.getCommands().getDispatcher().execute("supernaturalbloodlines admin debug set @s hunter_of_the_five", asOp(player));
         helper.assertTrue(BloodlineAccess.get(player).species() == Species.HUNTER_OF_THE_FIVE,
                 "species after lower-case debug set was " + BloodlineAccess.get(player).species());
-        server.getCommands().getDispatcher().execute("supernaturalbloodlines debug set @s WITCH", asOp(player));
+        server.getCommands().getDispatcher().execute("supernaturalbloodlines admin debug set @s WITCH", asOp(player));
 
         CompoundTag nbt = new CompoundTag();
         player.saveWithoutId(nbt);
@@ -266,7 +266,7 @@ public final class BloodlineGameTests {
         helper.assertTrue(BloodlineAccess.get(reloaded).species() == Species.WITCH,
                 "species after reload was " + BloodlineAccess.get(reloaded).species());
 
-        helper.assertTrue(server.getCommands().getDispatcher().execute("supernaturalbloodlines debug get @s", asOp(reloaded)) == 1,
+        helper.assertTrue(server.getCommands().getDispatcher().execute("supernaturalbloodlines admin debug get @s", asOp(reloaded)) == 1,
                 "debug get did not succeed");
         helper.succeed();
     }
@@ -278,7 +278,7 @@ public final class BloodlineGameTests {
         CommandDispatcher<CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
         CommandSourceStack op = asOp(player);
 
-        for (String bad : new String[] {"debug set @s NOT_A_SPECIES", "debug event @s NOT_AN_EVENT"}) {
+        for (String bad : new String[] {"admin debug set @s NOT_A_SPECIES", "admin debug event @s NOT_AN_EVENT"}) {
             try {
                 dispatcher.execute("supernaturalbloodlines " + bad, op);
                 helper.fail("expected a command error for: " + bad);
@@ -292,7 +292,7 @@ public final class BloodlineGameTests {
 
         // permission 2 is required
         try {
-            dispatcher.execute("supernaturalbloodlines debug set @s WITCH", player.createCommandSourceStack().withPermission(1));
+            dispatcher.execute("supernaturalbloodlines admin debug set @s WITCH", player.createCommandSourceStack().withPermission(1));
             helper.fail("permission 1 must not run the debug command");
         } catch (CommandSyntaxException expected) {
             // not allowed
@@ -300,12 +300,12 @@ public final class BloodlineGameTests {
         helper.assertTrue(BloodlineAccess.get(player).species() == Species.NONE, "permission 1 changed the state");
 
         // a real event, through the command
-        dispatcher.execute("supernaturalbloodlines debug event @s RITE_OF_IMMORTALITY", op);
+        dispatcher.execute("supernaturalbloodlines admin debug event @s RITE_OF_IMMORTALITY", op);
         helper.assertTrue(BloodlineAccess.get(player).species() == Species.ORIGINAL,
                 "species after RITE_OF_IMMORTALITY was " + BloodlineAccess.get(player).species());
 
         // a refusal (the default context has no hunter faction) returns 0 and leaves the state alone
-        helper.assertTrue(dispatcher.execute("supernaturalbloodlines debug event @s RITE_OF_THE_FIVE", op) == 0,
+        helper.assertTrue(dispatcher.execute("supernaturalbloodlines admin debug event @s RITE_OF_THE_FIVE", op) == 0,
                 "a refused event should return 0");
         helper.assertTrue(BloodlineAccess.get(player).species() == Species.ORIGINAL,
                 "a refused event changed the species to " + BloodlineAccess.get(player).species());

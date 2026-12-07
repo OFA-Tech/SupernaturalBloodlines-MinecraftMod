@@ -307,14 +307,14 @@ public final class KolGameTests {
         try (BossTestRig rig = new BossTestRig(helper)) {
             var source = op.createCommandSourceStack().withPermission(2);
             var commands = rig.server.getCommands();
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss kol spawn");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss kol spawn");
             KolEntity k = kolOf(rig);
             helper.assertTrue(k != null && k.isAlive(), "the spawn command made no Kol");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss kol desiccate");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss kol desiccate");
             helper.assertTrue(k.isDesiccated(), "the desiccate command did nothing");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss kol return");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss kol return");
             helper.assertTrue(!k.isDesiccated() && rig.index.state(BossId.KOL) == BossState.ACTIVE, "the return command did nothing");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss kol reset");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss kol reset");
             helper.assertTrue(rig.index.state(BossId.KOL) == BossState.UNSEEN, "the reset command did not forget him: " + rig.index.state(BossId.KOL));
         }
         helper.succeed();

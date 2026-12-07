@@ -132,7 +132,7 @@ Line death only takes vampires and players: a converted animal or villager is ne
 
 ## Operators
 - A bad entry in `layers` or `rank_skills` is **ignored**, logged at **ERROR** when the config loads, and every **operator (permission level 2)** is told in chat on login: "species_tensura: N invalid entries in the config were ignored (see the server log)."
-- The debug commands are at **permission level 2**: see [Commands](Commands#supernaturalbloodlines-debug-permission-level-2).
+- The debug commands are at **permission level 2**: see [Commands](Commands#admin-debug-permission-level-2).
 - The log says whether each mixin hook is in place. Search it for `hooks in place`, `MISSING` or `hook is not in place`.
 
 ## Worlds with Accessories

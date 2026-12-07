@@ -1,37 +1,19 @@
 package net.ofatech.supernaturalbloodlines.parts.species.unlock;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockTable;
 
 /**
- * {@code /bloodline rites list|learn|forget <player> [<rite>]} (op 2): what a player knows of the rites. {@code <rite>} is a gated rite, a lore id
- * ({@code esther}, {@code finn}, ...) or {@code all}. Forgetting a rite of the player's kind takes effect until the next check (every five seconds).
+ * What {@code /supernaturalbloodlines edit <targets> rite list|learn|forget [<rite>]} (op 2) does: what a player knows of the rites. {@code <rite>} is a gated
+ * rite, a lore id ({@code esther}, {@code finn}, ...) or {@code all}. Forgetting a rite of the player's kind takes effect until the next check (every five seconds).
  */
 public final class RiteUnlockCommand {
     private static final String KEY = "supernaturalbloodlines.rites.command.";
 
     private RiteUnlockCommand() {
-    }
-
-    public static LiteralArgumentBuilder<CommandSourceStack> node() {
-        return Commands.literal("rites").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("list").then(Commands.argument("player", EntityArgument.player())
-                        .executes(c -> list(c.getSource(), EntityArgument.getPlayer(c, "player")))))
-                .then(Commands.literal("learn").then(Commands.argument("player", EntityArgument.player())
-                        .then(Commands.argument("rite", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(RiteUnlockTable.choices(), b))
-                                .executes(c -> change(c.getSource(), EntityArgument.getPlayer(c, "player"), StringArgumentType.getString(c, "rite"), true)))))
-                .then(Commands.literal("forget").then(Commands.argument("player", EntityArgument.player())
-                        .then(Commands.argument("rite", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(RiteUnlockTable.choices(), b))
-                                .executes(c -> change(c.getSource(), EntityArgument.getPlayer(c, "player"), StringArgumentType.getString(c, "rite"), false)))));
     }
 
     /** The gated rites {@code what} names; empty when it names nothing. */

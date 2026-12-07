@@ -26,6 +26,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.PackEvent;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Lineage;
+import net.ofatech.supernaturalbloodlines.core.command.ModCommands;
 import java.util.Optional;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupGate;
@@ -69,8 +70,7 @@ public final class PackCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        // /pack is also a short word other mods use; /sb pack is the same tree under our own prefix (13d)
-        com.mojang.brigadier.tree.LiteralCommandNode<CommandSourceStack> pack = d.register(Commands.literal("pack")
+        d.register(ModCommands.root().then(Commands.literal("pack")
                 .then(Commands.literal("invite")
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> run(c, invite(self(c), EntityArgument.getPlayer(c, "player"))))))
@@ -158,8 +158,7 @@ public final class PackCommand {
                 .then(Commands.literal("anchor")
                         .executes(c -> run(c, anchor(self(c), null)))
                         .then(Commands.argument("player", EntityArgument.player())
-                                .executes(c -> run(c, anchor(self(c), EntityArgument.getPlayer(c, "player")))))));
-        d.register(Commands.literal("sb").then(Commands.literal("pack").redirect(pack)));
+                                .executes(c -> run(c, anchor(self(c), EntityArgument.getPlayer(c, "player"))))))));
     }
 
     /** Who /pack kick may name (the members of the pack) or /pack ally remove (the leaders of the allied packs): ids and names the pack already has, so no profile lookup. */
@@ -274,7 +273,7 @@ public final class PackCommand {
     }
 
     public static Component inviteMessage(Component alphaName, String token, int bringing, GroupType type) {
-        String command = "/group accept "; // /pack is not there in a world without Werewolves
+        String command = "/supernaturalbloodlines group accept "; // /pack is not there in a world without Werewolves
         Component accept = GroupText.of(type, "accept").copy().withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command + token))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, GroupText.of(type, "accept_hover", alphaName))));
@@ -467,7 +466,7 @@ public final class PackCommand {
             return GroupText.error(type, "ally_already", name(target));
         }
         String token = ALLY_REQUESTS.open(leader.getUUID(), target.getUUID(), leader.serverLevel().getGameTime());
-        String command = "/group ally accept ";
+        String command = "/supernaturalbloodlines group ally accept ";
         Component accept = GroupText.of(type, "accept").copy().withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command + token)));
         target.sendSystemMessage(GroupText.of(type, "ally_invite", net.ofatech.supernaturalbloodlines.shared.supernatural.ProfileLink.name(name(leader), leader.getUUID())).copy().append(" ").append(accept));

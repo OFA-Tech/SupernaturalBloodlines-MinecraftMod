@@ -11,7 +11,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.command.ModCommands;
 import net.ofatech.supernaturalbloodlines.core.boss.BossFacts;
 import net.ofatech.supernaturalbloodlines.core.boss.BossId;
 import net.ofatech.supernaturalbloodlines.core.boss.BossRules;
@@ -27,7 +27,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.line.LineIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineWarning;
 
 /**
- * {@code /supernaturalbloodlines boss <boss> spawn|state|desiccate|return|change|reset} (permission 2): the operator's hands on the director. Every form has an
+ * {@code /supernaturalbloodlines admin boss <boss> spawn|state|desiccate|return|change|reset} (permission 2): the operator's hands on the director. Every form has an
  * Admin button (rows X1 to X6 of {@code AdminCommands}). {@code reset} is the Admin page's "Forget".
  */
 public final class BossCommand {
@@ -35,15 +35,14 @@ public final class BossCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal(SupernaturalBloodlines.MODID).requires(s -> s.hasPermission(2))
-                .then(Commands.literal("boss").then(Commands.argument("boss", StringArgumentType.word())
+        d.register(ModCommands.root().then(ModCommands.admin().then(Commands.literal("boss").then(Commands.argument("boss", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(BossId.values()).filter(BossId::landed).map(BossId::id), b))
                         .then(Commands.literal("spawn").executes(c -> spawn(c)))
                         .then(Commands.literal("state").executes(c -> state(c)))
                         .then(Commands.literal("desiccate").executes(c -> desiccate(c)))
                         .then(Commands.literal("return").executes(c -> giveBack(c)))
                         .then(Commands.literal("change").executes(c -> change(c)))
-                        .then(Commands.literal("reset").executes(c -> reset(c))))));
+                        .then(Commands.literal("reset").executes(c -> reset(c)))))));
     }
 
     private static Optional<BossId> boss(CommandContext<CommandSourceStack> c) {

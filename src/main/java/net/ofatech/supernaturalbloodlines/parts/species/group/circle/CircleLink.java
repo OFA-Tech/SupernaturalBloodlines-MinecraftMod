@@ -193,7 +193,7 @@ public final class CircleLink {
 
     private static Component callText(String anchorName, String token) {
         Component join = CovenText.of("link_join_btn").copy().withStyle(st -> st.withColor(ChatFormatting.GREEN).withBold(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/group link join " + token)));
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/supernaturalbloodlines group link join " + token)));
         return CovenText.of("link_call", anchorName).copy().append(" ").append(join);
     }
 

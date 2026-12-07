@@ -76,7 +76,7 @@ The item counts are config too (`mastery_sacrifice_common|extra|unique|ultimate`
 
 ## What vanishes with the part off
 
-The six rite files are conditioned on `part_enabled evolutionRites` (and Deus Sanguis on `mod_loaded ascension`), but the 12 unlock advancements carry no condition (an advancement that is not loaded loses the players' progress at the next save): with the part off there is no rite, nothing is taught or sealed, and a player's known rite is kept for when it returns. `RiteUnlocks` only counts rites that are in the rite registry (`RiteUnlocks.present`, `LoadedRites`), so the species part's own checks, `/bloodline rites` and the fallback that teaches everything are unaffected. The hub's Mastery tab appears only when the part's client installs `MasteryAccess`. A skill already granted or mastered stays: it is an ordinary Tensura skill (rolling back loses nothing).
+The six rite files are conditioned on `part_enabled evolutionRites` (and Deus Sanguis on `mod_loaded ascension`), but the 12 unlock advancements carry no condition (an advancement that is not loaded loses the players' progress at the next save): with the part off there is no rite, nothing is taught or sealed, and a player's known rite is kept for when it returns. `RiteUnlocks` only counts rites that are in the rite registry (`RiteUnlocks.present`, `LoadedRites`), so the species part's own checks, `/supernaturalbloodlines bloodline rites` and the fallback that teaches everything are unaffected. The hub's Mastery tab appears only when the part's client installs `MasteryAccess`. A skill already granted or mastered stays: it is an ordinary Tensura skill (rolling back loses nothing).
 
 ## Verified hooks used (Tensura 2.0.1.5, ManasCore skill 4.0.0.2)
 

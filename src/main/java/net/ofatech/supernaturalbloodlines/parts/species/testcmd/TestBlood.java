@@ -34,7 +34,7 @@ final class TestBlood {
         return Commands.literal("blood")
                 .then(Commands.literal("give").then(Commands.argument("kind", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(TestArgs.bloodWords(), b))
-                        .executes(c -> give(c, TestCommand.self(c), StringArgumentType.getString(c, "kind"), null))
+                        .executes(c -> TestCommand.each(c, (cc, p) -> give(cc, p, StringArgumentType.getString(cc, "kind"), null)))
                         .then(TestCommand.targeted(TestCommand.who("source"),
                                 (c, p) -> give(c, p, StringArgumentType.getString(c, "kind"), StringArgumentType.getString(c, "source"))))))
                 .then(Commands.literal("sires").then(TestCommand.targeted(TestCommand.who("source"),

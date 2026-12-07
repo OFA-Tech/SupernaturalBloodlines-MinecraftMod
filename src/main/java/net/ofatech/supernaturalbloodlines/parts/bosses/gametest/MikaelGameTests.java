@@ -187,29 +187,29 @@ public final class MikaelGameTests {
         try (BossTestRig rig = new BossTestRig(helper)) {
             var source = op.createCommandSourceStack().withPermission(2);
             var commands = rig.server.getCommands();
-            commands.performPrefixedCommand(op.createCommandSourceStack().withPermission(0), "supernaturalbloodlines boss mikael spawn");
+            commands.performPrefixedCommand(op.createCommandSourceStack().withPermission(0), "supernaturalbloodlines admin boss mikael spawn");
             helper.assertTrue(BossDirector.bossEntity(rig.server, BossId.MIKAEL) == null, "a player without permission 2 spawned him");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss mikael spawn");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss mikael spawn");
             MikaelEntity m = (MikaelEntity) BossDirector.bossEntity(rig.server, BossId.MIKAEL);
             helper.assertTrue(m != null && m.isAlive(), "the spawn command made no Mikael");
             try {
-                helper.assertTrue(commands.getDispatcher().execute("supernaturalbloodlines boss mikael spawn", source) == 0, "a second spawn was not refused");
+                helper.assertTrue(commands.getDispatcher().execute("supernaturalbloodlines admin boss mikael spawn", source) == 0, "a second spawn was not refused");
             } catch (com.mojang.brigadier.exceptions.CommandSyntaxException bad) {
                 throw new AssertionError(bad);
             }
             helper.assertTrue(helper.getLevel().getEntitiesOfClass(MikaelEntity.class, m.getBoundingBox().inflate(100)).size() == 1, "a second Mikael was made while the first is out");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss mikael desiccate");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss mikael desiccate");
             helper.assertTrue(m.isDesiccated(), "the desiccate command did nothing");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss mikael return");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss mikael return");
             helper.assertTrue(!m.isDesiccated() && rig.index.state(BossId.MIKAEL) == BossState.ACTIVE, "the return command did nothing");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss mikael state");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss mikael state");
             helper.assertTrue(op.received("supernaturalbloodlines.boss.cmd.state"), "the state command said nothing: " + op.heard());
             try {
-                helper.assertTrue(commands.getDispatcher().execute("supernaturalbloodlines boss nobody spawn", source) == 0, "an unknown boss was not refused");
+                helper.assertTrue(commands.getDispatcher().execute("supernaturalbloodlines admin boss nobody spawn", source) == 0, "an unknown boss was not refused");
             } catch (com.mojang.brigadier.exceptions.CommandSyntaxException bad) {
                 throw new AssertionError(bad);
             }
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss mikael reset");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss mikael reset");
             helper.assertTrue(!m.isAlive() && rig.index.state(BossId.MIKAEL) == BossState.UNSEEN, "the reset left him or his record");
         }
         helper.succeed();

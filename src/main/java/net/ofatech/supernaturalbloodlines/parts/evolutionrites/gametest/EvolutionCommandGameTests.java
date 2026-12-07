@@ -7,7 +7,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 
-/** {@code /bloodline mastery} and {@code /sb bloodline mastery}: the second is a redirect of the species part's, which shows only its target's children. */
+/** {@code /supernaturalbloodlines bloodline mastery} (the player's) and {@code edit <targets> mastery} (the operator's): both parse, whichever part registered its {@code bloodline} first. */
 @PrefixGameTestTemplate(false)
 public final class EvolutionCommandGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;
@@ -19,20 +19,19 @@ public final class EvolutionCommandGameTests {
         var server = helper.getLevel().getServer();
         CommandSourceStack source = server.createCommandSourceStack();
         ParseResults<CommandSourceStack> parse = server.getCommands().getDispatcher().parse(command, source);
-        // a redirect (/sb bloodline) runs the command of the last child context, not the first
         return !parse.getReader().canRead() && parse.getExceptions().isEmpty() && parse.getContext().build(command).getLastChild().getCommand() != null;
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void bothPrefixesReachTheMasteryCommands(GameTestHelper helper) {
+    public static void theMasteryCommandsParse(GameTestHelper helper) {
         if (EvoTestSupport.skipped(helper, "mastery_common")) {
             return;
         }
-        for (String prefix : new String[] {"bloodline", "sb bloodline"}) {
-            helper.assertTrue(parses(helper, prefix + " mastery"), "'" + prefix + " mastery' does not parse");
-            helper.assertTrue(parses(helper, prefix + " mastery clear"), "'" + prefix + " mastery clear' does not parse");
-            helper.assertTrue(parses(helper, prefix + " mastery choose tensura:anti_skill"), "'" + prefix + " mastery choose <skill>' does not parse");
-        }
+        String prefix = "supernaturalbloodlines bloodline";
+        helper.assertTrue(parses(helper, prefix + " mastery"), "'" + prefix + " mastery' does not parse");
+        helper.assertTrue(parses(helper, prefix + " mastery clear"), "'" + prefix + " mastery clear' does not parse");
+        helper.assertTrue(parses(helper, prefix + " mastery choose tensura:anti_skill"), "'" + prefix + " mastery choose <skill>' does not parse");
+        helper.assertTrue(parses(helper, "supernaturalbloodlines edit @a mastery set tensura:anti_skill"), "'edit <targets> mastery set <skill>' does not parse");
         helper.succeed();
     }
 }

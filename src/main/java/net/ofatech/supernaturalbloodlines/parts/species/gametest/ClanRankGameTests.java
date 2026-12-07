@@ -656,8 +656,8 @@ public final class ClanRankGameTests {
         CommandDispatcher<CommandSourceStack> d = new CommandDispatcher<>();
         GroupCommand.register(d);
         CommandSourceStack source = helper.getLevel().getServer().createCommandSourceStack();
-        for (String line : new String[] {"group promote Bob", "clan promote Bob", "group demote Bob", "clan demote Bob", "group exile Bob", "coven exile Bob", "sb group exile Bob"}) {
-            ParseResults<CommandSourceStack> parsed = d.parse(line, source);
+        for (String line : new String[] {"group promote Bob", "clan promote Bob", "group demote Bob", "clan demote Bob", "group exile Bob", "coven exile Bob", "brotherhood exile Bob"}) {
+            ParseResults<CommandSourceStack> parsed = d.parse(net.ofatech.supernaturalbloodlines.core.command.ModCommands.typed(line), source);
             helper.assertTrue(!parsed.getReader().canRead() && parsed.getExceptions().isEmpty() && parsed.getContext().getLastChild().getCommand() != null, "'" + line + "' does not parse to a command");
         }
         helper.succeed();

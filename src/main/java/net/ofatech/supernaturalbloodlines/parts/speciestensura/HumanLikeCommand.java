@@ -10,11 +10,12 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.ofatech.supernaturalbloodlines.core.command.ModCommands;
 import net.ofatech.supernaturalbloodlines.core.race.HumanLikeSet.Result;
 import net.ofatech.supernaturalbloodlines.core.race.HumanLikeSet.Source;
 
 /**
- * {@code /humanlike list|add|remove|reset} (R361): an OP changes which races are human-like in this world. The edits are saved with the world and answered
+ * {@code /supernaturalbloodlines admin humanlike list|add|remove|reset} (R361): an OP changes which races are human-like in this world. The edits are saved with the world and answered
  * at once; {@code reset} clears them and leaves the config's lists alone.
  */
 public final class HumanLikeCommand {
@@ -23,13 +24,13 @@ public final class HumanLikeCommand {
     private HumanLikeCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("humanlike").requires(s -> s.hasPermission(2))
+        dispatcher.register(ModCommands.root().then(ModCommands.admin().then(Commands.literal("humanlike")
                 .then(Commands.literal("list").executes(c -> list(c.getSource())))
                 .then(Commands.literal("add").then(Commands.argument("race", ResourceLocationArgument.id())
                         .executes(c -> add(c.getSource(), ResourceLocationArgument.getId(c, "race").toString()))))
                 .then(Commands.literal("remove").then(Commands.argument("race", ResourceLocationArgument.id())
                         .executes(c -> remove(c.getSource(), ResourceLocationArgument.getId(c, "race").toString()))))
-                .then(Commands.literal("reset").executes(c -> reset(c.getSource()))));
+                .then(Commands.literal("reset").executes(c -> reset(c.getSource()))))));
     }
 
     static int list(CommandSourceStack s) {
