@@ -32,6 +32,11 @@ public final class HandBones {
         return Optional.empty();
     }
 
+    /** The bone is an arm bone of that side (not a hand or item bone, not a lower arm: {@code RightArmLower} is no arm, {@code RightForeArm} is). */
+    public static boolean isArm(String bone, boolean left) {
+        return accepted(Kind.ARM, left ? "left" : "right", left ? "l" : "r").contains(normal(bone));
+    }
+
     private static List<String> accepted(Kind kind, String side, String initial) {
         return switch (kind) {
             case ITEM -> List.of(side + "item", "item" + side, side + "handitem", "handitem" + side);

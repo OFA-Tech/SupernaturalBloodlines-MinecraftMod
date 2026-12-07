@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmBox;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmColour;
@@ -50,6 +51,9 @@ final class FirstPersonHand {
             ring(e, player, arm);
             return true;
         }
+        if (ModList.get().isLoaded("geckolib") && FirstPersonGeoArm.draw(e, player, copy, renderer, buffers)) {
+            return true;
+        }
         if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer own)) {
             return false;
         }
@@ -76,7 +80,7 @@ final class FirstPersonHand {
         }
     }
 
-    private static <T extends LivingEntity> void prepare(HumanoidModel<T> model, T entity) {
+    static <T extends LivingEntity> void prepare(HumanoidModel<T> model, T entity) {
         model.attackTime = 0.0F;
         model.crouching = false;
         model.swimAmount = 0.0F;
