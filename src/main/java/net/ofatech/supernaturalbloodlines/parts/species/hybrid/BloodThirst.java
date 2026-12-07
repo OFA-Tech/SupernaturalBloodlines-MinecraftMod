@@ -1,5 +1,10 @@
 package net.ofatech.supernaturalbloodlines.parts.species.hybrid;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.world.food.FoodData;
+import net.ofatech.supernaturalbloodlines.core.blood.HybridHunger;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HybridFeed;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
 import net.minecraft.core.Holder;
@@ -20,7 +25,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
  * {@link #GAIN}, it falls by 1 every 1200 ticks, Weakness I at 0 and Strength I from 15. Only the thirst field
  * changes, so no species listener runs; the value is synced when it changes, about once a minute.
  * A bite of the HUD's Bite action is a source too ({@link #addThirst}, R110 row 3), and so is a raw meal ({@link #eatRaw}, R545).
- * The HUD shows this value as blood drops in place of the food bar (R544).
+ * The HUD shows this value as blood drops in place of the food bar (R544), and it is also the hunger: the food level mirrors it ({@link #syncHunger}, R546).
  */
 public final class BloodThirst {
     public static final int GAIN = 5;
@@ -31,18 +36,25 @@ public final class BloodThirst {
     private static final int EFFECT_TICKS = 100;
     private static final int RENEW_BELOW = 40;
 
+    /** The food level written for each hybrid type last tick, so a blood change from outside can be told from vanilla spending it. Server thread only. */
+    private static final Map<UUID, Integer> MIRRORED = new HashMap<>();
+
     private BloodThirst() {
     }
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post e) -> {
-            if (e.getEntity() instanceof ServerPlayer p && p.tickCount % EFFECT_STEP == 0) {
-                refreshEffects(p);
-                if (p.tickCount % fallTicks(p) == 0) {
-                    decay(p);
+            if (e.getEntity() instanceof ServerPlayer p) {
+                syncHunger(p);
+                if (p.tickCount % EFFECT_STEP == 0) {
+                    refreshEffects(p);
+                    if (p.tickCount % fallTicks(p) == 0) {
+                        decay(p);
+                    }
                 }
             }
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> MIRRORED.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Finish e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
                 eatRaw(p, BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toString());
@@ -72,11 +84,38 @@ public final class BloodThirst {
         return HybridTraits.isHybrid(BloodlineAccess.get(p).species());
     }
 
-    private static void setThirst(ServerPlayer p, int thirst) {
+    private static void setThirst(ServerPlayer p, int wanted) {
+        int thirst = Math.max(0, wanted);
         BloodlineState s = BloodlineAccess.get(p);
         if (s.thirst() != thirst) {
             BloodlineAccess.set(p, s.toBuilder().thirst(thirst).build());
         }
+        mirror(p, thirst);
+    }
+
+    private static void mirror(ServerPlayer p, int blood) {
+        FoodData food = p.getFoodData();
+        if (food.getFoodLevel() != blood) {
+            food.setFoodLevel(blood);
+        }
+        if (food.getSaturationLevel() != 0f) {
+            food.setSaturation(0f);
+        }
+        MIRRORED.put(p.getUUID(), blood);
+    }
+
+    /**
+     * Hunger is blood (R546): the food level is a mirror of the thirst. Vanilla lowers it (exhaustion, starvation), which spends blood; food that was eaten
+     * raises it and is taken back; a blood change from a bottle, a bite or raw meat is written to it at once ({@link #setThirst}).
+     */
+    public static void syncHunger(ServerPlayer p) {
+        if (!applies(p)) {
+            MIRRORED.remove(p.getUUID());
+            return;
+        }
+        int thirst = BloodlineAccess.get(p).thirst();
+        int blood = HybridHunger.blood(MIRRORED.getOrDefault(p.getUUID(), HybridHunger.UNKNOWN), thirst, p.getFoodData().getFoodLevel());
+        setThirst(p, blood);
     }
 
     /** A bite fed this hybrid: thirst up by {@code amount}, capped at 20. */

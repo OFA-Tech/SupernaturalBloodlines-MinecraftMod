@@ -15,9 +15,20 @@ Owner (playtest screenshot as a Hybrid, the HUD showed the food number and drums
 - A plain werewolf, a human and every other species keep their food. A Vampirism vampire keeps Vampirism's bar (or Tensura's food spot with our drop) unchanged.
 - Pure choice: `BloodSpotRule.sourceOf(species, vampirismVampire, werewolves)` and `decide(...)`. A saved hybrid species without Werewolves has no thirst effects, so it shows food.
 
-## Hunger (R546, lead's pick)
+## Hunger is blood: one value (R546, R548; owner correction 2026-12-07)
 
-The food level is **not removed**: it still falls, still fills from eating, and starvation, sprint-blocking at 6 and natural regeneration work as in vanilla. The bar only shows blood in its place, so hunger is silent. Why: removing hunger would change every plain-vanilla rule (regen, sprint) for three species; hiding a number is the smallest change. Risk: a hybrid can starve without a warning on the HUD; the owner may want a hunger hint (not built).
+The first build (6487b4e2) kept vanilla hunger running silently beside the blood shown. The owner's correction: "the idea was to share the Vampirism bar as well, connecting how we've done for vampires in Tensura as well. So the hunger connected with the blood thirst, so that our raw meat + blood works correctly." So a hybrid type has **one bar: hunger is blood**.
+
+**How a vampire's bar works.** Vampirism's `BloodStats` (one per player, inside `VampirePlayer`) is ticked by `VampirePlayer.onUpdatePlayer` only when the player's faction level is above 0. Each tick it pins vanilla's food level to 10 (so the player can sprint and never starves), moves the vanilla exhaustion into its own blood exhaustion (4 per blood point, 6 in a vampire biome) and zeroes vanilla's, and heals the player with blood. Our Tensura link (`BloodInFoodSpot`) only **draws**: it hides Tensura's food number and draws our drop and Vampirism's blood in the same place; it never writes Tensura's food.
+
+**Design (lead's pick): (a) mirror, not (b) Vampirism's `BloodStats`.** (b) fails the check: `BloodStats` ticks only for a Vampirism faction level above 0, its mutators (`addBlood`, `setBloodLevel`, `addExhaustion`) are package-private, and a player has one faction (a hybrid is in the Werewolves faction). Using it would need a mixin or reflection and would make the hybrid a vampire. So `BloodThirst.syncHunger` does the same job from our side: the thirst is the value, the vanilla food level is a mirror of it.
+
+- Each tick `HybridHunger.blood(mirrored, thirst, food)`: if the thirst changed from outside (bottle, bite, raw meat, command, the first tick after a login) it wins and the food level is set to it; otherwise vanilla can only have lowered the food (exhaustion, starvation, Hunger effect), which is blood spent, or raised it (eaten food), which is taken back. Saturation is held at 0, so vanilla spends 1 point per 4 exhaustion, and every write goes through `setThirst`, which also writes the food level.
+- **Migration:** a saved hybrid keeps its thirst as blood; its old food level is overwritten.
+- **Food (lead's pick):** only the raw meats of R545 give blood (liver 3, raw 1), a bite and a bottle 5; cooked food, fish, bread give nothing (eaten and wasted). A hybrid at 20 cannot eat (vanilla needs a free food point).
+- **Regeneration (lead's pick):** vanilla's natural regeneration runs on the mirrored food, so at 18 or more blood the hybrid regenerates and it costs blood through exhaustion, like a vampire healing with blood. **Sprint:** only above 6, as with food. **Empty:** vanilla starvation damage and Weakness I (R547).
+- **Rate (lead's pick, risk):** the exhaustion cost is on top of the old slow fall of R42 (1 per minute, halved by Steady Thirst). An active hybrid spends blood about twice as fast as a vanilla player spends food. If playtest finds it too hard, tune by weighting the exhaustion or dropping the timer; the pure rule does not change.
+- Without Werewolves nothing runs (the species part is off), as before.
 
 ## Filling (R545)
 
@@ -33,10 +44,9 @@ Drinking and biting already fill (bottle +5, Bite +5). New: **eating raw meat** 
 
 ## Effects when empty (R547)
 
-Unchanged. At 0: Weakness I; at 15 or more: Strength I; the Thirst Mastered task (L-HYB-2a) counts days at 15 or more. Nothing new is added: no damage, no hunger drain.
+The Weakness / Strength rules are unchanged. At 0: Weakness I; at 15 or more: Strength I; the Thirst Mastered task (L-HYB-2a) counts days at 15 or more. Since the food level mirrors the blood (R546), empty blood also means vanilla starvation damage.
 
 ## Not built
 
-- A hunger hint on the blood bar.
 - Half-drop sprites of our own (the half drop is the lower half of the full sprite).
 - Rendering was **not seen in a client**: the drawing code compiles and the pure rule and server side are tested.
