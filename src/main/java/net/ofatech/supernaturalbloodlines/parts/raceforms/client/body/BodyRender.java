@@ -50,6 +50,9 @@ public final class BodyRender {
             return;
         }
         BODIES.put(player, new Body(entityType, tag, copy, level));
+        // EMF and ETF read the copy's level and uuid for their variables and random textures
+        net.ofatech.supernaturalbloodlines.compat.render.RenderDebug.once("copy-" + entityType, () -> "creature copy " + entityType + " uuid=" + copy.getUUID()
+                + " level=" + (copy.level() == level) + " renderer=" + Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(copy).getClass().getName());
     }
 
     private static LivingEntity create(ResourceLocation id, Level level, CompoundTag variant) {

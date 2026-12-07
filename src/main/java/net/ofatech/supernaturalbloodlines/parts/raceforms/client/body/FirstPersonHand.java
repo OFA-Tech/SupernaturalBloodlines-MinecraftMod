@@ -21,6 +21,8 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
+import net.ofatech.supernaturalbloodlines.compat.render.RenderDebug;
+import net.ofatech.supernaturalbloodlines.compat.skinlayers.SkinLayersGuard;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmBox;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmColour;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
@@ -60,6 +62,10 @@ final class FirstPersonHand {
         PlayerModel<AbstractClientPlayer> model = own.getModel();
         prepare(model, player);
         ModelPart arm = e.getArm() == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;
+        RenderDebug.once("arm-flat-" + renderer.getClass().getName(), () -> "first-person arm: flat colour of " + renderer.getClass().getName());
+        if (ModList.get().isLoaded("skinlayers3d")) {
+            SkinLayersGuard.strip(arm);
+        }
         int rgb = colourOf(renderer.getTextureLocation(copy));
         int argb = tint == Tint.NONE ? 0xFF000000 | rgb : Tint.multiply(0xFF000000 | rgb, tint);
         arm.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(WHITE)), e.getPackedLight(), OverlayTexture.NO_OVERLAY, argb);
