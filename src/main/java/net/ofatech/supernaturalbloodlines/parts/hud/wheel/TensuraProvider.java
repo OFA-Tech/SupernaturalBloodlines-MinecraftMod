@@ -240,7 +240,7 @@ public final class TensuraProvider implements PowerProvider {
         int left = inst.isOnCooldown() ? Math.max(0, inst.getCooldown()) : 0;
         CooldownClock.Reading cooldown = WheelClocks.of(p).observe(new PowerRef(PowerSource.TENSURA, RACE_ABILITY).key(), WheelClocks.now(p), left, 20, 0);
         return Optional.of(new WheelEntry(new PowerRef(PowerSource.TENSURA, RACE_ABILITY), PowerGroup.SKILLS, PowerKind.HELD, Component.translatable(
-                "supernaturalbloodlines.wheel.race_ability", r.getName()), Component.empty(), List.of(), r.getRaceIcon(),
+                "supernaturalbloodlines.wheel.race_ability", r.getName()), Component.empty(), List.of(), net.ofatech.supernaturalbloodlines.core.hud.LoadoutRules.RACE_ABILITY_ICON,
                 PowerState.READY.withCooldown(cooldown).withLock(lock), false, -1f));
     }
 }

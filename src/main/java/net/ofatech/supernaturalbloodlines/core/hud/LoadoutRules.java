@@ -13,6 +13,9 @@ public final class LoadoutRules {
     /** Tensura's race ability: a ManasCore race power, not a skill, so no preset slot can hold it; our slots do (owner playtest 2026-12-06). */
     public static final ResourceLocation RACE_ABILITY = ResourceLocation.fromNamespaceAndPath("tensura", "race_ability");
 
+    /** Our icon for the race ability on the wheel and in a slot: Tensura gives race abilities none (owner playtest 2026-12-06). */
+    public static final ResourceLocation RACE_ABILITY_ICON = ResourceLocation.fromNamespaceAndPath("supernaturalbloodlines", "textures/gui/hud/race_ability.png");
+
     private LoadoutRules() {
     }
 

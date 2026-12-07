@@ -10,7 +10,7 @@ import net.ofatech.supernaturalbloodlines.parts.hud.client.ClientLoadout;
 import net.ofatech.supernaturalbloodlines.parts.hud.wheel.TensuraProvider;
 
 /**
- * The race ability in a slot (a Loadout slot holding {@code tensura:race_ability}): the race's own icon and name, its cooldown from ManasCore's race instance (ticks,
+ * The race ability in a slot (a Loadout slot holding {@code tensura:race_ability}): our race ability icon (Tensura gives none) and the race's name, its cooldown from ManasCore's race instance (ticks,
  * which the client has), greyed when the race cannot use it now. Linked to Tensura: reached only after {@code ModList.isLoaded("tensura")}.
  */
 public final class RaceSlot {
@@ -32,7 +32,7 @@ public final class RaceSlot {
         var race = RaceAPI.getRaceFrom(p).getRace();
         if (race.isEmpty() || !TensuraProvider.hasRaceAbility(p)) {
             PEAK[hudSlot] = 0;
-            return new SlotView(net.ofatech.supernaturalbloodlines.shared.hud.ClientIcons.UNKNOWN, key, 0f, 0, false, GREY_MISSING,
+            return new SlotView(LoadoutRules.RACE_ABILITY_ICON, key, 0f, 0, false, GREY_MISSING,
                     Component.translatable("supernaturalbloodlines.hud.slot.race_ability").getString(), null);
         }
         ManasRaceInstance inst = race.get();
@@ -40,7 +40,7 @@ public final class RaceSlot {
         PEAK[hudSlot] = left == 0 ? 0 : Math.max(PEAK[hudSlot], left);
         float fraction = left == 0 ? 0f : Math.min(1f, left / (float) PEAK[hudSlot]);
         String name = TensuraProvider.raceName(p).map(Component::getString).orElse("");
-        return new SlotView(inst.getRace().getRaceIcon(), key, fraction, (left + 19) / 20, RaceAPI.getRaceFrom(p).hasHeldAbility(),
+        return new SlotView(LoadoutRules.RACE_ABILITY_ICON, key, fraction, (left + 19) / 20, RaceAPI.getRaceFrom(p).hasHeldAbility(),
                 inst.canActivateAbility(p) ? null : GREY_BLOCKED, name, null).withKind(TensuraProvider.raceKind(p));
     }
 }
