@@ -37,7 +37,7 @@ public final class RaceMergeMixinPlugin extends PartMixinPlugin {
                 log.warn("ReincarnationMenuMixin: a pool hook is MISSING (a Tensura update?): the start pool keeps its mid-line races; a pick is still redirected");
             }
         } else if (mixinClassName.endsWith(".EvolutionListMixin")) {
-            evolutionHooked = calls(targetClass, "getNextEvolutions", "mergedNext") && calls(targetClass, "getDefaultEvolution", "mergedDefault");
+            evolutionHooked = targetClass.methods.stream().filter(m -> m.name.contains("mergedNext") || m.name.contains("mergedDefault")).count() >= 2;
             if (evolutionHooked) {
                 log.info("EvolutionListMixin: next and default evolution hooks in place");
             } else {

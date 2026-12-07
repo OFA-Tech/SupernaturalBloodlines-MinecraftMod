@@ -30,6 +30,7 @@ public final class RaceMergePart {
         RaceRedirect.register();
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(net.ofatech.supernaturalbloodlines.parts.racemerge.gametest.StartPoolGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.racemerge.gametest.EvolutionRedirectGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceMergePart enabled");
     }

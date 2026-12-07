@@ -10,7 +10,7 @@
     }
   ],
   "id": "B6",
-  "title": "Mystic fox goes to Ninetail; Soul beast is its side branch",
+  "title": "Mystic fox goes to Ninetail; Soul beast (merged into Spirit beast) is its side branch",
   "mods": [
     "stextras"
   ],
@@ -21,6 +21,14 @@
       "stextras:ninetail"
     ]
   },
+  "awakening_fix": {
+    "stextras:mystic_fox": [
+      "stextras:soul_beast",
+      "stextras:ninetail"
+    ]
+  },
   "union": {},
-  "notes": []
+  "notes": [
+    "the default evolution of the fox was the soul beast: it stays in the fox line"
+  ]
 }

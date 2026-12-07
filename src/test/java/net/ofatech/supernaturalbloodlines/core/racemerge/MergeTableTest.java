@@ -162,9 +162,10 @@ class MergeTableTest {
     }
 
     @Test
-    void sevenAwakeningTargetsAreFixed() {
+    void sevenAwakeningTargetsAndTheFoxDefaultAreFixed() {
         MergeTable t = all();
-        assertEquals(7, t.awakeningFixes().size());
+        assertEquals(8, t.awakeningFixes().size(), "seven Mysticism races whose awakening leaves their line, and the fox whose default was the soul beast");
+        assertEquals(Optional.of("stextras:ninetail"), t.awakeningFix("stextras:mystic_fox", "stextras:soul_beast"));
         assertEquals(Optional.of("mysticism:flame_soul_insect"), t.awakeningFix("mysticism:fire_ant", "mysticism:earth_soul_insect"));
         assertEquals(Optional.of("mysticism:divine_majin_elemental"), t.awakeningFix("mysticism:majin_lord", "mysticism:elemental_lord"));
         assertEquals(Optional.empty(), t.awakeningFix("mysticism:fire_ant", "mysticism:flame_soul_insect"));

@@ -5,7 +5,8 @@
   "plugin": "net.ofatech.supernaturalbloodlines.mixin.RaceMergeMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "ReincarnationMenuMixin"
+    "ReincarnationMenuMixin",
+    "EvolutionListMixin"
   ],
   "injectors": {
     "defaultRequire": 0

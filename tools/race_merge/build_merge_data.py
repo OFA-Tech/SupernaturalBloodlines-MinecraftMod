@@ -236,8 +236,9 @@ files['b05_tengu'] = collections.OrderedDict(
     id='B5', title='Tengu is a beastfolk line', mods=['mysticism', 'tensura'], merge={}, start_remove={},
     edges_add={'tensura:beastfolk': ['mysticism:tengu']}, union={}, notes=[])
 files['b06_fox_order'] = collections.OrderedDict(
-    id='B6', title='Mystic fox goes to Ninetail; Soul beast is its side branch', mods=['stextras'], merge={}, start_remove={},
-    edges_add={'stextras:mystic_fox': ['stextras:ninetail']}, union={}, notes=[])
+    id='B6', title='Mystic fox goes to Ninetail; Soul beast (merged into Spirit beast) is its side branch', mods=['stextras'], merge={}, start_remove={},
+    edges_add={'stextras:mystic_fox': ['stextras:ninetail']}, awakening_fix={'stextras:mystic_fox': ['stextras:soul_beast', 'stextras:ninetail']}, union={},
+    notes=['the default evolution of the fox was the soul beast: it stays in the fox line'])
 files['b11_hobgoblin_saint'] = collections.OrderedDict(
     id='B11', title='Hobgoblin saint reaches the oni stage, not Divine oni', mods=['tensura'], merge={}, start_remove={},
     edges_add={'tensura:hobgoblin_saint': ['tensura:mystic_oni']}, edges_remove={'tensura:hobgoblin_saint': ['tensura:divine_oni']}, union={}, notes=[])
