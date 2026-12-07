@@ -95,7 +95,10 @@ class MoonTextTest {
         List<String> parts = new ArrayList<>();
         for (JsonElement e : recipe.getAsJsonArray("ingredients")) {
             // the silver is our tag since compat wave 3 (R725); the line still says the Werewolves ingot, the one the pack has by default
-            String id = e.getAsJsonObject().has("tag") ? "werewolves:silver_ingot" : e.getAsJsonObject().get("item").getAsString();
+            // the amethyst is the tag c:gems/amethyst since R760 (a tag member of another mod works too)
+            String tag = e.getAsJsonObject().has("tag") ? e.getAsJsonObject().get("tag").getAsString() : "";
+            String id = tag.equals("c:gems/amethyst") ? "minecraft:amethyst_shard"
+                    : tag.isEmpty() ? e.getAsJsonObject().get("item").getAsString() : "werewolves:silver_ingot";
             String name = id.substring(id.indexOf(':') + 1).replace('_', ' ');
             String from = id.startsWith("minecraft:") ? "" : " (from " + Character.toUpperCase(id.charAt(0)) + id.substring(1, id.indexOf(':')) + ")";
             parts.add(("aeiou".indexOf(name.charAt(0)) >= 0 ? "an " : "a ") + name + from);
