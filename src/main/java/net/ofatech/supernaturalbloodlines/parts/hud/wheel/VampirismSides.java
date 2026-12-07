@@ -87,18 +87,19 @@ final class VampirismSides {
             return fp.isPresent() && VReference.VAMPIRE_FACTION.equals(fp.get().getFaction()) ? 0 : SharedCooldown.NOT_OWNED;
         }
         IAction action = FactionActions.byId(id);
-        if (action == null || fp.isEmpty() || !FactionActions.unlocked(fp.get(), action)) {
+        Optional<? extends IFactionPlayer<?>> serving = action == null ? Optional.empty() : FactionActions.serving(p, action);
+        if (serving.isEmpty() || !FactionActions.unlocked(serving.get(), action)) {
             return SharedCooldown.NOT_OWNED;
         }
-        return Math.max(0, action.getCooldown(fp.get()));
+        return Math.max(0, action.getCooldown(serving.get()));
     }
 
     /** Did the start that was intended really happen: a lasting action is active, an instant one is on cooldown (or has none to show). */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static boolean confirmed(ServerPlayer p, ResourceLocation id, boolean lasting) {
         IAction action = FactionActions.byId(id);
-        Optional<? extends IFactionPlayer<?>> fp = FactionActions.current(p);
-        if (action == null || fp.isEmpty()) {
+        Optional<? extends IFactionPlayer<?>> fp = action == null ? Optional.empty() : FactionActions.serving(p, action);
+        if (fp.isEmpty()) {
             return false;
         }
         IActionHandler handler = (IActionHandler) fp.get().getActionHandler();
@@ -112,6 +113,7 @@ final class VampirismSides {
         if (VampirismVision.ID.equals(id)) {
             return VampirismVision.active(p);
         }
-        return FactionActions.current(p).map(fp -> fp.getActionHandler().isActionActive(id)).orElse(false);
+        IAction<?> action = FactionActions.byId(id);
+        return action != null && FactionActions.serving(p, action).map(fp -> fp.getActionHandler().isActionActive(id)).orElse(false);
     }
 }

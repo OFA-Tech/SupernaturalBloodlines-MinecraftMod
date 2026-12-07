@@ -68,6 +68,32 @@ class VampireSideRulesTest {
     }
 
     @Test
+    void theUsableVampireActionsAreTheOnesThatNeedNoVampireLevelOrBlood() {
+        for (String id : List.of("regen", "vampire_rage", "vampire_invisibility", "hissing", "freeze", "dark_blood_projectile", "teleport")) {
+            assertTrue(VampireSideRules.actionUsable("vampirism:" + id), id);
+        }
+    }
+
+    @Test
+    void everyVampireActionIsEitherUsableOrExcludedWithAReasonAndNothingIsBoth() {
+        List<String> all = List.of("bat", "dark_blood_projectile", "disguise_vampire", "freeze", "half_invulnerable", "regen", "sunscreen", "summon_bat", "teleport",
+                "vampire_invisibility", "vampire_rage", "hissing", "infect", "jump_boost");
+        for (String path : all) {
+            String id = "vampirism:" + path;
+            assertTrue(VampireSideRules.actionUsable(id) ^ VampireSideRules.exclusionReason(id) != null, id + " must be usable or excluded, not both or neither");
+        }
+    }
+
+    @Test
+    void sunBloodAndFactionActionsAreExcludedAndOtherModsActionsAreNotThisRulesBusiness() {
+        for (String id : List.of("sunscreen", "half_invulnerable", "bat", "summon_bat", "disguise_vampire", "jump_boost", "infect")) {
+            assertFalse(VampireSideRules.actionUsable("vampirism:" + id), id);
+        }
+        assertFalse(VampireSideRules.actionUsable("werewolves:leap"));
+        assertFalse(VampireSideRules.actionUsable("vampirism:no_such_action"));
+    }
+
+    @Test
     void theTreeIsVampirismsVampireLevelTreeAndNotTheLordTree() {
         assertEquals("vampirism:vampire/level", VampireSideRules.TREE);
     }

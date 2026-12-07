@@ -25,6 +25,10 @@ public final class SupernaturalConfig {
         }
     }
 
+    private static final ModConfigSpec.BooleanValue SKILL_MAP_PREVIEWS;
+    private static volatile Boolean skillMapPreviewsOverride;
+    /** Client side: the server's value, until the client leaves the world. */
+    private static volatile Boolean pushedSkillMapPreviews;
     private static final ModConfigSpec.BooleanValue RITE_COMPLETE_SIGNAL;
     private static final ModConfigSpec.IntValue VAMPIRE_FEED_BLOOD;
     private static final Map<Tweak, ModConfigSpec.BooleanValue> TWEAKS = new EnumMap<>(Tweak.class);
@@ -48,6 +52,8 @@ public final class SupernaturalConfig {
                 .define(Tweak.HOSTILE_MOBS_ATTACK_VAMPIRES.key, false));
         TWEAKS.put(Tweak.SKELETONS_ATTACK_WEREWOLVES, b.comment("R213: skeletons and strays also attack werewolf players, whatever Werewolves' own setting says; it takes effect at once, also on mobs already loaded. Does nothing without Werewolves.")
                 .define(Tweak.SKELETONS_ATTACK_WEREWOLVES.key, false));
+        SKILL_MAP_PREVIEWS = b.comment("R528: the skill map shows the regions of Vampirism and Werewolves you do not belong to greyed out and read-only, so a human can see what the factions offer. Off: you see only your own regions and Supernatural. The server's value reaches every client.")
+                .define("skill_map_previews", true);
         SPEC = b.build();
     }
 
@@ -59,6 +65,27 @@ public final class SupernaturalConfig {
             return pinned;
         }
         return ConfigAccess.get(RITE_COMPLETE_SIGNAL);
+    }
+
+    /** This side's own file only, ignoring anything pushed. */
+    public static boolean localSkillMapPreviews() {
+        Boolean pinned = skillMapPreviewsOverride;
+        return pinned != null ? pinned : ConfigAccess.get(SKILL_MAP_PREVIEWS);
+    }
+
+    /** What applies here: the server's value on a client that was told it, else this side's own file. */
+    public static boolean skillMapPreviews() {
+        Boolean pushed = pushedSkillMapPreviews;
+        return pushed != null ? pushed : localSkillMapPreviews();
+    }
+
+    /** For tests: pins {@link #localSkillMapPreviews()}; null clears it. */
+    public static void overrideSkillMapPreviews(Boolean value) {
+        skillMapPreviewsOverride = value;
+    }
+
+    public static void applyPushedSkillMapPreviews(boolean on) {
+        pushedSkillMapPreviews = on;
     }
 
     public static int vampireFeedBlood() {
@@ -101,5 +128,6 @@ public final class SupernaturalConfig {
 
     public static void clearPushed() {
         pushedAltarDisabled = null;
+        pushedSkillMapPreviews = null;
     }
 }

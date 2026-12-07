@@ -30,16 +30,14 @@ public final class FactionProvider implements PowerProvider {
     public List<WheelEntry> list(ServerPlayer p) {
         List<WheelEntry> out = new ArrayList<>();
         Optional<? extends IFactionPlayer<?>> current = FactionActions.current(p);
-        if (current.isEmpty()) {
-            return out;
-        }
-        IFactionPlayer fp = current.get();
-        IActionHandler handler = (IActionHandler) fp.getActionHandler();
         for (ResourceLocation id : FactionActions.unlockedIds(p)) {
             IAction action = FactionActions.byId(id);
-            if (action == null) {
+            Optional<? extends IFactionPlayer<?>> serving = action == null ? Optional.empty() : FactionActions.serving(p, action);
+            if (serving.isEmpty()) {
                 continue;
             }
+            IFactionPlayer fp = serving.get();
+            IActionHandler handler = (IActionHandler) fp.getActionHandler();
             boolean lasting = action instanceof ILastingAction;
             PowerKind kind = lasting ? PowerKind.TOGGLE : AimedActions.IDS.contains(id) ? PowerKind.AIMED : PowerKind.INSTANT;
             boolean on = lasting && handler.isActionActive(id);
@@ -61,7 +59,7 @@ public final class FactionProvider implements PowerProvider {
                     new PowerState(on, 0L, 0, lock, 0, 1).withCooldown(WheelClocks.of(p).observe(new PowerRef(sourceOf(action, id), id).key(), WheelClocks.now(p), left, 3, total)),
                     true, -1f));
         }
-        if (fp.getFaction() == VReference.VAMPIRE_FACTION && VampirismVision.available() && VampirismVision.unlocked(p)) {
+        if (current.isPresent() && current.get().getFaction() == VReference.VAMPIRE_FACTION && VampirismVision.available() && VampirismVision.unlocked(p)) {
             boolean active = VampirismVision.active(p);
             out.add(new WheelEntry(new PowerRef(PowerSource.VAMPIRISM, VampirismVision.ID), PowerGroup.MAIN, PowerKind.INSTANT,
                     Component.translatable("supernaturalbloodlines.wheel.vision"), VampirismVision.activeName(p), List.of(), VampirismVision.ICON,

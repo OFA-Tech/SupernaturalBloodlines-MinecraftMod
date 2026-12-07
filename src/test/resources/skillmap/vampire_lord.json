@@ -1,0 +1,37 @@
+{
+  "id": "vampirism:vampire/lord_root",
+  "skills": [
+    "vampirism:vampire_lord"
+  ],
+  "children": [
+    {
+      "id": "vampirism:vampire/lord_skill2",
+      "skills": [
+        "vampirism:vampire_minion_stats_increase"
+      ],
+      "children": []
+    },
+    {
+      "id": "vampirism:vampire/lord_skill3",
+      "skills": [
+        "vampirism:lord_speed",
+        "vampirism:lord_attack_speed"
+      ],
+      "children": []
+    },
+    {
+      "id": "vampirism:vampire/lord_skill4",
+      "skills": [
+        "vampirism:vampire_minion_collect"
+      ],
+      "children": []
+    },
+    {
+      "id": "vampirism:vampire/lord_skill5",
+      "skills": [
+        "vampirism:minion_recovery"
+      ],
+      "children": []
+    }
+  ]
+}

@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class AdminEntriesTest {
     @Test
     void sixtyFiveKeysWithUniqueIds() {
-        assertEquals(261 + 18 + 24 + 6 + 5 + 3 + 11 + 13 + 7 + 14 + 3 + 2, AdminEntries.ALL.size()); // 2: forced_rites and its cost multiplier; 3: the three magic gene chances; 14: the copiedAbilities part switch and its thirteen keys; 7: the mimicry part switch and its six keys; 13: the raceForms part switch and its twelve keys; 11: plan 25's
+        assertEquals(261 + 18 + 24 + 6 + 5 + 3 + 11 + 13 + 7 + 14 + 3 + 2 + 1, AdminEntries.ALL.size()); // 2: forced_rites and its cost multiplier; 3: the three magic gene chances; 14: the copiedAbilities part switch and its thirteen keys; 7: the mimicry part switch and its six keys; 13: the raceForms part switch and its twelve keys; 11: plan 25's
         org.junit.jupiter.api.Assertions.assertTrue(AdminEntries.ALL.size() <= net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminSnapshotPayload.MAX_ROWS, "the Admin snapshot has no room for every row: raise AdminSnapshotPayload.MAX_ROWS and the hub protocol"); 
         Set<String> seen = new HashSet<>();
         for (SettingEntry e : AdminEntries.ALL) {
@@ -37,8 +37,8 @@ class AdminEntriesTest {
     @Test
     void theClientCopiesAreTheThreeTensuraKeys() {
         Set<String> copies = AdminEntries.ALL.stream().filter(SettingEntry::clientCopy).map(SettingEntry::dottedPath).collect(Collectors.toSet());
-        assertEquals(Set.of("layers", "undead_treatment_enabled", "apex_evolutions_enabled", "tweak_cleansing_altar_disabled"), copies);
-        assertTrue(AdminEntries.ALL.stream().filter(SettingEntry::clientCopy).allMatch(e -> e.file().equals(e.dottedPath().startsWith("tweak_") ? AdminEntries.SUPERNATURAL_FILE : AdminEntries.SPECIES_TENSURA_FILE)));
+        assertEquals(Set.of("layers", "undead_treatment_enabled", "apex_evolutions_enabled", "tweak_cleansing_altar_disabled", "skill_map_previews"), copies);
+        assertTrue(AdminEntries.ALL.stream().filter(SettingEntry::clientCopy).allMatch(e -> e.file().equals((e.dottedPath().startsWith("tweak_") || e.dottedPath().startsWith("skill_map_")) ? AdminEntries.SUPERNATURAL_FILE : AdminEntries.SPECIES_TENSURA_FILE)));
     }
 
     @Test

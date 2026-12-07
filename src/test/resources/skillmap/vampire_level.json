@@ -1,0 +1,191 @@
+{
+  "id": "vampirism:vampire/level_root",
+  "skills": [
+    "vampirism:vampire"
+  ],
+  "children": [
+    {
+      "id": "vampirism:vampire/skill2",
+      "skills": [
+        "vampirism:night_vision"
+      ],
+      "children": [
+        {
+          "id": "vampirism:vampire/skill3",
+          "skills": [
+            "vampirism:vampire_regeneration"
+          ],
+          "children": [
+            {
+              "id": "vampirism:vampire/skill4",
+              "skills": [
+                "vampirism:fledgling"
+              ],
+              "children": [
+                {
+                  "id": "vampirism:vampire/offensive1",
+                  "skills": [
+                    "vampirism:vampire_rage"
+                  ],
+                  "children": [
+                    {
+                      "id": "vampirism:vampire/offensive2",
+                      "skills": [
+                        "vampirism:advanced_biter"
+                      ],
+                      "children": [
+                        {
+                          "id": "vampirism:vampire/offensive3",
+                          "skills": [
+                            "vampirism:sword_finisher"
+                          ],
+                          "children": [
+                            {
+                              "id": "vampirism:vampire/offensive4",
+                              "skills": [
+                                "vampirism:dark_blood_projectile"
+                              ],
+                              "children": [
+                                {
+                                  "id": "vampirism:vampire/offensive5",
+                                  "skills": [
+                                    "vampirism:blood_charge"
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "vampirism:vampire/offensive6",
+                                      "skills": [
+                                        "vampirism:freeze"
+                                      ],
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "vampirism:vampire/defensive1",
+                  "skills": [
+                    "vampirism:sunscreen"
+                  ],
+                  "children": [
+                    {
+                      "id": "vampirism:vampire/defensive2",
+                      "skills": [
+                        "vampirism:vampire_attack_speed",
+                        "vampirism:vampire_speed"
+                      ],
+                      "children": [
+                        {
+                          "id": "vampirism:vampire/defensive3",
+                          "skills": [
+                            "vampirism:blood_vision"
+                          ],
+                          "children": [
+                            {
+                              "id": "vampirism:vampire/defensive4",
+                              "skills": [
+                                "vampirism:blood_vision_garlic"
+                              ],
+                              "children": []
+                            },
+                            {
+                              "id": "vampirism:vampire/defensive5",
+                              "skills": [
+                                "vampirism:vampire_attack_damage",
+                                "vampirism:vampire_jump"
+                              ],
+                              "children": [
+                                {
+                                  "id": "vampirism:vampire/defensive6",
+                                  "skills": [
+                                    "vampirism:neonatal_decrease",
+                                    "vampirism:dbno_duration"
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "vampirism:vampire/defensive7",
+                                      "skills": [
+                                        "vampirism:teleport"
+                                      ],
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "vampirism:vampire/util1",
+                  "skills": [
+                    "vampirism:summon_bats"
+                  ],
+                  "children": [
+                    {
+                      "id": "vampirism:vampire/util2",
+                      "skills": [
+                        "vampirism:less_sundamage",
+                        "vampirism:water_resistance"
+                      ],
+                      "children": [
+                        {
+                          "id": "vampirism:vampire/util3",
+                          "skills": [
+                            "vampirism:less_blood_thirst"
+                          ],
+                          "children": [
+                            {
+                              "id": "vampirism:vampire/util4",
+                              "skills": [
+                                "vampirism:vampire_disguise"
+                              ],
+                              "children": [
+                                {
+                                  "id": "vampirism:vampire/util5",
+                                  "skills": [
+                                    "vampirism:half_invulnerable"
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "vampirism:vampire/util6",
+                                      "skills": [
+                                        "vampirism:vampire_invisibility"
+                                      ],
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "vampirism:vampire/util15",
+                      "skills": [
+                        "vampirism:hissing"
+                      ],
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

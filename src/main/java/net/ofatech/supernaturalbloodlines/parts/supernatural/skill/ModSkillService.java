@@ -35,6 +35,28 @@ public final class ModSkillService {
         return ModList.get().isLoaded("vampirism") ? unlockSkill(p, skillId) : refused(p, "no_vampirism");
     }
 
+    /**
+     * The skill map's unlock (R526): a vampire skill from a player whose current faction is not the vampires goes to their {@code VampirePlayer} handler
+     * ({@link net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireSide#unlock}, a hybrid type's vampire side); every other skill is {@link #unlock}.
+     */
+    public static Outcome unlockAny(ServerPlayer p, String skillId) {
+        if (!ModList.get().isLoaded("vampirism")) {
+            return refused(p, "no_vampirism");
+        }
+        ResourceLocation id = ResourceLocation.tryParse(skillId);
+        if (id != null && !Ghouls.isGhoul(p) && net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireSide.claims(p, id)) {
+            return new Outcome(net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireSide.unlock(p, id).reason());
+        }
+        return unlockSkill(p, skillId);
+    }
+
+    /** The map regions this player belongs to: their faction's, the vampire side of a hybrid type, and always Supernatural. Needs Vampirism. */
+    public static java.util.Set<net.ofatech.supernaturalbloodlines.core.skillmap.Region> liveRegions(ServerPlayer p) {
+        var faction = VampirismAPI.factionPlayerHandler(p).getCurrentFaction();
+        return net.ofatech.supernaturalbloodlines.core.skillmap.RegionAccess.live(faction == null ? null : faction.getID().toString(),
+                net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireSide.eligible(p));
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Outcome unlockSkill(ServerPlayer p, String skillId) {
         Outcome refused = check(p, skillId);

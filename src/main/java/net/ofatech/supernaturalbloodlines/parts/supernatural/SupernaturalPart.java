@@ -136,9 +136,12 @@ public final class SupernaturalPart {
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(TweaksWerewolfGameTests.class);
                     e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.VampireSideGameTests.class);
+                    e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.SkillMapUnlockGameTests.class);
+                    e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.ForeignSourceGameTests.class);
                 }
             } else {
                 e.register(ModSkillNoVampirismGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.SkillMapUnlockNoVampirismGameTests.class);
             }
             if (ModList.get().isLoaded("tensura") && EnabledParts.isEnabled("supernaturalTensura")) {
                 e.register(TensuraEpGameTests.class);

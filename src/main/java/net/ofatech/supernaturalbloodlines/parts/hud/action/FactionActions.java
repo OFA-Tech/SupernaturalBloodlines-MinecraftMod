@@ -43,10 +43,22 @@ public final class FactionActions {
         return VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer();
     }
 
-    /** True when the player's current faction has this action unlocked (an action of another faction never is). */
+    /**
+     * The faction player whose action handler serves this action (R524): the current faction's when the action is its own, else the VampirePlayer of a hybrid type for
+     * a usable vampire action ({@link VampireSideActions}). Empty when nobody does.
+     */
+    public static Optional<? extends IFactionPlayer<?>> serving(Player p, IAction<?> action) {
+        Optional<? extends IFactionPlayer<?>> current = current(p);
+        if (current.isPresent() && action.matchesFaction(current.get().getFaction())) {
+            return current;
+        }
+        return VampireSideActions.player(p, action);
+    }
+
+    /** True when the faction player that serves this action has it unlocked (an action of another faction never is, a hybrid type's vampire side counts, R524). */
     public static boolean unlocked(Player p, ResourceLocation id) {
         IAction<?> action = byId(id);
-        return action != null && current(p).map(fp -> unlocked(fp, action)).orElse(false);
+        return action != null && serving(p, action).map(fp -> unlocked(fp, action)).orElse(false);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -66,6 +78,7 @@ public final class FactionActions {
                 }
             }
         });
+        ids.addAll(VampireSideActions.unlockedIds(p));
         return ids;
     }
 
@@ -95,7 +108,7 @@ public final class FactionActions {
     @Nullable
     public static IAction.PERM toggle(ServerPlayer p, ResourceLocation id, IAction.ActivationContext ctx) {
         IAction action = byId(id);
-        Optional<? extends IFactionPlayer<?>> fp = current(p);
+        Optional<? extends IFactionPlayer<?>> fp = action == null ? Optional.empty() : serving(p, action);
         if (action == null || fp.isEmpty() || !unlocked(fp.get(), action)) {
             return IAction.PERM.NOT_UNLOCKED;
         }

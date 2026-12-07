@@ -12,7 +12,31 @@ public final class VampireSideRules {
     /** The share of the current faction's skill-point income the vampire pool gets: all of it, so each of a hybrid's two trees is paid like a plain faction's tree. */
     public static final double SHARE = 1.0;
 
+    /** R524: the Vampirism actions a hybrid type can use: they need no vampire level, no sun and no blood bar. */
+    private static final java.util.Set<String> USABLE = java.util.Set.of("vampirism:regen", "vampirism:vampire_rage", "vampirism:vampire_invisibility",
+            "vampirism:hissing", "vampirism:freeze", "vampirism:dark_blood_projectile", "vampirism:teleport");
+
+    /** R524: the vampire actions a hybrid type does not get, with the reason (a lang-free key; the docs carry the words). */
+    private static final java.util.Map<String, String> EXCLUDED = java.util.Map.ofEntries(
+            java.util.Map.entry("vampirism:sunscreen", "sun: a hybrid does not burn"),
+            java.util.Map.entry("vampirism:half_invulnerable", "its blood price is paid in the vampire's own damage hook, which a hybrid never reaches (it would be free)"),
+            java.util.Map.entry("vampirism:bat", "bat form needs the vampire's sun, garlic and flight state; it is not in the skill tree"),
+            java.util.Map.entry("vampirism:summon_bat", "it needs bat form or a refinement"),
+            java.util.Map.entry("vampirism:disguise_vampire", "it hides the vampire faction, which a hybrid is not in"),
+            java.util.Map.entry("vampirism:jump_boost", "the client needs the vampire's synced attribute state"),
+            java.util.Map.entry("vampirism:infect", "it spreads Vampirism's infection; our own bite turns people"));
+
     private VampireSideRules() {
+    }
+
+    /** R524: whether a hybrid type may use this Vampirism action (by registry id). */
+    public static boolean actionUsable(String actionId) {
+        return USABLE.contains(actionId);
+    }
+
+    /** R524: why a vampire action is left out for a hybrid type, null for a usable action or one that is not a vampire action at all. */
+    public static String exclusionReason(String actionId) {
+        return EXCLUDED.get(actionId);
     }
 
     /** A hybrid type outside the vampire faction (inside it Vampirism's own handler is the real one). */

@@ -45,7 +45,7 @@ parts/hud/client/tensura/RaceSlot.java | tensura | parts/hud/client/vampirism/Ac
 parts/hud/gametest/RaceSlotGameTests.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura")
 parts/hud/client/tensura/TensuraScreens.java | tensura | parts/hud/client/OtherModsOpeners.java#install | the only caller is the Tensura status badge install adds inside isLoaded("tensura")
 parts/supernatural/gametest/RiteSignalGameTests.java | enchanted | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("enchanted")
-parts/supernatural/skill/ModSkillService.java | vampirism | parts/supernatural/skill/ModSkillService.java#unlock | unlock is the only entry (LadderNet's UnlockModSkillPayload handler, ModSkillGameTests registered with Vampirism only) and refuses with no_vampirism before any Vampirism call
+parts/supernatural/skill/ModSkillService.java | vampirism | parts/supernatural/skill/ModSkillService.java#unlock | unlock, unlockAny and liveRegions are the only entries (LadderNet's UnlockModSkillPayload handler, ModSkillGameTests registered with Vampirism only) and refuses with no_vampirism before any Vampirism call; SkillMapService checks isLoaded("vampirism") before liveRegions
 parts/supernatural/task/RiteSignal.java | enchanted | parts/supernatural/client/hub/HubClient.java#register | callers: RiteCompleteMixin (SupernaturalMixinPlugin applies it only with Enchanted), HubClient.register behind isLoaded("enchanted"), RiteSignalGameTests (registered only with Enchanted)
 shared/supernatural/VampirismSkillAccess.java | vampirism | shared/supernatural/VampirismSkillAccess.java#apply | every public method (has, exists, apply; covers through has) returns early unless isLoaded("vampirism")
 # Every row of the frozen known list, with the guard that makes it safe.
@@ -77,6 +77,7 @@ parts/celestials/gametest/CelestialsWolfGameTests.java | vampirism | parts/celes
 parts/celestials/gametest/CelestialsWolfGameTests.java | werewolves | parts/celestials/CelestialsPart.java#init | registered only after isLoaded("werewolves")
 # hud (part needs no mod): main code
 parts/hud/action/FactionActions.java | vampirism | parts/hud/action/ActionService.java#run | ActionService.run returns early without Vampirism; LoadoutService (available, nameOf, set, effective through needsFallback) checks isLoaded("vampirism") first; FactionProvider, VampirismGate, VampirismSides are themselves gated
+parts/hud/action/VampireSideActions.java | vampirism | parts/hud/HudPart.java#init | installed (VampireSideActions.install) only inside the isLoaded("vampirism") block of HudPart.init; FactionActions (itself gated, see above) is its only other caller
 parts/hud/bite/MobBloodInitializer.java | tensura | SupernaturalBloodlines.java#SupernaturalBloodlines | its listener is added only after isLoaded("vampirism") && isLoaded("tensura")
 parts/hud/bite/MobBloodInitializer.java | vampirism | SupernaturalBloodlines.java#SupernaturalBloodlines | as above
 parts/hud/bite/TensuraFeed.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura") && isLoaded("vampirism"); VampireRaceFeedMixin and TensuraFeedRules name it in comments only
@@ -114,6 +115,7 @@ parts/hud/gametest/ActionRoarGameTests.java | werewolves | parts/hud/HudPart.jav
 parts/hud/gametest/ActionWerewolfGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("werewolves")
 parts/hud/gametest/ActionWerewolfGameTests.java | werewolves | parts/hud/HudPart.java#init | registered only after isLoaded("werewolves")
 parts/hud/gametest/BiteGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("vampirism"); every class that names it is too
+parts/hud/gametest/VampireSideActionGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only inside the isLoaded("werewolves") block of HudPart.init, which Vampirism is a hard dependency of
 parts/hud/gametest/BiteHybridGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("werewolves") with the species part on
 parts/hud/gametest/BiteHybridGameTests.java | werewolves | parts/hud/HudPart.java#init | as above
 parts/hud/gametest/BiteWerewolfGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("werewolves"); the classes that name it are Werewolves-only too
@@ -208,7 +210,6 @@ parts/supernatural/client/book/EnchantedBook.java | modopedia | parts/supernatur
 parts/supernatural/client/hub/DevBook.java | modopedia | parts/supernatural/client/hub/DevBook.java#open | development only (DevShots); open returns unless RiteLinks.available() (both mods) before any book call
 parts/supernatural/client/hub/HubView.java | vampirism | parts/supernatural/client/hub/HubView.java#levels | the one Vampirism read sits after levels' early return without Vampirism
 parts/supernatural/client/hub/RiteLinks.java | modopedia | parts/supernatural/client/hub/RiteLinks.java#available | every Modopedia use (hasBook, known) starts at available(), which needs Modopedia and Enchanted
-parts/supernatural/client/hub/page/SkillsPage.java | vampirism | parts/supernatural/client/hub/page/SkillsPage.java#faction | the Vampirism code is in an inner class, called by faction, modSkills and points only after isLoaded("vampirism")
 parts/supernatural/gametest/BloodSkillGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism"); PredatorsThirstGameTests names it and is gated the same way
 parts/supernatural/gametest/ClaimGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")
 parts/supernatural/gametest/DetectorGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")
@@ -254,5 +255,11 @@ parts/raceforms/client/body/CopyHandsGeo.java | geckolib | parts/raceforms/clien
 parts/raceforms/client/body/FirstPersonGeoArm.java | geckolib | parts/raceforms/client/body/FirstPersonHand.java#draw | the only use of FirstPersonGeoArm is in the branch behind isLoaded("geckolib")
 parts/raceforms/client/body/FormActions.java | geckolib | parts/raceforms/client/body/FormActions.java#swing | the only use is the Geo inner class, called only after isLoaded("geckolib")
 parts/supernatural/vampireside/VampireSide.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered (VampireSide.register) only inside the isLoaded("vampirism") block of init; its other callers are SkillUnlockMixin (applied only with Vampirism, see SupernaturalMixinPlugin) and VampireSideGameTests
+parts/supernatural/gametest/SkillMapUnlockGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
+parts/supernatural/gametest/SkillMapUnlockGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
+parts/supernatural/gametest/ForeignSourceGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
+parts/supernatural/gametest/ForeignSourceGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
+parts/supernatural/client/skillmap/vampirism/ForeignSource.java | vampirism | parts/supernatural/client/skillmap/SkillMapScreen.java#rebuild | the map reads Vampirism through this package only after isLoaded("vampirism"); ForeignData, the only thing it returns, is ours
+parts/supernatural/client/skillmap/vampirism/ForeignShapes.java | vampirism | parts/supernatural/client/skillmap/vampirism/ForeignSource.java#read | the shape reader is called by ForeignSource only
 parts/supernatural/gametest/VampireSideGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
 parts/supernatural/gametest/VampireSideGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")

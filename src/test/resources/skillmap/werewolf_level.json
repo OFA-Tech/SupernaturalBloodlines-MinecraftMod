@@ -1,0 +1,208 @@
+{
+  "id": "werewolves:werewolf/level_root",
+  "skills": [
+    "werewolves:werewolf"
+  ],
+  "children": [
+    {
+      "id": "werewolves:werewolf/skill1",
+      "skills": [
+        "werewolves:human_form"
+      ],
+      "children": [
+        {
+          "id": "werewolves:werewolf/skill2",
+          "skills": [
+            "werewolves:night_vision",
+            "werewolves:sense"
+          ],
+          "children": [
+            {
+              "id": "werewolves:werewolf/beast1",
+              "skills": [
+                "werewolves:rage"
+              ],
+              "children": [
+                {
+                  "id": "werewolves:werewolf/beast2",
+                  "skills": [
+                    "werewolves:beast_form"
+                  ],
+                  "children": [
+                    {
+                      "id": "werewolves:werewolf/beast3",
+                      "skills": [
+                        "werewolves:thick_fur"
+                      ],
+                      "children": [
+                        {
+                          "id": "werewolves:werewolf/beast4",
+                          "skills": [
+                            "werewolves:stun_bite",
+                            "werewolves:bleeding_bite"
+                          ],
+                          "children": [
+                            {
+                              "id": "werewolves:werewolf/beast5",
+                              "skills": [
+                                "werewolves:health_after_kill"
+                              ],
+                              "children": [
+                                {
+                                  "id": "werewolves:werewolf/beast6",
+                                  "skills": [
+                                    "werewolves:beast_rage"
+                                  ],
+                                  "children": []
+                                },
+                                {
+                                  "id": "werewolves:werewolf/beast7",
+                                  "skills": [
+                                    "werewolves:fear"
+                                  ],
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "werewolves:werewolf/beast3_1",
+                      "skills": [
+                        "werewolves:damage"
+                      ],
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "werewolves:werewolf/survival1",
+              "skills": [
+                "werewolves:jump",
+                "werewolves:speed"
+              ],
+              "children": [
+                {
+                  "id": "werewolves:werewolf/survival2",
+                  "skills": [
+                    "werewolves:survival_form"
+                  ],
+                  "children": [
+                    {
+                      "id": "werewolves:werewolf/survival3",
+                      "skills": [
+                        "werewolves:wolf_pawn",
+                        "werewolves:climber"
+                      ],
+                      "children": [
+                        {
+                          "id": "werewolves:werewolf/survival4",
+                          "skills": [
+                            "werewolves:efficient_diet",
+                            "werewolves:arrow_awareness"
+                          ],
+                          "children": [
+                            {
+                              "id": "werewolves:werewolf/survival5",
+                              "skills": [
+                                "werewolves:movement_tactics"
+                              ],
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "id": "werewolves:werewolf/survival31",
+                          "skills": [
+                            "werewolves:leap"
+                          ],
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "werewolves:werewolf/util1",
+              "skills": [
+                "werewolves:howling"
+              ],
+              "children": [
+                {
+                  "id": "werewolves:werewolf/util2",
+                  "skills": [
+                    "werewolves:wolf_pack",
+                    "werewolves:digger"
+                  ],
+                  "children": [
+                    {
+                      "id": "werewolves:werewolf/util3",
+                      "skills": [
+                        "werewolves:not_meat",
+                        "werewolves:health_reg"
+                      ],
+                      "children": [
+                        {
+                          "id": "werewolves:werewolf/other1",
+                          "skills": [
+                            "werewolves:free_will"
+                          ],
+                          "children": [
+                            {
+                              "id": "werewolves:werewolf/other2",
+                              "skills": [
+                                "werewolves:silver_blooded"
+                              ],
+                              "children": [
+                                {
+                                  "id": "werewolves:werewolf/other3",
+                                  "skills": [
+                                    "werewolves:wear_armor"
+                                  ],
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "werewolves:werewolf/other4",
+                          "skills": [
+                            "werewolves:water_lover"
+                          ],
+                          "children": [
+                            {
+                              "id": "werewolves:werewolf/other5",
+                              "skills": [
+                                "werewolves:hide_name"
+                              ],
+                              "children": [
+                                {
+                                  "id": "werewolves:werewolf/other6",
+                                  "skills": [
+                                    "werewolves:enhanced_digger"
+                                  ],
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

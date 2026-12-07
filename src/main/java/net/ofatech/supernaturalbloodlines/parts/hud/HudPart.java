@@ -55,6 +55,7 @@ public final class HudPart {
         net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelGate.register();
         if (ModList.get().isLoaded("vampirism")) {
             net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelGate.installVampirism();
+            net.ofatech.supernaturalbloodlines.parts.hud.action.VampireSideActions.install();
         }
         if (ModList.get().isLoaded("tensura")) {
             net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelGate.installTensura();
@@ -108,6 +109,7 @@ public final class HudPart {
                     e.register(BiteHybridGameTests.class);
                 }
                 if (ModList.get().isLoaded("werewolves")) {
+                    e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.VampireSideActionGameTests.class);
                     e.register(BiteWerewolfGameTests.class);
                     if (EnabledParts.isEnabled("species")) {
                         e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.ActionRoarGameTests.class);

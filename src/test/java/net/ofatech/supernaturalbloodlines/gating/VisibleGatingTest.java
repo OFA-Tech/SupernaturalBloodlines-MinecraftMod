@@ -375,6 +375,7 @@ class VisibleGatingTest {
             Map.entry("tweak_sunlight_ignites_vampires", List.of("vampirism")),
             Map.entry("tweak_hostile_mobs_attack_vampires", List.of("vampirism")),
             Map.entry("tweak_cleansing_altar_disabled", List.of("vampirism")),
+            Map.entry("skill_map_previews", List.of("vampirism")),
             Map.entry("tweak_skeletons_attack_werewolves", List.of("werewolves")),
             Map.entry("bite_reach", List.of("vampirism")),
             Map.entry("wheel_unslotted_tensura", List.of("tensura")),

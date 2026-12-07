@@ -5,7 +5,6 @@ import java.util.function.Supplier;
 import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.TensuraScreens;
-import net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.SkillTreeChooser;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampirismScreens;
 import net.ofatech.supernaturalbloodlines.shared.hub.OtherMods;
 
@@ -75,8 +74,7 @@ public final class OtherModsOpeners {
             OtherMods.install(otherModsEntry("vampirism_skills", "vampirism", "keys.vampirism.select_skills"),
                     menu("vampirism_skills", VampirismScreens::menuReachable, () -> null, VampirismScreens::openMenu));
             OtherMods.install(otherModsEntry("vampirism_tree", "vampirism", "keys.vampirism.skill_screen"),
-                    menu("vampirism_tree", () -> true, () -> VampirismScreens.treeViews().isEmpty() ? LABEL + "no_faction" : null, VampirismScreens::openTree));
-            SkillTreeChooser.register();
+                    menu("vampirism_tree", () -> true, () -> null, VampirismScreens::openTree));
         }
         if (ModList.get().isLoaded("ascension")) {
             OtherMods.install(otherModsEntry("ascension_codex", "ascension", "key.ascension.codex"),

@@ -35,7 +35,6 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.Icons;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.KitFaces;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.KitSprites.Part;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit;
-import net.ofatech.supernaturalbloodlines.shared.hub.kit.Shapes;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitDraw;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitWidgets;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiKit;
@@ -61,7 +60,7 @@ public final class TensuraHubTheme implements HubTheme, HubThemeViews {
     private static final int MUTED = 0xFF8fb2c4;
 
     private final HubPageView path = new StagePathPage();
-    private final HubPageView skills = new BookSkillsPage(true, Shapes.Shape.HEX);
+    private final HubPageView skills = new BookSkillsPage(true);
     private final HubPageView quests = new StageQuestsPage();
     private final HubPageView bloodline = new StageBloodlinePage(StageBloodlinePage.Look.TENSURA);
     private final HubPageView pack = new BookPackPage(BookPackPage.Style.TENSURA);

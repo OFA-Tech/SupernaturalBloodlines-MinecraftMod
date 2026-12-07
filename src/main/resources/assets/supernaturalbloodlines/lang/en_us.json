@@ -971,11 +971,6 @@
   "supernaturalbloodlines.hub.other_mods.vampirism_tree": "Vampirism: Skill tree",
   "supernaturalbloodlines.hub.other_mods.vampirism_tree.short": "Skill tree",
   "supernaturalbloodlines.hub.other_mods.vampirism_tree.tip": "Opens the skill tree of your faction (Vampirism or Werewolves). A hybrid, Original hybrid or tribrid is asked which to open: the faction's tree or the vampire skills.",
-  "supernaturalbloodlines.hub.other_mods.tree_chooser.title": "Which skills?",
-  "supernaturalbloodlines.hub.other_mods.tree_chooser.faction": "%s skills",
-  "supernaturalbloodlines.hub.other_mods.tree_chooser.faction.tip": "The tree of your current faction, with that mod's own points.",
-  "supernaturalbloodlines.hub.other_mods.tree_chooser.vampire": "Vampire skills",
-  "supernaturalbloodlines.hub.other_mods.tree_chooser.vampire.tip": "Vampirism's own vampire skill tree, with a pool of points of its own (as many as your level earns your own faction's tree). Vampire actions are not on a key or the wheel for a hybrid yet; passive skills work.",
   "supernaturalbloodlines.hub.other_mods.enchanted_book": "Enchanted: The Art of Witchcraft",
   "supernaturalbloodlines.hub.other_mods.enchanted_book.short": "Book",
   "supernaturalbloodlines.hub.other_mods.enchanted_book.tip": "Opens The Art of Witchcraft, the book of rites. You must carry it.",
@@ -3432,4 +3427,51 @@
   "supernaturalbloodlines.race_preview.true": "True form",
   "supernaturalbloodlines.race_preview.human": "Human form",
   "supernaturalbloodlines.race_preview.marks": "As you look"
+  ,"supernaturalbloodlines.skillmap.refuse.unknown_node": "That is not a skill on the map.",
+  "supernaturalbloodlines.skillmap.refuse.no_mod": "That skill belongs to a mod that is not installed here.",
+  "supernaturalbloodlines.skillmap.refuse.not_your_region": "That skill is in a region you do not belong to.",
+  "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-supernatural.toml:skill_map_previews": "The skill map shows the Vampirism and Werewolves regions you are not in, greyed out (off: only your own regions and Supernatural)"
+  ,"supernaturalbloodlines.skillmap.title": "Skill map"
+  ,"supernaturalbloodlines.skillmap.search": "Search skills"
+  ,"supernaturalbloodlines.skillmap.my_region": "My region"
+  ,"supernaturalbloodlines.skillmap.unlock": "Unlock"
+  ,"supernaturalbloodlines.skillmap.reset": "Reset %s skills"
+  ,"supernaturalbloodlines.skillmap.kind.vampire": "Vampire"
+  ,"supernaturalbloodlines.skillmap.kind.hunter": "Hunter"
+  ,"supernaturalbloodlines.skillmap.kind.werewolf": "Werewolf"
+  ,"supernaturalbloodlines.skillmap.kind.supernatural": "Supernatural"
+  ,"supernaturalbloodlines.skillmap.region.vampire": "Vampire"
+  ,"supernaturalbloodlines.skillmap.region.hunter": "Hunter"
+  ,"supernaturalbloodlines.skillmap.region.werewolf": "Werewolf"
+  ,"supernaturalbloodlines.skillmap.region.supernatural": "Supernatural"
+  ,"supernaturalbloodlines.skillmap.preview_title": "%s (preview)"
+  ,"supernaturalbloodlines.skillmap.source.vampirism": "Vampirism skill"
+  ,"supernaturalbloodlines.skillmap.source.werewolves": "Werewolves skill"
+  ,"supernaturalbloodlines.skillmap.source.supernatural": "Supernatural skill (bought with Supernatural points)"
+  ,"supernaturalbloodlines.skillmap.needs.vampire": "Needs: become a vampire"
+  ,"supernaturalbloodlines.skillmap.needs.hunter": "Needs: become a hunter"
+  ,"supernaturalbloodlines.skillmap.needs.werewolf": "Needs: become a werewolf"
+  ,"supernaturalbloodlines.skillmap.needs.supernatural": "Needs: nothing"
+  ,"supernaturalbloodlines.skillmap.panel.hint": "Pick a skill on the map. Drag to move, scroll to zoom."
+  ,"supernaturalbloodlines.skillmap.panel.no_description": "No description."
+  ,"supernaturalbloodlines.skillmap.panel.cost": "Costs %s %s points. You have %s."
+  ,"supernaturalbloodlines.skillmap.panel.action_wheel": "On your skill wheel."
+  ,"supernaturalbloodlines.skillmap.panel.action_excluded": "Unlocked, but not usable as a hybrid: %s"
+  ,"supernaturalbloodlines.skillmap.panel.vampire_side_reset": "The vampire side resets if you stop being a hybrid."
+  ,"supernaturalbloodlines.skillmap.state.owned": "Owned."
+  ,"supernaturalbloodlines.skillmap.state.available": "You can unlock this now."
+  ,"supernaturalbloodlines.skillmap.lock.parent": "Locked: the skill before it is not yours yet."
+  ,"supernaturalbloodlines.skillmap.lock.points": "Locked: not enough points."
+  ,"supernaturalbloodlines.skillmap.lock.other_in_node": "Locked: you took the other choice of this pair."
+  ,"supernaturalbloodlines.skillmap.lock.exclusive": "Locked: another branch excludes it."
+  ,"supernaturalbloodlines.skillmap.lock.rung": "Locked: your ladder has not reached the rung."
+  ,"supernaturalbloodlines.skillmap.lock.quest": "Locked: finish its quest first."
+  ,"supernaturalbloodlines.skillmap.lock.oblivion": "Locked: you are under the Oblivion effect."
+  ,"supernaturalbloodlines.skillmap.lock.not_your_kind": "Not your kind."
+  ,"supernaturalbloodlines.skillmap.lock.ghoul_frozen": "Locked: a ghoul cannot grow new skills."
+  ,"supernaturalbloodlines.skillmap.lock.covered": "You already have what this stands for."
+  ,"supernaturalbloodlines.skillmap.lock.lord_level": "Locked: needs a lord level."
+  ,"supernaturalbloodlines.hub.skills.tab.map": "Skill map"
+  ,"supernaturalbloodlines.hub.skills.open_map": "Open the skill map"
+  ,"supernaturalbloodlines.hub.skills.map_blurb": "Every skill is on the skill map now: yours, Vampirism's and Werewolves', in one place. Open it to see what you can unlock and what each kind of point buys."
 }

@@ -1,0 +1,37 @@
+{
+  "id": "werewolves:werewolf/lord_root",
+  "skills": [
+    "werewolves:werewolf_lord"
+  ],
+  "children": [
+    {
+      "id": "werewolves:werewolf/lord_2",
+      "skills": [
+        "werewolves:werewolf_minion_stats_increase"
+      ],
+      "children": []
+    },
+    {
+      "id": "werewolves:werewolf/lord_3",
+      "skills": [
+        "vampirism:lord_speed",
+        "vampirism:lord_attack_speed"
+      ],
+      "children": []
+    },
+    {
+      "id": "werewolves:werewolf/lord_4",
+      "skills": [
+        "werewolves:werewolf_minion_collect"
+      ],
+      "children": []
+    },
+    {
+      "id": "werewolves:werewolf/lord_5",
+      "skills": [
+        "vampirism:minion_recovery"
+      ],
+      "children": []
+    }
+  ]
+}
