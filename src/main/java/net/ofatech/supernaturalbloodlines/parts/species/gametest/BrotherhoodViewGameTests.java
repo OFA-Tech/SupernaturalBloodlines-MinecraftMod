@@ -43,7 +43,6 @@ public final class BrotherhoodViewGameTests {
     private static final long T0 = 1_800_000_000_000L;
     private static final long[] CLOCK = {T0};
     private static final List<UUID> PUSHED = new ArrayList<>();
-    private static boolean hooked;
 
     private BrotherhoodViewGameTests() {
     }
@@ -65,10 +64,7 @@ public final class BrotherhoodViewGameTests {
 
     private static Bh bh(GameTestHelper helper, int leaderKills) {
         at(T0);
-        if (!hooked) {
-            hooked = true;
-            HubRequests.onChanged(p -> PUSHED.add(p.getUUID()));
-        }
+        HubRequests.onChanged(p -> PUSHED.add(p.getUUID())); // every test: another test class swaps the hook back
         TalkingDuelist leader = GroupTestKit.hunter(helper, 1.5);
         TalkingDuelist a = human(helper, 2.5);
         TalkingDuelist b = human(helper, 3.5);
