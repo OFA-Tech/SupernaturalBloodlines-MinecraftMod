@@ -72,6 +72,11 @@ class SkillMapScreenSourceTest {
         }
         for (String s : List.of("vampirism", "werewolves", "supernatural")) {
             assertTrue(lang.has("supernaturalbloodlines.skillmap.source." + s), s);
+            // the details' kind line is "Passive · <source>": one short word, the point type is in the cost line
+            assertTrue(lang.get("supernaturalbloodlines.skillmap.source." + s).getAsString().length() <= 14, s);
+        }
+        for (String k : List.of("credit_tip", "tab_tip_preview")) {
+            assertTrue(lang.has("supernaturalbloodlines.skillmap." + k), k);
         }
         for (String k : List.of("node_kind.passive", "node_kind.action", "node_kind.attribute", "state.preview", "state.owned_name", "state.available_name", "state.locked_name",
                 "panel.requires", "panel.either_or", "unlock_preview", "unlock_locked", "full_screen", "cost_label")) {

@@ -326,10 +326,12 @@ public final class KitDraw {
     private static int flow(GuiGraphics g, Font font, HubTheme theme, Rect r, Detail d) {
         int y = r.y();
         if (d.kicker() != null) {
-            if (g != null) {
-                g.drawString(font, d.kicker(), r.x(), y, theme.muted(), false);
+            for (FormattedCharSequence part : font.split(d.kicker(), r.w())) {
+                if (g != null) {
+                    g.drawString(font, part, r.x(), y, theme.muted(), false);
+                }
+                y += 10;
             }
-            y += 10;
         }
         int x = r.x();
         if (d.icon() != null) {

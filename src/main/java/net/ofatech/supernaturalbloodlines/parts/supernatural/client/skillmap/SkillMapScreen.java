@@ -15,15 +15,13 @@ import net.minecraft.util.Mth;
 import net.ofatech.supernaturalbloodlines.core.skillmap.MapNode;
 import net.ofatech.supernaturalbloodlines.core.skillmap.MapTransform;
 import net.ofatech.supernaturalbloodlines.core.skillmap.NodeState;
-import net.ofatech.supernaturalbloodlines.core.skillmap.PointKind;
+import net.ofatech.supernaturalbloodlines.core.skillmap.PanelText;
 import net.ofatech.supernaturalbloodlines.core.skillmap.Point;
 import net.ofatech.supernaturalbloodlines.core.skillmap.Region;
-import net.ofatech.supernaturalbloodlines.core.skillmap.RegionAccess;
 import net.ofatech.supernaturalbloodlines.core.skillmap.ViewPort;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubHooks;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.ReduceMotion;
-import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiKit;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -93,7 +91,7 @@ public final class SkillMapScreen extends Screen {
         model.refresh(true);
         view = new MapView(model, palette());
         view.layout(canvas(), focus);
-        search = new EditBox(font, width - PANEL_W - 128, 11, 120, 14, Component.translatable(KEY + "search"));
+        search = new EditBox(font, width - PANEL_W - 128, 10, 120, 14, Component.translatable(KEY + "search"));
         search.setBordered(false);
         search.setHint(Component.translatable(KEY + "search"));
         search.setValue(model.query());
@@ -152,34 +150,18 @@ public final class SkillMapScreen extends Screen {
     private void header(GuiGraphics g, Palette pal, int mx, int my) {
         g.fill(0, 0, width - PANEL_W, HEADER_H, Gfx.argb(0xE8, 0x07080E, 1f));
         g.fill(0, HEADER_H - 1, width - PANEL_W, HEADER_H, 0xFF000000 | pal.panelEdge());
-        g.drawString(font, title.copy().withStyle(net.minecraft.ChatFormatting.BOLD), 8, 5, 0xFF000000 | pal.ink(), true);
-        // the credits: an icon and a count for each kind of point the player has
-        int x = MapView.credits(g, font, model, pal, 8, 19, width - PANEL_W - 16, mx, my);
-        // a tab per region: jumps to it
-        int tx = Math.max(x + 8, 200);
-        tx = Math.min(tx, Math.max(8, width - PANEL_W - 128 - 8 - 4 * 70));
-        for (Region r : Region.values()) {
-            RegionAccess.Access a = model.accessOf(r);
-            if (a == RegionAccess.Access.ABSENT) {
-                continue;
-            }
-            String name = Component.translatable(KEY + "region." + r.name().toLowerCase(Locale.ROOT)).getString();
-            int w = font.width(name) + 22;
-            boolean hot = mx >= tx && mx < tx + w && my >= 4 && my < 24;
-            int tint = a == RegionAccess.Access.PREVIEW ? 0x8A90A0 : Palette.tint(r);
-            if (hot) {
-                g.fill(tx, 4, tx + w, 24, Gfx.argb(0x30, tint, 1f));
-            }
-            g.fill(tx, 23, tx + w, 24, Gfx.argb(a == RegionAccess.Access.PREVIEW ? 0x60 : 0xE0, tint, 1f));
-            UiKit.icon(g, MapView.creditIcon(PointKind.valueOf(r.name())), tx + 3, 7, 12, a == RegionAccess.Access.PREVIEW ? 0x70FFFFFF : 0xFFFFFFFF);
-            g.drawString(font, name, tx + 18, 10, a == RegionAccess.Access.PREVIEW ? 0xFF8A90A0 : 0xFF000000 | pal.ink(), false);
-            Region target = r;
-            hits.add(new Hit(tx, 4, w, 20, () -> view.fitRegion(target), true));
-            tx += w + 4;
+        Component head = title.copy().withStyle(net.minecraft.ChatFormatting.BOLD);
+        g.drawString(font, head, 8, 13, 0xFF000000 | pal.ink(), true);
+        // one row: each region's tab is its icon, name and the player's credits of its kind of point; clicking it goes to the region
+        int tx = 8 + font.width(head) + 14;
+        int room = width - PANEL_W - 128 - 8 - 8 - tx;
+        for (MapView.TabHit h : MapView.tabs(g, font, model, pal, tx, 7, 20, room, mx, my)) {
+            Region target = h.region();
+            hits.add(new Hit(h.x(), h.y(), h.w(), h.h(), () -> view.fitRegion(target), true));
         }
         // the search box, drawn as a recessed field under the widget
-        g.fill(search.getX() - 3, 6, search.getX() + search.getWidth() + 3, 26, Gfx.argb(0xFF, 0x000000, 1f));
-        g.renderOutline(search.getX() - 3, 6, search.getWidth() + 6, 20, 0xFF000000 | pal.panelEdge());
+        g.fill(search.getX() - 3, 7, search.getX() + search.getWidth() + 3, 27, Gfx.argb(0xFF, 0x000000, 1f));
+        g.renderOutline(search.getX() - 3, 7, search.getWidth() + 6, 20, 0xFF000000 | pal.panelEdge());
     }
 
     private void footer(GuiGraphics g, Palette pal) {
@@ -217,6 +199,13 @@ public final class SkillMapScreen extends Screen {
         int x0 = width - PANEL_W;
         g.fill(x0, 0, width, height, pal.panel());
         g.fill(x0, 0, x0 + 1, height, 0xFF000000 | pal.panelEdge());
+        // nothing of the details is drawn outside the panel, whatever its text does
+        g.enableScissor(x0 + 1, 0, width, height);
+        panelBody(g, pal, mx, my, x0);
+        g.disableScissor();
+    }
+
+    private void panelBody(GuiGraphics g, Palette pal, int mx, int my, int x0) {
         MapNode n = model.selectedNode();
         int tx = x0 + 10, tw = PANEL_W - 20;
         if (n == null) {
@@ -229,7 +218,7 @@ public final class SkillMapScreen extends Screen {
         }
         NodeInfo info = NodeInfo.of(model, n);
         int rgb = Palette.tint(n.region());
-        int cx = x0 + PANEL_W / 2, cy = 40;
+        int cx = x0 + PANEL_W / 2, cy = PanelText.ICON_CENTER_Y;
         boolean owned = info.status().state() == NodeState.OWNED;
         if (owned) {
             Gfx.additive(true);
@@ -239,7 +228,7 @@ public final class SkillMapScreen extends Screen {
         Gfx.disc(g, cx, cy, 24, Gfx.argb(0xFF, owned ? Gfx.darken(rgb, 0.45f) : 0x10121A, 1f));
         Gfx.ring(g, cx, cy, 22, 24.5f, Gfx.argb(0xFF, info.status().state() == NodeState.LOCKED || info.status().state() == NodeState.PREVIEW ? pal.ringIdle() : Gfx.lighten(rgb, 0.3f), 1f));
         NodeIcons.draw(g, n, cx, cy, 32, info.status().state() == NodeState.PREVIEW ? 0.35f : info.status().state() == NodeState.LOCKED ? 0.55f : 1f);
-        int y = 72;
+        int y = cy + 32;
         for (FormattedCharSequence l : font.split(Component.literal(n.title()).withStyle(net.minecraft.ChatFormatting.BOLD), tw)) {
             g.drawString(font, l, cx - font.width(l) / 2, y, 0xFFFFFFFF, true);
             y += 10;
@@ -252,8 +241,11 @@ public final class SkillMapScreen extends Screen {
         };
         g.drawCenteredString(font, info.state(), cx, y + 1, 0xFF000000 | roleColor);
         y += 12;
-        g.drawCenteredString(font, info.kind().copy().append(" \u00b7 ").append(info.source()), cx, y, 0xFF000000 | (rgb & 0xFFFFFF));
-        y += 12;
+        for (String line : PanelText.lines(info.kindLine().getString(), tw, font::width)) {
+            g.drawString(font, line, cx - font.width(line) / 2, y, 0xFF000000 | (rgb & 0xFFFFFF), false);
+            y += 10;
+        }
+        y += 2;
         g.fill(tx, y, tx + tw, y + 1, Gfx.argb(0x60, rgb, 1f));
         y += 6;
         int bottom = height - 74;

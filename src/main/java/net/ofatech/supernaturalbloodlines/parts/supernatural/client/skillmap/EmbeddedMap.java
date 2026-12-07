@@ -22,6 +22,7 @@ public final class EmbeddedMap {
     private static final String KEY = SkillMapScreen.KEY;
     private final MapModel model = MapModel.shared();
     private MapView view;
+    private List<MapView.TabHit> tabHits = List.of();
 
     /** Whether the map can be drawn now (the player is in a world and their skills could be read). */
     public boolean ready() {
@@ -42,11 +43,21 @@ public final class EmbeddedMap {
         view.layout(vp, null);
         view.draw(g, font, mouseX, mouseY);
         g.fill(vp.x(), vp.y(), vp.right(), vp.y() + 13, Gfx.argb(0xC0, 0x000000, 1f));
-        MapView.credits(g, font, model, pal, vp.x() + 4, vp.y() + 2, vp.w() - 8, mouseX, mouseY);
+        g.enableScissor(vp.x(), vp.y(), vp.right(), vp.y() + 13);
+        tabHits = MapView.tabs(g, font, model, pal, vp.x() + 2, vp.y(), 13, vp.w() - 4, mouseX, mouseY);
+        g.disableScissor();
         g.renderOutline(vp.x(), vp.y(), vp.w(), vp.h(), 0xFF000000 | pal.panelEdge());
     }
 
     public boolean mouseClicked(double mx, double my, int button) {
+        if (view != null && button == 0) {
+            for (MapView.TabHit h : tabHits) {
+                if (h.contains(mx, my)) {
+                    view.fitRegion(h.region());
+                    return true;
+                }
+            }
+        }
         return view != null && view.mouseClicked(mx, my, button);
     }
 
@@ -101,7 +112,7 @@ public final class EmbeddedMap {
                     EmbeddedMap::openFullScreen).build();
         }
         NodeInfo i = info.get();
-        Detail.Builder b = Detail.of(Component.literal(i.node().title())).kicker(i.kind().copy().append(" \u00b7 ").append(i.source()))
+        Detail.Builder b = Detail.of(Component.literal(i.node().title())).kicker(i.kindLine())
                 .subtitle(i.state().copy().withStyle(switch (i.stateRole()) {
                     case NodeInfo.GOOD -> ChatFormatting.GREEN;
                     case NodeInfo.ACCENT -> ChatFormatting.YELLOW;

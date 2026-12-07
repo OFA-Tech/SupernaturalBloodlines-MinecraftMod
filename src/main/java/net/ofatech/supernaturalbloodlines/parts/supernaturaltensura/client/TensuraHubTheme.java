@@ -346,7 +346,8 @@ public final class TensuraHubTheme implements HubTheme, HubThemeViews {
         }
         int limit = by - 2;
         int y = r.y() + 7;
-        caption(g, font, d.kicker() != null ? d.kicker() : Component.translatable("supernaturalbloodlines.hub.tensura.info"), x, y);
+        Component kicker = d.kicker() != null ? d.kicker() : Component.translatable("supernaturalbloodlines.hub.tensura.info");
+        g.drawString(font, LabelFit.cut(kicker.getString().toUpperCase(java.util.Locale.ROOT), w, font::width), x, y, MUTED, false);
         y += 11;
         var pose = g.pose();
         // as many title lines as fit above the buttons; a title that does not all fit ends its last line with an ellipsis
