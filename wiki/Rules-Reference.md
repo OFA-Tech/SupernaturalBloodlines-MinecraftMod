@@ -361,3 +361,13 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R741** | A hybrid and a tribrid go down like an Original hybrid. Final for them: the void, a plain kill, `bypasses_invulnerability`, a heart-rip, line death. White oak is final only for an Original and an Original hybrid. |
 | **R742** | Give up on Vampirism's screen is a chosen death: the Elixir, the Resurrection Ring and totems cannot take it back, and an Original who gives up dies instead of going down again. |
 | **R743** | The `/kill` command is a first blow: it puts these kinds in the dying state and a second `/kill` finishes them. A plain `kill()`, the void and a heart-rip stay final. |
+| **R820** | A Phoenix Sword blow that leaves a vampire-blooded creature alive marks it with an X: one heart less for good, kept in world data. |
+| **R821** | The marker senses their marks (glow 48 blocks, 128 with the sword in hand, a line naming the nearest); Herb Paste hides your own mark for 10 minutes. |
+| **R822** | A killing sword blow traps the soul: an NPC drops a Phoenix Soul, a player comes back haunted for 10 minutes. An Original is never trapped. |
+| **R823** | Eight Lives: 7 deaths are undone (burn, full health, stronger each time); the 8th is real. A chosen death, `/kill`, the void and a line death are never saved. |
+| **R824** | `MagicResist.resists(entity)`: a holder cuts offensive magic by 75% (damage tag `offensive_magic`). The witch spells call it. |
+| **R825** | A witch who siphons or bites a holder takes Poison II; the last death hurts everyone the holder marked for 70% of their health, never lethal. |
+| **R826** | Killing a player hunter gives the killer 20 minutes of hallucinations, no damage. |
+| **R827** | The Rite of the Phoenix Sword: a hunter forges it; anyone wields it. |
+| **R828** | The Rite of Eight Lives: a hunter of level 5 or more, once per player. |
+| **R829** | Eight Lives acts before the Resurrection Ring and the Elixir; no clash with the dying screens. |
