@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.ofatech.supernaturalbloodlines.shared.tags.OurTags;
 
 /**
  * Enchanted's garlic hurts a vampire standing in it as Vampirism's own garlic crop does ({@code GarlicBlock.entityInside}: a crop in its last two growth
@@ -20,7 +21,6 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * living entity's feet. The hit lasts 400 ticks, so the poll never lets it lapse.
  */
 public final class EnchantedGarlic {
-    static final ResourceLocation GARLIC = ResourceLocation.fromNamespaceAndPath("enchanted", "garlic");
     static final int PERIOD = 20;
     private static final ResourceLocation GARLIC_EFFECT = net.ofatech.supernaturalbloodlines.shared.vampirism.VampirismIds.GARLIC_EFFECT;
     private static final ResourceLocation DISGUISE = ResourceLocation.fromNamespaceAndPath("vampirism", "disguise_vampire");
@@ -73,8 +73,8 @@ public final class EnchantedGarlic {
         return net.minecraft.core.BlockPos.containing(entity.getX(), entity.getY() + 0.2, entity.getZ());
     }
 
-    /** Enchanted's garlic in its last two growth stages (Vampirism's: age above 5 of 7). */
+    /** A garlic crop of the {@code garlic_crops} block tag (Enchanted's, and any other mod's) in its last two growth stages (Vampirism's: age above 5 of 7). */
     static boolean grown(BlockState state) {
-        return state.getBlock() instanceof CropBlock crop && BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(GARLIC) && crop.getAge(state) >= crop.getMaxAge() - 1;
+        return state.getBlock() instanceof CropBlock crop && state.is(OurTags.GARLIC_CROPS) && crop.getAge(state) >= crop.getMaxAge() - 1;
     }
 }

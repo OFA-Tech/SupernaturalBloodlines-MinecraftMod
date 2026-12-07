@@ -29,6 +29,11 @@ public final class RawMeatBlood {
         return TABLE.getOrDefault(itemId, 0);
     }
 
+    /** Same, and a liver of another mod ({@code #supernaturalbloodlines:livers}) is a liver too, the best raw meat (owner rule 2026-12-07). */
+    public static int drops(String itemId, boolean taggedRawMeat, boolean taggedLiver) {
+        return taggedLiver ? LIVER : drops(itemId, taggedRawMeat);
+    }
+
     /** Same, and a raw meat of another mod ({@code #c:foods/raw_meat}) counts like a vanilla one (R705); the liver stays the best. */
     public static int drops(String itemId, boolean taggedRawMeat) {
         int own = drops(itemId);

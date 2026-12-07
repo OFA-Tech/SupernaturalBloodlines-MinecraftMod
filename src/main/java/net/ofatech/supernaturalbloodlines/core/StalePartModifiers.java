@@ -26,7 +26,7 @@ public final class StalePartModifiers {
             Part.SPECIES_TENSURA, Set.of(id("layer_magicule"), id("layer_aura"), id("ep_boost"), id("primeval_true_alpha")));
 
     /** Modifiers whose id path starts with a prefix (ladder skills: {@code skill/<id>}, any attribute of any mod). */
-    private static final Map<Part, Set<String>> OWNED_PREFIXES = Map.of(Part.SUPERNATURAL, Set.of("skill/"));
+    private static final Map<Part, Set<String>> OWNED_PREFIXES = Map.of(Part.SUPERNATURAL, Set.of("skill/"), Part.SUPERNATURAL_TENSURA, Set.of("witch/"));
 
     private StalePartModifiers() {}
 

@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     { "id": "vampirism:garlic", "required": false },
-    { "id": "enchanted:garlic", "required": false }
+    { "id": "enchanted:garlic", "required": false },
+    { "id": "#c:crops/garlic", "required": false }
   ]
 }

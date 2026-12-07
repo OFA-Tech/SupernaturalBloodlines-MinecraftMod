@@ -7,8 +7,8 @@
   "pattern": [ "L", "R", "I" ],
   "key": {
     "L": { "item": "minecraft:lightning_rod" },
-    "R": { "item": "minecraft:redstone" },
-    "I": { "item": "minecraft:iron_ingot" }
+    "R": { "tag": "c:dusts/redstone" },
+    "I": { "tag": "c:ingots/iron" }
   },
   "result": { "id": "supernaturalbloodlines:taser", "count": 1 }
 }

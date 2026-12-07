@@ -74,7 +74,8 @@ public final class BloodThirst {
 
     /** The blood a food fills: our raw meats, and any item another mod tags as raw meat (R705). */
     private static int drops(ItemStack food) {
-        return RawMeatBlood.drops(BuiltInRegistries.ITEM.getKey(food.getItem()).toString(), food.is(Tags.Items.FOODS_RAW_MEAT) || food.is(LEGACY_RAW_MEAT));
+        return RawMeatBlood.drops(BuiltInRegistries.ITEM.getKey(food.getItem()).toString(), food.is(Tags.Items.FOODS_RAW_MEAT) || food.is(LEGACY_RAW_MEAT),
+                food.is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.LIVERS));
     }
 
     /** A hybrid type finished eating this food: a raw meat (the liver best) adds a little blood on top of its food value, anything else adds none (R545). */

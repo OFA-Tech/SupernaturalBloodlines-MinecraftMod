@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "werewolves:liver", "required": false }
+  ]
+}

@@ -25,6 +25,10 @@ public final class SupernaturalConfig {
         }
     }
 
+    public static final int DEFAULT_WITCH_MANA_MAX = 100;
+    public static final double DEFAULT_WITCH_MANA_REGEN = 2.0;
+    public static final double DEFAULT_WITCH_SIPHON_PER_MANA = 5.0;
+    public static final double DEFAULT_WITCH_MAGICULE_PER_MANA = 10.0;
     private static final ModConfigSpec.BooleanValue SKILL_MAP_PREVIEWS;
     private static volatile Boolean skillMapPreviewsOverride;
     /** Client side: the server's value, until the client leaves the world. */
@@ -60,7 +64,77 @@ public final class SupernaturalConfig {
                 .define("skill_map_previews", true);
         SHOW_ACCURATE_SKILLS = b.comment("R560: lock the Vampirism and Werewolves skills and actions that the shows do not have (the list is data/supernaturalbloodlines/show_accurate/locks.json). A locked skill cannot be bought, a locked action is not on the wheel or slots and cannot be toggled; a skill a player already owns is suspended, its points given back, and restored free when this is turned off. Off: everything is as the mods ship it.")
                 .define("show_accurate_skills", false);
+        WITCH_SPELLS = b.comment("R780: witch types (witch, siphoner, heretic, tribrid) can learn thirteen spells on the skill map and cast them from the wheel and the six slots. Off: the actions are not offered and nothing can be cast; learned nodes are kept.")
+                .define("witch_spells", true);
+        WITCH_MANA_MAX = b.comment("R781: a witch's mana pool before her tier adds 25 for each mastery level of her best spell. Mana pays for spells unless Tensura's magicule pays (a siphoner or heretic uses the siphon meter).")
+                .defineInRange("witch_mana_max", DEFAULT_WITCH_MANA_MAX, 10, 1000);
+        WITCH_MANA_REGEN = b.comment("R781: mana a witch gets back each second.")
+                .defineInRange("witch_mana_regen_per_second", DEFAULT_WITCH_MANA_REGEN, 0.1, 100.0);
+        WITCH_SIPHON_PER_MANA = b.comment("R782: siphon power a spell takes from a siphoner or heretic for each point of mana it would cost (the meter holds 1,000).")
+                .defineInRange("witch_siphon_per_mana", DEFAULT_WITCH_SIPHON_PER_MANA, 0.1, 100.0);
+        WITCH_MAGICULE_PER_MANA = b.comment("R782: with Tensura, magicule a spell takes for each point of mana it would cost, before Tensura's magic cost multiplier.")
+                .defineInRange("witch_magicule_per_mana", DEFAULT_WITCH_MAGICULE_PER_MANA, 0.1, 1000.0);
+        WITCH_TENSURA_BOOST = b.comment("R784: with Tensura, witch types get a lower magic cost, faster chanting, faster magicule regeneration and a boost to five elements, by their best spell's mastery tier. Off: the modifiers are taken away.")
+                .define("witch_tensura_boost", true);
+        WITCH_VADOS_BLOCKS = b.comment("R786: Vados also breaks blocks, as a small explosion at the centre of its blast (claims answer through the explosion event). Off (default): it hurts creatures only.")
+                .define("witch_vados_destroys_blocks", false);
         SPEC = b.build();
+    }
+
+    private static final ModConfigSpec.BooleanValue WITCH_SPELLS;
+    private static final ModConfigSpec.IntValue WITCH_MANA_MAX;
+    private static final ModConfigSpec.DoubleValue WITCH_MANA_REGEN;
+    private static final ModConfigSpec.DoubleValue WITCH_SIPHON_PER_MANA;
+    private static final ModConfigSpec.DoubleValue WITCH_MAGICULE_PER_MANA;
+    private static final ModConfigSpec.BooleanValue WITCH_TENSURA_BOOST;
+    private static final ModConfigSpec.BooleanValue WITCH_VADOS_BLOCKS;
+    private static final Map<String, Object> WITCH_OVERRIDES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** For tests: pins one witch setting by its key; null clears it. */
+    public static void overrideWitch(String key, Object value) {
+        if (value == null) {
+            WITCH_OVERRIDES.remove(key);
+        } else {
+            WITCH_OVERRIDES.put(key, value);
+        }
+    }
+
+    private static boolean witchBool(String key, ModConfigSpec.BooleanValue v) {
+        Object o = WITCH_OVERRIDES.get(key);
+        return o instanceof Boolean b ? b : ConfigAccess.get(v);
+    }
+
+    private static double witchNum(String key, double fallback) {
+        Object o = WITCH_OVERRIDES.get(key);
+        return o instanceof Number n ? n.doubleValue() : fallback;
+    }
+
+    public static boolean witchSpells() {
+        return witchBool("witch_spells", WITCH_SPELLS);
+    }
+
+    public static double witchManaMax() {
+        return witchNum("witch_mana_max", ConfigAccess.get(WITCH_MANA_MAX));
+    }
+
+    public static double witchManaRegen() {
+        return witchNum("witch_mana_regen_per_second", ConfigAccess.get(WITCH_MANA_REGEN));
+    }
+
+    public static double witchSiphonPerMana() {
+        return witchNum("witch_siphon_per_mana", ConfigAccess.get(WITCH_SIPHON_PER_MANA));
+    }
+
+    public static double witchMagiculePerMana() {
+        return witchNum("witch_magicule_per_mana", ConfigAccess.get(WITCH_MAGICULE_PER_MANA));
+    }
+
+    public static boolean witchTensuraBoost() {
+        return witchBool("witch_tensura_boost", WITCH_TENSURA_BOOST);
+    }
+
+    public static boolean witchVadosBlocks() {
+        return witchBool("witch_vados_destroys_blocks", WITCH_VADOS_BLOCKS);
     }
 
     private SupernaturalConfig() {}

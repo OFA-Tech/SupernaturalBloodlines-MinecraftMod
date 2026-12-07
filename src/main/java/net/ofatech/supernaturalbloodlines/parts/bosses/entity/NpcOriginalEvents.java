@@ -30,10 +30,6 @@ import net.ofatech.supernaturalbloodlines.parts.species.original.OriginalRules;
 
 /** What a blow does to an NPC Original ({@link DefeatRules}), and what their death does to the world ({@link LineDeath}). */
 public final class NpcOriginalEvents {
-    /** Either dagger: an NPC Original is never an Original hybrid to R33 (Klaus included), so the plain one works on him as it always did. */
-    private static final java.util.Set<ResourceLocation> ASH_DAGGERS = java.util.Set.of(
-            ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "white_oak_ash_dagger"),
-            ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "cursed_white_oak_ash_dagger"));
     /** When each player was last told that white oak needs a fallen Original (game ticks). */
     private static final Map<UUID, Long> HINTED = new ConcurrentHashMap<>();
 
@@ -51,7 +47,8 @@ public final class NpcOriginalEvents {
 
     static DefeatRules.Kind kindOf(DamageSource source) {
         // only a player's dagger: a mob's (a zombie with one) would desiccate a boss and pay a reward to nobody
-        if (source.getEntity() instanceof net.minecraft.world.entity.player.Player a && ASH_DAGGERS.contains(BuiltInRegistries.ITEM.getKey(a.getMainHandItem().getItem()))
+        // either of our daggers (the {@code white_oak_ash_daggers} tag): an NPC Original is never an Original hybrid to R33 (Klaus included), so the plain one works on him as it always did
+        if (source.getEntity() instanceof net.minecraft.world.entity.player.Player a && a.getMainHandItem().is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.WHITE_OAK_ASH_DAGGERS)
                 && source.getDirectEntity() == a) {
             return DefeatRules.Kind.ASH_DAGGER;
         }

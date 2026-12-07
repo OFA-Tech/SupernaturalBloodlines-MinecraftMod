@@ -4,10 +4,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.Tags;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.Electricity;
 
-/** The hunter's Taser: a hit shocks a supernatural (see {@link Electricity}). Every hit spends a charge; redstone repairs it in an anvil. */
+/** The hunter's Taser: a hit shocks a supernatural (see {@link Electricity}). Every hit spends a charge; redstone (any dust of {@code #c:dusts/redstone}) repairs it in an anvil. */
 public final class Taser extends Item {
     public static final int DURABILITY = 16;
 
@@ -26,6 +26,6 @@ public final class Taser extends Item {
 
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
-        return repairCandidate.is(Items.REDSTONE);
+        return repairCandidate.is(Tags.Items.DUSTS_REDSTONE);
     }
 }

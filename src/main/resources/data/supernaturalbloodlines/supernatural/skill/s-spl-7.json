@@ -1,0 +1,7 @@
+{
+    "id": "S-SPL-7",
+    "name": "Fluctus inpulsa",
+    "cost": 0,
+    "free": true,
+    "kinds": ["rule"]
+}

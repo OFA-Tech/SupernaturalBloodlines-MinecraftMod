@@ -2,6 +2,6 @@
   "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "species" } ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "ingredients": [ { "item": "minecraft:oak_sapling" }, { "item": "minecraft:amethyst_shard" } ],
+  "ingredients": [ { "tag": "minecraft:saplings" }, { "tag": "c:gems/amethyst" } ],
   "result": { "id": "supernaturalbloodlines:white_oak_sapling", "count": 1 }
 }

@@ -5,6 +5,6 @@
   ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "ingredients": [ { "item": "minecraft:amethyst_shard" }, { "tag": "supernaturalbloodlines:silver_ingots" } ],
+  "ingredients": [ { "tag": "c:gems/amethyst" }, { "tag": "supernaturalbloodlines:silver_ingots" } ],
   "result": { "id": "supernaturalbloodlines:moonstone", "count": 1 }
 }

@@ -179,6 +179,24 @@ public final class NpcOriginalGameTests {
         helper.succeed();
     }
 
+    /** Owner rule (2026-12-07): any item of the white_oak_ash_daggers tag desiccates an NPC Original; the stand-in is a name tag no tag names. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anAshDaggerOfAnotherModDesiccatesThroughTheTag(GameTestHelper helper) {
+        Item standIn = net.minecraft.world.item.Items.NAME_TAG;
+        try (BossTestRig rig = new BossTestRig(helper)) {
+            MikaelEntity m = rig.spawn();
+            m.hurt(rig.blowWith(standIn), 1F);
+            helper.assertTrue(!m.isDesiccated(), "an item no tag names desiccated him");
+            m.invulnerableTime = 0;
+            try (net.ofatech.supernaturalbloodlines.compat.silver.SilverTestTag tag =
+                    net.ofatech.supernaturalbloodlines.compat.silver.SilverTestTag.add(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.WHITE_OAK_ASH_DAGGERS, standIn)) {
+                m.hurt(rig.blowWith(standIn), 1F);
+                helper.assertTrue(m.isAlive() && m.isDesiccated(), "a dagger of the white_oak_ash_daggers tag did not desiccate him");
+            }
+        }
+        helper.succeed();
+    }
+
     /** R33 as changed by plan 18g: the plain dagger no longer lodges in an Original hybrid, but an NPC Original (Klaus included) takes either dagger as before. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void npcOriginalBossesAcceptEitherDagger(GameTestHelper helper) {

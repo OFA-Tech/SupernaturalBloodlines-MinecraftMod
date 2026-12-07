@@ -210,9 +210,14 @@ public final class SkillTable {
         JsonObject o = object(json, "skill");
         String id = string(o, "id");
         boolean granted = o.has("granted_only") && bool(o, "granted_only");
-        int cost = (int) number(o, "cost", granted ? 0 : -1, granted ? 0 : 1, 100, "cost");
+        // R780: a "free" skill (the witch spells: no ladder has the SP to pay thirteen more) is bought from the map for 0 SP and is gated by its rung and its parent only
+        boolean free = o.has("free") && bool(o, "free");
+        int cost = (int) number(o, "cost", granted ? 0 : -1, granted || free ? 0 : 1, 100, "cost");
         if (granted && cost != 0) {
             throw new BadData(id + ": a granted-only skill costs nothing");
+        }
+        if (free && (granted || cost != 0)) {
+            throw new BadData(id + ": a free skill costs 0 and is bought, not granted");
         }
         Set<SkillSpec.Kind> kinds = new HashSet<>();
         for (JsonElement k : array(o, "kinds")) {

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "supernaturalbloodlines:white_oak_ash_dagger", "required": false },
+    { "id": "supernaturalbloodlines:cursed_white_oak_ash_dagger", "required": false }
+  ]
+}

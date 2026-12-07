@@ -1,7 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.enchantedcurses.werewolves;
 
 import net.favouriteless.enchanted.api.poppets.PlayerPoppetEffect;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -9,14 +8,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.ofatech.supernaturalbloodlines.shared.tags.OurTags;
 
 /** Only ever instantiated when Werewolves is loaded. It reads Werewolves' tags by id and links none of its classes. */
 public final class SilverPoppetEffect implements PlayerPoppetEffect {
     private static final TagKey<DamageType> BITE = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.parse("werewolves:bite"));
-    private static final ResourceLocation SILVER_BOLT = ResourceLocation.parse("werewolves:crossbow_arrow_silver_bolt");
-    private static final TagKey<Item> SILVER = TagKey.create(Registries.ITEM, ResourceLocation.parse("werewolves:type/silver"));
 
     @Override
     public boolean protectsAgainst(DamageSource source) {
@@ -31,8 +28,8 @@ public final class SilverPoppetEffect implements PlayerPoppetEffect {
     }
 
     private static boolean isSilver(ItemStack stack) {
-        // the silver bolt is not in werewolves:type/silver, so it is named by id
-        return stack != null && !stack.isEmpty() && (stack.is(SILVER) || stack.is(BuiltInRegistries.ITEM.get(SILVER_BOLT)));
+        // the silver_ammo tag holds Werewolves' silver bolt (not in werewolves:type/silver), what Werewolves types as silver, our silver blades, and other mods' silver
+        return stack != null && !stack.isEmpty() && stack.is(OurTags.SILVER_AMMO);
     }
 
     @Override

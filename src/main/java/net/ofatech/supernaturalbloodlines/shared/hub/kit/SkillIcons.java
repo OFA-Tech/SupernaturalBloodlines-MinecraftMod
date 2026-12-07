@@ -18,6 +18,10 @@ public final class SkillIcons {
             Map.entry("s-vam-8", Icons.HEART), Map.entry("s-vam-9", Icons.CLAW),
             Map.entry("s-wit-1", Icons.SPARK), Map.entry("s-wit-2", Icons.SPARK), Map.entry("s-wit-3", Icons.SHIELD), Map.entry("s-wit-4", Icons.VOICE),
             Map.entry("s-wit-5", Icons.EYE), Map.entry("s-wit-6", Icons.VOICE), Map.entry("s-wit-7", Icons.SHIELD),
+            Map.entry("s-spl-1", Icons.SPARK), Map.entry("s-spl-2", Icons.BOLT), Map.entry("s-spl-3", Icons.SHIELD), Map.entry("s-spl-4", Icons.HEART),
+            Map.entry("s-spl-5", Icons.CLAW), Map.entry("s-spl-6", Icons.EYE), Map.entry("s-spl-7", Icons.BOLT), Map.entry("s-spl-8", Icons.SHIELD),
+            Map.entry("s-spl-9", Icons.CLAW), Map.entry("s-spl-10", Icons.BOOT), Map.entry("s-spl-11", Icons.EYE), Map.entry("s-spl-12", Icons.BOLT),
+            Map.entry("s-spl-13", Icons.CROWN),
             Map.entry("s-wol-1", Icons.SHIELD), Map.entry("s-wol-2", Icons.MOON_FULL), Map.entry("s-wol-3", Icons.EYE), Map.entry("s-wol-4", Icons.VIAL),
             Map.entry("s-wol-5", Icons.HEART), Map.entry("s-wol-6", Icons.VOICE), Map.entry("s-wol-7", Icons.MOON_FULL), Map.entry("s-wol-8", Icons.CLAW), Map.entry("s-wol-11", Icons.VOICE));
 

@@ -62,6 +62,12 @@ public final class ModNetwork {
         // optional: a client without it just shows no lock
         event.registrar(PROTOCOL).optional().playToClient(RestartSealedPayload.TYPE, RestartSealedPayload.STREAM_CODEC, (payload, ctx) ->
                 ctx.enqueueWork(() -> ctx.player().setData(ModAttachments.RESTART_SEALED, payload.state())));
+        // optional too (R781): the mana of a witch; the hub protocol is untouched
+        event.registrar(PROTOCOL).optional().playToClient(WitchManaPayload.TYPE, WitchManaPayload.STREAM_CODEC, (payload, ctx) ->
+                ctx.enqueueWork(() -> {
+                    ctx.player().setData(ModAttachments.WITCH_MAGIC, payload.state());
+                    net.ofatech.supernaturalbloodlines.core.witch.WitchView.set(payload.max());
+                }));
     }
 
     // A new client player object (login, respawn, dimension change) starts with NONE, so push the state again.
