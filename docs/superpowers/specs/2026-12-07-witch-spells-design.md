@@ -5,7 +5,7 @@ Rules R780-R789 (SPECIES-RULES.md). Follows `required-mods-rule.md`.
 
 ## 1. What it is
 
-Witch types (witch, siphoner, heretic, tribrid; `Species.isWitchType`-style check, see `core/bloodline/Species.java:13`) get **13 spells**, each a node of a witch branch on the skill map (Supernatural region, our SP), each an `ExtraActions.Action` on the wheel and the six slots. They work without Tensura, Vampirism or Enchanted (the part is `supernatural`, whose mods are anyOf). Config switch `witch_spells` (default on) in `supernaturalbloodlines-supernatural.toml`, with an Admin row.
+Witch types (witch, siphoner, heretic, tribrid; `Species.isWitchType`-style check, see `core/bloodline/Species.java:13`) get **13 spells**, each a node of a witch branch on the skill map (Supernatural region, our SP), each an `ExtraActions.Action` on the wheel and the six slots. They need Enchanted (owner, 2026-12-07: it brings the witch species) and work without Tensura or Vampirism. `supernatural` is an anyOf part, so the gate is a plain `isLoaded("enchanted")` at each install site, a `"mod": "enchanted"` in each of the 13 skill files (hidden node and tree rows without it) and `needs(ENCHANTED)` on every Admin row below; see R780. Config switch `witch_spells` (default on) in `supernaturalbloodlines-supernatural.toml`, with an Admin row.
 
 | # | Skill | Spell (incantation) | Set | Base cost | Cooldown | Aim | Effect at Beginner |
 |---|---|---|---|---|---|---|---|
@@ -63,7 +63,7 @@ The incantation is the caster's action-bar line and the action-bar line of playe
 
 ## 6. Config (all with Admin rows and translated names)
 
-`witch_spells` (bool, true), `witch_mana_max` (int 100, 10-1000), `witch_mana_regen_per_second` (double 2.0, 0.1-100), `witch_siphon_per_mana` (double 5, 0.1-100), `witch_magicule_per_mana` (double 10, 0.1-1000; needs Tensura), `witch_tensura_boost` (bool true; needs Tensura), `witch_vados_destroys_blocks` (bool false: when true Vados also fires a real TNT-style explosion of power 2 at the centre, which claims answer through the explosion event).
+`witch_spells` (bool, true), `witch_mana_max` (int 100, 10-1000), `witch_mana_regen_per_second` (double 2.0, 0.1-100), `witch_siphon_per_mana` (double 5, 0.1-100), `witch_magicule_per_mana` (double 10, 0.1-1000; needs Tensura and Enchanted), `witch_tensura_boost` (bool true; needs Tensura and Enchanted), `witch_vados_destroys_blocks` (bool false: when true Vados also fires a real TNT-style explosion of power 2 at the centre, which claims answer through the explosion event).
 
 ## 7. Art and sound
 

@@ -151,6 +151,23 @@ class SkillDataTest {
         }
     }
 
+    /** R780: the thirteen witch spells need Enchanted (the mod that brings the witch species): no node, in any tree, without it. */
+    @Test
+    void theWitchSpellNodesExistOnlyWithEnchanted() {
+        SkillTable with = load(mod -> true);
+        SkillTable without = load(mod -> !mod.equals("enchanted"));
+        for (int i = 1; i <= 13; i++) {
+            String id = "S-SPL-" + i;
+            assertEquals("enchanted", with.skill(id).orElseThrow().mod(), id);
+            assertFalse(without.skill(id).isPresent(), id + " exists without Enchanted");
+            for (SupernaturalRace race : List.of(SupernaturalRace.WITCH, SupernaturalRace.SIPHONER, SupernaturalRace.HERETIC, SupernaturalRace.TRIBRID)) {
+                assertTrue(with.tree(race).lists(id), race.id() + " " + id);
+                assertFalse(without.tree(race).lists(id), race.id() + " lists " + id + " without Enchanted");
+            }
+        }
+        assertTrue(without.tree(SupernaturalRace.WITCH).lists("S-WIT-1"), "the rest of the witch tree stays");
+    }
+
     @Test
     void everyIdIsListedAndEveryRungExistsOnItsLadder() {
         SkillTable t = load(mod -> true);

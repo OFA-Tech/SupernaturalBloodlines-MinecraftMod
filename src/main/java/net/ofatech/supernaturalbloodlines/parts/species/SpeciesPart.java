@@ -337,7 +337,9 @@ public final class SpeciesPart {
             e.register(DoppelgangerVillagerGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TestCommandGameTests.class);
             if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("supernatural")) {
-                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.EightLivesSpellGameTests.class);
+                if (ModList.get().isLoaded("enchanted")) { // the witch spells it casts need Enchanted (R780)
+                    e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.EightLivesSpellGameTests.class);
+                }
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(WerewolfSkillRuleGameTests.class);
                 }

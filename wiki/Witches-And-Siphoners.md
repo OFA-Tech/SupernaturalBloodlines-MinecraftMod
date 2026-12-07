@@ -75,7 +75,7 @@ A witch in a coven can work rites **together** with it: the linked witches share
 
 ## Spells
 
-A witch, siphoner, heretic or tribrid learns thirteen spells on the skill map (no skill points: each is free once you reach its rung and have its parent). Put them on the wheel or in a slot. They need no other mod.
+A witch, siphoner, heretic or tribrid learns thirteen spells on the skill map (no skill points: each is free once you reach its rung and have its parent). Put them on the wheel or in a slot. **They need the Enchanted mod** (without it there are no spells, no mana, and no spell settings); they need neither Tensura nor Vampirism.
 
 | Spell | Does | Mana |
 |---|---|---|

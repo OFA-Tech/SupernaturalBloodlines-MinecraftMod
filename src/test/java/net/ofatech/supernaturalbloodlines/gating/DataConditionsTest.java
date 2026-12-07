@@ -228,8 +228,8 @@ public class DataConditionsTest {
     /**
      * What our own loaders guarantee for the object at {@code path} of {@code file}, only in the shapes they read: a ladder rung's {@code mods}/{@code parts}
      * ({@code LadderTable.available}), a leaf task's {@code mod}/{@code part} (a rung task or an {@code any_of} member, {@code LadderTable.present}; a quest
-     * task, {@code SkillTable.readQuest}), and a skill file's {@code kinds} ({@code SkillSpec.mod()}: the first kind of {@code SkillSpec.KIND_MODS} it holds).
-     * Not a rung's {@code mod}/{@code part}, not an {@code any_of} group's own, not a tree file, not a skill file's {@code mod}/{@code part}.
+     * task, {@code SkillTable.readQuest}), and a skill file's {@code kinds} ({@code SkillSpec.mod()}: the first kind of {@code SkillSpec.KIND_MODS} it holds) and its own
+     * {@code mod}. Not a rung's {@code mod}/{@code part}, not an {@code any_of} group's own, not a tree file, not a skill file's {@code part}.
      */
     static Set<String> loaderGuard(String file, List<String> path, JsonObject o) {
         Set<String> mods = new LinkedHashSet<>();
@@ -247,6 +247,7 @@ public class DataConditionsTest {
             net.ofatech.supernaturalbloodlines.core.supernatural.SkillSpec.KIND_MODS.entrySet().stream()
                     .filter(e -> kinds.contains(new com.google.gson.JsonPrimitive(e.getKey().name().toLowerCase(java.util.Locale.ROOT))))
                     .findFirst().ifPresent(e -> mods.add(e.getValue()));
+            addAll(mods, o.get("mod"), false); // SkillSpec.mod(): a mod the file names itself ("mod": "enchanted"), read by SkillTable.readSkill
         }
         return mods;
     }
@@ -596,15 +597,17 @@ public class DataConditionsTest {
                 {"kinds":["tensura"],"tensura_skill":"tensura:z"}"""));
         assertEquals(Map.of(), scanLoaderFile("skill/x.json", """
                 {"kinds":["vampirism"],"vampirism_skill":"vampirism:z"}"""));
-        // misplaced: a rung's own mod/part, a group's mod, a mod key on a sibling task or deeper, a skill file's mod/part, a tree file, a non-tensura kind, kinds off the root
+        // misplaced: a rung's own mod/part, a group's mod, a mod key on a sibling task or deeper, a skill file's part, a tree file, a non-tensura kind, kinds off the root
         assertEquals(Map.of("vampirism", "vampirism:a"), scanLoaderFile("ladder/x.json", """
                 {"rungs":[{"id":"a","mod":"vampirism","part":"species","tasks":[{"faction":"vampirism:a"}]}]}"""));
         assertEquals(Map.of("vampirism", "vampirism:a"), scanLoaderFile("ladder/x.json", """
                 {"rungs":[{"id":"a","tasks":[{"id":"g","mod":"vampirism","any_of":[{"faction":"vampirism:a"}]}]}]}"""));
         assertEquals(Map.of("vampirism", "vampirism:b"), scanLoaderFile("ladder/x.json", """
                 {"rungs":[{"id":"a","tasks":[{"mod":"vampirism","faction":"vampirism:a"},{"faction":"vampirism:b"}]}]}"""));
+        assertEquals(Map.of(), scanLoaderFile("skill/x.json", """
+                {"mod":"tensura","kinds":["rule"],"tensura_skill":"tensura:z"}"""), "a skill file's own mod hides the skill (SkillSpec.mod)");
         assertEquals(Map.of("tensura", "tensura:z"), scanLoaderFile("skill/x.json", """
-                {"mod":"tensura","part":"supernaturalTensura","kinds":["rule"],"tensura_skill":"tensura:z"}"""));
+                {"mod":"enchanted","part":"supernaturalTensura","kinds":["rule"],"tensura_skill":"tensura:z"}"""), "the mod it names is not the mod it uses; a skill file's part is not read");
         assertEquals(Map.of("tensura", "tensura:z"), scanLoaderFile("skill/x.json", """
                 {"other":{"kinds":["tensura"]},"tensura_skill":"tensura:z"}"""));
         assertEquals(Map.of("vampirism", "vampirism:z"), scanLoaderFile("skill/x.json", """

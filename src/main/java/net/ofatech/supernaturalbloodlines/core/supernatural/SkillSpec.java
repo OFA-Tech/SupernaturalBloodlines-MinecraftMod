@@ -19,9 +19,10 @@ import org.jetbrains.annotations.Nullable;
  * @param tensuraSkill the Tensura skill a TENSURA skill grants, as a resource location
  * @param vampirismSkill the Vampirism skill a VAMPIRISM skill enables for its owner (Vampirism's own skill, with its own effect), as a resource location
  * @param params       the numbers RULE and BLOOD skills read through {@code LadderQuery.value}
+ * @param needsMod     a mod the file names with {@code "mod"} (the witch spells need Enchanted, R780): the skill is hidden without it, whatever its kinds
  */
 public record SkillSpec(String id, String name, int cost, boolean grantedOnly, Set<Kind> kinds, @Nullable Attr attr,
-                        @Nullable String tensuraSkill, @Nullable String vampirismSkill, Map<String, Double> params) {
+                        @Nullable String tensuraSkill, @Nullable String vampirismSkill, Map<String, Double> params, @Nullable String needsMod) {
     public enum Kind {
         ATTR, RULE, TENSURA, BLOOD, VAMPIRISM;
 
@@ -77,9 +78,12 @@ public record SkillSpec(String id, String name, int cost, boolean grantedOnly, S
     /** The kinds a skill needs a mod for, in the order {@link #mod()} asks them (the enum's), with that mod: the one place this is written. */
     public static final Map<Kind, String> KIND_MODS = Collections.unmodifiableMap(new EnumMap<>(Map.of(Kind.TENSURA, "tensura", Kind.VAMPIRISM, "vampirism")));
 
-    /** The mod a skill needs to exist at all: a TENSURA skill is hidden without Tensura, a VAMPIRISM skill without Vampirism. */
+    /** The mod a skill needs to exist at all: the one its file names, else a TENSURA skill needs Tensura and a VAMPIRISM skill Vampirism. */
     @Nullable
     public String mod() {
+        if (needsMod != null) {
+            return needsMod;
+        }
         return KIND_MODS.entrySet().stream().filter(e -> kinds.contains(e.getKey())).map(Map.Entry::getValue).findFirst().orElse(null);
     }
 

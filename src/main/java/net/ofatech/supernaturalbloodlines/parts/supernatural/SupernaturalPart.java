@@ -77,7 +77,9 @@ public final class SupernaturalPart {
             container.registerConfig(ModConfig.Type.CLIENT, HubClientConfig.SPEC, HubClientConfig.FILE);
             AdminSpecs.registerClient(HubClientConfig.FILE, HubClientConfig.SPEC);
             HubKeybinds.register(modBus);
-            net.ofatech.supernaturalbloodlines.parts.supernatural.client.WitchBar.register();
+            if (ModList.get().isLoaded("enchanted")) {
+                net.ofatech.supernaturalbloodlines.parts.supernatural.client.WitchBar.register();
+            }
         }
         LadderQuery.set(new LadderQuery.Provider() {
             @Override
@@ -121,11 +123,12 @@ public final class SupernaturalPart {
         });
         SkillEffects.register();
         BloodEffects.register();
-        net.ofatech.supernaturalbloodlines.parts.supernatural.witch.WitchSpells.install();
+        if (ModList.get().isLoaded("enchanted")) { // R780: the witch spells, their mana pool and the orbs need Enchanted
+            net.ofatech.supernaturalbloodlines.parts.supernatural.witch.WitchSpells.install();
+        }
         modBus.addListener((RegisterGameTestsEvent e) -> {
             SupernaturalAccess.trackFakePlayers(true); // this event only fires on the GameTest server, whose players are all FakePlayers
             e.register(SupernaturalStateGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchSpellGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.HubGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.AdminGameTests.class);
             if (ModList.get().isLoaded("vampirism")) { // these test classes import Vampirism: linking them without it stops the GameTest server
@@ -158,6 +161,9 @@ public final class SupernaturalPart {
             }
             if (ModList.get().isLoaded("enchanted")) {
                 e.register(RiteSignalGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchSpellGameTests.class);
+            } else {
+                e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchSpellNoEnchantedGameTests.class);
             }
         });
         SupernaturalBloodlines.LOGGER.info("SupernaturalPart enabled");

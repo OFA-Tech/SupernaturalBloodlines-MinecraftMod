@@ -16,14 +16,18 @@ public final class SupernaturalTensuraPart {
             PrimevalRoarGrant.register();
         }
         TensuraSkillEffects.register();
-        TensuraWitchPurse.register();
-        WitchBoost.register();
+        if (net.neoforged.fml.ModList.get().isLoaded("enchanted")) { // R780: the witch spells, and so their Tensura purse and boost, need Enchanted
+            TensuraWitchPurse.register();
+            WitchBoost.register();
+        }
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             net.ofatech.supernaturalbloodlines.parts.supernaturaltensura.client.TensuraHubClient.register();
         }
         modBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent e) -> {
             e.register(TensuraSkillGameTests.class);
-            e.register(net.ofatech.supernaturalbloodlines.parts.supernaturaltensura.gametest.WitchTensuraGameTests.class);
+            if (net.neoforged.fml.ModList.get().isLoaded("enchanted")) {
+                e.register(net.ofatech.supernaturalbloodlines.parts.supernaturaltensura.gametest.WitchTensuraGameTests.class);
+            }
             if (net.neoforged.fml.ModList.get().isLoaded("werewolves")) {
                 e.register(PrimevalGameTests.class);
             }

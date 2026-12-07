@@ -54,6 +54,12 @@ public record SkillTablePayload(Map<String, String> skills, Map<String, String> 
         Set<String> mods = new TreeSet<>(SkillSpec.KIND_MODS.values());
         Set<String> parts = new TreeSet<>();
         sources.quests().values().forEach(q -> names(q, mods, parts));
+        // a skill file that names its mod ("mod": "enchanted", the witch spells) is hidden by the client's table exactly as by the server's
+        sources.skills().values().forEach(s -> {
+            if (s.isJsonObject() && s.getAsJsonObject().has("mod") && s.getAsJsonObject().get("mod").isJsonPrimitive()) {
+                mods.add(s.getAsJsonObject().get("mod").getAsString());
+            }
+        });
         mods.removeIf(m -> !modLoaded.test(m));
         parts.removeIf(p -> !partEnabled.test(p));
         return new SkillTablePayload(text(sources.skills()), text(sources.trees()), text(sources.quests()), List.copyOf(mods), List.copyOf(parts));
