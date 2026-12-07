@@ -29,6 +29,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.ofatech.supernaturalbloodlines.core.bloodline.DuelBoard;
 import net.ofatech.supernaturalbloodlines.core.bloodline.DuelBoard.Reason;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
+import net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.party.PartyLink;
 import net.ofatech.supernaturalbloodlines.parts.species.sireline.SireCall;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural;
@@ -91,7 +92,12 @@ public final class PackDuel {
         if (a.level().dimension() != b.level().dimension()) {
             return PackCommand.error("duel_dimension");
         }
-        return a.distanceTo(b) > RANGE ? PackCommand.error("duel_far") : null;
+        if (a.distanceTo(b) > RANGE) {
+            return PackCommand.error("duel_far");
+        }
+        // lead's pick (R723): a claim wins over a duel; its protection would cancel every blow of a fight nobody can win
+        boolean claimed = !ClaimGuard.allows(a.serverLevel(), a.blockPosition(), a.getUUID()) || !ClaimGuard.allows(b.serverLevel(), b.blockPosition(), b.getUUID());
+        return claimed ? PackCommand.error("duel_claimed") : null;
     }
 
     /** @return the error to show, or null when the leader was asked */

@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Open Parties and Claims through reflection: the mod is not a build dependency, so without it nothing here is loaded. Every
- * name below was read from the 0.33.0 jar (and the Team Claims 1.5.0 fork, which has the same classes) with javap. A call that
+ * name below was read from the 0.33.0 jar (and the Team Claims 1.5.0 fork, which has the same classes) with javap, and again from 0.34.1 and Team Claims 1.7.0 (OpacApiNamesTest). A call that
  * throws is counted by the {@link CallGuard}; {@link #FAIL_LIMIT} in a row turn the link off (once, with a warning), one success
  * starts the count again.
  */

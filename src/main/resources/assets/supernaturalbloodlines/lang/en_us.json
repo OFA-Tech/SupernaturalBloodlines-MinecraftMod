@@ -330,6 +330,7 @@
   "supernaturalbloodlines.pack.duel_cooldown": "You two fought a leadership duel a moment ago. Wait %s minute(s).",
   "supernaturalbloodlines.pack.duel_retry": "They did not take your last challenge. Wait %s minute(s) before asking again.",
   "supernaturalbloodlines.pack.duel_far": "You are more than 64 blocks apart.",
+  "supernaturalbloodlines.pack.duel_claimed": "One of you stands in someone else's claim, where Open Parties and Claims would stop the blows. Step out of it first.",
   "supernaturalbloodlines.pack.duel_dimension": "You are not in the same dimension.",
   "supernaturalbloodlines.hub.pack.challenge_btn": "Challenge %s",
   "supernaturalbloodlines.hub.pack.duel_accept": "Accept the challenge",
