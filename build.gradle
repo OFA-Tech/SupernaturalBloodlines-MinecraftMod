@@ -97,6 +97,11 @@ repositories {
         url = 'https://maven.twelveiterations.com/repository/maven-public/'
         content { includeGroup 'net.blay09.mods' }
     }
+    maven {
+        name = 'MaxHenkel'
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
 }
 
 base {
@@ -318,6 +323,8 @@ dependencies {
     compileOnly("net.blay09.mods:balm-neoforge:${balm_version}") { transitive = false }
     // Ping Wheel (MIT): optional, compile only, named only from compat/pingwheel. Xaero's Minimap and Jade Addons are All Rights Reserved and are never linked (reflection / Jade's own API)
     compileOnly("curse.maven:ping-wheel-734339:${pingwheel_curse_file_id}") { transitive = false }
+    // Simple Voice Chat's plugin API (published for plugin authors; the mod itself is never linked): named only from compat/voicechat (docs/compat/modpack-wave3.md)
+    compileOnly("de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}") { transitive = false }
     // Sophisticated Backpacks, Core and Storage (All Rights Reserved: never bundled): optional, named only from compat/backpacks (docs/superpowers/specs/2026-12-07-sophisticated-backpacks-compat.md)
     compileOnly("maven.modrinth:sophisticated-backpacks:${sophisticatedbackpacks_version_id}") { transitive = false }
     compileOnly("maven.modrinth:sophisticated-core:${sophisticatedcore_version_id}") { transitive = false }

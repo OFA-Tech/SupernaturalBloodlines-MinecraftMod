@@ -61,6 +61,7 @@ public final class GatingScan {
         PACKAGES.put("net.p3pp3rf1y.sophisticatedbackpacks", "sophisticatedbackpacks");
         PACKAGES.put("net.p3pp3rf1y.sophisticatedcore", "sophisticatedcore");
         PACKAGES.put("net.p3pp3rf1y.sophisticatedstorage", "sophisticatedstorage");
+        PACKAGES.put("de.maxhenkel.voicechat", "voicechat");
 
         for (String id : List.of("vampirism", "werewolves", "tensura", "enchanted", "modopedia", "curios", "accessories", "geckolib", "relativeblocks", "enhancedcelestials2core",
                 "openpartiesandclaims", "ascension", "mysticism", "stextras", "greatsage", "infinity", "foxablazeultimate", "tensurahorizons", "tensura_kumodesu",
@@ -72,7 +73,7 @@ public final class GatingScan {
         NAMESPACES.put("manascore_race", "tensura");
         // compat wave 2 (R700): creature mods of the OFA Holy Packs named in entity_blood.json and the entity tags; data only, no code reference
         for (String id : List.of("alexsmobs", "alexscaves", "cataclysm", "twilightforest", "aether", "deep_aether", "friendsandfoes", "graveyard", "quark", "mowziesmobs",
-                "golemoverhaul", "mutantmonsters", "bookofdragons", "deeperdarker", "born_in_chaos_v1")) {
+                "golemoverhaul", "mutantmonsters", "bookofdragons", "deeperdarker", "born_in_chaos_v1", "creeperoverhaul", "endermanoverhaul")) {
             NAMESPACES.put(id, id);
         }
     }
