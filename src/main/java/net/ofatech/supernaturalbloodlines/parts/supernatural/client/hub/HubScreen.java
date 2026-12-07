@@ -675,6 +675,10 @@ public final class HubScreen extends Screen {
             return true;
         }
         dragEmblem = button == 0 && emblemRect != null && emblemRect.contains(mouseX, mouseY);
+        HubPageView pv = currentView();
+        if (pv != null && pv.mouseClicked(mouseX, mouseY, button)) {
+            return true;
+        }
         if (button == 0) {
             for (Target t : targets) {
                 if (t.shown() && t.action() != null && t.rect().contains(mouseX, mouseY)) {
@@ -707,6 +711,10 @@ public final class HubScreen extends Screen {
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         dragEmblem = false;
+        HubPageView pv = dialog == null && !menu ? currentView() : null;
+        if (pv != null && pv.mouseReleased(mouseX, mouseY, button)) {
+            return true;
+        }
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
@@ -714,6 +722,12 @@ public final class HubScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (dialog != null) {
             return true; // nothing scrolls behind a dialog
+        }
+        if (!menu) {
+            HubPageView pv = currentView();
+            if (pv != null && pv.mouseScrolled(mouseX, mouseY, scrollY)) {
+                return true;
+            }
         }
         String region = regionAt(mouseX, mouseY);
         if (region == null) {

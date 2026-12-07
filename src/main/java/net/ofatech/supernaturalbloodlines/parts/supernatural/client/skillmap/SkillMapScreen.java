@@ -1,69 +1,64 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.skillmap;
 
 import com.mojang.logging.LogUtils;
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.ofatech.supernaturalbloodlines.core.skillmap.Credits;
-import net.ofatech.supernaturalbloodlines.core.skillmap.ForeignData;
-import net.ofatech.supernaturalbloodlines.core.skillmap.MapBuilder;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.ofatech.supernaturalbloodlines.core.skillmap.MapNode;
-import net.ofatech.supernaturalbloodlines.core.skillmap.MapSearch;
 import net.ofatech.supernaturalbloodlines.core.skillmap.MapTransform;
 import net.ofatech.supernaturalbloodlines.core.skillmap.NodeState;
-import net.ofatech.supernaturalbloodlines.core.skillmap.NodeStatus;
+import net.ofatech.supernaturalbloodlines.core.skillmap.PointKind;
 import net.ofatech.supernaturalbloodlines.core.skillmap.Point;
 import net.ofatech.supernaturalbloodlines.core.skillmap.Region;
 import net.ofatech.supernaturalbloodlines.core.skillmap.RegionAccess;
-import net.ofatech.supernaturalbloodlines.parts.supernatural.SupernaturalConfig;
-import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubView;
-import net.ofatech.supernaturalbloodlines.parts.supernatural.client.skillmap.vampirism.ForeignSource;
-import net.ofatech.supernaturalbloodlines.parts.supernatural.net.SkillMapUnlockPayload;
+import net.ofatech.supernaturalbloodlines.core.skillmap.ViewPort;
+import net.ofatech.supernaturalbloodlines.shared.hub.HubHooks;
+import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
+import net.ofatech.supernaturalbloodlines.shared.hub.kit.ReduceMotion;
+import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiKit;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * The skill map (spec 6): one canvas you drag and zoom with every skill of the installed mods in regions, the player's credits of each kind on top, a search box,
- * and a panel for the chosen node with its price, its source, why it is locked and the Unlock button. All state is read from the player's own synced data; the
- * server decides every unlock ({@code SkillMapUnlockPayload}). Foreign nodes are read in {@code client.skillmap.vampirism} only after {@code isLoaded("vampirism")}.
+ * The skill map as a full screen (R532), reached from the hub's Skills page ("Full screen") and from Vampirism's own key and badge when the hub cannot be used. It is the
+ * hub's embedded map ({@link MapView}, one renderer for both) with room around it: a header with the credits of each kind of point (with their icons), a tab per region
+ * that jumps to it, and a search box; a footer with the keys; and a side panel like the Infinity Stones tree's (big icon in a ring, name, state, kind, source mod,
+ * description, "Costs N points · You have M", what it needs, and a big Unlock button). Esc or Back returns to the screen it came from. Adapted from Infinity Stones
+ * (StoneTreeScreen), used with the co-founder's permission.
  */
 public final class SkillMapScreen extends Screen {
     private static final Logger LOG = LogUtils.getLogger();
     static final String KEY = "supernaturalbloodlines.skillmap.";
     static final int PANEL_W = 176;
-    static final int HEADER_H = 28;
-    private static final int REBUILD_TICKS = 10;
+    static final int HEADER_H = 34;
+    static final int FOOTER_H = 20;
     private static final int PAN_STEP = 40;
 
-    private static boolean haveCamera;
-    private static double cameraZoom;
-    private static double cameraPanX;
-    private static double cameraPanY;
-    @Nullable
-    private static String lastSelected;
-    private static boolean warned;
+    private record Hit(int x, int y, int w, int h, Runnable run, boolean enabled) {
+        boolean contains(double mx, double my) {
+            return mx >= x && my >= y && mx < x + w && my < y + h;
+        }
+    }
 
     private final Screen parent;
     @Nullable
     private final Region focus;
-    private MapTransform tf;
-    private MapBuilder.Built built;
-    @Nullable
-    private String selected;
+    private final MapModel model = MapModel.shared();
+    private MapView view;
     private EditBox search;
-    private Button unlock;
-    private Button reset;
-    private boolean dragged;
-    private int ticks;
+    private final List<Hit> hits = new ArrayList<>();
+    private int lastMx;
+    private int lastMy;
 
-    public SkillMapScreen(Screen parent, @Nullable Region focus) {
+    public SkillMapScreen(@Nullable Screen parent, @Nullable Region focus) {
         super(Component.translatable(KEY + "title"));
         this.parent = parent;
         this.focus = focus;
@@ -74,153 +69,244 @@ public final class SkillMapScreen extends Screen {
         return true;
     }
 
-    MapBuilder.Built built() {
-        return built;
-    }
-
-    @Nullable
-    String selected() {
-        return selected;
-    }
-
-    MapTransform transform() {
-        return tf;
-    }
-
-    int canvasW() {
-        return width - PANEL_W;
-    }
-
     /** Whether the map can be built for this player now (the redirect asks before it takes a screen over). */
     boolean works() {
         try {
-            rebuild();
+            return model.refresh(true);
         } catch (RuntimeException | LinkageError ex) {
             LOG.warn("Skill map: could not read the player's skills", ex);
             return false;
         }
-        return built != null;
+    }
+
+    private Palette palette() {
+        HubTheme t = HubHooks.currentTheme(null).orElse(null);
+        return t == null ? Palette.SPACE : Palette.forKit(t.kit());
+    }
+
+    private ViewPort canvas() {
+        return new ViewPort(0, HEADER_H, width - PANEL_W, height - HEADER_H - FOOTER_H);
     }
 
     @Override
     protected void init() {
-        tf = new MapTransform(canvasW(), height - HEADER_H);
-        rebuild();
-        if (haveCamera) {
-            tf.restore(cameraZoom, cameraPanX, cameraPanY);
-            selected = lastSelected;
-        } else {
-            goToMyRegion();
-        }
-        search = new EditBox(font, canvasW() - 124, 5, 118, 18, Component.translatable(KEY + "search"));
+        model.refresh(true);
+        view = new MapView(model, palette());
+        view.layout(canvas(), focus);
+        search = new EditBox(font, width - PANEL_W - 128, 11, 120, 14, Component.translatable(KEY + "search"));
+        search.setBordered(false);
         search.setHint(Component.translatable(KEY + "search"));
+        search.setValue(model.query());
+        search.setResponder(model::query);
         addRenderableWidget(search);
-        addRenderableWidget(Button.builder(Component.translatable(KEY + "my_region"), b -> goToMyRegion()).bounds(canvasW() - 124 - 84, 5, 80, 18).build());
-        unlock = addRenderableWidget(Button.builder(Component.translatable(KEY + "unlock"), b -> unlockSelected()).bounds(canvasW() + 8, 0, PANEL_W - 16, 18).build());
-        reset = addRenderableWidget(Button.builder(Component.translatable(KEY + "reset"), b -> resetSelectedFaction()).bounds(canvasW() + 8, 0, PANEL_W - 16, 18).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(canvasW() + 8, height - 26, PANEL_W - 16, 18).build());
     }
 
     @Override
     public void resize(Minecraft mc, int w, int h) {
-        remember();
         super.resize(mc, w, h);
-    }
-
-    private void remember() {
-        if (tf != null) {
-            haveCamera = true;
-            cameraZoom = tf.zoom();
-            cameraPanX = tf.panX();
-            cameraPanY = tf.panY();
-            lastSelected = selected;
-        }
-    }
-
-    private void rebuild() {
-        Minecraft mc = Minecraft.getInstance();
-        Player p = mc.player;
-        if (p == null) {
-            return;
-        }
-        ForeignData foreign = null;
-        if (ModList.get().isLoaded("vampirism")) {
-            try {
-                foreign = ForeignSource.read(p);
-            } catch (RuntimeException | LinkageError e) {
-                if (!warned) {
-                    warned = true;
-                    LOG.warn("The skill map could not read Vampirism's skills; it shows ours only", e);
-                }
-            }
-        }
-        built = MapBuilder.build(OursSource.read(p, HubView.of(p)), foreign, ModList.get().isLoaded("vampirism"), ModList.get().isLoaded("werewolves"),
-                SupernaturalConfig.skillMapPreviews());
-        if (built.problem() != null && !warned) {
-            warned = true;
-            LOG.warn("Skill map: {}", built.problem());
-        }
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (++ticks % REBUILD_TICKS == 0) {
-            rebuild();
-        }
+        model.refresh(false);
     }
 
-    /** The first live region of the player in the order: the one asked for, their faction's, Supernatural. */
-    private void goToMyRegion() {
-        Region target = Region.SUPERNATURAL;
-        if (built != null) {
-            Region own = ownRegion();
-            if (focus != null && built.access().get(focus) == RegionAccess.Access.LIVE) {
-                target = focus;
-            } else if (own != null && built.access().get(own) == RegionAccess.Access.LIVE) {
-                target = own;
-            } else {
-                for (Region r : new Region[] {Region.VAMPIRE, Region.WEREWOLF, Region.HUNTER}) {
-                    if (built.access().get(r) == RegionAccess.Access.LIVE && r != Region.SUPERNATURAL) {
-                        target = r;
-                        break;
-                    }
-                }
-            }
-            double sx = 0, sy = 0;
-            int n = 0;
-            for (MapNode node : built.graph().nodes()) {
-                if (node.region() == target) {
-                    Point pt = built.graph().position(node.id());
-                    sx += pt.x();
-                    sy += pt.y();
-                    n++;
-                }
-            }
-            tf.centerOn(n == 0 ? 0 : sx / n, n == 0 ? 0 : sy / n);
-        }
+    @Override
+    public boolean isPauseScreen() {
+        return false;
     }
 
-    /** The region of the player's current faction (the faction whose reset the map offers), or null. */
-    @Nullable
-    private Region ownRegion() {
-        String f = built == null ? null : built.resetFactionId();
-        if (f == null) {
-            return null;
+    @Override
+    public void onClose() {
+        minecraft.setScreen(parent);
+    }
+
+    // ------------------------------------------------------------------ drawing
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // the map is the background: the widgets (the search box) are drawn over it by Screen.render
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        hits.clear();
+        lastMx = mouseX;
+        lastMy = mouseY;
+        Palette pal = view.palette();
+        g.fill(0, 0, width, height, pal.bg());
+        if (model.built() == null) {
+            g.drawCenteredString(font, Component.translatable(KEY + "unavailable"), width / 2, height / 2, pal.muted());
+            return;
         }
-        return switch (f) {
-            case "vampirism:vampire" -> Region.VAMPIRE;
-            case "vampirism:hunter" -> Region.HUNTER;
-            case "werewolves:werewolf" -> Region.WEREWOLF;
-            default -> null;
+        model.refresh(false);
+        view.layout(canvas(), focus);
+        view.draw(g, font, mouseX, mouseY);
+        header(g, pal, mouseX, mouseY);
+        footer(g, pal);
+        panel(g, pal, mouseX, mouseY);
+        super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    private void header(GuiGraphics g, Palette pal, int mx, int my) {
+        g.fill(0, 0, width - PANEL_W, HEADER_H, Gfx.argb(0xE8, 0x07080E, 1f));
+        g.fill(0, HEADER_H - 1, width - PANEL_W, HEADER_H, 0xFF000000 | pal.panelEdge());
+        g.drawString(font, title.copy().withStyle(net.minecraft.ChatFormatting.BOLD), 8, 5, 0xFF000000 | pal.ink(), true);
+        // the credits: an icon and a count for each kind of point the player has
+        int x = MapView.credits(g, font, model, pal, 8, 19, width - PANEL_W - 16);
+        // a tab per region: jumps to it
+        int tx = Math.max(x + 8, 200);
+        tx = Math.min(tx, Math.max(8, width - PANEL_W - 128 - 8 - 4 * 70));
+        for (Region r : Region.values()) {
+            RegionAccess.Access a = model.accessOf(r);
+            if (a == RegionAccess.Access.ABSENT) {
+                continue;
+            }
+            String name = Component.translatable(KEY + "region." + r.name().toLowerCase(Locale.ROOT)).getString();
+            int w = font.width(name) + 22;
+            boolean hot = mx >= tx && mx < tx + w && my >= 4 && my < 24;
+            int tint = a == RegionAccess.Access.PREVIEW ? 0x8A90A0 : Palette.tint(r);
+            if (hot) {
+                g.fill(tx, 4, tx + w, 24, Gfx.argb(0x30, tint, 1f));
+            }
+            g.fill(tx, 23, tx + w, 24, Gfx.argb(a == RegionAccess.Access.PREVIEW ? 0x60 : 0xE0, tint, 1f));
+            UiKit.icon(g, MapView.creditIcon(PointKind.valueOf(r.name())), tx + 3, 7, 12, a == RegionAccess.Access.PREVIEW ? 0x70FFFFFF : 0xFFFFFFFF);
+            g.drawString(font, name, tx + 18, 10, a == RegionAccess.Access.PREVIEW ? 0xFF8A90A0 : 0xFF000000 | pal.ink(), false);
+            Region target = r;
+            hits.add(new Hit(tx, 4, w, 20, () -> view.fitRegion(target), true));
+            tx += w + 4;
+        }
+        // the search box, drawn as a recessed field under the widget
+        g.fill(search.getX() - 3, 6, search.getX() + search.getWidth() + 3, 26, Gfx.argb(0xFF, 0x000000, 1f));
+        g.renderOutline(search.getX() - 3, 6, search.getWidth() + 6, 20, 0xFF000000 | pal.panelEdge());
+    }
+
+    private void footer(GuiGraphics g, Palette pal) {
+        int y = height - FOOTER_H;
+        g.fill(0, y, width - PANEL_W, height, Gfx.argb(0xD0, 0x07080E, 1f));
+        Component hint = Component.translatable(KEY + "hint");
+        g.drawString(font, hint, 8, y + 6, 0xFF000000 | pal.muted(), false);
+        String back = Component.translatable(KEY + "back").getString();
+        int bw = font.width(back) + 16;
+        int bx = width - PANEL_W - bw - 6;
+        button(g, pal, bx, y + 2, bw, 16, back, true, false, 0);
+        hits.add(new Hit(bx, y + 2, bw, 16, this::onClose, true));
+        String home = Component.translatable(KEY + "my_region").getString();
+        int hw = font.width(home) + 16;
+        button(g, pal, bx - hw - 4, y + 2, hw, 16, home, true, false, 0);
+        hits.add(new Hit(bx - hw - 4, y + 2, hw, 16, () -> view.fitHome(), true));
+    }
+
+    private void button(GuiGraphics g, Palette pal, int x, int y, int w, int h, String label, boolean enabled, boolean big, int pulse) {
+        int mx = lastMx, my = lastMy;
+        boolean hot = enabled && mx >= x && mx < x + w && my >= y && my < y + h;
+        int face = enabled ? (big ? (hot ? Gfx.lighten(pal.accent(), 0.15f) : Gfx.darken(pal.accent(), 0.7f)) : (hot ? 0x2A3040 : 0x161A24)) : 0x22232C;
+        if (big && enabled) {
+            Gfx.additive(true);
+            g.fill(x - 2, y - 2, x + w + 2, y + h + 2, Gfx.argb(0x30 + pulse, pal.accent(), 1f));
+            Gfx.additive(false);
+        }
+        g.fill(x, y, x + w, y + h, 0xFF000000 | face);
+        g.renderOutline(x, y, w, h, 0xFF000000 | (enabled ? (big ? pal.accent() : pal.panelEdge()) : 0x3A3E4C));
+        int color = enabled ? (big ? 0xFFFFFFFF : 0xFF000000 | pal.ink()) : 0xFF7A7E8C;
+        g.drawString(font, label, x + (w - font.width(label)) / 2, y + (h - 8) / 2 + (big ? 0 : 0), color, false);
+    }
+
+    private void panel(GuiGraphics g, Palette pal, int mx, int my) {
+        int x0 = width - PANEL_W;
+        g.fill(x0, 0, width, height, pal.panel());
+        g.fill(x0, 0, x0 + 1, height, 0xFF000000 | pal.panelEdge());
+        MapNode n = model.selectedNode();
+        int tx = x0 + 10, tw = PANEL_W - 20;
+        if (n == null) {
+            int y = 14;
+            for (FormattedCharSequence l : font.split(Component.translatable(KEY + "panel.hint"), tw)) {
+                g.drawString(font, l, tx, y, 0xFF000000 | pal.muted(), false);
+                y += 10;
+            }
+            return;
+        }
+        NodeInfo info = NodeInfo.of(model, n);
+        int rgb = Palette.tint(n.region());
+        int cx = x0 + PANEL_W / 2, cy = 40;
+        boolean owned = info.status().state() == NodeState.OWNED;
+        if (owned) {
+            Gfx.additive(true);
+            Gfx.disc(g, cx, cy, 31, Gfx.argb(0x30, rgb, 1f));
+            Gfx.additive(false);
+        }
+        Gfx.disc(g, cx, cy, 24, Gfx.argb(0xFF, owned ? Gfx.darken(rgb, 0.45f) : 0x10121A, 1f));
+        Gfx.ring(g, cx, cy, 22, 24.5f, Gfx.argb(0xFF, info.status().state() == NodeState.LOCKED || info.status().state() == NodeState.PREVIEW ? pal.ringIdle() : Gfx.lighten(rgb, 0.3f), 1f));
+        NodeIcons.draw(g, n, cx, cy, 32, info.status().state() == NodeState.PREVIEW ? 0.35f : info.status().state() == NodeState.LOCKED ? 0.55f : 1f);
+        int y = 72;
+        for (FormattedCharSequence l : font.split(Component.literal(n.title()).withStyle(net.minecraft.ChatFormatting.BOLD), tw)) {
+            g.drawString(font, l, cx - font.width(l) / 2, y, 0xFFFFFFFF, true);
+            y += 10;
+        }
+        int roleColor = switch (info.stateRole()) {
+            case NodeInfo.GOOD -> pal.good();
+            case NodeInfo.ACCENT -> pal.accent();
+            case NodeInfo.BAD -> pal.bad();
+            default -> pal.muted();
         };
+        g.drawCenteredString(font, info.state(), cx, y + 1, 0xFF000000 | roleColor);
+        y += 12;
+        g.drawCenteredString(font, info.kind().copy().append(" \u00b7 ").append(info.source()), cx, y, 0xFF000000 | (rgb & 0xFFFFFF));
+        y += 12;
+        g.fill(tx, y, tx + tw, y + 1, Gfx.argb(0x60, rgb, 1f));
+        y += 6;
+        int bottom = height - 74;
+        Component desc = info.description().isEmpty() ? Component.translatable(KEY + "panel.no_description") : Component.literal(info.description());
+        for (FormattedCharSequence l : font.split(desc, tw)) {
+            if (y > bottom - 40) {
+                break;
+            }
+            g.drawString(font, l, tx, y, 0xFF000000 | pal.ink(), false);
+            y += 10;
+        }
+        y += 4;
+        List<Component> extra = new ArrayList<>(info.needs());
+        extra.addAll(info.notes());
+        for (Component c : extra) {
+            for (FormattedCharSequence l : font.split(c, tw)) {
+                if (y > bottom) {
+                    break;
+                }
+                g.drawString(font, l, tx, y, 0xFF000000 | pal.muted(), false);
+                y += 10;
+            }
+        }
+        // the cost, the credits it is paid from, and the big button
+        if (info.cost() != null && info.status().state() != NodeState.PREVIEW) {
+            int cy2 = height - 62;
+            for (FormattedCharSequence l : font.split(info.cost(), tw)) {
+                g.drawString(font, l, tx, cy2, 0xFF000000 | (info.affordable() ? pal.good() : pal.bad()), false);
+                cy2 += 10;
+            }
+        }
+        if (info.status().state() != NodeState.OWNED) {
+            int by = height - 36;
+            float pulse = ReduceMotion.on() ? 0.5f : 0.5f + 0.5f * Mth.sin(System.currentTimeMillis() / 300f);
+            button(g, pal, tx, by, tw, 22, info.unlockLabel().getString().toUpperCase(Locale.ROOT), info.unlockEnabled(), true, (int) (0x30 * pulse));
+            hits.add(new Hit(tx, by, tw, 22, model::unlockSelected, info.unlockEnabled()));
+        }
+        String resetFaction = model.built().resetFactionId();
+        if (resetFaction != null && info.live() && n.region() != Region.SUPERNATURAL && resetFaction.equals(factionOf(n.region()))) {
+            Component lbl = Component.translatable(KEY + "reset", Component.translatable(KEY + "region." + n.region().name().toLowerCase(Locale.ROOT)));
+            button(g, pal, tx, height - 12, tw, 11, lbl.getString(), true, false, 0);
+            hits.add(new Hit(tx, height - 12, tw, 11, this::resetSelectedFaction, true));
+        }
     }
 
-    private void unlockSelected() {
-        if (selected != null) {
-            PacketDistributor.sendToServer(new SkillMapUnlockPayload(selected));
-            ticks = REBUILD_TICKS - 2; // the server's answer arrives within a tick or two: look again soon
-        }
+    @Nullable
+    private static String factionOf(Region r) {
+        return switch (r) {
+            case VAMPIRE -> "vampirism:vampire";
+            case HUNTER -> "vampirism:hunter";
+            case WEREWOLF -> "werewolves:werewolf";
+            case SUPERNATURAL -> null;
+        };
     }
 
     private void resetSelectedFaction() {
@@ -231,60 +317,35 @@ public final class SkillMapScreen extends Screen {
         }
     }
 
-    String creditsLine() {
-        return Credits.line(built.credits(), k -> Component.translatable(KEY + "kind." + k.name().toLowerCase(java.util.Locale.ROOT)).getString());
-    }
-
-    @Nullable
-    MapNode selectedNode() {
-        if (selected == null || built == null) {
-            return null;
-        }
-        return built.graph().nodes().stream().filter(n -> n.id().equals(selected)).findFirst().orElse(null);
-    }
-
-    boolean matches(MapNode n) {
-        return MapSearch.matches(search == null ? "" : search.getValue(), n.title(), n.description(), n.source().name(), n.region().name());
-    }
-
-    /** The map is the background: Screen.render draws it first, then the widgets over it (the search box, the buttons). No blur. */
-    @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0xFF0A0A10);
-        if (built != null) {
-            g.enableScissor(0, HEADER_H, canvasW(), height);
-            MapCanvas.draw(g, font, this, mouseX, mouseY);
-            g.disableScissor();
-            SidePanel.draw(g, font, this, unlock, reset);
-        }
-        g.fill(0, 0, canvasW(), HEADER_H, 0xE0101018);
-        g.drawString(font, built == null ? "" : creditsLine(), 8, 10, 0xFFFFFFFF, false);
-    }
+    // ------------------------------------------------------------------ input
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) {
             return true;
         }
-        dragged = false;
-        return mx < canvasW() && my > HEADER_H;
+        if (button == 0) {
+            for (Hit h : hits) {
+                if (h.enabled() && h.contains(mx, my)) {
+                    h.run().run();
+                    return true;
+                }
+            }
+        }
+        return view.mouseClicked(mx, my, button);
     }
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        if (button == 0 && !dragged && mx < canvasW() && my > HEADER_H && built != null) {
-            Optional<MapNode> hit = built.graph().at(tf.toWorldX(mx), tf.toWorldY(my - HEADER_H), 0.5);
-            selected = hit.map(MapNode::id).orElse(selected);
-            remember();
+        if (view.mouseReleased(mx, my, button)) {
+            return true;
         }
         return super.mouseReleased(mx, my, button);
     }
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (button == 0 && mx < canvasW() && my > HEADER_H) {
-            tf.panBy(dx, dy);
-            dragged = true;
+        if (view.mouseDragged(mx, my, dx, dy, button)) {
             return true;
         }
         return super.mouseDragged(mx, my, button, dx, dy);
@@ -292,9 +353,7 @@ public final class SkillMapScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-        if (mx < canvasW() && my > HEADER_H) {
-            tf.zoomAt(mx, my - HEADER_H, sy);
-            remember();
+        if (view.mouseScrolled(mx, my, sy)) {
             return true;
         }
         return super.mouseScrolled(mx, my, sx, sy);
@@ -304,47 +363,30 @@ public final class SkillMapScreen extends Screen {
     public boolean keyPressed(int key, int scan, int mods) {
         if (search.isFocused()) {
             if (key == 257 || key == 335) { // enter: jump to the first match
-                built.graph().nodes().stream().filter(this::matches).findFirst().ifPresent(n -> {
+                var built = model.built();
+                built.graph().nodes().stream().filter(model::matches).findFirst().ifPresent(n -> {
                     Point pt = built.graph().position(n.id());
-                    tf.centerOn(pt.x(), pt.y());
-                    selected = n.id();
+                    view.transform().centerOn(pt.x(), pt.y());
+                    model.select(n.id());
                 });
                 return true;
             }
             return super.keyPressed(key, scan, mods);
         }
+        if (view.keyPressed(key)) {
+            return true;
+        }
+        MapTransform tf = view.transform();
         switch (key) {
             case 263, 65 -> tf.panBy(PAN_STEP, 0);   // left, A
             case 262, 68 -> tf.panBy(-PAN_STEP, 0);  // right, D
             case 265, 87 -> tf.panBy(0, PAN_STEP);   // up, W
             case 264, 83 -> tf.panBy(0, -PAN_STEP);  // down, S
-            case 268 -> goToMyRegion();              // home
+            case 257, 335 -> model.unlockSelected(); // enter
             default -> {
                 return super.keyPressed(key, scan, mods);
             }
         }
-        remember();
         return true;
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
-
-    @Override
-    public void onClose() {
-        remember();
-        minecraft.setScreen(parent);
-        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.SkillsPage.mapClosed();
-    }
-
-    NodeStatus statusOf(MapNode n) {
-        NodeStatus s = built.status().get(n.id());
-        return s == null ? NodeStatus.locked(net.ofatech.supernaturalbloodlines.core.skillmap.LockReason.PARENT) : s;
-    }
-
-    boolean unlockable(MapNode n) {
-        return statusOf(n).state() == NodeState.AVAILABLE;
     }
 }

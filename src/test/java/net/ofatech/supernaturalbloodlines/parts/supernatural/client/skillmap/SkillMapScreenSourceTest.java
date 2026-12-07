@@ -73,6 +73,13 @@ class SkillMapScreenSourceTest {
         for (String s : List.of("vampirism", "werewolves", "supernatural")) {
             assertTrue(lang.has("supernaturalbloodlines.skillmap.source." + s), s);
         }
+        for (String k : List.of("node_kind.passive", "node_kind.action", "node_kind.attribute", "state.preview", "state.owned_name", "state.available_name", "state.locked_name",
+                "panel.requires", "panel.either_or", "unlock_preview", "unlock_locked", "full_screen", "cost_label")) {
+            assertTrue(lang.has("supernaturalbloodlines.skillmap." + k), k);
+        }
+        for (String k : List.of("full_screen", "map_pick", "map_empty", "tab.map", "tab.loadout", "tab.mastery")) {
+            assertTrue(lang.has("supernaturalbloodlines.hub.skills." + k), "hub.skills." + k);
+        }
         for (net.ofatech.supernaturalbloodlines.core.skillmap.LockReason l : net.ofatech.supernaturalbloodlines.core.skillmap.LockReason.values()) {
             assertTrue(lang.has("supernaturalbloodlines.skillmap.lock." + l.name().toLowerCase()), "lock." + l);
         }

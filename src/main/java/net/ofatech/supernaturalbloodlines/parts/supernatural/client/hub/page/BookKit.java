@@ -160,6 +160,21 @@ public final class BookKit {
         return r;
     }
 
+    /** A real button in the kit's button faces (primary is the lit one), as wide as asked and 16 px tall; returns the y under it. */
+    static int button(HubScreen.Frame f, String id, Component label, boolean primary, boolean enabled, int x, int y, int w, List<Component> tooltip, @Nullable Runnable action) {
+        Rect r = new Rect(x, y, w, 16);
+        boolean hot = enabled && (f.hovered(r) || f.focused(id));
+        var part = net.ofatech.supernaturalbloodlines.shared.hub.kit.KitFaces.button(primary, enabled, hot, false);
+        UiKit.draw(f.g, f.theme(), part, r);
+        String text = net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(label.getString(), w - 8, f.font()::width);
+        f.g.drawString(f.font(), text, r.x() + (w - f.font().width(text)) / 2, r.y() + 4, UiKit.label(f.theme(), part), false);
+        f.target(id, r, tooltip, enabled ? action : null);
+        if (f.focused(id)) {
+            KitDraw.focusRing(f.g, r, f.theme().focusColor());
+        }
+        return y + 20;
+    }
+
     /** The "Track on HUD" (or "Stop tracking") link of a task: working with the HUD part, a grey link that says why without it. Returns its width. */
     static int trackLink(HubScreen.Frame f, String id, String taskId, boolean claimed, int x, int y) {
         var a = TrackHud.action(taskId, claimed);

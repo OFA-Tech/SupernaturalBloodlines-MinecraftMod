@@ -1,8 +1,6 @@
 package net.ofatech.supernaturalbloodlines.core.skillmap;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -79,59 +77,51 @@ public final class SkillMapGraph {
         return Optional.ofNullable(best);
     }
 
-    /**
-     * Puts the regions on the canvas: Supernatural at the centre (already centred on the origin), the Vampire arm to the left, Werewolf to the right, Hunter down; a
-     * lord tree beside its level tree, on the negative cross side. Arms start {@code R} slots out, R being the larger of our block's half extent and every arm's
-     * widest cross extent, plus 3, so no two regions can meet.
-     */
+    /** See {@link Constellation}: our ring at the centre, each faction's tree growing outward from it. */
     public static Map<String, Point> arrange(Map<Region, ShapeNode> level, Map<Region, ShapeNode> lord, Map<String, Point> ours) {
-        Map<String, Point> out = new LinkedHashMap<>(ours);
-        double half = 0;
-        for (Point p : ours.values()) {
-            half = Math.max(half, Math.max(Math.abs(p.x()), Math.abs(p.y())));
-        }
-        Map<Region, Dir> dirs = new EnumMap<>(Region.class);
-        dirs.put(Region.VAMPIRE, Dir.LEFT);
-        dirs.put(Region.WEREWOLF, Dir.RIGHT);
-        dirs.put(Region.HUNTER, Dir.DOWN);
-        Map<Region, Map<String, Point>> arms = new EnumMap<>(Region.class);
-        double cross = 0;
-        for (Map.Entry<Region, Dir> e : dirs.entrySet()) {
-            Map<String, Point> arm = new LinkedHashMap<>(RegionLayout.place(level.get(e.getKey()), e.getValue()));
-            ShapeNode l = lord.get(e.getKey());
-            if (l != null) {
-                Map<String, Point> lp = RegionLayout.place(l, e.getValue());
-                double levelMin = bounds(arm.values(), e.getValue())[0];
-                double lordMax = bounds(lp.values(), e.getValue())[1];
-                double shift = levelMin - 2 - lordMax;
-                lp.forEach((k, v) -> arm.put(k, e.getValue() == Dir.DOWN ? new Point(v.x() + shift, v.y()) : new Point(v.x(), v.y() + shift)));
-            }
-            double[] bc = bounds(arm.values(), e.getValue());
-            cross = Math.max(cross, Math.max(Math.abs(bc[0]), Math.abs(bc[1])));
-            arms.put(e.getKey(), arm);
-        }
-        double r = Math.ceil(Math.max(half, cross)) + 3;
-        for (Map.Entry<Region, Map<String, Point>> e : arms.entrySet()) {
-            Dir d = dirs.get(e.getKey());
-            e.getValue().forEach((k, v) -> out.put(k, switch (d) {
-                case LEFT -> new Point(v.x() - r, v.y());
-                case RIGHT -> new Point(v.x() + r, v.y());
-                case DOWN -> new Point(v.x(), v.y() + r);
-            }));
-        }
-        return out;
+        return Constellation.arrange(level, lord, ours);
     }
 
-    /** min and max of the cross coordinate (y for LEFT and RIGHT, x for DOWN); {0, 0} for no points. */
-    private static double[] bounds(Iterable<Point> pts, Dir d) {
-        double min = Double.MAX_VALUE, max = -Double.MAX_VALUE;
-        boolean any = false;
-        for (Point p : pts) {
-            double c = d == Dir.DOWN ? p.x() : p.y();
-            min = Math.min(min, c);
-            max = Math.max(max, c);
-            any = true;
+    /**
+     * Where a region's name goes: past the outer end of its arm (the node farthest from the middle, then {@code out} slots further along the same line), so it never sits on
+     * a disc. Null when the region has no node.
+     */
+    public Point labelPoint(Region region, double out) {
+        Point far = null;
+        double best = -1;
+        for (MapNode n : nodes) {
+            if (n.region() == region) {
+                Point p = positions.get(n.id());
+                double d = Math.hypot(p.x(), p.y());
+                if (d > best) {
+                    best = d;
+                    far = p;
+                }
+            }
         }
-        return any ? new double[] {min, max} : new double[] {0, 0};
+        if (far == null) {
+            return null;
+        }
+        double len = Math.max(0.001, best);
+        return new Point(far.x() + far.x() / len * out, far.y() + far.y() / len * out);
+    }
+
+    /** The box round the nodes the filter keeps (min x, min y, max x, max y, in slots), or null when none is kept. */
+    public double[] bounds(java.util.function.Predicate<MapNode> keep) {
+        double[] b = null;
+        for (MapNode n : nodes) {
+            if (!keep.test(n)) {
+                continue;
+            }
+            Point p = positions.get(n.id());
+            if (b == null) {
+                b = new double[] {p.x(), p.y(), p.x(), p.y()};
+            }
+            b[0] = Math.min(b[0], p.x());
+            b[1] = Math.min(b[1], p.y());
+            b[2] = Math.max(b[2], p.x());
+            b[3] = Math.max(b[3], p.y());
+        }
+        return b;
     }
 }

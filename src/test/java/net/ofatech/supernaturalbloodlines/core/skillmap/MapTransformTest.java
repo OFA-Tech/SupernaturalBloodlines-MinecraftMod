@@ -17,7 +17,7 @@ class MapTransformTest {
         for (int i = 0; i < 200; i++) {
             t.zoomAt(200, 150, -1);
         }
-        assertEquals(0.25, t.zoom(), 1e-9);
+        assertEquals(MapTransform.MIN_ZOOM, t.zoom(), 1e-9);
     }
 
     @Test

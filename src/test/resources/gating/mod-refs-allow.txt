@@ -260,7 +260,7 @@ parts/supernatural/gametest/SkillMapUnlockGameTests.java | vampirism | parts/sup
 parts/supernatural/gametest/SkillMapUnlockGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
 parts/supernatural/gametest/ForeignSourceGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
 parts/supernatural/gametest/ForeignSourceGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
-parts/supernatural/client/skillmap/vampirism/ForeignSource.java | vampirism | parts/supernatural/client/skillmap/SkillMapScreen.java#rebuild | the map reads Vampirism through this package only after isLoaded("vampirism"); ForeignData, the only thing it returns, is ours
+parts/supernatural/client/skillmap/vampirism/ForeignSource.java | vampirism | parts/supernatural/client/skillmap/MapModel.java#refresh | the map reads Vampirism through this package only after isLoaded("vampirism"); ForeignData, the only thing it returns, is ours
 parts/supernatural/client/skillmap/vampirism/ForeignShapes.java | vampirism | parts/supernatural/client/skillmap/vampirism/ForeignSource.java#read | the shape reader is called by ForeignSource only
 parts/supernatural/gametest/VampireSideGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
 parts/supernatural/gametest/VampireSideGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
