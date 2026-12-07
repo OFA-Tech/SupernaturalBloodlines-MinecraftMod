@@ -18,7 +18,7 @@ Verified 2026-12-05: 4022 unit tests (0 failed, 1 skipped), 38 GameTest sets all
 - **Blood of a mob** (`supernaturalbloodlines:blood`; Jade's config shows it as "Supernatural Bloodlines: blood of creatures"): `Blood: n / max` on a creature that is not a player and has a pool, for a viewer who is a vampire (Vampirism's faction). The value is Vampirism's own store, else ours (`MobBloodStorage`, Tensura mobs). Needs Vampirism.
 - **Cocoon** (`supernaturalbloodlines:cocoon`): whether the viewer's own human form from the cocoon is open. Needs the `enchantedTensura` and `raceForms` parts.
 - **Not added:** the chalk circle (what is ours about it is its members), the arena (a radius, not a block or an entity), bosses and NPCs (Jade already shows their names and health).
-- **Players:** nothing about a player is ever sent. Jade's own line for a player is untouched.
+- **Players:** nothing about a player is ever sent. Jade's own line for a player is shown, except for a player drawn as a creature or invisible: `HideHiddenPlayers` (a ray-trace callback, before every provider and add-on, Jade Addons included) returns no tooltip for them (R642, `docs/compat/hidden-state.md`).
 
 ## What is sent, and who may see it
 

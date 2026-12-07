@@ -310,3 +310,15 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R577** | At login a player on a merged race is moved to the kept stage with a chat line; EP, magicule, aura and skills are kept. |
 | **R578** | With Tensura alone only the Ogre leaves the start pool; nothing else changes. |
 | **R579** | Open: the wisps are a separate line, the client's pool follows its own switch, awakening targets are redirected but still listed. |
+
+
+## Hidden state and other mods (R640 to R645)
+
+| Rule | In short |
+|---|---|
+| **R640** | The Rite of Cloaking's end time is synced to the clients that track the player, so a minimap radar can leave them out. |
+| **R641** | Xaero's Minimap and World Map radar leaves out a player drawn as a creature, invisible (vampire invisibility, a potion) or cloaked; your own marker stays. |
+| **R642** | Jade (and Jade Addons and any add-on) shows no tooltip for a player drawn as a creature or invisible. |
+| **R643** | Ping Wheel: a ping by such a player is anonymous (no name, no head); a ping that follows an invisible player is removed. |
+| **R644** | Chat Heads, SkinRestorer and Essential show the real skin and name (known leak, no hook; our looks never change a skin or name). |
+| **R645** | One pure answer (`SeenAs`) decides who is seen as what; the adapters ask it and nothing else. Optional, no config. |

@@ -289,6 +289,8 @@ dependencies {
     // Burnt Basic and Smouldered: optional; Smouldered is named only from compat/smouldered, Burnt only from one GameTest (docs/superpowers/specs/2026-12-06-burnt-smouldered-design.md)
     compileOnly("curse.maven:burnt-basic-1001031:${burnt_curse_file_id}") { transitive = false }
     compileOnly("curse.maven:smouldered-1807773:${smouldered_curse_file_id}") { transitive = false }
+    // Ping Wheel (MIT): optional, compile only, named only from compat/pingwheel. Xaero's Minimap and Jade Addons are All Rights Reserved and are never linked (reflection / Jade's own API)
+    compileOnly("curse.maven:ping-wheel-734339:${pingwheel_curse_file_id}") { transitive = false }
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
