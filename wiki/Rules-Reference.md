@@ -332,6 +332,14 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R644** | Chat Heads, SkinRestorer and Essential show the real skin and name (known leak, no hook; our looks never change a skin or name). |
 | **R645** | One pure answer (`SeenAs`) decides who is seen as what; the adapters ask it and nothing else. Optional, no config. |
 
+## Maps and Jade, the rest (R860 to R862)
+
+| Rule | In short |
+|---|---|
+| **R860** | Xaero's Minimap and World Map tracked-player list (the party or team members a server syncs, drawn as a head) leaves out a player drawn as a creature, invisible or cloaked, with or without the Minimap; your own entry stays; one the client has no entity for stays. |
+| **R861** | Ping to Map: the temporary waypoint of a ping by such a player is renamed "Ping" instead of carrying their name. |
+| **R862** | Jade: no new provider; nothing about a Mountain Ash line's placer, a rite chalk or a Phoenix mark is ever read by Jade code (a scan test holds it). XaeroPlus, Waystones Compatibility, Compass to Map, Jade Addons and Mekanism Jade Upgrade have no leak. |
+
 ## Food and world of the other mods (R700 to R705)
 
 | Rule | What |
