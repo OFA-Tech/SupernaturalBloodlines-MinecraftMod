@@ -78,7 +78,10 @@ public final class BodyRenderEvents {
         }
         try {
             MimicView held = player.getData(MimicSaved.VIEW);
-            boolean dressed = held.active() && BodyEquipment.mirror(player, copy);
+            if (held.active()) {
+                BodyEquipment.mirror(player, copy);
+            }
+            CopyHands.Held hands = CopyHands.prepare(player, copy);
             PoseMirror.copy(player, copy, e.getPartialTick());
             PoseStack own = new PoseStack();
             own.last().pose().set(e.getPoseStack().last().pose());
@@ -93,11 +96,19 @@ public final class BodyRenderEvents {
                     buffers = new TintedBuffers(buffers, entry.look().tint());
                 }
             }
-            Minecraft.getInstance().getEntityRenderDispatcher().render(copy, 0, 0, 0, copy.getYRot(), e.getPartialTick(), own, buffers, e.getPackedLight());
+            CopyHands.begin(player, copy, hands, e.getMultiBufferSource());
+            try {
+                Minecraft.getInstance().getEntityRenderDispatcher().render(copy, 0, 0, 0, copy.getYRot(), e.getPartialTick(), own, buffers, e.getPackedLight());
+            } finally {
+                CopyHands.end();
+            }
             e.setCanceled(true);
             Form form = player.getData(RaceFormSaved.VIEW).form();
+            if (hands != CopyHands.Held.SPOT) {
+                return;
+            }
             if (held.active()) {
-                if (!dressed && held.dims().isPresent()) {
+                if (held.dims().isPresent()) {
                     float[] s = HeldSpotDefault.of(held.dims().get());
                     HeldItemSpot.draw(player, new LookAssets.HeldSpot(s[0], s[1], s[2], s[3]), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
                 }

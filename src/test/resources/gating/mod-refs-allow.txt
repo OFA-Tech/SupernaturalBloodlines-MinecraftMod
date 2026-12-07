@@ -248,4 +248,5 @@ shared/appearance/gametest/AppearanceWolfGameTests.java | werewolves | shared/ap
 shared/appearance/WolfLook.java | vampirism | shared/appearance/WolfLook.java#owned | every use is in the Impl inner class, reached only through the public methods, each behind loaded() = isLoaded("werewolves") (Werewolves needs Vampirism)
 shared/appearance/WolfLook.java | werewolves | shared/appearance/WolfLook.java#owned | every use is in the Impl inner class, reached only through the public methods, each behind loaded() = isLoaded("werewolves")
 parts/raceforms/aside/DisguiseAside.java | vampirism | parts/raceforms/aside/DisguiseAside.java#active | the only use is the Impl inner class, called only after isLoaded("vampirism")
+parts/raceforms/client/body/CopyHandsGeo.java | geckolib | parts/raceforms/client/body/CopyHands.java#prepare | the only use of CopyHandsGeo is in the branch behind isLoaded("geckolib")
 parts/raceforms/client/body/FormActions.java | geckolib | parts/raceforms/client/body/FormActions.java#swing | the only use is the Geo inner class, called only after isLoaded("geckolib")
