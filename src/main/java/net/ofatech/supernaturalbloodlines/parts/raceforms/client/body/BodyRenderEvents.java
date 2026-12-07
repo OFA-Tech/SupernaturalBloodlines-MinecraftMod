@@ -170,6 +170,8 @@ public final class BodyRenderEvents {
             } else {
                 renderer.renderLeftHand(e.getPoseStack(), buffers, e.getPackedLight(), player);
             }
+            // the event is cancelled here, so the ring listener never sees this arm
+            FirstPersonHand.ring(e, player, e.getArm() == HumanoidArm.RIGHT ? renderer.getModel().rightArm : renderer.getModel().leftArm);
         } catch (RuntimeException | LinkageError ex) {
             FormLooks.clear(player.getUUID());
             net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("Race forms: drawing the greyed arm failed ({}); the arm is drawn as it is", ex.toString());

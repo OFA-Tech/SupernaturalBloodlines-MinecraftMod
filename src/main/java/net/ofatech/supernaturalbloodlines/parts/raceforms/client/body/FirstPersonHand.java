@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
+import net.ofatech.supernaturalbloodlines.core.raceform.ArmBox;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmColour;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 
@@ -46,6 +47,7 @@ final class FirstPersonHand {
             prepare(model, copy);
             ModelPart arm = e.getArm() == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;
             arm.render(e.getPoseStack(), buffers.getBuffer(RenderType.entityCutoutNoCull(renderer.getTextureLocation(copy))), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
+            ring(e, player, arm);
             return true;
         }
         if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer own)) {
@@ -57,7 +59,21 @@ final class FirstPersonHand {
         int rgb = colourOf(renderer.getTextureLocation(copy));
         int argb = tint == Tint.NONE ? 0xFF000000 | rgb : Tint.multiply(0xFF000000 | rgb, tint);
         arm.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(WHITE)), e.getPackedLight(), OverlayTexture.NO_OVERLAY, argb);
+        ring(e, player, arm);
         return true;
+    }
+
+    /** The worn ring on the arm just drawn (the event is cancelled here, so the ring listener never sees it): from the same arm part, the same pose stack. */
+    static void ring(RenderArmEvent e, AbstractClientPlayer player, ModelPart arm) {
+        boolean left = e.getArm() == HumanoidArm.LEFT;
+        e.getPoseStack().pushPose();
+        try {
+            arm.translateAndRotate(e.getPoseStack());
+            ArmBox box = CopyHands.boxOf(arm);
+            CopyHands.ringAtPart(player, left, box == null ? CopyHands.classic(left) : box, false, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight());
+        } finally {
+            e.getPoseStack().popPose();
+        }
     }
 
     private static <T extends LivingEntity> void prepare(HumanoidModel<T> model, T entity) {

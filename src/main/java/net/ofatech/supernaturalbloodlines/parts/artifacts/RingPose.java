@@ -73,6 +73,22 @@ public final class RingPose {
         return armored ? (HALF_DEPTH + ARMOR_CLEARANCE) / (HALF_DEPTH + BAND_GAP) : 1f;
     }
 
+    /** The limits of {@link #fit}: a bone with a silly size does not give a hair-thin or a hoop-sized ring. */
+    public static final float MIN_FIT = 0.4f;
+    public static final float MAX_FIT = 8f;
+
+    /**
+     * Stretch of the classic worn model across (or front to back of) a creature's arm that is {@code sizePx} thick there, so the band keeps the same gap from
+     * its skin; {@code armored} lifts it clear of a chest armor shell as on the player. No size known (0, NaN, negative) is the model as it is.
+     */
+    public static float fit(float sizePx, boolean armored) {
+        if (!(sizePx > 0f)) {
+            return 1f;
+        }
+        float scale = (sizePx / 2f + (armored ? ARMOR_CLEARANCE : BAND_GAP)) / (HALF_DEPTH + BAND_GAP);
+        return Math.max(MIN_FIT, Math.min(MAX_FIT, scale));
+    }
+
     private static float halfWidth(boolean slim) {
         return slim ? 1.5f : 2f;
     }
