@@ -6,8 +6,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    { "item": "supernaturalbloodlines:vervain" },
-    { "item": "supernaturalbloodlines:vervain" },
+    { "tag": "supernaturalbloodlines:vervain" },
+    { "tag": "supernaturalbloodlines:vervain" },
     { "item": "minecraft:clay_ball" }
   ],
   "result": { "id": "supernaturalbloodlines:herb_paste", "count": 2 }

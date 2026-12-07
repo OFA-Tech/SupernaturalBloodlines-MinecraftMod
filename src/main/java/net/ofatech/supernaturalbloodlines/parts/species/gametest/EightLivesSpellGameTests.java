@@ -29,7 +29,7 @@ public final class EightLivesSpellGameTests {
 
     private EightLivesSpellGameTests() {}
 
-    private static float incendiaLoss(GameTestHelper helper, ServerPlayer witch, ServerPlayer target) {
+    private static float cannonLoss(GameTestHelper helper, ServerPlayer witch, ServerPlayer target) {
         witch.setPos(helper.absoluteVec(new Vec3(1.5, 2, 0.5)));
         target.setPos(helper.absoluteVec(new Vec3(1.5, 2, 3.5)));
         witch.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
@@ -37,33 +37,33 @@ public final class EightLivesSpellGameTests {
         WitchCooldowns.clear(witch);
         target.setHealth(target.getMaxHealth());
         target.invulnerableTime = 0;
-        target.clearFire();
+        
         float before = target.getHealth();
-        var refusal = WitchCasting.cast(witch, SpellCatalogue.byKey("incendia"), null);
+        var refusal = WitchCasting.cast(witch, SpellCatalogue.byKey("stone_cannon"), target);
         helper.assertTrue(refusal == null, "the cast was refused: " + refusal);
         return before - target.getHealth();
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aWitchSpellOnAnEightLivesHunterIsCutByThreeQuarters(GameTestHelper helper) {
-        ServerPlayer witch = TestPlayers.create(helper);
+        ServerPlayer witch = TestPlayers.createPvpAware(helper);
         ServerPlayer plain = TestPlayers.createPvpAware(helper);
         ServerPlayer holder = TestPlayers.createPvpAware(helper);
         WitchPurse.Magicule saved = WitchPurse.get();
         WitchPurse.set(null);
         BloodlineAccess.set(witch, BloodlineState.NONE.toBuilder().species(Species.WITCH).build());
-        SupernaturalAccess.set(witch, SupernaturalAccess.get(witch).toBuilder().skills(Set.of("S-SPL-1")).build());
+        SupernaturalAccess.set(witch, SupernaturalAccess.get(witch).toBuilder().skills(Set.of("S-SPL-1", "S-SPL-2", "S-SPL-9")).build());
         EightLivesRuntime.grant(holder);
         try {
             helper.assertTrue(!SpellTargets.resists(holder), "an Eight Lives hunter is immune to spells (R824 wants the 75% cut, not immunity)");
             float[] full = new float[1];
             float[] cut = new float[1];
             TestPlayers.withPvp(helper.getLevel(), true, () -> {
-                full[0] = incendiaLoss(helper, witch, plain);
-                cut[0] = incendiaLoss(helper, witch, holder);
+                full[0] = cannonLoss(helper, witch, plain);
+                cut[0] = cannonLoss(helper, witch, holder);
             });
-            helper.assertTrue(full[0] > 0.5F, "the spell did nothing to a plain player: " + full[0]);
-            helper.assertTrue(Math.abs(cut[0] - full[0] * 0.25F) < 0.05F, "the holder lost " + cut[0] + " against " + full[0] + " for a plain player, not a quarter");
+            helper.assertTrue(Math.abs(full[0] - 8.0F) < 0.05F, "the spell did nothing to a plain player: " + full[0]);
+            helper.assertTrue(Math.abs(cut[0] - full[0] * 0.25F) < 0.05F, "the holder lost " + cut[0] + " against " + full[0] + " for a plain player, not a quarter (8 and 2 expected)");
         } finally {
             WitchPurse.set(saved);
             WitchCooldowns.clear(witch);

@@ -2,6 +2,7 @@
 # RiteItemScanTest fails for an exact item that is not here, and for a line here that no rite needs any more.
 ascension:ultimate_catalyst | a unique item of the Ascension addon, no other mod makes one
 minecraft:bell | no common tag; a bell is a single vanilla block
+minecraft:blaze_powder | no common tag; the Phoenix Sword rite names it
 minecraft:bone_block | no common tag (c:storage_blocks/bone_meal is the bone meal block, a different material)
 minecraft:bone_meal | no common tag that means bone meal alone (c:fertilizers holds every fertiliser)
 minecraft:book | no common tag; a plain book is the vanilla item
