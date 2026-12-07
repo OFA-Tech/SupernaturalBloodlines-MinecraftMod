@@ -331,3 +331,14 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R643** | Ping Wheel: a ping by such a player is anonymous (no name, no head); a ping that follows an invisible player is removed. |
 | **R644** | Chat Heads, SkinRestorer and Essential show the real skin and name (known leak, no hook; our looks never change a skin or name). |
 | **R645** | One pure answer (`SeenAs`) decides who is seen as what; the adapters ask it and nothing else. Optional, no config. |
+
+## Food and world of the other mods (R700 to R705)
+
+| Rule | What |
+|---|---|
+| **R700** | A vampire can feed on the animals of the pack's creature mods (148 creatures with blood on Vampirism's scale); undead, constructs, elementals, plants, candy and slimes (204) have none, with or without Tensura. |
+| **R701** | The werewolf prey list and the ash line's list of spirits also name the pack's wild animals, spirits and risen dead, each optional. |
+| **R702** | A vampire burns only under a sky with a sun and a day cycle: dimensions with a sky but a fixed time (Twilight Forest, Tensura's three, Mysticism's realms and others) do not burn; the Aether and the Ad Astra planets do. One tag (`no_sun_damage`) feeds Vampirism's own sun damage and ours. |
+| **R703** | Seasonal day length changes no night window or moon phase; the werewolf moon warning counts real ticks. The Chaos Moon is not a full moon. |
+| **R704** | A hybrid's blood is still its hunger with the other food mods: food they add is wasted, hunger they cause spends blood, blood from a bottle, bite or raw meat wins. |
+| **R705** | A raw meat of another mod (tagged `c:foods/raw_meat`) fills one blood like a vanilla raw meat. |
