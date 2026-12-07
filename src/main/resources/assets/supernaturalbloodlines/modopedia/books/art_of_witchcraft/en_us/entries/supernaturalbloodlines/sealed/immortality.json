@@ -1,5 +1,5 @@
 {
-  "title": "??? · a Torn Page",
+  "title": "??? · Torn Page",
   "icon": {
     "count": 1,
     "id": "minecraft:honeycomb"
@@ -11,7 +11,7 @@
       "components": [
         {
           "template": "modopedia:page/headered_text",
-          "text": "Unlocked by reading a Torn Page found in ancient cities, woodland mansions, stronghold libraries and the Hale house.\n\nThe seal is unbroken.",
+          "text": "Unlocked by becoming a witch, a siphoner or a tribrid, or by reading a Torn Page found in ancient cities, woodland mansions, stronghold libraries and the Hale house.\n\nThe seal is unbroken.",
           "header": "???"
         }
       ]

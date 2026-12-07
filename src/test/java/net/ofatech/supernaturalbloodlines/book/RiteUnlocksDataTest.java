@@ -142,15 +142,16 @@ class RiteUnlocksDataTest {
         assertEquals("??? \u00b7 Esther's Grimoire (II)", witches.get("rite_of_linking"));
         var curses = RitesBook.uniqueLabels(lang, List.of("curse_magicule_drain", "curse_skill_seal"));
         assertTrue(curses.get("curse_magicule_drain").endsWith("(I)") && curses.get("curse_skill_seal").endsWith("(II)"), curses.toString());
-        assertTrue(curses.get("curse_skill_seal").contains("with Tensura"), "the Tensura-only pages say so: " + curses);
+        assertTrue(RitesBook.hint(lang, "curse_skill_seal").contains("Tensura or Enchanted Curses"), "the curses' page says where it turns up: " + RitesBook.hint(lang, "curse_skill_seal"));
     }
 
     @Test
     void aKindHintSaysBecomingThatKind() throws IOException {
         JsonObject lang = RitesBook.lang(ROOT);
-        assertEquals("Unlocked by becoming a werewolf.", RitesBook.hint(lang, "silver_moon"));
-        assertEquals("Unlocked by becoming an Original.", RitesBook.hint(lang, "original_blood"));
-        assertEquals("Unlocked by becoming a vampire or a witch.", RitesBook.hint(lang, "ward_of_daylight"));
+        assertEquals("Unlocked by becoming a werewolf.", RitesBook.hint(lang, "alpha_trial"));
+        assertEquals("Unlocked by becoming a werewolf, a witch, a siphoner or a tribrid.", RitesBook.hint(lang, "silver_moon"));
+        assertEquals("Unlocked by becoming an Original, a witch, a siphoner or a tribrid.", RitesBook.hint(lang, "original_blood"));
+        assertEquals("Unlocked by becoming a vampire, a witch, a siphoner or a tribrid.", RitesBook.hint(lang, "ward_of_daylight"));
     }
 
     /** Plan 18g: three kinds and no lore are named in the title, not "several kinds"; and the dagger's words say what the rules say. */
@@ -175,7 +176,7 @@ class RiteUnlocksDataTest {
         String severance = RitesBook.hint(lang, "rite_of_severance");
         assertTrue(severance.contains("a siphoner") && severance.contains("a tribrid") && severance.contains("Esther's Grimoire"), severance);
         String label = RitesBook.label(lang, "rite_of_the_cure");
-        assertTrue(label.contains("witch") && label.contains("Elijah"), label);
+        assertTrue(label.contains("Elijah"), label);
     }
 
     @Test

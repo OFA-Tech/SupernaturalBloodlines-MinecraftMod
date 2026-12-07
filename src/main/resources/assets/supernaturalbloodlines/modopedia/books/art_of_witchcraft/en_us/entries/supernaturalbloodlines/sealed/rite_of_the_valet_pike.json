@@ -1,5 +1,5 @@
 {
-  "title": "??? · witch or Valet's Notes",
+  "title": "??? · Valet's Notes",
   "icon": {
     "count": 1,
     "id": "minecraft:honeycomb"
@@ -11,7 +11,7 @@
       "components": [
         {
           "template": "modopedia:page/headered_text",
-          "text": "Unlocked by becoming a witch, or by reading the Valet's Notes, a Torn Page the Beast of Gévaudan leaves where it falls.\n\nThe seal is unbroken.",
+          "text": "Unlocked by becoming a witch, a siphoner or a tribrid, or by reading the Valet's Notes, a Torn Page the Beast of Gévaudan leaves where it falls.\n\nThe seal is unbroken.",
           "header": "???"
         }
       ]

@@ -1,5 +1,5 @@
 {
-  "title": "??? · vampire (I)",
+  "title": "??? · several kinds (I)",
   "icon": {
     "count": 1,
     "id": "minecraft:honeycomb"
@@ -11,7 +11,7 @@
       "components": [
         {
           "template": "modopedia:page/headered_text",
-          "text": "Unlocked by becoming a vampire.\n\nThe seal is unbroken.",
+          "text": "Unlocked by becoming a vampire, a hybrid, a witch, a siphoner or a tribrid.\n\nThe seal is unbroken.",
           "header": "???"
         }
       ]
