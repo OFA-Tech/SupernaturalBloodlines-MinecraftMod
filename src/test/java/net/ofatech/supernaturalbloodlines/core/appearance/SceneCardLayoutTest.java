@@ -10,6 +10,27 @@ import org.junit.jupiter.api.Test;
 
 class SceneCardLayoutTest {
     @Test
+    void fitFillsTheTighterSideOfTheSlot() {
+        // 1.8 tall player in a 100x120 slot: height-bound, 120*0.9/1.8 = 60
+        assertEquals(new SceneCardLayout.Fit(60, 0f), SceneCardLayout.fit(100, 120, 0.6f, 1.8f, 1.8f));
+        // a 1.4 wide, 0.9 tall beast in a 60x120 slot: width-bound, 60*0.9/1.4 = 38
+        assertEquals(38, SceneCardLayout.fit(60, 120, 1.4f, 0.9f, 1.8f).scale());
+    }
+
+    @Test
+    void fitCentresTheShownBoxNotTheDrawnPlayer() {
+        // the entity handed over is 1.8 tall (centre 0.9); a 0.6 tall model must be centred at 0.3, i.e. offset -0.6
+        assertEquals(-0.6f, SceneCardLayout.fit(100, 100, 0.5f, 0.6f, 1.8f).yOffset(), 1e-6f);
+        assertEquals(0.8f, SceneCardLayout.fit(100, 100, 0.5f, 3.4f, 1.8f).yOffset(), 1e-6f);
+    }
+
+    @Test
+    void fitSurvivesDegenerateBoxes() {
+        SceneCardLayout.Fit f = SceneCardLayout.fit(0, 0, 0f, 0f, 1.8f);
+        assertEquals(4, f.scale());
+    }
+
+    @Test
     void panelOfTheOpenCardMatchesTheCarouselMath() {
         // 640x360: card w = min(640*0.34, 360*0.52) = 187.2, h = 303.264; x0 = 320 - 93.6, y0 = 180 - 151.632
         Box panel = SceneCardLayout.modelPanel(640, 360, 0f, 5).orElseThrow();
