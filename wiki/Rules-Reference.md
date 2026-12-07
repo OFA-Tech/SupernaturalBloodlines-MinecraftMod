@@ -285,6 +285,11 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R553** | Loose vervain in a hand burns a vampire kind (1 damage a second plus Weakness); loose wolfsbane (any strain) in a hand does the same to a werewolf kind. In a pocket: nothing. The sealed pouches (storage only) weaken their kind when carried or held, with no damage. |
 | **R554** | Garlic in a hand gives a vampire kind Vampirism's garlic effect; an Augustine with Garlic Ward is immune. Silver and white oak held do nothing. |
 | **R555** | The switch `touch_weaknesses` (Admin, default on) turns all of R551 to R554 off. |
+| **R620** | No boss of another mod (`#c:bosses` and their own tags) can be mimicked or copied from; the Tensura Ifrit stays a form through `mimic_allowed`. |
+| **R621** | Every pack member and Hybrid mob is persistent, so LetMeDespawn does not take them. |
+| **R622** | A chosen death (Give up, Rip Heart) is final against every saver, a totem mod's included (Charm of Undying, Void Totem). |
+| **R623** | The touch weaknesses and the Charter scan also read Curios and Accessories slots (and Accessorify's). |
+| **R624** | A Waystones warp is refused in a boss fight, mid-rite and across a closed ash ring; creative and spectator are never refused. |
 | **R590** | An operator's `edit <targets> restart` puts players through Tensura's race picker and Great Sage's opening again (Tensura's own new-player reset), takes the faction and level, puts our species back to human and the ladder at the start. |
 | **R591** | What a restart takes is sealed, not lost: Tensura skills (with mastery), Vampirism and Werewolves skills, hub skills, known rites and the mastery choice are kept in the player's record and cannot be used. |
 | **R592** | A sealed power comes back one by one, as it is normally earned: a race skill with a race that grants it, a Tensura skill when maximum magicule is above its cost (or maximum EP is back), a faction skill at the recorded level (free), a hub skill at its rung, a rite when its kind is the player's again. |
