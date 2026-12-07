@@ -253,6 +253,23 @@ for name, body in files.items():
     body = collections.OrderedDict([('neoforge:conditions', conds)] + list(body.items()))
     json.dump(body, open(os.path.join(OUT, name + '.json'), 'w', encoding='utf-8', newline='\n'), indent=2, ensure_ascii=False)
     open(os.path.join(OUT, name + '.json'), 'a', newline='\n').write('\n')
+# the movement tags: the kept stage joins the tag of the merged stage (optional entries: a race of an addon that is not there is skipped; the part's own tag file never
+# applies while the part is off because the tags are read only by Tensura's checks of races the merge put there)
+tag_entries = collections.OrderedDict()
+for body in files.values():
+    for stage, u in body['union'].items():
+        for tag in u['tags']:
+            tag_entries.setdefault(tag, [])
+            if stage not in tag_entries[tag]:
+                tag_entries[tag].append(stage)
+for tag, stages in tag_entries.items():
+    ns, name = tag.split(':')
+    tagdir = os.path.join(OUT, '..', '..', ns, 'tags', 'manascore_race', 'races')
+    os.makedirs(tagdir, exist_ok=True)
+    path = os.path.join(tagdir, name + '.json')
+    json.dump(collections.OrderedDict([('neoforge:conditions', [{'type': 'supernaturalbloodlines:part_enabled', 'part': 'raceMerge'}]), ('replace', False), ('values', [collections.OrderedDict([('id', s), ('required', False)]) for s in sorted(stages)])]),
+              open(path, 'w', encoding='utf-8', newline='\n'), indent=2)
+    open(path, 'a', newline='\n').write('\n')
 json.dump(collections.OrderedDict(files=sorted(files)), open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
 open(os.path.join(OUT, 'index.json'), 'a', newline='\n').write('\n')
 print('merged', len(merge), 'files', len(files),

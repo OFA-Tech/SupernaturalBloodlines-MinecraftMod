@@ -28,9 +28,11 @@ public final class RaceMergePart {
         container.registerConfig(ModConfig.Type.COMMON, RaceMergeConfig.SPEC, RaceMergeConfig.FILE);
         AdminSpecs.register(RaceMergeConfig.FILE, RaceMergeConfig.SPEC);
         RaceRedirect.register();
+        UnionGrants.register(modBus);
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(net.ofatech.supernaturalbloodlines.parts.racemerge.gametest.StartPoolGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.racemerge.gametest.EvolutionRedirectGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.racemerge.gametest.UnionGrantGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceMergePart enabled");
     }

@@ -18,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.core.racemerge.MergeTable;
  */
 public final class RaceMergeData {
     private static volatile MergeTable cached;
+    private static volatile MergeTable cachedReference;
 
     private RaceMergeData() {
     }
@@ -34,9 +35,23 @@ public final class RaceMergeData {
         return t;
     }
 
-    /** Forget the cached table (a switch changed, or a test pinned one). */
+    /** The table whatever the switch says (the groups whose mods are loaded): what the merge can have granted, so it can be taken back with the switch off. */
+    public static MergeTable reference() {
+        if (!RaceMergePart.loaded()) {
+            return MergeTable.EMPTY;
+        }
+        MergeTable t = cachedReference;
+        if (t == null) {
+            t = build();
+            cachedReference = t;
+        }
+        return t;
+    }
+
+    /** Forget the cached tables (a switch changed, or a test pinned one). */
     public static void reset() {
         cached = null;
+        cachedReference = null;
     }
 
     private static MergeTable build() {
