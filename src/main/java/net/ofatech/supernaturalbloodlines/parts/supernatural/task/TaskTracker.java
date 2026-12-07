@@ -134,7 +134,7 @@ public final class TaskTracker {
     }
 
     private static void run(ServerPlayer p, Function<SupernaturalState, List<TaskEvent>> eventsFor) {
-        if (!tracked(p)) {
+        if (!tracked(p) || net.ofatech.supernaturalbloodlines.core.automation.Machines.isMachine(p)) { // R724: a machine earns no ladder credit
             return;
         }
         LadderTable table = LadderTable.current();

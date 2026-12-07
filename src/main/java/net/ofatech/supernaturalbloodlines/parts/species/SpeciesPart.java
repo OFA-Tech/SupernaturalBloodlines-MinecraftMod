@@ -308,6 +308,7 @@ public final class SpeciesPart {
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.HybridMobAshGameTests.class);
             }
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.HybridMobGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.MachineGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.PersistenceGameTests.class);
             e.register(LineDeathGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.LineDiscoveryGameTests.class);

@@ -62,6 +62,7 @@ public final class SupernaturalPart {
             e.addListener(new SkillReloadListener());
         });
         Detectors.register();
+        net.ofatech.supernaturalbloodlines.core.automation.MachineGuard.register();
         LadderNet.register(modBus);
         net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.TweakSync.register();
         net.ofatech.supernaturalbloodlines.core.skillmap.ShowLocks.setSwitch(SupernaturalConfig::showAccurateSkills);
