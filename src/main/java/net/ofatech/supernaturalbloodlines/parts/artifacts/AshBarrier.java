@@ -253,6 +253,24 @@ public final class AshBarrier {
         }
     }
 
+    /**
+     * Whether a teleport of {@code entity} to {@code to} in {@code destination} (another mod's, a Waystones warp: it may change level) crosses a ring for it:
+     * in the same level as {@link #crosses}; between levels, leaving a closed ring and arriving inside one or on a line both count.
+     */
+    public static boolean crossesToLevel(LivingEntity entity, ServerLevel destination, Vec3 to) {
+        if (!(entity.level() instanceof ServerLevel level) || CELLS.get() == 0 || !blocked(entity)) {
+            return false;
+        }
+        if (level == destination) {
+            return crosses(entity, to.x, to.y, to.z);
+        }
+        AshColumns here = LEVELS.get(level);
+        AshColumns there = LEVELS.get(destination);
+        boolean leaving = here != null && here.insideAnyRing(entity.getBlockX(), entity.getBlockZ());
+        boolean arriving = there != null && there.region((int) Math.floor(to.x), (int) Math.floor(to.z)) != AshColumns.OPEN_REGION;
+        return leaving || arriving;
+    }
+
     private static void onTeleport(EntityTeleportEvent event) {
         if (event.getEntity() instanceof LivingEntity entity && !entity.level().isClientSide
                 && crosses(entity, event.getTargetX(), event.getTargetY(), event.getTargetZ())) {

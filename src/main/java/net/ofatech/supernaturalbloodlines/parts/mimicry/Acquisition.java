@@ -77,7 +77,7 @@ public final class Acquisition {
 
     /** What this creature would be as a form: its type and variant; nothing for a player or a type in the forbidden tag. */
     public static Optional<MimicKey> keyOf(LivingEntity e) {
-        if (e instanceof Player || e.getType().is(MimicTags.FORBIDDEN)) {
+        if (e instanceof Player || MimicTags.forbidden(e.getType())) {
             return Optional.empty();
         }
         Optional<String> profession = Optional.empty();

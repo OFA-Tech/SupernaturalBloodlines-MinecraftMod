@@ -92,6 +92,11 @@ repositories {
         url = 'https://maven.shedaniel.me'
         content { includeGroup 'me.shedaniel.cloth' }
     }
+    maven {
+        name = 'TwelveIterations'
+        url = 'https://maven.twelveiterations.com/repository/maven-public/'
+        content { includeGroup 'net.blay09.mods' }
+    }
 }
 
 base {
@@ -210,14 +215,15 @@ configurations {
 //   -PnoJei         drop only JEI
 //   -PnoBurnt       drop only Burnt (and the Cloth Config it needs)
 //   -PnoSmouldered  drop only Smouldered
+//   -PnoWaystones   drop only Waystones (and the Balm it needs)
 //   -PnoBackpacks   drop only Sophisticated Backpacks
 //   -PnoStorage     drop only Sophisticated Storage
 //   -PkeepOnly=<id>[,<id>...]  keep only these linked mods (and the mods they require); ids: vampirism, werewolves,
-//                   tensura, enchanted, geckolib, curios, accessories, relativeblocks, jade, jei, burnt, smouldered,
+//                   tensura, enchanted, geckolib, curios, accessories, relativeblocks, jade, jei, burnt, smouldered, waystones,
 //                   sophisticatedbackpacks, sophisticatedstorage (Sophisticated Core comes with either); `none` keeps nothing. A no* flag drops on top of it.
 //   ./gradlew -q linkedMods  prints the linked mods the run classpath will have
 // transitive=false everywhere: published POMs point at repos/versions we do not use.
-def linkedModIds = ['vampirism', 'werewolves', 'tensura', 'enchanted', 'geckolib', 'curios', 'accessories', 'relativeblocks', 'jade', 'jei', 'burnt', 'smouldered', 'sophisticatedcore', 'sophisticatedbackpacks', 'sophisticatedstorage']
+def linkedModIds = ['vampirism', 'werewolves', 'tensura', 'enchanted', 'geckolib', 'curios', 'accessories', 'relativeblocks', 'jade', 'jei', 'burnt', 'smouldered', 'waystones', 'sophisticatedcore', 'sophisticatedbackpacks', 'sophisticatedstorage']
 // mods that cannot load without another one (from their neoforge.mods.toml); the scans' copy is GatingScan.REQUIRES (src/test), keep the two in step
 def linkedModRequires = [werewolves: ['vampirism'], tensura: ['geckolib'], enchanted: ['geckolib'],
         sophisticatedbackpacks: ['sophisticatedcore'], sophisticatedstorage: ['sophisticatedcore']]
@@ -240,6 +246,7 @@ if (project.hasProperty('noJade')) keptMods.remove('jade')
 if (project.hasProperty('noJei')) keptMods.remove('jei')
 if (project.hasProperty('noBurnt')) keptMods.remove('burnt')
 if (project.hasProperty('noSmouldered')) keptMods.remove('smouldered')
+if (project.hasProperty('noWaystones')) keptMods.remove('waystones')
 if (project.hasProperty('noBackpacks')) keptMods.remove('sophisticatedbackpacks')
 if (project.hasProperty('noStorage')) keptMods.remove('sophisticatedstorage')
 // Core is the library of both: it stays only while one of them does
@@ -256,6 +263,7 @@ def jadeRuntime = keptMods.contains('jade')
 def jeiRuntime = keptMods.contains('jei')
 def burntRuntime = keptMods.contains('burnt')
 def smoulderedRuntime = keptMods.contains('smouldered')
+def waystonesRuntime = keptMods.contains('waystones')
 def sophisticatedCoreRuntime = keptMods.contains('sophisticatedcore')
 def backpacksRuntime = keptMods.contains('sophisticatedbackpacks')
 def storageRuntime = keptMods.contains('sophisticatedstorage')
@@ -305,6 +313,9 @@ dependencies {
     // Burnt Basic and Smouldered: optional; Smouldered is named only from compat/smouldered, Burnt only from one GameTest (docs/superpowers/specs/2026-12-06-burnt-smouldered-design.md)
     compileOnly("curse.maven:burnt-basic-1001031:${burnt_curse_file_id}") { transitive = false }
     compileOnly("curse.maven:smouldered-1807773:${smouldered_curse_file_id}") { transitive = false }
+    // Waystones and the Balm it runs on: optional, named only from compat/waystones (docs/compat/modpack-wave1-rules.md)
+    compileOnly("net.blay09.mods:waystones-neoforge:${waystones_version}") { transitive = false }
+    compileOnly("net.blay09.mods:balm-neoforge:${balm_version}") { transitive = false }
     // Ping Wheel (MIT): optional, compile only, named only from compat/pingwheel. Xaero's Minimap and Jade Addons are All Rights Reserved and are never linked (reflection / Jade's own API)
     compileOnly("curse.maven:ping-wheel-734339:${pingwheel_curse_file_id}") { transitive = false }
     // Sophisticated Backpacks, Core and Storage (All Rights Reserved: never bundled): optional, named only from compat/backpacks (docs/superpowers/specs/2026-12-07-sophisticated-backpacks-compat.md)
@@ -371,6 +382,11 @@ dependencies {
     }
     if (smoulderedRuntime) {
         localRuntime("curse.maven:smouldered-1807773:${smouldered_curse_file_id}") { transitive = false }
+    }
+    if (waystonesRuntime) {
+        localRuntime("net.blay09.mods:waystones-neoforge:${waystones_version}") { transitive = false }
+        // required by Waystones (its neoforge.mods.toml)
+        localRuntime("net.blay09.mods:balm-neoforge:${balm_version}") { transitive = false }
     }
     if (sophisticatedCoreRuntime) {
         localRuntime("maven.modrinth:sophisticated-core:${sophisticatedcore_version_id}") { transitive = false }

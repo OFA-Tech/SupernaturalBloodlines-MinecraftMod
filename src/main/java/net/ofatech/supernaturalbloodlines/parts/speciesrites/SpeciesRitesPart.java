@@ -78,6 +78,7 @@ public final class SpeciesRitesPart {
                 net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.GeneGiftRiteFactory.CODEC);
         Siphoning.register();
         LinkWindow.register();
+        net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.RiteCasts.register();
         CovenCircle.use((level, feet) -> {
             var chalk = CircleSites.chalkNear(level, feet);
             return chalk == null ? null : chalk.getBlockPos();

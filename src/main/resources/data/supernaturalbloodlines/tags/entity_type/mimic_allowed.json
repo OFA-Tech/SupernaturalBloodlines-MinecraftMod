@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "tensura:ifrit", "required": false}
+  ]
+}

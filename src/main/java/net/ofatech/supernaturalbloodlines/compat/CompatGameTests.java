@@ -18,6 +18,12 @@ public final class CompatGameTests {
         if (mods.isLoaded("burnt")) {
             e.register(net.ofatech.supernaturalbloodlines.compat.burnt.BurntGameTests.class);
         }
+        if (mods.isLoaded("waystones")) {
+            e.register(net.ofatech.supernaturalbloodlines.compat.waystones.WaystonesGameTests.class);
+            if (mods.isLoaded("vampirism")) {
+                e.register(net.ofatech.supernaturalbloodlines.compat.waystones.WaystonesAshGameTests.class);
+            }
+        }
         if (mods.isLoaded("smouldered") && mods.isLoaded("vampirism")) {
             e.register(net.ofatech.supernaturalbloodlines.compat.smouldered.SmoulderedGameTests.class);
         }

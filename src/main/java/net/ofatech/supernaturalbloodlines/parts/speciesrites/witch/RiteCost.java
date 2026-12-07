@@ -88,6 +88,7 @@ public final class RiteCost {
         PENDING.remove();
         if (start) {
             CircleStage.set(null);
+            net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.RiteCasts.started(level, caster, chalk);
         }
         note((start ? "begin:" : "tick-begin:") + base);
         if (level == null || level.isClientSide || (base <= 0 && !start)) {

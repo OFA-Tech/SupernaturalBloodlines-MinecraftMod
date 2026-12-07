@@ -32,7 +32,30 @@ public final class TestPlayers {
      */
     private static <P extends ServerPlayer> P place(GameTestHelper helper, P p) {
         p.setPos(helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        withChannel(p);
         return p;
+    }
+
+    /**
+     * A fake player's connection has no netty channel, so a mod that answers a login event the way it does for a real player (Balm's config sync, which
+     * Waystones runs on) throws when a test posts that event. An embedded channel with nothing registered on it answers "no such channel" instead.
+     */
+    private static void withChannel(ServerPlayer p) {
+        net.minecraft.network.Connection connection = p.connection == null ? null : p.connection.getConnection();
+        if (connection == null || connection.channel() != null) {
+            return;
+        }
+        try {
+            for (Field f : net.minecraft.network.Connection.class.getDeclaredFields()) {
+                if (io.netty.channel.Channel.class.isAssignableFrom(f.getType())) {
+                    f.setAccessible(true);
+                    f.set(connection, new io.netty.channel.embedded.EmbeddedChannel());
+                    return;
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Like {@link #create}, but it takes damage (a plain FakePlayer is invulnerable, so no damage event ever fires). */

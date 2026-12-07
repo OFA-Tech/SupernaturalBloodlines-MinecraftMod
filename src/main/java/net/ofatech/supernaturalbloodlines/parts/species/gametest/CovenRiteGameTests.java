@@ -256,6 +256,31 @@ public final class CovenRiteGameTests {
         helper.succeed();
     }
 
+    /** R624: the caster of a rite that is running is mid-rite (a warp is refused), and is not once the rite has ended. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theCasterOfARunningRiteIsMidRite(GameTestHelper helper) {
+        Circle c = circleAt(helper, new BlockPos(8, 1, 8), 7);
+        ServerLevel level = helper.getLevel();
+        long before = level.getDayTime();
+        try {
+            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.RiteCasts.inRunningRite(c.anchor()), "control: mid-rite before any cast");
+            atNight(helper, () -> {
+                cast(helper, c, "night_watch", nightItems());
+                helper.assertTrue(RiteManager.getRiteAt(level, c.chalk()) != null, "the rite does not run");
+                helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.RiteCasts.inRunningRite(c.anchor()), "the caster of a running rite is not mid-rite");
+                helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.teleport.TeleportGuard.riteSource().test(c.anchor()), "the guard does not ask the rite casts");
+            });
+            level.setDayTime(before - Math.floorMod(before, 24000L) + 23500);
+            RiteManager.tick(level);
+            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.RiteCasts.inRunningRite(c.anchor()), "mid-rite after the rite ended");
+        } finally {
+            level.setDayTime(before);
+            net.ofatech.supernaturalbloodlines.parts.speciesrites.circle.RiteCasts.forget(c.anchor().getUUID());
+            done(helper, c);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aSavedNightWatchExpiresEvenWhenItsChalkIsStillUnloaded(GameTestHelper helper) {
         Circle c = circleAt(helper, new BlockPos(8, 1, 8), 7);

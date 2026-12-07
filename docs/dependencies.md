@@ -33,6 +33,8 @@ Version values live in `gradle.properties`.
 
 The three Sophisticated jars are the versions of the owner's pack (`sophisticatedbackpacks-1.21.1-3.26.25.2272`, `sophisticatedcore-1.21.1-1.5.46.2518`, `sophisticatedstorage-1.21.1-1.6.27.2261`); Modrinth's files are one byte different from CurseForge's (packaging), same code. Modrinth's Maven takes the version id, not the number.
 
+| Waystones and Balm | `net.blay09.mods:waystones-neoforge:21.1.48+1.21.1` and `net.blay09.mods:balm-neoforge:21.0.68+1.21.1` (`waystones_version`, `balm_version`; the versions the OFA pack runs) | `maven.twelveiterations.com/repository/maven-public` | yes | yes | optional compat (`compat/waystones`): a Waystones warp is refused in a boss fight, mid-rite and across a closed ash ring, through Balm's `WaystoneTeleportEvent.Pre`. Waystones is All Rights Reserved: its public API and event only, nothing copied. Balm comes with it. Not in `neoforge.mods.toml`. See `docs/compat/modpack-wave1-rules.md` |
+
 **Enhanced Celestials 2 is not in this table: it is not a dependency at all.** It is All Rights Reserved and has no public source or Maven artifact, so nothing of it is compiled against, bundled or copied, and the celestials part reads it by reflection (parts/celestials/EcReflect, resolved once; a missing member logs one warning and turns the lunar source off). Tested with Enhanced Celestials 2 Core 2.0.3.4 and Default Lunar Events 2.0.1.4 (which also need CorgiLib and Data Anchor). For a manual check in the dev client, download the four jars yourself and run Gradle with `-PecJars=<folder of the jars>`; they go to `localRuntime` only when that property is set (off by default, so CI and the GameTests never have EC).
 
 The OFA pack runs Accessories, which ships a Curios compatibility layer, so the Curios API is the one targeted. Curios classes are only loaded behind `ModList.isLoaded("curios")` (`parts/artifacts/curios/CuriosSlots`).
@@ -60,9 +62,10 @@ Pass on the Gradle command line, e.g. `.\gradlew.bat runClient -PnoLinkedMods`. 
 | Property | Effect |
 |---|---|
 | `-PnoLinkedMods` | no linked mod on the runtime classpath (compile classpath unchanged). Use to prove the game starts with every part "disabled (missing mods)" |
-| `-PkeepOnly=<id>[,<id>...]` | only these linked mods on the runtime classpath, plus what they need (Werewolves brings Vampirism; Tensura and Enchanted bring GeckoLib). Ids: `vampirism`, `werewolves`, `tensura`, `enchanted`, `geckolib`, `curios`, `accessories`, `relativeblocks`, `jade`, `jei`, `burnt`, `smouldered`, `sophisticatedbackpacks`, `sophisticatedstorage` (Sophisticated Core, id `sophisticatedcore`, comes with either); `none` keeps nothing; an unknown id fails the build. A `-Pno*` flag drops on top of it. `tools/gating-matrix.ps1` runs it per set |
+| `-PkeepOnly=<id>[,<id>...]` | only these linked mods on the runtime classpath, plus what they need (Werewolves brings Vampirism; Tensura and Enchanted bring GeckoLib). Ids: `vampirism`, `werewolves`, `tensura`, `enchanted`, `geckolib`, `curios`, `accessories`, `relativeblocks`, `jade`, `jei`, `burnt`, `smouldered`, `waystones`, `sophisticatedbackpacks`, `sophisticatedstorage` (Sophisticated Core, id `sophisticatedcore`, comes with either); `none` keeps nothing; an unknown id fails the build. A `-Pno*` flag drops on top of it. `tools/gating-matrix.ps1` runs it per set |
 | `./gradlew -q linkedMods` | prints the linked mods the run classpath will have under the flags given |
 | `-PnoWerewolves` | drops only Werewolves from runtime |
+| `-PnoWaystones` | drops only Waystones (and the Balm it needs) from runtime |
 | `-PnoCurios` | drops only Curios from runtime. The artifacts GameTests that need Curios are then not registered, and the inventory path must still pass |
 | `-PnoAccessories` | drops only Accessories from runtime |
 | `-PnoJade`, `-PnoJei` | drop only Jade, or only JEI, from runtime |

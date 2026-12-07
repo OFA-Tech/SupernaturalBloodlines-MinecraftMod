@@ -12,7 +12,7 @@ Tensura's Predator (mode 3) and Gluttony (mode 2) list Mimicry, and 2.0.1.5 only
 
 - **Absorbed:** it dies of `tensura:devoured` damage whose entity is the player (Predator's and Gluttony's mist).
 - **Analysed:** an analysis skill is on (`ANALYSIS_LEVEL` 1 or more; Great Sage, Analyst, Creator, Mathematician, Analytical Appraisal, an addon's Raphael, Farsight, Dragon Eye) and the creature is under the crosshair within `ANALYSIS_DISTANCE`; or it is eaten while the analysis covers it.
-- Both, in either order. Forms are a type plus a variant (`baby=1`, `profession=<id>`). `supernaturalbloodlines:mimic_forbidden` lists what nobody may become; `supernaturalbloodlines:mimic_human` lists what passes as human. Both are data tags a datapack may extend.
+- Both, in either order. Forms are a type plus a variant (`baby=1`, `profession=<id>`). `supernaturalbloodlines:mimic_forbidden` lists what nobody may become (the player, the dragon, the wither, the armor stand and, since compat wave 1 (R620), the bosses of other mods: `#c:bosses`, `#twilightforest:bosses`, `#block_factorys_bosses:bf_boss`, each optional; `mimic_allowed` is the exception list, the Tensura Ifrit); a boss is not copied from either (`SkillCopy`); `supernaturalbloodlines:mimic_human` lists what passes as human. Both are data tags a datapack may extend.
 
 ## Using a form
 

@@ -55,6 +55,8 @@ public final class GatingScan {
         PACKAGES.put("mezz.jei", "jei");
         PACKAGES.put("net.pixelbank.burnt", "burnt");
         PACKAGES.put("dev.vitral.smouldered", "smouldered");
+        PACKAGES.put("net.blay09.mods.waystones", "waystones");
+        PACKAGES.put("net.blay09.mods.balm", "balm");
         PACKAGES.put("nx.pingwheel", "pingwheel");
         PACKAGES.put("net.p3pp3rf1y.sophisticatedbackpacks", "sophisticatedbackpacks");
         PACKAGES.put("net.p3pp3rf1y.sophisticatedcore", "sophisticatedcore");
@@ -62,7 +64,7 @@ public final class GatingScan {
 
         for (String id : List.of("vampirism", "werewolves", "tensura", "enchanted", "modopedia", "curios", "accessories", "geckolib", "relativeblocks", "enhancedcelestials2core",
                 "openpartiesandclaims", "ascension", "mysticism", "stextras", "greatsage", "infinity", "foxablazeultimate", "tensurahorizons", "tensura_kumodesu",
-                "enhancedcelestials2defaultlunarevents", "jade", "jei", "burnt", "smouldered", "sophisticatedbackpacks", "sophisticatedcore", "sophisticatedstorage")) {
+                "enhancedcelestials2defaultlunarevents", "jade", "jei", "burnt", "smouldered", "waystones", "balm", "pingwheel", "sophisticatedbackpacks", "sophisticatedcore", "sophisticatedstorage")) {
             NAMESPACES.put(id, id);
         }
         NAMESPACES.put("burnt_additions", "burnt");
@@ -301,7 +303,7 @@ public final class GatingScan {
      * Mods that cannot load without others (their neoforge.mods.toml), the one place every scan reads it: a check or line for a key also counts for
      * its values. build.gradle's linkedModRequires is the run-classpath copy; it also has GeckoLib under Tensura and Enchanted, which no scan gates.
      */
-    public static final Map<String, List<String>> REQUIRES = Map.of("werewolves", List.of("vampirism"));
+    public static final Map<String, List<String>> REQUIRES = Map.of("werewolves", List.of("vampirism"), "waystones", List.of("balm"));
 
     /** The gates of a mod (the table above is the only place that says what a gate is), plus the plain check of each mod that requires it. */
     public static List<String> gatePatterns(String mod) {

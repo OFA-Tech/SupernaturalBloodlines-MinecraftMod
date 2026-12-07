@@ -130,6 +130,12 @@ jobs:
 
       - name: Run GameTests with every linked mod but Burnt and Smouldered
         run: tools/ci-gametest.sh all-noBurnt-noSmouldered -PnoBurnt -PnoSmouldered
+      - name: Run GameTests with Vampirism, Enchanted and Waystones only (a warp refused in a boss fight, mid-rite, across an ash ring)
+        run: tools/ci-gametest.sh vampirism+enchanted+waystones "-PkeepOnly=vampirism,enchanted,waystones"
+      - name: Run GameTests with Waystones only (it must load and refuse what needs no other mod)
+        run: tools/ci-gametest.sh waystones "-PkeepOnly=waystones"
+      - name: Run GameTests with every linked mod but Waystones
+        run: tools/ci-gametest.sh all-noWaystones -PnoWaystones
 
       - name: Run GameTests with Sophisticated Backpacks only (a library and storage: our code must boot and do nothing)
         run: tools/ci-gametest.sh backpacks "-PkeepOnly=sophisticatedbackpacks"

@@ -106,7 +106,7 @@ class LogCheckMatrixTest {
 
     @Test
     void theWorkflowSetsAndKnownFailuresAreRead() {
-        Assertions.assertEquals(41, setsIn(SourceTree.read(".github/workflows/build.yml")).size(), "build.yml's GameTest sets (add the new one here)");
+        Assertions.assertEquals(44, setsIn(SourceTree.read(".github/workflows/build.yml")).size(), "build.yml's GameTest sets (add the new one here)");
         Assertions.assertEquals(List.of("noLinkedMods"), setsIn(SourceTree.read(".github/workflows/build-no-mods.yml")));
         // set only on the last step, the log check, after every GameTest run: on a build/test or release step it fails without build/gating
         Assertions.assertFalse(SourceTree.read(".github/workflows/release.yml").contains(REQUIRED_ENV), "release.yml runs no GameTest set");

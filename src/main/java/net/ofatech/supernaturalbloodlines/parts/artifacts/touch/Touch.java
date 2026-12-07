@@ -27,6 +27,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.Supernatural;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactSlots;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactsConfig;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.MountainAsh;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.touch.TouchRules.Carried;
@@ -132,19 +133,23 @@ public final class Touch {
             return;
         }
         boolean[] any = new boolean[4];
-        forEachStack(p, s -> {
+        // what sits in a Curios or Accessories slot is carried (a jar, a pouch) and, being worn against the body, touches (loose ash, vervain, wolfsbane, garlic) (R623)
+        List<ItemStack> slotted = ArtifactSlots.slotted(p);
+        Consumer<ItemStack> carry = s -> {
             any[0] |= s.is(LOOSE_ASH);
             any[1] |= s.is(MountainAsh.JAR.get());
             any[2] |= s.is(ArtifactItems.VERVAIN_POUCH.get());
             any[3] |= s.is(WOLFSBANE_POUCH);
-        });
+        };
+        forEachStack(p, carry);
+        slotted.forEach(carry);
         ItemStack main = p.getMainHandItem();
         ItemStack off = p.getOffhandItem();
         Carried carried = new Carried(any[0], any[1], main.is(MountainAsh.JAR.get()) || off.is(MountainAsh.JAR.get()),
-                inHand(main, off, LOOSE_VERVAIN), inHand(main, off, LOOSE_WOLFSBANE), any[2], any[3], inHand(main, off, GARLIC));
+                touching(main, off, slotted, LOOSE_VERVAIN), touching(main, off, slotted, LOOSE_WOLFSBANE), any[2], any[3], touching(main, off, slotted, GARLIC));
         Outcome o = TouchRules.decide(new Kind(true, Supernatural.isVampiric(p), werewolfKind.test(p)), carried);
         if (o.dropAsh()) {
-            dropLooseAsh(p);
+            dropLooseAsh(p, slotted);
             burn(p, ASH_BURNT, ASH_COOLDOWN_TICKS, ASH_DAMAGE);
         }
         if (o.weakness()) {
@@ -161,8 +166,8 @@ public final class Touch {
         }
     }
 
-    private static boolean inHand(ItemStack main, ItemStack off, TagKey<Item> tag) {
-        return main.is(tag) || off.is(tag);
+    private static boolean touching(ItemStack main, ItemStack off, List<ItemStack> slotted, TagKey<Item> tag) {
+        return main.is(tag) || off.is(tag) || slotted.stream().anyMatch(s -> s.is(tag));
     }
 
     /** Hands, inventory, armour and the stack on the cursor. */
@@ -175,7 +180,13 @@ public final class Touch {
         CARRIERS.forEach(c -> c.forEach(p, each));
     }
 
-    private static void dropLooseAsh(Player p) {
+    private static void dropLooseAsh(Player p, List<ItemStack> slotted) {
+        for (ItemStack worn : slotted) {
+            if (worn.is(LOOSE_ASH)) {
+                p.drop(worn.copy(), false);
+                worn.setCount(0); // the live stack of the slot: emptying it empties the slot
+            }
+        }
         Inventory inv = p.getInventory();
         for (List<ItemStack> slots : List.of(inv.items, inv.armor, inv.offhand)) {
             for (int i = 0; i < slots.size(); i++) {

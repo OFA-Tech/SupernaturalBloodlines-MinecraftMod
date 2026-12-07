@@ -1,12 +1,17 @@
 package net.ofatech.supernaturalbloodlines.core.death;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 
 /**
  * A death the player chose (Give up in the dying state): nothing that saves a player from dying (the Elixir, the Resurrection Ring) may take it back. The
@@ -14,6 +19,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
  */
 public final class FinalDeath {
     private static final Set<UUID> ENDING = ConcurrentHashMap.newKeySet();
+    /** A chosen death whose damage took the health to zero, with that damage: if it is alive after {@link #run}, something saved it inside the hit. */
+    private static final Map<UUID, DamageSource> LETHAL = new ConcurrentHashMap<>();
 
     private FinalDeath() {
     }
@@ -22,15 +29,32 @@ public final class FinalDeath {
         boolean outer = ENDING.add(who.getUUID());
         try {
             death.run();
+            if (outer) {
+                finishIfSaved(who);
+            }
         } finally {
             if (outer) {
                 ENDING.remove(who.getUUID());
+                LETHAL.remove(who.getUUID());
             }
         }
     }
 
     public static boolean is(Entity who) {
         return ENDING.contains(who.getUUID());
+    }
+
+    /**
+     * A totem mod that is a mixin in the totem check of {@code hurt} (Charm of Undying, Void Totem) acts after the damage and before any death event, and
+     * fires none: it cannot be taken back from an event. It is taken back here: the hit was lethal and the victim is alive, so it dies, the way {@code Downed}
+     * kills (health to zero, then die), which no totem check sits in.
+     */
+    private static void finishIfSaved(Entity who) {
+        DamageSource cause = LETHAL.remove(who.getUUID());
+        if (cause != null && who instanceof LivingEntity living && living.isAlive()) {
+            living.setHealth(0.0F);
+            living.die(cause);
+        }
     }
 
     /**
@@ -43,6 +67,18 @@ public final class FinalDeath {
         // shortcut: an overridden addon save keeps its own side effects (a charge paid, a teleport, a cooldown); only the cancel is undone, upgrade if one matters
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, true, LivingDeathEvent.class, FinalDeath::takeBackSave);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, LivingDeathEvent.class, FinalDeath::takeBackSave);
+        // the totem of the game is used inside the hit, before any death event, and a Neo-aware totem mod fires this event: a chosen death uses none
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (LivingUseTotemEvent e) -> {
+            if (is(e.getEntity())) {
+                e.setCanceled(true);
+            }
+        });
+        // first of the listeners of the damage, so that a saver that heals after it still leaves the record that the hit was lethal
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, LivingDamageEvent.Post.class, e -> {
+            if (is(e.getEntity()) && e.getEntity().getHealth() <= 0.0F) {
+                LETHAL.put(e.getEntity().getUUID(), e.getSource());
+            }
+        });
     }
 
     static void takeBackSave(LivingDeathEvent e) {
