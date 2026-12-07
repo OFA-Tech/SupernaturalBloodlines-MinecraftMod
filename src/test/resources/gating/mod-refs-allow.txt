@@ -77,6 +77,7 @@ parts/celestials/gametest/CelestialsWolfGameTests.java | vampirism | parts/celes
 parts/celestials/gametest/CelestialsWolfGameTests.java | werewolves | parts/celestials/CelestialsPart.java#init | registered only after isLoaded("werewolves")
 # hud (part needs no mod): main code
 parts/hud/action/FactionActions.java | vampirism | parts/hud/action/ActionService.java#run | ActionService.run returns early without Vampirism; LoadoutService (available, nameOf, set, effective through needsFallback) checks isLoaded("vampirism") first; FactionProvider, VampirismGate, VampirismSides are themselves gated
+parts/hud/action/VampireSideActions.java | vampirism | parts/hud/HudPart.java#init | installed (VampireSideActions.install) only inside the isLoaded("vampirism") block of HudPart.init; FactionActions (itself gated, see above) is its only other caller
 parts/hud/bite/MobBloodInitializer.java | tensura | SupernaturalBloodlines.java#SupernaturalBloodlines | its listener is added only after isLoaded("vampirism") && isLoaded("tensura")
 parts/hud/bite/MobBloodInitializer.java | vampirism | SupernaturalBloodlines.java#SupernaturalBloodlines | as above
 parts/hud/bite/TensuraFeed.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura") && isLoaded("vampirism"); VampireRaceFeedMixin and TensuraFeedRules name it in comments only
