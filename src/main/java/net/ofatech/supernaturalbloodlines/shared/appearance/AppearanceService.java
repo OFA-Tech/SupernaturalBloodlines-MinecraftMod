@@ -7,6 +7,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.HiddenPieces;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.PieceHide;
@@ -51,6 +52,18 @@ public final class AppearanceService {
         return true;
     }
 
+    /** Sets the Face fit nudges (cleaned); false with the race forms part off. The face marks and pieces that use them are that part's. */
+    public static boolean setFace(ServerPlayer p, FaceFit fit) {
+        if (!piecesOn() || fit == null) {
+            return false;
+        }
+        FaceFit clean = fit.sanitized();
+        if (!clean.equals(p.getData(AppearanceSaved.FACE_FIT))) {
+            p.setData(AppearanceSaved.FACE_FIT, clean);
+        }
+        return true;
+    }
+
     public static boolean setVampire(ServerPlayer p, LookPreset.Vampire v) {
         return VampireLook.write(p, v);
     }
@@ -67,7 +80,7 @@ public final class AppearanceService {
         }
         Optional<String> form = mimicryOn() ? p.getData(MimicSaved.VIEW).form().map(MimicKey::text) : Optional.empty();
         return new LookPreset(name, piecesOn() ? p.getData(AppearanceSaved.HIDDEN).names() : java.util.Set.of(),
-                VampireLook.isVampire(p) ? VampireLook.read(p) : Optional.empty(), wolves, form).sanitized();
+                VampireLook.isVampire(p) ? VampireLook.read(p) : Optional.empty(), wolves, form, piecesOn() ? p.getData(AppearanceSaved.FACE_FIT) : FaceFit.AUTO).sanitized();
     }
 
     /** Saves the current look in a slot; false for a slot out of range. */
@@ -99,6 +112,7 @@ public final class AppearanceService {
         LookPreset use = preset.sanitized().allowing(piecesOn(), ModList.get().isLoaded("vampirism"), WolfLook.loaded(), mimicryOn());
         if (piecesOn()) {
             p.setData(AppearanceSaved.HIDDEN, new HiddenPieces(use.hidden()));
+            setFace(p, use.face());
         }
         use.vampire().ifPresent(v -> VampireLook.write(p, v));
         use.wolf().forEach((form, w) -> WolfLook.write(p, form, w));
