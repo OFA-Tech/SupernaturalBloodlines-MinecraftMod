@@ -5,7 +5,8 @@
   "plugin": "net.ofatech.supernaturalbloodlines.mixin.SupernaturalMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "RiteCompleteMixin"
+    "RiteCompleteMixin",
+    "SkillUnlockMixin"
   ],
   "injectors": {
     "defaultRequire": 0

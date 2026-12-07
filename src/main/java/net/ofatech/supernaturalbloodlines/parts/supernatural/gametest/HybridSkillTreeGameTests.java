@@ -14,7 +14,6 @@ import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SkillRules;
-import net.ofatech.supernaturalbloodlines.core.supernatural.SkillTable;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SkillTreeViews;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SkillTreeViews.View;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalAccess;
@@ -46,7 +45,7 @@ public final class HybridSkillTreeGameTests {
 
     private static List<View> views(ServerPlayer p) {
         boolean faction = VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().isPresent();
-        return SkillTreeViews.of(SkillTable.current(), PlayerRaces.of(p).get(0), faction);
+        return SkillTreeViews.of(PlayerRaces.of(p).get(0), faction);
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
