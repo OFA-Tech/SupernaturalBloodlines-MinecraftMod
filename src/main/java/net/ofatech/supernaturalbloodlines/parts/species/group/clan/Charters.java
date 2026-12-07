@@ -96,17 +96,33 @@ public final class Charters {
         return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
     }
 
+    /** Whether a stack pays this line: the item itself, or an item of the tag when the line names one (owner rule 2026-12-07). */
+    private static boolean pays(CharterCost.Entry e, ItemStack s) {
+        return e.isTag() ? s.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.parse(e.id()))) : s.is(item(e.item()));
+    }
+
+    private static int held(ServerPlayer p, CharterCost.Entry e) {
+        if (!e.isTag()) {
+            return p.getInventory().countItem(item(e.item()));
+        }
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            n += pays(e, s) ? s.getCount() : 0;
+        }
+        return n;
+    }
+
     private static boolean has(ServerPlayer p, List<CharterCost.Entry> cost) {
-        return cost.stream().allMatch(e -> p.getInventory().countItem(item(e.item())) >= e.count());
+        return cost.stream().allMatch(e -> held(p, e) >= e.count());
     }
 
     private static void pay(ServerPlayer p, List<CharterCost.Entry> cost) {
         for (CharterCost.Entry e : cost) {
             int left = e.count();
-            Item it = item(e.item());
             for (int i = 0; i < p.getInventory().getContainerSize() && left > 0; i++) {
                 ItemStack s = p.getInventory().getItem(i);
-                if (s.is(it)) {
+                if (pays(e, s)) {
                     int take = Math.min(left, s.getCount());
                     s.shrink(take);
                     left -= take;
@@ -116,7 +132,16 @@ public final class Charters {
     }
 
     private static Component costWords(List<CharterCost.Entry> cost) {
-        return Component.literal(cost.stream().map(e -> e.count() + " " + item(e.item()).getDescription().getString()).collect(java.util.stream.Collectors.joining(", ")));
+        return Component.literal(cost.stream().map(e -> e.count() + " " + nameOf(e)).collect(java.util.stream.Collectors.joining(", ")));
+    }
+
+    /** The item's name; for a tag the name of its first item (the vanilla one comes first in the common tags), or the tag id when it holds none. */
+    private static String nameOf(CharterCost.Entry e) {
+        if (!e.isTag()) {
+            return item(e.item()).getDescription().getString();
+        }
+        return BuiltInRegistries.ITEM.getTag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.parse(e.id())))
+                .flatMap(set -> set.stream().findFirst()).map(h -> h.value().getDescription().getString()).orElse(e.item());
     }
 
     private static void give(ServerPlayer p, ItemStack stack) {

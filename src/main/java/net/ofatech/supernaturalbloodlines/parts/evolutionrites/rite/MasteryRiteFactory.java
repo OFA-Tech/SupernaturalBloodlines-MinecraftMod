@@ -19,6 +19,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.compat.riteitems.RiteItems;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.evolution.EvolutionRecipeCodec;
 import net.ofatech.supernaturalbloodlines.core.evolution.MasteryRules;
@@ -156,15 +157,16 @@ public record MasteryRiteFactory(Tier tier) implements RiteFactory {
                 String id = BuiltInRegistries.ITEM.getKey(kind.getItem()).toString();
                 need.put(id, configured.getOrDefault(id, 1));
             }
+            // a kind is the id the rite file names; an item of that item's tag (rite_item_tags) counts as it (owner rule 2026-12-07)
             Map<String, Integer> taken = new LinkedHashMap<>();
             for (ItemStack s : params.consumedItems) {
-                taken.merge(BuiltInRegistries.ITEM.getKey(s.getItem()).toString(), s.getCount(), Integer::sum);
+                taken.merge(RiteItems.kindOf(s, need.keySet()), s.getCount(), Integer::sum);
             }
             List<ItemEntity> loose = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(OFFERING_RADIUS, 3, OFFERING_RADIUS),
-                    e -> e.isAlive() && need.containsKey(BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toString()));
+                    e -> e.isAlive() && need.containsKey(RiteItems.kindOf(e.getItem(), need.keySet())));
             Map<String, Integer> lying = new LinkedHashMap<>();
             for (ItemEntity e : loose) {
-                lying.merge(BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toString(), e.getItem().getCount(), Integer::sum);
+                lying.merge(RiteItems.kindOf(e.getItem(), need.keySet()), e.getItem().getCount(), Integer::sum);
             }
             Sacrifice.Plan plan = Sacrifice.plan(need, taken, lying);
             if (!plan.enough()) {
@@ -176,7 +178,7 @@ public record MasteryRiteFactory(Tier tier) implements RiteFactory {
                     if (left <= 0) {
                         break;
                     }
-                    if (!BuiltInRegistries.ITEM.getKey(entity.getItem().getItem()).toString().equals(e.getKey())) {
+                    if (!RiteItems.kindOf(entity.getItem(), need.keySet()).equals(e.getKey())) {
                         continue;
                     }
                     int n = Math.min(left, entity.getItem().getCount());
@@ -192,7 +194,7 @@ public record MasteryRiteFactory(Tier tier) implements RiteFactory {
                 int left = e.getValue();
                 List<ItemStack> keep = new ArrayList<>();
                 for (ItemStack s : params.consumedItems) {
-                    if (left > 0 && BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals(e.getKey())) {
+                    if (left > 0 && RiteItems.kindOf(s, need.keySet()).equals(e.getKey())) {
                         int n = Math.min(left, s.getCount());
                         level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, s.copyWithCount(n)));
                         s.shrink(n);

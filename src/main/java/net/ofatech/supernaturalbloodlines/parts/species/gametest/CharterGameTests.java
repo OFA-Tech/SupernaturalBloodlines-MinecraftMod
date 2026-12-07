@@ -161,6 +161,23 @@ public final class CharterGameTests {
 
     // ---- forging ----
 
+    /** Owner rule (2026-12-07): the default cost names {@code #c:storage_blocks/gold}, so a block of gold of another mod pays; the stand-in is a name tag no tag names. */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 100)
+    public static void aBlockOfGoldOfTheTagPaysForACharter(GameTestHelper helper) {
+        Clan c = clan(helper);
+        try (net.ofatech.supernaturalbloodlines.compat.silver.SilverTestTag tag =
+                net.ofatech.supernaturalbloodlines.compat.silver.SilverTestTag.add(net.neoforged.neoforge.common.Tags.Items.STORAGE_BLOCKS_GOLD, Items.NAME_TAG)) {
+            c.leader().getInventory().add(new ItemStack(Items.WRITABLE_BOOK));
+            c.leader().getInventory().add(new ItemStack(Items.NAME_TAG));
+            helper.assertTrue(Charters.forge(c.leader()) == null, "the forge was refused for a block of the tag");
+            helper.assertTrue(held(c.leader()) == 1, "no Charter in the inventory");
+            helper.assertTrue(c.leader().getInventory().countItem(Items.NAME_TAG) == 0, "the stand-in was not taken");
+        } finally {
+            done(helper, c.all());
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 100)
     public static void theLeaderForgesWithTheCostAndGetsTheItem(GameTestHelper helper) {
         Clan c = clan(helper);

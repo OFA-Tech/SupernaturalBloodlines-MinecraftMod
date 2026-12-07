@@ -115,7 +115,7 @@ public final class SpeciesPart {
         AdminSpecs.register(net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig.FILE, net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig.SPEC);
         AdminSpecs.lineCheck(net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig.FILE + ":charter_forge_cost",
                 line -> net.ofatech.supernaturalbloodlines.core.group.clan.CharterCost.parseLine(line)
-                        .filter(e -> net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.parse(e.item()))).isPresent());
+                        .filter(e -> e.isTag() || net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.parse(e.item()))).isPresent());
         net.ofatech.supernaturalbloodlines.parts.species.profile.SpeciesProfiles.register();
         AdminSpecs.choices(SpeciesConfig.FILE + ":species.original_visibility", List.of(SpeciesConfig.LINE_DISCOVERED, SpeciesConfig.LINE_ALWAYS));
         AdminSpecs.choices(SpeciesConfig.FILE + ":species.gene_visibility", List.of(SpeciesConfig.GENES_DISCOVERED, SpeciesConfig.GENES_ALWAYS));
@@ -316,6 +316,7 @@ public final class SpeciesPart {
             e.register(SeveranceGameTests.class);
             e.register(TurningGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodBottleGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TagInputsGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.VampireBloodGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.SiresBloodDrinkGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GiveBloodGameTests.class);

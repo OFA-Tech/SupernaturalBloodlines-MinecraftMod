@@ -11,7 +11,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
@@ -22,10 +21,11 @@ import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem;
+import net.ofatech.supernaturalbloodlines.shared.tags.OurTags;
 
 /**
  * R101b: hitting a player or a creature with a silver blade (the {@code supernaturalbloodlines:silver_blades} item tag) while a glass
- * bottle is in the off hand takes a bottle of their blood: the bottle is spent and Sire's Blood, bound to the one hit, is handed over.
+ * bottle (the {@code empty_bottles} tag) is in the off hand takes a bottle of their blood: the bottle is spent and Sire's Blood, bound to the one hit, is handed over.
  * Only a hit that does damage counts, and only a melee one.
  */
 public final class SiresBlood {
@@ -49,7 +49,7 @@ public final class SiresBlood {
     /** @return whether the player took blood: a silver blade in the main hand, a glass bottle in the off hand. */
     public static boolean take(ServerPlayer taker, LivingEntity hit) {
         ItemStack bottle = taker.getItemInHand(InteractionHand.OFF_HAND);
-        if (hit == taker || !taker.getMainHandItem().is(SILVER_BLADES) || !bottle.is(Items.GLASS_BOTTLE)) {
+        if (hit == taker || !taker.getMainHandItem().is(SILVER_BLADES) || !bottle.is(OurTags.EMPTY_BOTTLES)) {
             return false;
         }
         if (!taker.getAbilities().instabuild) {

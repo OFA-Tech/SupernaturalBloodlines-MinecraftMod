@@ -134,7 +134,9 @@ class SilverRecipesDataTest {
             JsonObject recipe = JsonParser.parseString(Files.readString(data().resolve("recipe/" + name + ".json"))).getAsJsonObject();
             List<String> tags = new ArrayList<>();
             collectTags(recipe, tags);
-            assertEquals(List.of("supernaturalbloodlines:silver_ingots"), tags, name);
+            // the amethyst is a tag too since the owner rule of 2026-12-07 (c:gems/amethyst); the silver must still be ours
+            assertEquals(1, tags.stream().filter("supernaturalbloodlines:silver_ingots"::equals).count(), name + ": " + tags);
+            assertEquals(List.of("c:gems/amethyst"), tags.stream().filter(t -> !t.equals("supernaturalbloodlines:silver_ingots")).toList(), name);
         }
     }
 

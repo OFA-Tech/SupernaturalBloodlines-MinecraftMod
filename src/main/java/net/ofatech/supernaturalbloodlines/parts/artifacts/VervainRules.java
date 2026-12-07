@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.artifacts;
 
 import net.ofatech.supernaturalbloodlines.shared.supernatural.BiteProtection;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
+import net.ofatech.supernaturalbloodlines.shared.tags.OurTags;
 import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -31,7 +32,7 @@ public final class VervainRules {
 
     /** Immune to compulsion (plan 8 asks this). */
     public static boolean protects(Player p) {
-        return p.hasEffect(ArtifactItems.VERVAIN_EFFECT) || p.getOffhandItem().is(ArtifactItems.VERVAIN.get());
+        return p.hasEffect(ArtifactItems.VERVAIN_EFFECT) || p.getOffhandItem().is(OurTags.VERVAIN);
     }
 
     public static void register() {
@@ -76,7 +77,7 @@ public final class VervainRules {
                 && teaTicks(p) > ArtifactItems.VERVAIN_TICKS) {
             p.addEffect(new MobEffectInstance(ArtifactItems.VERVAIN_EFFECT, teaTicks(p))); // the tea gave the short one; this replaces it
         }
-        if (e.getEntity() instanceof Player p && (eaten.is(ArtifactItems.VERVAIN.get()) || eaten.is(ArtifactItems.VERVAIN_TEA.get()))
+        if (e.getEntity() instanceof Player p && (eaten.is(OurTags.VERVAIN) || eaten.is(ArtifactItems.VERVAIN_TEA.get()))
                 && Supernatural.isVampiric(p)) {
             p.hurt(p.damageSources().magic(), EATING_DAMAGE);
         }
