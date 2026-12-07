@@ -60,12 +60,19 @@ public final class RingDraw {
 
     /** The ring on the hand end of {@code arm}: it follows the arm's swing, sneak and use pose because it is placed from the arm part itself. */
     public static void draw(PoseStack poses, MultiBufferSource buffers, int light, String ring, boolean slim, boolean left, ModelPart arm, boolean armored) {
-        BakedModel baked = Minecraft.getInstance().getModelManager().getModel(model(ring, slim, left));
         poses.pushPose();
         arm.translateAndRotate(poses);
         poses.translate(RingPose.offsetX(slim, left) / 16f, RingPose.Y / 16f, 0f);
+        drawAt(poses, buffers, light, ring, slim, left, RingPose.scaleX(slim, armored), RingPose.scaleZ(armored));
+        poses.popPose();
+    }
+
+    /** The ring with its centre at {@code poses}, in the frame of a vanilla arm part (y down the arm), stretched across (x) and front to back (z). */
+    public static void drawAt(PoseStack poses, MultiBufferSource buffers, int light, String ring, boolean slim, boolean left, float scaleX, float scaleZ) {
+        BakedModel baked = Minecraft.getInstance().getModelManager().getModel(model(ring, slim, left));
+        poses.pushPose();
         poses.mulPose(Axis.XP.rotationDegrees(180f));
-        poses.scale(RingPose.scaleX(slim, armored), 1f, RingPose.scaleZ(armored));
+        poses.scale(scaleX, 1f, scaleZ);
         poses.translate(-0.5f, -0.5f, -0.5f);
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(poses.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()),
                 null, baked, 1f, 1f, 1f, light, OverlayTexture.NO_OVERLAY);

@@ -123,4 +123,38 @@ class RingPoseTest {
     void theSlimBandIsScaledMoreThanTheClassicOneBecauseItStartsCloserToTheAxis() {
         assertTrue(RingPose.scaleX(true, true) > RingPose.scaleX(false, true));
     }
+
+    @Test
+    void aCreatureArmAsWideAsThePlayersTakesTheBandAsItIs() {
+        assertEquals(1f, RingPose.fit(4f, false), 1e-6f);
+        assertEquals(RingPose.scaleX(false, true), RingPose.fit(4f, true), 1e-6f, "the same armor clearance as on the player");
+    }
+
+    @Test
+    void theBandFollowsTheWidthOfTheCreaturesArm() {
+        // inner face: half the arm plus the 0.3 gap, from a model made for half 2 plus 0.3
+        assertEquals((1f + 0.3f) / (2f + 0.3f), RingPose.fit(2f, false), 1e-6f);
+        assertEquals((3f + 0.3f) / (2f + 0.3f), RingPose.fit(6f, false), 1e-6f);
+        assertTrue(RingPose.fit(8f, false) > RingPose.fit(4f, false));
+    }
+
+    @Test
+    void anArmWithNoSizeOrAnAbsurdOneGetsALimitedBand() {
+        assertEquals(1f, RingPose.fit(0f, false), "no size known: the fixed scale");
+        assertEquals(1f, RingPose.fit(Float.NaN, false));
+        assertEquals(1f, RingPose.fit(-3f, false));
+        assertEquals(RingPose.MAX_FIT, RingPose.fit(500f, false));
+        assertEquals(RingPose.MIN_FIT, RingPose.fit(0.2f, false));
+    }
+
+    @Test
+    void theBoxOfTheClassicArmGivesTheSameSpotAsTheOldConstants() {
+        net.ofatech.supernaturalbloodlines.core.raceform.ArmBox right = new net.ofatech.supernaturalbloodlines.core.raceform.ArmBox(-3, 1, -2, 10, -2, 2, true);
+        net.ofatech.supernaturalbloodlines.core.raceform.ArmBox left = new net.ofatech.supernaturalbloodlines.core.raceform.ArmBox(-1, 3, -2, 10, -2, 2, true);
+        assertEquals(RingPose.offsetX(false, false), right.cx());
+        assertEquals(RingPose.offsetX(false, true), left.cx());
+        assertEquals(RingPose.Y, right.anchorY());
+        net.ofatech.supernaturalbloodlines.core.raceform.ArmBox slim = new net.ofatech.supernaturalbloodlines.core.raceform.ArmBox(-2, 1, -2, 10, -2, 2, true);
+        assertEquals(RingPose.offsetX(true, false), slim.cx());
+    }
 }

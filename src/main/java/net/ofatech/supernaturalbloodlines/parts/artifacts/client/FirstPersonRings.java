@@ -1,7 +1,14 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.entity.player.Player;
+import net.ofatech.supernaturalbloodlines.core.raceform.ArmBox;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.RingPose;
+import net.ofatech.supernaturalbloodlines.shared.raceform.CopyRings;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -28,12 +35,49 @@ public final class FirstPersonRings {
     }
 
     private static boolean failed;
+    private static boolean copyFailed;
+    private static final java.util.List<Source> SOURCES = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private FirstPersonRings() {
     }
 
     public static void register(Source source) {
+        if (SOURCES.isEmpty()) {
+            CopyRings.register(FirstPersonRings::paintOnCopy);
+        }
+        SOURCES.add(source);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderArmEvent e) -> onArm(e, source));
+    }
+
+    /** The worn-model name of the ring any source shows on this hand of the wearer, or null. */
+    @Nullable
+    private static String shown(LivingEntity wearer, boolean left) {
+        for (Source source : SOURCES) {
+            String ring = source.shown(wearer, left).map(RingDraw::ringOf).orElse(null);
+            if (ring != null) {
+                return ring;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The ring on the hand of a creature copy that stands in the player's place, in the first person and the third: the race forms part places it
+     * ({@link CopyRings}), this says which ring and draws it, as wide as the creature's arm is.
+     */
+    private static void paintOnCopy(Player wearer, boolean left, ArmBox arm, boolean armored, PoseStack poses, MultiBufferSource buffers, int light) {
+        if (copyFailed || wearer.isInvisible() || wearer.isSpectator()) {
+            return;
+        }
+        try {
+            String ring = shown(wearer, left);
+            if (ring != null) {
+                RingDraw.drawAt(poses, buffers, light, ring, false, left, RingPose.fit(arm.width(), armored), RingPose.fit(arm.depth(), armored));
+            }
+        } catch (RuntimeException | LinkageError ex) {
+            copyFailed = true;
+            SupernaturalBloodlines.LOGGER.warn("Worn rings: drawing the ring on a creature's hand failed ({}); it is not drawn there any more this session", ex.toString());
+        }
     }
 
     private static void onArm(RenderArmEvent e, Source source) {
