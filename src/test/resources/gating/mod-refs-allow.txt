@@ -274,6 +274,9 @@ parts/supernatural/showaccurate/ShowAccurateSkills.java | vampirism | parts/supe
 parts/supernatural/showaccurate/ShowAccurateSync.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered (ShowAccurateSync.register) only inside the isLoaded("vampirism") block of init
 parts/supernatural/gametest/VampireSideGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
 parts/supernatural/gametest/VampireSideGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
+parts/supernatural/vampireside/VampireTasks.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered (VampireTasks.register) only inside the isLoaded("vampirism") block of init; its other callers are VampireSide (the same block), VampireTaskActionMixin and VampireTaskFilterMixin (applied only with Vampirism, see SupernaturalMixinPlugin) and VampireTaskGameTests
+parts/supernatural/gametest/VampireTaskGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
+parts/supernatural/gametest/VampireTaskGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
 restart/TensuraSystem.java | tensura | restart/RestartModule.java#init | installed (and its SET_RACE listener) only after isLoaded("tensura") in init; the restart's other classes never name a Tensura class
 restart/VampirismSystem.java | vampirism | restart/RestartModule.java#init | installed (and its faction listener) only after isLoaded("vampirism") in init
 restart/gametest/RestartTensuraGameTests.java | tensura | restart/RestartTests.java#register | registered as a GameTest only after isLoaded("tensura")
