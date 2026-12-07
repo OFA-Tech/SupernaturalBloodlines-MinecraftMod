@@ -34,6 +34,7 @@ public final class HybridMob extends Monster {
 
     public HybridMob(EntityType<? extends HybridMob> type, Level level) {
         super(type, level);
+        setPersistenceRequired(); // like the bosses: a mod that strips the persistence a mob gets from gear must not find it unset
     }
 
     @Override

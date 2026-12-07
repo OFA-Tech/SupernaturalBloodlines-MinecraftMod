@@ -53,12 +53,13 @@ public final class NpcMembers {
         ServerLevel level = (ServerLevel) mob.level();
         mob.setData(SpeciesRegistries.NPC_BOND, bond);
         mob.removeData(SpeciesRegistries.NPC_MARK);
+        // a member that despawns takes its place in the pack and the ledger with it (a mod such as LetMeDespawn lets a mob that picked up gear go): every source stays
+        mob.setPersistenceRequired();
         if (bond.source() == Source.BROTHER) {
             // a wolf taken in is no longer a wild wolf of a night's pack: it stays, and drops its fight and its feral bonus. A Tensura subordinate is left to Tensura.
             NpcPackBrain.release(mob);
             mob.setTarget(null);
             mob.setLastHurtByMob(null);
-            mob.setPersistenceRequired();
             if (!mob.hasCustomName()) {
                 mob.setCustomName(Component.translatable(KEY + "brother_name", ownerPlayer.getName()));
             }
