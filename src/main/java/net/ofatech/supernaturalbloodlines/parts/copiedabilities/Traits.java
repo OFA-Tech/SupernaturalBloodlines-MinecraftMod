@@ -100,8 +100,8 @@ public final class Traits {
         }
     }
 
-    /** Daylight on an open sky, no water, no helmet: what burns an undead creature. */
+    /** Daylight on an open sky of a dimension that has a sun (R702), no water, no helmet: what burns an undead creature. */
     public static boolean burnsInSun(ServerPlayer p) {
-        return TraitRules.burnsInSun(p.level().isDay(), p.level().canSeeSky(p.blockPosition()), p.isInWaterRainOrBubble(), !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty());
+        return TraitRules.burnsInSun(net.ofatech.supernaturalbloodlines.core.sun.SunWorld.up(p.level()), p.level().canSeeSky(p.blockPosition()), p.isInWaterRainOrBubble(), !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty());
     }
 }

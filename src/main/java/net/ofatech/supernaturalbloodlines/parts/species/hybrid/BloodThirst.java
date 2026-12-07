@@ -3,7 +3,13 @@ package net.ofatech.supernaturalbloodlines.parts.species.hybrid;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.food.FoodData;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.Tags;
 import net.ofatech.supernaturalbloodlines.core.blood.HybridHunger;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HybridFeed;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
@@ -35,6 +41,8 @@ public final class BloodThirst {
     private static final int EFFECT_STEP = 20;
     private static final int EFFECT_TICKS = 100;
     private static final int RENEW_BELOW = 40;
+    /** The old common tag some mods still fill (Alex's Mobs): {@code Tags.Items.FOODS_RAW_MEAT} is {@code c:foods/raw_meat}. */
+    private static final TagKey<Item> LEGACY_RAW_MEAT = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "raw_meat"));
 
     /** The food level written for each hybrid type last tick, so a blood change from outside can be told from vanilla spending it. Server thread only. */
     private static final Map<UUID, Integer> MIRRORED = new HashMap<>();
@@ -57,17 +65,21 @@ public final class BloodThirst {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> MIRRORED.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Finish e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
-                eatRaw(p, BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toString());
+                eatRaw(p, e.getItem());
             }
         });
         // R662: hunger is blood, so something that feeds on its own (a feeding upgrade) feeds a hybrid type only what fills blood
-        net.ofatech.supernaturalbloodlines.shared.supernatural.EatingVeto.register((p, food) -> p instanceof ServerPlayer sp && applies(sp)
-                && RawMeatBlood.drops(BuiltInRegistries.ITEM.getKey(food.getItem()).toString()) == 0);
+        net.ofatech.supernaturalbloodlines.shared.supernatural.EatingVeto.register((p, food) -> p instanceof ServerPlayer sp && applies(sp) && drops(food) == 0);
+    }
+
+    /** The blood a food fills: our raw meats, and any item another mod tags as raw meat (R705). */
+    private static int drops(ItemStack food) {
+        return RawMeatBlood.drops(BuiltInRegistries.ITEM.getKey(food.getItem()).toString(), food.is(Tags.Items.FOODS_RAW_MEAT) || food.is(LEGACY_RAW_MEAT));
     }
 
     /** A hybrid type finished eating this food: a raw meat (the liver best) adds a little blood on top of its food value, anything else adds none (R545). */
-    public static void eatRaw(ServerPlayer p, String itemId) {
-        int drops = RawMeatBlood.drops(itemId);
+    public static void eatRaw(ServerPlayer p, ItemStack food) {
+        int drops = drops(food);
         if (drops > 0 && applies(p)) {
             addThirst(p, drops);
         }

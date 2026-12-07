@@ -30,6 +30,26 @@ class RawMeatBloodTest {
         }
     }
 
+    /** R705: a raw meat of another mod that says so in {@code #c:foods/raw_meat} (Twilight Forest venison, Alex's Caves, Deep Aether, Tensura) counts like a vanilla one. */
+    @Test
+    void aTaggedRawMeatOfAnotherModGivesOne() {
+        assertEquals(RawMeatBlood.RAW_MEAT, RawMeatBlood.drops("twilightforest:raw_venison", true));
+        assertEquals(RawMeatBlood.RAW_MEAT, RawMeatBlood.drops("alexsmobs:moose_ribs", true));
+    }
+
+    @Test
+    void theTagDoesNotBeatTheLiverNorMakeUntaggedFoodMeat() {
+        assertEquals(RawMeatBlood.LIVER, RawMeatBlood.drops("werewolves:liver", true));
+        assertEquals(0, RawMeatBlood.drops("twilightforest:cooked_venison", false));
+        assertEquals(0, RawMeatBlood.drops("minecraft:cod", false));
+    }
+
+    @Test
+    void theOneArgumentFormStillReadsOnlyOurTable() {
+        assertEquals(0, RawMeatBlood.drops("twilightforest:raw_venison"));
+        assertEquals(1, RawMeatBlood.drops("minecraft:beef"));
+    }
+
     @Test
     void aSingleRawMeatNeverFillsMoreThanABottleDoes() {
         // a bottle gives 5 (BloodThirst.GAIN); the owner wants a raw bite to be small and short

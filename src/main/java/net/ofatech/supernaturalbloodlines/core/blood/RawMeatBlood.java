@@ -28,4 +28,10 @@ public final class RawMeatBlood {
     public static int drops(String itemId) {
         return TABLE.getOrDefault(itemId, 0);
     }
+
+    /** Same, and a raw meat of another mod ({@code #c:foods/raw_meat}) counts like a vanilla one (R705); the liver stays the best. */
+    public static int drops(String itemId, boolean taggedRawMeat) {
+        int own = drops(itemId);
+        return own == 0 && taggedRawMeat ? RAW_MEAT : own;
+    }
 }

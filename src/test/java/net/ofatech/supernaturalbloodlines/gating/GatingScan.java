@@ -70,6 +70,11 @@ public final class GatingScan {
         NAMESPACES.put("burnt_additions", "burnt");
         NAMESPACES.put("manascore", "tensura");
         NAMESPACES.put("manascore_race", "tensura");
+        // compat wave 2 (R700): creature mods of the OFA Holy Packs named in entity_blood.json and the entity tags; data only, no code reference
+        for (String id : List.of("alexsmobs", "alexscaves", "cataclysm", "twilightforest", "aether", "deep_aether", "friendsandfoes", "graveyard", "quark", "mowziesmobs",
+                "golemoverhaul", "mutantmonsters", "bookofdragons", "deeperdarker", "born_in_chaos_v1")) {
+            NAMESPACES.put(id, id);
+        }
     }
 
     private static final Pattern FOREIGN = Pattern.compile("(?<![\\w.])("
