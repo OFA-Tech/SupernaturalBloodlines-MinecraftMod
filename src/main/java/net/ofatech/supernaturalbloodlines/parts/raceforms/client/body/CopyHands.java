@@ -25,6 +25,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmBox;
+import net.ofatech.supernaturalbloodlines.core.raceform.HeldSpots.Anchor;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.HeldSpot;
 import net.ofatech.supernaturalbloodlines.shared.raceform.CopyRings;
 
 /**
@@ -35,15 +37,29 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.CopyRings;
  * <li>{@link Held#OWN}: the creature's renderer has its own item layer (a humanoid mob's, Tensura's lizardman's); the copy is given the player's items and
  * draws them itself.</li>
  * <li>{@link Held#LAYER}: the creature has a hand but no item layer of its own; our layer draws the item at the hand.</li>
- * <li>{@link Held#SPOT}: the creature has no hand we can find; the item is drawn at the fixed spot of its look ({@link HeldItemSpot}).</li>
+ * <li>{@link Held#HEAD}: the creature has no hand (or its look says mouth) and a GeckoLib head bone; the item is drawn at the front of the head, in its
+ * mouth or beak, and moves with it ({@link CopyHandsGeo}).</li>
+ * <li>{@link Held#SPOT}: the creature has no hand or head we can find; the item is drawn at the spot of its look on the body ({@link HeldItemSpot}).</li>
  * </ul>
  * The ring is drawn at the hand in every mode that has one. Render thread only.
  */
 final class CopyHands {
-    enum Held { OWN, LAYER, SPOT }
+    enum Held { OWN, LAYER, HEAD, SPOT }
 
-    /** The copy being drawn now, its player, who draws the held item, and the buffers without the race's tint (a ring and an item keep their own colours). */
-    record Frame(Player player, LivingEntity copy, Held held, boolean armored, MultiBufferSource plain) {
+    /**
+     * The copy being drawn now, its player, who draws the held item, the held spot of its look ({@code null}: none, as for a form of Mimicry that has one by
+     * default), and the buffers without the race's tint (a ring and an item keep their own colours).
+     */
+    record Frame(Player player, LivingEntity copy, Held held, HeldSpot spot, boolean armored, MultiBufferSource plain) {
+        /** The size of an item in a hand: a hand anchor sets it (a frog's hand is small), any other anchor is for creatures with no hand. */
+        float handScale() {
+            return spot != null && spot.anchor() == Anchor.HAND ? spot.scale() : 1.0F;
+        }
+
+        /** An insect or a slime carries one item: the off-hand item is not drawn in its hand. */
+        boolean hidesOff() {
+            return spot != null && spot.anchor() == Anchor.HAND && spot.hideOff();
+        }
     }
 
     private static Frame frame;
@@ -55,7 +71,7 @@ final class CopyHands {
     }
 
     /** Before the copy is drawn: decides who draws its held item, gives it the player's hand items when it draws them itself, and adds the hand layer once. */
-    static Held prepare(Player player, LivingEntity copy) {
+    static Held prepare(Player player, LivingEntity copy, HeldSpot spot) {
         Held held = Held.SPOT;
         try {
             EntityRenderer<?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(copy);
@@ -70,7 +86,9 @@ final class CopyHands {
                 own |= CopyHandsGeo.drawsItems(renderer);
                 hand |= CopyHandsGeo.hasHand(renderer, copy);
             }
-            held = own ? Held.OWN : hand ? Held.LAYER : Held.SPOT;
+            boolean mouth = !own && spot != null && spot.anchor() == Anchor.HEAD && ModList.get().isLoaded("geckolib") && CopyHandsGeo.isGeo(renderer)
+                    && CopyHandsGeo.hasHead(renderer, copy);
+            held = own ? Held.OWN : mouth ? Held.HEAD : hand ? Held.LAYER : Held.SPOT;
         } catch (RuntimeException | LinkageError e) {
             fail("finding the hands of", copy, e);
         }
@@ -91,8 +109,8 @@ final class CopyHands {
         }
     }
 
-    static void begin(Player player, LivingEntity copy, Held held, MultiBufferSource plain) {
-        frame = new Frame(player, copy, held, copy.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorItem, plain);
+    static void begin(Player player, LivingEntity copy, Held held, HeldSpot spot, MultiBufferSource plain) {
+        frame = new Frame(player, copy, held, spot, copy.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorItem, plain);
     }
 
     static void end() {
@@ -153,9 +171,9 @@ final class CopyHands {
 
     /**
      * A held item in the arm frame ({@code poses} at the arm part's origin, y down the arm), placed the way a vanilla item layer places it: turned to point
-     * forward and {@code reachPx} down the arm, which is where the hand is.
+     * forward and {@code reachPx} down the arm, which is where the hand is, at {@code scale} times its size around that point.
      */
-    static void itemInArmFrame(Player player, ItemStack stack, boolean left, float reachPx, PoseStack poses, MultiBufferSource buffers, int light) {
+    static void itemInArmFrame(Player player, ItemStack stack, boolean left, float reachPx, float scale, PoseStack poses, MultiBufferSource buffers, int light) {
         if (stack.isEmpty()) {
             return;
         }
@@ -163,6 +181,7 @@ final class CopyHands {
         poses.mulPose(Axis.XP.rotationDegrees(-90.0F));
         poses.mulPose(Axis.YP.rotationDegrees(180.0F));
         poses.translate((left ? -1 : 1) / 16.0F, 0.125F, -reachPx / 16.0F);
+        poses.scale(scale, scale, scale);
         Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, stack,
                 left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, left, poses, buffers, light);
         poses.popPose();
@@ -183,11 +202,24 @@ final class CopyHands {
         poses.popPose();
     }
 
+    /**
+     * The item of a creature that carries it in its mouth, at the front of its head bone ({@code box}, in px of the baked frame, y up, the front at -z), a little
+     * below the middle where the jaws are; {@code poses} is in that frame, the bone posed. The ring has no hand to go on.
+     */
+    static void itemAtGeoHead(Frame f, ArmBox box, PoseStack poses, int light) {
+        HeldSpot spot = f.spot();
+        poses.pushPose();
+        poses.translate(box.cx() / 16f, (box.minY() + 0.3f * (box.maxY() - box.minY())) / 16f, box.minZ() / 16f);
+        poses.translate(spot.x(), spot.y(), -spot.z());
+        HeldItemSpot.item(f.player(), f.player().getMainHandItem(), HeldItemSpot.side(f.player()) < 0, spot, spot.scale(), poses, f.plain(), light);
+        poses.popPose();
+    }
+
     static void itemAtGeoHand(Frame f, boolean left, ArmBox box, PoseStack poses, int light) {
         poses.pushPose();
         poses.translate(box.cx() / 16f, box.maxY() / 16f, box.cz() / 16f);
         poses.scale(-1f, -1f, 1f);
-        itemInArmFrame(f.player(), stackOf(f.player(), left), left, Math.max(0f, box.maxY() - box.minY() - 2f), poses, f.plain(), light);
+        itemInArmFrame(f.player(), handItem(f, left), left, Math.max(0f, box.maxY() - box.minY() - 2f), f.handScale(), poses, f.plain(), light);
         poses.popPose();
     }
 
@@ -195,6 +227,12 @@ final class CopyHands {
     static ItemStack stackOf(Player player, boolean left) {
         boolean main = (player.getMainArm() == HumanoidArm.LEFT) == left;
         return main ? player.getMainHandItem() : player.getOffhandItem();
+    }
+
+    /** The item in this hand of a creature that has hands but draws no items itself: nothing for the off hand of a creature that carries one. */
+    static ItemStack handItem(Frame f, boolean left) {
+        boolean off = (f.player().getMainArm() == HumanoidArm.LEFT) != left;
+        return off && f.hidesOff() ? ItemStack.EMPTY : stackOf(f.player(), left);
     }
 
     /** The layer of a vanilla-style creature with arms: its arm part is posed by now, so the ring and (when the creature draws none) the item go on it. */
@@ -221,7 +259,7 @@ final class CopyHands {
                     ((ArmedModel) model).translateToHand(left ? HumanoidArm.LEFT : HumanoidArm.RIGHT, poses);
                     ringAtPart(f.player, left, use, f.armored, poses, f.plain, light);
                     if (f.held == Held.LAYER) {
-                        itemInArmFrame(f.player, stackOf(f.player, left), left, use.maxY(), poses, f.plain, light);
+                        itemInArmFrame(f.player, handItem(f, left), left, use.maxY(), f.handScale(), poses, f.plain, light);
                     }
                     poses.popPose();
                 }

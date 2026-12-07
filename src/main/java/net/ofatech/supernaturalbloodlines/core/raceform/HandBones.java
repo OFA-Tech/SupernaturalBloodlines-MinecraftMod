@@ -32,6 +32,20 @@ public final class HandBones {
         return Optional.empty();
     }
 
+    private static final List<List<String>> HEADS = List.of(List.of("head"), List.of("rotatinghead", "rotatedhead"), List.of("jaw"), List.of("mouth"), List.of("neck"));
+
+    /** The bone a head carries an item on (a mouth or a beak): a head bone, else a jaw, a mouth, or the neck a body made of neck and body has its head on. */
+    public static Optional<String> head(Collection<String> bones) {
+        for (List<String> accepted : HEADS) {
+            for (String bone : bones) {
+                if (accepted.contains(normal(bone))) {
+                    return Optional.of(bone);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
     /** The bone is an arm bone of that side (not a hand or item bone, not a lower arm: {@code RightArmLower} is no arm, {@code RightForeArm} is). */
     public static boolean isArm(String bone, boolean left) {
         return accepted(Kind.ARM, left ? "left" : "right", left ? "l" : "r").contains(normal(bone));

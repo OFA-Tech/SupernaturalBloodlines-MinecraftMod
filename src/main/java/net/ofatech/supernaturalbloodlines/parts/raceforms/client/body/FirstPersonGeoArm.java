@@ -101,7 +101,7 @@ final class FirstPersonGeoArm {
         }
         ItemStack[] kept = new ItemStack[EquipmentSlot.values().length];
         try {
-            CopyHands.prepare(player, copy);
+            CopyHands.prepare(player, copy, null);
             float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
             PoseMirror.copy(player, copy, partial, true);
             // the arm is drawn at rest: the vanilla swing, bob and equip are in the pose stack, and the creature's walk or attack clip must not move it on top
@@ -132,7 +132,7 @@ final class FirstPersonGeoArm {
             poses.translate(0f, -0.01f, 0f);
             poses.scale(1f / k, 1f / k, 1f / k);
             pass = new Pass(copy, arm, new Matrix4f(poses.last().pose()), new Matrix3f(poses.last().normal()));
-            CopyHands.begin(player, copy, CopyHands.Held.OWN, e.getMultiBufferSource());
+            CopyHands.begin(player, copy, CopyHands.Held.OWN, null, e.getMultiBufferSource());
             try {
                 ((EntityRenderer) renderer).render(copy, 0.0F, partial, new PoseStack(), buffers, e.getPackedLight());
             } finally {

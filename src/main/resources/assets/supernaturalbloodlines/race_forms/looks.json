@@ -2,10 +2,15 @@
   "slime": {
     "creature": "tensura:slime",
     "held": {
+      "anchor": "body",
       "x": 0.0,
-      "y": 0.3,
-      "z": 0.45,
-      "rot": 90
+      "y": 0.45,
+      "z": 0.42,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 0.3,
+      "grip": 0.3,
+      "off": "hide"
     },
     "races": {
       "tensura:demon_slime": {
@@ -40,10 +45,15 @@
   "goblin": {
     "creature": "tensura:goblin",
     "held": {
-      "x": 0.0,
-      "y": 0.35,
-      "z": 0.35,
-      "rot": 0
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
     }
   },
   "ogre": {
@@ -51,6 +61,17 @@
       "horns_large",
       "oni_skin"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "tensura:ogre": {
         "pieces": [
@@ -100,10 +121,15 @@
       "tusks"
     ],
     "held": {
-      "x": 0.0,
-      "y": 0.9,
-      "z": 0.5,
-      "rot": 0
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
     },
     "races": {
       "tensura:divine_boar": {
@@ -138,10 +164,15 @@
   "lizardman": {
     "creature": "tensura:lizardman",
     "held": {
-      "x": 0.0,
-      "y": 0.9,
-      "z": 0.5,
-      "rot": 0
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
     }
   },
   "dragon": {
@@ -153,10 +184,15 @@
       "scale_overlay"
     ],
     "held": {
+      "anchor": "head",
       "x": 0.0,
-      "y": 1.4,
-      "z": 1.1,
-      "rot": 0
+      "y": -0.06,
+      "z": 0.05,
+      "yaw": 90,
+      "rot": 0,
+      "scale": 0.5,
+      "grip": 0.3,
+      "off": "hide"
     },
     "races": {
       "ascension:chaos_dragon": {
@@ -379,6 +415,17 @@
       "tail_lizard",
       "scale_overlay"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "ascension:corrupted_dragonkin": {
         "pieces": [
@@ -412,6 +459,17 @@
       "scale_overlay",
       "horns_small"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "tensurahorizons:greater_serpentfolk": {
         "pieces": [
@@ -435,10 +493,15 @@
       "wolf_eyes"
     ],
     "held": {
+      "anchor": "head",
       "x": 0.0,
-      "y": 0.35,
-      "z": 0.35,
-      "rot": 0
+      "y": -0.06,
+      "z": 0.05,
+      "yaw": 90,
+      "rot": 0,
+      "scale": 0.45,
+      "grip": 0.3,
+      "off": "hide"
     },
     "races": {
       "mysticism:amped_guitar_wolf": {
@@ -671,6 +734,17 @@
       "tail_fox",
       "fur_overlay"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "ascension:divine_kitsune": {
         "pieces": [
@@ -756,6 +830,17 @@
       "tail_wolf",
       "fur_overlay"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "ascension:monkey": {
         "pieces": [
@@ -830,10 +915,15 @@
   "frog": {
     "creature": "tensura:aqua_frog",
     "held": {
-      "x": 0.0,
-      "y": 0.3,
-      "z": 0.45,
-      "rot": 90
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 0.6,
+      "grip": 0.0,
+      "off": "mirror"
     },
     "races": {
       "ascension:bog_ancient": {
@@ -863,10 +953,15 @@
   "ant": {
     "creature": "tensura:giant_ant",
     "held": {
+      "anchor": "head",
       "x": 0.0,
-      "y": 0.3,
-      "z": 0.45,
-      "rot": 90
+      "y": -0.06,
+      "z": 0.05,
+      "yaw": 90,
+      "rot": 0,
+      "scale": 0.45,
+      "grip": 0.3,
+      "off": "hide"
     },
     "races": {
       "mysticism:divine_fire_ant": {
@@ -888,10 +983,15 @@
   "wasp": {
     "creature": "tensura:army_wasp",
     "held": {
+      "anchor": "head",
       "x": 0.0,
-      "y": 0.3,
-      "z": 0.45,
-      "rot": 90
+      "y": -0.06,
+      "z": 0.05,
+      "yaw": 90,
+      "rot": 0,
+      "scale": 0.4,
+      "grip": 0.3,
+      "off": "hide"
     },
     "races": {
       "mysticism:divine_army_wasp": {
@@ -908,10 +1008,15 @@
   "centipede": {
     "creature": "tensura:evil_centipede",
     "held": {
+      "anchor": "head",
       "x": 0.0,
-      "y": 0.3,
-      "z": 0.45,
-      "rot": 90
+      "y": -0.06,
+      "z": 0.05,
+      "yaw": 90,
+      "rot": 0,
+      "scale": 0.2,
+      "grip": 0.3,
+      "off": "hide"
     },
     "races": {
       "mysticism:blue_centipede": {
@@ -945,10 +1050,15 @@
       "mandibles"
     ],
     "held": {
+      "anchor": "head",
       "x": 0.0,
-      "y": 0.3,
-      "z": 0.45,
-      "rot": 90
+      "y": -0.06,
+      "z": 0.05,
+      "yaw": 90,
+      "rot": 0,
+      "scale": 0.2,
+      "grip": 0.3,
+      "off": "hide"
     },
     "races": {
       "mysticism:beetle": {
@@ -963,7 +1073,18 @@
       "mysticism:divine_lixivant_mantis": {
         "model": "mantis",
         "tint": "#c8e040",
-        "scale": 1.4
+        "scale": 1.4,
+        "held": {
+          "anchor": "body",
+          "x": 0.4,
+          "y": 0.5,
+          "z": 0.45,
+          "yaw": 0,
+          "rot": 0,
+          "scale": 0.3,
+          "grip": 0.0,
+          "off": "hide"
+        }
       },
       "mysticism:divine_loxodrome_scorpion": {
         "model": "scorpion",
@@ -973,7 +1094,18 @@
       "mysticism:divine_preying_mantis": {
         "model": "mantis",
         "tint": "#5a9a48",
-        "scale": 1.4
+        "scale": 1.4,
+        "held": {
+          "anchor": "body",
+          "x": 0.4,
+          "y": 0.5,
+          "z": 0.45,
+          "yaw": 0,
+          "rot": 0,
+          "scale": 0.3,
+          "grip": 0.0,
+          "off": "hide"
+        }
       },
       "mysticism:divine_singularity_scorpion": {
         "model": "scorpion",
@@ -991,7 +1123,18 @@
       },
       "mysticism:lixivant_mantis": {
         "model": "mantis",
-        "tint": "#c8e040"
+        "tint": "#c8e040",
+        "held": {
+          "anchor": "body",
+          "x": 0.4,
+          "y": 0.5,
+          "z": 0.45,
+          "yaw": 0,
+          "rot": 0,
+          "scale": 0.3,
+          "grip": 0.0,
+          "off": "hide"
+        }
       },
       "mysticism:loxodrome_scorpion": {
         "model": "scorpion",
@@ -999,11 +1142,33 @@
       },
       "mysticism:mantis": {
         "model": "mantis",
-        "tint": "#78b858"
+        "tint": "#78b858",
+        "held": {
+          "anchor": "body",
+          "x": 0.4,
+          "y": 0.5,
+          "z": 0.45,
+          "yaw": 0,
+          "rot": 0,
+          "scale": 0.3,
+          "grip": 0.0,
+          "off": "hide"
+        }
       },
       "mysticism:preying_mantis": {
         "model": "mantis",
-        "tint": "#5a9a48"
+        "tint": "#5a9a48",
+        "held": {
+          "anchor": "body",
+          "x": 0.4,
+          "y": 0.5,
+          "z": 0.45,
+          "yaw": 0,
+          "rot": 0,
+          "scale": 0.3,
+          "grip": 0.0,
+          "off": "hide"
+        }
       },
       "mysticism:scorpion": {
         "model": "scorpion",
@@ -1025,6 +1190,17 @@
       "mandibles",
       "chitin_overlay"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "mysticism:army_wasp_insectar": {
         "pieces": [
@@ -1348,10 +1524,15 @@
   "spider": {
     "creature": "tensura:black_spider",
     "held": {
+      "anchor": "head",
       "x": 0.0,
-      "y": 0.3,
-      "z": 0.45,
-      "rot": 90
+      "y": -0.06,
+      "z": 0.05,
+      "yaw": 90,
+      "rot": 0,
+      "scale": 0.5,
+      "grip": 0.3,
+      "off": "hide"
     },
     "races": {
       "tensurahorizons:brood_sovereign": {
@@ -1386,13 +1567,35 @@
       "spider_lower",
       "chitin_overlay",
       "extra_eyes"
-    ]
+    ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    }
   },
   "spirit": {
     "pieces": [
       "ghost_lower",
       "flame_aura"
     ],
+    "held": {
+      "anchor": "body",
+      "x": 0.6,
+      "y": 0.55,
+      "z": 0.25,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 0.3,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "ascension:ascended_djinn": {
         "pieces": [
@@ -1547,6 +1750,17 @@
       "wings_feathered",
       "halo"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "ascension:angel": {
         "pieces": [
@@ -1714,10 +1928,15 @@
   "daemon": {
     "creature": "tensura:greater_daemon",
     "held": {
-      "x": 0.0,
-      "y": 0.9,
-      "z": 0.5,
-      "rot": 0
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
     },
     "races": {
       "tensura:arch_daemon": {
@@ -1746,6 +1965,17 @@
       "metal_overlay",
       "doll_joints"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "mysticism:arch_doll": {
         "pieces": [
@@ -1796,10 +2026,15 @@
   "undead": {
     "creature": "tensura:skeleton",
     "held": {
-      "x": 0.0,
-      "y": 0.9,
-      "z": 0.5,
-      "rot": 0
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
     },
     "races": {
       "ascension:cursed_dreadnaught": {
@@ -1947,6 +2182,17 @@
       "crystal_shards:#3fb8c8",
       "extra_eyes"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "mysticism:charged_perforator": {
         "pieces": [
@@ -1995,10 +2241,15 @@
   "warden": {
     "creature": "minecraft:warden",
     "held": {
-      "x": 0.0,
-      "y": 1.4,
-      "z": 1.1,
-      "rot": 0
+      "anchor": "body",
+      "x": 0.6,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
     },
     "races": {
       "mysticism:enflamed_aberration": {
@@ -2019,6 +2270,17 @@
   },
   "giant": {
     "plain": true,
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "tensura:ancient_giant": {
         "pieces": [
@@ -2048,10 +2310,15 @@
   "golem": {
     "creature": "minecraft:iron_golem",
     "held": {
-      "x": 0.0,
-      "y": 1.4,
-      "z": 1.1,
-      "rot": 0
+      "anchor": "body",
+      "x": 0.6,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
     },
     "races": {
       "tensurahorizons:adamant_colossus": {
@@ -2092,6 +2359,17 @@
       "doll_joints",
       "crystal_shards"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "tensurahorizons:divine_automaton": {
         "pieces": [
@@ -2108,6 +2386,17 @@
       "bark",
       "leaf_crown"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "tensurahorizons:sproutling": {
         "pieces": [
@@ -2124,10 +2413,15 @@
       "leaf_crown"
     ],
     "held": {
-      "x": 0.0,
-      "y": 1.4,
-      "z": 1.1,
-      "rot": 0
+      "anchor": "body",
+      "x": 0.6,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 0.8,
+      "grip": 0.0,
+      "off": "mirror"
     },
     "races": {
       "tensurahorizons:ancient_nature_spirit": {
@@ -2147,10 +2441,15 @@
       "tail_fox"
     ],
     "held": {
+      "anchor": "head",
       "x": 0.0,
-      "y": 0.9,
-      "z": 0.5,
-      "rot": 0
+      "y": -0.06,
+      "z": 0.05,
+      "yaw": 90,
+      "rot": 0,
+      "scale": 0.3,
+      "grip": 0.3,
+      "off": "hide"
     },
     "races": {
       "tensurahorizons:blazing_phoenix": {
@@ -2195,10 +2494,15 @@
       "fur_overlay"
     ],
     "held": {
+      "anchor": "head",
       "x": 0.0,
-      "y": 0.9,
-      "z": 0.5,
-      "rot": 0
+      "y": -0.06,
+      "z": 0.05,
+      "yaw": 90,
+      "rot": 0,
+      "scale": 0.45,
+      "grip": 0.3,
+      "off": "hide"
     },
     "races": {
       "tensurahorizons:abyss_chimera": {
@@ -2295,10 +2599,15 @@
       "extra_eyes"
     ],
     "held": {
-      "x": 0.0,
-      "y": 0.9,
-      "z": 0.5,
-      "rot": 0
+      "anchor": "body",
+      "x": 0.55,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 0.3,
+      "grip": 0.0,
+      "off": "hide"
     },
     "races": {
       "ascension:beholder": {
@@ -2332,6 +2641,17 @@
       "wings_feathered",
       "crystal_shards"
     ],
+    "held": {
+      "anchor": "hand",
+      "x": 0.35,
+      "y": 0.5,
+      "z": 0.3,
+      "yaw": 0,
+      "rot": 0,
+      "scale": 1.0,
+      "grip": 0.0,
+      "off": "mirror"
+    },
     "races": {
       "ascension:chaotic_deity": {
         "pieces": [

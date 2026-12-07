@@ -16,8 +16,10 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.mimicry.HeldSpotDefault;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
+import net.ofatech.supernaturalbloodlines.core.raceform.Dims;
 import net.ofatech.supernaturalbloodlines.core.raceform.FirstPass;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
+import net.ofatech.supernaturalbloodlines.core.raceform.HeldSpots;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.ModelBodies;
@@ -70,7 +72,7 @@ public final class BodyRenderEvents {
             try {
                 if (ModelBodies.draw(entry.model().get(), entry.look(), client, e.getPartialTick(), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight())) {
                     e.setCanceled(true);
-                    drawHeld(player, entry, e);
+                    drawHeld(player, entry, e, client);
                     return;
                 }
             } catch (RuntimeException | LinkageError ex) {
@@ -91,7 +93,8 @@ public final class BodyRenderEvents {
             if (held.active()) {
                 BodyEquipment.mirror(player, copy);
             }
-            CopyHands.Held hands = CopyHands.prepare(player, copy);
+            LookAssets.HeldSpot spot = held.active() ? mimicSpot(held) : entry != null && entry.look() != null ? entry.look().held().orElse(null) : null;
+            CopyHands.Held hands = CopyHands.prepare(player, copy, spot);
             PoseMirror.copy(player, copy, e.getPartialTick());
             PoseStack own = new PoseStack();
             own.last().pose().set(e.getPoseStack().last().pose());
@@ -106,7 +109,7 @@ public final class BodyRenderEvents {
                     buffers = new TintedBuffers(buffers, entry.look().tint());
                 }
             }
-            CopyHands.begin(player, copy, hands, e.getMultiBufferSource());
+            CopyHands.begin(player, copy, hands, spot, e.getMultiBufferSource());
             try {
                 Minecraft.getInstance().getEntityRenderDispatcher().render(copy, 0, 0, 0, copy.getYRot(), e.getPartialTick(), own, buffers, e.getPackedLight());
             } finally {
@@ -118,12 +121,11 @@ public final class BodyRenderEvents {
                 return;
             }
             if (held.active()) {
-                if (held.dims().isPresent()) {
-                    float[] s = HeldSpotDefault.of(held.dims().get());
-                    HeldItemSpot.draw(player, new LookAssets.HeldSpot(s[0], s[1], s[2], s[3]), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
+                if (spot != null) {
+                    HeldItemSpot.draw(player, spot, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
                 }
             } else if (form == Form.TRUE) {
-                drawHeld(player, entry, e);
+                drawHeld(player, entry, e, null);
             }
         } catch (RuntimeException | LinkageError ex) {
             BodyRender.drawFailed(player.getUUID(), ex);
@@ -212,9 +214,26 @@ public final class BodyRenderEvents {
         return true;
     }
 
-    private static void drawHeld(Player player, FormLooks.Entry entry, RenderPlayerEvent.Pre e) {
-        if (entry != null && entry.look() != null) {
-            entry.look().held().ifPresent(spot -> HeldItemSpot.draw(player, spot, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick()));
+    /** The item of a form of Mimicry with no spot of its own: in front of the body at about half its height, as big as the creature allows. */
+    private static LookAssets.HeldSpot mimicSpot(MimicView view) {
+        if (view.dims().isEmpty()) {
+            return null;
         }
+        Dims box = view.dims().get();
+        float[] s = HeldSpotDefault.of(box);
+        return new LookAssets.HeldSpot(HeldSpots.Anchor.BODY, s[0] / box.width(), s[1] / box.height(), s[2] / box.width(), 0.0F, s[3], 1.0F, 0.25F, false);
+    }
+
+    /** The item of a form that is drawn as a body of ours or as the player with a spot on the body: in the mouth of the body when its look says so, else on it. */
+    private static void drawHeld(Player player, FormLooks.Entry entry, RenderPlayerEvent.Pre e, AbstractClientPlayer client) {
+        if (entry == null || entry.look() == null || entry.look().held().isEmpty()) {
+            return;
+        }
+        LookAssets.HeldSpot spot = entry.look().held().get();
+        if (client != null && spot.anchor() == HeldSpots.Anchor.HEAD && entry.model().isPresent()
+                && ModelBodies.drawHeld(entry.model().get(), entry.look(), spot, client, e.getPartialTick(), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight())) {
+            return;
+        }
+        HeldItemSpot.draw(player, spot, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
     }
 }

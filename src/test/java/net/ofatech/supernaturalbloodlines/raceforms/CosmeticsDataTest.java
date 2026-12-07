@@ -32,7 +32,7 @@ class CosmeticsDataTest {
     /** A creature of these is there whenever a race of a Tensura addon is: Minecraft always, Tensura because every addon of it needs it. */
     private static final Set<String> SURE = Set.of("minecraft", "tensura");
 
-    private static Map<String, String> rows() throws Exception {
+    static Map<String, String> rows() throws Exception {
         Map<String, String> out = new TreeMap<>();
         try (var files = Files.list(DATA)) {
             for (Path f : files.filter(p -> !p.getFileName().toString().equals("fallback.json")).toList()) {
@@ -45,7 +45,7 @@ class CosmeticsDataTest {
         return out;
     }
 
-    private static FamilyTable table() throws Exception {
+    static FamilyTable table() throws Exception {
         List<FamilyTable.Source> sources = new ArrayList<>();
         String fallback = "{}";
         try (var files = Files.list(DATA)) {
@@ -61,7 +61,7 @@ class CosmeticsDataTest {
         return FamilyTable.parse(sources, fallback);
     }
 
-    private static Looks looks() throws Exception {
+    static Looks looks() throws Exception {
         return LookAssets.parse(LooksJsonTest.looks());
     }
 

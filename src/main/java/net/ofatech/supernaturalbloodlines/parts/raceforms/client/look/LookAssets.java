@@ -20,6 +20,8 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.raceform.HeldSpots;
+import net.ofatech.supernaturalbloodlines.core.raceform.HeldSpots.Anchor;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 
 /**
@@ -34,7 +36,11 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 public final class LookAssets extends SimplePreparableReloadListener<LookAssets.Looks> {
     public static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "race_forms/looks.json");
 
-    public record HeldSpot(float x, float y, float z, float rot) {
+    /**
+     * Where a creature with no hand holds what the player holds ({@link HeldSpots}). {@code yaw} turns the item across the body (90: a stick in a mouth),
+     * {@code rot} tips it, {@code scale} is its size (1 = as in a hand), {@code grip} slides it back along its own length so it is held by its middle.
+     */
+    public record HeldSpot(Anchor anchor, float x, float y, float z, float yaw, float rot, float scale, float grip, boolean hideOff) {
     }
 
     /** @param tint 0xrrggbb, or {@link Tint#NONE} for the piece's own colour */
@@ -171,10 +177,18 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
         }
         Optional<HeldSpot> held = base.held();
         if (o.has("held")) {
-            JsonObject h = o.getAsJsonObject("held");
-            held = Optional.of(new HeldSpot(h.get("x").getAsFloat(), h.get("y").getAsFloat(), h.get("z").getAsFloat(), h.get("rot").getAsFloat()));
+            held = Optional.of(heldSpot(o.getAsJsonObject("held")));
         }
         return new RaceLook(List.copyOf(creatures), model, variant, tint, scale, grey, pieces, plain, hide, held);
+    }
+
+    private static HeldSpot heldSpot(JsonObject h) {
+        return new HeldSpot(h.has("anchor") ? Anchor.parse(h.get("anchor").getAsString()) : Anchor.BODY, num(h, "x", 0f), num(h, "y", 0f), num(h, "z", 0f), num(h, "yaw", 0f),
+                num(h, "rot", 0f), num(h, "scale", 1f), num(h, "grip", 0f), h.has("off") && "hide".equals(h.get("off").getAsString()));
+    }
+
+    private static float num(JsonObject o, String key, float fallback) {
+        return o.has(key) ? o.get(key).getAsFloat() : fallback;
     }
 
     private static List<ResourceLocation> creatures(JsonElement e) {
