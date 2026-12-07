@@ -29,6 +29,13 @@ class MachinesTest {
     }
 
     @Test
+    void ourNamedTestPlayersAreNotMachines() {
+        assertFalse(Machines.machine(true, "caster-1a2b"));
+        assertFalse(Machines.machine(true, "grand-00ff"));
+        assertTrue(Machines.machine(true, "Deployer"));
+    }
+
+    @Test
     void aRealPlayerIsNeverAMachine() {
         assertFalse(Machines.machine(false, "[Deployer]"), "a real player may carry any name");
         assertFalse(Machines.machine(false, "Steve"));

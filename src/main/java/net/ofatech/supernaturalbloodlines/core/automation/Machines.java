@@ -17,13 +17,15 @@ public final class Machines {
     /** What no machine may capture, crush, copy or kill; the machine mods' own capture lists include it. */
     public static final TagKey<EntityType<?>> PROOF = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "machine_proof"));
     private static final String TEST_PREFIX = "test-";
+    /** The named test players of the species GameTests: {@code caster-1a2b} (a name and four hex digits of the id). */
+    private static final java.util.regex.Pattern TEST_NAME = java.util.regex.Pattern.compile("[a-z]+-[0-9a-f]{4}");
     private static final java.util.Set<String> MACHINE_DAMAGE = java.util.Set.of("create", "mob_grinding_utils", "industrialforegoing", "cyclic");
 
     private Machines() {
     }
 
     public static boolean machine(boolean fakePlayer, String profileName) {
-        return fakePlayer && !profileName.startsWith(TEST_PREFIX);
+        return fakePlayer && !profileName.startsWith(TEST_PREFIX) && !TEST_NAME.matcher(profileName).matches();
     }
 
     /** Whether a damage type of this namespace is dealt by a machine with no player behind it (a Create saw, crushing wheel or fan). */
