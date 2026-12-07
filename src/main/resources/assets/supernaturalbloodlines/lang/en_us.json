@@ -971,11 +971,6 @@
   "supernaturalbloodlines.hub.other_mods.vampirism_tree": "Vampirism: Skill tree",
   "supernaturalbloodlines.hub.other_mods.vampirism_tree.short": "Skill tree",
   "supernaturalbloodlines.hub.other_mods.vampirism_tree.tip": "Opens the skill tree of your faction (Vampirism or Werewolves). A hybrid, Original hybrid or tribrid is asked which to open: the faction's tree or the vampire skills.",
-  "supernaturalbloodlines.hub.other_mods.tree_chooser.title": "Which skills?",
-  "supernaturalbloodlines.hub.other_mods.tree_chooser.faction": "%s skills",
-  "supernaturalbloodlines.hub.other_mods.tree_chooser.faction.tip": "The tree of your current faction, with that mod's own points.",
-  "supernaturalbloodlines.hub.other_mods.tree_chooser.vampire": "Vampire skills",
-  "supernaturalbloodlines.hub.other_mods.tree_chooser.vampire.tip": "Vampirism's own vampire skill tree, with a pool of points of its own (as many as your level earns your own faction's tree). Vampire actions are not on a key or the wheel for a hybrid yet; passive skills work.",
   "supernaturalbloodlines.hub.other_mods.enchanted_book": "Enchanted: The Art of Witchcraft",
   "supernaturalbloodlines.hub.other_mods.enchanted_book.short": "Book",
   "supernaturalbloodlines.hub.other_mods.enchanted_book.tip": "Opens The Art of Witchcraft, the book of rites. You must carry it.",
@@ -3476,4 +3471,7 @@
   ,"supernaturalbloodlines.skillmap.lock.ghoul_frozen": "Locked: a ghoul cannot grow new skills."
   ,"supernaturalbloodlines.skillmap.lock.covered": "You already have what this stands for."
   ,"supernaturalbloodlines.skillmap.lock.lord_level": "Locked: needs a lord level."
+  ,"supernaturalbloodlines.hub.skills.tab.map": "Skill map"
+  ,"supernaturalbloodlines.hub.skills.open_map": "Open the skill map"
+  ,"supernaturalbloodlines.hub.skills.map_blurb": "Every skill is on the skill map now: yours, Vampirism's and Werewolves', in one place. Open it to see what you can unlock and what each kind of point buys."
 }

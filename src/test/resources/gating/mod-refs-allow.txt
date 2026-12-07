@@ -210,7 +210,6 @@ parts/supernatural/client/book/EnchantedBook.java | modopedia | parts/supernatur
 parts/supernatural/client/hub/DevBook.java | modopedia | parts/supernatural/client/hub/DevBook.java#open | development only (DevShots); open returns unless RiteLinks.available() (both mods) before any book call
 parts/supernatural/client/hub/HubView.java | vampirism | parts/supernatural/client/hub/HubView.java#levels | the one Vampirism read sits after levels' early return without Vampirism
 parts/supernatural/client/hub/RiteLinks.java | modopedia | parts/supernatural/client/hub/RiteLinks.java#available | every Modopedia use (hasBook, known) starts at available(), which needs Modopedia and Enchanted
-parts/supernatural/client/hub/page/SkillsPage.java | vampirism | parts/supernatural/client/hub/page/SkillsPage.java#faction | the Vampirism code is in an inner class, called by faction, modSkills and points only after isLoaded("vampirism")
 parts/supernatural/gametest/BloodSkillGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism"); PredatorsThirstGameTests names it and is gated the same way
 parts/supernatural/gametest/ClaimGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")
 parts/supernatural/gametest/DetectorGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")

@@ -91,6 +91,17 @@ public final class SkillMapScreen extends Screen {
         return width - PANEL_W;
     }
 
+    /** Whether the map can be built for this player now (the redirect asks before it takes a screen over). */
+    boolean works() {
+        try {
+            rebuild();
+        } catch (RuntimeException | LinkageError ex) {
+            LOG.warn("Skill map: could not read the player's skills", ex);
+            return false;
+        }
+        return built != null;
+    }
+
     @Override
     protected void init() {
         tf = new MapTransform(canvasW(), height - HEADER_H);
@@ -163,8 +174,11 @@ public final class SkillMapScreen extends Screen {
     private void goToMyRegion() {
         Region target = Region.SUPERNATURAL;
         if (built != null) {
+            Region own = ownRegion();
             if (focus != null && built.access().get(focus) == RegionAccess.Access.LIVE) {
                 target = focus;
+            } else if (own != null && built.access().get(own) == RegionAccess.Access.LIVE) {
+                target = own;
             } else {
                 for (Region r : new Region[] {Region.VAMPIRE, Region.WEREWOLF, Region.HUNTER}) {
                     if (built.access().get(r) == RegionAccess.Access.LIVE && r != Region.SUPERNATURAL) {
@@ -185,6 +199,21 @@ public final class SkillMapScreen extends Screen {
             }
             tf.centerOn(n == 0 ? 0 : sx / n, n == 0 ? 0 : sy / n);
         }
+    }
+
+    /** The region of the player's current faction (the faction whose reset the map offers), or null. */
+    @Nullable
+    private Region ownRegion() {
+        String f = built == null ? null : built.resetFactionId();
+        if (f == null) {
+            return null;
+        }
+        return switch (f) {
+            case "vampirism:vampire" -> Region.VAMPIRE;
+            case "vampirism:hunter" -> Region.HUNTER;
+            case "werewolves:werewolf" -> Region.WEREWOLF;
+            default -> null;
+        };
     }
 
     private void unlockSelected() {
@@ -218,9 +247,10 @@ public final class SkillMapScreen extends Screen {
         return MapSearch.matches(search == null ? "" : search.getValue(), n.title(), n.description(), n.source().name(), n.region().name());
     }
 
+    /** The map is the background: Screen.render draws it first, then the widgets over it (the search box, the buttons). No blur. */
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        g.fill(0, 0, width, height, 0xFF0A0A10);
         if (built != null) {
             g.enableScissor(0, HEADER_H, canvasW(), height);
             MapCanvas.draw(g, font, this, mouseX, mouseY);
@@ -229,7 +259,6 @@ public final class SkillMapScreen extends Screen {
         }
         g.fill(0, 0, canvasW(), HEADER_H, 0xE0101018);
         g.drawString(font, built == null ? "" : creditsLine(), 8, 10, 0xFFFFFFFF, false);
-        super.render(g, mouseX, mouseY, partialTick);
     }
 
     @Override

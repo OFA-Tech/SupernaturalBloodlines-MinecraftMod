@@ -87,6 +87,7 @@ public final class HubClient {
         HubHooks.setHubOpener(HubClient::open);
         HubHooks.setAppearanceOpener(HubClient::openAppearancePanel);
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.AppearanceRedirect.register();
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.skillmap.SkillMapRedirect.register();
         HubHooks.setSkillsOpener(HubClient::openOurSkills);
         HubHooks.setCurrentTheme(HubClient::themeFor);
         HubHooks.addTheme(new HubHooks.Theme(HubClientConfig.ThemeId.GRIMOIRE.id(), () -> true, GrimoireTheme::new));
@@ -203,9 +204,10 @@ public final class HubClient {
     }
 
     /** The hub opened on the Skills page, on our own skills (R500: a hybrid's vampire side lives there). */
+    /** The skill map (R527): Vampirism's skill key, the Other mods badge and the hub's Skills tab all end here. */
     static void openOurSkills() {
-        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.SkillsPage.requestOurs();
-        open(HubPage.SKILLS);
+        Minecraft mc = Minecraft.getInstance();
+        mc.setScreen(new net.ofatech.supernaturalbloodlines.parts.supernatural.client.skillmap.SkillMapScreen(mc.screen, null));
     }
 
     /** The hub opened on its Appearance panel, over the viewer's own Profile (what the Mimicry key asks for when it has nothing to toggle). */
