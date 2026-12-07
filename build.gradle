@@ -43,6 +43,11 @@ repositories {
         content { includeGroupAndSubgroups 'net.favouriteless' }
     }
     maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
         name = 'CurseMaven'
         url = 'https://cursemaven.com'
         content { includeGroup 'curse.maven' }
@@ -205,13 +210,17 @@ configurations {
 //   -PnoJei         drop only JEI
 //   -PnoBurnt       drop only Burnt (and the Cloth Config it needs)
 //   -PnoSmouldered  drop only Smouldered
+//   -PnoBackpacks   drop only Sophisticated Backpacks
+//   -PnoStorage     drop only Sophisticated Storage
 //   -PkeepOnly=<id>[,<id>...]  keep only these linked mods (and the mods they require); ids: vampirism, werewolves,
-//                   tensura, enchanted, geckolib, curios, accessories, relativeblocks, jade, jei, burnt, smouldered; `none` keeps nothing. A no* flag drops on top of it.
+//                   tensura, enchanted, geckolib, curios, accessories, relativeblocks, jade, jei, burnt, smouldered,
+//                   sophisticatedbackpacks, sophisticatedstorage (Sophisticated Core comes with either); `none` keeps nothing. A no* flag drops on top of it.
 //   ./gradlew -q linkedMods  prints the linked mods the run classpath will have
 // transitive=false everywhere: published POMs point at repos/versions we do not use.
-def linkedModIds = ['vampirism', 'werewolves', 'tensura', 'enchanted', 'geckolib', 'curios', 'accessories', 'relativeblocks', 'jade', 'jei', 'burnt', 'smouldered']
+def linkedModIds = ['vampirism', 'werewolves', 'tensura', 'enchanted', 'geckolib', 'curios', 'accessories', 'relativeblocks', 'jade', 'jei', 'burnt', 'smouldered', 'sophisticatedcore', 'sophisticatedbackpacks', 'sophisticatedstorage']
 // mods that cannot load without another one (from their neoforge.mods.toml); the scans' copy is GatingScan.REQUIRES (src/test), keep the two in step
-def linkedModRequires = [werewolves: ['vampirism'], tensura: ['geckolib'], enchanted: ['geckolib']]
+def linkedModRequires = [werewolves: ['vampirism'], tensura: ['geckolib'], enchanted: ['geckolib'],
+        sophisticatedbackpacks: ['sophisticatedcore'], sophisticatedstorage: ['sophisticatedcore']]
 def keptMods = new LinkedHashSet<String>(linkedModIds)
 if (project.hasProperty('keepOnly')) {
     def requested = project.property('keepOnly').toString().split(',').collect { it.trim() }.findAll { it }
@@ -231,6 +240,10 @@ if (project.hasProperty('noJade')) keptMods.remove('jade')
 if (project.hasProperty('noJei')) keptMods.remove('jei')
 if (project.hasProperty('noBurnt')) keptMods.remove('burnt')
 if (project.hasProperty('noSmouldered')) keptMods.remove('smouldered')
+if (project.hasProperty('noBackpacks')) keptMods.remove('sophisticatedbackpacks')
+if (project.hasProperty('noStorage')) keptMods.remove('sophisticatedstorage')
+// Core is the library of both: it stays only while one of them does
+if (!keptMods.contains('sophisticatedbackpacks') && !keptMods.contains('sophisticatedstorage')) keptMods.remove('sophisticatedcore')
 def vampirismRuntime = keptMods.contains('vampirism')
 def werewolvesRuntime = keptMods.contains('werewolves')
 def tensuraRuntime = keptMods.contains('tensura')
@@ -243,6 +256,9 @@ def jadeRuntime = keptMods.contains('jade')
 def jeiRuntime = keptMods.contains('jei')
 def burntRuntime = keptMods.contains('burnt')
 def smoulderedRuntime = keptMods.contains('smouldered')
+def sophisticatedCoreRuntime = keptMods.contains('sophisticatedcore')
+def backpacksRuntime = keptMods.contains('sophisticatedbackpacks')
+def storageRuntime = keptMods.contains('sophisticatedstorage')
 
 tasks.register('linkedMods') {
     def kept = keptMods.toList()
@@ -289,6 +305,10 @@ dependencies {
     // Burnt Basic and Smouldered: optional; Smouldered is named only from compat/smouldered, Burnt only from one GameTest (docs/superpowers/specs/2026-12-06-burnt-smouldered-design.md)
     compileOnly("curse.maven:burnt-basic-1001031:${burnt_curse_file_id}") { transitive = false }
     compileOnly("curse.maven:smouldered-1807773:${smouldered_curse_file_id}") { transitive = false }
+    // Sophisticated Backpacks, Core and Storage (All Rights Reserved: never bundled): optional, named only from compat/backpacks (docs/superpowers/specs/2026-12-07-sophisticated-backpacks-compat.md)
+    compileOnly("maven.modrinth:sophisticated-backpacks:${sophisticatedbackpacks_version_id}") { transitive = false }
+    compileOnly("maven.modrinth:sophisticated-core:${sophisticatedcore_version_id}") { transitive = false }
+    compileOnly("maven.modrinth:sophisticated-storage:${sophisticatedstorage_version_id}") { transitive = false }
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -349,6 +369,15 @@ dependencies {
     }
     if (smoulderedRuntime) {
         localRuntime("curse.maven:smouldered-1807773:${smouldered_curse_file_id}") { transitive = false }
+    }
+    if (sophisticatedCoreRuntime) {
+        localRuntime("maven.modrinth:sophisticated-core:${sophisticatedcore_version_id}") { transitive = false }
+    }
+    if (backpacksRuntime) {
+        localRuntime("maven.modrinth:sophisticated-backpacks:${sophisticatedbackpacks_version_id}") { transitive = false }
+    }
+    if (storageRuntime) {
+        localRuntime("maven.modrinth:sophisticated-storage:${sophisticatedstorage_version_id}") { transitive = false }
     }
     // Enhanced Celestials 2 (All Rights Reserved, no Maven artifact): -PecJars=<folder with its jars> puts them on the dev run classpath, for a manual
     // check of the celestials part. The four jars are core, Default Lunar Events, CorgiLib and Data Anchor, downloaded by hand. Off by default, so CI and
