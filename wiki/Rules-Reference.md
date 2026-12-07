@@ -285,3 +285,13 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R553** | Loose vervain in a hand burns a vampire kind (1 damage a second plus Weakness); loose wolfsbane (any strain) in a hand does the same to a werewolf kind. In a pocket: nothing. The sealed pouches (storage only) weaken their kind when carried or held, with no damage. |
 | **R554** | Garlic in a hand gives a vampire kind Vampirism's garlic effect; an Augustine with Garlic Ward is immune. Silver and white oak held do nothing. |
 | **R555** | The switch `touch_weaknesses` (Admin, default on) turns all of R551 to R554 off. |
+| **R570** | With Tensura (and its addons) the start pool offers only the first stage of each line: the Ogre, Zombie, Dragonoid, Ascension Angel, Fledgling Bloodfiend, Whisper Djinn, Attuned Wyrm and Arachnid are no longer start races (44 -> 36). |
+| **R571** | A merged race is the kept race: setting one (menu, command, evolution) gives its kept stage. A removed start picked in the menu gives the first stage of its line. |
+| **R572** | Evolution lists show the kept stages, not the merged ones, and the nine broken Mysticism awakenings, the Tengu, the hobgoblin saint, the Mystic Fox and the fallen angels are in their right lines. |
+| **R573** | Twelve groups of duplicate races are merged (Dragonoid, wyrms, arachnids, Bloodfiends, Kumodesu ogres, wolf fangs, insect savants, angels, fallen angels, djinn, kitsune, soul beast); Restricted Human, the wisps and the True Dragonoid are not. A group needs all its mods. |
+| **R574** | The kept stage gains the skills and resistances of the stages merged into it; they are taken back only when the race is changed without evolving, or when the switch is off. Wyverns get fire or cold resistance. |
+| **R575** | Server setting `race_merge` (default on) turns all of it off live. |
+| **R576** | A merged race looks like the kept race; the race preview lists the same pool as the menu. |
+| **R577** | At login a player on a merged race is moved to the kept stage with a chat line; EP, magicule, aura and skills are kept. |
+| **R578** | With Tensura alone only the Ogre leaves the start pool; nothing else changes. |
+| **R579** | Open: the wisps are a separate line, the client's pool follows its own switch, awakening targets are redirected but still listed. |

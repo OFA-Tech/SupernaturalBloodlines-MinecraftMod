@@ -33,6 +33,9 @@ Switch a part off to keep it disabled even when its mods are installed. All defa
 | `artifacts` | `true` | artifacts ([items](Items-And-Blocks)) | Vampirism (the rites also need Enchanted) |
 | `hud` | `true` | [hud](Ability-HUD) | none (Tensura, Vampirism and Werewolves are optional extras) |
 | `celestials` | `true` | [celestials](Enhanced-Celestials) | none (Enhanced Celestials 2 is optional; without it the part does nothing) |
+| `raceMerge` | `true` | race merge: start races are first stages only, duplicate races of Tensura's addons are merged into one line each (R570 to R579) | Tensura (each group also needs its addons) |
+
+The race merge has its own server switch, `race_merge` in `supernaturalbloodlines-race_merge.toml` (Admin: "Race merge", default `true`): off gives the mods' own start lists and evolutions back, moves nobody and takes back what the merge granted. It changes no file of any other mod: the pool, the evolutions and the saved players are handled in code and data.
 
 The switches are read straight from the file early at startup (the config system loads too late for mixins), so a missing file, a missing key, or a bad value means **on**.
 

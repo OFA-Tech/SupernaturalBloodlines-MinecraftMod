@@ -117,6 +117,33 @@ public final class MigrationGameTests {
         helper.succeed();
     }
 
+    /** R576: after the move the player wears the look of the kept race (the race forms part's family of the kept id), whatever the merged race's own row said. */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
+    public static void aMovedPlayerWearsTheKeptRacesLook(GameTestHelper helper) {
+        if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("raceForms")) {
+            helper.succeed();
+            return;
+        }
+        List<String> bad = new ArrayList<>();
+        for (Map.Entry<String, String[]> e : ROWS.entrySet()) {
+            if (!live(e.getValue())) {
+                continue;
+            }
+            ServerPlayer p = saved(helper, e.getKey());
+            RaceMigration.onLogin(p);
+            net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(p);
+            String family = net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.view(p).family();
+            var keptFamily = net.ofatech.supernaturalbloodlines.parts.raceforms.FamilyTables.current().resolve(e.getValue()[0]);
+            // a family that changes nothing (the plain Tensura bodies) keeps no view: the kept race's look is then the player's own
+            String expected = keptFamily.map(r -> r.family().unchanged() ? "" : r.family().id()).orElse("none");
+            if (!expected.equals(family)) {
+                bad.add(e.getKey() + " -> " + e.getValue()[0] + ": family " + family + ", the kept race's is " + keptFamily.map(r -> r.family().id()).orElse("none"));
+            }
+        }
+        helper.assertTrue(bad.isEmpty(), bad.size() + " moved players do not wear the kept race's look: " + bad.subList(0, Math.min(5, bad.size())));
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theMessageNamesTheOldAndTheNewRace(GameTestHelper helper) {
         ManasRace from = RaceMergeData.race("tensura:ghoul");
