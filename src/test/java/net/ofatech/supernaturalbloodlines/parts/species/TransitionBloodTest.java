@@ -8,21 +8,29 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TransitionBloodTest {
     @Test
-    void defaultModeTakesOnlyAnOriginalHybrid() {
+    void defaultModeTakesOnlyAnOriginalHybridOrATribrid() {
         assertTrue(TransitionBlood.accepts(false, Species.ORIGINAL_HYBRID.name()));
+        assertTrue(TransitionBlood.accepts(false, Species.TRIBRID.name()));
         assertFalse(TransitionBlood.accepts(false, Species.ORIGINAL.name()));
     }
 
     @Test
-    void originalModeTakesAnyOriginal() {
+    void originalModeTakesAnyOriginalAndATribrid() {
         assertTrue(TransitionBlood.accepts(true, Species.ORIGINAL_HYBRID.name()));
+        assertTrue(TransitionBlood.accepts(true, Species.TRIBRID.name()));
         assertTrue(TransitionBlood.accepts(true, Species.ORIGINAL.name()));
+    }
+
+    @Test
+    void aPlainHybridsBloodNeverStartsItUnderEitherSetting() {
+        assertFalse(TransitionBlood.accepts(false, Species.HYBRID.name()));
+        assertFalse(TransitionBlood.accepts(true, Species.HYBRID.name()));
     }
 
     @Test
     void noOtherSpeciesEverStartsIt() {
         for (Species s : Species.values()) {
-            if (s == Species.ORIGINAL || s == Species.ORIGINAL_HYBRID) {
+            if (s == Species.ORIGINAL || s == Species.ORIGINAL_HYBRID || s == Species.TRIBRID) {
                 continue;
             }
             assertFalse(TransitionBlood.accepts(false, s.name()), s + " in the default mode");

@@ -99,6 +99,9 @@ class BloodBottleRulesTest {
     void werewolf() {
         assertEquals(TRANSITION_BLOOD, decide(body(WEREWOLF), starting(ORIGINAL_HYBRID)));
         assertEquals(TRANSITION_BLOOD, decide(body(WEREWOLF), starting(ORIGINAL)));
+        assertEquals(TRANSITION_BLOOD, decide(body(WEREWOLF), starting(TRIBRID)), "a tribrid's blood names the tribrid for the transition");
+        assertEquals(NO_EFFECT, decide(body(WEREWOLF), starting(HYBRID)), "a plain hybrid's blood never does");
+        assertEquals(NO_EFFECT, decide(body(WEREWOLF), drink(TRIBRID)));
         assertEquals(NO_EFFECT, decide(body(WEREWOLF), drink(ORIGINAL)));
         assertEquals(NO_EFFECT, decide(body(WEREWOLF), drink(ORIGINAL_HYBRID)));
         for (BloodKind k : NOT_NAMING) {
@@ -110,6 +113,8 @@ class BloodBottleRulesTest {
     void werewolfInTransition() {
         assertEquals(TRANSITION_BLOOD, decide(body(WEREWOLF_IN_TRANSITION), starting(ORIGINAL)));
         assertEquals(TRANSITION_BLOOD, decide(body(WEREWOLF_IN_TRANSITION), starting(ORIGINAL_HYBRID)));
+        assertEquals(TRANSITION_BLOOD, decide(body(WEREWOLF_IN_TRANSITION), starting(TRIBRID)));
+        assertEquals(UNSTABLE, decide(body(WEREWOLF_IN_TRANSITION), starting(HYBRID)));
         assertEquals(UNSTABLE, decide(body(WEREWOLF_IN_TRANSITION), drink(ORIGINAL)));
         assertEquals(UNSTABLE, decide(body(WEREWOLF_IN_TRANSITION), drink(COMMON_VAMPIRE)));
         for (BloodKind k : NOT_NAMING) {

@@ -46,6 +46,14 @@ class BloodKindTest {
     }
 
     @Test
+    void aTribridIsTheTransitionSireButNeverNamesOneElse() {
+        for (BloodKind k : BloodKind.values()) {
+            assertEquals(k.namesSire() || k == BloodKind.TRIBRID, k.namesTransitionSire(), k.name());
+        }
+        assertFalse(BloodKind.TRIBRID.namesSire());
+    }
+
+    @Test
     void curesVenom() {
         for (BloodKind k : BloodKind.values()) {
             assertEquals(k == BloodKind.HYBRID || k == BloodKind.ORIGINAL_HYBRID || k == BloodKind.TRIBRID, k.curesVenom(), k.name());
