@@ -20,8 +20,8 @@ class RiteUnlockTableTest {
         // plus the four rites that give a gene (kind only, R513, R515)
         assertEquals(59, RiteUnlockTable.GATED.size());
         assertEquals(37, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
-        assertEquals(18, RiteUnlockTable.GATED.values().stream().filter(g -> g.kinds().isEmpty()).count(), "lore only (the two Ultimate evolutions, plan 21's curses and plan 25's seven rites are)");
-        assertEquals(4, RiteUnlockTable.GATED.values().stream().filter(g -> !g.kinds().isEmpty() && !g.lore().isEmpty()).count(), "kind or lore");
+        assertEquals(8, RiteUnlockTable.GATED.values().stream().filter(g -> g.kinds().isEmpty()).count(), "lore only (the four line and Ultimate rites of Finn's eclipse, the four curses; R610 gave the rest a kind)");
+        assertEquals(14, RiteUnlockTable.GATED.values().stream().filter(g -> !g.kinds().isEmpty() && !g.lore().isEmpty()).count(), "kind or lore");
     }
 
     @Test
@@ -62,16 +62,27 @@ class RiteUnlockTableTest {
 
     @Test
     void loreAloneTeachesALoreRite() {
-        assertFalse(RiteUnlockTable.knows("rite_of_cloaking", Set.of(RiteKind.values()), Set.of()), "no kind knows Cloaking");
-        assertTrue(RiteUnlockTable.knows("rite_of_cloaking", Set.of(), Set.of(RiteUnlockTable.KOL)));
-        assertFalse(RiteUnlockTable.knows("rite_of_cloaking", Set.of(), Set.of(RiteUnlockTable.ESTHER)));
+        assertFalse(RiteUnlockTable.knows("rite_of_the_broken_line", Set.of(RiteKind.values()), Set.of()), "no kind knows the Broken Line");
+        assertTrue(RiteUnlockTable.knows("rite_of_the_broken_line", Set.of(), Set.of(RiteUnlockTable.FINN)));
+        assertTrue(RiteUnlockTable.knows("rite_of_the_broken_line", Set.of(), Set.of(RiteUnlockTable.OLD_RITES)), "the second road: an old page");
+        assertFalse(RiteUnlockTable.knows("rite_of_the_broken_line", Set.of(), Set.of(RiteUnlockTable.KOL)));
+    }
+
+    @Test
+    void aWitchTypeKnowsCloakingAndKolsGrimoireStillTeachesIt() {
+        for (RiteKind k : List.of(RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID)) {
+            assertTrue(RiteUnlockTable.knows("rite_of_cloaking", Set.of(k), Set.of()), k.toString());
+        }
+        assertFalse(RiteUnlockTable.knows("rite_of_cloaking", Set.of(RiteKind.VAMPIRE, RiteKind.HUNTER), Set.of(RiteUnlockTable.ESTHER)));
+        assertTrue(RiteUnlockTable.knows("rite_of_cloaking", Set.of(RiteKind.HUNTER), Set.of(RiteUnlockTable.KOL)));
     }
 
     @Test
     void kindOrLoreIsEither() {
         assertTrue(RiteUnlockTable.knows("rite_of_the_cure", Set.of(RiteKind.WITCH), Set.of()));
         assertTrue(RiteUnlockTable.knows("rite_of_the_cure", Set.of(), Set.of(RiteUnlockTable.ELIJAH)));
-        assertFalse(RiteUnlockTable.knows("rite_of_the_cure", Set.of(RiteKind.SIPHONER), Set.of(RiteUnlockTable.FINN)));
+        assertTrue(RiteUnlockTable.knows("rite_of_the_cure", Set.of(RiteKind.SIPHONER), Set.of()), "R610: a siphoner casts it too");
+        assertFalse(RiteUnlockTable.knows("rite_of_the_cure", Set.of(RiteKind.HUNTER), Set.of(RiteUnlockTable.FINN)));
     }
 
     @Test
@@ -82,7 +93,8 @@ class RiteUnlockTableTest {
                 "rite_of_elemental_communion_water", "rite_of_elemental_communion_wind", "rite_of_elemental_communion_earth", "rite_of_elemental_communion_light",
                 "rite_of_elemental_communion_dark", "rite_of_the_hero_egg"), RiteUnlockTable.taughtBy(RiteUnlockTable.FINN));
         assertEquals(List.of("rite_of_the_cure"), RiteUnlockTable.taughtBy(RiteUnlockTable.ELIJAH));
-        assertEquals(List.of("immortality", "ward_of_return"), RiteUnlockTable.taughtBy(RiteUnlockTable.OLD_RITES));
+        assertEquals(List.of("evolve_blood_sovereign", "evolve_raphael", "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "immortality", "ward_of_return"),
+                RiteUnlockTable.taughtBy(RiteUnlockTable.OLD_RITES));
         assertEquals(List.of("curse_magicule_drain", "curse_skill_seal", "curse_insanity", "curse_susceptibility"), RiteUnlockTable.taughtBy(RiteUnlockTable.CURSES));
         assertEquals(List.of("rite_of_the_valet_pike"), RiteUnlockTable.taughtBy(RiteUnlockTable.BEAST));
         assertEquals(List.of(), RiteUnlockTable.taughtBy("nothing"));
@@ -109,7 +121,8 @@ class RiteUnlockTableTest {
     void knownByKindsIsTheKindsRites() {
         assertEquals(Set.of(), RiteUnlockTable.knownByKinds(Set.of()));
         assertTrue(RiteUnlockTable.knownByKinds(Set.of(RiteKind.WITCH)).containsAll(Set.of("rite_of_severance", "ward_of_return", "rite_of_the_cure")));
-        assertFalse(RiteUnlockTable.knownByKinds(Set.of(RiteKind.WITCH)).contains("rite_of_cloaking"));
+        assertTrue(RiteUnlockTable.knownByKinds(Set.of(RiteKind.WITCH)).contains("rite_of_cloaking"));
+        assertFalse(RiteUnlockTable.knownByKinds(Set.of(RiteKind.WITCH)).contains("rite_of_the_broken_line"));
         assertNotNull(RiteUnlockTable.GATED.get("silver_moon"));
         assertNull(RiteUnlockTable.GATED.get("purification"));
     }
