@@ -8,7 +8,7 @@ import java.util.Set;
  * Which tabs the Appearance Studio shows a player: one per form they own, and only for a mod or part that is there. Pure; the screen draws what this says.
  */
 public final class StudioTabs {
-    public enum Kind { HUMAN, TRUE, WEREWOLF, MIMICRY, VAMPIRE }
+    public enum Kind { HUMAN, TRUE, WEREWOLF, MIMICRY, VAMPIRE, FACE }
 
     /** The Werewolves forms a tab can be for, in the order they are shown (the names of {@code WerewolfForm}). */
     public static final List<String> WOLF_FORMS = List.of("HUMAN", "BEAST", "BEAST4L", "SURVIVALIST");
@@ -21,7 +21,7 @@ public final class StudioTabs {
     public record Owned(boolean raceForms, Set<String> wolfForms, boolean mimicry, boolean vampire) {
     }
 
-    /** Which sections are there at all: Tensura with the raceForms part, the mimicry part, Vampirism, Werewolves. */
+    /** Which sections are there at all: the raceForms part (the form tabs and the Face fit), the mimicry part, Vampirism, Werewolves. */
     public record Gates(boolean raceForms, boolean mimicry, boolean vampirism, boolean werewolves) {
     }
 
@@ -46,6 +46,10 @@ public final class StudioTabs {
         }
         if (g.vampirism() && o.vampire()) {
             out.add(new Tab(Kind.VAMPIRE, ""));
+        }
+        if (g.raceForms()) {
+            // everyone has a face: the Face fit (and the saved looks under the tabs) is there for a plain human too
+            out.add(new Tab(Kind.FACE, ""));
         }
         return out;
     }

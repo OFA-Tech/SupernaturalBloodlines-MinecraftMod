@@ -11,11 +11,15 @@ import java.util.TreeMap;
  * One saved look: the pieces hidden, the Vampirism and Werewolves options chosen and the mimic variant. A part that is absent is skipped on apply
  * ({@link #allowing}); what a client sends is cleaned ({@link #sanitized}). Pure.
  */
-public record LookPreset(String name, Set<String> hidden, Optional<Vampire> vampire, Map<String, Wolf> wolf, Optional<String> mimicVariant) {
+public record LookPreset(String name, Set<String> hidden, Optional<Vampire> vampire, Map<String, Wolf> wolf, Optional<String> mimicVariant, FaceFit face) {
     public static final int MAX_NAME = 24;
+
+    public LookPreset(String name, Set<String> hidden, Optional<Vampire> vampire, Map<String, Wolf> wolf, Optional<String> mimicVariant) {
+        this(name, hidden, vampire, wolf, mimicVariant, FaceFit.AUTO);
+    }
     /** The most a type number (fang, eye, skin) can be: far above what either mod has, low enough to be nonsense-proof. */
     public static final int MAX_TYPE = 64;
-    public static final LookPreset EMPTY = new LookPreset("", Set.of(), Optional.empty(), Map.of(), Optional.empty());
+    public static final LookPreset EMPTY = new LookPreset("", Set.of(), Optional.empty(), Map.of(), Optional.empty(), FaceFit.AUTO);
 
     public record Vampire(int fang, int eye, boolean glowing) {
         public static final Codec<Vampire> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -34,7 +38,8 @@ public record LookPreset(String name, Set<String> hidden, Optional<Vampire> vamp
             Codec.STRING.listOf().xmap(l -> (Set<String>) new java.util.TreeSet<>(l), s -> s.stream().sorted().toList()).fieldOf("hidden").forGetter(LookPreset::hidden),
             Vampire.CODEC.optionalFieldOf("vampire").forGetter(LookPreset::vampire),
             Codec.unboundedMap(Codec.STRING, Wolf.CODEC).optionalFieldOf("wolf", Map.of()).forGetter(LookPreset::wolf),
-            Codec.STRING.optionalFieldOf("mimic_variant").forGetter(LookPreset::mimicVariant)).apply(i, LookPreset::new));
+            Codec.STRING.optionalFieldOf("mimic_variant").forGetter(LookPreset::mimicVariant),
+            FaceFit.CODEC.optionalFieldOf("face", FaceFit.AUTO).forGetter(LookPreset::face)).apply(i, LookPreset::new));
 
     public boolean isEmpty() {
         return name.isEmpty();
@@ -61,11 +66,11 @@ public record LookPreset(String name, Set<String> hidden, Optional<Vampire> vamp
             }
         });
         return new LookPreset(cleanName(name), PieceHide.sanitize(hidden), vampire.map(v -> new Vampire(clamp(v.fang()), clamp(v.eye()), v.glowing())), Map.copyOf(wolves),
-                mimicVariant.filter(s -> s.length() <= 128));
+                mimicVariant.filter(s -> s.length() <= 128), face.sanitized());
     }
 
     /** What is left of this look when only some parts can be applied: the rest is dropped, never an error. */
     public LookPreset allowing(boolean pieces, boolean vampirism, boolean werewolves, boolean mimicry) {
-        return new LookPreset(name, pieces ? hidden : Set.of(), vampirism ? vampire : Optional.empty(), werewolves ? wolf : Map.of(), mimicry ? mimicVariant : Optional.empty());
+        return new LookPreset(name, pieces ? hidden : Set.of(), vampirism ? vampire : Optional.empty(), werewolves ? wolf : Map.of(), mimicry ? mimicVariant : Optional.empty(), pieces ? face : FaceFit.AUTO);
     }
 }

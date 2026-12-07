@@ -16,6 +16,7 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.HiddenPieces;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
@@ -43,7 +44,7 @@ public final class AppearanceGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void savedDataIsRegisteredWithEveryPartOff(GameTestHelper helper) {
-        for (String name : new String[] {"appearance_hidden", "appearance_presets"}) {
+        for (String name : new String[] {"appearance_hidden", "appearance_presets", "appearance_face_fit"}) {
             helper.assertTrue(NeoForgeRegistries.ATTACHMENT_TYPES.containsKey(ResourceLocation.fromNamespaceAndPath(NS, name)), name + " is not registered");
         }
         helper.succeed();
@@ -98,6 +99,44 @@ public final class AppearanceGameTests {
         helper.assertTrue(seen.getData(AppearanceSaved.HIDDEN).names().equals(Set.of("tail_fox", "beast_ears")) && watcher.getData(AppearanceSaved.HIDDEN).names().isEmpty(),
                 "the second player's view is not the first's hidden set");
         helper.assertTrue(AppearanceService.toggle(p, "tail_fox", false) && p.getData(AppearanceSaved.HIDDEN).names().equals(Set.of("beast_ears")), "showing a piece did not work");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theFaceFitIsSavedSyncedToTrackersAndKeptInAPreset(GameTestHelper helper) throws ReflectiveOperationException {
+        ServerPlayer p = TestPlayers.create(helper);
+        FaceFit fit = new FaceFit(1, -1, 2, 3, -3, 1, -2, 2);
+        if (!AppearanceService.piecesOn()) {
+            helper.assertTrue(!AppearanceService.setFace(p, fit) && p.getData(AppearanceSaved.FACE_FIT).isAuto(), "a face fit was taken with the race forms part off");
+            helper.succeed();
+            return;
+        }
+        helper.assertTrue(AppearanceService.setFace(p, fit) && p.getData(AppearanceSaved.FACE_FIT).equals(fit), "the fit was not set: " + p.getData(AppearanceSaved.FACE_FIT));
+        // the client's packet is cleaned again: a number out of range is brought in range
+        helper.assertTrue(AppearanceService.setFace(p, new FaceFit(100, 0, 9, 0, 0, 0, 0, -100)) && p.getData(AppearanceSaved.FACE_FIT).equals(new FaceFit(3, 0, 2, 0, 0, 0, 0, -3)),
+                "an out of range number was kept: " + p.getData(AppearanceSaved.FACE_FIT));
+        AppearanceService.setFace(p, fit);
+        // saved: through a save and load, and a death
+        CompoundTag nbt = new CompoundTag();
+        p.saveWithoutId(nbt);
+        ServerPlayer loaded = TestPlayers.create(helper);
+        loaded.load(nbt);
+        helper.assertTrue(loaded.getData(AppearanceSaved.FACE_FIT).equals(fit), "the fit was lost on save and load: " + loaded.getData(AppearanceSaved.FACE_FIT));
+        ServerPlayer reborn = TestPlayers.create(helper);
+        reborn.restoreFrom(p, false);
+        helper.assertTrue(reborn.getData(AppearanceSaved.FACE_FIT).equals(fit), "a death cleared the fit");
+        // synced to everyone who can see the holder, small ints only
+        AttachmentSyncHandler<?> sync = (AttachmentSyncHandler<?>) syncHandler(AppearanceSaved.FACE_FIT.get());
+        ServerPlayer other = TestPlayers.create(helper);
+        helper.assertTrue(sync != null && sync.sendToPlayer(p, other) && sync.sendToPlayer(p, p), "trackers are not told the face fit");
+        var buf = Unpooled.buffer();
+        FaceFit.STREAM.encode(buf, fit);
+        helper.assertTrue(buf.readableBytes() == FaceFit.COUNT && FaceFit.STREAM.decode(buf).equals(fit), "the fit is not eight bytes that decode to itself");
+        // in a preset
+        helper.assertTrue(AppearanceService.save(p, 0, "Low eyes") && p.getData(AppearanceSaved.PRESETS).slot(0).face().equals(fit), "the preset did not keep the fit");
+        AppearanceService.setFace(p, FaceFit.AUTO);
+        helper.assertTrue(p.getData(AppearanceSaved.FACE_FIT).isAuto(), "auto was not set");
+        helper.assertTrue(AppearanceService.apply(p, 0) && p.getData(AppearanceSaved.FACE_FIT).equals(fit), "applying the preset did not bring the fit back");
         helper.succeed();
     }
 

@@ -42,6 +42,8 @@ public final class BodyRenderEvents {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             BodyRender.clearAll();
             GreySkins.clear();
+            FaceMasks.clear();
+            FaceMaps.clear();
         });
     }
 

@@ -14,23 +14,30 @@ import org.junit.jupiter.api.Test;
 class StudioTabsTest {
     private static final Gates ALL = new Gates(true, true, true, true);
     private static final Gates NONE = new Gates(false, false, false, false);
+    private static final Tab FACE = new Tab(Kind.FACE, "");
 
     @Test
     void ownedOnlyShow() {
-        assertEquals(List.of(new Tab(Kind.HUMAN, ""), new Tab(Kind.TRUE, "")), StudioTabs.of(new Owned(true, Set.of(), false, false), ALL));
-        assertEquals(List.of(new Tab(Kind.MIMICRY, "")), StudioTabs.of(new Owned(false, Set.of(), true, false), ALL));
-        assertEquals(List.of(new Tab(Kind.VAMPIRE, "")), StudioTabs.of(new Owned(false, Set.of(), false, true), ALL));
+        assertEquals(List.of(new Tab(Kind.HUMAN, ""), new Tab(Kind.TRUE, ""), FACE), StudioTabs.of(new Owned(true, Set.of(), false, false), ALL));
+        assertEquals(List.of(new Tab(Kind.MIMICRY, ""), FACE), StudioTabs.of(new Owned(false, Set.of(), true, false), ALL));
+        assertEquals(List.of(new Tab(Kind.VAMPIRE, ""), FACE), StudioTabs.of(new Owned(false, Set.of(), false, true), ALL));
+    }
+
+    @Test
+    void aPlainHumanStillHasTheFaceFitAndThePresets() {
+        assertEquals(List.of(FACE), StudioTabs.of(new Owned(false, Set.of(), false, false), ALL));
+        assertTrue(StudioTabs.hasStudio(new Owned(false, Set.of(), false, false), ALL));
     }
 
     @Test
     void werewolfFormsFollowWhatIsOwnedInOrder() {
         List<Tab> tabs = StudioTabs.of(new Owned(false, Set.of("SURVIVALIST", "HUMAN", "BEAST"), false, false), ALL);
-        assertEquals(List.of(new Tab(Kind.WEREWOLF, "HUMAN"), new Tab(Kind.WEREWOLF, "BEAST"), new Tab(Kind.WEREWOLF, "SURVIVALIST")), tabs);
+        assertEquals(List.of(new Tab(Kind.WEREWOLF, "HUMAN"), new Tab(Kind.WEREWOLF, "BEAST"), new Tab(Kind.WEREWOLF, "SURVIVALIST"), FACE), tabs);
     }
 
     @Test
     void anUnknownWerewolfFormNeverMakesATab() {
-        assertEquals(List.of(), StudioTabs.of(new Owned(false, Set.of("NONE", "DRAGON"), false, false), ALL));
+        assertEquals(List.of(FACE), StudioTabs.of(new Owned(false, Set.of("NONE", "DRAGON"), false, false), ALL));
     }
 
     @Test
@@ -42,7 +49,7 @@ class StudioTabsTest {
         List<Tab> noWolves = StudioTabs.of(everything, new Gates(true, true, true, false));
         assertTrue(noWolves.stream().noneMatch(t -> t.kind() == Kind.WEREWOLF));
         List<Tab> noRaceForms = StudioTabs.of(everything, new Gates(false, true, true, true));
-        assertTrue(noRaceForms.stream().noneMatch(t -> t.kind() == Kind.HUMAN || t.kind() == Kind.TRUE));
+        assertTrue(noRaceForms.stream().noneMatch(t -> t.kind() == Kind.HUMAN || t.kind() == Kind.TRUE || t.kind() == Kind.FACE), "the face fit is the race forms part's");
         List<Tab> noMimicry = StudioTabs.of(everything, new Gates(true, false, true, true));
         assertTrue(noMimicry.stream().noneMatch(t -> t.kind() == Kind.MIMICRY));
     }
@@ -50,12 +57,11 @@ class StudioTabsTest {
     @Test
     void everythingInOrder() {
         List<Kind> kinds = StudioTabs.of(new Owned(true, Set.of("HUMAN"), true, true), ALL).stream().map(Tab::kind).toList();
-        assertEquals(List.of(Kind.HUMAN, Kind.TRUE, Kind.WEREWOLF, Kind.MIMICRY, Kind.VAMPIRE), kinds);
+        assertEquals(List.of(Kind.HUMAN, Kind.TRUE, Kind.WEREWOLF, Kind.MIMICRY, Kind.VAMPIRE, Kind.FACE), kinds);
     }
 
     @Test
-    void noTabsNoButton() {
-        assertEquals(false, StudioTabs.hasStudio(new Owned(false, Set.of(), false, false), ALL));
+    void noPartNoStudio() {
         assertEquals(true, StudioTabs.hasStudio(new Owned(true, Set.of(), false, false), ALL));
         assertEquals(false, StudioTabs.hasStudio(new Owned(true, Set.of("HUMAN"), true, true), NONE));
     }

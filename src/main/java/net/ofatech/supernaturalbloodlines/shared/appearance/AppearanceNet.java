@@ -9,14 +9,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 
 /**
- * The optional channel {@code appearance} (protocol 1): the Appearance Studio asks, the server judges ({@link AppearanceService}). The answers are the attachments
+ * The optional channel {@code appearance} (protocol 2: the Face fit payload): the Appearance Studio asks, the server judges ({@link AppearanceService}). The answers are the attachments
  * themselves ({@link AppearanceSaved}) and the mods' own syncs. A client without the channel never sends. Always registered; the sections gate themselves.
  */
 public final class AppearanceNet {
-    public static final String PROTOCOL = "1";
+    public static final String PROTOCOL = "2";
     public static final int OP_SAVE = 0;
     public static final int OP_APPLY = 1;
     public static final int OP_CLEAR = 2;
@@ -42,6 +43,17 @@ public final class AppearanceNet {
 
         @Override
         public Type<Preset> type() {
+            return TYPE;
+        }
+    }
+
+    /** The Face fit nudges: eight small signed bytes ({@link FaceFit}), cleaned again by the server. */
+    public record Face(FaceFit fit) implements CustomPacketPayload {
+        public static final Type<Face> TYPE = new Type<>(id("appearance_face"));
+        public static final StreamCodec<ByteBuf, Face> STREAM_CODEC = StreamCodec.composite(FaceFit.STREAM, Face::fit, Face::new);
+
+        @Override
+        public Type<Face> type() {
             return TYPE;
         }
     }
@@ -82,6 +94,11 @@ public final class AppearanceNet {
             registrar.playToServer(Preset.TYPE, Preset.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof ServerPlayer sp) {
                     handlePreset(sp, p);
+                }
+            }));
+            registrar.playToServer(Face.TYPE, Face.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    AppearanceService.setFace(sp, p.fit());
                 }
             }));
             registrar.playToServer(Vampire.TYPE, Vampire.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {

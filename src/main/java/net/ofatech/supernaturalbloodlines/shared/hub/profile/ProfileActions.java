@@ -42,7 +42,7 @@ public final class ProfileActions {
         }
     }
 
-    public enum Kind { COMMAND, OPEN_RITES, OPEN_ADMIN, OPEN_VAMPIRISM_APPEARANCE, OPEN_WEREWOLF_APPEARANCE, OPEN_APPEARANCE }
+    public enum Kind { COMMAND, OPEN_RITES, OPEN_ADMIN, OPEN_APPEARANCE }
 
     /**
      * @param id        the lang key suffix of its label and reasons ({@code supernaturalbloodlines.hub.profile.action.<id>})
@@ -79,21 +79,12 @@ public final class ProfileActions {
     }
 
     /**
-     * The appearance buttons of the viewer's own Profile. A player who has race forms gets one button, to the hub's own Appearance panel, which also links
-     * the Vampirism and Werewolves screens; anyone else keeps the direct buttons (a vampire's with Vampirism, a werewolf's with Werewolves).
+     * The appearance button of the viewer's own Profile: one, for everyone, and it opens the Appearance Studio, which shows the sections the player has (Vampire,
+     * the Werewolf forms, the race forms, Mimicry, the Face fit and the saved looks). The other mods' own appearance screens open the Studio too
+     * ({@code ScreenRedirect}), so there is one place to change how you look.
      */
-    public static List<Kind> appearanceKinds(Viewer v, boolean vampirismLoaded, boolean werewolvesLoaded) {
-        if (v.raceForm()) {
-            return List.of(Kind.OPEN_APPEARANCE);
-        }
-        List<Kind> out = new ArrayList<>();
-        if (vampirismLoaded && v.vampire()) {
-            out.add(Kind.OPEN_VAMPIRISM_APPEARANCE);
-        }
-        if (werewolvesLoaded && v.werewolf()) {
-            out.add(Kind.OPEN_WEREWOLF_APPEARANCE);
-        }
-        return out;
+    public static List<Kind> appearanceKinds(Viewer v) {
+        return List.of(Kind.OPEN_APPEARANCE);
     }
 
     public static List<Action> of(Viewer v, Subject s, boolean op) {
@@ -108,9 +99,8 @@ public final class ProfileActions {
             if (v.pathOpen()) {
                 out.add(protectAction(v.protecting()));
             }
-            net.neoforged.fml.ModList mods = net.neoforged.fml.ModList.get();
-            for (Kind kind : appearanceKinds(v, mods.isLoaded("vampirism"), mods.isLoaded("werewolves"))) {
-                out.add(new Action(kind == Kind.OPEN_WEREWOLF_APPEARANCE ? "werewolf_appearance" : "appearance", kind, "", false, false, true, null, false));
+            for (Kind kind : appearanceKinds(v)) {
+                out.add(new Action("appearance", kind, "", false, false, true, null, false));
             }
             return out;
         }

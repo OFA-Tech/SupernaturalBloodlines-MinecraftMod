@@ -23,6 +23,28 @@ class LookPresetTest {
     }
 
     @Test
+    void theFaceFitRidesInAPresetAndAnOldPresetWithoutOneIsAuto() {
+        FaceFit fit = new FaceFit(1, -1, 2, 0, 3, 1, -2, 1);
+        LookPreset withFace = new LookPreset("Low eyes", Set.of(), Optional.empty(), Map.of(), Optional.empty(), fit);
+        var json = LookPreset.CODEC.encodeStart(JsonOps.INSTANCE, withFace).getOrThrow();
+        assertEquals(withFace, LookPreset.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
+        assertEquals(fit, LookPreset.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().face());
+        var old = new com.google.gson.JsonObject();
+        old.addProperty("name", "Old");
+        old.add("hidden", new com.google.gson.JsonArray());
+        assertEquals(FaceFit.AUTO, LookPreset.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().face(), "a look saved before Face fit existed is automatic");
+        assertEquals(FaceFit.AUTO, full().face());
+    }
+
+    @Test
+    void theFaceFitIsCleanedAndOnlyAppliedWithThePiecesPart() {
+        LookPreset wild = new LookPreset("x", Set.of(), Optional.empty(), Map.of(), Optional.empty(), new FaceFit(99, 0, 9, 0, 0, -99, 0, 0));
+        assertEquals(new FaceFit(3, 0, 2, 0, 0, -3, 0, 0), wild.sanitized().face());
+        assertEquals(wild.face(), wild.allowing(true, false, false, false).face());
+        assertEquals(FaceFit.AUTO, wild.allowing(false, true, true, true).face(), "the pieces part is off: nothing of the face is applied");
+    }
+
+    @Test
     void aBookRoundTripsAndKeepsEmptySlots() {
         PresetBook book = PresetBook.EMPTY.with(1, full());
         var json = PresetBook.CODEC.encodeStart(JsonOps.INSTANCE, book).getOrThrow();

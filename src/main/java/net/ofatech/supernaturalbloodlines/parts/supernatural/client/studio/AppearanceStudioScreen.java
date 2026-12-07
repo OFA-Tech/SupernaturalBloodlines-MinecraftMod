@@ -24,6 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
@@ -31,6 +32,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicVariants;
+import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceNet;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
@@ -96,9 +98,41 @@ public final class AppearanceStudioScreen extends Screen {
     private record Tile(String type, List<MimicryModel.Row> rows, int x, int y) {
     }
 
+    private Tab want;
+
     public AppearanceStudioScreen(Screen parent) {
+        this(parent, null);
+    }
+
+    /** @param want the tab to open on (a redirect from Vampirism's or Werewolves' own screen); null for the first. A Werewolf tab with no form is the one the player is in. */
+    public AppearanceStudioScreen(Screen parent, Tab want) {
         super(Component.translatable(KEY + "title"));
         this.parent = parent;
+        this.want = want;
+    }
+
+    private void openWanted(LocalPlayer p) {
+        if (want == null) {
+            return;
+        }
+        String arg = want.kind() == Kind.WEREWOLF && want.arg().isEmpty() ? WolfLook.current(p).orElse("") : want.arg();
+        int first = -1;
+        for (int i = 0; i < tabs.size(); i++) {
+            Tab t = tabs.get(i);
+            if (t.kind() != want.kind()) {
+                continue;
+            }
+            first = first < 0 ? i : first;
+            if (arg.isEmpty() || t.arg().equals(arg)) {
+                selected = i;
+                want = null;
+                return;
+            }
+        }
+        if (first >= 0) {
+            selected = first;
+        }
+        want = null;
     }
 
     private LocalPlayer player() {
@@ -120,6 +154,7 @@ public final class AppearanceStudioScreen extends Screen {
         StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), WolfLook.owned(p), MimicClientView.get().available(), VampireLook.isVampire(p));
         tabs = StudioTabs.of(owned, gates);
         selected = Math.min(selected, Math.max(0, tabs.size() - 1));
+        openWanted(p);
         previewW = Math.min(200, width * 2 / 5);
         previewX = 8;
         contentX = previewX + previewW + 10;
@@ -167,6 +202,7 @@ public final class AppearanceStudioScreen extends Screen {
                 case WEREWOLF -> buildWolf(t.arg());
                 case MIMICRY -> buildMimicry();
                 case VAMPIRE -> buildVampire();
+                case FACE -> buildFace();
             }
         }
         buildPresets();
@@ -179,6 +215,7 @@ public final class AppearanceStudioScreen extends Screen {
             case WEREWOLF -> Component.translatable(KEY + "tab.werewolf." + t.arg().toLowerCase(Locale.ROOT));
             case MIMICRY -> Component.translatable(OLD + "mimicry.title");
             case VAMPIRE -> Component.translatable(KEY + "tab.vampire");
+            case FACE -> Component.translatable(KEY + "tab.face");
         };
     }
 
@@ -278,13 +315,18 @@ public final class AppearanceStudioScreen extends Screen {
     // ---- Vampire and Werewolves ----------------------------------------------------------------------------------------------------------------
 
     private void stepper(int y, Component label, IntSupplier value, IntConsumer change) {
+        stepperAt(contentX, contentW, y, label, value, change);
+    }
+
+    /** A label on the left, a number and two arrows on the right of the column {@code x} wide {@code w}. */
+    private void stepperAt(int x, int w, int y, Component label, IntSupplier value, IntConsumer change) {
         drawers.add(() -> {
-            pendingGraphics.drawString(font, label, contentX, y + 6, 0xFFFFFF, false);
+            pendingGraphics.drawString(font, font.plainSubstrByWidth(label.getString(), w - 60), x, y + 6, 0xFFFFFF, false);
             String v = String.valueOf(value.getAsInt());
-            pendingGraphics.drawString(font, v, contentX + contentW - 58 - font.width(v) / 2, y + 6, 0xFFFFFF, false);
+            pendingGraphics.drawString(font, v, x + w - 28 - font.width(v) / 2, y + 6, 0xFFFFFF, false);
         });
-        addRenderableWidget(Button.builder(Component.literal("<"), b -> change.accept(value.getAsInt() - 1)).bounds(contentX + contentW - 80, y, 16, 20).build());
-        addRenderableWidget(Button.builder(Component.literal(">"), b -> change.accept(value.getAsInt() + 1)).bounds(contentX + contentW - 36, y, 16, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("<"), b -> change.accept(value.getAsInt() - 1)).bounds(x + w - 52, y, 16, 20).build());
+        addRenderableWidget(Button.builder(Component.literal(">"), b -> change.accept(value.getAsInt() + 1)).bounds(x + w - 20, y, 16, 20).build());
     }
 
     private void toggleRow(int y, Component label, Supplier<Boolean> value, Runnable flip) {
@@ -301,6 +343,54 @@ public final class AppearanceStudioScreen extends Screen {
         stepper(y, Component.translatable(KEY + "vampire.fangs"), () -> now.get().fang(), v -> send(new AppearanceNet.Vampire(Math.max(0, v), now.get().eye(), now.get().glowing())));
         stepper(y + 24, Component.translatable(KEY + "vampire.eyes"), () -> now.get().eye(), v -> send(new AppearanceNet.Vampire(now.get().fang(), Math.max(0, v), now.get().glowing())));
         toggleRow(y + 48, Component.translatable(KEY + "vampire.glow"), () -> now.get().glowing(), () -> send(new AppearanceNet.Vampire(now.get().fang(), now.get().eye(), !now.get().glowing())));
+    }
+
+    // ---- Face fit ------------------------------------------------------------------------------------------------------------------------------
+
+    private FaceFit faceFit() {
+        LocalPlayer p = player();
+        return p == null ? FaceFit.AUTO : p.getData(AppearanceSaved.FACE_FIT);
+    }
+
+    private void faceStep(int x, int w, int y, String key, int index) {
+        stepperAt(x, w, y, Component.translatable(KEY + "face." + key), () -> faceFit().value(index), v -> send(new AppearanceNet.Face(faceFit().with(index, v))));
+    }
+
+    private void buildFace() {
+        int[] cursor = {bodyTop};
+        line(contentX, cursor, Component.translatable(KEY + "face.about"), 0xBBBBBB, contentW);
+        int top = cursor[0] + 4;
+        boolean twoColumns = contentW >= 300;
+        int colW = twoColumns ? (contentW - 10) / 2 : contentW;
+        int leftY = top;
+        drawers.add(() -> pendingGraphics.drawString(font, Component.translatable(KEY + "face.eyes"), contentX, top, 0xFFD060, false));
+        leftY += 12;
+        faceStep(contentX, colW, leftY, "eye_row", FaceFit.EYE_ROW);
+        faceStep(contentX, colW, leftY + 22, "gap", FaceFit.GAP);
+        faceStep(contentX, colW, leftY + 44, "width", FaceFit.WIDTH);
+        faceStep(contentX, colW, leftY + 66, "left_x", FaceFit.LEFT_X);
+        faceStep(contentX, colW, leftY + 88, "right_x", FaceFit.RIGHT_X);
+        int rx = twoColumns ? contentX + colW + 10 : contentX;
+        int ry = twoColumns ? top : leftY + 112;
+        drawers.add(() -> pendingGraphics.drawString(font, Component.translatable(KEY + "face.mouth"), rx, ry, 0xFFD060, false));
+        faceStep(rx, colW, ry + 12, "mouth_row", FaceFit.MOUTH_ROW);
+        faceStep(rx, colW, ry + 34, "mouth_x", FaceFit.MOUTH_X);
+        faceStep(rx, colW, ry + 56, "hair_row", FaceFit.HAIR_ROW);
+        Button auto = new LiveButton(rx, ry + 82, Math.min(colW, 150), 20, () -> Component.translatable(KEY + "face.auto"), b -> send(new AppearanceNet.Face(FaceFit.AUTO)));
+        addRenderableWidget(auto);
+        int textY = ry + 108;
+        drawers.add(() -> {
+            LocalPlayer p = player();
+            Optional<FaceMap> found = p == null ? Optional.empty() : StudioHooks.faceOf(p.getUUID());
+            Component text = found.map(m -> m.eyes().found()
+                    ? Component.translatable(KEY + "face.found", m.eyes().row() + 1, m.mouth().row() + 1, m.hairLine() < 0 ? Component.translatable(KEY + "face.found_none") : Component.literal(String.valueOf(m.hairLine() + 1)))
+                    : Component.translatable(KEY + "face.not_found")).orElse(Component.translatable(KEY + "face.unread"));
+            int ty = textY;
+            for (var l : font.split(text, colW)) {
+                pendingGraphics.drawString(font, l, rx, ty, 0xBBBBBB, false);
+                ty += 10;
+            }
+        });
     }
 
     private boolean wolfPreviewLive(String form) {
@@ -328,7 +418,8 @@ public final class AppearanceStudioScreen extends Screen {
         }
         try {
             Object screen = Class.forName(className).getDeclaredConstructor(Screen.class).newInstance(this);
-            Minecraft.getInstance().setScreen((Screen) screen);
+            // the redirect takes the mod's screen for ours: this open is the one it lets through
+            AppearanceRedirect.through(() -> Minecraft.getInstance().setScreen((Screen) screen));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             // the mod's screen is not what we expect: the button does nothing
         }
@@ -542,9 +633,14 @@ public final class AppearanceStudioScreen extends Screen {
         }
     }
 
+    /** Nothing: Screen.render calls this again after our own panels are drawn, and a blur pass then blurs them too. The one dim is drawn in {@link #render}. */
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+    }
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
-        renderBackground(g, mx, my, partial);
+        renderTransparentBackground(g);
         pendingGraphics = g;
         g.drawString(font, title, 8, 8, 0xFFFFFF, false);
         drawPreview(g, mx, my);

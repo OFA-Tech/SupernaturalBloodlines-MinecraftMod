@@ -37,6 +37,18 @@ public final class PieceNames {
     /** Face marks that glow: drawn once more with the additive eyes render type. */
     public static final Set<String> FACE_GLOW = Set.of("wolf_eyes", "kakugan");
 
+    /** Worn on the top of the head: raised when the skin's hat layer carries hair over the head ({@link FaceOffsets#lift()}). */
+    public static final Set<String> ON_TOP = Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae");
+
+    /** Worn at the eyes: moved to the rows the skin's eyes are on. */
+    public static final Set<String> AT_EYES = Set.of("extra_eyes");
+
+    /** Worn at the mouth: moved to the row the skin's mouth is on. */
+    public static final Set<String> AT_MOUTH = Set.of("tusks", "mandibles", "tentacles_face");
+
+    /** The right and left bones of a mouth piece, moved outward or inward with the width of the skin's mouth (tusks stand at its corners). */
+    public static final java.util.Map<String, List<String>> MOUTH_CORNERS = java.util.Map.of("tusks", List.of("tusk_r", "tusk_l"), "mandibles", List.of("mandible_r", "mandible_l"));
+
     /** The pieces that have a geometry file and a model. */
     public static final List<String> GEOMETRY = ALL.stream().filter(n -> !FACE.contains(n)).toList();
 
