@@ -3,7 +3,7 @@ package net.ofatech.supernaturalbloodlines.core.boss;
 import net.minecraft.world.entity.Entity;
 import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 
-/** The cloak of R172 on an entity: the one-line checks of the compass and of the hunters' sense read {@link #cloaked}. Server and client see the same attachment value only on the server, which is where both checks run. */
+/** The cloak of R172 on an entity: the one-line checks of the compass and of the hunters' sense read {@link #cloaked}. Both checks run on the server; the time is also synced to the clients that track the player (R640), for a minimap radar. */
 public final class CloakAccess {
     private CloakAccess() {
     }

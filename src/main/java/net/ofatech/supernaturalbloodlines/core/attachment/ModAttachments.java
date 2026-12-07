@@ -70,9 +70,13 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
-    /** Until which game time the Rite of Cloaking hides this player from the compass and the hunters' sense (R172); not kept on death: a death ends the cloak. */
+    /**
+     * Until which game time the Rite of Cloaking hides this player from the compass and the hunters' sense (R172); not kept on death: a death ends the cloak.
+     * Synced to the clients that track the player so a minimap radar can leave a cloaked player out (R640).
+     */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> CLOAK_UNTIL =
-            ATTACHMENTS.register("cloak_until", () -> AttachmentType.builder(() -> 0L).serialize(com.mojang.serialization.Codec.LONG).build());
+            ATTACHMENTS.register("cloak_until", () -> AttachmentType.builder(() -> 0L).serialize(com.mojang.serialization.Codec.LONG)
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
 
     /** Blood storage for non-player mobs that Vampirism can drain from (e.g., Tensura mobs). Based on max health. Not kept on death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<MobBloodStorage>> MOB_BLOOD =

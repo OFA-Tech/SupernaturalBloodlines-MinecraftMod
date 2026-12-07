@@ -25,14 +25,46 @@ class CompatSecrecyScanTest {
             + "|BloodlineAccess|BloodlineState|GroupIndex|PackIndex|MimicSaved|MimicState|MimicBook|MimicView|RaceFormSaved|FormView|LooksHuman|PassAsHuman|TensuraRaceId"
             + "|Species|ownView|clientView");
 
+    /**
+     * The adapters of the other mods that look at players (a minimap radar, Jade's hide hook, Ping Wheel) ask {@code SeenClient}/{@code SeenAs} and nothing
+     * else: the raw client state (the creature copy, the form looks, the cloak, the saved views) is not theirs to read.
+     */
+    static final Pattern RAW = Pattern.compile("BodyRender|FormLooks|FormLookSync|CloakAccess|CLOAK_UNTIL|RaceForm|Mimic|PreviewOverride|AppearanceSaved|DisguiseAside|WerewolfAside");
+
     private static List<String> files() {
-        return SourceTree.javaFiles("main").stream().filter(f -> f.startsWith(DIR + "jade/") || f.startsWith(DIR + "jei/")).toList();
+        return SourceTree.javaFiles("main").stream()
+                .filter(f -> f.startsWith(DIR + "jade/") || f.startsWith(DIR + "jei/") || f.startsWith(DIR + "xaero/") || f.startsWith(DIR + "pingwheel/")).toList();
+    }
+
+    private static List<String> seenAdapters() {
+        return files().stream().filter(f -> f.startsWith(DIR + "xaero/") || f.startsWith(DIR + "pingwheel/") || f.endsWith("jade/HideHiddenPlayers.java")).toList();
     }
 
     @Test
     void theScanFindsTheCompatCode() {
         assertTrue(files().stream().filter(f -> f.contains("/jade/")).count() >= 6, "the Jade code is not where the scan looks: " + files());
         assertTrue(files().stream().filter(f -> f.contains("/jei/")).count() >= 2, "the JEI code is not where the scan looks: " + files());
+        assertTrue(files().stream().filter(f -> f.contains("/xaero/")).count() >= 1, "the Xaero code is not where the scan looks: " + files());
+    }
+
+    @Test
+    void thePlayerAdaptersReadHowAPlayerIsSeenOnlyThroughSeenClient() {
+        assertTrue(RAW.matcher("BodyRender.copyOf(id)").find() && RAW.matcher("p.getData(MimicSaved.VIEW)").find() && RAW.matcher("CloakAccess.cloaked(p)").find());
+        assertFalse(RAW.matcher("SeenClient.of(player).onRadar()").find());
+        List<String> found = new ArrayList<>();
+        for (String file : seenAdapters()) {
+            if (file.endsWith("GameTests.java")) {
+                continue;
+            }
+            Matcher m = RAW.matcher(GatingScan.mask(SourceTree.read(file), false));
+            while (m.find()) {
+                found.add(file.substring(DIR.length()) + ": " + m.group());
+            }
+        }
+        assertTrue(found.isEmpty(), "an adapter reads raw client state instead of asking SeenClient: " + found);
+        for (String file : seenAdapters()) {
+            assertTrue(GatingScan.mask(SourceTree.read(file), false).contains("SeenClient.of("), file + " does not ask SeenClient");
+        }
     }
 
     @Test
