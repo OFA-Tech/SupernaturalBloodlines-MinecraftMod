@@ -73,6 +73,7 @@ public final class ArtifactsPart {
         ResurrectionRing.register();
         VervainRules.register();
         net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch.register();
+        net.ofatech.supernaturalbloodlines.compat.backpacks.Backpacks.register(); // R660, R661: only with Sophisticated Backpacks (it checks)
         if (werewolves) {
             net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch.setWerewolfKind(WolfsbaneStrains::isWerewolfType);
             MoonRing.register();

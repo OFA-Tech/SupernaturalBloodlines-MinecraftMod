@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.core.registries.Registries;
@@ -73,7 +74,7 @@ public final class Touch {
             }
         });
         NeoForge.EVENT_BUS.addListener((ItemEntityPickupEvent.Pre e) -> {
-            if (applies(e.getPlayer()) && e.getItemEntity().getItem().is(LOOSE_ASH) && Supernatural.isAshBound(e.getPlayer())) {
+            if (refusesPickup(e.getPlayer(), e.getItemEntity().getItem())) {
                 e.setCanPickup(TriState.FALSE);
             }
         });
@@ -94,6 +95,29 @@ public final class Touch {
 
     private static boolean applies(Player p) {
         return enabled() && !p.isCreative() && !p.isSpectator();
+    }
+
+    /**
+     * Whether {@code p} may not take {@code stack} up off the ground (R551): loose ash for an ash-bound player. Anything that takes an item up for a player
+     * asks it: the pickup event here, and a backpack's pickup and magnet upgrades through the compat mixins (R661).
+     */
+    public static boolean refusesPickup(Player p, ItemStack stack) {
+        return applies(p) && stack.is(LOOSE_ASH) && Supernatural.isAshBound(p);
+    }
+
+    /** What the player carries in something that is not a slot of theirs: a backpack and what is in it (R660). One kind of carrier is added by each compat. */
+    public interface Carrier {
+        /** Every stack inside what {@code p} carries (not the carrying stacks themselves, which the scan already reads). */
+        void forEach(Player p, Consumer<ItemStack> each);
+
+        /** Takes out of what {@code p} carries every stack the test accepts and returns them. */
+        List<ItemStack> take(Player p, Predicate<ItemStack> accept);
+    }
+
+    private static final List<Carrier> CARRIERS = new CopyOnWriteArrayList<>();
+
+    public static void addCarrier(Carrier carrier) {
+        CARRIERS.add(carrier);
     }
 
     /** An ash-bound player may not pour from the jar (R552). */
@@ -148,6 +172,7 @@ public final class Touch {
         inv.armor.forEach(each);
         inv.offhand.forEach(each);
         each.accept(p.containerMenu.getCarried());
+        CARRIERS.forEach(c -> c.forEach(p, each));
     }
 
     private static void dropLooseAsh(Player p) {
@@ -165,6 +190,7 @@ public final class Touch {
             p.drop(onCursor.copy(), false);
             p.containerMenu.setCarried(ItemStack.EMPTY);
         }
+        CARRIERS.forEach(c -> c.take(p, s -> s.is(LOOSE_ASH)).forEach(s -> p.drop(s, false)));
     }
 
     private static void burn(Player p, Map<UUID, Long> last, int cooldownTicks, float damage) {

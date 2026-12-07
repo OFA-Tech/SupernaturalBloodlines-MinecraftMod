@@ -12,6 +12,15 @@
 # <file path> | <modid> | <guarding file>#<member> | <reason>
 client/EyeColorClient.java | vampirism | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves") (Werewolves needs Vampirism)
 client/EyeColorClient.java | werewolves | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves")
+compat/backpacks/BackpackCarrier.java | sophisticatedbackpacks | compat/backpacks/Backpacks.java#register | made only by Backpacks.register, after the loaded() gate helper (both Backpacks and Core); the mixins never name it
+compat/backpacks/BackpackCarrier.java | sophisticatedcore | compat/backpacks/Backpacks.java#register | as above
+compat/backpacks/BackpackKit.java | sophisticatedbackpacks | compat/backpacks/BackpackKit.java#backpack | helper of the GameTests (registered only with both mods); every test starts with backpack(), which refuses to run unless both are loaded
+compat/backpacks/BackpackKit.java | sophisticatedcore | compat/backpacks/BackpackKit.java#backpack | as above
+compat/backpacks/BackpackKit.java | vampirism | compat/backpacks/BackpackKit.java#vampire | the only Vampirism call is the vampire helper, which asserts isLoaded("vampirism") first; the tests that call it are registered only with Vampirism
+compat/backpacks/BackpacksCuriosGameTests.java | curios | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("curios")
+compat/backpacks/BackpacksAccessoriesGameTests.java | sophisticatedbackpacks | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("sophisticatedbackpacks")
+compat/backpacks/BackpacksAccessoriesGameTests.java | accessories | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("accessories")
+compat/backpacks/BackpacksGameTests.java | sophisticatedbackpacks | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("sophisticatedbackpacks")
 compat/burnt/BurntGameTests.java | burnt | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("burnt")
 compat/jade/BloodClientProvider.java | jade | compat/jade/SbJadePlugin.java#registerClient | registered by SbJadePlugin.registerClient only after isLoaded("jade") (and "vampirism"); Jade finds the plugin by annotation, so none of these classes loads without Jade
 compat/jade/BloodServerProvider.java | jade | compat/jade/SbJadePlugin.java#register | registered by SbJadePlugin.register only after isLoaded("jade") (and "vampirism")

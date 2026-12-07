@@ -18,7 +18,8 @@
 param(
     [string[]]$Sets = @('all', 'all|-PnoAccessories', 'none', 'vampirism', 'vampirism,werewolves', 'tensura', 'enchanted', 'vampirism,enchanted',
         'vampirism,tensura', 'enchanted,tensura', 'vampirism,enchanted,geckolib', 'geckolib', 'curios', 'vampirism,curios', 'accessories', 'relativeblocks', 'vampirism,enchanted,relativeblocks',
-        'burnt', 'vampirism,enchanted,burnt', 'smouldered', 'vampirism,smouldered'),
+        'burnt', 'vampirism,enchanted,burnt', 'smouldered', 'vampirism,smouldered',
+        'sophisticatedbackpacks', 'sophisticatedbackpacks,sophisticatedstorage', 'vampirism,sophisticatedbackpacks', 'vampirism,werewolves,sophisticatedbackpacks'),
     [int]$TimeoutMinutes = 25
 )
 $ErrorActionPreference = 'Stop'
