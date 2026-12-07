@@ -1,0 +1,7 @@
+{
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "vampirism" } ],
+  "items": {
+    "vampirism:garlic": "c:crops/garlic",
+    "vampirism:holy_water_bottle_normal": "supernaturalbloodlines:holy_water"
+  }
+}

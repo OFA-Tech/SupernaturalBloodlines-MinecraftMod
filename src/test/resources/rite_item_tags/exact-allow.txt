@@ -1,0 +1,44 @@
+# Items a rite, the wheel or the kettle names that stay exact on purpose: <item id> | <reason>.
+# RiteItemScanTest fails for an exact item that is not here, and for a line here that no rite needs any more.
+ascension:ultimate_catalyst | a unique item of the Ascension addon, no other mod makes one
+minecraft:bell | no common tag; a bell is a single vanilla block
+minecraft:bone_block | no common tag (c:storage_blocks/bone_meal is the bone meal block, a different material)
+minecraft:bone_meal | no common tag that means bone meal alone (c:fertilizers holds every fertiliser)
+minecraft:book | no common tag; a plain book is the vanilla item
+minecraft:chorus_fruit | no common tag
+minecraft:clock | no common tag
+minecraft:compass | no common tag
+minecraft:dragon_breath | no common tag; the potion ingredient of the Raphael and ultimate mastery rites
+minecraft:echo_shard | no common tag; the mastery sacrifice and the cursed dagger name it
+minecraft:enchanted_book | no common tag; a vanilla item with components
+minecraft:enchanted_golden_apple | no common tag (c:foods/golden also holds the plain golden apple)
+minecraft:ender_eye | no common tag
+minecraft:fermented_spider_eye | no common tag
+minecraft:glowstone | no common tag for the block (c:dusts/glowstone is the dust)
+minecraft:golden_apple | no common tag (c:foods/golden also holds golden carrots and melons)
+minecraft:heart_of_the_sea | no common tag
+minecraft:honey_bottle | no common tag (c:drinks/honey also holds a honey in a bucket)
+minecraft:lantern | no common tag
+minecraft:lead | a vanilla mechanic (consent by lead), no common tag
+minecraft:moss_block | no common tag
+minecraft:nether_wart_block | no common tag
+minecraft:note_block | no common tag
+minecraft:paper | no common tag
+minecraft:phantom_membrane | no common tag in NeoForge 1.21.1
+minecraft:prismarine_crystals | c:gems/prismarine also holds prismarine shards, another material
+minecraft:rotten_flesh | no common tag
+minecraft:soul_sand | no common tag; the curses name the vanilla block
+minecraft:spider_eye | no common tag
+minecraft:stone | no common tag that means plain stone alone (c:stones holds every stone)
+minecraft:sugar | no common tag in NeoForge 1.21.1
+minecraft:sunflower | no common tag
+minecraft:totem_of_undying | no common tag
+minecraft:wither_skeleton_skull | no common tag
+tensura:earth_elemental_shard | Tensura's own unique item, no other mod makes one
+tensura:elemental_essence | Tensura's own unique item, no other mod makes one
+tensura:fire_elemental_shard | Tensura's own unique item, no other mod makes one
+tensura:water_elemental_shard | Tensura's own unique item, no other mod makes one
+tensura:wind_elemental_shard | Tensura's own unique item, no other mod makes one
+vampirism:blood_bottle | the requirement carries a component (the blood), so it stays exact
+vampirism:human_heart | Vampirism's own unique item, no other mod makes one
+vampirism:vampire_blood_bottle | the requirement carries a component (the blood), so it stays exact

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#supernaturalbloodlines:silver_blades", "required": false },
+    { "id": "#werewolves:type/silver", "required": false },
+    { "id": "werewolves:crossbow_arrow_silver_bolt", "required": false }
+  ]
+}

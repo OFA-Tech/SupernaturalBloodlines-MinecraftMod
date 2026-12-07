@@ -7,7 +7,7 @@
   "pattern": [ "S", "I" ],
   "key": {
     "S": { "tag": "supernaturalbloodlines:silver_ingots" },
-    "I": { "item": "minecraft:stick" }
+    "I": { "tag": "c:rods/wooden" }
   },
   "result": { "id": "supernaturalbloodlines:silver_dagger", "count": 1 }
 }

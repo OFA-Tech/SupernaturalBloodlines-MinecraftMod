@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * The silver ingredient mixin (any silver fills Werewolves' silver in a rite or on the wheel) is applied only when Enchanted and Werewolves are both installed:
- * only then does a file of ours ask for Werewolves silver. {@link #postApply} checks the hook landed ({@code require = 0} skips a renamed method silently).
+ * The rite item mixin (an item of a shared tag fills the exact item a rite or the wheel names, silver included) is applied only when Enchanted is installed: only
+ * then is there a rite or wheel to fill. {@link #postApply} checks the hook landed ({@code require = 0} skips a renamed method silently).
  */
 public final class SilverMixinPlugin implements IMixinConfigPlugin {
     private static final Logger LOG = LoggerFactory.getLogger(SilverMixinPlugin.class);
@@ -20,8 +20,8 @@ public final class SilverMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void onLoad(String mixinPackage) {
         LoadingModList mods = LoadingModList.get();
-        apply = mods.getModFileById("enchanted") != null && mods.getModFileById("werewolves") != null;
-        LOG.info("Silver ingredient mixin {}", apply ? "applied" : "NOT applied (Enchanted and Werewolves are not both installed)");
+        apply = mods.getModFileById("enchanted") != null;
+        LOG.info("Silver ingredient mixin {}", apply ? "applied" : "NOT applied (Enchanted is not installed)");
     }
 
     @Override
@@ -37,7 +37,7 @@ public final class SilverMixinPlugin implements IMixinConfigPlugin {
         if (hooked) {
             LOG.info("SilverIngredientMixin hook in place");
         } else {
-            LOG.warn("SilverIngredientMixin hook MISSING (an Enchanted update?): the rites and the silver poppet take only the Werewolves silver, not the pack's unified silver");
+            LOG.warn("SilverIngredientMixin hook MISSING (an Enchanted update?): the rites and the wheel take only the exact items their files name, not an item of the shared tag (the pack's unified silver)");
         }
     }
 

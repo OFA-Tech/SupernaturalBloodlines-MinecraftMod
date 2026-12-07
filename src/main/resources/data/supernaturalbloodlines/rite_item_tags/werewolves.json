@@ -1,0 +1,8 @@
+{
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "werewolves" } ],
+  "items": {
+    "werewolves:silver_ingot": "supernaturalbloodlines:silver_ingots",
+    "werewolves:silver_nugget": "supernaturalbloodlines:silver_nuggets",
+    "werewolves:wolfsbane": "supernaturalbloodlines:wolfsbane/common"
+  }
+}

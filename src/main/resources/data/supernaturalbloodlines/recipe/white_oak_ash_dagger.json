@@ -8,8 +8,8 @@
   "pattern": [ "A", "I", "S" ],
   "key": {
     "A": { "item": "supernaturalbloodlines:white_oak_ash" },
-    "I": { "item": "minecraft:iron_ingot" },
-    "S": { "item": "minecraft:stick" }
+    "I": { "tag": "c:ingots/iron" },
+    "S": { "tag": "c:rods/wooden" }
   },
   "result": { "id": "supernaturalbloodlines:white_oak_ash_dagger", "count": 1 }
 }
