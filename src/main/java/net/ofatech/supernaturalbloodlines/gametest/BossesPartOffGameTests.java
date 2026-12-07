@@ -36,7 +36,8 @@ public final class BossesPartOffGameTests {
         for (String item : new String[] {"the_elixir", "the_true_cure"}) {
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id(item)) == on, item + ": part " + (on ? "on" : "off") + ", registry says " + !on);
         }
-        boolean command = helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild(SupernaturalBloodlines.MODID).getChild("boss") != null;
+        var admin = helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild(SupernaturalBloodlines.MODID).getChild("admin");
+        boolean command = admin != null && admin.getChild("boss") != null;
         helper.assertTrue(command == on, "command: part " + (on ? "on" : "off") + ", dispatcher says " + command);
         helper.succeed();
     }

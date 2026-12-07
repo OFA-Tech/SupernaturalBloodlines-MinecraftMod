@@ -294,7 +294,7 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.AugustineGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TargetedSkillGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.HybridLeapGameTests.class);
-                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CommandAliasGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CommandRootGameTests.class);
             e.register(HunterMarkGameTests.class);
             e.register(HunterInstinctGameTests.class);
             e.register(SirelineGameTests.class);

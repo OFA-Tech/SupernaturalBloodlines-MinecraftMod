@@ -110,7 +110,7 @@ public final class SirelineCommandGameTests {
 
     static int run(ServerPlayer p, int permission, Capture out, String command) {
         try {
-            return p.server.getCommands().getDispatcher().execute(command, stack(p, permission, out));
+            return p.server.getCommands().getDispatcher().execute(net.ofatech.supernaturalbloodlines.core.command.ModCommands.typed(command), stack(p, permission, out));
         } catch (CommandSyntaxException e) {
             out.got.add(Component.literal("SYNTAX: " + e.getMessage()));
             return 0;
@@ -350,7 +350,7 @@ public final class SirelineCommandGameTests {
             String token = SireCall.requests().tokenOf(caller.getUUID(), sired.getUUID()).orElseThrow(() -> new AssertionError("no request"));
 
             Component prompt = SireCall.requestMessage(caller.getGameProfile().getName(), token);
-            helper.assertTrue(clicks(prompt, "/bloodline accept " + token), "the prompt has no [Accept] click: " + prompt);
+            helper.assertTrue(clicks(prompt, "/supernaturalbloodlines bloodline accept " + token), "the prompt has no [Accept] click: " + prompt);
 
             helper.assertTrue(run(stranger, 0, new Capture(), "bloodline accept " + token) == 0, "a stranger used the token");
             helper.assertTrue(sired.level() == nether, "a stranger moved the sired");

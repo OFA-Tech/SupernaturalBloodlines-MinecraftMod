@@ -99,11 +99,10 @@ public final class GroupWolfGameTests {
     public static void slashPackStillWorks(GameTestHelper helper) {
         CommandDispatcher<CommandSourceStack> d = new CommandDispatcher<>();
         PackCommand.register(d);
-        var pack = d.getRoot().getChild("pack");
+        var pack = d.getRoot().getChild(SupernaturalBloodlines.MODID).getChild("pack");
         for (String literal : new String[] {"invite", "accept", "leave", "kick", "ally", "challenge", "info", "heal", "protect", "emissary", "roar", "anchor"}) {
             helper.assertTrue(pack.getChild(literal) != null, "/pack lost " + literal);
         }
-        helper.assertTrue(d.getRoot().getChild("sb").getChild("pack").getRedirect() == pack, "/sb pack is not the same tree");
         helper.succeed();
     }
 

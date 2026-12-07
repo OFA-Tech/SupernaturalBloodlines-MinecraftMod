@@ -913,14 +913,14 @@ public final class DeucalionGameTests {
             var source = op.createCommandSourceStack().withPermission(2);
             var commands = rig.server.getCommands();
             BossDirector.useMods(b -> false);
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss deucalion spawn");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss deucalion spawn");
             helper.assertTrue(deucalionOf(rig) == null, "the command spawned him without Werewolves");
             BossDirector.useMods(b -> true);
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss deucalion spawn");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss deucalion spawn");
             DeucalionEntity d = deucalionOf(rig);
             helper.assertTrue(d != null && rig.index.state(BossId.DEUCALION) == BossState.ACTIVE, "the command did not spawn him");
             helper.assertTrue(!werewolves() || d.pack().size() == BossesConfig.deucalionPackAlphas(), "the command's Deucalion came with " + d.pack().size() + " Alphas");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss deucalion reset");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss deucalion reset");
             helper.assertTrue(deucalionOf(rig) == null || deucalionOf(rig).isRemoved(), "the reset left him in the world");
             helper.assertTrue(rig.index.state(BossId.DEUCALION) == BossState.UNSEEN, "the reset left him in the index: " + rig.index.state(BossId.DEUCALION));
             helper.assertTrue(d.pack().isEmpty() && packNear(helper, d).isEmpty(), "the reset left his pack in the world");

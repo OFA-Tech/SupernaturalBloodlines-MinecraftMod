@@ -204,7 +204,7 @@ public final class Compulsion {
 
     private static Component button(String choice, String token) {
         return Component.translatable(KEY + choice).withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/bloodline compel " + token + " " + choice))
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/supernaturalbloodlines bloodline compel " + token + " " + choice))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable(KEY + choice + "_hover"))));
     }
 

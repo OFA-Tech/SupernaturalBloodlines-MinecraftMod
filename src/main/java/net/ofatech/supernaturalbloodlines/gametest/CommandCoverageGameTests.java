@@ -19,12 +19,12 @@ import net.ofatech.supernaturalbloodlines.shared.admin.AdminCommands;
 
 /**
  * Walks the real dispatcher: a command form of ours with no row in {@link AdminCommands#ALL} (so no hub button or admin action decided for it)
- * fails here with the form, and so does a row that no registered form has. {@code /sb} is a redirect of {@code bloodline} and {@code pack}.
+ * fails here with the form, and so does a row that no registered form has. The forms are the paths below the one root {@code /supernaturalbloodlines}; the operator's {@code edit}
+ * tree (the test tree, no hub control by design) needs a row only when a hub row runs it.
  */
 @GameTestHolder(SupernaturalBloodlines.MODID)
 @PrefixGameTestTemplate(false)
 public final class CommandCoverageGameTests {
-    private static final List<String> ROOTS = List.of("bloodline", "pack", "ward", "group", "racemap", "humanlike", SupernaturalBloodlines.MODID);
     /** The shapes of the shared {@code /group} tree are the pack's rows (P1 to P10 and P12): the same literal path under the other root needs no second row. */
     private static final Set<String> SHARED_WITH_PACK = Set.of("invite <>", "accept", "accept <>", "leave", "kick <>", "ally invite <>", "ally accept <>", "ally remove <>",
             "challenge <>", "challenge accept", "challenge decline", "info");
@@ -44,17 +44,17 @@ public final class CommandCoverageGameTests {
     public static void everyCommandFormHasAUiRow(GameTestHelper helper) {
         var root = helper.getLevel().getServer().getCommands().getDispatcher().getRoot();
         Set<String> real = new TreeSet<>();
-        for (String name : ROOTS) {
-            CommandNode<CommandSourceStack> node = root.getChild(name);
-            if (node != null) {
-                walk(node, name, real);
-            }
+        CommandNode<CommandSourceStack> mod = root.getChild(SupernaturalBloodlines.MODID);
+        helper.assertTrue(mod != null, "the one command root is missing");
+        for (CommandNode<CommandSourceStack> branch : mod.getChildren()) {
+            walk(branch, branch.getName(), real);
         }
         Set<String> rows = new TreeSet<>();
         AdminCommands.ALL.forEach(r -> rows.addAll(r.shapes()));
         real.removeIf(s -> s.startsWith("group ") && SHARED_WITH_PACK.contains(s.substring("group ".length())) && rows.contains("pack " + s.substring("group ".length())) && !rows.contains(s));
 
         List<String> noRow = new ArrayList<>(real);
+        noRow.removeIf(s -> s.startsWith("edit ") && !rows.contains(s));
         noRow.removeAll(rows);
         helper.assertTrue(noRow.isEmpty(), "command forms with no row in AdminCommands.ALL (give each a hub button, an admin action or a reason): " + noRow);
 

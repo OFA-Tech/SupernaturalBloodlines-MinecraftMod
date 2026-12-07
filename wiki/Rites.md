@@ -12,7 +12,7 @@ Every rite in this mod is an **Enchanted circle-magic rite**: you draw a chalk c
 ## What counts as a full moon
 
 - A **full moon** is the **night** of the full moon in the **Overworld**: moon phase 0, and the time of day after dusk (12786) and before dawn (23216), the window Werewolves uses. Noon of the full-moon day is not one. The Nether and the End never have one (their time stands still).
-- A **lunar eclipse** counts as a full moon for **every rite that needs one**, inside the same window. An eclipse happens on some full-moon nights (the server's `lunar_eclipse_chance`), or when an operator starts one with `/supernaturalbloodlines debug eclipse start`; it lasts until dawn.
+- A **lunar eclipse** counts as a full moon for **every rite that needs one**, inside the same window. An eclipse happens on some full-moon nights (the server's `lunar_eclipse_chance`), or when an operator starts one with `/supernaturalbloodlines admin debug eclipse start`; it lasts until dawn.
 - The rites that need a full moon: Alpha Trial, Immortality, Severance, the Frequency, the Rite of the Moon, the Valet Pike, the Silver Moon, and every evolution and mastery rite below Ultimate. The Ultimate ones need the eclipse itself.
 - Every rite that is worked "at night" (the Night Watch too) uses the same window: after 12786 and before 23216.
 - **Moonstone** is crafted from an amethyst shard and a Werewolves silver ingot, in any order. The Alpha Trial, the Rite of Lineage: Awaken, the Rite of the Moon and the werewolf brother rite take one.
@@ -247,7 +247,7 @@ Two rites that need a boss's reward as a key. The grimoire is **given back** whe
 | **Curse of Insanity** | anyone, with a taglock, a fermented spider eye and soul sand | Hallucinations every half minute or so. Needs Vampirism and Enchanted. |
 | **Curse of Susceptibility** | anyone, with a taglock, a vampire blood bottle and soul sand | 25% more damage taken per strength level plus one, never more than double. |
 
-The **ward** falls when its owner dies or becomes a vampire; invite people on the Path page (*Your ward*), with `/ward invite <player>`, or by saying "come in" (and "get out" to withdraw) near it. A ward never says what anybody is: every refusal is the same line. The **locator**'s needle spins the same way for every reason somebody cannot be found, and the one looked for is told "Somebody is looking for you." once. Both curses end when the target dies.
+The **ward** falls when its owner dies or becomes a vampire; invite people on the Path page (*Your ward*), with `/supernaturalbloodlines ward invite <player>`, or by saying "come in" (and "get out" to withdraw) near it. A ward never says what anybody is: every refusal is the same line. The **locator**'s needle spins the same way for every reason somebody cannot be found, and the one looked for is told "Somebody is looking for you." once. Both curses end when the target dies.
 
 
 ## Coven rites

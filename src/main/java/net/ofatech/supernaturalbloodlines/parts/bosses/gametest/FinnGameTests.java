@@ -273,14 +273,14 @@ public final class FinnGameTests {
         try (BossTestRig rig = new BossTestRig(helper)) {
             var source = op.createCommandSourceStack().withPermission(2);
             var commands = rig.server.getCommands();
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss finn spawn");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss finn spawn");
             FinnEntity f = finnOf(rig);
             helper.assertTrue(f != null && f.isAlive(), "the spawn command made no Finn");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss finn desiccate");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss finn desiccate");
             helper.assertTrue(f.isDesiccated(), "the desiccate command did nothing");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss finn return");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss finn return");
             helper.assertTrue(!f.isDesiccated(), "the return command did nothing");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss finn reset");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss finn reset");
             helper.assertTrue(rig.index.state(BossId.FINN) == BossState.UNSEEN, "the reset command did not forget him");
             LineIndex.get(rig.server).unmarkDead(BossId.FINN.npcOriginal().orElseThrow().uuid());
         }

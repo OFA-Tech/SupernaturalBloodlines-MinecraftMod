@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Every command form of ours, once, with where the hub holds it. A form is the typed command with {@code <arg>} for a required argument
+ * Every command form of ours, once, with where the hub holds it. A form is the typed command below the root {@code /supernaturalbloodlines}, with {@code <arg>} for a required argument
  * and {@code [arg]} for an optional one. The hub runs a form by its row id (see {@link #command}): the server rebuilds the typed command
  * from the row and the checked arguments, so a client can run nothing that is not in this table. {@code CommandCoverageGameTests} walks the
  * real dispatcher and fails the build for a form that has no row (and for a row that no form has).
@@ -38,7 +38,7 @@ public final class AdminCommands {
             return needs("species", "werewolves");
         }
 
-        /** The first word: the command root. */
+        /** The first word: the branch of the one root (the typed command starts with {@code supernaturalbloodlines}): bloodline, pack, group, ward, edit or admin. */
         public String root() {
             return form.substring(0, form.indexOf(' '));
         }
@@ -118,8 +118,8 @@ public final class AdminCommands {
         }
     }
 
-    private static final String ROOT = "supernaturalbloodlines debug";
-    private static final String BOSS = "supernaturalbloodlines boss";
+    private static final String ROOT = "admin debug";
+    private static final String BOSS = "admin boss";
 
     public static final List<Row> ALL = List.of(
             row("B1", "bloodline tree", 0, Ui.PAGE, "BLOODLINE").needs("species"),
@@ -128,14 +128,14 @@ public final class AdminCommands {
             row("B4", "bloodline accept <token>", 0, Ui.HUB_BUTTON, "REQUESTS").needs("species"),
             row("B5", "bloodline compel <token> discount", 0, Ui.HUB_BUTTON, "REQUESTS").needs("species"),
             row("B6", "bloodline compel <token> follow", 0, Ui.HUB_BUTTON, "REQUESTS").needs("species"),
-            row("B7", "bloodline gene doppelganger <player> <value>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("species"),
-            row("B8", "bloodline rites list <player>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("species"),
-            row("B9", "bloodline rites learn <player> <rite>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("species"),
-            row("B10", "bloodline rites forget <player> <rite>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("species"),
+            row("B7", "edit <player> gene doppelganger <value>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("species"),
+            row("B8", "edit <player> rite list", 2, Ui.ADMIN_ACTION, "ADMIN").needs("species"),
+            row("B9", "edit <player> rite learn <rite>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("species"),
+            row("B10", "edit <player> rite forget <rite>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("species"),
             row("B11", "bloodline mastery", 0, Ui.HUB_BUTTON, "SKILLS").needs("evolutionRites"),
             row("B12", "bloodline mastery choose <skill>", 0, Ui.HUB_BUTTON, "SKILLS").needs("evolutionRites"),
             row("B13", "bloodline mastery clear", 0, Ui.HUB_BUTTON, "SKILLS").needs("evolutionRites"),
-            row("B14", "bloodline spirit reset <player> [spirit]", 2, Ui.ADMIN_ACTION, "ADMIN").needs("enchantedTensura"),
+            row("B14", "admin spirit reset <player> [spirit]", 2, Ui.ADMIN_ACTION, "ADMIN").needs("enchantedTensura"),
             row("P1", "pack invite <player>", 0, Ui.HUB_BUTTON, "PACK").wolves(),
             row("P2", "pack accept [token]", 0, Ui.HUB_BUTTON, "REQUESTS").wolves(),
             row("P3", "pack leave", 0, Ui.HUB_BUTTON, "PACK").wolves(),
@@ -182,7 +182,7 @@ public final class AdminCommands {
             row("W2", "ward uninvite <player>", 0, Ui.HUB_BUTTON, "PATH").needs("artifacts"),
             row("W3", "ward drop <ward>", 0, Ui.HUB_BUTTON, "PATH").needs("artifacts"),
             new Row("W4", "ward info", 0, Ui.CHAT_ONLY, "the Path page shows the wards as a card; the command only prints the same list in chat", "PATH").needs("artifacts"),
-            row("W5", "ward dropall <player>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("artifacts"),
+            row("W5", "admin ward dropall <player>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("artifacts"),
             row("D1", ROOT + " get <player>", 2, Ui.ADMIN_ACTION, "ADMIN"),
             row("D2", ROOT + " set <player> <species>", 2, Ui.ADMIN_ACTION, "ADMIN"),
             row("D3", ROOT + " event <player> <event>", 2, Ui.ADMIN_ACTION, "ADMIN"),
@@ -196,11 +196,11 @@ public final class AdminCommands {
             row("D11", ROOT + " npcpack", 2, Ui.ADMIN_ACTION, "ADMIN").wolves(),
             row("D12", ROOT + " npcs list", 2, Ui.ADMIN_ACTION, "ADMIN").wolves(),
             row("D13", ROOT + " npcs release <player>", 2, Ui.ADMIN_ACTION, "ADMIN").wolves(),
-            row("R1", "racemap sync [player]", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
-            row("H1", "humanlike list", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
-            row("H2", "humanlike add <race>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
-            row("H3", "humanlike remove <race>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
-            row("H4", "humanlike reset", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
+            row("R1", "admin racemap sync [player]", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
+            row("H1", "admin humanlike list", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
+            row("H2", "admin humanlike add <race>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
+            row("H3", "admin humanlike remove <race>", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
+            row("H4", "admin humanlike reset", 2, Ui.ADMIN_ACTION, "ADMIN").needs("speciesTensura"),
             row("X1", BOSS + " <boss> spawn", 2, Ui.ADMIN_ACTION, "ADMIN").needs("bosses"),
             row("X2", BOSS + " <boss> state", 2, Ui.ADMIN_ACTION, "ADMIN").needs("bosses"),
             row("X3", BOSS + " <boss> desiccate", 2, Ui.ADMIN_ACTION, "ADMIN").needs("bosses"),

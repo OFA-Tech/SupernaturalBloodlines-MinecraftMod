@@ -383,7 +383,7 @@ public final class SparkRulesGameTests {
         try {
             var source = wolf.createCommandSourceStack();
             helper.assertTrue(PackCommand.protect(wolf, true) == null, "control");
-            var bare = dispatcher.parse("pack protect off", source);
+            var bare = dispatcher.parse("supernaturalbloodlines pack protect off", source);
             helper.assertTrue(bare.getContext().getCommand() != null && bare.getExceptions().isEmpty(), "a bare /pack protect off is a parse error, not a hint");
             try {
                 dispatcher.execute(bare);
@@ -391,8 +391,8 @@ public final class SparkRulesGameTests {
                 helper.fail("a bare /pack protect off is a parse error: " + e.getMessage());
             }
             helper.assertTrue(state(wolf).protectPath(), "a bare /pack protect off changed the setting");
-            helper.assertTrue(dispatcher.parse("pack protect off confirm", source).getContext().getCommand() != null, "/pack protect off confirm is no command");
-            helper.assertTrue(dispatcher.parse("pack protect on", source).getContext().getCommand() != null, "/pack protect on is no command");
+            helper.assertTrue(dispatcher.parse("supernaturalbloodlines pack protect off confirm", source).getContext().getCommand() != null, "/pack protect off confirm is no command");
+            helper.assertTrue(dispatcher.parse("supernaturalbloodlines pack protect on", source).getContext().getCommand() != null, "/pack protect on is no command");
             helper.assertTrue(PackCommand.protect(human, false) != null && BloodlineAccess.get(human).wolf().protectPath(), "a human changed a setting of a path they do not have");
             helper.assertTrue(PackCommand.protect(wolf, false) == null && !state(wolf).protectPath(), "the werewolf could not turn it off");
         } finally {

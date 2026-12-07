@@ -50,7 +50,7 @@ Witch bonuses (range and cost) apply to witch, heretic and tribrid. Siphoning ap
 
 ## Emissary of a werewolf pack
 
-An Alpha may name a **witch, siphoner, heretic or tribrid** as their **Emissary** (`/pack emissary <player>`). The Emissary pays **10% less** for rites while the Alpha or a Beta of the pack is within 16 blocks. Their mountain ash lines also block more creatures. A witch can be the Emissary of **only one** Alpha. See [Werewolves and packs](Werewolves-And-Packs#emissary).
+An Alpha may name a **witch, siphoner, heretic or tribrid** as their **Emissary** (`/supernaturalbloodlines pack emissary <player>`). The Emissary pays **10% less** for rites while the Alpha or a Beta of the pack is within 16 blocks. Their mountain ash lines also block more creatures. A witch can be the Emissary of **only one** Alpha. See [Werewolves and packs](Werewolves-And-Packs#emissary).
 
 ## Rite of Severance
 

@@ -183,7 +183,7 @@ final class TestSpecies {
                 .then(Commands.literal("time").then(TestCommand.targeted(Commands.argument("ticks", IntegerArgumentType.integer(1)),
                         (c, p) -> turningTime(c, p, IntegerArgumentType.getInteger(c, "ticks")))))
                 .then(Commands.literal("start")
-                        .executes(c -> startTurningCommand(c, TestCommand.self(c), null))
+                        .executes(c -> TestCommand.each(c, (cc, p) -> startTurningCommand(cc, p, null)))
                         .then(TestCommand.targeted(TestCommand.who("sire"), (c, p) -> startTurningCommand(c, p, com.mojang.brigadier.arguments.StringArgumentType.getString(c, "sire")))));
     }
 
@@ -248,7 +248,7 @@ final class TestSpecies {
                 .then(Commands.literal("time").then(TestCommand.targeted(Commands.argument("ticks", IntegerArgumentType.integer(1)),
                         (c, p) -> transitionTime(c, p, IntegerArgumentType.getInteger(c, "ticks")))))
                 .then(Commands.literal("start")
-                        .executes(c -> startTransitionCommand(c, TestCommand.self(c), null))
+                        .executes(c -> TestCommand.each(c, (cc, p) -> startTransitionCommand(cc, p, null)))
                         .then(TestCommand.targeted(TestCommand.who("source"), (c, p) -> startTransitionCommand(c, p, com.mojang.brigadier.arguments.StringArgumentType.getString(c, "source")))));
     }
 

@@ -9,24 +9,20 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.ofatech.supernaturalbloodlines.core.command.ModCommands;
 import net.ofatech.supernaturalbloodlines.core.evolution.MasteryRules;
 
 /**
- * {@code /bloodline mastery [choose <skill>|clear]} (everyone, for themselves): the same choice the hub's Skills page makes, so a player on a client
+ * {@code /supernaturalbloodlines bloodline mastery [choose <skill>|clear]} (everyone, for themselves): the same choice the hub's Skills page makes, so a player on a client
  * without the hub, or a server console player, can make it. The server validates the choice here exactly as it does for the hub.
  */
 public final class MasteryCommand {
     private MasteryCommand() {
     }
 
-    /**
-     * {@code /bloodline mastery ...} and, because {@code /sb bloodline} redirects to the same node, {@code /sb bloodline mastery ...}. The species part registers
-     * {@code bloodline} first and its redirect points at the node it got back; Brigadier merges a second {@code bloodline} into the first node, so ours must be
-     * registered AFTER the species part's (see the LOWEST priority in the part): registered first, ours would be the tree node and the species part's redirect
-     * would point at a node that never gets {@code mastery}.
-     */
+    /** {@code /supernaturalbloodlines bloodline mastery ...}: Brigadier merges this {@code bloodline} into the species part's, whichever registers first. */
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("bloodline").then(node()));
+        d.register(ModCommands.root().then(Commands.literal("bloodline").then(node())));
     }
 
     static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> node() {

@@ -608,14 +608,14 @@ public final class ElijahGameTests {
         try (BossTestRig rig = new BossTestRig(helper)) {
             var source = op.createCommandSourceStack().withPermission(2);
             var commands = rig.server.getCommands();
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss elijah spawn");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss elijah spawn");
             ElijahEntity e = elijahOf(rig);
             helper.assertTrue(e != null && e.isAlive(), "the spawn command made no Elijah");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss elijah desiccate");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss elijah desiccate");
             helper.assertTrue(e.isDesiccated(), "the desiccate command did nothing");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss elijah reset");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss elijah reset");
             helper.assertTrue(!e.isAlive() && rig.index.state(BossId.ELIJAH) == BossState.UNSEEN, "the reset left him or his record");
-            commands.performPrefixedCommand(source, "supernaturalbloodlines boss rebekah spawn");
+            commands.performPrefixedCommand(source, "supernaturalbloodlines admin boss rebekah spawn");
             helper.assertTrue(BossDirector.bossEntity(rig.server, BossId.REBEKAH) != null, "the spawn command made no Rebekah");
         } finally {
             BossTestRig.fixedGround();

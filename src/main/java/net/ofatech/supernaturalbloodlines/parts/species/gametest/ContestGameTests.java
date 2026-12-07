@@ -1321,7 +1321,7 @@ public final class ContestGameTests {
             GroupCommand.register(d);
             for (String line : new String[] {"group challenge accept", "group challenge decline", "group challenge"}) {
                 try {
-                    d.execute(line, w.createCommandSourceStack());
+                    d.execute(net.ofatech.supernaturalbloodlines.core.command.ModCommands.typed(line), w.createCommandSourceStack());
                 } catch (com.mojang.brigadier.exceptions.CommandSyntaxException ignored) {
                     // a failure reply is the answer being read
                 }

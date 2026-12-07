@@ -129,24 +129,24 @@ public final class GeneGameTests {
         CommandSourceStack op = helper.getLevel().getServer().createCommandSourceStack().withPermission(2);
         CommandSourceStack nobody = helper.getLevel().getServer().createCommandSourceStack().withPermission(0);
         try {
-            BloodlineCommand.setDoppelgangerGene(op, p, true);
+            DoppelgangerGene.set(p, true);
             helper.assertTrue(carries(p) && BloodlineAccess.get(p).doppelgangerRolled(), "the command did not give the gene");
             helper.assertTrue(BloodlineAccess.get(p).revealedGenes().isEmpty(), "the command revealed the gene");
             // counts as rolled: the next login does not roll it away
             DoppelgangerGene.useRoll(() -> 0.99);
             DoppelgangerGene.onLogin(p);
             helper.assertTrue(carries(p), "a login rolled over the command");
-            BloodlineCommand.setDoppelgangerGene(op, p, false);
+            DoppelgangerGene.set(p, false);
             helper.assertTrue(!carries(p) && BloodlineAccess.get(p).doppelgangerRolled(), "the command did not take the gene away");
             DoppelgangerGene.useRoll(() -> 0.0);
             DoppelgangerGene.onLogin(p);
             helper.assertTrue(!carries(p), "a login rolled over the command");
 
             CommandDispatcher<CommandSourceStack> d = new CommandDispatcher<>();
-            BloodlineCommand.register(d);
-            var gene = d.getRoot().getChild("bloodline").getChild("gene");
-            helper.assertTrue(gene != null && gene.canUse(op) && !gene.canUse(nobody), "the gene command is not op level 2");
-            helper.assertTrue(gene.getChild("doppelganger").getChild("player").getChild("value") != null, "the command shape is wrong");
+            net.ofatech.supernaturalbloodlines.parts.species.testcmd.TestCommand.register(d);
+            var edit = d.getRoot().getChild(net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.MODID).getChild("edit");
+            helper.assertTrue(edit != null && edit.canUse(op) && !edit.canUse(nobody), "the edit command is not op level 2");
+            helper.assertTrue(edit.getChild("targets").getChild("gene").getChild("doppelganger").getChild("value") != null, "the command shape is wrong");
         } finally {
             DoppelgangerGene.resetRoll();
             BloodlineAccess.set(p, BloodlineState.NONE);

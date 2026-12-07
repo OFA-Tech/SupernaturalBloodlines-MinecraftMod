@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.command.ModCommands;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminAccess;
 import net.ofatech.supernaturalbloodlines.shared.admin.AdminCommands;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HubRequests;
@@ -76,10 +77,11 @@ public final class HubCommands {
             SupernaturalBloodlines.LOGGER.warn("{} (permission {}) tried the OP command row {} from the hub and was refused", p.getGameProfile().getName(), level, row.get().id());
             return false;
         }
-        var roots = p.server.getCommands().getDispatcher().getRoot();
-        // the shared pack rows (invite, accept, leave, kick, alliances, the challenge) are the group tree's too: a world with no Werewolves has no /pack, and its groups use /group
-        boolean viaGroup = roots.getChild(row.get().root()) == null && row.get().root().equals("pack") && roots.getChild("group") != null && SHARED_PACK_ROWS.contains(row.get().id());
-        if (roots.getChild(row.get().root()) == null && !viaGroup) {
+        var modRoot = p.server.getCommands().getDispatcher().getRoot().getChild(SupernaturalBloodlines.MODID);
+        // the shared pack rows (invite, accept, leave, kick, alliances, the challenge) are the group tree's too: a world with no Werewolves has no pack branch, and its groups use group
+        boolean viaGroup = modRoot != null && !registered(modRoot, row.get().form()) && row.get().root().equals("pack") && SHARED_PACK_ROWS.contains(row.get().id())
+                && registered(modRoot, "group" + row.get().form().substring("pack".length()));
+        if ((modRoot == null || !registered(modRoot, row.get().form())) && !viaGroup) {
             reply.accept(failure(row.get().id(), "unavailable")); // the part that owns this command is off on this server
             return false;
         }
@@ -95,8 +97,36 @@ public final class HubCommands {
         Capture capture = new Capture(p);
         boolean[] worked = {false};
         CommandSourceStack source = stack.apply(p).withSource(capture).withCallback((success, result) -> worked[0] = success && result != 0);
-        p.server.getCommands().performPrefixedCommand(source, viaGroup ? "group" + command.get().substring("pack".length()) : command.get());
+        p.server.getCommands().performPrefixedCommand(source, ModCommands.typed(viaGroup ? "group" + command.get().substring("pack".length()) : command.get()));
         reply.accept(new HubCommandReplyPayload(row.get().id(), worked[0], capture.lines));
+        return true;
+    }
+
+    /** Whether {@code form} (literals and {@code <arg>} or {@code [arg]} words, below the mod's root) leads to a node: the part and mods that own the command are on in this world. */
+    static boolean registered(com.mojang.brigadier.tree.CommandNode<CommandSourceStack> node, String form) {
+        for (String word : form.split(" ")) {
+            if (node.getRedirect() != null) {
+                node = node.getRedirect();
+            }
+            com.mojang.brigadier.tree.CommandNode<CommandSourceStack> next = null;
+            if (word.startsWith("<") || word.startsWith("[")) {
+                for (var child : node.getChildren()) {
+                    if (child instanceof com.mojang.brigadier.tree.ArgumentCommandNode<?, ?>) {
+                        next = child;
+                        break;
+                    }
+                }
+                if (next == null) {
+                    return word.startsWith("[");
+                }
+            } else {
+                next = node.getChild(word);
+            }
+            if (next == null) {
+                return false;
+            }
+            node = next;
+        }
         return true;
     }
 

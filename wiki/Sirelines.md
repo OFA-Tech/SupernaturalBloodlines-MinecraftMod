@@ -20,14 +20,14 @@ A **sireline** is a family tree of who made whom. A **sire** is the one who turn
 - A dead sired creature is removed from the tree. Players never are.
 - The tree remembers the last known name of everyone, so it can show an offline or deleted sire.
 
-## `/bloodline tree`
+## `/supernaturalbloodlines bloodline tree`
 
-`/bloodline tree [player]` prints "Sireline of X", "Sired by Y" (if any) and then every descendant, depth first, one indented line each (creatures show their entity type), to a maximum depth of 10.
+`/supernaturalbloodlines bloodline tree [player]` prints "Sireline of X", "Sired by Y" (if any) and then every descendant, depth first, one indented line each (creatures show their entity type), to a maximum depth of 10.
 
 - Anyone can read **their own** tree.
 - Reading someone else's needs permission level 2 ("You can only read your own sireline.").
 
-## `/bloodline call`
+## `/supernaturalbloodlines bloodline call`
 
 An **Original, Original hybrid, hybrid or tribrid** can **call their sired**. Everyone else: "Only an Original or a hybrid can call their sired."
 
@@ -35,7 +35,7 @@ An **Original, Original hybrid, hybrid or tribrid** can **call their sired**. Ev
 - Only **direct** children are called. A sired player whose bond was severed is skipped.
 - A sired **player** (online) gets a chat message with a clickable **[Accept]** (valid for **60 seconds**, only for them). On accepting they are **teleported** to a free spot with a floor, two blocks from where the caller **is now**, in any dimension. A dead sired player cannot accept. If the caller is in the air or in water, the sired land on the ground below (up to 8 blocks); if there is none, the call is refused ("There is no safe ground near the one who called you.").
 - Sired **creatures** loaded in the caller's dimension are told every second, for **30 seconds**, to walk to the caller. No chunk is loaded to reach them.
-- `/bloodline accept <token>` is what the button runs. It's not meant to be typed.
+- `/supernaturalbloodlines bloodline accept <token>` is what the button runs. It's not meant to be typed.
 
 ## Sire-line bonus
 Clanmates of one sireline (the same root at any depth, even a dead sire or a creature) who stand within 32 blocks of each other hit 3% harder for each such mate, up to 15%. Only the count is shown. See [Groups](Groups#clans).
@@ -77,7 +77,7 @@ On by default: `original_line_death` in `supernaturalbloodlines-species.toml` (i
 ## Naming and breaking the bond
 
 - Siring **names the sired player in Tensura automatically**, with their own name (even with the server's player naming off, and without their consent). The sire pays Tensura's magicule cost; the sired gets Tensura's EP and stats but **never** a race evolution. See [Tensura integration](Tensura-Integration#sire-naming-r101).
-- **Siring needs no consent** (it comes from blood or a bite). The **[Rite of Severance](Rite-Of-Severance)** is how a sired player frees themselves of the bond: a witch type performs it on the night of a full moon, with the sire's blood. It frees the Tensura link, the naming exception, the hybrid's "can't hurt the sire" (R43), `/bloodline call` and the sparing by the sire's compelled creatures. **The tree still shows the sire and line death still applies** (blood, not bond).
+- **Siring needs no consent** (it comes from blood or a bite). The **[Rite of Severance](Rite-Of-Severance)** is how a sired player frees themselves of the bond: a witch type performs it on the night of a full moon, with the sire's blood. It frees the Tensura link, the naming exception, the hybrid's "can't hurt the sire" (R43), `/supernaturalbloodlines bloodline call` and the sparing by the sire's compelled creatures. **The tree still shows the sire and line death still applies** (blood, not bond).
 - **Re-siring:** a **new sire replaces the old one** and ends the severance, so a freed player can be sired again. The first-sire-wins rule only holds while the bond is whole. From then on the **new** sire's tree and line apply.
 
 ## Hybrids and the tree

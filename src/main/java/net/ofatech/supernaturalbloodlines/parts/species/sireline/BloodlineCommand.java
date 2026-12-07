@@ -2,7 +2,6 @@ package net.ofatech.supernaturalbloodlines.parts.species.sireline;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -10,17 +9,15 @@ import java.util.Collection;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.ofatech.supernaturalbloodlines.parts.species.doppelganger.DoppelgangerGene;
+import net.ofatech.supernaturalbloodlines.core.command.ModCommands;
 
 /**
- * {@code /bloodline tree [player]}, {@code /bloodline call}, {@code /bloodline accept <token>} (what the [Accept] click runs) and
- * {@code /bloodline compel <token> discount|follow} (what the compulsion's buttons run) and the admin command
- * {@code /bloodline gene doppelganger <player> <true|false>}.
+ * {@code /supernaturalbloodlines bloodline tree [player]}, {@code bloodline call}, {@code bloodline accept <token>} (what the [Accept] click runs) and
+ * {@code bloodline compel <token> discount|follow} (what the compulsion's buttons run).
  */
 public final class BloodlineCommand {
     private static final String KEY = "supernaturalbloodlines.bloodline.";
@@ -29,8 +26,7 @@ public final class BloodlineCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        // /sb bloodline is the same tree under our own prefix, for servers where another mod owns /bloodline (13d)
-        com.mojang.brigadier.tree.LiteralCommandNode<CommandSourceStack> bloodline = d.register(Commands.literal("bloodline")
+        d.register(ModCommands.root().then(Commands.literal("bloodline")
                 .then(Commands.literal("tree")
                         .executes(c -> tree(c, c.getSource().getPlayerOrException().getGameProfile()))
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
@@ -43,23 +39,7 @@ public final class BloodlineCommand {
                 .then(Commands.literal("compel")
                         .then(Commands.argument("token", StringArgumentType.word())
                                 .then(Commands.literal("discount").executes(c -> compel(c, "discount")))
-                                .then(Commands.literal("follow").executes(c -> compel(c, "follow")))))
-                .then(net.ofatech.supernaturalbloodlines.parts.species.unlock.RiteUnlockCommand.node())
-                .then(Commands.literal("gene").requires(s -> s.hasPermission(2))
-                        .then(Commands.literal("doppelganger")
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .then(Commands.argument("value", BoolArgumentType.bool())
-                                                .executes(c -> setDoppelgangerGene(c.getSource(), EntityArgument.getPlayer(c, "player"),
-                                                        BoolArgumentType.getBool(c, "value"))))))));
-        d.register(Commands.literal("sb").then(Commands.literal("bloodline").redirect(bloodline)));
-    }
-
-    /** {@code /bloodline gene doppelganger <player> <true|false>} (op 2): the player must be online. Counts as rolled; does not reveal the gene. */
-    public static int setDoppelgangerGene(CommandSourceStack source, ServerPlayer target, boolean value) {
-        DoppelgangerGene.set(target, value);
-        source.sendSuccess(() -> Component.translatable("supernaturalbloodlines.gene.command.doppelganger",
-                target.getDisplayName(), Component.translatable("supernaturalbloodlines.gene.command." + value)), true);
-        return 1;
+                                .then(Commands.literal("follow").executes(c -> compel(c, "follow")))))));
     }
 
     private static int compel(CommandContext<CommandSourceStack> c, String choice) throws CommandSyntaxException {

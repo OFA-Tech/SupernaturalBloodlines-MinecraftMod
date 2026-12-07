@@ -620,7 +620,7 @@ public final class WerewolfBiteGameTests {
         var stack = new net.minecraft.commands.CommandSourceStack(sink, p.position(), p.getRotationVector(), (net.minecraft.server.level.ServerLevel) p.level(), 0,
                 p.getGameProfile().getName(), p.getDisplayName(), p.server, p);
         try {
-            return p.server.getCommands().getDispatcher().execute(command, stack);
+            return p.server.getCommands().getDispatcher().execute(net.ofatech.supernaturalbloodlines.core.command.ModCommands.typed(command), stack);
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             throw new AssertionError("\"" + command + "\" is not a command: " + e.getMessage());
         }

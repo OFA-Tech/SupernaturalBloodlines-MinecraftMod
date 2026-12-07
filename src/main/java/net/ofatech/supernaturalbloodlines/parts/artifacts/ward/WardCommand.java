@@ -10,16 +10,17 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.ofatech.supernaturalbloodlines.core.command.ModCommands;
 import net.ofatech.supernaturalbloodlines.core.ward.WardTable;
 import org.jetbrains.annotations.Nullable;
 
-/** {@code /ward invite|uninvite|drop|info} (R309): the typed form of every hub button of the ward card; each ends in {@link WardService}. */
+/** {@code /supernaturalbloodlines ward invite|uninvite|drop|info} and the operator's {@code admin ward dropall} (R309): the typed form of every hub button of the ward card; each ends in {@link WardService}. */
 public final class WardCommand {
     private WardCommand() {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("ward")
+        dispatcher.register(ModCommands.root().then(Commands.literal("ward")
                 .then(Commands.literal("invite")
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> run(c, WardService.invite(self(c), EntityArgument.getPlayer(c, "player"))))))
@@ -29,9 +30,9 @@ public final class WardCommand {
                 .then(Commands.literal("drop")
                         .then(Commands.argument("ward", StringArgumentType.word())
                                 .executes(c -> run(c, WardService.drop(self(c), StringArgumentType.getString(c, "ward"))))))
-                .then(Commands.literal("info").executes(c -> info(c)))
+                .then(Commands.literal("info").executes(c -> info(c))))
                 // operators: every ward of a player, by online name or by UUID (an owner offline for good); the Admin page's player picker sends the UUID
-                .then(Commands.literal("dropall").requires(s -> s.hasPermission(2))
+                .then(ModCommands.admin().then(Commands.literal("ward").then(Commands.literal("dropall")
                         .then(Commands.argument("player", StringArgumentType.word())
                                 .executes(c -> {
                                     UUID owner = owner(c, StringArgumentType.getString(c, "player"));
@@ -40,7 +41,7 @@ public final class WardCommand {
                                         return 0;
                                     }
                                     return run(c, WardService.dropAllAsOperator(c.getSource().getLevel(), owner));
-                                }))));
+                                }))))));
     }
 
     @Nullable

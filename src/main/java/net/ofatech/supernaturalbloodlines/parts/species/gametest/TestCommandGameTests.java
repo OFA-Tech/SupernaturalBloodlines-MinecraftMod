@@ -30,7 +30,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem;
 import net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle;
 
 /**
- * {@code /sb test ...} (the operator's test tree), driven through the dispatcher on a test player, who is also the default target. Runs with Vampirism alone:
+ * {@code /supernaturalbloodlines edit @s ...} (the operator's test tree), driven through the dispatcher on a test player, who is the {@code @s} target. Runs with Vampirism alone:
  * what needs Werewolves is in {@link TestCommandWerewolfGameTests}, and here the same commands must be missing without it.
  */
 @PrefixGameTestTemplate(false)
@@ -41,7 +41,7 @@ public final class TestCommandGameTests {
     }
 
     static int op(ServerPlayer p, SirelineCommandGameTests.Capture out, String command) {
-        return SirelineCommandGameTests.run(p, 2, out, "sb test " + command);
+        return SirelineCommandGameTests.run(p, 2, out, "edit @s " + command);
     }
 
     static void reset(ServerPlayer p) {
@@ -68,9 +68,9 @@ public final class TestCommandGameTests {
         try {
             for (int permission : new int[]{0, 1}) {
                 var out = new SirelineCommandGameTests.Capture();
-                int r = SirelineCommandGameTests.run(p, permission, out, "sb test gene werewolf true");
+                int r = SirelineCommandGameTests.run(p, permission, out, "edit @s gene werewolf true");
                 helper.assertTrue(r == 0 && !BloodlineAccess.get(p).wolf().latentGene(), "permission " + permission + " ran a test command: " + out.text());
-                helper.assertTrue(SirelineCommandGameTests.run(p, permission, new SirelineCommandGameTests.Capture(), "sb test species vampire") == 0
+                helper.assertTrue(SirelineCommandGameTests.run(p, permission, new SirelineCommandGameTests.Capture(), "edit @s species vampire") == 0
                         && VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == null, "permission " + permission + " changed the species");
             }
             var out = new SirelineCommandGameTests.Capture();
@@ -266,7 +266,7 @@ public final class TestCommandGameTests {
         ServerPlayer p = TestPlayers.createMortal(helper);
         for (String command : List.of("species hybrid", "species tribrid", "species werewolf", "species original_hybrid", "transition start", "rank alpha", "spark give")) {
             var out = new SirelineCommandGameTests.Capture();
-            helper.assertTrue(op(p, out, command) == 0 && out.text().contains("SYNTAX"), "/sb test " + command + " exists without Werewolves: " + out.text());
+            helper.assertTrue(op(p, out, command) == 0 && out.text().contains("SYNTAX"), "edit @s " + command + " exists without Werewolves: " + out.text());
         }
         helper.assertTrue(op(p, new SirelineCommandGameTests.Capture(), "species vampire") == 1, "the Vampirism commands are missing");
         reset(p);

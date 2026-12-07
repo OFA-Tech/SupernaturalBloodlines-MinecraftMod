@@ -5,10 +5,10 @@ import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.command.ModCommands;
 
 /**
- * {@code /supernaturalbloodlines debug eclipse start|stop} (permission 2). The same root and {@code debug} literals as the
+ * {@code /supernaturalbloodlines admin debug eclipse start|stop} (permission 2). The same root and {@code debug} literals as the
  * foundation's {@code DebugCommand}: Brigadier merges them, so this part adds its own branch without core knowing it.
  */
 public final class EclipseCommand {
@@ -16,12 +16,10 @@ public final class EclipseCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal(SupernaturalBloodlines.MODID)
-                .requires(s -> s.hasPermission(2))
-                .then(Commands.literal("debug")
+        d.register(ModCommands.root().then(ModCommands.admin().then(Commands.literal("debug")
                         .then(Commands.literal("eclipse")
                                 .then(Commands.literal("start").executes(c -> run(c, true)))
-                                .then(Commands.literal("stop").executes(c -> run(c, false))))));
+                                .then(Commands.literal("stop").executes(c -> run(c, false)))))));
     }
 
     private static int run(CommandContext<CommandSourceStack> c, boolean start) {

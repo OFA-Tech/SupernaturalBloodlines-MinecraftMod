@@ -68,10 +68,10 @@ public final class RaceMapSync {
     }
 
     private static void registerCommand(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("racemap").requires(s -> s.hasPermission(2))
+        d.register(net.ofatech.supernaturalbloodlines.core.command.ModCommands.root().then(net.ofatech.supernaturalbloodlines.core.command.ModCommands.admin().then(Commands.literal("racemap")
                 .then(Commands.literal("sync")
                         .executes(c -> run(c.getSource(), c.getSource().getPlayerOrException()))
-                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> run(c.getSource(), EntityArgument.getPlayer(c, "player"))))));
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> run(c.getSource(), EntityArgument.getPlayer(c, "player"))))))));
     }
 
     private static int run(CommandSourceStack s, ServerPlayer target) {

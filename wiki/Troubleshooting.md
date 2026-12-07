@@ -107,5 +107,5 @@ A part was switched off, or a mod it needs was removed. Unknown ids are dropped 
 - the mod version and the versions of Vampirism, Werewolves, Enchanted, Tensura, ManasCore and Curios, and NeoForge;
 - the `Part X: ...` lines from the log, and the config files;
 - what you did, and what you expected;
-- the output of `/supernaturalbloodlines debug get <player>` for the player (operators only);
+- the output of `/supernaturalbloodlines admin debug get <player>` for the player (operators only);
 - the relevant lines of `latest.log` (and the crash report if there is one).

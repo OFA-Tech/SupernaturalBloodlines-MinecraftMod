@@ -380,8 +380,9 @@ public final class GroupInviteGameTests {
             helper.assertTrue(join(w, a), "the coven was not made");
             CommandDispatcher<CommandSourceStack> d = new CommandDispatcher<>();
             GroupCommand.register(d);
-            helper.assertTrue(d.getRoot().getChild("group").getChild("anchor") == null && d.getRoot().getChild("group").getChild("heal") == null, "the group tree has a wolf literal");
-            helper.assertTrue(d.execute("group challenge accept", w.createCommandSourceStack()) == 0 && w.received("supernaturalbloodlines.group.wrong_type.coven"),
+            var groupNode = d.getRoot().getChild(SupernaturalBloodlines.MODID).getChild("group");
+            helper.assertTrue(groupNode.getChild("anchor") == null && groupNode.getChild("heal") == null, "the group tree has a wolf literal");
+            helper.assertTrue(d.execute("supernaturalbloodlines group challenge accept", w.createCommandSourceStack()) == 0 && w.received("supernaturalbloodlines.group.wrong_type.coven"),
                     "a challenge in a coven did not answer wrong_type");
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             helper.fail("the command did not parse: " + e.getMessage());
@@ -417,11 +418,11 @@ public final class GroupInviteGameTests {
     public static void theAliasesAreTheSameTree(GameTestHelper helper) {
         CommandDispatcher<CommandSourceStack> d = new CommandDispatcher<>();
         GroupCommand.register(d);
-        var group = d.getRoot().getChild("group");
+        var mod = d.getRoot().getChild(SupernaturalBloodlines.MODID);
+        var group = mod.getChild("group");
         for (String alias : new String[] {"clan", "coven", "brotherhood"}) {
-            helper.assertTrue(d.getRoot().getChild(alias) != null && d.getRoot().getChild(alias).getRedirect() == group, "/" + alias + " is not an alias of /group");
+            helper.assertTrue(mod.getChild(alias) != null && mod.getChild(alias).getRedirect() == group, "/" + alias + " is not the same tree as group");
         }
-        helper.assertTrue(d.getRoot().getChild("sb").getChild("group").getRedirect() == group, "/sb group is not the same tree");
         helper.succeed();
     }
 

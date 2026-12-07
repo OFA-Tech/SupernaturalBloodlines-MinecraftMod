@@ -16,7 +16,7 @@ class HumanLikeAdminTest {
 
     @Test
     void theRaceArgAcceptsAnIdAndNothingElse() {
-        assertEquals(Optional.of("humanlike add tensura:slime"), AdminCommands.command(row("H2"), List.of("tensura:slime")));
+        assertEquals(Optional.of("admin humanlike add tensura:slime"), AdminCommands.command(row("H2"), List.of("tensura:slime")));
         for (String bad : new String[] {"", "tensura:slime extra", "a;b", "@a", "x\"y"}) {
             assertEquals(Optional.empty(), AdminCommands.command(row("H2"), List.of(bad)), bad);
         }

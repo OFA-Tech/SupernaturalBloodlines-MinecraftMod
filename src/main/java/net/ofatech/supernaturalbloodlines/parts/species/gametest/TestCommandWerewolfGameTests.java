@@ -14,7 +14,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.werewolves.WerewolfFaction;
 
-/** {@code /sb test} for what needs Werewolves: the werewolf species, the hybrid transition, the rank and the spark. Registered only when Werewolves is loaded. */
+/** {@code /supernaturalbloodlines edit} for what needs Werewolves: the werewolf species, the hybrid transition, the rank and the spark. Registered only when Werewolves is loaded. */
 @PrefixGameTestTemplate(false)
 public final class TestCommandWerewolfGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;

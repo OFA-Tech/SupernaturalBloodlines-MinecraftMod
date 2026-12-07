@@ -29,7 +29,7 @@ import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalState;
 import java.util.Arrays;
 import java.util.Locale;
 
-/** {@code /supernaturalbloodlines debug get|set|event|supernatural}: quick state control for in-game checks (permission 2). */
+/** {@code /supernaturalbloodlines admin debug get|set|event|supernatural}: quick state control for in-game checks (permission 2). */
 @EventBusSubscriber(modid = SupernaturalBloodlines.MODID)
 public final class DebugCommand {
     private static final DynamicCommandExceptionType UNKNOWN_SPECIES = new DynamicCommandExceptionType(
@@ -46,9 +46,7 @@ public final class DebugCommand {
     }
 
     static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal(SupernaturalBloodlines.MODID)
-                .requires(s -> s.hasPermission(2))
-                .then(Commands.literal("debug")
+        d.register(ModCommands.root().then(ModCommands.admin().then(Commands.literal("debug")
                         .then(Commands.literal("get")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(c -> get(c, EntityArgument.getPlayer(c, "player")))))
@@ -80,7 +78,7 @@ public final class DebugCommand {
                                                                 Arrays.stream(SupernaturalRace.values()).map(SupernaturalRace::id), b))
                                                         .then(Commands.argument("n", IntegerArgumentType.integer(0, 20))
                                                                 .executes(c -> setRung(c, EntityArgument.getPlayer(c, "player"),
-                                                                        StringArgumentType.getString(c, "race"), IntegerArgumentType.getInteger(c, "n"))))))))));
+                                                                        StringArgumentType.getString(c, "race"), IntegerArgumentType.getInteger(c, "n")))))))))));
     }
 
     private static int get(CommandContext<CommandSourceStack> c, ServerPlayer p) {

@@ -704,7 +704,7 @@ public final class HunterMarkGameTests {
         try {
             helper.assertTrue(mark(p, Attributes.ATTACK_DAMAGE) != null && Math.abs(mark(p, Attributes.ATTACK_DAMAGE).amount() - 0.04) < EPS,
                     "setting the state did not set the perks: " + mark(p, Attributes.ATTACK_DAMAGE));
-            // what `/supernaturalbloodlines debug event` does
+            // what `/supernaturalbloodlines admin debug event` does
             BloodlineAccess.applyEvent(p, net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineEvent.KILLED_PREY, SpeciesContext.of(p, null));
             assertPerks(helper, p, 0.05, 0.025);
         } finally {
