@@ -1,5 +1,7 @@
 package net.ofatech.supernaturalbloodlines.parts.species.hybrid;
 
+import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.Villager;
@@ -28,6 +30,7 @@ public final class GeneAwakening {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, LivingDeathEvent.class, GeneAwakening::onDeath);
+        NeoForge.EVENT_BUS.addListener(BloodDrinkEvent.PlayerDrinkBloodEvent.class, GeneAwakening::onDrink);
     }
 
     /** A villager (not a wandering trader) or another player: the kills that awaken the gene (R11, R24). */
@@ -36,10 +39,24 @@ public final class GeneAwakening {
         return victim != killer && (victim instanceof Villager || (victim instanceof Player && !net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex.samePack(killer, victim)));
     }
 
-    private static void onDeath(LivingDeathEvent e) {
-        if (!(e.getSource().getEntity() instanceof ServerPlayer killer) || !isGeneVictim(killer, e.getEntity())) {
-            return;
+    /**
+     * Vampirism's bite kills with its own blood_loss damage ("was sucked dry"), which names no attacker, so the death event cannot say who
+     * killed. The drink event comes right after, from the biter, with the victim in its blood source: a victim that is dying by then was drained.
+     */
+    private static void onDrink(BloodDrinkEvent.PlayerDrinkBloodEvent e) {
+        if (e.getVampire().getRepresentingEntity() instanceof ServerPlayer killer
+                && e.getBloodSource().getEntity().filter(v -> v.isDeadOrDying() && isGeneVictim(killer, v)).isPresent()) {
+            awaken(killer);
         }
+    }
+
+    private static void onDeath(LivingDeathEvent e) {
+        if (e.getSource().getEntity() instanceof ServerPlayer killer && isGeneVictim(killer, e.getEntity())) {
+            awaken(killer);
+        }
+    }
+
+    private static void awaken(ServerPlayer killer) {
         if (!BloodlineAccess.get(killer).wolf().latentGene()) {
             return;
         }
@@ -48,6 +65,7 @@ public final class GeneAwakening {
         if (!out.refused() && !out.actions().isEmpty()) {
             OutcomeExecutor.run(killer, out);
             BloodlineAccess.reveal(killer, Genes.WEREWOLF); // the awakening shows the gene (R10a)
+            killer.sendSystemMessage(Component.translatable("supernaturalbloodlines.gene.awakened_as_hybrid"));
         }
     }
 }

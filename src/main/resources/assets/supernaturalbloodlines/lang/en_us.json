@@ -240,6 +240,7 @@
   "supernaturalbloodlines.refusal.werewolf_lineage": "A werewolf already has their lineage; the rite cannot give another.",
   "supernaturalbloodlines.refusal.wolf_wrong_faction": "Only someone with no faction, or a werewolf, can take a werewolf's lineage.",
   "supernaturalbloodlines.refusal.wolf_wrong_species": "Your bloodline cannot take a werewolf's lineage this way.",
+  "supernaturalbloodlines.gene.awakened_as_hybrid": "The kill wakes the wolf in your blood. You are a hybrid now, but the curse binds your wolf until the Rite of the Moon.",
   "supernaturalbloodlines.hybrid_curse.bound": "The curse binds your wolf: you cannot shift until the Rite of the Moon.",
   "supernaturalbloodlines.moon_control.none": "You cannot shift at will: only the full moon moves your wolf.",
   "supernaturalbloodlines.pack.not_alpha": "Only an Alpha can do that.",
