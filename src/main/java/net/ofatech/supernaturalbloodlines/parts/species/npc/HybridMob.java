@@ -1,6 +1,10 @@
 package net.ofatech.supernaturalbloodlines.parts.species.npc;
 
 import java.util.UUID;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,6 +20,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.ofatech.supernaturalbloodlines.core.bloodline.HybridSkins;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
 
@@ -24,8 +29,50 @@ import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
  * Its sire is the {@code sire} attachment, written by {@code SireRecorder}. Links no other mod.
  */
 public final class HybridMob extends Monster {
+    private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(HybridMob.class, EntityDataSerializers.INT);
+    private static final String SKIN_KEY = "sb_hybrid_skin";
+
     public HybridMob(EntityType<? extends HybridMob> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SKIN, HybridSkins.UNSET);
+    }
+
+    /** The variant of {@link HybridSkins}, or {@link HybridSkins#UNSET} before the first pick. Synced to clients. */
+    public int skin() {
+        return entityData.get(SKIN);
+    }
+
+    /** Picks a skin once; a later call keeps the first. A werewolf that rose keeps a werewolf human skin by preference (R550). */
+    public void chooseSkin(boolean fromWerewolf) {
+        if (!HybridSkins.valid(skin())) {
+            entityData.set(SKIN, HybridSkins.pick(fromWerewolf, random.nextDouble(), random.nextInt()));
+        }
+    }
+
+    @Override
+    public void tick() {
+        if (!level().isClientSide && !HybridSkins.valid(skin())) {
+            chooseSkin(false);
+        }
+        super.tick();
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt(SKIN_KEY, skin());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        int saved = tag.contains(SKIN_KEY) ? tag.getInt(SKIN_KEY) : HybridSkins.UNSET;
+        entityData.set(SKIN, HybridSkins.valid(saved) ? saved : HybridSkins.UNSET);
     }
 
     public static AttributeSupplier.Builder attributes() {

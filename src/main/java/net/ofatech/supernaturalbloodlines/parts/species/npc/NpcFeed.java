@@ -100,6 +100,7 @@ public final class NpcFeed {
                         h.setCustomName(dead.getCustomName());
                     }
                     h.setPersistenceRequired();
+                    h.chooseSkin(true);
                     level.addFreshEntity(h);
                     SireRecorder.record(sire, sireName, h);
                     dead.discard();
