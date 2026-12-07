@@ -352,7 +352,7 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R722** | With Better Combat our daggers swing as daggers, the stakes stab, the Valet Pike is a spear. |
 | **R723** | A pack duel is refused while a duelist stands in a claim that is not theirs (Open Parties and Claims 0.34.1 / Team Claims 1.7.0 names checked). |
 | **R724** | Machines (fake players, Create saws) earn no credit and cannot hurt bosses or the Hybrid mob; the capture lists of Supplementaries, Industrial Foregoing and Cyclic list them. |
-| **R725** | The moon ring and moonstone recipes take our silver tag, whatever AlmostUnified prefers. |
+| **R725** | The moon ring and moonstone recipes take our silver tag, and every rite and the silver poppet that asks for Werewolves silver takes any silver ingot or nugget of that tag, whatever AlmostUnified prefers. |
 | **R726** | No bounty can name a boss or NPC Original (nothing to add). |
 | **R727** | A Resurrection Ring save leaves no grave; a final death reaches Gravestone. |
 | **R728** | Every effect has a JEED description; the rite advancements are invisible to advancement viewers. |

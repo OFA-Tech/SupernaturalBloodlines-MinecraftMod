@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.ofatech.supernaturalbloodlines.mixin.silver",
+  "plugin": "net.ofatech.supernaturalbloodlines.mixin.SilverMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SilverIngredientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -301,3 +301,4 @@ restart/VampirismSystem.java | vampirism | restart/RestartModule.java#init | ins
 restart/gametest/RestartTensuraGameTests.java | tensura | restart/RestartTests.java#register | registered as a GameTest only after isLoaded("tensura")
 restart/gametest/RestartVampirismGameTests.java | vampirism | restart/RestartTests.java#register | registered as a GameTest only after isLoaded("vampirism")
 restart/gametest/RestartWolvesGameTests.java | vampirism | restart/RestartTests.java#register | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
+compat/silver/SilverGameTests.java | enchanted | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("enchanted") and isLoaded("werewolves")

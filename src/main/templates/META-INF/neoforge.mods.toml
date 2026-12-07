@@ -79,6 +79,10 @@ config="${mod_id}.hud.mixins.json"
 [[mixins]]
 config="${mod_id}.backpacks.mixins.json"
 
+# Compat (not a part): applied by SilverMixinPlugin only when Enchanted and Werewolves are both installed. Any silver of our silver tags fills a rite or spinning wheel ingredient that names Werewolves silver (AlmostUnified).
+[[mixins]]
+config="${mod_id}.silver.mixins.json"
+
 # Development only: applied by DevShotsMixinPlugin only when the JVM has -Dsupernaturalbloodlines.devshots.hidden=true (screenshots with a hidden window). Not a part.
 [[mixins]]
 config="${mod_id}.devshots.mixins.json"

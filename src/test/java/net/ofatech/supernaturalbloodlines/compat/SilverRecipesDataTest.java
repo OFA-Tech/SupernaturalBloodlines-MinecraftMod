@@ -13,16 +13,19 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
  * Compat wave 3, I21 (R725): the pack's AlmostUnified rewrites a named silver ingredient to the pack's preferred silver (config: Create, then Mekanism), so a crafting
  * recipe of ours that names {@code werewolves:silver_ingot} would ask for another mod's ingot. A recipe takes our silver tag instead. The exceptions are the rites and
- * Enchanted's spinning wheel, whose ingredients are exact item ids (Enchanted's rite codec has no tag form) and that AlmostUnified does not read as recipes.
+ * Enchanted's spinning wheel, whose ingredients are exact item ids (Enchanted's rite codec has no tag form) and that AlmostUnified does not read as recipes. Those
+ * name a silver item only as the key of {@code SilverIngredientMixin}, which makes any item of our silver tags satisfy it (the same matcher serves the rites and the wheel).
  */
 class SilverRecipesDataTest {
     private static final Set<String> EXACT_ID_FORMATS = Set.of("recipe/spinning/silver_poppet.json");
+    private static final Pattern SILVER = Pattern.compile(".*:silver_(ingot|nugget)");
 
     private static Path data() {
         Path base = Path.of("").toAbsolutePath();
@@ -70,6 +73,59 @@ class SilverRecipesDataTest {
             ids.add(v.getAsJsonObject().get("id").getAsString());
         }
         assertTrue(ids.containsAll(Set.of("#c:ingots/silver", "werewolves:silver_ingot", "tensura:silver_ingot")), ids.toString());
+    }
+
+    private static Set<String> tagIds(String file) throws IOException {
+        Set<String> ids = new HashSet<>();
+        for (JsonElement v : JsonParser.parseString(Files.readString(data().resolve("tags/item/" + file))).getAsJsonObject().getAsJsonArray("values")) {
+            ids.add(v.getAsJsonObject().get("id").getAsString());
+        }
+        return ids;
+    }
+
+    private static void collectIds(JsonElement e, List<String> out) {
+        if (e.isJsonObject()) {
+            for (var entry : e.getAsJsonObject().entrySet()) {
+                if (entry.getKey().equals("id") && entry.getValue().isJsonPrimitive()) {
+                    out.add(entry.getValue().getAsString());
+                } else {
+                    collectIds(entry.getValue(), out);
+                }
+            }
+        } else if (e.isJsonArray()) {
+            e.getAsJsonArray().forEach(x -> collectIds(x, out));
+        }
+    }
+
+    @Test
+    void theNuggetTagTakesEveryCommonSilverNugget() throws IOException {
+        assertTrue(tagIds("silver_nuggets.json").containsAll(Set.of("#c:nuggets/silver", "werewolves:silver_nugget")));
+    }
+
+    @Test
+    void everySilverAnIngredientNamesIsOneOurSilverTagsWiden() throws IOException {
+        Set<String> widened = new HashSet<>(tagIds("silver_ingots.json"));
+        widened.addAll(tagIds("silver_nuggets.json"));
+        List<String> loose = new ArrayList<>();
+        List<Path> files = new ArrayList<>();
+        try (Stream<Path> all = Files.walk(data().getParent())) {
+            all.filter(p -> p.toString().replace('\\', '/').matches(".*/enchanted/circle_magic/rite/[^/]+\\.json")).forEach(files::add);
+        }
+        files.add(data().resolve("recipe/spinning/silver_poppet.json"));
+        assertTrue(files.size() > 5, "found no rite files: " + files);
+        for (Path f : files) {
+            List<String> ids = new ArrayList<>();
+            collectIds(JsonParser.parseString(Files.readString(f)), ids);
+            ids.stream().filter(i -> SILVER.matcher(i).matches() && !widened.contains(i)).forEach(i -> loose.add(f.getFileName() + " names " + i));
+        }
+        assertTrue(loose.isEmpty(), "a rite or the wheel names a silver no tag of ours widens: " + loose);
+    }
+
+    @Test
+    void theSilverMixinIsListedAndLoaded() throws IOException {
+        Path res = data().getParent().getParent();
+        assertTrue(Files.readString(res.resolve("supernaturalbloodlines.silver.mixins.json")).contains("SilverIngredientMixin"));
+        assertTrue(Files.readString(res.getParent().getParent().resolve("main/templates/META-INF/neoforge.mods.toml")).contains("silver.mixins.json"));
     }
 
     @Test
