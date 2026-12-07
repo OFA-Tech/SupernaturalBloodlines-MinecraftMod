@@ -31,8 +31,18 @@ public final class PoseMirror {
     private PoseMirror() {
     }
 
+    /** A swing another mod plays on the player (Better Combat's attack) that the vanilla swing fields do not show: the copy starts its attack at the next draw. */
+    public static void requestSwing() {
+        FormActions.request();
+    }
+
     public static void copy(Player from, LivingEntity to, float partialTick) {
-        FormActions.swing(from, to);
+        copy(from, to, partialTick, false);
+    }
+
+    /** {@code firstPersonArm}: the copy is drawn only as the arm seen from the first person, which the vanilla swing moves: no attack clip is started on it. */
+    static void copy(Player from, LivingEntity to, float partialTick, boolean firstPersonArm) {
+        FormActions.swing(from, to, firstPersonArm);
         to.setPos(from.getX(), from.getY(), from.getZ());
         to.xo = from.xo;
         to.yo = from.yo;

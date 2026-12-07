@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.ActionMirror;
+import net.ofatech.supernaturalbloodlines.core.raceform.FirstPass;
 import net.ofatech.supernaturalbloodlines.core.raceform.SwingGate;
 import net.ofatech.supernaturalbloodlines.core.raceform.SwingTiming;
 import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -47,16 +48,30 @@ final class FormActions {
     private static final Map<LivingEntity, Swing> SWINGS = new WeakHashMap<>();
     private static final Set<EntityType<?>> WARNED = new HashSet<>();
 
+    private static boolean requested;
+
     private FormActions() {
+    }
+
+    static void request() {
+        requested = true;
     }
 
     /**
      * Before the fields are copied, every frame: a swing that has started starts the copy's own attack, in the frame the click happens in. A swing that comes
      * while the clip still plays does not restart it (holding the button while breaking a block would stutter the arm); it plays when the clip ends, with no gap.
      */
-    static void swing(Player from, LivingEntity to) {
+    static void swing(Player from, LivingEntity to, boolean firstPersonArm) {
         Swing s = SWINGS.computeIfAbsent(to, k -> new Swing());
         boolean fresh = s.edge.next(from.swinging, from.swingTime);
+        if (!FirstPass.attackClipPlays(firstPersonArm)) {
+            requested = false;
+            return;
+        }
+        if (requested && from == net.minecraft.client.Minecraft.getInstance().player) {
+            requested = false;
+            fresh = true;
+        }
         try {
             boolean geo = ModList.get().isLoaded("geckolib") && to instanceof GeoAnimatable;
             if (!s.gate.step(fresh, geo && Geo.playing(to))) {
