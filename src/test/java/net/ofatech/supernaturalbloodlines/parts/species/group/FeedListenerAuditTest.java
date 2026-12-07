@@ -36,6 +36,7 @@ class FeedListenerAuditTest {
             Map.entry("AugustineRules.java", NEEDS_GUARD),
             Map.entry("RipperFeed.java", NEEDS_GUARD), // R391: a clan's share of a feed is not a Ripper feed
             Map.entry("TensuraFeed.java", NOT_A_RULE),
+            Map.entry("PhoenixBlood.java", IGNORES_EMPTY), // R825: poisons a witch who drinks a holder's blood; no source, no poison
             Map.entry("SharedFeeding.java", MAKES_SHARE));
 
     private static Path projectRoot() {

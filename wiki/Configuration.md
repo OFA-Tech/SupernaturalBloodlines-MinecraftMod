@@ -76,6 +76,9 @@ All under `[species]`.
 | `forced_rite_cost_multiplier` | `1.5` | 1 to 10 | A forced rite costs this many times its power. |
 | `npc_force_feed` | `true` | | Force-feed my blood also works on a villager or a Werewolves werewolf that cannot resist (at or under the health limit below, leashed, a pack Brother, or snapped). A villager that dies carrying vampire blood rises as a vampire villager; a werewolf that dies carrying an Original hybrid's blood rises as a Hybrid mob. Off: players only. |
 | `klaus_makes_hybrids` | `true` | | A werewolf that Klaus kills rises as a Hybrid mob sired to him. |
+| `phoenix_sword` | `true` | | The Phoenix Sword marks, tracks and traps (R820 to R822). Off: it is an ordinary sword and the rite refuses. |
+| `eight_lives` | `true` | | Eight Lives revives, resists offensive magic and poisons witches (R823 to R825). Off: none of it; the rite refuses. |
+| `hunters_curse` | `true` | | Killing a player hunter gives 20 minutes of hallucinations (R826). Off: no new curse. |
 | `force_feed_health_limit` | `0.30` | 0 to 1 | An unwilling player can be force-fed vampire blood only with PvP on and while they are down or at or under this fraction of their health. A player who sneaks accepts at any health. Vervain and claims block it. Forced blood never names a sire. |
 | `vampire_blood_buff_enabled` | `true` | | Vampire blood in a player's system (a bottle, a bite or a forced drink) eases their hunger for the whole window and gives 90 seconds of Regeneration II once per `vampire_blood_regen_cooldown_seconds`. Off: the blood only marks them. |
 | `vampire_blood_ticks` | `24000` | 20 to 24,000,000 | How long vampire blood stays in a player's system, in game ticks. Dying while it is there starts the turning. |

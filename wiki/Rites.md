@@ -29,6 +29,8 @@ Every rite in this mod is an **Enchanted circle-magic rite**: you draw a chalk c
 | [Rite of the Moon](#rite-of-the-moon) | medium | 15,000 | Werewolves | species |
 | [Rite of Ancestral Calling](#rite-of-ancestral-calling) | small | 4,000 | | species |
 | [Rite of the Five](#rite-of-the-five) | medium | 10,000 | | species |
+| [Rite of the Phoenix Sword](#hunter-rites-phoenix-sword-and-eight-lives) | medium | 25,000 | | speciesRites |
+| [Rite of Eight Lives](#hunter-rites-phoenix-sword-and-eight-lives) | medium | 40,000 | | speciesRites |
 | [Rite of Lineage (Reveal)](#rite-of-lineage) | small | 3,000 | Werewolves | species |
 | [Rite of Lineage (Awaken)](#rite-of-lineage) | medium | 9,000 | Werewolves | species |
 | [Rite of Revelation](#rite-of-revelation) | small | 1,000 | | species |
@@ -262,3 +264,15 @@ Worked by a circle of linked witches (see [Groups](Groups#covens)); each is a ri
 | **Coven Sun Ring** | 3 | Forges a Sun Ring bound to the vampire at the centre, for half the power of the Ward of Daylight. |
 
 The **Rite of Mastery's Ultimate** needs a circle of seven (the setting `mastery_ultimate_circle`).
+
+## Hunter rites: Phoenix Sword and Eight Lives
+
+See [Hunters of the Five](Hunters-Of-The-Five#the-phoenix-sword).
+
+| | Phoenix Sword | Eight Lives |
+|---|---|---|
+| Circle, power | medium, **25,000** | medium, **40,000** |
+| Items | Phoenix Stone, 3 Iron Ingots, Blaze Rod, 4 Blaze Powder | 8 Phoenix Souls, Totem of Undying, Vervain Tea |
+| Who | the performer must be a Vampirism **hunter** | a **hunter of level 5 or more** with no lives yet on the centre (the caster if nobody; someone else sneaks to accept) |
+| Result | the sword appears above the circle | 8 lives |
+| Known to | hunters | hunters, witches, siphoners, tribrids |

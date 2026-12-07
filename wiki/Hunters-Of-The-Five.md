@@ -65,3 +65,24 @@ No skills, **+10% max aura**. Apex race: **Eternal Hunter** (not undead). See [T
 ### In a Brotherhood
 
 A Code break costs a Hunter of the Five a quarter of their mark by default, but does not change their species or reset the instinct clock. A prey player who kills an unmarked brother receives the same Hunter's Curse, limited to 48 real hours by default or until a Potential awakens; a prey member of the same brotherhood is not spared, but a prey player is spared if the brother, or any brother of that brotherhood, had deliberately damaged them in the last 10 seconds (thorns or pets do not count). A prey player's tamed pet that kills a brother curses its owner. Killing a marked brother brings the old curse, which then ends only when a Potential awakens, even if a timed curse was already running.
+
+## The Phoenix Sword
+
+A hunter forges it in the [Rite of the Phoenix Sword](Rites#hunter-rites-phoenix-sword-and-eight-lives); anyone may wield it.
+
+- **The X.** A wound that leaves a vampire-blooded creature alive (vampires, heretics, Augustines, hybrids, tribrids, Originals) marks it: one heart less of maximum health, for good. The mark outlives logouts and ends when the target dies. (R820)
+- **Feeling it.** The one who cut it senses their marks: they glow within 48 blocks, 128 with the sword in hand, and the sword names the nearest one with distance and way. **Herb Paste** (2 Vervain + Clay Ball) hides your own mark for 10 minutes. (R821)
+- **The killing stab.** A blow that would kill a vampire-blooded creature traps its soul. An NPC drops a **Phoenix Soul**; a player comes back **haunted** for 10 minutes (weak, slow, hallucinating). **An Original is marked, never trapped.** (R822)
+
+## Eight Lives
+
+A hunter of level 5 or more takes eight lives in the [Rite of Eight Lives](Rites#hunter-rites-phoenix-sword-and-eight-lives) (once per player; a witch can work it for them).
+
+- Seven deaths are undone: they burn, rise at the spot with full health, **stronger each time** (+6% attack, +2% speed, +2 health). The eighth is real. A chosen death, `/kill`, the void and a line death are never undone. (R823)
+- They cut **offensive magic by 75%**. (R824)
+- A witch who siphons or bites them takes **Poison II**. On the eighth death everyone they marked with the sword takes 70% of their health, never lethal. (R825)
+- Order: a life is spent before the Resurrection Ring or the Elixir. (R829)
+
+## Killing a hunter (timed curse)
+
+Killing a **player hunter** gives the killer 20 minutes of hallucinations: a phantom, a whisper or darkness only they see, no damage. A hunter who kills a hunter is not cursed. This is apart from the Hunter of the Five curse above. (R826)

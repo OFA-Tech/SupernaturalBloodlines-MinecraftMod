@@ -1,0 +1,47 @@
+{
+  "title": "Rite of Eight Lives",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:totem_of_undying"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_eight_lives",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nGives a hunter eight lives. In a medium circle: eight Phoenix Souls, a Totem of Undying, a Vervain Tea.",
+          "header": "Rite of Eight Lives"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "The hunter on the centre (the caster if nobody does) must be level 5 or more, with no lives yet. Someone else on the centre must sneak to accept. Each death but the last burns them and brings them back stronger.",
+          "header": "Rite of Eight Lives"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "They resist offensive magic and poison witches. The eighth death is real, and everyone they marked with the sword is hurt.",
+          "header": "Rite of Eight Lives"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_eight_lives",
+          "header": "Rite of Eight Lives"
+        }
+      ]
+    }
+  ]
+}

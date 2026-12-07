@@ -1,0 +1,19 @@
+{
+    "neoforge:conditions": [
+        { "type": "supernaturalbloodlines:part_enabled", "part": "speciesRites" }
+    ],
+    "items": [
+        { "id": "supernaturalbloodlines:phoenix_stone", "count": 1 },
+        { "id": "minecraft:iron_ingot", "count": 3 },
+        { "id": "minecraft:blaze_rod", "count": 1 },
+        { "id": "minecraft:blaze_powder", "count": 4 }
+    ],
+    "shapes": {
+        "enchanted:medium_circle": "enchanted:ritual_chalk"
+    },
+    "power": 25000,
+    "factory": {
+        "type": "supernaturalbloodlines:hunter_rite",
+        "action": "forge_phoenix_sword"
+    }
+}

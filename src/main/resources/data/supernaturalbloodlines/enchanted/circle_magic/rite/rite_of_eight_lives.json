@@ -1,0 +1,19 @@
+{
+    "neoforge:conditions": [
+        { "type": "supernaturalbloodlines:part_enabled", "part": "speciesRites" },
+        { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" }
+    ],
+    "items": [
+        { "id": "supernaturalbloodlines:phoenix_soul", "count": 8 },
+        { "id": "minecraft:totem_of_undying", "count": 1 },
+        { "id": "supernaturalbloodlines:vervain_tea", "count": 1 }
+    ],
+    "shapes": {
+        "enchanted:medium_circle": "enchanted:ritual_chalk"
+    },
+    "power": 40000,
+    "factory": {
+        "type": "supernaturalbloodlines:hunter_rite",
+        "action": "eight_lives"
+    }
+}

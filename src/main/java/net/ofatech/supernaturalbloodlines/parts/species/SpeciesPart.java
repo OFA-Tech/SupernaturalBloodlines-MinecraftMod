@@ -169,6 +169,7 @@ public final class SpeciesPart {
         net.ofatech.supernaturalbloodlines.parts.species.augustine.AugustineRules.register();
         VampireJoin.register();
         HunterEvents.register(); // hunters need no Werewolves
+        net.ofatech.supernaturalbloodlines.parts.species.phoenix.PhoenixEvents.register(); // the Phoenix Sword, Eight Lives and the timed Hunter's Curse (R820 to R829)
         SireRecorder.register();
         SiresBlood.register();
         InfectionTracker.register();
@@ -297,6 +298,9 @@ public final class SpeciesPart {
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CommandRootGameTests.class);
             e.register(HunterMarkGameTests.class);
             e.register(HunterInstinctGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.PhoenixGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.EightLivesGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.HuntersCurseGameTests.class);
             e.register(SirelineGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.SpeciesHubGameTests.class);
             e.register(SirelineCommandGameTests.class);
@@ -333,6 +337,7 @@ public final class SpeciesPart {
             e.register(DoppelgangerVillagerGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TestCommandGameTests.class);
             if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("supernatural")) {
+                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.EightLivesSpellGameTests.class);
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(WerewolfSkillRuleGameTests.class);
                 }

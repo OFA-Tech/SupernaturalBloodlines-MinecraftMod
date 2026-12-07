@@ -55,6 +55,9 @@ public final class RiteUnlockTable {
         kind(m, "augustine", RiteKind.VAMPIRE);
         put(m, "ward_of_daylight", witchesAnd(RiteKind.VAMPIRE));
         kind(m, "rite_of_the_five", RiteKind.HUNTER);
+        // R827, R828: a hunter forges the Phoenix Sword; the shamans' rite of Eight Lives is worked by a witch type on a hunter, or by the hunter
+        kind(m, "rite_of_the_phoenix_sword", RiteKind.HUNTER);
+        kind(m, "rite_of_eight_lives", RiteKind.HUNTER, RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         kind(m, "alpha_trial", RiteKind.WEREWOLF);
         kind(m, "rite_of_the_frequency", RiteKind.WEREWOLF);
         put(m, "silver_moon", witchesAnd(RiteKind.WEREWOLF));

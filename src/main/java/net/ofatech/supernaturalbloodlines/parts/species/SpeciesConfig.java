@@ -205,6 +205,12 @@ public final class SpeciesConfig {
     public static final boolean DEFAULT_KLAUS_MAKES_HYBRIDS = true;
     private static final ModConfigSpec.BooleanValue NPC_FORCE_FEED;
     private static final ModConfigSpec.BooleanValue KLAUS_MAKES_HYBRIDS;
+    private static final ModConfigSpec.BooleanValue PHOENIX_SWORD;
+    private static final ModConfigSpec.BooleanValue EIGHT_LIVES;
+    private static final ModConfigSpec.BooleanValue HUNTERS_CURSE;
+    private static volatile Boolean phoenixSwordOverride;
+    private static volatile Boolean eightLivesOverride;
+    private static volatile Boolean huntersCurseOverride;
     private static final ModConfigSpec.DoubleValue FORCED_RITE_COST_MULTIPLIER;
     private static final ModConfigSpec.BooleanValue VAMPIRE_BLOOD_BUFF_ENABLED;
 
@@ -513,6 +519,12 @@ public final class SpeciesConfig {
                 .define("npc_force_feed", DEFAULT_NPC_FORCE_FEED);
         KLAUS_MAKES_HYBRIDS = b.comment("R543: a werewolf mob that Klaus kills rises as a Hybrid mob sired to him.")
                 .define("klaus_makes_hybrids", DEFAULT_KLAUS_MAKES_HYBRIDS);
+        PHOENIX_SWORD = b.comment("R820: the Phoenix Sword leaves the X mark on a vampire-blooded creature it wounds, lets its marker track them, traps the soul of one it kills and haunts the respawn. Off: the sword is an ordinary sword (marks that exist are kept, dormant).")
+                .define("phoenix_sword", true);
+        EIGHT_LIVES = b.comment("R823: Eight Lives: a hunter who took the rite comes back from 7 deaths, resists offensive magic, poisons witches and, on the last death, hurts everyone they marked. Off: no revive, no resistance, no poison; the rite refuses.")
+                .define("eight_lives", true);
+        HUNTERS_CURSE = b.comment("R826: whoever kills a player hunter (not a Hunter of the Five, whose curse is R83) hallucinates for 20 minutes: a phantom, a whisper or darkness only they see, no damage. Off: no new curse.")
+                .define("hunters_curse", true);
         FORCED_RITE_COST_MULTIPLIER = b.comment("R516: a forced rite costs this many times its altar power.")
                 .defineInRange("forced_rite_cost_multiplier", DEFAULT_FORCED_RITE_COST_MULTIPLIER, 1.0, 10.0);
         VAMPIRE_BLOOD_BUFF_ENABLED = b.comment("R207: vampire blood in a player's system eases their hunger for the whole window (vampire_blood_ticks) and, once per vampire_blood_regen_cooldown_seconds, gives 90 seconds of Regeneration II. Anyone the blood marks gets it, a bottle included. Off: the blood only marks them.")
@@ -1105,6 +1117,42 @@ public final class SpeciesConfig {
     public static boolean klausMakesHybrids() {
         Boolean pinned = klausMakesHybridsOverride;
         return pinned != null ? pinned : ConfigAccess.get(KLAUS_MAKES_HYBRIDS);
+    }
+
+    /** {@code phoenix_sword} (R820). */
+    public static boolean phoenixSword() {
+        Boolean pinned = phoenixSwordOverride;
+        return pinned != null ? pinned : ConfigAccess.get(PHOENIX_SWORD);
+    }
+
+    /** {@code eight_lives} (R823). */
+    public static boolean eightLives() {
+        Boolean pinned = eightLivesOverride;
+        return pinned != null ? pinned : ConfigAccess.get(EIGHT_LIVES);
+    }
+
+    /** {@code hunters_curse} (R826). */
+    public static boolean huntersCurse() {
+        Boolean pinned = huntersCurseOverride;
+        return pinned != null ? pinned : ConfigAccess.get(HUNTERS_CURSE);
+    }
+
+    /** For tests: pins {@link #phoenixSword()}; null clears it. */
+    @VisibleForTesting
+    public static void overridePhoenixSword(Boolean value) {
+        phoenixSwordOverride = value;
+    }
+
+    /** For tests: pins {@link #eightLives()}; null clears it. */
+    @VisibleForTesting
+    public static void overrideEightLives(Boolean value) {
+        eightLivesOverride = value;
+    }
+
+    /** For tests: pins {@link #huntersCurse()}; null clears it. */
+    @VisibleForTesting
+    public static void overrideHuntersCurse(Boolean value) {
+        huntersCurseOverride = value;
     }
 
     /** {@code forced_rite_cost_multiplier}. */

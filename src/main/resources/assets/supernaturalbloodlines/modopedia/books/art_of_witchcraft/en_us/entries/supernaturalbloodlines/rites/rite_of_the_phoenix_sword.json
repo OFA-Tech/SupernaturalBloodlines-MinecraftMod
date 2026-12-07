@@ -1,0 +1,47 @@
+{
+  "title": "Rite of the Phoenix Sword",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:iron_sword"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/rite_of_the_phoenix_sword",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nForges a Phoenix Sword above the circle. In a medium circle: a Phoenix Stone, three iron ingots, a blaze rod, four blaze powder.",
+          "header": "Phoenix Sword"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Only a hunter can forge it; anyone may wield it. A wound that spares a vampire-blooded creature marks it with an X; a killing blow traps its soul. An Original is marked, never trapped.",
+          "header": "Phoenix Sword"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "A refusal tells the caster why and gives the ingredients back.",
+          "header": "Phoenix Sword"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:rite_of_the_phoenix_sword",
+          "header": "Phoenix Sword"
+        }
+      ]
+    }
+  ]
+}

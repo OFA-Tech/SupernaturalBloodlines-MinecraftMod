@@ -350,6 +350,50 @@ def white_oak_ash_dagger():
     return dagger("white_oak_ash_dagger", "#d4dce6", "#aab6c4", "#f4f8fc", "#6a7388", "#4a3a2c", "#c8d2de", ash=True, fancy=True)
 
 
+@model
+def phoenix_sword():
+    """A short iron blade with an X cut in both faces (strokes at +-45 degrees to the blade) and the red Phoenix Stone in the pommel."""
+    m = dagger("phoenix_sword", "#b8c0cc", "#8a94a4", "#e4eaf2", "#c8a03c", "#4a2e1a", "#c8a03c", fancy=True)
+    red, deep = "#d63424", "#8c1814"
+    m.diag(7.2, -3.1, 7.2, 8.8, -2.2, 8.8, red)
+    m.diag(7.55, -3.1, 6.95, 8.05, -2.6, 7.2, "#ff9a70")
+    for z0, z1 in ((7.44, 7.52), (8.48, 8.56)):
+        m.box(8.0, 8.95, z0, 10.1, 9.17, z1, deep)
+        m.box(8.95, 8.0, z0, 9.17, 10.1, z1, deep)
+    return m
+
+
+@model
+def phoenix_stone():
+    m = M("phoenix_stone", scale=1.1)
+    red, hi, lo = "#d63424", "#ff9a70", "#7a1410"
+    m.box(6.0, 5.0, 6.0, 10.0, 11.0, 10.0, {"side": red, "u": hi, "d": lo})
+    m.box(5.0, 6.0, 6.5, 11.0, 10.0, 9.5, {"side": red, "u": hi, "d": lo})
+    m.box(6.5, 6.0, 5.0, 9.5, 10.0, 11.0, {"side": red, "u": hi, "d": lo})
+    m.box(6.2, 8.2, 5.85, 7.4, 9.6, 5.95, hi)
+    m.box(8.6, 6.2, 5.85, 9.4, 7.0, 5.95, "#ffd6a8")
+    return m
+
+
+@model
+def phoenix_soul():
+    m = M("phoenix_soul", scale=1.15)
+    pale, glow, dark = "#d6e0ff", "#f4f8ff", "#2a2a50"
+    m.box(5.5, 7.0, 6.5, 10.5, 12.0, 9.5, {"side": pale, "u": glow, "d": pale})
+    m.box(6.5, 12.0, 7.0, 9.5, 13.5, 9.0, glow)
+    m.box(6.5, 4.0, 7.0, 9.5, 7.0, 9.0, pale)
+    m.box(7.0, 2.0, 7.3, 9.0, 4.0, 8.7, glow)
+    m.box(7.4, 0.5, 7.5, 8.6, 2.0, 8.5, pale)
+    m.box(6.4, 9.6, 6.45, 7.4, 10.6, 6.5, dark)
+    m.box(8.6, 9.6, 6.45, 9.6, 10.6, 6.5, dark)
+    return m
+
+
+@model
+def herb_paste():
+    return vial("herb_paste", "#5c8a3c", "#9acc70", "#8a6a3a", "#6b4f2a", cap="#a08050", label="#e8dcc0", half=3.0, h=4.6)
+
+
 def stake(name):
     m = M(name, preset=TOOL)
     wood, wood_hi, wood_lo = "#e2d6bc", "#f0e6cc", "#b8aa8c"

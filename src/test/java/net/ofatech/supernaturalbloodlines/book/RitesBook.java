@@ -55,7 +55,7 @@ final class RitesBook {
     static final List<Cat> CATS = List.of(
             new Cat("vampires", "Vampires and Hunters", "minecraft:redstone",
                     "Rites of blood, and of the vampires who work them.",
-                    List.of("immortality", "cleansing_blood", "augustine", "original_blood", "blood_offering", "rite_of_the_five")),
+                    List.of("immortality", "cleansing_blood", "augustine", "original_blood", "blood_offering", "rite_of_the_five", "rite_of_the_phoenix_sword", "rite_of_eight_lives")),
             new Cat("werewolves", "Werewolves", "minecraft:bone",
                     "Rites of the moon and of the wolf.",
                     List.of("rite_of_lineage_reveal", "rite_of_lineage_awaken", "rite_of_the_moon", "silver_moon", "hybrid_blood", "werewolf_brother", "alpha_trial", "rite_of_the_frequency", "rite_of_the_moonblood")),
@@ -101,7 +101,7 @@ final class RitesBook {
             Map.entry("rite_of_kindred_magic", "minecraft:amethyst_shard"), Map.entry("rite_of_the_drained_vessel", "minecraft:fermented_spider_eye"),
             Map.entry("rite_of_the_moonblood", "minecraft:bone"), Map.entry("rite_of_the_old_blood", "minecraft:glass_bottle"), Map.entry("rite_of_revelation", "minecraft:spyglass"), Map.entry("rite_of_severance", "minecraft:shears"),
             Map.entry("rite_of_the_broken_line", "minecraft:chain"), Map.entry("rite_of_the_cure", "minecraft:enchanted_golden_apple"), Map.entry("rite_of_the_frequency", "minecraft:echo_shard"), Map.entry("rite_of_the_valet_pike", "minecraft:iron_sword"),
-            Map.entry("rite_of_the_five", "minecraft:candle"), Map.entry("rite_of_the_imprisoned_original", "minecraft:iron_bars"),
+            Map.entry("rite_of_the_five", "minecraft:candle"), Map.entry("rite_of_the_phoenix_sword", "minecraft:iron_sword"), Map.entry("rite_of_eight_lives", "minecraft:totem_of_undying"), Map.entry("rite_of_the_imprisoned_original", "minecraft:iron_bars"),
             Map.entry("rite_of_the_moon", "minecraft:clock"), Map.entry("silver_moon", "minecraft:iron_ingot"),
             Map.entry("vampire_compass", "minecraft:compass"), Map.entry("ward_of_daylight", "minecraft:sunflower"),
             Map.entry("ward_of_return", "minecraft:totem_of_undying"), Map.entry("ward_of_the_moon", "minecraft:amethyst_shard"),
@@ -152,7 +152,7 @@ final class RitesBook {
 
     /** A shorter header for the rites whose name does not fit; the entry's title (in the lists) is always the whole name. */
     static final Map<String, String> SHORT = Map.ofEntries(
-            Map.entry("cursed_dagger", "Cursed Dagger"), Map.entry("purification_holy_water", "Holy Purification"), Map.entry("rite_of_the_imprisoned_original", "Imprisoned Original"),
+            Map.entry("cursed_dagger", "Cursed Dagger"), Map.entry("rite_of_the_phoenix_sword", "Phoenix Sword"), Map.entry("purification_holy_water", "Holy Purification"), Map.entry("rite_of_the_imprisoned_original", "Imprisoned Original"),
             Map.entry("vampire_compass", "Vampire Compass"), Map.entry("doppelganger_blood", "Doppelg\u00e4nger"),
             Map.entry("hearing_device", "Hearing Device"), Map.entry("rite_of_lineage_awaken", "Lineage: Awaken"),
             Map.entry("rite_of_lineage_reveal", "Lineage: Reveal"), Map.entry("magicule_offering", "Magicule Offering"),

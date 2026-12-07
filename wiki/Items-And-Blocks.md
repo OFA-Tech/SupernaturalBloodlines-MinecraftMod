@@ -15,6 +15,10 @@ Every item and block this mod adds, with its in-game name, what it does and how 
 | **Silver Dagger** | A small silver blade (iron-tier sword, +1 attack, speed -1.8) for taking Sire's Blood. Any item in `#supernaturalbloodlines:silver_blades` works: also Werewolves' silver sword and Tensura's silver swords and katanas. | Craft: a silver ingot (`#supernaturalbloodlines:silver_ingots`: Werewolves', Tensura's or any `#c:ingots/silver`) over a Stick. Not craftable with no silver mod at all. |
 | **Moonstone** | Ingredient of the Rite of the Moon and of Rite of Lineage (Awaken). | Craft: Amethyst Shard + Silver Ingot (Werewolves), shapeless |
 | **Taser** | Hit a supernatural to give them **Shocked** for 30 s. 16 charges; every hit spends one; repair with redstone in an anvil. | Craft: Lightning Rod / Redstone / Iron Ingot, top to bottom |
+| **Phoenix Sword** | Iron-tier sword. A wound that spares a vampire-blooded creature marks it with an X; a killing blow traps its soul. | Rite of the Phoenix Sword (hunters) |
+| **Phoenix Stone** | Ingredient of the sword. | Craft: Totem of Undying, Ghast Tear, 2 Blaze Powder, shapeless |
+| **Phoenix Soul** | What a stabbed NPC vampire leaves. Eight are the price of Eight Lives. | Dropped when the Phoenix Sword kills a vampire-blooded mob |
+| **Herb Paste** | Rub it on your own scar: the mark is hidden for 10 minutes. | Craft: 2 Vervain + Clay Ball, makes 2 |
 | **White Oak Stake** | The weapon that kills an Original at once. Wooden-sword stats. | Craft: 2 White Oak Planks over a Stick |
 | **White Oak Log** | | Grows from a White Oak Sapling |
 | **White Oak Planks** | | 1 White Oak Log makes 4 |

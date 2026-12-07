@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    { "type": "supernaturalbloodlines:part_enabled", "part": "species" },
+    { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "tag": "supernaturalbloodlines:vervain" },
+    { "tag": "supernaturalbloodlines:vervain" },
+    { "item": "minecraft:clay_ball" }
+  ],
+  "result": { "id": "supernaturalbloodlines:herb_paste", "count": 2 }
+}

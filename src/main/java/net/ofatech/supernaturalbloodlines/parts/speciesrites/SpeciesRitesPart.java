@@ -67,6 +67,8 @@ public final class SpeciesRitesPart {
         RiteFactoryRegistry.get().register(NightWatchRiteFactory.ID, NightWatchRiteFactory.CODEC);
         RiteFactoryRegistry.get().register(HarvestRiteFactory.ID, HarvestRiteFactory.CODEC);
         RiteFactoryRegistry.get().register(LineageRiteFactory.ID, LineageRiteFactory.CODEC);
+        RiteFactoryRegistry.get().register(net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.HunterRiteFactory.ID,
+                net.ofatech.supernaturalbloodlines.parts.speciesrites.rite.HunterRiteFactory.CODEC);
         if (werewolves) {
             RiteFactoryRegistry.get().register(AlphaTrialRiteFactory.ID, AlphaTrialRiteFactory.CODEC);
             RiteFactoryRegistry.get().register(WerewolfBrotherRiteFactory.ID, WerewolfBrotherRiteFactory.CODEC);
@@ -96,6 +98,7 @@ public final class SpeciesRitesPart {
             e.register(OriginalGameTests.class);
             e.register(WitchGameTests.class);
             e.register(HunterGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.PhoenixRiteGameTests.class);
             // the ring tests need the artifacts part's mountain ash block, found by id: this part does not import it
             if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(net.ofatech.supernaturalbloodlines.parts.species.line.Imprisonment.RING_BLOCK)) {
                 e.register(LineRiteRingGameTests.class);
