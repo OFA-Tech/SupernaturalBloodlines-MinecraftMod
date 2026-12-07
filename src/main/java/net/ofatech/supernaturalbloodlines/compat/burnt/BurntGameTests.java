@@ -57,7 +57,8 @@ public final class BurntGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aWhiteOakLogBurntByBurntLeavesWhiteOakAshWhenTheBurnIsOver(GameTestHelper helper) {
         Block log = block(NS + ":white_oak_log");
-        if (log == null) {
+        // the log is the species part's, the ash item the artifacts part's: with either off there is nothing to drop
+        if (log == null || !BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(NS + ":white_oak_ash"))) {
             helper.succeed();
             return;
         }
