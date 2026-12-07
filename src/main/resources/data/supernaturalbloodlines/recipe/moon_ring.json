@@ -6,6 +6,6 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [ " G ", "GAG", " G " ],
-  "key": { "G": { "item": "werewolves:silver_ingot" }, "A": { "item": "minecraft:amethyst_shard" } },
+  "key": { "G": { "tag": "supernaturalbloodlines:silver_ingots" }, "A": { "item": "minecraft:amethyst_shard" } },
   "result": { "id": "supernaturalbloodlines:moon_ring", "count": 1 }
 }
