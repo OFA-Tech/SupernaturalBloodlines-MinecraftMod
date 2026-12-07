@@ -1,0 +1,45 @@
+{
+  "id": "vampirism:hunter/lord_root",
+  "skills": [
+    "vampirism:hunter_lord"
+  ],
+  "children": [
+    {
+      "id": "vampirism:hunter/lord_2",
+      "skills": [
+        "vampirism:hunter_minion_stats_increase"
+      ],
+      "children": [
+        {
+          "id": "vampirism:hunter/lord_6",
+          "skills": [
+            "vampirism:minion_tech_crossbows"
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "vampirism:hunter/lord_3",
+      "skills": [
+        "vampirism:lord_speed",
+        "vampirism:lord_attack_speed"
+      ],
+      "children": []
+    },
+    {
+      "id": "vampirism:hunter/lord_4",
+      "skills": [
+        "vampirism:hunter_minion_collect"
+      ],
+      "children": []
+    },
+    {
+      "id": "vampirism:hunter/lord_5",
+      "skills": [
+        "vampirism:minion_recovery"
+      ],
+      "children": []
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "id": "vampirism:hunter/level_root",
+  "skills": [
+    "vampirism:hunter"
+  ],
+  "children": [
+    {
+      "id": "vampirism:hunter/skill2",
+      "skills": [
+        "vampirism:stake1"
+      ],
+      "children": [
+        {
+          "id": "vampirism:hunter/skill3",
+          "skills": [
+            "vampirism:weapon_table"
+          ],
+          "children": [
+            {
+              "id": "vampirism:hunter/skill4",
+              "skills": [
+                "vampirism:hunter_disguise"
+              ],
+              "children": [
+                {
+                  "id": "vampirism:hunter/alchemy1",
+                  "skills": [
+                    "vampirism:basic_alchemy"
+                  ],
+                  "children": [
+                    {
+                      "id": "vampirism:hunter/alchemy2",
+                      "skills": [
+                        "vampirism:garlic_diffuser"
+                      ],
+                      "children": [
+                        {
+                          "id": "vampirism:hunter/alchemy3",
+                          "skills": [
+                            "vampirism:crucifix_wielder"
+                          ],
+                          "children": [
+                            {
+                              "id": "vampirism:hunter/alchemy4",
+                              "skills": [
+                                "vampirism:purified_garlic",
+                                "vampirism:enhanced_blessing"
+                              ],
+                              "children": [
+                                {
+                                  "id": "vampirism:hunter/alchemy5",
+                                  "skills": [
+                                    "vampirism:garlic_diffuser_improved",
+                                    "vampirism:ultimate_crucifix"
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "vampirism:hunter/alchemy6",
+                                      "skills": [
+                                        "vampirism:hunter_awareness"
+                                      ],
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "vampirism:hunter/potion1",
+                  "skills": [
+                    "vampirism:multitask_brewing"
+                  ],
+                  "children": [
+                    {
+                      "id": "vampirism:hunter/potion2",
+                      "skills": [
+                        "vampirism:durable_brewing",
+                        "vampirism:concentrated_brewing"
+                      ],
+                      "children": [
+                        {
+                          "id": "vampirism:hunter/potion3",
+                          "skills": [
+                            "vampirism:swift_brewing",
+                            "vampirism:efficient_brewing"
+                          ],
+                          "children": [
+                            {
+                              "id": "vampirism:hunter/potion4",
+                              "skills": [
+                                "vampirism:master_brewer"
+                              ],
+                              "children": [
+                                {
+                                  "id": "vampirism:hunter/potion5",
+                                  "skills": [
+                                    "vampirism:potion_resistance"
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "vampirism:hunter/potion6",
+                                      "skills": [
+                                        "vampirism:concentrated_durable_brewing"
+                                      ],
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "vampirism:hunter/weapon1",
+                  "skills": [
+                    "vampirism:hunter_attack_speed",
+                    "vampirism:hunter_attack_damage"
+                  ],
+                  "children": [
+                    {
+                      "id": "vampirism:hunter/weapon2",
+                      "skills": [
+                        "vampirism:double_crossbow"
+                      ],
+                      "children": [
+                        {
+                          "id": "vampirism:hunter/weapon3",
+                          "skills": [
+                            "vampirism:hunter_attack_speed_advanced",
+                            "vampirism:enhanced_weapons"
+                          ],
+                          "children": [
+                            {
+                              "id": "vampirism:hunter/weapon4",
+                              "skills": [
+                                "vampirism:enhanced_armor"
+                              ],
+                              "children": [
+                                {
+                                  "id": "vampirism:hunter/weapon5",
+                                  "skills": [
+                                    "vampirism:tech_weapons"
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "vampirism:hunter/weapon6",
+                                      "skills": [
+                                        "vampirism:stake2"
+                                      ],
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
