@@ -32,6 +32,11 @@ final class GlowHold {
         }
     }
 
+    /** Whether this id is outlined by us now. */
+    boolean holds(int id) {
+        return entries.containsKey(id);
+    }
+
     boolean isEmpty() {
         return entries.isEmpty();
     }

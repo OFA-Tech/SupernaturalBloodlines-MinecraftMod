@@ -45,8 +45,12 @@ public final class FirstPersonRings {
         if (SOURCES.isEmpty()) {
             CopyRings.register(FirstPersonRings::paintOnCopy);
         }
+        boolean first = SOURCES.isEmpty();
         SOURCES.add(source);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderArmEvent e) -> onArm(e, source));
+        if (first) {
+            // one listener for every source: it draws the first ring any of them shows on the hand, so two inventories never put two rings on one finger
+            NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, FirstPersonRings::onArm);
+        }
     }
 
     /** The worn-model name of the ring any source shows on this hand of the wearer, or null. */
@@ -80,14 +84,14 @@ public final class FirstPersonRings {
         }
     }
 
-    private static void onArm(RenderArmEvent e, Source source) {
+    private static void onArm(RenderArmEvent e) {
         AbstractClientPlayer player = e.getPlayer();
         if (failed || player.isInvisible() || player.isSpectator()) {
             return;
         }
         boolean left = e.getArm() == HumanoidArm.LEFT;
         try {
-            String ring = source.shown(player, left).map(RingDraw::ringOf).orElse(null);
+            String ring = shown(player, left);
             if (ring == null || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
                 return;
             }

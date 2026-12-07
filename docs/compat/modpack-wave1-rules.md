@@ -27,7 +27,7 @@ Plan: `docs/superpowers/plans/2026-12-07-compat-wave1-rules.md`. Source of the i
 
 ## Limits
 
-- Accessories mirrors a Curios slot into an Accessories one through the Compatibility Layer, so a stack can be listed twice; the touch scan does not mind and the Charter scan counts one Charter id once.
+- Accessories mirrors a Curios slot into an Accessories one through the Compatibility Layer, so a stack is seen by both APIs; since wave 2 (R680) `SlotViews` lists Accessories only when the layer is present, and the Charter scan still counts one Charter id once.
 - The rite check reads Enchanted's rite manager at the chalk and our live links (in memory: a restart ends it).
 - A warp between dimensions counts as crossing a ring when the player is inside one or lands inside one or on a line.
 - `Alex's Caves` boss tag (`forge:entity_types/bosses`) is not added: nothing in the pack reads it as `c:bosses`. Add the tag to `mimic_forbidden` if a bosses mod of the pack turns out to use only that.

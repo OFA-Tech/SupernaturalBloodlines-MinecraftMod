@@ -19,6 +19,17 @@ class GlowHoldTest {
     }
 
     @Test
+    void holdsAnIdUntilItsHoldEnds() {
+        GlowHold h = new GlowHold();
+        assertFalse(h.holds(7));
+        h.hold(List.of(7), 100);
+        assertTrue(h.holds(7));
+        assertFalse(h.holds(8));
+        h.frame(7, true, 100);
+        assertFalse(h.holds(7));
+    }
+
+    @Test
     void anEntityThatReallyGlowsStillGlowsAfterwards() {
         GlowHold h = new GlowHold();
         h.hold(List.of(7), 100);

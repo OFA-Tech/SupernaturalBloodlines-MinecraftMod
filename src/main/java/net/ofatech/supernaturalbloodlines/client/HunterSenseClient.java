@@ -29,6 +29,11 @@ public final class HunterSenseClient {
 
     private HunterSenseClient() {}
 
+    /** Whether this entity is outlined by the sense now (render thread: a culling mod asks it once per tick for every entity). */
+    public static boolean outlines(Entity e) {
+        return HOLD.holds(e.getId());
+    }
+
     public static void show(List<Integer> ids) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
