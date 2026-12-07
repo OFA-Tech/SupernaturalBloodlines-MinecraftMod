@@ -203,6 +203,9 @@ public final class VampireTaskGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theTaskHooksLandedOnVampirism(GameTestHelper helper) throws ReflectiveOperationException {
+        // Mixin applies on the first load of a target class, which can be later than this test: load both first
+        Class.forName("de.teamlapen.vampirism.server.ServerPayloadHandler");
+        Class.forName("de.teamlapen.vampirism.entity.player.TaskManager");
         Class<?> plugin = Class.forName("net.ofatech.supernaturalbloodlines.mixin.SupernaturalMixinPlugin");
         helper.assertTrue((Boolean) plugin.getMethod("taskActionHooked").invoke(null), "VampireTaskActionMixin did not land on ServerPayloadHandler.handleTaskActionPacket");
         helper.assertTrue((Boolean) plugin.getMethod("taskFilterHooked").invoke(null), "VampireTaskFilterMixin did not land on TaskManager.isTaskUnlocked");
@@ -271,14 +274,17 @@ public final class VampireTaskGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theTaskPointsAndTheCompletedTaskSurviveASaveAndALoad(GameTestHelper helper) throws ReflectiveOperationException {
         ServerPlayer p = wolf(helper, Species.HYBRID);
+        int before = VampirismAPI.vampirePlayer(p).getSkillHandler().getLeftSkillPoints();
         doKillTask(helper, p, master(helper));
         int pool = VampirismAPI.vampirePlayer(p).getSkillHandler().getLeftSkillPoints();
+        helper.assertTrue(pool == before + 1, "setup: the task paid " + (pool - before));
         CompoundTag nbt = new CompoundTag();
         p.saveWithoutId(nbt);
         ServerPlayer loaded = TestPlayers.create(helper);
         loaded.load(nbt);
         helper.assertTrue(((de.teamlapen.vampirism.api.entity.player.task.ITaskManager) manager(loaded)).wasTaskCompleted(
                 net.minecraft.resources.ResourceKey.create(de.teamlapen.vampirism.api.VampirismRegistries.Keys.TASK, KILL)), "the completed task is gone after a load");
+        helper.assertTrue(loaded.getData(net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments.VAMPIRE_TASK_POINTS) == 1, "the saved task points are gone after a load");
         helper.assertTrue(VampirismAPI.vampirePlayer(loaded).getSkillHandler().getLeftSkillPoints() == pool,
                 "the pool was " + pool + " and is " + VampirismAPI.vampirePlayer(loaded).getSkillHandler().getLeftSkillPoints() + " after a load");
         VampireSide.sync(loaded);

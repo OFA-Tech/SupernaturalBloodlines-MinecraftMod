@@ -292,6 +292,12 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R594** | An offline player's restart waits in the world's saved data and runs once at their next login; `everyone` queues all who are away. |
 | **R595** | `restart status` lists what is sealed and what each power waits for; `restart unseal [id\|all]` is the operator's override; every restart prints a summary per player. |
 | **R596** | The skill map draws a sealed faction skill locked, "Sealed: earn it again", and does not let it be bought. |
+| **R600** | A hybrid, Original hybrid or tribrid can use Vampirism's vampire task masters (the vampire village NPCs): take, accept, abort and complete their tasks, next to the Werewolves tasks. A plain werewolf still cannot; a vampire is as before. |
+| **R601** | Each different vampire task a hybrid type completes pays 1 extra vampire skill point (a repeat of the same task gives its items only); the points go into the hybrid's vampire pool next to the points copied from its Werewolves level. Items are given as always. |
+| **R602** | A hybrid is not offered the vampire tasks that need vampire-only state: infecting creatures and the village capture tasks. Level and lord tasks stay locked (a hybrid's vampire level is 0). |
+| **R603** | Two small Vampirism hooks make it work (the task button packet and the task filter); both apply only with Vampirism installed and the supernatural part on. |
+| **R604** | A plain werewolf, vampire, hunter, heretic or human is unchanged; a player who stops being a hybrid type is refused again and has no vampire points. |
+| **R605** | Not done: a hub entry for tasks, the board in the vampire colour, level-gated vampire tasks for hybrids. |
 | **R570** | With Tensura (and its addons) the start pool offers only the first stage of each line: the Ogre, Zombie, Dragonoid, Ascension Angel, Fledgling Bloodfiend, Whisper Djinn, Attuned Wyrm and Arachnid are no longer start races (44 -> 36). |
 | **R571** | A merged race is the kept race: setting one (menu, command, evolution) gives its kept stage. A removed start picked in the menu gives the first stage of its line. |
 | **R572** | Evolution lists show the kept stages, not the merged ones, and the nine broken Mysticism awakenings, the Tengu, the hobgoblin saint, the Mystic Fox and the fallen angels are in their right lines. |
