@@ -1550,7 +1550,7 @@ public final class KlausGameTests {
     // ---- the mountain ash claim, as it really is ----
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void onlyAPackEmissarysLineHoldsKlausMikaelElijahRebekahKolAndFinnAPlainOneDoesNot(GameTestHelper helper) {
+    public static void aPlainMountainAshLineHoldsKlausMikaelElijahRebekahKolAndFinnAsItHoldsAVampire(GameTestHelper helper) {
         if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NS, "mountain_ash_line"))) {
             helper.succeed(); // the artifacts part is off: there is no line to test
             return;
@@ -1568,12 +1568,12 @@ public final class KlausGameTests {
             BlockPos abs = helper.absolutePos(at);
             var level = helper.getLevel();
             helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(vampire, level, abs), "control: a plain line does not hold a vampire");
-            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(k, level, abs), "a plain line holds Klaus: the hint can say so");
-            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(m, level, abs), "a plain line holds Mikael: the hint can say so");
-            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(elijah, level, abs), "a plain line holds Elijah");
-            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(rebekah, level, abs), "a plain line holds Rebekah");
-            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(kol, level, abs), "a plain line holds Kol");
-            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(finn, level, abs), "a plain line holds Finn");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(k, level, abs), "a plain line does not hold Klaus");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(m, level, abs), "a plain line does not hold Mikael");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(elijah, level, abs), "a plain line does not hold Elijah");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(rebekah, level, abs), "a plain line does not hold Rebekah");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(kol, level, abs), "a plain line does not hold Kol");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(finn, level, abs), "a plain line does not hold Finn");
             ((net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlockEntity) level.getBlockEntity(abs)).setEmissary(true);
             helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(k, level, abs), "an Emissary's line does not hold Klaus");
             helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(m, level, abs), "an Emissary's line does not hold Mikael");

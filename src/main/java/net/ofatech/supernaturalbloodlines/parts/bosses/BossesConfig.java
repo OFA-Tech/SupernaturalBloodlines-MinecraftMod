@@ -56,6 +56,7 @@ public final class BossesConfig {
     private static final ModConfigSpec.IntValue BEAST_ROAR_SECONDS;
     private static final ModConfigSpec.IntValue BEAST_ROAR_COOLDOWN_SECONDS;
     private static final ModConfigSpec.BooleanValue BOSS_TRANSFORM_ANIMATIONS;
+    private static final ModConfigSpec.BooleanValue BOSS_FACTION_FIGHTS;
     private static final java.util.Map<BossId, ModConfigSpec.BooleanValue> ENABLED = new java.util.EnumMap<>(BossId.class);
 
     static {
@@ -145,6 +146,8 @@ public final class BossesConfig {
                 .defineInRange("beast_roar_cooldown_seconds", 20, 5, 300);
         BOSS_TRANSFORM_ANIMATIONS = b.comment("Show boss transformation animations. Turn off for reduced motion.")
                 .define("boss_transform_animations", true);
+        BOSS_FACTION_FIGHTS = b.comment("Werewolf bosses and their packs fight the vampire bosses (and the other way round); Klaus fights both sides' lesser kin. A boss never takes more than half its health from another boss, so these fights go on without killing. Off: bosses ignore each other.")
+                .define("boss_faction_fights", true);
         SPEC = b.build();
     }
 
@@ -310,6 +313,10 @@ public final class BossesConfig {
 
     public static boolean beastRespectsAsh() {
         return pick("beast_respects_ash", BEAST_RESPECTS_ASH);
+    }
+
+    public static boolean factionFights() {
+        return pick("boss_faction_fights", BOSS_FACTION_FIGHTS);
     }
 
     public static boolean bossTransformAnimations() {

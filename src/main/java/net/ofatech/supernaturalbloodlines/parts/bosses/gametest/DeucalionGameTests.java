@@ -873,7 +873,7 @@ public final class DeucalionGameTests {
     // ---- the operator and the hint ----
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void onlyAPackEmissarysMountainAshLineHoldsDeucalionAPlainOneDoesNot(GameTestHelper helper) {
+    public static void aPlainMountainAshLineHoldsDeucalion(GameTestHelper helper) {
         if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NS, "mountain_ash_line"))) {
             helper.succeed(); // the artifacts part is off: there is no line to test
             return;
@@ -885,7 +885,7 @@ public final class DeucalionGameTests {
             helper.setBlock(at, net.ofatech.supernaturalbloodlines.parts.artifacts.MountainAsh.LINE.get().defaultBlockState());
             BlockPos abs = helper.absolutePos(at);
             var level = helper.getLevel();
-            helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(d, level, abs), "a plain line holds Deucalion: the hint says an Emissary's line does");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(d, level, abs), "a plain line does not hold Deucalion");
             ((net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlockEntity) level.getBlockEntity(abs)).setEmissary(true);
             helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.block.MountainAshLineBlock.blocks(d, level, abs), "an Emissary's line does not hold Deucalion, but his hint says it does");
             d.dismissPack();

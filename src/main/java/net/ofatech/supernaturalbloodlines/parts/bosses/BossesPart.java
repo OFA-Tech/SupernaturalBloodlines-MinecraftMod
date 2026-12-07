@@ -56,6 +56,7 @@ public final class BossesPart {
         net.ofatech.supernaturalbloodlines.parts.bosses.entity.DeucalionEvents.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.entity.PeterEvents.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.entity.BeastEvents.register();
+        net.ofatech.supernaturalbloodlines.parts.bosses.entity.BossFactions.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.item.MantleEvents.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.deal.BossEvents17d.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.RiteLoreBackfill.register();
@@ -105,6 +106,7 @@ public final class BossesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.CloakLinkGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.CovenLinkingGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.MorphGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.BossFactionGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("BossesPart enabled");
     }

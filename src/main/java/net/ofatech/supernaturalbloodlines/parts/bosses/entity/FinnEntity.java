@@ -213,6 +213,7 @@ public final class FinnEntity extends NpcOriginalBoss {
             }
         });
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, p -> fighting && p instanceof Player pl && !pl.isCreative() && !pl.isSpectator()));
+        targetSelector.addGoal(4, new BossFactions.FoeGoal(this, () -> fighting && !ritualing));
     }
 
     @Override
