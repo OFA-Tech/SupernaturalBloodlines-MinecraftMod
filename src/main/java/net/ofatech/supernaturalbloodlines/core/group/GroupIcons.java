@@ -20,6 +20,14 @@ public final class GroupIcons {
         return name(order.get((int) Math.floorMod(tick / CYCLE_TICKS, (long) order.size())), true);
     }
 
+    /**
+     * The one rule for "the icon of the viewer's group", read by the hub's Groups tab and the wheel's Supernatural category: the general Groups sprite when the
+     * viewer is in no group and would lead no kind, else the frame of their types (cycling when there are several, the main under Reduce motion).
+     */
+    public static String forView(GroupView v, long tick, boolean reduceMotion) {
+        return NoGroup.general(v) ? GENERAL : frame(v.types(), true, tick, reduceMotion);
+    }
+
     public static String name(GroupType type, boolean inGroup) {
         if (!inGroup) {
             return "pack";

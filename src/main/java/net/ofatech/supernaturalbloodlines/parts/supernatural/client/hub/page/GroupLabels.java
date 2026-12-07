@@ -54,13 +54,8 @@ public final class GroupLabels {
      * of the kinds they would lead (cycling when there are several); one who would lead none, the general Groups sprite.
      */
     public static String iconName() {
-        GroupView v = rawView();
-        return iconFor(v, net.ofatech.supernaturalbloodlines.core.group.GroupIcons.frame(v.types(), true,
-                net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.tick(), net.ofatech.supernaturalbloodlines.shared.hub.kit.ReduceMotion.on()));
-    }
-
-    static String iconFor(GroupView v, String groupFrame) {
-        return general(v) ? net.ofatech.supernaturalbloodlines.core.group.GroupIcons.GENERAL : groupFrame;
+        return net.ofatech.supernaturalbloodlines.core.group.GroupIcons.forView(rawView(),
+                net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.tick(), net.ofatech.supernaturalbloodlines.shared.hub.kit.ReduceMotion.on());
     }
 
     /**
