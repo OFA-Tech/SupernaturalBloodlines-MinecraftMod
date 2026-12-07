@@ -1,0 +1,134 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mysticism"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensurahorizons"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A2",
+  "title": "Dragon / Wyvern / Wyrm (four-legged dragons)",
+  "mods": [
+    "mysticism",
+    "tensurahorizons"
+  ],
+  "merge": {
+    "mysticism:attuned_wyrm": "tensurahorizons:lesser_wyvern",
+    "mysticism:lesser_pyre_wyrm": "tensurahorizons:greater_wyvern",
+    "mysticism:lesser_glacier_wyrm": "tensurahorizons:greater_wyvern",
+    "mysticism:greater_pyre_wyrm": "tensurahorizons:aspect_dragon",
+    "mysticism:greater_glacier_wyrm": "tensurahorizons:aspect_dragon",
+    "mysticism:scorchtail_salamander": "tensurahorizons:flame_dragon",
+    "mysticism:sunfire_lindwurm": "tensurahorizons:flame_dragon",
+    "mysticism:scorchtalon_wyvern": "tensurahorizons:scorch_dragon",
+    "mysticism:sundeity_loong": "tensurahorizons:scorch_dragon",
+    "mysticism:frostcoil_sea_serpent": "tensurahorizons:ice_dragon",
+    "mysticism:rimefang_drake": "tensurahorizons:ice_dragon",
+    "mysticism:frostwrought_leviathan": "tensurahorizons:frost_dragon",
+    "mysticism:rimeblight_hydra": "tensurahorizons:frost_dragon"
+  },
+  "start_remove": {
+    "mysticism:attuned_wyrm": "tensurahorizons:lesser_wyvern"
+  },
+  "edges_add": {},
+  "union": {
+    "tensurahorizons:aspect_dragon": {
+      "skills": [
+        "mysticism:profaned_prominence",
+        "mysticism:cryogenic_cessation"
+      ],
+      "resistances": [
+        "tensura:flame_attack_resistance",
+        "tensura:cold_resistance"
+      ],
+      "tags": []
+    },
+    "tensurahorizons:flame_dragon": {
+      "skills": [
+        "mysticism:profaned_prominence",
+        "tensura:dragon_skin",
+        "tensura:dragon_eye",
+        "tensura:dragon_ear",
+        "tensura:flame_transform"
+      ],
+      "resistances": [
+        "tensura:flame_attack_resistance",
+        "tensura:heat_resistance"
+      ],
+      "tags": []
+    },
+    "tensurahorizons:frost_dragon": {
+      "skills": [
+        "mysticism:cryogenic_cessation",
+        "tensura:dragon_ear",
+        "tensura:dragon_skin",
+        "tensura:ultrasonic_waves",
+        "tensura:hydraulic_propulsion",
+        "tensura:dragon_mode",
+        "tensura:sound_manipulation",
+        "tensura:divine_ki_release",
+        "tensura:dragon_eye",
+        "tensura:poisonous_breath",
+        "tensura:paralysing_breath",
+        "tensura:infinite_regeneration"
+      ],
+      "resistances": [
+        "tensura:cold_resistance"
+      ],
+      "tags": [
+        "tensura:has_creative_flight"
+      ]
+    },
+    "tensurahorizons:greater_wyvern": {
+      "skills": [],
+      "resistances": [
+        "tensura:flame_attack_resistance",
+        "tensura:cold_resistance"
+      ],
+      "tags": []
+    },
+    "tensurahorizons:ice_dragon": {
+      "skills": [
+        "mysticism:cryogenic_cessation",
+        "tensura:dragon_ear",
+        "tensura:dragon_skin",
+        "tensura:ultrasonic_waves",
+        "tensura:hydraulic_propulsion",
+        "tensura:dragon_eye"
+      ],
+      "resistances": [
+        "tensura:cold_resistance"
+      ],
+      "tags": []
+    },
+    "tensurahorizons:scorch_dragon": {
+      "skills": [
+        "mysticism:profaned_prominence",
+        "tensura:dragon_skin",
+        "tensura:dragon_eye",
+        "tensura:dragon_mode",
+        "tensura:divine_ki_release",
+        "tensura:dragon_ear",
+        "tensura:flame_transform"
+      ],
+      "resistances": [
+        "tensura:flame_attack_resistance",
+        "tensura:heat_resistance"
+      ],
+      "tags": []
+    }
+  },
+  "notes": [
+    "mysticism:scorchtail_salamander is MAJIN, tensurahorizons:flame_dragon is DEFAULT: the kept race wins",
+    "mysticism:rimeblight_hydra is MAJIN, tensurahorizons:frost_dragon is DEFAULT: the kept race wins",
+    "mysticism:rimefang_drake is MAJIN, tensurahorizons:ice_dragon is DEFAULT: the kept race wins",
+    "mysticism:scorchtalon_wyvern is MAJIN, tensurahorizons:scorch_dragon is DEFAULT: the kept race wins"
+  ]
+}

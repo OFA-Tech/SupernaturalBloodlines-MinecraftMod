@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "B11",
+  "title": "Hobgoblin saint reaches the oni stage, not Divine oni",
+  "mods": [
+    "tensura"
+  ],
+  "merge": {},
+  "start_remove": {},
+  "edges_add": {
+    "tensura:hobgoblin_saint": [
+      "tensura:mystic_oni"
+    ]
+  },
+  "edges_remove": {
+    "tensura:hobgoblin_saint": [
+      "tensura:divine_oni"
+    ]
+  },
+  "union": {},
+  "notes": []
+}

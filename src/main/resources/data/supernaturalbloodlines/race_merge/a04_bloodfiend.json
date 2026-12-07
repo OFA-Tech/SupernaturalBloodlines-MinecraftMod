@@ -1,0 +1,106 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ascension"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A4",
+  "title": "Vampire (Tensura vs Ascension Bloodfiend vs ours)",
+  "mods": [
+    "ascension",
+    "tensura"
+  ],
+  "merge": {
+    "ascension:fledgling_bloodfiend": "tensura:ghoul",
+    "ascension:kindred_bloodfiend": "tensura:vampire",
+    "ascension:blood_noble": "tensura:vampire_overcomer",
+    "ascension:elder_bloodfiend": "tensura:vampire_lord",
+    "ascension:progenitor_bloodfiend": "tensura:divine_vampire"
+  },
+  "start_remove": {
+    "ascension:fledgling_bloodfiend": "tensura:ghoul"
+  },
+  "edges_add": {},
+  "union": {
+    "tensura:divine_vampire": {
+      "skills": [
+        "tensura:titanification",
+        "tensura:body_armor",
+        "tensura:drain"
+      ],
+      "resistances": [
+        "tensura:poison_nullification",
+        "tensura:magic_resistance",
+        "tensura:physical_attack_resistance",
+        "tensura:darkness_attack_nullification",
+        "ascension:blood_resistance",
+        "tensura:poison_resistance",
+        "tensura:darkness_attack_resistance"
+      ],
+      "tags": []
+    },
+    "tensura:ghoul": {
+      "skills": [
+        "tensura:drain"
+      ],
+      "resistances": [
+        "tensura:darkness_attack_resistance"
+      ],
+      "tags": []
+    },
+    "tensura:vampire": {
+      "skills": [
+        "tensura:blood_mist",
+        "tensura:drain"
+      ],
+      "resistances": [
+        "tensura:poison_resistance",
+        "tensura:darkness_attack_resistance"
+      ],
+      "tags": []
+    },
+    "tensura:vampire_lord": {
+      "skills": [
+        "tensura:body_armor",
+        "tensura:drain"
+      ],
+      "resistances": [
+        "tensura:physical_attack_resistance",
+        "tensura:darkness_attack_nullification",
+        "ascension:blood_resistance",
+        "tensura:poison_resistance",
+        "tensura:darkness_attack_resistance"
+      ],
+      "tags": []
+    },
+    "tensura:vampire_overcomer": {
+      "skills": [
+        "tensura:body_armor",
+        "tensura:drain"
+      ],
+      "resistances": [
+        "tensura:darkness_attack_nullification",
+        "ascension:blood_resistance",
+        "tensura:poison_resistance",
+        "tensura:darkness_attack_resistance"
+      ],
+      "tags": []
+    }
+  },
+  "notes": [
+    "ascension:progenitor_bloodfiend is DEFAULT, tensura:divine_vampire is MAJIN: the kept race wins",
+    "ascension:fledgling_bloodfiend is DEFAULT, tensura:ghoul is MAJIN: the kept race wins",
+    "ascension:kindred_bloodfiend is DEFAULT, tensura:vampire is MAJIN: the kept race wins",
+    "ascension:elder_bloodfiend is DEFAULT, tensura:vampire_lord is MAJIN: the kept race wins",
+    "ascension:blood_noble is DEFAULT, tensura:vampire_overcomer is MAJIN: the kept race wins"
+  ]
+}

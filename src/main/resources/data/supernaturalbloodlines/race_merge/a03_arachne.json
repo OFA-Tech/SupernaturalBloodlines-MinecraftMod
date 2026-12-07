@@ -1,0 +1,72 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura_kumodesu"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensurahorizons"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A3",
+  "title": "Arachne / Spider (two different 'arachne', two spider lines)",
+  "mods": [
+    "tensura_kumodesu",
+    "tensurahorizons"
+  ],
+  "merge": {
+    "tensurahorizons:arachnid": "tensura_kumodesu:small_lesser_taratect",
+    "tensurahorizons:greater_arachnid": "tensura_kumodesu:taratect",
+    "tensurahorizons:arachne": "tensura_kumodesu:arachne"
+  },
+  "start_remove": {
+    "tensurahorizons:arachnid": "tensura_kumodesu:small_lesser_taratect"
+  },
+  "edges_add": {
+    "tensura_kumodesu:arachne": [
+      "tensurahorizons:brood_sovereign",
+      "tensurahorizons:silk_sovereign"
+    ]
+  },
+  "union": {
+    "tensura_kumodesu:arachne": {
+      "skills": [],
+      "resistances": [],
+      "tags": [],
+      "deferred": [
+        "tensurahorizons:arachnid_body",
+        "tensurahorizons:silk_thread",
+        "tensurahorizons:wall_crawl",
+        "tensurahorizons:silk_snare",
+        "tensurahorizons:needle_volley",
+        "tensurahorizons:spider_instinct"
+      ]
+    },
+    "tensura_kumodesu:small_lesser_taratect": {
+      "skills": [],
+      "resistances": [],
+      "tags": [],
+      "deferred": [
+        "tensurahorizons:arachnid_body",
+        "tensurahorizons:silk_thread"
+      ]
+    },
+    "tensura_kumodesu:taratect": {
+      "skills": [],
+      "resistances": [],
+      "tags": [],
+      "deferred": [
+        "tensurahorizons:arachnid_body",
+        "tensurahorizons:silk_thread",
+        "tensurahorizons:wall_crawl",
+        "tensurahorizons:silk_snare"
+      ]
+    }
+  },
+  "notes": []
+}

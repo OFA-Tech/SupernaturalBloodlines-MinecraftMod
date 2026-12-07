@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ascension"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensurahorizons"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A2x",
+  "title": "Dragon / Wyvern / Wyrm (four-legged dragons): ascension:corrupted_dragon under tensurahorizons:dragon",
+  "mods": [
+    "ascension",
+    "tensurahorizons"
+  ],
+  "merge": {},
+  "start_remove": {},
+  "edges_add": {
+    "tensurahorizons:dragon": [
+      "ascension:corrupted_dragon"
+    ]
+  },
+  "union": {},
+  "notes": []
+}

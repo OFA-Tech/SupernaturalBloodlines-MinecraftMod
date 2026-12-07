@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.ofatech.supernaturalbloodlines.mixin.racemerge",
+  "plugin": "net.ofatech.supernaturalbloodlines.mixin.RaceMergeMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ReincarnationMenuMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

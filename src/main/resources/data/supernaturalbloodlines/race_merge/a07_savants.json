@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mysticism"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A7",
+  "title": "Insects: Savant = Soul insect",
+  "mods": [
+    "mysticism"
+  ],
+  "merge": {
+    "mysticism:fire_ant_savant": "mysticism:flame_soul_insect",
+    "mysticism:hardshell_ant_savant": "mysticism:earth_soul_insect",
+    "mysticism:stag_beetle_savant": "mysticism:fantasy_soul_insect",
+    "mysticism:drone_beetle_savant": "mysticism:lightning_soul_insect",
+    "mysticism:blue_centipede_savant": "mysticism:water_soul_insect",
+    "mysticism:purple_centipede_savant": "mysticism:spatial_soul_insect",
+    "mysticism:yellow_centipede_savant": "mysticism:paralysis_soul_insect",
+    "mysticism:lixivant_mantis_savant": "mysticism:corrosion_soul_insect",
+    "mysticism:preying_mantis_savant": "mysticism:steel_soul_insect",
+    "mysticism:loxodrome_scorpion_savant": "mysticism:poison_soul_insect",
+    "mysticism:singularity_scorpion_savant": "mysticism:gravity_soul_insect",
+    "mysticism:queen_wasp_savant": "mysticism:star_soul_insect",
+    "mysticism:army_wasp_savant": "mysticism:wind_soul_insect"
+  },
+  "start_remove": {},
+  "edges_add": {},
+  "union": {},
+  "notes": []
+}

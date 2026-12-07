@@ -36,10 +36,11 @@ public final class AdminEntries {
     public static final String RACE_FORMS_FILE = MOD + "-race_forms.toml";
     public static final String MIMICRY_FILE = MOD + "-mimicry.toml";
     public static final String COPIED_FILE = MOD + "-copied_abilities.toml";
+    public static final String RACE_MERGE_FILE = MOD + "-race_merge.toml";
 
     /** The section ids, in the order the page lists them. */
     public static final List<String> SECTIONS = List.of("core", "vampirismTensura", "supernatural", "hud", "artifacts", "enchantedCurses", "species", "enchantedTensura", "speciesTensura", "celestials", "bosses",
-            "evolutionRites", "groups", "raceForms", "mimicry", "copiedAbilities");
+            "evolutionRites", "groups", "raceForms", "mimicry", "copiedAbilities", "raceMerge");
 
     public static final String RESERVED = "reserved: the key does nothing";
 
@@ -388,6 +389,7 @@ public final class AdminEntries {
         all.add(SettingEntry.of(COPIED_FILE, ca, "copy_chance", DOUBLE));
         all.add(SettingEntry.of(COPIED_FILE, ca, "copy_cost", INT));
         all.add(SettingEntry.of(COPIED_FILE, ca, "copy_max", INT));
+        all.add(SettingEntry.of(RACE_MERGE_FILE, "raceMerge", "race_merge", BOOL));
         ALL = List.copyOf(all);
     }
 

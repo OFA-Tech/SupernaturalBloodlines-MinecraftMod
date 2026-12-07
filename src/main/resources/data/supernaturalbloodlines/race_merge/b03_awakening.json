@@ -1,0 +1,54 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mysticism"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "B3",
+  "title": "Mysticism awakening targets that point into another line (wrong target, right target)",
+  "mods": [
+    "mysticism"
+  ],
+  "merge": {},
+  "start_remove": {},
+  "edges_add": {},
+  "awakening_fix": {
+    "mysticism:fire_ant": [
+      "mysticism:earth_soul_insect",
+      "mysticism:flame_soul_insect"
+    ],
+    "mysticism:drone_beetle": [
+      "mysticism:fantasy_soul_insect",
+      "mysticism:lightning_soul_insect"
+    ],
+    "mysticism:drone_beetle_insectar": [
+      "mysticism:fantasy_soul_insect",
+      "mysticism:lightning_soul_insect"
+    ],
+    "mysticism:army_wasp": [
+      "mysticism:star_soul_insect",
+      "mysticism:wind_soul_insect"
+    ],
+    "mysticism:army_wasp_insectar": [
+      "mysticism:star_soul_insect",
+      "mysticism:wind_soul_insect"
+    ],
+    "mysticism:scorch_wolf": [
+      "mysticism:storm_spirit_wolf",
+      "mysticism:molten_spirit_wolf"
+    ],
+    "mysticism:majin_lord": [
+      "mysticism:elemental_lord",
+      "mysticism:divine_majin_elemental"
+    ]
+  },
+  "union": {},
+  "notes": [
+    "seven live rows; lesser/greater pyre wyrm and blazing scorch wolf had the same fault but are merged away"
+  ]
+}

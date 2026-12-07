@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "S1",
+  "title": "Tensura Ogre is stage 3 of Goblin -> Hobgoblin -> Ogre: not a start (still reachable by evolution)",
+  "mods": [
+    "tensura"
+  ],
+  "merge": {},
+  "start_remove": {
+    "tensura:ogre": "tensura:goblin"
+  },
+  "edges_add": {},
+  "union": {},
+  "notes": []
+}

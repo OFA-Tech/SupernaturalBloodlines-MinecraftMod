@@ -1,0 +1,195 @@
+package net.ofatech.supernaturalbloodlines.core.racemerge;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+/** The real data files: what the owner approved on 2026-12-07 (44 -> 36 start races, groups A1-A12 merged, A13 and the wisps not). */
+class MergeTableTest {
+    private static Optional<String> read(String name) {
+        try (InputStream in = MergeTableTest.class.getResourceAsStream("/data/supernaturalbloodlines/race_merge/" + name)) {
+            return in == null ? Optional.empty() : Optional.of(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            return Optional.empty();
+        }
+    }
+
+    static MergeTable all() {
+        MergeTable t = MergeTable.load(MergeTableTest::read, mod -> true);
+        assertTrue(t.problems().isEmpty(), t.problems().toString());
+        return t;
+    }
+
+    private static Set<String> startPool44() throws IOException {
+        Set<String> out = new HashSet<>();
+        try (InputStream in = MergeTableTest.class.getResourceAsStream("/race_merge/start_pool_44.txt")) {
+            for (String l : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
+                if (!l.isBlank() && !l.startsWith("#")) {
+                    out.add(l.trim());
+                }
+            }
+        }
+        return out;
+    }
+
+    @Test
+    void thereAre76MergedIdsInTwelveGroups() {
+        MergeTable t = all();
+        assertEquals(76, t.merged().size());
+        assertEquals(12, t.groups().stream().filter(g -> g.id().matches("A\\d+")).count());
+    }
+
+    @Test
+    void everyMergedIdMapsToAKeptStageOfTheSameFamily() {
+        MergeTable t = all();
+        t.merged().forEach((merged, kept) -> {
+            assertFalse(t.isMerged(kept), kept + " (kept for " + merged + ") is itself merged: the redirect would take two hops");
+            assertFalse(merged.equals(kept), merged);
+        });
+        // the family is the line of the audit's group: every merged id of a group names a kept id listed in that group's own union or edge table, or a plain stage of the kept line
+        for (MergeTable.Group g : t.groups()) {
+            for (String kept : g.merge().values()) {
+                assertTrue(kept.contains(":"), kept);
+                assertFalse(g.merge().containsKey(kept), g.id() + ": " + kept);
+            }
+        }
+    }
+
+    @Test
+    void noStartRaceIsMidLine() throws IOException {
+        MergeTable t = all();
+        Set<String> pool = startPool44();
+        assertEquals(44, pool.size());
+        Map<String, String> removed = t.startRemoved();
+        assertEquals(8, removed.size());
+        // a removed start is replaced by a first stage that stays in the pool, and that first stage has no previous stage in the audit graph
+        Set<String> firstStages = Set.of("tensura:lizardman", "tensurahorizons:lesser_wyvern", "tensura_kumodesu:small_lesser_taratect", "tensura:ghoul",
+                "mysticism:lesser_angel", "mysticism:lesser_elemental", "tensura:goblin", "tensura:wight");
+        removed.forEach((id, first) -> {
+            assertTrue(pool.contains(id), id);
+            assertTrue(firstStages.contains(first), id + " -> " + first);
+            assertTrue(pool.contains(first) && !removed.containsKey(first), first);
+        });
+        assertEquals(36, pool.stream().filter(id -> !removed.containsKey(id)).count());
+        assertEquals(Set.of("tensura:ogre", "ascension:zombie", "mysticism:dragonoid", "ascension:angel", "ascension:fledgling_bloodfiend", "ascension:whisper_djinn",
+                "mysticism:attuned_wyrm", "tensurahorizons:arachnid"), removed.keySet());
+    }
+
+    @Test
+    void unionListsAreNonEmptyWhereTheAuditSays() {
+        MergeTable t = all();
+        assertEquals(44, t.unionStages().size(), "45 rows over 44 stages: mysticism:fallen is in A8 and A9");
+        assertTrue(t.union("tensura:dragonewt").tags().contains("tensura:has_creative_flight"));
+        for (String wolf : List.of("mysticism:black_fang", "mysticism:red_fang", "mysticism:scorch_wolf", "mysticism:frost_wolf")) {
+            assertFalse(t.union(wolf).skills().isEmpty(), wolf);
+        }
+        for (String angel : List.of("mysticism:lesser_angel", "mysticism:arch_angel", "mysticism:seraph", "mysticism:fallen")) {
+            assertTrue(t.union(angel).skills().contains("ascension:angel_wings"), angel);
+            assertFalse(t.union(angel).resistances().isEmpty(), angel);
+        }
+        for (String vampire : List.of("tensura:ghoul", "tensura:vampire", "tensura:vampire_overcomer", "tensura:vampire_lord", "tensura:divine_vampire")) {
+            assertFalse(t.union(vampire).skills().isEmpty() && t.union(vampire).resistances().isEmpty(), vampire);
+        }
+        assertTrue(t.union("tensurahorizons:greater_wyvern").resistances().containsAll(List.of("tensura:flame_attack_resistance", "tensura:cold_resistance")));
+        assertTrue(t.union("tensurahorizons:flame_dragon").resistances().contains("tensura:flame_attack_resistance"));
+        assertTrue(t.union("tensurahorizons:ice_dragon").resistances().contains("tensura:cold_resistance"));
+        for (String fox : List.of("stextras:mystic_fox", "stextras:ninetail", "stextras:divine_fox")) {
+            assertFalse(t.union(fox).resistances().isEmpty(), fox);
+        }
+        assertFalse(t.union("mysticism:lesser_elemental").skills().isEmpty());
+        assertFalse(t.union("tensura:wicked_oni").skills().isEmpty());
+        // Horizons' own arachnid skills read their stage NBT: never granted to a Kumodesu taratect
+        assertTrue(t.union("tensura_kumodesu:arachne").isEmpty());
+    }
+
+    @Test
+    void groupIsDeadWithoutItsMods() {
+        MergeTable none = MergeTable.load(MergeTableTest::read, mod -> mod.equals("tensura"));
+        assertTrue(none.merged().isEmpty() && none.unionStages().isEmpty(), "with Tensura alone no race is merged");
+        assertEquals(Set.of("tensura:ogre"), none.startRemoved().keySet(), "the ogre is stage 3 of its line whatever addons are there");
+        assertEquals(List.of("tensura:mystic_oni"), none.evolutions("tensura:hobgoblin_saint", List.of("tensura:divine_oni")));
+        MergeTable angelsOnly = MergeTable.load(MergeTableTest::read, mod -> mod.equals("mysticism") || mod.equals("ascension"));
+        assertTrue(angelsOnly.isMerged("ascension:archangel"));
+        assertTrue(angelsOnly.isMerged("ascension:kindred_bloodfiend") == false, "A4 needs Tensura");
+        assertTrue(angelsOnly.startRemoved().keySet().containsAll(Set.of("ascension:angel", "ascension:whisper_djinn")));
+        assertFalse(angelsOnly.startRemoved().containsKey("mysticism:attuned_wyrm"), "A2 needs Horizons");
+    }
+
+    @Test
+    void anAddonThatDroppedARaceCostsOnlyThatRow() {
+        MergeTable t = all().onlyExisting(id -> !id.equals("mysticism:arch_angel"));
+        assertFalse(t.isMerged("ascension:archangel"));
+        assertTrue(t.isMerged("ascension:seraphim"));
+    }
+
+    @Test
+    void restrictedHumanTheWispsAndTrueDragonoidAreNotMerged() {
+        MergeTable t = all();
+        for (String id : List.of("mysticism:restricted_human", "mysticism:restricted_saint", "mysticism:bound_enlightenment", "mysticism:heavenly_restriction",
+                "stextras:wispfolk", "stextras:gale_wisp", "stextras:zephyr_wisp", "stextras:divine_wisp", "mysticism:true_dragonoid")) {
+            assertFalse(t.isMerged(id), id);
+        }
+        assertTrue(t.evolutions("tensura:dragonewt", List.of("tensura:true_dragonewt")).contains("mysticism:true_dragonoid"));
+    }
+
+    @Test
+    void evolutionsAreRedirectedAndKeepTheirRealSuccessors() {
+        MergeTable t = all();
+        assertEquals(List.of("tensura:vampire"), t.evolutions("tensura:ghoul", List.of("ascension:kindred_bloodfiend")));
+        assertEquals(List.of("mysticism:magic_spirit_wolf"), t.evolutions("mysticism:black_fang", List.of("mysticism:mystical_black_fang")));
+        assertEquals(Set.of("mysticism:fallen", "ascension:divine_angel"), Set.copyOf(t.evolutions("mysticism:seraph", List.of())));
+        assertFalse(t.evolutions("tensura:ogre", List.of("tensura:kijin", "tensura_kumodesu:ogre_shaman")).contains("tensura_kumodesu:ogre_shaman"));
+    }
+
+    @Test
+    void tenguFoxAndHobgoblinSaintFixes() {
+        MergeTable t = all();
+        assertTrue(t.evolutions("tensura:beastfolk", List.of("tensura:beast_lord")).contains("mysticism:tengu"));
+        assertTrue(t.evolutions("stextras:mystic_fox", List.of("stextras:soul_beast")).containsAll(List.of("stextras:ninetail")));
+        assertEquals(List.of("tensura:mystic_oni"), t.evolutions("tensura:hobgoblin_saint", List.of("tensura:divine_oni")));
+    }
+
+    @Test
+    void sevenAwakeningTargetsAreFixed() {
+        MergeTable t = all();
+        assertEquals(7, t.awakeningFixes().size());
+        assertEquals(Optional.of("mysticism:flame_soul_insect"), t.awakeningFix("mysticism:fire_ant", "mysticism:earth_soul_insect"));
+        assertEquals(Optional.of("mysticism:divine_majin_elemental"), t.awakeningFix("mysticism:majin_lord", "mysticism:elemental_lord"));
+        assertEquals(Optional.empty(), t.awakeningFix("mysticism:fire_ant", "mysticism:flame_soul_insect"));
+    }
+
+    @Test
+    void redirectDecisions() {
+        MergeTable t = all();
+        assertEquals(RedirectRules.Decision.to("mysticism:lesser_angel"), RedirectRules.decide(t, Optional.empty(), "ascension:angel", false, true));
+        assertEquals(RedirectRules.Decision.to("tensura:vampire"), RedirectRules.decide(t, Optional.of("tensura:ghoul"), "ascension:kindred_bloodfiend", true, false));
+        assertEquals(RedirectRules.Decision.to("mysticism:magic_spirit_wolf"), RedirectRules.decide(t, Optional.of("mysticism:black_fang"), "mysticism:mystical_black_fang", true, false));
+        assertEquals(RedirectRules.Decision.to("tensura:goblin"), RedirectRules.decide(t, Optional.empty(), "tensura:ogre", false, true));
+        assertEquals(RedirectRules.Decision.to("tensura:lizardman"), RedirectRules.decide(t, Optional.empty(), "mysticism:dragonoid", false, true), "a new Dragonoid is a Lizardman");
+        assertEquals(RedirectRules.Decision.to("tensura:dragonewt"), RedirectRules.decide(t, Optional.empty(), "mysticism:dragonoid", false, false), "a Dragonoid set another way is a Dragonewt");
+        assertEquals(RedirectRules.Decision.LEAVE, RedirectRules.decide(t, Optional.of("tensura:hobgoblin"), "tensura:ogre", true, false), "evolving into the ogre stays allowed");
+        assertEquals(RedirectRules.Decision.LEAVE, RedirectRules.decide(t, Optional.of("tensura:ghoul"), "tensura:vampire", true, false));
+        assertEquals(RedirectRules.Decision.to("mysticism:lightning_soul_insect"), RedirectRules.decide(t, Optional.of("mysticism:drone_beetle"), "mysticism:fantasy_soul_insect", true, false));
+        assertEquals(RedirectRules.Decision.REFUSE, RedirectRules.decide(t, Optional.of("mysticism:lesser_fallen"), "mysticism:fallen_lesser_angel", true, false),
+                "a merged stage that is the race the player already is, with no step the table adds below it, is refused");
+    }
+
+    @Test
+    void unionRulesGrantOnlyWhatIsMissingAndReleaseOnlyOurs() {
+        MergeTable.Union u = new MergeTable.Union(List.of("a:one", "a:two"), List.of("a:res"), List.of());
+        assertEquals(List.of("a:two", "a:res"), UnionRules.toGrant(u, "a:one"::equals));
+        assertEquals(List.of("a:one"), UnionRules.toRelease(Set.of("a:two"), List.of("a:one", "a:two", "a:three"), id -> !id.equals("a:three")));
+    }
+}
