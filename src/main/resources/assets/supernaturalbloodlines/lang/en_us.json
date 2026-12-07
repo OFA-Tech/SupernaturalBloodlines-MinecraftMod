@@ -3432,4 +3432,8 @@
   "supernaturalbloodlines.race_preview.true": "True form",
   "supernaturalbloodlines.race_preview.human": "Human form",
   "supernaturalbloodlines.race_preview.marks": "As you look"
+  ,"supernaturalbloodlines.skillmap.refuse.unknown_node": "That is not a skill on the map.",
+  "supernaturalbloodlines.skillmap.refuse.no_mod": "That skill belongs to a mod that is not installed here.",
+  "supernaturalbloodlines.skillmap.refuse.not_your_region": "That skill is in a region you do not belong to.",
+  "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-supernatural.toml:skill_map_previews": "The skill map shows the Vampirism and Werewolves regions you are not in, greyed out (off: only your own regions and Supernatural)"
 }

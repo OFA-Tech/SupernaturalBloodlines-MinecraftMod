@@ -32,7 +32,7 @@ public final class LadderNet {
      * Optional, so a client or server without this part still connects; but the channel only exists between two sides on the same version, so a
      * server and its clients on different protocol numbers cannot talk (the hub shows nothing from the server). Raise it with any payload change.
      */
-    static final String PROTOCOL = "27";
+    static final String PROTOCOL = "28";
 
     private LadderNet() {
     }
@@ -67,6 +67,12 @@ public final class LadderNet {
                 ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer p) {
                         ModSkillService.unlock(p, payload.skillId());
+                    }
+                }));
+        registrar.playToServer(SkillMapUnlockPayload.TYPE, SkillMapUnlockPayload.STREAM_CODEC, (payload, ctx) ->
+                ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer p) {
+                        net.ofatech.supernaturalbloodlines.parts.supernatural.skillmap.SkillMapService.unlock(p, payload.nodeId());
                     }
                 }));
         registrar.playToServer(HubSnapshotRequestPayload.TYPE, HubSnapshotRequestPayload.STREAM_CODEC, (payload, ctx) ->
