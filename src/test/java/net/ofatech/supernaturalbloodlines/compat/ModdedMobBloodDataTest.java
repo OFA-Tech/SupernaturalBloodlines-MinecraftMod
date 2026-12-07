@@ -164,6 +164,28 @@ class ModdedMobBloodDataTest {
     }
 
     @Test
+    void creeperAndEndermanOverhaulCreaturesHaveBloodData() throws IOException {
+        List<String> creepers = List.of("jungle", "bamboo", "desert", "badlands", "hills", "savannah", "mushroom", "swamp", "dripstone", "cave", "dark_oak", "spruce", "beach",
+                "snowy", "ocean", "birch");
+        for (String c : creepers) {
+            assertEquals(0, bloodOf("creeperoverhaul:" + c + "_creeper"), c);
+        }
+        for (String id : List.of("badlands", "cave", "coral", "crimson_forest", "dark_oak", "desert", "end", "end_islands", "flower_fields", "ice_spikes", "mushroom_fields",
+                "nether_wastes", "savanna", "snowy", "soulsand_valley", "swamp", "warped_forest", "windswept_hills")) {
+            assertEquals(6, bloodOf("endermanoverhaul:" + id + "_enderman"), id);
+        }
+        for (String id : List.of("pet_enderman", "axolotl_pet_enderman", "hammerhead_pet_enderman")) {
+            assertEquals(4, bloodOf("endermanoverhaul:" + id), id);
+        }
+        assertEquals(1, bloodOf("endermanoverhaul:scarab"));
+        assertEquals(0, bloodOf("endermanoverhaul:spirit"));
+        Set<String> projectiles = Set.of("ancient_pearl", "bubble_pearl", "corrupted_pearl", "crimson_pearl", "icy_pearl", "soul_pearl", "summoner_pearl", "warped_pearl", "ender_bullet");
+        for (String p : projectiles) {
+            assertFalse(blood().has("endermanoverhaul:" + p), p + " is not a creature");
+        }
+    }
+
+    @Test
     void werewolfPreyIsGameWithBloodAndNeverTheDead() throws IOException {
         Set<String> prey = new HashSet<>();
         for (JsonElement v : json("src/main/resources/data/supernaturalbloodlines/tags/entity_type/werewolf_prey.json").getAsJsonArray("values")) {
