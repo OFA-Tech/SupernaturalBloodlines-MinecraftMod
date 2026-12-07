@@ -41,6 +41,8 @@ parts/hud/wheel/VampirismGate.java | vampirism | parts/hud/wheel/VampirismGate.j
 client/DyingShots.java | vampirism | client/DyingShots.java#tick | development only (the devshots.dying property); the one Vampirism call sits behind isLoaded("vampirism")
 parts/supernatural/client/hub/DevShots.java | vampirism | parts/supernatural/client/hub/DevShots.java#asSpecies | development only (the devshots property); both Vampirism uses (logKind, asSpecies) sit behind isLoaded("vampirism")
 parts/hud/client/vampirism/VampirismScreens.java | vampirism | parts/hud/client/OtherModsOpeners.java#install | the only callers are the two Vampirism badges install adds inside isLoaded("vampirism"); their method references run only from those badges
+parts/hud/client/tensura/RaceSlot.java | tensura | parts/hud/client/vampirism/ActionSlots.java#view | ActionSlots calls it only after isLoaded("tensura"); TensuraSlots and HudInput reach it only in Tensura mode, which HudModeState offers only with Tensura
+parts/hud/gametest/RaceSlotGameTests.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura")
 parts/hud/client/tensura/TensuraScreens.java | tensura | parts/hud/client/OtherModsOpeners.java#install | the only caller is the Tensura status badge install adds inside isLoaded("tensura")
 parts/supernatural/gametest/RiteSignalGameTests.java | enchanted | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("enchanted")
 parts/supernatural/skill/ModSkillService.java | vampirism | parts/supernatural/skill/ModSkillService.java#unlock | unlock is the only entry (LadderNet's UnlockModSkillPayload handler, ModSkillGameTests registered with Vampirism only) and refuses with no_vampirism before any Vampirism call

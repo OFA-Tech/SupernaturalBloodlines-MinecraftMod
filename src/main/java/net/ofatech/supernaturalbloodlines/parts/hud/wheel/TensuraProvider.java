@@ -22,6 +22,7 @@ import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.hud.Mastery;
 import net.ofatech.supernaturalbloodlines.core.wheel.CooldownClock;
@@ -102,7 +103,30 @@ public final class TensuraProvider implements PowerProvider {
         }
     };
 
-    public static PowerKind kindOf(ManasSkillInstance inst, ServerPlayer p) {
+    /** Whether a race class declares a hold below {@code ManasRace}: without one the ability is a single press (ManasCore's default {@code onHeldAbility} ends the hold at once). */
+    private static final ClassValue<Boolean> DECLARES_HOLD_ABILITY = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return declares(type, ManasRace.class, "onHeldAbility", "onReleaseAbility");
+        }
+    };
+
+    /** True when the entity's race has an ability a key can start. Either side. */
+    public static boolean hasRaceAbility(LivingEntity p) {
+        return RaceAPI.getRaceFrom(p).getRace().map(r -> DECLARES_ABILITY.get(r.getRace().getClass())).orElse(false);
+    }
+
+    /** HELD for a race ability that runs while the key is down, else INSTANT (a tap). Either side. */
+    public static PowerKind raceKind(LivingEntity p) {
+        return RaceAPI.getRaceFrom(p).getRace().map(r -> DECLARES_HOLD_ABILITY.get(r.getRace().getClass())).orElse(false) ? PowerKind.HELD : PowerKind.INSTANT;
+    }
+
+    /** "Lesser Angel: race ability", the one name the wheel and the slot give it. Either side. */
+    public static Optional<Component> raceName(LivingEntity p) {
+        return RaceAPI.getRaceFrom(p).getRace().map(r -> Component.translatable("supernaturalbloodlines.wheel.race_ability", r.getRace().getName()));
+    }
+
+    public static PowerKind kindOf(ManasSkillInstance inst, LivingEntity p) {
         ManasSkill skill = inst.getSkill();
         ResourceLocation id = inst.getSkillId();
         Optional<PowerKind> forced = kinds().override(id);

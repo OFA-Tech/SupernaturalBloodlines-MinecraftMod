@@ -283,7 +283,7 @@ final class HudChrome {
                 continue;
             }
             String state = join(cooldown(v.greyed() ? 0 : v.cooldownSeconds()), mastery(v.mastery(), -1));
-            entries.add(new PanelText.Entry((v.keyLabel().isEmpty() ? "" : v.keyLabel() + "  ") + v.name(), v.greyed() ? longReason(v.greyedReason()) : null, state, join(v.modes() != null ? v.modes().full() : v.detail(), v.description())));
+            entries.add(new PanelText.Entry((v.keyLabel().isEmpty() ? "" : v.keyLabel() + "  ") + v.name(), v.greyed() ? longReason(v.greyedReason()) : null, state, join(kindText(v), v.modes() != null ? v.modes().full() : v.detail(), v.description())));
         }
         java.util.List<PanelText.Line> lines = PanelText.lines(entries, textW, maxLines, font::width);
         if (lines.isEmpty()) {
@@ -294,6 +294,12 @@ final class HudChrome {
             widest = Math.max(widest, font.width(l.text()));
         }
         return new Panel(lines, widest + 12);
+    }
+
+    /** How the slot's key casts it, in the panel: "Hold the key" for a held cast, "Press to switch" for a toggle, "Press" for an instant one. */
+    private static String kindText(SlotView v) {
+        String key = SlotLabel.kindKey(v.kind());
+        return key == null ? null : Component.translatable(key).getString();
     }
 
     private static String join(String... parts) {

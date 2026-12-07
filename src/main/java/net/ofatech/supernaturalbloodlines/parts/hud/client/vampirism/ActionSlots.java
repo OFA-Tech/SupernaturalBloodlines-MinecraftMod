@@ -9,6 +9,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.core.hud.ActionCooldown;
 import net.ofatech.supernaturalbloodlines.core.hud.Loadout;
+import net.ofatech.supernaturalbloodlines.core.hud.LoadoutRules;
+import net.ofatech.supernaturalbloodlines.core.wheel.PowerKind;
+import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.RaceSlot;
+import net.ofatech.supernaturalbloodlines.shared.hud.ClientIcons;
+import de.teamlapen.vampirism.api.entity.player.actions.ILastingAction;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.ActionCooldowns;
 import net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotView;
@@ -32,7 +37,7 @@ public final class ActionSlots {
     public static void refresh(LocalPlayer p, SlotView[] out) {
         Loadout loadout = ClientLoadout.loadout();
         for (int i = 0; i < out.length; i++) {
-            out[i] = view(p, loadout.get(i).orElse(null), HudKeys.SLOTS[i].getTranslatedKeyMessage().getString());
+            out[i] = view(p, i, loadout.get(i).orElse(null), HudKeys.SLOTS[i].getTranslatedKeyMessage().getString());
         }
     }
 
@@ -42,16 +47,20 @@ public final class ActionSlots {
         int total = ActionCooldowns.total(a.id());
         int left = ActionCooldowns.left(a.id(), level.getGameTime());
         return new SlotView(a.icon(), key, ActionCooldown.fraction(left, total), left > 0 ? ActionCooldown.seconds(left) : 0, false,
-                a.available(p) ? null : GREY_LOCKED, a.name().getString(), a.note().getString());
+                a.available(p) ? null : GREY_LOCKED, a.name().getString(), a.note().getString()).withKind(PowerKind.INSTANT);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static SlotView view(LocalPlayer p, ResourceLocation id, String key) {
+    private static SlotView view(LocalPlayer p, int slot, ResourceLocation id, String key) {
         if (id == null) {
             return SlotView.EMPTY.withKey(key);
         }
         if (Loadout.BITE.equals(id)) {
-            return BiteView.slot(key);
+            return BiteView.slot(key).withKind(PowerKind.HELD);
+        }
+        if (LoadoutRules.RACE_ABILITY.equals(id)) {
+            return net.neoforged.fml.ModList.get().isLoaded("tensura") ? RaceSlot.view(p, slot, key)
+                    : new SlotView(ClientIcons.UNKNOWN, key, 0f, 0, false, GREY_MISSING, id.toString(), null);
         }
         var extra = ExtraActions.get(id);
         if (extra.isPresent()) {
@@ -75,7 +84,8 @@ public final class ActionSlots {
         int seconds = onCooldown ? (int) Math.ceil(action.getCooldown(fp) * fraction / 20f) : 0;
         IAction.PERM perm = action.canUse(fp);
         boolean blocked = !active && perm != IAction.PERM.ALLOWED && perm != IAction.PERM.COOLDOWN;
-        return new SlotView(icon, key, fraction, seconds, active, blocked ? ACTION + perm.name().toLowerCase(Locale.ROOT) : null, name, null).withDescription(description(id));
+        return new SlotView(icon, key, fraction, seconds, active, blocked ? ACTION + perm.name().toLowerCase(Locale.ROOT) : null, name, null).withDescription(description(id))
+                .withKind(action instanceof ILastingAction ? PowerKind.TOGGLE : PowerKind.INSTANT);
     }
 
     /** Vampirism's (and Werewolves') one-line description of an action, {@code action.<namespace>.<path>.desc}; null when the mod has none. */

@@ -270,7 +270,10 @@ public final class WheelActions {
         SlotPicker.Send send = SlotPicker.assign(target, index, e.ref().id().toString(), e.state().mode(), activePreset(), presetCount());
         if (send instanceof SlotPicker.SendLoadout l) {
             HudSend.send(new SetLoadoutPayload(l.slot(), l.actionId()));
-            HudClientConfig.rememberMode(HudClientConfig.Mode.SUPERNATURAL);
+            // the race ability shows in both modes, so putting it in a slot does not switch the HUD to Supernatural mode
+            if (!net.ofatech.supernaturalbloodlines.core.hud.LoadoutRules.RACE_ABILITY.equals(e.ref().id())) {
+                HudClientConfig.rememberMode(HudClientConfig.Mode.SUPERNATURAL);
+            }
         } else if (send instanceof SlotPicker.SendTensura t && p != null && ModList.get().isLoaded("tensura")) {
             TensuraWheelLink.assign(p, index, e.ref().id(), t.mode());
             HudClientConfig.rememberMode(HudClientConfig.Mode.TENSURA);

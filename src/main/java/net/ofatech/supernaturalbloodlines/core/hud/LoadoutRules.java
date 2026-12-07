@@ -10,15 +10,19 @@ public final class LoadoutRules {
     /** Vampirism's vision key: a one-key cycle the wheel runs, never a slot (owner, plan 23 answer 3). */
     public static final ResourceLocation VISION = ResourceLocation.fromNamespaceAndPath("vampirism", "vision");
 
+    /** Tensura's race ability: a ManasCore race power, not a skill, so no preset slot can hold it; our slots do (owner playtest 2026-12-06). */
+    public static final ResourceLocation RACE_ABILITY = ResourceLocation.fromNamespaceAndPath("tensura", "race_ability");
+
     private LoadoutRules() {
     }
 
-    /** The one answer to "may this power be put in a Loadout slot": ours, and Vampirism's and Werewolves' actions except Vision. */
+    /** The one answer to "may this power be put in a Loadout slot": ours, and Vampirism's and Werewolves' actions except Vision, and Tensura's race ability. */
     public static boolean slottable(PowerSource source, ResourceLocation id) {
         return switch (source) {
             case BLOODLINE, WEREWOLVES -> true;
             case VAMPIRISM -> !VISION.equals(id);
-            case TENSURA, INFINITY, GREAT_SAGE, CONTEXT -> false;
+            case TENSURA -> RACE_ABILITY.equals(id);
+            case INFINITY, GREAT_SAGE, CONTEXT -> false;
         };
     }
 

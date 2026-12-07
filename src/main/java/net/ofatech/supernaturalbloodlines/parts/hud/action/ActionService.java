@@ -6,7 +6,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.core.hud.Loadout;
+import net.ofatech.supernaturalbloodlines.core.hud.LoadoutRules;
+import net.ofatech.supernaturalbloodlines.core.hud.SlotCast;
 import net.ofatech.supernaturalbloodlines.core.wheel.ActRules;
+import net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelService;
 import net.ofatech.supernaturalbloodlines.parts.hud.bite.BiteService;
 import net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelGate;
 import net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions;
@@ -109,6 +112,9 @@ public final class ActionService {
     /** The body after the action is known; {@code slot} is -1 for the wheel. */
     @Nullable
     private static String run(ServerPlayer p, ResourceLocation id, int slot, int targetEntityId, boolean release) {
+        if (LoadoutRules.RACE_ABILITY.equals(id)) {
+            return runRace(p, slot, release);
+        }
         if (release) {
             markId(p, id, false);
         } else {
@@ -149,6 +155,41 @@ public final class ActionService {
         String perm = FactionActions.toggleFor(p, id, targetEntityId);
         return perm == null ? null : refuse(p, KEY + perm);
     }
+    /**
+     * Tensura's race ability from a slot, started and ended the way Tensura's own race key does (ManasCore's {@code startHeldAbility} on key down,
+     * {@code releaseHeldAbility} on key up), by the race's kind ({@link SlotCast}): a race that holds is held until the key goes up, one that does not is one tap.
+     */
+    @Nullable
+    private static String runRace(ServerPlayer p, int slot, boolean release) {
+        if (release) {
+            markId(p, LoadoutRules.RACE_ABILITY, false);
+            if (SlotCast.release(true) == SlotCast.Step.END) {
+                WheelService.releaseRaceFromSlot(p);
+            }
+            return null;
+        }
+        if (!WheelService.raceAbilityAvailable(p)) {
+            return refuse(p, KEY + "not_unlocked");
+        }
+        SlotCast.Step step = SlotCast.press(WheelService.raceKind(p), heldId(p, LoadoutRules.RACE_ABILITY));
+        if (step == SlotCast.Step.NOTHING) {
+            return null;
+        }
+        String refusal = WheelService.pressRaceFromSlot(p);
+        if (refusal != null) {
+            return refusal;
+        }
+        if (step == SlotCast.Step.HOLD) {
+            if (slot >= 0) {
+                mark(p, slot, true);
+            }
+            markId(p, LoadoutRules.RACE_ABILITY, true);
+        } else {
+            WheelService.releaseRaceFromSlot(p);
+        }
+        return null;
+    }
+
     /** An action another part owns (the Alpha Roar): it keeps its own checks; this only asks, shows its refusal, and tells the client the cooldown it started. */
     @Nullable
     private static String runExtra(ServerPlayer p, ExtraActions.Action action, int targetEntityId) {

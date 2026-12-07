@@ -168,6 +168,34 @@ public final class WheelService {
         WheelSync.close(p);
     }
 
+    private static final PowerRef RACE_REF = new PowerRef(PowerSource.TENSURA, net.ofatech.supernaturalbloodlines.core.hud.LoadoutRules.RACE_ABILITY);
+
+    /** The player's Tensura race has an ability a slot can start. Safe without Tensura (false). */
+    public static boolean raceAbilityAvailable(ServerPlayer p) {
+        return TensuraGate.raceAbility(p);
+    }
+
+    public static net.ofatech.supernaturalbloodlines.core.wheel.PowerKind raceKind(ServerPlayer p) {
+        return TensuraGate.raceKind(p);
+    }
+
+    public static Component raceName(ServerPlayer p) {
+        return TensuraGate.raceName(p);
+    }
+
+    /**
+     * The race ability from a slot key: the wheel's own press and hold bookkeeping (so a logout, death or dimension change ends it the same way), without the wheel's on/off
+     * switch. @return the refusal's lang key (already shown), null when it started
+     */
+    @Nullable
+    public static String pressRaceFromSlot(ServerPlayer p) {
+        return useTensura(p, RACE_REF, 0);
+    }
+
+    public static void releaseRaceFromSlot(ServerPlayer p) {
+        releasePower(p, RACE_REF);
+    }
+
     /** Test seam: what the wheel thinks is held for this player. */
     public static boolean heldTensura(ServerPlayer p, PowerRef ref) {
         Map<String, Integer> held = HELD.get(p.getUUID());

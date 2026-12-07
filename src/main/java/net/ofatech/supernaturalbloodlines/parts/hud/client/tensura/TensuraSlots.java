@@ -19,6 +19,7 @@ import net.ofatech.supernaturalbloodlines.core.hud.PresetPair;
 import net.ofatech.supernaturalbloodlines.core.hud.SkillCooldown;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotView;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudKeys;
+import net.ofatech.supernaturalbloodlines.parts.hud.wheel.TensuraProvider;
 
 /**
  * Tensura mode: slots 1 to 3 are the active preset and 4 to 6 the next one ({@link PresetPair}), read from Tensura's own storage and ManasCore's skill
@@ -52,6 +53,10 @@ public final class TensuraSlots {
 
     private static SlotView view(LocalPlayer p, IAbility ab, int hudSlot, int preset) {
         String key = HudKeys.SLOTS[hudSlot].getTranslatedKeyMessage().getString();
+        if (RaceSlot.pinned(hudSlot)) {
+            PEAK[hudSlot] = 0;
+            return RaceSlot.view(p, hudSlot, key);
+        }
         AbilitySlot slot = ab.getAbilitySlot(preset, InputPlan.row(hudSlot));
         ManasSkill skill = slot == null || slot.isEmpty() ? null : slot.getSkill();
         if (skill == null) {
@@ -70,7 +75,8 @@ public final class TensuraSlots {
         float fraction = SkillCooldown.fraction(left, PEAK[hudSlot]);
         String detail = skill instanceof TensuraSkill ts && inst.getModes() > 1 ? ts.getModeName(inst, mode).getString() : null;
         return new SlotView(skill.getSkillIcon(), key, fraction, SkillCooldown.seconds(left), inst.isToggled(),
-                inst.canInteractSkill(p) ? null : GREY_BLOCKED, name, detail, mastery(p, skill, inst), skill.getSkillDescription().getString(), modes(skill, inst, mode));
+                inst.canInteractSkill(p) ? null : GREY_BLOCKED, name, detail, mastery(p, skill, inst), skill.getSkillDescription().getString(), modes(skill, inst, mode))
+                .withKind(skill instanceof TensuraSkill ? TensuraProvider.kindOf(inst, p) : null);
     }
 
     /** Every mode of a multi-mode skill by Tensura's own names, only while the mode key is held (the names are translated, so not every tick). */

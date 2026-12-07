@@ -85,6 +85,9 @@ public final class LoadoutService {
         if (Loadout.BITE.equals(id)) {
             return net.ofatech.supernaturalbloodlines.parts.hud.bite.BiteService.canBite(p);
         }
+        if (LoadoutRules.RACE_ABILITY.equals(id)) {
+            return net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelService.raceAbilityAvailable(p);
+        }
         java.util.Optional<ExtraActions.Action> extra = ExtraActions.get(id);
         if (extra.isPresent()) {
             return extra.get().available(p);
@@ -113,6 +116,9 @@ public final class LoadoutService {
     private static Component nameOf(ResourceLocation id) {
         if (Loadout.BITE.equals(id)) {
             return Component.translatable("supernaturalbloodlines.hud.bite.name");
+        }
+        if (LoadoutRules.RACE_ABILITY.equals(id)) {
+            return Component.translatable("supernaturalbloodlines.hud.slot.race_ability");
         }
         java.util.Optional<ExtraActions.Action> extra = ExtraActions.get(id);
         if (extra.isPresent()) {
@@ -153,7 +159,11 @@ public final class LoadoutService {
             return KEY + "not_unlocked";
         }
         java.util.Optional<ExtraActions.Action> extra = id == null ? java.util.Optional.empty() : ExtraActions.get(id);
-        if (extra.isPresent()) {
+        if (LoadoutRules.RACE_ABILITY.equals(id)) {
+            if (!available(p, id)) {
+                return KEY + "not_unlocked";
+            }
+        } else if (extra.isPresent()) {
             if (!extra.get().available(p)) {
                 return KEY + "not_unlocked";
             }

@@ -34,6 +34,19 @@ class SlotLabelTest {
         }
     }
 
+    @Test
+    void everyCastKindHasAKindLineInTheLang() throws Exception {
+        JsonObject lang = lang();
+        for (net.ofatech.supernaturalbloodlines.core.wheel.PowerKind k : net.ofatech.supernaturalbloodlines.core.wheel.PowerKind.values()) {
+            String key = SlotLabel.kindKey(k);
+            assertNotNull(key, k.name());
+            assertTrue(lang.has(key), key);
+        }
+        assertEquals(null, SlotLabel.kindKey(null));
+        assertEquals("supernaturalbloodlines.hud.slot.kind.held", SlotLabel.kindKey(net.ofatech.supernaturalbloodlines.core.wheel.PowerKind.HELD));
+        assertTrue(lang.has("supernaturalbloodlines.hud.slot.race_ability"));
+    }
+
     private static SlotLabel.Label of(String name, boolean blocked, String state, String stateWidest, String mastery, String masteryWidest, int room) {
         return SlotLabel.of(name, blocked, state, stateWidest, mastery, masteryWidest, room, SlotLabelTest::width);
     }
