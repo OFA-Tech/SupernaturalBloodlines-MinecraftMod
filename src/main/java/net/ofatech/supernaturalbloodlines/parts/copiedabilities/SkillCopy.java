@@ -18,6 +18,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.ofatech.supernaturalbloodlines.core.copied.CopiedState;
 import net.ofatech.supernaturalbloodlines.core.copied.CopyRules;
 import net.ofatech.supernaturalbloodlines.parts.mimicry.Acquisition;
+import net.ofatech.supernaturalbloodlines.parts.mimicry.MimicTags;
 import net.ofatech.supernaturalbloodlines.shared.copied.CopiedSaved;
 
 /**
@@ -85,7 +86,7 @@ public final class SkillCopy {
             return CopyRules.Copy.OFF;
         }
         double range = Acquisition.analysisRange(p);
-        boolean gate = !(target instanceof net.minecraft.world.entity.player.Player) && Acquisition.holdsSkill(p) && range > 0 && p.distanceTo(target) <= range;
+        boolean gate = !(target instanceof net.minecraft.world.entity.player.Player) && !MimicTags.forbidden(target.getType()) && Acquisition.holdsSkill(p) && range > 0 && p.distanceTo(target) <= range;
         String key = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()) + "|" + route.name().toLowerCase(Locale.ROOT);
         CopiedState state = p.getData(CopiedSaved.STATE);
         List<ManasSkill> candidates = gate && !state.tried().contains(key) ? candidates(p, target) : List.of();

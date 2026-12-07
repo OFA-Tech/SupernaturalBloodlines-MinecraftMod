@@ -114,6 +114,21 @@ public final class SkillCopyGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
+    public static void aBossIsNeverACopySource(GameTestHelper helper) {
+        ServerPlayer p = analyst(helper);
+        ManasSkill common = skillOf(helper, Skill.SkillType.COMMON);
+        net.minecraft.world.entity.boss.wither.WitherBoss boss = EntityType.WITHER.create(helper.getLevel());
+        boss.setNoAi(true);
+        boss.setPos(p.position().add(2, 0, 0));
+        helper.getLevel().addFreshEntity(boss);
+        SkillAPI.getSkillsFrom(boss).learnSkill(common.createDefaultInstance());
+        Set<ResourceLocation> before = held(p);
+        helper.assertTrue(SkillCopy.attempt(p, boss, Route.ANALYSED, 0.0) != Copy.OK, "a boss taught a skill");
+        helper.assertTrue(held(p).equals(before), "the player gained " + held(p));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
     public static void aSkillThePlayerOwnsIsNotACandidate(GameTestHelper helper) {
         ServerPlayer p = analyst(helper);
         ManasSkill common = skillOf(helper, Skill.SkillType.COMMON);

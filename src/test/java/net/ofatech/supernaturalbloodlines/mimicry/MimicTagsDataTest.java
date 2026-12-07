@@ -38,6 +38,19 @@ class MimicTagsDataTest {
     }
 
     @Test
+    void forbiddenHoldsOtherModsBosses() throws IOException {
+        Set<String> ids = ids(read("mimic_forbidden"));
+        assertTrue(ids.containsAll(Set.of("#c:bosses", "#twilightforest:bosses", "#block_factorys_bosses:bf_boss")), "boss tags missing: " + ids);
+    }
+
+    @Test
+    void allowedIsAnExceptionListOfOptionalEntries() throws IOException {
+        JsonObject tag = read("mimic_allowed");
+        assertFalse(tag.get("replace").getAsBoolean());
+        assertTrue(ids(tag).contains("tensura:ifrit"), "the Ifrit of the Copied Abilities table is a form");
+    }
+
+    @Test
     void humanHoldsTheVillagersAndTensurasPeople() throws IOException {
         Set<String> ids = ids(read("mimic_human"));
         assertTrue(ids.containsAll(Set.of("minecraft:villager", "minecraft:witch", "minecraft:wandering_trader")));
@@ -46,7 +59,7 @@ class MimicTagsDataTest {
 
     @Test
     void everyEntryOfAnotherModIsOptional() throws IOException {
-        for (String name : new String[] {"mimic_forbidden", "mimic_human"}) {
+        for (String name : new String[] {"mimic_forbidden", "mimic_allowed", "mimic_human"}) {
             for (JsonElement e : read(name).getAsJsonArray("values")) {
                 String id = e.isJsonObject() ? e.getAsJsonObject().get("id").getAsString() : e.getAsString();
                 if (!id.startsWith("minecraft:")) {

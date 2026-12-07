@@ -159,6 +159,25 @@ public final class AcquisitionGameTests {
         helper.succeed();
     }
 
+    private static net.minecraft.world.entity.LivingEntity tensura(GameTestHelper helper, String id) {
+        var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id));
+        helper.assertTrue(type.create(helper.getLevel()) instanceof net.minecraft.world.entity.LivingEntity, id + " is not a living entity");
+        return (net.minecraft.world.entity.LivingEntity) type.create(helper.getLevel());
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anotherModsBossIsNeverAForm(GameTestHelper helper) {
+        // Tensura puts its Orc Lord on #c:bosses, as the pack's other mods put theirs
+        helper.assertTrue(Acquisition.keyOf(tensura(helper, "tensura:orc_lord")).isEmpty(), "a boss of #c:bosses is a form");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aTableEntryOnTheBossTagStaysAForm(GameTestHelper helper) {
+        helper.assertTrue(Acquisition.keyOf(tensura(helper, "tensura:ifrit")).isPresent(), "the Ifrit of the Copied Abilities table is not a form");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void noSkillNoRecord(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);

@@ -4,6 +4,9 @@
     "minecraft:player",
     "minecraft:ender_dragon",
     "minecraft:wither",
-    "minecraft:armor_stand"
+    "minecraft:armor_stand",
+    {"id": "#c:bosses", "required": false},
+    {"id": "#twilightforest:bosses", "required": false},
+    {"id": "#block_factorys_bosses:bf_boss", "required": false}
   ]
 }
