@@ -1,8 +1,10 @@
 package net.ofatech.supernaturalbloodlines.parts.hud.wheel;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.core.wheel.PowerKind;
 import org.jetbrains.annotations.Nullable;
 
 /** The only door from {@link WheelService} to Tensura and ManasCore: every method checks {@code isLoaded} first. */
@@ -17,6 +19,19 @@ final class TensuraGate {
     /** True when the player's Tensura race is the vampire race (the only one whose ability is a bat form and a bite). */
     static boolean vampireRace(ServerPlayer p) {
         return loaded() && TensuraSides.vampireRace(p);
+    }
+
+    /** The player's race has an ability a slot can start. */
+    static boolean raceAbility(ServerPlayer p) {
+        return loaded() && TensuraProvider.hasRaceAbility(p);
+    }
+
+    static PowerKind raceKind(ServerPlayer p) {
+        return loaded() ? TensuraProvider.raceKind(p) : PowerKind.INSTANT;
+    }
+
+    static Component raceName(ServerPlayer p) {
+        return loaded() ? TensuraProvider.raceName(p).orElse(Component.empty()) : Component.empty();
     }
 
     @Nullable

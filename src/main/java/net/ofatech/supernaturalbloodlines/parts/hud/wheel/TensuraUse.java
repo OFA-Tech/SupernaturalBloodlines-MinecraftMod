@@ -11,6 +11,7 @@ import io.github.manasmods.tensura.network.c2s.RequestAbilityModeChangePacket;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.ofatech.supernaturalbloodlines.core.hud.SlotCast;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerKind;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerRef;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerSource;
@@ -65,7 +66,7 @@ public final class TensuraUse {
         WheelActivation.holding(p, ts, mode);
         // a tap, as Tensura's own key sends: press then release at once. Tensura flips a toggle when the key comes up, and an instant skill has nothing to hold; a held
         // power (a held skill, a spell with a cast time) waits for the release the player sends
-        if (kind != PowerKind.HELD) {
+        if (SlotCast.press(kind, false) == SlotCast.Step.TAP) {
             release(p, skillId, mode);
         } else {
             noteCooldown(p, inst, skillId, mode);

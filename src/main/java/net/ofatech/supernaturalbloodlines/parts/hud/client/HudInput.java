@@ -15,6 +15,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.hud.Loadout;
 import net.ofatech.supernaturalbloodlines.core.hud.ModeKeyRule;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotMode;
+import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.RaceSlot;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.TensuraInput;
 import org.lwjgl.glfw.GLFW;
 
@@ -32,6 +33,8 @@ public final class HudInput {
     private static final boolean[] PENDING_RELEASE = new boolean[Loadout.SLOTS];
     /** The mode each held key was pressed in, so its release goes to the same source even if the mode was toggled meanwhile. */
     private static final SlotMode[] PRESSED_IN = new SlotMode[Loadout.SLOTS];
+    /** Tensura-mode slots whose press went to the race ability, so their release goes there too even if the Loadout changed meanwhile. */
+    private static final boolean[] RACE_DOWN = new boolean[Loadout.SLOTS];
     /** A screen was open at the end of the last tick. */
     private static boolean screenWasOpen;
 
@@ -114,6 +117,7 @@ public final class HudInput {
             PENDING_PRESS[i] = false;
             PENDING_RELEASE[i] = false;
             PRESSED_IN[i] = null;
+            RACE_DOWN[i] = false;
         }
         screenWasOpen = false;
         HybridLeapGuard.reset();
@@ -130,7 +134,15 @@ public final class HudInput {
     private static void press(LocalPlayer p, int slot, SlotMode mode) {
         HudActivity.touch();
         if (mode == SlotMode.TENSURA) {
-            TensuraInput.press(p, slot);
+            if (RaceSlot.pinned(slot)) {
+                // the race ability is no skill: a Loadout slot holds it, and the server starts it the way Tensura's race key does (down starts, up ends)
+                if (!modeKeyHeld()) {
+                    RACE_DOWN[slot] = true;
+                    HudSend.send(new TriggerActionPayload(slot, -1, false));
+                }
+            } else {
+                TensuraInput.press(p, slot);
+            }
         } else if (mode != null && mode.offersBite()) {
             var id = ClientLoadout.loadout().get(slot);
             if (id.isPresent()) {
@@ -150,7 +162,12 @@ public final class HudInput {
 
     private static void release(int slot, SlotMode mode) {
         if (mode == SlotMode.TENSURA) {
-            TensuraInput.release(slot);
+            if (RACE_DOWN[slot]) {
+                RACE_DOWN[slot] = false;
+                HudSend.send(new TriggerActionPayload(slot, -1, true));
+            } else {
+                TensuraInput.release(slot);
+            }
         } else if (mode == SlotMode.SUPERNATURAL && ClientLoadout.loadout().get(slot).isPresent()) {
             HudSend.send(new TriggerActionPayload(slot, -1, true));
         }

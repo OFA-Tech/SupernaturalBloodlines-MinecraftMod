@@ -1,6 +1,7 @@
 package net.ofatech.supernaturalbloodlines.core.hud;
 
 import net.minecraft.resources.ResourceLocation;
+import net.ofatech.supernaturalbloodlines.core.wheel.PowerKind;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -17,20 +18,27 @@ import org.jetbrains.annotations.Nullable;
  * @param mastery         how far a Tensura skill has got, null for a slot without mastery (Supernatural mode, an empty slot)
  * @param description     a short description of the skill for the Alt label, null for none
  * @param modes           every mode of a multi-mode Tensura skill and the current one, built only while the mode key is held; null for none
+ * @param kind            how the key casts it (held: hold the key; toggle: one press switches; instant: one press), null when the source does not say
  */
 public record SlotView(@Nullable ResourceLocation icon, String keyLabel, float cooldown, int cooldownSeconds, boolean active,
                        @Nullable String greyedReason, String name, @Nullable String detail, @Nullable Mastery mastery, @Nullable String description,
-                       @Nullable ModeList modes) {
+                       @Nullable ModeList modes, @Nullable PowerKind kind) {
     public static final SlotView EMPTY = new SlotView(null, "", 0f, 0, false, null, "", null);
 
     public SlotView(@Nullable ResourceLocation icon, String keyLabel, float cooldown, int cooldownSeconds, boolean active,
+                    @Nullable String greyedReason, String name, @Nullable String detail, @Nullable Mastery mastery, @Nullable String description,
+                    @Nullable ModeList modes) {
+        this(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, modes, null);
+    }
+
+    public SlotView(@Nullable ResourceLocation icon, String keyLabel, float cooldown, int cooldownSeconds, boolean active,
                     @Nullable String greyedReason, String name, @Nullable String detail, @Nullable Mastery mastery, @Nullable String description) {
-        this(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, null);
+        this(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, null, null);
     }
 
     public SlotView(@Nullable ResourceLocation icon, String keyLabel, float cooldown, int cooldownSeconds, boolean active,
                     @Nullable String greyedReason, String name, @Nullable String detail) {
-        this(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, null, null, null);
+        this(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, null, null, null, null);
     }
 
     public boolean isEmpty() {
@@ -42,18 +50,22 @@ public record SlotView(@Nullable ResourceLocation icon, String keyLabel, float c
     }
 
     public SlotView withKey(String key) {
-        return new SlotView(icon, key, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, modes);
+        return new SlotView(icon, key, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, modes, kind);
     }
 
     public SlotView withMastery(@Nullable Mastery m) {
-        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, m, description, modes);
+        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, m, description, modes, kind);
     }
 
     public SlotView withDescription(@Nullable String d) {
-        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, d, modes);
+        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, d, modes, kind);
     }
 
     public SlotView withModes(@Nullable ModeList m) {
-        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, m);
+        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, m, kind);
+    }
+
+    public SlotView withKind(@Nullable PowerKind k) {
+        return new SlotView(icon, keyLabel, cooldown, cooldownSeconds, active, greyedReason, name, detail, mastery, description, modes, k);
     }
 }

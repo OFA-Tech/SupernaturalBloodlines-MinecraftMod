@@ -95,6 +95,15 @@ final class SlotLabel {
         return out;
     }
 
+    /** The lang key of how a slot's key casts it ("Hold the key", "Press to switch", "Press"), null when the source does not say. An aimed power is taken as a press. */
+    @Nullable
+    static String kindKey(@Nullable net.ofatech.supernaturalbloodlines.core.wheel.PowerKind kind) {
+        if (kind == null) {
+            return null;
+        }
+        return "supernaturalbloodlines.hud.slot.kind." + (kind == net.ofatech.supernaturalbloodlines.core.wheel.PowerKind.AIMED ? "instant" : kind.name().toLowerCase(java.util.Locale.ROOT));
+    }
+
     static int percent(Mastery m) {
         return Math.round(m.fraction() * 100f);
     }
