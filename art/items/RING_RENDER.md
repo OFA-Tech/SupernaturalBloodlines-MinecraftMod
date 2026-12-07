@@ -39,6 +39,10 @@ Order for the coder (not code to copy): `armPart.translateAndRotate` -> `transla
 ## Slim versus classic
 Pick by the player's skin model (`PlayerSkin.model() == SLIM`). Slim uses the `_slim*` files, whose band hugs a 3 px arm (outer face 0.5 px closer to the body) and uses the slim offsets above. Z width is the same (4 px).
 
+## First person and armor
+- First person: the same four steps, with the arm part set up like `PlayerRenderer.renderHand` (`setupAnim(0)`, `xRot = 0`), drawn from `RenderArmEvent`; always the classic or slim file of the player's own skin, never scaled.
+- Chest armor (third person): the armor shell is the arm cube grown 1 px, so scale the model about the arm axis between the rotation and the recentre: x by `(halfWidth + 1.15) / (halfWidth + 0.3)` (half width 2 classic, 1.5 slim), z by `(2 + 1.15) / (2 + 0.3)`, y by 1. Numbers in `RingPose.scaleX/scaleZ`.
+
 ## Notes
 - Hide the ring when the arm is hidden (spectator, invisibility) and when the player model is not the vanilla `PlayerModel`.
 - Crouching, swimming and elytra need no special case: the ring is attached to the arm part.

@@ -1,154 +1,161 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts.accessories;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
+import java.lang.reflect.Proxy;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Supplier;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import net.neoforged.neoforge.client.event.ModelEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.RingPose;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.client.FirstPersonRings;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.client.RingDraw;
 
-/** Reflection-based ring renderer for Accessories. Implements AccessoryRenderer via proxy to avoid compile-time coupling. */
+/**
+ * Draws the rings from an Accessories ring slot, by reflection so Accessories is never linked. Call it only behind {@code isLoaded("accessories")}. The
+ * third person goes through a proxy of {@code AccessoryRenderer} (Accessories' own layer already skips a ring whose toggle is off); the first person
+ * is {@link FirstPersonRings}, so the proxy says it does not draw there.
+ */
 public final class AccessoriesRingRenderer {
-    private static final Class<?> RENDERER_CLASS;
-    private static final Class<?> REGISTRY_CLASS;
-    private static final Method REGISTER_METHOD;
-    private static final Class<?> SLOT_REF_CLASS;
-    private static final Method SLOT_NAME_METHOD;
-
-    static {
-        try {
-            RENDERER_CLASS = Class.forName("io.wispforest.accessories.api.client.AccessoryRenderer");
-            REGISTRY_CLASS = Class.forName("io.wispforest.accessories.api.client.AccessoriesRendererRegistry");
-            REGISTER_METHOD = REGISTRY_CLASS.getMethod("registerRenderer", net.minecraft.world.item.Item.class, java.util.function.Supplier.class);
-            SLOT_REF_CLASS = Class.forName("io.wispforest.accessories.api.slot.SlotReference");
-        } catch (ClassNotFoundException | NoSuchMethodException e) {
-            throw new RuntimeException("Failed to initialize Accessories renderer reflection", e);
-        }
-        // SlotReference.name() may not exist in all Accessories versions; fall back to right arm
-        Method nameMethod = null;
-        try {
-            nameMethod = SLOT_REF_CLASS.getMethod("name");
-        } catch (NoSuchMethodException ignored) {
-            // older or different Accessories API — default to right arm
-        }
-        SLOT_NAME_METHOD = nameMethod;
+    private AccessoriesRingRenderer() {
     }
 
-    private AccessoriesRingRenderer() {}
-
-    private static ModelResourceLocation model(String ring, boolean slim, boolean left) {
-        return ModelResourceLocation.standalone(
-                ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, RingPose.modelFile(ring, slim, left)));
-    }
-
-    public static void registerModels(ModelEvent.RegisterAdditional event) {
-        for (String ring : RingPose.RINGS) {
-            for (int variant = 0; variant < 4; variant++) {
-                event.register(model(ring, (variant & 1) != 0, (variant & 2) != 0));
-            }
-        }
-    }
-
-    @SuppressWarnings("unchecked")
+    /** Registers a renderer proxy for each ring item. A build of Accessories without the API logs once and draws nothing. */
     public static void register() {
         try {
-            Object sunProxy = java.lang.reflect.Proxy.newProxyInstance(
-                    RENDERER_CLASS.getClassLoader(),
-                    new Class<?>[]{RENDERER_CLASS},
-                    new RingRenderHandler("sun_ring"));
-            REGISTER_METHOD.invoke(null, ArtifactItems.SUN_RING.get(), (java.util.function.Supplier<Object>) () -> sunProxy);
-
-            if (ArtifactItems.MOON_RING != null) {
-                Object moonProxy = java.lang.reflect.Proxy.newProxyInstance(
-                        RENDERER_CLASS.getClassLoader(),
-                        new Class<?>[]{RENDERER_CLASS},
-                        new RingRenderHandler("moon_ring"));
-                REGISTER_METHOD.invoke(null, ArtifactItems.MOON_RING.get(), (java.util.function.Supplier<Object>) () -> moonProxy);
+            Class<?> renderer = Class.forName("io.wispforest.accessories.api.client.AccessoryRenderer");
+            Method add = Class.forName("io.wispforest.accessories.api.client.AccessoriesRendererRegistry")
+                    .getMethod("registerRenderer", Item.class, Supplier.class);
+            Handles handles = Handles.resolve();
+            for (String ring : RingPose.RINGS) {
+                Item item = itemOf(ring);
+                if (item != null) {
+                    Object proxy = Proxy.newProxyInstance(renderer.getClassLoader(), new Class<?>[] {renderer}, new RingRenderHandler(ring, handles));
+                    add.invoke(null, item, (Supplier<Object>) () -> proxy);
+                }
             }
-
-            Object resProxy = java.lang.reflect.Proxy.newProxyInstance(
-                    RENDERER_CLASS.getClassLoader(),
-                    new Class<?>[]{RENDERER_CLASS},
-                    new RingRenderHandler("resurrection_ring"));
-            REGISTER_METHOD.invoke(null, ArtifactItems.RESURRECTION_RING.get(), (java.util.function.Supplier<Object>) () -> resProxy);
-        } catch (Exception e) {
+            FirstPersonRings.register(new Rings(handles));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             SupernaturalBloodlines.LOGGER.error("Failed to register Accessories ring renderers", e);
         }
     }
 
-    private static class RingRenderHandler implements java.lang.reflect.InvocationHandler {
-        private final String ring;
+    private static Item itemOf(String ring) {
+        return switch (ring) {
+            case "sun_ring" -> ArtifactItems.SUN_RING.get();
+            case "moon_ring" -> ArtifactItems.MOON_RING == null ? null : ArtifactItems.MOON_RING.get();
+            default -> ArtifactItems.RESURRECTION_RING.get();
+        };
+    }
 
-        RingRenderHandler(String ring) {
-            this.ring = ring;
+    /** The Accessories methods this renderer calls, found once. */
+    private record Handles(Method slot, Method entity, Method capability, Method containers, Method accessories, Method cosmetics, Method shouldRender) {
+        static Handles resolve() throws ReflectiveOperationException {
+            Class<?> reference = Class.forName("io.wispforest.accessories.api.slot.SlotReference");
+            Class<?> cap = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
+            Class<?> container = Class.forName("io.wispforest.accessories.api.AccessoriesContainer");
+            return new Handles(reference.getMethod("slot"), reference.getMethod("entity"), cap.getMethod("get", LivingEntity.class),
+                    cap.getMethod("getContainers"), container.getMethod("getAccessories"), container.getMethod("getCosmeticAccessories"),
+                    container.getMethod("shouldRender", int.class));
         }
+    }
 
+    /** First person: the ring slot of the wearer, each slot's toggle and cosmetic stack read the way Accessories' own layer reads them. */
+    private record Rings(Handles h) implements FirstPersonRings.Source {
+        @Override
+        public Optional<ItemStack> shown(LivingEntity wearer, boolean left) {
+            try {
+                Object cap = h.capability().invoke(null, wearer);
+                if (cap == null) {
+                    return Optional.empty();
+                }
+                Object container = ((Map<?, ?>) h.containers().invoke(cap)).get("ring");
+                if (container == null) {
+                    return Optional.empty();
+                }
+                Container real = (Container) h.accessories().invoke(container);
+                Container cosmetic = (Container) h.cosmetics().invoke(container);
+                Map<Integer, ItemStack> drawn = new HashMap<>();
+                for (int i = 0; i < real.getContainerSize(); i++) {
+                    ItemStack dressed = i < cosmetic.getContainerSize() ? cosmetic.getItem(i) : ItemStack.EMPTY;
+                    boolean on = (boolean) h.shouldRender().invoke(container, i);
+                    ItemStack stack = switch (RingPose.show(dressed.isEmpty(), on, true)) {
+                        case NONE -> ItemStack.EMPTY;
+                        case REAL -> real.getItem(i);
+                        case COSMETIC -> dressed;
+                    };
+                    if (RingDraw.ringOf(stack) != null) {
+                        drawn.put(i, stack);
+                    }
+                }
+                int index = RingPose.drawnIndex(List.copyOf(drawn.keySet()), left);
+                return index < 0 ? Optional.empty() : Optional.of(drawn.get(index));
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                return Optional.empty();
+            }
+        }
+    }
+
+    private record RingRenderHandler(String ring, Handles h) implements InvocationHandler {
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-            if ("render".equals(method.getName()) && args != null && args.length == 12) {
-                renderRing((ItemStack) args[0], args[1], (PoseStack) args[2],
-                        (EntityModel<?>) args[3], (MultiBufferSource) args[4],
-                        (int) args[5], (LivingEntity) args[6]);
-                return null;
+            switch (method.getName()) {
+                case "render" -> {
+                    if (args != null && args.length == 12) {
+                        renderRing(args);
+                    }
+                    return null;
+                }
+                case "shouldRenderInFirstPerson" -> {
+                    return false;
+                }
+                case "hashCode" -> {
+                    return System.identityHashCode(proxy);
+                }
+                case "equals" -> {
+                    return proxy == args[0];
+                }
+                case "toString" -> {
+                    return "SupernaturalBloodlines ring renderer " + ring;
+                }
+                default -> {
+                    return method.isDefault() ? InvocationHandler.invokeDefault(proxy, method, args) : null;
+                }
             }
-            if ("shouldRenderInFirstPerson".equals(method.getName())) {
-                return true;
-            }
-            if (method.isDefault()) {
-                return java.lang.invoke.MethodHandles.lookup()
-                        .unreflectSpecial(method, RENDERER_CLASS)
-                        .bindTo(proxy)
-                        .invokeWithArguments(args);
-            }
-            return null;
         }
 
-        private void renderRing(ItemStack stack, Object slotRef, PoseStack poses,
-                                EntityModel<?> entityModel, MultiBufferSource buffers,
-                                int light, LivingEntity entity) {
-            if (!(entity instanceof AbstractClientPlayer player) || entity.isInvisible() || entity.isSpectator()) {
-                return;
-            }
-            if (!(entityModel instanceof PlayerModel<?> playerModel)) {
-                return;
-            }
-            boolean left;
+        private void renderRing(Object[] args) {
+            // render(ItemStack, SlotReference, PoseStack, EntityModel, MultiBufferSource, light, six floats)
+            Object slotRef = args[1];
+            PoseStack poses = (PoseStack) args[2];
+            MultiBufferSource buffers = (MultiBufferSource) args[4];
+            int light = (int) args[5];
             try {
-                String name = (String) SLOT_NAME_METHOD.invoke(slotRef);
-                left = "left".equals(name);
-            } catch (Exception e) {
-                left = false;
+                if (!(h.entity().invoke(slotRef) instanceof AbstractClientPlayer player) || player.isInvisible() || player.isSpectator()
+                        || !(args[3] instanceof PlayerModel<?> model)) {
+                    return;
+                }
+                boolean left = RingPose.left((int) h.slot().invoke(slotRef));
+                ModelPart arm = left ? model.leftArm : model.rightArm;
+                if (arm.visible) {
+                    RingDraw.draw(poses, buffers, light, ring, player.getSkin().model() == PlayerSkin.Model.SLIM, left, arm, RingDraw.armored(player));
+                }
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                throw new IllegalStateException("ring render failed", e);
             }
-            ModelPart arm = left ? playerModel.leftArm : playerModel.rightArm;
-            if (!arm.visible) {
-                return;
-            }
-            boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
-            BakedModel baked = Minecraft.getInstance().getModelManager().getModel(model(ring, slim, left));
-            poses.pushPose();
-            arm.translateAndRotate(poses);
-            poses.translate(RingPose.offsetX(slim, left) / 16f, RingPose.Y / 16f, 0f);
-            poses.mulPose(Axis.XP.rotationDegrees(180f));
-            poses.translate(-0.5f, -0.5f, -0.5f);
-            Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(
-                    poses.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()),
-                    null, baked, 1f, 1f, 1f, light,
-                    net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
-            poses.popPose();
         }
     }
 }
