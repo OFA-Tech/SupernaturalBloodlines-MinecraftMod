@@ -231,6 +231,12 @@ public final class SpeciesRegistries {
             ATTACHMENTS.register("npc_bond", () -> AttachmentType.<net.ofatech.supernaturalbloodlines.core.bloodline.NpcBond>builder(() -> net.ofatech.supernaturalbloodlines.core.bloodline.NpcBond.NONE)
                     .serialize(net.ofatech.supernaturalbloodlines.core.bloodline.NpcBond.CODEC).build());
 
+    /** The blood a force-fed villager or werewolf carries (R540); absent on every other creature. Use {@code hasData}. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ofatech.supernaturalbloodlines.core.blood.NpcBlood>> NPC_BLOOD =
+            ATTACHMENTS.register("npc_blood", () -> AttachmentType.<net.ofatech.supernaturalbloodlines.core.blood.NpcBlood>builder(
+                    () -> new net.ofatech.supernaturalbloodlines.core.blood.NpcBlood(Util.NIL_UUID, "", net.ofatech.supernaturalbloodlines.core.blood.BloodKind.COMMON_VAMPIRE, 0))
+                    .serialize(net.ofatech.supernaturalbloodlines.core.blood.NpcBlood.CODEC).build());
+
     /** Marks the boss of an Alpha Trial (plan 15c, R147): the challenger, the beasts' pack id, the night, the phase and how long the challenger has been away. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ofatech.supernaturalbloodlines.core.bloodline.TrialMark>> TRIAL_MARK =
             ATTACHMENTS.register("trial_mark", () -> AttachmentType.<net.ofatech.supernaturalbloodlines.core.bloodline.TrialMark>builder(() -> new net.ofatech.supernaturalbloodlines.core.bloodline.TrialMark(null, 0, 0, 0, 0))

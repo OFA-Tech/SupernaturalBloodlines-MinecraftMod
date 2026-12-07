@@ -186,6 +186,7 @@ parts/species/gametest/SirelineHybridGameTests.java | werewolves | parts/species
 parts/species/gametest/SkillRuleGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/SparkRulesGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/TurningWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/NpcForceFeedWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as GiveBloodWerewolfGameTests
 parts/species/gametest/WerewolfBiteGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/WerewolfPackGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/WerewolfPackGameTests.java | werewolves | parts/speciesrites/SpeciesRitesPart.java#init | as AlphaPackGameTests

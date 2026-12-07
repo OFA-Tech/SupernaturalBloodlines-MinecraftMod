@@ -201,6 +201,10 @@ public final class SpeciesConfig {
     public static final boolean DEFAULT_FORCED_RITES = true;
     public static final double DEFAULT_FORCED_RITE_COST_MULTIPLIER = 1.5;
     private static final ModConfigSpec.BooleanValue FORCED_RITES;
+    public static final boolean DEFAULT_NPC_FORCE_FEED = true;
+    public static final boolean DEFAULT_KLAUS_MAKES_HYBRIDS = true;
+    private static final ModConfigSpec.BooleanValue NPC_FORCE_FEED;
+    private static final ModConfigSpec.BooleanValue KLAUS_MAKES_HYBRIDS;
     private static final ModConfigSpec.DoubleValue FORCED_RITE_COST_MULTIPLIER;
     private static final ModConfigSpec.BooleanValue VAMPIRE_BLOOD_BUFF_ENABLED;
 
@@ -505,6 +509,10 @@ public final class SpeciesConfig {
                 .defineInRange("force_feed_health_limit", DEFAULT_FORCE_FEED_HEALTH_LIMIT, 0.0, 1.0);
         FORCED_RITES = b.comment("R516: a rite that asks the one on the centre to sneak (Original's Blood, Hybrid's Blood, Lineage: Awaken, and the four gene rites) can be forced on someone who cannot resist: down, desiccated, at or under force_feed_health_limit of their health, or inside a closed Mountain Ash ring; PvP and claims still apply. Off: only a willing target.")
                 .define("forced_rites", DEFAULT_FORCED_RITES);
+        NPC_FORCE_FEED = b.comment("R540: Force-feed my blood also works on a villager or a Werewolves werewolf that cannot resist (at or under force_feed_health_limit, leashed, a pack Brother or snapped). A villager that dies carrying vampire blood rises as a vampire villager; a werewolf that dies carrying a hybrid's or Original's blood (hybrid_transition_blood) rises as a Hybrid mob. Off: only players.")
+                .define("npc_force_feed", DEFAULT_NPC_FORCE_FEED);
+        KLAUS_MAKES_HYBRIDS = b.comment("R543: a werewolf mob that Klaus kills rises as a Hybrid mob sired to him.")
+                .define("klaus_makes_hybrids", DEFAULT_KLAUS_MAKES_HYBRIDS);
         FORCED_RITE_COST_MULTIPLIER = b.comment("R516: a forced rite costs this many times its altar power.")
                 .defineInRange("forced_rite_cost_multiplier", DEFAULT_FORCED_RITE_COST_MULTIPLIER, 1.0, 10.0);
         VAMPIRE_BLOOD_BUFF_ENABLED = b.comment("R207: vampire blood in a player's system eases their hunger for the whole window (vampire_blood_ticks) and, once per vampire_blood_regen_cooldown_seconds, gives 90 seconds of Regeneration II. Anyone the blood marks gets it, a bottle included. Off: the blood only marks them.")
@@ -1070,6 +1078,33 @@ public final class SpeciesConfig {
     public static boolean forcedRites() {
         Boolean pinned = forcedRitesOverride;
         return pinned != null ? pinned : ConfigAccess.get(FORCED_RITES);
+    }
+
+    private static volatile Boolean npcForceFeedOverride;
+    private static volatile Boolean klausMakesHybridsOverride;
+
+    /** For tests: pins {@link #npcForceFeed()}; null clears it. */
+    @VisibleForTesting
+    public static void overrideNpcForceFeed(Boolean value) {
+        npcForceFeedOverride = value;
+    }
+
+    /** For tests: pins {@link #klausMakesHybrids()}; null clears it. */
+    @VisibleForTesting
+    public static void overrideKlausMakesHybrids(Boolean value) {
+        klausMakesHybridsOverride = value;
+    }
+
+    /** {@code npc_force_feed}: Force-feed my blood works on villagers and werewolf mobs (R540). */
+    public static boolean npcForceFeed() {
+        Boolean pinned = npcForceFeedOverride;
+        return pinned != null ? pinned : ConfigAccess.get(NPC_FORCE_FEED);
+    }
+
+    /** {@code klaus_makes_hybrids}: a werewolf mob Klaus kills rises as a Hybrid mob (R543). */
+    public static boolean klausMakesHybrids() {
+        Boolean pinned = klausMakesHybridsOverride;
+        return pinned != null ? pinned : ConfigAccess.get(KLAUS_MAKES_HYBRIDS);
     }
 
     /** {@code forced_rite_cost_multiplier}. */
