@@ -72,7 +72,7 @@ public final class FirstPersonRings {
         try {
             String ring = shown(wearer, left);
             if (ring != null) {
-                RingDraw.drawAt(poses, buffers, light, ring, false, left, RingPose.fit(arm.width(), armored), RingPose.fit(arm.depth(), armored));
+                RingDraw.drawAt(poses, buffers, light, ring, false, left, RingPose.onCreature(arm.width(), arm.depth(), armored));
             }
         } catch (RuntimeException | LinkageError ex) {
             copyFailed = true;

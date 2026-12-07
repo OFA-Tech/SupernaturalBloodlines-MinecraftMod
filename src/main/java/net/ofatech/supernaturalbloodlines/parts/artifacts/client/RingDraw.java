@@ -63,16 +63,20 @@ public final class RingDraw {
         poses.pushPose();
         arm.translateAndRotate(poses);
         poses.translate(RingPose.offsetX(slim, left) / 16f, RingPose.Y / 16f, 0f);
-        drawAt(poses, buffers, light, ring, slim, left, RingPose.scaleX(slim, armored), RingPose.scaleZ(armored));
+        drawAt(poses, buffers, light, ring, slim, left, RingPose.onPlayer(slim, armored));
         poses.popPose();
     }
 
-    /** The ring with its centre at {@code poses}, in the frame of a vanilla arm part (y down the arm), stretched across (x) and front to back (z). */
-    public static void drawAt(PoseStack poses, MultiBufferSource buffers, int light, String ring, boolean slim, boolean left, float scaleX, float scaleZ) {
+    /**
+     * The ring with {@code poses} at the middle of the arm cube at the ring's height, in the frame of a vanilla arm part (y down the arm): moved out to the back
+     * of the hand and to its front finger by {@code at}, and drawn small by it. The model is not stretched, so it is one small ring and never a cuff.
+     */
+    public static void drawAt(PoseStack poses, MultiBufferSource buffers, int light, String ring, boolean slim, boolean left, RingPose.Placement at) {
         BakedModel baked = Minecraft.getInstance().getModelManager().getModel(model(ring, slim, left));
         poses.pushPose();
+        poses.translate((left ? at.out() : -at.out()) / 16f, 0f, at.z() / 16f);
         poses.mulPose(Axis.XP.rotationDegrees(180f));
-        poses.scale(scaleX, 1f, scaleZ);
+        poses.scale(at.scale(), at.scale(), at.scale());
         poses.translate(-0.5f, -0.5f, -0.5f);
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(poses.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()),
                 null, baked, 1f, 1f, 1f, light, OverlayTexture.NO_OVERLAY);

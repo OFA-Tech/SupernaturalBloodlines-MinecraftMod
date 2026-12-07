@@ -30,7 +30,7 @@ Each is a plain block model (no display transforms, no parent) in 0..16 block-mo
 | Slim left | (+0.5, 9.5, 0) | `<ring>_slim_left.json` |
 
   y = 9.5 puts the band at arm-local y 9..10 (the lowest pixel), with the stone at y 8.8..10. x is the centre of the arm cube (classic cube x = -3..1 right, -1..3 left; slim -2..1 and -1..2).
-- **Scale:** 1.0. One model unit is one player pixel.
+- **Scale and place (2026-12-06, ring-signet; supersedes the 1.0 scale and the offsets in the table above for where the ring is drawn):** the models are not changed. They are drawn **small, uniformly at `RingPose.SCALE` = 0.4**, so the band's hole (4.6 px in the model) is about 1.8 px, one finger, and its footprint on the hand is about 2.2 px (never over 3). The centre goes **1.25 px up from the end of the hand** (`RingPose.Y` = 8.75, not 9.5) and is moved **out to the back of the hand** (`Placement.out`) and **0.5 px to the front** (`Placement.z`), so the stone stands 0.6 px off the skin (`STONE_REACH`) and the band is a thin strip on the surface, not a ring round the arm (most of its length is inside the arm cube). With chest armor the same numbers apply from the outside of the 1 px shell (`ARMOR_SHELL`): the ring is moved out, never stretched. A creature's arm: scale `0.4 * min(width, depth) / 4`, at most 0.8 and never wider than 3/4 of the face (`RingPose.onCreature`). Numbers and bounds are pinned by `RingPoseTest`; a picture of them is `tools/art/ring_signet_preview.py`.
 - **Rotation:** the models are y-up and arm space is y-down, so rotate 180 degrees about X before rendering: `Axis.XP.rotationDegrees(180)`. That keeps the stone on the outer X side and mirrors Z, which only matters for the stone details (they are symmetric enough that nothing needs a fix).
 - **Recentre:** the model centre is (8, 8, 8) block-model units, so after the rotation translate by (-0.5, -0.5, -0.5) blocks and render the baked model.
 
@@ -41,7 +41,7 @@ Pick by the player's skin model (`PlayerSkin.model() == SLIM`). Slim uses the `_
 
 ## First person and armor
 - First person: the same four steps, with the arm part set up like `PlayerRenderer.renderHand` (`setupAnim(0)`, `xRot = 0`), drawn from `RenderArmEvent`; always the classic or slim file of the player's own skin, never scaled.
-- Chest armor (third person): the armor shell is the arm cube grown 1 px, so scale the model about the arm axis between the rotation and the recentre: x by `(halfWidth + 1.15) / (halfWidth + 0.3)` (half width 2 classic, 1.5 slim), z by `(2 + 1.15) / (2 + 0.3)`, y by 1. Numbers in `RingPose.scaleX/scaleZ`.
+- Chest armor (third person): the armor shell is the arm cube grown 1 px, so the ring is moved out by that pixel (`RingPose.onPlayer(slim, true)`); it is not stretched any more (the old `scaleX/scaleZ` made it a cuff).
 
 ## Notes
 - Hide the ring when the arm is hidden (spectator, invisibility) and when the player model is not the vanilla `PlayerModel`.

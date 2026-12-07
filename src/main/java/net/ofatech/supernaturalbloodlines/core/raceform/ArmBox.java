@@ -22,9 +22,10 @@ public record ArmBox(float minX, float maxX, float minY, float maxY, float minZ,
         return (minZ + maxZ) / 2f;
     }
 
-    /** The band is the last pixel of the arm, the one nearest the hand. */
+    /** The ring's height: 1.25 px in from the hand end (the middle of an arm stub shorter than 2.5 px). */
     public float anchorY() {
-        return yDown ? maxY - 0.5f : minY + 0.5f;
+        float in = Math.min(1.25f, (maxY - minY) / 2f);
+        return yDown ? maxY - in : minY + in;
     }
 
     /** The hand end itself (a held item's origin). */
