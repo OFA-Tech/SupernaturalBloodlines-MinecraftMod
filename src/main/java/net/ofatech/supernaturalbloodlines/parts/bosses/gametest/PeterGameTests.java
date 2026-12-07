@@ -332,6 +332,7 @@ public final class PeterGameTests {
         try (BossTestRig rig = new BossTestRig(helper)) {
             floor(helper);
             world(true, List::of, p0);
+            BossesConfig.override("boss_faction_fights", false); // the feral rule is under test; the faction fight (R531) would take Kol
             PeterHaleEntity p = peter(helper);
             p.setForm(BossForm.BEAST);
             Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(7, 1, 2));
@@ -357,6 +358,7 @@ public final class PeterGameTests {
             villager.discard();
             p.discard();
         } finally {
+            BossesConfig.override("boss_faction_fights", null);
             BossesConfig.override("peter_feral_full_moon", null);
             clean(p0);
         }

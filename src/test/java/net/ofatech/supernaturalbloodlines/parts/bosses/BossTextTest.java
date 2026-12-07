@@ -119,7 +119,7 @@ class BossTextTest {
             assertTrue(!lang.get(k).getAsString().toLowerCase().contains("original"), k + " says Original");
         }
         String guide = lang.get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
-        assertTrue(guide.contains("Kol comes by night") && guide.contains("Finn comes on a lunar eclipse") && guide.contains("pack Emissary"), "the Guide does not explain Kol and Finn");
+        assertTrue(guide.contains("Kol comes by night") && guide.contains("Finn comes on a lunar eclipse") && guide.contains("Mountain ash holds"), "the Guide does not explain Kol and Finn");
         assertTrue(guide.contains("Left alone, the ritual hurts no one"), "the Guide does not say the ritual is harmless");
         assertTrue(guide.contains("more than a fifth of his health"), "the Guide does not give the threshold that breaks the ritual");
         assertTrue(guide.contains("It will not take an NPC Original, a boss") && guide.contains("That is deliberate"), "the Guide does not explain the Linking Spell's refusals");
@@ -180,7 +180,7 @@ class BossTextTest {
         assertTrue(lang.get("supernaturalbloodlines.boss.notice.klaus.unknown").getAsString().contains("%s seconds"), "the warning does not say how long");
         String hint = lang.get("supernaturalbloodlines.boss.notice.klaus.hint").getAsString();
         assertTrue(hint.contains("hybrid wolf") && hint.contains("venom"), "the hint does not name the threat: " + hint);
-        assertTrue(hint.contains("laid by a pack Emissary"), "the hint claims more of mountain ash than is true: " + hint);
+        assertTrue(hint.contains("Mountain ash will hold"), "the hint claims more of mountain ash than is true: " + hint);
         assertEquals("Klaus", lang.get("entity.supernaturalbloodlines.klaus").getAsString());
         assertEquals("Vampire Blood", lang.get("item.supernaturalbloodlines.klaus_blood").getAsString(), "a legacy bottle does not tell what it is");
         String body = lang.get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
@@ -189,7 +189,7 @@ class BossTextTest {
         assertTrue(body.contains("only works on vampires"), "the Guide does not say who the venom is for");
         assertTrue(body.contains("switch the player hunt off"), "the Guide does not mention the player hunt switch");
         assertTrue(body.contains("find out they carry the gene"), "the Guide does not say that being hunted reveals the gene");
-        assertTrue(body.contains("laid by a pack Emissary"), "the Guide claims more of mountain ash than is true");
+        assertTrue(body.contains("Mountain ash holds"), "the Guide claims more of mountain ash than is true");
     }
 
     @Test
@@ -228,7 +228,7 @@ class BossTextTest {
     void theHintsAndTheRisingAreWritten() throws Exception {
         JsonObject lang = lang();
         assertEquals("White oak only works on an Original who is down.", lang.get("supernaturalbloodlines.boss.white_oak_closed").getAsString());
-        assertTrue(lang.get("supernaturalbloodlines.boss.notice.mikael.hint").getAsString().contains("laid by a pack Emissary will hold him"));
+        assertTrue(lang.get("supernaturalbloodlines.boss.notice.mikael.hint").getAsString().contains("Mountain ash will hold him"));
         assertTrue(lang.get("supernaturalbloodlines.line.risen_named").getAsString().contains("Your line is safe again."));
         assertTrue(lang.get("supernaturalbloodlines.line.risen_hidden").getAsString().contains("Your line is safe again."));
         assertTrue(lang.get("supernaturalbloodlines.boss.bar.desiccated").getAsString().contains("desiccated"));
@@ -273,7 +273,7 @@ class BossTextTest {
         assertTrue(!unknownElijah.contains("Elijah") && !unknownRebekah.contains("Rebekah"), "an undiscovered Original is named: " + unknownElijah + " / " + unknownRebekah);
         assertTrue(lang.get("supernaturalbloodlines.boss.notice.elijah.known").getAsString().contains("Elijah"));
         assertTrue(lang.get("supernaturalbloodlines.boss.notice.rebekah.known").getAsString().contains("Rebekah"));
-        assertTrue(lang.get("supernaturalbloodlines.boss.notice.rebekah.hint").getAsString().contains("laid by a pack Emissary"), "a claim about mountain ash that is not true");
+        assertTrue(lang.get("supernaturalbloodlines.boss.notice.rebekah.hint").getAsString().contains("Mountain ash will hold her"), "a claim about mountain ash that is not true");
     }
 
     @Test
@@ -285,7 +285,7 @@ class BossTextTest {
         assertTrue(body.contains("hostile for good") && body.contains("Mikael"), "the oath and its one exception");
         assertTrue(body.contains("Rebekah comes for whoever makes The Cure at the Rite of the Cure"), "the Rebekah paragraph");
         assertTrue(body.contains("A Cure that was given or dropped does not call her"), "she is not called by a given Cure");
-        assertTrue(body.contains("laid by a pack Emissary holds her, and Elijah too"), "the mountain ash claim for Elijah and Rebekah (the GameTest shows it is true)");
+        assertTrue(body.contains("Mountain ash holds her, and Elijah too"), "the mountain ash claim for Elijah and Rebekah (the GameTest shows it is true)");
         assertTrue(!body.contains("7 days") && !body.contains("60 seconds"), "the Guide names a number a server can change: " + body);
     }
 

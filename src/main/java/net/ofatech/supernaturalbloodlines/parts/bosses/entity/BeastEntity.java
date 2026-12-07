@@ -341,6 +341,7 @@ public final class BeastEntity extends BossNpc implements GeoEntity, ShiftBody {
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, false, false,
                 e -> e instanceof Player p && !p.isCreative() && !p.isSpectator()));
+        targetSelector.addGoal(4, new BossFactions.FoeGoal(this));
     }
 
     /** It rears up when it has somebody to frighten and the cooldown is over; while it does the other goals wait. */

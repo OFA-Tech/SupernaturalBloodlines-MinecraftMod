@@ -272,6 +272,7 @@ public final class KlausEntity extends NpcOriginalBoss implements GeoEntity, Shi
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new PreyGoal(this, () -> hunt.prey()));
+        targetSelector.addGoal(4, new BossFactions.FoeGoal(this));
     }
 
     /** R163: the bite of the wolf is werewolf venom (the effect itself, as Venom would give it: the faction rule is for players and Werewolves mobs). */

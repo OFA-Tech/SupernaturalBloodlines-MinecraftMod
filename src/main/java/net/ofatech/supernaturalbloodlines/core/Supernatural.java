@@ -20,6 +20,7 @@ public final class Supernatural {
     private static final List<Predicate<Entity>> VAMPIRIC = new CopyOnWriteArrayList<>();
     private static final List<Predicate<Entity>> PREY = new CopyOnWriteArrayList<>();
     private static final List<Predicate<Entity>> WEREWOLF_LIKE = new CopyOnWriteArrayList<>();
+    private static final List<Predicate<Entity>> ASH_BOUND = new CopyOnWriteArrayList<>();
 
     private Supernatural() {
     }
@@ -55,6 +56,16 @@ public final class Supernatural {
         return any(PREY, e);
     }
 
+    /** A creature mountain ash holds that is not prey of anything else (our bosses): hunter marks, siphoning and the task signals do not read it. */
+    public static void registerAshBound(Predicate<Entity> test) {
+        ASH_BOUND.add(Objects.requireNonNull(test, "test"));
+    }
+
+    /** Who mountain ash holds (R482): prey, and whoever registered as ash bound. */
+    public static boolean isAshBound(Entity e) {
+        return any(PREY, e) || any(ASH_BOUND, e);
+    }
+
     private static boolean any(List<Predicate<Entity>> predicates, Entity e) {
         for (Predicate<Entity> p : predicates) {
             if (p.test(e)) {
@@ -69,5 +80,6 @@ public final class Supernatural {
         VAMPIRIC.clear();
         PREY.clear();
         WEREWOLF_LIKE.clear();
+        ASH_BOUND.clear();
     }
 }

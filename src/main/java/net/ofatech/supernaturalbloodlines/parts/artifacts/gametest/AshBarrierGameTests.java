@@ -34,7 +34,7 @@ public final class AshBarrierGameTests {
     }
 
     /** A flat floor, free air above it, and a ring of floor lines on the edge of the square x 6 to 10, z 6 to 10. */
-    static void ring(GameTestHelper helper) {
+    public static void ring(GameTestHelper helper) {
         for (int x = 3; x <= 13; x++) {
             for (int z = 3; z <= 13; z++) {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -61,7 +61,7 @@ public final class AshBarrierGameTests {
     }
 
     /** Puts {@code e} on the ground at {@code from}, lets the barrier see it there, then flies it with {@code v} for {@code ticks}. Returns whether it was put back. */
-    static boolean fly(GameTestHelper helper, LivingEntity e, Vec3 from, Vec3 v, int ticks) {
+    public static boolean fly(GameTestHelper helper, LivingEntity e, Vec3 from, Vec3 v, int ticks) {
         e.setPos(helper.absoluteVec(from));
         e.setOnGround(false);
         AshBarrier.checkNow(e);
@@ -72,12 +72,12 @@ public final class AshBarrierGameTests {
         return back[0];
     }
 
-    static double x(GameTestHelper helper, LivingEntity e) {
+    public static double x(GameTestHelper helper, LivingEntity e) {
         return helper.relativeVec(e.position()).x;
     }
 
     /** A jump far higher than the ring's walls: the same upward speed as a boosted werewolf leap. */
-    static final Vec3 HIGH_JUMP_EAST = new Vec3(0.25, 0.9, 0);
+    public static final Vec3 HIGH_JUMP_EAST = new Vec3(0.25, 0.9, 0);
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void aVampireCannotJumpOutOfAClosedRing(GameTestHelper helper) {

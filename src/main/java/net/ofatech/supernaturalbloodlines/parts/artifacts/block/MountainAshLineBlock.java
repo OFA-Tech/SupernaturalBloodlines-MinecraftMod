@@ -282,14 +282,14 @@ public class MountainAshLineBlock extends BaseEntityBlock {
             return false;
         }
         if (entity instanceof Projectile p) {
-            return p.getOwner() != null && Supernatural.isPrey(p.getOwner());
+            return p.getOwner() != null && Supernatural.isAshBound(p.getOwner());
         }
-        if (Supernatural.isPrey(entity)) {
+        if (Supernatural.isAshBound(entity)) {
             return true;
         }
         if (entity.isVehicle()) {
             for (Entity passenger : entity.getIndirectPassengers()) {
-                if (Supernatural.isPrey(passenger)) {
+                if (Supernatural.isAshBound(passenger)) {
                     return true;
                 }
             }

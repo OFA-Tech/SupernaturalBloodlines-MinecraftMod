@@ -99,12 +99,12 @@ public final class AshBarrier {
         if (entity.isSpectator()) {
             return false;
         }
-        if (Supernatural.isPrey(entity)) {
+        if (Supernatural.isAshBound(entity)) {
             return true;
         }
         if (entity.isVehicle()) {
             for (Entity passenger : entity.getIndirectPassengers()) {
-                if (Supernatural.isPrey(passenger)) {
+                if (Supernatural.isAshBound(passenger)) {
                     return true;
                 }
             }

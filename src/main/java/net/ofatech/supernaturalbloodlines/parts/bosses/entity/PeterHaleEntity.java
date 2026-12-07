@@ -319,6 +319,7 @@ public final class PeterHaleEntity extends BossNpc implements GeoEntity, ShiftBo
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new FeralGoal(this));
         targetSelector.addGoal(3, new GuardGoal(this));
+        targetSelector.addGoal(4, new BossFactions.FoeGoal(this));
     }
 
     /** On a full moon night the wolf takes anything alive within 24 blocks that is not a boss or somebody who cannot be hurt. */

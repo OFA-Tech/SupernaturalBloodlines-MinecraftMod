@@ -80,7 +80,7 @@ final class BossTestRig implements AutoCloseable {
             oldBeast.discard();
         }
         index.forget(BossId.BEAST_OF_GEVAUDAN);
-        for (String key : new String[] {"beast_of_gevaudan_enabled", "beast_host_chance", "beast_respects_ash", "beast_returns_once", "beast_spirit_seconds", "beast_roar_range", "beast_roar_seconds", "beast_roar_cooldown_seconds", "peter_hale_enabled", "peter_respawn", "peter_respawn_days", "peter_feral_full_moon", "peter_house_enabled", "peter_house_chance"}) {
+        for (String key : new String[] {"beast_of_gevaudan_enabled", "boss_faction_fights", "beast_host_chance", "beast_respects_ash", "beast_returns_once", "beast_spirit_seconds", "beast_roar_range", "beast_roar_seconds", "beast_roar_cooldown_seconds", "peter_hale_enabled", "peter_respawn", "peter_respawn_days", "peter_feral_full_moon", "peter_house_enabled", "peter_house_chance"}) {
             BossesConfig.override(key, null);
         }
         for (BossId other : new BossId[] {BossId.ELIJAH, BossId.REBEKAH, BossId.KOL, BossId.FINN}) {

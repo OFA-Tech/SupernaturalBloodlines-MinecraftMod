@@ -268,6 +268,7 @@ public final class DeucalionEntity extends BossNpc implements GeoEntity, ShiftBo
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new PreyGoal(this, () -> hunt.prey()));
+        targetSelector.addGoal(4, new BossFactions.FoeGoal(this));
     }
 
     @Override

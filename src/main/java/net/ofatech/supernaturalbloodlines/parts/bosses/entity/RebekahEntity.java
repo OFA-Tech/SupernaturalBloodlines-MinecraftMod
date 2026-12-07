@@ -98,6 +98,7 @@ public final class RebekahEntity extends NpcOriginalBoss {
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new PreyGoal(this, () -> prey));
+        targetSelector.addGoal(4, new BossFactions.FoeGoal(this));
     }
 
     @Override
