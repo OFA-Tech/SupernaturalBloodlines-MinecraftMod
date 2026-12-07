@@ -27,48 +27,61 @@ LOOKS = ROOT / "src/main/resources/assets/supernaturalbloodlines/race_forms/look
 AUDIT = ROOT / "docs/superpowers/specs/2026-12-05-race-cosmetics-audit.md"
 LANG = HERE / "race_lang.json"
 
-HELD_BIG = {"x": 0.0, "y": 0.9, "z": 0.5, "rot": 0}
-HELD_SMALL = {"x": 0.0, "y": 0.35, "z": 0.35, "rot": 0}
-HELD_LOW = {"x": 0.0, "y": 0.3, "z": 0.45, "rot": 90}
-HELD_HUGE = {"x": 0.0, "y": 1.4, "z": 1.1, "rot": 0}
+def held(anchor, x=0.0, y=0.0, z=0.0, yaw=0, rot=0, scale=1.0, grip=0.0, off="mirror"):
+    """A held-item spot (docs/superpowers/specs/2026-12-07-held-item-spots.md). z is forward. anchor "hand": the creature's hand bone, and x y z (units of the body's
+    width, height, width) are only where the item goes when it has none; "head": blocks from the front of its head bone; "body": units of the body's width and
+    height from its feet. yaw 90 turns the item across the body (a stick in a mouth), scale is the item's size (1 = as in a hand, at most 0.6 of the creature's
+    height: HeldSpotsTest), grip slides it back along its length, off "hide" draws no off-hand item."""
+    return {"anchor": anchor, "x": x, "y": y, "z": z, "yaw": yaw, "rot": rot, "scale": scale, "grip": grip, "off": off}
+
+
+# the item of a creature with no hand: in its mouth (across the jaws, like a dog with a stick), in the front of a slime's body, floating beside a spirit, else
+# in front of the body at hand height on the side of the main hand
+HELD_HAND = held("hand", 0.35, 0.5, 0.3)
+HELD_BODY = held("body", 0.6, 0.5, 0.3)
+HELD_BESIDE = held("body", 0.6, 0.55, 0.25, scale=0.3)
+
+
+def held_mouth(scale, y=-0.06, z=0.05):
+    return held("head", 0.0, y, z, yaw=90, scale=scale, grip=0.3, off="hide")
 
 # ---- the family looks: what a race of the family is drawn as unless its own entry says more ----
 FAMILY_LOOK = {
-    "slime": {"c": "tensura:slime", "held": HELD_LOW},
-    "goblin": {"c": "tensura:goblin", "held": HELD_SMALL},
-    "ogre": {"p": ["horns_large", "oni_skin"]},
-    "orc": {"c": "tensura:orc", "p": ["tusks"], "held": HELD_BIG},
-    "lizardman": {"c": "tensura:lizardman", "held": HELD_BIG},
-    "dragon": {"m": "dragon", "p": ["horns_large", "wings_leather", "tail_lizard", "scale_overlay"], "held": HELD_HUGE},
-    "dragonkin": {"p": ["horns_small", "wings_leather", "tail_lizard", "scale_overlay"]},
-    "serpentfolk": {"p": ["serpent_lower", "scale_overlay", "horns_small"]},
-    "wolf": {"c": "tensura:direwolf", "p": ["wolf_eyes"], "held": HELD_SMALL},
-    "kitsune": {"p": ["fox_ears", "tail_fox", "fur_overlay"]},
-    "beast_misc": {"p": ["beast_ears", "tail_wolf", "fur_overlay"]},
-    "frog": {"c": "tensura:aqua_frog", "held": HELD_LOW},
-    "ant": {"c": "tensura:giant_ant", "held": HELD_LOW},
-    "wasp": {"c": "tensura:army_wasp", "held": HELD_LOW},
-    "centipede": {"c": "tensura:evil_centipede", "held": HELD_LOW},
-    "insect_other": {"m": "beetle", "p": ["chitin_overlay", "antennae", "mandibles"], "held": HELD_LOW},
-    "insectar": {"p": ["antennae", "mandibles", "chitin_overlay"]},
-    "spider": {"c": "tensura:black_spider", "held": HELD_LOW},
-    "arachne": {"p": ["spider_lower", "chitin_overlay", "extra_eyes"]},
-    "spirit": {"p": ["ghost_lower", "flame_aura"]},
-    "angel": {"p": ["wings_feathered", "halo"]},
-    "daemon": {"c": "tensura:greater_daemon", "held": HELD_BIG},
-    "doll": {"p": ["metal_overlay", "doll_joints"]},
-    "undead": {"c": "tensura:skeleton", "held": HELD_BIG},
-    "sculk": {"p": ["scale_overlay:#1d3b45", "crystal_shards:#3fb8c8", "extra_eyes"]},
-    "warden": {"c": "minecraft:warden", "held": HELD_HUGE},
-    "giant": {"plain": True},
-    "golem": {"c": "minecraft:iron_golem", "held": HELD_HUGE},
-    "automaton": {"p": ["metal_overlay", "doll_joints", "crystal_shards"]},
-    "plant": {"p": ["bark", "leaf_crown"]},
-    "treant": {"m": "treant", "p": ["bark", "leaf_crown"], "held": HELD_HUGE},
-    "phoenix": {"m": "phoenix", "p": ["wings_feathered", "tail_fox"], "held": HELD_BIG},
-    "chimera": {"m": "chimera", "p": ["horns_small", "wings_leather", "tail_wolf", "fur_overlay"], "held": HELD_BIG},
-    "beholder": {"m": "beholder", "p": ["eye_stalk", "extra_eyes"], "held": HELD_BIG},
-    "deity": {"p": ["halo", "wings_feathered", "crystal_shards"]},
+    "slime": {"c": "tensura:slime", "held": held("body", 0.0, 0.45, 0.42, scale=0.3, grip=0.3, off="hide")},
+    "goblin": {"c": "tensura:goblin", "held": HELD_HAND},
+    "ogre": {"p": ["horns_large", "oni_skin"], "held": HELD_HAND},
+    "orc": {"c": "tensura:orc", "p": ["tusks"], "held": HELD_HAND},
+    "lizardman": {"c": "tensura:lizardman", "held": HELD_HAND},
+    "dragon": {"m": "dragon", "p": ["horns_large", "wings_leather", "tail_lizard", "scale_overlay"], "held": held_mouth(0.5)},
+    "dragonkin": {"p": ["horns_small", "wings_leather", "tail_lizard", "scale_overlay"], "held": HELD_HAND},
+    "serpentfolk": {"p": ["serpent_lower", "scale_overlay", "horns_small"], "held": HELD_HAND},
+    "wolf": {"c": "tensura:direwolf", "p": ["wolf_eyes"], "held": held_mouth(0.45)},
+    "kitsune": {"p": ["fox_ears", "tail_fox", "fur_overlay"], "held": HELD_HAND},
+    "beast_misc": {"p": ["beast_ears", "tail_wolf", "fur_overlay"], "held": HELD_HAND},
+    "frog": {"c": "tensura:aqua_frog", "held": held("hand", 0.35, 0.5, 0.3, scale=0.6)},
+    "ant": {"c": "tensura:giant_ant", "held": held_mouth(0.45)},
+    "wasp": {"c": "tensura:army_wasp", "held": held_mouth(0.4)},
+    "centipede": {"c": "tensura:evil_centipede", "held": held_mouth(0.2)},
+    "insect_other": {"m": "beetle", "p": ["chitin_overlay", "antennae", "mandibles"], "held": held_mouth(0.2)},
+    "insectar": {"p": ["antennae", "mandibles", "chitin_overlay"], "held": HELD_HAND},
+    "spider": {"c": "tensura:black_spider", "held": held_mouth(0.5)},
+    "arachne": {"p": ["spider_lower", "chitin_overlay", "extra_eyes"], "held": HELD_HAND},
+    "spirit": {"p": ["ghost_lower", "flame_aura"], "held": HELD_BESIDE},
+    "angel": {"p": ["wings_feathered", "halo"], "held": HELD_HAND},
+    "daemon": {"c": "tensura:greater_daemon", "held": HELD_HAND},
+    "doll": {"p": ["metal_overlay", "doll_joints"], "held": HELD_HAND},
+    "undead": {"c": "tensura:skeleton", "held": HELD_HAND},
+    "sculk": {"p": ["scale_overlay:#1d3b45", "crystal_shards:#3fb8c8", "extra_eyes"], "held": HELD_HAND},
+    "warden": {"c": "minecraft:warden", "held": HELD_BODY},
+    "giant": {"plain": True, "held": HELD_HAND},
+    "golem": {"c": "minecraft:iron_golem", "held": HELD_BODY},
+    "automaton": {"p": ["metal_overlay", "doll_joints", "crystal_shards"], "held": HELD_HAND},
+    "plant": {"p": ["bark", "leaf_crown"], "held": HELD_HAND},
+    "treant": {"m": "treant", "p": ["bark", "leaf_crown"], "held": held("body", 0.6, 0.5, 0.3, scale=0.8)},
+    "phoenix": {"m": "phoenix", "p": ["wings_feathered", "tail_fox"], "held": held_mouth(0.3)},
+    "chimera": {"m": "chimera", "p": ["horns_small", "wings_leather", "tail_wolf", "fur_overlay"], "held": held_mouth(0.45)},
+    "beholder": {"m": "beholder", "p": ["eye_stalk", "extra_eyes"], "held": held("body", 0.55, 0.5, 0.3, scale=0.3, off="hide")},
+    "deity": {"p": ["halo", "wings_feathered", "crystal_shards"], "held": HELD_HAND},
 }
 
 # families added by this work, with the route copied from the family they were split from
@@ -354,6 +367,8 @@ def INSECT_MODEL(name):
             "scorpion": "#c8a870", "loxodrome_scorpion": "#5a8ad0", "singularity_scorpion": "#8a5ac8"}
     key = name.replace("divine_", "")
     look = {"m": kind, "tint": tint[key]}
+    if kind == "mantis":  # no head bone: the scythe arms are the front of the body
+        look["held"] = held("body", 0.4, 0.5, 0.45, scale=0.3, off="hide")
     if name.startswith("divine_"):
         look["s"] = 1.4
     return ("weak", look, "our %s model (it was a scale overlay and an eye stalk)" % kind)
@@ -752,7 +767,7 @@ def build_looks():
         if not look or nf not in out:
             continue
         e = {}
-        for k, key in (("c", "creature"), ("m", "model"), ("v", "variant"), ("tint", "tint"), ("s", "scale"), ("grey", "grey"), ("p", "pieces"), ("hide", "hide"), ("plain", "plain")):
+        for k, key in (("c", "creature"), ("m", "model"), ("v", "variant"), ("tint", "tint"), ("s", "scale"), ("grey", "grey"), ("p", "pieces"), ("hide", "hide"), ("plain", "plain"), ("held", "held")):
             if k in look:
                 e[key] = look[k]
         # a race that names a creature or a model replaces the family's, and the other way round

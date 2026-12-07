@@ -36,7 +36,7 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  * {@code isLoaded("geckolib")}.
  */
 final class CopyHandsGeo {
-    private record Hands(HandBones.Pick left, HandBones.Pick right) {
+    private record Hands(HandBones.Pick left, HandBones.Pick right, String head) {
         HandBones.Pick of(boolean left) {
             return left ? this.left : right;
         }
@@ -45,6 +45,7 @@ final class CopyHandsGeo {
     private static final Set<Object> ATTACHED = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<ResourceLocation, Hands> HANDS = new HashMap<>();
     private static final Map<GeoBone, ArmBox> BOXES = new WeakHashMap<>();
+    private static final Map<GeoBone, ArmBox> HEADS = new WeakHashMap<>();
 
     private CopyHandsGeo() {
     }
@@ -84,6 +85,12 @@ final class CopyHandsGeo {
         return hands.left != null || hands.right != null;
     }
 
+    /** The creature has a bone to carry an item on in its mouth. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static boolean hasHead(EntityRenderer<?> renderer, LivingEntity copy) {
+        return copy instanceof GeoAnimatable animatable && handsOf((GeoRenderer) renderer, animatable).head != null;
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Hands handsOf(GeoRenderer renderer, GeoAnimatable animatable) {
         GeoModel<GeoAnimatable> model = renderer.getGeoModel();
@@ -94,7 +101,7 @@ final class CopyHandsGeo {
             for (GeoBone top : baked.topLevelBones()) {
                 collect(top, names);
             }
-            return new Hands(HandBones.pick(names, true).orElse(null), HandBones.pick(names, false).orElse(null));
+            return new Hands(HandBones.pick(names, true).orElse(null), HandBones.pick(names, false).orElse(null), HandBones.head(names).orElse(null));
         });
     }
 
@@ -131,6 +138,46 @@ final class CopyHandsGeo {
         });
     }
 
+    /** The box of a head bone and what hangs on it (jaws, horns, ears; no armor), in px of the baked frame. */
+    private static ArmBox headBoxOf(GeoBone bone) {
+        return HEADS.computeIfAbsent(bone, b -> {
+            float[] m = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
+            grow(b, m);
+            return m[0] <= m[1] ? new ArmBox(m[0], m[1], m[2], m[3], m[4], m[5], false) : null;
+        });
+    }
+
+    private static void grow(GeoBone bone, float[] m) {
+        if (bone.getName().toLowerCase(java.util.Locale.ROOT).contains("armor")) {
+            return;
+        }
+        for (GeoCube cube : bone.getCubes()) {
+            float[] c = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
+            for (GeoQuad quad : cube.quads()) {
+                for (GeoVertex v : quad.vertices()) {
+                    float x = v.position().x() * 16f, y = v.position().y() * 16f, z = v.position().z() * 16f;
+                    c[0] = Math.min(c[0], x);
+                    c[1] = Math.max(c[1], x);
+                    c[2] = Math.min(c[2], y);
+                    c[3] = Math.max(c[3], y);
+                    c[4] = Math.min(c[4], z);
+                    c[5] = Math.max(c[5], z);
+                }
+            }
+            // a flat plane (the decals of a Misc bone, an eye) can hang far outside the head: it is no part of the head's box
+            if (c[1] - c[0] < 0.1f || c[3] - c[2] < 0.1f || c[5] - c[4] < 0.1f) {
+                continue;
+            }
+            for (int i = 0; i < 6; i += 2) {
+                m[i] = Math.min(m[i], c[i]);
+                m[i + 1] = Math.max(m[i + 1], c[i + 1]);
+            }
+        }
+        for (GeoBone child : bone.getChildBones()) {
+            grow(child, m);
+        }
+    }
+
     /** Where the arm bone's own cubes are is the reference of a position the bone is drawn at. */
     private static final class HandLayer extends GeoRenderLayer<GeoAnimatable> {
         @SuppressWarnings({"unchecked", "rawtypes"})
@@ -153,6 +200,15 @@ final class CopyHandsGeo {
             }
             try {
                 Hands hands = handsOf(getRenderer(), animatable);
+                if (f.held() == CopyHands.Held.HEAD) {
+                    if (bone.getName().equals(hands.head) && f.spot() != null) {
+                        ArmBox head = headBoxOf(bone);
+                        if (head != null) {
+                            CopyHands.itemAtGeoHead(f, head, poses, light);
+                        }
+                    }
+                    return;
+                }
                 for (boolean left : new boolean[] {false, true}) {
                     HandBones.Pick pick = hands.of(left);
                     if (pick == null || !pick.name().equals(bone.getName())) {

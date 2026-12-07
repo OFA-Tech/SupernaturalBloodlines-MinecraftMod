@@ -38,6 +38,27 @@ public record Geometry(int texWidth, int texHeight, int tint, boolean glow, List
         return out;
     }
 
+    /** How high the body stands in blocks: from the ground (y 24 of a Java entity model) to the top of its highest cube. */
+    public float heightBlocks() {
+        float top = 24f;
+        for (Mount m : mounts) {
+            top = Math.min(top, topOf(m.bones(), 0f));
+        }
+        return (24f - top) / 16f;
+    }
+
+    private static float topOf(List<Bone> bones, float parentY) {
+        float top = 24f;
+        for (Bone b : bones) {
+            float y = parentY + b.pivot().y();
+            for (Cube c : b.cubes()) {
+                top = Math.min(top, y + c.origin().y());
+            }
+            top = Math.min(top, topOf(b.children(), y));
+        }
+        return top;
+    }
+
     private static void collect(List<Bone> bones, List<String> out) {
         for (Bone b : bones) {
             out.add(b.name());

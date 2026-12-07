@@ -18,9 +18,13 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.BoneMotion;
 import net.ofatech.supernaturalbloodlines.core.raceform.Geometry;
+import net.ofatech.supernaturalbloodlines.core.raceform.HandBones;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.HeldSpot;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.HeldItemSpot;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The bodies of our own (a dragon, a beetle, a phoenix...), drawn in place of the player where no mob of any mod fits. Each is a Blockbench model
@@ -62,6 +66,85 @@ public final class ModelBodies {
                 SupernaturalBloodlines.LOGGER.warn("Race forms: the body {} could not be baked ({}); its races wear pieces", name, e.toString());
             }
         }
+    }
+
+    /** The bone path from a mount's top to the bone called {@code name}, empty when there is none. */
+    private static java.util.List<String> path(java.util.List<Geometry.Bone> bones, String name) {
+        for (Geometry.Bone b : bones) {
+            if (b.name().equals(name)) {
+                return new java.util.ArrayList<>(java.util.List.of(b.name()));
+            }
+            java.util.List<String> below = path(b.children(), name);
+            if (!below.isEmpty()) {
+                below.add(0, b.name());
+                return below;
+            }
+        }
+        return new java.util.ArrayList<>();
+    }
+
+    private static Geometry.Bone bone(java.util.List<Geometry.Bone> bones, String name) {
+        for (Geometry.Bone b : bones) {
+            if (b.name().equals(name)) {
+                return b;
+            }
+            Geometry.Bone below = bone(b.children(), name);
+            if (below != null) {
+                return below;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Draws the player's item in the mouth of the body: {@code pose} is at the player's feet, as for {@link #draw}, which has just posed the bones (the head
+     * bone moves with the head). The item is at the front of the head bone, a little below its middle. False when the body has no such bone, so the caller can
+     * draw the item on the body.
+     */
+    public static boolean drawHeld(String name, RaceLook look, HeldSpot spot, AbstractClientPlayer p, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        Baked b = BAKED.get(name);
+        if (b == null) {
+            return false;
+        }
+        String head = HandBones.head(b.bones().keySet()).orElse(null);
+        Geometry.Mount mount = b.geometry().mounts().get(0);
+        java.util.List<String> chain = head == null ? java.util.List.of() : path(mount.bones(), head);
+        Geometry.Bone bone = head == null ? null : bone(mount.bones(), head);
+        ItemStack stack = p.getMainHandItem();
+        if (chain.isEmpty() || bone == null || bone.cubes().isEmpty() || look.hide().contains(head)) {
+            return false;
+        }
+        float minX = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE;
+        float minY = Float.MAX_VALUE;
+        float maxY = -Float.MAX_VALUE;
+        float minZ = Float.MAX_VALUE;
+        for (Geometry.Cube c : bone.cubes()) {
+            minX = Math.min(minX, c.origin().x());
+            maxX = Math.max(maxX, c.origin().x() + c.size().x());
+            minY = Math.min(minY, c.origin().y());
+            maxY = Math.max(maxY, c.origin().y() + c.size().y());
+            minZ = Math.min(minZ, c.origin().z());
+        }
+        float bodyYaw = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
+        pose.pushPose();
+        try {
+            float s = look.scale();
+            pose.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
+            pose.scale(-s, -s, s);
+            pose.translate(0.0F, -1.501F, 0.0F);
+            for (String part : chain) {
+                b.bones().get(part).translateAndRotate(pose);
+            }
+            // the frame of a vanilla model part: y down. Its lower part is the jaws.
+            pose.translate((minX + maxX) / 32.0F, (minY + 0.7F * (maxY - minY)) / 16.0F, minZ / 16.0F);
+            pose.scale(-1.0F, -1.0F, 1.0F);
+            pose.translate(spot.x(), spot.y(), -spot.z());
+            HeldItemSpot.item(p, stack, HeldItemSpot.side(p) < 0, spot, spot.scale(), pose, buffers, light);
+        } finally {
+            pose.popPose();
+        }
+        return true;
     }
 
     public static boolean has(String name) {
