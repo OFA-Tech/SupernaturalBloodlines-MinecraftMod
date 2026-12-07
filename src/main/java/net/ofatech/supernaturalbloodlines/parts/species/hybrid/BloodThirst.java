@@ -3,6 +3,9 @@ package net.ofatech.supernaturalbloodlines.parts.species.hybrid;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HybridFeed;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.ofatech.supernaturalbloodlines.core.blood.RawMeatBlood;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -16,7 +19,8 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
  * Blood thirst of a hybrid type (R42): {@link BloodlineState#thirst()}, 0 to 20. Drinking a blood bottle raises it by
  * {@link #GAIN}, it falls by 1 every 1200 ticks, Weakness I at 0 and Strength I from 15. Only the thirst field
  * changes, so no species listener runs; the value is synced when it changes, about once a minute.
- * A bite of the HUD's Bite action is a source too ({@link #addThirst}, R110 row 3).
+ * A bite of the HUD's Bite action is a source too ({@link #addThirst}, R110 row 3), and so is a raw meal ({@link #eatRaw}, R545).
+ * The HUD shows this value as blood drops in place of the food bar (R544).
  */
 public final class BloodThirst {
     public static final int GAIN = 5;
@@ -39,6 +43,19 @@ public final class BloodThirst {
                 }
             }
         });
+        NeoForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Finish e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) {
+                eatRaw(p, BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toString());
+            }
+        });
+    }
+
+    /** A hybrid type finished eating this food: a raw meat (the liver best) adds a little blood on top of its food value, anything else adds none (R545). */
+    public static void eatRaw(ServerPlayer p, String itemId) {
+        int drops = RawMeatBlood.drops(itemId);
+        if (drops > 0 && applies(p)) {
+            addThirst(p, drops);
+        }
     }
 
     /** Game ticks between two falls of the thirst: 1200, or double that with Steady Thirst (S-HYB-1). */

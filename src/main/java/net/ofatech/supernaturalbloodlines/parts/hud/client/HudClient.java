@@ -36,6 +36,9 @@ public final class HudClient {
         if (ModList.get().isLoaded("vampirism")) {
             net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampireBlood.registerSunVignetteHiding();
         }
+        if (!ModList.get().isLoaded("tensura") && ModList.get().isLoaded("vampirism") && ModList.get().isLoaded("werewolves")) {
+            HybridBloodBar.register();
+        }
         if (ModList.get().isLoaded("tensura")) {
             boolean blood = ModList.get().isLoaded("vampirism");
             if (blood) {
