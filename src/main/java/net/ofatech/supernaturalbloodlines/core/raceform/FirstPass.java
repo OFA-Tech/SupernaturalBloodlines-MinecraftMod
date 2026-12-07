@@ -27,6 +27,20 @@ public final class FirstPass {
         return !inCreatureForm && turnedOffByUs ? Step.RESTORE : Step.NONE;
     }
 
+    public enum Attack { NONE, VANILLA_SWING, CLIP }
+
+    /**
+     * What a Better Combat weapon attack of the local player starts in a creature form. Better Combat cancels vanilla's own attack start for its weapons and
+     * never calls the swing, so with its first-person animations off the held item only dips (the attack-cooldown equip) and never swings: the vanilla swing
+     * is started here, which moves the item and the arm as a vanilla sword does. From outside the creature's attack clip plays; a human keeps Better Combat's.
+     */
+    public static Attack betterCombatAttack(boolean inCreatureForm, boolean firstPersonView) {
+        if (!inCreatureForm) {
+            return Attack.NONE;
+        }
+        return firstPersonView ? Attack.VANILLA_SWING : Attack.CLIP;
+    }
+
     /** The vanilla swing already moves the first-person arm: the creature's own attack clip on top of it is not started for that arm. */
     public static boolean attackClipPlays(boolean firstPersonArm) {
         return !firstPersonArm;

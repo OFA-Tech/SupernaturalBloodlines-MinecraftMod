@@ -33,4 +33,16 @@ class FirstPassTest {
         assertFalse(FirstPass.attackClipPlays(true));
         assertTrue(FirstPass.attackClipPlays(false));
     }
+
+    @Test
+    void aBetterCombatWeaponAttackInTheFirstPersonStartsTheVanillaSwingBecauseBetterCombatCancelsVanillasOwn() {
+        assertEquals(FirstPass.Attack.VANILLA_SWING, FirstPass.betterCombatAttack(true, true));
+    }
+
+    @Test
+    void aBetterCombatAttackSeenFromOutsideStartsTheCreaturesClipAndAHumanKeepsBetterCombatsOwn() {
+        assertEquals(FirstPass.Attack.CLIP, FirstPass.betterCombatAttack(true, false));
+        assertEquals(FirstPass.Attack.NONE, FirstPass.betterCombatAttack(false, true));
+        assertEquals(FirstPass.Attack.NONE, FirstPass.betterCombatAttack(false, false));
+    }
 }
