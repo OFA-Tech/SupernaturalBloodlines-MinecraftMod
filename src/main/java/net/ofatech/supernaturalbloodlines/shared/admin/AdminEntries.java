@@ -81,6 +81,7 @@ public final class AdminEntries {
         all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_cleansing_altar_disabled", BOOL).withClientCopy().needs(VAMPIRISM));
         all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_hostile_mobs_attack_vampires", BOOL).needs(VAMPIRISM));
         all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "skill_map_previews", BOOL).withClientCopy().needs(VAMPIRISM));
+        all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "show_accurate_skills", BOOL).withClientCopy().needs(VAMPIRISM));
         all.add(SettingEntry.of(SUPERNATURAL_FILE, "supernatural", "tweak_skeletons_attack_werewolves", BOOL).needs(WEREWOLVES));
 
         all.add(SettingEntry.of(HUD_FILE, "hud", "rate_limit_per_second", INT));

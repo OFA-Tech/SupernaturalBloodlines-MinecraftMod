@@ -80,6 +80,16 @@ public final class ModAttachments {
                     .serialize(MobBloodStorage.CODEC)
                     .build());
 
+    /**
+     * R563: the Vampirism and Werewolves skills {@code show_accurate_skills} suspended for this player, as {@code <faction id>|<skill id>}; they are given back free when the
+     * setting is off. Kept on death (the skills themselves are, so the list must be).
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<java.util.List<String>>> SHOW_SUSPENDED =
+            ATTACHMENTS.register("show_suspended", () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
+                    .serialize(com.mojang.serialization.Codec.STRING.listOf(), l -> !l.isEmpty())
+                    .copyOnDeath()
+                    .build());
+
     private ModAttachments() {
     }
 

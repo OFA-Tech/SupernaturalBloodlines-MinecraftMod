@@ -1,33 +1,32 @@
-package net.ofatech.supernaturalbloodlines.parts.supernatural.client.skillmap.vampirism;
+package net.ofatech.supernaturalbloodlines.parts.supernatural.skillmap;
 
 import com.mojang.logging.LogUtils;
+import de.teamlapen.vampirism.api.entity.factions.ISkillNode;
+import de.teamlapen.vampirism.api.entity.factions.ISkillTree;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
-import org.slf4j.Logger;
-
-import de.teamlapen.vampirism.api.entity.factions.ISkillNode;
-import de.teamlapen.vampirism.api.entity.factions.ISkillTree;
 import net.ofatech.supernaturalbloodlines.core.skillmap.ShapeNode;
+import org.slf4j.Logger;
 
 /**
  * The shape (parent and children) of a Vampirism skill tree. It is not in the API jar: it is read through {@code ISkillTreeData.getData(level).root(tree)} and the
  * node configuration's {@code node()} and {@code children()} by name. Any failure is one warning and an empty answer, and the map falls back to a flat list for
- * that tree (spec 3.2). Linked to Vampirism: reached only after {@code isLoaded("vampirism")}.
+ * that tree (spec 3.2). The skill map reads it on the client and the show-accurate rules (R562) on the server. Linked to Vampirism: reached only after {@code isLoaded("vampirism")}.
  */
-final class ForeignShapes {
+public final class ForeignShapes {
     private static final Logger LOG = LogUtils.getLogger();
     /** For tests: makes every read fail like a changed Vampirism would. */
-    static volatile boolean failForTest;
+    public static volatile boolean failForTest;
     private static boolean warned;
 
     private ForeignShapes() {
     }
 
     /** The tree's shape, or null when it cannot be read. */
-    static ShapeNode read(Level level, Holder<ISkillTree> tree) {
+    public static ShapeNode read(Level level, Holder<ISkillTree> tree) {
         try {
             if (failForTest) {
                 throw new ReflectiveOperationException("failForTest");

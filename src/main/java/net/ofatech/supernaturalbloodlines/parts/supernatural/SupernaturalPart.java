@@ -64,7 +64,9 @@ public final class SupernaturalPart {
         Detectors.register();
         LadderNet.register(modBus);
         net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.TweakSync.register();
+        net.ofatech.supernaturalbloodlines.core.skillmap.ShowLocks.setSwitch(SupernaturalConfig::showAccurateSkills);
         if (ModList.get().isLoaded("vampirism")) {
+            net.ofatech.supernaturalbloodlines.parts.supernatural.showaccurate.ShowAccurateSync.register();
             net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.VampirismTweaks.register();
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireSide::register));
         }
@@ -133,7 +135,9 @@ public final class SupernaturalPart {
                 e.register(ModSkillGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.HybridSkillTreeGameTests.class);
                 e.register(TweaksGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.ShowAccurateGameTests.class);
                 if (ModList.get().isLoaded("werewolves")) {
+                    e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.ShowAccurateWolvesGameTests.class);
                     e.register(TweaksWerewolfGameTests.class);
                     e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.VampireSideGameTests.class);
                     e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.SkillMapUnlockGameTests.class);

@@ -29,6 +29,10 @@ public final class SupernaturalConfig {
     private static volatile Boolean skillMapPreviewsOverride;
     /** Client side: the server's value, until the client leaves the world. */
     private static volatile Boolean pushedSkillMapPreviews;
+    private static final ModConfigSpec.BooleanValue SHOW_ACCURATE_SKILLS;
+    private static volatile Boolean showAccurateSkillsOverride;
+    /** Client side: the server's value, until the client leaves the world. */
+    private static volatile Boolean pushedShowAccurateSkills;
     private static final ModConfigSpec.BooleanValue RITE_COMPLETE_SIGNAL;
     private static final ModConfigSpec.IntValue VAMPIRE_FEED_BLOOD;
     private static final Map<Tweak, ModConfigSpec.BooleanValue> TWEAKS = new EnumMap<>(Tweak.class);
@@ -54,6 +58,8 @@ public final class SupernaturalConfig {
                 .define(Tweak.SKELETONS_ATTACK_WEREWOLVES.key, false));
         SKILL_MAP_PREVIEWS = b.comment("R528: the skill map shows the regions of Vampirism and Werewolves you do not belong to greyed out and read-only, so a human can see what the factions offer. Off: you see only your own regions and Supernatural. The server's value reaches every client.")
                 .define("skill_map_previews", true);
+        SHOW_ACCURATE_SKILLS = b.comment("R560: lock the Vampirism and Werewolves skills and actions that the shows do not have (the list is data/supernaturalbloodlines/show_accurate/locks.json). A locked skill cannot be bought, a locked action is not on the wheel or slots and cannot be toggled; a skill a player already owns is suspended, its points given back, and restored free when this is turned off. Off: everything is as the mods ship it.")
+                .define("show_accurate_skills", false);
         SPEC = b.build();
     }
 
@@ -86,6 +92,27 @@ public final class SupernaturalConfig {
 
     public static void applyPushedSkillMapPreviews(boolean on) {
         pushedSkillMapPreviews = on;
+    }
+
+    /** This side's own file only, ignoring anything pushed (the server's own decision). */
+    public static boolean localShowAccurateSkills() {
+        Boolean pinned = showAccurateSkillsOverride;
+        return pinned != null ? pinned : ConfigAccess.get(SHOW_ACCURATE_SKILLS);
+    }
+
+    /** What applies here: the server's value on a client that was told it, else this side's own file. */
+    public static boolean showAccurateSkills() {
+        Boolean pushed = pushedShowAccurateSkills;
+        return pushed != null ? pushed : localShowAccurateSkills();
+    }
+
+    /** For tests: pins {@link #localShowAccurateSkills()}; null clears it. */
+    public static void overrideShowAccurateSkills(Boolean value) {
+        showAccurateSkillsOverride = value;
+    }
+
+    public static void applyPushedShowAccurateSkills(boolean on) {
+        pushedShowAccurateSkills = on;
     }
 
     public static int vampireFeedBlood() {
@@ -129,5 +156,6 @@ public final class SupernaturalConfig {
     public static void clearPushed() {
         pushedAltarDisabled = null;
         pushedSkillMapPreviews = null;
+        pushedShowAccurateSkills = null;
     }
 }

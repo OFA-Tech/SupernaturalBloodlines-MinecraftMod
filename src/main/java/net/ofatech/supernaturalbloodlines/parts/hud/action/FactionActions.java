@@ -17,6 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.ofatech.supernaturalbloodlines.core.skillmap.ShowLocks;
 import net.ofatech.supernaturalbloodlines.parts.hud.HudConfig;
 import org.jetbrains.annotations.Nullable;
 
@@ -57,12 +58,16 @@ public final class FactionActions {
 
     /** True when the faction player that serves this action has it unlocked (an action of another faction never is, a hybrid type's vampire side counts, R524). */
     public static boolean unlocked(Player p, ResourceLocation id) {
-        IAction<?> action = byId(id);
+        IAction<?> action = ShowLocks.actionLocked(id.toString()) ? null : byId(id); // R561: a locked action is not unlocked
         return action != null && serving(p, action).map(fp -> unlocked(fp, action)).orElse(false);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean unlocked(IFactionPlayer<?> fp, IAction<?> action) {
+        ResourceLocation id = idOf(action);
+        if (id != null && ShowLocks.actionLocked(id.toString())) {
+            return false; // R561: show_accurate_skills keeps it off the wheel, the slots and every toggle
+        }
         return action.matchesFaction(fp.getFaction()) && ((IActionHandler) fp.getActionHandler()).isActionUnlocked(action);
     }
 
@@ -73,7 +78,7 @@ public final class FactionActions {
             for (Object a : fp.getActionHandler().getUnlockedActions()) {
                 IAction<?> action = (IAction<?>) a;
                 ResourceLocation id = idOf(action);
-                if (id != null && action.showInSelectAction(p)) {
+                if (id != null && !ShowLocks.actionLocked(id.toString()) && action.showInSelectAction(p)) {
                     ids.add(id);
                 }
             }

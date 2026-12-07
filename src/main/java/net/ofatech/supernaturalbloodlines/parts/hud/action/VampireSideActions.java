@@ -16,6 +16,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.ofatech.supernaturalbloodlines.core.skillmap.ShowLocks;
 import net.ofatech.supernaturalbloodlines.core.supernatural.VampireSideRules;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.PlayerRaces;
 import org.slf4j.Logger;
@@ -94,7 +95,7 @@ public final class VampireSideActions {
         for (Object a : vampire.getActionHandler().getUnlockedActions()) {
             IAction<?> action = (IAction<?>) a;
             ResourceLocation id = FactionActions.idOf(action);
-            if (id != null && VampireSideRules.actionUsable(id.toString()) && action.showInSelectAction(p)) {
+            if (id != null && VampireSideRules.actionUsable(id.toString()) && !ShowLocks.actionLocked(id.toString()) && action.showInSelectAction(p)) {
                 ids.add(id);
             }
         }

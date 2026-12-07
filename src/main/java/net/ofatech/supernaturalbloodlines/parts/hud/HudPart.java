@@ -90,6 +90,7 @@ public final class HudPart {
                 }
                 e.register(LoadoutVampirismGameTests.class);
                 e.register(ActionGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.ShowAccurateActionGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.ActionTargetGameTests.class);
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(ActionWerewolfGameTests.class);
@@ -110,6 +111,7 @@ public final class HudPart {
                 }
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.VampireSideActionGameTests.class);
+                    e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.ShowAccurateHybridGameTests.class);
                     e.register(BiteWerewolfGameTests.class);
                     if (EnabledParts.isEnabled("species")) {
                         e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.ActionRoarGameTests.class);

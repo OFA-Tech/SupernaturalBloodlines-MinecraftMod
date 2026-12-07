@@ -61,7 +61,9 @@ public class DataConditionsTest {
      * {@code TensuraGate.loaded()} first.
      */
     private static final Map<String, String> PASS_FILES = Map.of("data/supernaturalbloodlines/wheel/overlaps.json",
-            "power keys compared only against the powers on the wheel, and another mod's side is read only behind VampirismGate/TensuraGate.loaded(); an absent mod's key never matches");
+            "power keys compared only against the powers on the wheel, and another mod's side is read only behind VampirismGate/TensuraGate.loaded(); an absent mod's key never matches",
+            "data/supernaturalbloodlines/show_accurate/locks.json",
+            "R560: ShowLocks.parse only reads strings; they are compared with the skill or action id of a Vampirism or Werewolves object that exists, and the only callers that look up a registry entry by them (ShowAccurateSync) run behind isLoaded(\"vampirism\"); an id of an absent mod never matches");
     /** Folders (the segment after {@code data/<ns>/}) only one mod reads, whatever the namespace. */
     private static final Map<String, String> FOLDER_MODS = Map.of("enchanted", "enchanted", "curios", "curios", "accessories", "accessories",
             "enhancedcelestials2core", "enhancedcelestials2core");

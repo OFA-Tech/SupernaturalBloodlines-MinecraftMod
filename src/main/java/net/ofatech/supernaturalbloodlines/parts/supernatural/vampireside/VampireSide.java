@@ -23,7 +23,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.skillmap.ShowLocks;
 import net.ofatech.supernaturalbloodlines.core.supernatural.VampireSideRules;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.showaccurate.ShowAccurateSkills;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.PlayerRaces;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -135,11 +137,14 @@ public final class VampireSide {
         if (!eligible(p)) {
             return refused(p, "vampireside", "not_hybrid");
         }
+        if (ShowLocks.skillLocked(skillId.toString())) { // R561: the hybrid's vampire side obeys the same locks
+            return refused(p, "modskill", "show_locked");
+        }
         sync(p);
         ISkillHandler handler = handler(p);
-        ISkillHandler.Result result = handler.canSkillBeEnabled(skill);
-        if (result != ISkillHandler.Result.OK) {
-            return refused(p, "modskill", result.name().toLowerCase(Locale.ROOT));
+        String result = ShowAccurateSkills.adjust(handler, skill, handler.canSkillBeEnabled(skill).name(), () -> ShowAccurateSkills.pathOf(p.level(), handler, skillId.toString()));
+        if (!"OK".equals(result)) {
+            return refused(p, "modskill", result.toLowerCase(Locale.ROOT));
         }
         handler.enableSkill(skill);
         pushToOwner(p);
@@ -153,7 +158,7 @@ public final class VampireSide {
     }
 
     /** Vampirism syncs a handler only where it changed it itself; {@code FactionBasePlayer.sync(boolean)} is public but not in the API jar. */
-    private static void pushToOwner(ServerPlayer p) {
+    public static void pushToOwner(ServerPlayer p) {
         try {
             Object vampire = VampirismAPI.vampirePlayer(p);
             Method m = syncMethod;
