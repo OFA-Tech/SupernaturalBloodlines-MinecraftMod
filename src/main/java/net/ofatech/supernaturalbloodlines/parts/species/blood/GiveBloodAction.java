@@ -14,6 +14,8 @@ import net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Effect;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodKind;
 import net.ofatech.supernaturalbloodlines.core.blood.BloodSource;
 import net.ofatech.supernaturalbloodlines.core.blood.ForceFeedRules;
+import net.ofatech.supernaturalbloodlines.core.blood.NpcFeedRules;
+import net.ofatech.supernaturalbloodlines.parts.species.npc.NpcFeed;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles;
 import net.ofatech.supernaturalbloodlines.parts.species.line.Lines;
@@ -106,6 +108,9 @@ public final class GiveBloodAction implements ExtraActions.Action {
         if (!ActionClock.ready(p, id())) {
             return Component.translatable(COOLDOWN);
         }
+        if (!(target instanceof ServerPlayer)) {
+            return giveToCreature(p, target);
+        }
         // from here a target is found: every refusal costs the same cooldown, so asking again and again is no way to find out who is protected by what
         ServerPlayer receiver = target instanceof ServerPlayer sp ? sp : null;
         // a creative, spectating or just-spawned player is one refusal, whatever else is true of them
@@ -139,6 +144,23 @@ public final class GiveBloodAction implements ExtraActions.Action {
             BloodBottles.tellRefusal(receiver);
         }
         p.displayClientMessage(Component.translatable(DONE, receiver.getDisplayName()), true);
+        ActionClock.start(p, id(), cooldownTicks(p));
+        return null;
+    }
+
+    /** A villager or a werewolf mob (R540): it carries the blood, and what it rises as is decided when it dies ({@link NpcFeed}). */
+    private Component giveToCreature(ServerPlayer p, LivingEntity target) {
+        var kind = NpcFeed.kindOf(target);
+        var refusal = NpcFeedRules.check(SpeciesConfig.npcForceFeed(), kind.isPresent(), target.getHealth() / target.getMaxHealth(),
+                (float) SpeciesConfig.forceFeedHealthLimit(), NpcFeed.restrained(target));
+        if (refusal.isPresent()) {
+            return refusal.get() == ForceFeedRules.Refusal.NOT_A_PLAYER ? Component.translatable(NOT_A_PLAYER) : refuse(p, NOT_WILLING);
+        }
+        if (!TargetChecks.mayAttack(p, target)) {
+            return refuse(p, REFUSED);
+        }
+        NpcFeed.feed(target, new BloodSource(p.getUUID(), p.getGameProfile().getName(), false, BloodKind.of(BloodlineAccess.get(p).species())));
+        p.displayClientMessage(Component.translatable(DONE, target.getDisplayName()), true);
         ActionClock.start(p, id(), cooldownTicks(p));
         return null;
     }

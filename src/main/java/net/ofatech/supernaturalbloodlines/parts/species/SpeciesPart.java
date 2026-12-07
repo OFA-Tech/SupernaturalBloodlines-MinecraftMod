@@ -142,6 +142,10 @@ public final class SpeciesPart {
         DoppelgangerVillagers.register();
         net.ofatech.supernaturalbloodlines.shared.species.DoppelgangerIndex.set(DoppelgangerVillagers::loaded); // for the Vampire Compass
         SpeciesRegistries.register(modBus);
+        net.ofatech.supernaturalbloodlines.parts.species.npc.HybridMobs.register(modBus);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+            modBus.addListener(net.ofatech.supernaturalbloodlines.parts.species.npc.HybridMobClient::register);
+        }
         net.ofatech.supernaturalbloodlines.parts.species.unlock.RiteUnlocks.register();
         SpeciesSupernatural.register();
         net.ofatech.supernaturalbloodlines.parts.species.locator.LocatorBridge.register(); // for the Vampire Compass's third mode
@@ -191,6 +195,7 @@ public final class SpeciesPart {
         net.ofatech.supernaturalbloodlines.parts.species.item.BloodMigration.register();
         net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions.install(net.ofatech.supernaturalbloodlines.parts.species.item.BottleBloodAction.INSTANCE);
         net.ofatech.supernaturalbloodlines.parts.species.blood.GiveBloodAction.register();
+        net.ofatech.supernaturalbloodlines.parts.species.npc.NpcFeed.register();
         net.ofatech.supernaturalbloodlines.parts.species.moon.FullMoonSleep.register(); // no Werewolves needed: "everyone" works without it
         Venom.registerEffectHooks(); // a command can give the venom without Werewolves
         net.ofatech.supernaturalbloodlines.shared.supernatural.WorldNowHook.set(p -> new net.ofatech.supernaturalbloodlines.shared.supernatural.WorldNowHook.Flags(
@@ -309,6 +314,7 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.VampireBloodGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.SiresBloodDrinkGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GiveBloodGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.NpcForceFeedGameTests.class);
             e.register(GhoulGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TurningDyingGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.VenomStageGameTests.class);
@@ -358,6 +364,7 @@ public final class SpeciesPart {
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BrotherCurseWolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodBottleWerewolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GiveBloodWerewolfGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.NpcForceFeedWerewolfGameTests.class);
                 e.register(TurningWerewolfGameTests.class);
                 e.register(WerewolfBiteGameTests.class);
                 e.register(WerewolfSparkGameTests.class);
