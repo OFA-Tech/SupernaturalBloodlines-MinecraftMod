@@ -4,7 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -12,22 +14,32 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
+import net.ofatech.supernaturalbloodlines.core.raceform.ArmFit;
+import net.ofatech.supernaturalbloodlines.core.raceform.FaceOffsets;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMaps;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMasks;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.PieceRef;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 
 /**
  * Wears the pieces of a player's race: horns, wings, tails, overlays, a halo. Which pieces is worked out every ten ticks by {@link FormLooks} (true form: the
  * race's own when no creature or body of ours stands in; human form: the catches of a wolf's eyes or an orc's tusks; a human-like race: the marks it always has),
- * and that already gives way to Werewolves', Vampirism's Disguise and Mimicry.
+ * and that already gives way to Werewolves', Vampirism's Disguise and Mimicry. Every piece that sits on the face or on an arm follows the skin it is on: face
+ * marks are painted at the skin's own eyes ({@link FaceMasks}), head pieces move to its eye and mouth rows and over its hat hair, and a piece worn on an arm is
+ * fitted to slim arms.
  */
 public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private final Map<String, List<PieceModels.Mounted>> models;
+    private final boolean slim;
 
-    public PiecesLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, Map<String, List<PieceModels.Mounted>> models) {
+    public PiecesLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, Map<String, List<PieceModels.Mounted>> models, boolean slim) {
         super(parent);
         this.models = models;
+        this.slim = slim;
     }
 
     @Override
@@ -38,54 +50,116 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         }
         FormLooks.of(player.getUUID()).ifPresent(entry -> {
             boolean legless = PieceNames.replacesLegs(entry.pieces().stream().map(PieceRef::name).toList());
+            ResourceLocation skin = player.getSkin().texture();
+            FaceFit fit = player.getData(AppearanceSaved.FACE_FIT);
+            FaceOffsets[] offsets = new FaceOffsets[1];
+            Supplier<FaceOffsets> where = () -> {
+                if (offsets[0] == null) {
+                    offsets[0] = FaceOffsets.of(FaceMaps.of(skin).fitted(fit));
+                }
+                return offsets[0];
+            };
             for (PieceRef ref : entry.pieces()) {
                 if (PieceNames.FACE.contains(ref.name())) {
-                    drawFace(pose, buffers, light, ref);
+                    drawFace(pose, buffers, light, ref, skin, fit);
                     continue;
                 }
                 List<PieceModels.Mounted> mounts = models.get(ref.name());
                 if (mounts != null) {
-                    draw(pose, buffers, light, ref, mounts, legless);
+                    draw(pose, buffers, light, ref, mounts, legless, where);
                 }
             }
         });
     }
 
     /**
-     * A face piece is the player's own head drawn once more with the mask as its texture: the same cubes through the same transform, so it lies on the
-     * face plane and moves with the head wherever an animation or another mod has put it. A glowing mark ({@link PieceNames#FACE_GLOW}) uses the additive
-     * "eyes" render type (what a spider's glowing eyes use), where the dark of the mask adds nothing; a painted one ({@link PieceNames#FACE_PAINTED}, the
-     * kakugan's black eyes and the veins) is first drawn over the skin as it is, lit like the skin.
+     * A face piece is the player's own head drawn once more with a mask as its texture: the same cubes through the same transform, so it lies on the face plane and
+     * moves with the head wherever an animation or another mod has put it. The mask is made for this skin ({@link FaceMasks}): its marks sit on the skin's own eyes,
+     * on the hat layer when that layer covers them. A glowing mark ({@link PieceNames#FACE_GLOW}) uses the additive "eyes" render type (what a spider's glowing
+     * eyes use), where the dark of the mask adds nothing; a painted one ({@link PieceNames#FACE_PAINTED}, the kakugan's black eyes and the veins) is first drawn
+     * over the skin as it is, lit like the skin.
      */
-    private void drawFace(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref) {
-        ResourceLocation mask = PieceModels.texture(ref.name());
+    private void drawFace(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, ResourceLocation skin, FaceFit fit) {
+        PlayerModel<AbstractClientPlayer> model = getParentModel();
+        boolean overlay = model.hat.visible && FaceMaps.of(skin).eyesOnOverlay();
+        var made = FaceMasks.of(skin, ref.name(), fit, overlay);
+        ResourceLocation mask = made.orElseGet(() -> PieceModels.texture(ref.name()));
+        ModelPart face = overlay && made.isPresent() ? model.hat : model.head;
         if (PieceNames.FACE_PAINTED.contains(ref.name())) {
-            getParentModel().head.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         }
         if (PieceNames.FACE_GLOW.contains(ref.name())) {
             int rgb = ref.tint() == Tint.NONE ? PieceNames.FACE_TINT : ref.tint();
-            getParentModel().head.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+            face.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
         }
     }
 
-    private void draw(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, List<PieceModels.Mounted> mounts, boolean legless) {
-        int rgb = ref.tint() == Tint.NONE ? PieceModels.defaultTint(ref.name()) : ref.tint();
-        int lit = PieceModels.geometry(ref.name()).glow() ? 0xF000F0 : light;
+    private void draw(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, List<PieceModels.Mounted> mounts, boolean legless, Supplier<FaceOffsets> where) {
+        String name = ref.name();
+        int rgb = ref.tint() == Tint.NONE ? PieceModels.defaultTint(name) : ref.tint();
+        int lit = PieceModels.geometry(name).glow() ? 0xF000F0 : light;
         VertexConsumer buffer = null;
         for (PieceModels.Mounted m : mounts) {
             if (legless && m.attach().endsWith("_leg")) {
                 continue;
             }
+            ModelPart part = m.part();
+            float x = part.x;
+            float xScale = part.xScale;
+            ModelPart right = null;
+            ModelPart left = null;
+            float rightX = 0f;
+            float leftX = 0f;
             pose.pushPose();
             try {
                 m.on(getParentModel()).translateAndRotate(pose);
-                if (buffer == null) {
-                    buffer = buffers.getBuffer(RenderType.entityTranslucent(PieceModels.texture(ref.name())));
+                if (m.attach().equals("head")) {
+                    float dy = headShift(name, where);
+                    if (dy != 0f) {
+                        pose.translate(0f, dy / 16f, 0f);
+                    }
+                    List<String> corners = PieceNames.MOUTH_CORNERS.get(name);
+                    if (corners != null && part.hasChild(corners.get(0)) && part.hasChild(corners.get(1))) {
+                        float half = where.get().mouthHalfDx();
+                        right = part.getChild(corners.get(0));
+                        left = part.getChild(corners.get(1));
+                        rightX = right.x;
+                        leftX = left.x;
+                        right.x = rightX - half;
+                        left.x = leftX + half;
+                    }
+                } else {
+                    ArmFit fit = ArmFit.of(slim, m.attach());
+                    part.x = x + fit.shiftX();
+                    part.xScale = xScale * fit.scaleX();
                 }
-                m.part().render(pose, buffer, lit, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+                if (buffer == null) {
+                    buffer = buffers.getBuffer(RenderType.entityTranslucent(PieceModels.texture(name)));
+                }
+                part.render(pose, buffer, lit, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
             } finally {
                 pose.popPose();
+                part.x = x;
+                part.xScale = xScale;
+                if (right != null) {
+                    right.x = rightX;
+                    left.x = leftX;
+                }
             }
         }
+    }
+
+    /** Pixels down (negative: up) a head piece moves from where it was made, to sit on this skin. */
+    private static float headShift(String name, Supplier<FaceOffsets> where) {
+        if (PieceNames.AT_EYES.contains(name)) {
+            return where.get().eyeDy();
+        }
+        if (PieceNames.AT_MOUTH.contains(name)) {
+            return where.get().mouthDy();
+        }
+        if (PieceNames.ON_TOP.contains(name)) {
+            return -where.get().lift();
+        }
+        return 0f;
     }
 }

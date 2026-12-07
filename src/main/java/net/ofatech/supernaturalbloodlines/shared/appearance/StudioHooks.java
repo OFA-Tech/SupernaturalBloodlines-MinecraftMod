@@ -13,7 +13,23 @@ public final class StudioHooks {
 
     private static volatile Function<UUID, Optional<LivingEntity>> bodies = id -> Optional.empty();
 
+    private static volatile Function<UUID, Optional<net.ofatech.supernaturalbloodlines.core.raceform.FaceMap>> faces = id -> Optional.empty();
+
     private StudioHooks() {
+    }
+
+    /** The race-forms draw installs how to read what was found on a player's skin (the Face fit section shows it). */
+    public static void installFaces(Function<UUID, Optional<net.ofatech.supernaturalbloodlines.core.raceform.FaceMap>> f) {
+        faces = f == null ? id -> Optional.empty() : f;
+    }
+
+    /** What was found on this player's skin; empty with the race forms part off or a skin not read yet. */
+    public static Optional<net.ofatech.supernaturalbloodlines.core.raceform.FaceMap> faceOf(UUID player) {
+        try {
+            return faces.apply(player);
+        } catch (RuntimeException | LinkageError e) {
+            return Optional.empty();
+        }
     }
 
     /** The race-forms draw installs how to find the creature copy standing in for a player (to size the preview). */

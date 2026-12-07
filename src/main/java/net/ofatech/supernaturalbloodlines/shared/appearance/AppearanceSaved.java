@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.HiddenPieces;
 import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
 
@@ -25,6 +26,10 @@ public final class AppearanceSaved {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<PresetBook>> PRESETS = ATTACHMENTS.register("appearance_presets",
             () -> AttachmentType.builder(() -> PresetBook.EMPTY).serialize(PresetBook.CODEC, b -> !b.equals(PresetBook.EMPTY)).copyOnDeath()
                     .sync((holder, to) -> holder == to, ByteBufCodecs.fromCodec(PresetBook.CODEC)).build());
+
+    /** Everyone who can see the holder gets it (and the holder): the nudges of the Face fit section (eight small ints). Saved and kept through death; all zeros is not saved. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<FaceFit>> FACE_FIT = ATTACHMENTS.register("appearance_face_fit",
+            () -> AttachmentType.builder(() -> FaceFit.AUTO).serialize(FaceFit.CODEC, f -> !f.isAuto()).copyOnDeath().sync(FaceFit.STREAM).build());
 
     private AppearanceSaved() {
     }

@@ -1,6 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.raceforms.client.body;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
@@ -20,10 +19,6 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Grey;
  */
 public final class GreySkins {
     private static final int LIMIT = 24;
-    private static final int GL_TEXTURE_2D = 3553;
-    private static final int GL_TEXTURE_WIDTH = 4096;
-    private static final int GL_TEXTURE_HEIGHT = 4097;
-
     private static final Map<String, Optional<ResourceLocation>> CACHE = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Optional<ResourceLocation>> eldest) {
@@ -57,20 +52,16 @@ public final class GreySkins {
     private static Optional<ResourceLocation> make(ResourceLocation skin, float grey, int tint, String key) {
         try {
             var textures = Minecraft.getInstance().getTextureManager();
-            textures.getTexture(skin).bind();
-            int w = GlStateManager._getTexLevelParameter(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH);
-            int h = GlStateManager._getTexLevelParameter(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT);
-            if (w <= 0 || h <= 0) {
+            NativeImage image = SkinImages.read(skin);
+            if (image == null) {
                 return Optional.empty();
             }
-            NativeImage image = new NativeImage(w, h, false);
-            image.downloadTexture(0, false);
+            int w = image.getWidth();
+            int h = image.getHeight();
             for (int y = 0; y < h; y++) {
                 for (int x = 0; x < w; x++) {
-                    int abgr = image.getPixelRGBA(x, y);
-                    int argb = abgr & 0xff00ff00 | (abgr & 0xff) << 16 | abgr >> 16 & 0xff;
-                    int out = Grey.pixel(argb, grey, tint);
-                    image.setPixelRGBA(x, y, out & 0xff00ff00 | (out & 0xff) << 16 | out >> 16 & 0xff);
+                    int out = Grey.pixel(SkinImages.argb(image.getPixelRGBA(x, y)), grey, tint);
+                    image.setPixelRGBA(x, y, SkinImages.argb(out));
                 }
             }
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID,
