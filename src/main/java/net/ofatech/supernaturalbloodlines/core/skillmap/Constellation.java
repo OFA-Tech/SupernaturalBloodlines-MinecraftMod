@@ -12,8 +12,8 @@ import java.util.Map;
  * enough, so there are no plates and no empty stretches between the regions. Reuses {@link RegionLayout}'s tidy tree for the order and the breadth of a tree. Pure.
  */
 public final class Constellation {
-    /** The least distance between two skills' centres, in slots. */
-    public static final double MIN_DIST = 1.05;
+    /** The least distance between two skills' centres, in slots: 78 px at full zoom, so two 34 px discs have 44 px between them (room for the "or" mark of an either-or pair). */
+    public static final double MIN_DIST = 1.4;
     /** The open space between the ring and the first skill of an arm. */
     public static final double GAP = 1.5;
     private static final double[] SPANS = {Math.toRadians(100), Math.toRadians(125), Math.toRadians(150), Math.toRadians(175)};
@@ -21,7 +21,7 @@ public final class Constellation {
     private static final double STEP_TO = 3.4;
     private static final double STEP_BY = 0.12;
     private static final double PUSH = 0.5;
-    private static final int PUSH_LIMIT = 80;
+    private static final int PUSH_LIMIT = 4;
 
     private Constellation() {
     }
@@ -47,6 +47,7 @@ public final class Constellation {
             }
             out.putAll(arm(r, lv, lo, ring + GAP, out));
         }
+        relax(out, ours.keySet());
         return out;
     }
 
@@ -56,35 +57,94 @@ public final class Constellation {
         Map<String, double[]> lo = lord == null ? Map.of() : tidy(lord);
         double breadth = Math.max(6, extent(lv));
         double axis = axis(r);
-        Map<String, Point> last = null;
+        Map<String, Point> best = null;
+        int bestBad = Integer.MAX_VALUE;
+        double bestReach = Double.MAX_VALUE;
         for (int push = 0; push <= PUSH_LIMIT; push++) {
-            // of every fan that clears at this distance, the one that reaches least far out: compact, not stretched
-            Map<String, Point> best = null;
-            double bestReach = Double.MAX_VALUE;
             for (double span : SPANS) {
                 for (double step = STEP_FROM; step <= STEP_TO + 1e-9; step += STEP_BY) {
                     Map<String, Point> arm = layer(lv, lo, axis, start + push * PUSH, step, span, breadth);
-                    last = arm;
-                    if (!clear(arm, placed)) {
-                        continue;
-                    }
+                    int bad = violations(arm, placed);
                     double reach = 0;
                     for (Point p : arm.values()) {
                         reach = Math.max(reach, Math.hypot(p.x(), p.y()));
                     }
-                    if (reach < bestReach) {
+                    if (bad < bestBad || bad == bestBad && reach < bestReach) {
+                        bestBad = bad;
                         bestReach = reach;
                         best = arm;
                     }
                 }
             }
-            if (best != null) {
-                return best;
+            if (bestBad == 0) {
+                break; // a fan at this distance clears: the compact one of them, no need to go further out
             }
         }
-        return last;
+        return best;
     }
 
+    /**
+     * Pushes apart any two skills closer than {@link #MIN_DIST} (each by half of what is missing, along the line between them), until none is or the passes run out.
+     * The ring's skills ({@code fixed}) never move. Deterministic: the map's order decides.
+     */
+    static void relax(Map<String, Point> all, java.util.Set<String> fixed) {
+        List<String> ids = new ArrayList<>(all.keySet());
+        for (int pass = 0; pass < 400; pass++) {
+            boolean moved = false;
+            for (int i = 0; i < ids.size(); i++) {
+                for (int j = i + 1; j < ids.size(); j++) {
+                    String ka = ids.get(i), kb = ids.get(j);
+                    boolean fa = fixed.contains(ka), fb = fixed.contains(kb);
+                    if (fa && fb) {
+                        continue;
+                    }
+                    Point a = all.get(ka), b = all.get(kb);
+                    double dx = b.x() - a.x(), dy = b.y() - a.y();
+                    double d = Math.hypot(dx, dy);
+                    if (d >= MIN_DIST - 1e-9) {
+                        continue;
+                    }
+                    if (d < 1e-6) {
+                        dx = 1;
+                        dy = 0;
+                        d = 1;
+                    }
+                    double push = (MIN_DIST - d + 1e-4) / (fa || fb ? 1 : 2);
+                    double ux = dx / d * push, uy = dy / d * push;
+                    if (!fa) {
+                        a = new Point(a.x() - ux, a.y() - uy);
+                        all.put(ka, a);
+                    }
+                    if (!fb) {
+                        b = new Point(b.x() + ux, b.y() + uy);
+                        all.put(kb, b);
+                    }
+                    moved = true;
+                }
+            }
+            if (!moved) {
+                return;
+            }
+        }
+    }
+
+    private static int violations(Map<String, Point> arm, Map<String, Point> placed) {
+        List<Point> all = new ArrayList<>(arm.values());
+        int bad = 0;
+        for (int i = 0; i < all.size(); i++) {
+            for (int j = i + 1; j < all.size(); j++) {
+                if (!far(all.get(i), all.get(j))) {
+                    bad++;
+                }
+            }
+            for (Point b : placed.values()) {
+                if (!far(all.get(i), b)) {
+                    bad++;
+                }
+            }
+        }
+        return bad;
+    }
     /** The tidy tree of a shape as (depth, cross) with the cross centred on 0. */
     private static Map<String, double[]> tidy(ShapeNode n) {
         Map<String, Point> p = RegionLayout.place(n, Dir.RIGHT);
@@ -127,25 +187,6 @@ public final class Constellation {
             out.put(e.getKey(), new Point(along * Math.cos(axis) - across * Math.sin(axis), along * Math.sin(axis) + across * Math.cos(axis)));
         }
         return out;
-    }
-
-    private static boolean clear(Map<String, Point> arm, Map<String, Point> placed) {
-        List<Point> all = new ArrayList<>(arm.values());
-        for (int i = 0; i < all.size(); i++) {
-            for (int j = i + 1; j < all.size(); j++) {
-                if (!far(all.get(i), all.get(j))) {
-                    return false;
-                }
-            }
-        }
-        for (Point a : all) {
-            for (Point b : placed.values()) {
-                if (!far(a, b)) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     private static boolean far(Point a, Point b) {

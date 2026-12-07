@@ -242,7 +242,6 @@ final class MapView {
         backdrop(g, built, time, still);
         regionGlows(g, built, zoom);
         orbit(g, zoom);
-        labels(g, font, built, zoom);
         links(g, built, zoom, time, still);
         forks(g, font, built, zoom);
         hovered = null;
@@ -260,6 +259,7 @@ final class MapView {
             node(g, font, n, x, y, nodeR, zoom, hov, time, still);
         }
         portrait(g, zoom, time, still);
+        labels(g, font, built, zoom);
         g.disableScissor();
         if (tooltips && hovered != null && vp.contains(mouseX, mouseY)) {
             NodeStatus st = model.statusOf(hovered);
@@ -419,7 +419,7 @@ final class MapView {
                 }
             }
             case PREVIEW -> {
-                Gfx.disc(g, x, y, rr, Gfx.argb(0xC0, 0x0C0E16, 1f));
+                Gfx.disc(g, x, y, rr, Gfx.argb(0xE0, 0x2A3040, 1f));
                 Gfx.ring(g, x, y, rr - 1f, rr, Gfx.argb(0x70, pal.ringIdle(), 1f));
             }
             default -> {
@@ -439,9 +439,9 @@ final class MapView {
             }
         }
         if (look.lock()) {
-            Gfx.disc(g, x + rr * 0.72f, y + rr * 0.72f, Math.max(3.5f, 5f * zoom), Gfx.argb(0xF0, 0x101018, 1f));
-            int ls = Math.max(6, Math.round(Math.max(3.5f, 5f * zoom) * 1.6f));
-            UiKit.icon(g, "lock", Math.round(x + rr * 0.72f - ls / 2f), Math.round(y + rr * 0.72f - ls / 2f), ls, 0xB0FFFFFF);
+            Gfx.disc(g, x + rr * 0.78f, y + rr * 0.78f, Math.max(3f, 4f * zoom), Gfx.argb(0xF0, 0x101018, 1f));
+            int ls = Math.max(6, Math.round(Math.max(3f, 4f * zoom) * 1.7f));
+            UiKit.icon(g, "lock", Math.round(x + rr * 0.78f - ls / 2f), Math.round(y + rr * 0.78f - ls / 2f), ls, 0xB0FFFFFF);
         }
         if (zoom >= 0.9f) {
             String label = trim(font, n.title(), (int) (58 * zoom));
@@ -468,34 +468,25 @@ final class MapView {
         PlayerFaceRenderer.draw(g, mc.player.getSkin(), Math.round(x - face / 2f), Math.round(y - face / 2f), face);
     }
 
-    /** The region names, large and faint behind the links and discs, at the middle of each region (dimmer, marked as a preview, when it is only one). */
+    /** The region names, past the outer end of each arm (never on a disc), in the region's tint (dimmer, marked as a preview, when it is only one). */
     private void labels(GuiGraphics g, Font font, MapBuilder.Built built, float zoom) {
         for (Region r : new Region[] {Region.VAMPIRE, Region.WEREWOLF, Region.HUNTER}) {
-            double sx = 0, sy = 0;
-            int count = 0;
-            for (MapNode n : built.graph().nodes()) {
-                if (n.region() == r) {
-                    Point p = built.graph().position(n.id());
-                    sx += p.x();
-                    sy += p.y();
-                    count++;
-                }
-            }
-            if (count == 0) {
+            Point at = built.graph().labelPoint(r, 1.3);
+            if (at == null) {
                 continue;
             }
-            float x = sx(sx / count), y = sy(sy / count);
+            float x = sx(at.x()), y = sy(at.y());
             boolean preview = built.access().get(r) == RegionAccess.Access.PREVIEW;
             Component name = Component.translatable(SkillMapScreen.KEY + "region." + r.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.BOLD);
             Component text = preview ? Component.translatable(SkillMapScreen.KEY + "preview_title", name) : name;
-            float scale = 1.4f;
+            float scale = Math.max(1f, Math.min(1.5f, zoom * 2f));
             int w = Math.round(font.width(text) * scale);
             if (!vp.shows(x, y, w)) {
                 continue;
             }
-            int c = Gfx.argb(preview ? 0x60 : 0x90, preview ? 0xA0A8B8 : Palette.tint(r), 1f);
+            int c = Gfx.argb(preview ? 0x90 : 0xE0, preview ? 0xA0A8B8 : Palette.tint(r), 1f);
             g.pose().pushPose();
-            g.pose().translate(x - w / 2f, y - 5, 0);
+            g.pose().translate(x - w / 2f, y - 4 * scale, 0);
             g.pose().scale(scale, scale, 1f);
             g.drawString(font, text, 0, 0, c, false);
             g.pose().popPose();

@@ -82,6 +82,30 @@ public final class SkillMapGraph {
         return Constellation.arrange(level, lord, ours);
     }
 
+    /**
+     * Where a region's name goes: past the outer end of its arm (the node farthest from the middle, then {@code out} slots further along the same line), so it never sits on
+     * a disc. Null when the region has no node.
+     */
+    public Point labelPoint(Region region, double out) {
+        Point far = null;
+        double best = -1;
+        for (MapNode n : nodes) {
+            if (n.region() == region) {
+                Point p = positions.get(n.id());
+                double d = Math.hypot(p.x(), p.y());
+                if (d > best) {
+                    best = d;
+                    far = p;
+                }
+            }
+        }
+        if (far == null) {
+            return null;
+        }
+        double len = Math.max(0.001, best);
+        return new Point(far.x() + far.x() / len * out, far.y() + far.y() / len * out);
+    }
+
     /** The box round the nodes the filter keeps (min x, min y, max x, max y, in slots), or null when none is kept. */
     public double[] bounds(java.util.function.Predicate<MapNode> keep) {
         double[] b = null;

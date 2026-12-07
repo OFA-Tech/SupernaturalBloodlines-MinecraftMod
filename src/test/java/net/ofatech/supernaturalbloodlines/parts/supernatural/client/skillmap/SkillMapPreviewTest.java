@@ -283,16 +283,7 @@ class SkillMapPreviewTest {
         }
         ring(g, vp.x() + tf.toScreenX(0), vp.y() + tf.toScreenY(0), OursLayout.FIRST_RING * MapTransform.SLOT * z - 0.6, OursLayout.FIRST_RING * MapTransform.SLOT * z + 0.6,
                 c(Palette.tint(Region.SUPERNATURAL), 0.15));
-        g.setFont(new Font("SansSerif", Font.BOLD, 11));
-        for (Map.Entry<Region, double[]> e : acc.entrySet()) {
-            if (e.getKey() == Region.SUPERNATURAL) {
-                continue;
-            }
-            boolean preview = built.access().get(e.getKey()) == net.ofatech.supernaturalbloodlines.core.skillmap.RegionAccess.Access.PREVIEW;
-            String name = e.getKey().name().charAt(0) + e.getKey().name().substring(1).toLowerCase(Locale.ROOT) + (preview ? " (preview)" : "");
-            g.setColor(preview ? c(0xA0A8B8, 0.38) : c(Palette.tint(e.getKey()), 0.56));
-            g.drawString(name, (float) (vp.x() + tf.toScreenX(e.getValue()[0] / e.getValue()[2]) - g.getFontMetrics().stringWidth(name) / 2.0), (float) (vp.y() + tf.toScreenY(e.getValue()[1] / e.getValue()[2])));
-        }        double nodeR = Math.max(Math.min(5.5, MapTransform.SLOT * z * 0.45), 17 * z);
+        double nodeR = Math.max(Math.min(5.5, MapTransform.SLOT * z * 0.45), 17 * z);
         Map<String, MapNode> byId = new HashMap<>();
         built.graph().nodes().forEach(n -> byId.put(n.id(), n));
         for (MapEdge e : built.graph().edges()) {
@@ -361,7 +352,7 @@ class SkillMapPreviewTest {
                     g.draw(new Ellipse2D.Double(x - hr, y - hr, 2 * hr, 2 * hr));
                 }
                 case PREVIEW -> {
-                    disc(g, x, y, rr, c(0x0C0E16, 0.75));
+                    disc(g, x, y, rr, c(0x2A3040, 0.88));
                     ring(g, x, y, rr - 1, rr, c(pal.ringIdle() & 0xFFFFFF, 0.44));
                 }
                 default -> {
@@ -399,7 +390,17 @@ class SkillMapPreviewTest {
         g.setColor(new Color(0x2B2B66));
         g.fillRect((int) (px - face * 0.3), (int) (py - face * 0.02), Math.max(1, face / 5), Math.max(1, face / 6));
         g.fillRect((int) (px + face * 0.1), (int) (py - face * 0.02), Math.max(1, face / 5), Math.max(1, face / 6));
-        if (strip) {
+        g.setFont(new Font("SansSerif", Font.BOLD, (int) Math.max(8, Math.min(12, z * 22))));
+        for (Region r : new Region[] {Region.VAMPIRE, Region.WEREWOLF, Region.HUNTER}) {
+            Point at = built.graph().labelPoint(r, 1.3);
+            if (at == null) {
+                continue;
+            }
+            boolean preview = built.access().get(r) == net.ofatech.supernaturalbloodlines.core.skillmap.RegionAccess.Access.PREVIEW;
+            String name = r.name().charAt(0) + r.name().substring(1).toLowerCase(Locale.ROOT) + (preview ? " (preview)" : "");
+            g.setColor(preview ? c(0xA0A8B8, 0.56) : c(Palette.tint(r), 0.88));
+            g.drawString(name, (float) (vp.x() + tf.toScreenX(at.x()) - g.getFontMetrics().stringWidth(name) / 2.0), (float) (vp.y() + tf.toScreenY(at.y()) + 3));
+        }        if (strip) {
             g.setColor(c(0, 0.75));
             g.fillRect(vp.x(), vp.y(), vp.w(), 13);
             g.setColor(c(pal.ink() & 0xFFFFFF, 1));
@@ -500,13 +501,15 @@ class SkillMapPreviewTest {
         text(g, "Slots", 66, 62, 0x7A6648, 8, false);
         text(g, "Mastery", 96, 62, 0x7A6648, 8, false);
         panelText(g, 20, 86, 200, Palette.GRIMOIRE, pick, Palette.tint(Region.VAMPIRE));
-        g.setColor(c(0x3A2A18, 1));
-        g.setFont(new Font("SansSerif", Font.PLAIN, 8));
-        g.drawString("Full screen", 20, 150);
+        text(g, "Needs: Vampire Fledgling", 20, 140, 0x7A6648, 8, false);
         g.setColor(c(0x8A1C20, 1));
-        g.fillOval(20, 118, 22, 22);
-        text(g, "UNLOCK", 21, 132, 0xFFFFFF, 5, true);
-        drawMap(g, new ViewPort(249, 25, 202, 240), built, Palette.GRIMOIRE, selected, Region.VAMPIRE, true);
+        g.fillRoundRect(20, 154, 200, 16, 4, 4);
+        text(g, "Unlock", 106, 165, 0xFFFFFF, 8, true);
+        g.setColor(c(0xD8C49A, 1));
+        g.fillRoundRect(20, 174, 200, 16, 4, 4);
+        g.setColor(c(0x8A6A3A, 1));
+        g.drawRoundRect(20, 174, 200, 16, 4, 4);
+        text(g, "Full screen", 98, 185, 0x3A2A18, 8, false);        drawMap(g, new ViewPort(249, 25, 202, 240), built, Palette.GRIMOIRE, selected, Region.VAMPIRE, true);
         g.dispose();
         ImageIO.write(book, "png", out.resolve("embedded-grimoire.png").toFile());
 

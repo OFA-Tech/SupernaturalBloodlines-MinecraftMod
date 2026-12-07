@@ -61,12 +61,11 @@ public final class BookSkillsPage implements HubPageView {
         y = legacy.tabs(f, r, y);
         y = SkillsPage.details(f, map, r, y);
         var info = map.info();
-        if (info.isPresent() && info.get().unlockEnabled()) {
-            BookKit.seal(f, "skillmap:unlock", info.get().unlockLabel(), true, r.x(), y, map::unlock, List.of(info.get().unlockLabel()));
-            y += BookKit.SEAL + 4;
+        if (info.isPresent() && info.get().status().state() != net.ofatech.supernaturalbloodlines.core.skillmap.NodeState.OWNED) {
+            y = BookKit.button(f, "skillmap:unlock", info.get().unlockLabel(), true, info.get().unlockEnabled(), r.x(), y + 2, r.w(), List.of(info.get().unlockLabel()), map::unlock);
         }
-        BookKit.link(f, "skillmap:full", Component.translatable(KEY + "full_screen"), r.x(), y, List.of(Component.translatable(KEY + "full_screen")), EmbeddedMap::openFullScreen);
-        f.end(y + 14);
+        y = BookKit.button(f, "skillmap:full", Component.translatable(KEY + "full_screen"), false, true, r.x(), y + 2, r.w(), List.of(Component.translatable(KEY + "full_screen")), EmbeddedMap::openFullScreen);
+        f.end(y);
         f.end(f.begin(BookKit.SIDE));
         map.draw(f.g, f.font(), f.region(BookKit.SIDE), f.mouseX, f.mouseY, f.theme().kit());
     }

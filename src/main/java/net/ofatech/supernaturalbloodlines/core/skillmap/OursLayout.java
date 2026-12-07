@@ -13,9 +13,9 @@ import java.util.Map;
 public final class OursLayout {
     /** Radius of the portrait disc and the first ring's distance from the middle, in slots. */
     public static final double PORTRAIT_R = 0.62;
-    public static final double FIRST_RING = 2.1;
-    private static final double RING_STEP = 1.35;
-    private static final double SPACING = 1.2;
+    public static final double FIRST_RING = 2.4;
+    private static final double RING_STEP = 1.5;
+    private static final double SPACING = 1.5;
 
     public record Entry(String skill, int rung, int block) {
     }

@@ -117,12 +117,11 @@ public final class SkillsPage implements HubPageView {
     private void mapTab(HubScreen.Frame f, Rect r, int y) {
         y = details(f, map, r, y);
         var info = map.info();
-        if (info.isPresent() && info.get().unlockEnabled()) {
-            y = stamp(f, r, y, "skillmap:unlock", info.get().unlockLabel(), map::unlock);
+        if (info.isPresent() && info.get().status().state() != net.ofatech.supernaturalbloodlines.core.skillmap.NodeState.OWNED) {
+            y = BookKit.button(f, "skillmap:unlock", info.get().unlockLabel(), true, info.get().unlockEnabled(), r.x(), y + 2, r.w(), List.of(info.get().unlockLabel()), map::unlock);
         }
-        y += 4;
-        BookKit.link(f, "skillmap:full", Component.translatable(KEY + "full_screen"), r.x(), y, List.of(Component.translatable(KEY + "full_screen")), EmbeddedMap::openFullScreen);
-        f.end(y + 14);
+        y = BookKit.button(f, "skillmap:full", Component.translatable(KEY + "full_screen"), false, true, r.x(), y + 2, r.w(), List.of(Component.translatable(KEY + "full_screen")), EmbeddedMap::openFullScreen);
+        f.end(y);
         f.end(f.begin(HubLayout.SIDE));
         map.draw(f.g, f.font(), f.region(HubLayout.SIDE), f.mouseX, f.mouseY, f.theme().kit());
     }
@@ -148,11 +147,11 @@ public final class SkillsPage implements HubPageView {
         y = PageKit.wrapped(f, i.kind().copy().append(" \u00b7 ").append(i.source()), r.x(), y, r.w(), t.muted()) + 3;
         y = PageKit.wrapped(f, i.description().isEmpty() ? Component.translatable("supernaturalbloodlines.skillmap.panel.no_description") : Component.literal(i.description()), r.x(), y, r.w(),
                 t.ink()) + 3;
+        if (i.cost() != null) {
+            y = PageKit.wrapped(f, i.cost(), r.x(), y, r.w(), i.affordable() ? t.good() : t.accent()) + 2;
+        }
         for (Component c : i.needs()) {
             y = PageKit.wrapped(f, c, r.x(), y, r.w(), t.muted());
-        }
-        if (i.cost() != null) {
-            y = PageKit.wrapped(f, i.cost(), r.x(), y, r.w(), i.affordable() ? t.good() : t.accent());
         }
         for (Component c : i.notes()) {
             y = PageKit.wrapped(f, c, r.x(), y, r.w(), t.muted());

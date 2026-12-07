@@ -57,7 +57,7 @@ class ConstellationTest {
         double minX = all.values().stream().mapToDouble(Point::x).min().orElse(0), maxX = all.values().stream().mapToDouble(Point::x).max().orElse(0);
         double minY = all.values().stream().mapToDouble(Point::y).min().orElse(0), maxY = all.values().stream().mapToDouble(Point::y).max().orElse(0);
         System.out.printf("constellation %.1f x %.1f slots, %d nodes%n", maxX - minX, maxY - minY, all.size());
-        assertTrue(maxX - minX < 70 && maxY - minY < 70, "the whole map is one compact constellation");
+        assertTrue(maxX - minX < 90 && maxY - minY < 90, "the whole map is one compact constellation");
     }
 
     @Test
@@ -82,4 +82,43 @@ class ConstellationTest {
         RegionLayoutTest.assertNoOverlap(all);
         assertEquals(4, Constellation.arrange(Map.of(), Map.of(), ring(4)).size());
     }
-}
+
+    /** No two discs closer than a disc and a margin: 34 px discs + 4 px = 38 px, and the layout keeps 78 px (MIN_DIST slots) so an "or" mark fits between a pair. */
+    @Test
+    void noTwoLaidOutNodesOverlapInAnyRegionForAnyRingSize() {
+        double disc = 34.0 / MapTransform.SLOT;
+        double margin = 4.0 / MapTransform.SLOT;
+        for (int n : new int[] {0, 1, 5, 9, 14, 30}) {
+            Map<String, Point> all = Constellation.arrange(real(Fixtures.LEVELS, ARMS), real(Fixtures.LORDS, ARMS), ring(n));
+            List<Map.Entry<String, Point>> l = new ArrayList<>(all.entrySet());
+            for (int i = 0; i < l.size(); i++) {
+                for (int j = i + 1; j < l.size(); j++) {
+                    Point a = l.get(i).getValue(), b = l.get(j).getValue();
+                    double d = Math.hypot(a.x() - b.x(), a.y() - b.y());
+                    assertTrue(d >= disc + margin, l.get(i).getKey() + " and " + l.get(j).getKey() + " are " + d * MapTransform.SLOT + " px apart (ring of " + n + ")");
+                    assertTrue(d >= Constellation.MIN_DIST - 1e-9, l.get(i).getKey() + " and " + l.get(j).getKey() + " closer than the layout minimum");
+                }
+            }
+        }
+    }
+
+    @Test
+    void theEitherOrPairsOfEveryRealTreeStandSideBySideWithAGap() {
+        Map<String, Point> all = Constellation.arrange(real(Fixtures.LEVELS, ARMS), real(Fixtures.LORDS, ARMS), ring(9));
+        int pairs = 0;
+        for (int k = 0; k < Fixtures.LEVELS.size() + Fixtures.LORDS.size(); k++) {
+            String name = k < 3 ? Fixtures.LEVELS.get(k) : Fixtures.LORDS.get(k - 3);
+            Region r = ARMS.get(k % 3);
+            List<ShapeNode> stack = new ArrayList<>(List.of(Fixtures.shape(name)));
+            while (!stack.isEmpty()) {
+                ShapeNode s = stack.remove(stack.size() - 1);
+                stack.addAll(s.children());
+                if (s.skills().size() == 2) {
+                    Point a = all.get(NodeIds.foreign(s.skills().get(0), r)), b = all.get(NodeIds.foreign(s.skills().get(1), r));
+                    assertTrue(Math.hypot(a.x() - b.x(), a.y() - b.y()) >= 1.4 - 1e-9, name + " pair " + s.skills());
+                    pairs++;
+                }
+            }
+        }
+        assertTrue(pairs >= 15, "the real trees hold " + pairs + " either-or pairs");
+    }}
