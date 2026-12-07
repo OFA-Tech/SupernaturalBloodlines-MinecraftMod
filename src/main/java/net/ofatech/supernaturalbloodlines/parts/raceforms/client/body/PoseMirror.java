@@ -32,6 +32,7 @@ public final class PoseMirror {
     }
 
     public static void copy(Player from, LivingEntity to, float partialTick) {
+        FormActions.swing(from, to);
         to.setPos(from.getX(), from.getY(), from.getZ());
         to.xo = from.xo;
         to.yo = from.yo;
@@ -69,5 +70,6 @@ public final class PoseMirror {
         to.hurtDuration = from.hurtDuration;
         to.deathTime = from.deathTime;
         to.tickCount = from.tickCount;
+        FormActions.state(from, to, partialTick);
     }
 }

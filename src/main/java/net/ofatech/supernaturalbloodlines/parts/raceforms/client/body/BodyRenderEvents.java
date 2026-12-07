@@ -36,6 +36,9 @@ public final class BodyRenderEvents {
     /** True while the greyed skin is being drawn, so the render event it fires again passes through. The render thread only. */
     private static boolean greying;
 
+    /** Set by a creature arm that threw: the player's own arm is drawn from then on. */
+    private static boolean armFailed;
+
     public static void register() {
         NeoForge.EVENT_BUS.addListener(BodyRenderEvents::onRender);
         NeoForge.EVENT_BUS.addListener(BodyRenderEvents::onArm);
@@ -135,6 +138,9 @@ public final class BodyRenderEvents {
     private static void onArm(RenderArmEvent e) {
         AbstractClientPlayer player = e.getPlayer();
         FormLooks.Entry entry = FormLooks.of(player.getUUID()).orElse(null);
+        if (!greying && copyArm(e, player, entry)) {
+            return;
+        }
         if (entry == null || entry.grey() <= 0f || greying || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
             return;
         }
@@ -159,6 +165,28 @@ public final class BodyRenderEvents {
         } finally {
             greying = false;
         }
+    }
+
+    /** The arm of a creature copy in the first person ({@link FirstPersonHand}); the same re-entry guard as the grey arm. False when the player has no copy. */
+    private static boolean copyArm(RenderArmEvent e, AbstractClientPlayer player, FormLooks.Entry entry) {
+        LivingEntity copy = armFailed ? null : BodyRender.copyOf(player.getUUID()).orElse(null);
+        if (copy == null) {
+            return false;
+        }
+        boolean mimic = player.getData(MimicSaved.VIEW).active();
+        int tint = entry != null && entry.look() != null && !mimic ? entry.look().tint() : Tint.NONE;
+        greying = true;
+        try {
+            if (FirstPersonHand.draw(e, player, copy, tint)) {
+                e.setCanceled(true);
+            }
+        } catch (RuntimeException | LinkageError ex) {
+            armFailed = true;
+            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("Race forms: drawing the creature's arm failed ({}); the arm is drawn as it is", ex.toString());
+        } finally {
+            greying = false;
+        }
+        return true;
     }
 
     private static void drawHeld(Player player, FormLooks.Entry entry, RenderPlayerEvent.Pre e) {
