@@ -335,4 +335,43 @@ public final class GroupTypeSwitchGameTests {
             clean(helper, leader, away);
         }
         helper.succeed();
-    }}
+    }
+
+    /** What the client's wheel and tab read is the pushed group view: it must reach a player at login and when their species changes, not only when the hub opens. */
+    private static List<UUID> pushes(Runnable action) {
+        List<UUID> seen = new java.util.ArrayList<>();
+        net.ofatech.supernaturalbloodlines.shared.supernatural.HubRequests.onChanged(p -> seen.add(p.getUUID()));
+        try {
+            action.run();
+        } finally {
+            net.ofatech.supernaturalbloodlines.shared.supernatural.HubRequests.onChanged(net.ofatech.supernaturalbloodlines.parts.supernatural.net.LadderNet::sendRequests);
+        }
+        return seen;
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theGroupViewIsPushedAtLoginWithoutOpeningTheHub(GameTestHelper helper) {
+        TalkingDuelist p = human(helper, 1.5);
+        online(p);
+        try {
+            List<UUID> seen = pushes(() -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p)));
+            helper.assertTrue(seen.contains(p.getUUID()), "login pushed no group view");
+        } finally {
+            clean(helper, p);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theGroupViewIsPushedWhenTheSpeciesChanges(GameTestHelper helper) {
+        TalkingDuelist p = human(helper, 1.5);
+        online(p);
+        try {
+            List<UUID> seen = pushes(() -> BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().species(Species.HYBRID).build()));
+            helper.assertTrue(seen.contains(p.getUUID()), "a species change pushed no group view");
+        } finally {
+            clean(helper, p);
+        }
+        helper.succeed();
+    }
+}

@@ -55,11 +55,11 @@ public final class GroupSwitcher {
             return;
         }
         registered = true;
-        BloodlineAccess.addListener((p, change) -> refresh(p));
+        BloodlineAccess.addListener((p, change) -> refreshAndPush(p));
         // joining or leaving the vampires or the hunters changes what a leader is without touching the bloodline state
         NeoForge.EVENT_BUS.addListener((PlayerFactionEvent.FactionLevelChanged e) -> {
             if (e.getPlayer().getPlayer() instanceof ServerPlayer p && !p.level().isClientSide) {
-                refresh(p);
+                refreshAndPush(p);
             }
         });
         PackIndex.onLeadershipMoved((old, next) -> {
@@ -71,7 +71,7 @@ public final class GroupSwitcher {
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
-                refresh(p);
+                refreshAndPush(p);
             }
         });
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
@@ -79,6 +79,12 @@ public final class GroupSwitcher {
                 sweep(e.getServer());
             }
         });
+    }
+
+    /** The wheel's Supernatural icon and the Groups tab read the pushed view, so a change of kind (or a login) sends it now, not at the next hub open. */
+    private static void refreshAndPush(ServerPlayer p) {
+        refresh(p);
+        net.ofatech.supernaturalbloodlines.shared.supernatural.HubRequests.changed(p);
     }
 
     /** Every online leader, and the ranks of people who are in no group. */
