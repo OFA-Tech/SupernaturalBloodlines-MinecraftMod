@@ -88,7 +88,7 @@ class BalanceInvariantsTest {
     void skillsCostOneToFiveAndOnlyAGrantedSkillIsFree() {
         SkillTable t = SkillDataTest.load(mod -> true);
         for (SkillSpec s : t.skills()) {
-            if (s.grantedOnly()) {
+            if (s.grantedOnly() || s.id().startsWith("S-SPL-")) { // R780: the thirteen witch spells are free nodes (no ladder has the SP for them)
                 assertEquals(0, s.cost(), s.id());
             } else {
                 assertTrue(s.cost() >= 1 && s.cost() <= 5, s.id() + " costs " + s.cost());

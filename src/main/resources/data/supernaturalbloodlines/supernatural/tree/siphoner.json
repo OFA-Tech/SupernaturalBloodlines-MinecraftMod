@@ -5,6 +5,19 @@
         { "skill": "S-SIP-3", "rung": 2, "after": "S-SIP-2" },
         { "skill": "S-WIT-5", "rung": 3 },
         { "skill": "S-SIP-4", "rung": 3, "after": "S-SIP-1" },
-        { "skill": "S-SIP-5", "rung": 4, "after": "S-SIP-3" }
+        { "skill": "S-SIP-5", "rung": 4, "after": "S-SIP-3" },
+        { "skill": "S-SPL-1", "rung": 1 },
+        { "skill": "S-SPL-2", "rung": 1, "after": "S-SPL-1" },
+        { "skill": "S-SPL-3", "rung": 2, "after": "S-SPL-1" },
+        { "skill": "S-SPL-4", "rung": 2, "after": "S-SPL-3" },
+        { "skill": "S-SPL-5", "rung": 2, "after": "S-SPL-2" },
+        { "skill": "S-SPL-6", "rung": 3, "after": "S-SPL-5" },
+        { "skill": "S-SPL-7", "rung": 3, "after": "S-SPL-2" },
+        { "skill": "S-SPL-8", "rung": 3, "after": "S-SPL-3" },
+        { "skill": "S-SPL-9", "rung": 3, "after": "S-SPL-2" },
+        { "skill": "S-SPL-10", "rung": 4, "after": "S-SPL-9" },
+        { "skill": "S-SPL-11", "rung": 4, "after": "S-SPL-8" },
+        { "skill": "S-SPL-12", "rung": 4, "after": "S-SPL-7" },
+        { "skill": "S-SPL-13", "rung": 4, "after": "S-SPL-12" }
     ]
 }

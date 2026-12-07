@@ -1,0 +1,7 @@
+{
+    "id": "S-SPL-10",
+    "name": "Quagmire",
+    "cost": 0,
+    "free": true,
+    "kinds": ["rule"]
+}
