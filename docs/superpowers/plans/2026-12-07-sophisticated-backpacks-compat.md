@@ -14,7 +14,7 @@
 
 - Everything gated on `isLoaded("sophisticatedbackpacks") && isLoaded("sophisticatedcore")`; no class of theirs named outside `compat/backpacks` (allow lines in `mod-refs-allow.txt`).
 - Not in `neoforge.mods.toml`; `compileOnly` + `localRuntime`; no copied code.
-- Rules R610 to R613. Touch rules keep following `touch_weaknesses`.
+- Rules R660 to R663. Touch rules keep following `touch_weaknesses`.
 
 ## Review Focus
 

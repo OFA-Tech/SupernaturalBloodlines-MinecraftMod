@@ -60,7 +60,7 @@ public final class BloodThirst {
                 eatRaw(p, BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toString());
             }
         });
-        // R612: hunger is blood, so something that feeds on its own (a feeding upgrade) feeds a hybrid type only what fills blood
+        // R662: hunger is blood, so something that feeds on its own (a feeding upgrade) feeds a hybrid type only what fills blood
         net.ofatech.supernaturalbloodlines.shared.supernatural.EatingVeto.register((p, food) -> p instanceof ServerPlayer sp && applies(sp)
                 && RawMeatBlood.drops(BuiltInRegistries.ITEM.getKey(food.getItem()).toString()) == 0);
     }

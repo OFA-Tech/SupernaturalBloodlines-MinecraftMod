@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * R611: the magnet upgrade never fires the pickup event, so it is asked where it decides whether it may take an item. {@code entity} is the wearer, or null for a
+ * R661: the magnet upgrade never fires the pickup event, so it is asked where it decides whether it may take an item. {@code entity} is the wearer, or null for a
  * placed backpack, which is storage and keeps its magnet. Named by string, the class is not on our compile classpath.
  */
 @Mixin(targets = "net.p3pp3rf1y.sophisticatedcore.upgrades.magnet.MagnetUpgradeWrapper")

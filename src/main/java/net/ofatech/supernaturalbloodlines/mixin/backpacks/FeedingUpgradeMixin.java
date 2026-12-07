@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * R612: the feeding upgrade starts the meal itself and finishes it whatever the use-item start event says, so the denials that stop a player's own meal do not
+ * R662: the feeding upgrade starts the meal itself and finishes it whatever the use-item start event says, so the denials that stop a player's own meal do not
  * reach it. It picks what to eat with {@code isEdible}: a food that is not edible for this player is skipped. Named by string, the class is not on our compile
  * classpath.
  */

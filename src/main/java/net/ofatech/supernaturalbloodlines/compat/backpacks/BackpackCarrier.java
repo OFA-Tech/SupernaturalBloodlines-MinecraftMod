@@ -16,7 +16,7 @@ import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
 import net.p3pp3rf1y.sophisticatedcore.inventory.InventoryHandler;
 
 /**
- * What a player carries inside a Sophisticated Backpack counts as carried (R610). Backpacks' own slot walk finds every backpack the player has (the pack, the
+ * What a player carries inside a Sophisticated Backpack counts as carried (R660). Backpacks' own slot walk finds every backpack the player has (the pack, the
  * hands, the chest slot, and Curios or Accessories slots when those are loaded), so we do not guess where one can be worn. A backpack inside a backpack is read
  * to {@link #MAX_DEPTH}. A backpack that has no storage id yet has never held anything and is left alone (reading one would give it an id).
  */

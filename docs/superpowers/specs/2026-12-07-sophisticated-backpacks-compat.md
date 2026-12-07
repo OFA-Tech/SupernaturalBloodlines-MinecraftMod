@@ -1,6 +1,6 @@
 # Sophisticated Backpacks compat (design note)
 
-Owner, 2026-12-07: "compat with Sophisticated Backpacks so that our rules don't get bypassed by using it". Optional: nothing changes without the mods, and neither is in `neoforge.mods.toml`. Rules R610 to R613 (main already has R570 to R579, R590 to R596; R600 to R609 are left for the other branches). Every pick below is the lead's pick.
+Owner, 2026-12-07: "compat with Sophisticated Backpacks so that our rules don't get bypassed by using it". Optional: nothing changes without the mods, and neither is in `neoforge.mods.toml`. Rules R660 to R663 (main already has R570 to R579, R590 to R596; R600 to R609 are left for the other branches). Every pick below is the lead's pick.
 
 ## Mods and licences
 
@@ -16,15 +16,15 @@ All three are All Rights Reserved: they are `compileOnly` and dev-run `localRunt
 
 | Rule (where) | Looks at | Backpack bypass? | Pick |
 | --- | --- | --- | --- |
-| R552/R553 Jar of Mountain Ash, vervain and wolfsbane pouches (`Touch.scan`) | inventory, armour, offhand, cursor | **Yes**: a backpack hides them (worn in the chest slot, Curios or Accessories, in the pack, held, nested) | R610: what is inside a carried backpack counts as carried |
-| R551 loose ash in the pack (`Touch.scan`) | same | **Yes**: same | R610: loose ash in a carried backpack is taken out, dropped, and burns, as in the pack |
-| R551 loose ash pickup (`ItemEntityPickupEvent.Pre`) | the item on the ground | **Yes**: Backpacks' pickup upgrade runs on the same event at normal priority, ignores a refusal and puts the ash in the pack | R611: a mixin on its pickup handler asks `Touch.refusesPickup` first and skips the handler |
-| R551 magnet upgrade | the item on the ground | **Yes**: the magnet never fires the pickup event | R611: a mixin on the magnet's `canNotPickup` (the wearer is an argument there) refuses loose ash for an ash-bound wearer; a placed backpack has no wearer and keeps its magnet |
-| Desiccated and downed "can do nothing" (`AshDagger`, `Downed`: `UseItemEvent.Start` denied) | the action | **Yes**: the feeding upgrade starts the meal, ignores the denial and finishes it | R612: the upgrade never feeds a desiccated or downed player |
-| R546/R548 hybrid hunger is blood, cooked food gives nothing (`BloodThirst`) | the food | **Partly**: the mirror already takes the food back, so nothing is gained, but the upgrade eats the whole stack for nothing, again and again | R612: the upgrade feeds a hybrid only raw meat (which fills blood through the finish event, R545) |
+| R552/R553 Jar of Mountain Ash, vervain and wolfsbane pouches (`Touch.scan`) | inventory, armour, offhand, cursor | **Yes**: a backpack hides them (worn in the chest slot, Curios or Accessories, in the pack, held, nested) | R660: what is inside a carried backpack counts as carried |
+| R551 loose ash in the pack (`Touch.scan`) | same | **Yes**: same | R660: loose ash in a carried backpack is taken out, dropped, and burns, as in the pack |
+| R551 loose ash pickup (`ItemEntityPickupEvent.Pre`) | the item on the ground | **Yes**: Backpacks' pickup upgrade runs on the same event at normal priority, ignores a refusal and puts the ash in the pack | R661: a mixin on its pickup handler asks `Touch.refusesPickup` first and skips the handler |
+| R551 magnet upgrade | the item on the ground | **Yes**: the magnet never fires the pickup event | R661: a mixin on the magnet's `canNotPickup` (the wearer is an argument there) refuses loose ash for an ash-bound wearer; a placed backpack has no wearer and keeps its magnet |
+| Desiccated and downed "can do nothing" (`AshDagger`, `Downed`: `UseItemEvent.Start` denied) | the action | **Yes**: the feeding upgrade starts the meal, ignores the denial and finishes it | R662: the upgrade never feeds a desiccated or downed player |
+| R546/R548 hybrid hunger is blood, cooked food gives nothing (`BloodThirst`) | the food | **Partly**: the mirror already takes the food back, so nothing is gained, but the upgrade eats the whole stack for nothing, again and again | R662: the upgrade feeds a hybrid only raw meat (which fills blood through the finish event, R545) |
 | Vampire food (Vampirism pins food at 10) | none of ours | No rule of ours; the upgrade's meals fire the finish event, so vervain and garlic bread hurt as by hand | none |
 | Vervain protection (`VervainRules.protects`: effect or offhand) | offhand | No: a backpack never protected; refill or swapper cannot move vervain to the hand without it being used | unchanged (pinned by a test) |
-| Rings, anchors, Cure, charters, Elixir, spirit contracts, blood bottles, glass bottle (`InventorySlots`, `AnchorItems`, `Charters`, `BossEvents17d`, `SpiritContractsSync`) | pack, armour, offhand (rings and anchors also Curios or Accessories) | No: they are benefits or costs paid from the pack. A benefit inside a backpack stays off, as in a vanilla shulker box | R613: only things that weigh on a creature count from a backpack |
+| Rings, anchors, Cure, charters, Elixir, spirit contracts, blood bottles, glass bottle (`InventorySlots`, `AnchorItems`, `Charters`, `BossEvents17d`, `SpiritContractsSync`) | pack, armour, offhand (rings and anchors also Curios or Accessories) | No: they are benefits or costs paid from the pack. A benefit inside a backpack stays off, as in a vanilla shulker box | R663: only things that weigh on a creature count from a backpack |
 | Placed backpack, Sophisticated Storage chests, barrels and shulker boxes | none | storage, no player carries them | no effect (a placed backpack keeps its magnet and its jar weighs on nobody; pinned by tests) |
 | Inception upgrade (backpacks in backpacks), crafting, cooking, tool swapper, restock, refill, deposit, sleeping, mob catcher | none of our rules | The swap and refill upgrades only move items between slots of the pack; restock only tops up stacks that are already there. Mob Catcher is a config list of its own | no code; nested backpacks are read to depth 8 |
 
@@ -32,10 +32,10 @@ Not covered, and said so: a jar or pouch put straight in a Curios or Accessories
 
 ## Rules
 
-- **R610** Backpacks are not a hiding place for what weighs on a creature. For an ash-bound player (R551) Touch also reads the contents of every backpack the player carries (main inventory, hands, chest slot, Curios, Accessories, backpacks inside backpacks to depth 8): a Jar of Mountain Ash or a sealed pouch inside weakens as in the pack (R552, R553); loose Mountain Ash inside is taken out, dropped, and burns (R551). Follows `touch_weaknesses`.
-- **R611** A backpack never picks up loose Mountain Ash for an ash-bound player: not the pickup upgrade, and not the magnet upgrade of a backpack that player wears or carries. Everything else is still picked up, and a placed backpack keeps its magnet. Follows `touch_weaknesses`.
-- **R612** The feeding upgrade does not feed a desiccated or a downed player, and feeds a hybrid type (hunger is blood, R546) only raw meat.
-- **R613** A backpack never counts for an item that helps only when held or worn (rings, vervain, anchors, the Cure).
+- **R660** Backpacks are not a hiding place for what weighs on a creature. For an ash-bound player (R551) Touch also reads the contents of every backpack the player carries (main inventory, hands, chest slot, Curios, Accessories, backpacks inside backpacks to depth 8): a Jar of Mountain Ash or a sealed pouch inside weakens as in the pack (R552, R553); loose Mountain Ash inside is taken out, dropped, and burns (R551). Follows `touch_weaknesses`.
+- **R661** A backpack never picks up loose Mountain Ash for an ash-bound player: not the pickup upgrade, and not the magnet upgrade of a backpack that player wears or carries. Everything else is still picked up, and a placed backpack keeps its magnet. Follows `touch_weaknesses`.
+- **R662** The feeding upgrade does not feed a desiccated or a downed player, and feeds a hybrid type (hunger is blood, R546) only raw meat.
+- **R663** A backpack never counts for an item that helps only when held or worn (rings, vervain, anchors, the Cure).
 
 ## Build and gating
 
