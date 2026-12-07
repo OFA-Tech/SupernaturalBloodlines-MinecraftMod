@@ -14,7 +14,7 @@ Plan: `docs/superpowers/plans/2026-12-07-compat-wave3.md`. Survey: `docs/superpo
 | I13 | Better Combat 2.4.0 | `data/<item ns>/weapon_attributes/<item>.json`, `parent` = `bettercombat:dagger` or `spear`; read only by Better Combat | six files (daggers, stakes, pike); stakes override the attack with the one-handed stab; Taser left out (R722) |
 | I14 | Open Parties and Claims 0.34.1, Team Claims 1.7.0 (same mod id) | every reflected class and method still exists in both | `OpacApiNamesTest` pins the names; a duel in someone else's claim is refused (R723) |
 | I20 | Create, Industrial Foregoing, Cyclic, Mob Grinding Utils, Supplementaries | capture tags: Supplementaries `capture_blacklist`, IF `mob_imprisonment_tool_blacklist`, `mob_crusher_blacklist`, `mob_duplicator_blacklist`, Cyclic `magicnet_blocked`; Mob Grinding Utils has none; the crops are Vampirism's and Werewolves' | `#supernaturalbloodlines:machine_proof`, `Machines`/`MachineGuard`, no ladder credit for a machine (R724) |
-| I21 | AlmostUnified 1.4.2 (pack config: priorities minecraft, create, mekanism; `c:ingots/{material}` unified) | a recipe naming `werewolves:silver_ingot` is rewritten to the preferred silver | moon ring, moonstone take the tag; rites and the poppet keep the literal id (Enchanted limit); pack config note below (R725) |
+| I21 | AlmostUnified 1.4.2 (pack config: priorities minecraft, create, mekanism; `c:ingots/{material}` unified) | a recipe naming `werewolves:silver_ingot` is rewritten to the preferred silver | moon ring, moonstone take the tag; rites and the poppet name the Werewolves item (Enchanted's codec has only item ids) and `SilverIngredientMixin` makes any item of our silver tags fill it, so no pack setting is needed (R725) |
 | I22 | Bountiful 8.0.0-beta.2, Bountiful NPC 1.1.0 | pools are explicit ids; entity objectives: zombie, spider, creeper | skipped as content (lead's pick); `BountifulPoolsTest` pins that no tag or boss can appear (R726) |
 | I23 | Gravestone 1.0.40, Gravestone Curios Compat 4.2.1 | listens at LOWEST for death and drops | no code; ring (NORMAL) runs first; `GravestoneOrderTest` (R727) |
 | I25 | JEED 2.3.6, Legendary Tooltips 1.5.5, Just Enough Advancements 21.1.1, Better Advancements | JEED needs `effect.<ns>.<id>.description`; our 118 rite advancements have no display; Just Enough Resources is not in the pack | 10 effect descriptions; advancements: nothing to hide; Legendary Tooltips skipped (polish) (R728) |
@@ -22,7 +22,7 @@ Plan: `docs/superpowers/plans/2026-12-07-compat-wave3.md`. Survey: `docs/superpo
 
 ## Pack settings that help (not ours to ship)
 
-- AlmostUnified `unification/materials.json`: add `werewolves:silver_ingot` to `ignored_items`, or the rites that ask for it have no way to get one.
+- AlmostUnified: nothing is needed for silver. (An earlier note asked the pack to add `werewolves:silver_ingot` to `ignored_items`; the rites and the silver poppet now take the unified silver, so keep it out of the unifier or not as you like.)
 - Voice Physics and Simple Radio read the same players; they need nothing.
 
 ## Lead's picks (no review panel)
@@ -33,7 +33,7 @@ Plan: `docs/superpowers/plans/2026-12-07-compat-wave3.md`. Survey: `docs/superpo
 4. Stakes stab with one hand; the Taser has no swing.
 5. A claim wins over a duel; bosses, the Alpha Trial and block placement are left to the claim mods.
 6. A machine earns no credit and cannot harm the bosses or the Hybrid mob; our test players (`test-`) are people.
-7. Rites keep the Werewolves ingot; recipes take the tag.
+7. Recipes take the tag. Rites and the silver poppet still name the Werewolves ingot or nugget in their file (the codec needs an item id) and a mixin on Enchanted's `ItemUtils.isSameItemPartial` makes any item of `#supernaturalbloodlines:silver_ingots` / `silver_nuggets` fill it (owner's request after wave 3).
 8. No bounty content; no Legendary Tooltips frames.
 
 ## Not checked
