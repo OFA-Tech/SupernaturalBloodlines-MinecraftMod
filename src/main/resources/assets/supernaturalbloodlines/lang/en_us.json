@@ -131,6 +131,15 @@
   "item.supernaturalbloodlines.vervain": "Vervain",
   "item.supernaturalbloodlines.vervain_seeds": "Vervain Seeds",
   "item.supernaturalbloodlines.vervain_tea": "Vervain Tea",
+  "item.supernaturalbloodlines.mountain_ash_jar": "Jar of Mountain Ash",
+  "item.supernaturalbloodlines.mountain_ash_jar.uses": "Uses: %1$s / %2$s",
+  "item.supernaturalbloodlines.mountain_ash_jar.refused": "The ash will not leave the jar for you.",
+  "item.supernaturalbloodlines.sealed_vervain_pouch": "Sealed Vervain Pouch",
+  "item.supernaturalbloodlines.sealed_wolfsbane_pouch": "Sealed Wolfsbane Pouch",
+  "death.attack.touch_burn": "%1$s was burned by what they held",
+  "jei.supernaturalbloodlines.info.mountain_ash_jar": "Sixteen uses of mountain ash in a glass bottle (a glass bottle and a dust; a dust refills it). Humans and witches pour a line from it. Whoever the ash holds can carry it but is weakened, and slowed in hand, and cannot pour it.",
+  "jei.supernaturalbloodlines.info.sealed_vervain_pouch": "Vervain tied up in a pouch: a vampire who carries it is only weakened, where loose vervain in a hand burns. Opens back to the herb.",
+  "jei.supernaturalbloodlines.info.sealed_wolfsbane_pouch": "Wolfsbane tied up in a pouch: a werewolf who carries it is only weakened, where loose wolfsbane in a hand burns. Opens back to the herb.",
   "effect.supernaturalbloodlines.vervain": "Vervain",
   "item.supernaturalbloodlines.white_oak_ash": "White Oak Ash",
   "item.supernaturalbloodlines.white_oak_ash_dagger": "White Oak Ash Dagger",
@@ -3957,4 +3966,5 @@
   ,"supernaturalbloodlines.configuration.witch_bonus_enabled": "Witch Bonus Enabled"
   ,"supernaturalbloodlines.configuration.witch_gene_chance": "Witch Gene Chance"
   ,"supernaturalbloodlines.configuration.wolf_spirits_enabled": "Wolf Spirits Enabled"
+  ,"supernaturalbloodlines.configuration.touch_weaknesses": "Touch Weaknesses"
 }

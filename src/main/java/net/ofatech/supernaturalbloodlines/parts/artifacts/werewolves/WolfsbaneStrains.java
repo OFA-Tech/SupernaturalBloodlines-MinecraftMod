@@ -192,6 +192,8 @@ public final class WolfsbaneStrains {
     public static final DeferredItem<BlockItem> LICHEN = ITEMS.register("wolf_lichen",
             () -> new BlockItem(LICHEN_BLOCK.get(), new Item.Properties().food(PLANT_FOOD)));
     public static final DeferredItem<Item> LICHEN_ASH = ITEMS.register("wolf_lichen_ash", () -> new Item(new Item.Properties().food(ASH_FOOD)));
+    /** R553: wolfsbane sealed away: storage only (a werewolf kind who carries it is weakened, never burned); crafted from paper and the herb, opened back to the herb. */
+    public static final DeferredItem<Item> WOLFSBANE_POUCH = ITEMS.register("sealed_wolfsbane_pouch", () -> new Item(new Item.Properties().stacksTo(16)));
 
     private WolfsbaneStrains() {
     }
@@ -216,6 +218,7 @@ public final class WolfsbaneStrains {
                 e.accept(YELLOW_ASH);
                 e.accept(NORTHERN_BLUE_ASH);
                 e.accept(LICHEN_ASH);
+                e.accept(WOLFSBANE_POUCH);
             }
         });
     }

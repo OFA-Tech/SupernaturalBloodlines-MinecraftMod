@@ -72,6 +72,10 @@ public final class MountainAsh {
     public static final DeferredItem<ItemNameBlockItem> DUST = ITEMS.register("mountain_ash_dust",
             () -> new ItemNameBlockItem(LINE.get(), new Item.Properties()));
 
+    /** R552: 16 uses of ash in a glass bottle, safe for anyone to carry. */
+    public static final DeferredItem<net.ofatech.supernaturalbloodlines.parts.artifacts.item.MountainAshJarItem> JAR = ITEMS.register("mountain_ash_jar",
+            net.ofatech.supernaturalbloodlines.parts.artifacts.item.MountainAshJarItem::new);
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MountainAshLineBlockEntity>> LINE_ENTITY =
             BLOCK_ENTITIES.register("mountain_ash_line", () -> BlockEntityType.Builder.of(MountainAshLineBlockEntity::new, LINE.get()).build(null));
 
@@ -112,6 +116,7 @@ public final class MountainAsh {
                 e.accept(LEAVES_ITEM);
                 e.accept(SAPLING_ITEM);
                 e.accept(DUST);
+                e.accept(JAR);
             }
         });
         MountainAshRules.register();

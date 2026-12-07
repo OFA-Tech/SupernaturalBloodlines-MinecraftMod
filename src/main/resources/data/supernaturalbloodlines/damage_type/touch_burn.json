@@ -1,0 +1,8 @@
+{
+    "neoforge:conditions": [
+        { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" }
+    ],
+    "exhaustion": 0.0,
+    "message_id": "touch_burn",
+    "scaling": "never"
+}

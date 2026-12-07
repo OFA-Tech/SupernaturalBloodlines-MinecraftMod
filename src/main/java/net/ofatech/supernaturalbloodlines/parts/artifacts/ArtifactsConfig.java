@@ -32,6 +32,7 @@ public final class ArtifactsConfig {
     private static final ModConfigSpec.BooleanValue WARD_DOOR_ENABLED;
     private static final ModConfigSpec.BooleanValue WARD_ALERT_OWNER;
     private static final ModConfigSpec.BooleanValue WARD_USE_CLAIMS;
+    private static final ModConfigSpec.BooleanValue TOUCH_WEAKNESSES;
     private static volatile Integer compassRangeOverride;
     private static final Map<String, Object> OVERRIDES = new ConcurrentHashMap<>();
 
@@ -66,6 +67,8 @@ public final class ArtifactsConfig {
                 .define("ward_alert_owner", false);
         WARD_USE_CLAIMS = b.comment("R301: with Open Parties and Claims, a ward may only be raised on ground that is unclaimed, the owner's or their party's. Never defines the home.")
                 .define("ward_use_claims", true);
+        TOUCH_WEAKNESSES = b.comment("R555: what a supernatural creature feels from what it holds or carries: loose mountain ash cannot be picked up, the ash jar, loose vervain and wolfsbane in a hand, their sealed pouches and garlic in a hand. Off: none of it happens (the items still exist).")
+                .define("touch_weaknesses", true);
         b.pop();
         SPEC = b.build();
     }
@@ -162,5 +165,9 @@ public final class ArtifactsConfig {
 
     public static boolean wardUseClaims() {
         return bool("ward_use_claims", WARD_USE_CLAIMS, true);
+    }
+
+    public static boolean touchWeaknesses() {
+        return bool("touch_weaknesses", TOUCH_WEAKNESSES, true);
     }
 }
