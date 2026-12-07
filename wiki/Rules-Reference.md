@@ -264,3 +264,9 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R517** | Hidden pieces: hide a tail, ears or marks while in a human-like form (the true form shows everything); cosmetic only, saved and seen by everyone. |
 | **R518** | The Appearance Studio: a rotatable live preview, a tab per form you own (Human, True, each Werewolves form, Mimicry tiles, Vampire), Vampirism and Werewolves options kept by those mods. |
 | **R519** | Three saved looks you apply in one click (what is missing is skipped); a live preview of each race beside Tensura's race picker. |
+| **R524** | A hybrid uses seven Vampirism vampire actions (regeneration, rage, invisibility, hissing, freeze, dark blood projectile, teleport) from the wheel and slots; the others are left out with a reason. |
+| **R525** | The skill map: one canvas with a region per kind (Vampire, Hunter, Werewolf, Supernatural at the centre); pan, zoom, search; owned paths light up. |
+| **R526** | Every node shows which kind of point buys it; the header shows your credits; Unlock goes through Vampirism's, Werewolves' or our own rules, never around them. |
+| **R527** | Vampirism's skill screen, the hub's Skills tab and the badge open the skill map; the hybrid chooser is gone. |
+| **R528** | Greyed previews of the regions you are not in can be switched off by the server (`skill_map_previews`). |
+| **R529** | The map shows nothing about other players and nothing about hidden genes. |
