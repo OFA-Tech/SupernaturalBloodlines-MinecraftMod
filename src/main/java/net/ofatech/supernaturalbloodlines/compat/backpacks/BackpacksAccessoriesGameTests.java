@@ -15,7 +15,7 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.MountainAsh;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch;
 
-/** R570 with a backpack worn in an Accessories back slot. Registered only with Accessories, Backpacks and Vampirism. */
+/** R610 with a backpack worn in an Accessories back slot. Registered only with Accessories, Backpacks and Vampirism. */
 @PrefixGameTestTemplate(false)
 public final class BackpacksAccessoriesGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;

@@ -99,13 +99,13 @@ public final class Touch {
 
     /**
      * Whether {@code p} may not take {@code stack} up off the ground (R551): loose ash for an ash-bound player. Anything that takes an item up for a player
-     * asks it: the pickup event here, and a backpack's pickup and magnet upgrades through the compat mixins (R571).
+     * asks it: the pickup event here, and a backpack's pickup and magnet upgrades through the compat mixins (R611).
      */
     public static boolean refusesPickup(Player p, ItemStack stack) {
         return applies(p) && stack.is(LOOSE_ASH) && Supernatural.isAshBound(p);
     }
 
-    /** What the player carries in something that is not a slot of theirs: a backpack and what is in it (R570). One kind of carrier is added by each compat. */
+    /** What the player carries in something that is not a slot of theirs: a backpack and what is in it (R610). One kind of carrier is added by each compat. */
     public interface Carrier {
         /** Every stack inside what {@code p} carries (not the carrying stacks themselves, which the scan already reads). */
         void forEach(Player p, Consumer<ItemStack> each);

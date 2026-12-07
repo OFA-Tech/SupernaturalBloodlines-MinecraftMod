@@ -6,7 +6,7 @@ import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch;
 
 /**
- * Sophisticated Backpacks compat (R570 to R573; docs/superpowers/specs/2026-12-07-sophisticated-backpacks-compat.md). Nothing in this class names a class of
+ * Sophisticated Backpacks compat (R610 to R613; docs/superpowers/specs/2026-12-07-sophisticated-backpacks-compat.md). Nothing in this class names a class of
  * theirs, so the three mixins can ask it without loading anything: {@link BackpackCarrier} is the only class here that does, and it is made by
  * {@link #register} only when both mods are loaded.
  */
@@ -30,7 +30,7 @@ public final class Backpacks {
         active = true;
     }
 
-    /** R571: asked by the mixins on Backpacks' pickup upgrade (the pickup event) and on Core's magnet upgrade, for the player they work for. */
+    /** R611: asked by the mixins on Backpacks' pickup upgrade (the pickup event) and on Core's magnet upgrade, for the player they work for. */
     public static boolean refusesPickup(Player p, ItemStack stack) {
         return active && Touch.refusesPickup(p, stack);
     }

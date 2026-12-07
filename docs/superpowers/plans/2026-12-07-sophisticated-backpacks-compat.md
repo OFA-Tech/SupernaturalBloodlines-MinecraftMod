@@ -4,7 +4,7 @@
 
 **Goal:** a backpack (worn, carried, nested, with upgrades) never lets a player dodge R551 to R553 or the "can do nothing" and hybrid-hunger rules.
 
-**Architecture:** Touch gets a `Carrier` seam (what a backpack holds counts as carried, and loose ash can be taken out); `compat/backpacks` fills it with Core's slot walk, refuses the pickup event first, blocks the magnet with Core's checker; one mixin on the feeding upgrade's `isEdible` asks `EatingVeto`, which three rules fill.
+**Architecture:** Touch gets a `Carrier` seam (what a backpack holds counts as carried, and loose ash can be taken out); `compat/backpacks` fills it with Backpacks' own slot walk; three small mixins (pickup handler, magnet `canNotPickup`, feeding `isEdible`) ask `Touch.refusesPickup` and `EatingVeto`, which three rules fill.
 
 **Tech Stack:** NeoForge 1.21.1, Sophisticated Backpacks 3.26.25.2272 + Core 1.5.46.2518 (+ Storage 1.6.27.2261), Mixin, GameTest.
 
@@ -14,7 +14,7 @@
 
 - Everything gated on `isLoaded("sophisticatedbackpacks") && isLoaded("sophisticatedcore")`; no class of theirs named outside `compat/backpacks` (allow lines in `mod-refs-allow.txt`).
 - Not in `neoforge.mods.toml`; `compileOnly` + `localRuntime`; no copied code.
-- Rules R570 to R573. Touch rules keep following `touch_weaknesses`.
+- Rules R610 to R613. Touch rules keep following `touch_weaknesses`.
 
 ## Review Focus
 
@@ -34,7 +34,7 @@
 - [ ] Run set `vampirism+backpacks` and `vampirism+werewolves+backpacks`: the new tests fail for the missing rule (not for a typo); controls pass.
 
 ### Task 3: The fix (GREEN)
-**Files:** `Touch.java` (`Carrier`, `addCarrier`, `refusesPickup`, `holdsBack`), `compat/backpacks/{Backpacks,BackpackCarrier,BackpackMagnet}.java`, `shared/supernatural/EatingVeto.java`, `AshDagger`, `Downed`, `BloodThirst` (register a veto), `mixin/BackpacksMixinPlugin.java`, `mixin/backpacks/FeedingUpgradeMixin.java`, `supernaturalbloodlines.backpacks.mixins.json`, `neoforge.mods.toml` (`[[mixins]]`), `ArtifactsPart.init`.
+**Files:** `Touch.java` (`Carrier`, `addCarrier`, `refusesPickup`, `holdsBack`), `compat/backpacks/{Backpacks,BackpackCarrier}.java`, `shared/supernatural/EatingVeto.java`, `AshDagger`, `Downed`, `BloodThirst` (register a veto), `mixin/BackpacksMixinPlugin.java`, `mixin/backpacks/{BackpackPickupMixin,MagnetUpgradeMixin,FeedingUpgradeMixin}.java`, `supernaturalbloodlines.backpacks.mixins.json`, `neoforge.mods.toml` (`[[mixins]]`), `ArtifactsPart.init`.
 - [ ] Implement per the spec; run the same sets: all green.
 
 ### Task 4: Docs and full verification

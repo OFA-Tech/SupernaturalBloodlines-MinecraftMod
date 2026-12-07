@@ -22,7 +22,7 @@ import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch;
 
-/** R570 and R572 where Werewolves is loaded: the wolfsbane pouch in a backpack, and what the feeding upgrade does for a hybrid (hunger is blood). */
+/** R610 and R612 where Werewolves is loaded: the wolfsbane pouch in a backpack, and what the feeding upgrade does for a hybrid (hunger is blood). */
 @PrefixGameTestTemplate(false)
 public final class BackpacksWerewolfGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;

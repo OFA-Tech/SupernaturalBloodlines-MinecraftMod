@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * "This player is not fed this food": the rules that say what a player may eat when the action is not theirs to start (R572). A desiccated or downed player
+ * "This player is not fed this food": the rules that say what a player may eat when the action is not theirs to start (R612). A desiccated or downed player
  * can do nothing, and a hybrid type's hunger is blood, so only raw meat feeds it. They already stop the player's own meal (the use-item start event); a feeding
  * upgrade in a backpack starts the meal itself and ignores that denial, so it asks here. Each part adds its rule; nothing here knows a mod.
  */

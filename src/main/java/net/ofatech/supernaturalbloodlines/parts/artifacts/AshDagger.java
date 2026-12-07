@@ -70,7 +70,7 @@ public final class AshDagger {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.EntityInteractSpecific e) -> deny(e.getEntity(), e));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (BlockEvent.BreakEvent e) -> deny(e.getPlayer(), e));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (LivingEntityUseItemEvent.Start e) -> deny(e.getEntity(), e));
-        // R572: a feeding upgrade in a backpack starts the meal itself, past the denial above
+        // R612: a feeding upgrade in a backpack starts the meal itself, past the denial above
         net.ofatech.supernaturalbloodlines.shared.supernatural.EatingVeto.register((p, food) -> isDesiccated(p));
     }
 

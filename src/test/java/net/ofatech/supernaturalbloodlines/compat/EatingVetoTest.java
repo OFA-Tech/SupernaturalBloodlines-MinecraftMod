@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.EatingVeto;
 import org.junit.jupiter.api.Test;
 
-/** The registry of "this player is not fed this food" (R572). What a player is denied is in the GameTests (they need a player); the unit side is who is never asked. */
+/** The registry of "this player is not fed this food" (R612). What a player is denied is in the GameTests (they need a player); the unit side is who is never asked. */
 class EatingVetoTest {
     @Test
     void aVetoThatDeniesEverythingNeverReachesACreatureThatIsNotAPlayer() {

@@ -15,7 +15,7 @@ import net.ofatech.supernaturalbloodlines.parts.artifacts.MountainAsh;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch;
 import top.theillusivec4.curios.api.CuriosApi;
 
-/** R570 with a backpack worn in Curios' back slot, where Backpacks puts it when Curios is installed. Registered only with Curios, Backpacks and Vampirism. */
+/** R610 with a backpack worn in Curios' back slot, where Backpacks puts it when Curios is installed. Registered only with Curios, Backpacks and Vampirism. */
 @PrefixGameTestTemplate(false)
 public final class BackpacksCuriosGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;

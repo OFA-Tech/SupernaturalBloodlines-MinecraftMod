@@ -32,7 +32,7 @@ import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlockEntity;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModBlocks;
 
 /**
- * R570 to R573 with a real Sophisticated Backpacks (Vampirism side; the Werewolves side is {@link BackpacksWerewolfGameTests}). Every test that says what a
+ * R610 to R613 with a real Sophisticated Backpacks (Vampirism side; the Werewolves side is {@link BackpacksWerewolfGameTests}). Every test that says what a
  * vampire cannot do first shows that a human with the same backpack can, so the upgrade is known to work in the test.
  */
 @PrefixGameTestTemplate(false)
@@ -46,7 +46,7 @@ public final class BackpacksGameTests {
         return p.hasEffect(MobEffects.WEAKNESS);
     }
 
-    // ---- R570: what a carried backpack holds is carried ----
+    // ---- R610: what a carried backpack holds is carried ----
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void aJarInAWornBackpackWeakensAVampire(GameTestHelper helper) {
@@ -120,7 +120,7 @@ public final class BackpacksGameTests {
         helper.succeed();
     }
 
-    // ---- R571: a backpack does not take ash for an ash-bound player ----
+    // ---- R611: a backpack does not take ash for an ash-bound player ----
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void aPickupUpgradeTakesAshForAHuman(GameTestHelper helper) {
@@ -201,7 +201,7 @@ public final class BackpacksGameTests {
         });
     }
 
-    // ---- R572: the feeding upgrade ----
+    // ---- R612: the feeding upgrade ----
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void aFeedingUpgradeFeedsAHuman(GameTestHelper helper) {
@@ -226,7 +226,7 @@ public final class BackpacksGameTests {
         helper.succeed();
     }
 
-    // ---- R573: a backpack is not a place to wear or hold ----
+    // ---- R613: a backpack is not a place to wear or hold ----
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void vervainInABackpackDoesNotProtect(GameTestHelper helper) {

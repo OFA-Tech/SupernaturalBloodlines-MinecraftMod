@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * The Sophisticated Backpacks compat's mixins (R571, R572; the compat is not a part). They are applied only when both Backpacks and its library Core are
+ * The Sophisticated Backpacks compat's mixins (R611, R612; the compat is not a part). They are applied only when both Backpacks and its library Core are
  * installed. {@link #postApply} checks that each hook landed, since {@code require = 0} skips a renamed method silently: a Backpacks update that renames one
  * leaves a warning in the log and a failing GameTest, not a crash.
  */
