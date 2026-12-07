@@ -2,6 +2,6 @@
   "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" } ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "ingredients": [ { "item": "minecraft:glass_bottle" }, { "item": "supernaturalbloodlines:mountain_ash_dust" } ],
+  "ingredients": [ { "tag": "supernaturalbloodlines:empty_bottles" }, { "item": "supernaturalbloodlines:mountain_ash_dust" } ],
   "result": { "id": "supernaturalbloodlines:mountain_ash_jar", "count": 1 }
 }

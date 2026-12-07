@@ -67,7 +67,7 @@ class ClanConfigTest {
             assertEquals(w.def(), w.get().getAsInt(), w.key());
         }
         assertTrue(GroupsConfig.charterEnabled() && GroupsConfig.feedShareEnabled());
-        assertEquals(List.of("minecraft:writable_book", "minecraft:gold_block"), GroupsConfig.charterForgeCostRaw());
+        assertEquals(List.of("minecraft:writable_book", "#c:storage_blocks/gold"), GroupsConfig.charterForgeCostRaw());
     }
 
     @Test
@@ -141,7 +141,7 @@ class ClanConfigTest {
     void forgeCostParses() {
         List<String> warned = new ArrayList<>();
         List<CharterCost.Entry> two = CharterCost.parse(CharterCost.DEFAULT, id -> true, warned::add);
-        assertEquals(List.of(new CharterCost.Entry("minecraft:writable_book", 1), new CharterCost.Entry("minecraft:gold_block", 1)), two);
+        assertEquals(List.of(new CharterCost.Entry("minecraft:writable_book", 1), new CharterCost.Entry("#c:storage_blocks/gold", 1)), two);
         assertTrue(warned.isEmpty());
         List<CharterCost.Entry> counted = CharterCost.parse(List.of("minecraft:gold_ingot=5", "minecraft:nope", "not an id", "minecraft:iron_ingot=0"), id -> !id.equals("minecraft:nope"), warned::add);
         assertEquals(List.of(new CharterCost.Entry("minecraft:gold_ingot", 5)), counted);

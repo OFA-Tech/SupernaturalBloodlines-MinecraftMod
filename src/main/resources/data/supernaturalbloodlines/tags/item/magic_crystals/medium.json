@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "tensura:medium_quality_magic_crystal", "required": false }
+  ]
+}

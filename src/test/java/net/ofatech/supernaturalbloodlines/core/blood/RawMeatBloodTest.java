@@ -44,6 +44,15 @@ class RawMeatBloodTest {
         assertEquals(0, RawMeatBlood.drops("minecraft:cod", false));
     }
 
+    /** Owner rule (2026-12-07): a liver of another mod ({@code #supernaturalbloodlines:livers}) is the best raw meat too, and a liver that is also tagged raw meat is still a liver. */
+    @Test
+    void aTaggedLiverOfAnotherModGivesThree() {
+        assertEquals(RawMeatBlood.LIVER, RawMeatBlood.drops("othermod:wolf_liver", false, true));
+        assertEquals(RawMeatBlood.LIVER, RawMeatBlood.drops("othermod:wolf_liver", true, true));
+        assertEquals(RawMeatBlood.RAW_MEAT, RawMeatBlood.drops("othermod:venison", true, false));
+        assertEquals(0, RawMeatBlood.drops("othermod:apple", false, false));
+    }
+
     @Test
     void theOneArgumentFormStillReadsOnlyOurTable() {
         assertEquals(0, RawMeatBlood.drops("twilightforest:raw_venison"));

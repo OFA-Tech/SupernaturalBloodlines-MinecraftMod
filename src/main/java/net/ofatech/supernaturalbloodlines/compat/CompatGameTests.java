@@ -15,6 +15,9 @@ public final class CompatGameTests {
     @SubscribeEvent
     public static void register(RegisterGameTestsEvent e) {
         ModList mods = ModList.get();
+        if (mods.isLoaded("enchanted")) {
+            e.register(net.ofatech.supernaturalbloodlines.compat.riteitems.RiteItemTagGameTests.class);
+        }
         if (mods.isLoaded("enchanted") && mods.isLoaded("werewolves")) {
             e.register(net.ofatech.supernaturalbloodlines.compat.silver.SilverGameTests.class);
         }

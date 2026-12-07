@@ -3,6 +3,6 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [ "P", "P", "S" ],
-  "key": { "P": { "item": "supernaturalbloodlines:white_oak_planks" }, "S": { "item": "minecraft:stick" } },
+  "key": { "P": { "item": "supernaturalbloodlines:white_oak_planks" }, "S": { "tag": "c:rods/wooden" } },
   "result": { "id": "supernaturalbloodlines:white_oak_stake", "count": 1 }
 }

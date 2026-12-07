@@ -8,12 +8,24 @@ import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** What forging a Charter costs: lines of {@code namespace:item} or {@code namespace:item=count}, read the way {@code npc_line_weights} is. */
+/**
+ * What forging a Charter costs: lines of {@code namespace:item} or {@code namespace:item=count}, read the way {@code npc_line_weights} is. A line may name an item
+ * tag with a leading {@code #} ({@code #c:storage_blocks/gold=1}): any item of the tag pays (owner rule 2026-12-07, so another mod's block of gold works).
+ */
 public final class CharterCost {
-    public static final List<String> DEFAULT = List.of("minecraft:writable_book", "minecraft:gold_block");
-    private static final Pattern LINE = Pattern.compile("\\s*([a-z0-9_.-]+:[a-z0-9_./-]+)\\s*(?:=\\s*(\\d{1,4}))?\\s*");
+    public static final List<String> DEFAULT = List.of("minecraft:writable_book", "#c:storage_blocks/gold");
+    private static final Pattern LINE = Pattern.compile("\\s*(#?[a-z0-9_.-]+:[a-z0-9_./-]+)\\s*(?:=\\s*(\\d{1,4}))?\\s*");
 
+    /** @param item an item id, or a tag id behind a {@code #} */
     public record Entry(String item, int count) {
+        public boolean isTag() {
+            return item.startsWith("#");
+        }
+
+        /** The item or tag id without the {@code #}. */
+        public String id() {
+            return isTag() ? item.substring(1) : item;
+        }
     }
 
     private CharterCost() {
@@ -49,7 +61,7 @@ public final class CharterCost {
             Optional<Entry> entry = parseLine(line);
             if (entry.isEmpty()) {
                 warn.accept("charter_forge_cost: '" + line + "' is not an item id with an optional =count");
-            } else if (!known.test(entry.get().item())) {
+            } else if (!entry.get().isTag() && !known.test(entry.get().item())) {
                 warn.accept("charter_forge_cost: no item '" + entry.get().item() + "'");
             } else {
                 out.add(entry.get());

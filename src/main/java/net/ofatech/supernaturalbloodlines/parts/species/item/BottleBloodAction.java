@@ -5,7 +5,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.Supernatural;
@@ -16,6 +15,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.original.OriginalRules;
 import net.ofatech.supernaturalbloodlines.parts.species.skill.ActionClock;
 import net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions;
+import net.ofatech.supernaturalbloodlines.shared.tags.OurTags;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -99,14 +99,14 @@ public final class BottleBloodAction implements ExtraActions.Action {
     }
 
     private static boolean hasGlassBottle(ServerPlayer p) {
-        return p.isCreative() || p.getInventory().contains(s -> s.is(Items.GLASS_BOTTLE));
+        return p.isCreative() || p.getInventory().contains(s -> s.is(OurTags.EMPTY_BOTTLES));
     }
 
     private static void useUpGlassBottle(ServerPlayer p) {
         var inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            if (s.is(Items.GLASS_BOTTLE)) {
+            if (s.is(OurTags.EMPTY_BOTTLES)) {
                 s.shrink(1);
                 return;
             }

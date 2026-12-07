@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "vampirism:holy_water_bottle_normal", "required": false }
+  ]
+}

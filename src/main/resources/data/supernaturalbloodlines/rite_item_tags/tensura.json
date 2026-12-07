@@ -1,0 +1,8 @@
+{
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "tensura" } ],
+  "items": {
+    "tensura:low_quality_magic_crystal": "supernaturalbloodlines:magic_crystals/low",
+    "tensura:medium_quality_magic_crystal": "supernaturalbloodlines:magic_crystals/medium",
+    "tensura:high_quality_magic_crystal": "supernaturalbloodlines:magic_crystals/high"
+  }
+}
