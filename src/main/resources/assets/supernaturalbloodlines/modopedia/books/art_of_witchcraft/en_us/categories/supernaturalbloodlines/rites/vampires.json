@@ -12,7 +12,11 @@
     "supernaturalbloodlines/rites/original_blood",
     "supernaturalbloodlines/rites/blood_offering",
     "supernaturalbloodlines/sealed/rite_of_the_five",
-    "supernaturalbloodlines/rites/rite_of_the_five"
+    "supernaturalbloodlines/rites/rite_of_the_five",
+    "supernaturalbloodlines/sealed/rite_of_the_phoenix_sword",
+    "supernaturalbloodlines/rites/rite_of_the_phoenix_sword",
+    "supernaturalbloodlines/sealed/rite_of_eight_lives",
+    "supernaturalbloodlines/rites/rite_of_eight_lives"
   ],
   "icon": {
     "count": 1,

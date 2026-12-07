@@ -59,6 +59,7 @@ class RiteCasterInvariantTest {
             Map.entry("augustine", casters(VAMPIRE)),
             Map.entry("ward_of_daylight", casters(VAMPIRE, WITCH_TYPES)),
             Map.entry("rite_of_the_five", casters(HUNTER)),
+            Map.entry("rite_of_the_phoenix_sword", casters(HUNTER)),
             Map.entry("alpha_trial", casters(WOLF)),
             Map.entry("rite_of_the_frequency", casters(WOLF)),
             Map.entry("silver_moon", casters(WOLF, WITCH_TYPES)),

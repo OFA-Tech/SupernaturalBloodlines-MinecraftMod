@@ -53,18 +53,20 @@ public final class PhoenixRegistries {
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         EFFECTS.register(modBus);
-        modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == SbTabs.WEAPONS) {
-                e.accept(PHOENIX_SWORD);
-            }
-            if (e.getTabKey() == SbTabs.RELICS) {
-                e.accept(PHOENIX_STONE);
-                e.accept(PHOENIX_SOUL);
-            }
-            if (e.getTabKey() == SbTabs.BLOOD_AND_CURES) {
-                e.accept(HERB_PASTE);
-            }
-        });
+    }
+
+    /** The creative tab entries; called from the species part's one tab listener ({@code SbTabsTest} counts the listeners). */
+    public static void tabs(BuildCreativeModeTabContentsEvent contents) {
+        if (contents.getTabKey() == SbTabs.WEAPONS) {
+            contents.accept(PHOENIX_SWORD);
+        }
+        if (contents.getTabKey() == SbTabs.RELICS) {
+            contents.accept(PHOENIX_STONE);
+            contents.accept(PHOENIX_SOUL);
+        }
+        if (contents.getTabKey() == SbTabs.BLOOD_AND_CURES) {
+            contents.accept(HERB_PASTE);
+        }
     }
 
     /** The attachment alone: core registers it whether the part is on or off, so a world saved with lives keeps them. */

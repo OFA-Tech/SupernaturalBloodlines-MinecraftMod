@@ -16,7 +16,33 @@ public final class PhoenixRules {
     /** The days of game time a queued final-death blow waits for a target that is not here. */
     public static final long PENDING_TICKS = 3 * 24000L;
 
+    public static final String FORGE = "forge_phoenix_sword";
+    public static final String LIVES = "eight_lives";
+    public static final String NOT_HUNTER = "supernaturalbloodlines.rite.phoenix.not_hunter";
+    public static final String TOO_LOW = "supernaturalbloodlines.rite.phoenix.level";
+    public static final String ALREADY = "supernaturalbloodlines.rite.phoenix.already";
+    public static final String SWITCHED_OFF = "supernaturalbloodlines.rite.phoenix.off";
+
     private PhoenixRules() {
+    }
+
+    /** The refusal key of a hunter rite for a player, or null when they pass: a hunter (for Eight Lives of level 5 or more, with no lives yet), the switch on. */
+    public static String gate(String action, boolean hunter, int level, int lives, boolean switchOn) {
+        if (!switchOn) {
+            return SWITCHED_OFF;
+        }
+        if (!hunter) {
+            return NOT_HUNTER;
+        }
+        if (LIVES.equals(action)) {
+            if (EightLives.holds(lives)) {
+                return ALREADY;
+            }
+            if (level < EIGHT_LIVES_MIN_LEVEL) {
+                return TOO_LOW;
+            }
+        }
+        return null;
     }
 
     /** A soul is trapped only in a vampire-blooded creature that is not an Original (the white oak rule stays). */
