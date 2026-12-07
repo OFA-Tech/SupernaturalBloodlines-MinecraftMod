@@ -22,7 +22,7 @@ public final class MimicryConfig {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         ENABLED = b.comment("Whether players can take the forms of creatures they have eaten and analysed. Off: no form is taken, drawn or sized, and what players saved stays saved.")
-                .define("enabled", true);
+                .translation("supernaturalbloodlines.configuration.mimicry.enabled").define("enabled", true);
         COOLDOWN_TICKS = b.comment("Ticks after the black mist dissolves before the player can take another form (400 is 20 seconds). Returning to their own shape is never blocked.")
                 .defineInRange("cooldown_ticks", 400, 0, 72_000);
         MIST_SHIELD = b.comment("Damage the black mist soaks, once per form taken, before health is touched.")
@@ -30,7 +30,7 @@ public final class MimicryConfig {
         MAX_FORMS = b.comment("Most forms one player can hold. A creature past the limit is not recorded.")
                 .defineInRange("max_forms", 256, 1, 4096);
         TRAITS = b.comment("Whether a form's body gives purely physical traits: a small form falls softly, a heavy one is hard to knock back.")
-                .define("traits", true);
+                .translation("supernaturalbloodlines.configuration.mimicry.traits").define("traits", true);
         KIN_IGNORE = b.comment("Whether a monster ignores a player who has taken the form of its own kind (unless the player hurt it).")
                 .define("kin_ignore", true);
         SPEC = b.build();

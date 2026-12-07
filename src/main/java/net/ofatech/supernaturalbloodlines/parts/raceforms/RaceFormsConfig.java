@@ -36,7 +36,7 @@ public final class RaceFormsConfig {
         EP_DEFAULTS = java.util.Collections.unmodifiableMap(ep);
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         ENABLED = b.comment("Whether players take race forms at all. Off: the forms are never changed, drawn or switched, and what players saved stays saved.")
-                .define("enabled", true);
+                .translation("supernaturalbloodlines.configuration.race_forms.enabled").define("enabled", true);
         SWITCH_COOLDOWN_TICKS = b.comment("Ticks a player must wait between two switches of form (600 is 30 seconds). A forced return does not start it.")
                 .defineInRange("switch_cooldown_ticks", 600, 0, 72_000);
         HUMAN_FORM_PENALTY = b.comment("How much of a race's positive attribute bonuses a player loses in human form (0.10 is ten percent). True form keeps all of it.")
