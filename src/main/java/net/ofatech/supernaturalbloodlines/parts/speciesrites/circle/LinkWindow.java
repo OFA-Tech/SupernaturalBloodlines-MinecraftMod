@@ -86,6 +86,23 @@ public final class LinkWindow {
         LIVE.values().forEach(casts -> casts.forEach(live -> live.members().remove(member)));
     }
 
+    /** Whether {@code player} is the anchor of, or paid into, a live link whose rite is still the one running at its chalk. */
+    public static boolean inRunningRite(MinecraftServer server, UUID player) {
+        for (List<Live> casts : LIVE.values()) {
+            for (Live live : casts) {
+                if (!live.anchor().equals(player) && !live.members().contains(player)) {
+                    continue;
+                }
+                Rite rite = live.rite().get();
+                ServerLevel level = server.getLevel(live.dimension());
+                if (rite != null && level != null && RiteManager.getRiteAt(level, live.chalk()) == rite) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     @Nullable
     public static Live liveOf(UUID anchor) {
         List<Live> casts = LIVE.get(anchor);

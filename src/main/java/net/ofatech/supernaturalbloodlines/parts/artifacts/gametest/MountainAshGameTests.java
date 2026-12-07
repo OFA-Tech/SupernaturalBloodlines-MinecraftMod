@@ -74,13 +74,13 @@ public final class MountainAshGameTests {
         return helper.spawnWithNoFreeWill((EntityType<Mob>) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)), at);
     }
 
-    static ServerPlayer player(GameTestHelper helper) {
+    public static ServerPlayer player(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.createMortal(helper);
         p.setPos(helper.absoluteVec(new Vec3(4.5, 1, 1.5)));
         return p;
     }
 
-    static ServerPlayer vampirePlayer(GameTestHelper helper) {
+    public static ServerPlayer vampirePlayer(GameTestHelper helper) {
         ServerPlayer p = player(helper);
         helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
         return p;

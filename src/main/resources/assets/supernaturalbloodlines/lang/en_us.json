@@ -3995,4 +3995,7 @@
   ,"supernaturalbloodlines.skillmap.lock.sealed": "Sealed by a restart: earn it again"
   ,"supernaturalbloodlines.supernatural.modskill.refuse.sealed": "Sealed by a restart: it comes back when you reach its level again."
   ,"supernaturalbloodlines.restart.sealed.need": "Needs: %1$s"
+  ,"supernaturalbloodlines.teleport.refused.boss_fight": "Not while a boss stands against you"
+  ,"supernaturalbloodlines.teleport.refused.rite": "Not in the middle of a rite"
+  ,"supernaturalbloodlines.teleport.refused.ash_ring": "The mountain ash holds you"
 }

@@ -70,6 +70,11 @@ public final class WorldNowHook {
         bossNear = near == null ? p -> BossNear.NONE : near;
     }
 
+    /** The installed source, so a test can put it back after it swapped its own. */
+    public static Function<ServerPlayer, BossNear> bossNearSource() {
+        return bossNear;
+    }
+
     public static Flags of(ServerPlayer p) {
         Flags flags = source.apply(p);
         BossNear near = bossNear.apply(p);

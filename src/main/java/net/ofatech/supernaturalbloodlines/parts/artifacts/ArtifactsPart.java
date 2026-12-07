@@ -73,6 +73,7 @@ public final class ArtifactsPart {
         ResurrectionRing.register();
         VervainRules.register();
         net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch.register();
+        net.ofatech.supernaturalbloodlines.shared.teleport.TeleportGuard.setAshSource(AshBarrier::crossesToLevel);
         if (curios || ModList.get().isLoaded("accessories")) {
             net.ofatech.supernaturalbloodlines.shared.slots.WornStacks.install(ArtifactSlots::slotted); // the clan's Charter scan reads the slots through this
         }
