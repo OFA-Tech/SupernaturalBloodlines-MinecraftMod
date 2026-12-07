@@ -95,6 +95,24 @@ public final class HybridBloodGameTests {
         helper.succeed();
     }
 
+    /** R705: a raw meat another mod tags {@code c:foods/raw_meat} fills one drop like a vanilla one. Tensura's monster meats are the tagged items on this test's classpath. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aTaggedRawMeatOfAnotherModFillsBloodToo(GameTestHelper helper) {
+        net.minecraft.tags.TagKey<Item> raw = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.parse("c:foods/raw_meat"));
+        java.util.List<Item> foreign = BuiltInRegistries.ITEM.getTag(raw).map(set -> set.stream().map(h -> h.value())
+                .filter(i -> !BuiltInRegistries.ITEM.getKey(i).getNamespace().equals("minecraft")).toList()).orElse(java.util.List.of());
+        if (foreign.isEmpty()) {
+            helper.succeed();
+            return;
+        }
+        for (Item meat : foreign) {
+            ServerPlayer p = withThirst(helper, Species.HYBRID, 5);
+            eat(p, meat);
+            helper.assertTrue(BloodlineAccess.get(p).thirst() == 6, BuiltInRegistries.ITEM.getKey(meat) + " is a raw meat of another mod: thirst " + BloodlineAccess.get(p).thirst());
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void cookedMeatFishAndOtherFoodGiveNoBlood(GameTestHelper helper) {
         ServerPlayer p = withThirst(helper, Species.HYBRID, 5);
