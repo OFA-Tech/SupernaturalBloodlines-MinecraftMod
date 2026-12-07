@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.parts.supernatural.witch;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -38,8 +39,9 @@ public final class WitchMagicService {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> syncIfServer(e.getEntity()));
     }
 
+    /** R780: the spells need Enchanted (it brings the witch species) and their switch on. */
     public static boolean enabled() {
-        return SupernaturalConfig.witchSpells();
+        return ModList.get().isLoaded("enchanted") && SupernaturalConfig.witchSpells();
     }
 
     /** Witch, siphoner, heretic or tribrid. */

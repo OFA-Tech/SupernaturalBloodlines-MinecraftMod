@@ -130,6 +130,22 @@ class SkillTableTest {
     }
 
     @Test
+    void aSkillThatNamesAModIsHiddenWithoutItWhateverItsKind() {
+        String witchy = "{\"id\":\"S-E\",\"name\":\"E\",\"cost\":0,\"free\":true,\"mod\":\"enchanted\",\"kinds\":[\"rule\"]}";
+        Map<String, JsonElement> s = skills("s-b", RULE, "s-e", witchy);
+        Map<String, JsonElement> t = Map.of("witch", json("{\"skills\":[{\"skill\":\"S-B\",\"rung\":1},{\"skill\":\"S-E\",\"rung\":1,\"after\":\"S-B\"}]}"));
+        SkillTable.Parsed without = SkillTable.parse(s, t, mod -> !mod.equals("enchanted"));
+        assertEquals(List.of(), without.rejected());
+        assertFalse(without.table().skill("S-E").isPresent());
+        assertTrue(without.table().skill("S-B").isPresent());
+        assertFalse(without.table().tree(SupernaturalRace.WITCH).lists("S-E"));
+        assertTrue(without.table().tree(SupernaturalRace.WITCH).lists("S-B"));
+        SkillTable.Parsed with = parse(s, t);
+        assertEquals("enchanted", with.table().skill("S-E").orElseThrow().mod());
+        assertTrue(with.table().tree(SupernaturalRace.WITCH).lists("S-E"));
+    }
+
+    @Test
     void withoutVampirismTheSkillIsHiddenAndWithItItStays() {
         String vampirism = "{\"id\":\"S-D\",\"name\":\"D\",\"cost\":4,\"kinds\":[\"vampirism\"],\"vampirism_skill\":\"vampirism:less_sundamage\"}";
         Map<String, JsonElement> s = skills("s-a", HEALTH, "s-d", vampirism);

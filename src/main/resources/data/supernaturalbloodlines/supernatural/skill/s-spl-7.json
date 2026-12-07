@@ -3,5 +3,6 @@
     "name": "Fluctus inpulsa",
     "cost": 0,
     "free": true,
+    "mod": "enchanted",
     "kinds": ["rule"]
 }
