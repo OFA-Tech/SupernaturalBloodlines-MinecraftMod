@@ -64,7 +64,7 @@ public final class WitchAltarBonus {
     }
 
     public static boolean isNear(Player p, BlockPos altar, int range) {
-        return p.distanceToSqr(altar.getX() + 0.5, altar.getY() + 0.5, altar.getZ() + 0.5) <= (double) range * range;
+        return net.ofatech.supernaturalbloodlines.compat.sable.SableWorld.distSqr(p, altar.getX() + 0.5, altar.getY() + 0.5, altar.getZ() + 0.5) <= (double) range * range;
     }
 
     /** The altar's range with the bonus: {@code base} unless a bonus species stands within {@code base} blocks of it. */

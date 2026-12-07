@@ -70,7 +70,7 @@ public record WerewolfBrotherRiteFactory(String faction) implements RiteFactory 
     /** The nearest wolf the rite could take within {@link #REACH} of {@code centre} (a bonded wolf, an Alpha or a boss that stands nearer is skipped), or null. */
     public static Mob wolfNear(net.minecraft.server.level.ServerLevel level, BlockPos centre) {
         return level.getEntitiesOfClass(Mob.class, new AABB(centre).inflate(REACH), WerewolfBrotherRiteFactory::candidate).stream()
-                .min(Comparator.comparingDouble(m -> m.distanceToSqr(centre.getX() + 0.5, centre.getY(), centre.getZ() + 0.5))).orElse(null);
+                .min(Comparator.comparingDouble(m -> net.ofatech.supernaturalbloodlines.compat.sable.SableWorld.distSqr(m, centre.getX() + 0.5, centre.getY(), centre.getZ() + 0.5))).orElse(null);
     }
 
     /** Whether {@code owner} may take {@code target} in now; the refusal says why. */

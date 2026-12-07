@@ -52,7 +52,7 @@ public final class Imprisonment {
     public static Optional<LivingEntity> trapped(ServerLevel level, BlockPos centre) {
         Vec3 middle = Vec3.atBottomCenterOf(centre);
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(centre).expandTowards(0, 1, 0), LivingEntity::isAlive).stream()
-                .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(middle)))
+                .sorted(Comparator.comparingDouble(e -> net.ofatech.supernaturalbloodlines.compat.sable.SableWorld.distSqr(e, middle)))
                 .filter(e -> originalRoot(e).isPresent()).findFirst();
     }
 

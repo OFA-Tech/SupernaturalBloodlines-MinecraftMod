@@ -55,7 +55,7 @@ public record PurificationRiteFactory(float damage) implements RiteFactory {
                     .getHolderOrThrow(HOLY_PURIFICATION));
             Vec3 centre = Vec3.atCenterOf(pos);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(RADIUS))) {
-                if (e.distanceToSqr(centre) <= RADIUS * RADIUS
+                if (net.ofatech.supernaturalbloodlines.compat.sable.SableWorld.distSqr(e, centre) <= RADIUS * RADIUS
                         && (RaceUtils.isUndead(e) || e.getType().is(EntityTypeTags.UNDEAD))) {
                     e.hurt(source, damage);
                 }

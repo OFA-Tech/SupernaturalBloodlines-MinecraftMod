@@ -126,7 +126,7 @@ public final class RiteTargets {
         Vec3 centre = Vec3.atBottomCenterOf(pos);
         return level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).expandTowards(0, 1, 0),
                         p -> p.isAlive() && !p.isSpectator()).stream()
-                .min(Comparator.comparingDouble(p -> p.distanceToSqr(centre)));
+                .min(Comparator.comparingDouble(p -> net.ofatech.supernaturalbloodlines.compat.sable.SableWorld.distSqr(p, centre)));
     }
 
     /** {@link #askForBlood} with the target's agreement already decided: they sneak, or the rite is forced on them. */
