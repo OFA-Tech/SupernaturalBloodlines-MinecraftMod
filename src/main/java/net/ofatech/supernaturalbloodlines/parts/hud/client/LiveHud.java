@@ -18,6 +18,8 @@ final class LiveHud implements HudSource {
 
     private static float blood = -1f;
     private static long moonTicks;
+    /** The day clock's speed (R703): the moon warning counts game ticks, and a seasonal day length makes a day-time tick longer or shorter. */
+    private static final net.ofatech.supernaturalbloodlines.core.hud.DayRate DAY_RATE = new net.ofatech.supernaturalbloodlines.core.hud.DayRate();
 
     /** Called once a client tick, with the player (null outside a world). */
     static void tick(Minecraft mc) {
@@ -27,12 +29,13 @@ final class LiveHud implements HudSource {
         if (p == null || mc.level == null) {
             return;
         }
+        DAY_RATE.observe(mc.level.getDayTime(), mc.level.getGameTime());
         boolean vampirism = ModList.get().isLoaded("vampirism");
         if (vampirism && VampireBlood.isVampire(p)) {
             blood = Math.max(0f, Math.min(1f, VampireBlood.level(p) / 20f));
         }
         if (vampirism && ModList.get().isLoaded("werewolves") && WerewolfCheck.isWerewolf(p)) {
-            long ticks = MoonClock.ticksUntilForcedShift(mc.level.dimensionType().hasFixedTime(), mc.level.getMoonPhase(), mc.level.getDayTime());
+            long ticks = DAY_RATE.realTicks(MoonClock.ticksUntilForcedShift(mc.level.dimensionType().hasFixedTime(), mc.level.getMoonPhase(), mc.level.getDayTime()));
             moonTicks = ticks > 0 && ticks <= MOON_WARNING_TICKS ? ticks : 0;
         }
     }
