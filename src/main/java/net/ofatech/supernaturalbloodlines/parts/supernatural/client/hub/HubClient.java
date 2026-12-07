@@ -86,6 +86,7 @@ public final class HubClient {
                                         })))));
         HubHooks.setHubOpener(HubClient::open);
         HubHooks.setAppearanceOpener(HubClient::openAppearancePanel);
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.AppearanceRedirect.register();
         HubHooks.setSkillsOpener(HubClient::openOurSkills);
         HubHooks.setCurrentTheme(HubClient::themeFor);
         HubHooks.addTheme(new HubHooks.Theme(HubClientConfig.ThemeId.GRIMOIRE.id(), () -> true, GrimoireTheme::new));

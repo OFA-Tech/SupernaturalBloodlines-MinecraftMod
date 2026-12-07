@@ -34,26 +34,32 @@ class ProfileActionsTest {
     }
 
     @Test
-    void raceFormViewerGetsOpenAppearanceAndNoDirectScreens() {
-        assertEquals(List.of(ProfileActions.Kind.OPEN_APPEARANCE), ProfileActions.appearanceKinds(withForms(true, true, true), true, true));
-        assertEquals(List.of(ProfileActions.Kind.OPEN_APPEARANCE), ProfileActions.appearanceKinds(withForms(false, false, true), false, false));
-        List<Action> mine = ProfileActions.of(withForms(false, false, true), new Subject(ID, "Me", true, NONE, false, false), false);
-        assertEquals(List.of("appearance"), mine.stream().map(Action::id).toList());
-        assertEquals(ProfileActions.Kind.OPEN_APPEARANCE, mine.get(0).kind());
+    void everyoneGetsOneAppearanceButtonThatOpensTheStudio() {
+        for (boolean vampire : new boolean[] {false, true}) {
+            for (boolean werewolf : new boolean[] {false, true}) {
+                for (boolean raceForm : new boolean[] {false, true}) {
+                    Viewer v = withForms(vampire, werewolf, raceForm);
+                    String who = "vampire=" + vampire + " werewolf=" + werewolf + " raceForm=" + raceForm;
+                    assertEquals(List.of(ProfileActions.Kind.OPEN_APPEARANCE), ProfileActions.appearanceKinds(v), who);
+                    List<Action> mine = ProfileActions.of(v, new Subject(ID, "Me", true, NONE, false, false), false);
+                    List<Action> appearance = mine.stream().filter(a -> a.id().contains("appearance")).toList();
+                    assertEquals(1, appearance.size(), who + ": " + mine.stream().map(Action::id).toList());
+                    assertEquals("appearance", appearance.get(0).id(), who);
+                    assertEquals(ProfileActions.Kind.OPEN_APPEARANCE, appearance.get(0).kind(), who);
+                }
+            }
+        }
     }
 
     @Test
-    void noRaceFormKeepsTodaysButtons() {
-        assertEquals(List.of(ProfileActions.Kind.OPEN_VAMPIRISM_APPEARANCE), ProfileActions.appearanceKinds(withForms(true, false, false), true, true));
-        assertEquals(List.of(ProfileActions.Kind.OPEN_VAMPIRISM_APPEARANCE, ProfileActions.Kind.OPEN_WEREWOLF_APPEARANCE),
-                ProfileActions.appearanceKinds(withForms(true, true, false), true, true));
-        assertEquals(List.of(), ProfileActions.appearanceKinds(withForms(true, true, false), false, false), "a mod that is not there offers nothing");
+    void aPlainHumanWithNoFormAtAllStillGetsTheStudio() {
+        assertEquals(List.of("appearance"), ids(AS_LONER, new Subject(ID, "Me", true, NONE, false, false)));
     }
 
     @Test
-    void werewolfOnlyKeepsItsButton() {
-        assertEquals(List.of(ProfileActions.Kind.OPEN_WEREWOLF_APPEARANCE), ProfileActions.appearanceKinds(withForms(false, true, false), true, true));
-        assertEquals(List.of(), ProfileActions.appearanceKinds(withForms(false, true, false), true, false));
+    void thereAreNoDirectModScreenKindsLeft() {
+        assertEquals(java.util.Set.of("COMMAND", "OPEN_RITES", "OPEN_ADMIN", "OPEN_APPEARANCE"),
+                java.util.Arrays.stream(ProfileActions.Kind.values()).map(Enum::name).collect(java.util.stream.Collectors.toSet()));
     }
 
     @Test
@@ -112,19 +118,20 @@ class ProfileActionsTest {
     @Test
     void yourOwnProfileHasLeaveAndTheAnchorClear() {
         Subject me = new Subject(ID, "Me", true, NONE, false, false);
-        assertEquals(List.of("leave", "anchor_clear"), ids(AS_BETA, me));
-        assertEquals(List.of("anchor_clear"), ids(new Viewer(false, false, false, false, false, true, false, false, false), me));
+        // the Appearance button (the Studio) is always last: everyone has a look
+        assertEquals(List.of("leave", "anchor_clear", "appearance"), ids(AS_BETA, me));
+        assertEquals(List.of("anchor_clear", "appearance"), ids(new Viewer(false, false, false, false, false, true, false, false, false), me));
         // the protection toggle: only while the True Alpha path is open; turning it off asks first
         Viewer open = new Viewer(false, false, false, false, false, false, true, true, false);
-        assertEquals(List.of("protect_off"), ids(open, me));
+        assertEquals(List.of("protect_off", "appearance"), ids(open, me));
         assertTrue(ProfileActions.of(open, me, false).get(0).confirm(), "turning it off can end the path");
         Viewer off = new Viewer(false, false, false, false, false, false, true, false, false);
-        assertEquals(List.of("protect_on"), ids(off, me));
+        assertEquals(List.of("protect_on", "appearance"), ids(off, me));
         assertFalse(ProfileActions.of(off, me, false).get(0).confirm());
         assertEquals("P16", ProfileActions.of(off, me, false).get(0).rowId());
         assertEquals("P17", ProfileActions.of(open, me, false).get(0).rowId());
-        assertEquals(List.of(), ids(new Viewer(false, false, false, false, false, false, false, true, false), me), "a closed path has nothing to protect");
-        assertEquals(List.of(), ids(AS_LONER, me));
+        assertEquals(List.of("appearance"), ids(new Viewer(false, false, false, false, false, false, false, true, false), me), "a closed path has nothing to protect");
+        assertEquals(List.of("appearance"), ids(AS_LONER, me));
         Action leave = ProfileActions.of(AS_LEADER, me, false).get(0);
         assertFalse(leave.enabled());
         assertEquals("leader", leave.disabled(), "the leader can't leave");

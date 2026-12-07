@@ -279,8 +279,6 @@ public final class ProfilePage implements HubPageView {
             Runnable run = switch (a.kind()) {
                 case COMMAND -> () -> HubClient.runCommand(a.rowId(), a.args(route.id()));
                 case OPEN_RITES -> () -> RiteLinks.open("rite_of_severance");
-                case OPEN_VAMPIRISM_APPEARANCE -> () -> openVampirism(f);
-                case OPEN_WEREWOLF_APPEARANCE -> () -> openWerewolf(f);
                 case OPEN_APPEARANCE -> f.screen()::openAppearance;
                 case OPEN_ADMIN -> () -> {
                     // only where Admin can be reached: an offer to a page that is not there would wait for a later visit
