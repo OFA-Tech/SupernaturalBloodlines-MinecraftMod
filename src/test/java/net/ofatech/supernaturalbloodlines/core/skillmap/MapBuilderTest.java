@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MapBuilderTest {
     private static MapNode ours(String id) {
-        return new MapNode(id, MapNode.Source.SUPERNATURAL, Region.SUPERNATURAL, PointKind.SUPERNATURAL, 1, List.of(), null, NodeKind.PASSIVE, false, id, "");
+        return new MapNode(id, MapNode.Source.SUPERNATURAL, Region.SUPERNATURAL, PointKind.SUPERNATURAL, 1, List.of(), null, NodeKind.PASSIVE, false, id, "", null);
     }
 
     private static OursData ours() {
@@ -26,7 +26,7 @@ class MapBuilderTest {
         for (String s : n.skills()) {
             PointKind pk = PointKind.valueOf(r.name());
             out.add(new MapNode(s, r == Region.WEREWOLF ? MapNode.Source.WEREWOLVES : MapNode.Source.VAMPIRISM, r, pk, 1,
-                    parent == null ? List.of() : parent.skills(), n.skills().size() > 1 ? n.id() : null, NodeKind.PASSIVE, lord, s, ""));
+                    parent == null ? List.of() : parent.skills(), n.skills().size() > 1 ? n.id() : null, NodeKind.PASSIVE, lord, s, "", null));
         }
         n.children().forEach(c -> nodes(c, n, r, lord, out));
     }

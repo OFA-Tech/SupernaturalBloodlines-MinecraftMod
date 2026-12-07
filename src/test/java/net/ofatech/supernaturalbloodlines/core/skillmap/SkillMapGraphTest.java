@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SkillMapGraphTest {
     private static MapNode node(String id, String... parents) {
-        return new MapNode(id, MapNode.Source.SUPERNATURAL, Region.SUPERNATURAL, PointKind.SUPERNATURAL, 1, List.of(parents), null, NodeKind.PASSIVE, false, id, "");
+        return new MapNode(id, MapNode.Source.SUPERNATURAL, Region.SUPERNATURAL, PointKind.SUPERNATURAL, 1, List.of(parents), null, NodeKind.PASSIVE, false, id, "", null);
     }
 
     @Test

@@ -56,6 +56,18 @@ class MapTransformTest {
     }
 
     @Test
+    void aRememberedCameraComesBack() {
+        MapTransform a = new MapTransform(400, 300);
+        a.zoomAt(50, 60, 4);
+        a.panBy(17, -3);
+        MapTransform b = new MapTransform(400, 300);
+        b.restore(a.zoom(), a.panX(), a.panY());
+        assertEquals(a.toScreenX(2.5), b.toScreenX(2.5), 1e-9);
+        b.restore(99, 0, 0);
+        assertEquals(2.0, b.zoom(), 1e-9);
+    }
+
+    @Test
     void aResizeKeepsTheCentre() {
         MapTransform t = new MapTransform(400, 300);
         t.centerOn(5, 5);

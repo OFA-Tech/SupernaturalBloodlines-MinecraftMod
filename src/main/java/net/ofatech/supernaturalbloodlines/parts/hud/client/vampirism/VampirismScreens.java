@@ -104,6 +104,23 @@ public final class VampirismScreens {
         return direct;
     }
 
+    /**
+     * R526: the reset of the current faction's skills, as Vampirism's own screen sends it ({@code ServerboundSimpleInputEvent(RESET_SKILLS)}): the server applies its own
+     * rules (an Oblivion potion unless creative). Offered by the skill map for the current faction only.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void resetSkills() {
+        try {
+            Class<?> event = Class.forName("de.teamlapen.vampirism.network.ServerboundSimpleInputEvent$Event");
+            Object payload = Class.forName("de.teamlapen.vampirism.network.ServerboundSimpleInputEvent").getConstructor(event)
+                    .newInstance(Enum.valueOf((Class<Enum>) event, "RESET_SKILLS"));
+            Object proxy = Class.forName("de.teamlapen.vampirism.VampirismMod").getField("proxy").get(null);
+            Class.forName("de.teamlapen.vampirism.proxy.IProxy").getMethod("sendToServer", CustomPacketPayload.class).invoke(proxy, payload);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Vampirism's reset packet is not there", e);
+        }
+    }
+
     /** Whether the packet that asks the server for Vampirism's menu can be built. */
     public static boolean menuReachable() {
         try {

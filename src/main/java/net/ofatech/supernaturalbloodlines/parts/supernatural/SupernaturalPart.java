@@ -137,6 +137,7 @@ public final class SupernaturalPart {
                     e.register(TweaksWerewolfGameTests.class);
                     e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.VampireSideGameTests.class);
                     e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.SkillMapUnlockGameTests.class);
+                    e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.ForeignSourceGameTests.class);
                 }
             } else {
                 e.register(ModSkillNoVampirismGameTests.class);

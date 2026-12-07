@@ -56,6 +56,13 @@ public final class SkillsPage implements HubPageView {
         oursRequested = true;
     }
 
+    /** The skill map was closed: the hub page it was opened from must not open it again at once. */
+    public static void mapClosed() {
+        mapJustClosed = true;
+    }
+
+    private static volatile boolean mapJustClosed;
+
     /** Called first thing by every view of the Skills page. */
     void applyRequest() {
         if (oursRequested) {

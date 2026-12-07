@@ -24,6 +24,21 @@ public final class MapTransform {
         return zoom;
     }
 
+    public double panX() {
+        return panX;
+    }
+
+    public double panY() {
+        return panY;
+    }
+
+    /** Puts a remembered camera back (the zoom is clamped). */
+    public void restore(double zoom, double panX, double panY) {
+        this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom));
+        this.panX = panX;
+        this.panY = panY;
+    }
+
     /** Keeps the world point at the middle of the view there. */
     public void resize(int viewW, int viewH) {
         w = viewW;
