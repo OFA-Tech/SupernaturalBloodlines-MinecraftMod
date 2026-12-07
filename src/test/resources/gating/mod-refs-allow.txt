@@ -18,6 +18,7 @@ compat/backpacks/BackpackKit.java | sophisticatedbackpacks | compat/backpacks/Ba
 compat/backpacks/BackpackKit.java | sophisticatedcore | compat/backpacks/BackpackKit.java#backpack | as above
 compat/backpacks/BackpackKit.java | vampirism | compat/backpacks/BackpackKit.java#vampire | the only Vampirism call is the vampire helper, which asserts isLoaded("vampirism") first; the tests that call it are registered only with Vampirism
 compat/backpacks/BackpacksCuriosGameTests.java | curios | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("curios")
+compat/backpacks/BackpacksAccessoriesGameTests.java | sophisticatedbackpacks | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("sophisticatedbackpacks")
 compat/backpacks/BackpacksAccessoriesGameTests.java | accessories | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("accessories")
 compat/backpacks/BackpacksGameTests.java | sophisticatedbackpacks | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("sophisticatedbackpacks")
 compat/burnt/BurntGameTests.java | burnt | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("burnt")

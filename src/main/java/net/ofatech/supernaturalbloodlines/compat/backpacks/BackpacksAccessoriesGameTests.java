@@ -26,7 +26,14 @@ public final class BackpacksAccessoriesGameTests {
     private static void wear(GameTestHelper helper, ServerPlayer p, ItemStack backpack) {
         AccessoriesCapability cap = AccessoriesCapability.get(p);
         helper.assertTrue(cap != null, "the player has no Accessories capability");
-        helper.assertTrue(cap.attemptToEquipAccessory(backpack) != null, "the backpack could not be put in an Accessories slot");
+        var ref = cap.attemptToEquipAccessory(backpack);
+        helper.assertTrue(ref != null, "the backpack could not be put in an Accessories slot");
+        int[] found = {0};
+        net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider.get().runOnBackpacks(p, (b, h, id, slot) -> {
+            found[0]++;
+            return false;
+        });
+        helper.assertTrue(found[0] > 0, "Backpacks' own walk does not find a backpack in the Accessories slot " + ref.slotName() + "#" + ref.slot() + " (containers " + cap.getContainers().keySet() + ")");
     }
 
     @GameTest(template = "tall", templateNamespace = NS)
