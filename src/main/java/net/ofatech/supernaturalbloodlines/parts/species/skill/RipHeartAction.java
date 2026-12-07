@@ -12,8 +12,6 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.death.FinalDeath;
 import net.ofatech.supernaturalbloodlines.core.hud.RipHeartRules;
@@ -48,12 +46,7 @@ public final class RipHeartAction implements ExtraActions.Action {
 
     public static void register() {
         ExtraActions.install(INSTANCE);
-        // the vanilla Totem is used inside the hit, before any death event: a heart-rip is final, so the Totem is not used
-        NeoForge.EVENT_BUS.addListener((LivingUseTotemEvent e) -> {
-            if (FinalDeath.is(e.getEntity())) {
-                e.setCanceled(true);
-            }
-        });
+        // the Totem is used inside the hit, before any death event: FinalDeath refuses it for a heart-rip, and finishes a victim a totem mod saved
     }
 
     @Override

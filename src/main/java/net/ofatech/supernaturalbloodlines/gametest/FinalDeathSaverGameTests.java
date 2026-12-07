@@ -1,6 +1,11 @@
 package net.ofatech.supernaturalbloodlines.gametest;
 
 import java.util.function.Consumer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +50,46 @@ public final class FinalDeathSaverGameTests {
         } finally {
             NeoForge.EVENT_BUS.unregister(saver);
         }
+        helper.succeed();
+    }
+
+    /**
+     * Charm of Undying and Void Totem are mixins in the totem check of {@code hurt}, after the damage and before any death event; neither fires a Neo event.
+     * Such a saver is simulated here by what it does: it heals the victim once the damage has been dealt.
+     */
+    @GameTest(template = "empty")
+    public static void aSaverInsideTheHitDoesNotTakeBackAChosenHit(GameTestHelper helper) {
+        ServerPlayer saved = TestPlayers.createMortal(helper);
+        ServerPlayer chosen = TestPlayers.createMortal(helper);
+        Consumer<LivingDamageEvent.Post> saver = e -> {
+            if (e.getEntity().getHealth() <= 0.0F) {
+                e.getEntity().setHealth(1.0F);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDamageEvent.Post.class, saver);
+        try {
+            kill(saved);
+            helper.assertTrue(saved.isAlive(), "control: the saver did not save an ordinary hit");
+            FinalDeath.run(chosen, () -> kill(chosen));
+            helper.assertTrue(chosen.isDeadOrDying() && !chosen.isAlive(), "a chosen hit was saved from inside the hit: health " + chosen.getHealth());
+        } finally {
+            NeoForge.EVENT_BUS.unregister(saver);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aTotemIsNotUsedByAChosenDeath(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        var total = new ItemStack(Items.TOTEM_OF_UNDYING);
+        LivingUseTotemEvent outside = new LivingUseTotemEvent(p, p.damageSources().genericKill(), total, InteractionHand.MAIN_HAND);
+        NeoForge.EVENT_BUS.post(outside);
+        helper.assertTrue(!outside.isCanceled(), "control: a totem was refused outside a chosen death");
+        FinalDeath.run(p, () -> {
+            LivingUseTotemEvent inside = new LivingUseTotemEvent(p, p.damageSources().genericKill(), total, InteractionHand.MAIN_HAND);
+            NeoForge.EVENT_BUS.post(inside);
+            helper.assertTrue(inside.isCanceled(), "a totem was used by a chosen death");
+        });
         helper.succeed();
     }
 }
