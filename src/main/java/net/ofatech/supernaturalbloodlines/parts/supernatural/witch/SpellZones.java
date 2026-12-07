@@ -44,7 +44,7 @@ public final class SpellZones {
 
     public enum Kind { DOME, MUD, MIST }
 
-    private record Zone(Kind kind, ResourceKey<Level> dimension, Vec3 center, double radius, long until, UUID owner, Set<UUID> inside) {
+    private record Zone(Kind kind, ResourceKey<Level> dimension, Vec3 center, double radius, long start, long until, UUID owner, ServerPlayer ownerRef, Set<UUID> inside) {
     }
 
     private record Sleeper(LivingEntity entity, long until, boolean hadNoAi) {
@@ -151,7 +151,8 @@ public final class SpellZones {
             }
         }
         synchronized (ZONES) {
-            ZONES.add(new Zone(kind, owner.level().dimension(), center, radius, owner.level().getGameTime() + ticks, owner.getUUID(), inside));
+            long now = owner.level().getGameTime();
+            ZONES.add(new Zone(kind, owner.level().dimension(), center, radius, now, now + ticks, owner.getUUID(), owner, inside));
         }
     }
 
@@ -184,6 +185,11 @@ public final class SpellZones {
         return e.position().add(0, e.getBbHeight() / 2.0, 0);
     }
 
+    /** For tests: one tick of every zone and sleeper, now. */
+    public static void tickForTest(net.minecraft.server.MinecraftServer server) {
+        tick(server);
+    }
+
     static void tick(net.minecraft.server.MinecraftServer server) {
         for (Iterator<Sleeper> it = SLEEPERS.values().iterator(); it.hasNext();) {
             Sleeper s = it.next();
@@ -210,7 +216,11 @@ public final class SpellZones {
 
     private static void run(ServerLevel level, Zone z) {
         long now = level.getGameTime();
+        long age = now - z.start();
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(z.owner());
+        if (owner == null && !z.ownerRef().isRemoved()) {
+            owner = z.ownerRef();
+        }
         AABB box = new AABB(z.center(), z.center()).inflate(z.radius() + 2);
         switch (z.kind()) {
             case DOME -> {
@@ -233,7 +243,7 @@ public final class SpellZones {
                         e.hurtMarked = true;
                     }
                 }
-                if (now % 4 == 0) {
+                if (age % 4 == 0) {
                     for (int i = 0; i < 16; i++) {
                         Vec3 r = new Vec3(level.random.nextGaussian(), Math.abs(level.random.nextGaussian()), level.random.nextGaussian()).normalize().scale(z.radius());
                         level.sendParticles(ParticleTypes.END_ROD, z.center().x + r.x, z.center().y + r.y, z.center().z + r.z, 1, 0, 0, 0, 0);
@@ -241,7 +251,7 @@ public final class SpellZones {
                 }
             }
             case MUD -> {
-                if (now % 10 == 0) {
+                if (age % 10 == 0) {
                     for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box)) {
                         double dx = e.getX() - z.center().x;
                         double dz = e.getZ() - z.center().z;
@@ -258,8 +268,12 @@ public final class SpellZones {
                 }
             }
             case MIST -> {
-                if (now % 10 == 0) {
-                    for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, box)) {
+                if (age % 10 == 0) {
+                    List<ServerPlayer> present = new ArrayList<>(level.getEntitiesOfClass(ServerPlayer.class, box));
+                    if (owner != null && owner.level() == level && !present.contains(owner)) {
+                        present.add(owner);
+                    }
+                    for (ServerPlayer p : present) {
                         if (middle(p).distanceTo(z.center()) <= z.radius()) {
                             p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, true, false, false));
                             MASKED.put(p.getUUID(), now + 30);

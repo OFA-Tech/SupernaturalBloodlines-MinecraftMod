@@ -39,6 +39,19 @@ class WitchRulesTest {
     }
 
     @Test
+    void theTensuraBoostRisesWithTheTier() {
+        assertEquals(-0.10, WitchBoost.costChange(0), 1e-9);
+        assertEquals(-0.25, WitchBoost.costChange(3), 1e-9);
+        assertEquals(0.10, WitchBoost.chantChange(0), 1e-9);
+        assertEquals(0.40, WitchBoost.chantChange(3), 1e-9);
+        assertEquals(0.10, WitchBoost.regenChange(0), 1e-9);
+        assertEquals(0.05, WitchBoost.elementChange(0), 1e-9);
+        assertEquals(0.20, WitchBoost.elementChange(3), 1e-9);
+        assertEquals(WitchBoost.elementChange(3), WitchBoost.elementChange(9), 1e-9, "past Saint is Saint");
+        assertTrue(WitchBoost.costChange(3) > -1.0, "the cost never reaches zero");
+    }
+
+    @Test
     void manaRegeneratesToTheCapAndNeverBelowZero() {
         assertEquals(12.0, WitchMana.regen(10, 100, 2.0, 1), 1e-9);
         assertEquals(100.0, WitchMana.regen(99, 100, 2.0, 5), 1e-9);
