@@ -76,6 +76,15 @@ public final class BossFactionGameTests {
 
     // ---- mountain ash ----
 
+    /** The line block is the artifacts part's: with that part off there is no ring to test, and the test passes without running. */
+    private static boolean noAsh(GameTestHelper helper) {
+        if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NS, "mountain_ash_line"))) {
+            return false;
+        }
+        helper.succeed();
+        return true;
+    }
+
     @GameTest(template = "tall", templateNamespace = NS)
     public static void everyBossStopsAtAClosedRingOfMountainAshFromInsideAndAZombieDoesNot(GameTestHelper helper) {
         ringTest(helper, false);
@@ -88,6 +97,9 @@ public final class BossFactionGameTests {
 
     /** Nine bosses and a zombie jump at the ring (each test gets fresh bodies: a body put somewhere else is put back to where the barrier last saw it). */
     private static void ringTest(GameTestHelper helper, boolean inbound) {
+        if (noAsh(helper)) {
+            return;
+        }
         AshBarrierGameTests.ring(helper);
         try (BossTestRig rig = new BossTestRig(helper)) {
             world();
@@ -130,6 +142,9 @@ public final class BossFactionGameTests {
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void theHostAndTheBeastWithAshSwitchedOffPassAClosedRing(GameTestHelper helper) {
+        if (noAsh(helper)) {
+            return;
+        }
         AshBarrierGameTests.ring(helper);
         try (BossTestRig rig = new BossTestRig(helper)) {
             world();
