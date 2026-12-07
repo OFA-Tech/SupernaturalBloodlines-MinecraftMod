@@ -91,6 +91,103 @@ public final class GeneWerewolfGameTests {
         helper.succeed();
     }
 
+    private static final String HYBRID_LINE = "supernaturalbloodlines.gene.awakened_as_hybrid";
+
+    private static RecordingPlayer geneVampire(GameTestHelper helper, boolean gene) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        place(helper, p);
+        VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1);
+        BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().wolf(gene ? GENE : WolfState.NONE).build());
+        return p;
+    }
+
+    private static Villager villagerNear(GameTestHelper helper, ServerPlayer p) {
+        Villager v = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 1, 1));
+        v.setPos(p.getX() + 1, p.getY(), p.getZ());
+        return v;
+    }
+
+    /** Vampirism's own feeding, as the bite key and a held right click run it: biteEntity starts it, the feed tick's biteFeed takes the blood and kills at zero. */
+    private static void drain(ServerPlayer vampire, Villager v) throws ReflectiveOperationException {
+        VampirismAPI.getExtendedCreatureVampirism(v).orElseThrow().setBlood(1);
+        Object vp = VampirismAPI.vampirePlayer(vampire);
+        vp.getClass().getMethod("biteEntity", int.class).invoke(vp, v.getId());
+        var feed = vp.getClass().getDeclaredMethod("biteFeed", net.minecraft.world.entity.LivingEntity.class);
+        feed.setAccessible(true);
+        feed.invoke(vp, v);
+    }
+
+    private static void assertBoundHybrid(GameTestHelper helper, RecordingPlayer p, String how) {
+        BloodlineState s = BloodlineAccess.get(p);
+        helper.assertTrue(s.species() == Species.HYBRID && s.hybridCurseBound(), how + ": species " + s.species() + ", bound " + s.hybridCurseBound());
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(p).getCurrentFaction() != VReference.VAMPIRE_FACTION, how + ": still in the vampire faction");
+        helper.assertTrue(p.received(HYBRID_LINE), how + ": no chat line, heard " + p.heard());
+    }
+
+    /** R24: the owner's playtest. A plain vampire with the gene drains a villager dry (Vampirism's blood_loss death, no attacker on the source) and stays a vampire. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void geneVampireDrainingAVillagerDryBecomesBoundHybrid(GameTestHelper helper) throws ReflectiveOperationException {
+        RecordingPlayer p = geneVampire(helper, true);
+        try {
+            Villager v = villagerNear(helper, p);
+            drain(p, v);
+            helper.assertTrue(v.isDeadOrDying(), "the villager survived the drain");
+            assertBoundHybrid(helper, p, "drain");
+        } finally {
+            remove(helper, p);
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void vampireWithoutTheGeneDrainingAVillagerStaysAVampire(GameTestHelper helper) throws ReflectiveOperationException {
+        RecordingPlayer p = geneVampire(helper, false);
+        try {
+            Villager v = villagerNear(helper, p);
+            drain(p, v);
+            helper.assertTrue(v.isDeadOrDying(), "the villager survived the drain");
+            helper.assertTrue(BloodlineAccess.get(p).species() == Species.NONE, "species is " + BloodlineAccess.get(p).species());
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION, "left the vampires");
+            helper.assertTrue(!p.received(HYBRID_LINE), "told of a hybrid they are not");
+        } finally {
+            remove(helper, p);
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void geneVampireKillingAVillagerInMeleeBecomesBoundHybrid(GameTestHelper helper) {
+        RecordingPlayer p = geneVampire(helper, true);
+        try {
+            Villager v = villagerNear(helper, p);
+            v.hurt(p.damageSources().playerAttack(p), 1000f);
+            helper.assertTrue(v.isDeadOrDying(), "the villager survived");
+            assertBoundHybrid(helper, p, "melee");
+        } finally {
+            remove(helper, p);
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void geneVampireKillingAVillagerWithAThrownProjectileBecomesBoundHybrid(GameTestHelper helper) {
+        RecordingPlayer p = geneVampire(helper, true);
+        try {
+            Villager v = villagerNear(helper, p);
+            var ball = new net.minecraft.world.entity.projectile.Snowball(helper.getLevel(), p);
+            v.hurt(p.damageSources().thrown(ball, p), 1000f);
+            helper.assertTrue(v.isDeadOrDying(), "the villager survived");
+            assertBoundHybrid(helper, p, "projectile");
+        } finally {
+            remove(helper, p);
+            BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void lineageRevealRiteRevealsTheWerewolfGene(GameTestHelper helper) {
         if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesRites")) { // the rite is Enchanted data of the species rites part
