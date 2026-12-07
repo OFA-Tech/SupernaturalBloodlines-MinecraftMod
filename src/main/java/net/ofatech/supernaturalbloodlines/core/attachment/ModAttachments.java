@@ -90,6 +90,17 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /**
+     * R601: the extra vampire skill points a hybrid type earned by completing Vampirism's vampire tasks (one for each different task). Kept on death, saved, and synced because
+     * Vampirism's task manager exists only on the server and the skill screen adds up the pool on the client too.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> VAMPIRE_TASK_POINTS =
+            ATTACHMENTS.register("vampire_task_points", () -> AttachmentType.<Integer>builder(() -> 0)
+                    .serialize(com.mojang.serialization.Codec.INT, v -> v != 0)
+                    .copyOnDeath()
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
+                    .build());
+
     /** The powers a restart sealed (R590): kept on death, synced to the owner. Registered with or without the mods so a sealed list is never dropped. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ofatech.supernaturalbloodlines.core.restart.SealedState>> RESTART_SEALED =
             ATTACHMENTS.register("restart_sealed", () -> AttachmentType.builder(() -> net.ofatech.supernaturalbloodlines.core.restart.SealedState.NONE)

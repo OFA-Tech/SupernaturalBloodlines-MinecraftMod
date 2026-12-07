@@ -6,7 +6,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "RiteCompleteMixin",
-    "SkillUnlockMixin"
+    "SkillUnlockMixin",
+    "VampireTaskActionMixin",
+    "VampireTaskFilterMixin"
   ],
   "injectors": {
     "defaultRequire": 0

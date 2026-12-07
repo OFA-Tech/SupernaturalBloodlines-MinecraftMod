@@ -23,8 +23,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.skillmap.ShowLocks;
 import net.ofatech.supernaturalbloodlines.core.supernatural.VampireSideRules;
+import net.ofatech.supernaturalbloodlines.core.supernatural.VampireTaskRules;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.showaccurate.ShowAccurateSkills;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.PlayerRaces;
 import org.slf4j.Logger;
@@ -62,7 +64,7 @@ public final class VampireSide {
                     return 0;
                 }
                 Player p = fp.getRepresentingPlayer();
-                return eligible(p) ? VampireSideRules.points(income(p), VampireSideRules.SHARE) : 0;
+                return eligible(p) ? VampireTaskRules.pool(VampireSideRules.points(income(p), VampireSideRules.SHARE), p.getData(ModAttachments.VAMPIRE_TASK_POINTS)) : 0;
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
@@ -111,6 +113,7 @@ public final class VampireSide {
         ISkillHandler<IVampirePlayer> handler = handler(p);
         boolean eligible = eligible(p);
         if (eligible) {
+            VampireTasks.recount(p);
             Holder<ISkillTree> tree = tree(p);
             if (tree != null && !handler.unlockedSkillTrees().contains(tree)) {
                 handler.updateUnlockedSkillTrees(List.of(tree));
