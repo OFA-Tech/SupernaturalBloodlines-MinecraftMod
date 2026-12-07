@@ -6,17 +6,16 @@ import java.util.List;
 public final class RingPose {
     /** The three rings that have worn models; the Moon Ring's exists only when Werewolves is loaded, its models ship anyway. */
     public static final List<String> RINGS = List.of("sun_ring", "moon_ring", "resurrection_ring");
-    /** Arm-local y of the ring centre in 1/16 blocks: 1.25 px up from the end of the hand (the arm cube ends at y = 10), the last finger joint. */
-    public static final float Y = 8.75f;
+    /** Arm-local y of the end (fist) face of the arm cube in 1/16 blocks, in the frame of a vanilla arm part (y down the arm): the cube runs from y -2 to y 10. */
+    public static final float END_Y = 10f;
     /** The shipped models (curio.py), in model pixels: front-to-back span of the band, its inner span (the hole), its height, the stone's height over the arm axis minus the arm half width. */
     public static final float MODEL_SPAN = 5.4f;
     public static final float MODEL_HOLE = 4.6f;
     public static final float MODEL_HEIGHT = 1.2f;
     public static final float MODEL_STONE_OUT = 1.2f;
-    /** How far the ring's stone stands off the skin, and the thickness of the chest armor shell (the arm cube grown by 1 px). */
+    /** How far the ring's stone stands off the end face. Vanilla chest armor sleeves are open there (the end-face pixels, u 48-51 v 16-19, of all seven vanilla layer_1 textures are fully transparent), so armor changes nothing. */
     public static final float STONE_REACH = 0.6f;
-    public static final float ARMOR_SHELL = 1.0f;
-    /** The size the model is drawn at: its hole is then about one finger (1.8 px) and its footprint on the hand about 2 px. */
+    /** The size the model is drawn at: its hole is then about one finger (1.8 px) and its footprint on the end face about 2 px. */
     public static final float SCALE = 0.4f;
     /** A creature's ring grows with its arm up to this size and is never wider than this share of the arm face. */
     public static final float MAX_SCALE = 0.8f;
@@ -31,7 +30,7 @@ public final class RingPose {
     private RingPose() {
     }
 
-    /** Arm-local x of the ring centre in 1/16 blocks: the middle of the arm cube, which is 4 px wide (classic) or 3 px (slim). */
+    /** Arm-local x of the ring centre in 1/16 blocks: the middle of the end face, which is 4 px wide (classic) or 3 px (slim). */
     public static float offsetX(boolean slim, boolean left) {
         float mid = slim ? 0.5f : 1.0f;
         return left ? mid : -mid;
@@ -74,17 +73,22 @@ public final class RingPose {
         return toggleOn ? Show.REAL : Show.NONE;
     }
 
+    /** Degrees about the arm's front-to-back axis that turn the model's stone (on its -x side for the right hand, +x for the left) to point down the arm, away from the end face. */
+    public static float turnDegrees(boolean left) {
+        return left ? 90f : -90f;
+    }
+
     /**
-     * Where and how big a ring is drawn on a hand, in pixels of the arm frame: {@code scale} is the uniform size of the model, {@code out} how far its centre is
-     * moved from the arm axis towards the outer face (the back of the hand), {@code z} how far from the middle front to back (negative is the front finger).
+     * Where and how big a ring is drawn on the end face of a hand, in pixels of the arm frame, from the middle of that face: {@code scale} is the uniform size of
+     * the model, {@code out} how far its centre is beyond the end plane (down the arm; negative is inside the hand), {@code z} how far from the middle front to
+     * back (negative is the front, the fingers' side).
      */
     public record Placement(float scale, float out, float z) {
     }
 
-    /** The ring of a player arm: the same small size on a classic or slim arm, the stone {@link #STONE_REACH} off the skin, or off the armor shell when chest armor is on. */
-    public static Placement onPlayer(boolean slim, boolean armored) {
-        float half = slim ? 1.5f : 2f;
-        return place(half, half, SCALE, PLAYER_SIZE, armored);
+    /** The ring of a player arm: the same small size on a classic or slim arm, lying on the end face with the stone {@link #STONE_REACH} off it. */
+    public static Placement onPlayer(boolean slim) {
+        return place(slim ? 1.5f : 2f, SCALE, PLAYER_SIZE);
     }
 
     /**
@@ -92,17 +96,16 @@ public final class RingPose {
      * of the arm, never past {@link #MAX_SCALE} and never over {@link #MAX_FACE_SHARE} of the face, so it stays one small ring on one finger. No size known
      * (0, NaN, negative, infinite) is the player's ring.
      */
-    public static Placement onCreature(float width, float depth, boolean armored) {
+    public static Placement onCreature(float width, float depth) {
         float size = Math.min(width, depth);
         if (!(size > 0f) || !Float.isFinite(size) || !Float.isFinite(width) || !Float.isFinite(depth)) {
-            return onPlayer(false, armored);
+            return onPlayer(false);
         }
         float scale = Math.min(Math.min(SCALE * size / PLAYER_SIZE, MAX_SCALE), MAX_FACE_SHARE * size / MODEL_SPAN);
-        return place(width / 2f, 2f, scale, depth, armored);
+        return place(2f, scale, depth);
     }
 
-    private static Placement place(float halfArm, float halfModel, float scale, float depth, boolean armored) {
-        float reach = STONE_REACH + (armored ? ARMOR_SHELL : 0f);
-        return new Placement(scale, halfArm + reach - (halfModel + MODEL_STONE_OUT) * scale, -depth / 8f);
+    private static Placement place(float halfModel, float scale, float depth) {
+        return new Placement(scale, STONE_REACH - (halfModel + MODEL_STONE_OUT) * scale, -depth / 8f);
     }
 }

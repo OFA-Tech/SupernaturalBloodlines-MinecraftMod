@@ -72,7 +72,7 @@ public final class FirstPersonRings {
         try {
             String ring = shown(wearer, left);
             if (ring != null) {
-                RingDraw.drawAt(poses, buffers, light, ring, false, left, RingPose.onCreature(arm.width(), arm.depth(), armored));
+                RingDraw.drawAt(poses, buffers, light, ring, false, left, RingPose.onCreature(arm.width(), arm.depth()));
             }
         } catch (RuntimeException | LinkageError ex) {
             copyFailed = true;
@@ -98,7 +98,7 @@ public final class FirstPersonRings {
             model.setupAnim(player, 0f, 0f, 0f, 0f, 0f);
             ModelPart arm = left ? model.leftArm : model.rightArm;
             arm.xRot = 0f;
-            RingDraw.draw(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), ring, player.getSkin().model() == PlayerSkin.Model.SLIM, left, arm, false);
+            RingDraw.draw(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), ring, player.getSkin().model() == PlayerSkin.Model.SLIM, left, arm);
         } catch (RuntimeException | LinkageError ex) {
             failed = true;
             SupernaturalBloodlines.LOGGER.warn("Worn rings: drawing the ring on the first person arm failed ({}); it is not drawn there any more this session", ex.toString());

@@ -151,7 +151,7 @@ public final class AccessoriesRingRenderer {
                 boolean left = RingPose.left((int) h.slot().invoke(slotRef));
                 ModelPart arm = left ? model.leftArm : model.rightArm;
                 if (arm.visible) {
-                    RingDraw.draw(poses, buffers, light, ring, player.getSkin().model() == PlayerSkin.Model.SLIM, left, arm, RingDraw.armored(player));
+                    RingDraw.draw(poses, buffers, light, ring, player.getSkin().model() == PlayerSkin.Model.SLIM, left, arm);
                 }
             } catch (ReflectiveOperationException | RuntimeException e) {
                 throw new IllegalStateException("ring render failed", e);

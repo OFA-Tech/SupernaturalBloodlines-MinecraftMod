@@ -34,10 +34,26 @@ class RingPoseTest {
     }
 
     @Test
-    void theRingSitsOneToOneAndAHalfPixelsFromTheEndOfTheHand() {
-        float fromEnd = 10f - RingPose.Y;
-        assertTrue(fromEnd >= 1f && fromEnd <= 1.5f, "ring centre " + fromEnd + " px from the hand end");
+    void theRingIsMeasuredFromTheEndFaceOfTheArmCube() {
+        assertEquals(10f, RingPose.END_Y, "the arm cube of a vanilla arm part runs from y -2 to y 10; its end (fist) face is at 10");
     }
+
+    @Test
+    void theTurnPutsTheStoneOfEveryModelOnTheOutwardSideOfTheEndFace() throws Exception {
+        for (String ring : RingPose.RINGS) {
+            for (int v = 0; v < 4; v++) {
+                boolean slim = (v & 1) != 0;
+                boolean left = (v & 2) != 0;
+                float[] x = xRange(ring, slim, left);
+                float stoneSide = (8f - x[0]) > (x[1] - 8f) ? -1f : 1f;
+                double a = Math.toRadians(RingPose.turnDegrees(left));
+                assertEquals(0.0, stoneSide * Math.cos(a), 1e-6, ring + " slim=" + slim + " left=" + left + ": the stone no longer points sideways");
+                assertEquals(1.0, stoneSide * Math.sin(a), 1e-6, ring + " slim=" + slim + " left=" + left + ": the stone points down the arm (+y), away from it");
+            }
+        }
+    }
+
+
 
     @Test
     void firstSlotIsTheRightArmSecondIsTheLeftAndASingleRingGoesRight() {
@@ -104,6 +120,20 @@ class RingPoseTest {
         assertEquals(RingPose.Show.NONE, RingPose.show(true, false, true));
     }
 
+    private static float[] xRange(String ring, boolean slim, boolean left) throws Exception {
+        String json;
+        try (var in = RingPoseTest.class.getResourceAsStream("/assets/supernaturalbloodlines/models/" + RingPose.modelFile(ring, slim, left) + ".json")) {
+            json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"from\":\\s*\\[\\s*([-\\d.]+),[^\\]]*\\],\\s*\"to\":\\s*\\[\\s*([-\\d.]+),").matcher(json);
+        float min = 99, max = -99;
+        while (m.find()) {
+            min = Math.min(min, Float.parseFloat(m.group(1)));
+            max = Math.max(max, Float.parseFloat(m.group(2)));
+        }
+        return new float[] {min, max};
+    }
+
     /** Extents of a worn model from its json, in model pixels about the centre (8, 8, 8): {outward x of the stone, z span, y span}. */
     private static float[] extents(String ring, boolean slim, boolean left) throws Exception {
         String path = "/assets/supernaturalbloodlines/models/" + RingPose.modelFile(ring, slim, left) + ".json";
@@ -139,88 +169,90 @@ class RingPoseTest {
         }
     }
 
+    /** The ring seen from the end of the arm: it spans {@code MODEL_HEIGHT * scale} across the arm (x) and {@code MODEL_SPAN * scale} front to back (z), centred at (0, z). */
+    private static void assertInsideFace(RingPose.Placement p, float width, float depth, String what) {
+        assertTrue(RingPose.MODEL_HEIGHT * p.scale() / 2f <= width / 2f, what + ": inside the face across the arm");
+        assertTrue(Math.abs(p.z()) + RingPose.MODEL_SPAN * p.scale() / 2f <= depth / 2f + 1e-4f, what + ": inside the face front to back");
+    }
+
     @Test
-    void theStoneStandsAtMostSixTenthsOfAPixelOffTheSkinOnEveryPlayerArm() {
+    void theStoneStandsSixTenthsOfAPixelOffTheEndFaceOnEveryPlayerArm() {
         for (boolean slim : new boolean[] {false, true}) {
             float hx = slim ? 1.5f : 2f;
-            RingPose.Placement p = RingPose.onPlayer(slim, false);
-            float stonePlane = p.out() + (hx + RingPose.MODEL_STONE_OUT) * p.scale();
-            assertEquals(hx + 0.6f, stonePlane, 1e-4f, "slim=" + slim);
+            RingPose.Placement p = RingPose.onPlayer(slim);
+            assertEquals(0.6f, p.out() + (hx + RingPose.MODEL_STONE_OUT) * p.scale(), 1e-4f, "slim=" + slim + ": the stone plane, beyond the end face (+y)");
             float bandOuter = p.out() + (hx + 0.7f) * p.scale();
-            assertTrue(bandOuter > hx + 0.25f, "the band clears the 0.25 px sleeve layer");
-            assertTrue(bandOuter < hx + 0.6f);
+            assertTrue(bandOuter > 0.25f, "the band clears the 0.25 px sleeve layer, which covers the end face too");
+            assertTrue(bandOuter < 0.6f);
         }
     }
 
     @Test
-    void chestArmorLiftsTheRingToSixTenthsOffTheOnePixelShell() {
+    void theRingLiesOnTheEndFaceInsideItsRectangleAndNeverOnASideFace() {
         for (boolean slim : new boolean[] {false, true}) {
-            float hx = slim ? 1.5f : 2f;
-            RingPose.Placement p = RingPose.onPlayer(slim, true);
-            assertEquals(hx + 1f + 0.6f, p.out() + (hx + RingPose.MODEL_STONE_OUT) * p.scale(), 1e-4f);
-            assertTrue(p.out() + (hx + 0.7f) * p.scale() > hx + 1f, "the band is outside the shell");
-            assertEquals(RingPose.onPlayer(slim, false).scale(), p.scale(), "armor changes the place, not the size");
+            RingPose.Placement p = RingPose.onPlayer(slim);
+            assertInsideFace(p, slim ? 3f : 4f, 4f, "slim=" + slim);
+            assertTrue(p.z() <= 0f, "centred or toward the front (-z), never behind the middle");
         }
     }
 
     @Test
-    void theRingIsSmallItsFootprintOnTheHandFaceIsAtMostThreePixels() {
-        for (boolean armored : new boolean[] {false, true}) {
-            RingPose.Placement p = RingPose.onPlayer(false, armored);
-            float footprint = RingPose.MODEL_SPAN * p.scale();
-            assertTrue(footprint <= 3f, "footprint " + footprint);
-            assertTrue(footprint < 4f, "never as wide as the arm: the band does not surround it");
-            assertTrue(RingPose.MODEL_HOLE * p.scale() <= 2f, "the band's hole fits about one finger");
-            assertTrue(RingPose.MODEL_HOLE * p.scale() >= 1f);
-        }
+    void theRingIsSmallItsFootprintOnTheEndFaceIsAtMostThreePixels() {
+        RingPose.Placement p = RingPose.onPlayer(false);
+        float footprint = RingPose.MODEL_SPAN * p.scale();
+        assertTrue(footprint <= 3f, "footprint " + footprint);
+        assertTrue(footprint < 4f, "never as wide as the arm: the band does not surround it");
+        assertTrue(RingPose.MODEL_HOLE * p.scale() <= 2f, "the band's hole fits about one finger");
+        assertTrue(RingPose.MODEL_HOLE * p.scale() >= 1f);
+        assertEquals(0.4f, RingPose.SCALE, "the owner liked this size");
     }
 
     @Test
-    void theRingIsOnOneFingerAtTheFrontOfTheBackOfTheHandNotInTheMiddleOfTheArm() {
-        RingPose.Placement p = RingPose.onPlayer(false, false);
-        assertEquals(-0.5f, p.z());
-        assertTrue(Math.abs(p.z()) + RingPose.MODEL_SPAN * p.scale() / 2f <= 2f, "inside the 4 px depth of the hand");
+    void theRingIsJustOffCentreTowardTheFrontOfTheFist() {
+        assertEquals(-0.5f, RingPose.onPlayer(false).z());
     }
 
     @Test
     void aCreatureArmAsWideAsThePlayersGetsThePlayersRing() {
-        RingPose.Placement c = RingPose.onCreature(4f, 4f, false);
-        RingPose.Placement p = RingPose.onPlayer(false, false);
+        RingPose.Placement c = RingPose.onCreature(4f, 4f);
+        RingPose.Placement p = RingPose.onPlayer(false);
         assertEquals(p.scale(), c.scale(), 1e-6f);
         assertEquals(p.out(), c.out(), 1e-6f);
         assertEquals(p.z(), c.z(), 1e-6f);
-        assertEquals(RingPose.onPlayer(false, true).out(), RingPose.onCreature(4f, 4f, true).out(), 1e-6f);
     }
 
     @Test
-    void theCreatureRingStaysSmallWhateverTheArmSize() {
+    void theCreatureRingStaysSmallAndOnItsEndFaceWhateverTheArmSize() {
         for (float size : new float[] {0.5f, 1f, 2f, 3f, 4f, 6f, 8f, 16f, 64f, 500f}) {
-            RingPose.Placement p = RingPose.onCreature(size, size, false);
+            RingPose.Placement p = RingPose.onCreature(size, size);
             float footprint = RingPose.MODEL_SPAN * p.scale();
             assertTrue(footprint <= 0.75f * size + 1e-4f, "size " + size + ": footprint " + footprint + " is over 3/4 of the face");
             assertTrue(footprint <= RingPose.MAX_FOOTPRINT + 1e-4f, "size " + size + ": footprint " + footprint);
             assertTrue(p.scale() > 0f);
+            assertInsideFace(p, size, size, "size " + size);
             float stone = p.out() + (2f + RingPose.MODEL_STONE_OUT) * p.scale();
-            assertEquals(size / 2f + 0.6f, stone, 1e-3f, "size " + size + ": the stone is 0.6 px off the skin");
+            assertEquals(0.6f, stone, 1e-3f, "size " + size + ": the stone is 0.6 px off the end face");
         }
     }
 
     @Test
     void aBiggerCreatureGetsABiggerRingUpToTheLimit() {
-        assertTrue(RingPose.onCreature(8f, 8f, false).scale() > RingPose.onCreature(4f, 4f, false).scale());
-        assertEquals(RingPose.onCreature(16f, 16f, false).scale(), RingPose.onCreature(500f, 500f, false).scale(), 1e-6f);
+        assertTrue(RingPose.onCreature(8f, 8f).scale() > RingPose.onCreature(4f, 4f).scale());
+        assertEquals(RingPose.onCreature(16f, 16f).scale(), RingPose.onCreature(500f, 500f).scale(), 1e-6f);
     }
 
     @Test
     void theNarrowerSideOfTheArmSetsTheSize() {
-        assertEquals(RingPose.onCreature(4f, 4f, false).scale(), RingPose.onCreature(12f, 4f, false).scale(), 1e-6f);
+        assertEquals(RingPose.onCreature(4f, 4f).scale(), RingPose.onCreature(12f, 4f).scale(), 1e-6f);
+        assertInsideFace(RingPose.onCreature(12f, 4f), 12f, 4f, "a wide, shallow hand");
+        assertInsideFace(RingPose.onCreature(4f, 12f), 4f, 12f, "a narrow, deep hand");
     }
 
     @Test
     void anArmWithNoSizeGetsThePlayersRing() {
         for (float size : new float[] {0f, -3f, Float.NaN}) {
-            RingPose.Placement p = RingPose.onCreature(size, size, false);
-            assertEquals(RingPose.onPlayer(false, false).scale(), p.scale());
+            RingPose.Placement p = RingPose.onCreature(size, size);
+            assertEquals(RingPose.onPlayer(false).scale(), p.scale());
             assertTrue(Float.isFinite(p.out()) && Float.isFinite(p.z()));
         }
     }
@@ -231,7 +263,7 @@ class RingPoseTest {
         net.ofatech.supernaturalbloodlines.core.raceform.ArmBox left = new net.ofatech.supernaturalbloodlines.core.raceform.ArmBox(-1, 3, -2, 10, -2, 2, true);
         assertEquals(RingPose.offsetX(false, false), right.cx());
         assertEquals(RingPose.offsetX(false, true), left.cx());
-        assertEquals(RingPose.Y, right.anchorY());
+        assertEquals(RingPose.END_Y, right.handY());
         net.ofatech.supernaturalbloodlines.core.raceform.ArmBox slim = new net.ofatech.supernaturalbloodlines.core.raceform.ArmBox(-2, 1, -2, 10, -2, 2, true);
         assertEquals(RingPose.offsetX(true, false), slim.cx());
     }
