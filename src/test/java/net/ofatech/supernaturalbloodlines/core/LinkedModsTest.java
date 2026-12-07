@@ -50,9 +50,12 @@ class LinkedModsTest {
 
     @Test
     void accessoriesLayerWithCuriosWarnsOnlyForThePair() {
-        assertTrue(LinkedMods.warnCrashPair(Set.of("accessories_compat_layer", "curios")::contains, NOPLogger.NOP_LOGGER));
-        assertFalse(LinkedMods.warnCrashPair(Set.of("curios")::contains, NOPLogger.NOP_LOGGER));
-        assertFalse(LinkedMods.warnCrashPair(Set.of("accessories_compat_layer")::contains, NOPLogger.NOP_LOGGER));
+        // the layer declares Curios 9.5.1 and newer as its optional partner and anything older incompatible; the pack's 9.6.1 is fine
+        assertTrue(LinkedMods.warnCrashPair(Set.of("accessories_compat_layer", "curios")::contains, v -> "9.5.0+1.21.1", NOPLogger.NOP_LOGGER));
+        assertFalse(LinkedMods.warnCrashPair(Set.of("accessories_compat_layer", "curios")::contains, v -> "9.6.1-1.21.1", NOPLogger.NOP_LOGGER));
+        assertFalse(LinkedMods.warnCrashPair(Set.of("accessories_compat_layer", "curios")::contains, v -> "9.5.1+1.21.1", NOPLogger.NOP_LOGGER));
+        assertFalse(LinkedMods.warnCrashPair(Set.of("curios")::contains, v -> "9.0.0", NOPLogger.NOP_LOGGER));
+        assertFalse(LinkedMods.warnCrashPair(Set.of("accessories_compat_layer")::contains, v -> null, NOPLogger.NOP_LOGGER));
     }
 
     @Test

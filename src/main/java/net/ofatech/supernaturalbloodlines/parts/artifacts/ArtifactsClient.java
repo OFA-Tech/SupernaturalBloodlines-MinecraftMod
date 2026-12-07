@@ -21,15 +21,17 @@ final class ArtifactsClient {
     /** Vanilla gives the {@code angle} property to its own compasses only; ours reads the same tracker the server fills. */
     static void onClientSetup(FMLClientSetupEvent event) {
         ItemShots.registerIfRequested(); // development only: a no-op unless the JVM property is set
-        // Only register one ring renderer: prefer Curios (has proper slot-index-based left/right hand),
-        // fall back to Accessories only when Curios is not loaded (avoids double-rendering on both hands)
-        if (ModList.get().isLoaded("curios")) {
+        // SlotViews: with the Accessories Compatibility Layer the Curios renderer is mirrored into Accessories and Curios' own layer is cancelled, so the Curios
+        // path alone draws each ring once; without the layer a ring in an Accessories slot has its own renderer (one first-person listener draws one ring per hand)
+        SlotViews views = SlotViews.current();
+        if (views.curiosRing() && ModList.get().isLoaded("curios")) {
             event.enqueueWork(RingRenderers::register);
             event.enqueueWork(() -> FirstPersonRings.register(new CuriosRingSource()));
             if (ModList.get().isLoaded("modopedia")) {
                 event.enqueueWork(net.ofatech.supernaturalbloodlines.parts.artifacts.client.BookRenderer::register);
             }
-        } else if (ModList.get().isLoaded("accessories")) {
+        }
+        if (views.accessoriesRing() && ModList.get().isLoaded("accessories")) {
             event.enqueueWork(AccessoriesRingRenderer::register);
         }
         event.enqueueWork(() -> ItemProperties.register(ArtifactItems.VAMPIRE_COMPASS.get(), ResourceLocation.withDefaultNamespace("angle"),

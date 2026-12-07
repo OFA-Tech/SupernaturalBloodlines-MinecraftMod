@@ -60,13 +60,42 @@ public final class LinkedMods {
         return next != '.' && next != '-' && next != '+';
     }
 
-    /** Warns once when the Accessories compat layer and Curios are both installed: that pair is known to crash. Returns whether it warned. */
-    public static boolean warnCrashPair(Predicate<String> loaded, Logger log) {
+    /**
+     * Warns when the Accessories Compatibility Layer sits beside a Curios older than 9.5.1. The layer's own mods.toml lists Curios 9.5.1 and newer as its optional partner
+     * (its Curios mixins are made for it) and everything older as incompatible; the pack's 9.6.1 is the supported pair and boots, so it is not warned about.
+     * Returns whether it warned.
+     */
+    public static boolean warnCrashPair(Predicate<String> loaded, Function<String, String> versionOf, Logger log) {
         if (!loaded.test("accessories_compat_layer") || !loaded.test("curios")) {
             return false;
         }
-        log.warn("accessories_compat_layer x Curios is a known crash pair; remove the compat layer.");
+        String curios = versionOf.apply("curios");
+        if (curios == null || !below(curios, 9, 5, 1)) {
+            return false;
+        }
+        log.warn("accessories_compat_layer needs Curios 9.5.1 or newer and Curios {} is older; update Curios or remove the compat layer.", curios);
         return true;
+    }
+
+    /** True when the leading numbers of {@code version} (9.5.0+1.21.1) are below major.minor.patch. */
+    static boolean below(String version, int major, int minor, int patch) {
+        String[] parts = version.split("[^0-9]+");
+        int[] have = new int[3];
+        int n = 0;
+        for (String part : parts) {
+            if (!part.isEmpty() && n < 3) {
+                have[n++] = Integer.parseInt(part);
+            } else if (n >= 3) {
+                break;
+            }
+        }
+        int[] want = {major, minor, patch};
+        for (int i = 0; i < 3; i++) {
+            if (have[i] != want[i]) {
+                return have[i] < want[i];
+            }
+        }
+        return false;
     }
 
     /** Warns once per linked mod that is installed in an untested version; {@code versionOf} answers null for a mod that is not installed. */

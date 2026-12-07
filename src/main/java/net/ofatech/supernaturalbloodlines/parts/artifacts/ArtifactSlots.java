@@ -23,10 +23,11 @@ public final class ArtifactSlots {
 
     /** Any worn item of a tag: Accessories first, then Curios, then the inventory. */
     public static boolean isWorn(Player p, TagKey<Item> tag) {
-        if (ModList.get().isLoaded("accessories") && AccessoriesSlots.isEquipped(p, tag)) {
+        SlotViews views = SlotViews.current();
+        if (views.readAccessories() && AccessoriesSlots.isEquipped(p, tag)) {
             return true;
         }
-        if (ModList.get().isLoaded("curios") && CuriosSlots.isEquipped(p, tag)) {
+        if (views.readCurios() && ModList.get().isLoaded("curios") && CuriosSlots.isEquipped(p, tag)) {
             return true;
         }
         return InventorySlots.has(p, tag);
@@ -34,14 +35,15 @@ public final class ArtifactSlots {
 
     /**
      * Everything in a Curios or Accessories slot (Accessorify's slots are Accessories slots), the live stacks, not the inventory: what touches a creature
-     * that wears it. A mod pair that mirrors one into the other (the Accessories Compatibility Layer) lists a stack twice, which no caller minds.
+     * that wears it. With the Accessories Compatibility Layer Curios is a view of Accessories, so only Accessories is listed ({@link SlotViews}): a stack listed twice would be dropped twice by the ash scan.
      */
     public static List<ItemStack> slotted(Player p) {
         List<ItemStack> out = new ArrayList<>();
-        if (ModList.get().isLoaded("accessories")) {
+        SlotViews views = SlotViews.current();
+        if (views.readAccessories()) {
             out.addAll(AccessoriesSlots.all(p));
         }
-        if (ModList.get().isLoaded("curios")) {
+        if (views.readCurios() && ModList.get().isLoaded("curios")) {
             out.addAll(CuriosSlots.all(p));
         }
         return out;
@@ -54,13 +56,14 @@ public final class ArtifactSlots {
 
     /** The first worn stack of {@code item} that passes {@code filter}: one copy that fails it must not hide another. */
     public static Optional<ItemStack> findWorn(Player p, Item item, Predicate<ItemStack> filter) {
-        if (ModList.get().isLoaded("accessories")) {
+        SlotViews views = SlotViews.current();
+        if (views.readAccessories()) {
             Optional<ItemStack> acc = AccessoriesSlots.find(p, item, filter);
             if (acc.isPresent()) {
                 return acc;
             }
         }
-        if (ModList.get().isLoaded("curios")) {
+        if (views.readCurios() && ModList.get().isLoaded("curios")) {
             Optional<ItemStack> curio = CuriosSlots.find(p, item, filter);
             if (curio.isPresent()) {
                 return curio;
