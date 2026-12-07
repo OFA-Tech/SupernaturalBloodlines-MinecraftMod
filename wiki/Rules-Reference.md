@@ -40,7 +40,7 @@ The species rules, with their ids (the "R" numbers used in the code, the changel
 |---|---|
 | **R30** | Rite of Immortality: human-like, no faction, full moon, 12,000 power, a villager sacrificed, a world cap (unlimited by default). |
 | **R31** | Vampire faction, +20% attack, +4 max health. Can make Vampire Blood (someone else's blood needs their consent: they sneak on the centre; without it the caster is told only that the rite would change nothing). |
-| **R32** | Non-white-oak lethal damage puts the Original into **Vampirism's dying state** (or this mod's own downed state for an Original hybrid). A **white oak** hit kills instantly. Void and `/kill` still kill. |
+| **R32** | Non-white-oak lethal damage puts the Original into **Vampirism's dying state** (or this mod's own downed state for an Original hybrid). A **white oak** hit kills instantly. Void and a plain `kill()` still kill; the `/kill` command is a first blow (R743). |
 | **R33** | The White Oak Ash Dagger desiccates an Original, not an Original hybrid (30 minutes, until pulled out). The Cursed White Oak Ash Dagger (the Rite of the Cursed Dagger) desiccates both. Either hurts any non-human who wields it. A miss looks the same for everyone the dagger does not lodge in. NPC Original bosses take either dagger only from a player's hand. |
 | **R34** | Only The Cure works on Originals. |
 | **R35** | An **Original hybrid needs the gene**: a natural gene awakened by a kill (bound), or the gene from the Rite of Lineage (Awaken) (bound). The Rite of the Moon without the gene is refused. On a bound hybrid it breaks the curse. |
@@ -357,3 +357,7 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R727** | A Resurrection Ring save leaves no grave; a final death reaches Gravestone. |
 | **R728** | Every effect has a JEED description; the rite advancements are invisible to advancement viewers. |
 | **R729** | The hub tab in Tensura's menu steps over other mods' widgets. |
+| **R740** | One dying state per kind, never two: Vampirism's own screen for the vampire faction it catches (vampire, heretic, Augustine, Ghoul, Original), ours for the rest (Original the sun or lava, Original hybrid, hybrid, tribrid). |
+| **R741** | A hybrid and a tribrid go down like an Original hybrid. Final for them: the void, a plain kill, `bypasses_invulnerability`, a heart-rip, line death. White oak is final only for an Original and an Original hybrid. |
+| **R742** | Give up on Vampirism's screen is a chosen death: the Elixir, the Resurrection Ring and totems cannot take it back, and an Original who gives up dies instead of going down again. |
+| **R743** | The `/kill` command is a first blow: it puts these kinds in the dying state and a second `/kill` finishes them. A plain `kill()`, the void and a heart-rip stay final. |

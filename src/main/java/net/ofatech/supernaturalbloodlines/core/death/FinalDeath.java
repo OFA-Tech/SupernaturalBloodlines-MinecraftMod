@@ -4,12 +4,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 
@@ -18,6 +21,8 @@ import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
  * code that causes such a death runs it through {@link #run}; the savers ask {@link #is}. Shared by the parts, so none of them needs another.
  */
 public final class FinalDeath {
+    /** The damage type of Vampirism's Give up button (its screen's "give up" ends the dying state with it). */
+    public static final ResourceLocation VAMPIRISM_GIVE_UP = ResourceLocation.fromNamespaceAndPath("vampirism", "dbno");
     private static final Set<UUID> ENDING = ConcurrentHashMap.newKeySet();
     /** A chosen death whose damage took the health to zero, with that damage: if it is alive after {@link #run}, something saved it inside the hit. */
     private static final Map<UUID, DamageSource> LETHAL = new ConcurrentHashMap<>();
@@ -71,6 +76,13 @@ public final class FinalDeath {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (LivingUseTotemEvent e) -> {
             if (is(e.getEntity())) {
                 e.setCanceled(true);
+            }
+        });
+        // R742: Give up on Vampirism's own screen is the player's choice too. Its damage (10000, vampirism:dbno) is taken here and dealt again as a chosen death
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, LivingIncomingDamageEvent.class, e -> {
+            if (e.getEntity() instanceof ServerPlayer p && !is(p) && e.getSource().typeHolder().is(VAMPIRISM_GIVE_UP)) {
+                e.setCanceled(true);
+                run(p, () -> p.hurt(e.getSource(), e.getAmount()));
             }
         });
         // first of the listeners of the damage, so that a saver that heals after it still leaves the record that the hit was lethal
