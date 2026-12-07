@@ -8,8 +8,10 @@ import net.minecraft.world.item.component.LodestoneTracker;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.accessories.AccessoriesRingRenderer;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.client.FirstPersonRings;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.client.ItemShots;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.client.RingRenderers;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.curios.CuriosRingSource;
 
 /** Client only: load it only when {@code FMLEnvironment.dist} is CLIENT. */
 final class ArtifactsClient {
@@ -23,6 +25,7 @@ final class ArtifactsClient {
         // fall back to Accessories only when Curios is not loaded (avoids double-rendering on both hands)
         if (ModList.get().isLoaded("curios")) {
             event.enqueueWork(RingRenderers::register);
+            event.enqueueWork(() -> FirstPersonRings.register(new CuriosRingSource()));
             if (ModList.get().isLoaded("modopedia")) {
                 event.enqueueWork(net.ofatech.supernaturalbloodlines.parts.artifacts.client.BookRenderer::register);
             }

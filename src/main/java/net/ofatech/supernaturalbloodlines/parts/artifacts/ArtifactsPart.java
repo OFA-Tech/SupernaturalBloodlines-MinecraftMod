@@ -1,6 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts;
 
-import net.ofatech.supernaturalbloodlines.parts.artifacts.accessories.AccessoriesRingRenderer;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.CovenForgeGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.LocatorGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.WardHomeGameTests;
@@ -59,10 +58,8 @@ public final class ArtifactsPart {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             modBus.addListener(ArtifactsClient::onClientSetup);
             // the same ring models as ArtifactsClient's renderer choice: Curios first, else Accessories
-            if (curios) {
-                modBus.addListener(net.ofatech.supernaturalbloodlines.parts.artifacts.client.RingRenderers::registerModels);
-            } else if (ModList.get().isLoaded("accessories")) {
-                modBus.addListener(AccessoriesRingRenderer::registerModels);
+            if (curios || ModList.get().isLoaded("accessories")) {
+                modBus.addListener(net.ofatech.supernaturalbloodlines.parts.artifacts.client.RingDraw::registerModels);
             }
         }
         CompassPrivacy.register();
