@@ -1,6 +1,6 @@
 # The skill map (design, owner decisions 2026-12-06)
 
-Branch `feature/skill-map` (from main 10ea7b90). **Docs only: no product code in this branch.** Owner: "instead of Vampirism's own skill screens, one skill map of our own" (inspiration: Path of Exile's passive tree, Enshrouded's skill tree, the Infinity Stones mod's tree screen). Owner decisions (2026-12-06): the map is for **every player**; it holds Vampirism's skills and actions (vampire and hunter), Werewolves' skills, and our own Supernatural skills; every node says which **kind of skill point** buys it; the screen shows the player's **credits of each kind** (e.g. "Vampire 3 · Werewolf 5 · Supernatural 2"); Vampirism's and Werewolves' own skill screens open our map instead (as the Appearance Studio replaced their appearance screens). Approach chosen (lead's pick, owner OK): **our map as one screen over each mod's own skills** (section 9).
+Branch `feature/skill-map` (from main 10ea7b90). Status: design approved by the owner 2026-12-06 (section 17); implementation plan in `docs/superpowers/plans/2026-12-06-skill-map.md`. Owner: "instead of Vampirism's own skill screens, one skill map of our own" (inspiration: Path of Exile's passive tree, Enshrouded's skill tree, the Infinity Stones mod's tree screen). Owner decisions (2026-12-06): the map is for **every player**; it holds Vampirism's skills and actions (vampire and hunter), Werewolves' skills, and our own Supernatural skills; every node says which **kind of skill point** buys it; the screen shows the player's **credits of each kind** (e.g. "Vampire 3 · Werewolf 5 · Supernatural 2"); Vampirism's and Werewolves' own skill screens open our map instead (as the Appearance Studio replaced their appearance screens). Approach chosen (lead's pick, owner OK): **our map as one screen over each mod's own skills** (section 9).
 
 Marks: "(lead's pick)" is a call of mine the owner may change; "(unverified)" is something I read but did not run. Everything about the two mods comes from `javap`, a file listing and data JSON of `Vampirism-1.21-1.10.13.jar` and `Werewolves-1.21-2.0.3.4.jar` (nothing was run in a game).
 
@@ -178,7 +178,7 @@ Why our own packet instead of Vampirism's `ServerboundUnlockSkillPacket`: theirs
 
 **Redirect.** `ScreenEvent.Opening` for `de.teamlapen.vampirism.client.gui.screens.skills.SkillsScreen` (one class; matched **by class name**, so neither mod's classes load; same method as `AppearanceRedirect` / `ScreenRedirect`): cancel and open `SkillMapScreen(parent, focus)` where `focus` is the faction of the cancelled screen's `IFactionPlayer` (read by the same reflection `VampirismScreens` already uses, or "my region" when unknown). This **replaces `SkillTreeChooser`**: the chooser's two buttons become the two live regions of the map; `OtherModsOpeners` entry `vampirism_tree` and the Vampirism key (`ModKeys` opens `SkillsScreen`) land on the map with no other change. A letter-through flag (`through(Runnable)` as in `AppearanceRedirect`) lets a "Open Vampirism's own screen" debug button (dev/Admin only, off by default) reach the original. If the map throws on open (reflection failed), the redirect falls back to Vampirism's screen once and logs a warning, so a player is never locked out of skills.
 
-**Hub.** The hub's **Skills page** (`SkillsPage`) keeps a small summary (credits line, "Open the skill map" button) and the map is the full view; `BookSkillsPage` (Enchanted book) links to it. The hub's Other mods badge for Vampirism's tree keeps its place and opens the map.
+**Hub (settled in section 17).** The hub's **Skills tab opens the map** (the map is the only purchase UI, S-* skills included); `SkillsPage` and `BookSkillsPage` are reduced to opening the map. The hub's Other mods badge for Vampirism's tree keeps its place and opens the map.
 
 **Wheel and slots (action nodes).** An owned ACTION node must be usable from our skill wheel and six slots:
 - Our side's wheel entries already exist (`WheelCatalogue`, `FactionProvider` lists the **current faction player's** unlocked actions, `parts/hud/...`).
@@ -240,9 +240,17 @@ No final art in this branch. v1 uses generated or drawn placeholders, each a sep
 - **Mutation checks:** drop the parent check, drop the handler's `canSkillBeEnabled`, drop the region-visibility rule: each must fail a test.
 - **In game (owner or builder with a client):** open the map from Vampirism's key, the Other mods badge and the hub; redirect holds (Vampirism's screen never shows); pan/zoom/search; unlock a Vampirism, a Werewolves and a Supernatural node as a vampire, werewolf, hunter, hybrid, tribrid and a human with a preview; lit paths; credits line; glow and panel text; a mod removed; the wheel after unlocking an action node as a hybrid.
 
-## 17. Owner questions (only the ones that change what gets built)
+## 17. Owner answers (2026-12-06) and builder-check settlements
 
-1. **Previews for regions you do not belong to (lead's pick: yes, greyed, with a server switch).** Do you want a human to see the whole Vampire, Hunter and Werewolf regions greyed out, or only the regions they are in plus ours?
-2. **Supernatural region placement (lead's pick: our trees at the centre, the three factions as arms around it).** Or do you want the Supernatural region as a ring of its own on the outside and the faction trees in the middle?
-3. **Respec.** Vampirism/Werewolves already have a reset (Oblivion potion), ours has none, and a hybrid's vampire side has none (R523). Do you want the map to bring **one respec rule for all** (lead's pick: not in v1; keep each mod's rule and leave the hybrid vampire side as is), or add it now?
-4. **Keep `SkillUnlockMixin` after the redirect ships (lead's pick: keep for one release, then remove).** Fine, or remove it with the map?
+All four owner questions were answered **yes to the lead's picks**:
+
+1. **Previews: YES.** Greyed previews of the regions the player does not belong to, with the server switch `skill_map_previews` (Admin row, default on).
+2. **Supernatural at the centre, the faction regions as arms.** Confirmed (section 6.2).
+3. **No new respec rule in v1.** Vampirism's own resets stay; the hybrid vampire side and our own skills have none.
+4. **Keep `SkillUnlockMixin` for one release** after the redirect ships.
+
+Builder-check settlements (lead's calls, supersede earlier wording in sections 6.4, 10 and 12):
+
+- **The map REPLACES the hub Skills page as the place to buy every skill, our S-* skills included.** The hub's Skills tab opens the map. This settles the 6.4 vs 10 inconsistency: section 10's "SkillsPage keeps a summary and a button" is dropped. `SkillsPage` and `BookSkillsPage` are reduced to opening the map (their tests migrate to the map).
+- **The hybrid-actions work is step 1 but not a hard prerequisite for the map core** (model, sources, packet, screen); only the wheel integration of action nodes depends on it.
+- Previews are rendered only for regions whose mod is loaded; with `skill_map_previews` off a player sees only live regions.
