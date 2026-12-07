@@ -11,6 +11,7 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import net.ofatech.supernaturalbloodlines.core.skillmap.ShowLocks;
 import net.ofatech.supernaturalbloodlines.shared.hud.LoadoutAccess;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,7 +48,7 @@ public final class ClientActions {
             for (Object o : fp.getActionHandler().getUnlockedActions()) {
                 IAction<?> action = (IAction<?>) o;
                 ResourceLocation id = VampirismRegistries.ACTION.get().getKey(action);
-                if (id != null && action.showInSelectAction(p)) {
+                if (id != null && !ShowLocks.actionLocked(id.toString()) && action.showInSelectAction(p)) {
                     list.add(new LoadoutAccess.Entry(id, action.getName(), icon(id), null, null));
                 }
             }
@@ -57,6 +58,10 @@ public final class ClientActions {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean unlocked(IFactionPlayer<?> fp, IAction<?> action) {
+        ResourceLocation id = VampirismRegistries.ACTION.get().getKey(action);
+        if (id != null && ShowLocks.actionLocked(id.toString())) {
+            return false; // R561: the server's show_accurate_skills value (pushed to this client)
+        }
         return action.matchesFaction(fp.getFaction()) && ((IActionHandler) fp.getActionHandler()).isActionUnlocked(action);
     }
 }

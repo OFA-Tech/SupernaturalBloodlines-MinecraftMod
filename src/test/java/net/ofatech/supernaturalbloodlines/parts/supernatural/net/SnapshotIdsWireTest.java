@@ -54,7 +54,8 @@ class SnapshotIdsWireTest {
      * the snapshot, this fails: raise {@code LadderNet.PROTOCOL} and update both constants here, in the same commit.
      */
     // 28: the skill map (R526): SkillMapUnlockPayload and the previews flag in TweakSync.Payload; the hub snapshot's own bytes did not change
-    private static final String GOLDEN_PROTOCOL = "28";
+    // 29: show_accurate_skills (R560) rides in TweakSync.Payload; the hub snapshot's own bytes did not change
+    private static final String GOLDEN_PROTOCOL = "29";
     private static final String GOLDEN_HEX = "00000000000b4e4f545f56414d504952450000044e4f4e45000000000001010000000000";
 
     @Test

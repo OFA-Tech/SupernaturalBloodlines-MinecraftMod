@@ -8,6 +8,9 @@ public record NodeStatus(NodeState state, @Nullable LockReason reason) {
     public static final NodeStatus AVAILABLE = new NodeStatus(NodeState.AVAILABLE, null);
     public static final NodeStatus PREVIEW = new NodeStatus(NodeState.PREVIEW, LockReason.NOT_YOUR_KIND);
 
+    /** The setting {@code show_accurate_skills} locks this skill (R561). */
+    public static final NodeStatus SHOW_LOCKED = new NodeStatus(NodeState.LOCKED, LockReason.SHOW_LOCKED);
+
     public static NodeStatus locked(LockReason why) {
         return new NodeStatus(NodeState.LOCKED, why);
     }

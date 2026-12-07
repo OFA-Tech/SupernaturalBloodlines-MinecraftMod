@@ -18,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.core.skillmap.CreditsLayout;
 import net.ofatech.supernaturalbloodlines.core.skillmap.PointKind;
 import net.ofatech.supernaturalbloodlines.core.skillmap.RegionTabs;
 import net.ofatech.supernaturalbloodlines.core.skillmap.Forks;
+import net.ofatech.supernaturalbloodlines.core.skillmap.LockReason;
 import net.ofatech.supernaturalbloodlines.core.skillmap.MapBuilder;
 import net.ofatech.supernaturalbloodlines.core.skillmap.MapEdge;
 import net.ofatech.supernaturalbloodlines.core.skillmap.MapNode;
@@ -270,6 +271,9 @@ final class MapView {
             List<Component> tip = new ArrayList<>();
             tip.add(Component.literal(hovered.title()));
             tip.add(NodeInfo.of(model, hovered).state().copy().withStyle(st.state() == NodeState.OWNED ? ChatFormatting.GREEN : st.state() == NodeState.AVAILABLE ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
+            if (st.reason() == LockReason.SHOW_LOCKED) {
+                tip.add(Component.translatable(SkillMapScreen.KEY + "lock.show_locked").withStyle(ChatFormatting.GOLD));
+            }
             g.renderComponentTooltip(font, tip, mouseX, mouseY);
         }
     }
@@ -393,6 +397,9 @@ final class MapView {
         boolean sel = n.id().equals(model.selected());
         boolean dim = !model.matches(n);
         NodeLook look = NodeLook.of(st.state(), dim);
+        if (st.reason() == LockReason.SHOW_LOCKED) {
+            look = look.withLock();
+        }
         int rgb = Palette.tint(n.region());
         float grow = (hov ? 1.1f : 1f) * (sel ? 1.06f : 1f);
         float rr = r * grow;

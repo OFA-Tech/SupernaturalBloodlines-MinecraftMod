@@ -21,11 +21,15 @@ import net.ofatech.supernaturalbloodlines.core.skillmap.ForeignData;
 import net.ofatech.supernaturalbloodlines.core.skillmap.MapNode;
 import net.ofatech.supernaturalbloodlines.core.skillmap.NodeIds;
 import net.ofatech.supernaturalbloodlines.core.skillmap.NodeKind;
+import net.ofatech.supernaturalbloodlines.core.skillmap.NodeState;
 import net.ofatech.supernaturalbloodlines.core.skillmap.NodeStatus;
 import net.ofatech.supernaturalbloodlines.core.skillmap.PointKind;
 import net.ofatech.supernaturalbloodlines.core.skillmap.Region;
 import net.ofatech.supernaturalbloodlines.core.skillmap.RegionAccess;
 import net.ofatech.supernaturalbloodlines.core.skillmap.ShapeNode;
+import net.ofatech.supernaturalbloodlines.core.skillmap.ShowLocks;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.showaccurate.ShowAccurateSkills;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.skillmap.ForeignShapes;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireSide;
 
 /**
@@ -96,7 +100,7 @@ public final class ForeignSource {
             }
             ShapeNode qualified = NodeIds.qualify(shape, region);
             (isLord ? lord : level).put(region, qualified);
-            walk(qualified, null, region, isLord, handlers.get(region), nodes, status);
+            walk(qualified, null, List.of(), region, isLord, handlers.get(region), nodes, status);
         }
         Map<PointKind, Integer> credits = new EnumMap<>(PointKind.class);
         handlers.forEach((r, h) -> credits.put(kindOf(r), h.getLeftSkillPoints()));
@@ -131,7 +135,9 @@ public final class ForeignSource {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void walk(ShapeNode n, ShapeNode parent, Region region, boolean lord, ISkillHandler handler, List<MapNode> nodes, Map<String, NodeStatus> status) {
+    private static void walk(ShapeNode n, ShapeNode parent, List<ShapeNode> above, Region region, boolean lord, ISkillHandler handler, List<MapNode> nodes, Map<String, NodeStatus> status) {
+        List<ShapeNode> path = new ArrayList<>(above);
+        path.add(n);
         for (String nodeId : n.skills()) {
             ISkill skill = VampirismRegistries.SKILL.get().get(ResourceLocation.parse(NodeIds.skillOf(nodeId)));
             if (skill == null) {
@@ -141,11 +147,16 @@ public final class ForeignSource {
                     parent == null ? List.of() : parent.skills(), n.skills().size() > 1 ? n.id() + "#" + region.name().toLowerCase() : null,
                     skill instanceof IActionSkill ? NodeKind.ACTION : NodeKind.PASSIVE, lord, skill.getName().getString(), skill.getDescription() == null ? "" : skill.getDescription().getString(), actionId(skill)));
             if (handler != null) {
-                status.put(nodeId, NodeStatus.ofResult(handler.canSkillBeEnabled(skill).name()));
+                // R561-R562: the same adjustment the server's unlock route makes, so the map never offers what the server refuses (nor the other way round)
+                NodeStatus st = NodeStatus.ofResult(ShowAccurateSkills.adjust(handler, skill, handler.canSkillBeEnabled(skill).name(), () -> path));
+                if (st.state() != NodeState.OWNED && ShowLocks.skillLocked(NodeIds.skillOf(nodeId))) {
+                    st = NodeStatus.SHOW_LOCKED;
+                }
+                status.put(nodeId, st);
             }
         }
         for (ShapeNode c : n.children()) {
-            walk(c, n, region, lord, handler, nodes, status);
+            walk(c, n, path, region, lord, handler, nodes, status);
         }
     }
 }

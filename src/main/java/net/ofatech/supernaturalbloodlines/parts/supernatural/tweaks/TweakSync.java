@@ -16,13 +16,14 @@ import net.ofatech.supernaturalbloodlines.shared.admin.AdminSettings;
 
 /**
  * The cleansing altar is clicked on the client first, so each client must know whether the server has it disabled. The server sends its own value
- * when a player joins and whenever the hub saves the key (it also carries {@code skill_map_previews}, R528); the client uses it instead of its own file until it leaves the world. The payload is
+ * when a player joins and whenever the hub saves the key (it also carries {@code skill_map_previews}, R528, and {@code show_accurate_skills}, R560); the client uses it instead of its own file until it leaves the world. The payload is
  * registered on {@code LadderNet}'s optional channel: a client without it keeps its file.
  */
 public final class TweakSync {
-    public record Payload(boolean altarDisabled, boolean skillMapPreviews) implements CustomPacketPayload {
+    public record Payload(boolean altarDisabled, boolean skillMapPreviews, boolean showAccurateSkills) implements CustomPacketPayload {
         public static final Type<Payload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "tweak_sync"));
-        public static final StreamCodec<ByteBuf, Payload> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Payload::altarDisabled, ByteBufCodecs.BOOL, Payload::skillMapPreviews, Payload::new);
+        public static final StreamCodec<ByteBuf, Payload> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Payload::altarDisabled, ByteBufCodecs.BOOL, Payload::skillMapPreviews,
+                ByteBufCodecs.BOOL, Payload::showAccurateSkills, Payload::new);
 
         @Override
         public Type<Payload> type() {
@@ -31,7 +32,7 @@ public final class TweakSync {
 
         /** The server's own file, never what another server pushed to it. */
         public static Payload ofLocal() {
-            return new Payload(SupernaturalConfig.localTweak(Tweak.CLEANSING_ALTAR_DISABLED), SupernaturalConfig.localSkillMapPreviews());
+            return new Payload(SupernaturalConfig.localTweak(Tweak.CLEANSING_ALTAR_DISABLED), SupernaturalConfig.localSkillMapPreviews(), SupernaturalConfig.localShowAccurateSkills());
         }
     }
 
@@ -60,6 +61,7 @@ public final class TweakSync {
         ctx.enqueueWork(() -> {
             SupernaturalConfig.applyPushedAltar(payload.altarDisabled());
             SupernaturalConfig.applyPushedSkillMapPreviews(payload.skillMapPreviews());
+            SupernaturalConfig.applyPushedShowAccurateSkills(payload.showAccurateSkills());
         });
     }
 }

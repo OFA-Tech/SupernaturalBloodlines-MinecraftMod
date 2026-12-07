@@ -10,6 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.core.skillmap.ShowLocks;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.showaccurate.ShowAccurateSkills;
 import net.ofatech.supernaturalbloodlines.shared.vampirism.Ghouls;
 
 /**
@@ -66,9 +68,10 @@ public final class ModSkillService {
         ISkill skill = VampirismRegistries.SKILL.get().get(ResourceLocation.parse(skillId));
         IFactionPlayer<?> fp = VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().orElseThrow();
         ISkillHandler handler = fp.getSkillHandler();
-        ISkillHandler.Result result = handler.canSkillBeEnabled(skill);
-        if (result != ISkillHandler.Result.OK) {
-            return refused(p, result.name().toLowerCase(Locale.ROOT));
+        // R562: with show_accurate_skills on, a parent that is only locked skills does not block (the mod's answer is the one used otherwise)
+        String result = ShowAccurateSkills.adjust(handler, skill, handler.canSkillBeEnabled(skill).name(), () -> ShowAccurateSkills.pathOf(p.level(), handler, skillId));
+        if (!"OK".equals(result)) {
+            return refused(p, result.toLowerCase(Locale.ROOT));
         }
         handler.enableSkill(skill);
         p.sendSystemMessage(Component.translatable("supernaturalbloodlines.supernatural.modskill.unlocked", skill.getName()));
@@ -84,6 +87,9 @@ public final class ModSkillService {
         ISkill<?> skill = id == null ? null : VampirismRegistries.SKILL.get().getOptional(id).orElse(null);
         if (skill == null) {
             return new Outcome("unknown_skill");
+        }
+        if (ShowLocks.skillLocked(skillId)) { // R561: refused here, through the same route as every other refusal
+            return new Outcome("show_locked");
         }
         IFactionPlayer<?> fp = VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().orElse(null);
         if (fp == null) {

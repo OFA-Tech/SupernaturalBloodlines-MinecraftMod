@@ -9,6 +9,11 @@ public record NodeLook(float iconAlpha, boolean glow, boolean goldRing, boolean 
     public static final float PREVIEW_ALPHA = 0.35f;
     public static final float LOCKED_ALPHA = 0.5f;
 
+    /** R561: the same look with the small lock badge (a node the show-accurate setting locks). */
+    public NodeLook withLock() {
+        return new NodeLook(iconAlpha, glow, goldRing, halo, plus, true, pulses);
+    }
+
     /** @param dim true when a search is on and this node does not match it */
     public static NodeLook of(NodeState state, boolean dim) {
         float fade = dim ? 0.35f : 1f;
