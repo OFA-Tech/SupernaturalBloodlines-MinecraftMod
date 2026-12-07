@@ -139,6 +139,12 @@ final class CopyHandsGeo {
         }
 
         @Override
+        public void preRender(PoseStack poses, GeoAnimatable animatable, BakedGeoModel baked, RenderType renderType, MultiBufferSource buffers, VertexConsumer buffer,
+                float partialTick, int light, int overlay) {
+            FirstPersonGeoArm.preRender(poses, animatable, baked);
+        }
+
+        @Override
         public void renderForBone(PoseStack poses, GeoAnimatable animatable, GeoBone bone, RenderType renderType, MultiBufferSource buffers, VertexConsumer buffer,
                 float partialTick, int light, int overlay) {
             CopyHands.Frame f = CopyHands.frameOf(animatable);

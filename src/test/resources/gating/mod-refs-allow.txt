@@ -251,6 +251,7 @@ shared/appearance/WolfLook.java | vampirism | shared/appearance/WolfLook.java#ow
 shared/appearance/WolfLook.java | werewolves | shared/appearance/WolfLook.java#owned | every use is in the Impl inner class, reached only through the public methods, each behind loaded() = isLoaded("werewolves")
 parts/raceforms/aside/DisguiseAside.java | vampirism | parts/raceforms/aside/DisguiseAside.java#active | the only use is the Impl inner class, called only after isLoaded("vampirism")
 parts/raceforms/client/body/CopyHandsGeo.java | geckolib | parts/raceforms/client/body/CopyHands.java#prepare | the only use of CopyHandsGeo is in the branch behind isLoaded("geckolib")
+parts/raceforms/client/body/FirstPersonGeoArm.java | geckolib | parts/raceforms/client/body/FirstPersonHand.java#draw | the only use of FirstPersonGeoArm is in the branch behind isLoaded("geckolib")
 parts/raceforms/client/body/FormActions.java | geckolib | parts/raceforms/client/body/FormActions.java#swing | the only use is the Geo inner class, called only after isLoaded("geckolib")
 parts/supernatural/vampireside/VampireSide.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered (VampireSide.register) only inside the isLoaded("vampirism") block of init; its other callers are SkillUnlockMixin (applied only with Vampirism, see SupernaturalMixinPlugin) and VampireSideGameTests
 parts/supernatural/gametest/VampireSideGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
