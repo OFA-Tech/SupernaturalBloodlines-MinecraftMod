@@ -248,7 +248,7 @@ public final class BloodBottleWerewolfGameTests {
             inTransition(inTransition);
             helper.assertTrue(BloodBottles.drinkerOf(p) == net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Drinker.WEREWOLF, "a werewolf is not a werewolf drinker");
             helper.assertTrue(BloodBottles.drinkerOf(inTransition) == net.ofatech.supernaturalbloodlines.core.blood.BloodBottleRules.Drinker.WEREWOLF_IN_TRANSITION, "a werewolf in transition is not one");
-            for (BloodKind k : new BloodKind[] {BloodKind.HYBRID, BloodKind.TRIBRID, BloodKind.HERETIC, BloodKind.COMMON_VAMPIRE}) {
+            for (BloodKind k : new BloodKind[] {BloodKind.HYBRID, BloodKind.HERETIC, BloodKind.COMMON_VAMPIRE}) {
                 BloodSource s = new BloodSource(UUID.randomUUID(), "x", false, k);
                 helper.assertTrue(BloodTestSupport.decide(p, s) == Effect.NO_EFFECT, k + ": a werewolf's drink is " + BloodTestSupport.decide(p, s));
                 helper.assertTrue(BloodTestSupport.decide(inTransition, s) == Effect.UNSTABLE, k + ": a werewolf in transition's drink is " + BloodTestSupport.decide(inTransition, s));
@@ -289,6 +289,53 @@ public final class BloodBottleWerewolfGameTests {
         } finally {
             SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
             BloodlineAccess.set(p, BloodlineState.NONE);
+        }
+        helper.succeed();
+    }
+
+    /** A tribrid's blood starts the hybrid transition under both settings and names the tribrid as the pending sire; the completed transition keeps them as the sire. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWerewolfDrinksATribridsBloodDiesAndTheTribridIsTheSire(GameTestHelper helper) {
+        for (boolean anyOriginal : new boolean[] {false, true}) {
+            UUID tribrid = UUID.randomUUID();
+            SpeciesConfig.overrideTransitionBloodAnyOriginal(anyOriginal);
+            ServerPlayer p = net.ofatech.supernaturalbloodlines.gametest.TestPlayers.createMortal(helper);
+            try {
+                joinWolves(helper, p);
+                helper.assertTrue(drinkItem(helper, p, BloodTestSupport.vampireBlood(BloodKind.TRIBRID, tribrid, "Tribrid")) && p.getMainHandItem().is(Items.GLASS_BOTTLE),
+                        "the drink did not start, any_original=" + anyOriginal);
+                helper.assertTrue(p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && tribrid.equals(p.getData(SpeciesRegistries.BLOOD_SOURCE)), "the tribrid's blood was not recorded");
+                p.hurt(helper.getLevel().damageSources().generic(), 1000f);
+                BloodlineState s = BloodlineAccess.get(p);
+                helper.assertTrue(s.inTransition() && tribrid.equals(s.pendingSire()), "no transition with the tribrid as the pending sire, any_original=" + anyOriginal + ": " + s);
+                net.ofatech.supernaturalbloodlines.parts.species.hybrid.TransitionHandler.drankDoppelganger(p);
+                s = BloodlineAccess.get(p);
+                helper.assertTrue(!s.inTransition() && s.species() == Species.HYBRID && tribrid.equals(s.sire()), "the finished hybrid is not sired to the tribrid: " + s);
+            } finally {
+                SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
+                BloodlineAccess.set(p, BloodlineState.NONE);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** A plain hybrid's blood does nothing to a werewolf, today as before: the bottle is used up, no transition when they die. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWerewolfDrinksAPlainHybridsBloodForNothing(GameTestHelper helper) {
+        for (boolean anyOriginal : new boolean[] {false, true}) {
+            SpeciesConfig.overrideTransitionBloodAnyOriginal(anyOriginal);
+            ServerPlayer p = net.ofatech.supernaturalbloodlines.gametest.TestPlayers.createMortal(helper);
+            try {
+                joinWolves(helper, p);
+                helper.assertTrue(drinkItem(helper, p, BloodTestSupport.vampireBlood(BloodKind.HYBRID, UUID.randomUUID(), "Hybrid")) && p.getMainHandItem().is(Items.GLASS_BOTTLE),
+                        "the bottle was kept, any_original=" + anyOriginal);
+                helper.assertTrue(!p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "a plain hybrid's blood marked the werewolf, any_original=" + anyOriginal);
+                p.hurt(helper.getLevel().damageSources().generic(), 1000f);
+                helper.assertTrue(!BloodlineAccess.get(p).inTransition(), "a plain hybrid's blood started the transition, any_original=" + anyOriginal + ": " + BloodlineAccess.get(p));
+            } finally {
+                SpeciesConfig.overrideTransitionBloodAnyOriginal(null);
+                BloodlineAccess.set(p, BloodlineState.NONE);
+            }
         }
         helper.succeed();
     }

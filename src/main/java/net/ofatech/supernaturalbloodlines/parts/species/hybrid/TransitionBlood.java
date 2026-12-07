@@ -13,7 +13,7 @@ public final class TransitionBlood {
 
     /**
      * @param anyOriginal   {@code hybrid_transition_blood = original}: blood of an Original or an Original hybrid. Otherwise
-     *                      ({@code original_hybrid}, the default) only an Original hybrid's.
+     *                      ({@code original_hybrid}, the default) only an Original hybrid's. A tribrid's blood counts under both; a plain hybrid's never.
      * @param sourceSpecies the species name recorded on the bottle; null for a bottle made before the update, which is accepted
      *                      under either setting so that nothing a player holds stops working
      */
@@ -22,7 +22,7 @@ public final class TransitionBlood {
             return true;
         }
         Species s = parse(sourceSpecies);
-        return s == Species.ORIGINAL_HYBRID || anyOriginal && s == Species.ORIGINAL;
+        return s == Species.ORIGINAL_HYBRID || s == Species.TRIBRID || anyOriginal && s == Species.ORIGINAL;
     }
 
     private static Species parse(String name) {

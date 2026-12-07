@@ -47,6 +47,11 @@ public enum BloodKind {
         return this == ORIGINAL || this == ORIGINAL_HYBRID;
     }
 
+    /** Whose blood names the sire of the hybrid transition: an Original's, and a tribrid's (their line). Only the transition uses it; a tribrid never names a sire to a human. */
+    public boolean namesTransitionSire() {
+        return namesSire() || this == TRIBRID;
+    }
+
     /** A hybrid kind's blood cures werewolf venom, whatever else it does (R366): the hybrid types of {@link Species#hybridType()}. */
     public boolean curesVenom() {
         return Species.valueOf(speciesName()).hybridType();

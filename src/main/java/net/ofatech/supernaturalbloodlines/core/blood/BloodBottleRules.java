@@ -40,8 +40,8 @@ public final class BloodBottleRules {
         Effect e = switch (body.drinker()) {
             case HUMAN -> body.canMark() ? (kind.namesSire() ? Effect.MARK_AND_NAME_SIRE : Effect.MARK) : Effect.REFUSED;
             case HUMAN_IN_TURNING, OTHER -> Effect.REFUSED;
-            case WEREWOLF -> kind.namesSire() && drink.startsTransition() ? Effect.TRANSITION_BLOOD : Effect.NO_EFFECT;
-            case WEREWOLF_IN_TRANSITION -> kind.namesSire() && drink.startsTransition() ? Effect.TRANSITION_BLOOD : Effect.UNSTABLE;
+            case WEREWOLF -> kind.namesTransitionSire() && drink.startsTransition() ? Effect.TRANSITION_BLOOD : Effect.NO_EFFECT;
+            case WEREWOLF_IN_TRANSITION -> kind.namesTransitionSire() && drink.startsTransition() ? Effect.TRANSITION_BLOOD : Effect.UNSTABLE;
         };
         if (e == Effect.REFUSED && body.venomed()) {
             // a venomed drinker starts the same drink for every kind and uses the bottle up (D2): a refusal would tell a free test of the kind

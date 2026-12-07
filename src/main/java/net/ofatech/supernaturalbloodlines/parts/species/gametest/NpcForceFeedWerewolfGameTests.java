@@ -112,6 +112,47 @@ public final class NpcForceFeedWerewolfGameTests {
         helper.succeed();
     }
 
+    /** R541: a tribrid's blood does what an Original hybrid's does, under both settings. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWeakWerewolfFedATribridsBloodRisesAsAHybridSiredToTheTribrid(GameTestHelper helper) {
+        for (boolean anyOriginal : new boolean[] {false, true}) {
+            SpeciesConfig.overrideTransitionBloodAnyOriginal(anyOriginal);
+            TestPlayers.TalkingDuelist giver = vampire(helper, Species.TRIBRID);
+            Mob w = wolf(helper);
+            try {
+                w.setHealth(1f);
+                helper.assertTrue(trigger(giver, w) == null, "the feed was refused, any_original=" + anyOriginal);
+                w.kill();
+                List<HybridMob> found = hybrids(helper);
+                helper.assertTrue(found.size() == 1 && !w.isAlive(), "no hybrid rose, any_original=" + anyOriginal + ": " + found.size());
+                helper.assertTrue(giver.getUUID().equals(found.get(0).getData(SpeciesRegistries.SIRE)), "the tribrid is not the sire, any_original=" + anyOriginal);
+            } finally {
+                sweep(helper);
+                clean(giver);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWeakWerewolfFedAPlainHybridsBloodRisesAsNothing(GameTestHelper helper) {
+        for (boolean anyOriginal : new boolean[] {false, true}) {
+            SpeciesConfig.overrideTransitionBloodAnyOriginal(anyOriginal);
+            TestPlayers.TalkingDuelist giver = vampire(helper, Species.HYBRID);
+            Mob w = wolf(helper);
+            try {
+                w.setHealth(1f);
+                helper.assertTrue(trigger(giver, w) == null, "the feed was refused, any_original=" + anyOriginal);
+                w.kill();
+                helper.assertTrue(hybrids(helper).isEmpty() && !w.isAlive(), "a plain hybrid's blood made a hybrid, or the werewolf did not die, any_original=" + anyOriginal);
+            } finally {
+                sweep(helper);
+                clean(giver);
+            }
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void plainVampireBloodOnAWerewolfDoesNothing(GameTestHelper helper) {
         SpeciesConfig.overrideTransitionBloodAnyOriginal(false);
