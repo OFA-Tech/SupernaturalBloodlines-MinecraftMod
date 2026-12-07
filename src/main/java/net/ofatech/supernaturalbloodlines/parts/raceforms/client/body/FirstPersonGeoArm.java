@@ -22,6 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.raceform.ArmBoneFlags;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmChain;
 import net.ofatech.supernaturalbloodlines.core.raceform.ShoulderPose;
 import org.joml.Matrix3f;
@@ -73,6 +74,8 @@ final class FirstPersonGeoArm {
 
     private static final Map<ResourceLocation, Arms> ARMS = new HashMap<>();
     private static final Set<ResourceLocation> BROKEN = new HashSet<>();
+    private static final boolean DEBUG = Boolean.getBoolean("supernaturalbloodlines.debugArm");
+    private static final Set<ResourceLocation> DEBUGGED = new HashSet<>();
     private static Pass pass;
 
     private FirstPersonGeoArm() {
@@ -90,6 +93,9 @@ final class FirstPersonGeoArm {
             return false;
         }
         Arm arm = armsOf(geo, model).of(e.getArm() == HumanoidArm.LEFT);
+        if (arm == null && DEBUG && DEBUGGED.add(model)) {
+            SupernaturalBloodlines.LOGGER.info("Race forms debugArm: {} has no arm chain for {}: the coloured arm is drawn", copy.getType(), e.getArm());
+        }
         if (arm == null || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer own)) {
             return false;
         }
@@ -125,6 +131,10 @@ final class FirstPersonGeoArm {
             } finally {
                 CopyHands.end();
             }
+            if (DEBUG && DEBUGGED.add(model)) {
+                SupernaturalBloodlines.LOGGER.info("Race forms debugArm: {} {} arm chain {} root {} scale {} length {}px pivot ({}, {}, {}) light {}: the creature's renderer was called",
+                        copy.getType(), e.getArm(), arm.chain.bones(), arm.chain.root(), at.scale(), arm.length, arm.px, arm.py, arm.pz, e.getPackedLight());
+            }
             return true;
         } catch (RuntimeException | LinkageError ex) {
             BROKEN.add(model);
@@ -153,12 +163,15 @@ final class FirstPersonGeoArm {
     }
 
     private static void hide(GeoBone bone, Pass p) {
-        boolean was = bone.isHidden();
-        boolean show = p.arm.chain.bones().contains(bone.getName());
-        if (was == show) {
-            bone.setHidden(!show);
-            p.undo.add(() -> bone.setHidden(was));
-        }
+        ArmBoneFlags.Flags was = new ArmBoneFlags.Flags(bone.isHidden(), bone.isHidingChildren());
+        ArmBoneFlags.Flags now = ArmBoneFlags.forArm(was, p.arm.chain.bones().contains(bone.getName()));
+        // setHidden(true) also hides the children: the body bones above the arm would take the arm with them
+        bone.setHidden(now.hidden());
+        bone.setChildrenHidden(now.childrenHidden());
+        p.undo.add(() -> {
+            bone.setHidden(was.hidden());
+            bone.setChildrenHidden(was.childrenHidden());
+        });
         for (GeoBone child : bone.getChildBones()) {
             hide(child, p);
         }
