@@ -42,7 +42,7 @@ public final class EmbeddedMap {
         view.layout(vp, null);
         view.draw(g, font, mouseX, mouseY);
         g.fill(vp.x(), vp.y(), vp.right(), vp.y() + 13, Gfx.argb(0xC0, 0x000000, 1f));
-        MapView.credits(g, font, model, pal, vp.x() + 4, vp.y() + 2, vp.w() - 8);
+        MapView.credits(g, font, model, pal, vp.x() + 4, vp.y() + 2, vp.w() - 8, mouseX, mouseY);
         g.renderOutline(vp.x(), vp.y(), vp.w(), vp.h(), 0xFF000000 | pal.panelEdge());
     }
 

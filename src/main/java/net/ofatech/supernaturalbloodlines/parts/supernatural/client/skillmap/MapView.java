@@ -492,24 +492,46 @@ final class MapView {
             g.pose().popPose();
         }
     }
-    /** The credits of the player, an icon and a count for each kind of point they have, from ({@code x}, {@code y}); returns the x after the last (stops when it would pass {@code maxW}). */
-    static int credits(GuiGraphics g, Font font, MapModel model, Palette pal, int x, int y, int maxW) {
+    /**
+     * The credits of the player, an icon and a count for each kind of point they have, from ({@code x}, {@code y}); returns the x after the last. Every kind is drawn: with
+     * its name when the whole strip fits {@code maxW}, otherwise as icon and number only, and hovering an entry shows its full name ("Vampire points: 0").
+     */
+    static int credits(GuiGraphics g, Font font, MapModel model, Palette pal, int x, int y, int maxW, int mouseX, int mouseY) {
         if (model.built() == null) {
             return x;
         }
-        int start = x;
+        java.util.List<net.ofatech.supernaturalbloodlines.core.skillmap.PointKind> kinds = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        java.util.List<String> nums = new java.util.ArrayList<>();
+        java.util.List<Integer> named = new java.util.ArrayList<>();
+        java.util.List<Integer> compact = new java.util.ArrayList<>();
         for (net.ofatech.supernaturalbloodlines.core.skillmap.PointKind k : net.ofatech.supernaturalbloodlines.core.skillmap.PointKind.values()) {
             Integer n = model.built().credits().get(k);
             if (n == null) {
                 continue;
             }
-            String t = Component.translatable(SkillMapScreen.KEY + "kind." + k.name().toLowerCase(Locale.ROOT)).getString() + " " + n;
-            if (x + 15 + font.width(t) - start > maxW) {
-                break;
-            }
-            UiKit.icon(g, creditIcon(k), x, y - 2, 12, 0xFFFFFFFF);
+            String name = Component.translatable(SkillMapScreen.KEY + "kind." + k.name().toLowerCase(Locale.ROOT)).getString();
+            kinds.add(k);
+            names.add(name);
+            nums.add(String.valueOf(n));
+            named.add(15 + font.width(name + " " + n));
+            compact.add(15 + font.width(String.valueOf(n)));
+        }
+        var layout = net.ofatech.supernaturalbloodlines.core.skillmap.CreditsLayout.choose(maxW, 10, named, compact);
+        boolean withNames = layout.mode() == net.ofatech.supernaturalbloodlines.core.skillmap.CreditsLayout.Mode.NAMES;
+        Component tip = null;
+        for (int i = 0; i < kinds.size(); i++) {
+            int w = layout.widths().get(i);
+            String t = withNames ? names.get(i) + " " + nums.get(i) : nums.get(i);
+            UiKit.icon(g, creditIcon(kinds.get(i)), x, y - 2, 12, 0xFFFFFFFF);
             g.drawString(font, t, x + 15, y, 0xFF000000 | (pal.ink() & 0xFFFFFF), false);
-            x += 15 + font.width(t) + 10;
+            if (mouseX >= x && mouseX < x + w && mouseY >= y - 3 && mouseY < y + 11) {
+                tip = Component.translatable(SkillMapScreen.KEY + "credit_tip", names.get(i), nums.get(i));
+            }
+            x += w + (withNames ? 10 : 8);
+        }
+        if (tip != null) {
+            g.renderTooltip(font, tip, mouseX, mouseY);
         }
         return x;
     }

@@ -154,7 +154,7 @@ public final class SkillMapScreen extends Screen {
         g.fill(0, HEADER_H - 1, width - PANEL_W, HEADER_H, 0xFF000000 | pal.panelEdge());
         g.drawString(font, title.copy().withStyle(net.minecraft.ChatFormatting.BOLD), 8, 5, 0xFF000000 | pal.ink(), true);
         // the credits: an icon and a count for each kind of point the player has
-        int x = MapView.credits(g, font, model, pal, 8, 19, width - PANEL_W - 16);
+        int x = MapView.credits(g, font, model, pal, 8, 19, width - PANEL_W - 16, mx, my);
         // a tab per region: jumps to it
         int tx = Math.max(x + 8, 200);
         tx = Math.min(tx, Math.max(8, width - PANEL_W - 128 - 8 - 4 * 70));
