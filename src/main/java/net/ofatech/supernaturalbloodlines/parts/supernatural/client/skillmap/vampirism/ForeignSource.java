@@ -102,6 +102,13 @@ public final class ForeignSource {
             (isLord ? lord : level).put(region, qualified);
             walk(qualified, null, List.of(), region, isLord, handlers.get(region), nodes, status);
         }
+        // a restart sealed these (R596): drawn locked, "Sealed: earn it again"
+        for (var e : status.entrySet()) {
+            if (e.getValue().state() != NodeState.OWNED && net.ofatech.supernaturalbloodlines.core.restart.SealedAccess.sealed(p,
+                    net.ofatech.supernaturalbloodlines.core.restart.Sealed.FACTION, NodeIds.skillOf(e.getKey()))) {
+                e.setValue(NodeStatus.SEALED);
+            }
+        }
         Map<PointKind, Integer> credits = new EnumMap<>(PointKind.class);
         handlers.forEach((r, h) -> credits.put(kindOf(r), h.getLeftSkillPoints()));
         return new ForeignData(nodes, level, lord, status, credits, live, currentId, problem);
@@ -152,6 +159,7 @@ public final class ForeignSource {
                 if (st.state() != NodeState.OWNED && ShowLocks.skillLocked(NodeIds.skillOf(nodeId))) {
                     st = NodeStatus.SHOW_LOCKED;
                 }
+
                 status.put(nodeId, st);
             }
         }

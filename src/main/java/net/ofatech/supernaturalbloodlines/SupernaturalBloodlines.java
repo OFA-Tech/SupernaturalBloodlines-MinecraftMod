@@ -54,6 +54,10 @@ public final class SupernaturalBloodlines {
         if (mods.isLoaded("vampirism") && mods.isLoaded("tensura")) {
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MobBloodInitializer::onEntityJoin);
         }
+        // the restart command (R590): not a part, it has no switch; each mod's side is installed inside only with that mod
+        if (mods.isLoaded("vampirism") || mods.isLoaded("tensura") || mods.isLoaded("werewolves")) {
+            net.ofatech.supernaturalbloodlines.restart.RestartModule.init(modBus);
+        }
         StalePartModifiers.register();
         net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockFallback.register();
         net.ofatech.supernaturalbloodlines.core.death.FinalDeath.register();

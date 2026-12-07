@@ -285,3 +285,10 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R553** | Loose vervain in a hand burns a vampire kind (1 damage a second plus Weakness); loose wolfsbane (any strain) in a hand does the same to a werewolf kind. In a pocket: nothing. The sealed pouches (storage only) weaken their kind when carried or held, with no damage. |
 | **R554** | Garlic in a hand gives a vampire kind Vampirism's garlic effect; an Augustine with Garlic Ward is immune. Silver and white oak held do nothing. |
 | **R555** | The switch `touch_weaknesses` (Admin, default on) turns all of R551 to R554 off. |
+| **R590** | An operator's `edit <targets> restart` puts players through Tensura's race picker and Great Sage's opening again (Tensura's own new-player reset), takes the faction and level, puts our species back to human and the ladder at the start. |
+| **R591** | What a restart takes is sealed, not lost: Tensura skills (with mastery), Vampirism and Werewolves skills, hub skills, known rites and the mastery choice are kept in the player's record and cannot be used. |
+| **R592** | A sealed power comes back one by one, as it is normally earned: a race skill with a race that grants it, a Tensura skill when maximum magicule is above its cost (or maximum EP is back), a faction skill at the recorded level (free), a hub skill at its rung, a rite when its kind is the player's again. |
+| **R593** | The check runs a tick after a race, faction, level or state change and every 100 ticks; never every tick. |
+| **R594** | An offline player's restart waits in the world's saved data and runs once at their next login; `everyone` queues all who are away. |
+| **R595** | `restart status` lists what is sealed and what each power waits for; `restart unseal [id\|all]` is the operator's override; every restart prints a summary per player. |
+| **R596** | The skill map draws a sealed faction skill locked, "Sealed: earn it again", and does not let it be bought. |

@@ -15,7 +15,7 @@ The mod has **one command root: `/supernaturalbloodlines`**. Everything is under
 │   ├── coven       (the same tree as group)
 │   └── brotherhood (the same tree as group)
 ├── ward       invite <player> | uninvite <player> | drop <ward> | info
-├── edit <targets> ...    (level 2)  gene | species | turning | transition | blood | ripper | sire | rank | spark | group | rite | sp | skill | mastery
+├── edit <targets> ...    (level 2)  gene | species | turning | transition | blood | ripper | sire | rank | spark | group | rite | sp | skill | mastery | restart
 └── admin ...             (level 2)  debug | boss | humanlike | racemap | spirit | ward
 ```
 
@@ -153,6 +153,19 @@ A group is there only when its part and mods are: everything needs the `species`
 | `sp add <n>` | skill points (negative takes them) |
 | `skill unlock <skill id\|all>` | a Vampirism or Werewolves skill through the mod's own check (`all` goes as far as the points allow) |
 | `mastery show\|clear\|set <skill>` | the mastery choice of any player |
+| `restart [tensura\|vampirism\|supernatural\|all] [everyone]` | **a restart** (below); `tensura` needs Tensura, `vampirism` needs Vampirism |
+| `restart status` | each target's sealed powers and what each one waits for |
+| `restart unseal [id\|all]` | the operator's override: gives sealed powers back whatever they wait for |
+
+#### `restart`: everyone goes through the race picker and Great Sage again, and keeps what they earned
+
+`/supernaturalbloodlines edit @a restart` (default `all`; level 2; a selector may name many players).
+
+- **tensura** runs Tensura's own new-player path (`ResetScrollItem.resetEverything`, what `/tensura edit <player> reset all` does): the race is cleared to human, the energy goes back to a starting human's, and Tensura's race picker opens (with Great Sage installed, its opening scene replaces the screen). A player who closes it gets it again at the next login.
+- **vampirism** (and Werewolves): the faction and level go to none; the skills the player bought are disabled through Vampirism's own handler.
+- **supernatural**: our species goes back to human (the genes stay), the ladder rungs, skill points and tasks go back to the start.
+- **Nothing earned is lost, it is sealed.** Tensura skills (with mastery, toggles and modes), Vampirism and Werewolves skills, our hub skills, the known rites and the Rite of Mastery's choice are kept in the player's `restart_sealed` record and cannot be used. They show greyed with a lock and "Sealed: earn it again" on the skill map. They come back **one by one, as they are normally earned**: a race skill when a race that grants it is the player's again; another Tensura skill when maximum magicule is above what Tensura charges to learn it (or, if that cannot be read, maximum EP is back to its value at the restart); a Vampirism or Werewolves skill when the faction and level are reached again (free); a hub skill when its race's rung is reached; a rite when the player is again a kind that knows it. While Tensura's picker is open nothing comes back.
+- A player who is **offline** gets it at their next login: add `everyone` (`restart all everyone`) to queue every player who has played here and is not online. `restart status` lists what is sealed and why; `restart unseal` is the operator's override.
 
 ### Recipes
 

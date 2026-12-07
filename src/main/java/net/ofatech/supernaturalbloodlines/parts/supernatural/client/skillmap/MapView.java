@@ -274,6 +274,9 @@ final class MapView {
             if (st.reason() == LockReason.SHOW_LOCKED) {
                 tip.add(Component.translatable(SkillMapScreen.KEY + "lock.show_locked").withStyle(ChatFormatting.GOLD));
             }
+            if (st.reason() == LockReason.SEALED) {
+                tip.add(Component.translatable("supernaturalbloodlines.restart.sealed").withStyle(ChatFormatting.GOLD));
+            }
             g.renderComponentTooltip(font, tip, mouseX, mouseY);
         }
     }
@@ -397,7 +400,7 @@ final class MapView {
         boolean sel = n.id().equals(model.selected());
         boolean dim = !model.matches(n);
         NodeLook look = NodeLook.of(st.state(), dim);
-        if (st.reason() == LockReason.SHOW_LOCKED) {
+        if (st.reason() == LockReason.SHOW_LOCKED || st.reason() == LockReason.SEALED) {
             look = look.withLock();
         }
         int rgb = Palette.tint(n.region());

@@ -90,6 +90,13 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** The powers a restart sealed (R590): kept on death, synced to the owner. Registered with or without the mods so a sealed list is never dropped. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ofatech.supernaturalbloodlines.core.restart.SealedState>> RESTART_SEALED =
+            ATTACHMENTS.register("restart_sealed", () -> AttachmentType.builder(() -> net.ofatech.supernaturalbloodlines.core.restart.SealedState.NONE)
+                    .serialize(net.ofatech.supernaturalbloodlines.core.restart.SealedState.CODEC, s -> !s.isEmpty() || s.ep() > 0)
+                    .copyOnDeath()
+                    .build());
+
     private ModAttachments() {
     }
 

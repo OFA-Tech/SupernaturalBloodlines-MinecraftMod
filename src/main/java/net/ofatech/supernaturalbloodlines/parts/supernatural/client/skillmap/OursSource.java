@@ -43,7 +43,9 @@ public final class OursSource {
                     kind(v, row.id()), false, title(row), description(row.id()), null));
             int block = row.race() == null ? v.races().size() : Math.max(0, v.races().indexOf(row.race()));
             layout.add(new OursLayout.Entry(row.id(), row.entry() == null ? 0 : row.entry().rung(), block));
-            status.put(row.id(), status(row.state(), row.why()));
+            // a restart sealed it (R596): drawn locked, "Sealed: earn it again"
+            status.put(row.id(), row.state() != HubSkills.State.OWNED && net.ofatech.supernaturalbloodlines.core.restart.SealedAccess.sealed(p,
+                    net.ofatech.supernaturalbloodlines.core.restart.Sealed.HUB_SKILL, row.id()) ? NodeStatus.SEALED : status(row.state(), row.why()));
         }
         return new OursData(nodes, layout, status, v.state().sp());
     }
