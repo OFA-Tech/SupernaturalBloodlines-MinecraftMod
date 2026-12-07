@@ -27,7 +27,7 @@ Creative and spectator players are skipped by every effect below (lead's pick).
 
 ## Behaviour (all only with `touch_weaknesses` on, default on)
 
-1. **Loose ash, ash bound** (R551): the player cannot pick it up (the pickup is refused, the item stays). If it is in the inventory, an armour or hand slot, or the cursor by any route, it is dropped at once (checked every 10 ticks) and the player takes **2.0 damage (1 heart)** of our damage type `touch_burn` (bypasses armour), at most once per 40 ticks per player.
+1. **Loose ash, ash bound** (R551): the player cannot pick it up (the pickup is refused, the item stays). If it is in the inventory, an armour or hand slot, or the cursor by any route, it is dropped at once (checked every 5 ticks on the player's own tick) and the player takes **2.0 damage (1 heart)** of our damage type `touch_burn` (bypasses armour), at most once per 40 ticks per player.
 2. **Jar** (R552): an ash-bound carrier gets **Weakness I** while the jar is anywhere in the inventory and **Slowness I** while it is in either hand. Anyone else feels nothing. Carrying never breaks a ring and never blocks the carrier (no change to `AshBarrier`). A human or witch pours a line with the jar exactly as with dust (same placement, walls and ceilings); **each placed ash block costs 1 use** (none in creative). The last use turns the jar into a glass bottle. An ash-bound player who tries to pour is refused with an action-bar line and no use is spent. Crafting: glass bottle + dust (16 uses). Refill (lead's pick): jar + dust in a shapeless recipe gives a full jar (one dust refills it; it does not check that the jar is empty).
 3. **Loose vervain in a hand** (R553): a vampire kind takes **1 damage** (`touch_burn`) once per second (20 ticks) and **Weakness I** while it is held in the main or off hand. **Loose wolfsbane in a hand**: the same for a werewolf kind. In an inventory slot: nothing. A **pouch** carried anywhere (or held) by its kind gives **Weakness I only**, no damage. A hybrid or tribrid feels both herbs.
 4. **Garlic in a hand** (R554): a vampire kind gets Vampirism's garlic effect (`vampirism:garlic`, level I, 100 ticks, renewed each scan; a vampire player's Disguise ends, as Vampirism's own garlic hit does). An Augustine with Garlic Ward (S-AUG-1, R203) is immune because the existing Ward denies the effect.
@@ -35,8 +35,8 @@ Creative and spectator players are skipped by every effect below (lead's pick).
 
 ## Lead's picks (not asked)
 
-Creative/spectator skipped; loose ash = dust only; 2.0 damage and 40-tick cooldown for ash; vervain seeds and ashes not loose; one dust refills a jar; pouch opens to `werewolves:wolfsbane`; garlic effect 100 ticks; scan every 10 ticks; own damage type `touch_burn`; JEI info page for the jar; placeholder art for the jar and both pouches (`tools/art/touch_items_placeholder.py`, awaiting owner approval).
+Creative/spectator skipped; loose ash = dust only; 2.0 damage and 40-tick cooldown for ash; vervain seeds and ashes not loose; one dust refills a jar; pouch opens to `werewolves:wolfsbane`; garlic effect 100 ticks; scan every 5 ticks; own damage type `touch_burn`; JEI info page for the jar; placeholder art for the jar and both pouches (`tools/art/touch_items_placeholder.py`, awaiting owner approval).
 
 ## Not done
 
-No in-game look at the jar, pouches or their tooltips (placeholder textures). Curios and Accessories slots are not scanned for the jar or herbs (inventory, armour, hands and cursor only).
+The creative/spectator skip has no test (a fake player cannot be put in creative). No in-game look at the jar, pouches or their tooltips (placeholder textures). Curios and Accessories slots are not scanned for the jar or herbs (inventory, armour, hands and cursor only).
