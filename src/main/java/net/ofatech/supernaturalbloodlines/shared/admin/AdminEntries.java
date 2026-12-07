@@ -104,6 +104,7 @@ public final class AdminEntries {
                 default -> row;
             });
         }
+        all.add(SettingEntry.of(ARTIFACTS_FILE, "artifacts", "artifacts.touch_weaknesses", BOOL));
         for (String ward : new String[] {"ward_radius", "ward_max_per_owner", "ward_max_invites", "ward_expel_seconds"}) {
             all.add(SettingEntry.of(ARTIFACTS_FILE, "artifacts", "artifacts." + ward, INT));
         }

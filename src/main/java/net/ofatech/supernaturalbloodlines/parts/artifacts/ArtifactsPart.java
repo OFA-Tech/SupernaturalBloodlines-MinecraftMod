@@ -72,7 +72,9 @@ public final class ArtifactsPart {
         SunRing.register();
         ResurrectionRing.register();
         VervainRules.register();
+        net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch.register();
         if (werewolves) {
+            net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch.setWerewolfKind(WolfsbaneStrains::isWerewolfType);
             MoonRing.register();
             AnchorItems.setWornLookup(p -> ArtifactSlots.isWorn(p, AnchorItems.TAG)); // Curios too (R94 anchors)
             WolfsbaneStrains.register(modBus);
@@ -90,6 +92,7 @@ public final class ArtifactsPart {
             e.register(MountainAshGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.MountainAshLinesGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.AshBarrierGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.TouchGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.WardGameTests.class);
             if (enchanted) {
                 e.register(WardHomeGameTests.class);
@@ -113,6 +116,7 @@ public final class ArtifactsPart {
             }
             if (werewolves) {
                 e.register(MountainAshWerewolfGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.TouchWerewolfGameTests.class);
                 e.register(MoonRingGameTests.class);
                 if (enchanted) {
                     e.register(CovenForgeGameTests.class);

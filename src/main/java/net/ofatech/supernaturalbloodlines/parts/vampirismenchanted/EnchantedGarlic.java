@@ -42,18 +42,27 @@ public final class EnchantedGarlic {
      * {@code DamageHandler.affectVampireGarlicDirect(vampire, WEAK)} does (not in its API): the garlic effect, level I, 400 ticks, and a vampire
      * player's Disguise ends. @return whether it did
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean touch(LivingEntity entity) {
         if (!grown(entity.level().getBlockState(inside(entity))) || !VampirismSupernatural.isVampire(entity)) {
             return false;
         }
-        BuiltInRegistries.MOB_EFFECT.getHolder(GARLIC_EFFECT).ifPresent(garlic -> entity.addEffect(new MobEffectInstance(garlic, HIT_TICKS, 0, false, true)));
-        if (entity instanceof Player p) {
+        hit(entity, HIT_TICKS);
+        return true;
+    }
+
+    /**
+     * The garlic hit itself, for {@code ticks}: Vampirism's garlic effect, level I, and a vampire player's Disguise ends once the effect is on them (an Augustine
+     * with Garlic Ward is denied the effect, so keeps it). Also used by a held garlic (R554).
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void hit(LivingEntity entity, int ticks) {
+        boolean on = BuiltInRegistries.MOB_EFFECT.getHolder(GARLIC_EFFECT)
+                .map(garlic -> entity.addEffect(new MobEffectInstance(garlic, ticks, 0, false, true)) || entity.hasEffect(garlic)).orElse(false);
+        if (on && entity instanceof Player p) {
             if (VampirismRegistries.ACTION.get().get(DISGUISE) instanceof ILastingAction disguise) {
                 VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().ifPresent(fp -> ((IActionHandler) fp.getActionHandler()).deactivateAction(disguise));
             }
         }
-        return true;
     }
 
     /**

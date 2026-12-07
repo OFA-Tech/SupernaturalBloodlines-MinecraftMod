@@ -62,6 +62,7 @@ parts/artifacts/gametest/OrpbSharingGameTests.java | relativeblocks | parts/arti
 parts/artifacts/gametest/MoonRingGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set
 parts/artifacts/gametest/MountainAshWerewolfGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered only when the werewolves flag is set; MountainAshGameTests names it in a comment only
 parts/artifacts/gametest/WolfsbaneGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set
+parts/artifacts/gametest/TouchWerewolfGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set (TouchGameTests names no Werewolves class)
 parts/artifacts/werewolves/WolfsbaneRules.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered only inside if (werewolves); WolfsbaneStrains names it in a comment only
 # bosses (part needs Vampirism, Enchanted, GeckoLib; not Werewolves)
 parts/bosses/gametest/BeastGameTests.java | werewolves | parts/bosses/gametest/BeastGameTests.java#werewolves | registered unconditionally (Werewolves types sit only in test bodies, nothing links them at registration); every test that reaches Werewolves first returns unless werewolves()

@@ -65,6 +65,16 @@ public final class ArtifactItems {
     /** Uses a Resurrection Ring has left. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARGES = COMPONENTS.register("charges", () -> CHARGES_TYPE);
 
+    /** Uses in a jar of mountain ash (R552). */
+    public static final int JAR_USES = 16;
+    private static final DataComponentType<Integer> ASH_USES_TYPE = DataComponentType.<Integer>builder()
+            .persistent(ExtraCodecs.intRange(0, JAR_USES)).networkSynchronized(ByteBufCodecs.VAR_INT).build();
+    /** The ash a jar still holds, 0 to {@link #JAR_USES}; a jar with none is a glass bottle again. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ASH_USES = COMPONENTS.register("ash_uses", () -> ASH_USES_TYPE);
+    public static DataComponentType<Integer> ashUsesType() {
+        return ASH_USES_TYPE;
+    }
+
     /** What a Vampire Compass looks for; absent means vampires. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompassMode>> COMPASS_MODE =
             COMPONENTS.registerComponentType("compass_mode", b -> b.persistent(CompassMode.CODEC).networkSynchronized(CompassMode.STREAM_CODEC));
@@ -103,6 +113,8 @@ public final class ArtifactItems {
             ITEMS.register("vervain_seeds", () -> new ItemNameBlockItem(VERVAIN_CROP.get(), new Item.Properties()));
     public static final DeferredItem<Item> VERVAIN = ITEMS.register("vervain", () -> new Item(new Item.Properties()
             .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1f).build())));
+    /** R553: vervain sealed away: storage only (a vampire kind who carries it is weakened, never burned); crafted from leather and the herb, opened back to the herb. */
+    public static final DeferredItem<Item> VERVAIN_POUCH = ITEMS.register("sealed_vervain_pouch", () -> new Item(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<VervainTeaItem> VERVAIN_TEA = ITEMS.register("vervain_tea", () -> new VervainTeaItem(new Item.Properties()
             .stacksTo(16)
             .food(new FoodProperties.Builder().nutrition(0).saturationModifier(0f).alwaysEdible()
@@ -160,6 +172,7 @@ public final class ArtifactItems {
             } else if (e.getTabKey() == SbTabs.HERBS_AND_BLOCKS) {
                 e.accept(VERVAIN_SEEDS);
                 e.accept(VERVAIN);
+                e.accept(VERVAIN_POUCH);
                 e.accept(WHITE_OAK_ASH);
             } else if (e.getTabKey() == SbTabs.BLOOD_AND_CURES) {
                 e.accept(VERVAIN_TEA);

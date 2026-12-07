@@ -1,0 +1,7 @@
+{
+  "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" } ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ { "item": "supernaturalbloodlines:sealed_vervain_pouch" } ],
+  "result": { "id": "supernaturalbloodlines:vervain", "count": 1 }
+}
