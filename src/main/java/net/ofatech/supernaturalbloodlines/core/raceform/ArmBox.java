@@ -22,13 +22,7 @@ public record ArmBox(float minX, float maxX, float minY, float maxY, float minZ,
         return (minZ + maxZ) / 2f;
     }
 
-    /** The ring's height: 1.25 px in from the hand end (the middle of an arm stub shorter than 2.5 px). */
-    public float anchorY() {
-        float in = Math.min(1.25f, (maxY - minY) / 2f);
-        return yDown ? maxY - in : minY + in;
-    }
-
-    /** The hand end itself (a held item's origin). */
+    /** The hand end itself (a held item's origin, and the end face a worn ring lies on). */
     public float handY() {
         return yDown ? maxY : minY;
     }

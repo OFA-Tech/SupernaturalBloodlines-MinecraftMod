@@ -10,9 +10,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
@@ -53,29 +50,24 @@ public final class RingDraw {
         return stack.is(ArtifactItems.RESURRECTION_RING.get()) ? "resurrection_ring" : null;
     }
 
-    /** Chest armor draws a shell one pixel out from the arm, which would hide the band. The first person arm has no armor. */
-    public static boolean armored(LivingEntity wearer) {
-        return wearer.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorItem;
-    }
-
-    /** The ring on the hand end of {@code arm}: it follows the arm's swing, sneak and use pose because it is placed from the arm part itself. */
-    public static void draw(PoseStack poses, MultiBufferSource buffers, int light, String ring, boolean slim, boolean left, ModelPart arm, boolean armored) {
+    /** The ring on the end (fist) face of {@code arm}: it follows the arm's swing, sneak and use pose because it is placed from the arm part itself. */
+    public static void draw(PoseStack poses, MultiBufferSource buffers, int light, String ring, boolean slim, boolean left, ModelPart arm) {
         poses.pushPose();
         arm.translateAndRotate(poses);
-        poses.translate(RingPose.offsetX(slim, left) / 16f, RingPose.Y / 16f, 0f);
-        drawAt(poses, buffers, light, ring, slim, left, RingPose.onPlayer(slim, armored));
+        poses.translate(RingPose.offsetX(slim, left) / 16f, RingPose.END_Y / 16f, 0f);
+        drawAt(poses, buffers, light, ring, slim, left, RingPose.onPlayer(slim));
         poses.popPose();
     }
 
     /**
-     * The ring with {@code poses} at the middle of the arm cube at the ring's height, in the frame of a vanilla arm part (y down the arm): moved out to the back
-     * of the hand and to its front finger by {@code at}, and drawn small by it. The model is not stretched, so it is one small ring and never a cuff.
+     * The ring with {@code poses} at the middle of the end face of the arm, in the frame of a vanilla arm part (y down the arm): turned so its stone points down the
+     * arm, away from the face, lying on the face near its front, and drawn small by {@code at}. The model is not stretched, so it is one small ring and never a cuff.
      */
     public static void drawAt(PoseStack poses, MultiBufferSource buffers, int light, String ring, boolean slim, boolean left, RingPose.Placement at) {
         BakedModel baked = Minecraft.getInstance().getModelManager().getModel(model(ring, slim, left));
         poses.pushPose();
-        poses.translate((left ? at.out() : -at.out()) / 16f, 0f, at.z() / 16f);
-        poses.mulPose(Axis.XP.rotationDegrees(180f));
+        poses.translate(0f, at.out() / 16f, at.z() / 16f);
+        poses.mulPose(Axis.ZP.rotationDegrees(RingPose.turnDegrees(left)));
         poses.scale(at.scale(), at.scale(), at.scale());
         poses.translate(-0.5f, -0.5f, -0.5f);
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(poses.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()),

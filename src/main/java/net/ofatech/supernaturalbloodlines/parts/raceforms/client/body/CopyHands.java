@@ -146,7 +146,7 @@ final class CopyHands {
             return;
         }
         poses.pushPose();
-        poses.translate(box.cx() / 16f, box.anchorY() / 16f, box.cz() / 16f);
+        poses.translate(box.cx() / 16f, box.handY() / 16f, box.cz() / 16f);
         CopyRings.paint(player, left, box, armored, poses, buffers, light);
         poses.popPose();
     }
@@ -170,14 +170,14 @@ final class CopyHands {
 
     /**
      * {@code poses} is in a GeckoLib bone's frame (y up, the baked model's own coordinates). Both go to the arm's box, with the frame turned into the arm-part
-     * frame (y down) that {@link CopyRings} and the vanilla item placement are made for: the ring at the last pixel of the arm, the item at the hand end.
+     * frame (y down) that {@link CopyRings} and the vanilla item placement are made for: the ring on the end face of the arm, the item at the hand end.
      */
     static void ringAtGeoHand(Frame f, boolean left, ArmBox box, PoseStack poses, int light) {
         if (!CopyRings.any()) {
             return;
         }
         poses.pushPose();
-        poses.translate(box.cx() / 16f, box.anchorY() / 16f, box.cz() / 16f);
+        poses.translate(box.cx() / 16f, box.handY() / 16f, box.cz() / 16f);
         poses.scale(-1f, -1f, 1f);
         CopyRings.paint(f.player(), left, box, f.armored(), poses, f.plain(), light);
         poses.popPose();

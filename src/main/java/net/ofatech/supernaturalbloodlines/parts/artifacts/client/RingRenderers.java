@@ -48,6 +48,6 @@ public final class RingRenderers implements ICurioRenderer {
             return;
         }
         boolean slim = wearer instanceof AbstractClientPlayer p && p.getSkin().model() == PlayerSkin.Model.SLIM;
-        RingDraw.draw(poses, buffers, light, ring, slim, left, arm, RingDraw.armored(wearer));
+        RingDraw.draw(poses, buffers, light, ring, slim, left, arm);
     }
 }

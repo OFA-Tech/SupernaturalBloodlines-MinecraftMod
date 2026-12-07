@@ -56,10 +56,9 @@ class HandBonesTest {
         assertEquals(4f, classic.depth());
         assertEquals(-1f, classic.cx());
         assertEquals(0f, classic.cz());
-        assertEquals(8.75f, classic.anchorY(), "the y-down arm of the player: the ring is 1.25 px from the hand end (RingPose.Y)");
+        assertEquals(10f, classic.handY(), "the y-down arm of the player: the hand end is where the ring's end face is (RingPose.END_Y)");
         ArmBox up = new ArmBox(4, 8, 13, 26, -2, 2, false);
-        assertEquals(14.25f, up.anchorY(), "a y-up bone: 1.25 px from the lowest end");
-        assertEquals(0.5f, new ArmBox(0, 1, 0, 1, 0, 1, true).anchorY(), "a stub shorter than 2.5 px: the middle of it");
+        assertEquals(13f, up.handY(), "a y-up bone: the lowest end");
     }
 
     @Test
