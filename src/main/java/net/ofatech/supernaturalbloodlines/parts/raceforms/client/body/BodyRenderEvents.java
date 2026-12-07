@@ -16,6 +16,7 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.mimicry.HeldSpotDefault;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
+import net.ofatech.supernaturalbloodlines.core.raceform.FirstPass;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
@@ -50,9 +51,18 @@ public final class BodyRenderEvents {
         });
     }
 
+    /**
+     * A first-person animation mod (PlayerAnimator, under Better Combat's swings) draws the camera's own player in the world with the camera marked detached
+     * while it stays first person: a whole creature drawn there has the camera inside it (a flat grey screen). Left to that mod, which draws the player model.
+     */
+    private static boolean forcedIntoView(Player player) {
+        Minecraft mc = Minecraft.getInstance();
+        return FirstPass.forcedIntoView(mc.getCameraEntity() == player, mc.options.getCameraType().isFirstPerson(), mc.gameRenderer.getMainCamera().isDetached());
+    }
+
     private static void onRender(RenderPlayerEvent.Pre e) {
         Player player = e.getEntity();
-        if (player.isSpectator() || greying) {
+        if (player.isSpectator() || greying || forcedIntoView(player)) {
             return;
         }
         FormLooks.Entry entry = FormLooks.of(player.getUUID()).orElse(null);

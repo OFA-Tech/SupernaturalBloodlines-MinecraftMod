@@ -68,6 +68,7 @@ public final class RaceFormsClient {
         });
         modBus.addListener(RaceFormsClient::addLayers);
         BodyRenderEvents.register();
+        net.ofatech.supernaturalbloodlines.compat.bettercombat.BetterCombatCompat.register();
         LowerBodyEvents.register();
         FormLookSync.register();
         RacePreview.register();

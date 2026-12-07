@@ -103,7 +103,14 @@ final class FirstPersonGeoArm {
         try {
             CopyHands.prepare(player, copy);
             float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-            PoseMirror.copy(player, copy, partial);
+            PoseMirror.copy(player, copy, partial, true);
+            // the arm is drawn at rest: the vanilla swing, bob and equip are in the pose stack, and the creature's walk or attack clip must not move it on top
+            copy.walkAnimation.speed = 0f;
+            copy.walkAnimation.speedOld = 0f;
+            copy.setDeltaMovement(0.0, 0.0, 0.0);
+            copy.setPose(net.minecraft.world.entity.Pose.STANDING);
+            copy.setSwimming(false);
+            copy.setSprinting(false);
             // the renderer turns the copy by its body yaw and tilts it dead: the arm is drawn in the shoulder frame, so neither may apply
             copy.yBodyRot = 180.0F;
             copy.yBodyRotO = 180.0F;
