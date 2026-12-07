@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
@@ -47,11 +46,6 @@ public final class UnionGrants {
             }
             return dev.architectury.event.EventResult.pass();
         });
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) {
-                onLogin(p);
-            }
-        });
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             if (!QUEUE.isEmpty()) {
                 new ArrayList<>(QUEUE.keySet()).forEach(id -> run(e.getServer().getPlayerList().getPlayer(id), id));
@@ -69,7 +63,7 @@ public final class UnionGrants {
         });
     }
 
-    /** At login: what the player's stage should have, and what the merge gave that it should not. */
+    /** At login ({@link RaceMigration#onLogin} calls it after moving the player): what the player's stage should have, and what the merge gave that it should not. */
     public static void onLogin(ServerPlayer p) {
         sync(p, true);
     }
