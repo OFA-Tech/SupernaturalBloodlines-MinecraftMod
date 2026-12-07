@@ -11,8 +11,8 @@ import net.ofatech.supernaturalbloodlines.core.skillmap.SkillMapRedirectRules;
 import org.slf4j.Logger;
 
 /**
- * R527: when Vampirism's skill screen (the same class serves Werewolves) is about to open, from either mod's key or menu, the skill map opens instead, so there is one
- * place for skills. The decision is {@link SkillMapRedirectRules} (by class name, so neither mod's classes are loaded). If the map cannot be built, Vampirism's own
+ * R527, R530: when Vampirism's skill screen (the same class serves Werewolves) is about to open, from either mod's key or menu, the hub opens on its Skills page instead,
+ * where the skill map is drawn, so there is one place for skills (the full-screen map when the hub cannot show that page). The decision is {@link SkillMapRedirectRules} (by class name, so neither mod's classes are loaded). If the map cannot be built, Vampirism's own
  * screen opens as it would have, with one warning: a player is never locked out of skills. Client only, and only with one of the two mods there.
  */
 public final class SkillMapRedirect {
@@ -41,9 +41,11 @@ public final class SkillMapRedirect {
             return;
         }
         try {
+            // the hub on its Skills page, where the map is drawn in the page itself; the full-screen map when the hub cannot show that page
             SkillMapScreen map = new SkillMapScreen(e.getCurrentScreen(), null);
             if (map.works()) {
-                e.setNewScreen(map);
+                Screen hub = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClient.skillsScreen();
+                e.setNewScreen(hub != null ? hub : map);
                 return;
             }
         } catch (RuntimeException | LinkageError ex) {

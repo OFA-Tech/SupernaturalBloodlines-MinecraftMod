@@ -270,3 +270,4 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R527** | Vampirism's skill screen, the hub's Skills tab and the badge open the skill map; the hybrid chooser is gone. |
 | **R528** | Greyed previews of the regions you are not in can be switched off by the server (`skill_map_previews`). |
 | **R529** | The map shows nothing about other players and nothing about hidden genes. |
+| **R530** | The skill map is one constellation drawn the same everywhere: real skill icons, straight links, your portrait in the middle, inside the hub's Skills page (with its Skill map, Slots and Mastery tabs in every theme) or full screen. |

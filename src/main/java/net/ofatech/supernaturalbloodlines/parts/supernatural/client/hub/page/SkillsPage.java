@@ -3,37 +3,39 @@ package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubPageView;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
-import net.ofatech.supernaturalbloodlines.parts.supernatural.client.skillmap.SkillMapScreen;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.skillmap.EmbeddedMap;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.skillmap.NodeInfo;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubLayout;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit;
 
 /**
- * Skills (R527): the skill map is where every skill is bought now (ours, Vampirism's, Werewolves'), so this page opens it, once per visit; what is left here are the
- * two tabs that are not skills to buy: the action slots and the Rite of Mastery's choice. The map's Esc brings the player back to this page without opening the map again.
+ * Skills (R527, R530): the skill map is where every skill is bought (ours, Vampirism's, Werewolves'), and it lives in this page: the map in the right region, the
+ * chosen skill's details on the left, with a "Full screen" link for the standalone map. Next to it, in a tab row that every theme draws, the two tabs that are not
+ * skills to buy: the action slots and the Rite of Mastery's choice. This is the shared view; the books ({@link BookSkillsPage}) lay the same parts out their own way.
  */
 public final class SkillsPage implements HubPageView {
     private static final String KEY = PageKit.HUB + "skills.";
-    private static final long FRESH_NANOS = 300_000_000L;
 
     enum Tab { MAP, LOADOUT, MASTERY }
 
     private final LoadoutTab loadout = new LoadoutTab();
     private final MasteryTab mastery = new MasteryTab();
+    private final EmbeddedMap map = new EmbeddedMap();
+    private final boolean pills;
     private Tab tab = Tab.MAP;
-    private long lastRender;
 
-    /** Set when the skill map is closed: the page it returns to must not open it again at once. */
-    private static volatile boolean mapJustClosed;
+    public SkillsPage() {
+        this(false);
+    }
 
-    public static void mapClosed() {
-        mapJustClosed = true;
+    /** @param pills draw the tab row as pills (the Blood Moon's and Tensura's look) instead of underlined words */
+    SkillsPage(boolean pills) {
+        this.pills = pills;
     }
 
     Tab tab() {
@@ -45,32 +47,8 @@ public final class SkillsPage implements HubPageView {
         loadout.reset();
     }
 
-    /** True when entering the page afresh (it was not drawn a moment ago) and the map did not just close: then the map opens. */
-    private boolean shouldOpenMap() {
-        long now = System.nanoTime();
-        boolean fresh = now - lastRender > FRESH_NANOS;
-        lastRender = now;
-        if (!fresh) {
-            return false;
-        }
-        boolean closed = mapJustClosed;
-        mapJustClosed = false;
-        return !closed;
-    }
-
-    /** The books draw the page themselves: they only ask it to open the map when the visit is fresh. */
-    void visit() {
-        if (shouldOpenMap()) {
-            openMap();
-        }
-    }
-
-    static void openMap() {
-        Minecraft mc = Minecraft.getInstance();
-        if (SkillMapScreen.available()) {
-            Screen parent = mc.screen;
-            mc.tell(() -> mc.setScreen(new SkillMapScreen(parent, null)));
-        }
+    EmbeddedMap map() {
+        return map;
     }
 
     @Override
@@ -78,16 +56,11 @@ public final class SkillsPage implements HubPageView {
         if (tab == Tab.LOADOUT && !LoadoutTab.available() || tab == Tab.MASTERY && !MasteryTab.available()) {
             tab = Tab.MAP;
         }
-        if (tab == Tab.MAP) {
-            visit();
-        } else {
-            lastRender = System.nanoTime();
-        }
         Rect r = f.region(HubLayout.MAIN);
         int y = f.begin(HubLayout.MAIN);
         y = tabs(f, r, y);
         switch (tab) {
-            case MAP -> map(f, r, y);
+            case MAP -> mapTab(f, r, y);
             case LOADOUT -> loadout.render(f, r, y);
             case MASTERY -> mastery.render(f, r, y);
         }
@@ -104,9 +77,18 @@ public final class SkillsPage implements HubPageView {
         return shown;
     }
 
-    private int tabs(HubScreen.Frame f, Rect r, int y) {
+    /** The tab row: Skill map, Slots, Mastery (the last two only when they exist). Every theme's Skills page draws it, on the map and on the other tabs alike. */
+    int tabs(HubScreen.Frame f, Rect r, int y) {
+        List<Tab> shown = shownTabs();
+        if (pills) {
+            List<String> labels = new ArrayList<>();
+            for (Tab t : shown) {
+                labels.add(Component.translatable(KEY + "tab." + t.name().toLowerCase(Locale.ROOT)).getString());
+            }
+            return BookKit.pillRow(f, labels, Math.max(0, shown.indexOf(tab)), r.x(), y, r.w(), i -> tab(shown.get(i)));
+        }
         int x = r.x();
-        for (Tab t : shownTabs()) {
+        for (Tab t : shown) {
             Component full = Component.translatable(KEY + "tab." + t.name().toLowerCase(Locale.ROOT));
             int room = r.right() - x;
             if (room < 12) {
@@ -131,11 +113,76 @@ public final class SkillsPage implements HubPageView {
         return y + 17;
     }
 
-    private void map(HubScreen.Frame f, Rect r, int y) {
-        y = PageKit.wrapped(f, Component.translatable(KEY + "map_blurb"), r.x(), y, r.w(), f.theme().ink());
-        y = stamp(f, r, y, "skillmap:open", Component.translatable(KEY + "open_map"), SkillsPage::openMap);
-        f.end(y);
+    /** The map tab: the chosen skill's details and its buttons on the left, the map on the right. */
+    private void mapTab(HubScreen.Frame f, Rect r, int y) {
+        y = details(f, map, r, y);
+        var info = map.info();
+        if (info.isPresent() && info.get().unlockEnabled()) {
+            y = stamp(f, r, y, "skillmap:unlock", info.get().unlockLabel(), map::unlock);
+        }
+        y += 4;
+        BookKit.link(f, "skillmap:full", Component.translatable(KEY + "full_screen"), r.x(), y, List.of(Component.translatable(KEY + "full_screen")), EmbeddedMap::openFullScreen);
+        f.end(y + 14);
         f.end(f.begin(HubLayout.SIDE));
+        map.draw(f.g, f.font(), f.region(HubLayout.SIDE), f.mouseX, f.mouseY, f.theme().kit());
+    }
+
+    /**
+     * The chosen skill's text in the theme's colours: name, state, kind and source, description, what it needs, what it costs and what the player has, and the notes.
+     * With none chosen, a line saying what to do. Returns the y under it. Shared by the Grimoire's left page and the shared view.
+     */
+    static int details(HubScreen.Frame f, EmbeddedMap map, Rect r, int y) {
+        HubTheme t = f.theme();
+        var opt = map.info();
+        if (opt.isEmpty()) {
+            return PageKit.wrapped(f, Component.translatable(KEY + "map_pick"), r.x(), y, r.w(), t.muted()) + 4;
+        }
+        NodeInfo i = opt.get();
+        y = PageKit.wrapped(f, Component.literal(i.node().title()).withStyle(net.minecraft.ChatFormatting.BOLD), r.x(), y, r.w(), t.ink());
+        int stateColor = switch (i.stateRole()) {
+            case NodeInfo.GOOD -> t.good();
+            case NodeInfo.ACCENT -> t.accent();
+            default -> t.muted();
+        };
+        y = PageKit.wrapped(f, i.state(), r.x(), y, r.w(), stateColor);
+        y = PageKit.wrapped(f, i.kind().copy().append(" \u00b7 ").append(i.source()), r.x(), y, r.w(), t.muted()) + 3;
+        y = PageKit.wrapped(f, i.description().isEmpty() ? Component.translatable("supernaturalbloodlines.skillmap.panel.no_description") : Component.literal(i.description()), r.x(), y, r.w(),
+                t.ink()) + 3;
+        for (Component c : i.needs()) {
+            y = PageKit.wrapped(f, c, r.x(), y, r.w(), t.muted());
+        }
+        if (i.cost() != null) {
+            y = PageKit.wrapped(f, i.cost(), r.x(), y, r.w(), i.affordable() ? t.good() : t.accent());
+        }
+        for (Component c : i.notes()) {
+            y = PageKit.wrapped(f, c, r.x(), y, r.w(), t.muted());
+        }
+        return y + 4;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int modifiers) {
+        return tab == Tab.MAP && modifiers == 0 && map.keyPressed(key);
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        return tab == Tab.MAP && map.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        return tab == Tab.MAP && map.mouseReleased(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, double dx, double dy, int button) {
+        return tab == Tab.MAP && map.mouseDragged(mx, my, dx, dy, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dy) {
+        return tab == Tab.MAP && map.mouseScrolled(mx, my, dy);
     }
 
     /** A wax stamp with its word under it, centred on the page; the server checks what it sends. Returns the y under it. */

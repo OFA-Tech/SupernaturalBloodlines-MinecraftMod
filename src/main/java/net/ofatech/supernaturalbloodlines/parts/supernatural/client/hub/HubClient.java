@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub;
 import net.ofatech.supernaturalbloodlines.client.Toasts;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.theme.BloodMoonTheme;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.theme.GrimoireTheme;
 import net.minecraft.network.chat.Component;
@@ -203,11 +204,36 @@ public final class HubClient {
         sendOpen(true);
     }
 
-    /** The hub opened on the Skills page, on our own skills (R500: a hybrid's vampire side lives there). */
-    /** The skill map (R527): Vampirism's skill key, the Other mods badge and the hub's Skills tab all end here. */
+    /**
+     * The skill map (R527, R530): Vampirism's skill key and badge and the Other mods badge open the hub on its Skills page, where the map is drawn in the page itself. The
+     * standalone full-screen map only opens when the hub cannot show that page (no world, the page not shown to this player).
+     */
     static void openOurSkills() {
         Minecraft mc = Minecraft.getInstance();
-        mc.setScreen(new net.ofatech.supernaturalbloodlines.parts.supernatural.client.skillmap.SkillMapScreen(mc.screen, null));
+        Screen hub = skillsScreen();
+        mc.setScreen(hub != null ? hub : new net.ofatech.supernaturalbloodlines.parts.supernatural.client.skillmap.SkillMapScreen(mc.screen, null));
+    }
+
+    /**
+     * The hub on its Skills page, ready to be shown (what {@link #open} does, without showing it), or null when it cannot be: no world or connection, or a player the
+     * Skills page is not open to. Used by the redirect of Vampirism's skill screen, which swaps the screen in its own event.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static Screen skillsScreen() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.getConnection() == null) {
+            return null;
+        }
+        var ctx = HubView.of(mc.player).context();
+        if (!HubPage.visiblePages(ctx).contains(HubPage.SKILLS) || HubPage.SKILLS.locked(ctx)) {
+            return null;
+        }
+        if (mc.getConnection().hasChannel(HubSnapshotRequestPayload.TYPE)) {
+            PacketDistributor.sendToServer(HubSnapshotRequestPayload.INSTANCE);
+        }
+        lastPage = HubPage.SKILLS;
+        sendOpen(true);
+        return new HubScreen(HubPage.SKILLS);
     }
 
     /** The hub opened on its Appearance panel, over the viewer's own Profile (what the Mimicry key asks for when it has nothing to toggle). */

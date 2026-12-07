@@ -21,4 +21,17 @@ public interface HubPageView {
     default boolean mouseDragged(double mouseX, double mouseY, double dx, double dy, int button) {
         return false;
     }
+
+    /** A press, a release and a wheel turn over something the page draws itself (the skill map): true when the page used it, before the hub's own targets and scrolling. */
+    default boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return false;
+    }
+
+    default boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return false;
+    }
+
+    default boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
+        return false;
+    }
 }
