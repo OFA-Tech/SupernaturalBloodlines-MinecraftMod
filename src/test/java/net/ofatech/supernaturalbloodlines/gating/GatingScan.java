@@ -55,6 +55,7 @@ public final class GatingScan {
         PACKAGES.put("mezz.jei", "jei");
         PACKAGES.put("net.pixelbank.burnt", "burnt");
         PACKAGES.put("dev.vitral.smouldered", "smouldered");
+        PACKAGES.put("nx.pingwheel", "pingwheel");
 
         for (String id : List.of("vampirism", "werewolves", "tensura", "enchanted", "modopedia", "curios", "accessories", "geckolib", "relativeblocks", "enhancedcelestials2core",
                 "openpartiesandclaims", "ascension", "mysticism", "stextras", "greatsage", "infinity", "foxablazeultimate", "tensurahorizons", "tensura_kumodesu",

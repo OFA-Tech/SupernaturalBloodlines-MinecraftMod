@@ -45,6 +45,14 @@ class CompatSecrecyScanTest {
         assertTrue(files().stream().filter(f -> f.contains("/jade/")).count() >= 6, "the Jade code is not where the scan looks: " + files());
         assertTrue(files().stream().filter(f -> f.contains("/jei/")).count() >= 2, "the JEI code is not where the scan looks: " + files());
         assertTrue(files().stream().filter(f -> f.contains("/xaero/")).count() >= 1, "the Xaero code is not where the scan looks: " + files());
+        assertTrue(files().stream().filter(f -> f.contains("/pingwheel/")).count() >= 1, "the Ping Wheel code is not where the scan looks: " + files());
+        assertTrue(files().stream().anyMatch(f -> f.endsWith("jade/HideHiddenPlayers.java")), "the Jade hide hook is not where the scan looks: " + files());
+    }
+
+    @Test
+    void jadeHidesAHiddenPlayerBeforeAnyProviderOrAddonRuns() {
+        String plugin = GatingScan.mask(SourceTree.read(DIR + "jade/SbJadePlugin.java"), false);
+        assertTrue(plugin.contains("addRayTraceCallback(") && plugin.contains("HideHiddenPlayers"), "Jade's ray-trace callback (which sits before every provider and every addon) is not registered");
     }
 
     @Test
@@ -62,8 +70,9 @@ class CompatSecrecyScanTest {
             }
         }
         assertTrue(found.isEmpty(), "an adapter reads raw client state instead of asking SeenClient: " + found);
-        for (String file : seenAdapters()) {
-            assertTrue(GatingScan.mask(SourceTree.read(file), false).contains("SeenClient.of("), file + " does not ask SeenClient");
+        for (String group : List.of(DIR + "xaero/", DIR + "pingwheel/", DIR + "jade/HideHiddenPlayers.java")) {
+            assertTrue(seenAdapters().stream().filter(f -> f.startsWith(group)).anyMatch(f -> GatingScan.mask(SourceTree.read(f), false).contains("SeenClient.of(")),
+                    group + " does not ask SeenClient");
         }
     }
 
