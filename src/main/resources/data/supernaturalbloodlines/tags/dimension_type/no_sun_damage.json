@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "twilightforest:twilight_forest_type", "required": false },
+    { "id": "tensura:boss_area", "required": false },
+    { "id": "tensura:hell", "required": false },
+    { "id": "tensura:labyrinth", "required": false },
+    { "id": "mysticism:elemental_realm", "required": false },
+    { "id": "mysticism:kamui_dimension", "required": false },
+    { "id": "ascension:hyperbolic_chamber", "required": false },
+    { "id": "infinity:soulworld", "required": false },
+    { "id": "dwm:tardis", "required": false }
+  ]
+}

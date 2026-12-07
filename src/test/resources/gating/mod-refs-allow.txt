@@ -33,6 +33,7 @@ compat/jade/SbJadePlugin.java | jade | compat/jade/SbJadePlugin.java#register | 
 compat/jei/RiteVisibility.java | enchanted | compat/jei/SbJeiPlugin.java#onRuntimeAvailable | its only calls, RiteVisibility.reset and sync, sit behind isLoaded("enchanted") in onRuntimeAvailable
 compat/jei/RiteVisibility.java | jei | compat/jei/SbJeiPlugin.java#onRuntimeAvailable | called only from onRuntimeAvailable, after the early return unless isLoaded("jei")
 compat/jei/SbJeiPlugin.java | jei | compat/jei/SbJeiPlugin.java#registerRecipes | the plugin class is found by JEI's own annotation scan and never named by our code; its methods return early unless isLoaded("jei")
+compat/sun/SunDimensionGameTests.java | vampirism | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("vampirism")
 compat/waystones/WaystonesGameTests.java | waystones | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("waystones")
 compat/waystones/WaystonesGameTests.java | balm | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("waystones"), and Waystones needs Balm
 compat/waystones/WaystonesGuard.java | waystones | compat/waystones/WaystonesCompat.java#onCommonSetup | its only caller; registers it only after isLoaded("waystones")
