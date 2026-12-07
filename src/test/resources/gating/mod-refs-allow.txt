@@ -25,7 +25,6 @@ compat/jei/RiteVisibility.java | jei | compat/jei/SbJeiPlugin.java#onRuntimeAvai
 compat/jei/SbJeiPlugin.java | jei | compat/jei/SbJeiPlugin.java#registerRecipes | the plugin class is found by JEI's own annotation scan and never named by our code; its methods return early unless isLoaded("jei")
 compat/waystones/WaystonesGameTests.java | waystones | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("waystones")
 compat/waystones/WaystonesGameTests.java | balm | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("waystones"), and Waystones needs Balm
-compat/waystones/WaystonesAshGameTests.java | vampirism | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("vampirism") (and "waystones")
 compat/waystones/WaystonesGuard.java | waystones | compat/waystones/WaystonesCompat.java#onCommonSetup | its only caller; registers it only after isLoaded("waystones")
 compat/waystones/WaystonesGuard.java | balm | compat/waystones/WaystonesCompat.java#onCommonSetup | its only caller; registers it only after isLoaded("waystones"), and Waystones needs Balm
 compat/smouldered/BodyChar.java | smouldered | compat/smouldered/SmoulderedClient.java#onRenderPlayer | its only caller; the handler returns at once unless isLoaded("smouldered") (the loaded() gate helper)
@@ -63,6 +62,8 @@ parts/artifacts/curios/WornBookRules.java | curios | parts/artifacts/ArtifactsPa
 parts/artifacts/client/BookRenderer.java | curios | parts/artifacts/ArtifactsClient.java#onClientSetup | register is enqueued only inside the branch that checks isLoaded("curios")
 parts/artifacts/gametest/CuriosSlotsGameTests.java | curios | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the curios flag (isLoaded("curios")) is set
 parts/artifacts/gametest/AccessoriesSlotsGameTests.java | accessories | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only inside the artifacts part, which needs Vampirism, and only after isLoaded("accessories")
+parts/artifacts/gametest/TouchCuriosGameTests.java | curios | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the curios flag (isLoaded("curios")) is set
+parts/artifacts/gametest/TouchAccessoriesGameTests.java | accessories | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only inside the artifacts part, which needs Vampirism, and only after isLoaded("accessories")
 parts/artifacts/gametest/OrpbSharingGameTests.java | relativeblocks | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only inside the artifacts part, which needs Vampirism, and only after isLoaded("relativeblocks")
 parts/artifacts/gametest/MoonRingGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set
 parts/artifacts/gametest/MountainAshWerewolfGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered only when the werewolves flag is set; MountainAshGameTests names it in a comment only
