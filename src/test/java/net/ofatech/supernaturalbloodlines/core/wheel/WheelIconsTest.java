@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
+import net.ofatech.supernaturalbloodlines.core.group.GroupView;
 import org.junit.jupiter.api.Test;
 
 class WheelIconsTest {
@@ -29,15 +30,22 @@ class WheelIconsTest {
     void everyCategoryHasItsOwnPicture() {
         Set<String> seen = new HashSet<>();
         for (PowerSource s : PowerSource.values()) {
-            assertTrue(seen.add(WheelIcons.category(s).key()), s + " draws the same picture as another category");
+            assertTrue(seen.add(WheelIcons.category(s, GroupView.NONE, 0, false).key()), s + " draws the same picture as another category");
         }
     }
 
     @Test
     void everyCategorySpriteExists() {
         for (PowerSource s : PowerSource.values()) {
-            String sprite = WheelIcons.category(s).sprite();
+            String sprite = WheelIcons.category(s, GroupView.NONE, 0, false).sprite();
             assertTrue(Files.exists(ICONS.resolve("16/" + sprite + ".png")), s + " has no 16 px " + sprite);
+        }
+    }
+
+    @Test
+    void everyGroupIconTheSupernaturalCategoryCanWearExists() {
+        for (String sprite : new String[] {"groups", "pack", "clan", "coven", "brotherhood"}) {
+            assertTrue(Files.exists(ICONS.resolve("16/" + sprite + ".png")), sprite);
         }
     }
 
@@ -53,14 +61,14 @@ class WheelIconsTest {
     }
 
     @Test
-    void contextHasTheBloodlineDropsAndOurOwnSkillsHaveTheGroupsIcon() {
-        assertEquals("bloodline", WheelIcons.category(PowerSource.CONTEXT).sprite());
-        assertEquals("groups", WheelIcons.category(PowerSource.BLOODLINE).sprite());
+    void contextHasTheBloodlineDropsAndOurOwnSkillsHaveTheGroupsIconWithNoKind() {
+        assertEquals("bloodline", WheelIcons.category(PowerSource.CONTEXT, GroupView.NONE, 0, false).sprite());
+        assertEquals("groups", WheelIcons.category(PowerSource.BLOODLINE, GroupView.NONE, 0, false).sprite());
     }
 
     @Test
     void infinityIsDrawnAsItsGauntletItem() {
-        assertEquals(ResourceLocation.fromNamespaceAndPath("infinity", "infinity_gauntlet"), WheelIcons.category(PowerSource.INFINITY).item().orElseThrow());
+        assertEquals(ResourceLocation.fromNamespaceAndPath("infinity", "infinity_gauntlet"), WheelIcons.category(PowerSource.INFINITY, GroupView.NONE, 0, false).item().orElseThrow());
     }
 
     @Test

@@ -172,9 +172,10 @@ final class WheelRenderer {
         g.pose().popPose();
     }
 
-    /** The picture of a category: its item when its mod draws one (the gauntlet), else its kit sprite. */
+    /** The picture of a category: its item when its mod draws one (the gauntlet), else its kit sprite (our own skills: the Groups tab's icon). */
     private static void categoryIcon(GuiGraphics g, PowerSource s, int x, int y) {
-        WheelIcons.Category c = WheelIcons.category(s);
+        WheelIcons.Category c = WheelIcons.category(s, net.ofatech.supernaturalbloodlines.parts.supernatural.client.GroupClient.view(),
+                net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.tick(), net.ofatech.supernaturalbloodlines.shared.hub.kit.ReduceMotion.on());
         if (c.item().isPresent() && ClientIcons.hasItem(c.item().get())) {
             ClientIcons.draw(g, c.item().get(), x, y, 16, 1f);
         } else {

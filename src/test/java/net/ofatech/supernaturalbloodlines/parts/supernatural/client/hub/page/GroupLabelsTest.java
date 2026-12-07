@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.ofatech.supernaturalbloodlines.core.group.GroupIcons;
 import net.ofatech.supernaturalbloodlines.core.group.GroupRank;
 import net.ofatech.supernaturalbloodlines.core.group.GroupType;
 import net.ofatech.supernaturalbloodlines.core.group.GroupView;
@@ -58,7 +59,7 @@ class GroupLabelsTest {
         assertTrue(GroupLabels.general(VISITOR));
         assertTrue(GroupLabels.general(GroupView.NONE), "before the server has said anything");
         assertEquals("supernaturalbloodlines.hub.group.noun.none", GroupLabels.tabKey(VISITOR));
-        assertEquals("groups", GroupLabels.iconFor(VISITOR, "pack"));
+        assertEquals("groups", GroupIcons.forView(VISITOR, 0, false));
         assertEquals("none", GroupLabels.slot(VISITOR));
         assertTrue(GroupLabels.active(VISITOR) && GroupLabels.neutral(VISITOR));
     }
@@ -71,7 +72,7 @@ class GroupLabelsTest {
             GroupView mine = GroupView.none(type);
             assertFalse(GroupLabels.general(mine), type.name());
             assertEquals(nouns[type.ordinal()], GroupLabels.tabKey(mine), type.name());
-            assertEquals(type.id(), GroupLabels.iconFor(mine, type.id()), type.name());
+            assertEquals(type.id(), GroupIcons.forView(mine, 0, false), type.name());
             assertEquals(type.id(), GroupLabels.slot(mine), type.name());
             assertEquals(type != GroupType.PACK, GroupLabels.active(mine), "only a pack keeps the wolf page: " + type);
             assertEquals(type != GroupType.PACK, GroupLabels.unfounded(mine), "a page of a group they are not in shows no rank: " + type);
@@ -85,7 +86,7 @@ class GroupLabelsTest {
         assertEquals("supernaturalbloodlines.hub.page.pack", GroupLabels.tabKey(inPack));
         GroupView inCoven = new GroupView(GroupType.COVEN, true, GroupView.MEMBER, "L", 0, List.of());
         assertEquals("supernaturalbloodlines.hub.group.noun.coven", GroupLabels.tabKey(inCoven));
-        assertEquals("coven", GroupLabels.iconFor(inCoven, "coven"));
+        assertEquals("coven", GroupIcons.forView(inCoven, 0, false));
         assertFalse(GroupLabels.unfounded(inCoven), "a member sees their own rank");
         GroupView leader = new GroupView(GroupType.CLAN, false, GroupView.LEADER, "", 0, List.of());
         assertFalse(GroupLabels.general(leader), "someone who could found a group is a leader, not a visitor");

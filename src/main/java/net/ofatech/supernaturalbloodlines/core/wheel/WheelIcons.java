@@ -2,6 +2,8 @@ package net.ofatech.supernaturalbloodlines.core.wheel;
 
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
+import net.ofatech.supernaturalbloodlines.core.group.GroupIcons;
+import net.ofatech.supernaturalbloodlines.core.group.GroupView;
 
 /**
  * Which picture stands for a wheel category and how an entry's icon id is read. Pure.
@@ -34,9 +36,10 @@ public final class WheelIcons {
         return ResourceLocation.fromNamespaceAndPath("infinity", key + "_stone");
     }
 
-    public static Category category(PowerSource s) {
+    /** {@code group} is what the viewer's Groups tab knows; our own skills' category wears the tab's icon ({@link GroupIcons#forView}). */
+    public static Category category(PowerSource s, GroupView group, long tick, boolean reduceMotion) {
         return switch (s) {
-            case BLOODLINE -> new Category("groups", Optional.empty());
+            case BLOODLINE -> new Category(GroupIcons.forView(group, tick, reduceMotion), Optional.empty());
             case VAMPIRISM -> new Category("tag_vmp", Optional.empty());
             case WEREWOLVES -> new Category("tag_ww", Optional.empty());
             case TENSURA -> new Category("tag_ten", Optional.empty());
