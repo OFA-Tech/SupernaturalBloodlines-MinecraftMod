@@ -59,7 +59,7 @@ public final class BloodInFoodSpot {
     }
 
     public static boolean ready() {
-        return POSE != null && TRANSFORM != null && !broken;
+        return POSE != null && TRANSFORM != null && !broken && net.ofatech.supernaturalbloodlines.compat.horizons.HorizonsHud.foodSpotFree();
     }
 
     public static boolean hidesVampirismBar() {
