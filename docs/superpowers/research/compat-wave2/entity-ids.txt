@@ -1,0 +1,755 @@
+# Entity ids of the OFA Holy Packs mods that compat wave 2 (R700 and R701) names, with the jar they were read from.
+# Source: the `entity.<namespace>.<id>` keys of each jar's assets/<namespace>/lang/en_us.json (a lang key exists for every entity type the mod registers).
+# Format: <namespace>:<id>|<jar file name>. Only ids and file names, nothing copied from the jars. ModdedMobBloodDataTest checks the data against this list and, when the jars are present, this list against the jars.
+aether:aechor_plant|aether-1.21.1-1.5.10-neoforge.jar
+aether:aerbunny|aether-1.21.1-1.5.10-neoforge.jar
+aether:aerwhale|aether-1.21.1-1.5.10-neoforge.jar
+aether:blue_swet|aether-1.21.1-1.5.10-neoforge.jar
+aether:cloud_crystal|aether-1.21.1-1.5.10-neoforge.jar
+aether:cloud_minion|aether-1.21.1-1.5.10-neoforge.jar
+aether:cockatrice|aether-1.21.1-1.5.10-neoforge.jar
+aether:cold_parachute|aether-1.21.1-1.5.10-neoforge.jar
+aether:enchanted_dart|aether-1.21.1-1.5.10-neoforge.jar
+aether:evil_whirlwind|aether-1.21.1-1.5.10-neoforge.jar
+aether:fire_crystal|aether-1.21.1-1.5.10-neoforge.jar
+aether:fire_minion|aether-1.21.1-1.5.10-neoforge.jar
+aether:floating_block|aether-1.21.1-1.5.10-neoforge.jar
+aether:floating_block_type|aether-1.21.1-1.5.10-neoforge.jar
+aether:flying_cow|aether-1.21.1-1.5.10-neoforge.jar
+aether:golden_dart|aether-1.21.1-1.5.10-neoforge.jar
+aether:golden_parachute|aether-1.21.1-1.5.10-neoforge.jar
+aether:golden_swet|aether-1.21.1-1.5.10-neoforge.jar
+aether:hammer_projectile|aether-1.21.1-1.5.10-neoforge.jar
+aether:ice_crystal|aether-1.21.1-1.5.10-neoforge.jar
+aether:lightning_knife|aether-1.21.1-1.5.10-neoforge.jar
+aether:mimic|aether-1.21.1-1.5.10-neoforge.jar
+aether:moa|aether-1.21.1-1.5.10-neoforge.jar
+aether:phyg|aether-1.21.1-1.5.10-neoforge.jar
+aether:poison_dart|aether-1.21.1-1.5.10-neoforge.jar
+aether:poison_needle|aether-1.21.1-1.5.10-neoforge.jar
+aether:sentry|aether-1.21.1-1.5.10-neoforge.jar
+aether:sheepuff|aether-1.21.1-1.5.10-neoforge.jar
+aether:skyroot_boat|aether-1.21.1-1.5.10-neoforge.jar
+aether:skyroot_chest_boat|aether-1.21.1-1.5.10-neoforge.jar
+aether:slider|aether-1.21.1-1.5.10-neoforge.jar
+aether:sun_spirit|aether-1.21.1-1.5.10-neoforge.jar
+aether:thunder_crystal|aether-1.21.1-1.5.10-neoforge.jar
+aether:tnt_present|aether-1.21.1-1.5.10-neoforge.jar
+aether:valkyrie|aether-1.21.1-1.5.10-neoforge.jar
+aether:valkyrie_queen|aether-1.21.1-1.5.10-neoforge.jar
+aether:whirlwind|aether-1.21.1-1.5.10-neoforge.jar
+aether:zephyr|aether-1.21.1-1.5.10-neoforge.jar
+aether:zephyr_snowball|aether-1.21.1-1.5.10-neoforge.jar
+alexscaves:atlatitan|alexscaves-2.0.10.jar
+alexscaves:beholder_eye|alexscaves-2.0.10.jar
+alexscaves:boat|alexscaves-2.0.10.jar
+alexscaves:boundroid|alexscaves-2.0.10.jar
+alexscaves:boundroid_winch|alexscaves-2.0.10.jar
+alexscaves:brainiac|alexscaves-2.0.10.jar
+alexscaves:burrowing_arrow|alexscaves-2.0.10.jar
+alexscaves:candicorn|alexscaves-2.0.10.jar
+alexscaves:candy_cane_hook|alexscaves-2.0.10.jar
+alexscaves:caniac|alexscaves-2.0.10.jar
+alexscaves:caramel_cube|alexscaves-2.0.10.jar
+alexscaves:chest_boat|alexscaves-2.0.10.jar
+alexscaves:cinder_brick|alexscaves-2.0.10.jar
+alexscaves:corrodent|alexscaves-2.0.10.jar
+alexscaves:crushed_block|alexscaves-2.0.10.jar
+alexscaves:dark_arrow|alexscaves-2.0.10.jar
+alexscaves:deep_one|alexscaves-2.0.10.jar
+alexscaves:deep_one_knight|alexscaves-2.0.10.jar
+alexscaves:deep_one_mage|alexscaves-2.0.10.jar
+alexscaves:desolate_dagger|alexscaves-2.0.10.jar
+alexscaves:dinosaur_spirit|alexscaves-2.0.10.jar
+alexscaves:extinction_spear|alexscaves-2.0.10.jar
+alexscaves:falling_frostmint|alexscaves-2.0.10.jar
+alexscaves:falling_guano|alexscaves-2.0.10.jar
+alexscaves:falling_tree_block|alexscaves-2.0.10.jar
+alexscaves:ferrouslime|alexscaves-2.0.10.jar
+alexscaves:floater|alexscaves-2.0.10.jar
+alexscaves:forsaken|alexscaves-2.0.10.jar
+alexscaves:frostmint_spear|alexscaves-2.0.10.jar
+alexscaves:gammaroach|alexscaves-2.0.10.jar
+alexscaves:gingerbread_man|alexscaves-2.0.10.jar
+alexscaves:gloomoth|alexscaves-2.0.10.jar
+alexscaves:gossamer_worm|alexscaves-2.0.10.jar
+alexscaves:grottoceratops|alexscaves-2.0.10.jar
+alexscaves:guano|alexscaves-2.0.10.jar
+alexscaves:gum_worm|alexscaves-2.0.10.jar
+alexscaves:gum_worm_segment|alexscaves-2.0.10.jar
+alexscaves:gumball|alexscaves-2.0.10.jar
+alexscaves:gumbeeper|alexscaves-2.0.10.jar
+alexscaves:gummy_bear|alexscaves-2.0.10.jar
+alexscaves:hullbreaker|alexscaves-2.0.10.jar
+alexscaves:ink_bomb|alexscaves-2.0.10.jar
+alexscaves:lanternfish|alexscaves-2.0.10.jar
+alexscaves:licowitch|alexscaves-2.0.10.jar
+alexscaves:limestone_spear|alexscaves-2.0.10.jar
+alexscaves:luxtructosaurus|alexscaves-2.0.10.jar
+alexscaves:magnetic_weapon|alexscaves-2.0.10.jar
+alexscaves:magnetron|alexscaves-2.0.10.jar
+alexscaves:melted_caramel|alexscaves-2.0.10.jar
+alexscaves:mine_guardian|alexscaves-2.0.10.jar
+alexscaves:mine_guardian_anchor|alexscaves-2.0.10.jar
+alexscaves:moving_metal_block|alexscaves-2.0.10.jar
+alexscaves:notor|alexscaves-2.0.10.jar
+alexscaves:nuclear_bomb|alexscaves-2.0.10.jar
+alexscaves:nuclear_explosion|alexscaves-2.0.10.jar
+alexscaves:nucleeper|alexscaves-2.0.10.jar
+alexscaves:quarry_smasher|alexscaves-2.0.10.jar
+alexscaves:radgill|alexscaves-2.0.10.jar
+alexscaves:raycat|alexscaves-2.0.10.jar
+alexscaves:relicheirus|alexscaves-2.0.10.jar
+alexscaves:sea_pig|alexscaves-2.0.10.jar
+alexscaves:seeking_arrow|alexscaves-2.0.10.jar
+alexscaves:soda_bottle_rocket|alexscaves-2.0.10.jar
+alexscaves:spinning_peppermint|alexscaves-2.0.10.jar
+alexscaves:submarine|alexscaves-2.0.10.jar
+alexscaves:subterranodon|alexscaves-2.0.10.jar
+alexscaves:sugar_staff_hex|alexscaves-2.0.10.jar
+alexscaves:sweetish_fish|alexscaves-2.0.10.jar
+alexscaves:teletor|alexscaves-2.0.10.jar
+alexscaves:tephra|alexscaves-2.0.10.jar
+alexscaves:thrown_waste_drum|alexscaves-2.0.10.jar
+alexscaves:tremorsaurus|alexscaves-2.0.10.jar
+alexscaves:tremorzilla|alexscaves-2.0.10.jar
+alexscaves:trilocaris|alexscaves-2.0.10.jar
+alexscaves:tripodfish|alexscaves-2.0.10.jar
+alexscaves:underzealot|alexscaves-2.0.10.jar
+alexscaves:vallumraptor|alexscaves-2.0.10.jar
+alexscaves:vesper|alexscaves-2.0.10.jar
+alexscaves:watcher|alexscaves-2.0.10.jar
+alexscaves:water_bolt|alexscaves-2.0.10.jar
+alexscaves:wave|alexscaves-2.0.10.jar
+alexsmobs:alligator_snapping_turtle|alexsmobs-1.22.17.jar
+alexsmobs:anaconda|alexsmobs-1.22.17.jar
+alexsmobs:anaconda_part|alexsmobs-1.22.17.jar
+alexsmobs:anteater|alexsmobs-1.22.17.jar
+alexsmobs:bald_eagle|alexsmobs-1.22.17.jar
+alexsmobs:banana_slug|alexsmobs-1.22.17.jar
+alexsmobs:bison|alexsmobs-1.22.17.jar
+alexsmobs:blobfish|alexsmobs-1.22.17.jar
+alexsmobs:blue_jay|alexsmobs-1.22.17.jar
+alexsmobs:bone_serpent|alexsmobs-1.22.17.jar
+alexsmobs:bone_serpent_part|alexsmobs-1.22.17.jar
+alexsmobs:bunfungus|alexsmobs-1.22.17.jar
+alexsmobs:cachalot_echo|alexsmobs-1.22.17.jar
+alexsmobs:cachalot_part|alexsmobs-1.22.17.jar
+alexsmobs:cachalot_whale|alexsmobs-1.22.17.jar
+alexsmobs:caiman|alexsmobs-1.22.17.jar
+alexsmobs:capuchin_monkey|alexsmobs-1.22.17.jar
+alexsmobs:catfish|alexsmobs-1.22.17.jar
+alexsmobs:centipede_body|alexsmobs-1.22.17.jar
+alexsmobs:centipede_head|alexsmobs-1.22.17.jar
+alexsmobs:centipede_tail|alexsmobs-1.22.17.jar
+alexsmobs:cockroach|alexsmobs-1.22.17.jar
+alexsmobs:cockroach_egg|alexsmobs-1.22.17.jar
+alexsmobs:comb_jelly|alexsmobs-1.22.17.jar
+alexsmobs:cosmaw|alexsmobs-1.22.17.jar
+alexsmobs:cosmic_cod|alexsmobs-1.22.17.jar
+alexsmobs:crimson_mosquito|alexsmobs-1.22.17.jar
+alexsmobs:crocodile|alexsmobs-1.22.17.jar
+alexsmobs:crocodile_egg|alexsmobs-1.22.17.jar
+alexsmobs:crow|alexsmobs-1.22.17.jar
+alexsmobs:devils_hole_pupfish|alexsmobs-1.22.17.jar
+alexsmobs:dropbear|alexsmobs-1.22.17.jar
+alexsmobs:elephant|alexsmobs-1.22.17.jar
+alexsmobs:emu|alexsmobs-1.22.17.jar
+alexsmobs:endergrade|alexsmobs-1.22.17.jar
+alexsmobs:enderiophage|alexsmobs-1.22.17.jar
+alexsmobs:enderiophage_rocket|alexsmobs-1.22.17.jar
+alexsmobs:farseer|alexsmobs-1.22.17.jar
+alexsmobs:fart|alexsmobs-1.22.17.jar
+alexsmobs:flutter|alexsmobs-1.22.17.jar
+alexsmobs:fly|alexsmobs-1.22.17.jar
+alexsmobs:flying_fish|alexsmobs-1.22.17.jar
+alexsmobs:frilled_shark|alexsmobs-1.22.17.jar
+alexsmobs:froststalker|alexsmobs-1.22.17.jar
+alexsmobs:gazelle|alexsmobs-1.22.17.jar
+alexsmobs:gelada_monkey|alexsmobs-1.22.17.jar
+alexsmobs:giant_squid|alexsmobs-1.22.17.jar
+alexsmobs:giant_squid_part|alexsmobs-1.22.17.jar
+alexsmobs:gorilla|alexsmobs-1.22.17.jar
+alexsmobs:grizzly_bear|alexsmobs-1.22.17.jar
+alexsmobs:gust|alexsmobs-1.22.17.jar
+alexsmobs:guster|alexsmobs-1.22.17.jar
+alexsmobs:hammerhead_shark|alexsmobs-1.22.17.jar
+alexsmobs:hemolymph|alexsmobs-1.22.17.jar
+alexsmobs:hummingbird|alexsmobs-1.22.17.jar
+alexsmobs:jerboa|alexsmobs-1.22.17.jar
+alexsmobs:kangaroo|alexsmobs-1.22.17.jar
+alexsmobs:komodo_dragon|alexsmobs-1.22.17.jar
+alexsmobs:laviathan|alexsmobs-1.22.17.jar
+alexsmobs:leafcutter_ant|alexsmobs-1.22.17.jar
+alexsmobs:lobster|alexsmobs-1.22.17.jar
+alexsmobs:maned_wolf|alexsmobs-1.22.17.jar
+alexsmobs:mantis_shrimp|alexsmobs-1.22.17.jar
+alexsmobs:mimic_octopus|alexsmobs-1.22.17.jar
+alexsmobs:mimicube|alexsmobs-1.22.17.jar
+alexsmobs:moose|alexsmobs-1.22.17.jar
+alexsmobs:mosquito_spit|alexsmobs-1.22.17.jar
+alexsmobs:mud_ball|alexsmobs-1.22.17.jar
+alexsmobs:mudskipper|alexsmobs-1.22.17.jar
+alexsmobs:mungus|alexsmobs-1.22.17.jar
+alexsmobs:murmur|alexsmobs-1.22.17.jar
+alexsmobs:murmur_head|alexsmobs-1.22.17.jar
+alexsmobs:orca|alexsmobs-1.22.17.jar
+alexsmobs:platypus|alexsmobs-1.22.17.jar
+alexsmobs:pollen_ball|alexsmobs-1.22.17.jar
+alexsmobs:potoo|alexsmobs-1.22.17.jar
+alexsmobs:raccoon|alexsmobs-1.22.17.jar
+alexsmobs:rain_frog|alexsmobs-1.22.17.jar
+alexsmobs:rattlesnake|alexsmobs-1.22.17.jar
+alexsmobs:rhinoceros|alexsmobs-1.22.17.jar
+alexsmobs:roadrunner|alexsmobs-1.22.17.jar
+alexsmobs:rocky_roller|alexsmobs-1.22.17.jar
+alexsmobs:sand_shot|alexsmobs-1.22.17.jar
+alexsmobs:sea_bear|alexsmobs-1.22.17.jar
+alexsmobs:seagull|alexsmobs-1.22.17.jar
+alexsmobs:seal|alexsmobs-1.22.17.jar
+alexsmobs:shark_tooth_arrow|alexsmobs-1.22.17.jar
+alexsmobs:shoebill|alexsmobs-1.22.17.jar
+alexsmobs:skelewag|alexsmobs-1.22.17.jar
+alexsmobs:skreecher|alexsmobs-1.22.17.jar
+alexsmobs:skunk|alexsmobs-1.22.17.jar
+alexsmobs:snow_leopard|alexsmobs-1.22.17.jar
+alexsmobs:soul_vulture|alexsmobs-1.22.17.jar
+alexsmobs:spectre|alexsmobs-1.22.17.jar
+alexsmobs:squid_grapple|alexsmobs-1.22.17.jar
+alexsmobs:straddleboard|alexsmobs-1.22.17.jar
+alexsmobs:straddler|alexsmobs-1.22.17.jar
+alexsmobs:stradpole|alexsmobs-1.22.17.jar
+alexsmobs:sugar_glider|alexsmobs-1.22.17.jar
+alexsmobs:sunbird|alexsmobs-1.22.17.jar
+alexsmobs:tarantula_hawk|alexsmobs-1.22.17.jar
+alexsmobs:tasmanian_devil|alexsmobs-1.22.17.jar
+alexsmobs:tendon_segment|alexsmobs-1.22.17.jar
+alexsmobs:terrapin|alexsmobs-1.22.17.jar
+alexsmobs:tiger|alexsmobs-1.22.17.jar
+alexsmobs:tossed_item|alexsmobs-1.22.17.jar
+alexsmobs:toucan|alexsmobs-1.22.17.jar
+alexsmobs:triops|alexsmobs-1.22.17.jar
+alexsmobs:tusklin|alexsmobs-1.22.17.jar
+alexsmobs:underminer|alexsmobs-1.22.17.jar
+alexsmobs:vine_lasso|alexsmobs-1.22.17.jar
+alexsmobs:void_portal|alexsmobs-1.22.17.jar
+alexsmobs:void_worm|alexsmobs-1.22.17.jar
+alexsmobs:void_worm_part|alexsmobs-1.22.17.jar
+alexsmobs:void_worm_shot|alexsmobs-1.22.17.jar
+alexsmobs:warped_mosco|alexsmobs-1.22.17.jar
+alexsmobs:warped_toad|alexsmobs-1.22.17.jar
+block_factorys_bosses:anchor|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:big_cage|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:big_cage_skelly|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:big_rift_projectile|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:blazing_fire_ball|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:cage|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:cage_skelly|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:cannonball|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:crate_pile|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:crossbow_pirate|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:dragon_guard_sword|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:fire_area|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:flaming_skeleton_guard_fireball|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:flaming_skeleton_guard_sword|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:frozen_skeleton|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:ghost_tentacle|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:glacial_shove|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:ice_spike|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:ice_spike_cluster|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:ice_spike_pr|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:infernal_dragon|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:knight_mark|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:kraken|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:kraken_cannon|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:kraken_tentacle|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:pile_of_bones|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:pirate_captain|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:pirate_rook|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:poison_area|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:poison_spit_pr|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:rift|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:rift_projectile|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:sand_column|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:sandworm|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:soul_knight_wither_skeleton|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:soul_shockwave|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:soul_skeleton|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:sword_wave|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:thrown_crate|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:underworld_knight|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+block_factorys_bosses:yeti|block_factorys_bosses-2.1.2-neo-1.21.1.jar
+bookofdragons:ball_plush|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:deadlynadder|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:dragon_egg|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:fish_plush|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:fury_plush|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:gronckle|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:hideous_zippleback|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:hobgobbler|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:hooligan_drifter|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:monstrousnightmare|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:nightfury|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:nightmare_plush|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:paintball|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:sheep_plush|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:skrill|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:skrill_plush|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:speed_stinger|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:speedstinger_plush|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:spike_projectile|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:steak_plush|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:terrible_terror|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:terror_plush|bookofdragons-1.4.2-1.21.1.jar
+bookofdragons:whispering_death|bookofdragons-1.4.2-1.21.1.jar
+born_in_chaos_v1:baby_skeleton|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:baby_skeleton_minion|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:baby_spider|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:baby_spider_controlled|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:barrel_zombie|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:bloody_gadfly|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:bone_imp|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:bone_imp_minion|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:bonescaller|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:bonescaller_not_despawn|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:controlled_baby_skeleton|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:controlled_spiritual_assistant|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:corpse_fish|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:corpse_fly|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:dark_vortex|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:decaying_zombie|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:decaying_zombie_not_despawn|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:decrepit_skeleton|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:diamond_termite|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:dire_hound_leader|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:door_knight|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:door_knight_not_despawn|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:dread_hound|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:dread_hound_not_despawn|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:fallen_chaos_knight|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:felsteed|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:firelight|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:firelight_not_despawn|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:glutton_fish|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:infernal_spirit|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:krampus|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:krampus_henchman|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:lifestealer|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:lifestealer_true_form|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:lord_pumpkinhead|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:lord_pumpkinhead_head|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:lord_pumpkinhead_withouta_horse|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:lord_the_headless|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:lords_felsteed|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:maggot|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:minibosseswarning|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:missionary_raider|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:missioner|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:mother_spider|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:mr_pumpkin|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:mr_pumpkin_controlled|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:mrs_pumpkin|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:nightmare_stalker|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:phantom_bomb_entity|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:phantom_creeper|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:phantom_creeper_copy|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:pumpkin_bomb|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:pumpkin_bruiser|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:pumpkin_dunce|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:pumpkin_spirit|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:pumpkinhead|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:restless_spirit|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:riding_felsteed|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:riding_lords_felsteed|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:scarlet_persecutor|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:seared_spirit|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:seared_spirit_not_despawn|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:senor_pumpkin|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:siamese_skeletons|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:siamese_skeletonsleft|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:siamese_skeletonsright|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:sir_pumpkinhead|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:sir_pumpkinhead_without_horse|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:sir_the_headless|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:skeleton_demoman|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:skeleton_thrasher|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:skeleton_thrasher_not_despawn|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:spirit_guide|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:spirit_guide_assistant|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:spiritof_chaos|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:stalkerwarning|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:supreme_bonescaller|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:supreme_bonescaller_not_despawn|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:supreme_bonescaller_stage_2|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:swarmer|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:thornshell_crab|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:zombie_bruiser|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:zombie_clown|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:zombie_clown_not_despawn|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:zombie_fisherman|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+born_in_chaos_v1:zombie_lumberjack|born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+bosses_of_mass_destruction:blue_fireball|BOMD-NeoForge-1.21-1.3.3.jar
+bosses_of_mass_destruction:comet|BOMD-NeoForge-1.21-1.3.3.jar
+bosses_of_mass_destruction:gauntlet|BOMD-NeoForge-1.21-1.3.3.jar
+bosses_of_mass_destruction:lich|BOMD-NeoForge-1.21-1.3.3.jar
+bosses_of_mass_destruction:obsidilith|BOMD-NeoForge-1.21-1.3.3.jar
+bosses_of_mass_destruction:petal_blade|BOMD-NeoForge-1.21-1.3.3.jar
+bosses_of_mass_destruction:soul_star|BOMD-NeoForge-1.21-1.3.3.jar
+bosses_of_mass_destruction:spore_ball|BOMD-NeoForge-1.21-1.3.3.jar
+bosses_of_mass_destruction:void_blossom|BOMD-NeoForge-1.21-1.3.3.jar
+call_of_yucutan:ah_puch|call-of-yucutan-1.0.14-neoforge-1.21.1.jar.jar
+call_of_yucutan:ahaw|call-of-yucutan-1.0.14-neoforge-1.21.1.jar.jar
+call_of_yucutan:blowgun_huracan|call-of-yucutan-1.0.14-neoforge-1.21.1.jar.jar
+call_of_yucutan:chaac|call-of-yucutan-1.0.14-neoforge-1.21.1.jar.jar
+call_of_yucutan:golden_guard|call-of-yucutan-1.0.14-neoforge-1.21.1.jar.jar
+call_of_yucutan:kukulkan|call-of-yucutan-1.0.14-neoforge-1.21.1.jar.jar
+call_of_yucutan:mitnal_monkey|call-of-yucutan-1.0.14-neoforge-1.21.1.jar.jar
+call_of_yucutan:obsidian_arrow_projectile|call-of-yucutan-1.0.14-neoforge-1.21.1.jar.jar
+call_of_yucutan:undead_warrior|call-of-yucutan-1.0.14-neoforge-1.21.1.jar.jar
+call_of_yucutan:updater|call-of-yucutan-1.0.14-neoforge-1.21.1.jar.jar
+cataclysm:abyss_blast|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:abyss_blast_portal|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:abyss_mine|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:abyss_orb|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:abyss_portal|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:amethyst_cluster_projectile|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:amethyst_crab|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ancient_ancient_remnant|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ancient_desert_stele|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ancient_remnant|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:aptrgangr|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ashen_breath|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:axe_blade|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:bolt_strike|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:cindaria|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:clawdian|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:cm_falling_block|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:coral_bardiche|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:coral_golem|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:coral_spear|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:coralssus|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:death_laser_beam|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:deepling|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:deepling_angler|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:deepling_brute|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:deepling_priest|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:deepling_warlock|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:dimensional_rift|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:draugr|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:drowned_host|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:earthquake|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:elite_draugr|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ender_golem|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ender_guardian|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ender_guardian_bullet|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:endermaptera|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:flame_jet|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:flame_strike|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:flare_bomb|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:hippocamtus|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ignis|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ignis_abyss_fireball|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ignis_fireball|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ignited_berserker|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:ignited_revenant|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:kobolediator|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:koboleton|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:laser_beam|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:lava_bomb|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:lightning_area_effect|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:lightning_spear|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:lightning_storm|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:lionfish|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:lionfish_spike|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:maledictus|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:mini_abyss_blast|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:modern_remnant|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:nameless_sorcerer|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:netherite_ministrosity|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:netherite_monstrosity|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:octo_ink|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:old_netherite_monstrosity|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:onyx|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:phantom_arrow|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:phantom_halberd|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:porta_abyss_blast|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:portal_abyss_blast|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:rage_meter|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:royal_draugr|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:sandstorm|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:sandstorm_projectile|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:scylla|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:scylla_ceraunus|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:storm_serpent|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:symbiocto|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:the_baby_leviathan|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:the_harbinger|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:the_leviathan|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:the_leviathan_immune|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:the_prowler|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:the_watcher|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:tidal_hook|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:tidal_tentacle|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:urchinkin|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:void_howitzer|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:void_rune|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:void_scatter_arrow|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:void_shard|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:void_vortex|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:wadjet|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:water_spear|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:wave|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:wither_homing_missile|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:wither_howitzer|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:wither_missile|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:wither_smoke_effect|L_Ender's Cataclysm 1.21.1-3.33.jar
+cataclysm:you_cant_escape|L_Ender's Cataclysm 1.21.1-3.33.jar
+creeperoverhaul:badlands_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:bamboo_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:beach_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:birch_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:cave_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:dark_oak_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:desert_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:dripstone_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:hills_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:jungle_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:mushroom_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:ocean_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:savannah_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:snowy_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:spruce_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+creeperoverhaul:swamp_creeper|CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+deep_aether:aerglow_fish|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:baby_zephyr|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:boat|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:chest_boat|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:eots_controller|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:eots_segment|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:fire_projectile|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:gentle_wind|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:quail|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:quail_egg|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:storm_arrow|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:venomite|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:venomite_bubble|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:wind_crystal|deep_aether-1.21.1-1.1.5.1.jar
+deep_aether:windfly|deep_aether-1.21.1-1.1.5.1.jar
+deeperdarker:anger_pot|deeperdarker-neoforge-1.21.1-1.4.1.jar
+deeperdarker:angler_fish|deeperdarker-neoforge-1.21.1-1.4.1.jar
+deeperdarker:fear_pot|deeperdarker-neoforge-1.21.1-1.4.1.jar
+deeperdarker:sculk_centipede|deeperdarker-neoforge-1.21.1-1.4.1.jar
+deeperdarker:sculk_leech|deeperdarker-neoforge-1.21.1-1.4.1.jar
+deeperdarker:sculk_snapper|deeperdarker-neoforge-1.21.1-1.4.1.jar
+deeperdarker:shattered|deeperdarker-neoforge-1.21.1-1.4.1.jar
+deeperdarker:shriek_worm|deeperdarker-neoforge-1.21.1-1.4.1.jar
+deeperdarker:sludge|deeperdarker-neoforge-1.21.1-1.4.1.jar
+deeperdarker:sorrow_pot|deeperdarker-neoforge-1.21.1-1.4.1.jar
+deeperdarker:stalker|deeperdarker-neoforge-1.21.1-1.4.1.jar
+endermanoverhaul:ancient_pearl|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:axolotl_pet_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:badlands_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:bubble_pearl|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:cave_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:coral_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:corrupted_pearl|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:crimson_forest_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:crimson_pearl|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:dark_oak_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:desert_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:end_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:end_islands_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:ender_bullet|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:flower_fields_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:hammerhead_pet_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:ice_spikes_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:icy_pearl|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:mushroom_fields_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:nether_wastes_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:pet_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:savanna_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:scarab|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:snowy_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:soul_pearl|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:soulsand_valley_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:spirit|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:summoner_pearl|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:swamp_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:warped_forest_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:warped_pearl|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+endermanoverhaul:windswept_hills_enderman|endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+friendsandfoes:barnacle|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:copper_golem|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:crab|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:glare|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:ice_chunk|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:iceologer|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:illusioner|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:mauler|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:moobloom|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:penguin|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:player_illusion|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:rascal|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:tuff_golem|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+friendsandfoes:wildfire|friendsandfoes-neoforge-5.0.6-mc1.21.1.jar
+golemoverhaul:barrel_golem|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:candle_flame|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:candle_golem|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:coal_golem|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:hay_golem|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:honey_blob|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:honey_golem|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:kelp_golem|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:mud_ball|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:netherite_golem|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:slime_golem|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+golemoverhaul:terracotta_golem|golemoverhaul-neoforge-1.21.1-1.1.1.jar
+graveyard:acolyte|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:corrupted_evoker|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:corrupted_pillager|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:corrupted_vindicator|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:crow|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:falling_corpse|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:ghoul|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:ghouling|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:lich|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:magpie|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:nameless_hanged|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:nightmare|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:raven|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:reaper|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:revenant|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:skeleton_creeper|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:skull|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:tormented_villager|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+graveyard:wraith|graveyard-NEOFORGE-4.0.1+mc1.21.1.jar
+mowziesmobs:baby_foliaath|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:bluff|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:boulder|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:elokosa_follower_howler|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:elokosa_howler|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:ferrous_wroughtnaut|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:foliaath|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:frostmaw|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:grottol|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:lantern|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:naga|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:sculptor|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:umvuthana|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:umvuthana_crane|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:umvuthana_crane_player|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:umvuthana_follower_player|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:umvuthana_follower_raptor|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:umvuthana_raptor|mowziesmobs-1.21.1-1.8.2.jar
+mowziesmobs:umvuthi|mowziesmobs-1.21.1-1.8.2.jar
+mutantmonsters:body_part|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:creeper_minion|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:creeper_minion_egg|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:endersoul_clone|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:endersoul_fragment|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:mutant_arrow|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:mutant_creeper|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:mutant_enderman|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:mutant_skeleton|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:mutant_snow_golem|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:mutant_zombie|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:skull_spirit|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:spider_pig|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+mutantmonsters:throwable_block|MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+quark:crab|Quark-4.1-489.jar
+quark:dyed_item_frame|Quark-4.1-489.jar
+quark:forgotten|Quark-4.1-489.jar
+quark:foxhound|Quark-4.1-489.jar
+quark:glass_frame|Quark-4.1-489.jar
+quark:gravisand|Quark-4.1-489.jar
+quark:pickarang|Quark-4.1-489.jar
+quark:quark_boat|Quark-4.1-489.jar
+quark:quark_chest_boat|Quark-4.1-489.jar
+quark:shiba|Quark-4.1-489.jar
+quark:soul_bead|Quark-4.1-489.jar
+quark:stoneling|Quark-4.1-489.jar
+quark:torch_arrow|Quark-4.1-489.jar
+quark:toretoise|Quark-4.1-489.jar
+quark:totem|Quark-4.1-489.jar
+quark:wraith|Quark-4.1-489.jar
+seadwellers:mermorph|seadwellers-1.0.2_25.09.2026-neoforge-1.21.1.jar
+seadwellers:ocean_dragon|seadwellers-1.0.2_25.09.2026-neoforge-1.21.1.jar
+twilightforest:adherent|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:alpha_yeti|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:armored_giant|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:bighorn_sheep|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:blockchain_goblin|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:boar|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:carminite_broodling|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:carminite_ghastguard|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:carminite_ghastling|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:carminite_golem|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:chain_block|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:charm_effect|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:cube_of_annihilation|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:death_tome|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:deer|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:dwarf_rabbit|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:falling_ice|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:fire_beetle|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:giant_miner|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:harbinger_cube|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:hedge_spider|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:helmet_crab|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:hostile_wolf|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:hydra|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:hydra_mortar|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:ice_arrow|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:ice_crystal|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:ice_snowball|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:king_spider|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:knight_phantom|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:kobold|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:lich|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:lich_bolt|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:lich_bomb|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:lich_minion|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:lower_goblin_knight|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:loyal_zombie|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:magic_painting|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:maze_slime|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:minoshroom|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:minotaur|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:mist_wolf|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:moonworm_shot|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:mosquito_swarm|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:naga|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:nature_bolt|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:penguin|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:pinch_beetle|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:protection_box|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:quest_ram|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:raven|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:redcap|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:redcap_sapper|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:rising_zombie|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:roving_cube|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:seeker_arrow|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:skeleton_druid|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:slider|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:slime_beetle|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:slime_blob|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:snow_guardian|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:snow_queen|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:squirrel|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:stable_ice_core|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:swarm_spider|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:thrown_block|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:thrown_ice|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:thrown_wep|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:tiny_bird|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:tome_bolt|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:towerwood_borer|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:troll|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:unstable_ice_core|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:upper_goblin_knight|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:ur_ghast|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:wand_bolt|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:winter_wolf|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:wraith|twilightforest-1.21.1-4.8.3345-universal.jar
+twilightforest:yeti|twilightforest-1.21.1-4.8.3345-universal.jar
