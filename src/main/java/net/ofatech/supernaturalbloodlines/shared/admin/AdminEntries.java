@@ -172,6 +172,9 @@ public final class AdminEntries {
         species(all, "forced_rites", BOOL, NO_MOD);
         species(all, "npc_force_feed", BOOL, NO_MOD);
         species(all, "klaus_makes_hybrids", BOOL, NO_MOD);
+        species(all, "phoenix_sword", BOOL, NO_MOD);
+        species(all, "eight_lives", BOOL, NO_MOD);
+        species(all, "hunters_curse", BOOL, NO_MOD);
         species(all, "forced_rite_cost_multiplier", DOUBLE, NO_MOD);
         species(all, "vampire_blood_buff_enabled", BOOL, NO_MOD);
         species(all, "vampire_blood_regen_cooldown_seconds", INT, NO_MOD);

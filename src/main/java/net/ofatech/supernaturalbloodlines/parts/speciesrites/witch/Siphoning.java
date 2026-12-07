@@ -139,6 +139,8 @@ public final class Siphoning {
             return false; // PvP off, a claim, or immunity: no power and no cooldown
         }
         ENTITIES.tryUse(p.getUUID(), target.getUUID(), now, COOLDOWN_TICKS);
+        // R825: the blood of an Eight Lives hunter poisons a witch type
+        net.ofatech.supernaturalbloodlines.parts.species.phoenix.PhoenixBlood.poisonIfTainted(p, target);
         int gained = gain(p);
         // Life Siphon (S-SIP-3): 1 health per 100 power, and Void Hunger (S-SIP-5): a vampire or werewolf type is weakened
         double perHealth = LadderQuery.value(p, "S-SIP-3", "power_per_health", 0);

@@ -29,6 +29,7 @@ public final class AlwaysRegistered {
         }
         // before the parts: the species part's own registers come after these
         SpeciesRegistries.registerSaved(modBus);
+        net.ofatech.supernaturalbloodlines.parts.species.phoenix.PhoenixRegistries.registerSaved(modBus);
         SpiritSaved.register(modBus);
         net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.register(modBus);
         net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved.register(modBus);

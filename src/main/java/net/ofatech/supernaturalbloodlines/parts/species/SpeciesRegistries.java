@@ -273,6 +273,7 @@ public final class SpeciesRegistries {
         ITEMS.register(modBus);
         EFFECTS.register(modBus);
         WhiteOak.register(modBus);
+        net.ofatech.supernaturalbloodlines.parts.species.phoenix.PhoenixRegistries.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == SbTabs.WEAPONS) {
                 e.accept(TASER);
