@@ -366,6 +366,8 @@ public final class Downed {
         NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.EntityInteract e) -> deny(e.getEntity(), e));
         NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent e) -> deny(e.getPlayer(), e));
         NeoForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Start e) -> deny(e.getEntity(), e));
+        // R572: a feeding upgrade in a backpack starts the meal itself, past the denial above
+        net.ofatech.supernaturalbloodlines.shared.supernatural.EatingVeto.register((p, food) -> isDowned(p));
     }
 
     private static void deny(Entity who, ICancellableEvent event) {
