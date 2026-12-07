@@ -130,10 +130,11 @@ public final class WitchSpellGameTests {
         ExtraActions.Action incendia = ExtraActions.get(WitchCasting.id(spell("incendia"))).orElseThrow(() -> new AssertionError("the action is not installed"));
         try {
             helper.assertTrue(!incendia.available(p), "available before it was learned");
+            int spBefore = SupernaturalAccess.get(p).sp();
             helper.assertTrue(SkillService.buy(p, "S-SPL-1").ok(), "the free node was refused");
             helper.assertTrue(incendia.available(p), "not available after learning");
             helper.assertTrue(!SkillService.buy(p, "S-SPL-6").ok(), "a node whose parent and rung are not met was sold");
-            helper.assertTrue(SupernaturalAccess.get(p).sp() == 0, "a free node took SP");
+            helper.assertTrue(SupernaturalAccess.get(p).sp() == spBefore, "a free node took SP: " + spBefore + " -> " + SupernaturalAccess.get(p).sp());
         } finally {
             clean(p);
         }
