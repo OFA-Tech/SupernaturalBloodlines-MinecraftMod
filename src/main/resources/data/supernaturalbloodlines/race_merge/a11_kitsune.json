@@ -1,0 +1,86 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ascension"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "stextras"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A11",
+  "title": "Fox: Ascension kitsune vs Slime Throne Extras mystic fox",
+  "mods": [
+    "ascension",
+    "stextras"
+  ],
+  "merge": {
+    "ascension:kitsune": "stextras:mystic_fox",
+    "ascension:three_tail_fox": "stextras:mystic_fox",
+    "ascension:six_tail_fox": "stextras:mystic_fox",
+    "ascension:nine_tail_fox": "stextras:ninetail",
+    "ascension:divine_kitsune": "stextras:divine_fox"
+  },
+  "start_remove": {},
+  "edges_add": {},
+  "union": {
+    "stextras:divine_fox": {
+      "skills": [
+        "tensura:light_transform",
+        "tensura:divine_ki_release",
+        "ascension:sharpened_claws"
+      ],
+      "resistances": [
+        "tensura:magic_nullification",
+        "tensura:holy_attack_nullification",
+        "tensura:flame_attack_nullification",
+        "tensura:holy_attack_resistance",
+        "tensura:magic_resistance",
+        "tensura:flame_attack_resistance"
+      ],
+      "tags": []
+    },
+    "stextras:mystic_fox": {
+      "skills": [
+        "tensura:charm",
+        "ascension:sharpened_claws",
+        "tensura:divine_ki_release"
+      ],
+      "resistances": [
+        "tensura:flame_attack_resistance",
+        "tensura:magic_resistance",
+        "tensura:flame_attack_nullification",
+        "tensura:holy_attack_resistance"
+      ],
+      "tags": []
+    },
+    "stextras:ninetail": {
+      "skills": [
+        "tensura:light_transform",
+        "tensura:divine_ki_release",
+        "ascension:sharpened_claws"
+      ],
+      "resistances": [
+        "tensura:magic_nullification",
+        "tensura:holy_attack_nullification",
+        "tensura:flame_attack_nullification",
+        "tensura:holy_attack_resistance",
+        "tensura:magic_resistance",
+        "tensura:flame_attack_resistance"
+      ],
+      "tags": []
+    }
+  },
+  "notes": [
+    "ascension:divine_kitsune is DEFAULT, stextras:divine_fox is MAJIN: the kept race wins",
+    "ascension:kitsune is DEFAULT, stextras:mystic_fox is MAJIN: the kept race wins",
+    "ascension:three_tail_fox is DEFAULT, stextras:mystic_fox is MAJIN: the kept race wins",
+    "ascension:six_tail_fox is DEFAULT, stextras:mystic_fox is MAJIN: the kept race wins",
+    "ascension:nine_tail_fox is DEFAULT, stextras:ninetail is MAJIN: the kept race wins"
+  ]
+}

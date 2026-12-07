@@ -119,6 +119,16 @@ class PartLoaderTest {
     }
 
     @Test
+    void raceMergeNeedsOnlyTensura() {
+        assertEquals(List.of("tensura"), Part.RACE_MERGE.requiredMods());
+        assertEquals("raceMerge", Part.RACE_MERGE.configKey());
+        assertTrue(Part.RACE_MERGE.requiredParts().isEmpty());
+        assertTrue(PartLoader.enabledParts(Set.of("tensura")::contains, p -> true).contains(Part.RACE_MERGE));
+        assertFalse(PartLoader.enabledParts(Set.of("vampirism")::contains, p -> true).contains(Part.RACE_MERGE));
+        assertFalse(PartLoader.enabledParts(id -> true, p -> p != Part.RACE_MERGE).contains(Part.RACE_MERGE));
+    }
+
+    @Test
     void copiedAbilitiesNeedTensuraMimicryAndHud() {
         assertEquals(List.of("tensura"), Part.COPIED_ABILITIES.requiredMods());
         assertEquals("copiedAbilities", Part.COPIED_ABILITIES.configKey());

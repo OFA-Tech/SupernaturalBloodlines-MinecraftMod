@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ascension"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "S2",
+  "title": "Ascension Zombie is stage 2 under Wight: not a start (still reachable by evolution)",
+  "mods": [
+    "ascension",
+    "tensura"
+  ],
+  "merge": {},
+  "start_remove": {
+    "ascension:zombie": "tensura:wight"
+  },
+  "edges_add": {},
+  "union": {},
+  "notes": []
+}

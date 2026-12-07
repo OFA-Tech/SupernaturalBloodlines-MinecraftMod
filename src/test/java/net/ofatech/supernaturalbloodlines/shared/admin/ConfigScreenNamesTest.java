@@ -70,7 +70,8 @@ class ConfigScreenNamesTest {
             new Known(EvolutionRitesConfig.FILE, EvolutionRitesConfig.SPEC, "EvolutionRitesConfig"),
             new Known(RaceFormsConfig.FILE, RaceFormsConfig.SPEC, "RaceFormsConfig"),
             new Known(MimicryConfig.FILE, MimicryConfig.SPEC, "MimicryConfig"),
-            new Known(CopiedConfig.FILE, CopiedConfig.SPEC, "CopiedConfig"));
+            new Known(CopiedConfig.FILE, CopiedConfig.SPEC, "CopiedConfig"),
+            new Known(net.ofatech.supernaturalbloodlines.parts.racemerge.RaceMergeConfig.FILE, net.ofatech.supernaturalbloodlines.parts.racemerge.RaceMergeConfig.SPEC, "RaceMergeConfig"));
 
     /** What ConfigurationScreen.translatableConfig builds from a file name. */
     static String sectionKey(String file) {

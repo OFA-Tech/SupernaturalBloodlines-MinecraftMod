@@ -18,6 +18,7 @@ A part is an optional feature set. It is enabled when every mod it requires is i
 | `CELESTIALS` | `celestials` | any of enhancedcelestials2core (found at runtime, by reflection) | | [celestials](parts/celestials.md) |
 | `BOSSES` | `bosses` | vampirism, enchanted, geckolib | `SPECIES`, `SPECIES_RITES` | [bosses](parts/bosses.md) |
 | `EVOLUTION_RITES` | `evolutionRites` | vampirism, enchanted, tensura | `SPECIES`, `SPECIES_RITES` | [evolution_rites](parts/evolution_rites.md) |
+| `RACE_MERGE` | `raceMerge` | tensura (each group also needs its own addons) | | [race_merge](parts/race_merge.md) |
 
 An "any of" mod list loads the part when at least one of them is installed and guarantees none of them (`Part.anyOfMods`). Plan 22 split the Enchanted-only curses (`ENCHANTED_CURSES`) and the species rites (`SPECIES_RITES`) out of `VAMPIRISM_ENCHANTED` and `SPECIES`, so the species runtime (sirelines, hunters, turning, originals, packs, groups, the Ripper gene) runs with Vampirism alone. A part that needs the species rites classes lists `SPECIES_RITES` in `Part.requiredParts`.
 The server and clients need the same part switches and the same linked mods.

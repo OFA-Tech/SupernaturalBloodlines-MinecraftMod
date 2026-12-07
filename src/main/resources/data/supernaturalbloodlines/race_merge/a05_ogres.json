@@ -1,0 +1,48 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura_kumodesu"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A5",
+  "title": "Ogre / Kijin / Oni (Tensura vs Kumodesu)",
+  "mods": [
+    "tensura",
+    "tensura_kumodesu"
+  ],
+  "merge": {
+    "tensura_kumodesu:ogre_shaman": "tensura:ogre",
+    "tensura_kumodesu:high_ogre": "tensura:kijin",
+    "tensura_kumodesu:ogre_general": "tensura:mystic_oni",
+    "tensura_kumodesu:ogre_king": "tensura:wicked_oni",
+    "tensura_kumodesu:wrath_oni": "tensura:wicked_oni"
+  },
+  "start_remove": {},
+  "edges_add": {
+    "tensura:wicked_oni": [
+      "tensura:divine_fighter"
+    ]
+  },
+  "union": {
+    "tensura:wicked_oni": {
+      "skills": [
+        "tensura:divine_ki_release",
+        "tensura_kumodesu:weaponcreation"
+      ],
+      "resistances": [],
+      "tags": []
+    }
+  },
+  "notes": [
+    "tensura_kumodesu:ogre_king is DEFAULT, tensura:wicked_oni is MAJIN: the kept race wins"
+  ]
+}

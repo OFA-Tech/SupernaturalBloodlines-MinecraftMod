@@ -1,0 +1,150 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mysticism"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A6",
+  "title": "Wolves: redundant middle stage ('mystical X fang' etc.)",
+  "mods": [
+    "mysticism"
+  ],
+  "merge": {
+    "mysticism:mystical_black_fang": "mysticism:black_fang",
+    "mysticism:mystical_blue_fang": "mysticism:blue_fang",
+    "mysticism:mystical_brown_fang": "mysticism:brown_fang",
+    "mysticism:mystical_darkness_fang": "mysticism:darkness_fang",
+    "mysticism:mystical_green_fang": "mysticism:green_fang",
+    "mysticism:mystical_light_fang": "mysticism:light_fang",
+    "mysticism:mystical_purple_fang": "mysticism:purple_fang",
+    "mysticism:mystical_red_fang": "mysticism:red_fang",
+    "mysticism:nivalis_frost_wolf": "mysticism:frost_wolf",
+    "mysticism:amped_guitar_wolf": "mysticism:guitar_wolf",
+    "mysticism:blazing_scorch_wolf": "mysticism:scorch_wolf"
+  },
+  "start_remove": {},
+  "edges_add": {
+    "mysticism:black_fang": [
+      "mysticism:magic_spirit_wolf"
+    ],
+    "mysticism:blue_fang": [
+      "mysticism:ocean_spirit_wolf"
+    ],
+    "mysticism:brown_fang": [
+      "mysticism:mountain_spirit_wolf"
+    ],
+    "mysticism:darkness_fang": [
+      "mysticism:penumbra_spirit_wolf"
+    ],
+    "mysticism:frost_wolf": [
+      "mysticism:glacier_spirit_wolf"
+    ],
+    "mysticism:green_fang": [
+      "mysticism:gale_spirit_wolf"
+    ],
+    "mysticism:guitar_wolf": [
+      "mysticism:string_spirit_wolf"
+    ],
+    "mysticism:light_fang": [
+      "mysticism:antumbra_spirit_wolf"
+    ],
+    "mysticism:purple_fang": [
+      "mysticism:planet_spirit_wolf"
+    ],
+    "mysticism:red_fang": [
+      "mysticism:volcanic_spirit_wolf"
+    ],
+    "mysticism:scorch_wolf": [
+      "mysticism:molten_spirit_wolf"
+    ]
+  },
+  "union": {
+    "mysticism:black_fang": {
+      "skills": [
+        "tensura:godwolf_sense"
+      ],
+      "resistances": [],
+      "tags": []
+    },
+    "mysticism:blue_fang": {
+      "skills": [
+        "tensura:godwolf_sense"
+      ],
+      "resistances": [],
+      "tags": []
+    },
+    "mysticism:brown_fang": {
+      "skills": [
+        "tensura:godwolf_sense"
+      ],
+      "resistances": [],
+      "tags": []
+    },
+    "mysticism:darkness_fang": {
+      "skills": [
+        "tensura:godwolf_sense"
+      ],
+      "resistances": [],
+      "tags": []
+    },
+    "mysticism:frost_wolf": {
+      "skills": [
+        "tensura:godwolf_sense",
+        "tensura:ultra_instinct",
+        "mysticism:cryogenic_cessation"
+      ],
+      "resistances": [],
+      "tags": []
+    },
+    "mysticism:green_fang": {
+      "skills": [
+        "tensura:godwolf_sense"
+      ],
+      "resistances": [],
+      "tags": []
+    },
+    "mysticism:guitar_wolf": {
+      "skills": [
+        "tensura:godwolf_sense"
+      ],
+      "resistances": [],
+      "tags": []
+    },
+    "mysticism:light_fang": {
+      "skills": [
+        "tensura:godwolf_sense"
+      ],
+      "resistances": [],
+      "tags": []
+    },
+    "mysticism:purple_fang": {
+      "skills": [
+        "tensura:godwolf_sense"
+      ],
+      "resistances": [],
+      "tags": []
+    },
+    "mysticism:red_fang": {
+      "skills": [
+        "tensura:godwolf_sense"
+      ],
+      "resistances": [],
+      "tags": []
+    },
+    "mysticism:scorch_wolf": {
+      "skills": [
+        "tensura:godwolf_sense",
+        "tensura:ultra_instinct",
+        "mysticism:profaned_prominence"
+      ],
+      "resistances": [],
+      "tags": []
+    }
+  },
+  "notes": []
+}

@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "stextras"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "B6",
+  "title": "Mystic fox goes to Ninetail; Soul beast (merged into Spirit beast) is its side branch",
+  "mods": [
+    "stextras"
+  ],
+  "merge": {},
+  "start_remove": {},
+  "edges_add": {
+    "stextras:mystic_fox": [
+      "stextras:ninetail"
+    ]
+  },
+  "awakening_fix": {
+    "stextras:mystic_fox": [
+      "stextras:soul_beast",
+      "stextras:ninetail"
+    ]
+  },
+  "union": {},
+  "notes": [
+    "the default evolution of the fox was the soul beast: it stays in the fox line"
+  ]
+}

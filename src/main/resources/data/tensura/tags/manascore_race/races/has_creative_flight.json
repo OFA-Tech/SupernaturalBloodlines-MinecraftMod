@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "mysticism:arch_fallen",
+      "required": false
+    },
+    {
+      "id": "mysticism:fallen",
+      "required": false
+    },
+    {
+      "id": "mysticism:fallen_lord",
+      "required": false
+    },
+    {
+      "id": "mysticism:greater_fallen",
+      "required": false
+    },
+    {
+      "id": "mysticism:lesser_fallen",
+      "required": false
+    },
+    {
+      "id": "tensura:dragonewt",
+      "required": false
+    },
+    {
+      "id": "tensurahorizons:frost_dragon",
+      "required": false
+    }
+  ]
+}

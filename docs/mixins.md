@@ -75,6 +75,14 @@ No mixin. The entities are plain PathfinderMobs; what a blow does to an NPC Orig
 
 No mixin. The rites are Enchanted rite factories, the addons are reached by reflection (`Hooks`), the Rite of Mastery goes through `addMasteryPoint` so Tensura's own events fire, and the hub's Mastery tab uses the existing command rows. Plan 19b's Raphael merge is a ManasCore `UNLOCK_SKILL` listener, not a mixin.
 
+## race_merge (2 of 3)
+
+Config `supernaturalbloodlines.race_merge.mixins.json`, plugin `RaceMergeMixinPlugin`, package `mixin.racemerge`. Applies only when Tensura is installed and the `raceMerge` part is on (`PartMixinPlugin`); `postApply` logs whether both hooks landed (a MixinExtras wrap keeps the target method, so the check looks for the handler methods).
+
+- `ReincarnationMenuMixin` on Tensura's `ReincarnationMenu`: `@WrapMethod` of `getRacePool()` and `getRandomRacePool()`, `StartPool.filter` on the result (R570). **Why a wrap and not an `@Inject` at RETURN:** Ascension's own RETURN hook on the same two methods is cancellable and sets its own list, which returns at once and skips every hook placed after it (seen in the tensura+addons GameTest run: our handler was never called); a wrap sees the list after all of them. `require = 0`.
+- `EvolutionListMixin` on ManasCore's `ManasRaceInstance`: `@WrapMethod` of `getNextEvolutions(LivingEntity)` and `getDefaultEvolution(LivingEntity)` (R572); it also runs after species_tensura's apex hook on the first, because a wrap is outside every other hook. `require = 0`.
+- Reserved: one. `getAwakeningEvolution` / `getHarvestFestivalEvolution` are overridden per Tensura race class and called directly by `RaceHelper`; a mixin on them would need one per class, so they are caught when set (`RaceRedirect`).
+
 ## Plan 18
 
 Plan 18 adds no mixin: species stays at 3 of 3 and supernatural at 1 of 3. The four Vampirism tweaks (R213) use events only (`LivingDamageEvent.Post`, `PlayerInteractEvent.RightClickBlock`, `PlayerFactionEvent.FactionLevelChangePre`, `EntityJoinLevelEvent`).

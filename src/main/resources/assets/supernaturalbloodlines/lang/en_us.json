@@ -2524,6 +2524,7 @@
   "supernaturalbloodlines.hub.admin.section.raceForms": "Race forms",
   "supernaturalbloodlines.hub.admin.section.mimicry": "Mimicry",
   "supernaturalbloodlines.hub.admin.section.copiedAbilities": "Copied abilities",
+  "supernaturalbloodlines.hub.admin.section.raceMerge": "Race merge",
   "supernaturalbloodlines.copied.fire_bolt": "Fire Bolt",
   "supernaturalbloodlines.copied.fire_bolt.note": "Shoots a bolt of fire. Costs magicules.",
   "supernaturalbloodlines.copied.spit": "Spit",
@@ -3784,6 +3785,10 @@
   ,"supernaturalbloodlines.configuration.parts.celestials.tooltip": "Eclipses and moons from Enhanced Celestials."
   ,"supernaturalbloodlines.configuration.parts.copiedAbilities": "Copied abilities"
   ,"supernaturalbloodlines.configuration.parts.copiedAbilities.tooltip": "The traits and abilities a held Mimicry form gives, and skill copying."
+  ,"supernaturalbloodlines.configuration.parts.raceMerge": "Race merge"
+  ,"supernaturalbloodlines.configuration.parts.raceMerge.tooltip": "Duplicate races of Tensura and its addons merged into one line each, first stages only at the start."
+  ,"supernaturalbloodlines.configuration.race_merge": "Race merge"
+  ,"supernaturalbloodlines.race_merge.moved": "Your race %1$s is now %2$s: the two were the same creature. Your power, skills and magicule are kept."
   ,"supernaturalbloodlines.configuration.parts.enchantedCurses": "Enchanted curses"
   ,"supernaturalbloodlines.configuration.parts.enchantedCurses.tooltip": "The Insanity and Susceptibility curses."
   ,"supernaturalbloodlines.configuration.parts.enchantedTensura": "Enchanted x Tensura"
@@ -3850,6 +3855,8 @@
   ,"supernaturalbloodlines.configuration.section.supernaturalbloodlines.common.toml.title": "Core (part switches, Werewolves)"
   ,"supernaturalbloodlines.configuration.section.supernaturalbloodlines.copied.abilities.toml": "Copied abilities"
   ,"supernaturalbloodlines.configuration.section.supernaturalbloodlines.copied.abilities.toml.title": "Copied abilities"
+  ,"supernaturalbloodlines.configuration.section.supernaturalbloodlines.race.merge.toml": "Race merge"
+  ,"supernaturalbloodlines.configuration.section.supernaturalbloodlines.race.merge.toml.title": "Race merge"
   ,"supernaturalbloodlines.configuration.section.supernaturalbloodlines.enchanted.curses.toml": "Enchanted curses"
   ,"supernaturalbloodlines.configuration.section.supernaturalbloodlines.enchanted.curses.toml.title": "Enchanted curses"
   ,"supernaturalbloodlines.configuration.section.supernaturalbloodlines.enchanted.tensura.toml": "Enchanted x Tensura (Elemental Communion)"

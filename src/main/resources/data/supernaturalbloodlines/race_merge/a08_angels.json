@@ -1,0 +1,97 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ascension"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mysticism"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A8",
+  "title": "Angels: Ascension angel line vs Mysticism angel line",
+  "mods": [
+    "ascension",
+    "mysticism"
+  ],
+  "merge": {
+    "ascension:angel": "mysticism:lesser_angel",
+    "ascension:archangel": "mysticism:arch_angel",
+    "ascension:seraphim": "mysticism:seraph",
+    "ascension:fallen_angel": "mysticism:fallen"
+  },
+  "start_remove": {
+    "ascension:angel": "mysticism:lesser_angel"
+  },
+  "edges_add": {
+    "mysticism:fallen": [
+      "ascension:chaotic_deity"
+    ],
+    "mysticism:seraph": [
+      "ascension:divine_angel",
+      "mysticism:fallen"
+    ]
+  },
+  "union": {
+    "mysticism:arch_angel": {
+      "skills": [
+        "tensura:divine_ki_release",
+        "tensura:magic_aura",
+        "tensura:self_regeneration",
+        "tensura:light_transform",
+        "ascension:angel_wings"
+      ],
+      "resistances": [
+        "tensura:light_attack_nullification",
+        "tensura:holy_attack_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:fallen": {
+      "skills": [
+        "tensura:possession",
+        "tensura:body_armor",
+        "tensura:magic_aura",
+        "tensura:self_regeneration",
+        "tensura:light_transform",
+        "ascension:angel_wings"
+      ],
+      "resistances": [
+        "tensura:holy_attack_nullification",
+        "tensura:light_attack_nullification",
+        "tensura:holy_attack_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:lesser_angel": {
+      "skills": [
+        "tensura:light_transform",
+        "ascension:angel_wings"
+      ],
+      "resistances": [
+        "tensura:holy_attack_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:seraph": {
+      "skills": [
+        "tensura:body_armor",
+        "tensura:magic_aura",
+        "tensura:self_regeneration",
+        "tensura:light_transform",
+        "ascension:angel_wings"
+      ],
+      "resistances": [
+        "tensura:holy_attack_nullification",
+        "tensura:light_attack_nullification"
+      ],
+      "tags": []
+    }
+  },
+  "notes": []
+}

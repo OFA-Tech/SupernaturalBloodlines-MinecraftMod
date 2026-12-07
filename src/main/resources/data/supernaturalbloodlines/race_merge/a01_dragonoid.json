@@ -1,0 +1,45 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mysticism"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A1",
+  "title": "Dragonewt = Dragonoid (human-shaped dragon races)",
+  "mods": [
+    "mysticism",
+    "tensura"
+  ],
+  "merge": {
+    "mysticism:dragonoid": "tensura:dragonewt"
+  },
+  "start_remove": {
+    "mysticism:dragonoid": "tensura:lizardman"
+  },
+  "edges_add": {
+    "tensura:dragonewt": [
+      "mysticism:true_dragonoid"
+    ]
+  },
+  "union": {
+    "tensura:dragonewt": {
+      "skills": [],
+      "resistances": [],
+      "tags": [
+        "tensura:has_creative_flight"
+      ]
+    }
+  },
+  "notes": [
+    "mysticism:dragonoid is MAJIN, tensura:dragonewt is DEFAULT: the kept race wins"
+  ]
+}

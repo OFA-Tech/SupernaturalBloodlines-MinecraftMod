@@ -30,7 +30,8 @@ public enum Part {
     EVOLUTION_RITES("evolutionRites", "net.ofatech.supernaturalbloodlines.parts.evolutionrites.EvolutionRitesPart", List.of("vampirism", "enchanted", "tensura")),
     RACE_FORMS("raceForms", "net.ofatech.supernaturalbloodlines.parts.raceforms.RaceFormsPart", List.of("tensura")),
     MIMICRY("mimicry", "net.ofatech.supernaturalbloodlines.parts.mimicry.MimicryPart", List.of("tensura")),
-    COPIED_ABILITIES("copiedAbilities", "net.ofatech.supernaturalbloodlines.parts.copiedabilities.CopiedAbilitiesPart", List.of("tensura"));
+    COPIED_ABILITIES("copiedAbilities", "net.ofatech.supernaturalbloodlines.parts.copiedabilities.CopiedAbilitiesPart", List.of("tensura")),
+    RACE_MERGE("raceMerge", "net.ofatech.supernaturalbloodlines.parts.racemerge.RaceMergePart", List.of("tensura"));
 
     private final String configKey;
     private final String initClass;

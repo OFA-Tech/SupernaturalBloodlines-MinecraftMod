@@ -292,3 +292,13 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R594** | An offline player's restart waits in the world's saved data and runs once at their next login; `everyone` queues all who are away. |
 | **R595** | `restart status` lists what is sealed and what each power waits for; `restart unseal [id\|all]` is the operator's override; every restart prints a summary per player. |
 | **R596** | The skill map draws a sealed faction skill locked, "Sealed: earn it again", and does not let it be bought. |
+| **R570** | With Tensura (and its addons) the start pool offers only the first stage of each line: the Ogre, Zombie, Dragonoid, Ascension Angel, Fledgling Bloodfiend, Whisper Djinn, Attuned Wyrm and Arachnid are no longer start races (44 -> 36). |
+| **R571** | A merged race is the kept race: setting one (menu, command, evolution) gives its kept stage. A removed start picked in the menu gives the first stage of its line. |
+| **R572** | Evolution lists show the kept stages, not the merged ones, and the nine broken Mysticism awakenings, the Tengu, the hobgoblin saint, the Mystic Fox and the fallen angels are in their right lines. |
+| **R573** | Twelve groups of duplicate races are merged (Dragonoid, wyrms, arachnids, Bloodfiends, Kumodesu ogres, wolf fangs, insect savants, angels, fallen angels, djinn, kitsune, soul beast); Restricted Human, the wisps and the True Dragonoid are not. A group needs all its mods. |
+| **R574** | The kept stage gains the skills and resistances of the stages merged into it; they are taken back only when the race is changed without evolving, or when the switch is off. Wyverns get fire or cold resistance. |
+| **R575** | Server setting `race_merge` (default on) turns all of it off live. |
+| **R576** | A merged race looks like the kept race; the race preview lists the same pool as the menu. |
+| **R577** | At login a player on a merged race is moved to the kept stage with a chat line; EP, magicule, aura and skills are kept. |
+| **R578** | With Tensura alone only the Ogre leaves the start pool; nothing else changes. |
+| **R579** | Open: the wisps are a separate line, the client's pool follows its own switch, awakening targets are redirected but still listed. |
