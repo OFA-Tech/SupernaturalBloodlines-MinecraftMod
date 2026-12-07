@@ -192,6 +192,7 @@ public final class VampireSideActionGameTests {
         tickEffects(p); // Vampirism's removeEffect() only marks its source-tracked effect, the next effect tick drops it
         helper.assertTrue(!p.hasEffect(MobEffects.REGENERATION), "the effect survived the death");
         vampire(p).resetTimers();
+        net.ofatech.supernaturalbloodlines.parts.species.original.Downed.clearForTest(p); // a hybrid's lethal blow downs it (R741): it got up
         helper.assertTrue(ActionService.triggerById(p, REGEN, -1, false) == null && vampire(p).isActionActive(REGEN), "could not start it again");
         NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(p));
         helper.assertTrue(!vampire(p).isActionActive(REGEN), "the action survived the logout");

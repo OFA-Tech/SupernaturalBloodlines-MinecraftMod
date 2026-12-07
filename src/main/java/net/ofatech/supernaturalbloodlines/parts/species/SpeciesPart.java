@@ -322,6 +322,7 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.NpcForceFeedGameTests.class);
             e.register(GhoulGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TurningDyingGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.DeathScreenGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.VenomStageGameTests.class);
             e.register(GeneGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.RipperGameTests.class);

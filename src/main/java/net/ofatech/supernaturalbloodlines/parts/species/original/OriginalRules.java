@@ -22,6 +22,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
+import net.ofatech.supernaturalbloodlines.core.death.FinalDeath;
 import net.ofatech.supernaturalbloodlines.parts.species.OutcomeExecutor;
 import net.ofatech.supernaturalbloodlines.parts.species.item.WhiteOak;
 
@@ -55,6 +56,7 @@ public final class OriginalRules {
         // death if it starts its dying state), but before every NORMAL/HIGH handler that would see a "real" death
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, true, LivingDeathEvent.class, OriginalRules::onDeath);
         Downed.register();
+        KillCommand.register();
     }
 
     public static boolean isOriginal(Species s) {
@@ -127,6 +129,7 @@ public final class OriginalRules {
     /** What the protection never applies to. */
     public static boolean bypassesProtection(DamageSource source) {
         return isWhiteOak(source) || source.is(net.ofatech.supernaturalbloodlines.parts.species.skill.RipHeartAction.DAMAGE) || source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypes.GENERIC_KILL)
+                || source.is(net.ofatech.supernaturalbloodlines.parts.species.line.LineDeath.DAMAGE_TYPE)
                 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(OutcomeExecutor.FAILED_TRANSITION);
     }
 
@@ -139,18 +142,44 @@ public final class OriginalRules {
         }
     }
 
+    /** R741: a plain hybrid or tribrid goes down like an Original hybrid does (they are in the werewolf faction, which has no dying state of Vampirism's). */
+    static boolean plainHybrid(Species s) {
+        return s == Species.HYBRID || s == Species.TRIBRID;
+    }
+
+    /** R740: the kinds our own {@link Downed} holds instead of letting them die (Vampirism's state comes first for a vampire it catches). */
+    static boolean goesDown(Species s) {
+        return isOriginal(s) || plainHybrid(s);
+    }
+
+    /** What the protection never applies to for this kind: a white oak blow is final for an Original only (R32, R741). */
+    static boolean exempt(Species s, DamageSource source) {
+        return bypassesProtection(source) && !(plainHybrid(s) && isWhiteOak(source));
+    }
+
     private static void onIncomingDamage(LivingIncomingDamageEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p && Downed.isDowned(p) && !bypassesProtection(e.getSource())) {
+        if (e.getEntity() instanceof ServerPlayer p && Downed.isDowned(p) && !exempt(BloodlineAccess.get(p).species(), e.getSource())) {
             e.setCanceled(true);
         }
     }
 
     private static void onDeath(LivingDeathEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !isOriginal(BloodlineAccess.get(p).species()) || Downed.isLettingDie(p)) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || Downed.isLettingDie(p)) {
             return;
         }
         DamageSource source = e.getSource();
-        if (bypassesProtection(source)) {
+        if (source.typeHolder().is(FinalDeath.VAMPIRISM_GIVE_UP)) {
+            return; // R742: Give up on Vampirism's screen is a chosen death, not a blow for the protection to catch
+        }
+        if (!e.isCanceled() && KillCommand.takeDown(p, source)) {
+            e.setCanceled(true); // R743
+            return;
+        }
+        Species species = BloodlineAccess.get(p).species();
+        if (!goesDown(species) || plainHybrid(species) && !e.isCanceled() && net.ofatech.supernaturalbloodlines.parts.species.pack.PackDuel.board().on(p.getUUID()).isPresent()) {
+            return; // a duel's end is the duel's to settle (it saves the loser itself), not a dying state
+        }
+        if (exempt(species, source)) {
             if (!e.isCanceled()) {
                 Downed.clear(p); // dying for real
             } else if (isWhiteOak(source)) {

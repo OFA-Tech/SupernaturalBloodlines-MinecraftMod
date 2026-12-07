@@ -49,7 +49,8 @@ public final class VampireSideActions {
                 tick(sp);
             }
         });
-        NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
+        // receiveCanceled: a hybrid's death is caught by the dying state (R741), and the action ends all the same
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, true, LivingDeathEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer sp && eligible(sp)) {
                 handler(sp).deactivateAllActions();
             }
