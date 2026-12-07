@@ -273,3 +273,5 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R530** | Mountain ash (a line or a closed ring) holds Mikael, Klaus, Elijah, Rebekah, Kol, Finn, Deucalion, Peter Hale and the Beast (with `beast_respects_ash`); the Host and the Spirit pass. |
 | **R531** | Wolf bosses and vampire bosses fight each other; Klaus fights wolves and lesser vampires, not the Originals; the Originals do not fight each other. A boss is never taken below half its health by another side's creature. Switch: `boss_faction_fights`. |
 | **R532** | The skill map is one constellation drawn the same everywhere: real skill icons, straight links, your portrait in the middle, inside the hub's Skills page (with its Skill map, Slots and Mastery tabs in every theme) or full screen. |
+| **R549** | Mountain ash holds the Hybrid mob (a closed ring or a line), from inside and outside, like a hybrid player. |
+| **R550** | The Hybrid mob wears one of 17 skins from the Werewolves human werewolves (2) and the Vampirism vampires (15), read from those mods and not copied, saved with it; a werewolf that rose as a Hybrid prefers a werewolf human skin. Gold glowing eyes mark every one. |

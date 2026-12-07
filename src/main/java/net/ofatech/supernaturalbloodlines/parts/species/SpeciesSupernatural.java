@@ -14,6 +14,8 @@ public final class SpeciesSupernatural {
         Supernatural.register(e -> e instanceof Player p && isSupernatural(BloodlineAccess.get(p).species()),
                 e -> e instanceof Player p && isVampiric(BloodlineAccess.get(p).species()),
                 e -> e instanceof Player p && isVampiric(BloodlineAccess.get(p).species()));
+        // the Hybrid mob is no Vampirism or Werewolves creature, so the factions never name it: mountain ash holds it as it holds a hybrid player (R549)
+        Supernatural.registerAshBound(e -> e instanceof net.ofatech.supernaturalbloodlines.parts.species.npc.HybridMob);
     }
 
     static boolean isSupernatural(Species s) {

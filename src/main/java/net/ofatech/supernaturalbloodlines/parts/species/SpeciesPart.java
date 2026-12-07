@@ -145,6 +145,7 @@ public final class SpeciesPart {
         net.ofatech.supernaturalbloodlines.parts.species.npc.HybridMobs.register(modBus);
         if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
             modBus.addListener(net.ofatech.supernaturalbloodlines.parts.species.npc.HybridMobClient::register);
+            modBus.addListener(net.ofatech.supernaturalbloodlines.parts.species.npc.HybridMobClient::clearOnReload);
         }
         net.ofatech.supernaturalbloodlines.parts.species.unlock.RiteUnlocks.register();
         SpeciesSupernatural.register();
@@ -304,7 +305,9 @@ public final class SpeciesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.LineHubGameTests.class);
             // the ring tests need the artifacts part's mountain ash block, found by id: the species part does not import it
             if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(net.ofatech.supernaturalbloodlines.parts.species.line.Imprisonment.RING_BLOCK)) {
+                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.HybridMobAshGameTests.class);
             }
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.HybridMobGameTests.class);
             e.register(LineDeathGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.LineDiscoveryGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.LineWarningGameTests.class);
