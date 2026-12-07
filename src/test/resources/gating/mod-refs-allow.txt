@@ -150,6 +150,7 @@ parts/species/pack/DemonRoar.java | werewolves | parts/species/pack/AlphaRoar.ja
 parts/species/pack/FormBlocks.java | werewolves | parts/species/SpeciesPart.java#init | registered only inside isLoaded("werewolves"); ShockedEffect, Electricity and LunarEclipse name it in comments only
 parts/species/gametest/AlphaPackGameTests.java | werewolves | parts/species/SpeciesPart.java#init | registered as a GameTest only inside isLoaded("werewolves")
 parts/species/gametest/AlphaTrialGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/HybridBloodGameTests.java | werewolves | parts/species/SpeciesPart.java#init | registered inside the isLoaded("werewolves") block, as BloodBottleWerewolfGameTests
 parts/species/gametest/BloodBottleWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; BloodBottleGameTests names it in a comment only
 parts/species/gametest/BrotherCurseWolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/CovenCostGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data

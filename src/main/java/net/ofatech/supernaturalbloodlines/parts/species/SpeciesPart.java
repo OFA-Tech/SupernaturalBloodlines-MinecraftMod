@@ -363,6 +363,7 @@ public final class SpeciesPart {
                 e.register(HunterWerewolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BrotherCurseWolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodBottleWerewolfGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.HybridBloodGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.GiveBloodWerewolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.NpcForceFeedWerewolfGameTests.class);
                 e.register(TurningWerewolfGameTests.class);

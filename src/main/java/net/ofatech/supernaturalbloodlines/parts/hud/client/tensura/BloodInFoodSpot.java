@@ -15,12 +15,13 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.hud.BloodSpotRule;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudClientConfig;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampireBlood;
 
 /**
- * A Vampirism vampire's blood in Tensura's food spot. Tensura's food number is hidden through its own in-memory {@code decorations.food.render} flag
+ * A Vampirism vampire's blood, or a hybrid type's blood (its thirst, R544), in Tensura's food spot. Tensura's food number is hidden through its own in-memory {@code decorations.food.render} flag
  * ({@link TensuraHudFlags}, put back exactly as the player had it), Vampirism's blood bar layer is skipped ({@link VampireBlood#registerBarHiding}), and
  * we draw our drop and the number where Tensura draws its own, with Tensura's own placement: {@code OverlayHandler.transform(7, scale, left)} (the
  * private routine that every decoration uses, reached through a private lookup) is applied to our pose, then the icon is at 0,0 (9 x 9) and the number
@@ -34,7 +35,9 @@ public final class BloodInFoodSpot {
 
     private static final VarHandle POSE;
     private static final MethodHandle TRANSFORM;
+    private static final boolean WEREWOLVES = net.neoforged.fml.ModList.get().isLoaded("werewolves");
     private static BloodSpotRule.Show show = BloodSpotRule.Show.TENSURA_FOOD;
+    private static BloodSpotRule.Blood source = BloodSpotRule.Blood.NONE;
     /** Set once a draw has thrown: the originals stay for the rest of the session (the rule is re-evaluated every tick and would turn it back on). */
     private static volatile boolean broken;
 
@@ -73,14 +76,18 @@ public final class BloodInFoodSpot {
         net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.InventoryButtonHider.register();
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             LocalPlayer p = Minecraft.getInstance().player;
-            show = p == null ? BloodSpotRule.Show.TENSURA_FOOD
-                    : BloodSpotRule.decide(true, true, HudClientConfig.bloodInFoodSpot(), VampireBlood.isVampire(p), ready());
+            if (p == null) {
+                show = BloodSpotRule.Show.TENSURA_FOOD;
+                return;
+            }
+            source = BloodSpotRule.sourceOf(BloodlineAccess.get(p).species(), VampireBlood.isVampire(p), WEREWOLVES);
+            show = BloodSpotRule.decide(true, true, HudClientConfig.bloodInFoodSpot(), source, ready());
         });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> show = BloodSpotRule.Show.TENSURA_FOOD);
         NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             if (show == BloodSpotRule.Show.BLOOD_IN_FOOD_SPOT && mc.player != null && !mc.options.hideGui && !mc.player.isSpectator()) {
-                draw(e.getGuiGraphics(), mc, VampireBlood.level(mc.player));
+                draw(e.getGuiGraphics(), mc, source == BloodSpotRule.Blood.HYBRID ? BloodlineAccess.get(mc.player).thirst() : VampireBlood.level(mc.player));
             }
         });
     }
