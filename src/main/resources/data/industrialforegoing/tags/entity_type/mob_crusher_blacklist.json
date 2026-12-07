@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#supernaturalbloodlines:machine_proof", "required": false }
+  ]
+}

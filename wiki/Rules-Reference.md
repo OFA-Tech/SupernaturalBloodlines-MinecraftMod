@@ -342,3 +342,18 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R703** | Seasonal day length changes no night window or moon phase; the werewolf moon warning counts real ticks. The Chaos Moon is not a full moon. |
 | **R704** | A hybrid's blood is still its hunger with the other food mods: food they add is wasted, hunger they cause spends blood, blood from a bottle, bite or raw meat wins. |
 | **R705** | A raw meat of another mod (tagged `c:foods/raw_meat`) fills one blood like a vanilla raw meat. |
+
+## Compat wave 3: the other mods of the pack (R720 to R729)
+
+| Rule | In one line |
+|---|---|
+| **R720** | On an airship a rite circle or altar is measured through Sable, so purification, the altar bonus and the nearest-on-centre pick work; Sable already shades `canSeeSky`. |
+| **R721** | With voice chat a snapped, dying, downed or Desiccated player is silent; creature forms speak. |
+| **R722** | With Better Combat our daggers swing as daggers, the stakes stab, the Valet Pike is a spear. |
+| **R723** | A pack duel is refused while a duelist stands in a claim that is not theirs (Open Parties and Claims 0.34.1 / Team Claims 1.7.0 names checked). |
+| **R724** | Machines (fake players, Create saws) earn no credit and cannot hurt bosses or the Hybrid mob; the capture lists of Supplementaries, Industrial Foregoing and Cyclic list them. |
+| **R725** | The moon ring and moonstone recipes take our silver tag, whatever AlmostUnified prefers. |
+| **R726** | No bounty can name a boss or NPC Original (nothing to add). |
+| **R727** | A Resurrection Ring save leaves no grave; a final death reaches Gravestone. |
+| **R728** | Every effect has a JEED description; the rite advancements are invisible to advancement viewers. |
+| **R729** | The hub tab in Tensura's menu steps over other mods' widgets. |

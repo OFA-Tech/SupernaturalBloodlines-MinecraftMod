@@ -66,7 +66,7 @@ public class DataConditionsTest {
             "R560: ShowLocks.parse only reads strings; they are compared with the skill or action id of a Vampirism or Werewolves object that exists, and the only callers that look up a registry entry by them (ShowAccurateSync) run behind isLoaded(\"vampirism\"); an id of an absent mod never matches");
     /** Folders (the segment after {@code data/<ns>/}) only one mod reads, whatever the namespace. */
     private static final Map<String, String> FOLDER_MODS = Map.of("enchanted", "enchanted", "curios", "curios", "accessories", "accessories",
-            "enhancedcelestials2core", "enhancedcelestials2core");
+            "enhancedcelestials2core", "enhancedcelestials2core", "weapon_attributes", "bettercombat");
 
     // The scan.
 

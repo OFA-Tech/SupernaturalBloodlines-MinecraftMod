@@ -72,7 +72,7 @@ public record WardRiteFactory(WardRules.Kind mode) implements RiteFactory {
             }
             ServerPlayer owner = caster;
             Optional<ServerPlayer> onCentre = level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).expandTowards(0, 1, 0), p -> p.isAlive() && !p.isSpectator())
-                    .stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5)));
+                    .stream().min(Comparator.comparingDouble(p -> net.ofatech.supernaturalbloodlines.compat.sable.SableWorld.distSqr(p, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5)));
             if (onCentre.isPresent() && onCentre.get() != caster) {
                 if (!onCentre.get().isShiftKeyDown()) {
                     RiteTell.refuse(caster, CANCELLED);

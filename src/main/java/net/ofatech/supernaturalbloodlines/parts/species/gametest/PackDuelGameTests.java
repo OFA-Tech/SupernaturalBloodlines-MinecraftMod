@@ -132,6 +132,26 @@ public final class PackDuelGameTests {
         return start(challenger, leader) && finish(challenger, leader).isCanceled();
     }
 
+    /** Compat wave 3, I14 (R723): a claim wins over a duel (its protection would cancel every blow); out of the claim the same challenge goes through. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aDuelInsideSomeoneElsesClaimIsRefused(GameTestHelper helper) {
+        ServerPlayer leader = alpha(helper, 6, 1.5);
+        ServerPlayer second = alpha(helper, 3, 2.5);
+        online(leader, second);
+        try {
+            helper.assertTrue(join(leader, second), "the pack could not be built");
+            net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard.install((level, pos, owner) -> false);
+            helper.assertTrue(PackDuel.challenge(second, id(leader)) != null, "the challenge went through inside a claim");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.supernatural.HubRequests.of(leader).isEmpty(), "the refused challenge is a request");
+            net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard.install(null);
+            helper.assertTrue(PackDuel.challenge(second, id(leader)) == null, "the challenge was refused outside a claim");
+        } finally {
+            net.ofatech.supernaturalbloodlines.core.ward.ClaimGuard.install(null);
+            clean(helper, leader, second);
+        }
+        helper.succeed();
+    }
+
     /** The challenge is one of the hub's requests: the leader is asked, with the time left, and it is gone once answered. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aChallengeIsARequestUntilItIsAnswered(GameTestHelper helper) {

@@ -13,7 +13,7 @@ import org.jetbrains.annotations.VisibleForTesting;
 /**
  * The claim check: what Open Parties and Claims decides for us, whether ground is open to an owner (unclaimed, claimed by the owner, or
  * claimed by somebody in the owner's party). There a ward may be raised (R301; it never defines the home) and a Brother may hunt (R148).
- * Reflection, as the pack-party link: every name below was read from the 0.33.0 jar with javap, the mod is not a build dependency, and
+ * Reflection, as the pack-party link: every name below was read from the 0.33.0 jar with javap and read again from the pack's 0.34.1 and Team Claims 1.7.0 (OpacApiNamesTest), the mod is not a build dependency, and
  * without it, or when its API is not the one read, there is no check.
  * Five failed calls in a row turn the check off (fail open, one warning), one answer starts the count again.
  */

@@ -94,7 +94,8 @@ class MoonTextTest {
         JsonObject recipe = JsonParser.parseString(Files.readString(MOONSTONE)).getAsJsonObject();
         List<String> parts = new ArrayList<>();
         for (JsonElement e : recipe.getAsJsonArray("ingredients")) {
-            String id = e.getAsJsonObject().get("item").getAsString();
+            // the silver is our tag since compat wave 3 (R725); the line still says the Werewolves ingot, the one the pack has by default
+            String id = e.getAsJsonObject().has("tag") ? "werewolves:silver_ingot" : e.getAsJsonObject().get("item").getAsString();
             String name = id.substring(id.indexOf(':') + 1).replace('_', ' ');
             String from = id.startsWith("minecraft:") ? "" : " (from " + Character.toUpperCase(id.charAt(0)) + id.substring(1, id.indexOf(':')) + ")";
             parts.add(("aeiou".indexOf(name.charAt(0)) >= 0 ? "an " : "a ") + name + from);

@@ -10,12 +10,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.hud.TabSlot;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubHooks;
 
 /**
  * The hub's tab in Tensura's menu: a fifth tab on the right, under Tensura's three "coming soon" tabs. Added with
  * {@code ScreenEvent.Init.Post}, no mixin. Tensura's menu screens are matched by package name, and the right-hand tab column is found
- * from the screen's own buttons (Tensura's {@code SimpleButton}s of 21 x 24 at one x, 26 apart): the tab goes 26 below the lowest. If a
+ * from the screen's own buttons (Tensura's {@code SimpleButton}s of 21 x 24 at one x, 26 apart): the tab goes 26 below the lowest, past any other widget in
+ * that column ({@link TabSlot}), and not at all when it would not fit. If a
  * menu screen has no such column, no tab is added and that is logged once.
  */
 public final class TensuraMenuTab {
@@ -49,8 +51,12 @@ public final class TensuraMenuTab {
             }
             return;
         }
-        int y = tabs.stream().mapToInt(AbstractWidget::getY).max().orElseThrow() + STEP;
-        e.addListener(new HubTab(x, y));
+        // an addon that mixes its own buttons into the same column (R729) is stepped over, not drawn on
+        List<TabSlot.Box> others = e.getListenersList().stream()
+                .filter(l -> l instanceof AbstractWidget w && w.visible && !tabs.contains(w))
+                .map(l -> (AbstractWidget) l).map(w -> new TabSlot.Box(w.getX(), w.getY(), w.getWidth(), w.getHeight())).toList();
+        int lowest = tabs.stream().mapToInt(AbstractWidget::getY).max().orElseThrow();
+        TabSlot.nextY(x, TAB_W, TAB_H, STEP, lowest, others, e.getScreen().height).ifPresent(y -> e.addListener(new HubTab(x, y)));
     }
 
     /** The tab: Tensura's frame with our crescent; it opens the hub. */

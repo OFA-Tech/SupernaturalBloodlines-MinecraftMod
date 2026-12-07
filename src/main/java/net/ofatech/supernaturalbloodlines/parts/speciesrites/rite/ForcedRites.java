@@ -77,7 +77,7 @@ public final class ForcedRites {
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).expandTowards(0, 1, 0),
                         e -> e.isAlive() && !(e instanceof ServerPlayer) && e.hasData(SpeciesRegistries.ORIGINAL_ROOT)
                                 && NpcOriginal.byId(e.getData(SpeciesRegistries.ORIGINAL_ROOT)).isPresent()).stream()
-                .min(Comparator.comparingDouble(e -> e.distanceToSqr(centre)));
+                .min(Comparator.comparingDouble(e -> net.ofatech.supernaturalbloodlines.compat.sable.SableWorld.distSqr(e, centre)));
     }
 
     /**
