@@ -14,6 +14,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.ofatech.supernaturalbloodlines.core.skillmap.Connector;
+import net.ofatech.supernaturalbloodlines.core.skillmap.CreditsLayout;
+import net.ofatech.supernaturalbloodlines.core.skillmap.PointKind;
+import net.ofatech.supernaturalbloodlines.core.skillmap.RegionTabs;
 import net.ofatech.supernaturalbloodlines.core.skillmap.Forks;
 import net.ofatech.supernaturalbloodlines.core.skillmap.MapBuilder;
 import net.ofatech.supernaturalbloodlines.core.skillmap.MapEdge;
@@ -40,6 +43,7 @@ import org.jetbrains.annotations.Nullable;
 final class MapView {
     private static final double NODE_R = 17;
     private static final double FIT_MARGIN = 22;
+    private static final int TAB_GAP = 4;
     private static final double[][] STARS = stars();
 
     private final MapModel model;
@@ -492,50 +496,56 @@ final class MapView {
             g.pose().popPose();
         }
     }
+    /** A drawn region tab: where it is on the screen and where a click on it goes. */
+    record TabHit(int x, int y, int w, int h, Region region) {
+        boolean contains(double mx, double my) {
+            return mx >= x && my >= y && mx < x + w && my < y + h;
+        }
+    }
+
     /**
-     * The credits of the player, an icon and a count for each kind of point they have, from ({@code x}, {@code y}); returns the x after the last. Every kind is drawn: with
-     * its name when the whole strip fits {@code maxW}, otherwise as icon and number only, and hovering an entry shows its full name ("Vampire points: 0").
+     * The header's region tabs from ({@code x}, {@code y}), {@code h} high: each region's icon, its name when the whole row fits {@code maxW} (otherwise icon and number
+     * only), and the player's credits of that region's kind of point, so the credits are the buttons. A region the player has no points of draws greyed with no number.
+     * Underlined in the region's colour; hovering shows "Vampire points: 0 · click to go to the Vampire tree". Returns where each tab is, for the click.
      */
-    static int credits(GuiGraphics g, Font font, MapModel model, Palette pal, int x, int y, int maxW, int mouseX, int mouseY) {
+    static java.util.List<TabHit> tabs(GuiGraphics g, Font font, MapModel model, Palette pal, int x, int y, int h, int maxW, int mouseX, int mouseY) {
+        java.util.List<TabHit> hits = new java.util.ArrayList<>();
         if (model.built() == null) {
-            return x;
+            return hits;
         }
-        java.util.List<net.ofatech.supernaturalbloodlines.core.skillmap.PointKind> kinds = new java.util.ArrayList<>();
-        java.util.List<String> names = new java.util.ArrayList<>();
-        java.util.List<String> nums = new java.util.ArrayList<>();
-        java.util.List<Integer> named = new java.util.ArrayList<>();
-        java.util.List<Integer> compact = new java.util.ArrayList<>();
-        for (net.ofatech.supernaturalbloodlines.core.skillmap.PointKind k : net.ofatech.supernaturalbloodlines.core.skillmap.PointKind.values()) {
-            Integer n = model.built().credits().get(k);
-            if (n == null) {
-                continue;
-            }
-            String name = Component.translatable(SkillMapScreen.KEY + "kind." + k.name().toLowerCase(Locale.ROOT)).getString();
-            kinds.add(k);
-            names.add(name);
-            nums.add(String.valueOf(n));
-            named.add(15 + font.width(name + " " + n));
-            compact.add(15 + font.width(String.valueOf(n)));
-        }
-        var layout = net.ofatech.supernaturalbloodlines.core.skillmap.CreditsLayout.choose(maxW, 10, named, compact);
-        boolean withNames = layout.mode() == net.ofatech.supernaturalbloodlines.core.skillmap.CreditsLayout.Mode.NAMES;
+        var tabs = RegionTabs.build(model.built().credits(), model.built().access(), MapView::regionName);
+        int icon = h >= 18 ? 12 : 9;
+        var layout = RegionTabs.layout(tabs, maxW, TAB_GAP, icon + 8, font::width);
+        boolean withNames = layout.mode() == CreditsLayout.Mode.NAMES;
         Component tip = null;
-        for (int i = 0; i < kinds.size(); i++) {
+        for (int i = 0; i < tabs.size(); i++) {
+            RegionTabs.Tab t = tabs.get(i);
             int w = layout.widths().get(i);
-            String t = withNames ? names.get(i) + " " + nums.get(i) : nums.get(i);
-            UiKit.icon(g, creditIcon(kinds.get(i)), x, y - 2, 12, 0xFFFFFFFF);
-            g.drawString(font, t, x + 15, y, 0xFF000000 | (pal.ink() & 0xFFFFFF), false);
-            if (mouseX >= x && mouseX < x + w && mouseY >= y - 3 && mouseY < y + 11) {
-                tip = Component.translatable(SkillMapScreen.KEY + "credit_tip", names.get(i), nums.get(i));
+            boolean hot = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+            int tint = t.preview() ? 0x8A90A0 : Palette.tint(t.region());
+            if (hot) {
+                g.fill(x, y, x + w, y + h, Gfx.argb(0x30, tint, 1f));
             }
-            x += w + (withNames ? 10 : 8);
+            g.fill(x, y + h - 1, x + w, y + h, Gfx.argb(t.preview() ? 0x60 : 0xE0, tint, 1f));
+            UiKit.icon(g, creditIcon(PointKind.valueOf(t.region().name())), x + 3, y + (h - icon) / 2 - 1, icon, t.preview() ? 0x70FFFFFF : 0xFFFFFFFF);
+            g.drawString(font, withNames ? t.named() : t.compact(), x + icon + 6, y + (h - 9) / 2, t.preview() ? 0xFF8A90A0 : 0xFF000000 | (pal.ink() & 0xFFFFFF), false);
+            hits.add(new TabHit(x, y, w, h, t.region()));
+            if (hot) {
+                String name = regionName(t.region());
+                tip = t.credit() == null ? Component.translatable(SkillMapScreen.KEY + "tab_tip_preview", name)
+                        : Component.translatable(SkillMapScreen.KEY + "credit_tip", name, String.valueOf(t.credit()));
+            }
+            x += w + TAB_GAP;
         }
         if (tip != null) {
             g.renderTooltip(font, tip, mouseX, mouseY);
         }
-        return x;
+        return hits;
     }
 
+    private static String regionName(Region r) {
+        return Component.translatable(SkillMapScreen.KEY + "region." + r.name().toLowerCase(Locale.ROOT)).getString();
+    }
     static String creditIcon(net.ofatech.supernaturalbloodlines.core.skillmap.PointKind k) {
         return switch (k) {
             case VAMPIRE -> "species_vampire";

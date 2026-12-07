@@ -144,7 +144,7 @@ public final class SkillsPage implements HubPageView {
             default -> t.muted();
         };
         y = PageKit.wrapped(f, i.state(), r.x(), y, r.w(), stateColor);
-        y = PageKit.wrapped(f, i.kind().copy().append(" \u00b7 ").append(i.source()), r.x(), y, r.w(), t.muted()) + 3;
+        y = PageKit.wrapped(f, i.kindLine(), r.x(), y, r.w(), t.muted()) + 3;
         y = PageKit.wrapped(f, i.description().isEmpty() ? Component.translatable("supernaturalbloodlines.skillmap.panel.no_description") : Component.literal(i.description()), r.x(), y, r.w(),
                 t.ink()) + 3;
         if (i.cost() != null) {

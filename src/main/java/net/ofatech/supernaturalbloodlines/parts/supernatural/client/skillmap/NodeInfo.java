@@ -9,6 +9,7 @@ import net.ofatech.supernaturalbloodlines.core.skillmap.MapNode;
 import net.ofatech.supernaturalbloodlines.core.skillmap.NodeKind;
 import net.ofatech.supernaturalbloodlines.core.skillmap.NodeState;
 import net.ofatech.supernaturalbloodlines.core.skillmap.NodeStatus;
+import net.ofatech.supernaturalbloodlines.core.skillmap.PanelText;
 import net.ofatech.supernaturalbloodlines.core.skillmap.Region;
 import net.ofatech.supernaturalbloodlines.core.skillmap.RegionAccess;
 import net.ofatech.supernaturalbloodlines.core.supernatural.VampireSideRules;
@@ -88,6 +89,11 @@ public record NodeInfo(MapNode node, NodeStatus status, boolean live, boolean ca
         }
         boolean can = live && st.state() == NodeState.AVAILABLE;
         return new NodeInfo(n, st, live, can, state, role, kind, source, n.description(), cost, affordable, needs, notes);
+    }
+
+    /** "Passive · Supernatural": short on purpose, the kind of point is in the cost line. */
+    public Component kindLine() {
+        return Component.literal(PanelText.kindLine(kind.getString(), source.getString()));
     }
 
     /** The label of the unlock button: Unlock, or why it cannot be pressed. */

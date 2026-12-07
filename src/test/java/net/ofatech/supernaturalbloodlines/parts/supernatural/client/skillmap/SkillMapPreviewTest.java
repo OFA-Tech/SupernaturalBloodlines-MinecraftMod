@@ -403,14 +403,42 @@ class SkillMapPreviewTest {
         }        if (strip) {
             g.setColor(c(0, 0.75));
             g.fillRect(vp.x(), vp.y(), vp.w(), 13);
-            g.setColor(c(pal.ink() & 0xFFFFFF, 1));
-            g.setFont(new Font("SansSerif", Font.PLAIN, 8));
-            g.drawString(home.name().charAt(0) + home.name().substring(1).toLowerCase(Locale.ROOT) + " 6  \u00b7  Supernatural 3", vp.x() + 5, vp.y() + 9);
+            tabs(g, built, pal, vp.x() + 2, vp.y(), 13, vp.w() - 4);
         }
         g.setClip(oldClip);
         g.setColor(c(pal.panelEdge() & 0xFFFFFF, 1));
         g.setStroke(new BasicStroke(1));
         g.drawRect(vp.x(), vp.y(), vp.w() - 1, vp.h() - 1);
+    }
+
+    /** The header's region tabs, laid out by the game's own pure rules ({@code RegionTabs}); only the font (Java's) and the sprites' scaling differ. */
+    private void tabs(Graphics2D g, MapBuilder.Built built, Palette pal, int x, int y, int h, int maxW) throws IOException {
+        g.setFont(new Font("SansSerif", Font.PLAIN, 8));
+        var fm = g.getFontMetrics();
+        var tabs = net.ofatech.supernaturalbloodlines.core.skillmap.RegionTabs.build(built.credits(), built.access(), r -> r.name().charAt(0) + r.name().substring(1).toLowerCase(Locale.ROOT));
+        int icon = h >= 18 ? 12 : 9;
+        var layout = net.ofatech.supernaturalbloodlines.core.skillmap.RegionTabs.layout(tabs, maxW, 4, icon + 8, fm::stringWidth);
+        boolean names = layout.mode() == net.ofatech.supernaturalbloodlines.core.skillmap.CreditsLayout.Mode.NAMES;
+        for (int i = 0; i < tabs.size(); i++) {
+            var t = tabs.get(i);
+            int w = layout.widths().get(i);
+            int tint = t.preview() ? 0x8A90A0 : Palette.tint(t.region());
+            g.setColor(c(tint, t.preview() ? 0.38 : 0.88));
+            g.fillRect(x, y + h - 1, w, 1);
+            String sprite = switch (t.region()) {
+                case VAMPIRE -> "species_vampire";
+                case HUNTER -> "species_hunter";
+                case WEREWOLF -> "species_werewolf";
+                case SUPERNATURAL -> "spark";
+            };
+            BufferedImage ic = ImageIO.read(SourceTree.root().resolve("src/main/resources/assets/supernaturalbloodlines/textures/gui/sprites/icons/16/" + sprite + ".png").toFile());
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, t.preview() ? 0.44f : 1f));
+            g.drawImage(ic, x + 3, y + (h - icon) / 2 - 1, icon, icon, null);
+            g.setComposite(AlphaComposite.SrcOver);
+            g.setColor(t.preview() ? c(0x8A90A0, 1) : c(pal.ink() & 0xFFFFFF, 1));
+            g.drawString(names ? t.named() : t.compact(), x + icon + 6, y + h / 2 + 3);
+            x += w + 4;
+        }
     }
 
     private static Graphics2D canvas(BufferedImage img, int scale) {
@@ -430,7 +458,7 @@ class SkillMapPreviewTest {
     private void panelText(Graphics2D g, int x, int y, int w, Palette pal, MapNode n, int tint) {
         text(g, n.title(), x, y, pal == Palette.GRIMOIRE ? 0x3A2A18 : pal.ink(), 10, true);
         text(g, "AVAILABLE", x, y + 12, pal == Palette.GRIMOIRE ? 0x9A6A10 : pal.accent(), 8, false);
-        text(g, (n.kind() == NodeKind.ACTION ? "Action" : "Passive") + " \u00b7 " + (n.source() == MapNode.Source.WEREWOLVES ? "Werewolves skill" : n.source() == MapNode.Source.VAMPIRISM ? "Vampirism skill" : "Supernatural skill"), x, y + 23, tint, 8, false);
+        text(g, (n.kind() == NodeKind.ACTION ? "Action" : "Passive") + " \u00b7 " + (n.source() == MapNode.Source.WEREWOLVES ? "Werewolves" : n.source() == MapNode.Source.VAMPIRISM ? "Vampirism" : "Supernatural"), x, y + 23, tint, 8, false);
         text(g, "Costs 1 " + (n.region() == Region.SUPERNATURAL ? "Supernatural" : n.region().name().charAt(0) + n.region().name().substring(1).toLowerCase(Locale.ROOT)) + " points \u00b7 You have 6", x, y + 38, pal == Palette.GRIMOIRE ? 0x2A6A2A : pal.good(), 7, false);
     }
 
@@ -456,32 +484,34 @@ class SkillMapPreviewTest {
         drawMap(g, new ViewPort(0, 34, W - 176, H - 34 - 20), built, Palette.SPACE, selected, Region.VAMPIRE, false);
         g.setColor(c(0x07080E, 0.9));
         g.fillRect(0, 0, W - 176, 34);
-        text(g, "Skill map", 8, 13, 0xE8EAF4, 10, true);
-        text(g, "Vampire 6   Supernatural 3", 8, 28, 0xE8EAF4, 8, false);
-        int tx = 150;
-        for (Region r : Region.values()) {
-            String nm = r.name().charAt(0) + r.name().substring(1).toLowerCase(Locale.ROOT);
-            boolean live = r == Region.VAMPIRE || r == Region.SUPERNATURAL;
-            g.setColor(c(live ? Palette.tint(r) : 0x8A90A0, live ? 0.9 : 0.4));
-            g.fillRect(tx, 23, nm.length() * 5 + 14, 1);
-            text(g, nm, tx + 12, 20, live ? 0xE8EAF4 : 0x8A90A0, 8, false);
-            tx += nm.length() * 5 + 18;
-        }
+        text(g, "Skill map", 8, 20, 0xE8EAF4, 10, true);
+        tabs(g, built, Palette.SPACE, 70, 7, 20, W - 176 - 128 - 16 - 70);
         g.setColor(c(0x090A12, 0.94));
         g.fillRect(W - 176, 0, 176, H);
         g.setColor(c(0x303040, 1));
         g.fillRect(W - 176, 0, 1, H);
         double cx = W - 88;
-        disc(g, cx, 40, 24, c(0x10121A, 1));
-        ring(g, cx, 40, 22, 24.5, c(lighten(Palette.tint(Region.VAMPIRE), 0.3), 1));
+        int cy = net.ofatech.supernaturalbloodlines.core.skillmap.PanelText.ICON_CENTER_Y;
+        disc(g, cx, cy, 24, c(0x10121A, 1));
+        ring(g, cx, cy, 22, 24.5, c(lighten(Palette.tint(Region.VAMPIRE), 0.3), 1));
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        g.drawImage(icon(pick), (int) cx - 16, 24, 32, 32, null);
-        panelText(g, W - 166, 84, 156, Palette.SPACE, pick, Palette.tint(Region.VAMPIRE));
+        g.drawImage(icon(pick), (int) cx - 16, cy - 16, 32, 32, null);
+        panelText(g, W - 166, cy + 32, 156, Palette.SPACE, pick, Palette.tint(Region.VAMPIRE));
         g.setColor(c(0xE8C55A, 1));
         g.fillRect(W - 166, H - 40, 156, 22);
         text(g, "UNLOCK", W - 106, H - 25, 0xFFFFFF, 9, true);
         g.dispose();
         ImageIO.write(full, "png", out.resolve("preview.png").toFile());
+
+        // the same header on a wide screen (names fit): 900 GUI px, only the header strip
+        BufferedImage wide = new BufferedImage(724 * 2, 34 * 2, BufferedImage.TYPE_INT_ARGB);
+        g = canvas(wide, 2);
+        g.setColor(c(0x07080E, 1));
+        g.fillRect(0, 0, 724, 34);
+        text(g, "Skill map", 8, 20, 0xE8EAF4, 10, true);
+        tabs(g, built, Palette.SPACE, 70, 7, 20, 900 - 176 - 128 - 16 - 70);
+        g.dispose();
+        ImageIO.write(wide, "png", out.resolve("header-wide.png").toFile());
 
         // the Grimoire: an open book, parchment left page with the details, the map in the right page
         BufferedImage book = new BufferedImage(496 * 2, 300 * 2, BufferedImage.TYPE_INT_ARGB);
@@ -536,7 +566,7 @@ class SkillMapPreviewTest {
         g.setColor(c(0x140810, 0.95));
         g.fillRoundRect(52, 238, 408, 38, 6, 6);
         text(g, pick.title(), 62, 252, 0xFFF1EA, 9, true);
-        text(g, "Passive \u00b7 Vampirism skill \u00b7 AVAILABLE \u00b7 Costs 1 Vampire points \u00b7 You have 6", 62, 266, 0xC9A0A8, 7, false);
+        text(g, "Passive \u00b7 Vampirism \u00b7 AVAILABLE \u00b7 Costs 1 Vampire points \u00b7 You have 6", 62, 266, 0xC9A0A8, 7, false);
         g.setColor(c(0xFFD36B, 1));
         g.fillRoundRect(340, 246, 50, 18, 6, 6);
         g.fillRoundRect(396, 246, 56, 18, 6, 6);
