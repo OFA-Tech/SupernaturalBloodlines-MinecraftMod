@@ -17,7 +17,7 @@ public final class Config {
         b.comment("Switch a part off to keep it disabled even when its mods are installed. Restart required.")
                 .push("parts");
         for (Part p : Part.values()) {
-            b.define(p.configKey(), true);
+            b.translation(SupernaturalBloodlines.MODID + ".configuration.parts." + p.configKey()).define(p.configKey(), true);
         }
         b.pop();
         b.push("werewolves");

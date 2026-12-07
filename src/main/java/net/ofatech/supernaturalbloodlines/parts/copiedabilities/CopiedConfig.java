@@ -29,11 +29,11 @@ public final class CopiedConfig {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         ENABLED = b.comment("Whether a held Mimicry form gives its creature's traits and abilities, and whether skills can be copied. Off: nothing is given or rolled, and what players saved stays saved.")
-                .define("enabled", true);
+                .translation("supernaturalbloodlines.configuration.copied_abilities.enabled").define("enabled", true);
         ABILITIES = b.comment("Whether a held form gives active abilities (on the Supernatural slots and the wheel).")
                 .define("abilities", true);
         TRAITS = b.comment("Whether a held form gives passive traits (fire immunity, water breathing, no fall damage, speed, and the drawbacks sunburn and water sensitivity).")
-                .define("traits", true);
+                .translation("supernaturalbloodlines.configuration.copied_abilities.traits").define("traits", true);
         HEURISTICS = b.comment("Whether a creature type with no data entry still gives the traits its type states (fire immune, aquatic, fall damage immune). It never gives an ability.")
                 .define("heuristics", true);
         COST_FACTOR = b.comment("Multiplies every ability's magicule cost.")
