@@ -91,6 +91,9 @@ public final class ModSkillService {
         if (ShowLocks.skillLocked(skillId)) { // R561: refused here, through the same route as every other refusal
             return new Outcome("show_locked");
         }
+        if (net.ofatech.supernaturalbloodlines.core.restart.SealedAccess.sealed(p, net.ofatech.supernaturalbloodlines.core.restart.Sealed.FACTION, skillId)) {
+            return new Outcome("sealed"); // R596: a restart sealed it; it comes back at its level, not by being bought
+        }
         IFactionPlayer<?> fp = VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().orElse(null);
         if (fp == null) {
             return new Outcome("no_faction");

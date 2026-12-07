@@ -11,6 +11,9 @@ public record NodeStatus(NodeState state, @Nullable LockReason reason) {
     /** The setting {@code show_accurate_skills} locks this skill (R561). */
     public static final NodeStatus SHOW_LOCKED = new NodeStatus(NodeState.LOCKED, LockReason.SHOW_LOCKED);
 
+    /** A restart sealed this power (R596): it comes back when it is earned again. */
+    public static final NodeStatus SEALED = new NodeStatus(NodeState.LOCKED, LockReason.SEALED);
+
     public static NodeStatus locked(LockReason why) {
         return new NodeStatus(NodeState.LOCKED, why);
     }

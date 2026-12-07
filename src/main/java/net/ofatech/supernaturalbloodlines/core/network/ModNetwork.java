@@ -59,6 +59,9 @@ public final class ModNetwork {
                 ctx.enqueueWork(() -> EyeColorClient.set(payload.playerId(), payload.color())));
         registrar.playToClient(EclipsePayload.TYPE, EclipsePayload.STREAM_CODEC, (payload, ctx) ->
                 ctx.enqueueWork(() -> EclipseClient.set(payload.active())));
+        // optional: a client without it just shows no lock
+        event.registrar(PROTOCOL).optional().playToClient(RestartSealedPayload.TYPE, RestartSealedPayload.STREAM_CODEC, (payload, ctx) ->
+                ctx.enqueueWork(() -> ctx.player().setData(ModAttachments.RESTART_SEALED, payload.state())));
     }
 
     // A new client player object (login, respawn, dimension change) starts with NONE, so push the state again.
@@ -66,6 +69,7 @@ public final class ModNetwork {
         if (e.getEntity() instanceof ServerPlayer p) {
             BloodlineAccess.syncToSelf(p);
             SupernaturalAccess.syncToSelf(p);
+            net.ofatech.supernaturalbloodlines.core.restart.SealedAccess.syncToSelf(p);
         }
     }
 
@@ -73,6 +77,7 @@ public final class ModNetwork {
         if (e.getEntity() instanceof ServerPlayer p) {
             BloodlineAccess.syncToSelf(p);
             SupernaturalAccess.syncToSelf(p);
+            net.ofatech.supernaturalbloodlines.core.restart.SealedAccess.syncToSelf(p);
         }
     }
 
@@ -80,6 +85,7 @@ public final class ModNetwork {
         if (e.getEntity() instanceof ServerPlayer p) {
             BloodlineAccess.syncToSelf(p);
             SupernaturalAccess.syncToSelf(p);
+            net.ofatech.supernaturalbloodlines.core.restart.SealedAccess.syncToSelf(p);
         }
     }
 
