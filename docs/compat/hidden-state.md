@@ -24,6 +24,8 @@ A player is shown to a bystander only as the world shows them. `SeenAs` (pure) a
 | Ping Wheel 1.12.2 (`pingwheel`) | MIT | compiled against (`compileOnly`), listener at the start of the GUI render | `compat/pingwheel/PingWheelCompat` + `PingWheelWork`, `shared/compat/PingRule`. Anonymous ping: its tab-list entry (`PingView.playerInfo`, private, by reflection) is cleared each frame. |
 | Chat Heads 0.15.7, SkinRestorer 2.11.1, Essential 1.5.2 | MPL-2.0 / MIT / proprietary | none | **Known leak.** Chat Heads, SkinRestorer and Essential offer no API or event for the head or the name (mixins and config; Essential is closed). Our looks never change a skin or a name, so they show the player's real skin and name as vanilla does. A pack that wants disguises to hide the head turns Chat Heads' head off. |
 
+The rest of the Xaero family (the World Map alone, its party list, XaeroPlus, Ping to Map, Compass to Map, Waystones Compatibility) and Jade's add-ons: `docs/compat/maps-and-jade.md` (R860 to R862).
+
 ## Known leaks left
 
 - Chat Heads, SkinRestorer, Essential: real skin and name (above).

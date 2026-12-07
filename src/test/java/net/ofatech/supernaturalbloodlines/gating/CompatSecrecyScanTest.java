@@ -44,7 +44,7 @@ class CompatSecrecyScanTest {
     void theScanFindsTheCompatCode() {
         assertTrue(files().stream().filter(f -> f.contains("/jade/")).count() >= 6, "the Jade code is not where the scan looks: " + files());
         assertTrue(files().stream().filter(f -> f.contains("/jei/")).count() >= 2, "the JEI code is not where the scan looks: " + files());
-        assertTrue(files().stream().filter(f -> f.contains("/xaero/")).count() >= 1, "the Xaero code is not where the scan looks: " + files());
+        assertTrue(files().stream().filter(f -> f.contains("/xaero/")).count() >= 2, "the Xaero code is not where the scan looks: " + files());
         assertTrue(files().stream().filter(f -> f.contains("/pingwheel/")).count() >= 1, "the Ping Wheel code is not where the scan looks: " + files());
         assertTrue(files().stream().anyMatch(f -> f.endsWith("jade/HideHiddenPlayers.java")), "the Jade hide hook is not where the scan looks: " + files());
     }
@@ -74,6 +74,39 @@ class CompatSecrecyScanTest {
             assertTrue(seenAdapters().stream().filter(f -> f.startsWith(group)).anyMatch(f -> GatingScan.mask(SourceTree.read(f), false).contains("SeenClient.of(")),
                     group + " does not ask SeenClient");
         }
+    }
+
+    /** The map side of the same rule (R860, R861): the party list and the ping waypoint are cut by the same answer as the radar. */
+    @Test
+    void theMapAdaptersCutTheTrackedListAndThePingWaypointByTheSameAnswer() {
+        String radar = GatingScan.mask(SourceTree.read(DIR + "xaero/XaeroRadarCompat.java"), true);
+        for (String needed : List.of("TrackerPrune.prune(", "TrackerPrune.trackedPlayers(", "loaded(\"xaeroworldmap\")", "loaded(\"xaerominimap\")", "SeenClient.of(")) {
+            assertTrue(radar.contains(needed), "XaeroRadarCompat lacks " + needed);
+        }
+        assertTrue(radar.contains("getClientSyncedTrackedPlayerManager") && radar.contains("getSyncedTrackedPlayerManager"),
+                "XaeroRadarCompat does not reach both tracked-player managers (World Map, Minimap)");
+        String ping = GatingScan.mask(SourceTree.read(DIR + "xaero/PingToMapCompat.java"), true);
+        for (String needed : List.of("PingMapRule.anonymise(", "SeenClient.of(", "isLoaded(\"pingtomapxaeros\")")) {
+            assertTrue(ping.contains(needed), "PingToMapCompat lacks " + needed);
+        }
+    }
+
+    /** Jade shows what the viewer may know; a line's owner and Emissary flag, a hunter's mark and a rite chalk are not that (docs/compat/maps-and-jade.md). */
+    @Test
+    void noJadeCodeReadsAWorldPlaceOrAHunterMark() {
+        Pattern place = Pattern.compile("MountainAshLine|EmissaryLines|isEmissary|AshBarrier|ChalkCaster|ChalkCircle|PhoenixSoul|PhoenixMark|HerbPaste|\\.owner\\(");
+        assertTrue(place.matcher("be.isEmissary()").find() && place.matcher("line.owner()").find() && place.matcher("ChalkCaster.of(p)").find());
+        List<String> found = new ArrayList<>();
+        for (String file : files()) {
+            if (!file.contains("/jade/") || file.endsWith("GameTests.java")) {
+                continue;
+            }
+            Matcher m = place.matcher(GatingScan.mask(SourceTree.read(file), false));
+            while (m.find()) {
+                found.add(file.substring(DIR.length()) + ": " + m.group());
+            }
+        }
+        assertTrue(found.isEmpty(), "Jade code reads a secret of a line, a rite or a mark: " + found);
     }
 
     @Test
