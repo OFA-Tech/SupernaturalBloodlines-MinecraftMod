@@ -112,6 +112,13 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** R781, R783: a witch's mana and spell casts (mastery); kept on death, registered with the part on or off so a switched-off part keeps it. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ofatech.supernaturalbloodlines.core.witch.WitchMagic>> WITCH_MAGIC =
+            ATTACHMENTS.register("witch_magic", () -> AttachmentType.builder(() -> net.ofatech.supernaturalbloodlines.core.witch.WitchMagic.NONE)
+                    .serialize(net.ofatech.supernaturalbloodlines.core.witch.WitchMagic.CODEC, m -> !m.equals(net.ofatech.supernaturalbloodlines.core.witch.WitchMagic.NONE))
+                    .copyOnDeath()
+                    .build());
+
     private ModAttachments() {
     }
 

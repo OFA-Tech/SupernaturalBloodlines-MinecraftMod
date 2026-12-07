@@ -205,3 +205,16 @@ Builder numbers, all tunable in `supernaturalbloodlines-mimicry.toml`. The black
 ## Copied abilities
 
 Builder numbers, all tunable. Every ability costs magicules from the player's current magicule (`cost_factor` scales all) and has a cooldown (`cooldown_factor` scales all); no two abilities within 5 ticks. Defaults (cost / cooldown ticks / power) as the table can override per creature: fire_bolt 400 / 60 / 1 (6 damage at power 1), spit 200 / 40 / 1, web_shot 250 / 100 / 6 s, venom_sting 200 / 60 / 6 s (+2 damage), acid_touch 300 / 80 / 4 damage (8 durability per armor piece), coercion 800 / 200 / 6 s (radius 8), flap 150 / 40 / 0.7, leap 100 / 60 / 1, blink 600 / 100 / 16 blocks, flame_aura 100 per second / 200 / 2 damage per second (radius 3.5). Traits are free: swimmer +0.5 water movement efficiency, step_up +0.4 step height, leaper +0.15 jump strength, swift +12% speed; sunburn (burn in open daylight, no helmet) and water_sensitive (1 damage a second in water or rain) are the drawbacks. Skill copying (`supernaturalbloodlines-copied_abilities.toml`): `copy_chance` 0.10 per creature type and route, `copy_cost` 5000 magicules, `copy_max` 5 skills per player, resistance and common skills only; extra, unique and ultimate are off.
+
+## Witch spells (R780 to R788)
+
+| Setting or number | Value | Why |
+|---|---|---|
+| `S-SPL-1` to `S-SPL-13` cost | 0 SP (free nodes) | A ladder pays at most 25 SP and a tree may not pass 110 % of it (`BalanceInvariantsTest`); thirteen more points do not fit, and raising every witch rung would change the rungs of players who already passed them. The rung and the parent gate the nodes. |
+| `witch_mana_max` | 100 (+25 per tier) | Incendia (8) is twelve casts; the Saint pool of 175 holds three Scutums and a Vados. |
+| `witch_mana_regen_per_second` | 2 | A full pool in 50 seconds: Vados (50, 60 s recovery) is a fight-opener, not a loop. |
+| `witch_siphon_per_mana` | 5 | One siphon (50 power, 30 s apart) pays for one Incendia; a full 1,000 meter holds three Vados. |
+| `witch_magicule_per_mana` | 10 | An awakened player has tens of thousands of magicule: Incendia costs 80, Vados 500, a few percent. |
+| Tier thresholds | 20, 60, 150 casts | Beginner to Intermediate in a few fights; Saint is a long habit, not a grind of one evening. |
+| Tier effect | +25 % power, +15 % area, +15 % cost per step | Power outpaces cost, so mastery is a gain but never free. |
+| Tensura boost | cost -10..-25 %, chant and regeneration +10..+40 %, elements +5..+20 % | Less than a rite-bought apex race gives; a witch is a good mage, not a sage. |

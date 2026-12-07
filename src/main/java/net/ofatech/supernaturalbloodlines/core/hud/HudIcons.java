@@ -9,10 +9,12 @@ public final class HudIcons {
     /** The kit has icons of these. */
     public static final Set<String> OURS = Set.of("bite", "alpha_roar", "unknown", "rip_heart", "neck_snap", "bottle_blood", "give_blood", "hybrid_leap", "vision",
             "copied_fire_bolt", "copied_spit", "copied_web_shot", "copied_venom_sting", "copied_acid_touch", "copied_coercion", "copied_flap", "copied_leap", "copied_blink",
-            "copied_flame_aura", "race_ability");
+            "copied_flame_aura", "race_ability",
+            "spell_incendia", "spell_motus", "spell_scutum", "spell_healing", "spell_ah_sha_lana", "spell_phasmatos_somnus", "spell_fluctus_inpulsa", "spell_bulla",
+            "spell_stone_cannon", "spell_quagmire", "spell_deep_mist", "spell_lightning", "spell_vados");
 
     /** The other pictures in the HUD's texture folder: not slot icons, so they have no outlined twin. A new picture there must be named in one of the two sets. */
-    public static final Set<String> NOT_ICONS = Set.of("blood_empty", "blood_full", "slot_active");
+    public static final Set<String> NOT_ICONS = Set.of("blood_empty", "blood_full", "slot_active", "mana_full", "mana_empty", "siphon_full", "siphon_empty");
 
     private HudIcons() {
     }

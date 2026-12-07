@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class AdminEntriesTest {
     @Test
     void sixtyFiveKeysWithUniqueIds() {
-        assertEquals(261 + 18 + 24 + 6 + 5 + 3 + 11 + 13 + 7 + 14 + 3 + 2 + 1 + 2 + 1 + 1 + 1 + 2, AdminEntries.ALL.size()); // 2: the raceMerge part switch and race_merge; 1: touch_weaknesses; 1: show_accurate_skills; 1: boss_faction_fights; 2: npc_force_feed and klaus_makes_hybrids; 2: forced_rites and its cost multiplier; 3: the three magic gene chances; 14: the copiedAbilities part switch and its thirteen keys; 7: the mimicry part switch and its six keys; 13: the raceForms part switch and its twelve keys; 11: plan 25's
+        assertEquals(261 + 18 + 24 + 6 + 5 + 3 + 11 + 13 + 7 + 14 + 3 + 2 + 1 + 2 + 1 + 1 + 1 + 2 + 7, AdminEntries.ALL.size()); // 7: the witch spells switch and its six numbers; 2: the raceMerge part switch and race_merge; 1: touch_weaknesses; 1: show_accurate_skills; 1: boss_faction_fights; 2: npc_force_feed and klaus_makes_hybrids; 2: forced_rites and its cost multiplier; 3: the three magic gene chances; 14: the copiedAbilities part switch and its thirteen keys; 7: the mimicry part switch and its six keys; 13: the raceForms part switch and its twelve keys; 11: plan 25's
         org.junit.jupiter.api.Assertions.assertTrue(AdminEntries.ALL.size() <= net.ofatech.supernaturalbloodlines.parts.supernatural.net.AdminSnapshotPayload.MAX_ROWS, "the Admin snapshot has no room for every row: raise AdminSnapshotPayload.MAX_ROWS and the hub protocol"); 
         Set<String> seen = new HashSet<>();
         for (SettingEntry e : AdminEntries.ALL) {

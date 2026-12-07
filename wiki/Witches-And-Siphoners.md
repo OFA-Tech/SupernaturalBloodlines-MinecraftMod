@@ -72,3 +72,27 @@ The witch bonus uses three mixins into Enchanted (`AltarRangeMixin`, `RiteCostMi
 
 ## In a coven
 A witch in a coven can work rites **together** with it: the linked witches share the cost of a rite, a bigger circle makes it stronger, and the coven's grand rites are open to a large enough circle. Your **channel meter** says how much you can give before it hurts, and you choose how much you accept. See [Groups](Groups#covens) and [Rites](Rites#coven-rites).
+
+## Spells
+
+A witch, siphoner, heretic or tribrid learns thirteen spells on the skill map (no skill points: each is free once you reach its rung and have its parent). Put them on the wheel or in a slot. They need no other mod.
+
+| Spell | Does | Mana |
+|---|---|---|
+| Incendia | Sets a cone ahead alight | 8 |
+| Motus | Throws the creature you look at | 10 |
+| Scutum | A shield that turns missiles back for 4 seconds | 15 |
+| Healing | Mends you or the creature you look at | 15 |
+| Ah Sha Lana | Pain: slows and withers; stuns a vampire or werewolf | 20 |
+| Phasmatos Somnus | Sleep for 5 seconds; a blow wakes it | 18 |
+| Fluctus inpulsa | A shock wave around you | 20 |
+| Bulla | A bubble no one can cross for 5 seconds | 25 |
+| Stone Cannon | A stone that ignores armour | 12 |
+| Quagmire | Mud that holds everything in it | 22 |
+| Deep Mist | A fog that hides players in it | 25 |
+| Lightning | A bolt that paralyses | 28 |
+| Vados | An explosion that hurts creatures, not blocks | 50 |
+
+**Mana** refills by itself (2 a second, 100 at most, 25 more for each mastery tier). A siphoner or heretic pays with the power they have siphoned instead, and with Tensura a witch pays with magicule. **Mastery:** every spell counts its casts: Intermediate at 20, Advanced at 60, Saint at 150. A higher tier hits harder and wider and costs more; a Saint casts in silence and recovers sooner. Everyone else says the words aloud, and players within 24 blocks hear them. With Tensura a witch's own magic also grows stronger and cheaper with her mastery.
+
+Spells never touch a spectator, a creative player, your pets or a player with PvP off. Setting: `witch_spells` (Configuration).
