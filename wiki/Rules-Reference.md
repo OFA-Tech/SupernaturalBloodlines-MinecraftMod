@@ -75,6 +75,8 @@ The species rules, with their ids (the "R" numbers used in the code, the changel
 | **R515** | Rite of the Old Blood (Vampire lineage gene): needs an Original's sealed Vampire Blood, refuses an Original subject, a carrier and any other bottle without naming it; a carrier cannot receive the Rite of Immortality (R30). |
 | **R516** | Forced rites: a consent rite can be forced on someone who is down, desiccated, at the health limit or in a closed ash ring, for 1.5x the power; the victim is told which rite; NPC Originals only give blood. |
 | **R514** | An existing witch, siphoner, heretic or tribrid gets their gene, known, at the next login. |
+| **R610** | Whoever casts a rite can learn it before needing its result; the one it is done to need not know it. Witch types (witch, siphoner, heretic, tribrid) know Immortality, Cloaking, Linking, the Cure, the Valet Pike, Ward of Return, Original's Blood, Hybrid's Blood, Cleansing Blood, Silver Moon, Lineage: Awaken and Reveal, both Wards and the spirit rites by kind; the Rite of the Moon is known to Originals and every hybrid kind; the Finn-only line and Ultimate rites also drop as an old page; the curses' page drops with Enchanted Curses too; without the bosses part Finn's Notes drop as a page. |
+| **R611** | A heretic keeps the siphoner's rites (it has the siphoner kind as well as the vampire kind). |
 | **R394** | Only the Ripper is told: the Rite of Revelation tells its subject, a hunter's sense tells the Ripper it picks up. Nobody else is told, and it is not one of the listed genes. |
 | **R395** | `ripper_enabled` and the two chances are settings; with them, the part or a mod off the gene is dormant, not lost. |
 | **R396** | A cure or leaving the vampires puts it to sleep and keeps the gene; the next turning needs a new first human feed. |
@@ -290,6 +292,10 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R622** | A chosen death (Give up, Rip Heart) is final against every saver, a totem mod's included (Charm of Undying, Void Totem). |
 | **R623** | The touch weaknesses and the Charter scan also read Curios and Accessories slots (and Accessorify's). |
 | **R624** | A Waystones warp is refused in a boss fight, mid-rite and across a closed ash ring; creative and spectator are never refused. |
+| **R660** | Backpacks do not hide what weighs on a creature: what is inside a backpack an ash-bound player carries (worn in the chest, Curios or Accessories slot, in the pack, in a hand, or in another backpack) counts: a jar or pouch weakens, loose ash is dropped and burns. A placed backpack is storage. |
+| **R661** | A backpack's pickup upgrade and magnet upgrade do not take loose Mountain Ash for an ash-bound player (everything else still, and a placed backpack keeps its magnet). |
+| **R662** | A backpack's feeding upgrade does not feed a desiccated or downed player, and feeds a hybrid type only raw meat (it fills blood, R545). |
+| **R663** | A backpack does not count for what helps only when held or worn (rings, anchors, vervain, the Cure). |
 | **R590** | An operator's `edit <targets> restart` puts players through Tensura's race picker and Great Sage's opening again (Tensura's own new-player reset), takes the faction and level, puts our species back to human and the ladder at the start. |
 | **R591** | What a restart takes is sealed, not lost: Tensura skills (with mastery), Vampirism and Werewolves skills, hub skills, known rites and the mastery choice are kept in the player's record and cannot be used. |
 | **R592** | A sealed power comes back one by one, as it is normally earned: a race skill with a race that grants it, a Tensura skill when maximum magicule is above its cost (or maximum EP is back), a faction skill at the recorded level (free), a hub skill at its rung, a rite when its kind is the player's again. |
@@ -297,6 +303,12 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R594** | An offline player's restart waits in the world's saved data and runs once at their next login; `everyone` queues all who are away. |
 | **R595** | `restart status` lists what is sealed and what each power waits for; `restart unseal [id\|all]` is the operator's override; every restart prints a summary per player. |
 | **R596** | The skill map draws a sealed faction skill locked, "Sealed: earn it again", and does not let it be bought. |
+| **R600** | A hybrid, Original hybrid or tribrid can use Vampirism's vampire task masters (the vampire village NPCs): take, accept, abort and complete their tasks, next to the Werewolves tasks. A plain werewolf still cannot; a vampire is as before. |
+| **R601** | Each different vampire task a hybrid type completes pays 1 extra vampire skill point (a repeat of the same task gives its items only); the points go into the hybrid's vampire pool next to the points copied from its Werewolves level. Items are given as always. |
+| **R602** | A hybrid is not offered the vampire tasks that need vampire-only state: infecting creatures and the village capture tasks. Level and lord tasks stay locked (a hybrid's vampire level is 0). |
+| **R603** | Two small Vampirism hooks make it work (the task button packet and the task filter); both apply only with Vampirism installed and the supernatural part on. |
+| **R604** | A plain werewolf, vampire, hunter, heretic or human is unchanged; a player who stops being a hybrid type is refused again and has no vampire points. |
+| **R605** | Not done: a hub entry for tasks, the board in the vampire colour, level-gated vampire tasks for hybrids. |
 | **R570** | With Tensura (and its addons) the start pool offers only the first stage of each line: the Ogre, Zombie, Dragonoid, Ascension Angel, Fledgling Bloodfiend, Whisper Djinn, Attuned Wyrm and Arachnid are no longer start races (44 -> 36). |
 | **R571** | A merged race is the kept race: setting one (menu, command, evolution) gives its kept stage. A removed start picked in the menu gives the first stage of its line. |
 | **R572** | Evolution lists show the kept stages, not the merged ones, and the nine broken Mysticism awakenings, the Tengu, the hobgoblin saint, the Mystic Fox and the fallen angels are in their right lines. |
@@ -307,3 +319,15 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R577** | At login a player on a merged race is moved to the kept stage with a chat line; EP, magicule, aura and skills are kept. |
 | **R578** | With Tensura alone only the Ogre leaves the start pool; nothing else changes. |
 | **R579** | Open: the wisps are a separate line, the client's pool follows its own switch, awakening targets are redirected but still listed. |
+
+
+## Hidden state and other mods (R640 to R645)
+
+| Rule | In short |
+|---|---|
+| **R640** | The Rite of Cloaking's end time is synced to the clients that track the player, so a minimap radar can leave them out. |
+| **R641** | Xaero's Minimap and World Map radar leaves out a player drawn as a creature, invisible (vampire invisibility, a potion) or cloaked; your own marker stays. |
+| **R642** | Jade (and Jade Addons and any add-on) shows no tooltip for a player drawn as a creature or invisible. |
+| **R643** | Ping Wheel: a ping by such a player is anonymous (no name, no head); a ping that follows an invisible player is removed. |
+| **R644** | Chat Heads, SkinRestorer and Essential show the real skin and name (known leak, no hook; our looks never change a skin or name). |
+| **R645** | One pure answer (`SeenAs`) decides who is seen as what; the adapters ask it and nothing else. Optional, no config. |

@@ -128,9 +128,41 @@ public final class RiteUnlockGameTests {
         // Ward of Return and the Cure are the artifacts part's: with it off they are not there to learn
         helper.assertTrue(knownIfPresent(p, "rite_of_severance") && knownIfPresent(p, "ward_of_return") && knownIfPresent(p, "rite_of_the_cure"), "a witch does not know the witch rites");
         helper.assertTrue(!sealed(p, "rite_of_severance"), "a known rite is still sealed");
-        helper.assertTrue(!known(p, "rite_of_cloaking") && sealed(p, "rite_of_cloaking") == RiteUnlocks.present(p, "rite_of_cloaking"), "a witch learned a lore rite by being a witch");
+        helper.assertTrue(knownIfPresent(p, "rite_of_cloaking"), "a witch does not know the Cloaking she casts (R610)");
+        helper.assertTrue(!known(p, "rite_of_the_broken_line") && sealed(p, "rite_of_the_broken_line") == RiteUnlocks.present(p, "rite_of_the_broken_line"), "a witch learned a lore rite by being a witch");
         helper.assertTrue(!known(p, "alpha_trial"), "a witch learned a werewolf rite");
         helper.assertTrue(broken(p) == null, "known and sealed disagree: " + broken(p));
+        helper.succeed();
+    }
+
+    /** R610: whoever casts a rite can learn it before needing its result. A rite of a part that is off is neither known nor sealed (known-if-present). */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void everyWitchTypeKnowsTheRitesItCasts(GameTestHelper helper) {
+        List<String> casts = List.of("immortality", "rite_of_cloaking", "original_blood", "hybrid_blood", "cleansing_blood", "silver_moon", "rite_of_lineage_awaken", "rite_of_the_cure",
+                "rite_of_the_valet_pike", "ward_of_return", "rite_of_linking", "ward_of_daylight", "rite_of_lineage_reveal", "ward_of_the_moon", "rite_of_elemental_communion_fire", "rite_of_elemental_communion_dark", "rite_of_the_hero_egg");
+        for (Species species : List.of(Species.WITCH, Species.SIPHONER, Species.HERETIC, Species.TRIBRID)) {
+            ServerPlayer p = player(helper, species);
+            RiteUnlocks.reconcile(p);
+            for (String rite : casts) {
+                helper.assertTrue(knownIfPresent(p, rite), species + " does not know " + rite);
+            }
+            // the eclipse rites stay behind Finn's Notes or a page
+            helper.assertTrue(!known(p, "rite_of_the_broken_line") && !known(p, "evolve_raphael"), species + " learned an eclipse rite by being " + species);
+            helper.assertTrue(broken(p) == null, "known and sealed disagree: " + broken(p));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void everyHybridTypeKnowsTheMoonThatFreesItAndAHumanDoesNot(GameTestHelper helper) {
+        for (Species species : List.of(Species.ORIGINAL, Species.HYBRID, Species.ORIGINAL_HYBRID, Species.TRIBRID)) {
+            ServerPlayer p = player(helper, species);
+            RiteUnlocks.reconcile(p);
+            helper.assertTrue(knownIfPresent(p, "rite_of_the_moon"), species + " does not know the Rite of the Moon");
+        }
+        ServerPlayer human = player(helper, Species.NONE);
+        RiteUnlocks.reconcile(human);
+        helper.assertTrue(!known(human, "rite_of_the_moon"), "a human knows the Rite of the Moon");
         helper.succeed();
     }
 
@@ -144,6 +176,7 @@ public final class RiteUnlockGameTests {
         helper.assertTrue(RiteUnlocks.learnLore(p, RiteUnlockTable.FINN) == expected, "Finn's Notes did not teach " + expected + " rites");
         helper.assertTrue(knownIfPresent(p, "rite_of_the_broken_line") && knownIfPresent(p, "rite_of_the_imprisoned_original"), "the rites are not known (or a rite that is off was taught)");
         helper.assertTrue(!known(p, "rite_of_the_cure"), "another lore's rite was taught");
+        helper.assertTrue(!known(p, "immortality"), "Finn's notes taught the old rites' Immortality");
         helper.assertTrue(RiteUnlocks.learnLore(p, RiteUnlockTable.FINN) == 0, "a second reading taught again");
         helper.assertTrue(broken(p) == null, "known and sealed disagree: " + broken(p));
         helper.succeed();

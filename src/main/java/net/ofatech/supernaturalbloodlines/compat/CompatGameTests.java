@@ -27,5 +27,17 @@ public final class CompatGameTests {
         if (mods.isLoaded("smouldered") && mods.isLoaded("vampirism")) {
             e.register(net.ofatech.supernaturalbloodlines.compat.smouldered.SmoulderedGameTests.class);
         }
+        if (mods.isLoaded("sophisticatedbackpacks") && mods.isLoaded("sophisticatedcore") && mods.isLoaded("vampirism")) {
+            e.register(net.ofatech.supernaturalbloodlines.compat.backpacks.BackpacksGameTests.class);
+            if (mods.isLoaded("werewolves")) {
+                e.register(net.ofatech.supernaturalbloodlines.compat.backpacks.BackpacksWerewolfGameTests.class);
+            }
+            if (mods.isLoaded("curios")) {
+                e.register(net.ofatech.supernaturalbloodlines.compat.backpacks.BackpacksCuriosGameTests.class);
+            }
+            if (mods.isLoaded("accessories")) {
+                e.register(net.ofatech.supernaturalbloodlines.compat.backpacks.BackpacksAccessoriesGameTests.class);
+            }
+        }
     }
 }

@@ -34,6 +34,7 @@ public class SbJadePlugin implements IWailaPlugin {
         if (!ModList.get().isLoaded("jade")) {
             return;
         }
+        registration.addRayTraceCallback(HideHiddenPlayers.PRIORITY, new HideHiddenPlayers());
         if (ModList.get().isLoaded("vampirism")) {
             registration.registerEntityComponent(new BloodClientProvider(), LivingEntity.class);
         }

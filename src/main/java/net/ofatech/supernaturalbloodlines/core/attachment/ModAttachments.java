@@ -70,9 +70,13 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
-    /** Until which game time the Rite of Cloaking hides this player from the compass and the hunters' sense (R172); not kept on death: a death ends the cloak. */
+    /**
+     * Until which game time the Rite of Cloaking hides this player from the compass and the hunters' sense (R172); not kept on death: a death ends the cloak.
+     * Synced to the clients that track the player so a minimap radar can leave a cloaked player out (R640).
+     */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> CLOAK_UNTIL =
-            ATTACHMENTS.register("cloak_until", () -> AttachmentType.builder(() -> 0L).serialize(com.mojang.serialization.Codec.LONG).build());
+            ATTACHMENTS.register("cloak_until", () -> AttachmentType.builder(() -> 0L).serialize(com.mojang.serialization.Codec.LONG)
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
 
     /** Blood storage for non-player mobs that Vampirism can drain from (e.g., Tensura mobs). Based on max health. Not kept on death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<MobBloodStorage>> MOB_BLOOD =
@@ -88,6 +92,17 @@ public final class ModAttachments {
             ATTACHMENTS.register("show_suspended", () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
                     .serialize(com.mojang.serialization.Codec.STRING.listOf(), l -> !l.isEmpty())
                     .copyOnDeath()
+                    .build());
+
+    /**
+     * R601: the extra vampire skill points a hybrid type earned by completing Vampirism's vampire tasks (one for each different task). Kept on death, saved, and synced because
+     * Vampirism's task manager exists only on the server and the skill screen adds up the pool on the client too.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> VAMPIRE_TASK_POINTS =
+            ATTACHMENTS.register("vampire_task_points", () -> AttachmentType.<Integer>builder(() -> 0)
+                    .serialize(com.mojang.serialization.Codec.INT, v -> v != 0)
+                    .copyOnDeath()
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
                     .build());
 
     /** The powers a restart sealed (R590): kept on death, synced to the owner. Registered with or without the mods so a sealed list is never dropped. */

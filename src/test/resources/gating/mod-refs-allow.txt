@@ -12,12 +12,22 @@
 # <file path> | <modid> | <guarding file>#<member> | <reason>
 client/EyeColorClient.java | vampirism | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves") (Werewolves needs Vampirism)
 client/EyeColorClient.java | werewolves | client/EyeColorClient.java#inWerewolfForm | the only use is the WerewolvesForm inner class, called only after isLoaded("werewolves")
+compat/backpacks/BackpackCarrier.java | sophisticatedbackpacks | compat/backpacks/Backpacks.java#register | made only by Backpacks.register, after the loaded() gate helper (both Backpacks and Core); the mixins never name it
+compat/backpacks/BackpackCarrier.java | sophisticatedcore | compat/backpacks/Backpacks.java#register | as above
+compat/backpacks/BackpackKit.java | sophisticatedbackpacks | compat/backpacks/BackpackKit.java#backpack | helper of the GameTests (registered only with both mods); every test starts with backpack(), which refuses to run unless both are loaded
+compat/backpacks/BackpackKit.java | sophisticatedcore | compat/backpacks/BackpackKit.java#backpack | as above
+compat/backpacks/BackpackKit.java | vampirism | compat/backpacks/BackpackKit.java#vampire | the only Vampirism call is the vampire helper, which asserts isLoaded("vampirism") first; the tests that call it are registered only with Vampirism
+compat/backpacks/BackpacksCuriosGameTests.java | curios | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("curios")
+compat/backpacks/BackpacksAccessoriesGameTests.java | sophisticatedbackpacks | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("sophisticatedbackpacks")
+compat/backpacks/BackpacksAccessoriesGameTests.java | accessories | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("accessories")
+compat/backpacks/BackpacksGameTests.java | sophisticatedbackpacks | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("sophisticatedbackpacks")
 compat/burnt/BurntGameTests.java | burnt | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("burnt")
 compat/jade/BloodClientProvider.java | jade | compat/jade/SbJadePlugin.java#registerClient | registered by SbJadePlugin.registerClient only after isLoaded("jade") (and "vampirism"); Jade finds the plugin by annotation, so none of these classes loads without Jade
 compat/jade/BloodServerProvider.java | jade | compat/jade/SbJadePlugin.java#register | registered by SbJadePlugin.register only after isLoaded("jade") (and "vampirism")
 compat/jade/BloodSource.java | vampirism | compat/jade/BloodServerProvider.java#appendServerData | the provider's only call, BloodSource.collect, comes after the early return unless isLoaded("vampirism"); the provider is registered only with Vampirism
 compat/jade/CocoonClientProvider.java | jade | compat/jade/SbJadePlugin.java#registerClient | registered by SbJadePlugin.registerClient only after isLoaded("jade")
 compat/jade/CocoonServerProvider.java | jade | compat/jade/SbJadePlugin.java#register | registered by SbJadePlugin.register only after isLoaded("jade")
+compat/jade/HideHiddenPlayers.java | jade | compat/jade/SbJadePlugin.java#registerClient | registered by SbJadePlugin.registerClient only after isLoaded("jade"); Jade finds the plugin by annotation, so the class loads only with Jade
 compat/jade/JadeGameTests.java | vampirism | compat/jade/JadeGameTests.java#vampire | the only Vampirism call is the vampire helper, which asserts isLoaded("vampirism") first; every test that calls it returns early without Vampirism
 compat/jade/SbJadePlugin.java | jade | compat/jade/SbJadePlugin.java#register | the plugin class is found by Jade's own annotation scan and never named by our code; register and registerClient return early unless isLoaded("jade")
 compat/jei/RiteVisibility.java | enchanted | compat/jei/SbJeiPlugin.java#onRuntimeAvailable | its only calls, RiteVisibility.reset and sync, sit behind isLoaded("enchanted") in onRuntimeAvailable
@@ -27,6 +37,7 @@ compat/waystones/WaystonesGameTests.java | waystones | compat/CompatGameTests.ja
 compat/waystones/WaystonesGameTests.java | balm | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("waystones"), and Waystones needs Balm
 compat/waystones/WaystonesGuard.java | waystones | compat/waystones/WaystonesCompat.java#onCommonSetup | its only caller; registers it only after isLoaded("waystones")
 compat/waystones/WaystonesGuard.java | balm | compat/waystones/WaystonesCompat.java#onCommonSetup | its only caller; registers it only after isLoaded("waystones"), and Waystones needs Balm
+compat/pingwheel/PingWheelWork.java | pingwheel | compat/pingwheel/PingWheelCompat.java#onGui | its only caller, PingWheelWork.run, comes after isLoaded("pingwheel") in onGui; PingWheelCompat itself names no Ping Wheel class (the event bus reads its method signatures)
 compat/smouldered/BodyChar.java | smouldered | compat/smouldered/SmoulderedClient.java#onRenderPlayer | its only caller; the handler returns at once unless isLoaded("smouldered") (the loaded() gate helper)
 compat/smouldered/Burns.java | smouldered | compat/smouldered/SmoulderedClient.java#burns | the interface is named only in SmoulderedClient (burns() hands it out, and returns null unless isLoaded("smouldered")) and by GameTests registered only with Smouldered
 compat/smouldered/SmoulderedGameTests.java | smouldered | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("smouldered")
@@ -280,6 +291,9 @@ parts/supernatural/showaccurate/ShowAccurateSkills.java | vampirism | parts/supe
 parts/supernatural/showaccurate/ShowAccurateSync.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered (ShowAccurateSync.register) only inside the isLoaded("vampirism") block of init
 parts/supernatural/gametest/VampireSideGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
 parts/supernatural/gametest/VampireSideGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
+parts/supernatural/vampireside/VampireTasks.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered (VampireTasks.register) only inside the isLoaded("vampirism") block of init; its other callers are VampireSide (the same block), VampireTaskActionMixin and VampireTaskFilterMixin (applied only with Vampirism, see SupernaturalMixinPlugin) and VampireTaskGameTests
+parts/supernatural/gametest/VampireTaskGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
+parts/supernatural/gametest/VampireTaskGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
 restart/TensuraSystem.java | tensura | restart/RestartModule.java#init | installed (and its SET_RACE listener) only after isLoaded("tensura") in init; the restart's other classes never name a Tensura class
 restart/VampirismSystem.java | vampirism | restart/RestartModule.java#init | installed (and its faction listener) only after isLoaded("vampirism") in init
 restart/gametest/RestartTensuraGameTests.java | tensura | restart/RestartTests.java#register | registered as a GameTest only after isLoaded("tensura")

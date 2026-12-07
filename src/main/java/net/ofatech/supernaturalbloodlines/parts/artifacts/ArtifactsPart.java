@@ -77,6 +77,7 @@ public final class ArtifactsPart {
         if (curios || ModList.get().isLoaded("accessories")) {
             net.ofatech.supernaturalbloodlines.shared.slots.WornStacks.install(ArtifactSlots::slotted); // the clan's Charter scan reads the slots through this
         }
+        net.ofatech.supernaturalbloodlines.compat.backpacks.Backpacks.register(); // R660, R661: only with Sophisticated Backpacks (it checks)
         if (werewolves) {
             net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch.setWerewolfKind(WolfsbaneStrains::isWerewolfType);
             MoonRing.register();

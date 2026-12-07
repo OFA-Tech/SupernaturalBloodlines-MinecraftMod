@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.ofatech.supernaturalbloodlines.mixin.backpacks",
+  "plugin": "net.ofatech.supernaturalbloodlines.mixin.BackpacksMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BackpackPickupMixin",
+    "FeedingUpgradeMixin",
+    "MagnetUpgradeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

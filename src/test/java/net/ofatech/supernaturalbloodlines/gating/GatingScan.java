@@ -57,10 +57,14 @@ public final class GatingScan {
         PACKAGES.put("dev.vitral.smouldered", "smouldered");
         PACKAGES.put("net.blay09.mods.waystones", "waystones");
         PACKAGES.put("net.blay09.mods.balm", "balm");
+        PACKAGES.put("nx.pingwheel", "pingwheel");
+        PACKAGES.put("net.p3pp3rf1y.sophisticatedbackpacks", "sophisticatedbackpacks");
+        PACKAGES.put("net.p3pp3rf1y.sophisticatedcore", "sophisticatedcore");
+        PACKAGES.put("net.p3pp3rf1y.sophisticatedstorage", "sophisticatedstorage");
 
         for (String id : List.of("vampirism", "werewolves", "tensura", "enchanted", "modopedia", "curios", "accessories", "geckolib", "relativeblocks", "enhancedcelestials2core",
                 "openpartiesandclaims", "ascension", "mysticism", "stextras", "greatsage", "infinity", "foxablazeultimate", "tensurahorizons", "tensura_kumodesu",
-                "enhancedcelestials2defaultlunarevents", "jade", "jei", "burnt", "smouldered", "waystones", "balm")) {
+                "enhancedcelestials2defaultlunarevents", "jade", "jei", "burnt", "smouldered", "waystones", "balm", "pingwheel", "sophisticatedbackpacks", "sophisticatedcore", "sophisticatedstorage")) {
             NAMESPACES.put(id, id);
         }
         NAMESPACES.put("burnt_additions", "burnt");

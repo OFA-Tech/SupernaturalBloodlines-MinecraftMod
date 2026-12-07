@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 public final class SupernaturalMixinPlugin extends PartMixinPlugin {
     private static volatile boolean riteHooked;
     private static volatile boolean unlockHooked;
+    private static volatile boolean taskActionHooked;
+    private static volatile boolean taskFilterHooked;
     private boolean enchanted;
     private boolean vampirism;
 
@@ -30,6 +32,16 @@ public final class SupernaturalMixinPlugin extends PartMixinPlugin {
         return unlockHooked;
     }
 
+    /** R603: the packet hook of {@code VampireTaskActionMixin} really carries our call, so a hybrid can press the buttons of a vampire task board. */
+    public static boolean taskActionHooked() {
+        return taskActionHooked;
+    }
+
+    /** R602: both hooks of {@code VampireTaskFilterMixin} really carry our call, so a hybrid is not offered a task that needs vampire-only state. */
+    public static boolean taskFilterHooked() {
+        return taskFilterHooked;
+    }
+
     @Override
     public void onLoad(String mixinPackage) {
         super.onLoad(mixinPackage);
@@ -39,7 +51,8 @@ public final class SupernaturalMixinPlugin extends PartMixinPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        boolean present = mixinClassName.endsWith(".SkillUnlockMixin") ? vampirism : enchanted;
+        boolean present = mixinClassName.endsWith(".SkillUnlockMixin") || mixinClassName.endsWith(".VampireTaskActionMixin") || mixinClassName.endsWith(".VampireTaskFilterMixin")
+                ? vampirism : enchanted;
         return present && super.shouldApplyMixin(targetClassName, mixinClassName);
     }
 
@@ -58,6 +71,20 @@ public final class SupernaturalMixinPlugin extends PartMixinPlugin {
                 log.info("SkillUnlockMixin hook in place");
             } else {
                 log.warn("SkillUnlockMixin hook MISSING (a Vampirism update?): a hybrid cannot unlock Vampirism vampire skills in the vampire tree");
+            }
+        } else if (mixinClassName.endsWith(".VampireTaskActionMixin")) {
+            taskActionHooked = calls(targetClass, "handleTaskActionPacket", "vampireBoard");
+            if (taskActionHooked) {
+                log.info("VampireTaskActionMixin hook in place");
+            } else {
+                log.warn("VampireTaskActionMixin hook MISSING (a Vampirism update?): a hybrid cannot accept or hand in vampire tasks");
+            }
+        } else if (mixinClassName.endsWith(".VampireTaskFilterMixin")) {
+            taskFilterHooked = calls(targetClass, "isTaskUnlocked", "hideByKey") && calls(targetClass, "isTaskUnlocked", "hideByHolder");
+            if (taskFilterHooked) {
+                log.info("VampireTaskFilterMixin hooks in place");
+            } else {
+                log.warn("VampireTaskFilterMixin hooks MISSING (a Vampirism update?): a hybrid is offered vampire tasks that need vampire-only state");
             }
         }
     }
