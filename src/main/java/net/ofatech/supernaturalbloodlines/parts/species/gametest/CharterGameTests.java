@@ -748,6 +748,49 @@ public final class CharterGameTests {
         helper.succeed();
     }
 
+    /** What a trinket slot holds, as the artifacts part reads Curios and Accessories into {@code WornStacks}: here a stand-in reader, so no other mod is needed. */
+    private static void worn(java.util.Map<UUID, ItemStack> bySlot) {
+        net.ofatech.supernaturalbloodlines.shared.slots.WornStacks.override(bySlot.isEmpty() ? null : p -> bySlot.containsKey(p.getUUID()) ? List.of(bySlot.get(p.getUUID())) : List.of());
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 100)
+    public static void aCharterInATrinketSlotIsHeld(GameTestHelper helper) {
+        Clan c = clan(helper);
+        try {
+            ItemStack stack = forged(helper, c).copy();
+            take(c.leader());
+            worn(java.util.Map.of(c.leader().getUUID(), stack));
+            scan(helper, c.leader(), c.a(), c.b());
+            helper.assertTrue(row(helper, c.leader()).state() == CharterState.HELD && row(helper, c.leader()).holder().equals(Optional.of(c.leader().getUUID())),
+                    "a Charter in a trinket slot is not held: " + row(helper, c.leader()));
+        } finally {
+            worn(java.util.Map.of());
+            done(helper, c.all());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 100)
+    public static void aNonMemberWearingTheCharterInATrinketSlotLosesIt(GameTestHelper helper) {
+        Clan c = clan(helper);
+        TalkingDuelist loner = human(helper, 5.5);
+        online(c.leader(), c.a(), c.b(), loner);
+        try {
+            ItemStack stack = forged(helper, c).copy();
+            take(c.leader());
+            worn(java.util.Map.of(loner.getUUID(), stack));
+            scan(helper, c.leader(), c.a(), c.b(), loner);
+            helper.assertTrue(stack.isEmpty(), "the outsider kept the Charter in the slot");
+            List<ItemEntity> dropped = droppedCharters(helper);
+            helper.assertTrue(dropped.size() == 1 && dropped.get(0).isInvulnerable(), "it was not dropped protected: " + dropped.size());
+            helper.assertTrue(loner.received(CLAN + "charter_taken"), "the outsider was not told");
+        } finally {
+            worn(java.util.Map.of());
+            done(helper, c.leader(), c.a(), c.b(), loner);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 100)
     public static void aNonMemberHolderIsStrippedAndItDropsProtected(GameTestHelper helper) {
         Clan c = clan(helper);

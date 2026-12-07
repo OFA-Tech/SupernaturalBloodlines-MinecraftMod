@@ -129,26 +129,40 @@ public final class AccessoriesSlots {
 
     @VisibleForTesting
     static Optional<ItemStack> first(Api api, LivingEntity p, Predicate<ItemStack> match) {
+        List<ItemStack> found = matching(api, p, match, true);
+        return found.isEmpty() ? Optional.empty() : Optional.of(found.get(0));
+    }
+
+    /** Every stack in an Accessories slot, the live ones (a stack emptied here empties the slot): what a creature wears, whatever it is. */
+    public static List<ItemStack> all(Player p) {
+        return matching(API, p, s -> !s.isEmpty(), false);
+    }
+
+    private static List<ItemStack> matching(Api api, LivingEntity p, Predicate<ItemStack> match, boolean firstOnly) {
         if (!api.usable()) {
-            return Optional.empty();
+            return List.of();
         }
         try {
             Object cap = api.get().invoke(null, p);
             if (cap == null) {
-                return Optional.empty();
+                return List.of();
             }
             Object found = api.lookup().invoke(cap, match);
             List<?> entries = api.listing() ? (List<?>) found : found == null ? List.of() : List.of(found);
+            List<ItemStack> out = new ArrayList<>();
             for (Object entry : entries) {
                 ItemStack stack = stackOf(api, entry);
                 if (stack != null && match.test(stack)) {
-                    return Optional.of(stack);
+                    out.add(stack);
+                    if (firstOnly) {
+                        break;
+                    }
                 }
             }
-            return Optional.empty();
+            return out;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             warnOnce("Accessories lookup failed; artifacts in Accessories slots are not seen", e);
-            return Optional.empty();
+            return List.of();
         }
     }
 

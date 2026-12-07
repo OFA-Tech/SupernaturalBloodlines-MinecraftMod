@@ -25,10 +25,11 @@ import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupIndex.CharterRow;
 import net.ofatech.supernaturalbloodlines.parts.species.group.GroupsConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex;
+import net.ofatech.supernaturalbloodlines.shared.slots.WornStacks;
 
 /**
- * Every 40 ticks (and when a contest ends): who holds the Charter. Only the main inventory, the hotbar and the off hand are read: not armour, not Curios,
- * not a shulker box or any other container item. Sightings are collected first and the inventories edited after, so the loop never edits what it reads.
+ * Every 40 ticks (and when a contest ends): who holds the Charter. The main inventory, the hotbar, the off hand and the Curios and Accessories slots are read
+ * (R623; the slots only when the artifacts part installed its reader): not armour, not a shulker box or any other container item. Sightings are collected first and the inventories edited after, so the loop never edits what it reads.
  */
 public final class CharterScan {
 
@@ -57,7 +58,8 @@ public final class CharterScan {
         players = supplier;
     }
 
-    private record Found(ServerPlayer player, boolean offhand, int slot, ItemStack stack) {
+    /** {@code worn}: the stack is the live one of a Curios or Accessories slot, so emptying it empties the slot. */
+    private record Found(ServerPlayer player, boolean offhand, int slot, ItemStack stack, boolean worn) {
         UUID id() {
             return stack.get(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.CHARTER_ID.get());
         }
@@ -67,7 +69,9 @@ public final class CharterScan {
         }
 
         void clear() {
-            if (offhand) {
+            if (worn) {
+                stack.setCount(0);
+            } else if (offhand) {
                 player.getInventory().offhand.set(0, ItemStack.EMPTY);
             } else {
                 player.getInventory().items.set(slot, ItemStack.EMPTY);
@@ -115,11 +119,18 @@ public final class CharterScan {
             for (int i = 0; i < p.getInventory().items.size(); i++) {
                 ItemStack s = p.getInventory().items.get(i);
                 if (Charters.isCharter(s)) {
-                    found.add(new Found(p, false, i, s));
+                    found.add(new Found(p, false, i, s, false));
                 }
             }
             if (Charters.isCharter(p.getOffhandItem())) {
-                found.add(new Found(p, true, 0, p.getOffhandItem()));
+                found.add(new Found(p, true, 0, p.getOffhandItem(), false));
+            }
+            // the Accessories Compatibility Layer mirrors a Curios slot into an Accessories one: one worn Charter id is one Charter, not a copy
+            Set<Object> wornIds = new HashSet<>();
+            for (ItemStack s : WornStacks.of(p)) {
+                if (Charters.isCharter(s) && wornIds.add(s.get(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.CHARTER_ID.get()))) {
+                    found.add(new Found(p, false, -1, s, true));
+                }
             }
         }
 

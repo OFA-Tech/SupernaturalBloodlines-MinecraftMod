@@ -73,6 +73,9 @@ public final class ArtifactsPart {
         ResurrectionRing.register();
         VervainRules.register();
         net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch.register();
+        if (curios || ModList.get().isLoaded("accessories")) {
+            net.ofatech.supernaturalbloodlines.shared.slots.WornStacks.install(ArtifactSlots::slotted); // the clan's Charter scan reads the slots through this
+        }
         if (werewolves) {
             net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch.setWerewolfKind(WolfsbaneStrains::isWerewolfType);
             MoonRing.register();
@@ -101,9 +104,11 @@ public final class ArtifactsPart {
             }
             if (curios) {
                 e.register(CuriosSlotsGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.TouchCuriosGameTests.class);
             }
             if (ModList.get().isLoaded("accessories")) {
                 e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.AccessoriesSlotsGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.TouchAccessoriesGameTests.class);
             }
             if (ModList.get().isLoaded("relativeblocks")) {
                 e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.OrpbSharingGameTests.class);

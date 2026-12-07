@@ -1,5 +1,7 @@
 package net.ofatech.supernaturalbloodlines.parts.artifacts;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.tags.TagKey;
@@ -28,6 +30,21 @@ public final class ArtifactSlots {
             return true;
         }
         return InventorySlots.has(p, tag);
+    }
+
+    /**
+     * Everything in a Curios or Accessories slot (Accessorify's slots are Accessories slots), the live stacks, not the inventory: what touches a creature
+     * that wears it. A mod pair that mirrors one into the other (the Accessories Compatibility Layer) lists a stack twice, which no caller minds.
+     */
+    public static List<ItemStack> slotted(Player p) {
+        List<ItemStack> out = new ArrayList<>();
+        if (ModList.get().isLoaded("accessories")) {
+            out.addAll(AccessoriesSlots.all(p));
+        }
+        if (ModList.get().isLoaded("curios")) {
+            out.addAll(CuriosSlots.all(p));
+        }
+        return out;
     }
 
     /** The stack itself, so callers can read its data components (bound UUID, charges). */

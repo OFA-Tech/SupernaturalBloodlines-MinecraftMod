@@ -22,6 +22,11 @@ public final class CuriosSlots {
         return CuriosApi.getCuriosInventory(p).flatMap(h -> h.findFirstCurio(s -> s.is(tag))).isPresent();
     }
 
+    /** Every stack in a Curios slot, the live ones (a stack emptied here empties the slot): what a creature wears, whatever it is. */
+    public static java.util.List<ItemStack> all(Player p) {
+        return CuriosApi.getCuriosInventory(p).map(h -> h.findCurios(s -> !s.isEmpty()).stream().map(SlotResult::stack).toList()).orElse(java.util.List.of());
+    }
+
     public static Optional<ItemStack> find(Player p, Item item) {
         return find(p, item, s -> true);
     }
