@@ -66,6 +66,7 @@ public final class SupernaturalPart {
         net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.TweakSync.register();
         if (ModList.get().isLoaded("vampirism")) {
             net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.VampirismTweaks.register();
+            modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireSide::register));
         }
         if (FMLEnvironment.dist == Dist.CLIENT) {
             net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.TweakClient.register();
@@ -134,6 +135,7 @@ public final class SupernaturalPart {
                 e.register(TweaksGameTests.class);
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(TweaksWerewolfGameTests.class);
+                    e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.VampireSideGameTests.class);
                 }
             } else {
                 e.register(ModSkillNoVampirismGameTests.class);

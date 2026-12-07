@@ -1,13 +1,15 @@
 package net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism;
 
+import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismAPI;
 import de.teamlapen.vampirism.api.entity.player.IFactionPlayer;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.ofatech.supernaturalbloodlines.core.supernatural.SkillTable;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SkillTreeViews;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.PlayerRaces;
 
@@ -27,13 +29,17 @@ public final class VampirismScreens {
         return mc.player != null && VampirismAPI.factionPlayerHandler(mc.player).getCurrentFactionPlayer().isPresent();
     }
 
-    /** R500: the skill trees this player can look at: their faction's (Vampirism's screen) and, for a hybrid type, the vampire side (our hub). */
+    /** R500, R520: the skill trees this player can look at in Vampirism's screen: their faction's and, for a hybrid type outside the vampire faction, the vampire tree. */
     public static List<SkillTreeViews.View> treeViews() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return List.of();
         }
-        return SkillTreeViews.of(SkillTable.clientCopy(), PlayerRaces.of(mc.player).get(0), hasFaction());
+        List<SkillTreeViews.View> views = new ArrayList<>(SkillTreeViews.of(PlayerRaces.of(mc.player).get(0), hasFaction()));
+        if (VampirismAPI.factionPlayerHandler(mc.player).getCurrentFaction() == VReference.VAMPIRE_FACTION) {
+            views.remove(SkillTreeViews.View.VAMPIRE_SIDE); // the faction's own screen already is the vampire tree
+        }
+        return views;
     }
 
     public static Component factionName() {
@@ -42,13 +48,16 @@ public final class VampirismScreens {
         return faction == null ? Component.empty() : faction.getName();
     }
 
-    /** The skill tree of the player's trees: Vampirism's screen, or the chooser when a hybrid type has the vampire side as well (R500). */
+    /** The skill tree of the player's trees: Vampirism's screen, or the chooser when a hybrid type has the vampire tree as well (R500, R520). */
     public static void openTree() {
-        if (treeViews().size() > 1) {
+        List<SkillTreeViews.View> views = treeViews();
+        if (views.size() > 1) {
             Minecraft mc = Minecraft.getInstance();
             mc.setScreen(new SkillTreeChooser(mc.screen));
-        } else if (treeViews().contains(SkillTreeViews.View.FACTION)) {
+        } else if (views.contains(SkillTreeViews.View.FACTION)) {
             openSkillTree();
+        } else if (views.contains(SkillTreeViews.View.VAMPIRE_SIDE)) {
+            openVampireTree();
         } else {
             net.ofatech.supernaturalbloodlines.shared.hub.HubHooks.openSkills();
         }
@@ -57,10 +66,20 @@ public final class VampirismScreens {
     /** The skill tree of the current faction ({@code ModKeys#openSkillScreen}); Werewolves draws its tree with the same screen. */
     public static void openSkillTree() {
         Minecraft mc = Minecraft.getInstance();
-        IFactionPlayer<?> factionPlayer = VampirismAPI.factionPlayerHandler(mc.player).getCurrentFactionPlayer().orElseThrow();
+        open(VampirismAPI.factionPlayerHandler(mc.player).getCurrentFactionPlayer().orElseThrow(), false);
+    }
+
+    /** R520: the same screen for the player's VampirePlayer (a hybrid type's vampire tree, with its own points); its reset button is taken off, see {@link SkillTreeChooser}. */
+    public static void openVampireTree() {
+        open(VampirismAPI.vampirePlayer(Minecraft.getInstance().player), true);
+    }
+
+    private static void open(IFactionPlayer<?> factionPlayer, boolean vampireSide) {
+        Minecraft mc = Minecraft.getInstance();
         try {
             Class<?> screen = Class.forName(SKILLS_SCREEN);
             Screen opened = (Screen) screen.getConstructor(IFactionPlayer.class, Screen.class).newInstance(factionPlayer, null);
+            vampireScreen = vampireSide ? new WeakReference<>(opened) : null;
             direct = true; // the screen-opening listener of the chooser must let this one through
             try {
                 mc.setScreen(opened);
@@ -73,6 +92,12 @@ public final class VampirismScreens {
     }
 
     private static boolean direct;
+    private static WeakReference<Screen> vampireScreen;
+
+    /** Whether this is the screen {@link #openVampireTree} opened (R520). */
+    static boolean isVampireScreen(Screen screen) {
+        return vampireScreen != null && vampireScreen.get() == screen;
+    }
 
     /** True while {@link #openSkillTree} is opening Vampirism's screen on purpose. */
     static boolean openingDirect() {
