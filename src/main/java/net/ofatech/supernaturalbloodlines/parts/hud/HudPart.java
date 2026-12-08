@@ -63,6 +63,7 @@ public final class HudPart {
         net.ofatech.supernaturalbloodlines.parts.hud.action.LoadoutService.register();
         if (ModList.get().isLoaded("tensura") && ModList.get().isLoaded("vampirism")) {
             net.ofatech.supernaturalbloodlines.parts.hud.bite.TensuraFeed.register();
+            net.ofatech.supernaturalbloodlines.parts.hud.bite.BiteDrainLink.register();
         }
         HudNet.register(modBus);
         modBus.addListener((RegisterGameTestsEvent e) -> {
@@ -99,6 +100,10 @@ public final class HudPart {
                 if (ModList.get().isLoaded("tensura")) {
                     e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.TensuraFeedGameTests.class);
                     e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.MobBloodJoinGameTests.class);
+                    e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.BiteDrainLinkGameTests.class);
+                    if (ModList.get().isLoaded("werewolves") && EnabledParts.isEnabled("species")) {
+                        e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.BiteDrainLinkHybridGameTests.class);
+                    }
                     if (EnabledParts.isEnabled("vampirismTensura")) {
                         e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.TensuraMobBloodGameTests.class);
                     }

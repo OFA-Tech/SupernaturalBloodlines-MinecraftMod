@@ -3553,6 +3553,8 @@
   ,"supernaturalbloodlines.configuration.beast_roar_seconds": "Beast: seconds the Roar's fear lasts"
   ,"supernaturalbloodlines.configuration.beast_spirit_seconds": "Beast: seconds the Spirit flees"
   ,"supernaturalbloodlines.configuration.bite_reach": "Bite Reach"
+  ,"supernaturalbloodlines.configuration.bite_drain_link": "Bite And Drain Linked"
+  ,"supernaturalbloodlines.configuration.bite_drain_link.tooltip": "A vampire-like player who has Tensura's Drain skill uses Drain when the Bite works, and a Drain on a target also bites it. Each keeps its own rules and cooldown. Needs Vampirism and Tensura."
   ,"supernaturalbloodlines.configuration.bite_vampire_cost": "Bite Vampire Cost"
   ,"supernaturalbloodlines.configuration.blood_in_food_spot": "Blood in Food Spot"
   ,"supernaturalbloodlines.configuration.blood_moon_bite_bonus": "Blood Moon Bite Bonus"

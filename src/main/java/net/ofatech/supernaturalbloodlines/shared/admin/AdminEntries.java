@@ -94,6 +94,7 @@ public final class AdminEntries {
 
         all.add(SettingEntry.of(HUD_FILE, "hud", "rate_limit_per_second", INT));
         all.add(SettingEntry.of(HUD_FILE, "hud", "bite_reach", DOUBLE).needs(VAMPIRISM));
+        all.add(SettingEntry.of(HUD_FILE, "hud", "bite_drain_link", BOOL).needs(VAMPIRISM, TENSURA));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_enabled", BOOL));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_catalogue_interval_ticks", INT));
         all.add(SettingEntry.of(HUD_FILE, "hud", "wheel_unslotted_tensura", BOOL).needs(TENSURA));

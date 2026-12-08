@@ -13,6 +13,7 @@ public final class HudConfig {
 
     private static final ModConfigSpec.IntValue RATE_LIMIT_PER_SECOND;
     private static final ModConfigSpec.DoubleValue BITE_REACH;
+    public static final ModConfigSpec.BooleanValue BITE_DRAIN_LINK;
     public static final ModConfigSpec.BooleanValue WHEEL_ENABLED;
     private static final ModConfigSpec.IntValue WHEEL_CATALOGUE_INTERVAL_TICKS;
     public static final ModConfigSpec.BooleanValue WHEEL_UNSLOTTED_TENSURA;
@@ -28,6 +29,8 @@ public final class HudConfig {
                 .defineInRange("rate_limit_per_second", DEFAULT_RATE_LIMIT, 1, 100);
         BITE_REACH = b.comment("How far (blocks) a Bite action may reach its target, 1 to 16. Vampirism's own drinking is also limited to the player's interaction range (3), so a higher value only helps the other bites.")
                 .defineInRange("bite_reach", DEFAULT_BITE_REACH, 1.0, 16.0);
+        BITE_DRAIN_LINK = b.comment("With Tensura and Vampirism: a vampire-like player (vampire, hybrid, tribrid, Original...) who has Tensura's Drain skill uses Drain on the target of a successful Bite, and using Drain on a target also bites it. Each side keeps its own rules, cooldown and damage. Off: the two stay apart.")
+                .define("bite_drain_link", true);
         WHEEL_ENABLED = b.comment("The skill wheel's server side: with it off the wheel is sent an empty list and every use from it is refused (the six slots are unaffected).")
                 .define("wheel_enabled", true);
         WHEEL_CATALOGUE_INTERVAL_TICKS = b.comment("How often (ticks) the server checks whether the list of an open wheel changed, 1 to 40. Only a player with the wheel open is checked.")
@@ -59,6 +62,10 @@ public final class HudConfig {
 
     public static boolean tensuraFeedFillsBlood() {
         return ConfigAccess.get(TENSURA_FEED_FILLS_BLOOD);
+    }
+
+    public static boolean biteDrainLink() {
+        return ConfigAccess.get(BITE_DRAIN_LINK);
     }
 
     public static boolean wheelEnabled() {

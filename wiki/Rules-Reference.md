@@ -341,6 +341,13 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R861** | Ping to Map: the temporary waypoint of a ping by such a player is renamed "Ping" instead of carrying their name. |
 | **R862** | Jade: no new provider; nothing about a Mountain Ash line's placer, a rite chalk or a Phoenix mark is ever read by Jade code (a scan test holds it). XaeroPlus, Waystones Compatibility, Compass to Map, Jade Addons and Mekanism Jade Upgrade have no leak. |
 
+## Bite and Drain (R870 to R872)
+
+| Rule | In short |
+|---|---|
+| **R870** | With Tensura and Vampirism, a vampire-like player who already has Tensura's Drain skill (it is not given): a bite that works (Vampirism's own key, the Bite key, a hybrid's feed) presses Drain on that target, and using Drain on a target also bites it (Vampirism's feeding for a vampire, our feed for a hybrid), under every bite rule (venom, turning, Ripper, vervain, claims, desiccation, rate limit, the gene kill). Setting `bite_drain_link`, on by default. |
+| **R871** | Once per feed and no loop: one 40-tick window per biter and victim; the first of the three (our bite, Vampirism's feeding, Drain) fires the others once. |
+| **R872** | Balance: Drain's hit (6) and a hybrid's bite (2) both land, 8 in all; blood and thirst come from the bite only, once. |
 ## Food and world of the other mods (R700 to R705)
 
 | Rule | What |

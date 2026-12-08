@@ -39,6 +39,7 @@ class DefaultsTest {
         for (String key : List.of("next_preset_active", "tensura_feed_fills_blood")) {
             assertEquals(true, ((ModConfigSpec.ValueSpec) HudConfig.SPEC.getSpec().get(List.of("mixins", key))).getDefault(), key);
         }
+        assertEquals(true, ((ModConfigSpec.ValueSpec) HudConfig.SPEC.getSpec().get(List.of("bite_drain_link"))).getDefault());
         assertEquals(HudConfig.DEFAULT_RATE_LIMIT, ((ModConfigSpec.ValueSpec) HudConfig.SPEC.getSpec().get(List.of("rate_limit_per_second"))).getDefault());
     }
 

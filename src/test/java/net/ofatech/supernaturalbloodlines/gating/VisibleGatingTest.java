@@ -386,6 +386,7 @@ class VisibleGatingTest {
             Map.entry("witch_magicule_per_mana", List.of("tensura", "enchanted")),
             Map.entry("witch_tensura_boost", List.of("tensura", "enchanted")),
             Map.entry("bite_reach", List.of("vampirism")),
+            Map.entry("bite_drain_link", List.of("vampirism", "tensura")),
             Map.entry("wheel_unslotted_tensura", List.of("tensura")),
             Map.entry("mixins.next_preset_active", List.of("tensura")),
             Map.entry("mixins.tensura_feed_fills_blood", List.of("vampirism", "tensura")),
