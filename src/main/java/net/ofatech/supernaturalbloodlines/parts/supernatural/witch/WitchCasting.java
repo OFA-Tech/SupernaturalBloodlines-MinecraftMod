@@ -12,6 +12,7 @@ import net.ofatech.supernaturalbloodlines.core.witch.SpellCatalogue.Spell;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchCost;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchLine;
+import net.ofatech.supernaturalbloodlines.core.witch.WitchLink;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchMagic;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchMana;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchTier;
@@ -69,7 +70,7 @@ public final class WitchCasting {
         double cost = WitchCost.amount(source, spell.baseCost() * WitchLine.spellCost(state.magic(), kind, spell.key()), tier, SupernaturalConfig.witchSiphonPerMana(), SupernaturalConfig.witchMagiculePerMana(),
                 purse != null ? purse.costMultiplier(p) : 1.0);
         String short_ = switch (source) {
-            case MANA -> WitchMana.has(WitchMagicService.get(p).mana(), cost) ? null : "no_mana";
+            case MANA -> WitchLink.has(WitchMagicService.get(p).mana(), partnerMana(p), cost) ? null : "no_mana";
             case SIPHON -> BloodlineAccess.get(p).siphonedPower() >= Math.ceil(cost) ? null : "no_siphon";
             case MAGICULE -> purse.have(p) >= cost ? null : "no_magicule";
         };
@@ -77,7 +78,7 @@ public final class WitchCasting {
             return refuse(short_);
         }
         double boost = purse != null && purse.haveStorage(p) ? purse.boost(p, spell.element()) : 1.0;
-        SpellEffects.Result result = SpellEffects.run(new SpellEffects.Cast(p, spell, tier, WitchTier.power(tier) * boost * WitchLine.spellPower(state.magic(), kind, spell.key()), WitchTier.area(tier), target));
+        SpellEffects.Result result = SpellEffects.run(new SpellEffects.Cast(p, spell, tier, WitchTier.power(tier) * boost * WitchLine.spellPower(state.magic(), kind, spell.key()) * WitchLinks.powerFactor(p), WitchTier.area(tier), target));
         if (result != SpellEffects.Result.OK) {
             return refuse(switch (result) {
                 case NO_TARGET -> "no_target";
@@ -101,11 +102,24 @@ public final class WitchCasting {
         return null;
     }
 
+    /** The mana of the witch {@code p} is linked with (R878), 0 when there is no link. */
+    private static double partnerMana(ServerPlayer p) {
+        ServerPlayer partner = WitchLinks.partner(p);
+        return partner == null ? 0.0 : WitchMagicService.get(partner).mana();
+    }
+
     private static void pay(ServerPlayer p, WitchCost.Source source, double cost, @Nullable WitchPurse.Magicule purse) {
         switch (source) {
             case MANA -> {
                 WitchMagic m = WitchMagicService.get(p);
-                WitchMagicService.set(p, m.withMana(WitchMana.take(m.mana(), cost)));
+                ServerPlayer partner = WitchLinks.partner(p);
+                WitchLink.Pools after = WitchLink.take(m.mana(), partnerMana(p), cost);
+                if (partner == null || after == null) {
+                    WitchMagicService.set(p, m.withMana(WitchMana.take(m.mana(), cost)));
+                } else {
+                    WitchMagicService.set(p, m.withMana(after.caster()));
+                    WitchMagicService.set(partner, WitchMagicService.get(partner).withMana(after.partner()));
+                }
             }
             case SIPHON -> {
                 var s = BloodlineAccess.get(p);

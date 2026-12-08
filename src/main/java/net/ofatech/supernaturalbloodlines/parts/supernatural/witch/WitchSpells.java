@@ -20,6 +20,8 @@ public final class WitchSpells {
         for (SpellCatalogue.Spell s : SpellCatalogue.ALL) {
             ExtraActions.install(new WitchSpellAction(s));
         }
+        ExtraActions.install(new LinkMagicAction());
+        WitchLinks.register();
         WitchMagicService.register();
         SpellZones.register();
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
