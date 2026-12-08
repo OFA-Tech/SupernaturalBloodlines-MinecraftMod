@@ -17,6 +17,7 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
+import net.ofatech.supernaturalbloodlines.gametest.PartGate;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.MountainAsh;
@@ -104,6 +105,9 @@ public final class TouchWerewolfGameTests {
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void aHybridFeelsBothHerbs(GameTestHelper helper) {
+        if (PartGate.skipUnlessOn(helper, "species")) {
+            return;
+        }
         ServerPlayer a = hybrid(helper);
         hold(a, ArtifactItems.VERVAIN.get());
         Touch.scan(a);

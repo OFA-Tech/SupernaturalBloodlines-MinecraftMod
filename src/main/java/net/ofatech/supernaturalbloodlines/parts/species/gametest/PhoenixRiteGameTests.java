@@ -110,6 +110,10 @@ public final class PhoenixRiteGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aLevelFiveHunterTakesEightLives(GameTestHelper helper) {
+        // the rite's data file loads only with the artifacts part (its Vervain Tea)
+        if (net.ofatech.supernaturalbloodlines.gametest.PartGate.skipUnlessOn(helper, "artifacts")) {
+            return;
+        }
         helper.assertTrue(type(helper, "rite_of_eight_lives") != null && type(helper, "rite_of_eight_lives").getPower() == 40000, "the rite is missing or has the wrong power");
         RecordingPlayer p = hunter(helper, 5);
         place(helper, p);
@@ -129,6 +133,9 @@ public final class PhoenixRiteGameTests {
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aLowHunterAndANonHunterAreRefusedEightLives(GameTestHelper helper) {
+        if (net.ofatech.supernaturalbloodlines.gametest.PartGate.skipUnlessOn(helper, "artifacts")) {
+            return;
+        }
         RecordingPlayer low = hunter(helper, 4);
         place(helper, low);
         try {

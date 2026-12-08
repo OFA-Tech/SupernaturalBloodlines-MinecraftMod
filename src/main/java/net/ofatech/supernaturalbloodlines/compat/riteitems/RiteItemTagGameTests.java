@@ -21,6 +21,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.compat.silver.SilverTestTag;
@@ -85,6 +86,11 @@ public final class RiteItemTagGameTests {
                 }
                 checked++;
             }
+        }
+        if (checked == 0 && !ModList.get().isLoaded("vampirism")) {
+            // Enchanted alone loads only the curse rites, whose slots no tag names: nothing to check in this set
+            helper.succeed();
+            return;
         }
         helper.assertTrue(checked > 0, "no rite slot of ours has a tag in this set (exact only: " + exact + ")");
         helper.succeed();
