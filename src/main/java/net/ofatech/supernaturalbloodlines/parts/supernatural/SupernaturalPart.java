@@ -166,6 +166,7 @@ public final class SupernaturalPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchLineGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchCelestialGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchLinkGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchSpellSetTwoGameTests.class);
             } else {
                 e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchSpellNoEnchantedGameTests.class);
             }

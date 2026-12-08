@@ -36,7 +36,8 @@ class SkillDataTest {
             Map.entry("S-HUN-1", 2), Map.entry("S-HUN-2", 2), Map.entry("S-HUN-3", 3), Map.entry("S-HUN-4", 3), Map.entry("S-HUN-5", 4),
             Map.entry("S-AUG-1", 3), Map.entry("S-AUG-2", 3),
             Map.entry("S-SPL-1", 0), Map.entry("S-SPL-2", 0), Map.entry("S-SPL-3", 0), Map.entry("S-SPL-4", 0), Map.entry("S-SPL-5", 0), Map.entry("S-SPL-6", 0), Map.entry("S-SPL-7", 0),
-            Map.entry("S-SPL-8", 0), Map.entry("S-SPL-9", 0), Map.entry("S-SPL-10", 0), Map.entry("S-SPL-11", 0), Map.entry("S-SPL-12", 0), Map.entry("S-SPL-13", 0));
+            Map.entry("S-SPL-8", 0), Map.entry("S-SPL-9", 0), Map.entry("S-SPL-10", 0), Map.entry("S-SPL-11", 0), Map.entry("S-SPL-12", 0), Map.entry("S-SPL-13", 0),
+            Map.entry("S-SPL-14", 0), Map.entry("S-SPL-15", 0), Map.entry("S-SPL-16", 0), Map.entry("S-SPL-17", 0));
 
     private static final Set<String> TENSURA = Set.of("S-VAM-5", "S-WOL-3", "S-WIT-5", "S-HUN-4");
 
@@ -71,7 +72,8 @@ class SkillDataTest {
     private static List<String> withSpells(List<String> own) {
         List<String> all = new ArrayList<>(own);
         all.addAll(List.of("S-SPL-1@1", "S-SPL-2@1>S-SPL-1", "S-SPL-3@2>S-SPL-1", "S-SPL-4@2>S-SPL-3", "S-SPL-5@2>S-SPL-2", "S-SPL-6@3>S-SPL-5", "S-SPL-7@3>S-SPL-2", "S-SPL-8@3>S-SPL-3",
-                "S-SPL-9@3>S-SPL-2", "S-SPL-10@4>S-SPL-9", "S-SPL-11@4>S-SPL-8", "S-SPL-12@4>S-SPL-7", "S-SPL-13@4>S-SPL-12"));
+                "S-SPL-9@3>S-SPL-2", "S-SPL-10@4>S-SPL-9", "S-SPL-11@4>S-SPL-8", "S-SPL-12@4>S-SPL-7", "S-SPL-13@4>S-SPL-12",
+                "S-SPL-14@3>S-SPL-8", "S-SPL-15@2>S-SPL-5", "S-SPL-16@1", "S-SPL-17@1"));
         return all;
     }
 
@@ -117,7 +119,7 @@ class SkillDataTest {
     @Test
     void theCatalogueIsTheSpecs() {
         SkillTable t = load(mod -> true);
-        assertEquals(61, t.skills().size());
+        assertEquals(65, t.skills().size());
         for (Map.Entry<String, Integer> e : COSTS.entrySet()) {
             SkillSpec s = t.skill(e.getKey()).orElseThrow(() -> new AssertionError("missing " + e.getKey()));
             assertEquals(e.getValue(), s.cost(), e.getKey());
@@ -125,7 +127,7 @@ class SkillDataTest {
             assertEquals(TENSURA.contains(e.getKey()), s.kinds().contains(SkillSpec.Kind.TENSURA), e.getKey());
             assertTrue(!s.kinds().contains(SkillSpec.Kind.ATTR) || s.attr() != null, e.getKey());
         }
-        assertEquals(59, COSTS.size());
+        assertEquals(63, COSTS.size());
         SkillSpec primeval = t.skill("S-WOL-8").orElseThrow();
         assertTrue(primeval.grantedOnly());
         assertEquals(0, primeval.cost());
@@ -156,7 +158,7 @@ class SkillDataTest {
     void theWitchSpellNodesExistOnlyWithEnchanted() {
         SkillTable with = load(mod -> true);
         SkillTable without = load(mod -> !mod.equals("enchanted"));
-        for (int i = 1; i <= 13; i++) {
+        for (int i = 1; i <= 17; i++) {
             String id = "S-SPL-" + i;
             assertEquals("enchanted", with.skill(id).orElseThrow().mod(), id);
             assertFalse(without.skill(id).isPresent(), id + " exists without Enchanted");
@@ -208,7 +210,7 @@ class SkillDataTest {
     @Test
     void withoutTensuraOnlyTheTensuraSkillsGo() {
         SkillTable t = load(mod -> !mod.equals("tensura"));
-        assertEquals(61 - TENSURA.size(), t.skills().size());
+        assertEquals(65 - TENSURA.size(), t.skills().size());
         for (String id : TENSURA) {
             assertFalse(t.skill(id).isPresent(), id);
             for (SupernaturalRace race : SupernaturalRace.values()) {

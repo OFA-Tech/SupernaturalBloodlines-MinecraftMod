@@ -28,6 +28,13 @@ ICONS = {
     "deep_mist": ((150, 160, 170, 255), [".##.##.", "#######", "#######", ".#####.", "#######", "#######", ".##.##."]),
     "lightning": ((230, 200, 40, 255), ["...###.", "..###..", ".###...", "#######", "...###.", "..##...", ".#....."]),
     "vados": ((220, 90, 30, 255), ["#..#..#", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "#..#..#"]),
+    # the second set (R878 to R882): placeholders until the owner approves the art; the Tribum disc reuses the dome of Bulla
+    "phasmatos_tribum": ((110, 120, 220, 255), [".#####.", "#.....#", "#.###.#", "#.#.#.#", "#.###.#", "#.....#", ".#####."]),
+    "pain_infliction": ((170, 30, 60, 255), ["#.....#", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "#.....#"]),
+    "ostende_mihi": ((90, 170, 160, 255), ["..###..", ".#...#.", "#.###.#", "#.#.#.#", "#.###.#", ".#...#.", "..###.."]),
+    "revelio_lunaris": ((200, 190, 140, 255), ["..###..", ".##....", "##.....", "##.....", "##.....", ".##....", "..###.."]),
+    "desiccation": ((120, 100, 90, 255), ["#######", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#######"]),
+    "link_magic": ((150, 90, 190, 255), [".##.##.", "#..#..#", "#..#..#", ".#####.", "#..#..#", "#..#..#", ".##.##."]),
 }
 
 TARGETS = {
@@ -72,8 +79,8 @@ def write(pattern, name, size, color, symbol):
 for i, (key, (color, symbol)) in enumerate(ICONS.items(), start=1):
     for pattern, size in TARGETS.items():
         write(pattern, "spell_" + key, size, color, symbol)
-    # the skill node's own two kit sizes (the skill map and the hub), the same picture
-    for pattern in ("sprites/icons/16/{}.png", "sprites/icons/32/{}.png"):
+    # the skill node's own two kit sizes (the skill map and the hub), the same picture; the ancient spell and Link magic have no node
+    for pattern in ("sprites/icons/16/{}.png", "sprites/icons/32/{}.png") if i <= 17 else ():
         write(pattern, "s-spl-%d" % i, 16 if "/16/" in pattern else 32, color, symbol)
 
 for name, color in ORBS.items():

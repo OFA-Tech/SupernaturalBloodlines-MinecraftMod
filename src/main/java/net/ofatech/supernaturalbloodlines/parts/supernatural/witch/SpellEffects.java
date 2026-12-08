@@ -18,7 +18,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.Supernatural;
+import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
+import net.ofatech.supernaturalbloodlines.core.moon.MoonCalendar;
 import net.ofatech.supernaturalbloodlines.core.witch.SpellCatalogue.Spell;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.SupernaturalConfig;
 import net.ofatech.supernaturalbloodlines.shared.spell.SpellTargets;
@@ -48,6 +52,8 @@ public final class SpellEffects {
             case "quagmire" -> 20;
             case "lightning" -> 24;
             case "vados" -> 24;
+            case "pain_infliction" -> 16;
+            case "desiccation" -> 12;
             default -> 0;
         };
     }
@@ -70,6 +76,11 @@ public final class SpellEffects {
             case "deep_mist" -> deepMist(c);
             case "lightning" -> lightning(c);
             case "vados" -> vados(c);
+            case "phasmatos_tribum" -> tribum(c);
+            case "pain_infliction" -> pain(c);
+            case "ostende_mihi" -> ostende(c);
+            case "revelio_lunaris" -> revelio(c);
+            case "desiccation" -> desiccation(c);
             default -> Result.REFUSED;
         };
     }
@@ -292,6 +303,71 @@ public final class SpellEffects {
         t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 6));
         t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 1));
         t.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, ticks, 3));
+        return Result.OK;
+    }
+
+    // ---- the second set (R879 to R882) ----
+
+    /** R879: a dome of 5 blocks for 30 seconds that holds what mountain ash holds, bosses too; witches and humans pass. */
+    private static Result tribum(Cast c) {
+        SpellZones.zone(SpellZones.Kind.TRIBUM, c.p(), c.p().position().add(0, 0.5, 0), 5.0 * c.area(), ticks(30 * c.power()));
+        c.level().playSound(null, c.p().blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8f, 0.7f);
+        return Result.OK;
+    }
+
+    /** R880: three pulses of 1.5 a second apart (3 on a supernatural target), a stun for the three seconds; the PvP and claim rules answer each pulse. */
+    private static Result pain(Cast c) {
+        Result r = checkTarget(c);
+        if (r != Result.OK) {
+            return r;
+        }
+        LivingEntity t = c.target();
+        double damage = 1.5 * c.power() * (Supernatural.is(t) ? 2.0 : 1.0);
+        SpellZones.pain(c.p(), t, damage, ticks(3 * c.power()));
+        c.level().sendParticles(ParticleTypes.DAMAGE_INDICATOR, t.getX(), t.getY() + t.getBbHeight() / 2, t.getZ(), 8, 0.3, 0.4, 0.3, 0.1);
+        c.level().playSound(null, t.blockPosition(), SoundEvents.WITHER_HURT, SoundSource.PLAYERS, 0.5f, 1.8f);
+        return Result.OK;
+    }
+
+    /** R881: outlines the witch kinds within 24 blocks to the caster alone for 10 seconds; nobody who is cloaked, masked or invisible. */
+    private static Result ostende(Cast c) {
+        return SpellZones.startSensing(c.p(), ticks(10 * c.power())).isEmpty() ? Result.NO_TARGET : Result.OK;
+    }
+
+    /** R882: the phase of the moon and the days to the full moon, to the caster. */
+    private static Result revelio(Cast c) {
+        if (c.level().dimensionType().hasFixedTime()) {
+            return Result.NO_TARGET;
+        }
+        int phase = c.level().getMoonPhase();
+        int days = MoonCalendar.daysToFull(phase);
+        c.p().displayClientMessage(days == 0 ? Component.translatable("supernaturalbloodlines.witch.revelio.full")
+                : Component.translatable("supernaturalbloodlines.witch.revelio", Component.translatable("supernaturalbloodlines.hub.moon.phase." + phase), days), false);
+        return Result.OK;
+    }
+
+    /** R876: the Ancient magic spell. A vampire (never an Original) is withered for 20 seconds: weak, slow and its hands heavy. */
+    private static Result desiccation(Cast c) {
+        Result r = checkTarget(c);
+        if (r != Result.OK) {
+            return r;
+        }
+        LivingEntity t = c.target();
+        if (t instanceof net.minecraft.world.entity.player.Player p) {
+            Species s = BloodlineAccess.get(p).species();
+            if (s == Species.ORIGINAL || s == Species.ORIGINAL_HYBRID) {
+                return Result.RESISTED;
+            }
+        }
+        if (!Supernatural.isVampiric(t)) {
+            return Result.NO_TARGET;
+        }
+        int ticks = ticks(20 * c.power());
+        t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 2));
+        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 2));
+        t.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, ticks, 2));
+        c.level().sendParticles(ParticleTypes.ASH, t.getX(), t.getY() + 1.0, t.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
+        c.level().playSound(null, t.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.4f, 1.9f);
         return Result.OK;
     }
 

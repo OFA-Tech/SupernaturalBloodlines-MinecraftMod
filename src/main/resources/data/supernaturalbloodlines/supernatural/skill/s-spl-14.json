@@ -1,0 +1,8 @@
+{
+    "id": "S-SPL-14",
+    "name": "Phasmatos Tribum",
+    "cost": 0,
+    "free": true,
+    "mod": "enchanted",
+    "kinds": ["rule"]
+}

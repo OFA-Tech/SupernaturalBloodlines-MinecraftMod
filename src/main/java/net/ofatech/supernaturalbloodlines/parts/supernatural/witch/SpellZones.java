@@ -32,6 +32,9 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.Supernatural;
+import net.ofatech.supernaturalbloodlines.core.boss.CloakAccess;
 import net.ofatech.supernaturalbloodlines.shared.spell.SpellTargets;
 
 /**
@@ -42,7 +45,22 @@ public final class SpellZones {
     public static final String ASLEEP = "supernaturalbloodlines_asleep";
     private static boolean installed;
 
-    public enum Kind { DOME, MUD, MIST }
+    /** TRIBUM (R879) is a dome that holds only what mountain ash holds ({@link Supernatural#isAshBound}: the supernatural kinds and the bosses); everyone else passes. */
+    public enum Kind { DOME, MUD, MIST, TRIBUM }
+
+    /** Pain infliction (R880): pulses left, and when the next one is due. */
+    private record Pain(LivingEntity target, ServerPlayer owner, int pulsesLeft, long nextAt, double damage) {
+    }
+
+    /** Ostende mihi maleficas (R881): who is sensing, and until when. */
+    private record Sense(ServerPlayer owner, long until) {
+    }
+
+    public static final int PAIN_PULSES = 3;
+    public static final double SENSE_RANGE = 24.0;
+    private static final Map<UUID, Pain> PAINS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Sense> SENSES = new ConcurrentHashMap<>();
+    private static volatile Integer painSpacing;
 
     private record Zone(Kind kind, ResourceKey<Level> dimension, Vec3 center, double radius, long start, long until, UUID owner, ServerPlayer ownerRef, Set<UUID> inside) {
     }
@@ -143,7 +161,7 @@ public final class SpellZones {
 
     public static void zone(Kind kind, ServerPlayer owner, Vec3 center, double radius, int ticks) {
         Set<UUID> inside = new HashSet<>();
-        if (kind == Kind.DOME) {
+        if (kind == Kind.DOME || kind == Kind.TRIBUM) {
             for (LivingEntity e : owner.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius + 1))) {
                 if (middle(e).distanceTo(center) < radius) {
                     inside.add(e.getUUID());
@@ -163,6 +181,99 @@ public final class SpellZones {
         }
     }
 
+    /** For tests: the longest span, in ticks, of the zones standing. */
+    public static long longestZoneTicks() {
+        synchronized (ZONES) {
+            return ZONES.stream().mapToLong(z -> z.until() - z.start()).max().orElse(0L);
+        }
+    }
+
+    // ---- Pain infliction ----
+
+    /**
+     * R880: {@link #PAIN_PULSES} pulses of {@code damage} a second apart (the first now), each a magic blow by the caster, so claims and PvP answer every one; the target is stunned
+     * for the three seconds. A later pulse that the rules no longer allow ends it.
+     */
+    public static void pain(ServerPlayer owner, LivingEntity target, double damage, int stunTicks) {
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, stunTicks, 6));
+        target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, stunTicks, 3));
+        long now = owner.level().getGameTime();
+        PAINS.put(target.getUUID(), new Pain(target, owner, PAIN_PULSES, now, damage));
+        pulse(target.getUUID(), now);
+    }
+
+    private static int spacing() {
+        Integer pinned = painSpacing;
+        return pinned != null ? pinned : 20;
+    }
+
+    /** For tests: the ticks between two pulses; null for the real second. */
+    public static void overridePainSpacing(Integer ticks) {
+        painSpacing = ticks;
+    }
+
+    private static void pulse(UUID id, long now) {
+        Pain p = PAINS.get(id);
+        if (p == null) {
+            return;
+        }
+        LivingEntity t = p.target();
+        if (!t.isAlive() || t.isRemoved() || !p.owner().isAlive() || !SpellTargets.fair(p.owner(), t)) {
+            PAINS.remove(id);
+            return;
+        }
+        t.hurt(p.owner().damageSources().indirectMagic(p.owner(), p.owner()), (float) p.damage());
+        if (p.pulsesLeft() <= 1) {
+            PAINS.remove(id);
+        } else {
+            PAINS.put(id, new Pain(t, p.owner(), p.pulsesLeft() - 1, now + spacing(), p.damage()));
+        }
+    }
+
+    // ---- Ostende mihi maleficas ----
+
+    /** Who may be shown to a sensing witch: another witch kind in range and in view; never a cloaked, masked, invisible, creative or spectating one (R881). */
+    static boolean sensible(ServerPlayer owner, Player e) {
+        return e != owner && e.isAlive() && !e.isSpectator() && !e.isCreative() && !e.isInvisible() && !masked(e) && !CloakAccess.cloaked(e)
+                && BloodlineAccess.get(e).species().witchType() && e.level() == owner.level() && e.distanceToSqr(owner) <= SENSE_RANGE * SENSE_RANGE;
+    }
+
+    private static Set<UUID> sensing(ServerPlayer owner) {
+        Set<UUID> out = new HashSet<>();
+        for (ServerPlayer e : owner.serverLevel().players()) {
+            if (sensible(owner, e)) {
+                out.add(e.getUUID());
+            }
+        }
+        return out;
+    }
+
+    /** Starts sensing for {@code ticks}; the ids of who is shown now, empty when nobody (and nothing starts). */
+    public static Set<UUID> startSensing(ServerPlayer owner, int ticks) {
+        Set<UUID> now = sensing(owner);
+        if (!now.isEmpty()) {
+            SENSES.put(owner.getUUID(), new Sense(owner, owner.level().getGameTime() + ticks));
+            sendSense(owner);
+        }
+        return now;
+    }
+
+    /** The witches this player is shown now: empty unless they are sensing. Only ever the caster's own view. */
+    public static Set<UUID> sensed(Player p) {
+        Sense s = SENSES.get(p.getUUID());
+        return s == null || s.until() <= p.level().getGameTime() || !(p instanceof ServerPlayer sp) ? Set.of() : sensing(sp);
+    }
+
+    private static void sendSense(ServerPlayer owner) {
+        List<Integer> ids = new ArrayList<>();
+        for (ServerPlayer e : owner.serverLevel().players()) {
+            if (sensible(owner, e)) {
+                ids.add(e.getId());
+            }
+        }
+        net.ofatech.supernaturalbloodlines.core.network.GlowPayload.send(owner, ids);
+    }
+
     /** True while Deep Mist hides this player from the creatures that hunt from more than three blocks away. */
     public static boolean masked(Player p) {
         Long until = MASKED.get(p.getUUID());
@@ -179,6 +290,8 @@ public final class SpellZones {
             wake(s.entity());
         }
         MASKED.clear();
+        PAINS.clear();
+        SENSES.clear();
     }
 
     private static Vec3 middle(LivingEntity e) {
@@ -191,6 +304,20 @@ public final class SpellZones {
     }
 
     static void tick(net.minecraft.server.MinecraftServer server) {
+        for (UUID id : new ArrayList<>(PAINS.keySet())) {
+            Pain p = PAINS.get(id);
+            if (p != null && p.target().level().getGameTime() >= p.nextAt()) {
+                pulse(id, p.target().level().getGameTime());
+            }
+        }
+        for (Iterator<Sense> it = SENSES.values().iterator(); it.hasNext();) {
+            Sense s = it.next();
+            if (!s.owner().isAlive() || s.owner().level().getGameTime() >= s.until()) {
+                it.remove();
+            } else if (server.getTickCount() % 20 == 0) {
+                sendSense(s.owner());
+            }
+        }
         for (Iterator<Sleeper> it = SLEEPERS.values().iterator(); it.hasNext();) {
             Sleeper s = it.next();
             LivingEntity e = s.entity();
@@ -223,8 +350,11 @@ public final class SpellZones {
         }
         AABB box = new AABB(z.center(), z.center()).inflate(z.radius() + 2);
         switch (z.kind()) {
-            case DOME -> {
+            case DOME, TRIBUM -> {
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box)) {
+                    if (z.kind() == Kind.TRIBUM && !Supernatural.isAshBound(e)) {
+                        continue;
+                    }
                     Vec3 d = middle(e).subtract(z.center());
                     double dist = d.length();
                     if (dist < 1.0E-4) {

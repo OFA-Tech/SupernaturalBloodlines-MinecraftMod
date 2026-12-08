@@ -53,7 +53,7 @@ public record WitchSpellAction(Spell spell) implements ExtraActions.Action {
     @Override
     public boolean aimed() {
         return switch (spell.key()) {
-            case "motus", "ah_sha_lana", "phasmatos_somnus", "stone_cannon", "lightning" -> true;
+            case "motus", "ah_sha_lana", "phasmatos_somnus", "stone_cannon", "lightning", "pain_infliction", "desiccation" -> true;
             default -> false;
         };
     }

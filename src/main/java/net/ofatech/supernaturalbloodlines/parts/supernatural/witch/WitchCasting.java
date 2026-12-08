@@ -39,7 +39,16 @@ public final class WitchCasting {
 
     /** The player may cast it: the switch is on, they are a witch type and have learned the node. Both sides. */
     public static boolean available(net.minecraft.world.entity.player.Player p, Spell spell) {
-        return WitchMagicService.enabled() && WitchMagicService.witchType(p) && LadderQuery.owns(p, spell.skill());
+        if (!WitchMagicService.enabled() || !WitchMagicService.witchType(p)) {
+            return false;
+        }
+        return spell.trait().isEmpty() ? LadderQuery.owns(p, spell.skill()) : hasTrait(p, spell);
+    }
+
+    /** R876: the Ancient magic trait gives the ancient spell without a node (a witch kind only). */
+    private static boolean hasTrait(net.minecraft.world.entity.player.Player p, Spell spell) {
+        BloodlineState s = BloodlineAccess.get(p);
+        return SpellCatalogue.TRAIT_ANCIENT.equals(spell.trait()) && WitchLine.ancient(s.magic(), s.species().witchType());
     }
 
     public static int tier(net.minecraft.world.entity.player.Player p, Spell spell) {

@@ -21,6 +21,10 @@
         { "skill": "S-SPL-10", "rung": 4, "after": "S-SPL-9" },
         { "skill": "S-SPL-11", "rung": 4, "after": "S-SPL-8" },
         { "skill": "S-SPL-12", "rung": 4, "after": "S-SPL-7" },
-        { "skill": "S-SPL-13", "rung": 4, "after": "S-SPL-12" }
+        { "skill": "S-SPL-13", "rung": 4, "after": "S-SPL-12" },
+        { "skill": "S-SPL-14", "rung": 3, "after": "S-SPL-8" },
+        { "skill": "S-SPL-15", "rung": 2, "after": "S-SPL-5" },
+        { "skill": "S-SPL-16", "rung": 1 },
+        { "skill": "S-SPL-17", "rung": 1 }
     ]
 }
