@@ -18,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
+import net.ofatech.supernaturalbloodlines.gametest.PartGate;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch;
@@ -39,6 +40,10 @@ public final class BackpacksWerewolfGameTests {
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void aWolfsbanePouchInABackpackWeakensAHybridAndAVervainPouchToo(GameTestHelper helper) {
+        // the pouches are the artifacts part's, and a hybrid is the species part's
+        if (PartGate.skipUnlessOn(helper, "artifacts", "species")) {
+            return;
+        }
         ServerPlayer p = hybrid(helper, 10);
         wear(p, backpack(new ItemStack(item("supernaturalbloodlines:sealed_wolfsbane_pouch"))));
         Touch.scan(p);
@@ -56,6 +61,9 @@ public final class BackpacksWerewolfGameTests {
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void aFeedingUpgradeDoesNotEatCookedFoodForAHybrid(GameTestHelper helper) {
+        if (PartGate.skipUnlessOn(helper, "species")) {
+            return;
+        }
         ServerPlayer p = hybrid(helper, 10);
         ItemStack bp = upgraded(backpack(new ItemStack(Items.COOKED_BEEF, 8)), item("sophisticatedbackpacks:feeding_upgrade"));
         wear(p, bp);
@@ -67,6 +75,9 @@ public final class BackpacksWerewolfGameTests {
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void aFeedingUpgradeFeedsAHybridRawMeatAndItFillsBlood(GameTestHelper helper) {
+        if (PartGate.skipUnlessOn(helper, "species")) {
+            return;
+        }
         ServerPlayer p = hybrid(helper, 10);
         ItemStack bp = upgraded(backpack(new ItemStack(Items.COOKED_BEEF, 8), new ItemStack(Items.BEEF, 8)), item("sophisticatedbackpacks:feeding_upgrade"));
         wear(p, bp);

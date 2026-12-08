@@ -15,6 +15,8 @@ public final class CompatGameTests {
     @SubscribeEvent
     public static void register(RegisterGameTestsEvent e) {
         ModList mods = ModList.get();
+        // the ash and jar tests use the artifacts part's blocks and items, which are not registered when it is off
+        boolean artifacts = net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("artifacts");
         if (mods.isLoaded("enchanted")) {
             e.register(net.ofatech.supernaturalbloodlines.compat.riteitems.RiteItemTagGameTests.class);
         }
@@ -26,7 +28,7 @@ public final class CompatGameTests {
         }
         if (mods.isLoaded("waystones")) {
             e.register(net.ofatech.supernaturalbloodlines.compat.waystones.WaystonesGameTests.class);
-            if (mods.isLoaded("vampirism")) {
+            if (mods.isLoaded("vampirism") && artifacts) {
                 e.register(net.ofatech.supernaturalbloodlines.compat.waystones.WaystonesAshGameTests.class);
             }
         }
@@ -37,14 +39,16 @@ public final class CompatGameTests {
             e.register(net.ofatech.supernaturalbloodlines.compat.smouldered.SmoulderedGameTests.class);
         }
         if (mods.isLoaded("sophisticatedbackpacks") && mods.isLoaded("sophisticatedcore") && mods.isLoaded("vampirism")) {
-            e.register(net.ofatech.supernaturalbloodlines.compat.backpacks.BackpacksGameTests.class);
+            if (artifacts) {
+                e.register(net.ofatech.supernaturalbloodlines.compat.backpacks.BackpacksGameTests.class);
+            }
             if (mods.isLoaded("werewolves")) {
                 e.register(net.ofatech.supernaturalbloodlines.compat.backpacks.BackpacksWerewolfGameTests.class);
             }
-            if (mods.isLoaded("curios")) {
+            if (mods.isLoaded("curios") && artifacts) {
                 e.register(net.ofatech.supernaturalbloodlines.compat.backpacks.BackpacksCuriosGameTests.class);
             }
-            if (mods.isLoaded("accessories")) {
+            if (mods.isLoaded("accessories") && artifacts) {
                 e.register(net.ofatech.supernaturalbloodlines.compat.backpacks.BackpacksAccessoriesGameTests.class);
             }
         }
