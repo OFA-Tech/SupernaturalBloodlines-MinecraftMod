@@ -28,9 +28,9 @@ public final class WheelRules {
 
     public static SlotTarget slotTarget(PowerSource source, boolean slottable) {
         return switch (source) {
-            case BLOODLINE, VAMPIRISM, WEREWOLVES -> SlotTarget.LOADOUT;
+            case BLOODLINE, VAMPIRISM, WEREWOLVES, GREAT_SAGE -> SlotTarget.LOADOUT;
             case TENSURA -> slottable ? SlotTarget.TENSURA_PRESET : SlotTarget.NONE;
-            case INFINITY, GREAT_SAGE, CONTEXT -> SlotTarget.NONE;
+            case INFINITY, CONTEXT -> SlotTarget.NONE;
         };
     }
 }

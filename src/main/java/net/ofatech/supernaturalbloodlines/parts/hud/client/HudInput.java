@@ -15,6 +15,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.hud.Loadout;
 import net.ofatech.supernaturalbloodlines.core.hud.ModeKeyRule;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotMode;
+import net.ofatech.supernaturalbloodlines.core.wheel.SageLink;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.RaceSlot;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.TensuraInput;
 import org.lwjgl.glfw.GLFW;
@@ -120,6 +121,7 @@ public final class HudInput {
             RACE_DOWN[i] = false;
         }
         screenWasOpen = false;
+        SageSlots.reset();
         HybridLeapGuard.reset();
         if (net.neoforged.fml.ModList.get().isLoaded("tensura")) {
             TensuraInput.reset();
@@ -145,7 +147,9 @@ public final class HudInput {
             }
         } else if (mode != null && mode.offersBite()) {
             var id = ClientLoadout.loadout().get(slot);
-            if (id.isPresent()) {
+            if (id.isPresent() && SageLink.isAction(id.get())) {
+                SageSlots.press(slot, id.get()); // Great Sage runs on the client: no packet
+            } else if (id.isPresent()) {
                 if (Loadout.BITE.equals(id.get())) {
                     BiteView.pressed();
                 }
@@ -169,7 +173,11 @@ public final class HudInput {
                 TensuraInput.release(slot);
             }
         } else if (mode == SlotMode.SUPERNATURAL && ClientLoadout.loadout().get(slot).isPresent()) {
-            HudSend.send(new TriggerActionPayload(slot, -1, true));
+            if (SageLink.isAction(ClientLoadout.loadout().get(slot).get())) {
+                SageSlots.release(slot);
+            } else {
+                HudSend.send(new TriggerActionPayload(slot, -1, true));
+            }
         }
     }
 

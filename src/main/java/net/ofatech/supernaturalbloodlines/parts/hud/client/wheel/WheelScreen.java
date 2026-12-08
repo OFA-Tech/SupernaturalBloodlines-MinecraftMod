@@ -535,7 +535,8 @@ public final class WheelScreen extends Screen {
     /** Selecting the Infinity Stones category (a click, Enter, or the wheel key let go over it) closes ours and opens his wheel; true when it did. */
     private boolean openedInfinity(Hit h) {
         var mods = model.mods();
-        return h != null && h.ring() == Ring.INNER && h.index() < mods.size() && mods.get(h.index()) == PowerSource.INFINITY && InfinityWheel.openFromCategory(minecraft);
+        return h != null && h.ring() == Ring.INNER && h.index() < mods.size() && mods.get(h.index()) == PowerSource.INFINITY
+                && WheelList.current().stream().anyMatch(InfinityCompat::opensHisWheel) && InfinityWheel.openFromCategory(minecraft);
     }
 
     /** A key moved the focus: the pointer does not decide again until it moves. */

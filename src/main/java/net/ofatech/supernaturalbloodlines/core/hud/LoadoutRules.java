@@ -25,7 +25,8 @@ public final class LoadoutRules {
             case BLOODLINE, WEREWOLVES -> true;
             case VAMPIRISM -> !VISION.equals(id);
             case TENSURA -> RACE_ABILITY.equals(id);
-            case INFINITY, GREAT_SAGE, CONTEXT -> false;
+            case GREAT_SAGE -> net.ofatech.supernaturalbloodlines.core.wheel.SageLink.isAction(id);
+            case INFINITY, CONTEXT -> false;
         };
     }
 

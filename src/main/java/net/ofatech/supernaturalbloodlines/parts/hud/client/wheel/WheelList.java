@@ -8,6 +8,7 @@ import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityCompat;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerSource;
 import net.ofatech.supernaturalbloodlines.core.wheel.ReplacedPowers;
+import net.ofatech.supernaturalbloodlines.core.wheel.SageLink;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.HudClientConfig;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.ClientCatalogue;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.WheelEntry;
@@ -63,7 +64,15 @@ public final class WheelList {
         }
         builtAt = now;
         LocalPlayer p = mc.player;
-        List<WheelEntry> gs = p == null ? List.of() : GreatSageProvider.entries(p);
+        // a Great Sage action whose Tensura skill is listed shows as that skill: using the skill runs the action too (SageLink)
+        java.util.Set<net.minecraft.resources.ResourceLocation> listedSkills = new java.util.HashSet<>();
+        for (WheelEntry e : kept) {
+            if (e.ref().source() == PowerSource.TENSURA) {
+                listedSkills.add(e.ref().id());
+            }
+        }
+        List<WheelEntry> gs = p == null ? List.of() : GreatSageProvider.entries(p).stream()
+                .filter(e -> !SageLink.duplicate(e.ref().id(), listedSkills::contains)).toList();
         List<WheelEntry> stones = InfinityCompat.entries();
         List<WheelEntry> context = p == null ? List.of() : ContextProvider.entries(p);
         if (gs.isEmpty() && stones.isEmpty() && context.isEmpty()) {

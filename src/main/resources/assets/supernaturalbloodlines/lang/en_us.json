@@ -2400,6 +2400,8 @@
   "supernaturalbloodlines.wheel.infinity.pray": "Pray",
   "supernaturalbloodlines.wheel.infinity.pray.desc": "Pray to the Space Stone holder. Infinity Stones does this on its wheel key when you carry no stone.",
   "supernaturalbloodlines.wheel.infinity.open_hint": "Click this button, or let go of the wheel key over it, to open the Infinity Stones wheel.",
+  "supernaturalbloodlines.wheel.infinity.fear_panel": "Fear Dimension panel",
+  "supernaturalbloodlines.wheel.infinity.fear_panel.desc": "Opens the Fear Dimension panel of Infinity Stones. Shown only while Infinity Stones lets you use it.",
   "supernaturalbloodlines.wheel.infinity.open_wheel": "Infinity Stones wheel",
   "supernaturalbloodlines.wheel.infinity.open_wheel.desc": "Opens the wheel of Infinity Stones, with your stones, your gauntlet and your Mini Gems.",
   "supernaturalbloodlines.wheel.infinity.stone_locked.desc": "None of the powers of this stone is unlocked yet. Unlock them in the Infinity Stones tree.",

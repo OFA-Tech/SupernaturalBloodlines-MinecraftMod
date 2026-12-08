@@ -38,7 +38,7 @@ class LoadoutRulesTest {
 
     @Test
     void aTensuraPowerIsNeverInTheLoadout() {
-        for (PowerSource s : List.of(PowerSource.TENSURA, PowerSource.INFINITY, PowerSource.GREAT_SAGE)) {
+        for (PowerSource s : List.of(PowerSource.TENSURA, PowerSource.INFINITY)) {
             assertFalse(LoadoutRules.slottable(s, ResourceLocation.parse("tensura:coercion")), s.name());
         }
     }

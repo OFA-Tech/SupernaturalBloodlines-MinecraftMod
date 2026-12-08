@@ -62,6 +62,9 @@ public final class ActionSlots {
             return net.neoforged.fml.ModList.get().isLoaded("tensura") ? RaceSlot.view(p, slot, key)
                     : new SlotView(ClientIcons.UNKNOWN, key, 0f, 0, false, GREY_MISSING, id.toString(), null);
         }
+        if (net.ofatech.supernaturalbloodlines.core.wheel.SageLink.isAction(id)) {
+            return net.ofatech.supernaturalbloodlines.parts.hud.client.SageSlots.view(p, id, key);
+        }
         var extra = ExtraActions.get(id);
         if (extra.isPresent()) {
             return extraView(p, extra.get(), key);

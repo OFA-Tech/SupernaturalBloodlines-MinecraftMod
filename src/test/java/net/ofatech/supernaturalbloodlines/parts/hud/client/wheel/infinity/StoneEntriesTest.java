@@ -253,6 +253,24 @@ class StoneEntriesTest {
     }
 
     @Test
+    void theFearPanelEntryIsOneInstantInfinityEntryThatOpensHisPanel() {
+        WheelEntry fear = StoneEntries.fearPanelEntry();
+        assertEquals(PowerSource.INFINITY, fear.ref().source());
+        assertEquals(StoneEntries.FEAR_PANEL, fear.ref().id());
+        assertEquals("fear_panel", fear.ref().id().getPath());
+        assertEquals(PowerKind.INSTANT, fear.kind());
+        assertEquals(PowerGroup.MAIN, fear.group());
+        assertFalse(fear.slottable());
+        assertFalse(fear.state().locked());
+        assertEquals("supernaturalbloodlines.wheel.infinity.fear_panel", ((net.minecraft.network.chat.contents.TranslatableContents) fear.name().getContents()).getKey());
+    }
+
+    @Test
+    void thePrayEntryIsPublicSoTheInfinityCategoryCanListItForAPlayerWithNoStone() {
+        assertEquals(StoneEntries.PRAY, StoneEntries.prayEntry().ref().id());
+    }
+
+    @Test
     void thePrayEntryComesAndGoesWithTheCache() {
         FakeStoneApi api = new FakeStoneApi();
         StoneEntries.Cache cache = new StoneEntries.Cache();

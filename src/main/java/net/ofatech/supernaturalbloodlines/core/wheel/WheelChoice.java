@@ -29,6 +29,19 @@ public enum WheelChoice {
         return !legacyOn && current == OURS_WITH_STONES ? OURS_ONLY : current;
     }
 
+    /**
+     * Whether Infinity's own wheel key is hidden: when our key opens his wheel, or our Infinity button does ({@code buttonWorks}: the default choice with his mod readable). With
+     * neither (the choice without the button, or his classes not what we read) his key is the only way to his wheel and to Pray, so it stays.
+     */
+    public static boolean coversInfinityWheelKey(WheelChoice choice, boolean infinityOwnsWheel, boolean buttonWorks) {
+        return infinityOwnsWheel || choice == OURS_WITH_STONES && buttonWorks;
+    }
+
+    /** Whether the Fear Dimension panel has an entry in the Infinity Stones section of our wheel: the default choice, and Infinity's own rule says the player can use it. */
+    public static boolean fearPanelShown(WheelChoice choice, boolean infinityAllowsIt) {
+        return choice == OURS_WITH_STONES && infinityAllowsIt;
+    }
+
     /** Whether the wheel key opens Infinity's wheel: chosen, his mod is there, and his screen could be read (else ours opens). */
     public static boolean opensInfinity(WheelChoice choice, boolean infinityLoaded, boolean screenUsable) {
         return choice == INFINITY && infinityLoaded && screenUsable;

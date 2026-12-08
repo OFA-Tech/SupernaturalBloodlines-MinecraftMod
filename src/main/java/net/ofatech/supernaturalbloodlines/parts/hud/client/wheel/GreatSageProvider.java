@@ -13,6 +13,7 @@ import net.ofatech.supernaturalbloodlines.core.wheel.PowerKind;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerRef;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerSource;
 import net.ofatech.supernaturalbloodlines.core.wheel.PowerState;
+import net.ofatech.supernaturalbloodlines.core.wheel.SageLink;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.WheelEntry;
 
 /**
@@ -108,10 +109,46 @@ public final class GreatSageProvider {
         }
     }
 
-    private static WheelEntry entry(ResourceLocation id, PowerKind kind, boolean on, String icon) {
+    private static WheelEntry entry(ResourceLocation id, PowerKind kind, boolean on) {
         return new WheelEntry(new PowerRef(PowerSource.GREAT_SAGE, id), PowerGroup.MAIN, kind, Component.translatable("supernaturalbloodlines.wheel.greatsage." + id.getPath()),
-                Component.empty(), List.of(), ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/gui/sprites/icons/32/" + icon + ".png"),
+                Component.empty(), List.of(), iconOf(id),
                 on ? new PowerState(true, 0L, 0, net.ofatech.supernaturalbloodlines.core.wheel.LockReason.NONE, 0, 1) : PowerState.READY, false, -1f);
+    }
+
+    /** Our icon for a Great Sage action, on the wheel and in a slot. */
+    public static ResourceLocation iconOf(ResourceLocation id) {
+        String icon = switch (id.getPath()) {
+            case "magic_sense" -> "eye";
+            case "assess" -> "info";
+            case "scan" -> "spark";
+            case "thought_acceleration" -> "bolt";
+            default -> "guide";
+        };
+        return ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/gui/sprites/icons/32/" + icon + ".png");
+    }
+
+    /** Whether a toggle of Great Sage's is on now (Magic Sense, Assess); false for the others and when the mod is not usable. */
+    public static boolean active(ResourceLocation id) {
+        Handles h = handles();
+        if (h == null) {
+            return false;
+        }
+        return id.equals(MAGIC_SENSE) ? flag(h.magicActive()) : id.equals(ASSESS) && flag(h.assessActive());
+    }
+
+    /** Whether Great Sage works and its own rule lets this player use its actions (what the wheel lists on). */
+    public static boolean canRun(LocalPlayer p) {
+        return handles() != null && p != null && allowed(p);
+    }
+
+    /**
+     * A Tensura skill was used (from the wheel or a slot): when it is the same power as one of Great Sage's actions ({@link SageLink}), the action runs too, here on the client
+     * where Great Sage runs it. False when the skill maps to nothing or the action could not run. Never grants anything: the player must own the Tensura skill to use it.
+     */
+    public static boolean runForSkill(ResourceLocation tensuraSkill) {
+        var action = SageLink.sageFor(tensuraSkill);
+        LocalPlayer p = net.minecraft.client.Minecraft.getInstance().player;
+        return action.isPresent() && canRun(p) && run(action.get(), false);
     }
 
     /** The entries to add to the server's list (none unless the mod works and lets this player use it). Thought Acceleration is listed only when its call was found. */
@@ -121,15 +158,15 @@ public final class GreatSageProvider {
             return List.of();
         }
         List<WheelEntry> out = new ArrayList<>();
-        out.add(entry(MAGIC_SENSE, PowerKind.TOGGLE, flag(h.magicActive()), "eye"));
-        out.add(entry(ASSESS, PowerKind.TOGGLE, flag(h.assessActive()), "info"));
-        out.add(entry(SCAN, PowerKind.HELD, false, "spark"));
+        out.add(entry(MAGIC_SENSE, PowerKind.TOGGLE, flag(h.magicActive())));
+        out.add(entry(ASSESS, PowerKind.TOGGLE, flag(h.assessActive())));
+        out.add(entry(SCAN, PowerKind.HELD, false));
         if (h.thought() != null) {
-            out.add(entry(THOUGHT, PowerKind.INSTANT, false, "bolt"));
+            out.add(entry(THOUGHT, PowerKind.INSTANT, false));
         } else {
             SupernaturalBloodlines.LOGGER.warn("Great Sage has no thought acceleration request: it is not on the wheel");
         }
-        out.add(entry(MENU, PowerKind.INSTANT, false, "guide"));
+        out.add(entry(MENU, PowerKind.INSTANT, false));
         return out;
     }
 

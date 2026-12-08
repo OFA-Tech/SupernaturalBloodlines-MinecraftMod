@@ -27,7 +27,7 @@ import net.ofatech.supernaturalbloodlines.core.hud.RecordFile;
  * the cover policy changes ({@code hud_enabled}, {@code hide_covered_keys}, joining or leaving a world whose server has the HUD channel) or the Controls screen closes (its "Reset All" puts covered keys back on their defaults).
  * <p>
  * With the part off nothing of it would run, so the main class calls {@link #registerRestoreOnly()} then: the recorded binds come back.
- * Never touched: Tensura's {@code next_mode} and {@code main_gui}, and Vampirism's skill screen. Once a build has a wheel screen ({@code WheelBuild}), Vampirism's action wheel and vision key, Tensura's race-ability key, Great Sage's menu, assess, scan, magic sense and thought acceleration keys and Infinity's wheel and soul control keys are covered too ({@code CoveredKeyIds.WHEEL_IDS}).
+ * Never touched: Tensura's {@code next_mode} and {@code main_gui}, and Vampirism's skill screen. Once a build has a wheel screen ({@code WheelBuild}), Vampirism's action wheel and vision key, Tensura's race-ability key and Great Sage's menu, assess, scan, magic sense and thought acceleration keys are covered too ({@code CoveredKeyIds.WHEEL_IDS}). Infinity's wheel key is covered while our key or our Infinity button reaches his wheel, and its Fear Dimension panel key while that panel has an entry on our wheel; his two possession keys are never covered.
  */
 public final class KeyCover {
     public static final String FILE = SupernaturalBloodlines.MODID + "-hud-keys.json";
@@ -41,9 +41,9 @@ public final class KeyCover {
     }
 
     private static List<String> covered() {
-        return net.ofatech.supernaturalbloodlines.core.hud.CoveredKeyIds.all(HudClientConfig.sprintLeap(), net.ofatech.supernaturalbloodlines.core.wheel.WheelBuild.screenPresent(),
-                false, false, // his wheel and soul-control keys keep working: the category on ours opens his wheel, and Pray and soul control are his
-                net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityWheel.chosen(), KeyReplacements.replaced());
+        return net.ofatech.supernaturalbloodlines.core.hud.CoveredKeyIds.forHud(HudClientConfig.sprintLeap(), net.ofatech.supernaturalbloodlines.core.wheel.WheelBuild.screenPresent(),
+                HudClientConfig.wheelChoice(), net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityWheel.chosen(),
+                net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityCompat.buttonWorks(), KeyReplacements.replaced());
     }
 
     /** The list the keys were last applied with: when {@code sprint_leap} changes, the plan runs again so the leap key is restored or covered at once. */

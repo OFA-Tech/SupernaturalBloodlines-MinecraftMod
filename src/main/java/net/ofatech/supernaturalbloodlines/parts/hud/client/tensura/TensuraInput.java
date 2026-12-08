@@ -50,6 +50,7 @@ public final class TensuraInput {
                 HELD_SKILL[hudSlot] = step.skill();
                 HELD_MODE[hudSlot] = step.mode();
                 SkillAPI.skillActivationPacket(step.skill(), step.keyNumber(), step.mode());
+                net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.GreatSageProvider.runForSkill(step.skill()); // the same power in Great Sage, if it is one
             }
             case CHANGE_MODE -> NetworkManager.sendToServer(RequestAbilityModeChangePacket.changeModePacket(step.keyNumber(), step.preset(), step.backwards()));
             default -> {

@@ -129,8 +129,8 @@ public final class WheelActions {
         if (e.state().locked()) {
             return false;
         }
-        if (InfinityCompat.opensHisWheel(e)) {
-            return InfinityCompat.use(e, second); // not remembered as the last power: a tap of the key would open his wheel instead of repeating a power
+        if (InfinityCompat.opensHisWheel(e) || InfinityCompat.opensFearPanel(e)) {
+            return InfinityCompat.use(e, second); // not remembered as the last power: a tap of the key would open his wheel or panel instead of repeating a power
         }
         last().set(e.ref(), mode);
         if (InfinityCompat.owns(e)) {
@@ -161,6 +161,9 @@ public final class WheelActions {
             return GreatSageProvider.run(e.ref().id(), false);
         }
         sendUse(e.ref(), mode, e.kind() == PowerKind.INSTANT ? crosshairTarget() : -1, false);
+        if (e.ref().source() == PowerSource.TENSURA) {
+            GreatSageProvider.runForSkill(e.ref().id()); // Magic Sense, Thought Acceleration: Great Sage's own version of the same power runs with it
+        }
         if (e.kind() == PowerKind.HELD) {
             HELD.press(e.ref(), mode);
         }

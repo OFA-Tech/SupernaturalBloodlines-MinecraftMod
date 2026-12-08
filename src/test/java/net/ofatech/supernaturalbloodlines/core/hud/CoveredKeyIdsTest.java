@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.ofatech.supernaturalbloodlines.core.wheel.WheelBuild;
+import net.ofatech.supernaturalbloodlines.core.wheel.WheelChoice;
 import org.junit.jupiter.api.Test;
 
 class CoveredKeyIdsTest {
@@ -189,5 +190,65 @@ class CoveredKeyIdsTest {
         CoverRun.Result r = CoverRun.run(keys, store, CoveredKeyIds.all(true, true), true);
         assertEquals(CoverRun.Outcome.BLOCKED, r.outcome());
         assertTrue(events.isEmpty());
+    }
+
+    private static final String WHEEL_KEY = "key.infinity.wheel";
+    private static final String FEAR_KEY = "key.infinity.fear_panel";
+    private static final Set<String> NOTHING = Set.of();
+
+    private static List<String> hud(WheelChoice choice, boolean ownsWheel, boolean buttonWorks, Set<String> replaced) {
+        return CoveredKeyIds.forHud(true, true, choice, ownsWheel, buttonWorks, replaced);
+    }
+
+    @Test
+    void hisWheelKeyIsCoveredWheneverOurWheelCanDoItsJobIncludingTheDefault() {
+        assertTrue(hud(WheelChoice.OURS_WITH_STONES, false, true, NOTHING).contains(WHEEL_KEY), "the default: our Infinity button opens his wheel, our key tap repeats the last power");
+        assertTrue(hud(WheelChoice.INFINITY, true, true, NOTHING).contains(WHEEL_KEY), "our key opens his wheel");
+    }
+
+    @Test
+    void hisWheelKeyComesBackWhereNothingOfOursReachesHisWheel() {
+        assertFalse(hud(WheelChoice.OURS_ONLY, false, false, NOTHING).contains(WHEEL_KEY), "OURS_ONLY has no Infinity button: his key is how his wheel opens");
+        assertFalse(hud(WheelChoice.OURS_WITH_STONES, false, false, NOTHING).contains(WHEEL_KEY), "his compat is broken or his screen unreadable: no button, no cover");
+        assertFalse(CoveredKeyIds.forHud(true, false, WheelChoice.OURS_WITH_STONES, false, true, NOTHING).contains(WHEEL_KEY), "no wheel screen: nothing replaces it");
+    }
+
+    @Test
+    void thePossessionKeysAreNeverCoveredInAnyMode() {
+        for (WheelChoice choice : WheelChoice.values()) {
+            for (boolean owns : new boolean[] {false, true}) {
+                for (boolean button : new boolean[] {false, true}) {
+                    for (boolean wheel : new boolean[] {false, true}) {
+                        List<String> covered = CoveredKeyIds.forHud(true, wheel, choice, owns, button, Set.of(FEAR_KEY));
+                        String where = choice + " owns=" + owns + " button=" + button + " wheel=" + wheel;
+                        assertFalse(covered.contains("key.infinity.soul_control"), where);
+                        assertFalse(covered.contains("key.infinity.soul_release"), where);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void theFearPanelKeyIsCoveredOnlyWhileItsWheelEntryExists() {
+        assertFalse(hud(WheelChoice.OURS_WITH_STONES, false, true, NOTHING).contains(FEAR_KEY), "no entry (the player cannot use the panel): the key stays");
+        assertTrue(hud(WheelChoice.OURS_WITH_STONES, false, true, Set.of(FEAR_KEY)).contains(FEAR_KEY));
+        assertTrue(KeyPlan.CONTEXT.contains(FEAR_KEY));
+        assertEquals(FEAR_KEY, CoveredKeyIds.FEAR_PANEL_KEY);
+        assertFalse(KeyPlan.covered(NOTHING).contains(FEAR_KEY));
+    }
+
+    @Test
+    void theFearPanelEntryShowsOnlyOnOurWheelAndOnlyWhenInfinitySaysSo() {
+        assertTrue(WheelChoice.fearPanelShown(WheelChoice.OURS_WITH_STONES, true));
+        assertFalse(WheelChoice.fearPanelShown(WheelChoice.OURS_WITH_STONES, false), "Infinity's own rule says the player cannot use it");
+        assertFalse(WheelChoice.fearPanelShown(WheelChoice.OURS_ONLY, true), "that mode has no Infinity section");
+        assertFalse(WheelChoice.fearPanelShown(WheelChoice.INFINITY, true), "our wheel never opens there; his own key is used");
+    }
+
+    @Test
+    void theInfinityWheelKeyIsNoLongerAnException() {
+        String cover = net.ofatech.supernaturalbloodlines.SourceTree.read("src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/KeyCover.java");
+        assertFalse(cover.contains("false, false, //"), "KeyCover no longer passes the two always-false flags");
     }
 }

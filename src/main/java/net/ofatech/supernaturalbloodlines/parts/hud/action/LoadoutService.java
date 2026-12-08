@@ -9,6 +9,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.hud.Loadout;
 import net.ofatech.supernaturalbloodlines.core.hud.LoadoutRules;
+import net.ofatech.supernaturalbloodlines.core.wheel.SageLink;
 import net.ofatech.supernaturalbloodlines.parts.hud.net.LoadoutSyncPayload;
 import net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions;
 import org.jetbrains.annotations.Nullable;
@@ -88,6 +89,9 @@ public final class LoadoutService {
         if (LoadoutRules.RACE_ABILITY.equals(id)) {
             return net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelService.raceAbilityAvailable(p);
         }
+        if (SageLink.isAction(id)) {
+            return sageInstalled(); // Great Sage runs on the client and decides there whether this player may use it; the slot only keeps the id
+        }
         java.util.Optional<ExtraActions.Action> extra = ExtraActions.get(id);
         if (extra.isPresent()) {
             return extra.get().available(p);
@@ -113,9 +117,16 @@ public final class LoadoutService {
         return true;
     }
 
+    private static boolean sageInstalled() {
+        return ModList.get().isLoaded(SageLink.MOD);
+    }
+
     private static Component nameOf(ResourceLocation id) {
         if (Loadout.BITE.equals(id)) {
             return Component.translatable("supernaturalbloodlines.hud.bite.name");
+        }
+        if (SageLink.isAction(id)) {
+            return Component.translatable("supernaturalbloodlines.wheel.greatsage." + id.getPath());
         }
         if (LoadoutRules.RACE_ABILITY.equals(id)) {
             return Component.translatable("supernaturalbloodlines.hud.slot.race_ability");
@@ -161,6 +172,10 @@ public final class LoadoutService {
         java.util.Optional<ExtraActions.Action> extra = id == null ? java.util.Optional.empty() : ExtraActions.get(id);
         if (LoadoutRules.RACE_ABILITY.equals(id)) {
             if (!available(p, id)) {
+                return KEY + "not_unlocked";
+            }
+        } else if (id != null && SageLink.isAction(id)) {
+            if (!sageInstalled()) {
                 return KEY + "not_unlocked";
             }
         } else if (extra.isPresent()) {
