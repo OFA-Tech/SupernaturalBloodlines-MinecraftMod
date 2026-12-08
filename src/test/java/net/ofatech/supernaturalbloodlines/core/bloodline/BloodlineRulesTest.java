@@ -595,8 +595,10 @@ class BloodlineRulesTest {
         BloodlineState vampire = st(Species.NONE);
         assertRefused(run(vampire, RITE_OF_THE_MOON, ctx().withFaction(BaseFaction.VAMPIRE)), vampire, "no_gene");
         assertRefused(run(gene(vampire), RITE_OF_THE_MOON, ctx().withFaction(BaseFaction.VAMPIRE)), gene(vampire), "not_original");
-        assertRefused(run(st(Species.HYBRID), RITE_OF_THE_MOON, ctx()), st(Species.HYBRID), "no_gene");
-        assertRefused(run(gene(st(Species.HYBRID)), RITE_OF_THE_MOON, ctx()), gene(st(Species.HYBRID)), "not_original");
+        for (Species sp : List.of(Species.HYBRID, Species.ORIGINAL_HYBRID, Species.TRIBRID)) {
+            assertRefused(run(st(sp), RITE_OF_THE_MOON, ctx()), st(sp), "wolf_already_free");
+            assertRefused(run(gene(st(sp)), RITE_OF_THE_MOON, ctx()), gene(st(sp)), "wolf_already_free");
+        }
     }
 
     // ---- Cures ----

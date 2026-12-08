@@ -210,6 +210,26 @@ public final class OriginalHybridGameTests {
         helper.succeed();
     }
 
+    /** A free Original hybrid who casts the rite again is told the wolf is already free, not "only an Original". */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void moonRiteOnAFreeOriginalHybridSaysTheWolfIsFree(GameTestHelper helper) {
+        RecordingPlayer caster = RecordingPlayer.create(helper);
+        place(helper, caster);
+        try {
+            vampire(caster, Species.ORIGINAL, true);
+            atFullMoon(helper, true, () -> start(helper, "rite_of_the_moon", caster, moonItems()));
+            assertOriginalHybrid(helper, caster, false);
+            atFullMoon(helper, true, () -> start(helper, "rite_of_the_moon", caster, moonItems()));
+            helper.assertTrue(caster.receivedOnActionBar("supernaturalbloodlines.refusal.wolf_already_free"), "no wolf_already_free refusal was sent");
+            helper.assertTrue(!caster.receivedOnActionBar("supernaturalbloodlines.refusal.not_original"), "an Original hybrid was told only an Original can do this");
+            helper.assertTrue(BloodlineAccess.get(caster).species() == Species.ORIGINAL_HYBRID, "species is " + BloodlineAccess.get(caster).species());
+        } finally {
+            remove(helper, caster);
+            reset(caster);
+        }
+        helper.succeed();
+    }
+
     /** A caster who stands apart from the circle's centre: the one on the centre is the target. */
     private static void placeApart(GameTestHelper helper, ServerPlayer p) {
         p.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(centre(helper)).add(4, 1, 0));
