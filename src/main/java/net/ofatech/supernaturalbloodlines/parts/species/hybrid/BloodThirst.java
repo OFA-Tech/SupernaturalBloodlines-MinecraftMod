@@ -139,6 +139,11 @@ public final class BloodThirst {
         setThirst(p, Math.min(HybridFeed.MAX_THIRST, BloodlineAccess.get(p).thirst() + amount));
     }
 
+    /** A hybrid type paid {@code amount} blood on purpose (bottling it, R830): thirst down, never below 0, and the food mirror follows at once. */
+    public static void spend(ServerPlayer p, int amount) {
+        setThirst(p, Math.max(0, BloodlineAccess.get(p).thirst() - amount));
+    }
+
     /** One step of 1200 ticks. */
     public static void decay(ServerPlayer p) {
         if (applies(p)) {

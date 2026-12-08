@@ -26,7 +26,7 @@ class SkillDataTest {
             Map.entry("S-HUM-1", 1), Map.entry("S-HUM-2", 2), Map.entry("S-HUM-3", 2),
             Map.entry("S-VAM-1", 1), Map.entry("S-VAM-2", 2), Map.entry("S-VAM-3", 2), Map.entry("S-VAM-4", 3), Map.entry("S-VAM-5", 3),
             Map.entry("S-VAM-6", 4), Map.entry("S-VAM-7", 4), Map.entry("S-VAM-8", 2), Map.entry("S-VAM-9", 2),
-            Map.entry("S-ORI-1", 3), Map.entry("S-ORI-2", 1), Map.entry("S-ORI-3", 3), Map.entry("S-ORI-4", 4),
+            Map.entry("S-ORI-1", 3), Map.entry("S-ORI-2", 1), Map.entry("S-ORI-3", 3), Map.entry("S-ORI-4", 4), Map.entry("S-ORI-5", 0),
             Map.entry("S-HYB-1", 2), Map.entry("S-HYB-2", 3), Map.entry("S-HYB-3", 1),
             Map.entry("S-WOL-1", 1), Map.entry("S-WOL-2", 2), Map.entry("S-WOL-3", 2), Map.entry("S-WOL-4", 2), Map.entry("S-WOL-5", 4),
             Map.entry("S-WOL-6", 3), Map.entry("S-WOL-7", 4),
@@ -45,9 +45,9 @@ class SkillDataTest {
             Map.entry(SupernaturalRace.HUMAN, List.of("S-HUM-1@1", "S-HUM-2@2", "S-HUM-3@2")),
             Map.entry(SupernaturalRace.VAMPIRE, List.of("S-VAM-1@1", "S-VAM-2@2", "S-VAM-3@3", "S-VAM-4@3>S-VAM-2", "S-VAM-5@4",
                     "S-VAM-6@4>S-VAM-1+Q", "S-VAM-7@5>S-VAM-4", "S-VAM-8@4>S-VAM-6", "S-VAM-9@4>S-VAM-6")),
-            Map.entry(SupernaturalRace.ORIGINAL, List.of("S-VAM-1@1", "S-ORI-1@2", "S-ORI-2@2", "S-VAM-3@2", "S-VAM-4@3>S-ORI-1",
+            Map.entry(SupernaturalRace.ORIGINAL, List.of("S-VAM-1@1", "S-ORI-1@2", "S-ORI-2@2", "S-ORI-5@2", "S-VAM-3@2", "S-VAM-4@3>S-ORI-1",
                     "S-ORI-3@4>S-VAM-3", "S-VAM-6@3>S-VAM-1+Q", "S-ORI-4@5>S-VAM-4", "S-VAM-8@4>S-VAM-6", "S-VAM-9@4>S-VAM-6")),
-            Map.entry(SupernaturalRace.ORIGINAL_HYBRID, List.of("S-VAM-1@1", "S-ORI-1@2", "S-HYB-1@2", "S-HYB-2@2", "S-VAM-3@3",
+            Map.entry(SupernaturalRace.ORIGINAL_HYBRID, List.of("S-VAM-1@1", "S-ORI-1@2", "S-HYB-1@2", "S-HYB-2@2", "S-ORI-5@2", "S-VAM-3@3",
                     "S-ORI-3@4>S-VAM-3", "S-VAM-6@3>S-VAM-1+Q", "S-WOL-7@5>S-HYB-2", "S-VAM-8@4>S-VAM-6", "S-VAM-9@4>S-VAM-6", "S-HYB-3@3>S-HYB-2")),
             Map.entry(SupernaturalRace.HYBRID, List.of("S-VAM-1@1", "S-WOL-1@1", "S-HYB-1@2", "S-VAM-2@2", "S-HYB-2@3", "S-VAM-3@3",
                     "S-VAM-6@4>S-VAM-1+Q", "S-WOL-7@5>S-HYB-2", "S-VAM-8@4>S-VAM-6", "S-VAM-9@4>S-VAM-6", "S-HYB-3@3>S-HYB-2")),
@@ -117,7 +117,7 @@ class SkillDataTest {
     @Test
     void theCatalogueIsTheSpecs() {
         SkillTable t = load(mod -> true);
-        assertEquals(60, t.skills().size());
+        assertEquals(61, t.skills().size());
         for (Map.Entry<String, Integer> e : COSTS.entrySet()) {
             SkillSpec s = t.skill(e.getKey()).orElseThrow(() -> new AssertionError("missing " + e.getKey()));
             assertEquals(e.getValue(), s.cost(), e.getKey());
@@ -125,7 +125,7 @@ class SkillDataTest {
             assertEquals(TENSURA.contains(e.getKey()), s.kinds().contains(SkillSpec.Kind.TENSURA), e.getKey());
             assertTrue(!s.kinds().contains(SkillSpec.Kind.ATTR) || s.attr() != null, e.getKey());
         }
-        assertEquals(58, COSTS.size());
+        assertEquals(59, COSTS.size());
         SkillSpec primeval = t.skill("S-WOL-8").orElseThrow();
         assertTrue(primeval.grantedOnly());
         assertEquals(0, primeval.cost());
@@ -208,7 +208,7 @@ class SkillDataTest {
     @Test
     void withoutTensuraOnlyTheTensuraSkillsGo() {
         SkillTable t = load(mod -> !mod.equals("tensura"));
-        assertEquals(60 - TENSURA.size(), t.skills().size());
+        assertEquals(61 - TENSURA.size(), t.skills().size());
         for (String id : TENSURA) {
             assertFalse(t.skill(id).isPresent(), id);
             for (SupernaturalRace race : SupernaturalRace.values()) {

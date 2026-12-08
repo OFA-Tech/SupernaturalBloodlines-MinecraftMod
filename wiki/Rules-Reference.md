@@ -380,6 +380,7 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R827** | The Rite of the Phoenix Sword: a hunter forges it; anyone wields it. |
 | **R828** | The Rite of Eight Lives: a hunter of level 5 or more, once per player. |
 | **R829** | Eight Lives acts before the Resurrection Ring and the Elixir; no clash with the dying screens. |
+| **R830** | An Original or an Original hybrid bottles their own blood through the free skill Bottled Blood: more than half of the blood or thirst bar, no health, a 20-minute cooldown (`original_bottle_blood_cooldown_seconds`), no daily limit; without the skill they hear the vague line. Plain vampire kinds keep R211. |
 | **R780** | A witch, siphoner, heretic or tribrid can learn thirteen spells (Incendia, Motus, Scutum, Ah Sha Lana, Phasmatos Somnus, Fluctus inpulsa, Bulla, Vados, Healing, Stone Cannon, Quagmire, Deep Mist, Lightning) as free skill-map nodes (0 SP) and cast them from the wheel and the slots. They need Enchanted (no spell, node, mana, orb or Admin row without it); Tensura and Vampirism are not needed. Setting `witch_spells`. |
 | **R781** | Witches have a mana pool (100, +25 per mastery tier, 2 a second) shown as ten blue orbs above the food bar; it is saved, kept on death and sent on an optional channel. |
 | **R782** | One pool pays a cast: a siphoner or heretic's siphon meter (5 power per mana), else Tensura's magicule (10 per mana times its cost multiplier) when installed, else witch mana. A refused cast costs nothing. |

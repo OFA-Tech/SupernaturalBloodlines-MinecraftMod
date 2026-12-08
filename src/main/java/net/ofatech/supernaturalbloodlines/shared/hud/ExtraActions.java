@@ -36,6 +36,11 @@ public final class ExtraActions {
         /** One line: what it does. */
         Component note();
 
+        /** The note as this viewer reads it (an action that reads differently for one kind, such as Bottle my blood); the viewer is null when there is none. */
+        default Component note(@Nullable Player viewer) {
+            return note();
+        }
+
         ResourceLocation icon();
 
         /** The player may have this action in a slot (and have it put there for them): both sides. */

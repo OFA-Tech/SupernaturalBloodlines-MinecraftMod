@@ -118,6 +118,7 @@ A RULE skill is a number one of our rules reads through `LadderQuery.value(playe
 **Overlap kept on purpose (owner ruling, 13d):** S-VAM-2 Night Stride (+5% movement speed at night) and S-WOL-1 Thick Hide (+1 armor) overlap with what Vampirism and Werewolves already give vampires and werewolves (their own night and form bonuses). They are separate attribute modifiers (skill/s-vam-2, skill/s-wol-1) and simply stack; nothing de-duplicates them.
 | S-ORI-2 | `species/rite/OriginalBloodRiteFactory` | 2 bottles (the target Original's skill) |
 | S-ORI-3 | `species/sireline/SireCall.cooldownTicks` | 12,000 to 6,000 ticks |
+| S-ORI-5 | `species/item/BottleBloodAction.available` | unlocks Bottle my blood for an Original and an Original hybrid (R830); a plain vampire kind has it with no skill. A free node (0 SP). No `params`: the numbers are the config's |
 | S-ORI-4, S-WIT-7 | `speciestensura/SpeciesLayer.sync` | +0.05 on `layer_magicule` / `layer_aura`; the layer re-syncs when skills change |
 | S-HYB-1 | `species/hybrid/BloodThirst.fallTicks` | thirst falls every 2,400 ticks |
 | S-HYB-2 | `species/hybrid/Venom` | Slowness I for 100 ticks on the hit that applies the venom |

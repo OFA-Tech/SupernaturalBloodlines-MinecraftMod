@@ -1548,6 +1548,9 @@
   "supernaturalbloodlines.bottle.too_weak": "You are too weak to bottle your blood.",
   "supernaturalbloodlines.bottle.daily": "You cannot bottle more blood today.",
   "supernaturalbloodlines.bottle.dropped": "Your bottle fell at your feet.",
+  "supernaturalbloodlines.bottle.need_blood": "You need more than half your blood to bottle it.",
+  "supernaturalbloodlines.hud.action.bottle_blood.note_original": "Fill a glass bottle with your own blood. It takes more than half of a full bar (%s of %s), costs no health, needs %s seconds to recover, and has no daily limit.",
+  "supernaturalbloodlines.hub.skill_desc.s-ori-5": "Unlocks Bottle my blood: fill a glass bottle with your own blood, sealed as yours. It takes more than half of your blood, and it needs a very long rest before you can do it again. Without it, only the Rite of Original's Blood bottles yours.",
   "supernaturalbloodlines.blood.drunk_marked": "%s's blood is in you for %s minutes, and vampire blood for %s min, which may heal you for a while and slows your hunger. If you die while it lasts, you start to turn, and they become your sire.",
   "supernaturalbloodlines.hud.action.refused": "You cannot do that now.",
   "supernaturalbloodlines.hud.sprint_leap.hint": "Sprint-leap on. Turn it off in hub › Settings",
@@ -3566,6 +3569,7 @@
   ,"supernaturalbloodlines.configuration.boss_transform_animations": "Boss Transform Animations"
   ,"supernaturalbloodlines.configuration.bottle_blood_cooldown_seconds": "Bottle Blood Cooldown Seconds"
   ,"supernaturalbloodlines.configuration.bottle_blood_daily_limit": "Bottle Blood Daily Limit"
+  ,"supernaturalbloodlines.configuration.original_bottle_blood_cooldown_seconds": "Original Bottle Blood Cooldown Seconds"
   ,"supernaturalbloodlines.configuration.bottle_blood_health_cost": "Bottle Blood Health Cost"
   ,"supernaturalbloodlines.configuration.brotherhood_curse_hours": "Hours the curse for an unmarked brother's death lasts (a curse already running keeps its end even when this is changed)"
   ,"supernaturalbloodlines.configuration.brotherhood_enabled": "Every brotherhood perk (off: no new brotherhood, bonus, sight, Code, lead by mark, Kol warning or curse extension; nothing deleted)"

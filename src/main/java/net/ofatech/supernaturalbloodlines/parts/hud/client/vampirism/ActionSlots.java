@@ -47,7 +47,7 @@ public final class ActionSlots {
         int total = ActionCooldowns.total(a.id());
         int left = ActionCooldowns.left(a.id(), level.getGameTime());
         return new SlotView(a.icon(), key, ActionCooldown.fraction(left, total), left > 0 ? ActionCooldown.seconds(left) : 0, false,
-                a.available(p) ? null : GREY_LOCKED, a.name().getString(), a.note().getString()).withKind(PowerKind.INSTANT);
+                a.available(p) ? null : GREY_LOCKED, a.name().getString(), a.note(p).getString()).withKind(PowerKind.INSTANT);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

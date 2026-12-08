@@ -76,7 +76,7 @@ public final class ClientLoadout implements LoadoutAccess.Provider {
         }
         for (var a : net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions.all()) {
             if (a.available(player)) {
-                list.add(new LoadoutAccess.Entry(a.id(), a.name(), a.icon(), a.note(), null));
+                list.add(new LoadoutAccess.Entry(a.id(), a.name(), a.icon(), a.note(player), null));
             }
         }
         if (VAMPIRISM) {
