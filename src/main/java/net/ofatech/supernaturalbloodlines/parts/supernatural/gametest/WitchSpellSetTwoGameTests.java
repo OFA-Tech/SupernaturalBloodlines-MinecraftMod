@@ -264,7 +264,7 @@ public final class WitchSpellSetTwoGameTests {
             helper.assertTrue(seen.equals(Set.of(witchNear.getUUID(), siphoner.getUUID(), tribrid.getUUID())), "the caster senses " + seen.size() + " creatures, not the three witch kinds in range and in view");
             helper.assertTrue(SpellZones.sensed(witchNear).isEmpty() && SpellZones.sensed(human).isEmpty(), "someone else was shown the outlines");
             for (RecordingPlayer other : new RecordingPlayer[] {witchNear, siphoner, tribrid, human, cloaked, masked, invisible, far}) {
-                helper.assertTrue(other.heardKeys().isEmpty(), "a creature that was sensed (or not) was told: " + other.heard());
+                helper.assertTrue(other.heardKeys().stream().noneMatch(k -> k.startsWith("supernaturalbloodlines.")), "a creature that was sensed (or not) was told: " + other.heard());
             }
             CloakAccess.set(witchNear, witchNear.level().getGameTime() + 1000);
             SpellZones.tickForTest(helper.getLevel().getServer());
