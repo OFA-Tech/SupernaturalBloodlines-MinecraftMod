@@ -130,6 +130,7 @@ public final class SupernaturalPart {
             SupernaturalAccess.trackFakePlayers(true); // this event only fires on the GameTest server, whose players are all FakePlayers
             e.register(SupernaturalStateGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.HubGameTests.class);
+        e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchLineHubGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.AdminGameTests.class);
             if (ModList.get().isLoaded("vampirism")) { // these test classes import Vampirism: linking them without it stops the GameTest server
                 e.register(LadderDataGameTests.class);
@@ -162,6 +163,7 @@ public final class SupernaturalPart {
             if (ModList.get().isLoaded("enchanted")) {
                 e.register(RiteSignalGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchSpellGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchLineGameTests.class);
             } else {
                 e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchSpellNoEnchantedGameTests.class);
             }

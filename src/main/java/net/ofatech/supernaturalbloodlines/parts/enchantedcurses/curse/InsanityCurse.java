@@ -16,7 +16,7 @@ public final class InsanityCurse implements Curse {
 
     @Override
     public void tick(ServerPlayer target, int strength, long age) {
-        if (target.isRemoved() || !EnchantedCursesConfig.insanityEnabled()) {
+        if (target.isRemoved() || !EnchantedCursesConfig.insanityEnabled() || PlagueCurses.necromancer(target)) {
             return;
         }
         if (wait < 0) {

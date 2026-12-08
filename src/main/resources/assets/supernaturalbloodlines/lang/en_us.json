@@ -1338,6 +1338,28 @@
   "supernaturalbloodlines.hub.bloodline.gene.witch": "Witch gene",
   "supernaturalbloodlines.hub.bloodline.gene.siphoner": "Siphoner gene",
   "supernaturalbloodlines.hub.bloodline.gene.vampire_lineage": "V. Lineage",
+  "supernaturalbloodlines.hub.bloodline.witch_line": "Witch line: %s",
+  "supernaturalbloodlines.hub.bloodline.witch_line.none": "no family",
+  "supernaturalbloodlines.hub.bloodline.witch_line.dormant": " (dormant)",
+  "supernaturalbloodlines.hub.bloodline.witch_line.dormant_hint": "Dormant: your family and traits do nothing until you are a witch, a siphoner, a heretic or a tribrid.",
+  "supernaturalbloodlines.hub.bloodline.gene.family_bennett": "Bennett family",
+  "supernaturalbloodlines.hub.bloodline.gene.family_bennett.effect": "Bennett: witch mana refills 50% faster. Healing, Motus, Bulla and Phasmatos Tribum hit 15% harder and cost 15% less.",
+  "supernaturalbloodlines.hub.bloodline.gene.family_mikaelson": "Mikaelson family",
+  "supernaturalbloodlines.hub.bloodline.gene.family_mikaelson.effect": "Mikaelson: the witch mana pool is 25% bigger. Incendia, Ah Sha Lana, Lightning and Pain infliction hit 15% harder and cost 15% less.",
+  "supernaturalbloodlines.hub.bloodline.gene.family_parker": "Parker family",
+  "supernaturalbloodlines.hub.bloodline.gene.family_parker.effect": "Parker: each siphon gives 25% more power. Parkers are likelier to carry the Siphoner gene.",
+  "supernaturalbloodlines.hub.bloodline.gene.family_labonair": "Labonair family",
+  "supernaturalbloodlines.hub.bloodline.gene.family_labonair.effect": "Labonair: Fluctus inpulsa and Vados hit 15% harder and cost 15% less. The werewolf gene is not affected.",
+  "supernaturalbloodlines.hub.bloodline.gene.family_claire": "Claire family",
+  "supernaturalbloodlines.hub.bloodline.gene.family_claire.effect": "Claire: witch mana refills 10% faster, and 75% faster within 8 blocks of an Enchanted altar.",
+  "supernaturalbloodlines.hub.bloodline.gene.trait_first_born": "First-born",
+  "supernaturalbloodlines.hub.bloodline.gene.trait_first_born.effect": "First-born: the witch mana pool is 50% bigger.",
+  "supernaturalbloodlines.hub.bloodline.gene.trait_ancient_magic": "Ancient magic",
+  "supernaturalbloodlines.hub.bloodline.gene.trait_ancient_magic.effect": "Ancient magic: opens the ancient spell without the Saint tier.",
+  "supernaturalbloodlines.hub.bloodline.gene.trait_necromancer": "Necromancer",
+  "supernaturalbloodlines.hub.bloodline.gene.trait_necromancer.effect": "Necromancer: the curses of Insanity and Susceptibility do not take.",
+  "supernaturalbloodlines.hub.bloodline.gene.trait_potent_magic": "Potent magic",
+  "supernaturalbloodlines.hub.bloodline.gene.trait_potent_magic.effect": "Potent magic: spells hit 15% harder.",
   "supernaturalbloodlines.hub.bloodline.gene_value.unknown": "Unknown ?",
   "supernaturalbloodlines.hub.bloodline.gene_value.true": "Yes",
   "supernaturalbloodlines.hub.bloodline.gene_value.false": "No",
@@ -3369,6 +3391,9 @@
   "supernaturalbloodlines.test.gene.revealed": "%2$s now knows: %1$s.",
   "supernaturalbloodlines.test.gene.hidden": "%2$s no longer knows: %1$s.",
   "supernaturalbloodlines.test.gene.line": "%1$s of %2$s: value %3$s, rolled %4$s, known %5$s",
+  "supernaturalbloodlines.test.gene.family": "The witch family of %2$s is now %1$s. It counts as rolled.",
+  "supernaturalbloodlines.test.gene.trait": "The %1$s trait of %2$s is now %3$s. It counts as rolled.",
+  "supernaturalbloodlines.test.gene.witch_line": "%1$s of %2$s: carried %3$s",
   "supernaturalbloodlines.test.species.done": "%1$s is now %2$s (%3$s).",
   "supernaturalbloodlines.test.species.state": "species %1$s, faction %2$s, ghoul %3$s, wolf %4$s, sire %5$s",
   "supernaturalbloodlines.test.species.show": "%1$s: %2$s",
@@ -3995,6 +4020,15 @@
   ,"supernaturalbloodlines.configuration.wheel_tap_ms": "Wheel Tap (ms)"
   ,"supernaturalbloodlines.configuration.wheel_unslotted_tensura": "Wheel Unslotted Tensura"
   ,"supernaturalbloodlines.configuration.witch_bonus_enabled": "Witch Bonus Enabled"
+  ,"supernaturalbloodlines.configuration.witch_family_bennett_chance": "Witch Family Bennett Chance"
+  ,"supernaturalbloodlines.configuration.witch_family_claire_chance": "Witch Family Claire Chance"
+  ,"supernaturalbloodlines.configuration.witch_family_labonair_chance": "Witch Family Labonair Chance"
+  ,"supernaturalbloodlines.configuration.witch_family_mikaelson_chance": "Witch Family Mikaelson Chance"
+  ,"supernaturalbloodlines.configuration.witch_family_parker_chance": "Witch Family Parker Chance"
+  ,"supernaturalbloodlines.configuration.witch_trait_ancient_magic_chance": "Witch Trait Ancient Magic Chance"
+  ,"supernaturalbloodlines.configuration.witch_trait_first_born_chance": "Witch Trait First-Born Chance"
+  ,"supernaturalbloodlines.configuration.witch_trait_necromancer_chance": "Witch Trait Necromancer Chance"
+  ,"supernaturalbloodlines.configuration.witch_trait_potent_magic_chance": "Witch Trait Potent Magic Chance"
   ,"supernaturalbloodlines.configuration.witch_gene_chance": "Witch Gene Chance"
   ,"supernaturalbloodlines.configuration.wolf_spirits_enabled": "Wolf Spirits Enabled"
   ,"supernaturalbloodlines.configuration.touch_weaknesses": "Touch Weaknesses"

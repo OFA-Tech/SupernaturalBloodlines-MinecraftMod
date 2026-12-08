@@ -27,6 +27,7 @@ public final class EnchantedCursesPart {
         boolean werewolves = ModList.get().isLoaded("werewolves");
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(PlagueCurseGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.enchantedcurses.gametest.NecromancerCurseGameTests.class);
             if (ModList.get().isLoaded("vampirism")) {
                 e.register(EnchantedCursesPoppetGameTests.class);
             }

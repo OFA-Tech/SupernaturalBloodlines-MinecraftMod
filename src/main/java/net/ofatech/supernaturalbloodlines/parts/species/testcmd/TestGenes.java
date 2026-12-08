@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
+import net.ofatech.supernaturalbloodlines.core.bloodline.MagicGenes;
 import net.ofatech.supernaturalbloodlines.parts.species.doppelganger.DoppelgangerGene;
 import net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperLifecycle;
 
@@ -39,7 +40,40 @@ final class TestGenes {
             reveal.then(TestCommand.targeted(Commands.literal(w), (c, p) -> reveal(c, p, w)));
             hide.then(TestCommand.targeted(Commands.literal(w), (c, p) -> hide(c, p, w)));
         }
-        return gene.then(reveal).then(hide).then(TestCommand.targeted(Commands.literal("show"), TestGenes::show));
+        LiteralArgumentBuilder<CommandSourceStack> family = Commands.literal("family");
+        for (String f : Genes.FAMILIES) {
+            family.then(TestCommand.targeted(Commands.literal(f.substring("family_".length())), (c, p) -> setFamily(c, p, f)));
+        }
+        family.then(TestCommand.targeted(Commands.literal("none"), (c, p) -> setFamily(c, p, "")));
+        LiteralArgumentBuilder<CommandSourceStack> trait = Commands.literal("trait");
+        for (String t : Genes.TRAITS) {
+            trait.then(Commands.literal(t.substring("trait_".length())).then(TestCommand.targeted(Commands.argument("value", BoolArgumentType.bool()),
+                    (c, p) -> setTrait(c, p, t, BoolArgumentType.getBool(c, "value")))));
+        }
+        return gene.then(reveal).then(hide).then(family).then(trait).then(TestCommand.targeted(Commands.literal("line"), TestGenes::line))
+                .then(TestCommand.targeted(Commands.literal("show"), TestGenes::show));
+    }
+
+    /** The witch family (R873), or none: counts as rolled, like every gene set here. */
+    private static int setFamily(CommandContext<CommandSourceStack> c, ServerPlayer p, String family) {
+        BloodlineState s = BloodlineAccess.get(p);
+        BloodlineAccess.set(p, s.toBuilder().magic(s.magic().withRolled(true).withLine(family, s.magic().traits())).build());
+        return TestCommand.ok(c, "gene.family", family.isEmpty() ? "none" : family, p.getDisplayName());
+    }
+
+    private static int setTrait(CommandContext<CommandSourceStack> c, ServerPlayer p, String trait, boolean value) {
+        BloodlineState s = BloodlineAccess.get(p);
+        MagicGenes m = s.magic().withRolled(true).with(trait, value);
+        BloodlineAccess.set(p, s.toBuilder().magic(m.withLine(m.family(), m.traits())).build());
+        return TestCommand.ok(c, "gene.trait", trait, p.getDisplayName(), Component.translatable("supernaturalbloodlines.gene.command." + value));
+    }
+
+    private static int line(CommandContext<CommandSourceStack> c, ServerPlayer p) {
+        BloodlineState s = BloodlineAccess.get(p);
+        for (String g : Genes.WITCH_LINE) {
+            c.getSource().sendSuccess(() -> Component.translatable(TestCommand.K + "gene.witch_line", g, p.getDisplayName(), Genes.has(s, g)), false);
+        }
+        return Genes.WITCH_LINE.size();
     }
 
     private static int set(CommandContext<CommandSourceStack> c, ServerPlayer p, String gene, boolean value) {

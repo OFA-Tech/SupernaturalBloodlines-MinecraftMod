@@ -9,7 +9,9 @@ import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.witch.SpellCatalogue;
 import net.ofatech.supernaturalbloodlines.core.witch.SpellCatalogue.Spell;
+import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchCost;
+import net.ofatech.supernaturalbloodlines.core.witch.WitchLine;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchMagic;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchMana;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchTier;
@@ -62,7 +64,9 @@ public final class WitchCasting {
         int tier = tier(p, spell);
         WitchPurse.Magicule purse = WitchPurse.get();
         WitchCost.Source source = WitchCost.source(WitchMagicService.siphonKind(p), purse != null, purse != null && purse.haveStorage(p));
-        double cost = WitchCost.amount(source, spell.baseCost(), tier, SupernaturalConfig.witchSiphonPerMana(), SupernaturalConfig.witchMagiculePerMana(),
+        BloodlineState state = BloodlineAccess.get(p);
+        boolean kind = state.species().witchType();
+        double cost = WitchCost.amount(source, spell.baseCost() * WitchLine.spellCost(state.magic(), kind, spell.key()), tier, SupernaturalConfig.witchSiphonPerMana(), SupernaturalConfig.witchMagiculePerMana(),
                 purse != null ? purse.costMultiplier(p) : 1.0);
         String short_ = switch (source) {
             case MANA -> WitchMana.has(WitchMagicService.get(p).mana(), cost) ? null : "no_mana";
@@ -73,7 +77,7 @@ public final class WitchCasting {
             return refuse(short_);
         }
         double boost = purse != null && purse.haveStorage(p) ? purse.boost(p, spell.element()) : 1.0;
-        SpellEffects.Result result = SpellEffects.run(new SpellEffects.Cast(p, spell, tier, WitchTier.power(tier) * boost, WitchTier.area(tier), target));
+        SpellEffects.Result result = SpellEffects.run(new SpellEffects.Cast(p, spell, tier, WitchTier.power(tier) * boost * WitchLine.spellPower(state.magic(), kind, spell.key()), WitchTier.area(tier), target));
         if (result != SpellEffects.Result.OK) {
             return refuse(switch (result) {
                 case NO_TARGET -> "no_target";
