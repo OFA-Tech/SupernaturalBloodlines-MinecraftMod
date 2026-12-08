@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.core.hud;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.ofatech.supernaturalbloodlines.core.wheel.WheelChoice;
 
 /** The keys of other mods that the HUD covers (unbinds and hides while it works, restores when it does not): ids as in each mod's lang file. Pure. */
 public final class CoveredKeyIds {
@@ -22,9 +23,11 @@ public final class CoveredKeyIds {
             "key.infinity.wheel", "key.infinity.soul_control",
             "tensura.keybinding.race_ability");
 
-    /** Infinity's possession key; see {@link #all(boolean, boolean, boolean)}. */
+    /** Infinity's possession key; never covered by the HUD ({@link #forHud}): a possessed player releases with his own keys. */
     public static final String SOUL_CONTROL_KEY = "key.infinity.soul_control";
     public static final String INFINITY_WHEEL_KEY = "key.infinity.wheel";
+    /** Infinity's Fear Dimension panel key (unbound by default): covered only while its entry is on our wheel ({@link KeyPlan#CONTEXT}). */
+    public static final String FEAR_PANEL_KEY = "key.infinity.fear_panel";
 
     private CoveredKeyIds() {
     }
@@ -47,20 +50,28 @@ public final class CoveredKeyIds {
     }
 
     /**
-     * @param infinityWheel whether Infinity's own wheel key is covered; the HUD passes false (the Infinity Stones button of our wheel opens his wheel, and his key still prays
-     *                      for a player with no stone)
-     * @param soulControl   whether Infinity's soul-control key is covered; the HUD passes false (a possessed player releases with his own key)
+     * What the HUD covers: the skill keys, the wheel keys while our wheel screen exists, Infinity's wheel key while our key or our Infinity button reaches his wheel
+     * ({@link WheelChoice#coversInfinityWheelKey}), and the keys with a working replacement ({@code replaced}, with the Fear Dimension panel's when its entry shows). Infinity's
+     * possession keys are never covered: a possessed player releases with his own.
      */
-    public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean infinityWheel, boolean soulControl, java.util.Set<String> replaced) {
-        return all(sprintLeap, wheelReady, infinityWheel, soulControl, false, replaced);
+    public static List<String> forHud(boolean sprintLeap, boolean wheelReady, WheelChoice choice, boolean infinityOwnsWheel, boolean infinityButtonWorks, java.util.Set<String> replaced) {
+        return all(sprintLeap, wheelReady, WheelChoice.coversInfinityWheelKey(choice, infinityOwnsWheel, infinityButtonWorks), false, infinityOwnsWheel, replaced);
+    }
+
+    /**
+     * @param hisWheelKey whether Infinity's own wheel key is covered (only when something of ours reaches his wheel and Pray)
+     * @param soulControl whether Infinity's soul-control key is covered
+     */
+    public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean hisWheelKey, boolean soulControl, java.util.Set<String> replaced) {
+        return all(sprintLeap, wheelReady, hisWheelKey, soulControl, false, replaced);
     }
 
     /**
      * @param infinityOwnsWheel our wheel key opens Infinity's wheel: our wheel screen never opens, so the keys it replaced work again, and only his wheel key stays hidden
-     *                          (ours opens his wheel); {@code wheelReady}, {@code infinityWheel} and {@code soulControl} are then ignored
+     *                          (ours opens his wheel); {@code wheelReady}, {@code hisWheelKey} and {@code soulControl} are then ignored
      */
-    public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean infinityWheel, boolean soulControl, boolean infinityOwnsWheel, java.util.Set<String> replaced) {
-        List<String> ids = new ArrayList<>(infinityOwnsWheel ? all(sprintLeap, false, false, false) : all(sprintLeap, wheelReady, infinityWheel, soulControl));
+    public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean hisWheelKey, boolean soulControl, boolean infinityOwnsWheel, java.util.Set<String> replaced) {
+        List<String> ids = new ArrayList<>(infinityOwnsWheel ? all(sprintLeap, false, false, false) : all(sprintLeap, wheelReady, hisWheelKey, soulControl));
         if (infinityOwnsWheel) {
             ids.add(INFINITY_WHEEL_KEY);
         }
@@ -68,7 +79,7 @@ public final class CoveredKeyIds {
         return List.copyOf(ids);
     }
 
-    public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean infinityWheel, boolean soulControl) {
+    public static List<String> all(boolean sprintLeap, boolean wheelReady, boolean hisWheelKey, boolean soulControl) {
         List<String> ids = new ArrayList<>();
         for (int i = 1; i <= 3; i++) {
             ids.add("tensura.keybinding.ability.slot_" + i);
@@ -87,7 +98,7 @@ public final class CoveredKeyIds {
         }
         if (wheelReady) {
             ids.addAll(WHEEL_IDS);
-            if (!infinityWheel) {
+            if (!hisWheelKey) {
                 ids.remove(INFINITY_WHEEL_KEY);
             }
             if (!soulControl) {

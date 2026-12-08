@@ -145,10 +145,10 @@ class LastAimSlotTest {
     }
 
     @Test
-    void stoneAndGreatSageHaveNoSlotPicker() {
+    void stoneHasNoSlotPickerAndGreatSageUsesTheLoadoutOne() {
         assertTrue(SlotPicker.slotsFor(WheelRules.SlotTarget.NONE, List.of("a"), 0, 1).isEmpty());
         assertEquals(new SendNothing(), SlotPicker.assign(WheelRules.SlotTarget.NONE, 0, "infinity:soul", 0, 0, 1));
         assertEquals(WheelRules.SlotTarget.NONE, WheelRules.slotTarget(PowerSource.INFINITY, true));
-        assertEquals(WheelRules.SlotTarget.NONE, WheelRules.slotTarget(PowerSource.GREAT_SAGE, true));
+        assertEquals(WheelRules.SlotTarget.LOADOUT, WheelRules.slotTarget(PowerSource.GREAT_SAGE, true));
     }
 }

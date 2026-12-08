@@ -164,6 +164,24 @@ class InfinityRealJarTest {
     }
 
     @Test
+    void theFearPanelAndThePrayerOfHisKeyAreTheStaticCallsWeMake() throws Exception {
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {jar().toURI().toURL()}, getClass().getClassLoader());
+             java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar())) {
+            String toml = new String(zip.getInputStream(zip.getEntry("META-INF/neoforge.mods.toml")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            org.junit.jupiter.api.Assumptions.assumeTrue(toml.contains("version = \"1.1.2") || toml.contains("version = \"1.2"), "the Fear Dimension panel is 1.1.x's; an older jar has no entry");
+            Class<?> fear = Class.forName(ROOT + "skill.ability.extra.fear.client.FearClient", false, loader);
+            assertEquals(boolean.class, fear.getMethod("available").getReturnType());
+            assertTrue(java.lang.reflect.Modifier.isStatic(fear.getMethod("available").getModifiers()));
+            assertTrue(java.lang.reflect.Modifier.isStatic(fear.getMethod("open").getModifiers()));
+            assertEquals("key.infinity.fear_panel", ((net.minecraft.client.KeyMapping) fear.getField("PANEL_KEY").get(null)).getName());
+            Class<?> gather = Class.forName(ROOT + "skill.ability.extra.space.client.GatherClient", false, loader);
+            var wheelKey = gather.getMethod("onWheelKey", net.minecraft.client.Minecraft.class);
+            assertEquals(boolean.class, wheelKey.getReturnType());
+            assertTrue(java.lang.reflect.Modifier.isStatic(wheelKey.getModifiers()));
+        }
+    }
+
+    @Test
     void theListIsReadOncePerStateAndTheNamesAreReadAgainAfterAReload() throws Exception {
         Language before = Language.getInstance();
         try (URLClassLoader loader = new URLClassLoader(new URL[] {jar().toURI().toURL()}, getClass().getClassLoader())) {

@@ -35,6 +35,8 @@ public final class InfinityWheel {
     private static KeyMapping theirKey;
     @Nullable
     private static Screen open;
+    @Nullable
+    private static java.lang.reflect.Method onWheelKey;
 
     private InfinityWheel() {
     }
@@ -57,7 +59,22 @@ public final class InfinityWheel {
 
     /** Opens his wheel from our key, true when it opened (false: the caller opens ours). */
     public static boolean open(Minecraft mc) {
-        return chosen() && show(mc, true);
+        return chosen() && (hisKeyConsumed(mc) || show(mc, true));
+    }
+
+    /**
+     * What his own key does before it opens his wheel ({@code GatherClient.onWheelKey}): with no stone carried it prays, and while the player is locked in a gathering it does
+     * nothing. His key is hidden here (ours opens his wheel), so the same call is made on our key, or a player with no stone could never pray. A version without it opens the wheel.
+     */
+    private static boolean hisKeyConsumed(Minecraft mc) {
+        if (onWheelKey == null) {
+            return false;
+        }
+        try {
+            return Boolean.TRUE.equals(onWheelKey.invoke(null, mc));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return false;
+        }
     }
 
     /**
@@ -120,6 +137,11 @@ public final class InfinityWheel {
                     screenConstructor = screen.getConstructor();
                     theirKey = mapping;
                     usable = true;
+                    try {
+                        onWheelKey = Class.forName("com.infinitystones.tensura.skill.ability.extra.space.client.GatherClient").getMethod("onWheelKey", Minecraft.class);
+                    } catch (ReflectiveOperationException | RuntimeException | LinkageError older) {
+                        onWheelKey = null; // an Infinity without the prayer: his key only opens the wheel
+                    }
                 } else {
                     SupernaturalBloodlines.LOGGER.warn("Infinity's wheel is not the shape we read (a Screen and a wheel KeyMapping), our wheel opens instead");
                 }

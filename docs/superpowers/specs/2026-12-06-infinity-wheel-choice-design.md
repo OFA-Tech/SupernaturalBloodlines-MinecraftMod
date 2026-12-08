@@ -47,9 +47,10 @@ Not verified in a running client (see "Verification").
 
 ## Known limits (INFINITY)
 
-Things on our wheel that no HUD slot can hold (`WheelRules.slotTarget` is `NONE` for Great Sage, Context and Infinity entries):
+Things on our wheel that no HUD slot can hold (`WheelRules.slotTarget` is `NONE` for Context and Infinity entries; since 2026-12-08, R902, Great Sage's menu, assess, scan, magic sense and thought acceleration are slottable and run on the client, so they are not in this list):
 
-- **Great Sage** entries (menu, assess, scan, magic sense, thought acceleration) and the **voice lines and panic**.
+- The **Great Sage voice lines and panic**.
+- The **Fear Dimension panel** entry (R901): his own key opens it, and it is given back with the other Infinity keys.
 - **Context actions**: arrow type, naming, dodge.
 - **Pray** and **soul control** entries of the stones compat.
 - Tensura skills with no slot, and Vampirism's vision.

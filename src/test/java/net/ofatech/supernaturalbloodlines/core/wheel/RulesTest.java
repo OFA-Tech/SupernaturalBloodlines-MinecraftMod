@@ -31,7 +31,7 @@ class RulesTest {
     @Test
     void stoneIsNeverSlottable() {
         assertEquals(WheelRules.SlotTarget.NONE, WheelRules.slotTarget(PowerSource.INFINITY, true));
-        assertEquals(WheelRules.SlotTarget.NONE, WheelRules.slotTarget(PowerSource.GREAT_SAGE, true));
+        assertEquals(WheelRules.SlotTarget.LOADOUT, WheelRules.slotTarget(PowerSource.GREAT_SAGE, true), "Great Sage's actions go to the Loadout (SageLink picks which)");
     }
 
     @Test
