@@ -116,15 +116,35 @@ class ModdedMobBloodDataTest {
             String path = e.getKey().substring(e.getKey().indexOf(':') + 1);
             Path jar = mods.resolve(e.getValue());
             if (!Files.isRegularFile(jar)) {
+                jar = jarWithLang(mods, ns); // the pack updated the mod: its file name changed, its entities may not have
+            }
+            if (jar == null) {
                 missing.add(e.getValue() + " (jar)");
                 continue;
             }
-            Set<String> keys = langByJar.computeIfAbsent(e.getValue() + "/" + ns, k -> langKeys(jar, ns));
+            Path found = jar;
+            Set<String> keys = langByJar.computeIfAbsent(found.getFileName() + "/" + ns, k -> langKeys(found, ns));
             if (!keys.contains("entity." + ns + "." + path)) {
                 missing.add(e.getKey() + " in " + e.getValue());
             }
         }
         assertTrue(missing.isEmpty(), "the pack changed: " + missing);
+    }
+
+    /** The pack jar that carries {@code ns}'s English lang file, or null. */
+    private static Path jarWithLang(Path mods, String ns) throws IOException {
+        try (var files = Files.list(mods)) {
+            for (Path p : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".jar"))::iterator) {
+                try (ZipFile zip = new ZipFile(p.toFile())) {
+                    if (zip.getEntry("assets/" + ns + "/lang/en_us.json") != null) {
+                        return p;
+                    }
+                } catch (IOException ignored) {
+                    // not a readable jar
+                }
+            }
+        }
+        return null;
     }
 
     private static Set<String> langKeys(Path jar, String ns) {
