@@ -75,7 +75,7 @@ A witch in a coven can work rites **together** with it: the linked witches share
 
 ## Spells
 
-A witch, siphoner, heretic or tribrid learns thirteen spells on the skill map (no skill points: each is free once you reach its rung and have its parent). Put them on the wheel or in a slot. **They need the Enchanted mod** (without it there are no spells, no mana, and no spell settings); they need neither Tensura nor Vampirism.
+A witch, siphoner, heretic or tribrid learns spells on the skill map (thirteen at first, five more below) (no skill points: each is free once you reach its rung and have its parent). Put them on the wheel or in a slot. **They need the Enchanted mod** (without it there are no spells, no mana, and no spell settings); they need neither Tensura nor Vampirism.
 
 | Spell | Does | Mana |
 |---|---|---|
@@ -96,3 +96,44 @@ A witch, siphoner, heretic or tribrid learns thirteen spells on the skill map (n
 **Mana** refills by itself (2 a second, 100 at most, 25 more for each mastery tier). A siphoner or heretic pays with the power they have siphoned instead, and with Tensura a witch pays with magicule. **Mastery:** every spell counts its casts: Intermediate at 20, Advanced at 60, Saint at 150. A higher tier hits harder and wider and costs more; a Saint casts in silence and recovers sooner. Everyone else says the words aloud, and players within 24 blocks hear them. With Tensura a witch's own magic also grows stronger and cheaper with her mastery.
 
 Spells never touch a spectator, a creative player, your pets or a player with PvP off. Setting: `witch_spells` (Configuration).
+
+## Families and traits
+
+Every player is rolled once, in secret, for a **witch family** (Bennett, Mikaelson, Parker, Labonair, Claire, or none) and four rare **traits** (First-born, Ancient magic, Necromancer, Potent magic). Your own Genes page shows yours from the first day, marked *dormant* until you are a witch, a siphoner, a heretic or a tribrid; nobody else can ever see them. They are a gift, not a lock: they never decide who becomes a witch.
+
+| Family | A witch of this family |
+|---|---|
+| Bennett | refills mana 50% faster; Healing, Motus, Bulla and Phasmatos Tribum hit 15% harder and cost 15% less |
+| Mikaelson | has a pool 25% bigger; Incendia, Ah Sha Lana, Lightning and Pain infliction hit 15% harder and cost 15% less |
+| Parker | takes 25% more power with each siphon, and is likelier to carry the Siphoner gene |
+| Labonair | Fluctus inpulsa and Vados hit 15% harder and cost 15% less (the werewolf gene is untouched) |
+| Claire | refills mana 10% faster, 75% faster within 8 blocks of an Enchanted altar |
+
+| Trait | Does |
+|---|---|
+| First-born | the mana pool is 50% bigger |
+| Ancient magic | gives you the ancient spell, Desiccation |
+| Necromancer | the Curses of Insanity and Susceptibility do not take |
+| Potent magic | every spell hits 15% harder |
+
+An operator tests them with `/supernaturalbloodlines edit <player> gene family <name>` and `gene trait <name> <true|false>`; the chances are settings (`witch_family_<name>_chance`, `witch_trait_<name>_chance`).
+
+## Nights of power
+
+On the night of the full moon, a lunar eclipse, or (with Enhanced Celestials) a blood, blue or harvest moon, the big rites (Immortality, both Rites of Lineage, the Old Blood, the Moon, Hybrid's Blood, the Phoenix Sword forge, Eight Lives) cost 25% less altar power and witch mana refills twice as fast. The Moon page and Home say when one is on.
+
+## Link magic
+
+Aim at another witch who is **sneaking** (that is her yes) within 8 blocks. For a minute your mana is one pool (yours is spent first) and you both cast 10% harder. It ends if you are 16 blocks apart, if either dies, if either uses Link magic again, or when the minute is up. Five minutes to recover. If it does not work you get one line, whatever the reason.
+
+## The second set of spells
+
+| Spell | Does | Mana |
+|---|---|---|
+| Phasmatos Tribum | a 5-block dome for 30 seconds that vampires, werewolves and every creature mountain ash holds (bosses too) cannot cross; witches and humans pass | 30 |
+| Pain infliction | stuns a creature for 3 seconds and hurts it in three pulses (twice as much if supernatural); follows PvP and claim rules | 18 |
+| Ostende mihi maleficas | for 10 seconds you alone see witches within 24 blocks outlined; never one who is cloaked, in mist or invisible | 10 |
+| Revelio lunaris | tells you the moon's phase and the days to the full moon | 1 |
+| Desiccation | **Ancient magic only.** Withers a vampire for 20 seconds (never an Original) | 60 |
+
+All of them need Enchanted. The four learned ones are free nodes of the witch branch of the skill map. Their icons are placeholders until the art is approved.
