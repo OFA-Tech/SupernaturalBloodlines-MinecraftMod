@@ -67,9 +67,10 @@ All under `[species]`.
 | `max_originals_per_world` | `0` | 0 to 10000 | How many Originals (Original and Original hybrid) the world allows. **0 = unlimited.** Counts Originals who no longer log in. |
 | `transition_ticks` | `24000` | 20 to 24,000,000 | Play time a werewolf has to drink Doppelgänger Blood after dying with Original-hybrid Vampire Blood in them, in ticks. The same time a player has in the turning to drink human blood. |
 | `bite_vampire_cost` | `1` | 0 to 20 | How much of their own blood a vampire loses when biting a vampire (a bite on a vampire never feeds). |
-| `bottle_blood_cooldown_seconds` | `60` | 1 to 3600 | Seconds before a vampire (not an Original or an Original hybrid) can use the **Bottle my blood** action again. |
+| `bottle_blood_cooldown_seconds` | `60` | 1 to 3600 | Seconds before a vampire (not an Original or an Original hybrid; they have the next row) can use the **Bottle my blood** action again. |
 | `bottle_blood_health_cost` | `3.0` | 0 to 19 | Health the **Bottle my blood** action costs. It never kills: at or below the cost it refuses. |
 | `bottle_blood_daily_limit` | `8` | 1 to 1000 | How many times one player may use **Bottle my blood** in one game day. |
+| `original_bottle_blood_cooldown_seconds` | `1200` | 1 to 86400 | Seconds before an Original or an Original hybrid with the skill **Bottled Blood** can use **Bottle my blood** again. It costs more than half of their blood or thirst, no health, and has no daily limit. |
 | `give_blood_cooldown_seconds` | `120` | 1 to 3600 | Seconds before a vampire can use **Force-feed my blood** again, whatever came of it. |
 | `vampire_blood_regen_cooldown_seconds` | `600` | 0 to 86400 | A player gets the 90 second Regeneration II pulse of vampire blood once per this many seconds, whatever the source (a forced feed, a bottle, a bite). 0 = every drink gives it. |
 | `forced_rites` | `true` | | A rite that asks the one on the centre to sneak can be forced on someone who cannot resist (down, desiccated, at the health limit below, or in a closed Mountain Ash ring). PvP and claims still apply. Off: only a willing target. |

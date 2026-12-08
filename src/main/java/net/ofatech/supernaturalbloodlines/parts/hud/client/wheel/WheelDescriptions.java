@@ -65,7 +65,7 @@ final class WheelDescriptions {
                     if (Loadout.BITE.equals(ref.id())) {
                         return BiteView.note().getString();
                     }
-                    return ExtraActions.get(ref.id()).map(a -> a.note() == null ? "" : a.note().getString()).orElse("");
+                    return ExtraActions.get(ref.id()).map(a -> a.note(net.minecraft.client.Minecraft.getInstance().player) == null ? "" : a.note(net.minecraft.client.Minecraft.getInstance().player).getString()).orElse("");
             }
         } catch (RuntimeException | LinkageError unreadable) {
             return "";

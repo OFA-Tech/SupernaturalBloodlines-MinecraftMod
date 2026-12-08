@@ -88,7 +88,7 @@ class BalanceInvariantsTest {
     void skillsCostOneToFiveAndOnlyAGrantedSkillIsFree() {
         SkillTable t = SkillDataTest.load(mod -> true);
         for (SkillSpec s : t.skills()) {
-            if (s.grantedOnly() || s.id().startsWith("S-SPL-")) { // R780: the thirteen witch spells are free nodes (no ladder has the SP for them)
+            if (s.grantedOnly() || s.id().startsWith("S-SPL-") || s.id().equals("S-ORI-5")) { // R780: the thirteen witch spells are free nodes (no ladder has the SP for them); R830: so is Bottled Blood (the Original trees already cost 99% of their ladders)
                 assertEquals(0, s.cost(), s.id());
             } else {
                 assertTrue(s.cost() >= 1 && s.cost() <= 5, s.id() + " costs " + s.cost());

@@ -174,6 +174,7 @@ public final class AdminEntries {
         species(all, "bottle_blood_cooldown_seconds", INT, NO_MOD);
         species(all, "bottle_blood_health_cost", DOUBLE, NO_MOD);
         species(all, "bottle_blood_daily_limit", INT, NO_MOD);
+        species(all, "original_bottle_blood_cooldown_seconds", INT, NO_MOD);
         species(all, "give_blood_cooldown_seconds", INT, NO_MOD);
         species(all, "force_feed_health_limit", DOUBLE, NO_MOD);
         species(all, "forced_rites", BOOL, NO_MOD);

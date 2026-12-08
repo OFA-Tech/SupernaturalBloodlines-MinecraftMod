@@ -144,6 +144,7 @@ All numbers are drafts to tune after a playtest; each is a config key.
 | `bottle_blood_cooldown_seconds` | 60 | One bottle a minute: a vampire can supply a friend, not a stockpile. |
 | `bottle_blood_health_cost` | 3 (1.5 hearts, never lethal) | Real enough to count in a fight, never a way to die. |
 | bottle_blood_daily_limit | 8 | Vampirism's vampire blood bottle is an ingredient (pure blood, vampire blood oil) and a task item: a day of bottling cannot supply a whole server. |
+| `original_bottle_blood_cooldown_seconds` (R830, skill S-ORI-5, free node) | 1200 (20 minutes) | An Original's blood turns a werewolf into a hybrid and pays for the Rite of the Old Blood: it must stay rare. The cooldown is the limit (no daily count), the cost is more than half of the bar (ceil(max/2)+1: 11 of 20, 14 of 26) and no health. The skill is a free node at rung 2: the Original trees already cost 99% of what their ladders pay, so a point would break the tree-cost invariant. |
 
 ## Plan 18f: Force-feed my blood and the blood's gifts (R207, R208)
 

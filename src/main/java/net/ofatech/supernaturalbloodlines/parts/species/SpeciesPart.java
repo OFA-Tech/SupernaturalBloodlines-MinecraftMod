@@ -320,6 +320,7 @@ public final class SpeciesPart {
             e.register(SeveranceGameTests.class);
             e.register(TurningGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodBottleGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.OriginalBottleGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.TagInputsGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.VampireBloodGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.SiresBloodDrinkGameTests.class);
