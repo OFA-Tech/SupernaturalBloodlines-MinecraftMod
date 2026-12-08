@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,8 @@ public final class InfinityCompat {
     /** The power each stone was last on (stone ordinal to node id); his server takes the node explicitly, so the choice lives only here. */
     private static final Map<Integer, String> CURRENT = new HashMap<>();
     private static final List<WheelEntry> OPEN = List.of(StoneEntries.openWheelEntry());
+    private static final WheelEntry FEAR = StoneEntries.fearPanelEntry();
+    private static final WheelEntry PRAY = StoneEntries.prayEntry();
     @Nullable
     private static StoneCarry CARRY;
     private static long joinedAt;
@@ -69,14 +72,45 @@ public final class InfinityCompat {
     public static List<WheelEntry> entries() {
         StoneApi api = PROBE.api();
         Player player = Minecraft.getInstance().player;
-        if (api == null || player == null || !InfinityWheel.readable()) {
+        if (api == null || player == null) {
             return List.of();
         }
-        if (CARRY == null) {
-            CARRY = StoneCarry.create(Class::forName);
+        List<WheelEntry> out = new ArrayList<>(3);
+        if (InfinityWheel.readable()) {
+            if (CARRY == null) {
+                CARRY = StoneCarry.create(Class::forName);
+            }
+            boolean listed = !StoneRules.stale(api.receivedAt(), joinedAt) && !api.nodes().isEmpty();
+            if (WheelChoice.stoneCategoryShown(HudClientConfig.wheelChoice(), CARRY.any(player, listed))) {
+                out.addAll(OPEN);
+            }
         }
-        boolean listed = !StoneRules.stale(api.receivedAt(), joinedAt) && !api.nodes().isEmpty();
-        return WheelChoice.stoneCategoryShown(HudClientConfig.wheelChoice(), CARRY.any(player, listed)) ? OPEN : List.of();
+        if (fearShown()) {
+            out.add(FEAR);
+        }
+        // his wheel key is covered while this works, so what it did with no stone (the prayer) is an entry, under exactly his own condition
+        if (api.prayShown()) {
+            out.add(PRAY);
+        }
+        return out;
+    }
+
+    /** Whether the Fear Dimension panel has an entry on our wheel now; the same answer decides whether its key is covered. */
+    public static boolean fearShown() {
+        return PROBE.api() != null && WheelChoice.fearPanelShown(HudClientConfig.wheelChoice(), FearPanel.usable());
+    }
+
+    /**
+     * Whether our Infinity button (and the Pray entry) can stand in for his wheel key now: the default choice, his stone API working and his wheel screen readable. When it is
+     * false his key stays, so it is never left with nothing.
+     */
+    public static boolean buttonWorks() {
+        return PROBE.state() == State.ACTIVE && InfinityWheel.readable();
+    }
+
+    /** Whether an entry is the Fear Dimension panel. */
+    public static boolean opensFearPanel(WheelEntry e) {
+        return e.ref().source() == PowerSource.INFINITY && e.ref().id().equals(StoneEntries.FEAR_PANEL);
     }
 
     /** Whether an entry is the one that opens his wheel. */
@@ -111,6 +145,9 @@ public final class InfinityCompat {
     public static boolean use(WheelEntry e, boolean second) {
         if (opensHisWheel(e)) {
             return InfinityWheel.openFromCategory(Minecraft.getInstance());
+        }
+        if (opensFearPanel(e)) {
+            return FearPanel.open();
         }
         StoneApi api = PROBE.api();
         return api != null && StoneActions.use(api, CURRENT, e, second);

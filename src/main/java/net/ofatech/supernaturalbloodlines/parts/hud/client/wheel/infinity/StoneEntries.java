@@ -29,6 +29,8 @@ public final class StoneEntries {
     public static final ResourceLocation PRAY = ResourceLocation.fromNamespaceAndPath(MOD, "pray");
     /** The one entry of the Infinity Stones category on our wheel: it opens his wheel (selecting the category does the same at once). */
     public static final ResourceLocation OPEN_WHEEL = ResourceLocation.fromNamespaceAndPath(MOD, "open_wheel");
+    /** His Fear Dimension panel, which his own (unbound) key opens: an entry in the Infinity Stones section while he says the player can use it. */
+    public static final ResourceLocation FEAR_PANEL = ResourceLocation.fromNamespaceAndPath(MOD, "fear_panel");
     private static final int SOUL_STONE = 4;
 
     private StoneEntries() {
@@ -127,9 +129,15 @@ public final class StoneEntries {
     }
 
     /** Never locked or stale: it needs none of his state, only that no stone is carried. The Space Stone icon, as it is the Space Stone holder who hears the prayer. */
-    private static WheelEntry prayEntry() {
+    public static WheelEntry prayEntry() {
         return new WheelEntry(new PowerRef(PowerSource.INFINITY, PRAY), PowerGroup.MAIN, PowerKind.INSTANT, Component.translatable("supernaturalbloodlines.wheel.infinity.pray"),
                 Component.empty(), List.of(), icon("space"), PowerState.READY, false, -1f);
+    }
+
+    /** The Fear Dimension panel (Infinity Stones 1.1.x): the panel his key opens, listed only while his own rule says the player can use it. The Mind stone's icon. */
+    public static WheelEntry fearPanelEntry() {
+        return new WheelEntry(new PowerRef(PowerSource.INFINITY, FEAR_PANEL), PowerGroup.MAIN, PowerKind.INSTANT, Component.translatable("supernaturalbloodlines.wheel.infinity.fear_panel"),
+                Component.empty(), List.of(), icon("mind"), PowerState.READY, false, -1f);
     }
 
     /** What stands in the Infinity Stones category: a power that opens his wheel, so the category has a cell to use with the keyboard and a name for the narrator. */

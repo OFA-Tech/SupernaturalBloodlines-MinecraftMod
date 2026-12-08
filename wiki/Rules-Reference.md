@@ -348,6 +348,15 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R870** | With Tensura and Vampirism, a vampire-like player who already has Tensura's Drain skill (it is not given): a bite that works (Vampirism's own key, the Bite key, a hybrid's feed) presses Drain on that target, and using Drain on a target also bites it (Vampirism's feeding for a vampire, our feed for a hybrid), under every bite rule (venom, turning, Ripper, vervain, claims, desiccation, rate limit, the gene kill). Setting `bite_drain_link`, on by default. |
 | **R871** | Once per feed and no loop: one 40-tick window per biter and victim; the first of the three (our bite, Vampirism's feeding, Drain) fires the others once. |
 | **R872** | Balance: Drain's hit (6) and a hybrid's bite (2) both land, 8 in all; blood and thirst come from the bite only, once. |
+
+## Infinity Stones keys and Great Sage in the slots (R900 to R903)
+
+| Rule | In short |
+|---|---|
+| **R900** | Infinity's own wheel key (`key.infinity.wheel`) is hidden whenever our wheel works (the default choice with his wheel readable, and the choice INFINITY). Only the choice without his button, or a version of his classes we cannot read, gives it back. Pray (no stone) is on our key (INFINITY) or in the Infinity Stones section (default). His two possession keys are never hidden. |
+| **R901** | The Fear Dimension panel (Infinity 1.1.x) has an entry in the Infinity Stones section, shown only while his `FearClient.available()` says the player can use it (a Mind stone secret tier), and it opens the same panel his key opens. Its key (`key.infinity.fear_panel`) is hidden only while that entry shows. |
+| **R902** | Great Sage's Assess, Scan, Magic Sense, Thought Acceleration and menu can be put in the six action slots (saved with the loadout, run on the client, no packet). Assess and Magic Sense toggle, Scan is held, the others are one press. |
+| **R903** | A Tensura skill that is the same power as a Great Sage action (Magic Sense, Universal Perception and All-seeing Eye for Magic Sense; Thought Acceleration) also runs the action when used from the wheel or a slot, and the wheel then lists the skill, not a second Great Sage entry. Nothing is ever granted. |
 ## Food and world of the other mods (R700 to R705)
 
 | Rule | What |

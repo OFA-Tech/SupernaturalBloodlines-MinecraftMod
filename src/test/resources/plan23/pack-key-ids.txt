@@ -9,6 +9,7 @@ key.greatsage.panic greatsage-0.0.7.1.jar
 key.greatsage.scan greatsage-0.0.7.1.jar
 key.greatsage.thought_acceleration greatsage-0.0.7.1.jar
 key.greatsage.voice greatsage-0.0.7.1.jar
+key.infinity.fear_panel infinity-stones-tensura-1.1.2.jar
 key.infinity.soul_control infinity-stones-tensura-1.0.0.jar
 key.infinity.soul_release infinity-stones-tensura-1.0.0.jar
 key.infinity.wheel infinity-stones-tensura-1.0.0.jar

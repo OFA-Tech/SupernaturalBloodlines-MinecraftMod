@@ -14,7 +14,7 @@ public final class KeyPlan {
             "key.ascension.codex", "key.tensurahorizons.journal");
     /** Replaced by an entry on the wheel, in its Context group. */
     public static final List<String> CONTEXT = List.of("keys.vampirism.select_ammo", "keys.vampirism.minion_task", "tensura.keybinding.name",
-            "tensura.keybinding.dodge", "key.greatsage.voice", "key.greatsage.panic", "key.infinity.soul_release");
+            "tensura.keybinding.dodge", "key.greatsage.voice", "key.greatsage.panic", "key.infinity.soul_release", CoveredKeyIds.FEAR_PANEL_KEY);
     /**
      * Tensura's mode keys, never covered: they are the player's mode modifier (Left Alt out of the box). Our slot keys read them by name ({@code ModeKey}), and
      * Tensura's own handler reads them for Alt + scroll through the skill presets, which stops working if the key is unbound.
