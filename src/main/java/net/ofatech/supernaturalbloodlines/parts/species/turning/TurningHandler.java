@@ -102,7 +102,7 @@ public final class TurningHandler {
         if (victim instanceof ServerPlayer p) {
             var faction = VampirismAPI.factionPlayerHandler(p).getCurrentFaction();
             return !(faction != null && WEREWOLF_ID.equals(faction.getID()))
-                    && !BloodlineRules.isVampireSpecies(BloodlineAccess.get(p).species()) && SpeciesEligibility.isHumanLike(p);
+                    && !BloodlineRules.isVampireSpecies(BloodlineAccess.get(p).species()) && SpeciesEligibility.isHumanLikeForBloodline(p);
         }
         return victim instanceof AbstractVillager || isFaction(victim, VReference.HUNTER_FACTION);
     }

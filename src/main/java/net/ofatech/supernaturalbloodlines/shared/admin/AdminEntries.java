@@ -234,6 +234,7 @@ public final class AdminEntries {
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "layers", LIST).withClientCopy());
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "rank_skills", LIST));
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "human_like_dynamic", BOOL));
+        all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "humanlike_by_evolution", BOOL));
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "human_like_extra", LIST));
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "human_like_removed", LIST));
         all.add(SettingEntry.of(SPECIES_TENSURA_FILE, st, "undead_treatment_enabled", BOOL).withClientCopy());

@@ -3,7 +3,8 @@
   "itemGroup.supernaturalbloodlines.relics": "SB: Relics",
   "itemGroup.supernaturalbloodlines.blood_and_cures": "SB: Blood & Cures",
   "itemGroup.supernaturalbloodlines.herbs_and_blocks": "SB: Herbs & Blocks",
-  "supernaturalbloodlines.refusal.not_human_like": "Your race cannot take a bloodline.",
+  "supernaturalbloodlines.refusal.not_human_like": "Your race (%s) cannot take a bloodline. Only human-like races can: evolve or rebirth into one, or an admin can allow this race.",
+  "supernaturalbloodlines.refusal.race_unknown": "unknown",
   "supernaturalbloodlines.refusal.needs_werewolves": "This bloodline needs the Werewolves mod.",
   "death.attack.failed_transition": "%1$s's body could not bear the change",
   "supernaturalbloodlines.refusal.has_faction": "You already belong to a faction.",
@@ -1017,6 +1018,8 @@
   "supernaturalbloodlines.humanlike.source.ours": "Ours: %s",
   "supernaturalbloodlines.humanlike.source.config_added": "Added by the config: %s",
   "supernaturalbloodlines.humanlike.source.world_added": "Added in this world: %s",
+  "supernaturalbloodlines.humanlike.source.evolution_seed": "Humanoid ends of a line, and what they evolve into: %s",
+  "supernaturalbloodlines.humanlike.source.reaches": "Evolve into a human-like race: %s",
   "supernaturalbloodlines.humanlike.added": "%s is human-like in this world.",
   "supernaturalbloodlines.humanlike.removed": "%s is not human-like in this world.",
   "supernaturalbloodlines.humanlike.removed_human": "Warning: with tensura:human removed, a plain human is no longer human-like.",
@@ -1405,6 +1408,7 @@
   "supernaturalbloodlines.gene.refusal.owner_away": "The taglock's owner must be nearby or online.",
   "supernaturalbloodlines.gene.refusal.not_doppelganger": "This taglock does not belong to a doppelgänger.",
   "supernaturalbloodlines.gene.refusal.not_human_like": "This taglock does not belong to anyone human-like.",
+  "supernaturalbloodlines.gene.refusal.not_human_like_race": "Your race (%s) is not human-like, so this rite cannot use your taglock. Only human-like races can: evolve or rebirth into one, or an admin can allow this race.",
   "supernaturalbloodlines.gene.refusal.revelation_players_only": "The Rite of Revelation needs a player's own taglock.",
   "supernaturalbloodlines.gene.revealed.doppelganger.yes": "The blood answers: you carry the doppelgänger gene.",
   "supernaturalbloodlines.gene.revealed.doppelganger.no": "The blood is quiet: you do not carry the doppelgänger gene.",
@@ -3672,6 +3676,7 @@
   ,"supernaturalbloodlines.configuration.hud_visibility": "Show the ability HUD"
   ,"supernaturalbloodlines.configuration.human_form_penalty": "Human Form Penalty"
   ,"supernaturalbloodlines.configuration.human_like_dynamic": "Human Like Dynamic"
+  ,"supernaturalbloodlines.configuration.humanlike_by_evolution": "Human-Like By Evolution"
   ,"supernaturalbloodlines.configuration.human_like_extra": "Human Like Extra"
   ,"supernaturalbloodlines.configuration.human_like_removed": "Human Like Removed"
   ,"supernaturalbloodlines.configuration.hybrid_leap_cooldown_seconds": "Hybrid Leap Cooldown Seconds"

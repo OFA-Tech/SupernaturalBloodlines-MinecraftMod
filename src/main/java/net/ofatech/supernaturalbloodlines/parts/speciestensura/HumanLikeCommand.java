@@ -34,7 +34,7 @@ public final class HumanLikeCommand {
     }
 
     static int list(CommandSourceStack s) {
-        Result r = HumanLikeSource.effective();
+        Result r = HumanLikeSource.effectiveForBloodline();
         Map<Source, TreeSet<String>> bySource = new TreeMap<>();
         r.why().forEach((id, source) -> bySource.computeIfAbsent(source, k -> new TreeSet<>()).add(id));
         s.sendSuccess(() -> Component.translatable(KEY + "list", r.ids().size()), false);

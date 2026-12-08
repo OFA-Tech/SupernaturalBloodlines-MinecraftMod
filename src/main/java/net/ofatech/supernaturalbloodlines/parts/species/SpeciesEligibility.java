@@ -7,6 +7,11 @@ public final class SpeciesEligibility {
     @FunctionalInterface
     public interface HumanLikeCheck {
         boolean isHumanLike(ServerPlayer p);
+
+        /** What the bloodline and biology checks ask: the same unless a check reads the evolution line too. */
+        default boolean isHumanLikeForBloodline(ServerPlayer p) {
+            return isHumanLike(p);
+        }
     }
 
     private static volatile HumanLikeCheck check = p -> true;
@@ -23,7 +28,13 @@ public final class SpeciesEligibility {
         return check;
     }
 
+    /** The groups and perception read this one. */
     public static boolean isHumanLike(ServerPlayer p) {
         return check.isHumanLike(p);
+    }
+
+    /** The bloodline rules, human blood and the hunters' potentials read this one (R361). */
+    public static boolean isHumanLikeForBloodline(ServerPlayer p) {
+        return check.isHumanLikeForBloodline(p);
     }
 }

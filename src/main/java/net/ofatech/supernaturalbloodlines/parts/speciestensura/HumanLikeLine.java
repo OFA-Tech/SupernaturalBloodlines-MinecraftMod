@@ -20,6 +20,15 @@ public final class HumanLikeLine {
             "tensura:beast_lord", "tensura:spirit_beast", "tensura:divine_beast",
             "tensurahorizons:ascendant_elf", "tensurahorizons:runeforged_dwarf", "tensurahorizons:tide_sovereign");
 
+    /**
+     * Humanoid races of lines Tensura's tag leaves out (the wiki's Kijin and Oni, Dragonewt and Hobgoblin lines). They are human-like for the bloodline and biology
+     * checks, so the races that evolve into them are too (Goblin, Ogre, Lizardman). Listed one by one: what a race evolves into is not taken in with it (a dragonewt
+     * evolves into dragons). Used only with {@code humanlike_by_evolution}.
+     */
+    public static final Set<String> EVOLUTION_SEEDS = Set.of("tensura:dragonewt", "tensura:true_dragonewt",
+            "tensura:kijin", "tensura:enlightened_ogre", "tensura:mystic_oni", "tensura:wicked_oni", "tensura:spirit_oni", "tensura:death_oni", "tensura:divine_oni",
+            "tensura:divine_fighter", "tensura:hobgoblin", "tensura:enlightened_hobgoblin", "tensura:hobgoblin_saint");
+
     /** Tier 3 and 4 of a line: the "saint or higher" races that may be offered an apex race. */
     public static final Set<String> SAINT_OR_HIGHER = Stream.concat(ApexLines.SAINT_TIER.stream(), ApexLines.BEASTFOLK.stream()).collect(Collectors.toUnmodifiableSet());
 

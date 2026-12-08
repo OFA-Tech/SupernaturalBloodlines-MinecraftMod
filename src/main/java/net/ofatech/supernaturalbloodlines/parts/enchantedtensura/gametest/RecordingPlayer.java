@@ -98,6 +98,13 @@ public final class RecordingPlayer extends FakePlayer {
         return detail == null ? key : detail;
     }
 
+    private final List<Component> messages = new ArrayList<>();
+
+    /** The first message sent with this key, whole (its arguments too), or null. */
+    public Component message(String key) {
+        return messages.stream().filter(m -> m.getContents() instanceof TranslatableContents t && t.getKey().equals(key)).findFirst().orElse(null);
+    }
+
     private boolean lastWasBar;
 
     /**
@@ -105,6 +112,7 @@ public final class RecordingPlayer extends FakePlayer {
      * {@link #received} that is one line heard, the way a player reads it; {@link #countInChat} sees the copy.
      */
     private void record(Component message, boolean actionBar) {
+        messages.add(message);
         if (message.getContents() instanceof TranslatableContents t) {
             boolean copyOfBar = !actionBar && lastWasBar && !keys.isEmpty() && chatKeyOf(keys.get(keys.size() - 1)).equals(t.getKey());
             if (!copyOfBar) {

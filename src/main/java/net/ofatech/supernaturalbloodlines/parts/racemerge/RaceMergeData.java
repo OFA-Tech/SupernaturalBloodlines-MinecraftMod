@@ -52,6 +52,7 @@ public final class RaceMergeData {
     public static void reset() {
         cached = null;
         cachedReference = null;
+        net.ofatech.supernaturalbloodlines.core.race.RaceGraphEpoch.bump();
     }
 
     private static MergeTable build() {
