@@ -65,7 +65,7 @@ public final class TensuraFeed {
             // Predator's Thirst, which then also drains the victim itself. We drain nothing here, so a refused feed costs the victim nothing.
             int credit = TensuraFeedRules.creditFromVampire(room);
             if (credit > 0) {
-                VampirismAPI.vampirePlayer(p).drinkBlood(credit, IBloodStats.LOW_SATURATION, new Source(victim));
+                BiteDrainLink.quietly(p, () -> VampirismAPI.vampirePlayer(p).drinkBlood(credit, IBloodStats.LOW_SATURATION, new Source(victim)));
             }
             return;
         }
@@ -73,7 +73,7 @@ public final class TensuraFeed {
         if (credit > 0) {
             // the victim loses only what the vampire really got: a drink that something emptied on purpose (vervain, a desiccated biter) takes nothing
             int before = stats.getBloodLevel();
-            VampirismAPI.vampirePlayer(p).drinkBlood(credit, IBloodStats.LOW_SATURATION, new Source(victim));
+            BiteDrainLink.quietly(p, () -> VampirismAPI.vampirePlayer(p).drinkBlood(credit, IBloodStats.LOW_SATURATION, new Source(victim)));
             VampirismBite.drain(victim, Math.min(credit, Math.max(0, stats.getBloodLevel() - before)));
         }
     }

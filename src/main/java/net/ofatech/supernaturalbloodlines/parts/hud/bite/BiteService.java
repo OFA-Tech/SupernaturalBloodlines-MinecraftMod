@@ -53,9 +53,20 @@ public final class BiteService {
         }
     }
 
+    /** Something that follows a bite that worked (the Tensura Drain link): the player, what the bite did, and who was bitten. */
+    @FunctionalInterface
+    public interface AfterBite {
+        void bitten(ServerPlayer p, BiteAction action, LivingEntity target);
+    }
+
     private static final Map<UUID, Long> LAST_BITE = new ConcurrentHashMap<>();
+    private static final java.util.List<AfterBite> AFTER = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private BiteService() {
+    }
+
+    public static void afterBite(AfterBite hook) {
+        AFTER.add(hook);
     }
 
     public static void register() {
@@ -145,6 +156,11 @@ public final class BiteService {
             case TURNING_BITE -> turningBite(p, target);
             default -> KEY + "none";
         };
+        if (refusal == null) {
+            for (AfterBite hook : AFTER) {
+                hook.bitten(p, action, target);
+            }
+        }
         return new Result(action, refusal);
     }
 
