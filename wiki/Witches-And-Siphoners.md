@@ -15,7 +15,7 @@ The rite is refused if the target:
 
 | Refusal message | Why |
 |---|---|
-| "Your race cannot take a bloodline." | not human-like (Tensura) |
+| "Your race (Slime) cannot take a bloodline. Only human-like races can: ..." | not human-like (Tensura) |
 | "A vampire cannot take up magic." | in the vampire faction |
 | "You already belong to a faction." | a hunter |
 | "You already carry a bloodline." | already has a species |

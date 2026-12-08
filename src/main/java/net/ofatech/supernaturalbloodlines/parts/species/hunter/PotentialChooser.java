@@ -84,7 +84,7 @@ public final class PotentialChooser {
     }
 
     private static boolean eligible(ServerPlayer p) {
-        return SpeciesEligibility.isHumanLike(p) && BloodlineAccess.get(p).species() == Species.NONE
+        return SpeciesEligibility.isHumanLikeForBloodline(p) && BloodlineAccess.get(p).species() == Species.NONE
                 && VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == VReference.HUNTER_FACTION;
     }
 }

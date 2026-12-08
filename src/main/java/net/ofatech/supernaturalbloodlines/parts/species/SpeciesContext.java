@@ -27,7 +27,7 @@ public final class SpeciesContext {
         int taken = roster.fiveCount() - (roster.isPotential(p.getUUID()) ? 1 : 0);
         return BloodlineContext.defaults()
                 .withFaction(faction)
-                .withHumanLike(SpeciesEligibility.isHumanLike(p))
+                .withHumanLike(SpeciesEligibility.isHumanLikeForBloodline(p))
                 .withOriginalsInWorld(SpeciesData.get(p.server).count())
                 .withMaxOriginals(SpeciesConfig.maxOriginals())
                 .withFiveCount(taken)

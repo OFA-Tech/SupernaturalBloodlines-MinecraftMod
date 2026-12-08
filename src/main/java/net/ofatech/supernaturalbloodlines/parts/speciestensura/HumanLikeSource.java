@@ -1,14 +1,18 @@
 package net.ofatech.supernaturalbloodlines.parts.speciestensura;
 
 import io.github.manasmods.manascore.race.api.ManasRace;
+import io.github.manasmods.manascore.race.api.ManasRaceInstance;
+import io.github.manasmods.tensura.race.TensuraRace;
 import io.github.manasmods.manascore.race.api.RaceAPI;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -17,6 +21,7 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.race.HumanLikeSet;
 import net.ofatech.supernaturalbloodlines.core.race.HumanLikeSet.Inputs;
 import net.ofatech.supernaturalbloodlines.core.race.HumanLikeSet.Result;
+import net.ofatech.supernaturalbloodlines.core.race.RaceGraphEpoch;
 import net.ofatech.supernaturalbloodlines.core.race.RaceKindTable;
 import net.ofatech.supernaturalbloodlines.parts.speciestensura.apex.ApexSpec;
 import net.ofatech.supernaturalbloodlines.shared.tensura.RaceTags;
@@ -31,7 +36,14 @@ public final class HumanLikeSource {
     private static final LazyTag TAG = new LazyTag();
     private static final Set<String> BASE = Set.of("tensura:human", "tensura:dwarf", "tensura:elf", "tensura:merfolk", "tensura:beastfolk");
 
-    private static volatile Result cached;
+    /** What the answers were made from: any change of it (a config reload, the race merge switched) makes them again. */
+    private record Stamp(boolean dynamic, boolean byEvolution, List<String> extra, List<String> removed, long graph) {
+    }
+
+    private record Computed(Stamp stamp, Result strict, Result bloodline) {
+    }
+
+    private static volatile Computed cached;
     private static volatile MinecraftServer server;
     private static boolean warned;
 
@@ -49,18 +61,35 @@ public final class HumanLikeSource {
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> invalidate());
     }
 
+    /** The set as it was before the reach rule: what the groups and the perception checks read. */
     public static boolean contains(String raceId) {
         return effective().ids().contains(raceId);
     }
 
-    /** The set with where each race came from, for the Admin list. */
+    /** The bloodline and biology checks (R361): the set above, and with {@code humanlike_by_evolution} the races whose line reaches one of it. */
+    public static boolean containsForBloodline(String raceId) {
+        return effectiveForBloodline().ids().contains(raceId);
+    }
+
+    /** The set with where each race came from, for the Admin list: without the reach rule. */
     public static Result effective() {
-        Result r = cached;
-        if (r == null) {
-            r = compute(server);
-            cached = r;
+        return current().strict();
+    }
+
+    /** What the bloodline checks use now, with where each race came from. */
+    public static Result effectiveForBloodline() {
+        return current().bloodline();
+    }
+
+    private static Computed current() {
+        Stamp now = new Stamp(SpeciesTensuraConfig.humanLikeDynamic(), SpeciesTensuraConfig.humanLikeByEvolution(), SpeciesTensuraConfig.humanLikeExtra(),
+                SpeciesTensuraConfig.humanLikeRemoved(), RaceGraphEpoch.get());
+        Computed c = cached;
+        if (c == null || !c.stamp().equals(now)) {
+            c = compute(server, now);
+            cached = c;
         }
-        return r;
+        return c;
     }
 
     public static void invalidate() {
@@ -90,7 +119,7 @@ public final class HumanLikeSource {
         return id != null && RaceAPI.getRaceRegistry().get(id) != null;
     }
 
-    private static Result compute(@Nullable MinecraftServer s) {
+    private static Computed compute(@Nullable MinecraftServer s, Stamp stamp) {
         Set<String> fallback = new HashSet<>(BASE);
         fallback.addAll(HumanLikeLine.EVOLVED);
         Set<String> ours = new HashSet<>();
@@ -103,19 +132,29 @@ public final class HumanLikeSource {
             worldRemove = data.removed();
         }
         try {
-            Result r = HumanLikeSet.compute(new Inputs(SpeciesTensuraConfig.humanLikeDynamic(), tagMembers(), HumanLikeSource::nextEvolutions,
-                    HumanLikeSource::excluded, fallback, ours, Set.copyOf(SpeciesTensuraConfig.humanLikeExtra()),
-                    Set.copyOf(SpeciesTensuraConfig.humanLikeRemoved()), worldAdd, worldRemove));
+            Inputs in = new Inputs(stamp.dynamic(), tagMembers(), HumanLikeSource::nextEvolutions, HumanLikeSource::excluded, fallback, ours,
+                    Set.copyOf(stamp.extra()), Set.copyOf(stamp.removed()), worldAdd, worldRemove);
+            Result r = HumanLikeSet.compute(in);
             if (!r.skipped().isEmpty()) {
                 SupernaturalBloodlines.LOGGER.debug("human_like: the evolutions of {} could not be read", r.skipped());
             }
-            return r;
+            Result bloodline = r;
+            if (stamp.byEvolution()) {
+                Set<String> all = new HashSet<>();
+                RaceAPI.getRaceRegistry().getIds().forEach(id -> all.add(id.toString()));
+                bloodline = HumanLikeSet.byEvolution(r, in, all, HumanLikeLine.EVOLUTION_SEEDS, HumanLikeSource::lineEvolutions);
+                if (bloodline.skipped().size() > r.skipped().size()) {
+                    SupernaturalBloodlines.LOGGER.debug("human_like: the evolution line of {} could not be read", bloodline.skipped());
+                }
+            }
+            return new Computed(stamp, r, bloodline);
         } catch (RuntimeException | LinkageError e) {
             if (!warned) {
                 warned = true;
                 SupernaturalBloodlines.LOGGER.warn("human_like: the set could not be read from Tensura ({}); the fixed list answers instead", e.toString());
             }
-            return HumanLikeSet.compute(new Inputs(false, Set.of(), id -> List.of(), id -> false, fallback, ours, Set.of(), Set.of(), worldAdd, worldRemove));
+            Result safe = HumanLikeSet.compute(new Inputs(false, Set.of(), id -> List.of(), id -> false, fallback, ours, Set.of(), Set.of(), worldAdd, worldRemove));
+            return new Computed(stamp, safe, safe);
         }
     }
 
@@ -143,6 +182,32 @@ public final class HumanLikeSource {
             }
         }
         return out;
+    }
+
+    /**
+     * Every race a race can become: the next evolutions as the evolution screen lists them (our race merge redirects them), the default one, and the awakening and
+     * harvest-festival ones Tensura reads from its own race classes. Read with no entity; a race whose list needs one throws and is skipped.
+     */
+    private static List<String> lineEvolutions(String id) {
+        ManasRace race = RaceAPI.getRaceRegistry().get(ResourceLocation.parse(id));
+        if (race == null) {
+            return List.of();
+        }
+        ManasRaceInstance inst = race.createDefaultInstance();
+        Set<ManasRace> out = new LinkedHashSet<>(inst.getNextEvolutions((LivingEntity) null));
+        out.add(inst.getDefaultEvolution((LivingEntity) null));
+        if (race instanceof TensuraRace t) {
+            out.add(t.getAwakeningEvolution(inst, null));
+            out.add(t.getHarvestFestivalEvolution(inst, null));
+        }
+        List<String> ids = new ArrayList<>();
+        for (ManasRace next : out) {
+            ResourceLocation nid = next == null ? null : RaceAPI.getRaceRegistry().getId(next);
+            if (nid != null && !nid.toString().equals(id)) {
+                ids.add(nid.toString());
+            }
+        }
+        return ids;
     }
 
     /** Undead, daemon and the vampire line: the races the closure never takes in (no-blood is not one of them). */

@@ -45,6 +45,7 @@ public final class SpeciesTensuraPart {
                     + "no apex evolution will be offered (species keep working)");
         }
         SpeciesEligibility.setCheck(TensuraHumanLikeCheck.INSTANCE);
+        net.ofatech.supernaturalbloodlines.shared.rite.RiteTell.setRefusedRace(TensuraHumanLikeCheck::refusedRace);
         TensuraSupernatural.register();
         net.ofatech.supernaturalbloodlines.shared.species.TensuraRaceId.install(p -> io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(p).getRace()
                 .map(r -> r.getRaceId().toString()).orElse(""));
@@ -78,6 +79,7 @@ public final class SpeciesTensuraPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.RaceMapperGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.HumanLikeSetGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.HumanLikeCommandGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.speciestensura.gametest.HumanLikeReachGameTests.class);
             if (EnabledParts.isEnabled("supernatural")) {
                 e.register(SpeciesTensuraSkillRuleGameTests.class);
             }

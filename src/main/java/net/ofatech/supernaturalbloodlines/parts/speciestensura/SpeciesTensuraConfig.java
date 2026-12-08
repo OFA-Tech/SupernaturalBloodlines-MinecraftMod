@@ -28,6 +28,7 @@ public final class SpeciesTensuraConfig {
     private static volatile Boolean subordinatesJoinOverride;
     private static volatile Integer maxTensuraMembersOverride;
     private static final ModConfigSpec.BooleanValue HUMAN_LIKE_DYNAMIC;
+    private static final ModConfigSpec.BooleanValue HUMAN_LIKE_BY_EVOLUTION;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> HUMAN_LIKE_EXTRA;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> HUMAN_LIKE_REMOVED;
     private static final ModConfigSpec.BooleanValue SIRE_NAMING;
@@ -140,6 +141,10 @@ public final class SpeciesTensuraConfig {
         HUMAN_LIKE_DYNAMIC = b.comment("Which races are human-like (human blood, who may be turned or take a species): read from Tensura's human_like tag and the evolutions of those races",
                         "(minus undead, daemon and the vampire line), plus our own. Off: Tensura's five base races and the evolved races this mod lists.")
                 .define("human_like_dynamic", true);
+        HUMAN_LIKE_BY_EVOLUTION = b.comment("For the bloodline and biology checks (Rites of Immortality, Ancestral Calling, the Five, the Doppelganger rite, human blood), a race is also human-like when",
+                        "a race ahead of it on its evolution line is: Lizardman (Dragonewt), Ogre (Kijin), Goblin (Hobgoblin). Read from Tensura's real evolution graph. Off: only the set above.",
+                        "Perception (a race form that passes as human) and the groups are not affected. The OP's per-world removals still win.")
+                .define("humanlike_by_evolution", true);
         HUMAN_LIKE_EXTRA = b.comment("Races that are human-like on top of the above, as \"namespace:race\". An OP also edits this per world with the humanlike commands.")
                 .defineListAllowEmpty("human_like_extra", List.of(), () -> "", o -> o instanceof String);
         HUMAN_LIKE_REMOVED = b.comment("Races that are not human-like even if the above says so, as \"namespace:race\". Applied before human_like_extra.")
@@ -164,6 +169,18 @@ public final class SpeciesTensuraConfig {
     public static boolean humanLikeDynamic() {
         Boolean forced = humanLikeDynamicOverride;
         return forced != null ? forced : read(HUMAN_LIKE_DYNAMIC);
+    }
+
+    private static volatile Boolean humanLikeByEvolutionOverride;
+
+    public static boolean humanLikeByEvolution() {
+        Boolean forced = humanLikeByEvolutionOverride;
+        return forced != null ? forced : read(HUMAN_LIKE_BY_EVOLUTION);
+    }
+
+    /** For tests: null goes back to the config. */
+    public static void overrideHumanLikeByEvolution(Boolean value) {
+        humanLikeByEvolutionOverride = value;
     }
 
     public static List<String> humanLikeExtra() {

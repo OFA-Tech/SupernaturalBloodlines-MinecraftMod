@@ -126,6 +126,160 @@ class HumanLikeSetTest {
         assertEquals(r.ids(), r.why().keySet());
     }
 
+    // ---- the reach walk (R361): a race is human-like when one ahead of it on its evolution line is ----
+
+    private static final Set<String> ALL = Set.of("t:human", "t:elf", "t:lizard", "t:dragonewt", "t:true_dragonewt", "t:ogre", "t:kijin", "t:slime", "t:greater_slime",
+            "t:vampire", "t:ghoul", "t:wight");
+    private static final Map<String, List<String>> LINE = Map.of(
+            "t:lizard", List.of("t:dragonewt"),
+            "t:dragonewt", List.of("t:true_dragonewt"),
+            "t:ogre", List.of("t:kijin"),
+            "t:slime", List.of("t:greater_slime"),
+            "t:ghoul", List.of("t:vampire"),
+            "t:wight", List.of("t:human"));
+
+    private static Inputs inputs(Set<String> cfgAdd, Set<String> cfgRemove, Set<String> worldAdd, Set<String> worldRemove) {
+        return new Inputs(true, TAG, id -> List.of(), id -> id.equals("t:vampire") || id.equals("t:ghoul") || id.equals("t:wight"), FALLBACK, Set.of(),
+                cfgAdd, cfgRemove, worldAdd, worldRemove);
+    }
+
+    private static Set<String> reach(Inputs in, Map<String, List<String>> line, Set<String> all, Set<String> seeds) {
+        return HumanLikeSet.byEvolution(HumanLikeSet.compute(in), in, all, seeds, id -> line.getOrDefault(id, List.of())).ids();
+    }
+
+    @Test
+    void aRaceWhoseLineReachesASeedIsHumanLike() {
+        Set<String> ids = reach(inputs(Set.of(), Set.of(), Set.of(), Set.of()), LINE, ALL, Set.of("t:dragonewt", "t:kijin"));
+        assertTrue(ids.containsAll(Set.of("t:lizard", "t:dragonewt", "t:ogre", "t:kijin")), ids.toString());
+        assertFalse(ids.contains("t:true_dragonewt"), "what a seed evolves into is not a seed");
+        assertFalse(ids.contains("t:slime"), "a line that never reaches one stays out");
+        assertFalse(ids.contains("t:greater_slime"));
+    }
+
+    @Test
+    void aRaceThatReachesTheTagIsHumanLikeWithNoSeedAtAll() {
+        Map<String, List<String>> line = Map.of("t:lizard", List.of("t:elf"));
+        Set<String> ids = reach(inputs(Set.of(), Set.of(), Set.of(), Set.of()), line, ALL, Set.of());
+        assertTrue(ids.contains("t:lizard"));
+    }
+
+    @Test
+    void theWalkSeesEveryStepOfALongLine() {
+        Map<String, List<String>> line = new java.util.HashMap<>();
+        Set<String> all = new java.util.HashSet<>(ALL);
+        for (int i = 0; i < 5000; i++) {
+            line.put("t:step" + i, List.of("t:step" + (i + 1)));
+            all.add("t:step" + i);
+        }
+        line.put("t:step5000", List.of("t:elf"));
+        all.add("t:step5000");
+        Set<String> ids = reach(inputs(Set.of(), Set.of(), Set.of(), Set.of()), line, all, Set.of());
+        assertTrue(ids.contains("t:step0") && ids.contains("t:step4999"));
+    }
+
+    @Test
+    void aCycleInTheLineEndsAndStillCountsWhenItLeadsOut() {
+        Map<String, List<String>> line = Map.of("t:a", List.of("t:b"), "t:b", List.of("t:a", "t:elf"), "t:c", List.of("t:d"), "t:d", List.of("t:c"));
+        Set<String> all = Set.of("t:a", "t:b", "t:c", "t:d", "t:elf", "t:human");
+        Set<String> ids = reach(inputs(Set.of(), Set.of(), Set.of(), Set.of()), line, all, Set.of());
+        assertTrue(ids.contains("t:a") && ids.contains("t:b"));
+        assertFalse(ids.contains("t:c") || ids.contains("t:d"), "a cycle that never leaves is not human-like");
+    }
+
+    @Test
+    void aMergedRedirectIsFollowedBecauseTheLineIsTheRedirectedOne() {
+        // t:old was merged into t:dragonewt: the evolution list of t:lizard names the kept stage, and the hidden stage still leads on
+        Map<String, List<String>> line = Map.of("t:lizard", List.of("t:dragonewt"), "t:old", List.of("t:dragonewt"));
+        Set<String> all = new java.util.HashSet<>(ALL);
+        all.add("t:old");
+        Set<String> ids = reach(inputs(Set.of(), Set.of(), Set.of(), Set.of()), line, all, Set.of("t:dragonewt"));
+        assertTrue(ids.contains("t:lizard") && ids.contains("t:old"));
+    }
+
+    @Test
+    void anExcludedRaceIsNeverEnteredNorWalkedThrough() {
+        Map<String, List<String>> line = Map.of("t:ghoul", List.of("t:elf"), "t:slime", List.of("t:ghoul"));
+        Set<String> ids = reach(inputs(Set.of(), Set.of(), Set.of(), Set.of()), line, ALL, Set.of());
+        assertFalse(ids.contains("t:ghoul"), "an excluded race is not made human-like by what it evolves into");
+        assertFalse(ids.contains("t:slime"), "a line that only reaches a human-like race through an excluded one does not count");
+        assertFalse(ids.contains("t:wight"));
+    }
+
+    @Test
+    void aWorldRemovalOverridesTheReach() {
+        Set<String> ids = reach(inputs(Set.of(), Set.of(), Set.of(), Set.of("t:lizard", "t:ogre")), LINE, ALL, Set.of("t:dragonewt", "t:kijin"));
+        assertFalse(ids.contains("t:lizard") || ids.contains("t:ogre"), "a removed race is not human-like though it reaches one");
+        assertTrue(ids.contains("t:dragonewt") && ids.contains("t:kijin"));
+    }
+
+    @Test
+    void aConfigRemovalOverridesTheReachToo() {
+        Set<String> ids = reach(inputs(Set.of(), Set.of("t:lizard"), Set.of(), Set.of()), LINE, ALL, Set.of("t:dragonewt"));
+        assertFalse(ids.contains("t:lizard"));
+    }
+
+    @Test
+    void aRemovedStepIsStillWalkedThroughButNoLongerCounts() {
+        Map<String, List<String>> line = Map.of("t:slime", List.of("t:greater_slime"), "t:greater_slime", List.of("t:elf"));
+        Set<String> ids = reach(inputs(Set.of(), Set.of(), Set.of(), Set.of("t:greater_slime")), line, ALL, Set.of());
+        assertFalse(ids.contains("t:greater_slime"));
+        assertTrue(ids.contains("t:slime"), "the line still goes through the removed step");
+    }
+
+    @Test
+    void anAddedRaceIsStillAddedAndRemovedWinsOnlyWhenItComesLast() {
+        Set<String> ids = reach(inputs(Set.of("t:slime"), Set.of(), Set.of(), Set.of()), LINE, ALL, Set.of());
+        assertTrue(ids.contains("t:slime"));
+        Set<String> readded = reach(inputs(Set.of(), Set.of("t:lizard"), Set.of("t:lizard"), Set.of()), LINE, ALL, Set.of("t:dragonewt"));
+        assertTrue(readded.contains("t:lizard"), "a world add comes after the config's removal");
+    }
+
+    @Test
+    void aSeedIsHumanLikeButWhatItEvolvesIntoIsNotTakenIn() {
+        Map<String, List<String>> line = Map.of("t:dragonewt", List.of("t:true_dragonewt"));
+        Result r = HumanLikeSet.byEvolution(HumanLikeSet.compute(inputs(Set.of(), Set.of(), Set.of(), Set.of())),
+                inputs(Set.of(), Set.of(), Set.of(), Set.of()), ALL, Set.of("t:dragonewt"), id -> line.getOrDefault(id, List.of()));
+        assertEquals(Source.EVOLUTION_SEED, r.why().get("t:dragonewt"));
+        assertFalse(r.ids().contains("t:true_dragonewt"), "a dragonewt evolves into dragons: only the listed races are seeds");
+    }
+
+    @Test
+    void aSeedThatIsNotARegisteredRaceIsIgnored() {
+        Result r = HumanLikeSet.byEvolution(HumanLikeSet.compute(inputs(Set.of(), Set.of(), Set.of(), Set.of())),
+                inputs(Set.of(), Set.of(), Set.of(), Set.of()), ALL, Set.of("t:nowhere"), id -> List.of());
+        assertFalse(r.ids().contains("t:nowhere"));
+    }
+
+    @Test
+    void theReachNamesItsSourceAndKeepsTheOldOnes() {
+        Result r = HumanLikeSet.byEvolution(HumanLikeSet.compute(base()), base(), ALL, Set.of("t:dragonewt"), id -> LINE.getOrDefault(id, List.of()));
+        assertEquals(Source.REACHES, r.why().get("t:lizard"));
+        assertEquals(Source.TENSURA_TAG, r.why().get("t:human"));
+        assertEquals(r.ids(), r.why().keySet());
+    }
+
+    @Test
+    void aThrowingRaceIsSkippedAndRecordedNotFatal() {
+        Result strict = HumanLikeSet.compute(inputs(Set.of(), Set.of(), Set.of(), Set.of()));
+        Result r = HumanLikeSet.byEvolution(strict, inputs(Set.of(), Set.of(), Set.of(), Set.of()), ALL, Set.of("t:dragonewt"), id -> {
+            if (id.equals("t:slime")) {
+                throw new IllegalStateException("boom");
+            }
+            return LINE.getOrDefault(id, List.of());
+        });
+        assertTrue(r.ids().contains("t:lizard"));
+        assertTrue(r.skipped().contains("t:slime"));
+    }
+
+    @Test
+    void theStrictResultIsNotChangedByTheReach() {
+        Inputs in = inputs(Set.of(), Set.of(), Set.of(), Set.of());
+        Result strict = HumanLikeSet.compute(in);
+        Set<String> before = Set.copyOf(strict.ids());
+        HumanLikeSet.byEvolution(strict, in, ALL, Set.of("t:dragonewt"), id -> LINE.getOrDefault(id, List.of()));
+        assertEquals(before, strict.ids());
+    }
+
     @Test
     void aSetMadeEmptyByEditsIsAllowed() {
         Inputs in = new Inputs(true, TAG, id -> List.of(), id -> false, FALLBACK, Set.of(), Set.of(), Set.of("t:human", "t:elf"), Set.of(), Set.of());

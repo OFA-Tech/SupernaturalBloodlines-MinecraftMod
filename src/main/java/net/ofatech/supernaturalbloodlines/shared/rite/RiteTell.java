@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.shared.rite;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -34,15 +35,43 @@ public final class RiteTell {
     public static final String FULL_MOON_TONIGHT = "supernaturalbloodlines.rite.full_moon_tonight";
     public static final String FULL_MOON_IN = "supernaturalbloodlines.rite.full_moon_in";
 
+    /** A race that cannot take a bloodline (R361): named with the player's own race. */
+    public static final String NOT_HUMAN_LIKE = "supernaturalbloodlines.refusal.not_human_like";
+    public static final String RACE_UNKNOWN = "supernaturalbloodlines.refusal.race_unknown";
+    /** The Doppelganger rite's taglock whose owner is not human-like, and its form for an owner whose race is the reason. */
+    public static final String GENE_NOT_HUMAN_LIKE = "supernaturalbloodlines.gene.refusal.not_human_like";
+    public static final String GENE_NOT_HUMAN_LIKE_RACE = "supernaturalbloodlines.gene.refusal.not_human_like_race";
+
+    /** The name of the race that makes this player not human-like, or null when it is not the reason: installed by species_tensura. */
+    private static volatile Function<ServerPlayer, Component> refusedRace = p -> null;
+
     private RiteTell() {
+    }
+
+    public static void setRefusedRace(Function<ServerPlayer, Component> f) {
+        refusedRace = f;
     }
 
     /** A refusal: the action bar and chat, once each. */
     public static void refuse(@Nullable Entity to, String key, Object... args) {
         if (to instanceof ServerPlayer p) {
-            p.displayClientMessage(Component.translatable(key, args), true);
+            p.displayClientMessage(named(p, key, args), true);
             p.sendSystemMessage(chatLine(p, key, args));
         }
+    }
+
+    /** The two not-human-like refusals say who they are about: the player's own race, never anyone else's (R362). */
+    private static Component named(ServerPlayer p, String key, Object... args) {
+        if (args.length == 0) {
+            Component race = refusedRace.apply(p);
+            if (NOT_HUMAN_LIKE.equals(key)) {
+                return Component.translatable(key, race != null ? race : Component.translatable(RACE_UNKNOWN));
+            }
+            if (GENE_NOT_HUMAN_LIKE.equals(key) && race != null) {
+                return Component.translatable(GENE_NOT_HUMAN_LIKE_RACE, race);
+            }
+        }
+        return Component.translatable(key, args);
     }
 
     /** The chat copy of a refusal: the same line, or the whole of a night refusal. */
@@ -55,7 +84,7 @@ public final class RiteTell {
         if (ECLIPSE.contains(key)) {
             return Component.translatable(ECLIPSE_DETAIL.get(key));
         }
-        return Component.translatable(key, args);
+        return named(p, key, args);
     }
 
     /**
