@@ -20,6 +20,7 @@ import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.moon.LunarMood;
 import net.ofatech.supernaturalbloodlines.core.moon.LunarMoods;
+import net.ofatech.supernaturalbloodlines.shared.moon.Celestial;
 
 /**
  * The one rite cost hook (called from the chalk mixin): the witch discount, then the siphoner's own power, then whatever
@@ -134,6 +135,7 @@ public final class RiteCost {
             siphonFactor = LadderQuery.value(performer, "S-SIP-4", "payment_factor", 1.0);
         }
         extra *= LunarMoods.riteCost(level, () -> isRite(level, type, LunarMood.FULL_MOON_RITES));
+        extra *= Celestial.riteFactor(level, riteId(level, type));
         if (start) {
             extra *= forcedFactor(level, caster, chalk, type);
         }
@@ -162,11 +164,18 @@ public final class RiteCost {
     }
 
     private static boolean isRite(Level level, @Nullable RiteType type, Set<String> ids) {
+        String id = riteId(level, type);
+        return id != null && ids.contains(id);
+    }
+
+    /** The id of the rite, or null for none (a cost that is not a rite's). */
+    @Nullable
+    private static String riteId(Level level, @Nullable RiteType type) {
         if (type == null) {
-            return false;
+            return null;
         }
         ResourceLocation id = level.registryAccess().registryOrThrow(EData.RITE_TYPES_REGISTRY).getKey(type);
-        return id != null && ids.contains(id.toString());
+        return id == null ? null : id.toString();
     }
 
     public static void commit() {

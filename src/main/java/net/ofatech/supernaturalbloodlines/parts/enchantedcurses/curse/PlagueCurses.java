@@ -13,7 +13,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.curse.SusceptibilityRules;
+import net.ofatech.supernaturalbloodlines.core.witch.WitchLine;
 import net.ofatech.supernaturalbloodlines.core.death.DamageProbe;
 import net.ofatech.supernaturalbloodlines.parts.enchantedcurses.EnchantedCursesConfig;
 import net.ofatech.supernaturalbloodlines.shared.enchanted.CurseIds;
@@ -57,8 +60,14 @@ public final class PlagueCurses {
         return OptionalInt.empty();
     }
 
+    /** R876: a witch kind with the Necromancer trait takes none of this part's curses. */
+    static boolean necromancer(ServerPlayer p) {
+        BloodlineState s = BloodlineAccess.get(p);
+        return WitchLine.curseImmune(s.magic(), s.species().witchType());
+    }
+
     static void onDamage(LivingIncomingDamageEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !EnchantedCursesConfig.susceptibilityEnabled()) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || !EnchantedCursesConfig.susceptibilityEnabled() || necromancer(p)) {
             return;
         }
         OptionalInt strength = susceptibility(p);

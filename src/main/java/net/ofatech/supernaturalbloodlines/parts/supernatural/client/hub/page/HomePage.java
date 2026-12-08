@@ -348,6 +348,9 @@ public final class HomePage implements HubPageView {
         if (night != net.ofatech.supernaturalbloodlines.core.moon.MoonCalendar.Night.NONE) {
             y = PageKit.wrapped(f, Component.translatable(MoonPage.KEY + "night." + night.name().toLowerCase(Locale.ROOT)), s.x(), y, s.w(), t.ink());
         }
+        if (MoonPage.powerNight(f.view.player().level())) {
+            y = PageKit.wrapped(f, Component.translatable(MoonPage.KEY + "power_night"), s.x(), y, s.w(), t.accent());
+        }
         var flags = f.view.snapshot().world();
         boolean fullNight = night == net.ofatech.supernaturalbloodlines.core.moon.MoonCalendar.Night.FULL_MOON
                 || night == net.ofatech.supernaturalbloodlines.core.moon.MoonCalendar.Night.ECLIPSE;

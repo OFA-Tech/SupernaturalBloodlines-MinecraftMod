@@ -26,8 +26,31 @@ public final class Genes {
     /** The three that live in {@link MagicGenes}. */
     public static final List<String> MAGIC = List.of(WITCH, SIPHONER, VAMPIRE_LINEAGE);
     public static final List<String> ALL = List.of(WEREWOLF, DOPPELGANGER, RIPPER, WITCH, SIPHONER, VAMPIRE_LINEAGE);
+
+    /** R873: a witch family, one at most. Dormant until the player is a witch kind. */
+    public static final String FAMILY_BENNETT = "family_bennett";
+    public static final String FAMILY_MIKAELSON = "family_mikaelson";
+    public static final String FAMILY_PARKER = "family_parker";
+    public static final String FAMILY_LABONAIR = "family_labonair";
+    public static final String FAMILY_CLAIRE = "family_claire";
+    public static final List<String> FAMILIES = List.of(FAMILY_BENNETT, FAMILY_MIKAELSON, FAMILY_PARKER, FAMILY_LABONAIR, FAMILY_CLAIRE);
+    /** R874: the rare traits; any number of them. */
+    public static final String TRAIT_FIRST_BORN = "trait_first_born";
+    public static final String TRAIT_ANCIENT_MAGIC = "trait_ancient_magic";
+    public static final String TRAIT_NECROMANCER = "trait_necromancer";
+    public static final String TRAIT_POTENT_MAGIC = "trait_potent_magic";
+    public static final List<String> TRAITS = List.of(TRAIT_FIRST_BORN, TRAIT_ANCIENT_MAGIC, TRAIT_NECROMANCER, TRAIT_POTENT_MAGIC);
+    /** The family and trait ids: the owner always knows them (the owner's own page, from the first login), nobody else ever does. */
+    public static final List<String> WITCH_LINE = java.util.stream.Stream.concat(FAMILIES.stream(), TRAITS.stream()).toList();
+    /** Every id the owner's page can ask about: the six genes and the witch line. */
+    public static final List<String> EVERY = java.util.stream.Stream.concat(ALL.stream(), WITCH_LINE.stream()).toList();
     /** The genes a gift rite may give (R513): the doppelgänger and the Ripper are lore-locked. */
     public static final List<String> GIFTABLE = List.of(WEREWOLF, WITCH, SIPHONER, VAMPIRE_LINEAGE);
+
+    /** The config key of the chance of a family or trait: {@code witch_family_bennett_chance}, {@code witch_trait_first_born_chance}. */
+    public static String chanceKey(String lineGene) {
+        return (FAMILIES.contains(lineGene) ? "witch_family_" + lineGene.substring("family_".length()) : "witch_trait_" + lineGene.substring("trait_".length())) + "_chance";
+    }
 
     /** What a client knows of one gene. */
     public enum Knowledge { UNKNOWN, TRUE, FALSE }
@@ -42,7 +65,7 @@ public final class Genes {
             case DOPPELGANGER -> s.doppelgangerGene();
             case RIPPER -> s.ripper().gene();
             case WITCH, SIPHONER, VAMPIRE_LINEAGE -> s.magic().has(gene);
-            default -> false;
+            default -> WITCH_LINE.contains(gene) && s.magic().has(gene);
         };
     }
 
@@ -50,7 +73,7 @@ public final class Genes {
     public static BloodlineState reveal(BloodlineState s, String... genes) {
         Set<String> set = new HashSet<>(s.revealedGenes());
         for (String g : genes) {
-            if (ALL.contains(g)) {
+            if (EVERY.contains(g)) {
                 set.add(g);
             }
         }
@@ -92,8 +115,14 @@ public final class Genes {
         return reveal(s, ALL.toArray(String[]::new));
     }
 
-    /** What the subject's client is told about {@code gene} given the stored state. */
+    /**
+     * What the subject's client is told about {@code gene} given the stored state. The witch line (family and traits) is the owner's from
+     * the first login, whatever {@code gene_visibility} says: once rolled, a carried one is Yes and the rest are No.
+     */
     public static Knowledge knowledge(BloodlineState s, String gene, boolean always) {
+        if (WITCH_LINE.contains(gene)) {
+            return !s.magic().lineRolled() ? Knowledge.UNKNOWN : s.magic().has(gene) ? Knowledge.TRUE : Knowledge.FALSE;
+        }
         if (!ALL.contains(gene) || !always && !s.revealedGenes().contains(gene)) {
             return Knowledge.UNKNOWN;
         }
@@ -120,6 +149,12 @@ public final class Genes {
         }
         MagicGenes magic = MagicGenes.NONE;
         for (String g : MAGIC) {
+            if (viewerIsSubject && knowledge(s, g, always) != Knowledge.UNKNOWN) {
+                known.add(g);
+                magic = magic.with(g, has(s, g));
+            }
+        }
+        for (String g : WITCH_LINE) {
             if (viewerIsSubject && knowledge(s, g, always) != Knowledge.UNKNOWN) {
                 known.add(g);
                 magic = magic.with(g, has(s, g));

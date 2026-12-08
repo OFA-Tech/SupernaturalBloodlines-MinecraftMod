@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.net.HubSnapshotPayload;
@@ -17,9 +20,55 @@ public final class BloodlineGenes {
     public static final int PER_ROW = 3;
     private static final int ROW = 72;
     private static final int COMPACT_ROW = 29;
-    public static final int HEIGHT = ROW * rows();
+    /** The row under the vials that names the witch family and traits (R873, R874). */
+    public static final int LINE_ROW = 11;
+    public static final int HEIGHT = ROW * rows() + LINE_ROW;
 
     private BloodlineGenes() {
+    }
+
+    /**
+     * The family and the traits the owner carries, read from the owner's own synced state (the line rides in the bloodline sync, not in the hub snapshot), or
+     * null when the line was never rolled (an older save, or a client that was told nothing).
+     */
+    static Component lineText(BloodlineState view) {
+        if (Genes.WITCH_LINE.stream().allMatch(g -> Genes.ofClient(view, g) == Genes.Knowledge.UNKNOWN)) {
+            return null;
+        }
+        Component family = Genes.FAMILIES.stream().filter(g -> Genes.ofClient(view, g) == Genes.Knowledge.TRUE).findFirst()
+                .map(g -> (Component) Component.translatable(LinePageSupport.KEY + "gene." + g)).orElse(Component.translatable(LinePageSupport.KEY + "witch_line.none"));
+        List<Component> traits = Genes.TRAITS.stream().filter(g -> Genes.ofClient(view, g) == Genes.Knowledge.TRUE)
+                .map(g -> (Component) Component.translatable(LinePageSupport.KEY + "gene." + g)).toList();
+        Component text = Component.translatable(LinePageSupport.KEY + "witch_line", family);
+        if (!traits.isEmpty()) {
+            text = text.copy().append("; ").append(ComponentUtils.formatList(traits, Component.literal(", ")));
+        }
+        return text;
+    }
+
+    private static void lineRow(HubScreen.Frame f, Rect area, int y) {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        BloodlineState view = BloodlineAccess.get(player);
+        Component text = lineText(view);
+        if (text == null) {
+            return;
+        }
+        HubTheme t = f.theme();
+        // the line only acts on a witch, siphoner, heretic or tribrid: the page says "dormant" until the owner is one
+        boolean dormant = !view.species().witchType();
+        Component shown = dormant ? text.copy().append(Component.translatable(LinePageSupport.KEY + "witch_line.dormant")) : text;
+        f.g.drawString(f.font(), LabelFit.cut(shown.getString(), area.w(), f.font()::width), area.x(), y + 1, dormant ? t.muted() : t.ink(), false);
+        List<Component> tip = new java.util.ArrayList<>();
+        tip.add(shown);
+        Genes.WITCH_LINE.stream().filter(g -> Genes.ofClient(view, g) == Genes.Knowledge.TRUE)
+                .forEach(g -> tip.add(Component.translatable(LinePageSupport.KEY + "gene." + g + ".effect").withStyle(ChatFormatting.GRAY)));
+        if (dormant) {
+            tip.add(Component.translatable(LinePageSupport.KEY + "witch_line.dormant_hint").withStyle(ChatFormatting.GRAY));
+        }
+        f.target("gene:line", new Rect(area.x(), y, area.w(), LINE_ROW), tip, null);
     }
 
     private static int rows() {
@@ -47,6 +96,7 @@ public final class BloodlineGenes {
             f.target("gene:" + gene, new Rect(vx - 4, y, 34, HEIGHT), List.of(name.copy().append(": ").append(value),
                     Component.translatable(LinePageSupport.KEY + "gene_hint").withStyle(ChatFormatting.GRAY)), null);
         }
+        lineRow(f, area, y0 + ROW * rows());
         return y0 + HEIGHT + 4;
     }
 
@@ -73,7 +123,8 @@ public final class BloodlineGenes {
             f.target("gene:" + gene, new Rect(vx - 2, y, step, 27), List.of(name.copy().append(": ").append(value),
                     Component.translatable(LinePageSupport.KEY + "gene_hint").withStyle(ChatFormatting.GRAY)), null);
         }
-        return y0 + COMPACT_ROW * rows();
+        lineRow(f, area, y0 + COMPACT_ROW * rows());
+        return y0 + COMPACT_ROW * rows() + LINE_ROW;
     }
 
     /** Pale when not known to be carried; a placeholder colour per gene when it is (gold for the werewolf and the doppelgänger, dark red for the Ripper). */

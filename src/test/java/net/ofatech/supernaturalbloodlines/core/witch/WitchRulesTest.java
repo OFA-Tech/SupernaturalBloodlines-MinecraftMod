@@ -85,15 +85,31 @@ class WitchRulesTest {
 
     @Test
     void theCatalogueIsTheSpecs() {
-        assertEquals(13, SpellCatalogue.ALL.size());
+        assertEquals(18, SpellCatalogue.ALL.size(), "the thirteen of R780, the four of R879 and the ancient one");
         Set<String> keys = new HashSet<>();
         Set<String> chants = new HashSet<>();
-        for (int i = 0; i < 13; i++) {
+        for (int i = 0; i < 17; i++) {
             SpellCatalogue.Spell s = SpellCatalogue.ALL.get(i);
             assertEquals("S-SPL-" + (i + 1), s.skill());
+            assertEquals("", s.trait(), s.key() + " is learned on the skill map, not given by a trait");
+        }
+        for (SpellCatalogue.Spell s : SpellCatalogue.ALL) {
             assertTrue(keys.add(s.key()) && chants.add(s.incantation()), s.key());
             assertTrue(s.baseCost() > 0 && s.cooldownSeconds() > 0, s.key());
         }
+        SpellCatalogue.Spell ancient = SpellCatalogue.byKey("desiccation");
+        assertEquals("", ancient.skill(), "the ancient spell has no node: the trait gives it");
+        assertEquals(SpellCatalogue.TRAIT_ANCIENT, ancient.trait());
+        assertTrue(ancient.offensive());
+        assertEquals(null, SpellCatalogue.bySkill(""), "a spell with no node is not found by an empty node id");
+        assertEquals(30.0, SpellCatalogue.byKey("phasmatos_tribum").baseCost());
+        assertEquals("S-SPL-14", SpellCatalogue.byKey("phasmatos_tribum").skill());
+        assertEquals(18.0, SpellCatalogue.byKey("pain_infliction").baseCost());
+        assertTrue(SpellCatalogue.byKey("pain_infliction").offensive());
+        assertEquals("S-SPL-16", SpellCatalogue.byKey("ostende_mihi").skill());
+        assertEquals("Ostende mihi maleficas!", SpellCatalogue.byKey("ostende_mihi").incantation());
+        assertEquals(1.0, SpellCatalogue.byKey("revelio_lunaris").baseCost(), "near free");
+        assertFalse(SpellCatalogue.byKey("revelio_lunaris").offensive() || SpellCatalogue.byKey("ostende_mihi").offensive() || SpellCatalogue.byKey("phasmatos_tribum").offensive());
         assertEquals(8.0, SpellCatalogue.byKey("incendia").baseCost());
         assertEquals(50.0, SpellCatalogue.byKey("vados").baseCost());
         assertEquals(60, SpellCatalogue.byKey("vados").cooldownSeconds());

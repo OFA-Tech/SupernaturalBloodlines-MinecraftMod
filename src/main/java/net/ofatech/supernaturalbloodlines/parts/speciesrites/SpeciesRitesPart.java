@@ -106,6 +106,7 @@ public final class SpeciesRitesPart {
             e.register(SeveranceRiteGameTests.class);
             e.register(RevelationGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.MagicGeneGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.CelestialPowerGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.ForcedRiteGameTests.class);
             if (EnabledParts.isEnabled("supernatural")) {
                 e.register(SkillRuleGameTests.class);

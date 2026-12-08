@@ -68,6 +68,8 @@ public final class AdminEntries {
         }
         all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.full_form_level", INT).needs(WEREWOLVES));
         all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.moon_bound_werewolves", BOOL).needs(WEREWOLVES));
+        all.add(SettingEntry.of(CORE_FILE, "core", "celestial_rite_discount", DOUBLE).needs(ENCHANTED));
+        all.add(SettingEntry.of(CORE_FILE, "core", "celestial_mana_factor", DOUBLE).needs(ENCHANTED));
 
         String vt = "vampirismTensura";
         all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "cure_race", TEXT));
@@ -155,6 +157,9 @@ public final class AdminEntries {
         species(all, "witch_gene_chance", DOUBLE, NO_MOD);
         species(all, "siphoner_gene_chance", DOUBLE, NO_MOD);
         species(all, "vampire_lineage_gene_chance", DOUBLE, NO_MOD);
+        for (String line : net.ofatech.supernaturalbloodlines.core.bloodline.Genes.WITCH_LINE) {
+            species(all, net.ofatech.supernaturalbloodlines.core.bloodline.Genes.chanceKey(line), DOUBLE, NO_MOD);
+        }
         species(all, "gene_visibility", CHOICE, NO_MOD);
         species(all, "doppelganger_rite_taglock", CHOICE, NO_MOD);
         species(all, "hybrid_transition_blood", CHOICE, NO_MOD);

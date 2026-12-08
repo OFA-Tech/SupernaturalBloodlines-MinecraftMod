@@ -4,6 +4,7 @@ import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.ConfigAccess;
+import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
 import org.jetbrains.annotations.VisibleForTesting;
 
 /** The part's own config file. Values are readable once the config has loaded. */
@@ -77,6 +78,12 @@ public final class SpeciesConfig {
     private static final ModConfigSpec.DoubleValue WITCH_GENE_CHANCE;
     private static final ModConfigSpec.DoubleValue SIPHONER_GENE_CHANCE;
     private static final ModConfigSpec.DoubleValue VAMPIRE_LINEAGE_GENE_CHANCE;
+    /** R873, R874: the chance of each witch family and rare trait, rolled once at login. Keys are {@code witch_family_<name>_chance} and {@code witch_trait_<name>_chance}. */
+    public static final java.util.Map<String, Double> DEFAULT_LINE_CHANCES = java.util.Map.of(
+            Genes.FAMILY_BENNETT, 0.05, Genes.FAMILY_MIKAELSON, 0.04, Genes.FAMILY_PARKER, 0.04, Genes.FAMILY_LABONAIR, 0.03, Genes.FAMILY_CLAIRE, 0.05,
+            Genes.TRAIT_FIRST_BORN, 0.05, Genes.TRAIT_ANCIENT_MAGIC, 0.005, Genes.TRAIT_NECROMANCER, 0.01, Genes.TRAIT_POTENT_MAGIC, 0.05);
+    private static final java.util.Map<String, ModConfigSpec.DoubleValue> LINE_CHANCES = new java.util.LinkedHashMap<>();
+    private static final java.util.Map<String, Double> LINE_OVERRIDES = new java.util.concurrent.ConcurrentHashMap<>();
     public static final double DEFAULT_DOPPELGANGER_VILLAGER_CHANCE = 0.005;
     private static final ModConfigSpec.DoubleValue DOPPELGANGER_VILLAGER_CHANCE;
     public static final String GENES_DISCOVERED = "discovered";
@@ -425,6 +432,13 @@ public final class SpeciesConfig {
                 .defineInRange("siphoner_gene_chance", DEFAULT_SIPHONER_GENE_CHANCE, 0.0, 1.0);
         VAMPIRE_LINEAGE_GENE_CHANCE = b.comment("Chance that a player descends from an Original line and carries the hidden Vampire lineage gene, rolled once at login. A witch-werewolf who carries it becomes a tribrid at death without Original hybrid blood.")
                 .defineInRange("vampire_lineage_gene_chance", DEFAULT_VAMPIRE_LINEAGE_GENE_CHANCE, 0.0, 1.0);
+        for (String gene : Genes.WITCH_LINE) {
+            boolean family = Genes.FAMILIES.contains(gene);
+            LINE_CHANCES.put(gene, b.comment(family
+                            ? "R873: chance that a player belongs to the hidden witch family " + gene.substring("family_".length()) + ", rolled once at login (one family at most; the five chances share one roll, so keep them under 1 together). It only does anything once the player is a witch, siphoner, heretic or tribrid."
+                            : "R874: chance that a player carries the hidden rare witch trait " + gene.substring("trait_".length()) + ", rolled once at login, apart from the others. It only does anything once the player is a witch, siphoner, heretic or tribrid.")
+                    .defineInRange(Genes.chanceKey(gene), DEFAULT_LINE_CHANCES.get(gene), 0.0, 1.0));
+        }
         DOPPELGANGER_VILLAGER_CHANCE = b.comment("Chance that a villager is a doppelgänger, rolled once the first time the villager is loaded (a new spawn, or an old villager after the update). Unlimited per world.")
                 .defineInRange("doppelganger_villager_chance", DEFAULT_DOPPELGANGER_VILLAGER_CHANCE, 0.0, 1.0);
         GENE_VISIBILITY = b.comment("discovered: a gene shows as Unknown to its player until the Rite of Revelation, a Doppelgänger Blood rite with their taglock, or a werewolf awakening finds it. always: a player always sees their own genes.")
@@ -778,6 +792,27 @@ public final class SpeciesConfig {
     public static double siphonerGeneChance() {
         Double pinned = siphonerGeneChanceOverride;
         return pinned != null ? pinned : ConfigAccess.get(SIPHONER_GENE_CHANCE);
+    }
+
+    /** For tests: pins the chance of one family or trait; null clears it. */
+    @VisibleForTesting
+    public static void overrideLineChance(String gene, Double value) {
+        if (value == null) {
+            LINE_OVERRIDES.remove(gene);
+        } else {
+            LINE_OVERRIDES.put(gene, value);
+        }
+    }
+
+    public static double lineChance(String gene) {
+        Double pinned = LINE_OVERRIDES.get(gene);
+        return pinned != null ? pinned : ConfigAccess.get(LINE_CHANCES.get(gene));
+    }
+
+    public static java.util.Map<String, Double> lineChances(java.util.List<String> genes) {
+        java.util.Map<String, Double> out = new java.util.LinkedHashMap<>();
+        genes.forEach(g -> out.put(g, lineChance(g)));
+        return out;
     }
 
     public static double vampireLineageGeneChance() {

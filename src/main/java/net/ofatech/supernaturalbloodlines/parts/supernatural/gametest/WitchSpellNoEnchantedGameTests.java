@@ -33,6 +33,7 @@ public final class WitchSpellNoEnchantedGameTests {
         for (SpellCatalogue.Spell s : SpellCatalogue.ALL) {
             helper.assertTrue(ExtraActions.get(WitchCasting.id(s)).isEmpty(), s.key() + " is installed as an action without Enchanted");
         }
+        helper.assertTrue(ExtraActions.get(net.ofatech.supernaturalbloodlines.parts.supernatural.witch.WitchLinks.ACTION_ID).isEmpty(), "Link magic is installed as an action without Enchanted");
         helper.succeed();
     }
 

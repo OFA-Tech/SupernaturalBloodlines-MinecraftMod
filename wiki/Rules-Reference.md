@@ -348,6 +348,16 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R870** | With Tensura and Vampirism, a vampire-like player who already has Tensura's Drain skill (it is not given): a bite that works (Vampirism's own key, the Bite key, a hybrid's feed) presses Drain on that target, and using Drain on a target also bites it (Vampirism's feeding for a vampire, our feed for a hybrid), under every bite rule (venom, turning, Ripper, vervain, claims, desiccation, rate limit, the gene kill). Setting `bite_drain_link`, on by default. |
 | **R871** | Once per feed and no loop: one 40-tick window per biter and victim; the first of the three (our bite, Vampirism's feeding, Drain) fires the others once. |
 | **R872** | Balance: Drain's hit (6) and a hybrid's bite (2) both land, 8 in all; blood and thirst come from the bite only, once. |
+| **R873** | Every player is rolled once for a hidden witch family (Bennett, Mikaelson, Parker, Labonair, Claire or none). Dormant until a witch, siphoner, heretic or tribrid; the owner sees it on the Genes page from the first login, nobody else ever does. |
+| **R874** | Four rare traits (First-born, Ancient magic, Necromancer, Potent magic), rolled once, with small configurable chances. |
+| **R875** | What a family does: Bennett refills mana faster, Mikaelson a bigger pool, Parker siphons more, Labonair and the others favour a school of spells, Claire refills best beside an altar. |
+| **R876** | What a trait does: First-born +50% pool, Potent magic +15% spell power, Necromancer shrugs off our curses, Ancient magic gives Desiccation. |
+| **R877** | On a night of power (full moon, eclipse, blood, blue or harvest moon) the eight big rites cost 25% less altar power and witch mana refills twice as fast. |
+| **R878** | Link magic: two witches (the other sneaks to agree) pool mana for a minute and cast 10% harder; one refusal line for every cause. |
+| **R879** | Phasmatos Tribum: a 5-block dome for 30 seconds that holds what mountain ash holds, bosses too. |
+| **R880** | Pain infliction: a 3-second stun and three pulses; PvP and claims answer each. |
+| **R881** | Ostende mihi maleficas: the caster alone sees witch kinds within 24 blocks; never a hidden one. |
+| **R882** | Revelio lunaris tells the moon; Desiccation withers a vampire and needs the Ancient magic trait. |
 
 ## Infinity Stones keys and Great Sage in the slots (R900 to R903)
 

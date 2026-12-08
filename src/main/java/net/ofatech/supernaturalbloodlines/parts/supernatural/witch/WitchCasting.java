@@ -9,7 +9,10 @@ import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.witch.SpellCatalogue;
 import net.ofatech.supernaturalbloodlines.core.witch.SpellCatalogue.Spell;
+import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchCost;
+import net.ofatech.supernaturalbloodlines.core.witch.WitchLine;
+import net.ofatech.supernaturalbloodlines.core.witch.WitchLink;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchMagic;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchMana;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchTier;
@@ -36,7 +39,16 @@ public final class WitchCasting {
 
     /** The player may cast it: the switch is on, they are a witch type and have learned the node. Both sides. */
     public static boolean available(net.minecraft.world.entity.player.Player p, Spell spell) {
-        return WitchMagicService.enabled() && WitchMagicService.witchType(p) && LadderQuery.owns(p, spell.skill());
+        if (!WitchMagicService.enabled() || !WitchMagicService.witchType(p)) {
+            return false;
+        }
+        return spell.trait().isEmpty() ? LadderQuery.owns(p, spell.skill()) : hasTrait(p, spell);
+    }
+
+    /** R876: the Ancient magic trait gives the ancient spell without a node (a witch kind only). */
+    private static boolean hasTrait(net.minecraft.world.entity.player.Player p, Spell spell) {
+        BloodlineState s = BloodlineAccess.get(p);
+        return SpellCatalogue.TRAIT_ANCIENT.equals(spell.trait()) && WitchLine.ancient(s.magic(), s.species().witchType());
     }
 
     public static int tier(net.minecraft.world.entity.player.Player p, Spell spell) {
@@ -62,10 +74,12 @@ public final class WitchCasting {
         int tier = tier(p, spell);
         WitchPurse.Magicule purse = WitchPurse.get();
         WitchCost.Source source = WitchCost.source(WitchMagicService.siphonKind(p), purse != null, purse != null && purse.haveStorage(p));
-        double cost = WitchCost.amount(source, spell.baseCost(), tier, SupernaturalConfig.witchSiphonPerMana(), SupernaturalConfig.witchMagiculePerMana(),
+        BloodlineState state = BloodlineAccess.get(p);
+        boolean kind = state.species().witchType();
+        double cost = WitchCost.amount(source, spell.baseCost() * WitchLine.spellCost(state.magic(), kind, spell.key()), tier, SupernaturalConfig.witchSiphonPerMana(), SupernaturalConfig.witchMagiculePerMana(),
                 purse != null ? purse.costMultiplier(p) : 1.0);
         String short_ = switch (source) {
-            case MANA -> WitchMana.has(WitchMagicService.get(p).mana(), cost) ? null : "no_mana";
+            case MANA -> WitchLink.has(WitchMagicService.get(p).mana(), partnerMana(p), cost) ? null : "no_mana";
             case SIPHON -> BloodlineAccess.get(p).siphonedPower() >= Math.ceil(cost) ? null : "no_siphon";
             case MAGICULE -> purse.have(p) >= cost ? null : "no_magicule";
         };
@@ -73,7 +87,7 @@ public final class WitchCasting {
             return refuse(short_);
         }
         double boost = purse != null && purse.haveStorage(p) ? purse.boost(p, spell.element()) : 1.0;
-        SpellEffects.Result result = SpellEffects.run(new SpellEffects.Cast(p, spell, tier, WitchTier.power(tier) * boost, WitchTier.area(tier), target));
+        SpellEffects.Result result = SpellEffects.run(new SpellEffects.Cast(p, spell, tier, WitchTier.power(tier) * boost * WitchLine.spellPower(state.magic(), kind, spell.key()) * WitchLinks.powerFactor(p), WitchTier.area(tier), target));
         if (result != SpellEffects.Result.OK) {
             return refuse(switch (result) {
                 case NO_TARGET -> "no_target";
@@ -97,11 +111,24 @@ public final class WitchCasting {
         return null;
     }
 
+    /** The mana of the witch {@code p} is linked with (R878), 0 when there is no link. */
+    private static double partnerMana(ServerPlayer p) {
+        ServerPlayer partner = WitchLinks.partner(p);
+        return partner == null ? 0.0 : WitchMagicService.get(partner).mana();
+    }
+
     private static void pay(ServerPlayer p, WitchCost.Source source, double cost, @Nullable WitchPurse.Magicule purse) {
         switch (source) {
             case MANA -> {
                 WitchMagic m = WitchMagicService.get(p);
-                WitchMagicService.set(p, m.withMana(WitchMana.take(m.mana(), cost)));
+                ServerPlayer partner = WitchLinks.partner(p);
+                WitchLink.Pools after = WitchLink.take(m.mana(), partnerMana(p), cost);
+                if (partner == null || after == null) {
+                    WitchMagicService.set(p, m.withMana(WitchMana.take(m.mana(), cost)));
+                } else {
+                    WitchMagicService.set(p, m.withMana(after.caster()));
+                    WitchMagicService.set(partner, WitchMagicService.get(partner).withMana(after.partner()));
+                }
             }
             case SIPHON -> {
                 var s = BloodlineAccess.get(p);

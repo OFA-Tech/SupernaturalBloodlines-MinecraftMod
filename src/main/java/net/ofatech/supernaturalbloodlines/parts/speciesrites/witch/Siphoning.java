@@ -26,6 +26,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineEvent;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
+import net.ofatech.supernaturalbloodlines.core.witch.WitchLine;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesContext;
 
@@ -170,7 +171,8 @@ public final class Siphoning {
 
     /** The power one siphon gives: 50, or x1.5 with Quick Draw (S-SIP-2). */
     public static int gainPerSiphon(Player p) {
-        return (int) Math.round(GAIN * LadderQuery.value(p, "S-SIP-2", "rate_factor", 1.0));
+        BloodlineState s = BloodlineAccess.get(p);
+        return (int) Math.round(GAIN * LadderQuery.value(p, "S-SIP-2", "rate_factor", 1.0) * WitchLine.siphonFactor(s.magic(), s.species().witchType()));
     }
 
     /** @return the power taken */
