@@ -6,7 +6,9 @@ and `2026-12-07-start-races-and-merged-skills.md` (44 start races, how each mod 
 
 ## What the owner decided
 
-1. **Every start race is the first stage of its line.** The start pool goes 44 -> 36. Removed: `tensura:ogre`, `ascension:zombie` (both still reachable by evolution),
+> **Amendment (owner 2026-12-07, group A14, R580):** Mysticism's Forgotten line is merged into the Phantom line (Forgotten -> Phantom, Remnant -> Field Officer, Whole -> General, Ascended -> Staff Officer, Divine Excelsius -> Mystic Angel); Empty -> Revenant -> Divine Inferius stay as the Phantom line's second path (Field Officer offers `[general, empty]`). So 44 -> 35 starts, 81 merged ids, 49 union stages. See `docs/parts/race_merge.md`.
+
+1. **Every start race is the first stage of its line.** The start pool goes 44 -> 36 (35 with A14). Removed: `tensura:ogre`, `ascension:zombie` (both still reachable by evolution),
    `mysticism:dragonoid`, `ascension:angel`, `ascension:fledgling_bloodfiend`, `ascension:whisper_djinn`, `mysticism:attuned_wyrm`, `tensurahorizons:arachnid`.
    A filter of ours on `ReincarnationMenu.getRacePool` / `getRandomRacePool` (the six `ReincarnationConfig.Races` lists are only read through those two, by the `racePool` int),
    applied after Horizons' and Ascension's mixins. A `SET_RACE` redirect catches a pick that slips through. Great Sage's carousel (`ReincarnationScene`) and Tensura's

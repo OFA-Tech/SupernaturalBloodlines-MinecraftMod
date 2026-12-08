@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** The real data files: what the owner approved on 2026-12-07 (44 -> 36 start races, groups A1-A12 merged, A13 and the wisps not). */
+/** The real data files: what the owner approved on 2026-12-07 (44 -> 35 start races, groups A1-A12 and the Phantom line A14 merged, A13 and the wisps not). */
 class MergeTableTest {
     private static Optional<String> read(String name) {
         try (InputStream in = MergeTableTest.class.getResourceAsStream("/data/supernaturalbloodlines/race_merge/" + name)) {
@@ -45,10 +45,10 @@ class MergeTableTest {
     }
 
     @Test
-    void thereAre76MergedIdsInTwelveGroups() {
+    void thereAre81MergedIdsInThirteenGroups() {
         MergeTable t = all();
-        assertEquals(76, t.merged().size());
-        assertEquals(12, t.groups().stream().filter(g -> g.id().matches("A\\d+")).count());
+        assertEquals(81, t.merged().size());
+        assertEquals(13, t.groups().stream().filter(g -> g.id().matches("A\\d+")).count());
     }
 
     @Test
@@ -73,24 +73,25 @@ class MergeTableTest {
         Set<String> pool = startPool44();
         assertEquals(44, pool.size());
         Map<String, String> removed = t.startRemoved();
-        assertEquals(8, removed.size());
+        assertEquals(9, removed.size());
         // a removed start is replaced by a first stage that stays in the pool, and that first stage has no previous stage in the audit graph
         Set<String> firstStages = Set.of("tensura:lizardman", "tensurahorizons:lesser_wyvern", "tensura_kumodesu:small_lesser_taratect", "tensura:ghoul",
-                "mysticism:lesser_angel", "mysticism:lesser_elemental", "tensura:goblin", "tensura:wight");
+                "mysticism:lesser_angel", "mysticism:lesser_elemental", "tensura:goblin", "tensura:wight", "mysticism:phantom");
         removed.forEach((id, first) -> {
             assertTrue(pool.contains(id), id);
             assertTrue(firstStages.contains(first), id + " -> " + first);
             assertTrue(pool.contains(first) && !removed.containsKey(first), first);
         });
-        assertEquals(36, pool.stream().filter(id -> !removed.containsKey(id)).count());
+        assertEquals(35, pool.stream().filter(id -> !removed.containsKey(id)).count());
         assertEquals(Set.of("tensura:ogre", "ascension:zombie", "mysticism:dragonoid", "ascension:angel", "ascension:fledgling_bloodfiend", "ascension:whisper_djinn",
-                "mysticism:attuned_wyrm", "tensurahorizons:arachnid"), removed.keySet());
+                "mysticism:attuned_wyrm", "tensurahorizons:arachnid", "mysticism:forgotten"), removed.keySet());
+        assertEquals("mysticism:phantom", removed.get("mysticism:forgotten"));
     }
 
     @Test
     void unionListsAreNonEmptyWhereTheAuditSays() {
         MergeTable t = all();
-        assertEquals(44, t.unionStages().size(), "45 rows over 44 stages: mysticism:fallen is in A8 and A9");
+        assertEquals(49, t.unionStages().size(), "50 rows over 49 stages: mysticism:fallen is in A8 and A9; the five Phantom stages are A14");
         assertTrue(t.union("tensura:dragonewt").tags().contains("tensura:has_creative_flight"));
         for (String wolf : List.of("mysticism:black_fang", "mysticism:red_fang", "mysticism:scorch_wolf", "mysticism:frost_wolf")) {
             assertFalse(t.union(wolf).skills().isEmpty(), wolf);
@@ -159,6 +160,59 @@ class MergeTableTest {
         assertTrue(t.evolutions("tensura:beastfolk", List.of("tensura:beast_lord")).contains("mysticism:tengu"));
         assertTrue(t.evolutions("stextras:mystic_fox", List.of("stextras:soul_beast")).containsAll(List.of("stextras:ninetail")));
         assertEquals(List.of("tensura:mystic_oni"), t.evolutions("tensura:hobgoblin_saint", List.of("tensura:divine_oni")));
+    }
+
+    @Test
+    void theForgottenLineIsMergedIntoThePhantomLine() {
+        MergeTable t = all();
+        assertEquals(Map.of("mysticism:forgotten", "mysticism:phantom", "mysticism:remnant", "mysticism:field_officer", "mysticism:whole", "mysticism:general",
+                "mysticism:ascended", "mysticism:staff_officer", "mysticism:divine_excelsius", "mysticism:mystic_angel"),
+                Map.copyOf(t.groups().stream().filter(g -> g.id().equals("A14")).findFirst().orElseThrow().merge()));
+        for (String kept : List.of("mysticism:empty", "mysticism:revenant", "mysticism:divine_inferius")) {
+            assertFalse(t.isMerged(kept), kept + " stays: it is the second path of the Phantom line");
+        }
+        assertEquals(Optional.of("mysticism:phantom"), t.startTarget("mysticism:forgotten"));
+    }
+
+    @Test
+    void theFieldOfficerOffersTheGeneralAndTheEmptyAndTheEmptyLineKeepsItsOwnSteps() {
+        MergeTable t = all();
+        assertEquals(List.of("mysticism:general", "mysticism:empty"), t.evolutions("mysticism:field_officer", List.of("mysticism:general")));
+        assertEquals(List.of("mysticism:revenant"), t.evolutions("mysticism:empty", List.of("mysticism:revenant")));
+        assertEquals(List.of("mysticism:divine_inferius"), t.evolutions("mysticism:revenant", List.of("mysticism:divine_inferius")));
+        // what pointed at the merged stages goes to the kept ones; the old remnant choice [empty, whole] is the field officer's [general, empty]
+        assertEquals(List.of("mysticism:field_officer", "mysticism:empty"), t.evolutions("mysticism:phantom", List.of("mysticism:remnant", "mysticism:empty")));
+        assertEquals(List.of("mysticism:general"), t.evolutions("x:other", List.of("mysticism:whole")));
+        assertEquals(List.of("mysticism:staff_officer"), t.evolutions("x:other", List.of("mysticism:ascended")));
+        assertEquals(List.of("mysticism:mystic_angel"), t.evolutions("x:other", List.of("mysticism:divine_excelsius")));
+        assertEquals(List.of("mysticism:phantom"), t.evolutions("x:other", List.of("mysticism:forgotten")));
+        assertEquals(List.of("mysticism:mystic_angel"), t.evolutions("mysticism:staff_officer", List.of("mysticism:mystic_angel")));
+    }
+
+    @Test
+    void thePhantomStagesGainWhatTheForgottenStagesHad() {
+        MergeTable t = all();
+        for (String kept : List.of("mysticism:phantom", "mysticism:field_officer", "mysticism:general", "mysticism:staff_officer", "mysticism:mystic_angel")) {
+            assertEquals(List.of("mysticism:relapse"), t.union(kept).skills(), kept);
+            assertEquals(List.of("tensura:spiritual_attack_resistance"), t.union(kept).resistances(), kept);
+        }
+        // spirit body: the Forgotten line is spiritual, the Phantom, Field Officer, General and Mystic Angel are not (the Staff Officer is)
+        for (String kept : List.of("mysticism:phantom", "mysticism:field_officer", "mysticism:general", "mysticism:mystic_angel")) {
+            assertEquals(List.of("tensura:spiritual"), t.union(kept).tags(), kept);
+        }
+        assertTrue(t.union("mysticism:staff_officer").tags().isEmpty());
+        for (String own : List.of("mysticism:empty", "mysticism:revenant", "mysticism:divine_inferius")) {
+            assertTrue(t.union(own).isEmpty(), own + " is not a kept stage of the merge");
+        }
+    }
+
+    @Test
+    void phantomDecisions() {
+        MergeTable t = all();
+        assertEquals(RedirectRules.Decision.to("mysticism:phantom"), RedirectRules.decide(t, Optional.empty(), "mysticism:forgotten", false, true));
+        assertEquals(RedirectRules.Decision.to("mysticism:field_officer"), RedirectRules.decide(t, Optional.of("mysticism:phantom"), "mysticism:remnant", true, false));
+        assertEquals(RedirectRules.Decision.LEAVE, RedirectRules.decide(t, Optional.of("mysticism:field_officer"), "mysticism:empty", true, false));
+        assertEquals(RedirectRules.Decision.LEAVE, RedirectRules.decide(t, Optional.of("mysticism:empty"), "mysticism:revenant", true, false));
     }
 
     @Test

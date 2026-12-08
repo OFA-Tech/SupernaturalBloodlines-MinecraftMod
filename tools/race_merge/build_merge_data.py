@@ -245,7 +245,7 @@ files['b11_hobgoblin_saint'] = collections.OrderedDict(
 
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):
-    if f.endswith('.json'):
+    if f.endswith('.json') and f != 'a14_phantom.json':  # a14 is hand-written from the Mysticism jar
         os.remove(os.path.join(OUT, f))
 for name, body in files.items():
     # the loader reads `mods` itself; the conditions are what the data-gating scan (DataConditionsTest) and a datapack author read: every mod the group names is required
@@ -270,7 +270,7 @@ for tag, stages in tag_entries.items():
     json.dump(collections.OrderedDict([('neoforge:conditions', [{'type': 'supernaturalbloodlines:part_enabled', 'part': 'raceMerge'}]), ('replace', False), ('values', [collections.OrderedDict([('id', s), ('required', False)]) for s in sorted(stages)])]),
               open(path, 'w', encoding='utf-8', newline='\n'), indent=2)
     open(path, 'a', newline='\n').write('\n')
-json.dump(collections.OrderedDict(files=sorted(files)), open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
+json.dump(collections.OrderedDict(files=sorted(list(files) + ['a14_phantom'])), open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
 open(os.path.join(OUT, 'index.json'), 'a', newline='\n').write('\n')
 print('merged', len(merge), 'files', len(files),
       'union entries', sum(len(f['union']) for f in files.values()),

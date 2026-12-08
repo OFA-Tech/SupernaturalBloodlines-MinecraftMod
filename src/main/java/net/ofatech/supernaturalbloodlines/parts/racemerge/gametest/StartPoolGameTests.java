@@ -17,7 +17,7 @@ import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.racemerge.RaceMergeConfig;
 
 /**
- * R570: the eight start races that are not the first stage of their line are not offered (and a pick of one lands on the first stage), whatever list the menu is
+ * R570: the nine start races that are not the first stage of their line are not offered (and a pick of one lands on the first stage), whatever list the menu is
  * asked for; with the switch off the pool is the mods' own again. Great Sage's carousel and Tensura's screen call the same two menu methods (checked in the jars).
  */
 @PrefixGameTestTemplate(false)
@@ -36,6 +36,7 @@ public final class StartPoolGameTests {
         EIGHT.put("ascension:whisper_djinn", List.of("mysticism:lesser_elemental", "ascension", "mysticism"));
         EIGHT.put("mysticism:attuned_wyrm", List.of("tensurahorizons:lesser_wyvern", "mysticism", "tensurahorizons"));
         EIGHT.put("tensurahorizons:arachnid", List.of("tensura_kumodesu:small_lesser_taratect", "tensurahorizons", "tensura_kumodesu"));
+        EIGHT.put("mysticism:forgotten", List.of("mysticism:phantom", "mysticism"));
     }
 
     private StartPoolGameTests() {
@@ -77,7 +78,10 @@ public final class StartPoolGameTests {
         for (String keep : List.of("tensura:goblin", "tensura:human", "tensura:slime")) {
             helper.assertTrue(start.contains(keep), keep + " left the start pool");
         }
-        SupernaturalBloodlines.LOGGER.info("RACEMERGE start pool {} races, {} of the eight checked", start.size(), checked);
+        if (ModList.get().isLoaded("mysticism")) {
+            helper.assertTrue(start.contains("mysticism:phantom"), "the Phantom left the start pool: Forgotten's pick lands on it");
+        }
+        SupernaturalBloodlines.LOGGER.info("RACEMERGE start pool {} races, {} of the nine checked", start.size(), checked);
         helper.succeed();
     }
 

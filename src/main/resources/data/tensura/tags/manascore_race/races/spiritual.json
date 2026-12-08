@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "mysticism:field_officer",
+      "required": false
+    },
+    {
+      "id": "mysticism:general",
+      "required": false
+    },
+    {
+      "id": "mysticism:mystic_angel",
+      "required": false
+    },
+    {
+      "id": "mysticism:phantom",
+      "required": false
+    }
+  ]
+}
