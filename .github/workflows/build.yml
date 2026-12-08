@@ -137,7 +137,7 @@ jobs:
       - name: Run GameTests with every linked mod but Waystones
         run: tools/ci-gametest.sh all-noWaystones -PnoWaystones
 
-      - name: Run GameTests with Sophisticated Backpacks only (a library and storage: our code must boot and do nothing)
+      - name: "Run GameTests with Sophisticated Backpacks only (a library and storage: our code must boot and do nothing)"
         run: tools/ci-gametest.sh backpacks "-PkeepOnly=sophisticatedbackpacks"
 
       - name: Run GameTests with Sophisticated Backpacks and Storage only
