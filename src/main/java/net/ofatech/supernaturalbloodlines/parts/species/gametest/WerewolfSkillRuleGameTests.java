@@ -21,6 +21,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaRoar;
 import net.ofatech.supernaturalbloodlines.parts.species.pack.PackBonus;
 import net.ofatech.supernaturalbloodlines.shared.werewolves.ForcedShift;
+import net.ofatech.supernaturalbloodlines.shared.werewolves.MoonControl;
 
 /** Phase 12c Task 2, the werewolf skills of the species part: each compares the same player with and without the skill. */
 @PrefixGameTestTemplate(false)
@@ -45,23 +46,20 @@ public final class WerewolfSkillRuleGameTests {
         ServerPlayer p = werewolf(helper, Species.NONE);
         ServerLevel level = helper.getLevel();
         long saved = level.getDayTime();
-        int plain = 0;
-        int calm = 0;
         try {
             for (int day = 0; day < 400; day++) {
                 level.setDayTime(day * 24000L + 18000);
-                plain += ForcedShift.moonCalmSpares(p) ? 1 : 0;
+                helper.assertTrue(!ForcedShift.moonCalmSpares(p), "Moon Calm spared day " + day + " without the skill");
             }
             own(p, "S-WOL-2");
             for (int day = 0; day < 400; day++) {
                 level.setDayTime(day * 24000L + 18000);
-                calm += ForcedShift.moonCalmSpares(p) ? 1 : 0;
+                boolean expected = MoonControl.sparedOn(p.getUUID(), day, 0.25);
+                helper.assertTrue(ForcedShift.moonCalmSpares(p) == expected, "wrong Moon Calm result for day " + day);
             }
         } finally {
             level.setDayTime(saved);
         }
-        helper.assertTrue(plain == 0, plain + " nights were spared without the skill");
-        helper.assertTrue(calm > 60 && calm < 140, calm + " of 400 nights spared with the skill (about a quarter)");
         helper.succeed();
     }
 

@@ -100,12 +100,25 @@ public final class RecordingPlayer extends FakePlayer {
 
     private final List<Component> messages = new ArrayList<>();
 
+    public boolean heardAnyMessage() {
+        return !messages.isEmpty();
+    }
+
     /** The first message sent with this key, whole (its arguments too), or null. */
     public Component message(String key) {
         return messages.stream().filter(m -> m.getContents() instanceof TranslatableContents t && t.getKey().equals(key)).findFirst().orElse(null);
     }
 
     private boolean lastWasBar;
+
+    /** Separates fixture setup messages from messages sent by the action under test. */
+    public void clearMessages() {
+        keys.clear();
+        actionBarKeys.clear();
+        chatKeys.clear();
+        messages.clear();
+        lastWasBar = false;
+    }
 
     /**
      * A rite refusal comes on the action bar and then, the same line, in chat ({@code RiteTell}): in {@link #heard()}, {@link #count} and

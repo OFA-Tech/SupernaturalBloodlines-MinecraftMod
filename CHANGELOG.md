@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.0-beta (2026-12-08)
+
 Witch batch, ideas from The Vampire Diaries Universe mod (MIT; ideas only, no code or assets taken). **Hub protocol is unchanged (30) and `ModNetwork.PROTOCOL` stays 2:** the family and traits ride in the owner's own bloodline sync as three optional fields that an older client or save simply ignores. The new spell icons are placeholders until the owner approves the art.
 
 - **New: witch families and rare traits, hidden genes (R873 to R876; 9 new settings `witch_family_<name>_chance` and `witch_trait_<name>_chance`, each with an Admin row; test commands `gene family`, `gene trait`, `gene line`).** Everyone is rolled once for a family (Bennett 5%, Mikaelson 4%, Parker 4%, Labonair 3%, Claire 5%, or none) and four traits (First-born 5%, Ancient magic 0.5%, Necromancer 1%, Potent magic 5%). They do nothing until the player is a witch, siphoner, heretic or tribrid; the owner's Genes page lists them (dormant) from the first login, and nobody else ever learns them. Bennett refills mana 50% faster, Mikaelson has a pool 25% bigger, Parker siphons 25% more, Claire refills best beside an altar, and each family favours a school of spells (+15% power, -15% mana). First-born +50% pool, Potent magic +15% spell power, Necromancer shrugs off our two plague curses, Ancient magic gives the ancient spell.

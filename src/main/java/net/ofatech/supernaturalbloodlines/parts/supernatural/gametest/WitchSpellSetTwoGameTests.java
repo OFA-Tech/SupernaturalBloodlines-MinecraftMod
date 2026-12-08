@@ -258,13 +258,18 @@ public final class WitchSpellSetTwoGameTests {
             SpellZones.zone(SpellZones.Kind.MIST, masked, masked.position(), 2.0, 200);
             SpellZones.tickForTest(helper.getLevel().getServer());
             helper.assertTrue(SpellZones.masked(masked), "setup: Deep Mist did not hide the witch");
+            RecordingPlayer[] others = {witchNear, siphoner, tribrid, human, cloaked, masked, invisible, far};
+            for (RecordingPlayer other : others) {
+                other.clearMessages();
+            }
             helper.assertTrue(WitchCasting.cast(caster, spell("ostende_mihi"), null) == null, "the cast was refused");
             helper.assertTrue(Math.abs(mana(caster) - 90) < 1e-6, "sensing cost " + (100 - mana(caster)) + ", expected 10");
             Set<java.util.UUID> seen = SpellZones.sensed(caster);
             helper.assertTrue(seen.equals(Set.of(witchNear.getUUID(), siphoner.getUUID(), tribrid.getUUID())), "the caster senses " + seen.size() + " creatures, not the three witch kinds in range and in view");
             helper.assertTrue(SpellZones.sensed(witchNear).isEmpty() && SpellZones.sensed(human).isEmpty(), "someone else was shown the outlines");
-            for (RecordingPlayer other : new RecordingPlayer[] {witchNear, siphoner, tribrid, human, cloaked, masked, invisible, far}) {
-                helper.assertTrue(other.heardKeys().stream().noneMatch(k -> k.startsWith("supernaturalbloodlines.")), "a creature that was sensed (or not) was told: " + other.heard());
+            for (RecordingPlayer other : others) {
+                // The incantation is audible to nearby players; the sensing results are private.
+                helper.assertTrue(other.heardKeys().isEmpty(), "a creature that was sensed (or not) was told: " + other.heard());
             }
             CloakAccess.set(witchNear, witchNear.level().getGameTime() + 1000);
             SpellZones.tickForTest(helper.getLevel().getServer());

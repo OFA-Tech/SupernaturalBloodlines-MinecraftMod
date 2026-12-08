@@ -89,11 +89,12 @@ public final class WitchLinkGameTests {
         try {
             b.setShiftKeyDown(true);
             helper.assertTrue(action().available(a) && action().available(b), "the action is not offered to a witch");
+            outsider.clearMessages();
             Component refusal = action().trigger(a, b);
             helper.assertTrue(refusal == null, "the link was refused: " + key(refusal));
             helper.assertTrue(WitchLinks.linked(a) && WitchLinks.linked(b) && WitchLinks.partner(a) == b && WitchLinks.partner(b) == a, "the two are not linked to each other");
             helper.assertTrue(a.received(STARTED) && b.received(STARTED), "the two were not told: " + a.heard() + " / " + b.heard());
-            helper.assertTrue(outsider.heardKeys().isEmpty() && !WitchLinks.linked(outsider), "a third witch heard of the link: " + outsider.heard());
+            helper.assertTrue(!outsider.heardAnyMessage() && !WitchLinks.linked(outsider), "a third witch heard of the link: " + outsider.heard());
             helper.assertTrue(WitchCooldowns.left(a, "link_magic") == WitchLink.COOLDOWN_TICKS && WitchCooldowns.left(b, "link_magic") == 0, "the cooldown is not 5 minutes on the caster alone");
             helper.assertTrue(action().cooldownLeft(a) == WitchLink.COOLDOWN_TICKS && action().cooldownTicks(a) == WitchLink.COOLDOWN_TICKS, "the wheel does not show the cooldown");
         } finally {
@@ -115,6 +116,10 @@ public final class WitchLinkGameTests {
         try {
             sneakingHuman.setShiftKeyDown(true);
             far.setShiftKeyDown(true);
+            RecordingPlayer[] others = {sneakingHuman, notSneaking, far};
+            for (RecordingPlayer other : others) {
+                other.clearMessages();
+            }
             Set<String> lines = new java.util.HashSet<>();
             LivingEntity[] targets = {null, sneakingHuman, notSneaking, far, zombie, a};
             for (LivingEntity t : targets) {
@@ -122,8 +127,8 @@ public final class WitchLinkGameTests {
                 helper.assertTrue(!WitchLinks.linked(a) && WitchCooldowns.ready(a, "link_magic"), "a refused link left a mark (target " + t + ")");
             }
             helper.assertTrue(lines.equals(Set.of(REFUSED)), "the refusals differ by cause, so one tells what the target is: " + lines);
-            for (RecordingPlayer other : new RecordingPlayer[] {sneakingHuman, notSneaking, far}) {
-                helper.assertTrue(other.heardKeys().isEmpty() && !WitchLinks.linked(other), "the target of a refused link was told or linked: " + other.heard());
+            for (RecordingPlayer other : others) {
+                helper.assertTrue(!other.heardAnyMessage() && !WitchLinks.linked(other), "the target of a refused link was told or linked: " + other.heard());
             }
             helper.assertTrue(action().trigger(sneakingHuman, a) != null && !WitchLinks.linked(a), "a human started a link");
         } finally {
