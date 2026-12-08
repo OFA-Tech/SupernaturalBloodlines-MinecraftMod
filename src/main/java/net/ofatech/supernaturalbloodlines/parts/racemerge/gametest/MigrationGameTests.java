@@ -41,6 +41,11 @@ public final class MigrationGameTests {
         ROWS.put("mysticism:fallen_cherub", new String[] {"mysticism:fallen_lord", "mysticism"});
         ROWS.put("stextras:soul_beast", new String[] {"tensura:spirit_beast", "stextras"});
         ROWS.put("tensura_kumodesu:ogre_king", new String[] {"tensura:wicked_oni", "tensura_kumodesu"});
+        ROWS.put("mysticism:forgotten", new String[] {"mysticism:phantom", "mysticism"});
+        ROWS.put("mysticism:remnant", new String[] {"mysticism:field_officer", "mysticism"});
+        ROWS.put("mysticism:whole", new String[] {"mysticism:general", "mysticism"});
+        ROWS.put("mysticism:ascended", new String[] {"mysticism:staff_officer", "mysticism"});
+        ROWS.put("mysticism:divine_excelsius", new String[] {"mysticism:mystic_angel", "mysticism"});
     }
 
     private MigrationGameTests() {
@@ -168,6 +173,58 @@ public final class MigrationGameTests {
                 RaceMergeConfig.override("race_merge", null);
             }
             break;
+        }
+        helper.succeed();
+    }
+
+    /** A14: a Remnant becomes a Field Officer with the EP, aura, magicule and skills they had, and holds the Remnant's union. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aRemnantBecomesAFieldOfficerWithEverythingTheyHad(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("mysticism")) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer p = saved(helper, "mysticism:remnant");
+        helper.assertTrue("mysticism:remnant".equals(raceOf(p)), "setup: " + raceOf(p));
+        Snapshot before = Snapshot.of(p);
+        helper.assertTrue(RaceMigration.onLogin(p), "not moved");
+        helper.assertTrue("mysticism:field_officer".equals(raceOf(p)), "a Remnant is " + raceOf(p) + " after login");
+        String diff = before.diff(Snapshot.of(p));
+        helper.assertTrue(diff.equals(" nothing changed"), "EP, aura, magicule or skills changed:" + diff);
+        for (String s : List.of("tensura:magic_sense", "tensura:body_armor", "tensura:poison_resistance", "mysticism:relapse", "tensura:spiritual_attack_resistance")) {
+            helper.assertTrue(SkillAPI.getSkillsFrom(p).getSkill(ResourceLocation.parse(s)).isPresent(), "a Field Officer who was a Remnant lacks " + s);
+        }
+        helper.succeed();
+    }
+
+    /** The Empty line is the Phantom line's second path: nobody on it moves. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anEmptyRevenantOrDivineInferiusStays(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("mysticism")) {
+            helper.succeed();
+            return;
+        }
+        for (String id : List.of("mysticism:empty", "mysticism:revenant", "mysticism:divine_inferius")) {
+            ServerPlayer p = SetRaceMeasureGameTests.heavy(helper, id);
+            Snapshot before = Snapshot.of(p);
+            helper.assertTrue(!RaceMigration.onLogin(p) && id.equals(raceOf(p)), id + " was moved to " + raceOf(p));
+            helper.assertTrue(before.diff(Snapshot.of(p)).equals(" nothing changed"), id + " changed at login:" + before.diff(Snapshot.of(p)));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void withTheSwitchOffARemnantStaysARemnant(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("mysticism")) {
+            helper.succeed();
+            return;
+        }
+        RaceMergeConfig.override("race_merge", false);
+        try {
+            ServerPlayer p = SetRaceMeasureGameTests.heavy(helper, "mysticism:remnant");
+            helper.assertTrue(!RaceMigration.onLogin(p) && "mysticism:remnant".equals(raceOf(p)), "a Remnant moved with the switch off: " + raceOf(p));
+        } finally {
+            RaceMergeConfig.override("race_merge", null);
         }
         helper.succeed();
     }

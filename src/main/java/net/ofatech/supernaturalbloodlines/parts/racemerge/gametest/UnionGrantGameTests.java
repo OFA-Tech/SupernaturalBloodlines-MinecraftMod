@@ -64,6 +64,27 @@ public final class UnionGrantGameTests {
         helper.succeed();
     }
 
+    /** A14: the Phantom line gains Relapse, spiritual attack resistance and the spirit-body tag of the Forgotten line merged into it; the Empty line has them already. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aFieldOfficerGainsWhatTheRemnantHad(GameTestHelper helper) {
+        if (!addons(helper, "mysticism")) {
+            return;
+        }
+        var spiritual = net.minecraft.tags.TagKey.create(RaceAPI.getRaceRegistryKey(), ResourceLocation.parse("tensura:spiritual"));
+        for (String id : List.of("mysticism:phantom", "mysticism:field_officer", "mysticism:general", "mysticism:staff_officer", "mysticism:mystic_angel")) {
+            ServerPlayer p = TestPlayers.create(helper);
+            set(p, id);
+            helper.assertTrue(holds(p, "mysticism:relapse"), "no Relapse on " + id);
+            helper.assertTrue(holds(p, "tensura:spiritual_attack_resistance"), "no spiritual attack resistance on " + id);
+            helper.assertTrue(SkillOwners.isGranted(p, ResourceLocation.parse("mysticism:relapse")), "Relapse on " + id + " is not marked as granted by the mod");
+            helper.assertTrue(RaceAPI.getRaceRegistry().get(ResourceLocation.parse(id)).createDefaultInstance().is(spiritual), id + " is not in the spiritual tag");
+        }
+        ServerPlayer e = TestPlayers.create(helper);
+        set(e, "mysticism:empty");
+        helper.assertTrue(holds(e, "mysticism:relapse") && !SkillOwners.isGranted(e, ResourceLocation.parse("mysticism:relapse")), "an Empty's own Relapse is marked as granted by the merge");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void wyvernsGetFireOrColdByTheirElement(GameTestHelper helper) {
         if (!addons(helper, "mysticism", "tensurahorizons")) {

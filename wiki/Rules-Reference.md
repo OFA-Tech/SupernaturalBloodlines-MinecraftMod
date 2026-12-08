@@ -309,7 +309,7 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R603** | Two small Vampirism hooks make it work (the task button packet and the task filter); both apply only with Vampirism installed and the supernatural part on. |
 | **R604** | A plain werewolf, vampire, hunter, heretic or human is unchanged; a player who stops being a hybrid type is refused again and has no vampire points. |
 | **R605** | Not done: a hub entry for tasks, the board in the vampire colour, level-gated vampire tasks for hybrids. |
-| **R570** | With Tensura (and its addons) the start pool offers only the first stage of each line: the Ogre, Zombie, Dragonoid, Ascension Angel, Fledgling Bloodfiend, Whisper Djinn, Attuned Wyrm and Arachnid are no longer start races (44 -> 36). |
+| **R570** | With Tensura (and its addons) the start pool offers only the first stage of each line: the Ogre, Zombie, Dragonoid, Ascension Angel, Fledgling Bloodfiend, Whisper Djinn, Attuned Wyrm, Arachnid and Forgotten are no longer start races (44 -> 35). |
 | **R571** | A merged race is the kept race: setting one (menu, command, evolution) gives its kept stage. A removed start picked in the menu gives the first stage of its line. |
 | **R572** | Evolution lists show the kept stages, not the merged ones, and the nine broken Mysticism awakenings, the Tengu, the hobgoblin saint, the Mystic Fox and the fallen angels are in their right lines. |
 | **R573** | Twelve groups of duplicate races are merged (Dragonoid, wyrms, arachnids, Bloodfiends, Kumodesu ogres, wolf fangs, insect savants, angels, fallen angels, djinn, kitsune, soul beast); Restricted Human, the wisps and the True Dragonoid are not. A group needs all its mods. |
@@ -319,6 +319,7 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R577** | At login a player on a merged race is moved to the kept stage with a chat line; EP, magicule, aura and skills are kept. |
 | **R578** | With Tensura alone only the Ogre leaves the start pool; nothing else changes. |
 | **R579** | Open: the wisps are a separate line, the client's pool follows its own switch, awakening targets are redirected but still listed. |
+| **R580** | Mysticism's Forgotten line is the Phantom line: Forgotten, Remnant, Whole, Ascended and Divine Excelsius become Phantom, Field Officer, General, Staff Officer and Mystic Angel (and gain Relapse, spiritual attack resistance and the spirit body). Empty, Revenant and Divine Inferius stay as a second path: the Field Officer offers the General and the Empty (EP 200,000). Players on the merged stages are moved at login with EP and skills kept. |
 
 
 ## Hidden state and other mods (R640 to R645)

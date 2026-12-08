@@ -98,6 +98,49 @@ public final class EvolutionRedirectGameTests {
         helper.succeed();
     }
 
+    /** The Phantom line: the Field Officer is where the old Remnant's choice went; Empty -> Revenant -> Divine Inferius stay as its second path. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theFieldOfficerOffersTheGeneralAndTheEmpty(GameTestHelper helper) {
+        if (!loaded("mysticism")) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer p = TestPlayers.create(helper);
+        helper.assertTrue(next(p, "mysticism:field_officer").equals(List.of("mysticism:general", "mysticism:empty")), "the Field Officer offers " + next(p, "mysticism:field_officer"));
+        helper.assertTrue(next(p, "mysticism:empty").equals(List.of("mysticism:revenant")), "the Empty offers " + next(p, "mysticism:empty"));
+        helper.assertTrue(next(p, "mysticism:revenant").equals(List.of("mysticism:divine_inferius")), "the Revenant offers " + next(p, "mysticism:revenant"));
+        helper.assertTrue(next(p, "mysticism:phantom").equals(List.of("mysticism:field_officer")), "the Phantom offers " + next(p, "mysticism:phantom"));
+        ServerPlayer f = on(helper, "mysticism:field_officer");
+        evolveTo(f, "mysticism:empty");
+        helper.assertTrue("mysticism:empty".equals(raceOf(f)), "a Field Officer did not become an Empty: " + raceOf(f));
+        ServerPlayer q = on(helper, "mysticism:phantom");
+        evolveTo(q, "mysticism:remnant");
+        helper.assertTrue("mysticism:field_officer".equals(raceOf(q)), "a Phantom evolving into the Remnant gave " + raceOf(q) + ", not the Field Officer");
+        ServerPlayer g = on(helper, "mysticism:field_officer");
+        evolveTo(g, "mysticism:whole");
+        helper.assertTrue("mysticism:general".equals(raceOf(g)), "a Field Officer evolving into the Whole gave " + raceOf(g) + ", not the General");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void switchOffLeavesTheForgottenLineAlone(GameTestHelper helper) {
+        if (!loaded("mysticism")) {
+            helper.succeed();
+            return;
+        }
+        RaceMergeConfig.override("race_merge", false);
+        try {
+            ServerPlayer p = TestPlayers.create(helper);
+            helper.assertTrue(next(p, "mysticism:field_officer").equals(List.of("mysticism:general")), "off, the Field Officer offers " + next(p, "mysticism:field_officer"));
+            helper.assertTrue(next(p, "mysticism:remnant").equals(List.of("mysticism:empty", "mysticism:whole")), "off, the Remnant offers " + next(p, "mysticism:remnant"));
+            ServerPlayer q = on(helper, "mysticism:forgotten");
+            helper.assertTrue("mysticism:forgotten".equals(raceOf(q)), "off, a Forgotten was redirected to " + raceOf(q));
+        } finally {
+            RaceMergeConfig.override("race_merge", null);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void evolvingIntoAMergedRaceLandsOnTheKeptStage(GameTestHelper helper) {
         Map<String, String[]> rows = new LinkedHashMap<>(); // from, merged target, kept stage, mods

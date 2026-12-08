@@ -1,0 +1,91 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mysticism"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A14",
+  "title": "Mysticism's Forgotten line is the Phantom line (Empty -> Revenant -> Divine Inferius stay as its second path)",
+  "mods": [
+    "mysticism"
+  ],
+  "merge": {
+    "mysticism:forgotten": "mysticism:phantom",
+    "mysticism:remnant": "mysticism:field_officer",
+    "mysticism:whole": "mysticism:general",
+    "mysticism:ascended": "mysticism:staff_officer",
+    "mysticism:divine_excelsius": "mysticism:mystic_angel"
+  },
+  "start_remove": {
+    "mysticism:forgotten": "mysticism:phantom"
+  },
+  "edges_add": {
+    "mysticism:field_officer": [
+      "mysticism:empty"
+    ]
+  },
+  "union": {
+    "mysticism:phantom": {
+      "skills": [
+        "mysticism:relapse"
+      ],
+      "resistances": [
+        "tensura:spiritual_attack_resistance"
+      ],
+      "tags": [
+        "tensura:spiritual"
+      ]
+    },
+    "mysticism:field_officer": {
+      "skills": [
+        "mysticism:relapse"
+      ],
+      "resistances": [
+        "tensura:spiritual_attack_resistance"
+      ],
+      "tags": [
+        "tensura:spiritual"
+      ]
+    },
+    "mysticism:general": {
+      "skills": [
+        "mysticism:relapse"
+      ],
+      "resistances": [
+        "tensura:spiritual_attack_resistance"
+      ],
+      "tags": [
+        "tensura:spiritual"
+      ]
+    },
+    "mysticism:staff_officer": {
+      "skills": [
+        "mysticism:relapse"
+      ],
+      "resistances": [
+        "tensura:spiritual_attack_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:mystic_angel": {
+      "skills": [
+        "mysticism:relapse"
+      ],
+      "resistances": [
+        "tensura:spiritual_attack_resistance"
+      ],
+      "tags": [
+        "tensura:spiritual"
+      ]
+    }
+  },
+  "notes": [
+    "mysticism:whole, ascended and divine_excelsius are HOLY, the kept general is MAJIN and the staff officer and mystic angel CHAOS: the kept race wins",
+    "field_officer -> empty needs EP 200000 (the Empty's own requirement); empty -> revenant -> divine_inferius are unchanged"
+  ]
+}
