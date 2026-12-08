@@ -68,6 +68,8 @@ public final class AdminEntries {
         }
         all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.full_form_level", INT).needs(WEREWOLVES));
         all.add(SettingEntry.of(CORE_FILE, "core", "werewolves.moon_bound_werewolves", BOOL).needs(WEREWOLVES));
+        all.add(SettingEntry.of(CORE_FILE, "core", "celestial_rite_discount", DOUBLE).needs(ENCHANTED));
+        all.add(SettingEntry.of(CORE_FILE, "core", "celestial_mana_factor", DOUBLE).needs(ENCHANTED));
 
         String vt = "vampirismTensura";
         all.add(SettingEntry.of(VAMPIRISM_TENSURA_FILE, vt, "cure_race", TEXT));

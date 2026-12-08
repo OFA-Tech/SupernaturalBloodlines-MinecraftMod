@@ -33,6 +33,12 @@ public final class MoonPage implements HubPageView {
         return MoonCalendar.tonight(level.dimensionType().hasFixedTime(), HubDev.moonPhase(level), level.getDayTime(), LunarMoods.now(level), EclipseClient.running());
     }
 
+    /** Whether tonight is a night of power for this client (R877): only said when Enchanted is there, because the rites and the witch mana are Enchanted's. */
+    public static boolean powerNight(Level level) {
+        return net.neoforged.fml.ModList.get().isLoaded("enchanted") && net.ofatech.supernaturalbloodlines.core.moon.CelestialPower.running(
+                level.dimensionType().hasFixedTime(), HubDev.moonPhase(level), level.getDayTime(), LunarMoods.now(level), EclipseClient.running());
+    }
+
     @Override
     public void render(HubScreen.Frame f) {
         HubTheme t = f.theme();
@@ -111,6 +117,9 @@ public final class MoonPage implements HubPageView {
         y = PageKit.wrapped(f, Component.translatable(KEY + "tonight"), s.x(), y, s.w(), t.accent());
         MoonCalendar.Night night = tonight(level);
         y = PageKit.wrapped(f, Component.translatable(KEY + "night." + night.name().toLowerCase(java.util.Locale.ROOT)), s.x(), y + 1, s.w(), t.ink());
+        if (powerNight(level)) {
+            y = PageKit.wrapped(f, Component.translatable(KEY + "power_night"), s.x(), y + 2, s.w(), t.accent());
+        }
         WorldNowHook.Flags world = f.view.snapshot().world();
         boolean fullNight = night == MoonCalendar.Night.FULL_MOON || night == MoonCalendar.Night.ECLIPSE;
         if (fullNight && world.sleepRule()) {

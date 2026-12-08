@@ -18,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchLine;
+import net.ofatech.supernaturalbloodlines.shared.moon.Celestial;
 import net.ofatech.supernaturalbloodlines.core.network.WitchManaPayload;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchMagic;
 import net.ofatech.supernaturalbloodlines.core.witch.WitchMana;
@@ -122,7 +123,7 @@ public final class WitchMagicService {
         }
         BloodlineState s = BloodlineAccess.get(p);
         boolean claire = Genes.FAMILY_CLAIRE.equals(s.magic().family());
-        double perSecond = WitchLine.regenPerSecond(SupernaturalConfig.witchManaRegen(), s.magic(), s.species().witchType(), claire && nearAltar(p), 1.0);
+        double perSecond = WitchLine.regenPerSecond(SupernaturalConfig.witchManaRegen(), s.magic(), s.species().witchType(), claire && nearAltar(p), Celestial.manaFactor(p.level()));
         double next = WitchMana.regen(m.mana(), max, perSecond, 1);
         if (next != m.mana()) {
             set(p, m.withMana(next));

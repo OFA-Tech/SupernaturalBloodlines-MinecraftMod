@@ -173,6 +173,7 @@ parts/species/gametest/AlphaTrialGameTests.java | werewolves | parts/species/Spe
 parts/species/gametest/HybridBloodGameTests.java | werewolves | parts/species/SpeciesPart.java#init | registered inside the isLoaded("werewolves") block, as BloodBottleWerewolfGameTests
 parts/species/gametest/BloodBottleWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; BloodBottleGameTests names it in a comment only
 parts/species/gametest/BrotherCurseWolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/CelestialPowerGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite reads the cost of Enchanted's rites
 parts/species/gametest/CovenCostGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/CovenDeathGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/CovenHookGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data

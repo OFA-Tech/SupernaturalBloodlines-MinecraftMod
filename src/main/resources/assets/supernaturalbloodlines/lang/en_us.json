@@ -800,6 +800,7 @@
   "supernaturalbloodlines.hub.moon.night.full_moon": "The full moon. A werewolf's shift is forced, and wild wolf packs may roam.",
   "supernaturalbloodlines.hub.moon.night.eclipse": "A lunar eclipse. The wolves lose their strength until dawn.",
   "supernaturalbloodlines.hub.moon.no_sleep": "You cannot sleep on a full moon.",
+  "supernaturalbloodlines.hub.moon.power_night": "A night of power: the big rites cost less and witch mana refills faster.",
   "supernaturalbloodlines.hub.moon.stirs": "Something stirs in your blood. It will wake at a coming dusk.",
   "supernaturalbloodlines.hub.moon.full_moons": "Full moons",
   "supernaturalbloodlines.hub.moon.full_today": "The full moon is today.",
@@ -4020,6 +4021,8 @@
   ,"supernaturalbloodlines.configuration.wheel_tap_ms": "Wheel Tap (ms)"
   ,"supernaturalbloodlines.configuration.wheel_unslotted_tensura": "Wheel Unslotted Tensura"
   ,"supernaturalbloodlines.configuration.witch_bonus_enabled": "Witch Bonus Enabled"
+  ,"supernaturalbloodlines.configuration.celestial_rite_discount": "Celestial Rite Discount"
+  ,"supernaturalbloodlines.configuration.celestial_mana_factor": "Celestial Mana Factor"
   ,"supernaturalbloodlines.configuration.witch_family_bennett_chance": "Witch Family Bennett Chance"
   ,"supernaturalbloodlines.configuration.witch_family_claire_chance": "Witch Family Claire Chance"
   ,"supernaturalbloodlines.configuration.witch_family_labonair_chance": "Witch Family Labonair Chance"

@@ -378,6 +378,8 @@ class VisibleGatingTest {
             Map.entry("skill_map_previews", List.of("vampirism")),
             Map.entry("show_accurate_skills", List.of("vampirism")),
             Map.entry("tweak_skeletons_attack_werewolves", List.of("werewolves")),
+            Map.entry("celestial_rite_discount", List.of("enchanted")),
+            Map.entry("celestial_mana_factor", List.of("enchanted")),
             Map.entry("witch_spells", List.of("enchanted")),
             Map.entry("witch_mana_max", List.of("enchanted")),
             Map.entry("witch_mana_regen_per_second", List.of("enchanted")),
