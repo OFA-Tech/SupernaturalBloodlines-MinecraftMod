@@ -401,12 +401,29 @@ public final class ReflectiveStoneApi implements StoneApi {
                     break;
                 }
             }
-            return StoneRules.prayShown(true, locked, holds);
+            return StoneRules.prayShown(true, locked, holds, carriesGauntlet(player));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             // broken, not just failed: with Pray hidden and his key covered a stoneless player could not pray at all
             failures.broken("reading whether a stone is carried", e);
             return false;
         }
+    }
+
+    private static final net.minecraft.resources.ResourceLocation GAUNTLET = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("infinity", "infinity_gauntlet");
+
+    /** The Infinity Gauntlet anywhere in the inventory (hands, armour and off-hand included), read by its item id. */
+    private static boolean carriesGauntlet(Player player) {
+        net.minecraft.world.item.Item g = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(GAUNTLET);
+        if (g == net.minecraft.world.item.Items.AIR) {
+            return false;
+        }
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i).is(g)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

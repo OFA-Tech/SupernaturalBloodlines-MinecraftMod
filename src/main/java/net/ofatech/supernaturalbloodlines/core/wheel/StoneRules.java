@@ -73,10 +73,10 @@ public final class StoneRules {
 
     /**
      * His wheel key also prays: with no stone carried (and not locked in a Spiritual Gathering as one of the gathered) the key sends his {@code GatherNet.Pray}. Our wheel shows
-     * a Pray entry in exactly that case, since his key is covered while the compat works. His own condition, in his {@code GatherClient.onWheelKey}.
+     * a Pray entry in that case (his own condition, in his {@code GatherClient.onWheelKey}), and only while the player carries the Infinity Gauntlet (owner 2026-12-08).
      */
-    public static boolean prayShown(boolean playerPresent, boolean gatheredAndLocked, boolean holdsAStone) {
-        return playerPresent && !gatheredAndLocked && !holdsAStone;
+    public static boolean prayShown(boolean playerPresent, boolean gatheredAndLocked, boolean holdsAStone, boolean carriesGauntlet) {
+        return playerPresent && carriesGauntlet && !gatheredAndLocked && !holdsAStone;
     }
 
     /**
