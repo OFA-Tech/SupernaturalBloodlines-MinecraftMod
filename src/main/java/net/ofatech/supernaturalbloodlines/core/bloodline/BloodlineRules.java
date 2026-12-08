@@ -333,8 +333,8 @@ public final class BloodlineRules {
                             Action.LEAVE_FACTION, Action.JOIN_WEREWOLF)
                     : Outcome.refuse(s, "no_gene");
         }
-        if (isHybridType(s.species()) && s.hybridCurseBound()) {
-            return Outcome.of(s.toBuilder().hybridCurseBound(false).build());
+        if (isHybridType(s.species())) {
+            return s.hybridCurseBound() ? Outcome.of(s.toBuilder().hybridCurseBound(false).build()) : Outcome.refuse(s, "wolf_already_free");
         }
         return Outcome.refuse(s, gene ? "not_original" : "no_gene");
     }
