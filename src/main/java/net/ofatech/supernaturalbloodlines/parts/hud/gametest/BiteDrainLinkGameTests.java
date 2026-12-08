@@ -297,6 +297,9 @@ public final class BiteDrainLinkGameTests {
     /** A desiccated vampire cannot bite (R33): Drain still hurts, and the link does not get round the refusal. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aDesiccatedVampireDrainsButDoesNotBite(GameTestHelper helper) {
+        if (net.ofatech.supernaturalbloodlines.gametest.PartGate.skipUnlessOn(helper, "artifacts")) {
+            return;
+        }
         ServerPlayer p = vampire(helper, true);
         PathfinderMob v = BiteGameTests.villager(helper, 2.5);
         p.addEffect(new MobEffectInstance(ArtifactItems.DESICCATED, 600));
@@ -314,6 +317,9 @@ public final class BiteDrainLinkGameTests {
     /** A vervain victim keeps vampire blood out (R94), whoever starts the bite: through Drain too. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aVervainVictimGivesNothingToADrainBite(GameTestHelper helper) {
+        if (net.ofatech.supernaturalbloodlines.gametest.PartGate.skipUnlessOn(helper, "artifacts")) {
+            return;
+        }
         ServerPlayer p = vampire(helper, true);
         ServerPlayer victim = TestPlayers.createDuelist(helper); // a human player: Vampirism bites a vampire player not at all, a human by their food
         BiteGameTests.place(helper, victim, 2.5);
