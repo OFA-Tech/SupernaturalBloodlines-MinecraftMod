@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.5.1 (2026-12-08)
+
+- **Fixed keybind covering:** only the selected bindings are unbound and hidden. Minecraft saves them normally; the mod no longer forces an options save or backs up or restores bindings. Rebind those keys manually after disabling covering or removing the mod.
+
 ## 0.5.0-beta (2026-12-08)
 
 Witch batch, ideas from The Vampire Diaries Universe mod (MIT; ideas only, no code or assets taken). **Hub protocol is unchanged (30) and `ModNetwork.PROTOCOL` stays 2:** the family and traits ride in the owner's own bloodline sync as three optional fields that an older client or save simply ignores. The new spell icons are placeholders until the owner approves the art.

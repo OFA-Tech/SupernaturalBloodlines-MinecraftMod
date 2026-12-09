@@ -63,12 +63,8 @@ class SprintLeapTest {
     @Test
     void theLeapKeyIsCoveredOnlyWhileTheSprintLeapReplacesIt() {
         assertTrue(CoveredKeyIds.all(true).contains(CoveredKeyIds.WEREWOLVES_LEAP));
-        assertFalse(CoveredKeyIds.all(false).contains(CoveredKeyIds.WEREWOLVES_LEAP), "sprint_leap off: the key must work again");
+        assertFalse(CoveredKeyIds.all(false).contains(CoveredKeyIds.WEREWOLVES_LEAP), "sprint_leap off: the player can bind the leap key again");
         assertTrue(CoveredKeyIds.all(false).contains(CoveredKeyIds.WEREWOLVES_BITE), "the other keys stay covered");
-        // and the plan that runs when the list changes gives a recorded leap bind back, even while covering
-        var plan = CoveredKeys.plan(java.util.Map.of(CoveredKeyIds.WEREWOLVES_LEAP, CoveredKeys.UNBOUND), java.util.Map.of(CoveredKeyIds.WEREWOLVES_LEAP, "key.keyboard.left.control"),
-                CoveredKeyIds.all(false), java.util.Map.of(CoveredKeyIds.WEREWOLVES_LEAP, "key.keyboard.left.control"), true);
-        assertEquals("key.keyboard.left.control", plan.set().get(CoveredKeyIds.WEREWOLVES_LEAP));
     }
 
     @Test

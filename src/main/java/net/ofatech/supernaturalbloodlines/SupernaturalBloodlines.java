@@ -28,7 +28,6 @@ import net.ofatech.supernaturalbloodlines.core.StalePartModifiers;
 import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.network.ModNetwork;
 import net.ofatech.supernaturalbloodlines.parts.hud.bite.MobBloodInitializer;
-import net.ofatech.supernaturalbloodlines.parts.hud.client.KeyCover;
 
 import org.slf4j.Logger;
 
@@ -86,10 +85,6 @@ public final class SupernaturalBloodlines {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitClient.register(modBus);
             net.ofatech.supernaturalbloodlines.shared.hub.kit.client.ConfigScreenClient.register(container);
-        }
-        if (FMLEnvironment.dist == Dist.CLIENT && !parts.contains(Part.HUD)) {
-            // with the HUD off nothing would give back the keys it covered
-            KeyCover.registerRestoreOnly();
         }
     }
 }

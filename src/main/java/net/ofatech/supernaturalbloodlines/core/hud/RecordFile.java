@@ -17,15 +17,14 @@ import java.util.function.LongSupplier;
 import java.util.stream.Stream;
 
 /**
- * The record of the original binds ({@code config/supernaturalbloodlines-hud-keys.json}): a JSON object of key id to bind.
+ * A JSON file of string values, used for the wheel's last power.
  * <ul>
  * <li>Written to {@code .tmp} and moved over the file in one step, so a crash never leaves half a record.</li>
  * <li>An unreadable file is never overwritten: it is set aside as {@code <file>.bad-<millis>} (a second one never replaces the first), and while
- * any {@code .bad*} file is there, {@link #blocked()} is true and nothing is written. To recover by hand, open the newest {@code .bad-*} file, copy
- * its good lines into the key options yourself, then delete the {@code .bad-*} files.</li>
+ * any {@code .bad*} file is there, {@link #blocked()} is true and nothing is written.</li>
  * </ul>
  */
-public final class RecordFile implements CoverRun.Store {
+public final class RecordFile {
     private static final Type TYPE = new TypeToken<LinkedHashMap<String, String>>() { }.getType();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -45,7 +44,6 @@ public final class RecordFile implements CoverRun.Store {
     }
 
     /** True while an unreadable record is waiting for the player (a {@code .bad} file is there, or it could not be set aside). */
-    @Override
     public boolean blocked() {
         if (quarantineFailed) {
             return true;
@@ -57,7 +55,6 @@ public final class RecordFile implements CoverRun.Store {
         }
     }
 
-    @Override
     public Map<String, String> read() {
         if (!Files.isRegularFile(file)) {
             return new LinkedHashMap<>();
@@ -79,14 +76,13 @@ public final class RecordFile implements CoverRun.Store {
         }
         try {
             Files.move(file, bad);
-            warn.accept(file + " is unreadable (" + cause + "); kept as " + bad.getFileName() + ". Covered keys stay as they are until you deal with it (see the wiki, Key binds)");
+            warn.accept(file + " is unreadable (" + cause + "); kept as " + bad.getFileName());
         } catch (IOException moveFailed) {
             quarantineFailed = true;
-            warn.accept(file + " is unreadable (" + cause + ") and cannot be set aside (" + moveFailed + "); covered keys stay as they are");
+            warn.accept(file + " is unreadable (" + cause + ") and cannot be set aside (" + moveFailed + ")");
         }
     }
 
-    @Override
     public boolean write(Map<String, String> record) {
         if (blocked()) {
             return false;

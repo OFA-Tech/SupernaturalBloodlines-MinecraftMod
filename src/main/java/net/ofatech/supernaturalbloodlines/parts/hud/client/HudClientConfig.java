@@ -35,7 +35,7 @@ public final class HudClientConfig {
                 "ALWAYS: never fades. HIDDEN: never drawn.").defineEnum("hud_visibility", HudVisibility.AUTO);
         SPRINT_LEAP = b.comment("A werewolf in a transformed form leaps when jumping while sprinting (Werewolves' own leap, with its cooldown and checks). Its Left Control key is covered by the HUD.")
                 .define("sprint_leap", true);
-        HIDE_COVERED_KEYS = b.comment("Unbind and hide the keys of other mods that the HUD covers. Off restores the binds recorded before.")
+        HIDE_COVERED_KEYS = b.comment("Unbind and hide the keys that the HUD covers. Turn this off to rebind those keys manually in Controls.")
                 .define("hide_covered_keys", true);
         CONTEXTUAL_WHEEL_ACTIONS = b.comment("The actions of other mods' hidden keys (arrow type, naming, dodge, Great Sage's voice and panic) on the wheel, in its Context group.",
                 "Off: none of them, and their keys are not hidden.").define("contextual_wheel_actions", true);

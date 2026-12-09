@@ -5,10 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import net.ofatech.supernaturalbloodlines.core.wheel.WheelBuild;
 import net.ofatech.supernaturalbloodlines.core.wheel.WheelChoice;
@@ -57,7 +54,6 @@ class CoveredKeyIdsTest {
 
     @Test
     void hudPartOffAndAServerWithoutTheChannelRestoreEveryWheelKey() {
-        // CoverRun restores a recorded bind of an id that is no longer listed: with the wheel keys left out of the list they all come back
         assertFalse(CoveredKeyIds.all(true, false).stream().anyMatch(SPEC_WHEEL_IDS::contains));
         assertTrue(CoveredKeyIds.all(true, true).containsAll(SPEC_WHEEL_IDS));
     }
@@ -119,77 +115,6 @@ class CoveredKeyIdsTest {
     void sprintLeapStillDecidesTheLeapKey() {
         assertTrue(CoveredKeyIds.all(true, true).contains(CoveredKeyIds.WEREWOLVES_LEAP));
         assertFalse(CoveredKeyIds.all(false, true).contains(CoveredKeyIds.WEREWOLVES_LEAP));
-    }
-
-    @Test
-    void anUnknownIdIsIgnoredAndItsRecordKept() {
-        // Great Sage is not installed: its keys are not in the game, so nothing is set and nothing recorded for them
-        Map<String, String> current = new HashMap<>(Map.of("key.infinity.wheel", "key.keyboard.h"));
-        CoveredKeys.Plan p = CoveredKeys.plan(current, Map.of("key.infinity.wheel", "key.keyboard.h"), CoveredKeyIds.all(true, true), Map.of(), true);
-        assertEquals(Map.of("key.infinity.wheel", CoveredKeys.UNBOUND), p.set());
-        assertEquals(Map.of("key.infinity.wheel", "key.keyboard.h"), p.record());
-        // a recorded id of a mod that is gone stays recorded when restoring
-        CoveredKeys.Plan back = CoveredKeys.plan(Map.of(), Map.of(), CoveredKeyIds.all(true, true), Map.of("key.greatsage.scan", "key.keyboard.b"), false);
-        assertTrue(back.set().isEmpty());
-        assertEquals(Map.of("key.greatsage.scan", "key.keyboard.b"), back.record());
-    }
-
-    @Test
-    void restoreGivesEveryRecordedWheelKeyBack() {
-        Map<String, String> originals = new LinkedHashMap<>();
-        for (String id : SPEC_WHEEL_IDS) {
-            originals.put(id, "key.keyboard." + id.hashCode());
-        }
-        Map<String, String> current = new HashMap<>(originals);
-        Map<String, String> record = new LinkedHashMap<>();
-        CoveredKeys.Plan cover = CoveredKeys.plan(current, originals, CoveredKeyIds.all(true, true), record, true);
-        assertEquals(SPEC_WHEEL_IDS, cover.set().keySet());
-        current.putAll(cover.set());
-        CoveredKeys.Plan restore = CoveredKeys.plan(current, originals, CoveredKeyIds.all(true, true), cover.record(), false);
-        current.putAll(restore.set());
-        assertEquals(originals, current);
-        assertTrue(restore.record().isEmpty());
-    }
-
-    @Test
-    void coverWithAnUnreadableRecordTouchesNothing() {
-        List<String> events = new ArrayList<>();
-        Map<String, String> binds = new HashMap<>(Map.of("key.greatsage.menu", "key.keyboard.g"));
-        CoverRun.Keys keys = new CoverRun.Keys() {
-            public Map<String, String> current() {
-                return new HashMap<>(binds);
-            }
-
-            public Map<String, String> defaults() {
-                return Map.of("key.greatsage.menu", "key.keyboard.g");
-            }
-
-            public boolean set(String id, String bind) {
-                events.add("set " + id);
-                return true;
-            }
-
-            public void save() {
-                events.add("save");
-            }
-        };
-        CoverRun.Store store = new CoverRun.Store() {
-            public Map<String, String> read() {
-                return Map.of();
-            }
-
-            public boolean write(Map<String, String> record) {
-                events.add("write");
-                return true;
-            }
-
-            public boolean blocked() {
-                return true;
-            }
-        };
-        CoverRun.Result r = CoverRun.run(keys, store, CoveredKeyIds.all(true, true), true);
-        assertEquals(CoverRun.Outcome.BLOCKED, r.outcome());
-        assertTrue(events.isEmpty());
     }
 
     private static final String WHEEL_KEY = "key.infinity.wheel";

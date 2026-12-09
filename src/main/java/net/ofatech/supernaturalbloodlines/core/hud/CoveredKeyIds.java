@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.ofatech.supernaturalbloodlines.core.wheel.WheelChoice;
 
-/** The keys of other mods that the HUD covers (unbinds and hides while it works, restores when it does not): ids as in each mod's lang file. Pure. */
+/** The keys that the HUD unbinds and hides, using IDs from each mod's language file. */
 public final class CoveredKeyIds {
     public static final String WEREWOLVES_BITE = "keys.werewolves.bite";
     /** Werewolves' own leap key (Left Control by default, which is vanilla sprint); the leap is a jump while sprinting now ({@link SprintLeap}). */
@@ -43,7 +43,7 @@ public final class CoveredKeyIds {
 
     /**
      * @param sprintLeap the client setting {@code sprint_leap}: Werewolves' leap key is covered only while the sprint leap replaces it. With it off the
-     *                   key must work again, so it is left out of the list and {@code CoverRun} restores a recorded bind of an id no longer listed.
+     *                   key is left out of the list so the player can bind it again.
      */
     public static List<String> all(boolean sprintLeap, boolean wheelReady) {
         return all(sprintLeap, wheelReady, true, true);

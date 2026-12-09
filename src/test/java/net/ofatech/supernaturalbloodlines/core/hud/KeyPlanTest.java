@@ -55,27 +55,6 @@ class KeyPlanTest {
     }
 
     @Test
-    void aModeKeyAnEarlierRunCoveredComesBackWithTheBindThePlayerHad() {
-        String alt = "key.keyboard.left.alt";
-        for (String id : KeyPlan.MODE) {
-            CoveredKeys.Plan plan = CoveredKeys.plan(java.util.Map.of(id, CoveredKeys.UNBOUND), java.util.Map.of(id, alt), CoveredKeyIds.all(true, true, true, true, EVERYTHING),
-                    java.util.Map.of(id, alt), true);
-            assertEquals(java.util.Map.of(id, alt), plan.set(), id);
-            assertTrue(plan.record().isEmpty(), id);
-        }
-    }
-
-    @Test
-    void aModeKeyThePlayerRebindIsLeftExactlyAsTheyBoundIt() {
-        for (String id : KeyPlan.MODE) {
-            CoveredKeys.Plan plan = CoveredKeys.plan(java.util.Map.of(id, "key.keyboard.g"), java.util.Map.of(id, "key.keyboard.left.alt"),
-                    CoveredKeyIds.all(true, true, true, true, EVERYTHING), java.util.Map.of(), true);
-            assertTrue(plan.set().isEmpty(), id);
-            assertFalse(plan.record().containsKey(id), id);
-        }
-    }
-
-    @Test
     void aKeyWithAReplacementIsCoveredOnlyWhileItsReplacementWorks() {
         List<String> none = KeyPlan.covered(Set.of());
         for (String id : EVERYTHING) {
@@ -140,7 +119,15 @@ class KeyPlanTest {
     }
 
     @Test
-    void theCoverRunAsksNoWorldAndNoServer() {
+    void coveringDoesNotSaveOptionsOrReadALegacyBackup() {
+        String cover = net.ofatech.supernaturalbloodlines.SourceTree.read("src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/KeyCover.java");
+        assertFalse(cover.contains("options.save("), "covering must let Minecraft save options on its normal schedule");
+        assertFalse(cover.contains("RecordFile") || cover.contains("CoverRun") || cover.contains("hud-keys.json"),
+                "covering must not read or restore old bindings");
+    }
+
+    @Test
+    void coveringAsksNoWorldAndNoServer() {
         String cover = net.ofatech.supernaturalbloodlines.SourceTree.read("src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/KeyCover.java");
         assertFalse(cover.contains("mc.level") || cover.contains("canSend("), "the key cover depends on a world or on the server again");
     }

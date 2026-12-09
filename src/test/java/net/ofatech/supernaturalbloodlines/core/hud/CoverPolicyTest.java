@@ -13,7 +13,7 @@ class CoverPolicyTest {
     }
 
     @Test
-    void theHudOffGivesTheKeysBackEvenWithHideCoveredKeysOn() {
+    void turningOffTheHudStopsCoveringEvenWithHideCoveredKeysOn() {
         assertFalse(CoverPolicy.cover(false, true));
     }
 
