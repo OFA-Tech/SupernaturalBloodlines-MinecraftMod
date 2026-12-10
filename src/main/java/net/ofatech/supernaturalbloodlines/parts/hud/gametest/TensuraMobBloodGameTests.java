@@ -71,6 +71,21 @@ public final class TensuraMobBloodGameTests {
         helper.succeed();
     }
 
+    /** Vampirism keeps blood only for a PathfinderMob: the Tensura creatures that are not one use our store, the only pool for them. Listed in the log. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theTensuraCreaturesVampirismKeepsNoBloodForAreListed(GameTestHelper helper) {
+        List<String> ours = new ArrayList<>();
+        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+            ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            if (key.getNamespace().equals("tensura") && type.getCategory() != MobCategory.MISC
+                    && type.create(helper.getLevel()) instanceof net.minecraft.world.entity.LivingEntity e && !(e instanceof PathfinderMob)) {
+                ours.add(key.toString());
+            }
+        }
+        net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.info("MOBBLOOD our store only: {} {}", ours.size(), ours);
+        helper.succeed();
+    }
+
     private static PathfinderMob spawn(GameTestHelper helper, String id) {
         PathfinderMob mob = (PathfinderMob) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)).create(helper.getLevel());
         mob.setNoAi(true);

@@ -243,12 +243,12 @@ public final class BiteService {
             return KEY + "cannot_bite_target";
         }
         boolean poisonous = VampirismBite.poisonous(target);
-        VampirismBite.drain(target, HYBRID_BITE_BLOOD);
+        int taken = VampirismBite.drain(target, HYBRID_BITE_BLOOD);
         if (poisonous) {
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 300, 1));
         }
         RipperFeedHook.bite(p, target);
-        HybridFeed.feed(p, target);
+        HybridFeed.feed(p, target, taken);
         // owner 2026-12-09: the drinking a Vampirism vampire shows, with Vampirism's own feeding sound
         var feeding = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("vampirism:entity.vampire_feeding"));
         if (feeding != null) {

@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.shared.supernatural.HybridFeed;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.RipperState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
@@ -114,6 +115,8 @@ public final class BiteHybridGameTests {
         helper.assertTrue(BloodlineAccess.get(p).thirst() == 0 && v.getHealth() == v.getMaxHealth(), "a drained victim gave something");
         VampirismAPI.getExtendedCreatureVampirism(v).orElseThrow().setBlood(1);
         helper.assertTrue(BiteService.press(p, v.getId()).ok() && BiteGameTests.blood(v) == 0, "the last blood was not taken: " + BiteGameTests.blood(v));
+        // owner 2026-12-10: only what was taken feeds: 1 blood, not a full bite's 2
+        helper.assertTrue(BloodlineAccess.get(p).thirst() == HybridFeed.thirstFor(1), "the last 1 blood gave thirst " + BloodlineAccess.get(p).thirst());
         v.discard();
         clean(p);
         helper.succeed();

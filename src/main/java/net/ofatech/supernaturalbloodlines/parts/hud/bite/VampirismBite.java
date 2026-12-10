@@ -74,14 +74,15 @@ final class VampirismBite {
     return ext.get().getBlood() <= 0 ? 0f : ext.get().getBloodLevelRelative();
    }
   }
-  return 1f;
+  MobBloodStorage store = target.getData(ModAttachments.MOB_BLOOD.get());
+  return store.maxBlood() > 0 ? store.blood() / (float) store.maxBlood() : 1f;
  }
 
  /** Takes up to {@code amount} blood from the victim, from the same place {@link #blood} reads. */
- static void drain(LivingEntity target, int amount) {
+ static int drain(LivingEntity target, int amount) {
  int take = Math.min(amount, blood(target));
  if (take <= 0) {
- return;
+ return 0;
  }
  if (target instanceof Player player) {
  IVampirePlayer vampire = VampirismAPI.vampirePlayer(player);
@@ -90,18 +91,20 @@ final class VampirismBite {
  } else {
  player.getFoodData().setFoodLevel(player.getFoodData().getFoodLevel() - take);
  }
- } else if (target instanceof PathfinderMob mob) {
- VampirismAPI.getExtendedCreatureVampirism(mob).ifPresent(c -> {
-     c.setBlood(c.getBlood() - take);
-     linked(mob, c);
- });
+ } else if (target instanceof PathfinderMob mob && VampirismAPI.getExtendedCreatureVampirism(mob).isPresent()) {
+ var c = VampirismAPI.getExtendedCreatureVampirism(mob).get();
+ c.setBlood(c.getBlood() - take);
+ linked(mob, c);
  } else {
- // Drain from our attachment for other mobs
+ // a creature Vampirism keeps no blood for: our store is its only pool, kept the same way (synced, bled dry it dies of blood loss)
  MobBloodStorage storage = target.getData(ModAttachments.MOB_BLOOD.get());
- if (storage != null && storage.blood() > 0) {
  target.setData(ModAttachments.MOB_BLOOD.get(), storage.drain(take));
+ net.ofatech.supernaturalbloodlines.parts.hud.net.MobBloodPayload.send(target);
+ if (storage.blood() - take <= 0) {
+  bloodLoss(target);
  }
  }
+  return take;
  }
 
  /**
@@ -115,10 +118,15 @@ final class VampirismBite {
          SupernaturalBloodlines.LOGGER.debug("Vampirism creature blood sync failed", e);
      }
      if (c.getBlood() == 0) {
-         mob.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
-                 .getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE, ResourceLocation.parse("vampirism:blood_loss")))
-                 .ifPresent(type -> mob.hurt(new net.minecraft.world.damagesource.DamageSource(type), 1000f));
-     }
+        bloodLoss(mob);
+    }
+ }
+
+ /** Vampirism's death of a creature drunk dry. */
+ static void bloodLoss(LivingEntity mob) {
+  mob.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+    .getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE, ResourceLocation.parse("vampirism:blood_loss")))
+    .ifPresent(type -> mob.hurt(new net.minecraft.world.damagesource.DamageSource(type), 1000f));
  }
 
  /** Vampirism marks the victim's blood poisonous (a witch, a poisoned creature): a drinker of it is poisoned as a vampire would be. */

@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * limit is dropped without an answer (a flood must not make the server talk back).
  */
 public final class HudNet {
-    private static final String VERSION = "4"; // 4: a wheel entry carries a note of what else it covers (rule C)
+    private static final String VERSION = "5"; // 5: mob blood of creatures Vampirism keeps none for; 4: a wheel entry carries a note of what else it covers (rule C)
     /** The refusal of a payload over the rate limit; never shown, since nothing is sent back. */
     public static final String RATE_LIMITED = "supernaturalbloodlines.hud.rate_limited";
 
@@ -100,6 +100,11 @@ public final class HudNet {
         registrar.playToClient(WheelCataloguePayload.TYPE, WheelCataloguePayload.STREAM_CODEC, (payload, ctx) -> ctx.enqueueWork(() -> ClientCatalogue.accept(payload)));
         registrar.playToClient(LoadoutSyncPayload.TYPE, LoadoutSyncPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ctx.player().setData(ModAttachments.HUD_LOADOUT, payload.loadout())));
+        registrar.playToClient(MobBloodPayload.TYPE, MobBloodPayload.STREAM_CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player().level().getEntity(payload.entity()) instanceof net.minecraft.world.entity.LivingEntity mob) {
+                mob.setData(ModAttachments.MOB_BLOOD, new net.ofatech.supernaturalbloodlines.core.attachment.MobBloodStorage(payload.blood(), payload.max()));
+            }
+        }));
         registrar.playToClient(ActionCooldownPayload.TYPE, ActionCooldownPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     long now = ctx.player().level().getGameTime();
