@@ -211,11 +211,58 @@ def horizons_journal():
     return compose(0xd9732b, [sun, j, r])
 
 
+def microphone():
+    m = Layer()
+    body, grill = rgb(0xe8eef2), rgb(0x9aa7b0)
+    m.disc(12, 8, 3.6, body)
+    m.rect(9, 8, 15, 12, body)
+    m.disc(12, 12, 3.0, body)
+    m.line(10, 8, 14, 8, grill)
+    m.line(10, 10, 14, 10, grill)
+    return m
+
+
+def voicechat_menu():
+    m = microphone()
+    s = Layer()
+    stand = rgb(0xe8eef2)
+    s.line(7, 12, 7, 14, stand)
+    s.line(17, 12, 17, 14, stand)
+    s.line(7, 15, 17, 15, stand)
+    s.rect(11, 16, 12, 18, stand)
+    s.rect(9, 19, 14, 19, stand)
+    return compose(0x2f8f5b, [m, s])
+
+
+def voicechat_groups():
+    g = Layer()
+    head, body = rgb(0xffffff), rgb(0xd7f0e2)
+    for cx in (7.5, 16.5):
+        g.disc(cx, 9, 2.6, body)
+        g.disc(cx, 16, 4, body)
+    g.disc(12, 8, 3.0, head)
+    g.disc(12, 16.5, 4.6, head)
+    return compose(0x2f8f5b, [g])
+
+
+def voicechat_settings():
+    s = Layer()
+    gear, hole = rgb(0xe8eef2), rgb(0x2f8f5b)
+    s.disc(12, 12, 6, gear)
+    for i in range(8):
+        a = math.pi * i / 4
+        s.disc(12 + 7 * math.cos(a), 12 + 7 * math.sin(a), 1.8, gear)
+    s.disc(12, 12, 2.6, hole)
+    return compose(0x2f8f5b, [s])
+
+
 BADGES = {
+    "voicechat_menu": voicechat_menu,
+    "voicechat_groups": voicechat_groups,
+    "voicechat_settings": voicechat_settings,
     "enchanted_book": enchanted_book,
     "tensura_status": tensura_status,
     "vampirism_skills": vampirism_skills,
-    "vampirism_tree": vampirism_tree,
     "ascension_codex": ascension_codex,
     "horizons_journal": horizons_journal,
 }

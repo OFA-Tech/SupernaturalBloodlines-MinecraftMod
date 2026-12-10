@@ -102,7 +102,8 @@ class OtherModsTest {
 
     @Test
     void everyMenuHasItsOwnArtAndAnUnknownOneHasNone() {
-        List<String> menus = List.of("enchanted_book", "tensura_status", "vampirism_skills", "ascension_codex", "horizons_journal");
+        List<String> menus = List.of("enchanted_book", "tensura_status", "vampirism_skills", "ascension_codex", "horizons_journal", "voicechat_menu", "voicechat_groups",
+                "voicechat_settings");
         Set<String> paths = new java.util.HashSet<>();
         for (String id : menus) {
             assertEquals("textures/gui/other_mods/" + id + ".png", OtherMods.iconPath(id));

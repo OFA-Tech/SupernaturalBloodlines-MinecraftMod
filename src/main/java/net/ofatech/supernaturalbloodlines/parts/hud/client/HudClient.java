@@ -35,6 +35,7 @@ public final class HudClient {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> HudModeState.reset());
         if (ModList.get().isLoaded("vampirism")) {
             net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampireBlood.registerSunVignetteHiding();
+            net.ofatech.supernaturalbloodlines.parts.hud.bite.HybridBiteCrosshair.register();
         }
         if (!ModList.get().isLoaded("tensura") && ModList.get().isLoaded("vampirism") && ModList.get().isLoaded("werewolves")) {
             HybridBloodBar.register();

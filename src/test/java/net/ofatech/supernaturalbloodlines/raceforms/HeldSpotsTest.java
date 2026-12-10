@@ -212,7 +212,7 @@ class HeldSpotsTest {
         assertEquals(counts.get("a").getAsInt(), a, "the python report and the java rules disagree on (a)");
         assertEquals(counts.get("b").getAsInt(), b, "(b)");
         assertEquals(counts.get("c").getAsInt(), c, "(c)");
-        assertEquals(454, a + b + c);
+        assertEquals(462, a + b + c);
     }
 
     /** The bodies of ours: their bone names and height in blocks, from the geometry files. */

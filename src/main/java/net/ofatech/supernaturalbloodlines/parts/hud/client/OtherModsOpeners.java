@@ -83,6 +83,14 @@ public final class OtherModsOpeners {
             OtherMods.install(otherModsEntry("horizons_journal", "tensurahorizons", "key.tensurahorizons.journal"),
                     menu("horizons_journal", AddonScreens::journalReachable, () -> null, AddonScreens::openJournal));
         }
+        if (ModList.get().isLoaded("voicechat")) {
+            OtherMods.install(otherModsEntry("voicechat_menu", "voicechat", "key.voice_chat"),
+                    menu("voicechat_menu", VoiceChatScreens::reachable, () -> null, VoiceChatScreens::openMenu));
+            OtherMods.install(otherModsEntry("voicechat_groups", "voicechat", "key.voice_chat_group"),
+                    menu("voicechat_groups", VoiceChatScreens::reachable, VoiceChatScreens::groupBlocked, VoiceChatScreens::openGroups));
+            OtherMods.install(otherModsEntry("voicechat_settings", "voicechat", "key.voice_chat_settings"),
+                    menu("voicechat_settings", VoiceChatScreens::reachable, () -> null, VoiceChatScreens::openSettings));
+        }
         if (ModList.get().isLoaded("tensura")) {
             OtherMods.install(new OtherMods.Entry("tensura_reload", "tensura", "tensura.keybinding.reload_configs", "supernaturalbloodlines.hub.admin.debug.tensura_reload", true),
                     toggle("tensura.keybinding.reload_configs"));

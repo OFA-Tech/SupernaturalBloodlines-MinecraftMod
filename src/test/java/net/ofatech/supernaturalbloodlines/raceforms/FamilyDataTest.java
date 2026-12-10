@@ -84,7 +84,7 @@ class FamilyDataTest {
                 }
             }
         }
-        assertEquals(454, seen.size(), "the 454 races of Tensura and its addons, and ours");
+        assertEquals(462, seen.size(), "the 462 races of Tensura and its addons, and ours");
     }
 
     @Test

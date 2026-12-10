@@ -33,10 +33,22 @@
       "tensurahorizons:ancient_nature_spirit"
     ]
   },
-  "union": {},
+  "union": {
+    "stextras:dryad": {
+      "skills": [
+        "tensurahorizons:barkskin",
+        "tensurahorizons:rooted_renewal",
+        "tensurahorizons:thorn_volley",
+        "tensurahorizons:verdant_bloom",
+        "tensurahorizons:vine_lash"
+      ],
+      "resistances": [],
+      "tags": []
+    }
+  },
   "notes": [
     "owner 2026-12-09: a Dryad is a Fairy subspecies; the fairy line is stextras pixie -> high_pixie -> dryad -> divine_dryad",
     "Horizons' treant still evolves into the Dryad (redirected to stextras:dryad), and the Dryad keeps Horizons' next step, ancient_nature_spirit",
-    "no union: Horizons' living-race skills (LivingRaceSkill kinds) read their own stage, the same reason A3 defers the arachnid skills"
+    "owner 2026-12-09: no skill is lost, so the Dryad also gets Horizons' plant skills (they may read Horizons' own stage data and act weaker on a SlimeThrone Dryad)"
   ]
 }

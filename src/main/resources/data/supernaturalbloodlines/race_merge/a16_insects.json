@@ -97,184 +97,405 @@
     },
     "mysticism:flame_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:earth_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:fantasy_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:lightning_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:water_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:spatial_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:paralysis_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:corrosion_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:steel_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:poison_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:gravity_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:star_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:wind_soul_insect": {
       "skills": [
-        "stextras:exoskeleton"
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_fire_ant": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_hardshell_ant": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_stag_beetle": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_drone_beetle": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_blue_centipede": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_purple_centipede": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_yellow_centipede": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_lixivant_mantis": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_preying_mantis": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_loxodrome_scorpion": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_singularity_scorpion": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_queen_wasp": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     },
     "mysticism:divine_army_wasp": {
       "skills": [
-        "tensura:divine_ki_release"
+        "tensura:divine_ki_release",
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
       ],
-      "resistances": [],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:fire_ant_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:hardshell_ant_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:stag_beetle_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:drone_beetle_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:blue_centipede_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:purple_centipede_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:yellow_centipede_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:lixivant_mantis_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:preying_mantis_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:loxodrome_scorpion_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:singularity_scorpion_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:queen_wasp_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
+      "tags": []
+    },
+    "mysticism:army_wasp_insectar": {
+      "skills": [
+        "stextras:exoskeleton",
+        "tensura:magic_jamming"
+      ],
+      "resistances": [
+        "tensura:magic_resistance"
+      ],
       "tags": []
     }
   },
@@ -282,6 +503,6 @@
     "owner 2026-12-09: every SlimeThrone insect stage merges into Mysticism",
     "mysticism:insect is swapped on SET_RACE for a random base (ant, beetle, centipede, mantis, scorpion, wasp; audit B7), so the base-stage union goes on those six, not on mysticism:insect",
     "shortcut: a player on a later SlimeThrone stage lands on the Hardshell Ant line (a clean line, not flagged by B3); upgrade to a per-player choice if players complain",
-    "STExtras insectar has no intrinsic skills, so the insectar tier has no union; the savants are already merged into the soul insects by A7"
+    "STExtras' later stages keep the earlier stages' skills (Exoskeleton, Magic Jamming, Magic Resistance), so every Mysticism insect stage gets them; the savants are already merged into the soul insects by A7"
   ]
 }

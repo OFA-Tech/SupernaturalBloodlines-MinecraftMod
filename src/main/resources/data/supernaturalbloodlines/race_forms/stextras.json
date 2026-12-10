@@ -6,7 +6,15 @@
     }
   ],
   "races": {
+    "stextras:divine_dryad": "plant",
     "stextras:divine_fox": "kitsune",
+    "stextras:divine_insect": "insectar",
+    "stextras:dryad": "plant",
+    "stextras:high_pixie": "spirit",
+    "stextras:insect": "insectar",
+    "stextras:insectar": "insectar",
+    "stextras:pixie": "spirit",
+    "stextras:soul_insect": "insectar",
     "stextras:divine_kobold": "beast_misc",
     "stextras:divine_wisp": "spirit",
     "stextras:gale_wisp": "spirit",

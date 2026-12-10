@@ -14,11 +14,11 @@ Owner playtest 2026-12-07: as a slime, a held sword is drawn huge and standing i
 - The class is what the creature has, the spot says what is used: an `army_wasp` has a leg bone that matches a hand, but its look says `head`, so the item is in its mandibles; a creature that draws its own items (lizardman, orcs, daemons, goblin, skeleton, zombie) draws both hands itself and ignores the spot.
 - Held by the first anchor that works: the creature's own item layer, then `head` when the look says so and a head bone exists, then the hand bone, then the spot on the body.
 
-## Counts (454 races)
+## Counts (462 races)
 
 | class | races | what |
 |---|---|---|
-| (a) humanoid model with an arm | 253 | the player's own body (pieces, plain, worn marks, races drawn by another mod) and creatures with a vanilla-style arm model (goblin, zombie, skeleton) |
+| (a) humanoid model with an arm | 261 | the player's own body (pieces, plain, worn marks, races drawn by another mod) and creatures with a vanilla-style arm model (goblin, zombie, skeleton) |
 | (b) GeckoLib creature with a hand bone | 29 | the item goes on the creature's own hand bone (HandBones) |
 | (c) neither | 172 | the item goes to the family's spot below |
 
@@ -49,18 +49,18 @@ Owner playtest 2026-12-07: as a slime, a held sword is drawn huge and standing i
 | harpy | 5 | 0 | 0 | - | drawn as the player (or by another mod) (5) |
 | human_like | 31 | 0 | 0 | - | drawn as the player (or by another mod) (31) |
 | insect_other | 0 | 0 | 15 | head 0.0 -0.06 0.05 90 0 0.2 hide | our body beetle (no hand bone is drawn on) (5); our body mantis (no hand bone is drawn on) (5); our body scorpion (no hand bone is drawn on) (5) |
-| insectar | 40 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (40) |
+| insectar | 44 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (44) |
 | kitsune | 10 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (10) |
 | lizardman | 0 | 1 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | tensura:lizardman: hand bone rightItem (1) |
 | ogre | 6 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (6) |
 | orc | 0 | 6 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | tensura:orc: hand bone RightHand (3); tensura:orc_disaster: hand bone RightItem (2); tensura:orc_lord: hand bone RightItem (1) |
 | phoenix | 0 | 0 | 9 | head 0.0 -0.06 0.05 90 0 0.3 hide | our body phoenix (no hand bone is drawn on) (9) |
-| plant | 2 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (2) |
+| plant | 4 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (4) |
 | sculk | 6 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (6) |
 | serpentfolk | 3 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (3) |
 | slime | 0 | 0 | 5 | body 0.0 0.45 0.42 0 0 0.3 hide | tensura:metal_slime: no hand bone (1); tensura:slime: no hand bone (4) |
 | spider | 0 | 0 | 7 | head 0.0 -0.06 0.05 90 0 0.5 hide | tensura:black_spider: no hand bone (1); tensura:knight_spider: no hand bone (6) |
-| spirit | 16 | 2 | 4 | body 0.6 0.55 0.25 0 0 0.3 mirror | our body wisp (no hand bone is drawn on) (4); tensura:sylphide: hand bone RightItem (2); the player's own body (16) |
+| spirit | 18 | 2 | 4 | body 0.6 0.55 0.25 0 0 0.3 mirror | our body wisp (no hand bone is drawn on) (4); tensura:sylphide: hand bone RightItem (2); the player's own body (18) |
 | taratect | 17 | 0 | 0 | - | drawn as the player (or by another mod) (17) |
 | tengu | 3 | 0 | 0 | - | drawn as the player (or by another mod) (3) |
 | treant | 0 | 0 | 3 | body 0.6 0.5 0.3 0 0 0.8 mirror | our body treant (no hand bone is drawn on) (3) |

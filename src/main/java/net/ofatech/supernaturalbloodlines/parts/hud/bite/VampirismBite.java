@@ -63,6 +63,20 @@ final class VampirismBite {
  return storage != null ? storage.blood() : 0;
  }
 
+ /** How full the victim is, 0 to 1, as the client sees it (Vampirism syncs a mob's blood; a player's food is not synced, so a player counts as full). */
+ static float relative(LivingEntity target) {
+  if (target instanceof Player player) {
+   return BloodlessPlayers.test(player) ? 0f : 1f;
+  }
+  if (target instanceof PathfinderMob mob) {
+   var ext = VampirismAPI.getExtendedCreatureVampirism(mob);
+   if (ext.isPresent()) {
+    return ext.get().getBlood() <= 0 ? 0f : ext.get().getBloodLevelRelative();
+   }
+  }
+  return 1f;
+ }
+
  /** Takes up to {@code amount} blood from the victim, from the same place {@link #blood} reads. */
  static void drain(LivingEntity target, int amount) {
  int take = Math.min(amount, blood(target));

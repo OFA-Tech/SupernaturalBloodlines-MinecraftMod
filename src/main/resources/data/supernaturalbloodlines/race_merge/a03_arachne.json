@@ -35,38 +35,37 @@
   },
   "union": {
     "tensura_kumodesu:arachne": {
-      "skills": [],
-      "resistances": [],
-      "tags": [],
-      "deferred": [
+      "skills": [
         "tensurahorizons:arachnid_body",
-        "tensurahorizons:silk_thread",
-        "tensurahorizons:wall_crawl",
-        "tensurahorizons:silk_snare",
         "tensurahorizons:needle_volley",
-        "tensurahorizons:spider_instinct"
-      ]
+        "tensurahorizons:silk_snare",
+        "tensurahorizons:silk_thread",
+        "tensurahorizons:spider_instinct",
+        "tensurahorizons:wall_crawl"
+      ],
+      "resistances": [],
+      "tags": []
     },
     "tensura_kumodesu:small_lesser_taratect": {
-      "skills": [],
-      "resistances": [],
-      "tags": [],
-      "deferred": [
+      "skills": [
         "tensurahorizons:arachnid_body",
         "tensurahorizons:silk_thread"
-      ]
+      ],
+      "resistances": [],
+      "tags": []
     },
     "tensura_kumodesu:taratect": {
-      "skills": [],
-      "resistances": [],
-      "tags": [],
-      "deferred": [
+      "skills": [
         "tensurahorizons:arachnid_body",
+        "tensurahorizons:silk_snare",
         "tensurahorizons:silk_thread",
-        "tensurahorizons:wall_crawl",
-        "tensurahorizons:silk_snare"
-      ]
+        "tensurahorizons:wall_crawl"
+      ],
+      "resistances": [],
+      "tags": []
     }
   },
-  "notes": []
+  "notes": [
+    "owner 2026-12-09: no skill is lost; Horizons' arachnid skills are granted to the Kumodesu stage they merge into"
+  ]
 }

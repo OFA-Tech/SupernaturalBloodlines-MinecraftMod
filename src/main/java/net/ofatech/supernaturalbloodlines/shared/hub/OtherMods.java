@@ -40,7 +40,8 @@ public final class OtherMods {
      * The entries that have art of ours, a 24 x 24 colour texture each under {@link #ICON_DIR} (drawn by {@code tools/gen_icons.py}). The mods' own jars
      * have no item or GUI texture for most of these menus (no codex, journal or status item), so every badge uses ours and they look alike.
      */
-    private static final Set<String> ART = Set.of("enchanted_book", "tensura_status", "vampirism_skills", "ascension_codex", "horizons_journal");
+    private static final Set<String> ART = Set.of("enchanted_book", "tensura_status", "vampirism_skills", "ascension_codex", "horizons_journal",
+            "voicechat_menu", "voicechat_groups", "voicechat_settings");
 
     public static final String ICON_DIR = "textures/gui/other_mods/";
 

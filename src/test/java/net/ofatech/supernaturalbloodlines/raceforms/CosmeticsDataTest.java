@@ -24,7 +24,7 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook;
 import org.junit.jupiter.api.Test;
 
-/** The cosmetics of all 454 races against the family files and the assets: nothing is missing, nothing names a creature a race may not rely on. */
+/** The cosmetics of all 462 races against the family files and the assets: nothing is missing, nothing names a creature a race may not rely on. */
 class CosmeticsDataTest {
     private static final Path ROOT = SourceTree.root();
     private static final Path DATA = ROOT.resolve("src/main/resources/data/supernaturalbloodlines/race_forms");
@@ -68,7 +68,7 @@ class CosmeticsDataTest {
     @Test
     void everyOneOfTheRacesResolvesToALookOrIsDrawnByAnotherMod() throws Exception {
         Map<String, String> rows = rows();
-        assertEquals(454, rows.size());
+        assertEquals(462, rows.size());
         FamilyTable table = table();
         Looks looks = looks();
         int drawn = 0;

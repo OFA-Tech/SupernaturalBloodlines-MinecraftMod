@@ -202,7 +202,10 @@ public final class EvolutionRedirectGameTests {
                 got = "threw " + ex.getMessage();
             }
             checked++;
-            if (!e.getValue().equals(got)) {
+            // Mysticism swaps its base insect for a random base the moment it is set (audit B7): landing on a base is landing on the kept stage
+            boolean insectBase = e.getValue().equals("mysticism:insect")
+                    && java.util.Set.of("mysticism:ant", "mysticism:beetle", "mysticism:centipede", "mysticism:mantis", "mysticism:scorpion", "mysticism:wasp").contains(got);
+            if (!e.getValue().equals(got) && !insectBase) {
                 bad.add(e.getKey() + " -> " + got + " (want " + e.getValue() + ")");
             }
         }

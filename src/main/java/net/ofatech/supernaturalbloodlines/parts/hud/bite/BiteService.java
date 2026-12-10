@@ -198,6 +198,13 @@ public final class BiteService {
         VampirismBite.drain(target, HYBRID_BITE_BLOOD);
         RipperFeedHook.bite(p, target);
         HybridFeed.feed(p, target);
+        // owner 2026-12-09: the drinking a Vampirism vampire shows, with Vampirism's own feeding sound
+        var feeding = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("vampirism:entity.vampire_feeding"));
+        if (feeding != null) {
+            p.level().playSound(null, p.blockPosition(), feeding, SoundSource.PLAYERS, 1f, 1f);
+        }
+        p.serverLevel().sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.6f, 0f, 0f), 1f),
+                target.getX(), target.getY(0.75), target.getZ(), 12, 0.2, 0.2, 0.2, 0.05);
         return null;
     }
 }

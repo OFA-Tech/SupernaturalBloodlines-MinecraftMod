@@ -36,7 +36,7 @@
     "tensura:wicked_oni": {
       "skills": [
         "tensura:divine_ki_release",
-        "tensura_kumodesu:weaponcreation"
+        "tensura_kumodesu:weapon_creation"
       ],
       "resistances": [],
       "tags": []

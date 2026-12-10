@@ -1,3 +1,6 @@
+voicechat_menu
+voicechat_groups
+voicechat_settings
 enchanted_book
 tensura_status
 vampirism_skills

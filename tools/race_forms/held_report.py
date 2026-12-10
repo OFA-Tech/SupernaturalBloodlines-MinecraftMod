@@ -9,6 +9,7 @@ bone, or (c) neither: its item goes to the spot of its family (looks.json "held"
 HeldSpotsTest checks the counts the fixture holds against the Java rules, so the two cannot drift apart.
 """
 import json
+import os
 import re
 import sys
 import zipfile
@@ -16,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-MODS = Path(r"C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods")
+MODS = Path(os.environ.get("SB_MODS", r"C:\Users\caiom\curseforge\minecraft\Instances\SupernaturalBloodlines\mods"))
 FIXTURE = ROOT / "src/test/resources/fixtures/race_creature_bones.json"
 LOOKS = ROOT / "src/main/resources/assets/supernaturalbloodlines/race_forms/looks.json"
 DATA = ROOT / "src/main/resources/data/supernaturalbloodlines/race_forms"

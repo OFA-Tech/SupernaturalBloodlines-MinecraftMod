@@ -126,6 +126,36 @@ public final class UnionGrantGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-09: a merge loses no skill. Every intrinsic skill of a merged race is the kept race's own or in its union (duplicates once). */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
+    public static void everyMergedRaceSkillReachesItsKeptStage(GameTestHelper helper) {
+        MergeTable table = RaceMergeData.table();
+        ServerPlayer p = TestPlayers.create(helper);
+        List<String> missing = new ArrayList<>();
+        int checked = 0;
+        for (var e : table.merged().entrySet()) {
+            var from = RaceAPI.getRaceRegistry().get(ResourceLocation.parse(e.getKey()));
+            var to = RaceAPI.getRaceRegistry().get(ResourceLocation.parse(e.getValue()));
+            if (from == null || to == null) {
+                continue;
+            }
+            // Mysticism swaps its base insect for a random base on set (audit B7): the base union lives on those bases
+            String unionStage = e.getValue().equals("mysticism:insect") ? "mysticism:ant" : e.getValue();
+            java.util.Set<String> has = new java.util.HashSet<>(table.union(unionStage).allSkills());
+            to.getIntrinsicSkills(to.createDefaultInstance(), p).forEach(s -> has.add(s.getRegistryName().toString()));
+            for (ManasSkill s : from.getIntrinsicSkills(from.createDefaultInstance(), p)) {
+                checked++;
+                String id = s.getRegistryName().toString();
+                if (!has.contains(id)) {
+                    missing.add(e.getValue() + " <- " + id + " (from " + e.getKey() + ")");
+                }
+            }
+        }
+        missing.forEach(m -> SupernaturalBloodlines.LOGGER.info("RACEMERGE missing union: {}", m));
+        helper.assertTrue(missing.isEmpty(), missing.size() + " of " + checked + " merged skills reach no kept stage: " + missing.subList(0, Math.min(6, missing.size())));
+        helper.succeed();
+    }
+
     /** The movement tags come from a datapack tag file of this jar (conditioned on the part), not from a grant. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void dragonewtsAndFallenAngelsFlyLikeTheRacesMergedIntoThem(GameTestHelper helper) {

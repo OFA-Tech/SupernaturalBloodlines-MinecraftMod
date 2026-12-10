@@ -91,7 +91,7 @@ class MergeTableTest {
     @Test
     void unionListsAreNonEmptyWhereTheAuditSays() {
         MergeTable t = all();
-        assertEquals(81, t.unionStages().size(), "50 rows over 49 stages: mysticism:fallen is in A8 and A9; the five Phantom stages are A14; A16 adds 6 insect bases, 13 soul insects and 13 divine insects");
+        assertEquals(95, t.unionStages().size(), "50 rows over 49 stages: mysticism:fallen is in A8 and A9; the five Phantom stages are A14; A15 adds the Dryad; A16 adds 6 insect bases, 13 insectars, 13 soul insects and 13 divine insects");
         assertTrue(t.union("tensura:dragonewt").tags().contains("tensura:has_creative_flight"));
         for (String wolf : List.of("mysticism:black_fang", "mysticism:red_fang", "mysticism:scorch_wolf", "mysticism:frost_wolf")) {
             assertFalse(t.union(wolf).skills().isEmpty(), wolf);
@@ -111,8 +111,8 @@ class MergeTableTest {
         }
         assertFalse(t.union("mysticism:lesser_elemental").skills().isEmpty());
         assertFalse(t.union("tensura:wicked_oni").skills().isEmpty());
-        // Horizons' own arachnid skills read their stage NBT: never granted to a Kumodesu taratect
-        assertTrue(t.union("tensura_kumodesu:arachne").isEmpty());
+        // owner 2026-12-09: no skill is lost in a merge, so Horizons' arachnid skills go to the Kumodesu stages too
+        assertTrue(t.union("tensura_kumodesu:arachne").skills().contains("tensurahorizons:silk_thread"));
     }
 
     @Test
