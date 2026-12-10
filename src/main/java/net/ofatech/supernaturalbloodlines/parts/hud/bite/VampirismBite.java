@@ -91,7 +91,10 @@ final class VampirismBite {
  player.getFoodData().setFoodLevel(player.getFoodData().getFoodLevel() - take);
  }
  } else if (target instanceof PathfinderMob mob) {
- VampirismAPI.getExtendedCreatureVampirism(mob).ifPresent(c -> c.setBlood(c.getBlood() - take));
+ VampirismAPI.getExtendedCreatureVampirism(mob).ifPresent(c -> {
+     c.setBlood(c.getBlood() - take);
+     linked(mob, c);
+ });
  } else {
  // Drain from our attachment for other mobs
  MobBloodStorage storage = target.getData(ModAttachments.MOB_BLOOD.get());
@@ -99,6 +102,28 @@ final class VampirismBite {
  target.setData(ModAttachments.MOB_BLOOD.get(), storage.drain(take));
  }
  }
+ }
+
+ /**
+  * What Vampirism's own ExtendedCreature.onBite does after it lowers the blood, so a drink of ours reads the same everywhere: the new level is synced to
+  * clients (its setBlood does not sync, so the fang crosshair would stay full), and a creature bled dry dies of Vampirism's blood_loss.
+  */
+ private static void linked(PathfinderMob mob, de.teamlapen.vampirism.api.entity.IExtendedCreatureVampirism c) {
+     try {
+         c.getClass().getMethod("sync").invoke(c);
+     } catch (ReflectiveOperationException | RuntimeException e) {
+         SupernaturalBloodlines.LOGGER.debug("Vampirism creature blood sync failed", e);
+     }
+     if (c.getBlood() == 0) {
+         mob.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                 .getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE, ResourceLocation.parse("vampirism:blood_loss")))
+                 .ifPresent(type -> mob.hurt(new net.minecraft.world.damagesource.DamageSource(type), 1000f));
+     }
+ }
+
+ /** Vampirism marks the victim's blood poisonous (a witch, a poisoned creature): a drinker of it is poisoned as a vampire would be. */
+ static boolean poisonous(LivingEntity target) {
+     return target instanceof PathfinderMob mob && VampirismAPI.getExtendedCreatureVampirism(mob).map(c -> c.hasPoisonousBlood()).orElse(false);
  }
 
  /** Starts Vampirism's own feeding. Null when it started, else the refusal's lang key. */

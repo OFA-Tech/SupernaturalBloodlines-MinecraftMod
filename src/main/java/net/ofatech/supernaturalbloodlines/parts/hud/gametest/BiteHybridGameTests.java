@@ -86,6 +86,23 @@ public final class BiteHybridGameTests {
         });
     }
 
+    /** Owner 2026-12-10: a hybrid's drink is Vampirism's blood pool: drinking a creature dry kills it as Vampirism's bite does, and poisonous blood poisons. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void hybridDrinkFollowsVampirismsCreatureBlood(GameTestHelper helper) {
+        ServerPlayer p = hybrid(helper, Species.HYBRID, 0);
+        PathfinderMob v = BiteGameTests.villager(helper, 2.5);
+        var ext = VampirismAPI.getExtendedCreatureVampirism(v).orElseThrow();
+        ext.setBlood(2);
+        ext.setPoisonousBlood(true);
+        helper.assertTrue(BiteService.press(p, v.getId()).ok(), "the feed was refused");
+        helper.assertTrue(ext.getBlood() == 0, "Vampirism's pool still holds " + ext.getBlood());
+        helper.assertFalse(v.isAlive(), "a creature drunk dry did not die of blood loss as with Vampirism's bite");
+        helper.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "poisonous blood did not poison the hybrid");
+        BiteService.release(p);
+        clean(p);
+        helper.succeed();
+    }
+
     /** The hybrid feed takes Vampirism blood from the victim like Vampirism's own feeding, so one creature cannot be farmed. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void hybridDrainedVictimGivesNothing(GameTestHelper helper) {
