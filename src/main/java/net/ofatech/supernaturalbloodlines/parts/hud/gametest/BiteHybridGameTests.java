@@ -53,9 +53,11 @@ public final class BiteHybridGameTests {
             helper.assertTrue(BiteService.actionFor(p) == BiteAction.HYBRID_FEED, s + " bites with " + BiteService.actionFor(p));
             BiteService.Result r = BiteService.press(p, v.getId());
             helper.assertTrue(r.ok(), s + ": the feed was refused: " + r.refusal());
-            helper.assertTrue(BloodlineAccess.get(p).thirst() == 5, s + ": thirst " + BloodlineAccess.get(p).thirst());
-            helper.assertTrue(v.getMaxHealth() - v.getHealth() >= 1.99f, s + ": the villager took " + (v.getMaxHealth() - v.getHealth()));
-            helper.assertTrue(blood - BiteGameTests.blood(v) == 2, s + ": the villager lost " + (blood - BiteGameTests.blood(v)) + " blood");
+            int lost = blood - BiteGameTests.blood(v);
+            // owner 2026-12-10: a sip is Vampirism's: blood only, no hit (a hit's knockback pushed the victim away), and thirst for what was taken
+            helper.assertTrue(lost > 0, s + ": the villager lost no blood");
+            helper.assertTrue(BloodlineAccess.get(p).thirst() == HybridFeed.thirstFor(lost), s + ": thirst " + BloodlineAccess.get(p).thirst() + " for " + lost + " blood");
+            helper.assertTrue(v.getHealth() == v.getMaxHealth() && v.getDeltaMovement().horizontalDistanceSqr() < 1e-6, s + ": the sip hit or pushed the villager");
             v.discard();
             clean(p);
         }
@@ -69,17 +71,20 @@ public final class BiteHybridGameTests {
         PathfinderMob v = BiteGameTests.villager(helper, 2.5);
         int blood = BiteGameTests.blood(v);
         helper.assertTrue(BiteService.press(p, v.getId()).ok() && BiteService.feeding(p), "the held feed did not start");
+        int afterOne = BiteGameTests.blood(v);
+        helper.assertTrue(afterOne < blood, "the first sip took nothing");
         BiteService.tickFeed(p);
-        helper.assertTrue(BiteGameTests.blood(v) == blood - 2, "a second sip came before SIP_TICKS");
+        helper.assertTrue(BiteGameTests.blood(v) == afterOne, "a second sip came before SIP_TICKS");
         helper.runAfterDelay(BiteService.SIP_TICKS + 1, () -> {
             BiteService.tickFeed(p);
-            helper.assertTrue(BiteGameTests.blood(v) == blood - 4 && BloodlineAccess.get(p).thirst() == 10,
-                    "no second sip while held: blood " + BiteGameTests.blood(v) + ", thirst " + BloodlineAccess.get(p).thirst());
+            int afterTwo = BiteGameTests.blood(v);
+            helper.assertTrue(afterTwo < afterOne && BloodlineAccess.get(p).thirst() == HybridFeed.thirstFor(blood - afterOne) + HybridFeed.thirstFor(afterOne - afterTwo),
+                    "no second sip while held: blood " + afterTwo + ", thirst " + BloodlineAccess.get(p).thirst());
             BiteService.release(p);
             helper.assertFalse(BiteService.feeding(p), "letting go did not stop the feed");
             helper.runAfterDelay(BiteService.SIP_TICKS + 1, () -> {
                 BiteService.tickFeed(p);
-                helper.assertTrue(BiteGameTests.blood(v) == blood - 4, "it kept drinking after the key was let go");
+                helper.assertTrue(BiteGameTests.blood(v) == afterTwo, "it kept drinking after the key was let go");
                 v.discard();
                 clean(p);
                 helper.succeed();
@@ -93,7 +98,7 @@ public final class BiteHybridGameTests {
         ServerPlayer p = hybrid(helper, Species.HYBRID, 0);
         PathfinderMob v = BiteGameTests.villager(helper, 2.5);
         var ext = VampirismAPI.getExtendedCreatureVampirism(v).orElseThrow();
-        ext.setBlood(2);
+        ext.setBlood(1);
         ext.setPoisonousBlood(true);
         helper.assertTrue(BiteService.press(p, v.getId()).ok(), "the feed was refused");
         helper.assertTrue(ext.getBlood() == 0, "Vampirism's pool still holds " + ext.getBlood());

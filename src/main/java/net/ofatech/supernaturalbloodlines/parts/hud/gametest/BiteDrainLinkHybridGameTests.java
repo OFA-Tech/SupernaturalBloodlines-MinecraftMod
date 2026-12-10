@@ -83,7 +83,8 @@ public final class BiteDrainLinkHybridGameTests {
         }
         helper.assertTrue(BiteDrainLinkGameTests.bites(p) == 1, "the bite ran " + BiteDrainLinkGameTests.bites(p) + " times (a loop)");
         helper.assertTrue(BloodlineAccess.get(p).thirst() == 5, "thirst " + BloodlineAccess.get(p).thirst());
-        helper.assertTrue(v.getMaxHealth() - v.getHealth() >= 7.99f, "the villager took " + (v.getMaxHealth() - v.getHealth()) + ", not the bite's 2 and Drain's 6");
+        // owner 2026-12-10: the sip takes blood, not health, as Vampirism's does; only Drain hits
+        helper.assertTrue(Math.abs(v.getMaxHealth() - v.getHealth() - 6f) < 0.01f, "the villager took " + (v.getMaxHealth() - v.getHealth()) + ", not Drain's 6");
         v.discard();
         clean(p);
         helper.succeed();

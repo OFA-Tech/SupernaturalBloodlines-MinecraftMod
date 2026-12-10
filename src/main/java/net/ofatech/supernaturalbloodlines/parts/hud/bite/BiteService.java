@@ -100,7 +100,7 @@ public final class BiteService {
             return;
         }
         // the victim is held as Vampirism holds one it feeds on
-        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 10, 4, false, false));
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 20, 7, false, false));
         if (p.serverLevel().getGameTime() - LAST_BITE.getOrDefault(p.getUUID(), 0L) < SIP_TICKS) {
             return;
         }
@@ -239,23 +239,31 @@ public final class BiteService {
             return KEY + "no_blood";
         }
         // claim and PvP mods answer to the attack event; a victim they protect is not bitten
-        if (!CommonHooks.onPlayerAttackTarget(p, target) || !target.hurt(p.damageSources().playerAttack(p), HYBRID_BITE_DAMAGE)) {
+        if (!CommonHooks.onPlayerAttackTarget(p, target)) {
             return KEY + "cannot_bite_target";
         }
         boolean poisonous = VampirismBite.poisonous(target);
-        int taken = VampirismBite.drain(target, HYBRID_BITE_BLOOD);
+        // a creature Vampirism keeps blood for loses it as Vampirism's own feeding takes it (no hit, so no knockback); anything else bleeds without being pushed
+        int taken = VampirismBite.sip(p, target);
+        if (taken < 0) {
+            if (!VampirismBite.hurtInPlace(target, p.damageSources().playerAttack(p), HYBRID_BITE_DAMAGE)) {
+                return KEY + "cannot_bite_target";
+            }
+            taken = VampirismBite.drain(target, HYBRID_BITE_BLOOD);
+        }
         if (poisonous) {
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 300, 1));
         }
         RipperFeedHook.bite(p, target);
         HybridFeed.feed(p, target, taken);
-        // owner 2026-12-09: the drinking a Vampirism vampire shows, with Vampirism's own feeding sound
+        // owner 2026-12-09/10: Vampirism's sip: the victim held (Slowness VIII), the drinker slowed (Slowness V), blood flying into the drinker, the feeding sound
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 20, 7, false, false));
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 25, 4, false, false));
         var feeding = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("vampirism:entity.vampire_feeding"));
         if (feeding != null) {
             p.level().playSound(null, p.blockPosition(), feeding, SoundSource.PLAYERS, 1f, 1f);
         }
-        p.serverLevel().sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.6f, 0f, 0f), 1f),
-                target.getX(), target.getY(0.75), target.getZ(), 12, 0.2, 0.2, 0.2, 0.05);
+        VampirismBite.flyingBlood(p, target);
         return null;
     }
 }

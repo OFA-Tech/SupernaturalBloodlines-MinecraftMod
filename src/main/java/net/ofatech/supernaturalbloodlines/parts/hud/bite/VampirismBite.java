@@ -122,6 +122,42 @@ final class VampirismBite {
     }
  }
 
+ /**
+ * One sip from a creature Vampirism keeps blood for, by Vampirism's own {@code onBite}: it takes what a vampire's sip takes, syncs the level (the fang
+ * crosshair), marks the drinker as the attacker and kills a creature drunk dry with blood loss. The blood taken, or -1 when Vampirism keeps none for it.
+ */
+static int sip(ServerPlayer p, LivingEntity target) {
+ if (!(target instanceof PathfinderMob mob)) {
+  return -1;
+ }
+ var ext = VampirismAPI.getExtendedCreatureVampirism(mob);
+ if (ext.isEmpty() || ext.get().getBlood() <= 0) {
+  return -1;
+ }
+ return ext.get().onBite(VampirismAPI.vampirePlayer(p));
+}
+
+/** A bite that hurts without pushing the victim away (a hit's knockback would carry it out of reach). */
+static boolean hurtInPlace(LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float amount) {
+ var motion = target.getDeltaMovement();
+ boolean hit = target.hurt(source, amount);
+ target.setDeltaMovement(motion);
+ target.hurtMarked = true;
+ return hit;
+}
+
+/** Vampirism's own flying-blood particles from the victim into the drinker, as its feeding shows; dust when that class is not found. */
+static void flyingBlood(ServerPlayer p, LivingEntity target) {
+ net.minecraft.core.particles.ParticleOptions blood;
+ try {
+  blood = (net.minecraft.core.particles.ParticleOptions) Class.forName("de.teamlapen.vampirism.particle.FlyingBloodEntityParticleOptions")
+    .getConstructor(int.class, boolean.class).newInstance(p.getId(), true);
+ } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+  blood = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.6f, 0f, 0f), 1f);
+ }
+ p.serverLevel().sendParticles(blood, target.getX(), target.getY() + target.getEyeHeight() / 2, target.getZ(), 10, 0.1, 0.1, 0.1, 0);
+}
+
  /** Vampirism's death of a creature drunk dry. */
  static void bloodLoss(LivingEntity mob) {
   mob.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
