@@ -64,7 +64,7 @@ class SbTabsTest {
 
     /** Every part keeps its own listener, so a part that is off adds nothing. */
     @Test
-    void theNineListenersAreStillThere() {
+    void theTenListenersAreStillThere() {
         List<String> with = new ArrayList<>();
         for (String file : SourceTree.javaFiles("main")) {
             String text = SourceTree.read(file);
@@ -72,6 +72,6 @@ class SbTabsTest {
                 with.add(file.substring(file.lastIndexOf('/') + 1));
             }
         }
-        assertEquals(9, with.size(), with.toString());
+        assertEquals(10, with.size(), with.toString()); // the tenth: Book of Dragons' Dragon Blood
     }
 }

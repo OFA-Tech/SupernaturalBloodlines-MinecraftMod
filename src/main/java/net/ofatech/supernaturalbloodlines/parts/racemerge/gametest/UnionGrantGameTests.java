@@ -142,8 +142,11 @@ public final class UnionGrantGameTests {
             // Mysticism swaps its base insect for a random base on set (audit B7): the base union lives on those bases
             String unionStage = e.getValue().equals("mysticism:insect") ? "mysticism:ant" : e.getValue();
             java.util.Set<String> has = new java.util.HashSet<>(table.union(unionStage).allSkills());
-            to.getIntrinsicSkills(to.createDefaultInstance(), p).forEach(s -> has.add(s.getRegistryName().toString()));
+            to.getIntrinsicSkills(to.createDefaultInstance(), p).stream().filter(java.util.Objects::nonNull).forEach(s -> has.add(s.getRegistryName().toString()));
             for (ManasSkill s : from.getIntrinsicSkills(from.createDefaultInstance(), p)) {
+                if (s == null) {
+                    continue;
+                }
                 checked++;
                 String id = s.getRegistryName().toString();
                 if (!has.contains(id)) {

@@ -17,6 +17,8 @@ public final class CompatGameTests {
         ModList mods = ModList.get();
         // the ash and jar tests use the artifacts part's blocks and items, which are not registered when it is off
         boolean artifacts = net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("artifacts");
+        // the drink itself names no Book of Dragons class, so it is checked in every set
+        e.register(net.ofatech.supernaturalbloodlines.compat.bookofdragons.DragonBloodGameTests.class);
         if (mods.isLoaded("enchanted")) {
             e.register(net.ofatech.supernaturalbloodlines.compat.riteitems.RiteItemTagGameTests.class);
         }
