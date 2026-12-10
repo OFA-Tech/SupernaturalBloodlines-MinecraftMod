@@ -52,25 +52,19 @@ public abstract class BloodDrinkItem extends Item {
         if (level.isClientSide || !(player instanceof ServerPlayer p)) {
             return ItemUtils.startUsingInstantly(level, player, hand);
         }
-        if (!drinkable(stack)) {
-            return InteractionResultHolder.fail(stack);
-        }
-        Effect effect = BloodBottles.decideOrRefuse(p, BloodBottles.drink(p.server, sourceOf(p.server, stack)));
-        return BloodBottleRules.usesUpBottle(effect) ? ItemUtils.startUsingInstantly(level, player, hand) : InteractionResultHolder.fail(stack);
+        // owner 2026-12-10: every bottle can be drunk, always; one the rules refuse (or a sealed Sire's Blood) is drunk and does nothing
+        return ItemUtils.startUsingInstantly(level, player, hand);
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer p) || !drinkable(stack)) {
+        if (!(entity instanceof ServerPlayer p)) {
             return stack;
         }
         BloodSource source = sourceOf(p.server, stack);
         var drink = BloodBottles.drink(p.server, source);
-        Effect effect = BloodBottles.decide(p, drink);
-        if (!BloodBottleRules.usesUpBottle(effect)) {
-            return stack; // not drunk by any other route either; nothing is used up
-        }
-        BloodBottles.run(p, source, drink, effect);
+        Effect effect = drinkable(stack) ? BloodBottles.forDrink(p, BloodBottles.decide(p, drink)) : Effect.NO_EFFECT;
+        BloodBottles.run(p, drinkable(stack) ? source : null, drink, effect);
         return ItemUtils.createFilledResult(stack, p, new ItemStack(Items.GLASS_BOTTLE));
     }
 }

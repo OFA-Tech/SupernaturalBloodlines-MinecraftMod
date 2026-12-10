@@ -143,13 +143,14 @@ public final class TurningGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: every bottle can be drunk, so a vampire drinks it for nothing (the bottle used up); it still marks nobody. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void vampireBloodDoesNothingForAVampire(GameTestHelper helper) {
         ServerPlayer p = vampire(helper);
         try {
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("vampirism:vampire_blood_bottle")));
-            helper.assertTrue(!click(p), "a vampire's click was taken over");
-            helper.assertTrue(p.getMainHandItem().is(item("vampirism:vampire_blood_bottle")), "the bottle was used up for nothing");
+            helper.assertTrue(click(p), "a vampire's click was not taken over");
+            helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was not used up");
             helper.assertTrue(BloodlineAccess.get(p).vampireBloodUntil() == 0, "a vampire was marked");
         } finally {
             reset(p);
@@ -259,13 +260,15 @@ public final class TurningGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: a human outside the turning drinks Vampirism's blood bottle for nothing (taken over, bottle used up): no faction is joined. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void bloodBottleOutsideTheTurningIsLeftAlone(GameTestHelper helper) {
+    public static void bloodBottleOutsideTheTurningIsDrunkForNothing(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.createMortal(helper);
         try {
             p.setItemInHand(InteractionHand.MAIN_HAND, net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(1));
-            helper.assertTrue(!click(p), "a blood bottle was taken over outside the turning");
-            helper.assertTrue(handler(p).getCurrentFaction() == null, "joined a faction");
+            helper.assertTrue(click(p), "a blood bottle was not taken over outside the turning");
+            helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was not used up");
+            helper.assertTrue(handler(p).getCurrentFaction() == null && !BloodlineAccess.get(p).inTurning(), "joined a faction or began a turning");
         } finally {
             reset(p);
         }
@@ -327,15 +330,17 @@ public final class TurningGameTests {
 
     // ---- someone who can no longer turn (review I1) ----
 
+    /** Owner 2026-12-10: every bottle can be drunk, so the hunter's click is taken over and one bottle used up; it does nothing to the hunter. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void hunterInTurningDrinksBottleAndStaysHunter(GameTestHelper helper) {
+    public static void hunterInTurningDrinksBottleForNothingAndStaysHunter(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.createMortal(helper);
         try {
             helper.assertTrue(handler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
             BloodlineAccess.set(p, turning(9000));
             p.setItemInHand(InteractionHand.MAIN_HAND, net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(2));
-            helper.assertTrue(!click(p), "the bottle was taken over for a hunter");
-            helper.assertTrue(p.getMainHandItem().getCount() == 2, "the bottle was used up for nothing");
+            helper.assertTrue(click(p), "the bottle was not taken over for a hunter");
+            helper.assertTrue(p.getMainHandItem().getCount() == 1 && p.getInventory().contains(new ItemStack(Items.GLASS_BOTTLE)), "one bottle was not used up");
+            helper.assertTrue(handler(p).getCurrentFaction() == VReference.HUNTER_FACTION && BloodlineAccess.get(p).inTurning(), "the drink changed the hunter or the turning");
             TurningHandler.drankHumanBlood(p);
             helper.assertTrue(handler(p).getCurrentFaction() == VReference.HUNTER_FACTION, "the hunter is now " + handler(p).getCurrentFaction());
             helper.assertTrue(!BloodlineAccess.get(p).inTurning(), "the turning is still running");

@@ -206,6 +206,7 @@ public final class HybridTraitsGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: every bottle can be drunk; only a thirsty hybrid gains from it, the rest drink it for nothing. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void drinkingBloodQuenchesAHybrid(GameTestHelper helper) {
         ServerPlayer p = werewolf(helper);
@@ -216,13 +217,18 @@ public final class HybridTraitsGameTests {
             helper.assertTrue(BloodlineAccess.get(p).thirst() == 3 + BloodThirst.GAIN, "thirst is " + BloodlineAccess.get(p).thirst());
             helper.assertTrue(p.getMainHandItem().getCount() == 1 && p.getInventory().contains(new ItemStack(Items.GLASS_BOTTLE)), "bottle not used up / returned");
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().thirst(20).build());
-            helper.assertTrue(!click(p) && p.getMainHandItem().getCount() == 1, "a full hybrid wasted a bottle");
+            // owner 2026-12-10: every bottle can be drunk, so a full hybrid's is drunk for nothing: used up, no thirst gained
+            ItemStack last = p.getMainHandItem();
+            helper.assertTrue(click(p) && last.isEmpty(), "a full hybrid's bottle was not drunk for nothing");
+            helper.assertTrue(BloodlineAccess.get(p).thirst() == 20, "a full hybrid gained thirst: " + BloodlineAccess.get(p).thirst());
             BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().thirst(18).build());
+            p.setItemInHand(InteractionHand.MAIN_HAND, bloodBottle(1));
             click(p);
             helper.assertTrue(BloodlineAccess.get(p).thirst() == 20, "thirst is not capped at 20");
             ServerPlayer plain = werewolf(helper);
             plain.setItemInHand(InteractionHand.MAIN_HAND, bloodBottle(1));
-            helper.assertTrue(!click(plain), "a plain werewolf drank");
+            helper.assertTrue(click(plain) && plain.getMainHandItem().is(Items.GLASS_BOTTLE) && BloodlineAccess.get(plain).species() == Species.NONE && BloodlineAccess.get(plain).thirst() == BloodlineState.NONE.thirst(),
+                    "a plain werewolf's bottle was not drunk for nothing");
         } finally {
             reset(p);
         }
@@ -453,8 +459,10 @@ public final class HybridTraitsGameTests {
         helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was not given back");
         ItemStack another = BloodTestSupport.vampireBlood(net.ofatech.supernaturalbloodlines.core.blood.BloodKind.HYBRID, UUID.randomUUID(), "x");
         p.setItemInHand(InteractionHand.MAIN_HAND, another);
-        helper.assertTrue(!another.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(),
-                "Hybrid's Blood can be wasted on a healthy drinker");
+        // owner 2026-12-10: every bottle can be drunk, so a healthy drinker's is drunk for nothing (bottle used up), the venom already gone
+        helper.assertTrue(another.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "Hybrid's Blood cannot be drunk by a healthy drinker");
+        p.setItemInHand(InteractionHand.MAIN_HAND, another.finishUsingItem(helper.getLevel(), p));
+        helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE) && !p.hasEffect(SpeciesRegistries.HYBRID_VENOM), "a healthy drinker's Hybrid's Blood was kept, or did something");
         helper.succeed();
     }
 

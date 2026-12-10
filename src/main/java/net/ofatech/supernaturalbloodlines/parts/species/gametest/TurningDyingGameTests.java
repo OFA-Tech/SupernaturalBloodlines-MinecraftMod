@@ -428,6 +428,7 @@ public final class TurningDyingGameTests {
 
     // ---- review fixes (plan 18b, round 2) ----
 
+    /** Owner 2026-12-10: the bottle can be drunk (used up, told it does nothing), but it still marks nobody and buys no second life. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void drinkingVampireBloodAgainInTheTurningBuysNoSecondLife(GameTestHelper helper) {
         TestPlayers.TalkingDuelist p = (TestPlayers.TalkingDuelist) marked(helper);
@@ -437,8 +438,9 @@ public final class TurningDyingGameTests {
             p.removeAllEffects(); // the 5 s of Resistance V of the wake-up are over
             ItemStack bottle = new ItemStack(item("vampirism:vampire_blood_bottle"));
             p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
-            helper.assertTrue(!click(p) && p.getMainHandItem() == bottle && bottle.getCount() == 1, "the bottle was drunk in the turning, or the click was taken over");
-            helper.assertTrue(p.receivedOnActionBar("supernaturalbloodlines.bottle.turning_has_you"), "the player was not told the turning has them");
+            helper.assertTrue(click(p) && p.getMainHandItem().is(Items.GLASS_BOTTLE), "the click was not taken over, or the bottle was not used up");
+            helper.assertTrue(p.receivedOnActionBar("supernaturalbloodlines.bottle.no_effect"), "the player was not told the drink did nothing");
+            helper.assertTrue(BloodlineAccess.get(p).vampireBloodUntil() == 0, "the drink marked a player already in the turning: " + BloodlineAccess.get(p));
             helper.assertTrue(!TurningHandler.drankVampireBlood(p) && BloodlineAccess.get(p).vampireBloodUntil() == 0, "the rule marked a player already in the turning: " + BloodlineAccess.get(p));
             // and a bottle drunk by a route that does not go through the click (the finish event, a bite) does nothing either
             p.invulnerableTime = 0;

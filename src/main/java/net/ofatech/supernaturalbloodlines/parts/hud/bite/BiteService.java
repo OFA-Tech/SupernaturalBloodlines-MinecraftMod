@@ -312,9 +312,9 @@ public final class BiteService {
     }
 
     /**
-     * A Vampirism vampire drinks from a creature of our store (owner 2026-12-10). A werewolf's blood is vervain ({@link #vervainBlood}). A vampire's only feeds
-     * a kind for whom R20f is lifted (an Augustine, whose diet it is): through Vampirism's own drink, so the Augustine's triple blood and better saturation
-     * apply. Others are refused, as Vampirism refuses a vampire biting a vampire.
+     * A Vampirism vampire drinks from a creature of our store (owner 2026-12-10). A werewolf's blood is vervain ({@link #vervainBlood}). Any vampire may drink
+     * a vampire's, through Vampirism's own drink, so the rules of a vampire biting a vampire hold: it feeds only with Predator's Thirst (Mikael's skill) or
+     * as an Augustine, whose diet it is (triple blood, better saturation); otherwise R20f gives nothing and costs the biter blood.
      */
     private static String storeDrink(ServerPlayer p, LivingEntity target) {
         if (VampirismBite.blood(target) <= 0) {
@@ -323,7 +323,7 @@ public final class BiteService {
         if (MobBloodPools.werewolf(target)) {
             return vervainBlood(p);
         }
-        if (!MobBloodPools.vampire(target) || !net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineRules.liftsVampireBiteRefusal(BloodlineAccess.get(p).species())) {
+        if (!MobBloodPools.vampire(target)) {
             return KEY + "cannot_bite_target";
         }
         if (!VampirismBite.wantsBlood(p)) {

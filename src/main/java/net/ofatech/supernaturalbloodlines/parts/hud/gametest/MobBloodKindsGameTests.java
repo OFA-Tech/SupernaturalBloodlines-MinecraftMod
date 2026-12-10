@@ -116,14 +116,57 @@ public final class MobBloodKindsGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: any vampire may drink a vampire creature; without Predator's Thirst (Mikael's skill) it gets nothing from it (R20f). */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void aPlainVampireCannotDrinkAVampireCreature(GameTestHelper helper) {
+    public static void aPlainVampireDrinksAVampireCreatureButIsNotFed(GameTestHelper helper) {
         ServerPlayer p = BiteGameTests.vampire(helper);
+        VampirismAPI.vampirePlayer(p).useBlood(15, true);
+        int mine = VampirismAPI.vampirePlayer(p).getBloodStats().getBloodLevel();
         LivingEntity vampire = spawn(helper, "vampirism:vampire");
         int before = store(vampire);
         BiteService.Result r = BiteService.press(p, vampire.getId());
-        helper.assertTrue(!r.ok() && store(vampire) == before, "a plain vampire drank a vampire: " + r);
+        helper.assertTrue(r.ok() && store(vampire) < before, "a plain vampire could not drink a vampire: " + r);
+        helper.assertTrue(VampirismAPI.vampirePlayer(p).getBloodStats().getBloodLevel() <= mine, "a plain vampire was fed by vampire blood");
+        BiteService.release(p);
         vampire.discard();
+        helper.succeed();
+    }
+
+    /** Owner 2026-12-10: every bottle of blood can be drunk by anyone: a refused one is drunk and does nothing. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anyoneCanDrinkAnyBottle(GameTestHelper helper) {
+        ServerPlayer vampire = BiteGameTests.vampire(helper);
+        ItemStack bottle = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:vampire_blood_bottle")));
+        helper.assertTrue(BloodBottles.drinkStack(vampire, bottle) == BloodBottleRules.Effect.NO_EFFECT, "a vampire could not drink vampire blood");
+        ServerPlayer human = TestPlayers.createMortal(helper);
+        ItemStack blood = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:blood_bottle")));
+        net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(blood).ifPresent(h -> { });
+        BloodBottleRules.Effect e = BloodBottles.drinkStack(human, blood);
+        helper.assertTrue(e != BloodBottleRules.Effect.REFUSED, "a human was refused a blood bottle: " + e);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void huntersHuntHybridsAndOurVampireCreatures(GameTestHelper helper) {
+        ServerPlayer p = BiteHybridGameTests.hybrid(helper, Species.TRIBRID, 0);
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.hybrid.HunterTargets.partVampire(p), "a tribrid is not a hunter's quarry");
+        LivingEntity hybridMob = spawn(helper, "supernaturalbloodlines:hybrid_mob");
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.species.hybrid.HunterTargets.partVampire(hybridMob), "a Hybrid mob is not a hunter's quarry");
+        ServerPlayer human = TestPlayers.createMortal(helper);
+        helper.assertFalse(net.ofatech.supernaturalbloodlines.parts.species.hybrid.HunterTargets.partVampire(human), "a human is a hunter's quarry");
+        hybridMob.discard();
+        BloodlineAccess.set(p, BloodlineState.NONE);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aTurnedWanderingTraderKeepsItsTrades(GameTestHelper helper) {
+        var t = (net.minecraft.world.entity.npc.WanderingTrader) spawn(helper, "minecraft:wandering_trader");
+        int trades = t.getOffers().size();
+        var w = WerewolfVillagerTurning.turn(t);
+        helper.assertTrue(w != null && t.isRemoved() && w.getOffers().size() == trades, "the trader did not turn with its trades");
+        helper.assertTrue(w.getType().is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.WEREWOLF_BLOODED), "no werewolf blood");
+        w.discard();
         helper.succeed();
     }
 

@@ -823,16 +823,18 @@ public final class KlausGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: every bottle can be drunk, so the late drink is drunk (bottle used up, told it did nothing), but it still names no sire. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void originalBloodDrunkDuringTheTurningIsRefusedAndNamesNoSire(GameTestHelper helper) {
+    public static void originalBloodDrunkDuringTheTurningDoesNothingAndNamesNoSire(GameTestHelper helper) {
         ServerPlayer p = talker(helper);
         try {
             net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler.drankVampireBlood(p);
             die(helper, p);
             helper.assertTrue(BloodlineAccess.get(p).inTurning() && BloodlineAccess.get(p).pendingSire() == null, "state " + BloodlineAccess.get(p));
-            // #10: a human the turning already has is refused every vampire blood, so the sire stays the one from before the death (none)
-            helper.assertTrue(!drink(helper, p, originalsBlood(BossTestRig.KLAUS, Species.ORIGINAL_HYBRID)), "the late drink was accepted");
-            helper.assertTrue(((TestPlayers.TalkingDuelist) p).receivedOnActionBar(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.TURNING_HAS_YOU), "the player was not told the turning has them");
+            // #10: a human the turning already has gets nothing from vampire blood, so the sire stays the one from before the death (none)
+            helper.assertTrue(drink(helper, p, originalsBlood(BossTestRig.KLAUS, Species.ORIGINAL_HYBRID)) && p.getMainHandItem().is(Items.GLASS_BOTTLE), "the late drink was not drunk, or the bottle was kept");
+            helper.assertTrue(((TestPlayers.TalkingDuelist) p).receivedOnActionBar(net.ofatech.supernaturalbloodlines.parts.species.item.BloodBottles.NO_EFFECT), "the player was not told it did nothing");
+            helper.assertTrue(BloodlineAccess.get(p).inTurning() && BloodlineAccess.get(p).pendingSire() == null, "the late drink named a sire: " + BloodlineAccess.get(p));
             net.ofatech.supernaturalbloodlines.parts.species.turning.TurningHandler.drankHumanBlood(p);
             helper.assertTrue(VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION && BloodlineAccess.get(p).sire() == null
                     && LineIndex.get(helper.getLevel().getServer()).rootOf(p.getUUID()).isEmpty(), "a late drink made a sire: " + BloodlineAccess.get(p));

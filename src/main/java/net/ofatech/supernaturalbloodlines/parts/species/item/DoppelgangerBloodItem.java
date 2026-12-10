@@ -38,17 +38,19 @@ public final class DoppelgangerBloodItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        BloodlineState s = BloodlineAccess.get(player);
-        if (!s.inTransition() || s.unstable()) {
-            return InteractionResultHolder.pass(player.getItemInHand(hand));
-        }
+        // owner 2026-12-10: anyone can drink it; it only works in a transition
         return ItemUtils.startUsingInstantly(level, player, hand);
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {
-            TransitionHandler.drankDoppelganger(player);
+            BloodlineState s = BloodlineAccess.get(player);
+            if (s.inTransition() && !s.unstable()) {
+                TransitionHandler.drankDoppelganger(player);
+            } else {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable(BloodBottles.NO_EFFECT), true);
+            }
         }
         return entity instanceof Player player ? ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)) : stack;
     }

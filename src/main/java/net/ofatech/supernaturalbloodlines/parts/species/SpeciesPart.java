@@ -225,6 +225,7 @@ public final class SpeciesPart {
             LineageBackfill.register();
             AlphaBite.register();
             net.ofatech.supernaturalbloodlines.parts.species.pack.WerewolfVillagerTurning.register();
+            net.ofatech.supernaturalbloodlines.parts.species.hybrid.HunterTargets.register();
             SparkHandler.register(); // after GeneHandler: an awakening comes before the innocent kill that caused it
             net.ofatech.supernaturalbloodlines.parts.species.pack.StaleWolf.register();
             DefenderKills.register();

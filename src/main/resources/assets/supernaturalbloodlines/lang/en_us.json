@@ -1885,6 +1885,7 @@
   "entity.supernaturalbloodlines.klaus": "Klaus",
   "entity.supernaturalbloodlines.hybrid_mob": "Hybrid",
   "entity.supernaturalbloodlines.werewolf_villager": "Werewolf Villager",
+  "entity.supernaturalbloodlines.werewolf_wandering_trader": "Werewolf Wandering Trader",
   "entity.supernaturalbloodlines.deucalion": "Deucalion",
   "item.supernaturalbloodlines.klaus_blood": "Vampire Blood",
   "supernaturalbloodlines.hub.admin.key.supernaturalbloodlines-bosses.toml:klaus_chance_per_full_moon": "Klaus: chance each full moon",

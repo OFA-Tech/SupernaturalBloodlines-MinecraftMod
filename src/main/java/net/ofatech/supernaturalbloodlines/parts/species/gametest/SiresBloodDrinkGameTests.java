@@ -94,7 +94,9 @@ public final class SiresBloodDrinkGameTests {
         ItemStack beast = taker.getInventory().items.stream().filter(s -> s != blood && s.is(SpeciesRegistries.SIRES_BLOOD.get())).findFirst().orElse(ItemStack.EMPTY);
         helper.assertTrue(!beast.isEmpty() && !SiresBloodItem.isDrinkable(beast), "a zombie's blood is drinkable");
         ServerPlayer human = TestPlayers.createMortal(helper);
-        helper.assertTrue(!drink(helper, human, beast) && human.getMainHandItem() == beast && BloodlineAccess.get(human).vampireBloodUntil() == 0, "a zombie's blood was drunk");
+        // owner 2026-12-10: every bottle can be drunk, so a sealed one is drunk for nothing: the bottle used up, nobody marked
+        helper.assertTrue(drink(helper, human, beast) && human.getMainHandItem().is(Items.GLASS_BOTTLE) && BloodlineAccess.get(human).vampireBloodUntil() == 0,
+                "a zombie's blood was not drunk for nothing");
         zombie.discard();
         BloodlineAccess.set(victim, BloodlineState.NONE);
         VampirismAPI.factionPlayerHandler(victim).leaveFaction(false);
@@ -119,15 +121,17 @@ public final class SiresBloodDrinkGameTests {
         helper.succeed();
     }
 
-    /** The same table refuses it where it refuses Vampire Blood: the bottle is kept and the drinker told by the one refusal. */
+    /** Owner 2026-12-10: every bottle can be drunk. Where the table refuses Vampire Blood the drink does nothing: the bottle is used up and the drinker told so. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void aVampireIsRefusedAndKeepsTheBottle(GameTestHelper helper) {
+    public static void aVampireDrinksItForNothing(GameTestHelper helper) {
         RecordingPlayer vampire = RecordingPlayer.create(helper);
         helper.assertTrue(VampirismAPI.factionPlayerHandler(vampire).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
         try {
             ItemStack blood = SiresBloodItem.of(KLAUS, "Klaus");
-            helper.assertTrue(!drink(helper, vampire, blood) && vampire.getMainHandItem() == blood, "a vampire drank it");
-            helper.assertTrue(vampire.receivedOnActionBar(BloodBottles.REFUSED), "the refusal was not told: " + vampire.heard());
+            helper.assertTrue(drink(helper, vampire, blood) && vampire.getMainHandItem().is(Items.GLASS_BOTTLE), "a vampire could not drink it, or the bottle was kept");
+            helper.assertTrue(vampire.receivedOnActionBar(BloodBottles.NO_EFFECT) && !vampire.receivedOnActionBar(BloodBottles.REFUSED), "it was not told to do nothing: " + vampire.heard());
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(vampire).getCurrentFaction() == VReference.VAMPIRE_FACTION && BloodlineAccess.get(vampire).vampireBloodUntil() == 0,
+                    "the drink changed the vampire: " + BloodlineAccess.get(vampire));
         } finally {
             VampirismAPI.factionPlayerHandler(vampire).leaveFaction(false);
         }

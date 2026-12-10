@@ -284,36 +284,41 @@ public final class VampireBloodGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: every bottle can be drunk. The turning's human drinks an Original's blood for nothing: the bottle is used up, no sire is named. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void humanInTheTurningRefusesOriginalBlood(GameTestHelper helper) {
+    public static void humanInTheTurningDrinksOriginalBloodForNothing(GameTestHelper helper) {
         RecordingPlayer p = RecordingPlayer.create(helper);
         UUID before = UUID.randomUUID();
         try {
             BloodlineAccess.set(p, turning().toBuilder().pendingSire(before).build());
             ItemStack bottle = vampirismVampireBlood(BloodKind.ORIGINAL, MIKAEL, "Mikael");
             p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
-            helper.assertTrue(!click(p) && p.getMainHandItem() == bottle && bottle.getCount() == 1, "the bottle was used up");
-            helper.assertTrue(p.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU) && p.countInChat(BloodBottles.TURNING_HAS_YOU) == 1, "the player was not told the turning has them, in both places: " + p.heard());
-            helper.assertTrue(before.equals(BloodlineAccess.get(p).pendingSire()) && !p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT), "the pending sire changed: " + BloodlineAccess.get(p));
+            helper.assertTrue(click(p) && p.getMainHandItem().is(Items.GLASS_BOTTLE), "the click was not taken over, or the bottle was not used up");
+            helper.assertTrue(p.receivedOnActionBar(BloodBottles.NO_EFFECT) && p.countInChat(BloodBottles.NO_EFFECT) == 1, "the player was not told it did nothing, in both places: " + p.heard());
+            helper.assertTrue(before.equals(BloodlineAccess.get(p).pendingSire()) && !p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT) && BloodlineAccess.get(p).inTurning(),
+                    "the pending sire changed or the turning moved: " + BloodlineAccess.get(p));
         } finally {
             BloodlineAccess.set(p, BloodlineState.NONE);
         }
         helper.succeed();
     }
 
-    /** Holding the use key repeats a refused click every few ticks: the action bar shows each time, the chat line only once in 40 ticks. */
+    /**
+     * A click no longer refuses (owner 2026-12-10: every bottle can be drunk), but a force-feed still can: its refusal is {@link BloodBottles#tellRefusal}, asked
+     * directly. A repeated refusal shows on the action bar each time, the chat line only once in 40 ticks.
+     */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aRepeatedRefusalWritesChatOnceAndTheActionBarEveryTime(GameTestHelper helper) {
         RecordingPlayer p = RecordingPlayer.create(helper);
         BloodlineAccess.set(p, turning());
-        ItemStack bottle = vampirismVampireBlood(BloodKind.ORIGINAL, MIKAEL, "Mikael");
-        p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
-        helper.assertTrue(!click(p) && !click(p) && !click(p), "a refused click was taken");
+        BloodBottles.tellRefusal(p);
+        BloodBottles.tellRefusal(p);
+        BloodBottles.tellRefusal(p);
         helper.assertTrue(p.countOnActionBar(BloodBottles.TURNING_HAS_YOU) == 3, "the action bar was not shown every time: " + p.heard());
         helper.assertTrue(p.countInChat(BloodBottles.TURNING_HAS_YOU) == 1, "the chat was flooded: " + p.heard());
         helper.runAfterDelay(BloodBottles.REFUSAL_CHAT_TICKS + 5, () -> {
             try {
-                helper.assertTrue(!click(p), "a refused click was taken");
+                BloodBottles.tellRefusal(p);
                 helper.assertTrue(p.countInChat(BloodBottles.TURNING_HAS_YOU) == 2, "the chat line did not come back after " + BloodBottles.REFUSAL_CHAT_TICKS + " ticks: " + p.heard());
             } finally {
                 BloodlineAccess.set(p, BloodlineState.NONE);
@@ -322,8 +327,9 @@ public final class VampireBloodGameTests {
         });
     }
 
+    /** Owner 2026-12-10: a hunter drinks every kind of vampire blood for nothing, and is told the same line whatever the kind. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void refusalIsTheSameForEveryKind(GameTestHelper helper) {
+    public static void aHunterDrinksEveryKindForNothingWithTheSameLine(GameTestHelper helper) {
         RecordingPlayer p = RecordingPlayer.create(helper);
         try {
             helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
@@ -331,11 +337,13 @@ public final class VampireBloodGameTests {
             for (BloodKind kind : List.of(BloodKind.COMMON_VAMPIRE, BloodKind.ORIGINAL, BloodKind.HYBRID)) {
                 ItemStack bottle = vampirismVampireBlood(kind, MIKAEL, "Mikael");
                 p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
-                helper.assertTrue(!click(p) && p.getMainHandItem() == bottle && bottle.getCount() == 1, kind + ": the bottle was used up");
+                helper.assertTrue(click(p) && p.getMainHandItem().is(Items.GLASS_BOTTLE), kind + ": the click was not taken over, or the bottle was kept");
                 told++;
-                helper.assertTrue(p.countOnActionBar(BloodBottles.REFUSED) == told, kind + ": the hunter heard " + p.heard());
+                helper.assertTrue(p.countOnActionBar(BloodBottles.NO_EFFECT) == told, kind + ": the hunter heard " + p.heard());
             }
-            helper.assertTrue(!p.received(BloodBottles.NO_EFFECT) && !p.received(BloodBottles.MARKED) && !p.received(BloodBottles.TURNING_HAS_YOU), "a refusal said more than one line: " + p.heard());
+            helper.assertTrue(!p.received(BloodBottles.REFUSED) && !p.received(BloodBottles.MARKED) && !p.received(BloodBottles.TURNING_HAS_YOU), "a drink said more than one line: " + p.heard());
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == VReference.HUNTER_FACTION && VampirismAPI.factionPlayerHandler(p).getCurrentLevel() == 1,
+                    "the hunter's faction or level changed");
         } finally {
             VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
         }
@@ -390,15 +398,17 @@ public final class VampireBloodGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: the item is drunk for nothing too (the bottle used up), and names no sire. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void humanInTheTurningCannotDrinkTheItemEither(GameTestHelper helper) {
+    public static void humanInTheTurningDrinksTheItemForNothingToo(GameTestHelper helper) {
         RecordingPlayer p = RecordingPlayer.create(helper);
         UUID before = UUID.randomUUID();
         try {
             BloodlineAccess.set(p, turning().toBuilder().pendingSire(before).build());
             ItemStack bottle = sealed(BloodKind.ORIGINAL, MIKAEL, "Mikael");
-            helper.assertTrue(!drink(helper, p, bottle) && p.getMainHandItem() == bottle, "the turning's human drank Vampire Blood");
-            helper.assertTrue(p.receivedOnActionBar(BloodBottles.TURNING_HAS_YOU) && before.equals(BloodlineAccess.get(p).pendingSire()), "told " + p.heard() + ", sire " + BloodlineAccess.get(p).pendingSire());
+            helper.assertTrue(drink(helper, p, bottle) && p.getMainHandItem().is(Items.GLASS_BOTTLE), "the turning's human could not drink Vampire Blood, or the bottle was kept");
+            helper.assertTrue(p.receivedOnActionBar(BloodBottles.NO_EFFECT) && before.equals(BloodlineAccess.get(p).pendingSire()) && !p.hasEffect(SpeciesRegistries.ORIGINAL_BLOOD_EFFECT),
+                    "told " + p.heard() + ", sire " + BloodlineAccess.get(p).pendingSire());
         } finally {
             BloodlineAccess.set(p, BloodlineState.NONE);
         }

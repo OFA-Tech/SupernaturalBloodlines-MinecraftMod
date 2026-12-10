@@ -40,18 +40,23 @@ public final class WerewolfVillagerTurning {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(WerewolfVillagerTurning::onBitten);
         NeoForge.EVENT_BUS.addListener((EntityTickEvent.Post e) -> {
-            if (e.getEntity() instanceof Villager v && !v.level().isClientSide() && v.getPersistentData().contains(DUE)) {
-                tick(v);
+            if (turnable(e.getEntity()) && !e.getEntity().level().isClientSide() && e.getEntity().getPersistentData().contains(DUE)) {
+                tick((net.minecraft.world.entity.LivingEntity) e.getEntity());
             }
         });
     }
 
     private static void onBitten(LivingDamageEvent.Post e) {
         DamageSource s = e.getSource();
-        if (e.getEntity() instanceof Villager v && !(v instanceof WerewolfVillager) && v.isAlive() && (s.is(BITE) || s.is(BITE_TAG))
-                && s.getEntity() instanceof ServerPlayer biter && canTurn(biter)) {
-            bitten(v);
+        if (turnable(e.getEntity()) && e.getEntity().isAlive() && (s.is(BITE) || s.is(BITE_TAG)) && s.getEntity() instanceof ServerPlayer biter && canTurn(biter)) {
+            bitten(e.getEntity());
         }
+    }
+
+    /** A villager or a wandering trader that is not turned already. */
+    static boolean turnable(net.minecraft.world.entity.Entity e) {
+        return e instanceof Villager && !(e instanceof WerewolfVillager)
+                || e instanceof net.minecraft.world.entity.npc.WanderingTrader && !(e instanceof net.ofatech.supernaturalbloodlines.parts.species.npc.WerewolfWanderingTrader);
     }
 
     /** The biter's bite can turn: an Alpha, or any werewolf when only Alphas turning is off. */
@@ -60,7 +65,7 @@ public final class WerewolfVillagerTurning {
     }
 
     /** The bite takes: the villager sickens and turns at the end of the wait. A second bite does not restart it. */
-    public static void bitten(Villager v) {
+    public static void bitten(net.minecraft.world.entity.LivingEntity v) {
         CompoundTag data = v.getPersistentData();
         if (data.contains(DUE)) {
             return;
@@ -70,11 +75,11 @@ public final class WerewolfVillagerTurning {
         v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, TURN_TICKS, 0));
     }
 
-    public static boolean turning(Villager v) {
+    public static boolean turning(net.minecraft.world.entity.LivingEntity v) {
         return v.getPersistentData().contains(DUE);
     }
 
-    static void tick(Villager v) {
+    static void tick(net.minecraft.world.entity.LivingEntity v) {
         if (v.level().getGameTime() < v.getPersistentData().getLong(DUE)) {
             return;
         }
@@ -83,7 +88,25 @@ public final class WerewolfVillagerTurning {
             v.hurt(v.damageSources().source(AlphaBite.REJECTED_BITE), Float.MAX_VALUE);
             return;
         }
-        turn(v);
+        if (v instanceof Villager villager) {
+            turn(villager);
+        } else if (v instanceof net.minecraft.world.entity.npc.WanderingTrader trader) {
+            turn(trader);
+        }
+    }
+
+    /** A wandering trader becomes a werewolf one, keeping its trades and how long it stays. Public for the GameTests. */
+    public static net.ofatech.supernaturalbloodlines.parts.species.npc.WerewolfWanderingTrader turn(net.minecraft.world.entity.npc.WanderingTrader t) {
+        var w = t.convertTo(HybridMobs.WEREWOLF_WANDERING_TRADER.get(), true);
+        if (w == null) {
+            return null;
+        }
+        w.overrideOffers(t.getOffers().copy());
+        w.setDespawnDelay(t.getDespawnDelay());
+        if (t.level() instanceof ServerLevel level) {
+            level.playSound(null, w.blockPosition(), SoundEvents.WOLF_HOWL, SoundSource.NEUTRAL, 1f, 1f);
+        }
+        return w;
     }
 
     /** The villager becomes a werewolf villager, keeping its profession, level, trades, experience and gossip. Public for the GameTests. */

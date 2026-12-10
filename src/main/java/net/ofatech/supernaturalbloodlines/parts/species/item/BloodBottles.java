@@ -169,6 +169,54 @@ public final class BloodBottles {
     }
 
     /** {@link #decide} and, when the table keeps the bottle, tells the drinker why (the same line for every kind, R364). */
+    /**
+     * Owner 2026-12-10: every bottle of blood can be drunk by anyone, always. A drink the table would keep the bottle for (a refusal, or one it leaves to
+     * Vampirism that Vampirism would refuse: anyone below vampire level 1) is drunk and does nothing. Only a Vampirism vampire's PASS stays Vampirism's.
+     */
+    public static Effect forDrink(ServerPlayer p, Effect effect) {
+        if (effect == Effect.REFUSED || effect == Effect.PASS && VampirismAPI.vampirePlayer(p).getLevel() <= 0) {
+            return Effect.NO_EFFECT;
+        }
+        return effect;
+    }
+
+    /** The blood a vampire who may drink vampires (Predator's Thirst, an Augustine) gets from a bottle of vampire blood; the Augustine diet triples it. */
+    public static final int VAMPIRE_BOTTLE_BLOOD = 4;
+
+    /** A Vampirism vampire drinking a bottle of vampire blood: fed only with Predator's Thirst (S-VAM-6) or as an Augustine (R20f), as by a bite. */
+    private static boolean feedsOnVampireBlood(ServerPlayer p, @Nullable BloodSource source) {
+        if (source == null || VampirismAPI.vampirePlayer(p).getLevel() <= 0) {
+            return false;
+        }
+        boolean augustine = net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineRules.liftsVampireBiteRefusal(BloodlineAccess.get(p).species());
+        if (!augustine && !net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery.owns(p, "S-VAM-6")) {
+            return false;
+        }
+        // through Vampirism's own drink with a vampire as the source, so the Augustine diet (x3 blood, x2 saturation) is the one that already runs on a bite
+        VampirismAPI.vampirePlayer(p).drinkBlood(VAMPIRE_BOTTLE_BLOOD, 1f, new de.teamlapen.vampirism.api.entity.player.vampire.IDrinkBloodContext() {
+            @Override
+            public Optional<net.minecraft.world.entity.LivingEntity> getEntity() {
+                return Optional.of(p);
+            }
+
+            @Override
+            public Optional<ItemStack> getStack() {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<net.minecraft.world.level.block.state.BlockState> getBlockState() {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<net.minecraft.core.BlockPos> getBlockPos() {
+                return Optional.empty();
+            }
+        });
+        return true;
+    }
+
     public static Effect decideOrRefuse(ServerPlayer p, Drink drink) {
         Effect effect = decide(p, drink);
         if (effect == Effect.REFUSED) {
@@ -249,7 +297,7 @@ public final class BloodBottles {
             case THIRST -> BloodThirst.addThirst(p, BloodThirst.GAIN);
             case DEAD_LINE -> tell(p, DEAD_LINE);
             case NO_EFFECT -> {
-                if (!cures) { // the cure line says what happened: "does nothing" next to it would be false
+                if (!cures && !feedsOnVampireBlood(p, source)) { // the cure line says what happened: "does nothing" next to it would be false
                     tell(p, NO_EFFECT);
                 }
             }
@@ -272,7 +320,7 @@ public final class BloodBottles {
         if (held.isEmpty()) {
             return Effect.PASS;
         }
-        Effect effect = decideOrRefuse(p, held.get().drink());
+        Effect effect = forDrink(p, decide(p, held.get().drink()));
         if (BloodBottleRules.usesUpBottle(effect)) {
             TransitionHandler.useUpBottle(p, stack);
             run(p, held.get().source(), held.get().drink(), effect);

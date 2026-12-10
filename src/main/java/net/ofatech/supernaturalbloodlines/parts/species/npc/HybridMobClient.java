@@ -42,6 +42,7 @@ public final class HybridMobClient {
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(HybridMobs.HYBRID_MOB.get(), HybridRenderer::new);
         event.registerEntityRenderer(HybridMobs.WEREWOLF_VILLAGER.get(), WerewolfVillagerRenderer::new);
+        event.registerEntityRenderer(HybridMobs.WEREWOLF_WANDERING_TRADER.get(), WerewolfTraderRenderer::new);
     }
 
     public static void clearOnReload(RegisterClientReloadListenersEvent event) {
@@ -66,6 +67,19 @@ public final class HybridMobClient {
     }
 
     private static final ResourceLocation WOLF_EYES = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/entity/werewolf_villager_eyes.png");
+
+    /** A werewolf wandering trader: Minecraft's trader with the same glowing yellow eyes (the trader's head uses the villager's texture layout). */
+    private static final class WerewolfTraderRenderer extends net.minecraft.client.renderer.entity.WanderingTraderRenderer {
+        WerewolfTraderRenderer(EntityRendererProvider.Context context) {
+            super(context);
+            addLayer(new EyesLayer<net.minecraft.world.entity.npc.WanderingTrader, net.minecraft.client.model.VillagerModel<net.minecraft.world.entity.npc.WanderingTrader>>(this) {
+                @Override
+                public RenderType renderType() {
+                    return RenderType.eyes(WOLF_EYES);
+                }
+            });
+        }
+    }
 
     /** A werewolf villager is drawn as a villager (profession and all), with glowing yellow eyes on top where Vampirism's vampire villager has red ones. */
     private static final class WerewolfVillagerRenderer extends net.minecraft.client.renderer.entity.VillagerRenderer {

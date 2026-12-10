@@ -132,7 +132,7 @@ public final class GhoulGates {
     private static void biteVampire(BloodDrinkEvent.PlayerDrinkBloodEvent e) {
         LivingEntity source = e.getBloodSource().getEntity().orElse(null);
         if (!(e.getVampire().getRepresentingEntity() instanceof ServerPlayer p) || source == null
-                || !TurningHandler.isFaction(source, VReference.VAMPIRE_FACTION)) {
+                || !TurningHandler.isFaction(source, VReference.VAMPIRE_FACTION) && !source.getType().is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.VAMPIRE_BLOODED)) {
             return;
         }
         if (LadderQuery.owns(p, "S-VAM-6") || net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineRules.liftsVampireBiteRefusal(BloodlineAccess.get(p).species())) {

@@ -37,8 +37,9 @@ public final class TurningWerewolfGameTests {
         return p;
     }
 
+    /** Owner 2026-12-10: every bottle can be drunk, so the werewolf's one bottle is used up (glass bottle back) and the click is taken over; it still does nothing to the turning. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void werewolfInTurningDrinksBottleAndStaysWerewolf(GameTestHelper helper) {
+    public static void werewolfInTurningDrinksBottleForNothingAndStaysWerewolf(GameTestHelper helper) {
         ServerPlayer p = wolf(helper);
         try {
             BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().turningTicksLeft(9000).build());
@@ -46,8 +47,9 @@ public final class TurningWerewolfGameTests {
                     net.ofatech.supernaturalbloodlines.parts.species.gametest.BloodTestSupport.bloodBottle(2));
             var click = new PlayerInteractEvent.RightClickItem(p, InteractionHand.MAIN_HAND);
             NeoForge.EVENT_BUS.post(click);
-            // (something else, Vampirism or Werewolves, may cancel the click; ours must not use the bottle up)
-            helper.assertTrue(p.getMainHandItem().getCount() == 2, "the bottle was used up for a werewolf");
+            helper.assertTrue(click.isCanceled() && p.getMainHandItem().getCount() == 1 && p.getInventory().contains(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE)),
+                    "the click was not taken over, or one bottle was not used up for a werewolf: " + p.getMainHandItem());
+            helper.assertTrue(handler(p).getCurrentFaction() == WReference.WEREWOLF_FACTION && BloodlineAccess.get(p).inTurning(), "the drink changed the werewolf or the turning");
             TurningHandler.drankHumanBlood(p);
             helper.assertTrue(handler(p).getCurrentFaction() == WReference.WEREWOLF_FACTION, "the werewolf is now " + handler(p).getCurrentFaction());
             helper.assertTrue(!BloodlineAccess.get(p).inTurning(), "the turning is still running");

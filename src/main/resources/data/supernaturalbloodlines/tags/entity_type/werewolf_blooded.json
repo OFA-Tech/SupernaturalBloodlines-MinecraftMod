@@ -8,6 +8,7 @@
     { "id": "supernaturalbloodlines:peter_hale", "required": false },
     { "id": "supernaturalbloodlines:deucalion", "required": false },
     { "id": "supernaturalbloodlines:gevaudan_host", "required": false },
-    { "id": "supernaturalbloodlines:werewolf_villager", "required": false }
+    { "id": "supernaturalbloodlines:werewolf_villager", "required": false },
+    { "id": "supernaturalbloodlines:werewolf_wandering_trader", "required": false }
   ]
 }

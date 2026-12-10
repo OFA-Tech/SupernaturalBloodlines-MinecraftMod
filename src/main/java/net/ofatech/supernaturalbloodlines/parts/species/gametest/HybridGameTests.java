@@ -183,14 +183,25 @@ public final class HybridGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: every bottle can be drunk, so it is drunk (the bottle used up) outside a stable transition too, but then it does nothing. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void doppelgangerBloodNeedsATransition(GameTestHelper helper) {
+    public static void doppelgangerBloodNeedsATransitionToDoAnything(GameTestHelper helper) {
         ServerPlayer p = wolf(helper);
-        ItemStack bottle = new ItemStack(SpeciesRegistries.DOPPELGANGER_BLOOD.get());
-        helper.assertTrue(!bottle.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "drinkable outside a transition");
-        BloodlineAccess.set(p, inTransition(UUID.randomUUID(), 100).toBuilder().unstable(true).build());
-        helper.assertTrue(!bottle.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "drinkable while unstable");
-        reset(p);
+        try {
+            ItemStack bottle = new ItemStack(SpeciesRegistries.DOPPELGANGER_BLOOD.get());
+            helper.assertTrue(bottle.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "not drinkable outside a transition");
+            ItemStack left = bottle.finishUsingItem(helper.getLevel(), p);
+            helper.assertTrue(left.is(Items.GLASS_BOTTLE) && BloodlineAccess.get(p).equals(BloodlineState.NONE) && handler(p).getCurrentFaction() == WReference.WEREWOLF_FACTION,
+                    "a drink outside a transition did something, or kept the bottle: " + left + " " + BloodlineAccess.get(p));
+            BloodlineState unstable = inTransition(UUID.randomUUID(), 100).toBuilder().unstable(true).build();
+            BloodlineAccess.set(p, unstable);
+            ItemStack another = new ItemStack(SpeciesRegistries.DOPPELGANGER_BLOOD.get());
+            helper.assertTrue(another.use(helper.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "not drinkable while unstable");
+            helper.assertTrue(another.finishUsingItem(helper.getLevel(), p).is(Items.GLASS_BOTTLE) && BloodlineAccess.get(p).equals(unstable),
+                    "a drink while unstable completed the transition, or kept the bottle: " + BloodlineAccess.get(p));
+        } finally {
+            reset(p);
+        }
         helper.succeed();
     }
 
@@ -269,19 +280,26 @@ public final class HybridGameTests {
             helper.assertTrue(p.hasEffect(SpeciesRegistries.UNSTABLE_EFFECT), "no unstable effect");
             helper.assertTrue(p.getMainHandItem().getCount() == 1, "the bottle was not used up: " + p.getMainHandItem());
             helper.assertTrue(p.getInventory().contains(new ItemStack(Items.GLASS_BOTTLE)), "no glass bottle given back");
-            helper.assertTrue(!click(p) && p.getMainHandItem().getCount() == 1, "an unstable player drank again");
+            // owner 2026-12-10: a second bottle is drunk for nothing: taken over and used up, the instability neither renewed nor ended
+            ItemStack held = p.getMainHandItem();
+            int duration = p.getEffect(SpeciesRegistries.UNSTABLE_EFFECT).getDuration();
+            helper.assertTrue(click(p) && held.isEmpty(), "an unstable player's second bottle was not drunk for nothing");
+            helper.assertTrue(BloodlineAccess.get(p).unstable() && p.hasEffect(SpeciesRegistries.UNSTABLE_EFFECT) && p.getEffect(SpeciesRegistries.UNSTABLE_EFFECT).getDuration() <= duration,
+                    "an unstable player drank again: " + BloodlineAccess.get(p));
         } finally {
             reset(p);
         }
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: a werewolf outside a transition drinks the bottle for nothing (taken over, used up); nothing changes. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void rightClickingABloodBottleOutsideATransitionIsLeftAlone(GameTestHelper helper) {
+    public static void rightClickingABloodBottleOutsideATransitionIsDrunkForNothing(GameTestHelper helper) {
         ServerPlayer p = wolf(helper);
         p.setItemInHand(InteractionHand.MAIN_HAND, bloodBottle(1));
-        helper.assertTrue(!click(p) && p.getMainHandItem().getCount() == 1 && BloodlineAccess.get(p).equals(BloodlineState.NONE),
-                "a bottle outside a transition was taken over");
+        helper.assertTrue(click(p) && p.getMainHandItem().is(Items.GLASS_BOTTLE) && BloodlineAccess.get(p).equals(BloodlineState.NONE)
+                && handler(p).getCurrentFaction() == WReference.WEREWOLF_FACTION,
+                "a bottle outside a transition was not drunk for nothing: " + p.getMainHandItem() + " " + BloodlineAccess.get(p));
         helper.succeed();
     }
 

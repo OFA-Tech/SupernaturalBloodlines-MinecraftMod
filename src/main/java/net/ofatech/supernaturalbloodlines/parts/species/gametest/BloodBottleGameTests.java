@@ -479,8 +479,9 @@ public final class BloodBottleGameTests {
         helper.succeed();
     }
 
+    /** The table still says REFUSED, but owner 2026-12-10: every bottle can be drunk, so the click is taken over, the bottle used up and the drinker told it did nothing. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void vampireAndHunterKeepTheBottleAndAreTold(GameTestHelper helper) {
+    public static void vampireAndHunterDrinkItForNothingAndAreTold(GameTestHelper helper) {
         RecordingPlayer vampire = RecordingPlayer.create(helper);
         RecordingPlayer hunter = RecordingPlayer.create(helper);
         try {
@@ -489,10 +490,10 @@ public final class BloodBottleGameTests {
             for (RecordingPlayer p : List.of(vampire, hunter)) {
                 ItemStack bottle = stamped(BloodKind.COMMON_VAMPIRE, UUID.randomUUID(), "Bob");
                 p.setItemInHand(InteractionHand.MAIN_HAND, bottle);
-                helper.assertTrue(!click(p), "a click was taken over");
-                helper.assertTrue(p.getMainHandItem() == bottle && bottle.getCount() == 1, "the bottle was used up");
-                helper.assertTrue(BloodTestSupport.decide(p, BloodBottles.sourceOf(helper.getLevel().getServer(), bottle)) == BloodBottleRules.Effect.REFUSED, "the drink is not refused");
-                helper.assertTrue(p.receivedOnActionBar(BloodBottles.REFUSED), "nobody said why: " + p.heard());
+                helper.assertTrue(BloodTestSupport.decide(p, BloodBottles.sourceOf(helper.getLevel().getServer(), bottle)) == BloodBottleRules.Effect.REFUSED, "the table does not refuse the drink");
+                helper.assertTrue(click(p), "a click was not taken over");
+                helper.assertTrue(bottle.isEmpty() && p.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle was not used up");
+                helper.assertTrue(p.receivedOnActionBar(BloodBottles.NO_EFFECT) && !p.receivedOnActionBar(BloodBottles.REFUSED), "nobody said it did nothing: " + p.heard());
             }
             helper.assertTrue(BloodlineAccess.get(vampire).vampireBloodUntil() == 0 && BloodlineAccess.get(hunter).vampireBloodUntil() == 0, "someone was marked");
         } finally {
@@ -503,15 +504,18 @@ public final class BloodBottleGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: a second drink in the same tick gains nothing but is still drunk: the bottle is used up and the mark is not renewed. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void aMarkedPlayerKeepsTheBottle(GameTestHelper helper) {
+    public static void aMarkedPlayerDrinksTheSecondBottleForNothing(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.createMortal(helper);
         try {
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(bottleItem()));
             helper.assertTrue(click(p), "the first drink did not work");
+            long until = BloodlineAccess.get(p).vampireBloodUntil();
             ItemStack second = new ItemStack(bottleItem());
             p.setItemInHand(InteractionHand.MAIN_HAND, second);
-            helper.assertTrue(!click(p) && p.getMainHandItem() == second, "a second drink in the same tick gained nothing and still used the bottle up");
+            helper.assertTrue(click(p) && second.isEmpty() && p.getMainHandItem().is(Items.GLASS_BOTTLE), "a second drink in the same tick was not drunk for nothing");
+            helper.assertTrue(BloodlineAccess.get(p).vampireBloodUntil() == until, "the second drink renewed the mark");
         } finally {
             reset(p);
         }
