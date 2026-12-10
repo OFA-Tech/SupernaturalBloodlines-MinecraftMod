@@ -52,6 +52,19 @@ public final class AppearanceService {
         return true;
     }
 
+    /** Shows ({@code show}) or stops showing a true-form piece in Human Form; false for an unknown piece or with the race forms part off. */
+    public static boolean show(ServerPlayer p, String piece, boolean show) {
+        if (!piecesOn() || piece == null || !PieceHide.sanitize(java.util.List.of(piece)).contains(piece)) {
+            return false;
+        }
+        HiddenPieces now = p.getData(AppearanceSaved.SHOWN);
+        HiddenPieces next = now.with(piece, show);
+        if (!next.equals(now)) {
+            p.setData(AppearanceSaved.SHOWN, next);
+        }
+        return true;
+    }
+
     /** Sets the Face fit nudges (cleaned); false with the race forms part off. The face marks and pieces that use them are that part's. */
     public static boolean setFace(ServerPlayer p, FaceFit fit) {
         if (!piecesOn() || fit == null) {

@@ -25,4 +25,24 @@ public final class HybridHunger {
         }
         return Math.max(0, Math.min(thirst, food));
     }
+
+    /** Saturation per drop of human-like blood, and of animal blood (raw meat, animals, crafted blood): human blood lasts longer, as in the show (owner 2026-12-09). */
+    public static final float HUMAN_SATURATION = 1.2f;
+    public static final float ANIMAL_SATURATION = 0.3f;
+
+    /**
+     * The blood saturation after this tick, kept in vanilla's saturation so exhaustion spends it before blood, as Vampirism does. Vanilla can only lower it (exhaustion);
+     * eaten food that raised it is taken back. Never above the blood, as vanilla caps saturation at the food level.
+     *
+     * @param mirrored the saturation we wrote last, or {@link #UNKNOWN} (a login keeps the saved value)
+     */
+    public static float saturation(float mirrored, float now, int blood) {
+        float kept = mirrored < 0 ? now : Math.min(mirrored, now);
+        return Math.max(0f, Math.min(kept, blood));
+    }
+
+    /** The saturation after drinking {@code drops} of blood, human-like or not, with the blood at {@code bloodAfter}. */
+    public static float fed(float saturation, int drops, boolean human, int bloodAfter) {
+        return Math.min(bloodAfter, saturation + drops * (human ? HUMAN_SATURATION : ANIMAL_SATURATION));
+    }
 }

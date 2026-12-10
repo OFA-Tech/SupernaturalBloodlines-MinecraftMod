@@ -3464,7 +3464,7 @@
   "supernaturalbloodlines.studio.face.unread": "Your skin has not been read yet.",
   "supernaturalbloodlines.studio.pieces.true_form": "In your true form everything of your race always shows. Hiding pieces works in a human-like form only.",
   "supernaturalbloodlines.studio.pieces.none": "Your race has no piece that shows in a human-like form, so there is nothing to hide.",
-  "supernaturalbloodlines.studio.pieces.about": "Hide a piece of your race while you look human. It is only how you look: your race, what others take you for and every rule stay the same.",
+  "supernaturalbloodlines.studio.pieces.about": "Choose which pieces of your race you wear while you look human. A race that already has a human body can wear any piece of its true form. It is only how you look: your race, what others take you for and every rule stay the same.",
   "supernaturalbloodlines.studio.pieces.hidden": "%s: hidden",
   "supernaturalbloodlines.studio.pieces.shown": "%s: shown",
   "supernaturalbloodlines.studio.on": "%s: on",

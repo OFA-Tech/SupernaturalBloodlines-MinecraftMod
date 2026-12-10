@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+Hub protocol is unchanged (30). The optional `appearance` channel goes from protocol 2 to 3 (new Show payload), so server and players need the same jar.
+
+- **Fixed: the world washing out behind the wheel and the hub with Iris shaders.** Eight GUI helpers turned blending on and never off, so a screen drawn last left it on for the next frame's world pass. Every one now turns it off again; a source scan test keeps it that way.
+- **New: middle-click clears a slot in the wheel's slot picker**, Supernatural or Tensura, even when middle mouse is also the wheel key.
+- **Changed: the race ability is a Tensura skill (Race Ability).** It is given to every race that has an ability and goes in Tensura's own presets like any skill, so switching presets brings back that preset's skills instead of the race ability covering a slot in all of them. It keeps the race's own cooldown and hold behaviour. An old race ability slot is moved at login into the same slot of the active preset when that slot is empty, never over a skill; otherwise it is cleared with a chat line.
+- **New: SlimeThrone Extras 2.1.5 races in the race merge.** Horizons' Dryad joins SlimeThrone's fairy line (Pixie, High Pixie, Dryad, Divine Dryad), keeping the Treant route and Horizons' next step. Every SlimeThrone insect stage merges into Mysticism's insects; later stages land on the Hardshell Ant line, and Mysticism's insect races gain SlimeThrone's insect skills. Start races: 46 become 36.
+- **New: Human Form can wear true-form pieces.** A race whose true form is already a human body with pieces (horns, tails, ears...) can choose any of those pieces in the Appearance Studio's Human Form list. Nothing new shows unless chosen, so saved looks stay the same.
+- **Changed: hybrid blood follows exhaustion like Vampirism's.** The one-drop-per-minute timer is gone; blood falls only through exhaustion, which spends blood saturation first. Human-like blood gives 1.2 saturation per drop, animal blood 0.3 (raw meat, animals and blood bottles count as animal). Steady Thirst now halves the exhaustion paid instead of slowing the timer.
+
 ## 0.5.1 (2026-12-08)
 
 - **Fixed keybind covering:** only the selected bindings are unbound and hidden. Minecraft saves them normally; the mod no longer forces an options save or backs up or restores bindings. Rebind those keys manually after disabling covering or removing the mod.

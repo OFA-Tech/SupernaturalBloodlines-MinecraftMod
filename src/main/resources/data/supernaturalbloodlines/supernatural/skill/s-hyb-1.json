@@ -3,5 +3,5 @@
     "name": "Steady Thirst",
     "cost": 2,
     "kinds": ["rule"],
-    "params": { "thirst_rate_factor": 0.5 }
+    "params": { "exhaustion_factor": 0.5 }
 }

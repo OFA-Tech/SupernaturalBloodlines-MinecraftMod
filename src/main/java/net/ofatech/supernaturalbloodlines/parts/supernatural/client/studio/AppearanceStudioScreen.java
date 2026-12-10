@@ -301,7 +301,7 @@ public final class AppearanceStudioScreen extends Screen {
                 y[0] += 22;
             }
             final String piece = name;
-            Button toggle = new LiveButton(px, y[0], w, 20, () -> Component.translatable(KEY + (hidden(piece) ? "pieces.hidden" : "pieces.shown"), label), b -> send(new AppearanceNet.Hide(piece, !hidden(piece))));
+            Button toggle = new LiveButton(px, y[0], w, 20, () -> Component.translatable(KEY + (worn(piece) ? "pieces.shown" : "pieces.hidden"), label), b -> flip(piece));
             addRenderableWidget(toggle);
             px += w + 3;
         }
@@ -310,6 +310,28 @@ public final class AppearanceStudioScreen extends Screen {
     private boolean hidden(String piece) {
         LocalPlayer p = player();
         return p != null && p.getData(AppearanceSaved.HIDDEN).names().contains(piece);
+    }
+
+    private boolean shown(String piece) {
+        LocalPlayer p = player();
+        return p != null && p.getData(AppearanceSaved.SHOWN).names().contains(piece);
+    }
+
+    /** Worn in Human Form: a catch unless hidden; any other true-form piece only when shown (and not hidden). */
+    private boolean worn(String piece) {
+        return !hidden(piece) && (net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.CATCH.contains(piece) || shown(piece));
+    }
+
+    private void flip(String piece) {
+        boolean wear = !worn(piece);
+        if (net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.CATCH.contains(piece)) {
+            send(new AppearanceNet.Hide(piece, !wear));
+            return;
+        }
+        if (wear && hidden(piece)) {
+            send(new AppearanceNet.Hide(piece, false));
+        }
+        send(new AppearanceNet.Show(piece, wear));
     }
 
     // ---- Vampire and Werewolves ----------------------------------------------------------------------------------------------------------------

@@ -223,11 +223,17 @@ public final class SkillRuleGameTests {
     // ---- S-HYB-1 Steady Thirst ----
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void steadyThirstFallsHalfAsFast(GameTestHelper helper) {
+    public static void steadyThirstHalvesTheExhaustionPaid(GameTestHelper helper) {
         ServerPlayer p = player(helper, Species.HYBRID);
-        helper.assertTrue(BloodThirst.fallTicks(p) == BloodThirst.FALL_TICKS, "base " + BloodThirst.fallTicks(p));
+        helper.assertTrue(BloodThirst.exhaustionFactor(p) == 1.0, "base " + BloodThirst.exhaustionFactor(p));
         own(p, "S-HYB-1");
-        helper.assertTrue(BloodThirst.fallTicks(p) == 2 * BloodThirst.FALL_TICKS, "with the skill " + BloodThirst.fallTicks(p));
+        helper.assertTrue(BloodThirst.exhaustionFactor(p) == 0.5, "with the skill " + BloodThirst.exhaustionFactor(p));
+        BloodThirst.syncHunger(p);
+        float before = p.getFoodData().getExhaustionLevel();
+        p.getFoodData().addExhaustion(2f);
+        BloodThirst.syncHunger(p);
+        float paid = p.getFoodData().getExhaustionLevel() - before;
+        helper.assertTrue(Math.abs(paid - 1f) < 0.001f, "Steady Thirst paid " + paid + " of 2 exhaustion");
         helper.succeed();
     }
 

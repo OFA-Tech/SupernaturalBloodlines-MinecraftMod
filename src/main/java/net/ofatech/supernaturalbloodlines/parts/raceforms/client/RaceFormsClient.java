@@ -56,7 +56,7 @@ public final class RaceFormsClient {
         String race = FormLookSync.raceOf(player);
         var view = player.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW);
         List<LookAssets.PieceRef> refs = view.family().isEmpty() ? LookAssets.worn(race)
-                : LookAssets.of(view.family()).map(spec -> spec.of(race).pieces().stream().filter(r -> PieceNames.CATCH.contains(r.name())).toList()).orElse(List.of());
+                : LookAssets.of(view.family()).map(spec -> net.ofatech.supernaturalbloodlines.core.appearance.PieceHide.offered(spec.of(race).pieces(), LookAssets.PieceRef::name, spec.of(race).humanBodied())).orElse(List.of());
         return refs.stream().map(LookAssets.PieceRef::name).filter(PieceNames.ALL::contains).distinct().toList();
     }
 

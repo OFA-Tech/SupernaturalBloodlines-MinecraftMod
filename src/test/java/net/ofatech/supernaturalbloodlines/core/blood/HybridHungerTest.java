@@ -62,6 +62,30 @@ class HybridHungerTest {
     }
 
     @Test
+    void eatenFoodDoesNotRaiseBloodSaturation() {
+        assertEquals(2f, HybridHunger.saturation(2f, 7.5f, 12));
+    }
+
+    @Test
+    void exhaustionSpendsSaturationAndThatIsKept() {
+        assertEquals(1f, HybridHunger.saturation(2f, 1f, 12));
+    }
+
+    @Test
+    void aFirstTickKeepsTheSavedSaturationButNeverAboveTheBlood() {
+        assertEquals(3f, HybridHunger.saturation(HybridHunger.UNKNOWN, 3f, 12));
+        assertEquals(5f, HybridHunger.saturation(HybridHunger.UNKNOWN, 9f, 5));
+        assertEquals(4f, HybridHunger.saturation(6f, 6f, 4), "saturation never exceeds the blood, as vanilla caps it at the food level");
+    }
+
+    @Test
+    void humanBloodGivesMoreSaturationThanAnimal() {
+        assertEquals(6f, HybridHunger.fed(0f, 5, true, 20));
+        assertEquals(1.5f, HybridHunger.fed(0f, 5, false, 20));
+        assertEquals(20f, HybridHunger.fed(18f, 5, true, 20), "capped at the blood after feeding");
+    }
+
+    @Test
     void theBloodStaysInRange() {
         assertEquals(0, HybridHunger.blood(0, 0, -3));
         assertEquals(20, HybridHunger.blood(20, 20, 20));

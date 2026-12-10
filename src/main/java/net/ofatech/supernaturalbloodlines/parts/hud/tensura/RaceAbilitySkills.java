@@ -80,7 +80,8 @@ public final class RaceAbilitySkills {
         boolean has = SkillAPI.getSkillsFrom(p).getSkill(ID).isPresent();
         boolean wants = WheelService.raceAbilityAvailable(p);
         if (wants && !has) {
-            SkillOwners.grant(p, RACE_ABILITY.get());
+            RaceAbilitySkill skill = RACE_ABILITY.get();
+            SkillOwners.grant(p, skill);
         } else if (!wants && has && SkillOwners.isGranted(p, ID)) {
             SkillOwners.release(p, ID, SOURCE);
         }

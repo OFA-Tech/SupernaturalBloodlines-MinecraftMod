@@ -20,6 +20,32 @@ class PieceHideTest {
     }
 
     @Test
+    void defaultHumanFormShowsOnlyCatches() {
+        assertEquals(List.of("wolf_eyes"), PieceHide.humanFormPieces(PIECES, n -> n, Set.of(), Set.of(), true));
+    }
+
+    @Test
+    void shownPieceAppearsInHumanFormOfAHumanBodiedRace() {
+        assertEquals(List.of("tail_fox", "wolf_eyes"), PieceHide.humanFormPieces(PIECES, n -> n, Set.of("tail_fox"), Set.of(), true));
+    }
+
+    @Test
+    void hiddenBeatsShown() {
+        assertEquals(List.of(), PieceHide.humanFormPieces(PIECES, n -> n, Set.of("tail_fox"), Set.of("tail_fox", "wolf_eyes"), true));
+    }
+
+    @Test
+    void aCreatureBodiedRaceIgnoresShown() {
+        assertEquals(List.of("wolf_eyes"), PieceHide.humanFormPieces(PIECES, n -> n, Set.of("tail_fox", "wings_feathered"), Set.of(), false));
+    }
+
+    @Test
+    void offeredPiecesAreAllTrueFormPiecesOnlyForHumanBodiedRaces() {
+        assertEquals(PIECES, PieceHide.offered(PIECES, n -> n, true));
+        assertEquals(List.of("wolf_eyes"), PieceHide.offered(PIECES, n -> n, false));
+    }
+
+    @Test
     void trueFormIgnoresHidden() {
         assertEquals(PIECES, PieceHide.visible(PIECES, n -> n, Set.of("tail_fox", "beast_ears", "wolf_eyes", "wings_feathered"), Form.TRUE));
     }

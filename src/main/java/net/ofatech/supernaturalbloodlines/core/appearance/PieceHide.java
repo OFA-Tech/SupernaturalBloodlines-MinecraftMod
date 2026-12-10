@@ -38,6 +38,22 @@ public final class PieceHide {
         return out;
     }
 
+    /**
+     * What a Human Form draws: the catches (pieces every human form keeps), plus, for a race whose true form is already a human body with pieces ({@code humanBodied}),
+     * the true-form pieces the player chose to show (owner 2026-12-09). Hidden always wins. Nothing new shows unless chosen.
+     */
+    public static <T> List<T> humanFormPieces(List<T> truePieces, Function<T, String> name, Set<String> shown, Set<String> hidden, boolean humanBodied) {
+        return truePieces.stream().filter(p -> {
+            String n = name.apply(p);
+            return !hidden.contains(n) && (PieceNames.CATCH.contains(n) || humanBodied && shown.contains(n));
+        }).toList();
+    }
+
+    /** The pieces the Studio offers to toggle in Human Form: every true-form piece for a human-bodied race, else only the catches. */
+    public static <T> List<T> offered(List<T> truePieces, Function<T, String> name, boolean humanBodied) {
+        return humanBodied ? truePieces : truePieces.stream().filter(p -> PieceNames.CATCH.contains(name.apply(p))).toList();
+    }
+
     /** The pieces left to draw: all of them in the true form, those not hidden in a human-like form. */
     public static <T> List<T> visible(List<T> pieces, Function<T, String> name, Set<String> hidden, Form form) {
         if (!applies(form) || hidden.isEmpty()) {

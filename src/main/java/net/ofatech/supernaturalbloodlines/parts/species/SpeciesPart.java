@@ -157,7 +157,7 @@ public final class SpeciesPart {
         net.ofatech.supernaturalbloodlines.shared.supernatural.HybridFeed.set(
                 p -> HybridTraits.isHybrid(BloodlineAccess.get(p).species()) && ModList.get().isLoaded("werewolves")
                         && net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural.isWerewolf(p),
-                p -> BloodThirst.addThirst(p, BloodThirst.GAIN));
+                (p, victim) -> BloodThirst.addThirst(p, BloodThirst.GAIN, TurningHandler.isHumanLikeBlood(victim)));
         net.ofatech.supernaturalbloodlines.shared.supernatural.RipperFeedHook.set(
                 net.ofatech.supernaturalbloodlines.parts.species.ripper.RipperFeed::hudBite);
         net.ofatech.supernaturalbloodlines.shared.supernatural.SireCount.set(

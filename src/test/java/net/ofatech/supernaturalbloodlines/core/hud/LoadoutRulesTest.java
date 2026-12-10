@@ -47,13 +47,14 @@ class LoadoutRulesTest {
     void theRaceAbilityIsTheOneTensuraPowerTheLoadoutTakes() {
         assertTrue(LoadoutRules.slottable(PowerSource.TENSURA, LoadoutRules.RACE_ABILITY));
         assertFalse(LoadoutRules.slottable(PowerSource.INFINITY, LoadoutRules.RACE_ABILITY));
-        assertEquals(List.of(new PowerRef(PowerSource.TENSURA, LoadoutRules.RACE_ABILITY)),
+        // the race ability is now a Tensura skill: the hub's Loadout page no longer offers it
+        assertEquals(List.of(),
                 WheelRules.loadoutPowers(List.of(new PowerRef(PowerSource.TENSURA, LoadoutRules.RACE_ABILITY), new PowerRef(PowerSource.TENSURA, ResourceLocation.parse("tensura:coercion")))));
     }
 
     @Test
-    void aRightClickOnTheRaceAbilityPicksALoadoutSlot() {
-        assertEquals(WheelRules.SlotTarget.LOADOUT, WheelRules.slotTarget(new PowerRef(PowerSource.TENSURA, LoadoutRules.RACE_ABILITY), false));
+    void aRightClickOnTheRaceAbilityPicksATensuraPresetSlot() {
+        assertEquals(WheelRules.SlotTarget.TENSURA_PRESET, WheelRules.slotTarget(new PowerRef(PowerSource.TENSURA, LoadoutRules.RACE_ABILITY), false), "owner 2026-12-09: the race ability is a Tensura skill in Tensura's presets");
         assertEquals(WheelRules.SlotTarget.NONE, WheelRules.slotTarget(new PowerRef(PowerSource.TENSURA, ResourceLocation.parse("tensura:coercion")), false));
         assertEquals(WheelRules.SlotTarget.TENSURA_PRESET, WheelRules.slotTarget(new PowerRef(PowerSource.TENSURA, ResourceLocation.parse("tensura:coercion")), true));
     }

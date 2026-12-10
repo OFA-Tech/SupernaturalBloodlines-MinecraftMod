@@ -13,11 +13,11 @@ import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 
 /**
- * The optional channel {@code appearance} (protocol 2: the Face fit payload): the Appearance Studio asks, the server judges ({@link AppearanceService}). The answers are the attachments
+ * The optional channel {@code appearance} (protocol 3: the Show payload): the Appearance Studio asks, the server judges ({@link AppearanceService}). The answers are the attachments
  * themselves ({@link AppearanceSaved}) and the mods' own syncs. A client without the channel never sends. Always registered; the sections gate themselves.
  */
 public final class AppearanceNet {
-    public static final String PROTOCOL = "2";
+    public static final String PROTOCOL = "3";
     public static final int OP_SAVE = 0;
     public static final int OP_APPLY = 1;
     public static final int OP_CLEAR = 2;
@@ -32,6 +32,17 @@ public final class AppearanceNet {
 
         @Override
         public Type<Hide> type() {
+            return TYPE;
+        }
+    }
+
+    /** Show ({@code show}) or stop showing a true-form piece in Human Form. */
+    public record Show(String piece, boolean show) implements CustomPacketPayload {
+        public static final Type<Show> TYPE = new Type<>(id("appearance_show"));
+        public static final StreamCodec<ByteBuf, Show> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(32), Show::piece, ByteBufCodecs.BOOL, Show::show, Show::new);
+
+        @Override
+        public Type<Show> type() {
             return TYPE;
         }
     }
@@ -89,6 +100,11 @@ public final class AppearanceNet {
             registrar.playToServer(Hide.TYPE, Hide.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof ServerPlayer sp) {
                     AppearanceService.toggle(sp, p.piece(), p.hide());
+                }
+            }));
+            registrar.playToServer(Show.TYPE, Show.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    AppearanceService.show(sp, p.piece(), p.show());
                 }
             }));
             registrar.playToServer(Preset.TYPE, Preset.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {

@@ -38,7 +38,44 @@ public final class HybridBloodGameTests {
     private static ServerPlayer withThirst(GameTestHelper helper, Species species, int thirst) {
         ServerPlayer p = TestPlayers.createDuelist(helper);
         BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().species(species).turnedAt(1).thirst(thirst).build());
+        p.getFoodData().setSaturation(0f); // no blood saturation unless a test gives it
         return p;
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void exhaustionSpendsBloodSaturationBeforeBlood(GameTestHelper helper) {
+        ServerPlayer p = withThirst(helper, Species.HYBRID, 10);
+        tick(p);
+        BloodThirst.addThirst(p, 5, true);
+        tick(p);
+        helper.assertTrue(p.getFoodData().getSaturationLevel() > 0f, "a human bite gave no saturation");
+        p.causeFoodExhaustion(4.5f);
+        tick(p);
+        assertOneValue(helper, p, 15, "the saturation paid, not the blood");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void humanBloodGivesMoreSaturationThanAnimal(GameTestHelper helper) {
+        ServerPlayer human = withThirst(helper, Species.HYBRID, 5);
+        ServerPlayer animal = withThirst(helper, Species.HYBRID, 5);
+        tick(human);
+        tick(animal);
+        BloodThirst.addThirst(human, BloodThirst.GAIN, true);
+        BloodThirst.addThirst(animal, BloodThirst.GAIN, false);
+        helper.assertTrue(human.getFoodData().getSaturationLevel() > animal.getFoodData().getSaturationLevel(),
+                "human " + human.getFoodData().getSaturationLevel() + " vs animal " + animal.getFoodData().getSaturationLevel());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anIdleHybridLosesNoBlood(GameTestHelper helper) {
+        ServerPlayer p = withThirst(helper, Species.HYBRID, 12);
+        for (int i = 0; i < 2400; i++) {
+            BloodThirst.syncHunger(p);
+        }
+        assertOneValue(helper, p, 12, "no timer drain");
+        helper.succeed();
     }
 
     private static void eat(ServerPlayer p, Item item) {

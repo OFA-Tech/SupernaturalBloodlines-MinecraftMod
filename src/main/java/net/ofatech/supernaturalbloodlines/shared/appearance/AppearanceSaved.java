@@ -22,6 +22,10 @@ public final class AppearanceSaved {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<HiddenPieces>> HIDDEN = ATTACHMENTS.register("appearance_hidden",
             () -> AttachmentType.builder(() -> HiddenPieces.NONE).serialize(HiddenPieces.CODEC, h -> !h.names().isEmpty()).copyOnDeath().sync(HiddenPieces.STREAM).build());
 
+    /** Everyone who can see the holder gets it (and the holder): the true-form pieces shown in Human Form by a race whose true form is a human body (owner 2026-12-09). Saved and kept through death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<HiddenPieces>> SHOWN = ATTACHMENTS.register("appearance_shown",
+            () -> AttachmentType.builder(() -> HiddenPieces.NONE).serialize(HiddenPieces.CODEC, h -> !h.names().isEmpty()).copyOnDeath().sync(HiddenPieces.STREAM).build());
+
     /** The three saved looks: saved and kept through death, sent to their owner only. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<PresetBook>> PRESETS = ATTACHMENTS.register("appearance_presets",
             () -> AttachmentType.builder(() -> PresetBook.EMPTY).serialize(PresetBook.CODEC, b -> !b.equals(PresetBook.EMPTY)).copyOnDeath()

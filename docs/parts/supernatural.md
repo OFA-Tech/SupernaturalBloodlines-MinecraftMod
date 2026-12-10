@@ -120,7 +120,7 @@ A RULE skill is a number one of our rules reads through `LadderQuery.value(playe
 | S-ORI-3 | `species/sireline/SireCall.cooldownTicks` | 12,000 to 6,000 ticks |
 | S-ORI-5 | `species/item/BottleBloodAction.available` | unlocks Bottle my blood for an Original and an Original hybrid (R830); a plain vampire kind has it with no skill. A free node (0 SP). No `params`: the numbers are the config's |
 | S-ORI-4, S-WIT-7 | `speciestensura/SpeciesLayer.sync` | +0.05 on `layer_magicule` / `layer_aura`; the layer re-syncs when skills change |
-| S-HYB-1 | `species/hybrid/BloodThirst.fallTicks` | thirst falls every 2,400 ticks |
+| S-HYB-1 | `species/hybrid/BloodThirst.exhaustionFactor` | pays half the exhaustion (no timer drain since 2026-12-09) |
 | S-HYB-2 | `species/hybrid/Venom` | Slowness I for 100 ticks on the hit that applies the venom |
 | S-WOL-2 | `shared/werewolves/ForcedShift.moonCalmSpares` | a second per-night coin (`MoonControl.sparedOn`, independent of the born wolf's) spares 25% of the nights |
 | S-WOL-4 | `artifacts/werewolves/WolfsbaneStrains.commonTicks` | common strain 600 to 300 ticks |

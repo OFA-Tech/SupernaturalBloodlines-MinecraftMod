@@ -197,7 +197,7 @@ public final class BiteService {
         }
         VampirismBite.drain(target, HYBRID_BITE_BLOOD);
         RipperFeedHook.bite(p, target);
-        HybridFeed.feed(p);
+        HybridFeed.feed(p, target);
         return null;
     }
 }

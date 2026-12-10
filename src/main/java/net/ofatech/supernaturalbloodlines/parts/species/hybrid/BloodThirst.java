@@ -28,14 +28,14 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 
 /**
  * Blood thirst of a hybrid type (R42): {@link BloodlineState#thirst()}, 0 to 20. Drinking a blood bottle raises it by
- * {@link #GAIN}, it falls by 1 every 1200 ticks, Weakness I at 0 and Strength I from 15. Only the thirst field
+ * {@link #GAIN}; it falls only through exhaustion, which spends the blood saturation first, as Vampirism's blood does (owner 2026-12-09: no timer). Human-like
+ * blood gives more saturation than an animal's. Weakness I at 0 and Strength I from 15. Only the thirst field
  * changes, so no species listener runs; the value is synced when it changes, about once a minute.
  * A bite of the HUD's Bite action is a source too ({@link #addThirst}, R110 row 3), and so is a raw meal ({@link #eatRaw}, R545).
  * The HUD shows this value as blood drops in place of the food bar (R544), and it is also the hunger: the food level mirrors it ({@link #syncHunger}, R546).
  */
 public final class BloodThirst {
     public static final int GAIN = 5;
-    public static final int FALL_TICKS = 1200;
     public static final int STRONG_FROM = 15;
 
     private static final int EFFECT_STEP = 20;
@@ -46,6 +46,10 @@ public final class BloodThirst {
 
     /** The food level written for each hybrid type last tick, so a blood change from outside can be told from vanilla spending it. Server thread only. */
     private static final Map<UUID, Integer> MIRRORED = new HashMap<>();
+    /** The saturation written last tick: food that raised it is taken back. Server thread only. */
+    private static final Map<UUID, Float> MIRRORED_SAT = new HashMap<>();
+    /** The exhaustion seen last tick, so Steady Thirst can cut what was added since. Server thread only. */
+    private static final Map<UUID, Float> LAST_EXHAUSTION = new HashMap<>();
 
     private BloodThirst() {
     }
@@ -56,13 +60,10 @@ public final class BloodThirst {
                 syncHunger(p);
                 if (p.tickCount % EFFECT_STEP == 0) {
                     refreshEffects(p);
-                    if (p.tickCount % fallTicks(p) == 0) {
-                        decay(p);
-                    }
                 }
             }
         });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> MIRRORED.remove(e.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> forget(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Finish e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
                 eatRaw(p, e.getItem());
@@ -82,13 +83,19 @@ public final class BloodThirst {
     public static void eatRaw(ServerPlayer p, ItemStack food) {
         int drops = drops(food);
         if (drops > 0 && applies(p)) {
-            addThirst(p, drops);
+            addThirst(p, drops, false);
         }
     }
 
-    /** Game ticks between two falls of the thirst: 1200, or double that with Steady Thirst (S-HYB-1). */
-    public static int fallTicks(ServerPlayer p) {
-        return (int) Math.max(1, Math.round(FALL_TICKS / LadderQuery.value(p, "S-HYB-1", "thirst_rate_factor", 1.0)));
+    /** The share of exhaustion a hybrid type pays: 1, or half with Steady Thirst (S-HYB-1). */
+    public static double exhaustionFactor(ServerPlayer p) {
+        return LadderQuery.value(p, "S-HYB-1", "exhaustion_factor", 1.0);
+    }
+
+    private static void forget(UUID id) {
+        MIRRORED.remove(id);
+        MIRRORED_SAT.remove(id);
+        LAST_EXHAUSTION.remove(id);
     }
 
     /** A hybrid type whose thirst is not full, with Werewolves loaded: blood from a bottle would feed it. */
@@ -101,23 +108,28 @@ public final class BloodThirst {
     }
 
     private static void setThirst(ServerPlayer p, int wanted) {
+        setThirst(p, wanted, HybridHunger.saturation(MIRRORED_SAT.getOrDefault(p.getUUID(), (float) HybridHunger.UNKNOWN), p.getFoodData().getSaturationLevel(), Math.max(0, wanted)));
+    }
+
+    private static void setThirst(ServerPlayer p, int wanted, float saturation) {
         int thirst = Math.max(0, wanted);
         BloodlineState s = BloodlineAccess.get(p);
         if (s.thirst() != thirst) {
             BloodlineAccess.set(p, s.toBuilder().thirst(thirst).build());
         }
-        mirror(p, thirst);
+        mirror(p, thirst, Math.min(saturation, thirst));
     }
 
-    private static void mirror(ServerPlayer p, int blood) {
+    private static void mirror(ServerPlayer p, int blood, float saturation) {
         FoodData food = p.getFoodData();
         if (food.getFoodLevel() != blood) {
             food.setFoodLevel(blood);
         }
-        if (food.getSaturationLevel() != 0f) {
-            food.setSaturation(0f);
+        if (food.getSaturationLevel() != saturation) {
+            food.setSaturation(saturation);
         }
         MIRRORED.put(p.getUUID(), blood);
+        MIRRORED_SAT.put(p.getUUID(), saturation);
     }
 
     /**
@@ -126,17 +138,34 @@ public final class BloodThirst {
      */
     public static void syncHunger(ServerPlayer p) {
         if (!applies(p)) {
-            MIRRORED.remove(p.getUUID());
+            forget(p.getUUID());
             return;
         }
+        // Steady Thirst: only a share of the exhaustion added since last tick is paid
+        FoodData fd = p.getFoodData();
+        float exhaustion = fd.getExhaustionLevel();
+        Float before = LAST_EXHAUSTION.get(p.getUUID());
+        double factor = exhaustionFactor(p);
+        if (before != null && exhaustion > before && factor < 1.0) {
+            fd.addExhaustion((float) ((factor - 1.0) * (exhaustion - before)));
+            exhaustion = fd.getExhaustionLevel();
+        }
+        LAST_EXHAUSTION.put(p.getUUID(), exhaustion);
         int thirst = BloodlineAccess.get(p).thirst();
         int blood = HybridHunger.blood(MIRRORED.getOrDefault(p.getUUID(), HybridHunger.UNKNOWN), thirst, p.getFoodData().getFoodLevel());
         setThirst(p, blood);
     }
 
-    /** A bite fed this hybrid: thirst up by {@code amount}, capped at 20. */
+    /** Animal-grade blood fed this hybrid: thirst up by {@code amount}, capped at 20. */
     public static void addThirst(ServerPlayer p, int amount) {
-        setThirst(p, Math.min(HybridFeed.MAX_THIRST, BloodlineAccess.get(p).thirst() + amount));
+        addThirst(p, amount, false);
+    }
+
+    /** Blood fed this hybrid: thirst up by {@code amount}, capped at 20, and its saturation by what that blood carries (human-like more). */
+    public static void addThirst(ServerPlayer p, int amount, boolean human) {
+        int blood = Math.min(HybridFeed.MAX_THIRST, BloodlineAccess.get(p).thirst() + amount);
+        float now = HybridHunger.saturation(MIRRORED_SAT.getOrDefault(p.getUUID(), (float) HybridHunger.UNKNOWN), p.getFoodData().getSaturationLevel(), blood);
+        setThirst(p, blood, HybridHunger.fed(now, Math.max(0, blood - BloodlineAccess.get(p).thirst()), human, blood));
     }
 
     /** A hybrid type paid {@code amount} blood on purpose (bottling it, R830): thirst down, never below 0, and the food mirror follows at once. */
@@ -144,7 +173,7 @@ public final class BloodThirst {
         setThirst(p, Math.max(0, BloodlineAccess.get(p).thirst() - amount));
     }
 
-    /** One step of 1200 ticks. */
+    /** One drop spent (tests, and anything that takes a single drop). */
     public static void decay(ServerPlayer p) {
         if (applies(p)) {
             setThirst(p, BloodlineAccess.get(p).thirst() - 1);

@@ -58,6 +58,11 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
      */
     public record RaceLook(List<ResourceLocation> creatures, Optional<String> model, CompoundTag variant, int tint, float scale, float grey, List<PieceRef> pieces,
                            boolean plain, Set<String> hide, Optional<HeldSpot> held) {
+        /** The true form is a human body with pieces (no creature, no model): its Human Form may wear any of them (owner 2026-12-09). */
+        public boolean humanBodied() {
+            return creatures.isEmpty() && model.isEmpty();
+        }
+
         public Optional<ResourceLocation> pick(Predicate<ResourceLocation> exists) {
             return creatures.stream().filter(exists).findFirst();
         }

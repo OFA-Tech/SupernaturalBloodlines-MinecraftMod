@@ -81,6 +81,24 @@ public final class AppearanceGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
+    public static void shownPiecesAreSanitizedAndSurviveADeath(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.create(helper);
+        if (!AppearanceService.piecesOn()) {
+            helper.assertTrue(!AppearanceService.show(p, "horns_oni", true), "a show worked with the race forms part off");
+            helper.succeed();
+            return;
+        }
+        helper.assertTrue(!AppearanceService.show(p, "not_a_piece", true) && p.getData(AppearanceSaved.SHOWN).names().isEmpty(), "an unknown piece was shown");
+        String piece = net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.ALL.get(0);
+        helper.assertTrue(AppearanceService.show(p, piece, true) && p.getData(AppearanceSaved.SHOWN).names().equals(Set.of(piece)), "showing a piece did not work");
+        ServerPlayer reborn = TestPlayers.create(helper);
+        reborn.restoreFrom(p, false);
+        helper.assertTrue(reborn.getData(AppearanceSaved.SHOWN).names().equals(Set.of(piece)), "a death cleared the shown pieces");
+        helper.assertTrue(AppearanceService.show(p, piece, false) && p.getData(AppearanceSaved.SHOWN).names().isEmpty(), "stopping a piece did not work");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
     public static void aToggleStaysAndASecondPlayersViewReadsIt(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);
         if (!AppearanceService.piecesOn()) {

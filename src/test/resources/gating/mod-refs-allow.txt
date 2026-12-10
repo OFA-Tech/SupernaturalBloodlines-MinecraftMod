@@ -309,3 +309,6 @@ parts/hud/bite/BiteDrainLink.java | vampirism | parts/hud/HudPart.java#init | as
 parts/hud/gametest/BiteDrainLinkGameTests.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura") inside the Vampirism check
 parts/hud/gametest/BiteDrainLinkGameTests.java | vampirism | parts/hud/HudPart.java#init | as above
 parts/hud/gametest/BiteDrainLinkHybridGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("werewolves") with the species part on, inside the Tensura and Vampirism checks
+parts/hud/gametest/RaceAbilitySkillGameTests.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura")
+parts/hud/tensura/RaceAbilitySkills.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura")
+parts/hud/tensura/RaceAbilitySkill.java | tensura | parts/hud/tensura/RaceAbilitySkills.java#sync | reached only through RaceAbilitySkills, which HudPart registers only with Tensura

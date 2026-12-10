@@ -85,7 +85,7 @@ public final class FormLooks {
         }
         RaceLook look = spec.get().of(race);
         if (view.form() == Form.HUMAN) {
-            List<PieceRef> catches = PieceHide.visible(look.pieces().stream().filter(r -> PieceNames.CATCH.contains(r.name())).toList(), PieceRef::name, hide, Form.HUMAN);
+            List<PieceRef> catches = PieceHide.humanFormPieces(look.pieces(), PieceRef::name, p.getData(AppearanceSaved.SHOWN).names(), hide, look.humanBodied());
             if (catches.isEmpty()) {
                 ENTRIES.remove(id);
             } else {
