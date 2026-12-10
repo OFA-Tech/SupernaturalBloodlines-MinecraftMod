@@ -61,6 +61,31 @@ public final class BiteHybridGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-09: holding the key keeps drinking, a sip each SIP_TICKS like Vampirism's feeding; letting go stops it. */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 200)
+    public static void hybridHoldingTheKeyKeepsDrinkingUntilReleased(GameTestHelper helper) {
+        ServerPlayer p = hybrid(helper, Species.HYBRID, 0);
+        PathfinderMob v = BiteGameTests.villager(helper, 2.5);
+        int blood = BiteGameTests.blood(v);
+        helper.assertTrue(BiteService.press(p, v.getId()).ok() && BiteService.feeding(p), "the held feed did not start");
+        BiteService.tickFeed(p);
+        helper.assertTrue(BiteGameTests.blood(v) == blood - 2, "a second sip came before SIP_TICKS");
+        helper.runAfterDelay(BiteService.SIP_TICKS + 1, () -> {
+            BiteService.tickFeed(p);
+            helper.assertTrue(BiteGameTests.blood(v) == blood - 4 && BloodlineAccess.get(p).thirst() == 10,
+                    "no second sip while held: blood " + BiteGameTests.blood(v) + ", thirst " + BloodlineAccess.get(p).thirst());
+            BiteService.release(p);
+            helper.assertFalse(BiteService.feeding(p), "letting go did not stop the feed");
+            helper.runAfterDelay(BiteService.SIP_TICKS + 1, () -> {
+                BiteService.tickFeed(p);
+                helper.assertTrue(BiteGameTests.blood(v) == blood - 4, "it kept drinking after the key was let go");
+                v.discard();
+                clean(p);
+                helper.succeed();
+            });
+        });
+    }
+
     /** The hybrid feed takes Vampirism blood from the victim like Vampirism's own feeding, so one creature cannot be farmed. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void hybridDrainedVictimGivesNothing(GameTestHelper helper) {

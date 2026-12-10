@@ -69,8 +69,51 @@ public final class BiteService {
         AFTER.add(hook);
     }
 
+    /** A hybrid's held feed (owner 2026-12-09): while the key is held it sips again every {@link #SIP_TICKS}, as Vampirism's feeding does. */
+    public static final int SIP_TICKS = 20;
+    private static final Map<UUID, Integer> FEEDING = new ConcurrentHashMap<>();
+
     public static void register() {
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> LAST_BITE.remove(e.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            LAST_BITE.remove(e.getEntity().getUUID());
+            FEEDING.remove(e.getEntity().getUUID());
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && FEEDING.containsKey(p.getUUID())) {
+                tickFeed(p);
+            }
+        });
+    }
+
+    /** The hybrid is drinking now (the crosshair, the tests). */
+    public static boolean feeding(Player p) {
+        return FEEDING.containsKey(p.getUUID());
+    }
+
+    /** One step of a held feed: a sip each {@link #SIP_TICKS}; the feed ends when the victim leaves reach or sight, runs dry, or the thirst is full. */
+    public static void tickFeed(ServerPlayer p) {
+        Integer id = FEEDING.get(p.getUUID());
+        Entity found = id == null ? null : p.level().getEntity(id);
+        if (!(found instanceof LivingEntity target) || !target.isAlive() || actionFor(p) != BiteAction.HYBRID_FEED
+                || p.distanceTo(target) > HudConfig.biteReach() || !p.hasLineOfSight(target)) {
+            FEEDING.remove(p.getUUID());
+            return;
+        }
+        // the victim is held as Vampirism holds one it feeds on
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 10, 4, false, false));
+        if (p.serverLevel().getGameTime() - LAST_BITE.getOrDefault(p.getUUID(), 0L) < SIP_TICKS) {
+            return;
+        }
+        String refusal = hybridFeed(p, target);
+        if (refusal != null) {
+            FEEDING.remove(p.getUUID());
+            p.displayClientMessage(Component.translatable(refusal), true);
+            return;
+        }
+        LAST_BITE.put(p.getUUID(), p.serverLevel().getGameTime());
+        for (AfterBite hook : AFTER) {
+            hook.bitten(p, BiteAction.HYBRID_FEED, target);
+        }
     }
 
     public static boolean usable() {
@@ -114,6 +157,7 @@ public final class BiteService {
 
     /** The key was released: Vampirism's feeding ends. */
     public static void release(ServerPlayer p) {
+        FEEDING.remove(p.getUUID());
         // ends whatever feeding this press started, even if the form (and so actionFor) has changed since: the feeding is Vampirism's own and must always end
         if (usable()) {
             VampirismBite.end(p);
@@ -157,6 +201,9 @@ public final class BiteService {
             default -> KEY + "none";
         };
         if (refusal == null) {
+            if (action == BiteAction.HYBRID_FEED) {
+                FEEDING.put(p.getUUID(), target.getId());
+            }
             for (AfterBite hook : AFTER) {
                 hook.bitten(p, action, target);
             }
