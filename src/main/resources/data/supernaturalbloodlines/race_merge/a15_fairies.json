@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "stextras"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensurahorizons"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A15",
+  "title": "Dryad (SlimeThrone Extras' fairy line vs Horizons' plant line)",
+  "mods": [
+    "tensura",
+    "stextras",
+    "tensurahorizons"
+  ],
+  "merge": {
+    "tensurahorizons:dryad": "stextras:dryad"
+  },
+  "start_remove": {},
+  "edges_add": {
+    "stextras:dryad": [
+      "tensurahorizons:ancient_nature_spirit"
+    ]
+  },
+  "union": {},
+  "notes": [
+    "owner 2026-12-09: a Dryad is a Fairy subspecies; the fairy line is stextras pixie -> high_pixie -> dryad -> divine_dryad",
+    "Horizons' treant still evolves into the Dryad (redirected to stextras:dryad), and the Dryad keeps Horizons' next step, ancient_nature_spirit",
+    "no union: Horizons' living-race skills (LivingRaceSkill kinds) read their own stage, the same reason A3 defers the arachnid skills"
+  ]
+}

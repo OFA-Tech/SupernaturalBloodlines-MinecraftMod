@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** The real data files: what the owner approved on 2026-12-07 (44 -> 35 start races, groups A1-A12 and the Phantom line A14 merged, A13 and the wisps not). */
+/** The real data files: what the owner approved on 2026-12-07 (44 -> 35 start races, groups A1-A12 and the Phantom line A14 merged, A13 and the wisps not); 2026-12-09: SlimeThrone Extras 2.1.5's pixie and insect join the pool (46 -> 36), the Horizons Dryad (A15) and every SlimeThrone insect (A16) merge. */
 class MergeTableTest {
     private static Optional<String> read(String name) {
         try (InputStream in = MergeTableTest.class.getResourceAsStream("/data/supernaturalbloodlines/race_merge/" + name)) {
@@ -45,10 +45,10 @@ class MergeTableTest {
     }
 
     @Test
-    void thereAre81MergedIdsInThirteenGroups() {
+    void thereAre86MergedIdsInFifteenGroups() {
         MergeTable t = all();
-        assertEquals(81, t.merged().size());
-        assertEquals(13, t.groups().stream().filter(g -> g.id().matches("A\\d+")).count());
+        assertEquals(86, t.merged().size());
+        assertEquals(15, t.groups().stream().filter(g -> g.id().matches("A\\d+")).count());
     }
 
     @Test
@@ -71,27 +71,27 @@ class MergeTableTest {
     void noStartRaceIsMidLine() throws IOException {
         MergeTable t = all();
         Set<String> pool = startPool44();
-        assertEquals(44, pool.size());
+        assertEquals(46, pool.size());
         Map<String, String> removed = t.startRemoved();
-        assertEquals(9, removed.size());
+        assertEquals(10, removed.size());
         // a removed start is replaced by a first stage that stays in the pool, and that first stage has no previous stage in the audit graph
         Set<String> firstStages = Set.of("tensura:lizardman", "tensurahorizons:lesser_wyvern", "tensura_kumodesu:small_lesser_taratect", "tensura:ghoul",
-                "mysticism:lesser_angel", "mysticism:lesser_elemental", "tensura:goblin", "tensura:wight", "mysticism:phantom");
+                "mysticism:lesser_angel", "mysticism:lesser_elemental", "tensura:goblin", "tensura:wight", "mysticism:phantom", "mysticism:insect");
         removed.forEach((id, first) -> {
             assertTrue(pool.contains(id), id);
             assertTrue(firstStages.contains(first), id + " -> " + first);
             assertTrue(pool.contains(first) && !removed.containsKey(first), first);
         });
-        assertEquals(35, pool.stream().filter(id -> !removed.containsKey(id)).count());
+        assertEquals(36, pool.stream().filter(id -> !removed.containsKey(id)).count());
         assertEquals(Set.of("tensura:ogre", "ascension:zombie", "mysticism:dragonoid", "ascension:angel", "ascension:fledgling_bloodfiend", "ascension:whisper_djinn",
-                "mysticism:attuned_wyrm", "tensurahorizons:arachnid", "mysticism:forgotten"), removed.keySet());
+                "mysticism:attuned_wyrm", "tensurahorizons:arachnid", "mysticism:forgotten", "stextras:insect"), removed.keySet());
         assertEquals("mysticism:phantom", removed.get("mysticism:forgotten"));
     }
 
     @Test
     void unionListsAreNonEmptyWhereTheAuditSays() {
         MergeTable t = all();
-        assertEquals(49, t.unionStages().size(), "50 rows over 49 stages: mysticism:fallen is in A8 and A9; the five Phantom stages are A14");
+        assertEquals(81, t.unionStages().size(), "50 rows over 49 stages: mysticism:fallen is in A8 and A9; the five Phantom stages are A14; A16 adds 6 insect bases, 13 soul insects and 13 divine insects");
         assertTrue(t.union("tensura:dragonewt").tags().contains("tensura:has_creative_flight"));
         for (String wolf : List.of("mysticism:black_fang", "mysticism:red_fang", "mysticism:scorch_wolf", "mysticism:frost_wolf")) {
             assertFalse(t.union(wolf).skills().isEmpty(), wolf);
@@ -213,6 +213,39 @@ class MergeTableTest {
         assertEquals(RedirectRules.Decision.to("mysticism:field_officer"), RedirectRules.decide(t, Optional.of("mysticism:phantom"), "mysticism:remnant", true, false));
         assertEquals(RedirectRules.Decision.LEAVE, RedirectRules.decide(t, Optional.of("mysticism:field_officer"), "mysticism:empty", true, false));
         assertEquals(RedirectRules.Decision.LEAVE, RedirectRules.decide(t, Optional.of("mysticism:empty"), "mysticism:revenant", true, false));
+    }
+
+    @Test
+    void horizonsDryadMergesIntoStextrasDryadAndKeepsItsLine() {
+        MergeTable t = all();
+        assertEquals("stextras:dryad", t.merged().get("tensurahorizons:dryad"));
+        assertTrue(t.evolutions("tensurahorizons:treant", List.of("tensurahorizons:dryad")).contains("stextras:dryad"), "the treant still reaches the Dryad");
+        assertTrue(t.evolutions("stextras:dryad", List.of("stextras:divine_dryad")).containsAll(List.of("stextras:divine_dryad", "tensurahorizons:ancient_nature_spirit")));
+        assertFalse(t.isMerged("stextras:pixie"), "the pixie is the fairy line's first stage");
+    }
+
+    @Test
+    void everyStextrasInsectStageMergesIntoMysticism() {
+        MergeTable t = all();
+        assertEquals("mysticism:insect", t.merged().get("stextras:insect"));
+        assertEquals("mysticism:hardshell_ant_insectar", t.merged().get("stextras:insectar"));
+        assertEquals("mysticism:earth_soul_insect", t.merged().get("stextras:soul_insect"));
+        assertEquals("mysticism:divine_hardshell_ant", t.merged().get("stextras:divine_insect"));
+        for (String id : List.of("stextras:insect", "stextras:insectar", "stextras:soul_insect", "stextras:divine_insect")) {
+            assertFalse(t.merged().get(id).endsWith("_savant"), id + " maps to a savant, which A7 merges away");
+        }
+    }
+
+    @Test
+    void everyMysticismInsectBaseHasStextrasInsectSkills() {
+        MergeTable t = all();
+        for (String base : List.of("ant", "beetle", "centipede", "mantis", "scorpion", "wasp")) {
+            assertTrue(t.union("mysticism:" + base).skills().containsAll(List.of("stextras:exoskeleton", "tensura:magic_jamming")), base);
+            assertTrue(t.union("mysticism:" + base).resistances().contains("tensura:magic_resistance"), base);
+        }
+        assertTrue(t.union("mysticism:insect").isEmpty(), "no player stays on mysticism:insect (audit B7)");
+        assertTrue(t.union("mysticism:wind_soul_insect").skills().contains("stextras:exoskeleton"));
+        assertTrue(t.union("mysticism:divine_army_wasp").skills().contains("tensura:divine_ki_release"));
     }
 
     @Test

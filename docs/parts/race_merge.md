@@ -71,3 +71,10 @@ An added edge keeps the target race's own requirement. Targets with an EP floor 
 ## Tests
 
 `MergeTableTest` (unit: the real files), `PartLoaderTest.raceMergeNeedsOnlyTensura`, `AdminEntriesTest`, `ConfigScreenNamesTest`; GameTests `StartPoolGameTests`, `EvolutionRedirectGameTests`, `UnionGrantGameTests`, `MigrationGameTests`, `SetRaceMeasureGameTests` (run with `tools/ci-gametest.sh tensura+addons -PkeepOnly=tensura -PaddonJars=build/addons`, the jars of ascension, ascensioncore, mysticism, SlimeThroneExtras, Tensura_Horizons and tensura_kumodesu in `build/addons`, git-ignored), CI set `partsOff-raceMerge`.
+
+## SlimeThrone Extras 2.1.5 races (owner 2026-12-09)
+
+- **A15 Dryad:** `tensurahorizons:dryad` merges into `stextras:dryad` (the fairy line is Pixie -> High Pixie -> Dryad -> Divine Dryad). The Treant still evolves into it, and the Dryad also offers Horizons' next step, Ancient Nature Spirit. No union: Horizons' living-race skills read their own stage (as in A3).
+- **A16 Insects:** every SlimeThrone insect stage merges into Mysticism: Insect -> `mysticism:insect` (no longer a start race), Insectar / Soul Insect / Divine Insect -> the Hardshell Ant line (`hardshell_ant_insectar`, `earth_soul_insect`, `divine_hardshell_ant`). The base-stage union (Exoskeleton, Magic Jamming, Magic Resistance) goes on Mysticism's six random bases (ant, beetle, centipede, mantis, scorpion, wasp), because Mysticism swaps `mysticism:insect` for one of them when it is set (audit B7). Every soul insect gains Exoskeleton and every divine insect Divine Ki Release.
+- Start races: SlimeThrone 2.1.5 adds Pixie and Insect to the 44, so 46 become 36.
+
