@@ -63,6 +63,10 @@ public final class TensuraSlots {
             PEAK[hudSlot] = 0;
             return SlotView.EMPTY.withKey(key);
         }
+        if (TensuraProvider.RACE_ABILITY_SKILL.equals(skill.getRegistryName())) {
+            PEAK[hudSlot] = 0;
+            return RaceSlot.view(p, hudSlot, key); // the race keeps its own cooldown and name
+        }
         int mode = slot.getMode();
         ManasSkillInstance inst = SkillAPI.getSkillsFrom(p).getSkill(skill).orElse(null);
         String name = skill.getName().getString();

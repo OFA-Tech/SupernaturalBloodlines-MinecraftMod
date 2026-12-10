@@ -50,6 +50,7 @@ public final class HudPart {
         if (ModList.get().isLoaded("tensura")) {
             net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelCatalogue.install(new net.ofatech.supernaturalbloodlines.parts.hud.wheel.TensuraProvider());
             net.ofatech.supernaturalbloodlines.parts.hud.tensura.WheelActivation.register();
+            net.ofatech.supernaturalbloodlines.parts.hud.tensura.RaceAbilitySkills.register(modBus);
         }
         net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelSync.register();
         net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelGate.register();
@@ -79,6 +80,7 @@ public final class HudPart {
                 e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.WheelTensuraUseGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.WheelModeGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.RaceSlotGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.RaceAbilitySkillGameTests.class);
             }
             if (ModList.get().isLoaded("vampirism")) {
                 e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.WheelCatalogueGameTests.class);

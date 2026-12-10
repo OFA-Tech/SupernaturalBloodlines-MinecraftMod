@@ -45,6 +45,8 @@ import net.ofatech.supernaturalbloodlines.parts.hud.net.WheelEntry;
  */
 public final class TensuraProvider implements PowerProvider {
     public static final ResourceLocation RACE_ABILITY = ResourceLocation.fromNamespaceAndPath("tensura", "race_ability");
+    /** The Tensura skill the race entry is slotted as ({@code RaceAbilitySkills.ID}; repeated here so the provider does not load the registration class). */
+    public static final ResourceLocation RACE_ABILITY_SKILL = ResourceLocation.fromNamespaceAndPath("supernaturalbloodlines", "race_ability");
     /** Set when the unslotted spike showed that a held art or a long spell in no slot is cut off: they are listed locked, put it in a slot first. */
     public static final boolean HELD_NEEDS_SLOT = false;
     /** A held skill or spell that runs longer than this many ticks needs the hold bracket (Tensura cuts a skill in no slot after 20). */
@@ -175,7 +177,8 @@ public final class TensuraProvider implements PowerProvider {
         for (ManasSkillInstance inst : learned) {
             ManasSkill skill = inst.getSkill();
             ResourceLocation id = inst.getSkillId();
-            if (!(skill instanceof TensuraSkill ts)) {
+            // the race ability skill is listed as the race entry below, not as a skill of its own
+            if (!(skill instanceof TensuraSkill ts) || RACE_ABILITY_SKILL.equals(id)) {
                 continue;
             }
             boolean stone = "infinity".equals(id.getNamespace());

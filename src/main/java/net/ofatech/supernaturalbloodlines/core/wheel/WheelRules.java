@@ -22,7 +22,7 @@ public final class WheelRules {
     /** Where a right click on {@code ref} puts it: the source's place, but nowhere for a power no Loadout slot takes (Vampirism's Vision). */
     public static SlotTarget slotTarget(PowerRef ref, boolean slottable) {
         SlotTarget t = ref.source() == PowerSource.TENSURA && net.ofatech.supernaturalbloodlines.core.hud.LoadoutRules.RACE_ABILITY.equals(ref.id())
-                ? SlotTarget.LOADOUT : slotTarget(ref.source(), slottable);
+                ? SlotTarget.TENSURA_PRESET : slotTarget(ref.source(), slottable);
         return t == SlotTarget.LOADOUT && !net.ofatech.supernaturalbloodlines.core.hud.LoadoutRules.slottable(ref.source(), ref.id()) ? SlotTarget.NONE : t;
     }
 

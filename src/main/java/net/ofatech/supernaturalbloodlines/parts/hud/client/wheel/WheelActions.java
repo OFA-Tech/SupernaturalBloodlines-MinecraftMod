@@ -278,7 +278,9 @@ public final class WheelActions {
                 HudClientConfig.rememberMode(HudClientConfig.Mode.SUPERNATURAL);
             }
         } else if (send instanceof SlotPicker.SendTensura t && p != null && ModList.get().isLoaded("tensura")) {
-            TensuraWheelLink.assign(p, index, e.ref().id(), t.mode());
+            // the race entry goes in Tensura's preset as its skill
+            ResourceLocation skill = net.ofatech.supernaturalbloodlines.core.hud.LoadoutRules.RACE_ABILITY.equals(e.ref().id()) ? net.ofatech.supernaturalbloodlines.parts.hud.wheel.TensuraProvider.RACE_ABILITY_SKILL : e.ref().id();
+            TensuraWheelLink.assign(p, index, skill, t.mode());
             HudClientConfig.rememberMode(HudClientConfig.Mode.TENSURA);
         }
     }
@@ -306,7 +308,8 @@ public final class WheelActions {
         }
         List<ResourceLocation> holds = holds(target);
         for (int i = 0; i < holds.size(); i++) {
-            if (e.ref().id().equals(holds.get(i))) {
+            ResourceLocation held = net.ofatech.supernaturalbloodlines.parts.hud.wheel.TensuraProvider.RACE_ABILITY_SKILL.equals(holds.get(i)) ? net.ofatech.supernaturalbloodlines.core.hud.LoadoutRules.RACE_ABILITY : holds.get(i);
+            if (e.ref().id().equals(held)) {
                 return net.ofatech.supernaturalbloodlines.parts.hud.client.HudKeys.SLOTS[i].getTranslatedKeyMessage().getString();
             }
         }
