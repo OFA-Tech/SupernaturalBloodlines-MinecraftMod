@@ -87,7 +87,8 @@ public final class Venom {
                 || target.hasEffect(SpeciesRegistries.HYBRID_VENOM)) {
             return;
         }
-        if (VampirismSupernatural.isWerewolf(attacker) && VampirismSupernatural.isVampire(target)) {
+        // owner 2026-12-10: our NPC Originals (VENOM_VULNERABLE) are vampires too; hybrids are not
+        if (VampirismSupernatural.isWerewolf(attacker) && (VampirismSupernatural.isVampire(target) || target.getType().is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.VENOM_VULNERABLE))) {
             target.addEffect(new MobEffectInstance(SpeciesRegistries.HYBRID_VENOM, DURATION_TICKS));
             if (attacker instanceof Player p) {
                 int slow = (int) LadderQuery.value(p, "S-HYB-2", "slowness_ticks", 0);
@@ -111,7 +112,7 @@ public final class Venom {
         if (!target.isAlive() || target instanceof Player p && (p.isCreative() || p.isSpectator())) {
             return;
         }
-        boolean original = target instanceof Player p && OriginalRules.isOriginal(BloodlineAccess.get(p).species());
+        boolean original = target instanceof Player p ? OriginalRules.isOriginal(BloodlineAccess.get(p).species()) : target.getType().is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.ORIGINALS);
         int sickAfter = SpeciesConfig.venomSickAfterTicks();
         VenomStages.Stage stage = VenomStages.of(remaining, DURATION_TICKS, sickAfter);
         if (stage == VenomStages.Stage.DEATH) {

@@ -41,6 +41,7 @@ public final class HybridMobClient {
 
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(HybridMobs.HYBRID_MOB.get(), HybridRenderer::new);
+        event.registerEntityRenderer(HybridMobs.WEREWOLF_VILLAGER.get(), WerewolfVillagerRenderer::new);
     }
 
     public static void clearOnReload(RegisterClientReloadListenersEvent event) {
@@ -61,6 +62,21 @@ public final class HybridMobClient {
         @Override
         public ResourceLocation getTextureLocation(HybridMob mob) {
             return textureOf(mob.skin());
+        }
+    }
+
+    private static final ResourceLocation WOLF_EYES = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/entity/werewolf_villager_eyes.png");
+
+    /** A werewolf villager is drawn as a villager (profession and all), with glowing yellow eyes on top where Vampirism's vampire villager has red ones. */
+    private static final class WerewolfVillagerRenderer extends net.minecraft.client.renderer.entity.VillagerRenderer {
+        WerewolfVillagerRenderer(EntityRendererProvider.Context context) {
+            super(context);
+            addLayer(new EyesLayer<net.minecraft.world.entity.npc.Villager, net.minecraft.client.model.VillagerModel<net.minecraft.world.entity.npc.Villager>>(this) {
+                @Override
+                public RenderType renderType() {
+                    return RenderType.eyes(WOLF_EYES);
+                }
+            });
         }
     }
 }

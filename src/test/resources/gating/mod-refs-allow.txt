@@ -138,6 +138,7 @@ parts/hud/gametest/BiteGameTests.java | vampirism | parts/hud/HudPart.java#init 
 parts/hud/gametest/VampireSideActionGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only inside the isLoaded("werewolves") block of HudPart.init, which Vampirism is a hard dependency of
 parts/hud/gametest/BiteHybridGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("werewolves") with the species part on
 parts/hud/gametest/BiteHybridGameTests.java | werewolves | parts/hud/HudPart.java#init | as above
+parts/hud/gametest/MobBloodKindsGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("werewolves") with the species part on
 parts/hud/gametest/BiteWerewolfGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("werewolves"); the classes that name it are Werewolves-only too
 parts/hud/gametest/BiteWerewolfGameTests.java | werewolves | parts/hud/HudPart.java#init | as above
 parts/hud/gametest/Feeding.java | vampirism | parts/hud/gametest/BiteGameTests.java#vampireBiteStartsFeeding | package-private helper of the hud GameTests, called only by classes registered after isLoaded("vampirism") (and AshDaggerGameTests, artifacts part, which needs Vampirism)

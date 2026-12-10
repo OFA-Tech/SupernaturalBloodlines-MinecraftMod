@@ -16,11 +16,19 @@ public final class HybridMobs {
     public static final DeferredHolder<EntityType<?>, EntityType<HybridMob>> HYBRID_MOB = TYPES.register("hybrid_mob",
             () -> EntityType.Builder.of(HybridMob::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10).build("hybrid_mob"));
 
+    /** A villager an Alpha's bite turned (owner 2026-12-10). */
+    public static final DeferredHolder<EntityType<?>, EntityType<WerewolfVillager>> WEREWOLF_VILLAGER = TYPES.register("werewolf_villager",
+            () -> EntityType.Builder.<WerewolfVillager>of(WerewolfVillager::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10)
+                    .build("werewolf_villager"));
+
     private HybridMobs() {
     }
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
-        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(HYBRID_MOB.get(), HybridMob.attributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(HYBRID_MOB.get(), HybridMob.attributes().build());
+            e.put(WEREWOLF_VILLAGER.get(), net.minecraft.world.entity.npc.Villager.createAttributes().build());
+        });
     }
 }

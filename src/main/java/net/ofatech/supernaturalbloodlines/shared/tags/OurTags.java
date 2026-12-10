@@ -25,7 +25,20 @@ public final class OurTags {
     /** Enchanted's garlic crop (and any other mod's) in whose last growth stages a vampire is hurt. */
     public static final TagKey<Block> GARLIC_CROPS = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "garlic_crops"));
 
+    /** Vampire-like creatures with a blood pool of ours (Vampirism keeps none for them): an Augustine's diet, triple blood and better saturation. */
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> VAMPIRE_BLOODED = entity("vampire_blooded");
+    /** Werewolf creatures with a blood pool of ours; their blood is always laced with vervain (owner 2026-12-10). */
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> WEREWOLF_BLOODED = entity("werewolf_blooded");
+    /** Creatures werewolf venom reaches beyond Vampirism's vampire faction (our NPC Originals); hybrids are not in it. */
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> VENOM_VULNERABLE = entity("venom_vulnerable");
+    /** NPC Originals: venom only weakens them, as it does an Original player (R42v). */
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> ORIGINALS = entity("originals");
+
     private OurTags() {
+    }
+
+    private static TagKey<net.minecraft.world.entity.EntityType<?>> entity(String path) {
+        return TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, path));
     }
 
     private static TagKey<Item> item(String path) {

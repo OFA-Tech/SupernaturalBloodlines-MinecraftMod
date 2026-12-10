@@ -1,6 +1,7 @@
 {
     "replace": false,
     "values": [
-        { "id": "vampirism:vampire_blood_bottle", "required": false }
+        { "id": "vampirism:vampire_blood_bottle", "required": false },
+        { "id": "#vampirism:pure_blood", "required": false }
     ]
 }

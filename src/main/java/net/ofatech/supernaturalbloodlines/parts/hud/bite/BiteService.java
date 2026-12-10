@@ -42,6 +42,8 @@ public final class BiteService {
     public static final int COOLDOWN_TICKS = 20;
     public static final float HYBRID_BITE_DAMAGE = 2f;
     public static final int HYBRID_BITE_BLOOD = 2;
+    /** The saturation a vampire creature's blood carries (Vampirism's creatures carry 1); the Augustine diet doubles it. */
+    public static final float VAMPIRE_BLOOD_SATURATION = 1f;
     public static final float TURNING_BITE_DAMAGE = 1f;
     public static final ResourceKey<DamageType> DAMAGE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "turning_bite"));
@@ -74,6 +76,7 @@ public final class BiteService {
     private static final Map<UUID, Integer> FEEDING = new ConcurrentHashMap<>();
 
     public static void register() {
+        MobBloodPools.register();
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             LAST_BITE.remove(e.getEntity().getUUID());
             FEEDING.remove(e.getEntity().getUUID());
@@ -94,7 +97,7 @@ public final class BiteService {
     public static void tickFeed(ServerPlayer p) {
         Integer id = FEEDING.get(p.getUUID());
         Entity found = id == null ? null : p.level().getEntity(id);
-        if (!(found instanceof LivingEntity target) || !target.isAlive() || actionFor(p) != BiteAction.HYBRID_FEED
+        if (!(found instanceof LivingEntity target) || !target.isAlive() || !holds(actionFor(p), target)
                 || p.distanceTo(target) > HudConfig.biteReach() || !p.hasLineOfSight(target)) {
             FEEDING.remove(p.getUUID());
             return;
@@ -104,7 +107,8 @@ public final class BiteService {
         if (p.serverLevel().getGameTime() - LAST_BITE.getOrDefault(p.getUUID(), 0L) < SIP_TICKS) {
             return;
         }
-        String refusal = hybridFeed(p, target);
+        BiteAction action = actionFor(p);
+        String refusal = action == BiteAction.HYBRID_FEED ? hybridFeed(p, target) : storeDrink(p, target);
         if (refusal != null) {
             FEEDING.remove(p.getUUID());
             p.displayClientMessage(Component.translatable(refusal), true);
@@ -112,8 +116,13 @@ public final class BiteService {
         }
         LAST_BITE.put(p.getUUID(), p.serverLevel().getGameTime());
         for (AfterBite hook : AFTER) {
-            hook.bitten(p, BiteAction.HYBRID_FEED, target);
+            hook.bitten(p, action, target);
         }
+    }
+
+    /** A bite that goes on while the key is held: a hybrid's feed, and a Vampirism vampire drinking from a creature of our store (Vampirism's own feeding holds the rest). */
+    private static boolean holds(BiteAction action, LivingEntity target) {
+        return action == BiteAction.HYBRID_FEED || action == BiteAction.VAMPIRISM_DRINK && VampirismBite.ourStore(target);
     }
 
     public static boolean usable() {
@@ -194,14 +203,15 @@ public final class BiteService {
             return new Result(action, KEY + "no_line_of_sight");
         }
         String refusal = switch (action) {
-            case WEREWOLF_BITE -> ModList.get().isLoaded("werewolves") ? WerewolfBite.bite(p, target) : KEY + "none";
-            case VAMPIRISM_DRINK -> VampirismBite.start(p, target);
+            case WEREWOLF_BITE -> ModList.get().isLoaded("werewolves")
+                    ? (!WerewolfBite.wolfForm(p) && venomTarget(target) ? venomBite(p, target) : WerewolfBite.bite(p, target)) : KEY + "none";
+            case VAMPIRISM_DRINK -> VampirismBite.ourStore(target) ? storeDrink(p, target) : VampirismBite.start(p, target);
             case HYBRID_FEED -> hybridFeed(p, target);
             case TURNING_BITE -> turningBite(p, target);
             default -> KEY + "none";
         };
         if (refusal == null) {
-            if (action == BiteAction.HYBRID_FEED) {
+            if (holds(action, target)) {
                 FEEDING.put(p.getUUID(), target.getId());
             }
             for (AfterBite hook : AFTER) {
@@ -238,6 +248,9 @@ public final class BiteService {
         if (VampirismBite.blood(target) <= 0) {
             return KEY + "no_blood";
         }
+        if (MobBloodPools.werewolf(target)) {
+            return vervainBlood(p);
+        }
         // claim and PvP mods answer to the attack event; a victim they protect is not bitten
         if (!CommonHooks.onPlayerAttackTarget(p, target)) {
             return KEY + "cannot_bite_target";
@@ -256,7 +269,12 @@ public final class BiteService {
         }
         RipperFeedHook.bite(p, target);
         HybridFeed.feed(p, target, taken);
-        // owner 2026-12-09/10: Vampirism's sip: the victim held (Slowness VIII), the drinker slowed (Slowness V), blood flying into the drinker, the feeding sound
+        sipLook(p, target);
+        return null;
+    }
+
+    /** Owner 2026-12-09/10: Vampirism's sip: the victim held (Slowness VIII), the drinker slowed (Slowness V), blood flying into the drinker, the feeding sound. */
+    private static void sipLook(ServerPlayer p, LivingEntity target) {
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 20, 7, false, false));
         p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 25, 4, false, false));
         var feeding = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("vampirism:entity.vampire_feeding"));
@@ -264,6 +282,59 @@ public final class BiteService {
             p.level().playSound(null, p.blockPosition(), feeding, SoundSource.PLAYERS, 1f, 1f);
         }
         VampirismBite.flyingBlood(p, target);
+    }
+
+    /**
+     * Owner 2026-12-10: a werewolf creature's blood is laced with vervain. Whoever drinks it is burned and weakened, as by a vervain-protected victim, and gets
+     * nothing; the feed ends.
+     */
+    private static String vervainBlood(ServerPlayer p) {
+        p.hurt(p.damageSources().magic(), 4f);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 200, 0));
+        return KEY + "vervain_blood";
+    }
+
+    /** A vampire player, or a vampire-like creature (Vampirism's vampire faction, our NPC Originals): what werewolf venom reaches. */
+    static boolean venomTarget(LivingEntity target) {
+        return VampirismBite.VAMPIRE.equals(VampirismBite.factionOf(target)) || target.getType().is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.VENOM_VULNERABLE);
+    }
+
+    /**
+     * Owner 2026-12-10: a werewolf in human form (a moon ring's wearer too) bites a vampire: no blood is drunk, but the bite is a hit that carries the venom
+     * (R42v gives it to any werewolf-faction hit), without knockback.
+     */
+    private static String venomBite(ServerPlayer p, LivingEntity target) {
+        if (!CommonHooks.onPlayerAttackTarget(p, target) || !VampirismBite.hurtInPlace(target, p.damageSources().playerAttack(p), HYBRID_BITE_DAMAGE)) {
+            return KEY + "cannot_bite_target";
+        }
+        p.level().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.8f, 0.6f);
+        return null;
+    }
+
+    /**
+     * A Vampirism vampire drinks from a creature of our store (owner 2026-12-10). A werewolf's blood is vervain ({@link #vervainBlood}). A vampire's only feeds
+     * a kind for whom R20f is lifted (an Augustine, whose diet it is): through Vampirism's own drink, so the Augustine's triple blood and better saturation
+     * apply. Others are refused, as Vampirism refuses a vampire biting a vampire.
+     */
+    private static String storeDrink(ServerPlayer p, LivingEntity target) {
+        if (VampirismBite.blood(target) <= 0) {
+            return KEY + "no_blood";
+        }
+        if (MobBloodPools.werewolf(target)) {
+            return vervainBlood(p);
+        }
+        if (!MobBloodPools.vampire(target) || !net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineRules.liftsVampireBiteRefusal(BloodlineAccess.get(p).species())) {
+            return KEY + "cannot_bite_target";
+        }
+        if (!VampirismBite.wantsBlood(p)) {
+            return KEY + "thirst_full";
+        }
+        if (!CommonHooks.onPlayerAttackTarget(p, target)) {
+            return KEY + "cannot_bite_target";
+        }
+        int taken = VampirismBite.drain(target, HYBRID_BITE_BLOOD);
+        VampirismBite.drinkInto(p, target, taken, VAMPIRE_BLOOD_SATURATION);
+        sipLook(p, target);
         return null;
     }
 }

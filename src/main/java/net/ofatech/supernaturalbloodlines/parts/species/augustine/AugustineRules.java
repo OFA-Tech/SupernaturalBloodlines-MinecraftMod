@@ -28,6 +28,9 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 public final class AugustineRules {
     public static final ResourceLocation MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "augustine");
 
+    /** How much more a vampire's blood sates an Augustine. */
+    public static final float AUGUSTINE_VAMPIRE_SATURATION = 2f;
+
     private AugustineRules() {
     }
 
@@ -118,7 +121,8 @@ public final class AugustineRules {
             return;
         }
         LivingEntity source = e.getBloodSource().getEntity().orElse(null);
-        boolean vampire = source != null && VampirismAPI.factionRegistry().getFaction(source) == VReference.VAMPIRE_FACTION; // a hybrid player counts (R2)
+        boolean vampire = source != null && (VampirismAPI.factionRegistry().getFaction(source) == VReference.VAMPIRE_FACTION // a hybrid player counts (R2)
+                || source.getType().is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.VAMPIRE_BLOODED)); // our NPC Originals and Hybrid mobs (owner 2026-12-10)
         // the x3 is the first bite of a feed's: the bites that follow it within the chain are paid as Vampirism gives them (a third from anyone else stays a third on every bite)
         int given = e.getAmount();
         // only a bite that gives something on a vampire counts as part of a feed: a refused bite must not start (or renew) the window of the next one
@@ -126,6 +130,10 @@ public final class AugustineRules {
         double fromVampire = first ? SpeciesConfig.augustineBloodFromVampire() : Math.min(1.0, SpeciesConfig.augustineBloodFromVampire());
         int scaled = AugustineBloodRules.scale(given, vampire, fromVampire, SpeciesConfig.augustineBloodFromOther(), p.getRandom().nextDouble());
         e.setAmount(scaled);
+        if (vampire) {
+            // owner 2026-12-10: a vampire's blood is the Augustine's diet, so it fills them for longer than a human's or an animal's
+            e.setSaturationModifier(e.getSaturation() * AUGUSTINE_VAMPIRE_SATURATION);
+        }
         // nothing is made from nothing: a vampire PLAYER who is bitten pays all that the biter gets (what the drain already took counts, and what they cannot pay is not given),
         // so two Augustines cannot feed each other
         if (victimBefore != null && source instanceof ServerPlayer victim) {
