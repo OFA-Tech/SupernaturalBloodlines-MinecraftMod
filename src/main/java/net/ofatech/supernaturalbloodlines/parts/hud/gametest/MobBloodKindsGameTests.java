@@ -159,6 +159,45 @@ public final class MobBloodKindsGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-10: a hunter's blood is vervain; an advanced hunter's adds garlic and werewolf venom. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aHuntersBloodCarriesMoreAsTheyRankUp(GameTestHelper helper) {
+        ServerPlayer p = BiteGameTests.vampire(helper);
+        LivingEntity basic = spawn(helper, "vampirism:hunter");
+        if (basic instanceof de.teamlapen.vampirism.api.difficulty.IAdjustableLevel l) {
+            l.setEntityLevel(0);
+        }
+        BiteService.Result r = BiteService.press(p, basic.getId());
+        helper.assertTrue(!r.ok() && r.refusal().endsWith("hunter_blood_1") && p.hasEffect(MobEffects.WEAKNESS), "a new hunter's blood was not vervain: " + r);
+        basic.discard();
+        p.removeAllEffects();
+        LivingEntity advanced = spawn(helper, "vampirism:advanced_hunter");
+        r = BiteService.press(p, advanced.getId());
+        helper.assertTrue(!r.ok() && r.refusal().endsWith("hunter_blood_3"), "an advanced hunter's blood was not the third rank: " + r);
+        helper.assertTrue(p.hasEffect(SpeciesRegistriesVenom.venom()), "an advanced hunter's blood gave no venom");
+        advanced.discard();
+        helper.succeed();
+    }
+
+    /** Owner 2026-12-10: a werewolf boss is a hunter's quarry only in its wolf form. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void huntersHuntAWerewolfBossOnlyInItsWolfForm(GameTestHelper helper) {
+        var deucalion = (net.ofatech.supernaturalbloodlines.parts.bosses.entity.DeucalionEntity) spawn(helper, "supernaturalbloodlines:deucalion");
+        deucalion.setForm(net.ofatech.supernaturalbloodlines.core.boss.BossForm.HUMAN);
+        helper.assertFalse(net.ofatech.supernaturalbloodlines.parts.bosses.entity.BossFactions.huntedWolf(deucalion), "hunted as a man");
+        deucalion.setForm(net.ofatech.supernaturalbloodlines.core.boss.BossForm.BEAST);
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.bosses.entity.BossFactions.huntedWolf(deucalion), "not hunted as a wolf");
+        deucalion.discard();
+        helper.succeed();
+    }
+
+    /** The venom effect, looked up by id so this class needs no species registry import. */
+    private static final class SpeciesRegistriesVenom {
+        static net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> venom() {
+            return BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "hybrid_venom")).orElseThrow();
+        }
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aTurnedWanderingTraderKeepsItsTrades(GameTestHelper helper) {
         var t = (net.minecraft.world.entity.npc.WanderingTrader) spawn(helper, "minecraft:wandering_trader");

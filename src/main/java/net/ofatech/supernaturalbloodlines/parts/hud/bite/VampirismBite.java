@@ -39,6 +39,20 @@ final class VampirismBite {
   return f == null ? null : f.getID();
  }
 
+ /**
+  * How far a hunter has risen, for what their blood carries: 3 for an advanced hunter, 2 for a basic hunter at half its levels or more, 1 for the rest
+  * (a new hunter, a trainer, a task master).
+  */
+ static int hunterRank(LivingEntity hunter) {
+  if (hunter.getType().is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, ResourceLocation.parse("vampirism:advanced_hunter")))) {
+   return 3;
+  }
+  if (hunter instanceof de.teamlapen.vampirism.api.difficulty.IAdjustableLevel l && l.getMaxEntityLevel() > 0 && l.getEntityLevel() * 2 >= l.getMaxEntityLevel()) {
+   return 2;
+  }
+  return 1;
+ }
+
  /** A Vampirism vampire player who can take more blood. */
  static boolean wantsBlood(ServerPlayer p) {
   return VampirismAPI.vampirePlayer(p).wantsBlood();

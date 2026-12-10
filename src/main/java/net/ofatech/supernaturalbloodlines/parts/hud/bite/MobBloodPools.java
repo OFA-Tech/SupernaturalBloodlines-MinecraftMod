@@ -18,7 +18,7 @@ public final class MobBloodPools {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> {
-            if (!e.getLevel().isClientSide() && e.getEntity() instanceof LivingEntity living && !(living instanceof Player) && (vampire(living) || werewolf(living))) {
+            if (!e.getLevel().isClientSide() && e.getEntity() instanceof LivingEntity living && !(living instanceof Player) && (vampire(living) || werewolf(living) || hunter(living))) {
                 living.setData(ModAttachments.MOB_BLOOD, MobBloodStorage.initial(living.getData(ModAttachments.MOB_BLOOD), living.getMaxHealth()));
             }
         });
@@ -26,6 +26,10 @@ public final class MobBloodPools {
 
     public static boolean vampire(LivingEntity e) {
         return e.getType().is(OurTags.VAMPIRE_BLOODED);
+    }
+
+    public static boolean hunter(LivingEntity e) {
+        return e.getType().is(OurTags.HUNTER_BLOODED);
     }
 
     public static boolean werewolf(LivingEntity e) {

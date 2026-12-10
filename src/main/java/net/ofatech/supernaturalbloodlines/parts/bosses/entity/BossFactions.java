@@ -73,6 +73,19 @@ public final class BossFactions {
         // mountain ash holds our bosses (the Host passes; the Beast has its own registration and switch)
         Supernatural.registerAshBound(e -> e instanceof BossNpc && !(e instanceof BeastEntity) && !(e instanceof GevaudanHostEntity));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, LivingIncomingDamageEvent.class, BossFactions::capBossBlow);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
+            if (!e.getLevel().isClientSide() && e.getEntity() instanceof net.minecraft.world.entity.PathfinderMob hunter && hunter.getType().is(HUNTERS)) {
+                hunter.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(hunter, LivingEntity.class, 10, true, false, BossFactions::huntedWolf));
+            }
+        });
+    }
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> HUNTERS = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.parse("vampirism:hunter"));
+
+    /** Owner 2026-12-10: Vampirism's hunters hunt a werewolf boss once it has turned into the wolf (in its man's form it passes). */
+    public static boolean huntedWolf(LivingEntity e) {
+        return e instanceof ShiftBody s && !(e instanceof KlausEntity) && s.form() == net.ofatech.supernaturalbloodlines.core.boss.BossForm.BEAST;
     }
 
     /** Before the Originals' own rule, so a blow from a wolf cannot be the one that desiccates (and pays a reward to nobody). */

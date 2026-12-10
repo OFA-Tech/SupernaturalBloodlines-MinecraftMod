@@ -28,7 +28,10 @@ public final class HunterTargets {
         });
     }
 
-    /** Part vampire, and so a hunter's quarry: a hybrid-kind player (not in creative or spectator), or a vampire-like creature Vampirism does not count as a vampire. */
+    /**
+     * A hunter's quarry Vampirism would miss: a hybrid-kind player (part vampire, any form; not in creative or spectator), a vampire-like creature Vampirism
+     * does not count as a vampire. Werewolf bosses in wolf form are the bosses part's ({@code BossFactions}).
+     */
     public static boolean partVampire(LivingEntity e) {
         if (e instanceof Player p) {
             return !p.isCreative() && !p.isSpectator() && HybridTraits.isHybrid(BloodlineAccess.get(p).species());

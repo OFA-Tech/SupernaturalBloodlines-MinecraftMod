@@ -1,14 +1,48 @@
 {
   "values": [
-    { "id": "werewolves:werewolf_beast", "required": false },
-    { "id": "werewolves:werewolf_survivalist", "required": false },
-    { "id": "werewolves:human_werewolf", "required": false },
-    { "id": "werewolves:alpha_werewolf", "required": false },
-    { "id": "werewolves:task_master_werewolf", "required": false },
-    { "id": "supernaturalbloodlines:peter_hale", "required": false },
-    { "id": "supernaturalbloodlines:deucalion", "required": false },
-    { "id": "supernaturalbloodlines:gevaudan_host", "required": false },
-    { "id": "supernaturalbloodlines:werewolf_villager", "required": false },
-    { "id": "supernaturalbloodlines:werewolf_wandering_trader", "required": false }
+    {
+      "id": "werewolves:werewolf_beast",
+      "required": false
+    },
+    {
+      "id": "werewolves:werewolf_survivalist",
+      "required": false
+    },
+    {
+      "id": "werewolves:human_werewolf",
+      "required": false
+    },
+    {
+      "id": "werewolves:alpha_werewolf",
+      "required": false
+    },
+    {
+      "id": "werewolves:task_master_werewolf",
+      "required": false
+    },
+    {
+      "id": "supernaturalbloodlines:peter_hale",
+      "required": false
+    },
+    {
+      "id": "supernaturalbloodlines:deucalion",
+      "required": false
+    },
+    {
+      "id": "supernaturalbloodlines:gevaudan_host",
+      "required": false
+    },
+    {
+      "id": "supernaturalbloodlines:werewolf_villager",
+      "required": false
+    },
+    {
+      "id": "supernaturalbloodlines:werewolf_wandering_trader",
+      "required": false
+    },
+    {
+      "id": "supernaturalbloodlines:beast_of_gevaudan",
+      "required": false
+    }
   ]
 }

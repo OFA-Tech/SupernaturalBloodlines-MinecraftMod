@@ -31,6 +31,8 @@ public final class OurTags {
     public static final TagKey<net.minecraft.world.entity.EntityType<?>> WEREWOLF_BLOODED = entity("werewolf_blooded");
     /** Creatures werewolf venom reaches beyond Vampirism's vampire faction (our NPC Originals); hybrids are not in it. */
     public static final TagKey<net.minecraft.world.entity.EntityType<?>> VENOM_VULNERABLE = entity("venom_vulnerable");
+    /** Vampirism's hunters: their blood carries what they fight vampires with, more as they rank up (owner 2026-12-10). */
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> HUNTER_BLOODED = entity("hunter_blooded");
     /** NPC Originals: venom only weakens them, as it does an Original player (R42v). */
     public static final TagKey<net.minecraft.world.entity.EntityType<?>> ORIGINALS = entity("originals");
 

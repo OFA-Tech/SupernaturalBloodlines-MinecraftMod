@@ -251,6 +251,9 @@ public final class BiteService {
         if (MobBloodPools.werewolf(target)) {
             return vervainBlood(p);
         }
+        if (MobBloodPools.hunter(target)) {
+            return hunterBlood(p, target);
+        }
         // claim and PvP mods answer to the attack event; a victim they protect is not bitten
         if (!CommonHooks.onPlayerAttackTarget(p, target)) {
             return KEY + "cannot_bite_target";
@@ -294,6 +297,31 @@ public final class BiteService {
         return KEY + "vervain_blood";
     }
 
+    /**
+     * Owner 2026-12-10: a hunter's blood carries what they fight vampires with, more as they rank up ({@link VampirismBite#hunterRank}): vervain (1), then
+     * garlic (2), then werewolf venom (3, an advanced hunter). The drinker gets nothing and the feed ends; vervain burns and weakens, garlic sickens a vampire
+     * as Vampirism's garlic does, and the venom takes anyone it can (a hybrid kind is immune to it).
+     */
+    private static String hunterBlood(ServerPlayer p, LivingEntity hunter) {
+        int rank = VampirismBite.hunterRank(hunter);
+        if (!CommonHooks.onPlayerAttackTarget(p, hunter)) {
+            return KEY + "cannot_bite_target";
+        }
+        VampirismBite.drain(hunter, HYBRID_BITE_BLOOD);
+        vervainBlood(p);
+        if (rank >= 2) {
+            net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse("vampirism:garlic"))
+                    .ifPresent(garlic -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(garlic, 200, 1)));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 200, 0));
+        }
+        if (rank >= 3 && !HybridFeed.isHybrid(p)) {
+            net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "hybrid_venom"))
+                    .filter(venom -> !p.hasEffect(venom))
+                    .ifPresent(venom -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(venom, 12000)));
+        }
+        return KEY + "hunter_blood_" + rank;
+    }
+
     /** A vampire player, or a vampire-like creature (Vampirism's vampire faction, our NPC Originals): what werewolf venom reaches. */
     static boolean venomTarget(LivingEntity target) {
         return VampirismBite.VAMPIRE.equals(VampirismBite.factionOf(target)) || target.getType().is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.VENOM_VULNERABLE);
@@ -322,6 +350,9 @@ public final class BiteService {
         }
         if (MobBloodPools.werewolf(target)) {
             return vervainBlood(p);
+        }
+        if (MobBloodPools.hunter(target)) {
+            return hunterBlood(p, target);
         }
         if (!MobBloodPools.vampire(target)) {
             return KEY + "cannot_bite_target";
