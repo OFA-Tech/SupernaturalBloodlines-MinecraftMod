@@ -132,6 +132,20 @@ class LastAimSlotTest {
     }
 
     @Test
+    void clearSupernaturalSlotSendsEmptyId() {
+        assertEquals(new SendLoadout(3, ""), SlotPicker.clear(WheelRules.SlotTarget.LOADOUT, 3, 0, 1));
+        assertEquals(new SendNothing(), SlotPicker.clear(WheelRules.SlotTarget.LOADOUT, 6, 0, 1));
+        assertEquals(new SendNothing(), SlotPicker.clear(WheelRules.SlotTarget.NONE, 0, 0, 1));
+    }
+
+    @Test
+    void clearTensuraSlotTargetsActivePresetColumn() {
+        // Tensura empties a slot when it is sent minecraft:empty
+        assertEquals(new SendTensura(1, 0, "minecraft:empty", 0), SlotPicker.clear(WheelRules.SlotTarget.TENSURA_PRESET, 0, 1, 3));
+        assertEquals(new SendTensura(2, 1, "minecraft:empty", 0), SlotPicker.clear(WheelRules.SlotTarget.TENSURA_PRESET, 4, 1, 3));
+    }
+
+    @Test
     void slotsForShowsWhatEachHoldsAndWhereItWouldGo() {
         List<SlotPicker.Slot> loadout = SlotPicker.slotsFor(WheelRules.SlotTarget.LOADOUT, List.of("a:b", "", "c:d"), 0, 1);
         assertEquals(6, loadout.size());

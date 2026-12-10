@@ -621,6 +621,15 @@ public final class WheelScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         int x = (int) mx;
         int y = (int) my;
+        if (pickerRef != null && button == org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
+            // checked before the wheel key: middle mouse may also be the wheel key, and in the picker it clears
+            WheelEntry picked = pickerEntry();
+            if (pickerHover >= 0 && picked != null) {
+                WheelActions.clear(picked, pickerHover);
+            }
+            closePicker();
+            return true;
+        }
         if (button > 1 && HudKeys.WHEEL.matchesMouse(button)) {
             feed(Input.G_DOWN, false);
             return true;

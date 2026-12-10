@@ -283,6 +283,17 @@ public final class WheelActions {
         }
     }
 
+    /** Empties slot {@code index} of the target the power {@code e} would go in (the picker's middle click). */
+    public static void clear(WheelEntry e, int index) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        SlotPicker.Send send = SlotPicker.clear(target(e), index, activePreset(), presetCount());
+        if (send instanceof SlotPicker.SendLoadout l) {
+            HudSend.send(new SetLoadoutPayload(l.slot(), l.actionId()));
+        } else if (send instanceof SlotPicker.SendTensura t && p != null && ModList.get().isLoaded("tensura")) {
+            TensuraWheelLink.assign(p, index, ResourceLocation.parse(t.skillId()), 0);
+        }
+    }
+
     /** The key of the slot a power is in now, for the panel's "Slot" row; empty when it is in none. */
     public static String slotOf(WheelEntry e) {
         return SLOT_TEXT.computeIfAbsent(e.ref().key(), k -> readSlotOf(e));

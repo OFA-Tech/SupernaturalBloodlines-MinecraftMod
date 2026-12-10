@@ -66,4 +66,12 @@ public final class SlotPicker {
             case NONE -> new SendNothing();
         };
     }
+
+    /** Tensura's request empties a slot when it is sent this id. */
+    public static final String TENSURA_EMPTY = "minecraft:empty";
+
+    /** What to send to empty slot {@code index} (middle click in the picker). */
+    public static Send clear(WheelRules.SlotTarget target, int index, int activePreset, int presetCount) {
+        return assign(target, index, target == WheelRules.SlotTarget.TENSURA_PRESET ? TENSURA_EMPTY : "", 0, activePreset, presetCount);
+    }
 }

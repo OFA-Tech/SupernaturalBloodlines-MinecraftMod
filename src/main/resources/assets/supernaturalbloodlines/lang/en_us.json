@@ -2378,7 +2378,7 @@
   "supernaturalbloodlines.wheel.picker.title": "Put %s in a slot",
   "supernaturalbloodlines.wheel.picker.replaces": "Replaces %s",
   "supernaturalbloodlines.wheel.picker.empty": "Empty slot",
-  "supernaturalbloodlines.wheel.picker.cancel": "Esc: cancel",
+  "supernaturalbloodlines.wheel.picker.cancel": "Esc: cancel · Middle-click: clear slot",
   "supernaturalbloodlines.wheel.picker.none": "This power has no slot",
   "supernaturalbloodlines.wheel.mod.bloodline": "Supernatural",
   "supernaturalbloodlines.wheel.mod.vampirism": "Vampirism",
