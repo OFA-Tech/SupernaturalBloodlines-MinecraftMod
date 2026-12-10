@@ -9,6 +9,8 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class TensuraRaceId {
     private static volatile Function<Player, String> source = p -> "";
+    private static volatile Function<Player, net.minecraft.network.chat.Component> name = p -> null;
+    private static volatile java.util.function.Predicate<net.minecraft.server.level.ServerPlayer> humanLike = p -> true;
 
     private TensuraRaceId() {
     }
@@ -22,6 +24,25 @@ public final class TensuraRaceId {
         Function<Player, String> old = source;
         install(reader);
         return old;
+    }
+
+    /** The display name of the player's Tensura race (client or server: Tensura syncs the race), or null without one. */
+    public static void installName(Function<Player, net.minecraft.network.chat.Component> reader) {
+        name = reader == null ? p -> null : reader;
+    }
+
+    /** Server only: whether the player's race may take a bloodline (R361, the world's admin list included). */
+    public static void installHumanLike(java.util.function.Predicate<net.minecraft.server.level.ServerPlayer> check) {
+        humanLike = check == null ? p -> true : check;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public static net.minecraft.network.chat.Component name(Player p) {
+        return name.apply(p);
+    }
+
+    public static boolean humanLike(net.minecraft.server.level.ServerPlayer p) {
+        return humanLike.test(p);
     }
 
     public static String of(Player p) {

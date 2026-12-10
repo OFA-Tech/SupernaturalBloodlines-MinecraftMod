@@ -51,7 +51,7 @@ public final class LinePageSupport {
     }
 
     public static Component race(HubScreen.Frame f) {
-        return PageKit.race(f.view.races().get(0));
+        return PageKit.race(f.view, f.view.races().get(0));
     }
 
     public static boolean mayCall(HubScreen.Frame f) {

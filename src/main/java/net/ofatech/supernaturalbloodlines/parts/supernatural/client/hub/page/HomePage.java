@@ -117,7 +117,7 @@ public final class HomePage implements HubPageView {
             chips.add(BookPackPage.rankLabel(f, wolf));
         }
         List<Component> races = new ArrayList<>();
-        f.view.races().forEach(race -> races.add(PageKit.race(race)));
+        f.view.races().forEach(race -> races.add(PageKit.race(f.view, race)));
         chips.add(races.size() > 1 ? Component.empty().append(races.get(0)).append(" + ").append(races.get(1)) : races.get(0));
         int cx = tx;
         int cy = ty + 1;

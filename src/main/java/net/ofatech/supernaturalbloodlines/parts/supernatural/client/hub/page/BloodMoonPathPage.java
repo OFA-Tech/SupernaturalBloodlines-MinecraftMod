@@ -36,7 +36,7 @@ public final class BloodMoonPathPage implements HubPageView {
         HubTheme t = f.theme();
         List<HubModel.LadderView> ladders = f.view.ladders();
         HubModel.LadderView ladder = ladders.isEmpty() ? null : ladders.get(f.screen().ladderIndex(ladders.size()));
-        BookKit.moonHead(f, Component.translatable(MOON + "path_of", PageKit.race(f.view.races().get(0))), subtitle(f, ladder));
+        BookKit.moonHead(f, Component.translatable(MOON + "path_of", PageKit.race(f.view, f.view.races().get(0))), subtitle(f, ladder));
 
         Rect stage = f.region(BookKit.MOON);
         Rect col = f.region("right");

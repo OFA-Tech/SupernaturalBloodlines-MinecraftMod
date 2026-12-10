@@ -40,7 +40,7 @@ public final class StagePathPage implements HubPageView {
         HubTheme t = f.theme();
         List<HubModel.LadderView> ladders = f.view.ladders();
         HubModel.LadderView ladder = ladders.isEmpty() ? null : ladders.get(f.screen().ladderIndex(ladders.size()));
-        BookKit.moonHead(f, Component.translatable(MOON + "path_of", PageKit.race(f.view.races().get(0))), null);
+        BookKit.moonHead(f, Component.translatable(MOON + "path_of", PageKit.race(f.view, f.view.races().get(0))), null);
         Rect stage = f.region(BookKit.MOON);
         int top = f.begin(BookKit.MOON);
         top += LadderTabs.render(f, stage.x(), top, stage.w());

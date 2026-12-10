@@ -49,6 +49,10 @@ public final class SpeciesTensuraPart {
         TensuraSupernatural.register();
         net.ofatech.supernaturalbloodlines.shared.species.TensuraRaceId.install(p -> io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(p).getRace()
                 .map(r -> r.getRaceId().toString()).orElse(""));
+        net.ofatech.supernaturalbloodlines.shared.species.TensuraRaceId.installName(p -> io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(p).getRace()
+                .map(r -> io.github.manasmods.manascore.race.api.RaceAPI.getRaceRegistry().get(r.getRaceId()))
+                .map(io.github.manasmods.manascore.race.api.ManasRace::getName).orElse(null));
+        net.ofatech.supernaturalbloodlines.shared.species.TensuraRaceId.installHumanLike(TensuraHumanLikeCheck.INSTANCE::isHumanLikeForBloodline);
         LayerQuery.install(SpeciesLayer::treatedAsUndeadForBridge, SpeciesLayer::isApexVampireType);
         SpeciesLayer.register();
         if (ModList.get().isLoaded("werewolves")) {

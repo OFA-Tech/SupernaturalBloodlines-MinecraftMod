@@ -46,7 +46,7 @@ public final class BookSkillsPage implements HubPageView {
         EmbeddedMap map = legacy.map();
         Component chapter = Component.empty();
         for (int i = 0; i < f.view.races().size(); i++) {
-            chapter = ((net.minecraft.network.chat.MutableComponent) chapter).append(i == 0 ? Component.empty() : Component.literal(" \u00b7 ")).append(PageKit.race(f.view.races().get(i)));
+            chapter = ((net.minecraft.network.chat.MutableComponent) chapter).append(i == 0 ? Component.empty() : Component.literal(" \u00b7 ")).append(PageKit.race(f.view, f.view.races().get(i)));
         }
         if (moon) {
             BookKit.moonHead(f, Component.translatable(PageKit.HUB + "page.skills"), chapter);

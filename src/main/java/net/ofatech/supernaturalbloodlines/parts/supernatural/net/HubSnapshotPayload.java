@@ -26,7 +26,13 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.WorldNowHook;
  */
 public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int fiveCount, Map<String, Genes.Knowledge> genes,
                                  List<HubSocial.Person> people, WorldNowHook.Flags world, List<HubSocial.Npc> npcs,
-                                 boolean moonGift) implements CustomPacketPayload {
+                                 boolean moonGift, boolean humanLike) implements CustomPacketPayload {
+    /** {@code humanLike}: the player's Tensura race may take a bloodline (R361); true without Tensura. */
+    public HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int fiveCount, Map<String, Genes.Knowledge> genes,
+                              List<HubSocial.Person> people, WorldNowHook.Flags world, List<HubSocial.Npc> npcs, boolean moonGift) {
+        this(family, pack, fiveCount, genes, people, world, npcs, moonGift, true);
+    }
+
     public HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int fiveCount, Map<String, Genes.Knowledge> genes,
                               List<HubSocial.Person> people, WorldNowHook.Flags world, List<HubSocial.Npc> npcs) {
         this(family, pack, fiveCount, genes, people, world, npcs, false);
@@ -173,9 +179,10 @@ public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int
                 WORLD.encode(buf, p.world());
                 NPCS.encode(buf, p.npcs());
                 ByteBufCodecs.BOOL.encode(buf, p.moonGift());
+                ByteBufCodecs.BOOL.encode(buf, p.humanLike());
             },
             buf -> new HubSnapshotPayload(FAMILY.decode(buf), MEMBERS.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), GENES.decode(buf),
-                    PEOPLE.decode(buf), WORLD.decode(buf), NPCS.decode(buf), ByteBufCodecs.BOOL.decode(buf)));
+                    PEOPLE.decode(buf), WORLD.decode(buf), NPCS.decode(buf), ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.BOOL.decode(buf)));
 
     public HubSnapshotPayload {
         // the codec caps a list: a sire of hundreds is cut, not a crash on the client
@@ -243,7 +250,8 @@ public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int
         Genes.ALL.forEach(g -> genes.put(g, Genes.ofClient(view, g)));
         HubSocial.Social social = HubSocial.of(p);
         return new HubSnapshotPayload(new Family(social.sire(), own.bondBroken(), social.sired(), social.ancestors(), social.line(), social.origin()),
-                social.pack(), social.fiveCount(), genes, social.people(), WorldNowHook.of(p), HubSocial.npcsOf(p), HubSocial.moonGiftOf(p));
+                social.pack(), social.fiveCount(), genes, social.people(), WorldNowHook.of(p), HubSocial.npcsOf(p), HubSocial.moonGiftOf(p),
+                net.ofatech.supernaturalbloodlines.shared.species.TensuraRaceId.humanLike(p));
     }
 
     @Override

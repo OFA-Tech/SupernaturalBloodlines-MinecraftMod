@@ -240,4 +240,21 @@ public final class HumanLikeReachGameTests {
                 "a human-like elf was told its race is the reason: " + elf.heard());
         helper.succeed();
     }
+
+    /** Owner 2026-12-10: the hub names the player's Tensura race, and says whether it is human-like. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theHubNamesTheTensuraRaceAndWhetherItIsHumanLike(GameTestHelper helper) {
+        if (!runnable(helper)) {
+            return;
+        }
+        RecordingPlayer slime = RecordingPlayer.create(helper);
+        setRace(slime, "tensura:slime");
+        RecordingPlayer elf = RecordingPlayer.create(helper);
+        setRace(elf, "tensura:elf");
+        Component name = RaceAPI.getRaceRegistry().get(ResourceLocation.parse("tensura:elf")).getName();
+        helper.assertTrue(name.equals(net.ofatech.supernaturalbloodlines.shared.species.TensuraRaceId.name(elf)), "the hub does not name an elf's race");
+        helper.assertFalse(net.ofatech.supernaturalbloodlines.parts.supernatural.net.HubSnapshotPayload.of(slime).humanLike(), "a slime is human-like in the hub");
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.supernatural.net.HubSnapshotPayload.of(elf).humanLike(), "an elf is not human-like in the hub");
+        helper.succeed();
+    }
 }

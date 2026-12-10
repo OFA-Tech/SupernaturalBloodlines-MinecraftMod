@@ -553,6 +553,8 @@
   "supernaturalbloodlines.hub.moon.earned": "earned %s in all",
   "supernaturalbloodlines.hub.path.complete": "Your path is complete for now.",
   "supernaturalbloodlines.hub.quests.title": "Quests",
+  "supernaturalbloodlines.hub.race.human_like": "%s (human-like)",
+  "supernaturalbloodlines.hub.race.with_tensura": "%s \u00b7 %s",
   "supernaturalbloodlines.hub.quests.none": "No tasks for now: your ladders are at their top.",
   "supernaturalbloodlines.hub.quests.skill_quests": "Skill quests",
   "supernaturalbloodlines.hub.quests.choose": "Choose a task on the left.",

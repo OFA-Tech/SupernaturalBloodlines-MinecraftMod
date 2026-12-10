@@ -34,6 +34,21 @@ final class PageKit {
     private PageKit() {
     }
 
+    /**
+     * The player's race as the hub names it: with Tensura, a player of no kind of ours is their Tensura race ("Lizardman", tagged human-like when it may take a
+     * bloodline) and a player of a kind is both ("Vampire · Elf"); without Tensura, our kind only.
+     */
+    static Component race(net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubView v, SupernaturalRace r) {
+        Component tensura = net.ofatech.supernaturalbloodlines.shared.species.TensuraRaceId.name(v.player());
+        if (tensura == null || r != v.races().get(0)) {
+            return race(r);
+        }
+        if (r == SupernaturalRace.HUMAN) {
+            return v.snapshot().humanLike() ? Component.translatable(HUB + "race.human_like", tensura) : tensura;
+        }
+        return Component.translatable(HUB + "race.with_tensura", race(r), tensura);
+    }
+
     static Component race(SupernaturalRace r) {
         return Component.translatable("supernaturalbloodlines.supernatural.race." + r.id());
     }

@@ -139,7 +139,7 @@ public final class PathPage implements HubPageView {
     private static Component subtitle(HubView v) {
         MutableComponent races = Component.empty();
         for (int i = 0; i < v.races().size(); i++) {
-            races.append(i == 0 ? Component.empty() : Component.literal(" \u00b7 ")).append(PageKit.race(v.races().get(i)));
+            races.append(i == 0 ? Component.empty() : Component.literal(" \u00b7 ")).append(PageKit.race(v, v.races().get(i)));
         }
         sireLine(v).ifPresent(sire -> races.append(Component.literal(" \u00b7 ")).append(sire));
         return races;
