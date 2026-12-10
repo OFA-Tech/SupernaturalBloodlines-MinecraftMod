@@ -33,8 +33,7 @@ final class PanelRound3VampirismGuardScanTest {
         String src = SourceTree.read(OPENERS);
         int guard = src.indexOf("isLoaded(\"vampirism\")");
         int skills = src.indexOf("\"vampirism_skills\"");
-        int tree = src.indexOf("\"vampirism_tree\"");
-        assertTrue(guard >= 0 && guard < skills && guard < tree,
+        assertTrue(guard >= 0 && guard < skills,
                 "OtherModsOpeners installs a Vampirism badge before its isLoaded(\"vampirism\") guard; the badge reaches Vampirism's classes every frame");
         assertTrue(!SourceTree.read(HUB).contains("VampirismAPI"), "HubClient reads Vampirism again: its skill tree opens from the Other mods page only");
     }

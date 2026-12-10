@@ -22,15 +22,6 @@ public final class VampirismScreens {
         return mc.player != null && VampirismAPI.factionPlayerHandler(mc.player).getCurrentFactionPlayer().isPresent();
     }
 
-    /**
-     * The skill tree key and badge (R527): the skill map, which holds Vampirism's, Werewolves' and our skills. Without the map (the supernatural part is off) it is
-     * Vampirism's own screen for the current faction, as before.
-     */
-    public static void openTree() {
-        if (!net.ofatech.supernaturalbloodlines.shared.hub.HubHooks.openSkills() && hasFaction()) {
-            openSkillTree();
-        }
-    }
 
     /** Vampirism's own screen for the current faction ({@code ModKeys#openSkillScreen}); Werewolves draws its tree with the same screen. The map's fallback when it cannot open. */
     public static void openSkillTree() {

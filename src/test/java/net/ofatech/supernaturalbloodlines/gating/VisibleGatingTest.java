@@ -150,7 +150,7 @@ class VisibleGatingTest {
 
     /** Other mods entry id -> the mods its badge needs (the Enchanted book is a Modopedia book). */
     private static final Map<String, List<String>> LAUNCHERS = Map.of(
-            "tensura_status", List.of("tensura"), "vampirism_skills", List.of("vampirism"), "vampirism_tree", List.of("vampirism"),
+            "tensura_status", List.of("tensura"), "vampirism_skills", List.of("vampirism"),
             "ascension_codex", List.of("ascension"), "horizons_journal", List.of("tensurahorizons"), "enchanted_book", List.of("enchanted", "modopedia"),
             "tensura_reload", List.of("tensura"), "magic_growth_hud", List.of("tensura_magic_growth"));
 
@@ -742,7 +742,7 @@ class VisibleGatingTest {
             installs += (int) INSTALL.matcher(src.text()).results().count();
             bookLinks += file.endsWith("/HubClient.java") || file.endsWith("/DevBook.java") ? 0 : (int) BOOK_LINK.matcher(src.code()).results().count();
         }
-        assertEquals(8, launchers, "Other mods entries seen (6 menus and 2 debug toggles): an entry moved or the pattern broke");
+        assertEquals(7, launchers, "Other mods entries seen (5 menus and 2 debug toggles): an entry moved or the pattern broke");
         assertEquals(3, keys, "KeyMapping literals seen");
         assertEquals(3, installs, "wheel providers installed");
         assertTrue(bookLinks > 0, "no caller of openEnchantedBook outside HubClient: the scan looks in the wrong place");

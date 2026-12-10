@@ -34,13 +34,13 @@ class OtherModsOpenersSourceTest {
         assertFalse(withoutToggles.contains("KeyPress."), "a menu entry presses a key; open the screen or send the mod's own packet");
         assertFalse(src.contains("ClientTickEvent"), "a menu is opened on a later tick again");
         assertEquals(2, count(install(), "toggle("), "only the two debug toggles press a key");
-        assertEquals(5, count(install(), "menu("), "the five menus of Tensura, Vampirism (two), Ascension and Horizons");
+        assertEquals(4, count(install(), "menu("), "the four menus of Tensura, Vampirism, Ascension and Horizons (the skill tree badge is gone: the hub's Skills page is the map)");
     }
 
     @Test
     void everyEntryIsBehindItsModsIsLoadedGuard() {
         String body = install();
-        for (String[] e : new String[][] {{"tensura_status", "tensura"}, {"vampirism_skills", "vampirism"}, {"vampirism_tree", "vampirism"}, {"ascension_codex", "ascension"},
+        for (String[] e : new String[][] {{"tensura_status", "tensura"}, {"vampirism_skills", "vampirism"}, {"ascension_codex", "ascension"},
                 {"horizons_journal", "tensurahorizons"}, {"tensura_reload", "tensura"}, {"magic_growth_hud", "tensura_magic_growth"}}) {
             int at = body.indexOf("\"" + e[0] + "\"");
             assertTrue(at > 0, e[0] + " is not installed");
@@ -61,7 +61,7 @@ class OtherModsOpenersSourceTest {
             }
         }
         ids.add("enchanted_book");
-        assertEquals(6, ids.size());
+        assertEquals(5, ids.size());
         for (String id : ids) {
             assertTrue(net.ofatech.supernaturalbloodlines.shared.hub.OtherMods.iconPath(id) != null, id + " has no badge art");
             for (String suffix : List.of("", ".short", ".tip")) {

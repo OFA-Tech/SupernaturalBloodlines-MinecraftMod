@@ -73,8 +73,7 @@ public final class OtherModsOpeners {
         if (ModList.get().isLoaded("vampirism")) {
             OtherMods.install(otherModsEntry("vampirism_skills", "vampirism", "keys.vampirism.select_skills"),
                     menu("vampirism_skills", VampirismScreens::menuReachable, () -> null, VampirismScreens::openMenu));
-            OtherMods.install(otherModsEntry("vampirism_tree", "vampirism", "keys.vampirism.skill_screen"),
-                    menu("vampirism_tree", () -> true, () -> null, VampirismScreens::openTree));
+            // no skill tree badge: the hub's Skills page is the skill map (owner 2026-12-09), and Vampirism's own key opens the same map
         }
         if (ModList.get().isLoaded("ascension")) {
             OtherMods.install(otherModsEntry("ascension_codex", "ascension", "key.ascension.codex"),
