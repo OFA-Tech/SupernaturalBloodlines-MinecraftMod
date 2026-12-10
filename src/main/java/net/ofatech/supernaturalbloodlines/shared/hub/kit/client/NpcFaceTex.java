@@ -50,6 +50,7 @@ public final class NpcFaceTex {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         g.blit(t.id(), x, y, size, size, 0f, 0f, t.w(), t.h(), t.w(), t.h());
+        RenderSystem.disableBlend();
         return true;
     }
 }

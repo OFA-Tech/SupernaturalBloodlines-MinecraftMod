@@ -107,5 +107,6 @@ final class Gfx {
         BufferUploader.drawWithShader(bb.buildOrThrow());
         RenderSystem.enableCull();
         RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
     }
 }

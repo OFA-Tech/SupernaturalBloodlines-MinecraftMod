@@ -101,6 +101,7 @@ public final class BakedTexture {
         }
         RenderSystem.enableBlend();
         g.blit(id, x, y, 0, 0, w, h, w, h);
+        RenderSystem.disableBlend();
     }
 
     /** Draws a baked {@code texW x texH} picture stretched to {@code w x h}. */
@@ -110,6 +111,7 @@ public final class BakedTexture {
         }
         RenderSystem.enableBlend();
         g.blit(id, x, y, w, h, 0f, 0f, texW, texH, texW, texH);
+        RenderSystem.disableBlend();
     }
 
     /** The same as {@link #blit}, tinted by an ARGB colour (the picture is a white mask). */

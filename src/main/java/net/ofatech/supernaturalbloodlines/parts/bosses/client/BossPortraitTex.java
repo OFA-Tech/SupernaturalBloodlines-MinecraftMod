@@ -57,6 +57,7 @@ final class BossPortraitTex {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             g.blit(t.id(), x, y, BossBarLayout.ART, BossBarLayout.ART, 0f, 0f, t.w(), t.h(), t.w(), t.h());
+            RenderSystem.disableBlend();
         }
     }
 

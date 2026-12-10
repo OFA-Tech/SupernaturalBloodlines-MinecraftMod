@@ -87,5 +87,6 @@ final class NodeIcons {
         g.setColor(1f, 1f, 1f, alpha);
         g.blit(t.id(), x, y, size, size, 0f, 0f, t.w(), t.h(), t.w(), t.h());
         g.setColor(1f, 1f, 1f, 1f);
+        RenderSystem.disableBlend();
     }
 }

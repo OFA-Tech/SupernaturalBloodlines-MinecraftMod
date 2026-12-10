@@ -85,6 +85,7 @@ public final class KitDraw {
         g.setColor(((color >> 16) & 0xFF) / 255f, ((color >> 8) & 0xFF) / 255f, (color & 0xFF) / 255f, ((color >>> 24) == 0 ? 255 : (color >>> 24)) / 255f);
         g.blit(ATLAS, x, y, size, size, icon.column() * Icons.CELL, icon.row() * Icons.CELL, Icons.CELL, Icons.CELL, ATLAS_W, ATLAS_H);
         g.setColor(1f, 1f, 1f, 1f);
+        RenderSystem.disableBlend();
     }
 
     private static int batchDepth;

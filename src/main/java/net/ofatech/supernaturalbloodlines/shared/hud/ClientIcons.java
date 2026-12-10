@@ -76,6 +76,7 @@ public final class ClientIcons {
         g.setColor(1f, 1f, 1f, alpha);
         g.blit(icon, x, y, size, size, 0f, 0f, d[0], d[1], d[0], d[1]);
         g.setColor(1f, 1f, 1f, 1f);
+        RenderSystem.disableBlend();
     }
 
     private static int[] measure(ResourceLocation icon) {

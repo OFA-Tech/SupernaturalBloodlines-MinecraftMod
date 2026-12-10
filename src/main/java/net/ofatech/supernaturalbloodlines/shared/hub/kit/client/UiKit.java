@@ -178,6 +178,7 @@ public final class UiKit {
     }
 
     private static void reset(GuiGraphics g, float alpha) {
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         if (alpha < 1f) {
             g.setColor(1f, 1f, 1f, 1f);
         }
