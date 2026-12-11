@@ -42,7 +42,14 @@ public final class MergeTable {
     /** One group file. {@code awakeningFix}: race id -> {wrong target, right target}. */
     public record Group(String id, String title, List<String> mods, Map<String, String> merge, Map<String, String> startRemove,
                         Map<String, List<String>> edgesAdd, Map<String, List<String>> edgesRemove, Map<String, List<String>> awakeningFix,
-                        Map<String, Union> union) {
+                        Map<String, Union> union, Map<String, String> branchSkills) {
+        /** {@code branchSkills}: a merged race's skill that stays on its own branch (skill id -> the branch stage under the kept one), not on the kept stage. */
+        public Group(String id, String title, List<String> mods, Map<String, String> merge, Map<String, String> startRemove,
+                     Map<String, List<String>> edgesAdd, Map<String, List<String>> edgesRemove, Map<String, List<String>> awakeningFix,
+                     Map<String, Union> union) {
+            this(id, title, mods, merge, startRemove, edgesAdd, edgesRemove, awakeningFix, union, Map.of());
+        }
+
         public boolean live(Predicate<String> modLoaded) {
             return mods.stream().allMatch(modLoaded);
         }
@@ -56,6 +63,7 @@ public final class MergeTable {
     private final Map<String, List<String>> edgesRemove = new LinkedHashMap<>();
     private final Map<String, List<String>> awakeningFix = new LinkedHashMap<>();
     private final Map<String, Union> union = new LinkedHashMap<>();
+    private final Map<String, String> branchSkills = new LinkedHashMap<>();
 
     private MergeTable(List<Group> groups, List<String> problems) {
         this.groups = List.copyOf(groups);
@@ -67,6 +75,7 @@ public final class MergeTable {
             g.edgesRemove().forEach((k, v) -> edgesRemove.computeIfAbsent(k, x -> new ArrayList<>()).addAll(v));
             awakeningFix.putAll(g.awakeningFix());
             g.union().forEach((k, u) -> union.merge(k, u, MergeTable::joined));
+            branchSkills.putAll(g.branchSkills());
         }
     }
 
@@ -123,7 +132,7 @@ public final class MergeTable {
             });
         }
         return new Group(o.get("id").getAsString(), o.get("title").getAsString(), strings(o.get("mods")), flat(o.get("merge")), flat(o.get("start_remove")),
-                lists(o.get("edges_add")), lists(o.get("edges_remove")), lists(o.get("awakening_fix")), union);
+                lists(o.get("edges_add")), lists(o.get("edges_remove")), lists(o.get("awakening_fix")), union, flat(o.get("branch_skills")));
     }
 
     private static List<String> strings(JsonElement e) {
@@ -185,7 +194,7 @@ public final class MergeTable {
                     u.put(k, v);
                 }
             });
-            kept.add(new Group(g.id(), g.title(), g.mods(), m, s, add, g.edgesRemove(), fix, u));
+            kept.add(new Group(g.id(), g.title(), g.mods(), m, s, add, g.edgesRemove(), fix, u, g.branchSkills()));
         }
         return new MergeTable(kept, problems);
     }
@@ -237,6 +246,11 @@ public final class MergeTable {
 
     public Map<String, List<String>> awakeningFixes() {
         return Map.copyOf(awakeningFix);
+    }
+
+    /** The stage a merged race's skill stays on instead of the kept stage (owner 2026-12-10: Restricted stays on the Bound Enlightenment branch), if any. */
+    public Optional<String> branchOf(String skillId) {
+        return Optional.ofNullable(branchSkills.get(skillId));
     }
 
     public Union union(String keptId) {

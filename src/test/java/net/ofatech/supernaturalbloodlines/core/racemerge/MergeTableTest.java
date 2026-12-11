@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** The real data files: what the owner approved on 2026-12-07 (44 -> 35 start races, groups A1-A12 and the Phantom line A14 merged, A13 and the wisps not); 2026-12-09: SlimeThrone Extras 2.1.5's pixie and insect join the pool (46 -> 36), the Horizons Dryad (A15) and every SlimeThrone insect (A16) merge. */
+/** The real data files: what the owner approved on 2026-12-07 (44 -> 35 start races, groups A1-A12 and the Phantom line A14 merged, A13 and the wisps not); 2026-12-09: SlimeThrone Extras 2.1.5's pixie and insect join the pool (46 -> 36), the Horizons Dryad (A15) and every SlimeThrone insect (A16) merge; 2026-12-10: Restricted Human becomes the Bound Enlightenment branch of Human (A13, 46 -> 35). */
 class MergeTableTest {
     private static Optional<String> read(String name) {
         try (InputStream in = MergeTableTest.class.getResourceAsStream("/data/supernaturalbloodlines/race_merge/" + name)) {
@@ -45,10 +45,10 @@ class MergeTableTest {
     }
 
     @Test
-    void thereAre86MergedIdsInFifteenGroups() {
+    void thereAre88MergedIdsInSixteenGroups() {
         MergeTable t = all();
-        assertEquals(86, t.merged().size());
-        assertEquals(15, t.groups().stream().filter(g -> g.id().matches("A\\d+")).count());
+        assertEquals(88, t.merged().size());
+        assertEquals(16, t.groups().stream().filter(g -> g.id().matches("A\\d+")).count());
     }
 
     @Test
@@ -73,18 +73,18 @@ class MergeTableTest {
         Set<String> pool = startPool44();
         assertEquals(46, pool.size());
         Map<String, String> removed = t.startRemoved();
-        assertEquals(10, removed.size());
+        assertEquals(11, removed.size());
         // a removed start is replaced by a first stage that stays in the pool, and that first stage has no previous stage in the audit graph
         Set<String> firstStages = Set.of("tensura:lizardman", "tensurahorizons:lesser_wyvern", "tensura_kumodesu:small_lesser_taratect", "tensura:ghoul",
-                "mysticism:lesser_angel", "mysticism:lesser_elemental", "tensura:goblin", "tensura:wight", "mysticism:phantom", "mysticism:insect");
+                "mysticism:lesser_angel", "mysticism:lesser_elemental", "tensura:goblin", "tensura:wight", "mysticism:phantom", "mysticism:insect", "tensura:human");
         removed.forEach((id, first) -> {
             assertTrue(pool.contains(id), id);
             assertTrue(firstStages.contains(first), id + " -> " + first);
             assertTrue(pool.contains(first) && !removed.containsKey(first), first);
         });
-        assertEquals(36, pool.stream().filter(id -> !removed.containsKey(id)).count());
+        assertEquals(35, pool.stream().filter(id -> !removed.containsKey(id)).count());
         assertEquals(Set.of("tensura:ogre", "ascension:zombie", "mysticism:dragonoid", "ascension:angel", "ascension:fledgling_bloodfiend", "ascension:whisper_djinn",
-                "mysticism:attuned_wyrm", "tensurahorizons:arachnid", "mysticism:forgotten", "stextras:insect"), removed.keySet());
+                "mysticism:attuned_wyrm", "tensurahorizons:arachnid", "mysticism:forgotten", "stextras:insect", "mysticism:restricted_human"), removed.keySet());
         assertEquals("mysticism:phantom", removed.get("mysticism:forgotten"));
     }
 
@@ -136,9 +136,9 @@ class MergeTableTest {
     }
 
     @Test
-    void restrictedHumanTheWispsAndTrueDragonoidAreNotMerged() {
+    void theWispsTrueDragonoidAndTheRestrictedBranchAreNotMerged() {
         MergeTable t = all();
-        for (String id : List.of("mysticism:restricted_human", "mysticism:restricted_saint", "mysticism:bound_enlightenment", "mysticism:heavenly_restriction",
+        for (String id : List.of("mysticism:bound_enlightenment", "mysticism:heavenly_restriction",
                 "stextras:wispfolk", "stextras:gale_wisp", "stextras:zephyr_wisp", "stextras:divine_wisp", "mysticism:true_dragonoid")) {
             assertFalse(t.isMerged(id), id);
         }
@@ -279,5 +279,18 @@ class MergeTableTest {
         MergeTable.Union u = new MergeTable.Union(List.of("a:one", "a:two"), List.of("a:res"), List.of());
         assertEquals(List.of("a:two", "a:res"), UnionRules.toGrant(u, "a:one"::equals));
         assertEquals(List.of("a:one"), UnionRules.toRelease(Set.of("a:two"), List.of("a:one", "a:two", "a:three"), id -> !id.equals("a:three")));
+    }
+
+    /** Owner 2026-12-10: Human is the start; it branches into Enlightened Human or Bound Enlightenment, and Restricted stays on that branch. */
+    @Test
+    void restrictedHumanIsTheBoundBranchOfHuman() {
+        MergeTable t = all();
+        assertEquals("tensura:human", t.merged().get("mysticism:restricted_human"));
+        assertEquals("mysticism:bound_enlightenment", t.merged().get("mysticism:restricted_saint"));
+        assertFalse(t.isMerged("mysticism:bound_enlightenment"));
+        assertFalse(t.isMerged("mysticism:heavenly_restriction"));
+        assertEquals(List.of("tensura:enlightened_human", "mysticism:bound_enlightenment"), t.evolutions("tensura:human", List.of("tensura:enlightened_human")));
+        assertEquals(Optional.of("mysticism:bound_enlightenment"), t.branchOf("mysticism:restricted"));
+        assertTrue(t.union("tensura:human").isEmpty(), "every Human would be barred from learning skills");
     }
 }

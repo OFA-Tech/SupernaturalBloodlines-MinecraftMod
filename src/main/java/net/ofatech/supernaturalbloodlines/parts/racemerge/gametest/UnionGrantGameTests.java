@@ -104,6 +104,29 @@ public final class UnionGrantGameTests {
         helper.succeed();
     }
 
+    /** A13 (owner 2026-12-10): a Human is never Restricted; one who takes the Bound Enlightenment branch keeps what they had and gains Restricted after it. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void humanBranchesIntoBoundEnlightenmentKeepingItsSkills(GameTestHelper helper) {
+        if (!addons(helper, "mysticism")) {
+            return;
+        }
+        ServerPlayer p = TestPlayers.create(helper);
+        set(p, "tensura:human");
+        helper.assertFalse(holds(p, "mysticism:restricted"), "a Human is Restricted");
+        List<String> evolutions = RaceAPI.getRaceRegistry().get(ResourceLocation.parse("tensura:human")).createDefaultInstance().getNextEvolutions(p).stream()
+                .map(r -> r.getRegistryName().toString()).toList();
+        helper.assertTrue(evolutions.contains("tensura:enlightened_human") && evolutions.contains("mysticism:bound_enlightenment"),
+                "a Human cannot evolve into both branches: " + evolutions);
+        var own = skill("tensura:magic_sense").createDefaultInstance();
+        own.getOrCreateTag().putBoolean("NoMagiculeCost", true);
+        helper.assertTrue(SkillAPI.getSkillsFrom(p).learnSkill(own), "could not give the Human a skill first");
+        RaceAPI.getRaceFrom(p).setRace(ResourceLocation.parse("mysticism:bound_enlightenment"), true);
+        UnionGrants.flush(p);
+        helper.assertTrue(holds(p, "mysticism:restricted"), "Bound Enlightenment did not bring Restricted");
+        helper.assertTrue(holds(p, "tensura:magic_sense"), "a skill held before the branch was lost to Restricted");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
     public static void everyKeptStageHoldsItsWholeUnion(GameTestHelper helper) {
         MergeTable table = RaceMergeData.table();
@@ -149,7 +172,8 @@ public final class UnionGrantGameTests {
                 }
                 checked++;
                 String id = s.getRegistryName().toString();
-                if (!has.contains(id)) {
+                String kept = e.getValue();
+                if (!has.contains(id) && table.branchOf(id).filter(b -> table.edgesAddedBelow(kept).contains(b)).isEmpty()) {
                     missing.add(e.getValue() + " <- " + id + " (from " + e.getKey() + ")");
                 }
             }

@@ -1,0 +1,43 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tensura"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mysticism"
+    },
+    {
+      "type": "supernaturalbloodlines:part_enabled",
+      "part": "raceMerge"
+    }
+  ],
+  "id": "A13",
+  "title": "Human: Mysticism's Restricted Human becomes a branch of Tensura's Human",
+  "mods": [
+    "tensura",
+    "mysticism"
+  ],
+  "merge": {
+    "mysticism:restricted_human": "tensura:human",
+    "mysticism:restricted_saint": "mysticism:bound_enlightenment"
+  },
+  "start_remove": {
+    "mysticism:restricted_human": "tensura:human"
+  },
+  "edges_add": {
+    "tensura:human": [
+      "mysticism:bound_enlightenment"
+    ]
+  },
+  "union": {},
+  "branch_skills": {
+    "mysticism:restricted": "mysticism:bound_enlightenment"
+  },
+  "notes": [
+    "owner 2026-12-10: Human is the one start race; it evolves into Enlightened Human or Bound Enlightenment, and Bound Enlightenment goes on along its own line (Heavenly Restriction)",
+    "the Restricted skill stops a player learning other skills, so it stays on the Bound Enlightenment branch (its own skill, taken on evolving there, after the skills the player already has) and is not given to every Human",
+    "a Restricted Human moves to Human (losing Restricted until they take the Bound branch); a Restricted Saint, already past that choice on the restricted line, moves to Bound Enlightenment"
+  ]
+}
