@@ -22,7 +22,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Form;
  * themselves ({@link AppearanceSaved}) and the mods' own syncs. A client without the channel never sends. Always registered; the sections gate themselves.
  */
 public final class AppearanceNet {
-    public static final String PROTOCOL = "4";
+    public static final String PROTOCOL = "5";
     public static final int OP_SAVE = 0;
     public static final int OP_APPLY = 1;
     public static final int OP_CLEAR = 2;
@@ -63,7 +63,7 @@ public final class AppearanceNet {
         }
     }
 
-    /** The Face fit nudges: eight small signed bytes ({@link FaceFit}), cleaned again by the server. */
+    /** The Face fit nudges: nine small signed bytes ({@link FaceFit}), cleaned again by the server. */
     public record Face(FaceFit fit) implements CustomPacketPayload {
         public static final Type<Face> TYPE = new Type<>(id("appearance_face"));
         public static final StreamCodec<ByteBuf, Face> STREAM_CODEC = StreamCodec.composite(FaceFit.STREAM, Face::fit, Face::new);

@@ -109,6 +109,31 @@ class FaceMaskTest {
     }
 
     @Test
+    void eyesTwoRowsTallArePaintedTwoRowsTall() {
+        FaceMap m = FaceMap.of(Faces.of("HHHHHHHH", "HHHHHHHH", "H......H", "........", ".wb..bw.", ".wb..bw.", "........", "...mm..."), NO_OVERLAY);
+        int[] mask = FaceMask.paint("kakugan", m, false);
+        assertEquals(8, lit(mask).size(), lit(mask).toString());
+        assertEquals(IRIS, at(mask, 10, 12));
+        assertEquals(IRIS, at(mask, 10, 13));
+        assertEquals(BLACK, at(mask, 14, 13));
+        assertEquals(0, at(mask, 10, 14));
+        int[] wolf = FaceMask.paint("wolf_eyes", m, false);
+        assertEquals(0xFF303030, at(wolf, 9, 14), "the faint glow is under the pair, not between its rows");
+        assertEquals(0xFFFFFFFF, at(wolf, 10, 13));
+        Map<String, Integer> veins = lit(FaceMask.paint("ghoul_veins", m, false));
+        assertTrue(veins.containsKey("9,14") && veins.containsKey("8,15"), veins.keySet().toString());
+    }
+
+    @Test
+    void aFitCanMakeOneRowEyesTwoRowsAndBack() {
+        FaceMap tall = steve().fitted(new net.ofatech.supernaturalbloodlines.core.appearance.FaceFit(0, 0, 0, 0, 0, 0, 0, 0, 2));
+        assertEquals(8, lit(FaceMask.paint("kakugan", tall, false)).size());
+        FaceMap low = FaceMap.of(Faces.of("HHHHHHHH", "HHHHHHHH", "H......H", "........", ".wb..bw.", ".wb..bw.", "........", "...mm..."), NO_OVERLAY)
+                .fitted(new net.ofatech.supernaturalbloodlines.core.appearance.FaceFit(0, 0, 0, 0, 0, 0, 0, 0, 1));
+        assertEquals(4, lit(FaceMask.paint("kakugan", low, false)).size());
+    }
+
+    @Test
     void anUnknownPieceIsAnEmptyMask() {
         assertEquals(0, lit(FaceMask.paint("tusks", steve(), false)).size());
     }

@@ -149,7 +149,7 @@ public final class AppearanceGameTests {
         helper.assertTrue(sync != null && sync.sendToPlayer(p, other) && sync.sendToPlayer(p, p), "trackers are not told the face fit");
         var buf = Unpooled.buffer();
         FaceFit.STREAM.encode(buf, fit);
-        helper.assertTrue(buf.readableBytes() == FaceFit.COUNT && FaceFit.STREAM.decode(buf).equals(fit), "the fit is not eight bytes that decode to itself");
+        helper.assertTrue(buf.readableBytes() == FaceFit.COUNT && FaceFit.STREAM.decode(buf).equals(fit), "the fit is not nine bytes that decode to itself");
         // in a preset
         helper.assertTrue(AppearanceService.save(p, 0, "Low eyes") && p.getData(AppearanceSaved.PRESETS).slot(0).face().equals(fit), "the preset did not keep the fit");
         AppearanceService.setFace(p, FaceFit.AUTO);

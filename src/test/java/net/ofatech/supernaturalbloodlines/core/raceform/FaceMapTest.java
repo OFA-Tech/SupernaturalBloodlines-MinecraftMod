@@ -164,6 +164,30 @@ class FaceMapTest {
     }
 
     @Test
+    void eyesTwoRowsTallAreFoundAsTwoFromTheirTopRow() {
+        FaceMap m = map(of("HHHHHHHH", "HHHHHHHH", "H......H", "........", ".wb..bw.", ".wb..bw.", "........", "...mm..."));
+        assertTrue(m.eyes().found());
+        assertEquals(4, m.eyes().row(), "the top of the pair, not the lower row a tie lands on");
+        assertEquals(2, m.eyes().height());
+        assertEquals(1, m.eyes().leftX());
+        assertEquals(7, m.mouth().row());
+    }
+
+    @Test
+    void eyesOneRowTallStayOneRowAndTheMouthOneRowBelowIsNotTaken() {
+        assertEquals(1, map(Faces.STEVE).eyes().height());
+        assertEquals(1, map(Faces.FRINGE_LOW_EYES).eyes().height());
+        assertEquals(1, FaceMap.STEVE.eyes().height());
+    }
+
+    @Test
+    void lowTwoRowEyesBehindAFringeKeepBothRows() {
+        FaceMap m = map(of("HHHHHHHH", "HHHHHHHH", "HHHHHHHH", "HHH..HHH", "........", "........", ".wb..bw.", ".wb..bw."));
+        assertEquals(6, m.eyes().row());
+        assertEquals(2, m.eyes().height());
+    }
+
+    @Test
     void aBlankFaceFallsBackToSteve() {
         FaceMap m = map(of("........", "........", "........", "........", "........", "........", "........", "........"));
         assertFalse(m.eyes().found());

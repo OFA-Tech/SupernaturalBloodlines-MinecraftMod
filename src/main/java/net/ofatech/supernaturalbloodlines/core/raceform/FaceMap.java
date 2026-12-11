@@ -15,8 +15,9 @@ public record FaceMap(Eyes eyes, Mouth mouth, Optional<Brows> brows, int hairLin
     /**
      * @param row the face row of both eyes; {@code leftX} and {@code rightX} the leftmost pixel of each eye; {@code width} one or two pixels
      * @param leftSclera the pixel of the left eye that is white (or just the outer one when both are dark), -1 for a one-pixel eye; {@code leftIris} its dark pixel
+     * @param height how many rows tall the eyes are, 1 or 2, from {@code row} down
      */
-    public record Eyes(boolean found, int row, int leftX, int rightX, int width, int leftSclera, int leftIris, int rightIris, int rightSclera) {
+    public record Eyes(boolean found, int row, int leftX, int rightX, int width, int leftSclera, int leftIris, int rightIris, int rightSclera, int height) {
     }
 
     /** @param x0 the leftmost and {@code x1} the rightmost pixel of the mouth on its row */
@@ -34,7 +35,7 @@ public record FaceMap(Eyes eyes, Mouth mouth, Optional<Brows> brows, int hairLin
     private static final int MOUTH_D = 30;
     private static final int STEVE_EYE_ROW = 4;
 
-    public static final FaceMap STEVE = new FaceMap(new Eyes(false, STEVE_EYE_ROW, 1, 5, 2, 1, 2, 5, 6), new Mouth(false, 6, 3, 4), Optional.empty(), -1, 0xFFC69679, false, false, 0L);
+    public static final FaceMap STEVE = new FaceMap(new Eyes(false, STEVE_EYE_ROW, 1, 5, 2, 1, 2, 5, 6, 1), new Mouth(false, 6, 3, 4), Optional.empty(), -1, 0xFFC69679, false, false, 0L);
 
     public boolean covered(int x, int y) {
         return x >= 0 && x < 8 && y >= 0 && y < 8 && (covered >>> (y * 8 + x) & 1L) != 0;
@@ -147,9 +148,9 @@ public record FaceMap(Eyes eyes, Mouth mouth, Optional<Brows> brows, int hairLin
             eyes = STEVE.eyes;
         }
         boolean onOverlay = found && eyeCovered(eyes, covered);
-        Mouth mouth = findMouth(top, skin, hair, hasHair, eyes.row() + 1);
+        Mouth mouth = findMouth(top, skin, hair, hasHair, eyes.row() + eyes.height());
         if (!mouth.found()) {
-            mouth = new Mouth(false, Math.min(7, eyes.row() + 2), 3, 4);
+            mouth = new Mouth(false, Math.min(7, eyes.row() + eyes.height() + 1), 3, 4);
         }
         Optional<Brows> brows = found && hasHair ? findBrows(top, skin, hair, hairLine, eyes) : Optional.empty();
         return new FaceMap(eyes, mouth, brows, hairLine, skin, onOverlay, hatHair, covered);
@@ -170,15 +171,14 @@ public record FaceMap(Eyes eyes, Mouth mouth, Optional<Brows> brows, int hairLin
     }
 
     private static Eyes findEyes(int[] px, int skin, int hair, boolean hasHair, int hairLine) {
+        int first = Math.max(2, hairLine + 1);
         for (int pass = 0; pass < 2; pass++) {
-            Eyes best = null;
+            Run bestLeft = null;
+            Run bestRight = null;
+            int bestRow = -1;
             long bestScore = Long.MIN_VALUE;
-            for (int y = Math.max(2, hairLine + 1); y <= 6; y++) {
-                boolean[] stands = new boolean[8];
-                for (int x = 0; x < 8; x++) {
-                    int c = px[y * 8 + x];
-                    stands[x] = !near(c, skin, SKIN_D) && (pass == 1 || !hasHair || !near(c, hair, HAIR_EYE_D));
-                }
+            for (int y = first; y <= 6; y++) {
+                boolean[] stands = standsAt(px, y, skin, hair, hasHair, pass);
                 List<Run> left = runs(stands, 0, 3);
                 List<Run> right = runs(stands, 4, 7);
                 for (Run l : left) {
@@ -189,16 +189,44 @@ public record FaceMap(Eyes eyes, Mouth mouth, Optional<Brows> brows, int hairLin
                         long score = score(px, y, l, r, skin);
                         if (score >= bestScore) {
                             bestScore = score;
-                            best = eyesOf(px, y, l, r);
+                            bestLeft = l;
+                            bestRight = r;
+                            bestRow = y;
                         }
                     }
                 }
             }
-            if (best != null) {
-                return best;
+            if (bestLeft != null) {
+                boolean up = bestRow - 1 >= first && spans(standsAt(px, bestRow - 1, skin, hair, hasHair, pass), bestLeft, bestRight);
+                boolean down = bestRow + 1 <= 7 && spans(standsAt(px, bestRow + 1, skin, hair, hasHair, pass), bestLeft, bestRight);
+                // a tie between two stacked rows lands on the lower one: the eye is the pair, from the upper row down
+                return eyesOf(px, up && !down ? bestRow - 1 : bestRow, bestLeft, bestRight, up || down ? 2 : 1);
             }
         }
         return STEVE.eyes;
+    }
+
+    private static boolean[] standsAt(int[] px, int y, int skin, int hair, boolean hasHair, int pass) {
+        boolean[] stands = new boolean[8];
+        for (int x = 0; x < 8; x++) {
+            int c = px[y * 8 + x];
+            stands[x] = !near(c, skin, SKIN_D) && (pass == 1 || !hasHair || !near(c, hair, HAIR_EYE_D));
+        }
+        return stands;
+    }
+
+    private static boolean spans(boolean[] stands, Run l, Run r) {
+        for (int x = l.x0(); x <= l.x1(); x++) {
+            if (!stands[x]) {
+                return false;
+            }
+        }
+        for (int x = r.x0(); x <= r.x1(); x++) {
+            if (!stands[x]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static long score(int[] px, int y, Run l, Run r, int skin) {
@@ -216,15 +244,15 @@ public record FaceMap(Eyes eyes, Mouth mouth, Optional<Brows> brows, int hairLin
         return sum + (brightLeft && brightRight ? 1000 : 0);
     }
 
-    private static Eyes eyesOf(int[] px, int y, Run l, Run r) {
+    private static Eyes eyesOf(int[] px, int y, Run l, Run r, int height) {
         if (l.len() == 1) {
-            return new Eyes(true, y, l.x0(), r.x0(), 1, -1, l.x0(), r.x0(), -1);
+            return new Eyes(true, y, l.x0(), r.x0(), 1, -1, l.x0(), r.x0(), -1, height);
         }
         int lw = whiter(px, y, l.x0(), l.x1());
         int rw = whiter(px, y, r.x1(), r.x0());
         int li = lw == l.x0() ? l.x1() : l.x0();
         int ri = rw == r.x0() ? r.x1() : r.x0();
-        return new Eyes(true, y, l.x0(), r.x0(), 2, lw, li, ri, rw);
+        return new Eyes(true, y, l.x0(), r.x0(), 2, lw, li, ri, rw, height);
     }
 
     /** Of two pixels, the one that is clearly brighter, else the outer one ({@code outer} first). */
@@ -314,10 +342,11 @@ public record FaceMap(Eyes eyes, Mouth mouth, Optional<Brows> brows, int hairLin
             newR = Math.min(8 - w, newL + w);
             newL = Math.min(newL, newR - w);
         }
-        int row = clamp(eyes.row() + fit.eyeRow(), 0, 7);
+        int h = fit.eyeHeight() == 0 ? eyes.height() : fit.eyeHeight();
+        int row = clamp(eyes.row() + fit.eyeRow(), 0, 8 - h);
         int li = newL + left[2];
         int ri = newR + right[2];
-        Eyes moved = new Eyes(eyes.found(), row, newL, newR, w, w == 2 ? newL + 1 - left[2] : -1, li, ri, w == 2 ? newR + 1 - right[2] : -1);
+        Eyes moved = new Eyes(eyes.found(), row, newL, newR, w, w == 2 ? newL + 1 - left[2] : -1, li, ri, w == 2 ? newR + 1 - right[2] : -1, h);
         int mx = clamp(fit.mouthX(), -mouth.x0(), 7 - mouth.x1());
         Mouth mouthMoved = new Mouth(mouth.found(), clamp(mouth.row() + fit.mouthRow(), 0, 7), mouth.x0() + mx, mouth.x1() + mx);
         return new FaceMap(moved, mouthMoved, brows, clamp(hairLine + fit.hairRow(), -1, 7), skin, eyesOnOverlay, hatHair, covered);

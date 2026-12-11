@@ -117,7 +117,7 @@ class FaceFitTest {
         FaceFit f = new FaceFit(1, -2, 2, 3, -3, 1, -1, 2);
         ByteBuf buf = Unpooled.buffer();
         FaceFit.STREAM.encode(buf, f);
-        assertTrue(buf.readableBytes() <= 8, "small ints only: " + buf.readableBytes() + " bytes");
+        assertEquals(9, buf.readableBytes(), "small ints only: nine bytes");
         assertEquals(f, FaceFit.STREAM.decode(buf));
         assertEquals(f, FaceFit.CODEC.parse(JsonOps.INSTANCE, FaceFit.CODEC.encodeStart(JsonOps.INSTANCE, f).getOrThrow()).getOrThrow());
     }
@@ -125,11 +125,29 @@ class FaceFitTest {
     @Test
     void whatTheNetworkBringsIsCleaned() {
         ByteBuf buf = Unpooled.buffer();
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 9; i++) {
             buf.writeByte(100);
         }
-        assertEquals(new FaceFit(3, 3, 2, 3, 3, 3, 3, 3), FaceFit.STREAM.decode(buf));
+        assertEquals(new FaceFit(3, 3, 2, 3, 3, 3, 3, 3, 2), FaceFit.STREAM.decode(buf));
         assertEquals(FaceFit.AUTO, FaceFit.CODEC.parse(JsonOps.INSTANCE, JsonOps.INSTANCE.createList(List.<Integer>of().stream().map(JsonOps.INSTANCE::createInt))).getOrThrow(),
                 "a short list is auto, mended");
+    }
+
+    @Test
+    void aFitSavedWithEightNumbersReadsWithAnAutomaticEyeHeight() {
+        var old = JsonOps.INSTANCE.createList(List.of(1, -1, 2, 3, -3, 1, -2, 2).stream().map(JsonOps.INSTANCE::createInt));
+        assertEquals(new FaceFit(1, -1, 2, 3, -3, 1, -2, 2, 0), FaceFit.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow());
+    }
+
+    @Test
+    void theEyeHeightIsOneOrTwoRowsOrAutomatic() {
+        assertEquals(2, new FaceFit(0, 0, 0, 0, 0, 0, 0, 0, 9).sanitized().eyeHeight());
+        assertEquals(0, new FaceFit(0, 0, 0, 0, 0, 0, 0, 0, -1).sanitized().eyeHeight());
+        assertEquals(2, FaceFit.AUTO.with(FaceFit.HEIGHT, 2).value(FaceFit.HEIGHT));
+        assertFalse(FaceFit.AUTO.with(FaceFit.HEIGHT, 1).isAuto());
+        assertEquals(1, STEVE.eyes().height());
+        assertEquals(2, STEVE.fitted(FaceFit.AUTO.with(FaceFit.HEIGHT, 2)).eyes().height());
+        assertEquals(1, STEVE.fitted(FaceFit.AUTO.with(FaceFit.HEIGHT, 1)).eyes().height());
+        assertEquals(6, STEVE.fitted(new FaceFit(3, 0, 0, 0, 0, 0, 0, 0, 2)).eyes().row(), "two rows tall do not run off the bottom of the face");
     }
 }

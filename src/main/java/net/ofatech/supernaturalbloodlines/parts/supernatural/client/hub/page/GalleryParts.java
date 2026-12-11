@@ -634,6 +634,7 @@ final class GalleryParts {
         y = faceStep(f, c, "eye_row", FaceFit.EYE_ROW, x, y, w, ink, dots);
         y = faceStep(f, c, "gap", FaceFit.GAP, x, y, w, ink, dots);
         y = faceStep(f, c, "width", FaceFit.WIDTH, x, y, w, ink, dots);
+        y = faceStep(f, c, "height", FaceFit.HEIGHT, x, y, w, ink, dots);
         y = faceStep(f, c, "left_x", FaceFit.LEFT_X, x, y, w, ink, dots);
         y = faceStep(f, c, "right_x", FaceFit.RIGHT_X, x, y, w, ink, dots);
         y += 3;

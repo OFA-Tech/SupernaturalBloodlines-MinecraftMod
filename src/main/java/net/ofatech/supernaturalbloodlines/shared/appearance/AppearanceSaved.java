@@ -36,7 +36,7 @@ public final class AppearanceSaved {
             () -> AttachmentType.builder(() -> PresetBook.EMPTY).serialize(PresetBook.CODEC, b -> !b.equals(PresetBook.EMPTY)).copyOnDeath()
                     .sync((holder, to) -> holder == to, ByteBufCodecs.fromCodec(PresetBook.CODEC)).build());
 
-    /** Everyone who can see the holder gets it (and the holder): the nudges of the Face fit section (eight small ints). Saved and kept through death; all zeros is not saved. */
+    /** Everyone who can see the holder gets it (and the holder): the nudges of the Face fit section (nine small ints). Saved and kept through death; all zeros is not saved. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<FaceFit>> FACE_FIT = ATTACHMENTS.register("appearance_face_fit",
             () -> AttachmentType.builder(() -> FaceFit.AUTO).serialize(FaceFit.CODEC, f -> !f.isAuto()).copyOnDeath().sync(FaceFit.STREAM).build());
 
