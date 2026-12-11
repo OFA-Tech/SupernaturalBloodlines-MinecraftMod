@@ -10,18 +10,47 @@ import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 
-/** What the gallery decides before it draws: which tab rows it owns, which slots it lists and how a slot's choice reads. Pure. */
+/** What the gallery decides before it draws: the forms list, the group tabs, the slots of a group and how a slot's choice reads. Pure. */
 public final class GalleryModel {
-    /** One form tab; {@code inGallery} rows are drawn here, the others open the Appearance Studio on {@code tab}. */
-    public record TabRow(String key, boolean inGallery, StudioTabs.Tab tab) {
+    /** The three groups of options: the race's own pieces, Vampirism's and Werewolves'. */
+    public enum Group { RACE, VAMPIRISM, WEREWOLVES }
+
+    /** One row of the Forms list: Human form, True form, a Werewolf form, Mimicry or Face fit. */
+    public record FormRow(String key, StudioTabs.Kind kind, String arg) {
+        public StudioTabs.Tab tab() {
+            return new StudioTabs.Tab(kind, arg);
+        }
+    }
+
+    /** One group tab; a group that is there but not the player's is greyed. */
+    public record GroupTab(Group group, boolean available) {
     }
 
     private GalleryModel() {
     }
 
-    public static List<TabRow> tabs(List<StudioTabs.Tab> studio) {
-        return studio.stream().map(t -> new TabRow(t.kind().name().toLowerCase(Locale.ROOT) + (t.arg().isEmpty() ? "" : "_" + t.arg().toLowerCase(Locale.ROOT)),
-                t.kind() == StudioTabs.Kind.HUMAN || t.kind() == StudioTabs.Kind.TRUE, t)).toList();
+    /** Every tab the player has except Vampirism (that is a group, not a form). */
+    public static List<FormRow> formRows(List<StudioTabs.Tab> studio) {
+        return studio.stream().filter(t -> t.kind() != StudioTabs.Kind.VAMPIRE)
+                .map(t -> new FormRow(t.kind().name().toLowerCase(Locale.ROOT) + (t.arg().isEmpty() ? "" : "_" + t.arg().toLowerCase(Locale.ROOT)), t.kind(), t.arg())).toList();
+    }
+
+    /** Your race always; Vampirism and Werewolves where the mod is there, greyed when the player is neither a vampire nor owns a wolf form. */
+    public static List<GroupTab> groups(List<StudioTabs.Tab> studio, boolean vampirismThere, boolean werewolvesThere) {
+        List<GroupTab> out = new java.util.ArrayList<>();
+        out.add(new GroupTab(Group.RACE, true));
+        if (vampirismThere) {
+            out.add(new GroupTab(Group.VAMPIRISM, studio.stream().anyMatch(t -> t.kind() == StudioTabs.Kind.VAMPIRE)));
+        }
+        if (werewolvesThere) {
+            out.add(new GroupTab(Group.WEREWOLVES, studio.stream().anyMatch(t -> t.kind() == StudioTabs.Kind.WEREWOLF)));
+        }
+        return out;
+    }
+
+    /** The slot tabs of a group: the race's own slots; the other groups have options, not slots. */
+    public static List<Slot> slotTabs(Group group, Set<Slot> offered) {
+        return group == Group.RACE ? slots(offered) : List.of();
     }
 
     /** The slots the player can change, in the gallery's (enum) order. */

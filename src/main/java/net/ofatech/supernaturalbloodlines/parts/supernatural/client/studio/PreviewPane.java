@@ -61,7 +61,9 @@ public final class PreviewPane {
         e.yHeadRot = e.getYRot();
         e.yHeadRotO = e.getYRot();
         try {
-            InventoryScreen.renderEntityInInventory(g, x, y, scale, new Vector3f(0.0F, e.getBbHeight() / 2.0F + 0.0625F, 0.0F), new Quaternionf().rotateZ((float) Math.PI), null, e);
+            // vanilla puts the middle of the body at (x, y), so the feet this is asked to stand on are half a body (and the shadow's 1/16) lower
+            int middleY = y - Math.round((e.getBbHeight() / 2.0F + 0.0625F) * scale);
+            InventoryScreen.renderEntityInInventory(g, x, middleY, scale, new Vector3f(0.0F, e.getBbHeight() / 2.0F + 0.0625F, 0.0F), new Quaternionf().rotateZ((float) Math.PI), null, e);
         } finally {
             e.yBodyRot = oBody;
             e.setYRot(oYRot);

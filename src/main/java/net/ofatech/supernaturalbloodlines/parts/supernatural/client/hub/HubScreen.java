@@ -205,7 +205,7 @@ public final class HubScreen extends Screen {
     /** Out of the gallery: the preview goes back to how the player really looks. */
     private void leaveAppearance() {
         appearance = false;
-        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryPanel.release();
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.release();
     }
 
     /** Opens the Appearance gallery over the page or the Profile the player is on. */
@@ -409,7 +409,7 @@ public final class HubScreen extends Screen {
     private HubPageView viewOf(HubPage p, HubView view) {
         HubThemeViews views = theme instanceof HubThemeViews v ? v : null;
         if (appearance) {
-            return HubPages.appearance();
+            return views != null ? views.appearance() : HubPages.appearance();
         }
         if (moon) {
             return HubPages.moon();
@@ -488,12 +488,9 @@ public final class HubScreen extends Screen {
         }
         switch (variant) {
             case "moon" -> openMoon();
-            case "appearance" -> {
-                DevDemo.appearance();
+            case "appearance", "appearance_true", "appearance_face", "appearance_vampire", "appearance_wolf", "appearance_mimicry", "appearance_lizard", "appearance_lizard_human" -> {
+                DevDemo.appearance(variant);
                 openAppearance();
-                if (HubPages.appearance() instanceof net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryPanel gallery) {
-                    gallery.select(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN);
-                }
             }
             case "profile" -> openProfile(DevDemo.id("Derek"), "Derek");
             case "profile_beta" -> openProfile(DevDemo.id("Liam"), "Liam");
@@ -977,7 +974,7 @@ public final class HubScreen extends Screen {
     @Override
     public void removed() {
         super.removed();
-        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryPanel.release();
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.release();
         net.ofatech.supernaturalbloodlines.shared.hub.kit.TextCache.clear();
         lastView = null;
         net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.clear();

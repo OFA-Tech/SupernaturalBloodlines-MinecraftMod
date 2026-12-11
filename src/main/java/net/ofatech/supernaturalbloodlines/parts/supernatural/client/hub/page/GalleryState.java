@@ -1,0 +1,357 @@
+package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
+import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
+import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
+import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
+import net.ofatech.supernaturalbloodlines.core.raceform.Form;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceNet;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
+import net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks;
+import net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook;
+import net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook;
+import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
+import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicClientView;
+import net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView;
+import net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * What the Appearance gallery remembers and asks of the server, the same in every theme: the form, group, slot and saved look that are chosen, the turn of
+ * the preview, the tile under the pointer, the Mimicry search. The three views ({@link BookGalleryPage}, {@link StageGalleryPage},
+ * {@code TensuraGalleryPage}) only lay it out; {@link GalleryParts} draws the pieces they share. Every change is a request to the server ({@link AppearanceNet});
+ * the answers come back as the synced attachments, and hovering a variant only previews it on the client ({@link PreviewOverride}).
+ */
+public final class GalleryState {
+    static final String KEY = "supernaturalbloodlines.studio.gallery.";
+    static final String STUDIO = "supernaturalbloodlines.studio.";
+    static final String HUB = PageKit.HUB + "appearance.";
+    private static final GalleryState SHARED = new GalleryState();
+
+    /** What the preview is told, shared by the one state the themes use: the form it is drawn in and the tile under the pointer. */
+    private static Form specForm;
+    private static String hoverKey = "";
+    @Nullable
+    private static StudioTabs.Tab pending;
+
+    /** What the right side shows: the slots of a group, the Face fit, or the Mimicry shapes. */
+    public enum Section { GALLERY, FACE, MIMICRY }
+
+    /** Everything the views need from the player this frame. */
+    public record Ctx(LocalPlayer p, FormStatePayload state, List<StudioTabs.Tab> tabs, List<GalleryModel.FormRow> forms, List<GalleryModel.GroupTab> groups,
+            StudioHooks.RacePieces race, List<Slot> slots, boolean greyed) {
+    }
+
+    Form form = Form.HUMAN;
+    Section section = Section.GALLERY;
+    GalleryModel.Group group = GalleryModel.Group.RACE;
+    @Nullable
+    Slot slot;
+    String wolf = "";
+    int look;
+    boolean armour = true;
+    float yaw = 20f;
+    @Nullable
+    Rect previewBox;
+    String hoverNow = "";
+    SlotChoice hoverChoice = SlotChoice.DEFAULT;
+    @Nullable
+    SlotLooks.Tile hoverTile;
+    String search = "";
+    boolean searching;
+    final Map<String, Integer> variantIndex = new LinkedHashMap<>();
+    final Map<String, LivingEntity> tileEntities = new LinkedHashMap<>();
+
+    private GalleryState() {
+    }
+
+    public static GalleryState get() {
+        return SHARED;
+    }
+
+    /** The redirect from Vampirism's or Werewolves' own screen asks for a tab; the next frame opens on it. */
+    public static void request(StudioTabs.Tab tab) {
+        pending = tab;
+    }
+
+    /** Development only (the dev screenshots): the tab the gallery opens on. */
+    public void devSelect(StudioTabs.Tab tab) {
+        apply(tab);
+    }
+
+    /** Takes the preview back to the player's real look: the route was left or the hub closed. */
+    public static void release() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p != null && (specForm != null || !hoverKey.isEmpty())) {
+            PreviewOverride.clear(p.getUUID());
+        }
+        specForm = null;
+        hoverKey = "";
+        SHARED.tileEntities.clear();
+        SHARED.searching = false;
+    }
+
+    static void send(CustomPacketPayload payload) {
+        var connection = Minecraft.getInstance().getConnection();
+        if (connection != null && connection.hasChannel(payload.type())) {
+            PacketDistributor.sendToServer(payload);
+        }
+    }
+
+    /** Development only (the dev screenshots): lets the shots show the Vampirism and Werewolves groups for a player who is neither. */
+    public static boolean devVampire;
+    public static boolean devWolf;
+
+    /** Development only: the saved look the gallery starts on. */
+    public void devLook(int index) {
+        look = index;
+    }
+
+    private static boolean vampirismThere() {
+        return devVampire || ModList.get().isLoaded("vampirism");
+    }
+
+    private static boolean werewolvesThere() {
+        return devWolf || ModList.get().isLoaded("werewolves");
+    }
+
+    /** The tabs this player has, in the order of {@link StudioTabs}. */
+    static List<StudioTabs.Tab> tabsFor(LocalPlayer p) {
+        StudioTabs.Gates gates = new StudioTabs.Gates(true, true, vampirismThere(), werewolvesThere());
+        Set<String> wolves = devWolf ? Set.of("BEAST") : WolfLook.owned(p);
+        StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), wolves, MimicClientView.get().available(), devVampire || VampireLook.isVampire(p));
+        return StudioTabs.of(owned, gates);
+    }
+
+    private void apply(StudioTabs.Tab tab) {
+        searching = false;
+        switch (tab.kind()) {
+            case HUMAN, TRUE -> {
+                form = tab.kind() == StudioTabs.Kind.HUMAN ? Form.HUMAN : Form.TRUE;
+                section = Section.GALLERY;
+                group = GalleryModel.Group.RACE;
+                slot = null;
+            }
+            case WEREWOLF -> {
+                LocalPlayer p = Minecraft.getInstance().player;
+                wolf = tab.arg().isEmpty() && p != null ? WolfLook.current(p).orElse("") : tab.arg();
+                section = Section.GALLERY;
+                group = GalleryModel.Group.WEREWOLVES;
+            }
+            case VAMPIRE -> {
+                section = Section.GALLERY;
+                group = GalleryModel.Group.VAMPIRISM;
+            }
+            case MIMICRY -> section = Section.MIMICRY;
+            case FACE -> section = Section.FACE;
+        }
+    }
+
+    boolean selected(GalleryModel.FormRow row) {
+        return switch (row.kind()) {
+            case HUMAN -> section == Section.GALLERY && group != GalleryModel.Group.WEREWOLVES && form == Form.HUMAN;
+            case TRUE -> section == Section.GALLERY && group != GalleryModel.Group.WEREWOLVES && form == Form.TRUE;
+            case WEREWOLF -> section == Section.GALLERY && group == GalleryModel.Group.WEREWOLVES && wolf.equalsIgnoreCase(row.arg());
+            case MIMICRY -> section == Section.MIMICRY;
+            case FACE -> section == Section.FACE;
+            case VAMPIRE -> false;
+        };
+    }
+
+    void pick(GalleryModel.FormRow row) {
+        apply(row.tab());
+    }
+
+    void pickGroup(GalleryModel.Group g, Ctx c) {
+        section = Section.GALLERY;
+        searching = false;
+        group = g;
+        if (g == GalleryModel.Group.WEREWOLVES && c.tabs().stream().noneMatch(t -> t.kind() == StudioTabs.Kind.WEREWOLF && t.arg().equalsIgnoreCase(wolf))) {
+            c.tabs().stream().filter(t -> t.kind() == StudioTabs.Kind.WEREWOLF).findFirst().ifPresent(t -> wolf = t.arg());
+        }
+    }
+
+    /** Works out the frame's data, keeps the selection on something that exists and tells the preview which form to draw. Null with no player. */
+    @Nullable
+    Ctx prepare(HubScreen.Frame f) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p == null) {
+            return null;
+        }
+        List<StudioTabs.Tab> tabs = tabsFor(p);
+        if (pending != null) {
+            apply(pending);
+            pending = null;
+        }
+        List<GalleryModel.FormRow> forms = GalleryModel.formRows(tabs);
+        List<GalleryModel.GroupTab> groups = GalleryModel.groups(tabs, vampirismThere(), werewolvesThere());
+        if (!forms.isEmpty() && forms.stream().noneMatch(this::selected) && group != GalleryModel.Group.VAMPIRISM) {
+            FormStatePayload state = FormClientView.get();
+            GalleryModel.FormRow first = forms.stream().filter(r -> r.kind() == StudioTabs.Kind.HUMAN || r.kind() == StudioTabs.Kind.TRUE)
+                    .filter(r -> (r.kind() == StudioTabs.Kind.HUMAN ? Form.HUMAN : Form.TRUE) == state.current()).findFirst().orElse(forms.get(0));
+            pick(first);
+        }
+        if (groups.stream().noneMatch(g -> g.group() == group && g.available())) {
+            group = GalleryModel.Group.RACE;
+        }
+        StudioHooks.RacePieces race = StudioHooks.racePieces();
+        boolean greyed = form == Form.TRUE && !race.trueOnPlayer();
+        List<Slot> slots = GalleryModel.slotTabs(GalleryModel.Group.RACE, greyed ? SlotLooks.offered(true, true) : SlotLooks.offered(form == Form.HUMAN, race.trueOnPlayer()));
+        if (slot == null || !slots.contains(slot)) {
+            slot = slots.isEmpty() ? null : slots.get(0);
+        }
+        applyPreviewForm(p);
+        hoverNow = "";
+        hoverTile = null;
+        previewBox = null;
+        return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, greyed);
+    }
+
+    /** The preview is told which form to draw; only when it changes, because telling it settles the looks at once. */
+    private void applyPreviewForm(LocalPlayer p) {
+        Form want = section == Section.GALLERY && group == GalleryModel.Group.RACE ? form : null;
+        if (specForm != want) {
+            specForm = want;
+            if (want == null) {
+                PreviewOverride.clear(p.getUUID());
+                hoverKey = "";
+            } else {
+                PreviewOverride.set(p.getUUID(), PreviewOverride.Spec.form(want));
+            }
+        }
+    }
+
+    /** The tile under the pointer (or focused) is shown on the preview; nothing is sent. Only a change of tile tells the preview. */
+    void syncHover(LocalPlayer p) {
+        if (hoverNow.isEmpty()) {
+            if (!hoverKey.isEmpty()) {
+                PreviewOverride.clearHover(p.getUUID());
+                hoverKey = "";
+            }
+        } else if (!hoverNow.equals(hoverKey) && slot != null) {
+            hoverKey = hoverNow;
+            PreviewOverride.hover(p.getUUID(), form, slot, hoverChoice);
+        }
+    }
+
+    // ---- what a row says -----------------------------------------------------------------------------------------------------------------------
+
+    Component formLabel(GalleryModel.FormRow row) {
+        return switch (row.kind()) {
+            case HUMAN -> Component.translatable(HUB + "form.human");
+            case TRUE -> Component.translatable(HUB + "form.true");
+            case WEREWOLF -> Component.translatableWithFallback(STUDIO + "tab.werewolf." + row.arg().toLowerCase(Locale.ROOT), "Werewolf: " + row.arg().toLowerCase(Locale.ROOT));
+            case MIMICRY -> Component.translatable(HUB + "mimicry.title");
+            case FACE -> Component.translatable(STUDIO + "tab.face");
+            case VAMPIRE -> Component.translatable(STUDIO + "tab.vampire");
+        };
+    }
+
+    /** The state of a form row: what the player wears, what the true form is, how many shapes, whether the face is fitted by hand. */
+    Component formValue(Ctx c, GalleryModel.FormRow row) {
+        return switch (row.kind()) {
+            case HUMAN -> c.state().current() == Form.HUMAN ? Component.translatable(KEY + "form.wearing") : Component.empty();
+            case TRUE -> c.state().current() == Form.TRUE ? Component.translatable(KEY + "form.wearing")
+                    : c.race().bodyName().getString().isEmpty() ? Component.literal(c.state().family()) : c.race().bodyName();
+            case WEREWOLF -> WolfLook.current(c.p()).filter(row.arg()::equalsIgnoreCase).isPresent() ? Component.translatable(KEY + "form.wearing") : Component.empty();
+            case MIMICRY -> Component.translatable(KEY + "form.shapes", MimicClientView.get().forms().size());
+            case FACE -> Component.translatable(KEY + (c.p().getData(AppearanceSaved.FACE_FIT).equals(FaceFit.AUTO) ? "form.auto" : "form.custom"));
+            case VAMPIRE -> Component.empty();
+        };
+    }
+
+    // ---- the saved looks -----------------------------------------------------------------------------------------------------------------------
+
+    PresetBook book(LocalPlayer p) {
+        return p.getData(AppearanceSaved.PRESETS);
+    }
+
+    LookPreset savedLook(LocalPlayer p) {
+        look = Math.max(0, Math.min(PresetBook.SLOTS - 1, look));
+        return book(p).slot(look);
+    }
+
+    int savedCount(LocalPlayer p) {
+        PresetBook b = book(p);
+        int n = 0;
+        for (int i = 0; i < PresetBook.SLOTS; i++) {
+            n += b.slot(i).isEmpty() ? 0 : 1;
+        }
+        return n;
+    }
+
+    void cycleLook(int by) {
+        look = Math.floorMod(look + by, PresetBook.SLOTS);
+    }
+
+    /** Saves the look as it is now into the next empty of the ten, or into the chosen one when all are full. */
+    void saveNew(LocalPlayer p) {
+        PresetBook b = book(p);
+        int target = look;
+        for (int i = 0; i < PresetBook.SLOTS; i++) {
+            if (b.slot(i).isEmpty()) {
+                target = i;
+                break;
+            }
+        }
+        String name = Component.translatable(KEY + "look.name", target + 1).getString();
+        send(new AppearanceNet.Preset(AppearanceNet.OP_SAVE, target, name.length() > LookPreset.MAX_NAME ? name.substring(0, LookPreset.MAX_NAME) : name));
+        look = target;
+    }
+
+    void applyLook(LocalPlayer p) {
+        if (!savedLook(p).isEmpty()) {
+            send(new AppearanceNet.Preset(AppearanceNet.OP_APPLY, look, ""));
+        }
+    }
+
+    Component lookName(LocalPlayer p) {
+        LookPreset saved = savedLook(p);
+        return saved.isEmpty() ? Component.translatable(KEY + "look.empty") : Component.literal(saved.name());
+    }
+
+    // ---- the chosen slot -----------------------------------------------------------------------------------------------------------------------
+
+    SlotChoice choice(LocalPlayer p) {
+        return slot == null ? SlotChoice.DEFAULT : p.getData(AppearanceSaved.LOOKS).of(form).of(slot).cleaned(slot);
+    }
+
+    List<String> raceIn(Ctx c) {
+        return slot == null ? List.of() : GalleryModel.raceInSlot(slot, c.race().names(), form == Form.HUMAN, c.race().humanBodied());
+    }
+
+    void choose(SlotChoice choice) {
+        if (slot != null) {
+            send(new AppearanceNet.Choose(form.key(), slot.key(), choice));
+        }
+    }
+
+    static Set<String> wolfForms(Ctx c) {
+        return c.tabs().stream().filter(t -> t.kind() == StudioTabs.Kind.WEREWOLF).map(StudioTabs.Tab::arg).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new));
+    }
+
+    boolean dragPreview(double mx, double my, double dx) {
+        if (previewBox != null && previewBox.contains(mx, my)) {
+            yaw += (float) dx * 1.5f;
+            return true;
+        }
+        return false;
+    }
+}

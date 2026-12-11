@@ -14,13 +14,37 @@ import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind;
 import org.junit.jupiter.api.Test;
 
 class GalleryModelTest {
+    private static final List<StudioTabs.Tab> ALL = List.of(new StudioTabs.Tab(Kind.HUMAN, ""), new StudioTabs.Tab(Kind.TRUE, ""), new StudioTabs.Tab(Kind.WEREWOLF, "BEAST"),
+            new StudioTabs.Tab(Kind.WEREWOLF, "SURVIVALIST"), new StudioTabs.Tab(Kind.MIMICRY, ""), new StudioTabs.Tab(Kind.VAMPIRE, ""), new StudioTabs.Tab(Kind.FACE, ""));
+
     @Test
-    void humanAndTrueAreInGalleryOthersOpenStudio() {
-        var rows = GalleryModel.tabs(List.of(new StudioTabs.Tab(Kind.HUMAN, ""), new StudioTabs.Tab(Kind.TRUE, ""), new StudioTabs.Tab(Kind.WEREWOLF, "BEAST"),
-                new StudioTabs.Tab(Kind.MIMICRY, ""), new StudioTabs.Tab(Kind.VAMPIRE, ""), new StudioTabs.Tab(Kind.FACE, "")));
-        assertEquals(List.of(true, true, false, false, false, false), rows.stream().map(GalleryModel.TabRow::inGallery).toList());
-        assertEquals(List.of("human", "true", "werewolf_beast", "mimicry", "vampire", "face"), rows.stream().map(GalleryModel.TabRow::key).toList());
+    void theFormsListHasEveryFormOwnedAndNotVampirism() {
+        var rows = GalleryModel.formRows(ALL);
+        assertEquals(List.of("human", "true", "werewolf_beast", "werewolf_survivalist", "mimicry", "face"), rows.stream().map(GalleryModel.FormRow::key).toList());
         assertEquals(new StudioTabs.Tab(Kind.WEREWOLF, "BEAST"), rows.get(2).tab());
+    }
+
+    @Test
+    void aPlainHumanHasHumanTrueAndFaceFitOnlyWhenTheRaceFormsPartIsThere() {
+        var rows = GalleryModel.formRows(List.of(new StudioTabs.Tab(Kind.FACE, "")));
+        assertEquals(List.of("face"), rows.stream().map(GalleryModel.FormRow::key).toList());
+    }
+
+    @Test
+    void groupTabsAreYourRaceAlwaysAndTheModsWhenTheyAreThere() {
+        assertEquals(List.of(new GalleryModel.GroupTab(GalleryModel.Group.RACE, true), new GalleryModel.GroupTab(GalleryModel.Group.VAMPIRISM, true),
+                new GalleryModel.GroupTab(GalleryModel.Group.WEREWOLVES, true)), GalleryModel.groups(ALL, true, true));
+        var plain = List.of(new StudioTabs.Tab(Kind.HUMAN, ""), new StudioTabs.Tab(Kind.TRUE, ""), new StudioTabs.Tab(Kind.FACE, ""));
+        assertEquals(List.of(new GalleryModel.GroupTab(GalleryModel.Group.RACE, true), new GalleryModel.GroupTab(GalleryModel.Group.VAMPIRISM, false),
+                new GalleryModel.GroupTab(GalleryModel.Group.WEREWOLVES, false)), GalleryModel.groups(plain, true, true));
+        assertEquals(List.of(new GalleryModel.GroupTab(GalleryModel.Group.RACE, true)), GalleryModel.groups(plain, false, false));
+    }
+
+    @Test
+    void onlyTheRaceGroupHasSlotTabs() {
+        assertEquals(List.of(Slot.HORNS, Slot.TAIL), GalleryModel.slotTabs(GalleryModel.Group.RACE, Set.of(Slot.TAIL, Slot.HORNS)));
+        assertEquals(List.of(), GalleryModel.slotTabs(GalleryModel.Group.VAMPIRISM, Set.of(Slot.TAIL, Slot.HORNS)));
+        assertEquals(List.of(), GalleryModel.slotTabs(GalleryModel.Group.WEREWOLVES, Set.of(Slot.TAIL)));
     }
 
     @Test

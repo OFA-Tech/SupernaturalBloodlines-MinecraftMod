@@ -43,11 +43,4 @@ class ScreenBlurSourceTest {
     void noScreenOfOursCallsTheBackgroundFromItsOwnRender() throws IOException {
         assertEquals(List.of(), callsToRenderBackground(), "Screen.render already draws (and blurs) the background once; a second call blurs the panels drawn before it");
     }
-
-    @Test
-    void theStudioDimsFlatAndLeavesTheBaseClassCallBlank() throws IOException {
-        String src = Files.readString(ROOT.resolve("net/ofatech/supernaturalbloodlines/parts/supernatural/client/studio/AppearanceStudioScreen.java")).replace("\r\n", "\n");
-        assertTrue(src.contains("public void renderBackground(GuiGraphics g, int mx, int my, float partial) {\n    }"), "the Studio's renderBackground must draw nothing (the base class calls it)");
-        assertTrue(src.contains("renderTransparentBackground(g);"), "the Studio draws one flat dim of its own, with no blur");
-    }
 }

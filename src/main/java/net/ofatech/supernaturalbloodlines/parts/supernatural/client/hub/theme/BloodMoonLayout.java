@@ -18,6 +18,8 @@ import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 public final class BloodMoonLayout {
     public static final String MOON = "moon";
     public static final String RIGHT = "right";
+    /** The card column on the left of the stage, as wide as {@link #RIGHT}: the Appearance gallery's list. */
+    public static final String LEFT = "left";
     public static final String FULL = "full";
     public static final String HEAD = "head";
     static final int RAIL = 22;
@@ -83,12 +85,13 @@ public final class BloodMoonLayout {
         Rect stage = new Rect(left, stageTop, right - left, bar.y() - GAP - stageTop);
         int colW = Math.min(176, (right - left) * 36 / 100);
         Rect col = new Rect(right - colW, stageTop + 2, colW, stage.h() - 2);
+        Rect leftCol = new Rect(left, stageTop + 2, colW, stage.h() - 2);
         int half = (right - left - GAP) / 2;
         int fullTop = stageTop + 2;
         int fullH = height - EDGE - fullTop;
         Rect main = new Rect(left, fullTop, half, fullH).inset(5);
         Rect side = new Rect(left + half + GAP, fullTop, right - left - half - GAP, fullH).inset(5);
-        return new HubLayout(screen, Map.of(MOON, stage, FULL, new Rect(left, fullTop, right - left, bar.y() - GAP - fullTop), RIGHT, col.inset(5), HEAD, head, HubLayout.MAIN, main, HubLayout.SIDE, side), rail,
+        return new HubLayout(screen, Map.of(MOON, stage, FULL, new Rect(left, fullTop, right - left, bar.y() - GAP - fullTop), RIGHT, col.inset(5), LEFT, leftCol.inset(5), HEAD, head, HubLayout.MAIN, main, HubLayout.SIDE, side), rail,
                 new HubLayout.Chrome(themeButton, close, stage, counters, bar), dividers);
     }
 

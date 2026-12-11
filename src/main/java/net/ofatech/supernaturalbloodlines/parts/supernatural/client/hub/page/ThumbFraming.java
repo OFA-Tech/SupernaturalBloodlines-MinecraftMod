@@ -7,7 +7,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
  * tile shows. Head slots show the head in three-quarter view, wings, tail and lower body the whole body from behind in three-quarter view, skin and aura the whole body.
  */
 public record ThumbFraming(float yaw, float focus, float span) {
-    public static final ThumbFraming HEAD = new ThumbFraming(-30f, 0.88f, 0.5f);
+    public static final ThumbFraming HEAD = new ThumbFraming(-30f, 0.92f, 0.3f);
     public static final ThumbFraming BACK = new ThumbFraming(150f, 0.5f, 1.05f);
     public static final ThumbFraming BODY = new ThumbFraming(-15f, 0.5f, 1.1f);
 

@@ -90,11 +90,35 @@ final class DevDemo {
      * Celestials is not in the dev runtime. Goes through the same {@code LunarMoods} the real source uses.
      */
     /** The Appearance gallery shot: a True Dragon in Human Form with the pieces the Figma frames show, whatever the dev player really is (the preview itself is the real player). */
-    static void appearance() {
-        net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.set(new net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload(true, "dragon",
+    static void appearance(String variant) {
+        // appearance_lizard: a creature true form (Tensura's Lizardman), whose slots are listed greyed with the note; the others are the True Dragon of the Figma frames
+        boolean lizard = variant.startsWith("appearance_lizard");
+        net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.set(new net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload(true, lizard ? "lizardman" : "dragon",
                 net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, true, "none", "", 0, ""));
-        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(() -> new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(
-                List.of("horns_large", "horns_curved", "wolf_eyes", "tusks", "ears_pointed", "wings_leather", "tail_lizard", "scale_overlay", "flame_aura"), true));
+        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(() -> lizard
+                ? new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), false, net.minecraft.network.chat.Component.literal("Lizardman"))
+                : new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(
+                        List.of("horns_large", "horns_curved", "wolf_eyes", "tusks", "ears_pointed", "wings_leather", "tail_lizard", "scale_overlay", "flame_aura"), true));
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player != null) {
+            var book = player.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.PRESETS);
+            player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.PRESETS, book.with(2, new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset("Storm Lord",
+                    java.util.Set.of(), Optional.empty(), java.util.Map.of(), Optional.empty())));
+        }
+        var gallery = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.get();
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = variant.equals("appearance_vampire");
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolf = variant.equals("appearance_wolf");
+        var tab = switch (variant) {
+            case "appearance_true", "appearance_lizard" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE, "");
+            case "appearance_face" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
+            case "appearance_vampire" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
+            case "appearance_wolf" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "BEAST");
+            case "appearance_mimicry" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.MIMICRY, "");
+            default -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN, "");
+        };
+        gallery.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN, ""));
+        gallery.devSelect(tab);
+        gallery.devLook(2);
     }
 
     static void lunar() {

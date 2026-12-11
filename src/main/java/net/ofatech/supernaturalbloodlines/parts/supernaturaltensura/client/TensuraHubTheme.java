@@ -66,6 +66,7 @@ public final class TensuraHubTheme implements HubTheme, HubThemeViews {
     private final HubPageView pack = new BookPackPage(BookPackPage.Style.TENSURA);
     private final HubPageView guide = new StageGuidePage();
     private final HubPageView loadout = new StageLoadoutPage();
+    private final HubPageView appearance = new net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.TensuraGalleryPage();
     @Nullable
     private Component title;
     @Nullable
@@ -117,6 +118,16 @@ public final class TensuraHubTheme implements HubTheme, HubThemeViews {
     public boolean takesHead(Component title, @Nullable Component subtitle) {
         this.title = title;
         return true;
+    }
+
+    @Override
+    public HubPageView appearance() {
+        return appearance;
+    }
+
+    @Override
+    public void takesPane() {
+        detailDrawn = true;
     }
 
     @Override

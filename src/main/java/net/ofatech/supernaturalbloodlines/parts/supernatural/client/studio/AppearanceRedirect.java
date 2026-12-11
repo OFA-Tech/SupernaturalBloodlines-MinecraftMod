@@ -8,11 +8,14 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.appearance.ScreenRedirect;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState;
+import net.ofatech.supernaturalbloodlines.shared.hub.HubHooks;
 
 /**
  * One place to change how you look: when Vampirism's or Werewolves' own player appearance screen is about to open (from their keys or menus), it is cancelled and
- * the Appearance Studio opens on the matching tab instead. The decision is {@link ScreenRedirect} (by class name, so neither mod's classes are loaded); the
- * Studio's own "Open Werewolves' screen" button is let through ({@link #through}). Their minions' screens are not touched. Client only, and only with one of the
+ * the hub's Appearance gallery opens on the matching group instead. The decision is {@link ScreenRedirect} (by class name, so neither mod's classes are loaded); the
+ * gallery's own "Open Werewolves' screen" link is let through ({@link #through}). Their minions' screens are not touched. Client only, and only with one of the
  * two mods there.
  */
 public final class AppearanceRedirect {
@@ -28,8 +31,8 @@ public final class AppearanceRedirect {
         }
     }
 
-    /** Runs an open that must not be redirected (the Studio's own button to Werewolves' screen). */
-    static void through(Runnable open) {
+    /** Runs an open that must not be redirected (the gallery's own link to Werewolves' screen). */
+    public static void through(Runnable open) {
         letThrough = true;
         try {
             open.run();
@@ -40,7 +43,7 @@ public final class AppearanceRedirect {
 
     private static void onOpening(ScreenEvent.Opening e) {
         Screen next = e.getNewScreen();
-        if (next == null || next instanceof AppearanceStudioScreen) {
+        if (next == null || next instanceof HubScreen || !HubHooks.hubAvailable()) {
             return;
         }
         List<String> chain = new ArrayList<>();
@@ -49,9 +52,8 @@ public final class AppearanceRedirect {
         }
         ScreenRedirect.tabForChain(chain, letThrough).ifPresent(tab -> {
             e.setCanceled(true);
-            Screen parent = e.getCurrentScreen();
-            Minecraft mc = Minecraft.getInstance();
-            mc.tell(() -> mc.setScreen(new AppearanceStudioScreen(parent, tab)));
+            GalleryState.request(tab);
+            Minecraft.getInstance().tell(HubHooks::openAppearance);
         });
     }
 }

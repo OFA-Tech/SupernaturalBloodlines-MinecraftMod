@@ -67,6 +67,12 @@ public final class BloodMoonTheme implements HubTheme, HubThemeViews {
     private final HubPageView bloodline = new StageBloodlinePage(StageBloodlinePage.Look.MOON);
     private final HubPageView guide = new StageGuidePage();
     private final HubPageView loadout = new StageLoadoutPage();
+    private final HubPageView appearance = new net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.StageGalleryPage();
+
+    @Override
+    public HubPageView appearance() {
+        return appearance;
+    }
 
     @Override
     public HubLayout layout(int width, int height, int tabs) {

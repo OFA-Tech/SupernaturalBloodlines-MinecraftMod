@@ -1,0 +1,817 @@
+package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
+
+import static net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.HUB;
+import static net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.KEY;
+import static net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.STUDIO;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.IntConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
+import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
+import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
+import net.ofatech.supernaturalbloodlines.core.mimicry.MimicVariants;
+import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.core.raceform.Form;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.AppearanceRedirect;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.PreviewPane;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceNet;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+import net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks;
+import net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook;
+import net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook;
+import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
+import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
+import net.ofatech.supernaturalbloodlines.shared.hub.kit.KitSprites;
+import net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit;
+import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitDraw;
+import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiKit;
+import net.ofatech.supernaturalbloodlines.shared.hub.profile.AppearanceModel;
+import net.ofatech.supernaturalbloodlines.shared.hub.profile.MimicryModel;
+import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicClientView;
+import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicStatePayload;
+import net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * What the three gallery views share, drawn with each theme's own kit (cards, chips, buttons, insets: nothing here picks a colour): rows with a value on the right
+ * (with dotted leaders in the book), steppers, the tile grid with a live thumbnail on each tile, the colour row, the Your Fit block, the forms list, the slot
+ * list, and the sections for the Face fit, Mimicry, Vampirism and Werewolves. Every function takes the frame and where to draw, and returns the y under what it drew.
+ */
+final class GalleryParts {
+    static final int SWATCH = 10;
+    private static final int ROW = 12;
+    private static final int TILE_GAP = 4;
+
+    private GalleryParts() {
+    }
+
+    static Component slotName(Slot s) {
+        return Component.translatable(KEY + "slot." + s.key());
+    }
+
+    static Component pieceName(String piece) {
+        return Component.translatableWithFallback("supernaturalbloodlines.raceform.piece." + piece, piece.replace('_', ' '));
+    }
+
+    static int cardInk(HubTheme t) {
+        return UiKit.label(t, KitSprites.CARD);
+    }
+
+    // ---- rows ----------------------------------------------------------------------------------------------------------------------------------
+
+    private static void dots(HubScreen.Frame f, int from, int to, int y, int color) {
+        int dot = f.theme().muted() & 0x80FFFFFF | 0x80000000;
+        KitDraw.batch(f.g, () -> {
+            for (int dx = from; dx < to; dx += 3) {
+                f.g.fill(dx, y + 7, dx + 1, y + 8, dot);
+            }
+        });
+    }
+
+    /** "Label ...... value", the value on the right: with dotted leaders in the book, plain in the others. */
+    static int valueRow(HubScreen.Frame f, Component label, Component value, int x, int y, int w, int ink, int valueColor, boolean dots) {
+        Font font = f.font();
+        String v = LabelFit.cut(value.getString(), Math.max(w / 3, w - font.width(label) - 8), font::width);
+        int room = w - font.width(v) - 8;
+        String l = font.width(label) > room ? LabelFit.cut(label.getString(), Math.max(8, room), font::width) : label.getString();
+        if (f.whole(y, 10)) {
+            f.g.drawString(font, l, x, y, ink, false);
+            f.g.drawString(font, v, x + w - font.width(v), y, valueColor, false);
+            if (dots) {
+                dots(f, x + font.width(l) + 3, x + w - font.width(v) - 3, y, ink);
+            }
+        }
+        return y + ROW;
+    }
+
+    /** A row whose value is "< 3 >": the two arrows are the buttons. */
+    static int stepRow(HubScreen.Frame f, String id, Component label, String shown, boolean canLess, boolean canMore, Runnable less, Runnable more, int x, int y, int w, int ink,
+            boolean dots) {
+        Font font = f.font();
+        HubTheme t = f.theme();
+        int aw = font.width("<");
+        int vw = font.width(shown);
+        int total = aw * 2 + vw + 8;
+        int vx = x + w - total;
+        if (f.whole(y, 10)) {
+            String l = LabelFit.cut(label.getString(), Math.max(8, vx - x - 6), font::width);
+            f.g.drawString(font, l, x, y, ink, false);
+            if (dots) {
+                dots(f, x + font.width(l) + 3, vx - 3, y, ink);
+            }
+            f.g.drawString(font, "<", vx, y, canLess ? t.accent() : t.muted(), false);
+            f.g.drawString(font, shown, vx + aw + 4, y, ink, false);
+            f.g.drawString(font, ">", x + w - aw, y, canMore ? t.accent() : t.muted(), false);
+        }
+        Rect lr = new Rect(vx - 2, y - 2, aw + 6, ROW + 1);
+        Rect mr = new Rect(x + w - aw - 4, y - 2, aw + 6, ROW + 1);
+        f.target(id + ":less", lr, List.of(Component.translatable(KEY + "fit.less", label)), canLess ? less : null);
+        f.target(id + ":more", mr, List.of(Component.translatable(KEY + "fit.more", label)), canMore ? more : null);
+        if (f.focused(id + ":less")) {
+            t.drawFocus(f.g, lr);
+        }
+        if (f.focused(id + ":more")) {
+            t.drawFocus(f.g, mr);
+        }
+        return y + ROW;
+    }
+
+    /** "Label ...... yes/no": one press flips it. */
+    static int toggleRow(HubScreen.Frame f, String id, Component label, boolean on, int x, int y, int w, int ink, boolean dots, Runnable flip) {
+        HubTheme t = f.theme();
+        Component value = Component.translatable(KEY + (on ? "yes" : "no"));
+        valueRow(f, label, value, x, y, w, ink, on ? t.accent() : t.muted(), dots);
+        Rect r = new Rect(x, y - 2, w, ROW + 1);
+        f.target(id, r, List.of(PageWidgets.toggleName(label, on)), flip);
+        if (f.focused(id)) {
+            t.drawFocus(f.g, r);
+        }
+        return y + ROW;
+    }
+
+    /** A small box that is ticked and a label: the preview's armour. */
+    static int checkRow(HubScreen.Frame f, String id, Component label, boolean on, int x, int y, int w, int ink, Runnable flip) {
+        HubTheme t = f.theme();
+        if (f.whole(y, 10)) {
+            f.g.renderOutline(x, y, 8, 8, ink);
+            if (on) {
+                f.g.fill(x + 2, y + 2, x + 6, y + 6, t.accent());
+            }
+            f.g.drawString(f.font(), LabelFit.cut(label.getString(), w - 12, f.font()::width), x + 12, y, ink, false);
+        }
+        Rect r = new Rect(x, y - 2, w, ROW + 1);
+        f.target(id, r, List.of(PageWidgets.toggleName(label, on)), flip);
+        if (f.focused(id)) {
+            t.drawFocus(f.g, r);
+        }
+        return y + ROW + 1;
+    }
+
+    /** A small muted heading in capitals. */
+    static int caps(HubScreen.Frame f, Component text, int x, int y, int color) {
+        if (f.whole(y, 9)) {
+            f.g.drawString(f.font(), text.getString().toUpperCase(java.util.Locale.ROOT), x, y, color, false);
+        }
+        return y + 11;
+    }
+
+    // ---- tabs of text --------------------------------------------------------------------------------------------------------------------------
+
+    record Tab(String id, Component label, boolean on, boolean enabled, @Nullable Component why, Runnable pick) {
+    }
+
+    /** Words in a row, the chosen one in the accent and underlined, the unavailable one grey; a row that is full wraps. Returns the y under them. */
+    static int textTabs(HubScreen.Frame f, List<Tab> tabs, int x, int y, int w, int gap) {
+        HubTheme t = f.theme();
+        Font font = f.font();
+        int cx = x;
+        for (Tab tab : tabs) {
+            int tw = font.width(tab.label());
+            if (cx > x && cx + tw > x + w) {
+                cx = x;
+                y += 12;
+            }
+            int color = !tab.enabled() ? t.muted() : tab.on() ? t.accent() : t.ink();
+            Rect hit = new Rect(cx - 2, y - 2, tw + 4, 12);
+            boolean hot = tab.enabled() && f.hovered(hit);
+            if (f.whole(y, 10)) {
+                f.g.drawString(font, tab.label(), cx, y, hot && !tab.on() ? t.accent() : color, false);
+                if (tab.on()) {
+                    f.g.fill(cx, y + 9, cx + tw, y + 10, color);
+                }
+            }
+            List<Component> tip = tab.why() != null && !tab.enabled() ? List.of(tab.label(), tab.why()) : List.of(tab.label());
+            f.target(tab.id(), hit, tip, tab.enabled() ? tab.pick() : null);
+            if (f.focused(tab.id())) {
+                t.drawFocus(f.g, hit);
+            }
+            cx += tw + gap;
+        }
+        return y + 12;
+    }
+
+    static List<Tab> groupTabs(GalleryState st, GalleryState.Ctx c) {
+        List<Tab> out = new ArrayList<>();
+        for (GalleryModel.GroupTab g : c.groups()) {
+            Component label = Component.translatable(KEY + "group." + g.group().name().toLowerCase(java.util.Locale.ROOT));
+            out.add(new Tab("gallery:group:" + g.group(), label, st.group == g.group() && st.section == GalleryState.Section.GALLERY, g.available(),
+                    Component.translatable(KEY + "group.off"), () -> st.pickGroup(g.group(), c)));
+        }
+        return out;
+    }
+
+    static List<Tab> slotTabs(GalleryState st, GalleryState.Ctx c) {
+        List<Tab> out = new ArrayList<>();
+        for (Slot s : c.slots()) {
+            out.add(new Tab("gallery:slot:" + s.key(), slotName(s), s == st.slot, true, null, () -> st.slot = s));
+        }
+        return out;
+    }
+
+    // ---- the forms list and the slot list ------------------------------------------------------------------------------------------------------
+
+    /** One row per form: the chosen one marked with the accent; value on the right. */
+    static int formsList(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, boolean dots) {
+        HubTheme t = f.theme();
+        for (GalleryModel.FormRow row : c.forms()) {
+            boolean on = st.selected(row);
+            Component label = st.formLabel(row);
+            Component value = st.formValue(c, row);
+            Rect hit = new Rect(x - 2, y - 2, w + 4, ROW + 1);
+            if (on && f.whole(y, 10)) {
+                f.g.fill(x - 4, y, x - 2, y + 9, t.accent());
+            }
+            valueRow(f, label, value, x, y, w, on ? t.accent() : ink, ink, dots);
+            String id = "gallery:form:" + row.key();
+            f.target(id, hit, List.of(label), () -> st.pick(row));
+            if (f.focused(id)) {
+                t.drawFocus(f.g, hit);
+            }
+            y += ROW;
+        }
+        return y;
+    }
+
+    /** The "take this form" button when the chosen form is not the one the player is in. */
+    static int take(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
+        if (st.section != GalleryState.Section.GALLERY || st.group != GalleryModel.Group.RACE) {
+            return y;
+        }
+        AppearanceModel.Card card = AppearanceModel.cards(c.state(), FormClientView.cooldownLeftTicks()).stream().filter(k -> k.form() == st.form).findFirst().orElse(null);
+        if (card == null || card.state() == AppearanceModel.State.CURRENT) {
+            return y;
+        }
+        boolean ready = card.state() == AppearanceModel.State.AVAILABLE;
+        Component label = Component.translatable(HUB + "take");
+        Rect btn = new Rect(x, y, Math.min(w, PageWidgets.widthOf(f.font(), label)), PageWidgets.H);
+        PageWidgets.button(f, "gallery:take", btn, label, ready, ready, ready ? null : stateText(card), () -> FormClientView.requestSwitch(card.form()));
+        return btn.bottom() + 3;
+    }
+
+    private static Component stateText(AppearanceModel.Card card) {
+        return switch (card.state()) {
+            case CURRENT -> Component.translatable(HUB + "state.current");
+            case AVAILABLE -> Component.translatable(HUB + "state.available");
+            case LOCKED -> Component.translatable(HUB + "state.locked");
+            case COOLDOWN -> Component.translatable(HUB + "state.cooldown", card.secondsLeft());
+            case MOON -> Component.translatable(HUB + "state.moon");
+            case GOLEM -> Component.translatable(HUB + "state.golem");
+        };
+    }
+
+    static Component valueText(SlotChoice c, Slot s, GalleryState.Ctx ctx, Form form) {
+        return switch (GalleryModel.valueLabel(c)) {
+            case "piece" -> pieceName(c.pieces().orElseThrow().get(0));
+            case "none" -> Component.translatable(KEY + "value.none");
+            case "mixed" -> Component.translatable(KEY + "value.mixed");
+            default -> {
+                List<String> race = GalleryModel.raceInSlot(s, ctx.race().names(), form == Form.HUMAN, ctx.race().humanBodied());
+                yield race.isEmpty() ? Component.translatable(KEY + "value.none") : pieceName(race.get(0));
+            }
+        };
+    }
+
+    /**
+     * The list of what can be changed, in sections: Your race (a row per slot, the value on the right), Vampirism and Werewolves (their options, greyed when the
+     * player has no part in them). A row is a chip when it is chosen or pointed at.
+     */
+    static int optionList(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, int muted) {
+        HubTheme t = f.theme();
+        for (GalleryModel.GroupTab g : c.groups()) {
+            Component heading = Component.translatable(KEY + "group." + g.group().name().toLowerCase(java.util.Locale.ROOT));
+            y = caps(f, heading, x, y, g.available() ? t.muted() : muted);
+            if (!g.available()) {
+                continue;
+            }
+            switch (g.group()) {
+                case RACE -> {
+                    for (Slot s : c.slots()) {
+                        SlotChoice cur = c.p().getData(AppearanceSaved.LOOKS).of(st.form).of(s).cleaned(s);
+                        boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot == s;
+                        y = optionRow(f, "gallery:opt:" + s.key(), slotName(s), valueText(cur, s, c, st.form), x, y, w, on, ink, c.greyed(), () -> {
+                            st.section = GalleryState.Section.GALLERY;
+                            st.group = GalleryModel.Group.RACE;
+                            st.slot = s;
+                        });
+                    }
+                }
+                case VAMPIRISM -> {
+                    LookPreset.Vampire v = VampireLook.read(c.p()).orElse(new LookPreset.Vampire(0, 0, false));
+                    Runnable pick = () -> st.pickGroup(GalleryModel.Group.VAMPIRISM, c);
+                    y = optionRow(f, "gallery:opt:fangs", Component.translatable(STUDIO + "vampire.fangs"), Component.literal(Integer.toString(v.fang())), x, y, w, false, ink, false, pick);
+                    y = optionRow(f, "gallery:opt:veyes", Component.translatable(STUDIO + "vampire.eyes"), Component.literal(Integer.toString(v.eye())), x, y, w, false, ink, false, pick);
+                    y = optionRow(f, "gallery:opt:vglow", Component.translatable(STUDIO + "vampire.glow"), Component.translatable(KEY + (v.glowing() ? "yes" : "no")), x, y, w, false, ink, false, pick);
+                }
+                case WEREWOLVES -> {
+                    LookPreset.Wolf wv = WolfLook.read(c.p(), st.wolf).orElse(new LookPreset.Wolf(0, 0, false));
+                    Runnable pick = () -> st.pickGroup(GalleryModel.Group.WEREWOLVES, c);
+                    y = optionRow(f, "gallery:opt:wskin", Component.translatable(STUDIO + "wolf.skin"), Component.literal(Integer.toString(wv.skin())), x, y, w, false, ink, false, pick);
+                    y = optionRow(f, "gallery:opt:weyes", Component.translatable(STUDIO + "wolf.eyes"), Component.literal(Integer.toString(wv.eye())), x, y, w, false, ink, false, pick);
+                    y = optionRow(f, "gallery:opt:wglow", Component.translatable(STUDIO + "wolf.glow"), Component.translatable(KEY + (wv.glowing() ? "yes" : "no")), x, y, w, false, ink, false, pick);
+                }
+            }
+            y += 3;
+        }
+        return y;
+    }
+
+    private static int optionRow(HubScreen.Frame f, String id, Component label, Component value, int x, int y, int w, boolean on, int ink, boolean grey, Runnable pick) {
+        HubTheme t = f.theme();
+        Rect row = new Rect(x, y - 2, w, ROW + 2);
+        boolean hot = !grey && f.hovered(row);
+        int text = ink;
+        if (on || hot) {
+            text = BookKit.chip(f, row, on, hot);
+        }
+        if (grey && !on) {
+            text = t.muted();
+        }
+        valueRow(f, label, value, x + 3, y, w - 6, text, text, false);
+        f.target(id, row, List.of(label, value), grey ? null : pick);
+        if (f.focused(id)) {
+            t.drawFocus(f.g, row);
+        }
+        return y + ROW + 2;
+    }
+
+    // ---- the preview ---------------------------------------------------------------------------------------------------------------------------
+
+    /** The player in a card, turned by dragging. With the true form a body of ours, or a Werewolves form the player is not in, it says so instead of lying. */
+    static void preview(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, Rect box, int ink, boolean card) {
+        st.previewBox = box;
+        if (!f.whole(box.y(), box.h())) {
+            return;
+        }
+        if (card) {
+            BookKit.card(f, box, 0);
+        }
+        boolean wolfOff = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.WEREWOLVES && !WolfLook.current(c.p()).filter(st.wolf::equals).isPresent();
+        if (wolfOff) {
+            int y = box.y() + 6;
+            for (var l : f.font().split(Component.translatable(STUDIO + "wolf.no_preview"), box.w() - 12)) {
+                f.g.drawString(f.font(), l, box.x() + 6, y, ink, false);
+                y += 10;
+            }
+            return;
+        }
+        PreviewPane.draw(f.g, box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 14, st.yaw, c.p(), st.armour);
+        Component drag = Component.translatable(STUDIO + "drag");
+        String shown = LabelFit.cut(drag.getString(), box.w() - 4, f.font()::width);
+        f.g.drawString(f.font(), shown, box.x() + (box.w() - f.font().width(shown)) / 2, box.bottom() - 11, ink, false);
+    }
+
+    // ---- Your Fit ------------------------------------------------------------------------------------------------------------------------------
+
+    /** Up, Forward, Size and "Hide the helmet under it" for the chosen slot of the race; nothing when there is no slot or it is greyed. */
+    static int fit(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, boolean dots) {
+        if (st.slot == null || st.section != GalleryState.Section.GALLERY || st.group != GalleryModel.Group.RACE) {
+            return y;
+        }
+        SlotChoice cur = st.choice(c.p());
+        boolean live = !c.greyed();
+        y = stepRow(f, "gallery:fit:up", Component.translatable(KEY + "fit.up"), Integer.toString(cur.up()), live && cur.up() > -SlotChoice.MAX_SHIFT, live && cur.up() < SlotChoice.MAX_SHIFT,
+                () -> st.choose(with(cur, cur.tint(), cur.up() - 1, cur.forward(), cur.size(), cur.hideArmour())),
+                () -> st.choose(with(cur, cur.tint(), cur.up() + 1, cur.forward(), cur.size(), cur.hideArmour())), x, y, w, ink, dots);
+        y = stepRow(f, "gallery:fit:forward", Component.translatable(KEY + "fit.forward"), (cur.forward() > 0 ? "+" : "") + cur.forward(), live && cur.forward() > -SlotChoice.MAX_SHIFT,
+                live && cur.forward() < SlotChoice.MAX_SHIFT, () -> st.choose(with(cur, cur.tint(), cur.up(), cur.forward() - 1, cur.size(), cur.hideArmour())),
+                () -> st.choose(with(cur, cur.tint(), cur.up(), cur.forward() + 1, cur.size(), cur.hideArmour())), x, y, w, ink, dots);
+        y = stepRow(f, "gallery:fit:size", Component.translatable(KEY + "fit.size"), cur.size() + "%", live && cur.size() > SlotChoice.MIN_SIZE, live && cur.size() < SlotChoice.MAX_SIZE,
+                () -> st.choose(with(cur, cur.tint(), cur.up(), cur.forward(), Math.max(SlotChoice.MIN_SIZE, cur.size() - 10), cur.hideArmour())),
+                () -> st.choose(with(cur, cur.tint(), cur.up(), cur.forward(), Math.min(SlotChoice.MAX_SIZE, cur.size() + 10), cur.hideArmour())), x, y, w, ink, dots);
+        Optional<EquipmentSlot> armourSlot = st.slot.armour();
+        if (armourSlot.isPresent()) {
+            Component label = Component.translatable(KEY + "hide." + switch (armourSlot.get()) {
+                case HEAD -> "head";
+                case CHEST -> "chest";
+                default -> "legs";
+            });
+            y = toggleRow(f, "gallery:hide", label, cur.hideArmour(), x, y, w, ink, dots,
+                    () -> st.choose(with(cur, cur.tint(), cur.up(), cur.forward(), cur.size(), !cur.hideArmour())));
+        }
+        return y;
+    }
+
+    static Runnable reset(GalleryState st) {
+        return () -> GalleryState.send(new AppearanceNet.Reset(st.form.key()));
+    }
+
+    static SlotChoice with(SlotChoice c, int tint, int up, int forward, int size, boolean hide) {
+        return new SlotChoice(c.pieces(), tint, up, forward, size, hide);
+    }
+
+    // ---- the tile grid and the colour ----------------------------------------------------------------------------------------------------------
+
+    private static boolean chosen(SlotLooks.Tile tile, SlotChoice c) {
+        return switch (tile.kind()) {
+            case RACE -> c.pieces().isEmpty();
+            case NONE -> c.pieces().filter(List::isEmpty).isPresent();
+            case PIECE -> c.pieces().filter(l -> l.size() == 1 && l.get(0).equals(tile.piece())).isPresent();
+        };
+    }
+
+    /** How many columns a width holds: four, three when narrow, two when more narrow. */
+    static int columns(int w) {
+        return w >= 170 ? 4 : w >= 120 ? 3 : 2;
+    }
+
+    /** The variants of the chosen slot as tiles, each with the player wearing it. Returns the y under the grid. */
+    static int tiles(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int cols) {
+        if (st.slot == null) {
+            return PageKit.wrapped(f, Component.translatable(KEY + "nothing"), x, y, w, f.theme().muted());
+        }
+        HubTheme t = f.theme();
+        int ink = cardInk(t);
+        SlotChoice cur = st.choice(c.p());
+        List<String> raceIn = st.raceIn(c);
+        List<SlotLooks.Tile> tiles = SlotLooks.tiles(st.slot, raceIn);
+        int tw = (w - (cols - 1) * TILE_GAP) / cols;
+        int thumbH = Math.max(22, Math.min(tw * 52 / 100, 38));
+        int th = thumbH + 25;
+        int n = 0;
+        for (SlotLooks.Tile tile : tiles) {
+            Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
+            Component label = switch (tile.kind()) {
+                case RACE -> Component.literal("\u2605 ").append(pieceName(raceIn.get(0)));
+                case NONE -> Component.translatable(KEY + "value.none");
+                case PIECE -> pieceName(tile.piece());
+            };
+            Component sub = tile.kind() == SlotLooks.Kind.RACE ? Component.translatable(KEY + "value.race") : Component.empty();
+            SlotChoice picked = SlotLooks.choiceFor(tile, cur);
+            boolean on = chosen(tile, cur);
+            boolean drawn = f.whole(tr.y(), tr.h()) && tr.y() >= f.clipTop();
+            if (drawn) {
+                BookKit.card(f, tr, on ? t.accent() : 0);
+                Rect thumb = new Rect(tr.x() + 3, tr.y() + 3, tr.w() - 6, thumbH);
+                BookKit.inset(f, thumb);
+                if (tile.kind() == SlotLooks.Kind.NONE) {
+                    String none = "\u00d8";
+                    f.g.drawString(f.font(), none, thumb.x() + (thumb.w() - f.font().width(none)) / 2, thumb.y() + (thumb.h() - 8) / 2, ink, false);
+                } else if (!c.greyed()) {
+                    net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryThumbs.draw(f.g, thumb.x() + 1, thumb.y() + 1, thumb.right() - 1, thumb.bottom() - 1,
+                            c.p(), st.form, st.slot, picked);
+                }
+                String shown = LabelFit.cut(label.getString(), tr.w() - 4, f.font()::width);
+                f.g.drawString(f.font(), shown, tr.x() + (tr.w() - f.font().width(shown)) / 2, thumb.bottom() + 3, on ? t.accent() : ink, false);
+                if (!sub.getString().isEmpty()) {
+                    String s = LabelFit.cut(sub.getString(), tr.w() - 4, f.font()::width);
+                    f.g.drawString(f.font(), s, tr.x() + (tr.w() - f.font().width(s)) / 2, thumb.bottom() + 12, ink, false);
+                }
+                if (c.greyed()) {
+                    f.g.fill(tr.x() + 1, tr.y() + 1, tr.right() - 1, tr.bottom() - 1, (t.paper() & 0xFFFFFF) | 0x99000000);
+                }
+            }
+            String id = "gallery:tile:" + n;
+            f.target(id, tr, List.of(label), c.greyed() ? null : () -> st.choose(picked));
+            if (drawn && f.focused(id)) {
+                t.drawFocus(f.g, tr);
+            }
+            if (!c.greyed() && (f.hovered(tr) || f.focused(id))) {
+                st.hoverNow = st.form.key() + ":" + st.slot.key() + ":" + tile.kind() + ":" + tile.piece();
+                st.hoverChoice = picked;
+                st.hoverTile = tile;
+            }
+            n++;
+        }
+        return y + ((n + cols - 1) / cols) * (th + TILE_GAP);
+    }
+
+    /** The pointed-at (or else the chosen) variant of the slot. */
+    @Nullable
+    private static SlotLooks.Tile shownTile(GalleryState st, GalleryState.Ctx c) {
+        if (st.slot == null) {
+            return null;
+        }
+        SlotChoice cur = st.choice(c.p());
+        return st.hoverTile != null ? st.hoverTile : SlotLooks.tiles(st.slot, st.raceIn(c)).stream().filter(k -> chosen(k, cur)).findFirst().orElse(null);
+    }
+
+    /** "Horns · Veldora": the slot and the pointed-at (or chosen) variant. */
+    static Component describeName(GalleryState st, GalleryState.Ctx c) {
+        SlotLooks.Tile tile = shownTile(st, c);
+        if (tile == null) {
+            return st.slot == null ? Component.empty() : slotName(st.slot);
+        }
+        Component name = switch (tile.kind()) {
+            case RACE -> {
+                List<String> raceIn = st.raceIn(c);
+                yield raceIn.isEmpty() ? Component.translatable(KEY + "value.race") : pieceName(raceIn.get(0));
+            }
+            case NONE -> Component.translatable(KEY + "value.none");
+            case PIECE -> pieceName(tile.piece());
+        };
+        return Component.empty().append(slotName(st.slot)).append(" \u00b7 ").append(name);
+    }
+
+    /** The one sentence about that variant: the race look, nothing, or the piece's own line when it has one; empty otherwise. */
+    static Component describeText(GalleryState st, GalleryState.Ctx c) {
+        SlotLooks.Tile tile = shownTile(st, c);
+        if (tile == null) {
+            return Component.empty();
+        }
+        String key = switch (tile.kind()) {
+            case RACE -> KEY + "desc.race";
+            case NONE -> KEY + "desc.none";
+            case PIECE -> "supernaturalbloodlines.raceform.piece." + tile.piece() + ".desc";
+        };
+        return Language.getInstance().has(key) ? Component.translatable(key) : Component.empty();
+    }
+
+    /** The eight colours and "own colour" (a crossed swatch), on one line with their label when they fit and under it when not. */
+    static int colour(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
+        if (st.slot == null) {
+            return y;
+        }
+        HubTheme t = f.theme();
+        SlotChoice cur = st.choice(c.p());
+        boolean live = !c.greyed();
+        Component label = Component.translatable(KEY + "colour");
+        int lw = f.font().width(label) + 6;
+        List<Integer> palette = SlotCatalog.PALETTE;
+        int step = SWATCH + 3;
+        boolean inline = lw + (palette.size() + 1) * step <= w;
+        if (f.whole(y, 10)) {
+            f.g.drawString(f.font(), label, x, y + (inline ? 1 : 0), t.accent(), false);
+        }
+        int sx = inline ? x + lw : x;
+        int sy = inline ? y : y + 11;
+        int perRow = Math.max(1, (w - (inline ? lw : 0) + 3) / step);
+        for (int i = -1; i < palette.size(); i++) {
+            int idx = i + 1;
+            Rect sw = new Rect(sx + (idx % perRow) * step, sy + (idx / perRow) * step, SWATCH, SWATCH);
+            boolean on = cur.tint() == i;
+            if (f.whole(sw.y(), sw.h())) {
+                if (i < 0) {
+                    BookKit.inset(f, sw);
+                    KitDraw.line(f.g, sw.x() + 1, sw.bottom() - 2, sw.right() - 2, sw.y() + 1, t.muted());
+                } else {
+                    f.g.fill(sw.x(), sw.y(), sw.right(), sw.bottom(), 0xFF000000 | palette.get(i));
+                }
+                f.g.renderOutline(sw.x(), sw.y(), sw.w(), sw.h(), on || f.hovered(sw) ? t.accent() : t.muted());
+                if (on) {
+                    f.g.renderOutline(sw.x() - 1, sw.y() - 1, sw.w() + 2, sw.h() + 2, t.accent());
+                }
+            }
+            int tint = i;
+            String id = "gallery:swatch:" + i;
+            Component name = i < 0 ? Component.translatable(KEY + "colour.own") : Component.literal(String.format("#%06X", palette.get(i)));
+            f.target(id, sw, List.of(label, name), live ? () -> st.choose(with(cur, tint, cur.up(), cur.forward(), cur.size(), cur.hideArmour())) : null);
+            if (f.focused(id)) {
+                t.drawFocus(f.g, sw);
+            }
+        }
+        int rows = (palette.size() + 1 + perRow - 1) / perRow;
+        return sy + rows * step + 2;
+    }
+
+    /** The note over a greyed list: the true form is a body of ours, its own variants come later. */
+    static int greyNote(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w, int color) {
+        if (!c.greyed()) {
+            return y;
+        }
+        Component name = c.race().bodyName().getString().isEmpty() ? Component.translatable(KEY + "body.unnamed") : c.race().bodyName();
+        return PageKit.wrapped(f, Component.translatable(KEY + "body.note", name), x, y, w, color) + 3;
+    }
+
+    // ---- the other sections --------------------------------------------------------------------------------------------------------------------
+
+    private static FaceFit faceFit(LocalPlayer p) {
+        return p.getData(AppearanceSaved.FACE_FIT);
+    }
+
+    private static int faceStep(HubScreen.Frame f, GalleryState.Ctx c, String key, int index, int x, int y, int w, int ink, boolean dots) {
+        FaceFit fit = faceFit(c.p());
+        int v = fit.value(index);
+        return stepRow(f, "gallery:face:" + key, Component.translatable(STUDIO + "face." + key), Integer.toString(v), true, true,
+                () -> GalleryState.send(new AppearanceNet.Face(faceFit(c.p()).with(index, v - 1))), () -> GalleryState.send(new AppearanceNet.Face(faceFit(c.p()).with(index, v + 1))),
+                x, y, w, ink, dots);
+    }
+
+    /** The Face fit: where the marks sit on the face, eight steppers, "Back to automatic" and what was found on the skin. */
+    static int face(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w, int ink, int muted, boolean dots) {
+        HubTheme t = f.theme();
+        y = PageKit.wrapped(f, Component.translatable(STUDIO + "face.about"), x, y, w, muted) + 3;
+        y = caps(f, Component.translatable(STUDIO + "face.eyes"), x, y, t.accent());
+        y = faceStep(f, c, "eye_row", FaceFit.EYE_ROW, x, y, w, ink, dots);
+        y = faceStep(f, c, "gap", FaceFit.GAP, x, y, w, ink, dots);
+        y = faceStep(f, c, "width", FaceFit.WIDTH, x, y, w, ink, dots);
+        y = faceStep(f, c, "left_x", FaceFit.LEFT_X, x, y, w, ink, dots);
+        y = faceStep(f, c, "right_x", FaceFit.RIGHT_X, x, y, w, ink, dots);
+        y += 3;
+        y = caps(f, Component.translatable(STUDIO + "face.mouth"), x, y, t.accent());
+        y = faceStep(f, c, "mouth_row", FaceFit.MOUTH_ROW, x, y, w, ink, dots);
+        y = faceStep(f, c, "mouth_x", FaceFit.MOUTH_X, x, y, w, ink, dots);
+        y = faceStep(f, c, "hair_row", FaceFit.HAIR_ROW, x, y, w, ink, dots);
+        y += 4;
+        Component auto = Component.translatable(STUDIO + "face.auto");
+        y += 1;
+        BookKit.link(f, "gallery:face:auto", auto, x, y, List.of(auto), () -> GalleryState.send(new AppearanceNet.Face(FaceFit.AUTO)));
+        y += 14;
+        Optional<FaceMap> found = StudioHooks.faceOf(c.p().getUUID());
+        Component text = found.map(m -> m.eyes().found()
+                ? Component.translatable(STUDIO + "face.found", m.eyes().row() + 1, m.mouth().row() + 1,
+                        m.hairLine() < 0 ? Component.translatable(STUDIO + "face.found_none") : Component.literal(String.valueOf(m.hairLine() + 1)))
+                : Component.translatable(STUDIO + "face.not_found")).orElse(Component.translatable(STUDIO + "face.unread"));
+        return PageKit.wrapped(f, text, x, y, w, muted);
+    }
+
+    private static int stepOption(HubScreen.Frame f, String id, Component label, int value, IntConsumer set, int x, int y, int w, int ink, boolean dots) {
+        return stepRow(f, id, label, Integer.toString(value), value > 0, true, () -> set.accept(Math.max(0, value - 1)), () -> set.accept(value + 1), x, y, w, ink, dots);
+    }
+
+    /** Vampirism's fangs and eyes, kept by Vampirism itself. */
+    static int vampire(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w, int ink, int muted, boolean dots) {
+        y = PageKit.wrapped(f, Component.translatable(STUDIO + "vampire.about"), x, y, w, muted) + 3;
+        LookPreset.Vampire now = VampireLook.read(c.p()).orElse(new LookPreset.Vampire(0, 0, false));
+        y = stepOption(f, "gallery:v:fangs", Component.translatable(STUDIO + "vampire.fangs"), now.fang(), v -> GalleryState.send(new AppearanceNet.Vampire(v, now.eye(), now.glowing())), x, y, w, ink, dots);
+        y = stepOption(f, "gallery:v:eyes", Component.translatable(STUDIO + "vampire.eyes"), now.eye(), v -> GalleryState.send(new AppearanceNet.Vampire(now.fang(), v, now.glowing())), x, y, w, ink, dots);
+        return toggleRow(f, "gallery:v:glow", Component.translatable(STUDIO + "vampire.glow"), now.glowing(), x, y, w, ink, dots,
+                () -> GalleryState.send(new AppearanceNet.Vampire(now.fang(), now.eye(), !now.glowing())));
+    }
+
+    /** The skin, eyes and glowing eyes of one Werewolves form, kept by Werewolves itself. */
+    static int wolf(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, int muted, boolean dots) {
+        String form = st.wolf;
+        y = PageKit.wrapped(f, Component.translatable(STUDIO + "wolf.about"), x, y, w, muted) + 3;
+        LookPreset.Wolf now = WolfLook.read(c.p(), form).orElse(new LookPreset.Wolf(0, 0, false));
+        y = stepOption(f, "gallery:w:skin", Component.translatable(STUDIO + "wolf.skin"), now.skin(), v -> GalleryState.send(new AppearanceNet.Wolf(form, v, now.eye(), now.glowing())), x, y, w, ink, dots);
+        y = stepOption(f, "gallery:w:eyes", Component.translatable(STUDIO + "wolf.eyes"), now.eye(), v -> GalleryState.send(new AppearanceNet.Wolf(form, now.skin(), v, now.glowing())), x, y, w, ink, dots);
+        y = toggleRow(f, "gallery:w:glow", Component.translatable(STUDIO + "wolf.glow"), now.glowing(), x, y, w, ink, dots,
+                () -> GalleryState.send(new AppearanceNet.Wolf(form, now.skin(), now.eye(), !now.glowing())));
+        if (!WolfLook.current(c.p()).filter(form::equals).isPresent() && ModList.get().isLoaded("werewolves")) {
+            Component open = Component.translatable(STUDIO + "wolf.open");
+            y += 4;
+            BookKit.link(f, "gallery:w:open", open, x, y, List.of(open), GalleryParts::openWerewolves);
+            y += 14;
+        }
+        return y;
+    }
+
+    private static void openWerewolves() {
+        try {
+            Object screen = Class.forName("de.teamlapen.werewolves.client.gui.WerewolfPlayerAppearanceScreen").getDeclaredConstructor(net.minecraft.client.gui.screens.Screen.class)
+                    .newInstance(Minecraft.getInstance().screen);
+            // the redirect takes the mod's screen for ours: this open is the one it lets through
+            AppearanceRedirect.through(() -> Minecraft.getInstance().setScreen((net.minecraft.client.gui.screens.Screen) screen));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            // the mod's screen is not what we expect: the link does nothing
+        }
+    }
+
+    // ---- Mimicry -------------------------------------------------------------------------------------------------------------------------------
+
+    private static String typeName(MimicKey key) {
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(key.type()).map(t -> t.getDescription().getString()).orElse(key.type().toString());
+    }
+
+    private static LivingEntity entityFor(GalleryState st, MimicryModel.Row row) {
+        return st.tileEntities.computeIfAbsent(row.key(), key -> {
+            Optional<MimicKey> parsed = MimicKey.parse(key);
+            var level = Minecraft.getInstance().level;
+            if (parsed.isEmpty() || level == null) {
+                return null;
+            }
+            try {
+                Entity e = BuiltInRegistries.ENTITY_TYPE.getOptional(parsed.get().type()).map(t -> t.create(level)).orElse(null);
+                if (e instanceof LivingEntity living) {
+                    CompoundTag tag = MimicVariants.tag(parsed.get().variant());
+                    if (!tag.isEmpty()) {
+                        living.load(tag);
+                    }
+                    return living;
+                }
+            } catch (RuntimeException | LinkageError ignored) {
+                // a creature that cannot be built has an empty tile
+            }
+            return null;
+        });
+    }
+
+    /** What the player has eaten and analysed: the state, a way back to their own shape, a search box and a tile per creature (the variants on the "~" button). */
+    static int mimicry(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, int muted) {
+        HubTheme t = f.theme();
+        MimicStatePayload m = MimicClientView.get();
+        int cooldown = MimicClientView.cooldownLeftTicks();
+        MimicryModel.Summary summary = MimicryModel.summary(m, cooldown);
+        Component text = switch (summary) {
+            case HOLDING -> Component.translatable(HUB + "mimicry.holding", MimicKey.parse(m.current().orElse("")).map(k -> MimicryModel.label(k, id -> typeName(k))).orElse("?"), m.shield());
+            case COOLING -> Component.translatable(HUB + "mimicry.cooling", (cooldown + 19) / 20);
+            case OWN -> Component.translatable(HUB + "mimicry.own");
+            case EMPTY -> Component.translatable(HUB + "mimicry.empty");
+        };
+        y = PageKit.wrapped(f, text, x, y, w, ink) + 3;
+        if (summary == MimicryModel.Summary.EMPTY) {
+            return y;
+        }
+        if (summary == MimicryModel.Summary.HOLDING) {
+            Component back = Component.translatable(HUB + "mimicry.return");
+            Rect b = new Rect(x, y, Math.min(w, PageWidgets.widthOf(f.font(), back)), PageWidgets.H);
+            PageWidgets.button(f, "gallery:mimic:return", b, back, true, false, null, () -> MimicClientView.request(""));
+            y = b.bottom() + 4;
+        }
+        Component hint = Component.translatable(HUB + "mimicry.search_hint");
+        Rect box = new Rect(x, y, Math.min(w, 160), PageWidgets.H);
+        PageWidgets.field(f, "gallery:mimic:search", box, st.search.isEmpty() && !st.searching ? hint.getString() : st.search, st.search.length(), st.searching, false, hint,
+                () -> st.searching = true);
+        y = box.bottom() + 4;
+        Map<String, List<MimicryModel.Row>> byType = new LinkedHashMap<>();
+        for (MimicryModel.Row row : MimicryModel.rows(m, st.search, cooldown, k -> MimicryModel.label(k, id -> typeName(k)))) {
+            MimicKey.parse(row.key()).ifPresent(k -> byType.computeIfAbsent(k.type().toString(), tt -> new ArrayList<>()).add(row));
+        }
+        if (byType.isEmpty()) {
+            return PageKit.wrapped(f, Component.translatable(HUB + "mimicry.no_match"), x, y, w, muted);
+        }
+        int tw = 58;
+        int th = 74;
+        int cols = Math.max(1, (w + TILE_GAP) / (tw + TILE_GAP));
+        int i = 0;
+        for (var e : byType.entrySet()) {
+            List<MimicryModel.Row> rows = e.getValue();
+            int idx = Math.floorMod(st.variantIndex.getOrDefault(e.getKey(), 0), rows.size());
+            MimicryModel.Row row = rows.get(idx);
+            Rect r = new Rect(x + (i % cols) * (tw + TILE_GAP), y + (i / cols) * (th + TILE_GAP), tw, th);
+            boolean current = row.state() == MimicryModel.State.CURRENT;
+            boolean drawn = f.whole(r.y(), r.h()) && r.y() >= f.clipTop();
+            int cardInk = cardInk(t);
+            Rect pal = new Rect(r.right() - 13, r.y() + 3, 10, 10);
+            if (rows.size() > 1) {
+                String key = e.getKey();
+                f.target("gallery:mimic:variant:" + i, pal, List.of(Component.translatable(KEY + "mimic.variant")), () -> st.variantIndex.merge(key, 1, Integer::sum));
+            }
+            if (drawn) {
+                BookKit.card(f, r, current ? t.accent() : 0);
+                LivingEntity entity = entityFor(st, row);
+                if (entity != null) {
+                    float size = Math.max(0.3f, Math.max(entity.getBbHeight(), entity.getBbWidth()));
+                    f.g.enableScissor(r.x() + 1, r.y() + 1, r.right() - 1, r.y() + 48);
+                    InventoryScreen.renderEntityInInventoryFollowsMouse(f.g, r.x(), r.y() + 2, r.right(), r.y() + 48, (int) (35 / size), 0.0625F, f.mouseX, f.mouseY, entity);
+                    f.g.disableScissor();
+                }
+                f.g.drawString(f.font(), LabelFit.cut(row.label(), tw - 4, f.font()::width), r.x() + 3, r.y() + 52, cardInk, false);
+                Component state = Component.translatable(HUB + "mimicry.state." + row.state().name().toLowerCase(java.util.Locale.ROOT), row.secondsLeft());
+                f.g.drawString(f.font(), LabelFit.cut(state.getString(), tw - 4, f.font()::width), r.x() + 3, r.y() + 63, row.state() == MimicryModel.State.AVAILABLE ? t.accent() : cardInk, false);
+                if (rows.size() > 1) {
+                    BookKit.chip(f, pal, false, f.hovered(pal));
+                    f.g.drawString(f.font(), "~", pal.x() + 3, pal.y() + 1, cardInk, false);
+                }
+            }
+            String id = "gallery:mimic:" + i;
+            f.target(id, r, List.of(Component.literal(row.label()), state(row)), row.state() == MimicryModel.State.AVAILABLE ? () -> MimicClientView.request(row.key()) : null);
+            if (drawn && f.focused(id)) {
+                t.drawFocus(f.g, r);
+            }
+            i++;
+        }
+        return y + ((i + cols - 1) / cols) * (th + TILE_GAP);
+    }
+
+    private static Component state(MimicryModel.Row row) {
+        return Component.translatable(HUB + "mimicry.state." + row.state().name().toLowerCase(java.util.Locale.ROOT), row.secondsLeft());
+    }
+
+    /** Gives the typed key to the Mimicry search box while it is being typed in; true when it was used. */
+    static boolean searchKey(GalleryState st, int key) {
+        if (!st.searching) {
+            return false;
+        }
+        if (key == 259) { // backspace
+            if (!st.search.isEmpty()) {
+                st.search = st.search.substring(0, st.search.length() - 1);
+            }
+            return true;
+        }
+        if (key == 256 || key == 257 || key == 335) { // escape, enter
+            st.searching = false;
+            return true;
+        }
+        return false;
+    }
+
+    static boolean searchChar(GalleryState st, char ch) {
+        if (!st.searching || ch < 32 || st.search.length() >= 32) {
+            return st.searching;
+        }
+        st.search += ch;
+        return true;
+    }
+}
