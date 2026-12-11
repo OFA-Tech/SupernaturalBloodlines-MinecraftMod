@@ -1,0 +1,51 @@
+package net.ofatech.supernaturalbloodlines.core.appearance;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
+
+/** Which slot each piece belongs to: every piece in {@link PieceNames#ALL} has exactly one. Pure. */
+public final class SlotCatalog {
+    /** The most pieces one slot choice can hold. */
+    public static final int MAX_PIECES = 4;
+
+    /** The colours a player can pick for a slot (0xrrggbb). */
+    public static final List<Integer> PALETTE = List.of(0xD8B25A, 0xEDE3C8, 0x2B2B33, 0x8E1B22, 0x3A6FA8, 0x3F8A5C, 0xB9C2CC, 0x6A3FA0);
+
+    private static final Map<String, Slot> SLOT_OF = build();
+
+    private SlotCatalog() {
+    }
+
+    private static Map<String, Slot> build() {
+        Map<String, Slot> m = new HashMap<>();
+        put(m, Slot.HORNS, "horns_small", "horns_large", "horns_curved", "horn_single");
+        put(m, Slot.HEAD, "crown", "halo", "leaf_crown", "skull_mask", "void_head");
+        put(m, Slot.EARS, "beast_ears", "fox_ears", "ears_pointed", "antennae", "gill_fins");
+        put(m, Slot.EYES, "wolf_eyes", "kakugan", "extra_eyes", "eye_stalk");
+        put(m, Slot.MOUTH, "tusks", "mandibles", "tentacles_face");
+        put(m, Slot.SKIN, "ghoul_veins", "fur_overlay", "scale_overlay", "bone_overlay", "chitin_overlay", "stone_overlay", "bark", "oni_skin", "metal_overlay", "doll_joints");
+        put(m, Slot.WINGS, "wings_feathered", "wings_leather", "wings_insect");
+        put(m, Slot.TAIL, "tail_fox", "tails_fox_three", "tails_fox_six", "tails_fox_nine", "tail_lizard", "tail_wolf", "tail_monkey", "tail_scorpion");
+        put(m, Slot.AURA, "flame_aura", "crystal_shards");
+        put(m, Slot.LOWER, "ghost_lower", "serpent_lower", "spider_lower");
+        return Map.copyOf(m);
+    }
+
+    private static void put(Map<String, Slot> m, Slot slot, String... pieces) {
+        for (String p : pieces) {
+            m.put(p, slot);
+        }
+    }
+
+    public static Optional<Slot> slotOf(String piece) {
+        return Optional.ofNullable(SLOT_OF.get(piece));
+    }
+
+    /** The pieces of a slot, in {@link PieceNames#ALL} order. */
+    public static List<String> pieces(Slot slot) {
+        return PieceNames.ALL.stream().filter(p -> SLOT_OF.get(p) == slot).toList();
+    }
+}
