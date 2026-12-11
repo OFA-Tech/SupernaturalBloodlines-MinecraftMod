@@ -46,6 +46,20 @@ Success: a player opens the Appearance Studio and browses a gallery: for each fo
 - Werewolves draws a form only for a player who is in it (2026-12-06 spike): a Werewolves form that is not the current one cannot be previewed live.
 - Owner process rules: each stage passes its own tests, the full GameTest run and a test-client check before the next; no per-feature reviewer.
 
+## Inspiration: Manas Cosmetics (owner 2026-12-11)
+
+The owner pointed at ManasMods' Manas Cosmetics (1.21.1, NeoForge/Fabric, Architectury + GeckoLib; All Rights Reserved, custom licence: no decompiling, no derivative assets, no redistribution) as inspiration, **with our own Appearance hub, not theirs.** Ideas we take (ideas only, no code or assets):
+
+- named slots, each a Blockbench model plus a small sidecar of position, scale and rotation;
+- a live in-game fit editor for the art team (an op command that nudges a variant's sidecar and writes it back), and a personal fine-tune per player that only changes their own fit;
+- up to 10 named saved looks (we have 3 today; raise to 10);
+- hide vanilla armour under a cosmetic, per slot;
+- cosmetics are purely visual (already our R519).
+
+Left out: ownership, tickets, crates, kits and LuckPerms gating (no monetisation in our mod), pets, weapon skins and auras (out of this project).
+
+**Integration if needed:** when Manas Cosmetics is installed, both mods draw on the same player. The builder checks in stage 1 that our pieces and theirs do not fight (same bone, double hat) and, if they do, gives our gallery a per-slot "leave this to Manas Cosmetics" choice. No code of theirs is called beyond what their public API (if any) offers; their wardrobe is never replaced or opened by ours.
+
 ## Approaches considered
 
 - **A. All our own art.** One consistent style, works without any addon; most modelling, and Veldora and Carrion are redone although the pack ships them.
@@ -183,4 +197,5 @@ Each ships on its own branch and passes its own tests, the full GameTest run and
 - Hair colour is a recolour of the player's own hair; hair shape is a 3D piece only where the show needs it.
 - At least two shape alternatives per slot for show races; addon families may share a pool.
 - Thumbnails pre-rendered at build time.
+- From Manas Cosmetics (ideas only): sidecar fit per variant with an op fit editor and a personal per-player nudge, 10 saved looks, per-slot "hide armour under it"; a "leave this slot to Manas Cosmetics" choice only if the two mods clash.
 - Screenshot harness on the test client; owner art approval after the Slime reference and per show batch.
