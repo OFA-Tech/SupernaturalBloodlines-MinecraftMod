@@ -95,3 +95,27 @@ Race preview and the Great Sage carousel (2026-12-06 playtest): Great Sage (`dev
 - [x] Rules, saved data, channel, service and GameTests (toggle, sync to a second view, presets, Vampirism and Werewolves round trips, sections absent without their mods)
 - [ ] The studio screen, the Mimicry tiles, the race preview and the placement at GUI scales 1-4 checked in a client (art: the tile palette button and frames are placeholders for owner approval)
 - Player-renderer mods (R681, compat wave 2): `-Dsupernaturalbloodlines.debugRender=true` logs one line per creature copy (type, uuid, level, renderer class) and per first-person arm path, with the EMF, ETF, Not Enough Animations, Player Animator, WATUT, Skin Layers 3D and Subtle Effects that are loaded (`RenderDebug`). The flat-colour first-person arm takes Skin Layers 3D's injected sleeve mesh off its arm part before it draws (`SkinLayersGuard`). Only a client can confirm the rest; see `docs/compat/modpack-wave2-render.md`.
+
+## Gallery (stage 1)
+
+The hub's Appearance page (route `appearance`, all three themes: Grimoire, Blood Moon, Tensura) is a gallery per slot. It replaces the studio's tiles and saved looks; Face fit, Mimicry, Vampire and Werewolf still open the studio screen (stage 2 moves them). No new art: a variant is one of today's pieces (`PieceNames.ALL`, 47 of them). Pure rules in `core/appearance` (`Slot`, `SlotCatalog`, `SlotChoice`, `LookChoices`, `SlotLooks`), page model `GalleryModel`, view `GalleryPanel`.
+
+| Slot | Armour that can cover it | Pieces |
+| --- | --- | --- |
+| hair | head | none yet (art stage) |
+| horns | head | horns_small, horns_large, horns_curved, horn_single |
+| head | head | crown, halo, leaf_crown, skull_mask, void_head |
+| ears | head | beast_ears, fox_ears, ears_pointed, antennae, gill_fins |
+| eyes | head | wolf_eyes, kakugan, extra_eyes, eye_stalk |
+| mouth | head | tusks, mandibles, tentacles_face |
+| skin | chest | ghoul_veins, fur/scale/bone/chitin/stone/metal_overlay, bark, oni_skin, doll_joints |
+| wings | chest | wings_feathered, wings_leather, wings_insect |
+| tail | legs | tail_fox, tails_fox_three/six/nine, tail_lizard, tail_wolf, tail_monkey, tail_scorpion |
+| aura | none | flame_aura, crystal_shards |
+| lower body | legs | ghost_lower, serpent_lower, spider_lower |
+
+**Choices** (per form, per slot; saved data `appearance_choices`): untouched means the race default, drawn exactly as before; "None" draws nothing in that slot; or one to four pieces of that slot. A choice carries a tint (an index 0..7 into `SlotCatalog.PALETTE`, or -1 for the race's own tint), a personal fit (up and forward -8..8 pixels, size 50..150 %; seen by everyone but never changes the hitbox) and, for slots an armour piece can cover, "hide armour" per slot. A choice for a slot the current race does not offer is ignored when drawing and kept in the data. The old `appearance_hidden` / `appearance_shown` sets still apply when a form has no choices; "Reset to race default" in human form clears them too.
+
+**Server.** `AppearanceService` cleans every request against the catalog (unknown form or slot, a piece of another slot, more than four pieces, tint, fit: dropped or clamped, never stored raw); with the race forms part off or Tensura absent a request changes nothing and saved choices stay. Ten saved looks (`PresetBook.SLOTS`, was 3; an older book loads with empty slots; a look from before this version has no `looks` and applies as before). The `appearance` channel is protocol 4: the server and every player need the same jar.
+
+- [ ] The gallery page checked in game (picking tiles, hover preview, fit, hiding armour, an existing player unchanged); see `docs/superpowers/specs/2026-12-11-cosmetic-gallery-stage-1-check.md`

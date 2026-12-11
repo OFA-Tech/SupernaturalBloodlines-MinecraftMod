@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**Server and every player must run the same jar:** the optional `appearance` channel goes from 3 to 4. Nobody's current look changes until they pick something in the gallery.
+
+- **New: the Appearance gallery.** Profile → Appearance now opens a gallery inside the hub, in all three themes: Human and True form tabs, one row per slot (horns, head, ears, eyes, mouth, skin, wings, tail, aura, lower body), and for the chosen slot a tile per variant (the race's own look, every piece that fits there, or none). Hovering a tile previews it.
+- **New: a colour per slot** (eight swatches, or the race's own colour), **your fit** (up, forward, size: it moves the piece on you only), and **hide your helmet, chestplate or leggings under a piece**.
+- **Changed: ten saved looks** instead of three; old saved looks still apply. "Reset to race default" clears the slot choices and the old hide/show switches of that form.
+- **Changed: the hub's scroll bars can be dragged and clicked**, and the mouse wheel works over the bar too. They still only appear when a page is longer than its space.
+- Face fit, Mimicry, Vampirism and Werewolves looks still open the Appearance Studio from the gallery's tabs.
+
 ## 0.6.0-beta (2026-12-10)
 
 Third beta. **Back up worlds before updating:** the race merge now also moves Restricted Human players (to Human) and Restricted Saints (to Bound Enlightenment) at their next login. **Server and every player must run the same jar:** the hub protocol goes from 30 to 32, the bite/HUD channel from 4 to 5 and the optional `appearance` channel from 2 to 3. Two new creatures (Werewolf Villager, Werewolf Wandering Trader). Most of this release has not been played in a real client yet.
