@@ -5,9 +5,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** The three look slots of a player; an empty slot is {@link LookPreset#EMPTY}. A list of any other length is mended to three. */
+/** The ten look slots of a player; an empty slot is {@link LookPreset#EMPTY}. A list of any other length is mended to ten (an old book of three gets seven empty slots). */
 public record PresetBook(List<LookPreset> slots) {
-    public static final int SLOTS = 3;
+    public static final int SLOTS = 10;
     public static final PresetBook EMPTY = new PresetBook(List.of());
     public static final Codec<PresetBook> CODEC = LookPreset.CODEC.listOf().xmap(PresetBook::new, PresetBook::slots);
 

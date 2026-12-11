@@ -179,8 +179,8 @@ public final class AppearanceGameTests {
         p.setData(AppearanceSaved.HIDDEN, HiddenPieces.NONE);
         helper.assertTrue(AppearanceService.apply(p, 1), "apply was refused");
         helper.assertTrue(p.getData(AppearanceSaved.HIDDEN).names().equals(chosen), "apply did not restore the hidden set: " + p.getData(AppearanceSaved.HIDDEN));
-        helper.assertTrue(!AppearanceService.apply(p, 0) && !AppearanceService.apply(p, 3) && !AppearanceService.apply(p, -1), "an empty or missing slot applied");
-        helper.assertTrue(!AppearanceService.save(p, 3, "x") && !AppearanceService.clear(p, -1), "a slot out of range was accepted");
+        helper.assertTrue(!AppearanceService.apply(p, 0) && !AppearanceService.apply(p, 3) && !AppearanceService.apply(p, 10) && !AppearanceService.apply(p, -1), "an empty or missing slot applied");
+        helper.assertTrue(!AppearanceService.save(p, 10, "x") && !AppearanceService.clear(p, -1), "a slot out of range was accepted");
         helper.assertTrue(AppearanceNet.handlePreset(p, new AppearanceNet.Preset(AppearanceNet.OP_CLEAR, 1, "")) && p.getData(AppearanceSaved.PRESETS).slot(1).isEmpty(), "clear did not empty the slot");
         helper.assertTrue(!AppearanceNet.handlePreset(p, new AppearanceNet.Preset(99, 0, "")), "an unknown operation was accepted");
         helper.succeed();

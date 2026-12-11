@@ -9,11 +9,15 @@ import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.HiddenPieces;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.PieceHide;
 import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
+import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
+import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 
 /**
@@ -77,6 +81,40 @@ public final class AppearanceService {
         return true;
     }
 
+    /** Stores what the player chose for one slot of one form, cleaned against that slot; false for a missing choice or with the race forms part off. */
+    public static boolean choose(ServerPlayer p, Form form, Slot slot, SlotChoice choice) {
+        if (!piecesOn() || form == null || slot == null || choice == null) {
+            return false;
+        }
+        LookChoices now = p.getData(AppearanceSaved.LOOKS);
+        LookChoices next = now.with(form, slot, choice.cleaned(slot));
+        if (!next.equals(now)) {
+            p.setData(AppearanceSaved.LOOKS, next);
+        }
+        return true;
+    }
+
+    /** Back to the race's own look in one form; in Human Form the old hidden and shown sets go too, so "race default" is what is drawn. False with the race forms part off. */
+    public static boolean reset(ServerPlayer p, Form form) {
+        if (!piecesOn() || form == null) {
+            return false;
+        }
+        LookChoices now = p.getData(AppearanceSaved.LOOKS);
+        LookChoices next = now.reset(form);
+        if (!next.equals(now)) {
+            p.setData(AppearanceSaved.LOOKS, next);
+        }
+        if (form == Form.HUMAN) {
+            if (!p.getData(AppearanceSaved.HIDDEN).names().isEmpty()) {
+                p.setData(AppearanceSaved.HIDDEN, HiddenPieces.NONE);
+            }
+            if (!p.getData(AppearanceSaved.SHOWN).names().isEmpty()) {
+                p.setData(AppearanceSaved.SHOWN, HiddenPieces.NONE);
+            }
+        }
+        return true;
+    }
+
     public static boolean setVampire(ServerPlayer p, LookPreset.Vampire v) {
         return VampireLook.write(p, v);
     }
@@ -93,7 +131,8 @@ public final class AppearanceService {
         }
         Optional<String> form = mimicryOn() ? p.getData(MimicSaved.VIEW).form().map(MimicKey::text) : Optional.empty();
         return new LookPreset(name, piecesOn() ? p.getData(AppearanceSaved.HIDDEN).names() : java.util.Set.of(),
-                VampireLook.isVampire(p) ? VampireLook.read(p) : Optional.empty(), wolves, form, piecesOn() ? p.getData(AppearanceSaved.FACE_FIT) : FaceFit.AUTO).sanitized();
+                VampireLook.isVampire(p) ? VampireLook.read(p) : Optional.empty(), wolves, form, piecesOn() ? p.getData(AppearanceSaved.FACE_FIT) : FaceFit.AUTO,
+                piecesOn() ? p.getData(AppearanceSaved.LOOKS) : LookChoices.EMPTY).sanitized();
     }
 
     /** Saves the current look in a slot; false for a slot out of range. */
@@ -126,6 +165,7 @@ public final class AppearanceService {
         if (piecesOn()) {
             p.setData(AppearanceSaved.HIDDEN, new HiddenPieces(use.hidden()));
             setFace(p, use.face());
+            p.setData(AppearanceSaved.LOOKS, use.looks());
         }
         use.vampire().ifPresent(v -> VampireLook.write(p, v));
         use.wolf().forEach((form, w) -> WolfLook.write(p, form, w));

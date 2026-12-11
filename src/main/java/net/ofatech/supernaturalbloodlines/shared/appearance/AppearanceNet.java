@@ -1,6 +1,8 @@
 package net.ofatech.supernaturalbloodlines.shared.appearance;
 
 import io.netty.buffer.ByteBuf;
+import java.util.Arrays;
+import java.util.Optional;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -11,13 +13,16 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
+import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
+import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 
 /**
- * The optional channel {@code appearance} (protocol 3: the Show payload): the Appearance Studio asks, the server judges ({@link AppearanceService}). The answers are the attachments
+ * The optional channel {@code appearance} (protocol 4: the gallery payloads): the Appearance Studio asks, the server judges ({@link AppearanceService}). The answers are the attachments
  * themselves ({@link AppearanceSaved}) and the mods' own syncs. A client without the channel never sends. Always registered; the sections gate themselves.
  */
 public final class AppearanceNet {
-    public static final String PROTOCOL = "3";
+    public static final String PROTOCOL = "4";
     public static final int OP_SAVE = 0;
     public static final int OP_APPLY = 1;
     public static final int OP_CLEAR = 2;
@@ -65,6 +70,29 @@ public final class AppearanceNet {
 
         @Override
         public Type<Face> type() {
+            return TYPE;
+        }
+    }
+
+    /** The gallery's choice for one slot of one form ({@code "true"} or {@code "human"}, a {@link Slot#key()}); the server cleans it against the slot. */
+    public record Choose(String form, String slot, SlotChoice choice) implements CustomPacketPayload {
+        public static final Type<Choose> TYPE = new Type<>(id("appearance_choose"));
+        public static final StreamCodec<ByteBuf, Choose> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(8), Choose::form, ByteBufCodecs.stringUtf8(16), Choose::slot,
+                SlotChoice.STREAM, Choose::choice, Choose::new);
+
+        @Override
+        public Type<Choose> type() {
+            return TYPE;
+        }
+    }
+
+    /** Back to the race's own look in one form. */
+    public record Reset(String form) implements CustomPacketPayload {
+        public static final Type<Reset> TYPE = new Type<>(id("appearance_reset"));
+        public static final StreamCodec<ByteBuf, Reset> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(8), Reset::form, Reset::new);
+
+        @Override
+        public Type<Reset> type() {
             return TYPE;
         }
     }
@@ -117,6 +145,16 @@ public final class AppearanceNet {
                     AppearanceService.setFace(sp, p.fit());
                 }
             }));
+            registrar.playToServer(Choose.TYPE, Choose.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    handleChoose(sp, p);
+                }
+            }));
+            registrar.playToServer(Reset.TYPE, Reset.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    handleReset(sp, p);
+                }
+            }));
             registrar.playToServer(Vampire.TYPE, Vampire.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof ServerPlayer sp) {
                     AppearanceService.setVampire(sp, new LookPreset.Vampire(p.fang(), p.eye(), p.glowing()));
@@ -128,6 +166,21 @@ public final class AppearanceNet {
                 }
             }));
         });
+    }
+
+    private static Optional<Form> form(String key) {
+        return Arrays.stream(Form.values()).filter(f -> f.key().equals(key)).findFirst();
+    }
+
+    /** False, changing nothing, for an unknown form or slot name. */
+    public static boolean handleChoose(ServerPlayer p, Choose r) {
+        Optional<Slot> slot = Arrays.stream(Slot.values()).filter(s -> s.key().equals(r.slot())).findFirst();
+        Optional<Form> form = form(r.form());
+        return form.isPresent() && slot.isPresent() && AppearanceService.choose(p, form.get(), slot.get(), r.choice());
+    }
+
+    public static boolean handleReset(ServerPlayer p, Reset r) {
+        return form(r.form()).map(f -> AppearanceService.reset(p, f)).orElse(false);
     }
 
     public static boolean handlePreset(ServerPlayer p, Preset r) {

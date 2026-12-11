@@ -16,6 +16,7 @@ public final class AppearanceTests {
     public static void register(RegisterGameTestsEvent e) {
         ModList mods = ModList.get();
         e.register(AppearanceGameTests.class);
+        e.register(AppearanceGalleryGameTests.class);
         if (mods.isLoaded("vampirism")) {
             e.register(AppearanceVampireGameTests.class);
         }

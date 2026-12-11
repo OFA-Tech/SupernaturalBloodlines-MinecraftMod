@@ -9,6 +9,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.HiddenPieces;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
 
 /**
@@ -26,7 +27,11 @@ public final class AppearanceSaved {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<HiddenPieces>> SHOWN = ATTACHMENTS.register("appearance_shown",
             () -> AttachmentType.builder(() -> HiddenPieces.NONE).serialize(HiddenPieces.CODEC, h -> !h.names().isEmpty()).copyOnDeath().sync(HiddenPieces.STREAM).build());
 
-    /** The three saved looks: saved and kept through death, sent to their owner only. */
+    /** Everyone who can see the holder gets it (and the holder): the gallery's choice per form and slot. Saved and kept through death; empty is not saved. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LookChoices>> LOOKS = ATTACHMENTS.register("appearance_looks",
+            () -> AttachmentType.builder(() -> LookChoices.EMPTY).serialize(LookChoices.CODEC, c -> !c.isEmpty()).copyOnDeath().sync(LookChoices.STREAM).build());
+
+    /** The ten saved looks: saved and kept through death, sent to their owner only. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<PresetBook>> PRESETS = ATTACHMENTS.register("appearance_presets",
             () -> AttachmentType.builder(() -> PresetBook.EMPTY).serialize(PresetBook.CODEC, b -> !b.equals(PresetBook.EMPTY)).copyOnDeath()
                     .sync((holder, to) -> holder == to, ByteBufCodecs.fromCodec(PresetBook.CODEC)).build());

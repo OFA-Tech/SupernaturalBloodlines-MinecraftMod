@@ -64,6 +64,35 @@ class LookPresetTest {
     }
 
     @Test
+    void oldPresetJsonWithoutLooksParses() {
+        var old = new com.google.gson.JsonObject();
+        old.addProperty("name", "a");
+        var hidden = new com.google.gson.JsonArray();
+        hidden.add("tail_fox");
+        old.add("hidden", hidden);
+        LookPreset p = LookPreset.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow();
+        assertEquals(LookChoices.EMPTY, p.looks());
+        assertEquals(Set.of("tail_fox"), p.hidden());
+    }
+
+    @Test
+    void looksRideInAPresetAndAreDroppedWithThePiecesPartOff() {
+        LookChoices looks = LookChoices.EMPTY.with(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, Slot.HORNS,
+                new SlotChoice(Optional.of(java.util.List.of("horns_curved")), 2, 1, -1, 120, false));
+        LookPreset p = new LookPreset("x", Set.of(), Optional.empty(), Map.of(), Optional.empty(), FaceFit.AUTO, looks);
+        var json = LookPreset.CODEC.encodeStart(JsonOps.INSTANCE, p).getOrThrow();
+        assertEquals(p, LookPreset.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
+        assertEquals(looks, p.allowing(true, false, false, false).looks());
+        assertEquals(LookChoices.EMPTY, p.allowing(false, true, true, true).looks());
+    }
+
+    @Test
+    void bookOfThreeBecomesTen() {
+        assertEquals(10, new PresetBook(java.util.List.of(LookPreset.EMPTY, LookPreset.EMPTY, LookPreset.EMPTY)).slots().size());
+        assertEquals(10, PresetBook.SLOTS);
+    }
+
+    @Test
     void nameIsClippedAndTrimmed() {
         assertEquals(LookPreset.MAX_NAME, LookPreset.cleanName("x".repeat(80)).length());
         assertEquals("a b", LookPreset.cleanName("  a b  "));
@@ -75,7 +104,7 @@ class LookPresetTest {
         assertFalse(PresetBook.EMPTY.valid(-1));
         assertFalse(PresetBook.EMPTY.valid(PresetBook.SLOTS));
         assertTrue(PresetBook.EMPTY.valid(PresetBook.SLOTS - 1));
-        assertEquals(PresetBook.EMPTY, PresetBook.EMPTY.with(7, full()));
+        assertEquals(PresetBook.EMPTY, PresetBook.EMPTY.with(PresetBook.SLOTS, full()));
     }
 
     @Test
