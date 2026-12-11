@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
@@ -61,6 +62,10 @@ public final class FormLooks {
     }
 
     public static Optional<Entry> of(UUID player) {
+        Drawing d = drawing;
+        if (d != null && d.player().equals(player)) {
+            return d.entry();
+        }
         return Optional.ofNullable(ENTRIES.get(player));
     }
 
@@ -70,6 +75,7 @@ public final class FormLooks {
 
     public static void clearAll() {
         ENTRIES.clear();
+        THUMBS.clear();
     }
 
     static void retainOnly(java.util.Set<UUID> present) {
@@ -79,56 +85,80 @@ public final class FormLooks {
     /** Called after {@link FormLookSync} has settled the creature copy of this player. */
     static void update(Player p) {
         UUID id = p.getUUID();
+        compute(p, (form, saved) -> PreviewOverride.choices(id, form, saved)).ifPresentOrElse(entry -> ENTRIES.put(id, entry), () -> ENTRIES.remove(id));
+    }
+
+    /** What is drawn of this player now, with {@code choicesOf} giving the choices of each form; nothing is stored. */
+    private static Optional<Entry> compute(Player p, BiFunction<Form, LookChoices, FormChoices> choicesOf) {
+        UUID id = p.getUUID();
         boolean hidden = p.isInvisible() && !io.github.manasmods.tensura.storage.TensuraStorages.getExistenceFrom(p).isSpiritualForm();
         boolean aside = WerewolfAside.transformed(p) || DisguiseAside.active(p);
         if (BodyChoice.decide(p.getData(MimicSaved.VIEW), hidden, aside) != BodyChoice.Choice.RACE) {
-            ENTRIES.remove(id);
-            return;
+            return Optional.empty();
         }
         String race = FormLookSync.raceOf(p);
         FormView view = PreviewOverride.view(id, p.getData(RaceFormSaved.VIEW));
         Set<String> hide = p.getData(AppearanceSaved.HIDDEN).names();
         LookChoices saved = p.getData(AppearanceSaved.LOOKS);
-        if (view.equals(FormView.NONE)) {
+        Optional<LookAssets.LookSpec> spec = view.equals(FormView.NONE) ? Optional.empty() : LookAssets.of(view.family());
+        if (view.equals(FormView.NONE) || spec.isEmpty() && view.form() == Form.HUMAN) {
             List<PieceRef> all = LookAssets.worn(race);
-            FormChoices choices = PreviewOverride.choices(id, Form.HUMAN, saved);
-            Set<Slot> offered = SlotLooks.offered(all, PieceRef::name, true, true);
+            FormChoices choices = choicesOf.apply(Form.HUMAN, saved);
+            Set<Slot> offered = SlotLooks.offered(true, true);
             List<PieceRef> worn = resolve(PieceHide.visible(all, PieceRef::name, hide, Form.HUMAN), all, choices, offered);
-            if (worn.isEmpty()) {
-                ENTRIES.remove(id);
-            } else {
-                ENTRIES.put(id, new Entry(null, worn, Optional.empty(), 0f, drawn(choices, worn, offered)));
-            }
-            return;
+            return worn.isEmpty() ? Optional.empty() : Optional.of(new Entry(null, worn, Optional.empty(), 0f, drawn(choices, worn, offered)));
         }
-        Optional<LookAssets.LookSpec> spec = LookAssets.of(view.family());
         if (spec.isEmpty()) {
-            ENTRIES.remove(id);
-            return;
+            return Optional.empty();
         }
         RaceLook look = spec.get().of(race);
         if (view.form() == Form.HUMAN) {
             List<PieceRef> catches = PieceHide.humanFormPieces(look.pieces(), PieceRef::name, p.getData(AppearanceSaved.SHOWN).names(), hide, look.humanBodied());
-            FormChoices choices = PreviewOverride.choices(id, Form.HUMAN, saved);
-            Set<Slot> offered = SlotLooks.offered(look.pieces(), PieceRef::name, true, look.humanBodied());
+            FormChoices choices = choicesOf.apply(Form.HUMAN, saved);
+            Set<Slot> offered = SlotLooks.offered(true, look.humanBodied());
             catches = resolve(catches, look.pieces(), choices, offered);
-            if (catches.isEmpty()) {
-                ENTRIES.remove(id);
-            } else {
-                ENTRIES.put(id, new Entry(look, catches, Optional.empty(), 0f, drawn(choices, catches, offered)));
-            }
-            return;
+            return catches.isEmpty() ? Optional.empty() : Optional.of(new Entry(look, catches, Optional.empty(), 0f, drawn(choices, catches, offered)));
         }
         Optional<String> model = look.model().filter(ModelBodies::has);
         boolean bodied = model.isPresent() || BodyRender.has(id);
         if (bodied) {
-            ENTRIES.put(id, new Entry(look, List.of(), model, 0f, FormChoices.EMPTY));
-            return;
+            return Optional.of(new Entry(look, List.of(), model, 0f, FormChoices.EMPTY));
         }
-        FormChoices choices = PreviewOverride.choices(id, Form.TRUE, saved);
-        Set<Slot> offered = SlotLooks.offered(look.pieces(), PieceRef::name, false, look.humanBodied());
+        FormChoices choices = choicesOf.apply(Form.TRUE, saved);
+        Set<Slot> offered = SlotLooks.offered(false, true);
         List<PieceRef> pieces = resolve(look.pieces(), look.pieces(), choices, offered);
-        ENTRIES.put(id, new Entry(look, pieces, model, look.grey(), drawn(choices, pieces, offered)));
+        return Optional.of(new Entry(look, pieces, model, look.grey(), drawn(choices, pieces, offered)));
+    }
+
+    private record Thumb(UUID player, Form form, Slot slot, SlotChoice choice) {
+    }
+
+    private record Drawing(UUID player, Optional<Entry> entry) {
+    }
+
+    private static final Map<Thumb, Optional<Entry>> THUMBS = new ConcurrentHashMap<>();
+    private static long thumbsAt = -1;
+    private static volatile Drawing drawing;
+
+    /**
+     * Runs {@code draw} (one GUI render of this player) with the player drawn as if {@code choice} were set for {@code slot} of {@code form}, whatever they saved; nothing is
+     * stored or sent, and the real look is back before this returns. What a choice turns the player into is worked out once and kept for ten ticks (a gallery asks for a
+     * dozen of them every frame).
+     */
+    public static void drawWith(Player p, Form form, Slot slot, SlotChoice choice, Runnable draw) {
+        long bucket = p.level().getGameTime() / FormLookSync.PERIOD;
+        if (bucket != thumbsAt) {
+            THUMBS.clear();
+            thumbsAt = bucket;
+        }
+        Optional<Entry> entry = THUMBS.computeIfAbsent(new Thumb(p.getUUID(), form, slot, choice),
+                k -> compute(p, (f, saved) -> f == form ? saved.of(f).with(slot, choice.cleaned(slot)) : saved.of(f)));
+        drawing = new Drawing(p.getUUID(), entry);
+        try {
+            draw.run();
+        } finally {
+            drawing = null;
+        }
     }
 
     private static List<PieceRef> resolve(List<PieceRef> today, List<PieceRef> raceAll, FormChoices choices, Set<Slot> offered) {

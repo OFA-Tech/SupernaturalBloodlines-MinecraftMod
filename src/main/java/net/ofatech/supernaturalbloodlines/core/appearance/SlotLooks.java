@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 
 /** Turns a player's slot choices into the pieces to draw, and lists what the gallery shows for a slot. Pure. */
@@ -48,13 +47,18 @@ public final class SlotLooks {
         return out;
     }
 
-    /** The slots a player can change: all the race's slots in the true form, in Human Form only those of its catch pieces unless the race is human-bodied. */
-    public static <T> Set<Slot> offered(List<T> raceAll, Function<T, String> name, boolean humanForm, boolean humanBodied) {
+    /**
+     * The slots a player can change: every slot that has pieces to pick from, in Human Form for any race and in the true form when it is drawn on the player's own body
+     * ({@code trueFormOnPlayer}); none when the true form is a creature or one of our bodies.
+     */
+    public static Set<Slot> offered(boolean humanForm, boolean trueFormOnPlayer) {
+        if (!humanForm && !trueFormOnPlayer) {
+            return Set.of();
+        }
         Set<Slot> out = EnumSet.noneOf(Slot.class);
-        for (T piece : raceAll) {
-            String n = name.apply(piece);
-            if (!humanForm || humanBodied || PieceNames.CATCH.contains(n)) {
-                SlotCatalog.slotOf(n).ifPresent(out::add);
+        for (Slot slot : Slot.values()) {
+            if (!SlotCatalog.pieces(slot).isEmpty()) {
+                out.add(slot);
             }
         }
         return Set.copyOf(out);

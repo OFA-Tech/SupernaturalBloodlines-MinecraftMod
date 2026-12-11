@@ -1,7 +1,9 @@
 package net.ofatech.supernaturalbloodlines.core.appearance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -72,10 +74,27 @@ class SlotLooksTest {
     }
 
     @Test
-    void humanFormOffersOnlyCatchSlotsUnlessHumanBodied() {
-        assertEquals(Set.of(Slot.MOUTH), SlotLooks.offered(ALL_ORC, P::name, true, false));
-        assertEquals(Set.of(Slot.MOUTH, Slot.HORNS), SlotLooks.offered(ALL_ORC, P::name, true, true));
-        assertEquals(Set.of(Slot.MOUTH, Slot.HORNS), SlotLooks.offered(ALL_ORC, P::name, false, false));
+    void humanFormOffersEverySlotWithPieces() {
+        Set<Slot> every = EnumSet.allOf(Slot.class);
+        every.remove(Slot.HAIR);
+        assertEquals(every, SlotLooks.offered(true, false));
+        assertEquals(every, SlotLooks.offered(true, true));
+    }
+
+    @Test
+    void trueFormWithPiecesOffersEverySlotWithPieces() {
+        assertEquals(SlotLooks.offered(true, true), SlotLooks.offered(false, true));
+        assertTrue(SlotLooks.offered(false, true).contains(Slot.HORNS));
+    }
+
+    @Test
+    void trueFormWithBodyOffersNone() {
+        assertEquals(Set.of(), SlotLooks.offered(false, false));
+    }
+
+    @Test
+    void aChoiceInASlotTheRaceHasNoPiecesIsWornInHumanForm() {
+        assertEquals(List.of(new P("horns_curved", Tint.NONE)), resolve(List.of(), choice(Slot.HORNS, pieces(-1, "horns_curved")), SlotLooks.offered(true, false)));
     }
 
     @Test

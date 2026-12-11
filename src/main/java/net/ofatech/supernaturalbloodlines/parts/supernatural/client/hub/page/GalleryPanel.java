@@ -155,7 +155,7 @@ public final class GalleryPanel implements HubPageView {
         Set<Slot> offered = Set.of();
         StudioHooks.RacePieces race = StudioHooks.racePieces();
         if (gallery) {
-            offered = SlotLooks.offered(race.names(), Function.identity(), form == Form.HUMAN, race.humanBodied());
+            offered = SlotLooks.offered(form == Form.HUMAN, race.trueOnPlayer());
             List<Slot> slots = GalleryModel.slots(offered);
             if (slot == null || !slots.contains(slot)) {
                 slot = slots.isEmpty() ? null : slots.get(0);

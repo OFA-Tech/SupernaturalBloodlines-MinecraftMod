@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 
 /** What the race-forms part tells the studio, without the studio naming the part: the pieces the viewer can hide, now. Empty with the part off. */
@@ -15,9 +16,22 @@ public final class StudioHooks {
 
     private static volatile Function<UUID, Optional<net.ofatech.supernaturalbloodlines.core.raceform.FaceMap>> faces = id -> Optional.empty();
 
-    /** The viewer's race's own pieces (names, in the race's order) and whether its true form already has a human body; what the gallery's tiles start from. */
-    public record RacePieces(List<String> names, boolean humanBodied) {
-        public static final RacePieces NONE = new RacePieces(List.of(), false);
+    /**
+     * The viewer's race's own pieces (names, in the race's order) and whether its true form already has a human body; what the gallery's tiles start from.
+     *
+     * @param bodyName what the true form is drawn as when it is a creature or one of our bodies (the true-form note names it); empty otherwise
+     */
+    public record RacePieces(List<String> names, boolean humanBodied, Component bodyName) {
+        public static final RacePieces NONE = new RacePieces(List.of(), false, Component.empty());
+
+        public RacePieces(List<String> names, boolean humanBodied) {
+            this(names, humanBodied, Component.empty());
+        }
+
+        /** The true form is drawn on the player's own body, so its pieces can be picked there; false when a creature or a body of ours is drawn instead. */
+        public boolean trueOnPlayer() {
+            return humanBodied;
+        }
     }
 
     private static volatile Supplier<RacePieces> race = () -> RacePieces.NONE;
