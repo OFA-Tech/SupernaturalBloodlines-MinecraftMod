@@ -83,6 +83,14 @@ Config `supernaturalbloodlines.race_merge.mixins.json`, plugin `RaceMergeMixinPl
 - `EvolutionListMixin` on ManasCore's `ManasRaceInstance`: `@WrapMethod` of `getNextEvolutions(LivingEntity)` and `getDefaultEvolution(LivingEntity)` (R572); it also runs after species_tensura's apex hook on the first, because a wrap is outside every other hook. `require = 0`.
 - Reserved: one. `getAwakeningEvolution` / `getHarvestFestivalEvolution` are overridden per Tensura race class and called directly by `RaceHelper`; a mixin on them would need one per class, so they are caught when set (`RaceRedirect`).
 
+## race_forms (1 of 3)
+
+Config `supernaturalbloodlines.race_forms.mixins.json` (client only), plugin `RaceFormsMixinPlugin`, package `mixin.raceforms`. Applies only when Tensura is installed and the `raceForms` part is on (`PartMixinPlugin`); `postApply` logs whether the hook landed.
+
+| Part | Mixin | Target | Why | Config switch |
+|---|---|---|---|---|
+| race_forms | `HideArmourMixin` | `HumanoidArmorLayer.renderArmorPiece(PoseStack, MultiBufferSource, LivingEntity, EquipmentSlot, int, HumanoidModel, float x6)V` (HEAD, cancellable, `require = 0`; verified with javap on NeoForge 21.1.265) | A drawn slot of the player's look can ask the armour on its part of the body to stay off (cosmetic gallery). Cancels one armour piece for a player whose `FormLooks` entry has such a slot on that armour slot. It is the six-float overload because NeoForge's `render` calls that one; the six-argument overload only forwards to it and nothing calls it. No event covers it: `RenderLivingEvent` is all or nothing and armour layers are drawn inside the model render. | the slot's "hide armour" choice (saved per player) |
+
 ## Plan 18
 
 Plan 18 adds no mixin: species stays at 3 of 3 and supernatural at 1 of 3. The four Vampirism tweaks (R213) use events only (`LivingDamageEvent.Post`, `PlayerInteractEvent.RightClickBlock`, `PlayerFactionEvent.FactionLevelChangePre`, `EntityJoinLevelEvent`).

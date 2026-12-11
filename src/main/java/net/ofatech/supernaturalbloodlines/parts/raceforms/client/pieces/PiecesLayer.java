@@ -15,6 +15,9 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
+import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmFit;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceOffsets;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
@@ -66,7 +69,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 }
                 List<PieceModels.Mounted> mounts = models.get(ref.name());
                 if (mounts != null) {
-                    draw(pose, buffers, light, ref, mounts, legless, where);
+                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices());
                 }
             }
         });
@@ -94,8 +97,10 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         }
     }
 
-    private void draw(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, List<PieceModels.Mounted> mounts, boolean legless, Supplier<FaceOffsets> where) {
+    private void draw(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, List<PieceModels.Mounted> mounts, boolean legless, Supplier<FaceOffsets> where,
+                      FormChoices choices) {
         String name = ref.name();
+        SlotChoice slotFit = SlotCatalog.slotOf(name).map(choices::of).orElse(SlotChoice.DEFAULT);
         int rgb = ref.tint() == Tint.NONE ? PieceModels.defaultTint(name) : ref.tint();
         int lit = PieceModels.geometry(name).glow() ? 0xF000F0 : light;
         VertexConsumer buffer = null;
@@ -132,6 +137,13 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     ArmFit fit = ArmFit.of(slim, m.attach());
                     part.x = x + fit.shiftX();
                     part.xScale = xScale * fit.scaleX();
+                }
+                if (slotFit.up() != 0 || slotFit.forward() != 0) {
+                    pose.translate(0f, -slotFit.up() / 16f, -slotFit.forward() / 16f);
+                }
+                if (slotFit.size() != 100) {
+                    float s = slotFit.size() / 100f;
+                    pose.scale(s, s, s);
                 }
                 if (buffer == null) {
                     buffer = buffers.getBuffer(RenderType.entityTranslucent(PieceModels.texture(name)));

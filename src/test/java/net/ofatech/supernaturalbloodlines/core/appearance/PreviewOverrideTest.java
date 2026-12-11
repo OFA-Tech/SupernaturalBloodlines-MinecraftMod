@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.core.appearance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
@@ -49,6 +50,21 @@ class PreviewOverrideTest {
     void anotherPlayerIsNotAffected() {
         PreviewOverride.set(id, Spec.form(Form.HUMAN));
         assertEquals(real, PreviewOverride.view(UUID.randomUUID(), real));
+    }
+
+    @Test
+    void hoverOverridesOneSlotThenClears() {
+        LookChoices saved = LookChoices.EMPTY.with(Form.HUMAN, Slot.EARS, new SlotChoice(Optional.of(List.of()), -1, 0, 0, 100, false));
+        SlotChoice horns = new SlotChoice(Optional.of(List.of("horns_curved")), -1, 0, 0, 100, false);
+        PreviewOverride.hover(id, Form.HUMAN, Slot.HORNS, horns);
+        FormChoices shown = PreviewOverride.choices(id, Form.HUMAN, saved);
+        assertEquals(horns, shown.of(Slot.HORNS));
+        assertEquals(saved.of(Form.HUMAN).of(Slot.EARS), shown.of(Slot.EARS));
+        assertEquals(saved.of(Form.TRUE), PreviewOverride.choices(id, Form.TRUE, saved));
+        PreviewOverride.clearHover(id);
+        FormChoices after = PreviewOverride.choices(id, Form.HUMAN, saved);
+        assertEquals(SlotChoice.DEFAULT, after.of(Slot.HORNS));
+        assertEquals(saved.of(Form.HUMAN), after);
     }
 
     @Test

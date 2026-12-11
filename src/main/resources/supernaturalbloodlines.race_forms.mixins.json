@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.ofatech.supernaturalbloodlines.mixin.raceforms",
+  "plugin": "net.ofatech.supernaturalbloodlines.mixin.RaceFormsMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HideArmourMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

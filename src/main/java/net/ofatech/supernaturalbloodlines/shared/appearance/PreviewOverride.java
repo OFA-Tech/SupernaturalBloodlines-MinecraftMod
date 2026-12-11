@@ -7,6 +7,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.entity.player.Player;
+import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
+import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 
@@ -26,6 +30,11 @@ public final class PreviewOverride {
         }
     }
 
+    /** The gallery tile under the mouse: one slot of one form shown as that choice on top of what is saved. */
+    private record Hover(Form form, Slot slot, SlotChoice choice) {
+    }
+
+    private static final Map<UUID, Hover> HOVERS = new ConcurrentHashMap<>();
     private static final Map<UUID, Spec> SPECS = new ConcurrentHashMap<>();
     private static final Map<UUID, Player> DUMMIES = new ConcurrentHashMap<>();
     private static volatile Runnable refresher = () -> { };
@@ -50,7 +59,7 @@ public final class PreviewOverride {
     }
 
     public static void clear(UUID id) {
-        boolean had = SPECS.remove(id) != null | DUMMIES.remove(id) != null;
+        boolean had = SPECS.remove(id) != null | DUMMIES.remove(id) != null | HOVERS.remove(id) != null;
         if (had) {
             refresher.run();
         }
@@ -59,6 +68,26 @@ public final class PreviewOverride {
     public static void clearAll() {
         SPECS.clear();
         DUMMIES.clear();
+        HOVERS.clear();
+    }
+
+    /** Shows {@code choice} in {@code slot} of {@code form} for this player, over what they saved, until {@link #clearHover}. Never sent anywhere. */
+    public static void hover(UUID id, Form form, Slot slot, SlotChoice choice) {
+        HOVERS.put(id, new Hover(form, slot, choice));
+        refresher.run();
+    }
+
+    public static void clearHover(UUID id) {
+        if (HOVERS.remove(id) != null) {
+            refresher.run();
+        }
+    }
+
+    /** The saved choices of this form, with the hovered tile's choice (if it is for this form) on top. */
+    public static FormChoices choices(UUID id, Form form, LookChoices saved) {
+        FormChoices base = saved.of(form);
+        Hover h = HOVERS.get(id);
+        return h == null || h.form() != form ? base : base.with(h.slot(), h.choice().cleaned(h.slot()));
     }
 
     public static Collection<Player> dummies() {
