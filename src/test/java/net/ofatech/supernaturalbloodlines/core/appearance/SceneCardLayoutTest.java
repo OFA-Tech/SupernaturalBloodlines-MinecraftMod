@@ -11,10 +11,18 @@ import org.junit.jupiter.api.Test;
 class SceneCardLayoutTest {
     @Test
     void fitFillsTheTighterSideOfTheSlot() {
-        // 1.8 tall player in a 100x120 slot: height-bound, 120*0.9/1.8 = 60
-        assertEquals(new SceneCardLayout.Fit(60, 0f), SceneCardLayout.fit(100, 120, 0.6f, 1.8f, 1.8f));
-        // a 1.4 wide, 0.9 tall beast in a 60x120 slot: width-bound, 60*0.9/1.4 = 38
-        assertEquals(38, SceneCardLayout.fit(60, 120, 1.4f, 0.9f, 1.8f).scale());
+        // 1.8 tall player in a 100x120 slot: height-bound with headroom, 120*0.8/(1.8*1.2) = 44
+        assertEquals(new SceneCardLayout.Fit(44, 0f), SceneCardLayout.fit(100, 120, 0.6f, 1.8f, 1.8f));
+        // a 1.4 wide, 0.9 tall beast in a 60x120 slot: width-bound, 60*0.8/1.4 = 34
+        assertEquals(34, SceneCardLayout.fit(60, 120, 1.4f, 0.9f, 1.8f).scale());
+    }
+
+    @Test
+    void wholePlayerFitsANarrowCard() {
+        // the race card's slot is narrow and tall (owner 2026-12-11: arms and horns were cut): arms span 0.55 of the height, so 1.8 tall is drawn 0.99 wide
+        SceneCardLayout.Fit f = SceneCardLayout.fit(90, 300, 0.6f, 1.8f, 1.8f);
+        assertEquals(72, f.scale());
+        assertTrue(f.scale() * 1.8f * 0.55f <= 90 && f.scale() * 1.8f * 1.2f <= 300);
     }
 
     @Test

@@ -47,11 +47,20 @@ public final class SceneCardLayout {
      * centres on half of the height of the entity it is given ({@code drawnHeight}) rather than of the model that is really shown ({@code bbHeight}).
      */
     public static Fit fit(int slotW, int slotH, float bbWidth, float bbHeight, float drawnHeight) {
-        float w = Math.max(0.3f, bbWidth);
         float h = Math.max(0.3f, bbHeight);
-        int scale = Math.max(4, (int) Math.min(slotH * 0.9f / h, slotW * 0.9f / w));
+        // the box leaves out what is really drawn: a humanoid's arms reach past its width and horns, ears and halos stand over its head
+        float seenW = Math.max(Math.max(0.3f, bbWidth), h * ARM_SPAN);
+        float seenH = h * HEADROOM;
+        int scale = Math.max(4, (int) Math.min(slotH * FILL / seenH, slotW * FILL / seenW));
         return new Fit(scale, (h - drawnHeight) / 2f);
     }
+
+    /** How wide a standing humanoid is drawn, arms included, against its height. */
+    static final float ARM_SPAN = 0.55f;
+    /** Room over the box for pieces worn on the head. */
+    static final float HEADROOM = 1.2f;
+    /** How much of the slot the drawn model fills on its tighter side. */
+    static final float FILL = 0.8f;
 
     /** The panel shared by the shots: a lone shot takes it all, two put the true form big on top and the second one small under it. */
     public static List<Box> split(Box panel, int shots) {
