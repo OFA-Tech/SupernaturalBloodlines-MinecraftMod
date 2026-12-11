@@ -47,6 +47,26 @@ public final class PreviewOverride {
         refresher = r == null ? () -> { } : r;
     }
 
+    /** Runs one GUI draw of a player as if a choice were set (see {@link #thumb}); the race-forms draw installs how. */
+    @FunctionalInterface
+    public interface ThumbDraw {
+        void around(Player p, Form form, Slot slot, SlotChoice choice, Runnable draw);
+    }
+
+    private static volatile ThumbDraw thumbDraw = (p, form, slot, choice, draw) -> draw.run();
+
+    public static void installThumb(ThumbDraw t) {
+        thumbDraw = t == null ? (p, form, slot, choice, draw) -> draw.run() : t;
+    }
+
+    /**
+     * Runs {@code draw} (one GUI render of {@code p}) with the player shown wearing {@code choice} in {@code slot} of {@code form}, for that render only: the real look and
+     * what is saved do not change and nothing is sent. With the race-forms part off it just runs {@code draw}.
+     */
+    public static void thumb(Player p, Form form, Slot slot, SlotChoice choice, Runnable draw) {
+        thumbDraw.around(p, form, slot, choice, draw);
+    }
+
     public static void set(UUID id, Spec spec) {
         SPECS.put(id, spec);
         refresher.run();

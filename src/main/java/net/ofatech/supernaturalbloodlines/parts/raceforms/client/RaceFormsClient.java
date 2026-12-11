@@ -72,7 +72,22 @@ public final class RaceFormsClient {
         if (view.family().isEmpty()) {
             return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(names(LookAssets.worn(race)), true);
         }
-        return LookAssets.of(view.family()).map(spec -> new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(names(spec.of(race).pieces()), spec.of(race).humanBodied())).orElse(none);
+        return LookAssets.of(view.family()).map(spec -> {
+            var look = spec.of(race);
+            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(names(look.pieces()), look.humanBodied(), bodyName(look));
+        }).orElse(none);
+    }
+
+    /** What a creature or one of our bodies is called, for the note on a true form that is not drawn on the player; empty for a look on the player's own body. */
+    private static net.minecraft.network.chat.Component bodyName(LookAssets.RaceLook look) {
+        if (look.humanBodied()) {
+            return net.minecraft.network.chat.Component.empty();
+        }
+        var creature = look.pick(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE::containsKey)
+                .map(id -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id).getDescription());
+        return creature.orElseGet(() -> look.model().<net.minecraft.network.chat.Component>map(m -> net.minecraft.network.chat.Component
+                .translatableWithFallback("supernaturalbloodlines.body." + m, m.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + m.substring(1).replace('_', ' ')))
+                .orElse(net.minecraft.network.chat.Component.empty()));
     }
 
     private static List<String> names(List<LookAssets.PieceRef> refs) {
@@ -93,6 +108,7 @@ public final class RaceFormsClient {
         RacePreview.register();
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installPieces(RaceFormsClient::hideable);
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(RaceFormsClient::racePieces);
+        net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.installThumb(net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks::drawWith);
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installFaces(id -> net.minecraft.client.Minecraft.getInstance().level == null ? java.util.Optional.empty()
                 : java.util.Optional.ofNullable(net.minecraft.client.Minecraft.getInstance().level.getPlayerByUUID(id)).filter(AbstractClientPlayer.class::isInstance)
                         .map(p -> net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMaps.of(((AbstractClientPlayer) p).getSkin().texture())));

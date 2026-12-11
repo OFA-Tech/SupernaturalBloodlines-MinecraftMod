@@ -1,0 +1,31 @@
+package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
+
+import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+
+/**
+ * How a variant tile frames the player: the turn, which height of the body is centred (a fraction of the body's height from the feet) and how much of the body's height the
+ * tile shows. Head slots show the head in three-quarter view, wings, tail and lower body the whole body from behind in three-quarter view, skin and aura the whole body.
+ */
+public record ThumbFraming(float yaw, float focus, float span) {
+    public static final ThumbFraming HEAD = new ThumbFraming(-30f, 0.88f, 0.5f);
+    public static final ThumbFraming BACK = new ThumbFraming(150f, 0.5f, 1.05f);
+    public static final ThumbFraming BODY = new ThumbFraming(-15f, 0.5f, 1.1f);
+
+    public static ThumbFraming of(Slot slot) {
+        return switch (slot) {
+            case HAIR, HORNS, HEAD, EARS, EYES, MOUTH -> HEAD;
+            case WINGS, TAIL, LOWER -> BACK;
+            case SKIN, AURA -> BODY;
+        };
+    }
+
+    /** Pixels a block, so that {@code span} of a body {@code bodyHeight} blocks tall fills a tile {@code tileHeight} pixels tall. */
+    public int scale(int tileHeight, float bodyHeight) {
+        return Math.max(4, (int) (tileHeight / (span * Math.max(0.5f, bodyHeight))));
+    }
+
+    /** The y of the feet that puts the focus at {@code centreY}. */
+    public int footY(int centreY, int scale, float bodyHeight) {
+        return centreY + Math.round(focus * Math.max(0.5f, bodyHeight) * scale);
+    }
+}

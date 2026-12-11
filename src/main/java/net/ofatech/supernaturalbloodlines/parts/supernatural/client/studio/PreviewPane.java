@@ -27,6 +27,11 @@ public final class PreviewPane {
         LivingEntity shown = StudioHooks.bodyOf(p.getUUID()).orElse(p);
         float size = Math.max(0.5f, Math.max(shown.getBbHeight(), shown.getBbWidth()));
         int scale = Math.max(10, Math.min(120, (int) ((y1 - y0 - 24) / size)));
+        drawAt(g, x0, y0, x1, y1, (x0 + x1) / 2, y1 - 12, scale, yaw, p, armour);
+    }
+
+    /** The player with their feet at ({@code footX}, {@code footY}) at {@code scale} pixels a block, cut at the box; {@link #draw} fits it, a thumbnail frames a part of it. */
+    public static void drawAt(GuiGraphics g, int x0, int y0, int x1, int y1, int footX, int footY, int scale, float yaw, Player p, boolean armour) {
         g.enableScissor(x0, y0, x1, y1);
         Map<EquipmentSlot, ItemStack> worn = new EnumMap<>(EquipmentSlot.class);
         if (!armour) {
@@ -36,7 +41,7 @@ public final class PreviewPane {
             }
         }
         try {
-            drawEntity(g, (x0 + x1) / 2, y1 - 12, scale, yaw, p);
+            drawEntity(g, footX, footY, scale, yaw, p);
         } finally {
             worn.forEach((s, stack) -> p.getInventory().armor.set(s.getIndex(), stack));
             g.disableScissor();
