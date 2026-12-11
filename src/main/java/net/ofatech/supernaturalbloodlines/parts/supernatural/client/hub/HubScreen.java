@@ -190,7 +190,7 @@ public final class HubScreen extends Screen {
     public void openProfile(java.util.UUID id, String name, boolean op) {
         HubPage origin = profile != null ? profile.origin() : page == HubPage.LOADOUT ? HubPage.SKILLS : page;
         moon = false;
-        appearance = false;
+        leaveAppearance();
         profile = new ProfileRoute(id, name, op, origin);
         resetScroll();
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.ProfileClient.clear();
@@ -202,9 +202,20 @@ public final class HubScreen extends Screen {
         return appearance;
     }
 
-    /** Opens the Appearance panel over the viewer's own Profile. */
+    /** Out of the gallery: the preview goes back to how the player really looks. */
+    private void leaveAppearance() {
+        appearance = false;
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryPanel.release();
+    }
+
+    /** Opens the Appearance gallery over the page or the Profile the player is on. */
     public void openAppearance() {
-        net.minecraft.client.Minecraft.getInstance().setScreen(new net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.AppearanceStudioScreen(this));
+        if (!appearance) {
+            appearance = true;
+            moon = false;
+            resetScroll();
+            triggerImmediateNarration(true);
+        }
     }
 
     public boolean moonOpen() {
@@ -224,7 +235,7 @@ public final class HubScreen extends Screen {
     /** One step back: the moon calendar or a Profile to its origin, the Loadout to Skills. False when there is nothing to go back to (Esc then closes the hub). */
     public boolean back() {
         if (appearance) {
-            appearance = false;
+            leaveAppearance();
             resetScroll();
             triggerImmediateNarration(true);
             return true;
@@ -263,7 +274,7 @@ public final class HubScreen extends Screen {
         if (p != page || profile != null || moon || appearance) {
             profile = null;
             moon = false;
-            appearance = false;
+            leaveAppearance();
             page = p;
             resetScroll();
             HubClient.remember(p);
@@ -477,6 +488,13 @@ public final class HubScreen extends Screen {
         }
         switch (variant) {
             case "moon" -> openMoon();
+            case "appearance" -> {
+                DevDemo.appearance();
+                openAppearance();
+                if (HubPages.appearance() instanceof net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryPanel gallery) {
+                    gallery.select(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN);
+                }
+            }
             case "profile" -> openProfile(DevDemo.id("Derek"), "Derek");
             case "profile_beta" -> openProfile(DevDemo.id("Liam"), "Liam");
             case "profile_stranger" -> openProfile(DevDemo.id("Stranger"), "Stranger");
@@ -959,6 +977,7 @@ public final class HubScreen extends Screen {
     @Override
     public void removed() {
         super.removed();
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryPanel.release();
         net.ofatech.supernaturalbloodlines.shared.hub.kit.TextCache.clear();
         lastView = null;
         net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.clear();

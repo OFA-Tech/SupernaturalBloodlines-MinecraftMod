@@ -15,7 +15,28 @@ public final class StudioHooks {
 
     private static volatile Function<UUID, Optional<net.ofatech.supernaturalbloodlines.core.raceform.FaceMap>> faces = id -> Optional.empty();
 
+    /** The viewer's race's own pieces (names, in the race's order) and whether its true form already has a human body; what the gallery's tiles start from. */
+    public record RacePieces(List<String> names, boolean humanBodied) {
+        public static final RacePieces NONE = new RacePieces(List.of(), false);
+    }
+
+    private static volatile Supplier<RacePieces> race = () -> RacePieces.NONE;
+
     private StudioHooks() {
+    }
+
+    /** The race-forms draw installs how to read the viewer's race's pieces. */
+    public static void installRace(Supplier<RacePieces> supplier) {
+        race = supplier == null ? () -> RacePieces.NONE : supplier;
+    }
+
+    /** The pieces of the viewer's race; none with the race forms part off. */
+    public static RacePieces racePieces() {
+        try {
+            return race.get();
+        } catch (RuntimeException | LinkageError e) {
+            return RacePieces.NONE;
+        }
     }
 
     /** The race-forms draw installs how to read what was found on a player's skin (the Face fit section shows it). */

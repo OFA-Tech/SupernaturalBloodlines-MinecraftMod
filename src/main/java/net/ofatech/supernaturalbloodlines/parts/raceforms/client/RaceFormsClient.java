@@ -60,6 +60,25 @@ public final class RaceFormsClient {
         return refs.stream().map(LookAssets.PieceRef::name).filter(PieceNames.ALL::contains).distinct().toList();
     }
 
+    /** All the pieces of the viewer's race (a family's true form, or a human-like race's marks) and whether its true form is a human body: the gallery's starting point. */
+    private static net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces racePieces() {
+        var none = net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces.NONE;
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player == null) {
+            return none;
+        }
+        String race = FormLookSync.raceOf(player);
+        var view = player.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW);
+        if (view.family().isEmpty()) {
+            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(names(LookAssets.worn(race)), true);
+        }
+        return LookAssets.of(view.family()).map(spec -> new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(names(spec.of(race).pieces()), spec.of(race).humanBodied())).orElse(none);
+    }
+
+    private static List<String> names(List<LookAssets.PieceRef> refs) {
+        return refs.stream().map(LookAssets.PieceRef::name).filter(PieceNames.ALL::contains).distinct().toList();
+    }
+
     public static void register(IEventBus modBus) {
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(new LookAssets()));
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
@@ -73,6 +92,7 @@ public final class RaceFormsClient {
         FormLookSync.register();
         RacePreview.register();
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installPieces(RaceFormsClient::hideable);
+        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(RaceFormsClient::racePieces);
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installFaces(id -> net.minecraft.client.Minecraft.getInstance().level == null ? java.util.Optional.empty()
                 : java.util.Optional.ofNullable(net.minecraft.client.Minecraft.getInstance().level.getPlayerByUUID(id)).filter(AbstractClientPlayer.class::isInstance)
                         .map(p -> net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMaps.of(((AbstractClientPlayer) p).getSkin().texture())));

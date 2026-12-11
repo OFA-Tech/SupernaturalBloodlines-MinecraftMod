@@ -26,7 +26,6 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
-import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab;
@@ -46,21 +45,19 @@ import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicClientView;
 import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicStatePayload;
 import net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView;
 import net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 /**
  * The Appearance Studio (hub Profile, Appearance button): a large preview of the player as this mod draws them, turned by dragging, and one tab per form the
  * player owns ({@link StudioTabs}): Human and True form (the switch, and the pieces to hide in a human-like form), a tab per Werewolves form, Mimicry (a tile
- * per creature), Vampire; and three saved looks at the bottom. Every change is asked of the server ({@link AppearanceNet}, the mods' own syncs bring the
- * answer back); nothing here decides a rule. The layout was not seen in a client.
+ * per creature), Vampire, and the Face fit. The slot gallery and the saved looks are the hub's ({@code GalleryPanel}); its tabs for the others open this screen. Every
+ * change is asked of the server ({@link AppearanceNet}, the mods' own syncs bring the answer back); nothing here decides a rule. The layout was not seen in a client.
  */
 public final class AppearanceStudioScreen extends Screen {
     private static final String KEY = "supernaturalbloodlines.studio.";
     private static final String OLD = "supernaturalbloodlines.hub.appearance.";
     private static final int TILE_W = 58;
     private static final int TILE_H = 74;
-    private static final int PRESET_ROWS_H = 3 * 22 + 4;
+    private static final int FOOT = 34;
 
     private final Screen parent;
     private List<Tab> tabs = List.of();
@@ -71,10 +68,8 @@ public final class AppearanceStudioScreen extends Screen {
     private int contentX;
     private int contentW;
     private int bodyTop;
-    private int presetTop;
     private double scroll;
     private EditBox search;
-    private EditBox presetName;
     private final List<Runnable> drawers = new ArrayList<>();
     private final Map<String, LivingEntity> tileEntities = new LinkedHashMap<>();
     private final Map<String, Integer> variantIndex = new LinkedHashMap<>();
@@ -149,26 +144,28 @@ public final class AppearanceStudioScreen extends Screen {
         if (p == null) {
             return;
         }
-        ModList mods = ModList.get();
-        StudioTabs.Gates gates = new StudioTabs.Gates(true, true, mods.isLoaded("vampirism"), mods.isLoaded("werewolves"));
-        StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), WolfLook.owned(p), MimicClientView.get().available(), VampireLook.isVampire(p));
-        tabs = StudioTabs.of(owned, gates);
+        tabs = tabsFor(p);
         selected = Math.min(selected, Math.max(0, tabs.size() - 1));
         openWanted(p);
         previewW = Math.min(200, width * 2 / 5);
         previewX = 8;
         contentX = previewX + previewW + 10;
         contentW = Math.max(120, width - contentX - 8);
-        presetTop = height - PRESET_ROWS_H - 30;
         rebuild();
     }
 
+    /** The tabs this player has, in the order of {@link StudioTabs}: the studio shows all of them, the hub's gallery the first two and links to the rest. */
+    public static List<Tab> tabsFor(LocalPlayer p) {
+        ModList mods = ModList.get();
+        StudioTabs.Gates gates = new StudioTabs.Gates(true, true, mods.isLoaded("vampirism"), mods.isLoaded("werewolves"));
+        StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), WolfLook.owned(p), MimicClientView.get().available(), VampireLook.isVampire(p));
+        return StudioTabs.of(owned, gates);
+    }
+
     private String keptSearch = "";
-    private String keptName = "";
 
     private void rebuild() {
         keptSearch = search == null ? keptSearch : search.getValue();
-        keptName = presetName == null ? keptName : presetName.getValue();
         clearWidgets();
         drawers.clear();
         tiles = List.of();
@@ -205,7 +202,6 @@ public final class AppearanceStudioScreen extends Screen {
                 case FACE -> buildFace();
             }
         }
-        buildPresets();
     }
 
     private Component tabLabel(Tab t) {
@@ -539,7 +535,7 @@ public final class AppearanceStudioScreen extends Screen {
     }
 
     private int viewportBottom() {
-        return presetTop - 4;
+        return height - FOOT;
     }
 
     private void renderTiles(GuiGraphics g, int mx, int my) {
@@ -606,35 +602,6 @@ public final class AppearanceStudioScreen extends Screen {
         return false;
     }
 
-    // ---- Presets -------------------------------------------------------------------------------------------------------------------------------
-
-    private void buildPresets() {
-        presetName = new EditBox(font, contentX, presetTop - 20, Math.min(contentW, 150), 16, Component.translatable(KEY + "preset.name"));
-        presetName.setHint(Component.translatable(KEY + "preset.name"));
-        presetName.setMaxLength(LookPreset.MAX_NAME);
-        presetName.setValue(keptName);
-        addRenderableWidget(presetName);
-        PresetBook book = player() == null ? PresetBook.EMPTY : player().getData(AppearanceSaved.PRESETS);
-        for (int i = 0; i < PresetBook.SLOTS; i++) {
-            int slot = i;
-            int y = presetTop + i * 22;
-            LookPreset p = book.slot(i);
-            Component name = p.isEmpty() ? Component.translatable(KEY + "preset.empty", i + 1) : Component.literal(p.name());
-            drawers.add(() -> pendingGraphics.drawString(font, name, contentX, y + 6, p.isEmpty() ? 0x999999 : 0xFFFFFF, false));
-            int bx = contentX + Math.max(110, Math.min(contentW - 190, 150));
-            Button apply = Button.builder(Component.translatable(KEY + "preset.apply"), b -> send(new AppearanceNet.Preset(AppearanceNet.OP_APPLY, slot, ""))).bounds(bx, y, 56, 20).build();
-            apply.active = !p.isEmpty();
-            addRenderableWidget(apply);
-            addRenderableWidget(Button.builder(Component.translatable(KEY + "preset.save"), b -> {
-                send(new AppearanceNet.Preset(AppearanceNet.OP_SAVE, slot, presetName.getValue()));
-                presetName.setValue("");
-            }).bounds(bx + 58, y, 56, 20).build());
-            Button clear = Button.builder(Component.translatable(KEY + "preset.clear"), b -> send(new AppearanceNet.Preset(AppearanceNet.OP_CLEAR, slot, ""))).bounds(bx + 116, y, 56, 20).build();
-            clear.active = !p.isEmpty();
-            addRenderableWidget(clear);
-        }
-    }
-
     // ---- Drawing -------------------------------------------------------------------------------------------------------------------------------
 
     private int lastPresetStamp = -1;
@@ -642,10 +609,10 @@ public final class AppearanceStudioScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        // the server's answers (a preset saved, a form taken) arrive as synced data: rebuild when what the buttons say has changed
+        // the server's answers (a piece hidden, a form taken) arrive as synced data: rebuild when what the buttons say has changed
         LocalPlayer p = player();
         if (p != null) {
-            int stamp = p.getData(AppearanceSaved.PRESETS).hashCode() * 31 + p.getData(AppearanceSaved.HIDDEN).hashCode() + FormClientView.get().hashCode() + MimicClientView.get().steady().hashCode();
+            int stamp = p.getData(AppearanceSaved.HIDDEN).hashCode() + FormClientView.get().hashCode() + MimicClientView.get().steady().hashCode();
             if (stamp != lastPresetStamp) {
                 lastPresetStamp = stamp;
                 if (!tabs.isEmpty() && !(tab() != null && tab().kind() == Kind.MIMICRY && search != null && search.isFocused())) {
@@ -695,36 +662,8 @@ public final class AppearanceStudioScreen extends Screen {
             }
             return;
         }
-        LivingEntity shown = StudioHooks.bodyOf(p.getUUID()).orElse(p);
-        float size = Math.max(0.5f, Math.max(shown.getBbHeight(), shown.getBbWidth()));
-        int scale = Math.max(10, Math.min(120, (int) ((bottom - top - 24) / size)));
-        g.enableScissor(previewX, top, previewX + previewW, bottom);
-        drawEntity(g, previewX + previewW / 2, bottom - 12, scale, p);
-        g.disableScissor();
+        PreviewPane.draw(g, previewX, top, previewX + previewW, bottom, yaw, p, true);
         g.drawCenteredString(font, Component.translatable(KEY + "drag"), previewX + previewW / 2, bottom - 10, 0x888888);
-    }
-
-    /** The entity turned to the dragged angle, drawn through the ordinary renderer (so through {@code RenderPlayerEvent}, our body and our pieces). */
-    private void drawEntity(GuiGraphics g, int x, int y, int scale, LivingEntity e) {
-        float oBody = e.yBodyRot;
-        float oYRot = e.getYRot();
-        float oXRot = e.getXRot();
-        float oHeadO = e.yHeadRotO;
-        float oHead = e.yHeadRot;
-        e.yBodyRot = 180.0F + yaw;
-        e.setYRot(180.0F + yaw);
-        e.setXRot(0.0F);
-        e.yHeadRot = e.getYRot();
-        e.yHeadRotO = e.getYRot();
-        try {
-            InventoryScreen.renderEntityInInventory(g, x, y, scale, new Vector3f(0.0F, e.getBbHeight() / 2.0F + 0.0625F, 0.0F), new Quaternionf().rotateZ((float) Math.PI), null, e);
-        } finally {
-            e.yBodyRot = oBody;
-            e.setYRot(oYRot);
-            e.setXRot(oXRot);
-            e.yHeadRotO = oHeadO;
-            e.yHeadRot = oHead;
-        }
     }
 
     @Override

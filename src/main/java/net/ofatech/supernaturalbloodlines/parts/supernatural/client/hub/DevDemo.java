@@ -89,6 +89,14 @@ final class DevDemo {
      * {@code .lunar=true}: stand-in lunar events for the almanac shots (a Blood Moon in 2 days, a Super Moon in 4, a Blue Moon in 30), because Enhanced
      * Celestials is not in the dev runtime. Goes through the same {@code LunarMoods} the real source uses.
      */
+    /** The Appearance gallery shot: a True Dragon in Human Form with the pieces the Figma frames show, whatever the dev player really is (the preview itself is the real player). */
+    static void appearance() {
+        net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.set(new net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload(true, "dragon",
+                net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, true, "none", "", 0, ""));
+        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(() -> new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(
+                List.of("horns_large", "horns_curved", "wolf_eyes", "tusks", "ears_pointed", "wings_leather", "tail_lizard", "scale_overlay", "flame_aura"), true));
+    }
+
     static void lunar() {
         String dle = net.ofatech.supernaturalbloodlines.core.moon.LunarMood.EC_DEFAULT_NAMESPACE;
         List<net.ofatech.supernaturalbloodlines.core.moon.LunarSource.Upcoming> events = List.of(
