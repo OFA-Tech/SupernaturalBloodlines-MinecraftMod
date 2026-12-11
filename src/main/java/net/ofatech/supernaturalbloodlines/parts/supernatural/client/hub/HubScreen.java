@@ -348,7 +348,7 @@ public final class HubScreen extends Screen {
         }
         chrome(f, mouseX, mouseY);
         HubThemeViews views = theme instanceof HubThemeViews v ? v : null;
-        if (views != null && !moon) { // the moon calendar is drawn the same in every theme: not over the origin page's own furniture
+        if (views != null && !moon && !appearance) { // the moon calendar and the gallery are drawn the same in every theme: not over the origin page's own furniture
             views.drawOverlay(f, page);
         }
         viewOf(page, view).render(f);

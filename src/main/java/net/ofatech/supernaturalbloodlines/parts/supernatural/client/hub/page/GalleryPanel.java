@@ -246,7 +246,7 @@ public final class GalleryPanel implements HubPageView {
     /** The player in a card, turned by dragging, and under it whether the armour is on the preview (it only changes the preview). */
     private int preview(HubScreen.Frame f, Rect r, int y, LocalPlayer p) {
         HubTheme t = f.theme();
-        Rect box = new Rect(r.x(), y, r.w(), PREVIEW_H);
+        Rect box = new Rect(r.x(), y, r.w(), Math.max(56, Math.min(PREVIEW_H, r.h() / 3)));
         previewBox = box;
         if (f.whole(box.y(), box.h())) {
             BookKit.card(f, box, 0);
@@ -254,10 +254,10 @@ public final class GalleryPanel implements HubPageView {
         }
         y = box.bottom() + 3;
         Component label = Component.translatable(KEY + "preview.armour");
-        PageKit.wrapped(f, label, r.x(), y + 3, Math.max(20, r.w() - 40), t.ink());
+        int end = PageKit.wrapped(f, label, r.x(), y + 3, Math.max(20, r.w() - 40), t.ink());
         Rect toggle = PageWidgets.rightBox(r, y, 30);
         PageWidgets.toggle(f, "gallery:armour", toggle, armour, label, () -> armour = !armour);
-        return y + PageWidgets.H + 2;
+        return Math.max(end + 1, y + PageWidgets.H + 2);
     }
 
     private int slotList(HubScreen.Frame f, Rect r, int y, LocalPlayer p, List<Slot> slots) {
