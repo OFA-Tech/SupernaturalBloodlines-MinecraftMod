@@ -8,7 +8,11 @@
 - **New: a colour per slot** (eight swatches, or the race's own colour), **your fit** (up, forward, size: it moves the piece on you only), and **hide your helmet, chestplate or leggings under a piece**.
 - **Changed: ten saved looks** instead of three; old saved looks still apply. "Reset to race default" clears the slot choices and the old hide/show switches of that form.
 - **Changed: the hub's scroll bars can be dragged and clicked**, and the mouse wheel works over the bar too. They still only appear when a page is longer than its space.
-- Face fit, Mimicry, Vampirism and Werewolves looks still open the Appearance Studio from the gallery's tabs.
+- **Fixed: the gallery works for every race.** A human-like race (a Lizardman, say) used to see "This form has no pieces you can change"; now every slot is offered in Human form for any race, and in the true form when it is drawn on your own body. When your true form is a creature or one of our bodies, the slots are listed greyed with a note that its own variants come later.
+- **New: each tile shows a live thumbnail** of you wearing that variant, framed on the part of the body (head, back, whole body).
+- **Changed: each hub look draws the gallery like its design** (Grimoire: two pages with the Forms list, Your Fit with leaders and the wax seal; Blood Moon: form pills, a list card, the player in front of the moon, a tile card and the bottom bar; Tensura: form tabs, preview and list, tile grid and the info pane).
+- **Changed: Face fit, Mimicry, Vampirism and Werewolves are in the gallery.** The old Appearance Studio screen is gone, and Vampirism's and Werewolves' own appearance screens open the hub's gallery on the matching group.
+- **Fixed: the preview stood too low in its box** (the player's feet were half a body under the edge).
 
 ## 0.6.0-beta (2026-12-10)
 

@@ -26,7 +26,7 @@ The Appearance panel of the hub's Profile (the Appearance button) has a **Mimicr
 | `shared/mimicry/` | vanilla types only: `MimicSaved` (the three attachments, registered by core), `MimicStatePayload`, `MimicClientView` |
 | `parts/mimicry/` | `MimicryPart`, `MimicryConfig`, `Acquisition`, `MimicService`, `MimicEvents`, `MistShield`, `PhysicalTraits`, `PredatorKey`, `MimicTags`, `net/MimicNet`, `client/MimicryClient`, `gametest/` |
 | in `raceforms` | the body draw reads `MimicSaved.VIEW` first (`FormLookSync`, `BodyRenderEvents`, `BodyEquipment`), `FormSizing` answers the form's box first, `PassAsHumanEvents` installs the form's answer for `LooksHuman` |
-| hub | `AppearancePanel` (the section), `shared/hub/profile/MimicryModel` (what it shows), `HubHooks.openAppearance` |
+| hub | `GalleryParts.mimicry` (the section of the Appearance gallery), `shared/hub/profile/MimicryModel` (what it shows), `HubHooks.openAppearance` |
 
 ## Settings (`supernaturalbloodlines-mimicry.toml`, Admin section "Mimicry")
 

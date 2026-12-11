@@ -336,4 +336,4 @@ Playtest report: with the HUD's six slots, holding Alt showed no modes (Predator
 
 ## Appearance Studio (the hub's Profile Appearance button)
 
-The Appearance button of the viewer's own Profile (`ProfileActions.appearanceKinds`, `HubHooks.openAppearance`) now opens `AppearanceStudioScreen` (the old hub panel `AppearancePanel` is no longer reached from the hub; its models `AppearanceModel` and `MimicryModel` are the studio's). One tab per form the player owns; the Mimicry key still opens it. The hub snapshot is unchanged, so the hub protocol stays 26; the studio talks over the optional channel `appearance`. See `docs/parts/race_forms.md` and R517-R519.
+The Appearance button of the viewer's own Profile (`ProfileActions.appearanceKinds`, `HubHooks.openAppearance`) now opens the hub's Appearance gallery (the old studio screen is gone; `AppearanceModel` and `MimicryModel` feed its form and Mimicry sections). One tab per form the player owns; the Mimicry key still opens it. The hub snapshot is unchanged, so the hub protocol stays 26; the studio talks over the optional channel `appearance`. See `docs/parts/race_forms.md` and R517-R519.
