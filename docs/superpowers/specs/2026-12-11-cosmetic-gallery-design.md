@@ -128,7 +128,7 @@ How features are drawn (my call):
 
 ### The gallery screen
 
-Mockups in all three hub themes (Grimoire, Blood Moon, Tensura), one shared token set: https://www.figma.com/design/ThJwMJ37dNNxC8Wegrqroq
+Mockups in all three hub themes (Grimoire book, Blood Moon night, Tensura status window), built from the existing Skills screens and kit sheets of the UI overhaul style guide: https://www.figma.com/design/USFBf74c4I2BWDyfmRxFZO (page "UI Overhaul — Style Guide", frames "Appearance Studio · Grimoire / Blood Moon / Tensura" at y=11600). The gallery follows the overhaul rules: 1 texel = 1 GUI px, no gradients, light from the top-left, Minecraft-style pixel font. The screen layouts above are the structure; the Figma frames are the look.
 
 ```
 +--------------------------------------------------------------+
