@@ -70,20 +70,21 @@ public final class TrackHud {
             return cached;
         }
         builtAt = tick / 20;
-        for (HubModel.LadderView ladder : HubView.of(mc.player).ladders()) {
-            for (HubModel.TaskRow row : ladder.tasks()) {
-                if (!row.task().id().equals(id)) {
-                    continue;
-                }
-                if (row.state() == TaskState.CLAIMED) {
-                    forget();
-                    return Optional.empty();
-                }
-                missingSince = Long.MIN_VALUE;
-                long done = row.counted() ? row.progress() : row.state() == TaskState.OPEN ? 0 : 1;
-                cached = Optional.of(new TrackerAccess.Line(PageKit.text(row.text()).getString(), done, row.counted() ? row.target() : 1));
-                return cached;
+        HubView view = HubView.of(mc.player);
+        java.util.List<HubModel.TaskRow> rows = new java.util.ArrayList<>(view.real());
+        view.ladders().forEach(ladder -> rows.addAll(ladder.tasks()));
+        for (HubModel.TaskRow row : rows) {
+            if (!row.task().id().equals(id)) {
+                continue;
             }
+            if (row.state() == TaskState.CLAIMED) {
+                forget();
+                return Optional.empty();
+            }
+            missingSince = Long.MIN_VALUE;
+            long done = row.counted() ? row.progress() : row.state() == TaskState.OPEN ? 0 : 1;
+            cached = Optional.of(new TrackerAccess.Line(PageKit.text(row.text()).getString(), done, row.counted() ? row.target() : 1));
+            return cached;
         }
         if (missingSince == Long.MIN_VALUE) {
             missingSince = tick;

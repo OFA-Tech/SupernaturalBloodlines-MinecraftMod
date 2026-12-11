@@ -52,6 +52,13 @@ public final class StageQuestsPage implements HubPageView {
                 y = card(f, row, x, y, w, chosen);
             }
         }
+        List<HubModel.TaskRow> real = quests.real(f);
+        if (!real.isEmpty()) {
+            y = BookKit.caps(f, Component.translatable(BOOK + "real"), x, y + 2, t.muted());
+            for (HubModel.TaskRow row : real) {
+                y = card(f, row, x, y, w, chosen);
+            }
+        }
         List<HubModel.QuestView> skillQuests = HubModel.quests(f.view.skills(), f.view.state(), f.view.races());
         if (all.isEmpty() && skillQuests.isEmpty() && quests.filter() == 0) {
             y = EmptyState.render(f, new Rect(x, y, w, 0), y + 14, "quests", HubPage.PATH);

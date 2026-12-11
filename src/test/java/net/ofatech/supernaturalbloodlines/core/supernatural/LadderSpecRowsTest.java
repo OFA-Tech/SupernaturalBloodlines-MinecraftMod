@@ -79,15 +79,21 @@ class LadderSpecRowsTest {
             R L-OHY-1 5 10000
             T L-OHY-1a.1 rite %S%rite_of_the_moon/target 1
             T L-OHY-1a.2 state moon_unbound 1
-            T L-OHY-1b level %W% 4
+            T L-OHY-1b-w level %W% 4
+            T L-OHY-1b-v level %S%vampire_side 4
+            T L-OHY-1b-t level %S%vampire_tasks 1
             R L-OHY-2 5 20000
-            T L-OHY-2a level %W% 8
+            T L-OHY-2a-w level %W% 8
+            T L-OHY-2a-v level %S%vampire_side 8
+            T L-OHY-2a-t level %S%vampire_tasks 2
             T L-OHY-2b signal venom_hit 3
             R L-OHY-3 5 30000
             T L-OHY-3a rite %S%hybrid_blood/target 1
             T L-OHY-3b rite %S%original_blood/target 1
             R L-OHY-4 5 60000
-            T L-OHY-4a level %W% 14
+            T L-OHY-4a-w level %W% 14
+            T L-OHY-4a-v level %S%vampire_side 14
+            T L-OHY-4a-t level %S%vampire_tasks 6
             T L-OHY-4b sired - 3
             R L-OHY-5 5 100000
             T L-OHY-5a tensura_tier - 1
@@ -95,32 +101,48 @@ class LadderSpecRowsTest {
             R L-HYB-1 3 5000
             T L-HYB-1a.1 rite %S%rite_of_the_moon/target 1
             T L-HYB-1a.2 state moon_unbound 1
-            T L-HYB-1b level %W% 3
+            T L-HYB-1b-w level %W% 3
+            T L-HYB-1b-v level %S%vampire_side 3
+            T L-HYB-1b-t level %S%vampire_tasks 1
             R L-HYB-2 4 10000
             T L-HYB-2a thirst_days 15 3
-            T L-HYB-2b level %W% 6
+            T L-HYB-2b-w level %W% 6
+            T L-HYB-2b-v level %S%vampire_side 6
+            T L-HYB-2b-t level %S%vampire_tasks 2
             R L-HYB-3 5 20000
             T L-HYB-3a signal venom_hit 3
             T L-HYB-3b rite %S%hybrid_blood/target 1
-            T L-HYB-3c level %W% 8
+            T L-HYB-3c-w level %W% 8
+            T L-HYB-3c-v level %S%vampire_side 8
+            T L-HYB-3c-t level %S%vampire_tasks 4
             R L-HYB-4 5 40000
             T L-HYB-4a pack_days - 7
-            T L-HYB-4b level %W% 12
+            T L-HYB-4b-w level %W% 12
+            T L-HYB-4b-v level %S%vampire_side 12
+            T L-HYB-4b-t level %S%vampire_tasks 6
             R L-HYB-5 5 100000
             T L-HYB-5a tensura_tier - 1
-            T L-HYB-5b level %W% 14
+            T L-HYB-5b-w level %W% 14
+            T L-HYB-5b-v level %S%vampire_side 14
+            T L-HYB-5b-t level %S%vampire_tasks 7
             R L-TRI-1 3 10000
             T L-TRI-1a rite any/performer 3
-            T L-TRI-1b level %W% 4
+            T L-TRI-1b-w level %W% 4
+            T L-TRI-1b-v level %S%vampire_side 4
+            T L-TRI-1b-t level %S%vampire_tasks 1
             R L-TRI-2 4 20000
             T L-TRI-2a signal venom_hit 3
             T L-TRI-2b rite %S%hybrid_blood/target 1
             R L-TRI-3 5 40000
             T L-TRI-3a.1 state emissary 1
             T L-TRI-3a.2 state rank_alpha 1
-            T L-TRI-3b level %W% 10
+            T L-TRI-3b-w level %W% 10
+            T L-TRI-3b-v level %S%vampire_side 10
+            T L-TRI-3b-t level %S%vampire_tasks 4
             R L-TRI-4 5 60000
-            T L-TRI-4a level %W% 14
+            T L-TRI-4a-w level %W% 14
+            T L-TRI-4a-v level %S%vampire_side 14
+            T L-TRI-4a-t level %S%vampire_tasks 6
             T L-TRI-4b.1 rite %S%rite_of_lineage_awaken/performer 1
             T L-TRI-4b.2 rite %S%rite_of_severance/performer 1
             R L-TRI-5 5 100000

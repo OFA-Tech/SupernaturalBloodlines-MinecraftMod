@@ -97,4 +97,30 @@ class VampireSideRulesTest {
     void theTreeIsVampirismsVampireLevelTreeAndNotTheLordTree() {
         assertEquals("vampirism:vampire/level", VampireSideRules.TREE);
     }
+
+    @Test
+    void theSideLevelIsTheAltarRitualsPlusHalfTheTasksUpToFourteen() {
+        assertEquals(0, VampireSideRules.level(0, 0));
+        assertEquals(0, VampireSideRules.level(0, 1), "one task is half a level");
+        assertEquals(1, VampireSideRules.level(0, 2));
+        assertEquals(3, VampireSideRules.level(2, 3));
+        assertEquals(6, VampireSideRules.level(0, 13), "all thirteen vampire tasks a hybrid can take give 6 levels");
+        assertEquals(14, VampireSideRules.level(8, 13), "8 rituals and every task reach the top");
+        assertEquals(14, VampireSideRules.level(14, 0), "the altar alone reaches it too");
+        assertEquals(14, VampireSideRules.level(99, 99), "never above the top");
+        assertEquals(0, VampireSideRules.level(-3, -5), "a bad saved value is zero");
+    }
+
+    @Test
+    void theAltarAsksVampirismsBloodAndStopsAtTheTop() {
+        assertEquals(4000, VampireSideRules.altarBloodMb(0), "the first ritual asks as Vampirism's level 2 does");
+        assertEquals(4000, VampireSideRules.altarBloodMb(1));
+        assertEquals(7000, VampireSideRules.altarBloodMb(2));
+        assertEquals(10000, VampireSideRules.altarBloodMb(3));
+        assertEquals(10000, VampireSideRules.altarBloodMb(13));
+        assertTrue(VampireSideRules.altarCanRaise(0));
+        assertTrue(VampireSideRules.altarCanRaise(13));
+        assertFalse(VampireSideRules.altarCanRaise(14));
+        assertFalse(VampireSideRules.altarCanRaise(-1));
+    }
 }

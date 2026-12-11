@@ -105,6 +105,17 @@ public final class ModAttachments {
                     .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
                     .build());
 
+    /**
+     * R606: the rituals a hybrid type did at Vampirism's Altar of Inspiration for its vampire side level (one level each). Kept on death, saved, and synced for the hub
+     * and the ladder's side-level step; the level itself is worked out from this and {@link #VAMPIRE_TASK_POINTS} (VampireSideRules.level), so the two cannot drift.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> VAMPIRE_ALTAR_RITUALS =
+            ATTACHMENTS.register("vampire_altar_rituals", () -> AttachmentType.<Integer>builder(() -> 0)
+                    .serialize(com.mojang.serialization.Codec.INT, v -> v != 0)
+                    .copyOnDeath()
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
+                    .build());
+
     /** The powers a restart sealed (R590): kept on death, synced to the owner. Registered with or without the mods so a sealed list is never dropped. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.ofatech.supernaturalbloodlines.core.restart.SealedState>> RESTART_SEALED =
             ATTACHMENTS.register("restart_sealed", () -> AttachmentType.builder(() -> net.ofatech.supernaturalbloodlines.core.restart.SealedState.NONE)

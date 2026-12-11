@@ -193,6 +193,47 @@ class HubModelTest {
         }
     }
 
+    /** R609: the mods' real tasks are read-only rows under their own mod's tab; a done one is ticked, a taken one shows its progress. */
+    @Test
+    void realTasksAreReadOnlyRowsUnderTheirOwnMod() {
+        net.minecraft.network.chat.Component title = net.minecraft.network.chat.Component.literal("Kill hunters");
+        List<TaskRow> rows = HubModel.real(List.of(
+                new net.ofatech.supernaturalbloodlines.shared.hub.RealTask("vampirism", "vampirism:v_kill1", title, net.ofatech.supernaturalbloodlines.shared.hub.RealTask.ACCEPTED, 4, 10),
+                new net.ofatech.supernaturalbloodlines.shared.hub.RealTask("werewolves", "werewolves:w1", title, net.ofatech.supernaturalbloodlines.shared.hub.RealTask.AVAILABLE, 0, 1),
+                new net.ofatech.supernaturalbloodlines.shared.hub.RealTask("vampirism", "vampirism:feeding_adapter", title, net.ofatech.supernaturalbloodlines.shared.hub.RealTask.DONE, 1, 1)));
+        assertEquals(List.of("vampirism", "werewolves", "vampirism"), rows.stream().map(TaskRow::source).toList());
+        assertEquals(TaskState.OPEN, rows.get(0).state());
+        assertEquals(4, rows.get(0).progress());
+        assertEquals(10, rows.get(0).target());
+        assertEquals(TaskState.OPEN, rows.get(1).state());
+        assertEquals(TaskState.CLAIMED, rows.get(2).state(), "a done task is ticked, never claimable");
+        assertEquals("real:vampirism:vampirism:v_kill1", rows.get(0).task().id());
+        assertEquals(new HubModel.Text(title), rows.get(0).text().args().get(0));
+        assertTrue(rows.stream().noneMatch(r -> r.state() == TaskState.CLAIMABLE));
+    }
+
+    /** R612: a hybrid's level step is shown with the side level and the count of vampire tasks as the same kind of step. */
+    @Test
+    void theVampireSideAndTheVampireTasksAreReadLikeALevel() {
+        String hybrid = """
+                { "rungs": [
+                  { "id": "H-0", "name": "Awakened", "sp": 0, "ep": 0 },
+                  { "id": "H-1", "name": "Unbound", "sp": 3, "ep": 300, "tasks": [
+                    { "id": "H-1b", "any_of": [
+                      { "id": "H-1b-w", "detector": "level", "faction": "werewolves:werewolf", "n": 3 },
+                      { "id": "H-1b-v", "detector": "level", "faction": "supernaturalbloodlines:vampire_side", "n": 3 },
+                      { "id": "H-1b-t", "detector": "level", "faction": "supernaturalbloodlines:vampire_tasks", "n": 2 } ] } ] } ] }
+                """;
+        LadderTable t = LadderTable.parse(Map.of("hybrid", JsonParser.parseString(hybrid)), m -> true).table();
+        TaskRow group = HubModel.ladders(t, SupernaturalState.NONE, List.of(HYBRID), Map.of("werewolves:werewolf", 1,
+                "supernaturalbloodlines:vampire_side", 2, "supernaturalbloodlines:vampire_tasks", 1)).get(0).tasks().get(0);
+        assertEquals("species", group.source(), "a mixed group is not one mod's");
+        assertEquals(List.of("werewolves", "vampirism", "vampirism"), group.members().stream().map(TaskRow::source).toList());
+        assertEquals(List.of(1L, 2L, 1L), group.members().stream().map(TaskRow::progress).toList());
+        assertEquals(new HubModel.TaskText("supernaturalbloodlines.hub.task.vampire_tasks", "Complete %s vampire tasks", List.of(new HubModel.Num(2)),
+                "supernaturalbloodlines.hub.task.id.H-1b-t", "supernaturalbloodlines.hub.hint.level.supernaturalbloodlines.vampire_tasks"), group.members().get(2).text());
+    }
+
     private static Map<String, TaskRow> byId(List<TaskRow> rows) {
         return rows.stream().collect(java.util.stream.Collectors.toMap(r -> r.task().id(), r -> r));
     }

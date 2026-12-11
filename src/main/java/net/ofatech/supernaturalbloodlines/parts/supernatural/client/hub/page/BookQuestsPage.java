@@ -56,6 +56,15 @@ public final class BookQuestsPage implements HubPageView {
             }
             y += 3;
         }
+        List<HubModel.TaskRow> real = quests.real(f);
+        if (!real.isEmpty()) {
+            y = BookKit.caps(f, Component.translatable(BOOK + "real"), r.x(), y, t.muted());
+            for (HubModel.TaskRow row : real) {
+                String id = row.task().id();
+                y = PageKit.taskRow(f, row, r.x(), y, r.w(), false, () -> f.select(id), QuestFilter.isChosen(chosen, id));
+            }
+            y += 3;
+        }
         if (all.isEmpty()) {
             y = EmptyState.render(f, r, y + 10, "quests", HubPage.PATH);
         }

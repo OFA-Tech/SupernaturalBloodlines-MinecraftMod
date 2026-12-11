@@ -116,6 +116,9 @@ public final class HudPart {
                 if (EnabledParts.isEnabled("species") && ModList.get().isLoaded("werewolves")) {
                     e.register(BiteHybridGameTests.class);
                     e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.MobBloodKindsGameTests.class);
+                    if (EnabledParts.isEnabled("supernatural")) {
+                        e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.HybridBiteSkillGameTests.class);
+                    }
                 }
                 if (ModList.get().isLoaded("werewolves")) {
                     e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.VampireSideActionGameTests.class);

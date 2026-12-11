@@ -13,21 +13,34 @@ import de.teamlapen.vampirism.api.entity.player.vampire.IVampirePlayer;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.skillmap.ShowLocks;
 import net.ofatech.supernaturalbloodlines.core.supernatural.VampireSideRules;
 import net.ofatech.supernaturalbloodlines.core.supernatural.VampireTaskRules;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.showaccurate.ShowAccurateSkills;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.task.TaskTracker;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.PlayerRaces;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,6 +55,7 @@ import org.slf4j.LoggerFactory;
 public final class VampireSide {
     private static final Logger LOG = LoggerFactory.getLogger(VampireSide.class);
     private static final ResourceLocation POINTS_ID = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "hybrid_vampire_side");
+    private static final ResourceLocation ALTAR = ResourceLocation.parse("vampirism:altar_inspiration");
     private static final int CHECK_EVERY_TICKS = 20;
     private static volatile Method syncMethod;
 
@@ -77,6 +91,60 @@ public final class VampireSide {
                 sync(sp);
             }
         });
+        NeoForge.EVENT_BUS.addListener(VampireSide::onAltar);
+    }
+
+    /** R606: the vampire side level of a hybrid type, 0 to 14; 0 for anyone else. Worked out from the two saved counts, on either side. */
+    public static int level(Player p) {
+        return eligible(p) ? VampireSideRules.level(p.getData(ModAttachments.VAMPIRE_ALTAR_RITUALS), p.getData(ModAttachments.VAMPIRE_TASK_POINTS)) : 0;
+    }
+
+    /**
+     * R607: a hybrid type at Vampirism's Altar of Inspiration. Vampirism's ritual would join the vampire faction, so the click is ours: with a hand that holds no fluid
+     * item (a blood bottle still fills the altar, Vampirism's own way) one ritual takes the blood a level asks and raises the side level by one.
+     */
+    private static void onAltar(PlayerInteractEvent.RightClickBlock e) {
+        if (e.getHand() != InteractionHand.MAIN_HAND || !(e.getEntity() instanceof ServerPlayer p) || !eligible(p)
+                || !ALTAR.equals(BuiltInRegistries.BLOCK.getKey(e.getLevel().getBlockState(e.getPos()).getBlock()))
+                || !p.getMainHandItem().isEmpty() && FluidUtil.getFluidHandler(p.getMainHandItem()).isPresent()) {
+            return;
+        }
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        ritual(p, e.getLevel(), e.getPos());
+    }
+
+    /** One ritual of the altar for the side level; the reply is an action bar line. Returns whether the level rose. */
+    public static boolean ritual(ServerPlayer p, Level level, BlockPos pos) {
+        int side = level(p);
+        if (!VampireSideRules.altarCanRaise(side)) {
+            p.displayClientMessage(Component.translatable("supernaturalbloodlines.supernatural.vampireside.altar.top"), true);
+            return false;
+        }
+        FluidTank tank = tank(level.getBlockEntity(pos));
+        int need = VampireSideRules.altarBloodMb(side);
+        if (tank == null || tank.getFluidAmount() + 99 < need) { // Vampirism's own rounding: 99 mB short still counts
+            p.displayClientMessage(Component.translatable("text.vampirism.not_enough_blood"), true);
+            return false;
+        }
+        int left = Math.max(0, tank.getFluidAmount() - need);
+        tank.setFluid(left == 0 ? FluidStack.EMPTY : new FluidStack(tank.getFluid().getFluid(), left));
+        level.getBlockEntity(pos).setChanged();
+        p.setData(ModAttachments.VAMPIRE_ALTAR_RITUALS, p.getData(ModAttachments.VAMPIRE_ALTAR_RITUALS) + 1);
+        level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 1f);
+        p.displayClientMessage(Component.translatable("supernaturalbloodlines.supernatural.vampireside.altar.raised", level(p)), true);
+        TaskTracker.recheck(p);
+        return true;
+    }
+
+    /** The altar's blood tank: {@code getTank()} of Vampirism's block entity, which is not in the API jar. */
+    private static FluidTank tank(BlockEntity be) {
+        try {
+            return be != null && be.getClass().getMethod("getTank").invoke(be) instanceof FluidTank t ? t : null;
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            LOG.warn("Could not read the Altar of Inspiration's blood: {}", ex.toString());
+            return null;
+        }
     }
 
     private static boolean inVampireFaction(Player p) {
@@ -122,6 +190,9 @@ public final class VampireSide {
         } else if (VampireSideRules.shouldClear(false, inVampireFaction(p), !handler.unlockedSkillTrees().isEmpty())) {
             handler.reset();
             pushToOwner(p);
+        }
+        if (!eligible && !inVampireFaction(p) && p.getData(ModAttachments.VAMPIRE_ALTAR_RITUALS) != 0) {
+            p.setData(ModAttachments.VAMPIRE_ALTAR_RITUALS, 0); // R606: the side level goes with the hybrid kind
         }
     }
 

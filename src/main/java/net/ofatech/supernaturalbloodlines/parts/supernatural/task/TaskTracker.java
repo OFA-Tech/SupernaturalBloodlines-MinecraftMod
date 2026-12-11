@@ -15,7 +15,10 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
+import net.ofatech.supernaturalbloodlines.core.supernatural.VampireSideRules;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireSide;
 import net.ofatech.supernaturalbloodlines.core.supernatural.LadderRules;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.LadderService;
 import net.ofatech.supernaturalbloodlines.core.supernatural.LadderTable;
@@ -105,6 +108,10 @@ public final class TaskTracker {
             IPlayableFaction<?> faction = handler.getCurrentFaction();
             if (faction != null) {
                 events.add(TaskEvent.of(Detector.LEVEL, handler.getCurrentLevel(), "faction", faction.getID().toString()));
+            }
+            if (VampireSide.eligible(p)) { // R612: a hybrid type's vampire side climbs the same steps through its own two readings
+                events.add(TaskEvent.of(Detector.LEVEL, VampireSide.level(p), "faction", VampireSideRules.SIDE_LEVEL_ID));
+                events.add(TaskEvent.of(Detector.LEVEL, p.getData(ModAttachments.VAMPIRE_TASK_POINTS), "faction", VampireSideRules.TASKS_DONE_ID));
             }
         }
         BloodlineState b = BloodlineAccess.get(p);

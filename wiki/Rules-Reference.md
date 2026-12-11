@@ -308,7 +308,13 @@ See [Groups](Groups#several-types-at-once-plan-20e).
 | **R602** | A hybrid is not offered the vampire tasks that need vampire-only state: infecting creatures and the village capture tasks. Level and lord tasks stay locked (a hybrid's vampire level is 0). |
 | **R603** | Two small Vampirism hooks make it work (the task button packet and the task filter); both apply only with Vampirism installed and the supernatural part on. |
 | **R604** | A plain werewolf, vampire, hunter, heretic or human is unchanged; a player who stops being a hybrid type is refused again and has no vampire points. |
-| **R605** | Not done: a hub entry for tasks, the board in the vampire colour, level-gated vampire tasks for hybrids. |
+| **R605** | Not done: the board in the vampire colour; none of the hub's task rows, the profile line or the altar click has been seen in a client. |
+| **R606** | A hybrid type has a vampire side level 0-14 that Vampirism never sees: altar rituals plus half the different vampire tasks done. It shows next to the level on the player's own profile. |
+| **R607** | A hybrid clicking Vampirism's Altar of Inspiration (empty hand) does one ritual for the side level: it takes 4000 mB of blood for the first two, 7000 for the third and 10000 after, and never joins the vampires. |
+| **R608** | The four vampire minion tasks open for a hybrid by side level 8, 10, 12 and 14; the lord tasks stay locked. |
+| **R609** | The hub's Quests page lists the real Vampirism and Werewolves tasks (taken with progress, offered at a master, done), read-only, under the Vampire and Werewolf tabs. |
+| **R612** | Each werewolf level step on the hybrid ladders is also done by the same vampire side level or by 1, 2, 4, 6 or 7 vampire tasks completed. |
+| **R613** | A hybrid's human-form Bite runs Keen Fangs and Predator's Thirst. |
 | **R570** | With Tensura (and its addons) the start pool offers only the first stage of each line: the Ogre, Zombie, Dragonoid, Ascension Angel, Fledgling Bloodfiend, Whisper Djinn, Attuned Wyrm, Arachnid and Forgotten are no longer start races (44 -> 35). |
 | **R571** | A merged race is the kept race: setting one (menu, command, evolution) gives its kept stage. A removed start picked in the menu gives the first stage of its line. |
 | **R572** | Evolution lists show the kept stages, not the merged ones, and the nine broken Mysticism awakenings, the Tengu, the hobgoblin saint, the Mystic Fox and the fallen angels are in their right lines. |

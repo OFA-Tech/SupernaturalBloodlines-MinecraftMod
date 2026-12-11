@@ -25,6 +25,7 @@ public final class QuestsPage implements HubPageView {
         HubTheme t = f.theme();
         List<HubModel.TaskRow> all = new ArrayList<>();
         v.ladders().forEach(l -> all.addAll(l.tasks()));
+        all.addAll(v.real());
         Optional<HubModel.TaskRow> chosen = HubModel.pick(all, f.selectedTask());
 
         Rect r = f.region(HubLayout.MAIN);
@@ -39,6 +40,15 @@ public final class QuestsPage implements HubPageView {
             Component head = PageKit.race(ladder.race()).copy().append(" \u00b7 ").append(PageKit.rung(ladder.active().orElseThrow()));
             y = PageKit.wrapped(f, head.copy().withStyle(ChatFormatting.BOLD), r.x(), y, r.w(), t.accent()) + 1;
             for (HubModel.TaskRow row : ladder.tasks()) {
+                String id = row.task().id();
+                boolean sel = chosen.map(c -> c.task().id().equals(id)).orElse(false);
+                y = PageKit.taskRow(f, row, r.x(), y, r.w(), false, () -> f.select(id), sel);
+            }
+            y += 3;
+        }
+        if (!v.real().isEmpty()) {
+            y = PageKit.wrapped(f, Component.translatable(KEY + "real").withStyle(ChatFormatting.BOLD), r.x(), y, r.w(), t.accent()) + 1;
+            for (HubModel.TaskRow row : v.real()) {
                 String id = row.task().id();
                 boolean sel = chosen.map(c -> c.task().id().equals(id)).orElse(false);
                 y = PageKit.taskRow(f, row, r.x(), y, r.w(), false, () -> f.select(id), sel);

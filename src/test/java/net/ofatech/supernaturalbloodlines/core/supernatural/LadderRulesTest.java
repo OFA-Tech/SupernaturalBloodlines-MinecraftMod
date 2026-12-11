@@ -370,6 +370,59 @@ class LadderRulesTest {
         assertTrue(LadderRules.apexRungReached(with, FRESH.toBuilder().rung(VAMPIRE, 2).build(), VAMPIRE));
     }
 
+    private static final String SIDE = VampireSideRules.SIDE_LEVEL_ID;
+    private static final String TASKS = VampireSideRules.TASKS_DONE_ID;
+
+    /** R612: each werewolf level step of a hybrid type's ladder is the group of that step, the vampire side level and the count of vampire tasks. */
+    @Test
+    void aHybridRungIsDoneByTheWerewolfLevelTheSideLevelOrTheVampireTasks() {
+        for (SupernaturalRace race : List.of(HYBRID, ORIGINAL_HYBRID, TRIBRID)) {
+            int steps = 0;
+            for (Rung rung : T.get(race).rungs()) {
+                for (TaskSpec task : rung.tasks()) {
+                    TaskSpec wolf = task.leaves().stream().filter(l -> l.detector() == Detector.LEVEL && "werewolves:werewolf".equals(l.args().get("faction"))).findFirst().orElse(null);
+                    if (wolf == null) {
+                        continue;
+                    }
+                    steps++;
+                    assertTrue(task.isGroup(), task.id() + " must be a group");
+                    long n = wolf.target();
+                    TaskSpec side = task.leaves().stream().filter(l -> SIDE.equals(l.args().get("faction"))).findFirst().orElseThrow();
+                    TaskSpec tasks = task.leaves().stream().filter(l -> TASKS.equals(l.args().get("faction"))).findFirst().orElseThrow();
+                    assertEquals(n, side.target(), task.id() + ": the side level asked is the werewolf level asked");
+                    assertTrue(tasks.target() <= 7 && tasks.target() <= n, task.id() + ": the task count asked never passes the werewolf level or the 7 tasks");
+                    assertEquals("vampirism", side.mod());
+                    assertEquals("vampirism", tasks.mod());
+                }
+            }
+            assertTrue(steps >= 3, race.id() + " has werewolf level steps");
+        }
+    }
+
+    @Test
+    void theVampireTaskAlternativeCompletesTheStepAndIsClaimable() {
+        List<SupernaturalRace> races = List.of(HYBRID);
+        SupernaturalState s = FRESH.toBuilder().rung(HYBRID, 0).build();
+        SupernaturalState one = LadderRules.apply(T, s, races, TaskEvent.of(Detector.LEVEL, 1, "faction", TASKS));
+        assertTrue(LadderRules.isDone(T.find("L-HYB-1b").orElseThrow().task(), one), "1 vampire task is the first rung's alternative");
+        ClaimResult claim = claim(one, HYBRID, null, "L-HYB-1b");
+        assertTrue(claim.ok(), String.valueOf(claim.refusal()));
+        assertFalse(LadderRules.isDone(T.find("L-HYB-2b").orElseThrow().task(), LadderRules.apply(T, s.toBuilder().rung(HYBRID, 1).build(), races,
+                TaskEvent.of(Detector.LEVEL, 1, "faction", TASKS))), "the second rung asks 2");
+        SupernaturalState side = LadderRules.apply(T, s, races, TaskEvent.of(Detector.LEVEL, 3, "faction", SIDE));
+        assertTrue(LadderRules.isDone(T.find("L-HYB-1b").orElseThrow().task(), side), "side level 3 is the werewolf level 3");
+        SupernaturalState wolf = LadderRules.apply(T, s, races, TaskEvent.of(Detector.LEVEL, 3, "faction", "werewolves:werewolf"));
+        assertTrue(LadderRules.isDone(T.find("L-HYB-1b").orElseThrow().task(), wolf), "the werewolf level still does it");
+    }
+
+    @Test
+    void aStepThatWasALeafInAnOlderSaveStaysDoneAndClaimed() {
+        SupernaturalState old = done(FRESH, "L-HYB-1b");
+        assertTrue(LadderRules.isDone(T.find("L-HYB-1b").orElseThrow().task(), old), "a done mark under the old id counts");
+        SupernaturalState claimed = old.toBuilder().claimed(java.util.Set.of("L-HYB-1b")).build();
+        assertEquals(Refusal.ALREADY_CLAIMED, claim(claimed, HYBRID, null, "L-HYB-1b").refusal());
+    }
+
     /** A werewolf witch may be at the apex tier of the human-like line for both, or of Beastfolk for the werewolf only. */
     @Test
     void tensuraTierMovesOnlyTheLadderOfTheRaceItNames() {

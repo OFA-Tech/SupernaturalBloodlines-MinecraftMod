@@ -1,6 +1,8 @@
 package net.ofatech.supernaturalbloodlines.core.supernatural;
 
 import java.util.Collection;
+import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -16,7 +18,20 @@ public final class VampireTaskRules {
     /** The skill points each different vampire task completed pays into the vampire pool (R601). */
     private static final int POINTS_PER_TASK = 1;
 
+    /**
+     * R608: the vampire side level a hybrid needs for each vampire minion task. Vampirism opens them by lord level (1, 2, 3 and 5), which needs level 14 and the
+     * lord tasks; a hybrid has no lord level, so they open by the side level instead, the first at half way and the last at the top. The lord tasks stay locked.
+     */
+    private static final Map<String, Integer> MINION_LEVEL = Map.of("vampirism:vampire_minion_binding", 8, "vampirism:vampire_minion_upgrade_simple", 10,
+            "vampirism:vampire_minion_upgrade_enhanced", 12, "vampirism:vampire_minion_upgrade_special", 14);
+
     private VampireTaskRules() {
+    }
+
+    /** R608: the side level that opens this task, or empty when it is not a vampire minion task. */
+    public static OptionalInt minionLevel(String taskId) {
+        Integer level = MINION_LEVEL.get(taskId);
+        return level == null ? OptionalInt.empty() : OptionalInt.of(level);
     }
 
     /** Whether a task with these requirement ids is kept from a hybrid (R602). */

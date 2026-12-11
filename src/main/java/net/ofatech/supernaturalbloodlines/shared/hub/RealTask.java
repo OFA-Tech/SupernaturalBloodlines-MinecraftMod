@@ -1,0 +1,20 @@
+package net.ofatech.supernaturalbloodlines.shared.hub;
+
+import net.minecraft.network.chat.Component;
+
+/**
+ * R609: one real task of Vampirism or Werewolves for the hub's Quests page, read-only (accepting and turning in stay at the task master).
+ *
+ * @param side     {@code vampirism} or {@code werewolves}: the mod the task belongs to, which is the page's filter tab
+ * @param id       the task's registry id
+ * @param title    the task's own title
+ * @param status   {@link #AVAILABLE} (offered at a master), {@link #ACCEPTED} (taken, with progress) or {@link #DONE}
+ * @param progress the accepted task's requirements met, in the unit of {@code target}
+ */
+public record RealTask(String side, String id, Component title, int status, int progress, int target) {
+    public static final int AVAILABLE = 0;
+    public static final int ACCEPTED = 1;
+    public static final int DONE = 2;
+    /** The most tasks one list carries. */
+    public static final int MAX = 80;
+}

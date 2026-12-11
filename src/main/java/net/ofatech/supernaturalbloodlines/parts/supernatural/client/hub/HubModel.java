@@ -1,6 +1,7 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub;
 
 import net.ofatech.supernaturalbloodlines.shared.hub.TaskState;
+import net.ofatech.supernaturalbloodlines.shared.hub.RealTask;
 import net.ofatech.supernaturalbloodlines.shared.hub.RungStatus;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.network.chat.Component;
 import net.ofatech.supernaturalbloodlines.core.supernatural.Ladder;
 import net.ofatech.supernaturalbloodlines.core.supernatural.LadderRules;
 import net.ofatech.supernaturalbloodlines.core.supernatural.LadderTable;
@@ -18,6 +20,7 @@ import net.ofatech.supernaturalbloodlines.core.supernatural.SkillTable;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalState;
 import net.ofatech.supernaturalbloodlines.core.supernatural.TaskSpec;
+import net.ofatech.supernaturalbloodlines.core.supernatural.VampireSideRules;
 
 /**
  * What the Path and Quests pages show, worked out from the synced state and the client's ladder table. Pure, no client classes: the
@@ -43,7 +46,11 @@ public final class HubModel {
                           TaskText text, List<TaskRow> members) {
     }
 
-    public sealed interface Arg permits Num, Key, Item {
+    public sealed interface Arg permits Num, Key, Item, Text {
+    }
+
+    /** Words that are already a component (a real task's own title). */
+    public record Text(Component component) implements Arg {
     }
 
     public record Num(long value) implements Arg {
@@ -88,6 +95,23 @@ public final class HubModel {
             ladder.rung(reached + 1).ifPresent(r -> r.tasks().forEach(t -> tasks.add(row(race, t, s, frozen, levels))));
             tasks.sort(Comparator.comparingInt(t -> order(t.state())));
             out.add(new LadderView(race, rows, active, tasks));
+        }
+        return out;
+    }
+
+    /**
+     * R609: the real tasks of Vampirism and Werewolves as rows, read-only: a taken task is open with its progress, one offered at a master is open at 0 and a done
+     * one is ticked. The id is {@code real:<side>:<task id>}, which no ladder task has, so nothing can claim it. The source is the mod's own, so the filter tabs sort them.
+     */
+    public static List<TaskRow> real(List<RealTask> tasks) {
+        List<TaskRow> out = new ArrayList<>();
+        for (RealTask t : tasks) {
+            boolean done = t.status() == RealTask.DONE;
+            long target = Math.max(1, t.target());
+            String state = done ? "done" : t.status() == RealTask.ACCEPTED ? "accepted" : "available";
+            TaskSpec spec = new TaskSpec("real:" + t.side() + ":" + t.id() + (done ? ":done" : ""), null, Map.of(), 0, null, null, false, List.of()); // a task that repeats is listed done and offered
+            out.add(new TaskRow(null, spec, done ? TaskState.CLAIMED : TaskState.OPEN, done ? target : Math.min(target, t.progress()), target, t.status() != RealTask.AVAILABLE,
+                    t.side(), new TaskText(HUB + "task.real", "%s", List.of(new Text(t.title())), HUB + "task.id." + spec.id(), HUB + "task.real." + state), List.of()));
         }
         return out;
     }
@@ -196,6 +220,9 @@ public final class HubModel {
             case LEVEL -> {
                 String faction = a.getOrDefault("faction", "");
                 String id = faction.replace(':', '.');
+                if (VampireSideRules.TASKS_DONE_ID.equals(faction)) { // R612: the count of vampire tasks, not a level
+                    yield new TaskText(HUB + "task.vampire_tasks", "Complete %s vampire tasks", List.of(new Num(t.target())), override, HUB + "hint.level." + id);
+                }
                 yield new TaskText(HUB + "task.level", "%s level",
                         List.of(new Key(HUB + "faction." + id, pretty(path(faction)))), override, HUB + "hint.level." + id);
             }

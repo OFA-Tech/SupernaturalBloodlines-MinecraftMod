@@ -27,6 +27,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
 import net.ofatech.supernaturalbloodlines.core.supernatural.VampireTaskRules;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.task.TaskTracker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -130,7 +131,20 @@ public final class VampireTasks {
         if (p.getData(ModAttachments.VAMPIRE_TASK_POINTS) != points) {
             p.setData(ModAttachments.VAMPIRE_TASK_POINTS, points);
             VampireSide.pushToOwner(p);
+            TaskTracker.recheck(p); // R612: the side level and the task count are ladder steps
         }
+    }
+
+    /**
+     * R608: whether a vampire minion task is open to this faction player: for a hybrid type's {@code VampirePlayer} the vampire side level decides (Vampirism's own
+     * lord level is 0 for it); null for every other task and every other player, which stay Vampirism's own call.
+     */
+    public static Boolean minionOpen(IFactionPlayer<?> fp, ResourceLocation task) {
+        if (!(fp instanceof IVampirePlayer) || !VampireSide.eligible(fp.getRepresentingPlayer())) {
+            return null;
+        }
+        OptionalInt need = VampireTaskRules.minionLevel(task.toString());
+        return need.isEmpty() ? null : VampireSide.level(fp.getRepresentingPlayer()) >= need.getAsInt();
     }
 
     /** R602: whether a task is kept from this faction player's list: a hybrid type's VampirePlayer, and a task that needs vampire-only state. */

@@ -2,8 +2,13 @@
 
 ## Unreleased
 
-Hub protocol is unchanged (30). The optional `appearance` channel goes from protocol 2 to 3 (new Show payload), so server and players need the same jar.
+Hub protocol goes from 31 to 32 (a new task list packet), so server and players need the same jar. The optional `appearance` channel goes from protocol 2 to 3 (new Show payload), so server and players need the same jar.
 
+- **New: a hybrid's vampire side level (0 to 14).** A hybrid, Original hybrid or tribrid has a vampire side level next to its werewolf level; Vampirism never sees it (no sun, no blood bar, no faction change). It rises by one at each ritual on Vampirism's Altar of Inspiration (empty hand; it takes 4000 mB of blood for the first two rituals, 7000 for the third and 10000 after) and by one for every two different vampire tasks finished, so a full climb is about 14 rituals, 8 with every task done. It shows on your own profile page next to your level.
+- **New: the vampire minion tasks open for a hybrid by its vampire side level** (binding at 8, the simple upgrade at 10, the enhanced at 12, the special at 14). The lord tasks stay locked.
+- **New: the hub's Quests page lists the real Vampirism and Werewolves tasks:** the ones you took (with progress), the ones offered at a task master and the ones done, under the Vampire and Werewolf tabs. It is read-only: accepting and turning in stay at the task master. A hybrid's Vampire tab reads its vampire tasks and its Werewolf tab its werewolf tasks.
+- **Changed: each werewolf level step of the hybrid, Original hybrid and tribrid ladders can also be done by the same vampire side level or by finishing 1, 2, 4, 6 or 7 vampire tasks** (rungs 1 to 5). No rung is harder, and claimed steps stay claimed.
+- **Fixed: Keen Fangs and Predator's Thirst now work when a hybrid bites in human form** (they only ran on Vampirism's own feeding before).
 - **Fixed: the world washing out behind the wheel and the hub with Iris shaders.** Eight GUI helpers turned blending on and never off, so a screen drawn last left it on for the next frame's world pass. Every one now turns it off again; a source scan test keeps it that way.
 - **New: middle-click clears a slot in the wheel's slot picker**, Supernatural or Tensura, even when middle mouse is also the wheel key.
 - **Changed: the race ability is a Tensura skill (Race Ability).** It is given to every race that has an ability and goes in Tensura's own presets like any skill, so switching presets brings back that preset's skills instead of the race ability covering a slot in all of them. It keeps the race's own cooldown and hold behaviour. An old race ability slot is moved at login into the same slot of the active preset when that slot is empty, never over a skill; otherwise it is cleared with a chat line.

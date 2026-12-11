@@ -26,7 +26,41 @@ public final class VampireSideRules {
             java.util.Map.entry("vampirism:jump_boost", "the client needs the vampire's synced attribute state"),
             java.util.Map.entry("vampirism:infect", "it spreads Vampirism's infection; our own bite turns people"));
 
+    /** R606: the highest vampire side level, a real vampire's top level. */
+    public static final int MAX_LEVEL = 14;
+
+    /**
+     * R606: different vampire tasks that count for one side level. A real vampire's 14 levels are three Altar of Inspiration rituals (blood only) and ten Altar of
+     * Infusion rituals (pure blood, hearts and a book); a hybrid has no infusion, so its level is the altar's rituals (one level each, the blood climbing as
+     * Vampirism's does) plus half the tasks it finished. Vampirism has nine vampire tasks a hybrid can take besides the four minion tasks (13), so the tasks give at
+     * most 6 levels and the altar the other 8: a full climb is about 14 rituals, as a real vampire's.
+     */
+    public static final int TASKS_PER_LEVEL = 2;
+
+    /** R612: the ids the ladder's {@code level} steps read for the side level and for the vampire tasks completed (they are not Vampirism factions). */
+    public static final String SIDE_LEVEL_ID = "supernaturalbloodlines:vampire_side";
+    public static final String TASKS_DONE_ID = "supernaturalbloodlines:vampire_tasks";
+
     private VampireSideRules() {
+    }
+
+    /** R606: the side level from the rituals done at the Altar of Inspiration and the different vampire tasks completed, 0 to {@link #MAX_LEVEL}. */
+    public static int level(int altarRituals, int tasksDone) {
+        return Math.min(MAX_LEVEL, Math.max(0, altarRituals) + Math.max(0, tasksDone) / TASKS_PER_LEVEL);
+    }
+
+    /** R607: whether the altar can raise a side level (the top level is the top). */
+    public static boolean altarCanRaise(int level) {
+        return level >= 0 && level < MAX_LEVEL;
+    }
+
+    /**
+     * R607: the blood, in millibuckets, the Altar of Inspiration asks to raise the side level from {@code level} to the next. Vampirism's own table is 40, 70 and 100
+     * (in hundreds of mB) for its levels 2, 3 and 4; a hybrid starts at level 0, so the first ritual asks as level 2 does and every level from 4 on as level 4 does.
+     */
+    public static int altarBloodMb(int level) {
+        int target = Math.max(0, level) + 1;
+        return (target <= 2 ? 40 : target == 3 ? 70 : 100) * 100;
     }
 
     /** R524: whether a hybrid type may use this Vampirism action (by registry id). */

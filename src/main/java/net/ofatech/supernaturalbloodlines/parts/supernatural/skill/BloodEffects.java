@@ -31,6 +31,7 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.LadderQuery;
  * mob takes 2 damage and Weakness I for 10 s. The drain never kills: the damage stops one health short, and a player loses only blood
  * (so an Original, who only white oak kills, is safe).</li>
  * </ul>
+ * A hybrid's human-form bite (our Bite) does not post that event: {@link #hybridBite} runs the same two skills for it (R613).
  */
 public final class BloodEffects {
     private static final FeedChain FEEDS = new FeedChain();
@@ -43,6 +44,7 @@ public final class BloodEffects {
     public static void register() {
         if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) { // the BLOOD skills only exist on Vampirism's feed event
             NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BloodEffects::onDrinkBlood);
+            net.ofatech.supernaturalbloodlines.shared.supernatural.HybridBiteSkills.set(BloodEffects::hybridBite);
             // a single-player JVM outlives its server: a world opened next must not inherit this one's last bites
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> FEEDS.clear());
         }
@@ -53,15 +55,32 @@ public final class BloodEffects {
         if (source == null || !(e.getVampire().getRepresentingEntity() instanceof ServerPlayer p)) {
             return;
         }
-        int extra = (int) LadderQuery.value(p, "S-VAM-1", "extra_blood", 0);
-        if (extra > 0 && e.getAmount() > 0 && HumanLikeBlood.test(source) && firstBiteOfThisFeed(p, source)) {
-            e.setAmount(e.getAmount() + extra);
-        }
+        e.setAmount(keenFangs(p, source, e.getAmount()));
         // a bite that something emptied on purpose (a desiccated biter, a vervain victim) stays empty: no fallback blood, no drain
-        if (source != p && VampirismAPI.factionRegistry().getFaction(source) == VReference.VAMPIRE_FACTION && (LadderQuery.owns(p, "S-VAM-6") || BloodlineRules.liftsVampireBiteRefusal(BloodlineAccess.get(p).species())) // an Augustine drains vampires without the skill (R203)
-                && !BiteProtection.protectedBite(p, source)) {
-            predatorsThirst(e, source);
+        if (predatorsThirstApplies(p, source)) {
+            e.setAmount(predatorsThirst(source, e.getAmount()));
         }
+    }
+
+    /**
+     * R613: a hybrid's human-form bite (our Bite, not Vampirism's feeding) runs the same two skills on the blood it took: the blood it counts for. The victim and the
+     * hybrid's own rules are the ones a Vampirism feed has.
+     */
+    private static int hybridBite(ServerPlayer p, LivingEntity victim, int taken) {
+        int blood = keenFangs(p, victim, taken);
+        return predatorsThirstApplies(p, victim) ? predatorsThirst(victim, blood) : blood;
+    }
+
+    /** Keen Fangs: the amount of a feed from a human-like victim, plus {@code extra_blood} once per feed. */
+    private static int keenFangs(ServerPlayer p, LivingEntity source, int amount) {
+        int extra = (int) LadderQuery.value(p, "S-VAM-1", "extra_blood", 0);
+        return extra > 0 && amount > 0 && HumanLikeBlood.test(source) && firstBiteOfThisFeed(p, source) ? amount + extra : amount;
+    }
+
+    private static boolean predatorsThirstApplies(ServerPlayer p, LivingEntity source) {
+        return source != p && VampirismAPI.factionRegistry().getFaction(source) == VReference.VAMPIRE_FACTION
+                && (LadderQuery.owns(p, "S-VAM-6") || BloodlineRules.liftsVampireBiteRefusal(BloodlineAccess.get(p).species())) // an Augustine drains vampires without the skill (R203)
+                && !BiteProtection.protectedBite(p, source);
     }
 
     /**
@@ -77,9 +96,9 @@ public final class BloodEffects {
         FEEDS.clear();
     }
 
-    private static void predatorsThirst(BloodDrinkEvent.PlayerDrinkBloodEvent e, LivingEntity victim) {
-        int blood = e.getAmount() > 0 ? e.getAmount() : SupernaturalConfig.vampireFeedBlood();
-        e.setAmount(blood);
+    /** Predator's Thirst: the blood the biter gets (the amount, else {@code vampire_feed_blood}), and the drain on the victim. */
+    private static int predatorsThirst(LivingEntity victim, int amount) {
+        int blood = amount > 0 ? amount : SupernaturalConfig.vampireFeedBlood();
         if (victim instanceof Player v) {
             VampirismAPI.vampirePlayer(v).useBlood(blood, true);
         } else {
@@ -89,5 +108,6 @@ public final class BloodEffects {
             }
             victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DRAIN_WEAKNESS_TICKS, 0));
         }
+        return blood;
     }
 }

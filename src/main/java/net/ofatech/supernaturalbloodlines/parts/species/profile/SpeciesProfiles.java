@@ -1,6 +1,10 @@
 package net.ofatech.supernaturalbloodlines.parts.species.profile;
 
+import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismAPI;
+import net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments;
+import net.ofatech.supernaturalbloodlines.core.supernatural.VampireSideRules;
+import net.ofatech.supernaturalbloodlines.shared.supernatural.PlayerRaces;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -144,7 +148,7 @@ public final class SpeciesProfiles implements ProfileService.Source {
                     ? SirelineIndex.get(observer.serverLevel()).entityTypeOf(subject).map(type -> List.of(type.substring(type.indexOf(':') + 1)))
                     : Optional.ofNullable(who).map(w -> List.of(BloodlineAccess.get(w).species().name()));
             case RANK -> relation == Relation.ALLY_LEADER ? Optional.of(List.of("ally")) : Optional.ofNullable(who).map(w -> List.of(rank(w, packs)));
-            case LEVEL -> Optional.ofNullable(who).map(w -> List.of(Integer.toString(VampirismAPI.factionPlayerHandler(w).getCurrentLevel())));
+            case LEVEL -> Optional.ofNullable(who).map(w -> level(w, relation == Relation.SELF));
             case PACK_DAYS -> packs == null ? Optional.empty() : packs.inPackSince(subject).map(since -> List.of(Long.toString(daysSince(since))));
             case BONUS -> who == null || inOtherGroup(observer, packs, subject) ? Optional.empty() : RankEffects.bonusText(who).map(List::of);
             case PACK -> packs == null ? Optional.empty() : Optional.of(packs.inPack(subject) ? groupFact(observer, packs.leaderOf(subject)) : List.of());
@@ -155,6 +159,15 @@ public final class SpeciesProfiles implements ProfileService.Source {
             case ANCHOR -> packs == null ? Optional.empty() : Optional.of(packs.anchorOf(subject).map(id -> List.of(String.valueOf(nameOf(server, id)))).orElse(List.of()));
             default -> Optional.empty();
         };
+    }
+
+    /** The faction level; for a hybrid type's own profile (R606) the vampire side level follows it (a second value, which the profile page words). */
+    private static List<String> level(ServerPlayer who, boolean self) {
+        var handler = VampirismAPI.factionPlayerHandler(who);
+        String level = Integer.toString(handler.getCurrentLevel());
+        boolean side = self && VampireSideRules.eligible(PlayerRaces.of(who).get(0), handler.getCurrentFaction() == VReference.VAMPIRE_FACTION);
+        return side ? List.of(level, Integer.toString(VampireSideRules.level(who.getData(ModAttachments.VAMPIRE_ALTAR_RITUALS), who.getData(ModAttachments.VAMPIRE_TASK_POINTS))))
+                : List.of(level);
     }
 
     /**

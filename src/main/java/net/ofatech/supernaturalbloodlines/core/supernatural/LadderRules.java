@@ -65,9 +65,11 @@ public final class LadderRules {
         return true;
     }
 
-    /** A leaf is done when recorded; a group when any member is. */
+    /**
+     * A leaf is done when recorded; a group when any member is, or when its own id is (a task that was a leaf in an older save and became a group keeps its id, R612).
+     */
     public static boolean isDone(TaskSpec task, SupernaturalState s) {
-        return task.leaves().stream().anyMatch(l -> s.done().contains(l.id()));
+        return task.leaves().stream().anyMatch(l -> s.done().contains(l.id())) || task.isGroup() && s.done().contains(task.id());
     }
 
     /** Marks a leaf done and drops its counter. */

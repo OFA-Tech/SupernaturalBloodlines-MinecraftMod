@@ -3,7 +3,11 @@
         { "id": "L-TRI-0", "name": "Threefold", "sp": 0, "ep": 0 },
         { "id": "L-TRI-1", "name": "Witch's Return", "sp": 3, "ep": 10000, "tasks": [
             { "id": "L-TRI-1a", "detector": "rite", "rite": "any", "role": "performer", "n": 3 },
-            { "id": "L-TRI-1b", "detector": "level", "faction": "werewolves:werewolf", "n": 4, "mod": "werewolves" }
+            { "id": "L-TRI-1b", "any_of": [
+                { "id": "L-TRI-1b-w", "detector": "level", "faction": "werewolves:werewolf", "n": 4, "mod": "werewolves" },
+                { "id": "L-TRI-1b-v", "detector": "level", "faction": "supernaturalbloodlines:vampire_side", "n": 4, "mod": "vampirism" },
+                { "id": "L-TRI-1b-t", "detector": "level", "faction": "supernaturalbloodlines:vampire_tasks", "n": 1, "mod": "vampirism" }
+            ] }
         ] },
         { "id": "L-TRI-2", "name": "Venom and Craft", "sp": 4, "ep": 20000, "tasks": [
             { "id": "L-TRI-2a", "detector": "signal", "signal": "venom_hit", "n": 3, "mod": "werewolves" },
@@ -14,10 +18,18 @@
                 { "id": "L-TRI-3a.1", "detector": "state", "predicate": "emissary", "mod": "werewolves" },
                 { "id": "L-TRI-3a.2", "detector": "state", "predicate": "rank_alpha", "mod": "werewolves" }
             ] },
-            { "id": "L-TRI-3b", "detector": "level", "faction": "werewolves:werewolf", "n": 10, "mod": "werewolves" }
+            { "id": "L-TRI-3b", "any_of": [
+                { "id": "L-TRI-3b-w", "detector": "level", "faction": "werewolves:werewolf", "n": 10, "mod": "werewolves" },
+                { "id": "L-TRI-3b-v", "detector": "level", "faction": "supernaturalbloodlines:vampire_side", "n": 10, "mod": "vampirism" },
+                { "id": "L-TRI-3b-t", "detector": "level", "faction": "supernaturalbloodlines:vampire_tasks", "n": 4, "mod": "vampirism" }
+            ] }
         ] },
         { "id": "L-TRI-4", "name": "Ascending", "sp": 5, "ep": 60000, "tasks": [
-            { "id": "L-TRI-4a", "detector": "level", "faction": "werewolves:werewolf", "n": 14, "mod": "werewolves" },
+            { "id": "L-TRI-4a", "any_of": [
+                { "id": "L-TRI-4a-w", "detector": "level", "faction": "werewolves:werewolf", "n": 14, "mod": "werewolves" },
+                { "id": "L-TRI-4a-v", "detector": "level", "faction": "supernaturalbloodlines:vampire_side", "n": 14, "mod": "vampirism" },
+                { "id": "L-TRI-4a-t", "detector": "level", "faction": "supernaturalbloodlines:vampire_tasks", "n": 6, "mod": "vampirism" }
+            ] },
             { "id": "L-TRI-4b", "any_of": [
                 { "id": "L-TRI-4b.1", "detector": "rite", "rite": "supernaturalbloodlines:rite_of_lineage_awaken", "role": "performer", "mod": "werewolves" },
                 { "id": "L-TRI-4b.2", "detector": "rite", "rite": "supernaturalbloodlines:rite_of_severance", "role": "performer" }

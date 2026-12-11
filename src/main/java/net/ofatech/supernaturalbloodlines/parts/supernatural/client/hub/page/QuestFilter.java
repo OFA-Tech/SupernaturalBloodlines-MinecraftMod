@@ -53,7 +53,12 @@ final class QuestFilter {
         if (hideDone && row.state() == TaskState.CLAIMED) {
             return false;
         }
-        return filter == 0 || SourceTag.of(row.source()) == FILTERS.get(filter - 1);
+        return filter == 0 || matches(row, FILTERS.get(filter - 1));
+    }
+
+    /** A row is under a tab when its source is that mod's, or, for a group, when any member's is (a hybrid step is the Werewolf tab's and the Vampire tab's both). */
+    static boolean matches(HubModel.TaskRow row, SourceTag tag) {
+        return SourceTag.of(row.source()) == tag || row.members().stream().anyMatch(m -> SourceTag.of(m.source()) == tag);
     }
 
     /** The rows of {@code ladder} that pass the filter. */
@@ -61,11 +66,17 @@ final class QuestFilter {
         return ladder.tasks().stream().filter(this::shown).toList();
     }
 
-    /** Every task of every ladder that passes the filter. */
+    /** Every task of every ladder, then the real tasks of the mods (R609), that passes the filter. */
     List<HubModel.TaskRow> all(HubScreen.Frame f) {
         List<HubModel.TaskRow> all = new ArrayList<>();
         f.view.ladders().forEach(l -> all.addAll(rows(l)));
+        all.addAll(real(f));
         return all;
+    }
+
+    /** The real Vampirism and Werewolves tasks (R609) that pass the filter. */
+    List<HubModel.TaskRow> real(HubScreen.Frame f) {
+        return f.view.real().stream().filter(this::shown).toList();
     }
 
     /** The tasks of the "Other" skill quests that pass the filter: only the All filter lists them. */

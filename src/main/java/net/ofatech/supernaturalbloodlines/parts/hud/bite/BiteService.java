@@ -29,6 +29,7 @@ import net.ofatech.supernaturalbloodlines.core.hud.BiteAction;
 import net.ofatech.supernaturalbloodlines.core.hud.BiteContext;
 import net.ofatech.supernaturalbloodlines.core.hud.BiteRules;
 import net.ofatech.supernaturalbloodlines.parts.hud.HudConfig;
+import net.ofatech.supernaturalbloodlines.shared.supernatural.HybridBiteSkills;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HybridFeed;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.RipperFeedHook;
 
@@ -271,7 +272,7 @@ public final class BiteService {
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 300, 1));
         }
         RipperFeedHook.bite(p, target);
-        HybridFeed.feed(p, target, taken);
+        HybridFeed.feed(p, target, HybridBiteSkills.blood(p, target, taken)); // R613: Keen Fangs and Predator's Thirst, as on Vampirism's own feed
         sipLook(p, target);
         return null;
     }

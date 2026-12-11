@@ -41,6 +41,17 @@ class VampireTaskRulesTest {
     }
 
     @Test
+    void theMinionTasksOpenBySideLevelAndNothingElseDoes() {
+        assertEquals(8, VampireTaskRules.minionLevel("vampirism:vampire_minion_binding").getAsInt());
+        assertEquals(10, VampireTaskRules.minionLevel("vampirism:vampire_minion_upgrade_simple").getAsInt());
+        assertEquals(12, VampireTaskRules.minionLevel("vampirism:vampire_minion_upgrade_enhanced").getAsInt());
+        assertEquals(14, VampireTaskRules.minionLevel("vampirism:vampire_minion_upgrade_special").getAsInt());
+        assertTrue(VampireTaskRules.minionLevel("vampirism:vampire_lord1").isEmpty(), "a lord task stays locked");
+        assertTrue(VampireTaskRules.minionLevel("vampirism:hunter_minion_upgrade_simple").isEmpty());
+        assertTrue(VampireTaskRules.minionLevel("vampirism:v_kill1").isEmpty());
+    }
+
+    @Test
     void thePoolIsTheCopyPlusTheTaskPoints() {
         assertEquals(12, VampireTaskRules.pool(10, 2));
         assertEquals(2, VampireTaskRules.pool(0, 2));

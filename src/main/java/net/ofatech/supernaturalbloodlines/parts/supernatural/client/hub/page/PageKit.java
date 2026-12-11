@@ -69,6 +69,7 @@ final class PageKit {
         return switch (a) {
             case HubModel.Num n -> String.valueOf(n.value());
             case HubModel.Key k -> Component.translatableWithFallback(k.key(), k.fallback());
+            case HubModel.Text t -> t.component();
             case HubModel.Item i -> {
                 ResourceLocation id = ResourceLocation.tryParse(i.id());
                 yield id != null && BuiltInRegistries.ITEM.containsKey(id) ? BuiltInRegistries.ITEM.get(id).getDescription() : Component.literal(i.id());

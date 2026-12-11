@@ -61,6 +61,9 @@ public final class ProfilePage implements HubPageView {
             // a group that is not a pack: the label already says which kind ("Clan"), so the value is the leader's name
             return Component.literal(values.get(0));
         }
+        if (fact == Fact.LEVEL && values.size() == 2) {
+            return Component.translatable(KEY + "level_side", values.get(0), values.get(1)); // R606: a hybrid type's own level, then its vampire side level
+        }
         List<Component> parts = new ArrayList<>();
         for (String v : values) {
             parts.add(fact == Fact.SPECIES || fact == Fact.RANK || fact == Fact.GENES || fact == Fact.PRESENCE

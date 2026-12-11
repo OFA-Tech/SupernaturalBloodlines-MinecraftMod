@@ -313,3 +313,4 @@ parts/hud/gametest/BiteDrainLinkHybridGameTests.java | vampirism | parts/hud/Hud
 parts/hud/gametest/RaceAbilitySkillGameTests.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura")
 parts/hud/tensura/RaceAbilitySkills.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura")
 parts/hud/tensura/RaceAbilitySkill.java | tensura | parts/hud/tensura/RaceAbilitySkills.java#sync | reached only through RaceAbilitySkills, which HudPart registers only with Tensura
+parts/supernatural/vampireside/TaskLists.java | vampirism | parts/supernatural/net/LadderNet.java#sendTasks | its only caller, sendTasks, checks isLoaded("vampirism") before it names TaskLists; VampireTaskGameTests is registered only after isLoaded("vampirism")
