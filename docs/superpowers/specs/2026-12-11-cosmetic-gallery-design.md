@@ -128,6 +128,8 @@ How features are drawn (my call):
 
 ### The gallery screen
 
+Mockups in all three hub themes (Grimoire, Blood Moon, Tensura), one shared token set: https://www.figma.com/design/ThJwMJ37dNNxC8Wegrqroq
+
 ```
 +--------------------------------------------------------------+
 | [Human] [True form] [Beast] [Mimicry] [Saved looks]           |
