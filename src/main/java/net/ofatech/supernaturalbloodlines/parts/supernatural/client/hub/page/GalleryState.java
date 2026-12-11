@@ -74,6 +74,7 @@ public final class GalleryState {
     SlotChoice hoverChoice = SlotChoice.DEFAULT;
     @Nullable
     SlotLooks.Tile hoverTile;
+    int wolfCount;
     String search = "";
     boolean searching;
     final Map<String, Integer> variantIndex = new LinkedHashMap<>();
@@ -118,6 +119,11 @@ public final class GalleryState {
     /** Development only (the dev screenshots): lets the shots show the Vampirism and Werewolves groups for a player who is neither. */
     public static boolean devVampire;
     public static boolean devWolf;
+
+    /** Development only: the slot the gallery opens on. */
+    public void devSlot(Slot s) {
+        slot = s;
+    }
 
     /** Development only: the saved look the gallery starts on. */
     public void devLook(int index) {
@@ -201,6 +207,7 @@ public final class GalleryState {
             pending = null;
         }
         List<GalleryModel.FormRow> forms = GalleryModel.formRows(tabs);
+        wolfCount = (int) tabs.stream().filter(t -> t.kind() == StudioTabs.Kind.WEREWOLF).count();
         List<GalleryModel.GroupTab> groups = GalleryModel.groups(tabs, vampirismThere(), werewolvesThere());
         if (!forms.isEmpty() && forms.stream().noneMatch(this::selected) && group != GalleryModel.Group.VAMPIRISM) {
             FormStatePayload state = FormClientView.get();
@@ -257,7 +264,7 @@ public final class GalleryState {
         return switch (row.kind()) {
             case HUMAN -> Component.translatable(HUB + "form.human");
             case TRUE -> Component.translatable(HUB + "form.true");
-            case WEREWOLF -> Component.translatableWithFallback(STUDIO + "tab.werewolf." + row.arg().toLowerCase(Locale.ROOT), "Werewolf: " + row.arg().toLowerCase(Locale.ROOT));
+            case WEREWOLF -> wolfCount > 1 ? Component.translatable(KEY + "wolf." + row.arg().toLowerCase(Locale.ROOT)) : Component.translatable(KEY + "wolf.one");
             case MIMICRY -> Component.translatable(HUB + "mimicry.title");
             case FACE -> Component.translatable(STUDIO + "tab.face");
             case VAMPIRE -> Component.translatable(STUDIO + "tab.vampire");

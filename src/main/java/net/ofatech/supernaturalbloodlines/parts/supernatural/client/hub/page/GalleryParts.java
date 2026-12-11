@@ -300,10 +300,10 @@ final class GalleryParts {
         HubTheme t = f.theme();
         for (GalleryModel.GroupTab g : c.groups()) {
             Component heading = Component.translatable(KEY + "group." + g.group().name().toLowerCase(java.util.Locale.ROOT));
-            y = caps(f, heading, x, y, g.available() ? t.muted() : muted);
-            if (!g.available()) {
-                continue;
+            if (!g.available() || (g.group() == GalleryModel.Group.RACE && c.slots().isEmpty())) {
+                continue; // a heading with no rows under it is not drawn
             }
+            y = caps(f, heading, x, y, t.muted());
             switch (g.group()) {
                 case RACE -> {
                     for (Slot s : c.slots()) {
@@ -446,8 +446,14 @@ final class GalleryParts {
         List<String> raceIn = st.raceIn(c);
         List<SlotLooks.Tile> tiles = SlotLooks.tiles(st.slot, raceIn);
         int tw = (w - (cols - 1) * TILE_GAP) / cols;
-        int thumbH = Math.max(22, Math.min(tw * 52 / 100, 38));
-        int th = thumbH + 25;
+        int thumbH = Math.max(22, Math.min(tw - 6, 46));
+        boolean hasRace = tiles.stream().anyMatch(k -> k.kind() == SlotLooks.Kind.RACE);
+        int nameLines = 1;
+        for (SlotLooks.Tile k : tiles) {
+            String nm = k.kind() == SlotLooks.Kind.RACE ? "\u2605 " + pieceName(raceIn.get(0)).getString() : k.kind() == SlotLooks.Kind.NONE ? "" : pieceName(k.piece()).getString();
+            nameLines = Math.max(nameLines, LabelFit.wrap(nm, tw - 4, 2, f.font()::width).size());
+        }
+        int th = thumbH + 8 + 10 * nameLines + (hasRace ? 10 : 0);
         int n = 0;
         for (SlotLooks.Tile tile : tiles) {
             Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
@@ -465,17 +471,30 @@ final class GalleryParts {
                 Rect thumb = new Rect(tr.x() + 3, tr.y() + 3, tr.w() - 6, thumbH);
                 BookKit.inset(f, thumb);
                 if (tile.kind() == SlotLooks.Kind.NONE) {
-                    String none = "\u00d8";
-                    f.g.drawString(f.font(), none, thumb.x() + (thumb.w() - f.font().width(none)) / 2, thumb.y() + (thumb.h() - 8) / 2, ink, false);
+                    int r = Math.max(4, Math.min(thumb.w(), thumb.h()) / 4);
+                    int cx = thumb.x() + thumb.w() / 2;
+                    int cy = thumb.y() + thumb.h() / 2;
+                    KitDraw.batch(f.g, () -> {
+                        for (int a = 0; a < 48; a++) {
+                            double ang = Math.PI * 2 * a / 48;
+                            int px = cx + (int) Math.round(r * Math.cos(ang));
+                            int py = cy + (int) Math.round(r * Math.sin(ang));
+                            f.g.fill(px, py, px + 1, py + 1, ink);
+                        }
+                    });
+                    KitDraw.line(f.g, cx - r * 7 / 10, cy + r * 7 / 10, cx + r * 7 / 10, cy - r * 7 / 10, ink);
                 } else if (!c.greyed()) {
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryThumbs.draw(f.g, thumb.x() + 1, thumb.y() + 1, thumb.right() - 1, thumb.bottom() - 1,
                             c.p(), st.form, st.slot, picked);
                 }
-                String shown = LabelFit.cut(label.getString(), tr.w() - 4, f.font()::width);
-                f.g.drawString(f.font(), shown, tr.x() + (tr.w() - f.font().width(shown)) / 2, thumb.bottom() + 3, on ? t.accent() : ink, false);
+                int ly = thumb.bottom() + 3;
+                for (String line : LabelFit.wrap(label.getString(), tr.w() - 4, 2, f.font()::width)) {
+                    f.g.drawString(f.font(), line, tr.x() + (tr.w() - f.font().width(line)) / 2, ly, on ? t.accent() : ink, false);
+                    ly += 10;
+                }
                 if (!sub.getString().isEmpty()) {
                     String s = LabelFit.cut(sub.getString(), tr.w() - 4, f.font()::width);
-                    f.g.drawString(f.font(), s, tr.x() + (tr.w() - f.font().width(s)) / 2, thumb.bottom() + 12, ink, false);
+                    f.g.drawString(f.font(), s, tr.x() + (tr.w() - f.font().width(s)) / 2, thumb.bottom() + 3 + 10 * nameLines, ink, false);
                 }
                 if (c.greyed()) {
                     f.g.fill(tr.x() + 1, tr.y() + 1, tr.right() - 1, tr.bottom() - 1, (t.paper() & 0xFFFFFF) | 0x99000000);

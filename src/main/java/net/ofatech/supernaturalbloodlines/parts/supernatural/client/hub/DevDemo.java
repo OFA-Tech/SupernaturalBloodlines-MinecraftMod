@@ -119,6 +119,9 @@ final class DevDemo {
         gallery.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN, ""));
         gallery.devSelect(tab);
         gallery.devLook(2);
+        if (variant.equals("appearance_tail")) {
+            gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.TAIL);
+        }
     }
 
     static void lunar() {
