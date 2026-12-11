@@ -256,6 +256,7 @@ public final class HubScreen extends Screen {
     private void resetScroll() {
         scroll.clear();
         overflowed.clear();
+        dragBar = null;
     }
 
     public void setPage(HubPage p) {
@@ -674,6 +675,9 @@ public final class HubScreen extends Screen {
             dialogResult(ConfirmModel.click(cl.confirm().contains(mouseX, mouseY)));
             return true;
         }
+        if (button == 0 && pressBar(mouseX, mouseY)) {
+            return true;
+        }
         dragEmblem = button == 0 && emblemRect != null && emblemRect.contains(mouseX, mouseY);
         HubPageView pv = currentView();
         if (pv != null && pv.mouseClicked(mouseX, mouseY, button)) {
@@ -697,6 +701,10 @@ public final class HubScreen extends Screen {
         if (dialog != null) {
             return true;
         }
+        if (dragBar != null && button == 0) {
+            dragBarTo(mouseY);
+            return true;
+        }
         HubPageView v = currentView();
         if (v != null && v.mouseDragged(mouseX, mouseY, dx, dy, button)) {
             return true;
@@ -711,6 +719,10 @@ public final class HubScreen extends Screen {
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         dragEmblem = false;
+        if (dragBar != null && button == 0) {
+            dragBar = null;
+            return true;
+        }
         HubPageView pv = dialog == null && !menu ? currentView() : null;
         if (pv != null && pv.mouseReleased(mouseX, mouseY, button)) {
             return true;
@@ -747,7 +759,54 @@ public final class HubScreen extends Screen {
                 return e.getKey();
             }
         }
+        return barAt(x, y);
+    }
+
+    /** The region whose scroll bar (drawn only when it overflows, a pixel right of its viewport) is under the mouse. */
+    @Nullable
+    private String barAt(double x, double y) {
+        if (layout == null) {
+            return null;
+        }
+        for (Map.Entry<String, Integer> e : maxScroll.entrySet()) {
+            if (e.getValue() > 0 && layout.regions().containsKey(e.getKey())) {
+                Rect vp = viewport(e.getKey());
+                if (new Rect(vp.right() + 1, vp.y(), net.ofatech.supernaturalbloodlines.shared.hub.kit.KitMetrics.SCROLL_W, vp.h()).contains(x, y)) {
+                    return e.getKey();
+                }
+            }
+        }
         return null;
+    }
+
+    /** The region whose thumb is held, and where on the thumb it was grabbed. */
+    @Nullable
+    private String dragBar;
+    private int dragGrab;
+
+    /** A press on a scroll bar: on the thumb it grabs it, on the track it jumps so the thumb centres there and grabs it. */
+    private boolean pressBar(double mouseX, double mouseY) {
+        String region = barAt(mouseX, mouseY);
+        if (region == null) {
+            return false;
+        }
+        Rect vp = viewport(region);
+        int max = maxScroll.getOrDefault(region, 0);
+        var t = net.ofatech.supernaturalbloodlines.shared.hub.kit.KitMetrics.thumb(vp.h(), scroll.getOrDefault(region, 0), max);
+        int at = (int) mouseY - vp.y();
+        if (at < t.top() || at >= t.top() + t.length()) {
+            scroll.put(region, net.ofatech.supernaturalbloodlines.shared.hub.kit.KitMetrics.offsetFor(vp.h(), at - t.length() / 2, max));
+            dragGrab = t.length() / 2;
+        } else {
+            dragGrab = at - t.top();
+        }
+        dragBar = region;
+        return true;
+    }
+
+    private void dragBarTo(double mouseY) {
+        Rect vp = viewport(dragBar);
+        scroll.put(dragBar, net.ofatech.supernaturalbloodlines.shared.hub.kit.KitMetrics.offsetFor(vp.h(), (int) mouseY - vp.y() - dragGrab, maxScroll.getOrDefault(dragBar, 0)));
     }
 
     @Override

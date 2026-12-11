@@ -89,6 +89,14 @@ class KitMetricsTest {
         // scrolled past the end is the end, and a longer content makes a shorter thumb
         assertEquals(KitMetrics.thumb(100, 50, 50), KitMetrics.thumb(100, 99, 50));
         assertTrue(KitMetrics.thumb(100, 0, 400).length() < KitMetrics.thumb(100, 0, 40).length());
+        // dragging the thumb is the inverse of drawing it (to within one track pixel's worth), clamped at both ends
+        for (int offset : new int[] {0, 7, 120, 200}) {
+            assertTrue(Math.abs(offset - KitMetrics.offsetFor(100, KitMetrics.thumb(100, offset, 200).top(), 200)) <= 3, "offset " + offset);
+        }
+        assertEquals(200, KitMetrics.offsetFor(100, KitMetrics.thumb(100, 200, 200).top(), 200));
+        assertEquals(0, KitMetrics.offsetFor(100, -30, 200));
+        assertEquals(200, KitMetrics.offsetFor(100, 999, 200));
+        assertEquals(0, KitMetrics.offsetFor(100, 40, 0));
     }
 
     @Test

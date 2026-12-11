@@ -71,6 +71,15 @@ public final class KitMetrics {
         return new Thumb(top, length);
     }
 
+    /** The offset that puts the thumb's top at {@code thumbTop} on a track {@code h} tall: the inverse of {@link #thumb}, clamped to 0..max. */
+    public static int offsetFor(int h, int thumbTop, int max) {
+        int travel = h - thumb(h, 0, max).length();
+        if (travel <= 0 || max <= 0) {
+            return 0;
+        }
+        return Math.max(0, Math.min(max, Math.round((float) thumbTop * max / travel)));
+    }
+
     public static Part rung(RungStatus status) {
         return switch (status) {
             case REACHED -> Part.RUNG_REACHED;
