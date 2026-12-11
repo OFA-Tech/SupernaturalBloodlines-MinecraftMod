@@ -157,7 +157,7 @@ class InfinityRealJarTest {
             Field key = Class.forName(ROOT + "client.wheel.WheelKeys", false, loader).getField("WHEEL");
             assertEquals(net.minecraft.client.KeyMapping.class, key.getType());
             String toml = new String(zip.getInputStream(zip.getEntry("META-INF/neoforge.mods.toml")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            org.junit.jupiter.api.Assumptions.assumeTrue(toml.contains("version = \"1.1"), "the carry helpers are 1.1.0's; an older jar is read through the state list only");
+            org.junit.jupiter.api.Assumptions.assumeTrue(java.util.regex.Pattern.compile("version = \"(1\\.[1-9]|[2-9]\\.)").matcher(toml).find(), "the carry helpers are 1.1.0's and later; an older jar is read through the state list only");
             StoneCarry carry = StoneCarry.create(name -> Class.forName(name, false, loader));
             assertEquals(3, carry.helpers(), "Stone.heldMask, GauntletStones.primary and ShardClientState.pages");
         }
