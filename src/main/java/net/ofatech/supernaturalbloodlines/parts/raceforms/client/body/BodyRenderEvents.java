@@ -66,7 +66,7 @@ public final class BodyRenderEvents {
 
     private static void onRender(RenderPlayerEvent.Pre e) {
         Player player = e.getEntity();
-        if (player.isSpectator() || greying || forcedIntoView(player)) {
+        if (player.isSpectator() || greying || forcedIntoView(player) || RollFollow.fallBack(player)) {
             return;
         }
         FormLooks.Entry entry = FormLooks.of(player.getUUID()).orElse(null);
@@ -102,6 +102,10 @@ public final class BodyRenderEvents {
             own.last().pose().set(e.getPoseStack().last().pose());
             own.last().normal().set(e.getPoseStack().last().normal());
             MultiBufferSource buffers = e.getMultiBufferSource();
+            float rollScale = entry != null && entry.look() != null && !held.active() ? entry.look().scale() : 1.0F;
+            if (player instanceof AbstractClientPlayer client) {
+                RollFollow.applyAround(own, client, copy, e.getPartialTick(), rollScale);
+            }
             if (entry != null && entry.look() != null && !held.active()) {
                 float s = entry.look().scale();
                 if (s != 1.0f) {

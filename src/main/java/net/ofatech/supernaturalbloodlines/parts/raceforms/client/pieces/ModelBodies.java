@@ -24,6 +24,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.HeldSpot;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.HeldItemSpot;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.RollFollow;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -131,6 +132,7 @@ public final class ModelBodies {
         try {
             float s = look.scale();
             pose.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
+            RollFollow.apply(pose, p, partial, p.getBbHeight() * 0.5F);
             pose.scale(-s, -s, s);
             pose.translate(0.0F, -1.501F, 0.0F);
             for (String part : chain) {
@@ -177,6 +179,7 @@ public final class ModelBodies {
         try {
             float s = look.scale();
             pose.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
+            RollFollow.apply(pose, p, partial, p.getBbHeight() * 0.5F);
             pose.scale(-s, -s, s);
             pose.translate(0.0F, -1.501F, 0.0F);
             int rgb = look.tint() == Tint.NONE ? b.geometry().tint() : look.tint();
