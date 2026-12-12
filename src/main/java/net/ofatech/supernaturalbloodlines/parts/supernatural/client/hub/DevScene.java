@@ -183,7 +183,7 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
         if (showing) {
-            mc.options.fov().set(flags.contains("close") ? 26 : name.equals("ranga") ? 70 : 57);
+            mc.options.fov().set(flags.contains("close") ? 30 : name.equals("ranga") ? 70 : 57);
             show(name, flags, false);
             return;
         }

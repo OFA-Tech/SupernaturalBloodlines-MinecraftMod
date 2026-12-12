@@ -34,6 +34,14 @@ public final class GalleryThumbs {
         if (slot == Slot.HORNS && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("milim_horn") || n.startsWith("gabiru_horn"))) {
             frame = ThumbFraming.TALL_HORN;
         }
+        // Milim's shoulder gem is a few pixels on the outside of the upper arm: the shoulder, close and turned to it
+        if (slot == Slot.AURA && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("milim_gem"))) {
+            frame = new ThumbFraming(-70f, .68f, .38f);
+        }
+        // Milim's tails hang behind the wings from the back: from the side, where the bands show
+        if (slot == Slot.TAIL && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("milim_tail"))) {
+            frame = new ThumbFraming(100f, .42f, .9f);
+        }
         // a wolf of ours is a long body over two blocks high: all of it in the tile, from the side and a little in front
         boolean wolf = slot == Slot.BODY && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("wolf_"));
         if (wolf) {

@@ -117,6 +117,18 @@ public final class FaceMask {
                     put(out, dx, y, e.rightX() + e.width() - 1 + shift, 0xffd2182c);
                 }
             }
+            case "milim_streak", "milim_streak_long", "milim_streak_inner" -> {
+                // Milim's thin black streak running down the cheek from the lower eyelid, under the outer pixel of each eye; long: a row more, stepping out; inner: under
+                // the inner pixel instead
+                int rows = piece.equals("milim_streak_long") ? 3 : 2;
+                boolean inner = piece.equals("milim_streak_inner");
+                for (int i = 0; i < rows; i++) {
+                    int step = i == 2 ? 1 : 0;
+                    int y = e.row() + e.height() + i;
+                    put(out, dx, y, inner ? e.leftX() + e.width() - 1 : e.leftX() - step, 0xff17151c);
+                    put(out, dx, y, inner ? e.rightX() : e.rightX() + e.width() - 1 + step, 0xff17151c);
+                }
+            }
             case "storm_lines", "storm_short", "storm_wide" -> zigzags(out, dx, map, piece);
             case "frey_gem", "frey_gem_small", "frey_gem_wide" -> gem(out, dx, e, piece);
             case "wolf_eyes" -> {

@@ -293,6 +293,72 @@
   "frey_gem_wide": {
    "slot": "MARKS",
    "face": true
+  },
+  "milim_horn_pale": {
+   "slot": "HORNS",
+   "onTop": true,
+   "painted": true
+  },
+  "milim_wing_dusk": {
+   "slot": "WINGS",
+   "painted": true
+  },
+  "milim_tail": {
+   "slot": "TAIL",
+   "painted": true
+  },
+  "milim_tail_curl": {
+   "slot": "TAIL",
+   "painted": true
+  },
+  "milim_tail_short": {
+   "slot": "TAIL",
+   "painted": true
+  },
+  "milim_claws": {
+   "slot": "CLAWS"
+  },
+  "milim_claws_hooked": {
+   "slot": "CLAWS"
+  },
+  "milim_claws_short": {
+   "slot": "CLAWS"
+  },
+  "milim_hide": {
+   "slot": "SKIN",
+   "painted": true
+  },
+  "milim_hide_bare": {
+   "slot": "SKIN",
+   "painted": true
+  },
+  "milim_hide_dark": {
+   "slot": "SKIN",
+   "painted": true
+  },
+  "milim_streak": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "milim_streak_long": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "milim_streak_inner": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "milim_gem": {
+   "slot": "AURA",
+   "painted": true
+  },
+  "milim_gem_large": {
+   "slot": "AURA",
+   "painted": true
+  },
+  "milim_gem_pair": {
+   "slot": "AURA",
+   "painted": true
   }
  },
  "shows": {
@@ -329,7 +395,24 @@
    "milim_horn_blade",
    "milim_wing_violet_bat",
    "milim_wing_violet_arch",
-   "milim_wing_violet_fold"
+   "milim_wing_violet_fold",
+   "milim_horn_pale",
+   "milim_wing_dusk",
+   "milim_tail",
+   "milim_tail_curl",
+   "milim_tail_short",
+   "milim_claws",
+   "milim_claws_hooked",
+   "milim_claws_short",
+   "milim_hide",
+   "milim_hide_bare",
+   "milim_hide_dark",
+   "milim_streak",
+   "milim_streak_long",
+   "milim_streak_inner",
+   "milim_gem",
+   "milim_gem_large",
+   "milim_gem_pair"
   ],
   "luminous": [
    "luminous_eyes",
@@ -591,10 +674,11 @@
      "set": [
       "milim_horn_facet",
       "milim_wing_violet_bat",
-      "milim_eyes_slit"
+      "milim_eyes_slit",
+      "milim_tail",
+      "milim_claws"
      ],
      "clear": [
-      "TAIL",
       "SKIN",
       "AURA",
       "HEAD"
@@ -614,11 +698,12 @@
      "set": [
       "milim_horn_facet",
       "milim_wing_violet_bat",
-      "milim_eyes_slit"
+      "milim_eyes_slit",
+      "milim_tail",
+      "milim_claws",
+      "milim_hide"
      ],
      "clear": [
-      "TAIL",
-      "SKIN",
       "AURA",
       "HEAD"
      ]

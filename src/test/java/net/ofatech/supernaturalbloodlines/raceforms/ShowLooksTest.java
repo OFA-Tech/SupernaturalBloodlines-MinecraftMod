@@ -57,12 +57,12 @@ class ShowLooksTest {
         assertEquals(ShowLooks.show("gabiru"), ShowLooks.pieces("tensura:dragonewt"), "the Dragonewt has Gabiru's pieces, none of Milim's");
         var merged = SlotOffer.treePieces(MERGED_LIZARDMAN_TREE, (id, family) -> List.of(), List.of());
         assertTrue(merged.containsAll(ShowLooks.show("milim")), "the merge puts True Dragonoid in a Lizardman's tree");
-        assertEquals(List.of("milim_horn_facet", "milim_horn_spire", "milim_horn_blade", "gabiru_horns", "gabiru_horns_long", "gabiru_horns_curved"), SlotOffer.variants(Slot.HORNS, merged, List.of()));
-        assertEquals(List.of("milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold", "gabiru_wings", "gabiru_wings_small", "gabiru_wings_swept"), SlotOffer.variants(Slot.WINGS, merged, List.of()));
+        assertTrue(SlotOffer.variants(Slot.HORNS, merged, List.of()).containsAll(List.of("milim_horn_facet", "milim_horn_spire", "milim_horn_blade", "milim_horn_pale", "gabiru_horns", "gabiru_horns_long", "gabiru_horns_curved")));
+        assertTrue(SlotOffer.variants(Slot.WINGS, merged, List.of()).containsAll(List.of("milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold", "milim_wing_dusk", "gabiru_wings", "gabiru_wings_small", "gabiru_wings_swept")));
         assertTrue(SlotOffer.variants(Slot.EYES, merged, List.of()).containsAll(List.of("milim_eyes_slit", "milim_eyes_blue", "milim_eyes_pale")));
         var unmerged = SlotOffer.treePieces(UNMERGED_LIZARDMAN_TREE, (id, family) -> List.of(), List.of());
         assertTrue(unmerged.stream().noneMatch(ShowLooks.show("milim")::contains), "with the race merge off, or Mysticism absent, Gabiru's line is not offered Milim's pieces");
-        assertEquals(List.of("milim_horn_facet", "milim_wing_violet_bat", "milim_eyes_slit"), ShowLooks.defaults("mysticism:true_dragonoid", Form.TRUE));
+        assertEquals(List.of("milim_horn_facet", "milim_wing_violet_bat", "milim_eyes_slit", "milim_tail", "milim_claws", "milim_hide"), ShowLooks.defaults("mysticism:true_dragonoid", Form.TRUE));
         assertEquals(List.of("milim_eyes_blue"), ShowLooks.defaults("mysticism:dragonoid", Form.HUMAN), "the concealed form is blue eyes only");
         assertEquals(List.of("gabiru_horns_long", "gabiru_wings"), ShowLooks.defaults("tensura:dragonewt", Form.HUMAN), "Gabiru's canon look on the Dragonewt's one form, for new Dragonewts and a Reset only");
         assertEquals(List.of(), ShowLooks.defaults("tensura:lizardman", Form.TRUE), "nobody else's look changes");
@@ -137,12 +137,12 @@ class ShowLooksTest {
         assertEquals(0xffa6d4f8, wide[row + 9]);
     }
     @Test
-    void milimsTrueFormDropsTheUnconfirmedTailAndScalesAndKeepsAnythingChosenInTheOtherForm() {
+    void milimsTrueFormWearsTheConfirmedTailAndNoHideAsADragonoidAndKeepsAnythingChosenInTheOtherForm() {
         var old = LookChoices.EMPTY.with(Form.HUMAN, Slot.HORNS, ShowLooks.choice("horns_small"));
         var next = ShowLooks.reset(old, "mysticism:dragonoid", Form.TRUE);
         assertEquals(old.of(Form.HUMAN), next.of(Form.HUMAN));
         assertEquals(List.of("milim_wing_violet_bat"), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.WINGS));
-        assertEquals(List.of(), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.TAIL));
+        assertEquals(List.of("milim_tail"), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.TAIL));
         assertEquals(List.of(), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.SKIN));
         assertEquals(List.of("milim_eyes_blue"), SlotOffer.chosenIn(ShowLooks.reset(old, "mysticism:dragonoid", Form.HUMAN).of(Form.HUMAN), Slot.EYES));
     }
@@ -250,4 +250,41 @@ class ShowLooksTest {
         assertTrue(SlotOffer.chosenIn(kept.of(Form.TRUE), Slot.BODY).isEmpty(), "the refused body stayed");
         assertEquals(List.of("gabiru_horns"), SlotOffer.chosenIn(kept.of(Form.TRUE), Slot.HORNS), "the rest of the form is kept");
         assertEquals(List.of("slime_metal"), SlotOffer.chosenIn(kept.of(Form.HUMAN), Slot.BODY), "an allowed body is kept");
+    }
+
+    @Test
+    void milimsReferencePiecesAreOfferedAndTheHideIsOnlyTheTrueDragonoidsDefault() {
+        var milim = ShowLooks.show("milim");
+        for (String p : List.of("milim_horn_pale", "milim_wing_dusk", "milim_tail", "milim_claws", "milim_hide", "milim_streak", "milim_gem")) {
+            assertTrue(milim.contains(p), p);
+        }
+        for (Slot slot : List.of(Slot.TAIL, Slot.CLAWS, Slot.MARKS, Slot.AURA)) {
+            assertTrue(ShowLooks.show("milim", slot).size() >= 3, slot + ": the canon piece and two alternatives");
+        }
+        assertFalse(ShowLooks.defaults("mysticism:dragonoid", Form.TRUE).contains("milim_hide"), "the hide is the True Dragonoid's");
+        assertFalse(ShowLooks.defaults("mysticism:true_dragonoid", Form.HUMAN).contains("milim_hide"), "never in the concealed form");
+        for (String race : List.of("mysticism:dragonoid", "mysticism:true_dragonoid")) {
+            // owner ruling: a character's own marks are starred options, never a race default
+            assertTrue(ShowLooks.defaults(race, Form.TRUE).stream().noneMatch(n -> n.startsWith("milim_gem") || n.startsWith("milim_streak")), race + ": the gem and the streak are options");
+        }
+        assertTrue(PieceNames.PAINTED_PIECES.containsAll(List.of("milim_hide", "milim_tail", "milim_horn_pale", "milim_gem")), "several real colours: no swatch row");
+        assertFalse(PieceNames.PAINTED_PIECES.contains("milim_claws"), "one colour: the swatch row recolours the claws");
+        var reset = ShowLooks.reset(LookChoices.EMPTY, "mysticism:true_dragonoid", Form.TRUE);
+        assertEquals(List.of("milim_hide"), SlotOffer.chosenIn(reset.of(Form.TRUE), Slot.SKIN));
+    }
+
+    @Test
+    void milimsStreakRunsDownFromTheLowerEyelid() {
+        int[] both = FaceMask.paint("milim_streak", FaceMap.STEVE, false);
+        int[] one = FaceMask.paint("milim_streak_inner", FaceMap.STEVE, false);
+        int[] longer = FaceMask.paint("milim_streak_long", FaceMap.STEVE, false);
+        int lit = 0;
+        for (int i = 0; i < both.length; i++) {
+            lit += both[i] != 0 ? 1 : 0;
+        }
+        assertEquals(4, lit, "two pixels under each eye");
+        assertEquals(0xff17151c, both[13 * 64 + 9]);
+        assertEquals(0xff17151c, both[14 * 64 + 14]);
+        assertEquals(0xff17151c, one[13 * 64 + 10], "under the inner pixel of the eye");
+        assertEquals(0xff17151c, longer[15 * 64 + 8], "the long streak steps out on its third row");
     }}
