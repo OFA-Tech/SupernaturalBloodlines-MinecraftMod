@@ -29,6 +29,7 @@ import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.core.raceform.WolfEyePaint;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks;
 import net.ofatech.supernaturalbloodlines.shared.appearance.WolfTextures;
@@ -160,8 +161,12 @@ public final class WolfPreview {
         VertexConsumer body = g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(skin));
         model.renderToBuffer(ps, body, LIGHT, OverlayTexture.NO_OVERLAY, -1);
         // the eyes are Werewolves' pixels of the chosen shape in the rank's colour, full bright, as the world draws them
-        WolfTextures.eyes(look.eye(), WolfEyeColour.of(BloodlineAccess.get(p).wolf())).ifPresent(eye -> model.renderToBuffer(ps,
-                g.bufferSource().getBuffer(RenderType.entityTranslucentEmissive(eye)), LIGHT, OverlayTexture.NO_OVERLAY, -1));
+        // the eyes are Werewolves' pixels of the chosen shape in the rank's colour: the lit centre glows full bright, the darker pixels round it are lit like the fur
+        WolfEyeColour.Colour rank = WolfEyeColour.of(BloodlineAccess.get(p).wolf());
+        WolfTextures.eyes(look.eye(), rank, WolfEyePaint.Part.RIM).ifPresent(eye -> model.renderToBuffer(ps, g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(eye)), LIGHT,
+                OverlayTexture.NO_OVERLAY, -1));
+        WolfTextures.eyes(look.eye(), rank, WolfEyePaint.Part.CORE).ifPresent(eye -> model.renderToBuffer(ps, g.bufferSource().getBuffer(RenderType.entityTranslucentEmissive(eye)),
+                15728880, OverlayTexture.NO_OVERLAY, -1));
     }
 
     private static void drawHuman(GuiGraphics g, PoseStack ps, AbstractClientPlayer p, LookPreset.Wolf look, int fur, boolean eyes) {

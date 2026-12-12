@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 /** Which pixel of an eye is the iris and which the sclera, and what each style paints on them, on a skin like the owner's: eyes two rows tall under a dark fringe. */
 class EyeStylesTest {
     private static final int BLUE = 0xFF3246A0;
-    private static final int WHITE = VampireEyes.WHITE;
-    private static final int BLACK = VampireEyes.BLACK;
+    private static final int WHITE = EyePixel.WHITE;
+    private static final int BLACK = EyePixel.DARK;
 
     /** White on the outside, a blue iris on the inside, rows 5 and 6. */
     private static final int[] WHITE_OUTER = Faces.of("HHHHHHHH", "HHHHHHHH", "HHHHHHHH", "HHH..HHH", "........", ".wb..bw.", ".wb..bw.", "...mm...");
@@ -162,12 +162,50 @@ class EyeStylesTest {
     }
 
     @Test
-    void theSlitIsADarkIrisOnAColouredSclera() {
+    void theSlitIsAColouredIrisOnAColouredScleraAndTheLowerPixelOfATallIrisIsThePupil() {
         int[] m = paint(WHITE_OUTER, EyeStyle.SLIT);
-        assertEquals(BLACK, at(m, 2, 5));
-        assertEquals(BLACK, at(m, 5, 6));
+        assertEquals(BLUE, at(m, 2, 5));
+        assertEquals(EyePixel.DARK, at(m, 2, 6), "two rows tall, one pixel wide: the lower pixel is the pupil");
+        assertEquals(EyePixel.DARK, at(m, 5, 6));
         assertEquals(BLUE, at(m, 1, 5));
         assertEquals(BLUE, at(m, 6, 6));
+        int[] wide = paint(WHITE_OUTER, EyeStyle.SLIT, false, FaceFit.AUTO.with(FaceFit.IRIS_WIDTH, 2));
+        assertEquals(EyePixel.DARK, at(wide, 2, 5), "an iris two wide: the inner pixel is the pupil in both rows");
+        assertEquals(EyePixel.DARK, at(wide, 2, 6));
+        assertEquals(BLUE, at(wide, 1, 5), "the outer pixel is iris colour");
+    }
+
+    @Test
+    void onlyTheSlitStyleHasAPupil() {
+        for (EyeStyle s : EyeStyle.values()) {
+            if (s == EyeStyle.SLIT) {
+                continue;
+            }
+            for (FaceFit fit : new FaceFit[] {FaceFit.AUTO, FaceFit.AUTO.with(FaceFit.IRIS_WIDTH, 2)}) {
+                int[] m = paint(WHITE_OUTER, s, false, fit);
+                for (int px : m) {
+                    assertTrue(px != EyePixel.DARK || s == EyeStyle.IRIS_DARK, s + " has a pupil-dark pixel");
+                }
+            }
+        }
+    }
+
+    @Test
+    void theGlowingLayerHoldsTheIrisOnlyAndTheFlatLayerEverythingElse() {
+        for (EyeStyle s : EyeStyle.values()) {
+            FaceMap map = map(WHITE_OUTER);
+            int[] all = VampireEyes.paint(WHITE_OUTER, NO_OVERLAY, map, s.store(false), false, VampireEyes.NO_RANK, VampireEyes.NO_RANK, VampireEyes.Layer.ALL);
+            int[] bright = VampireEyes.paint(WHITE_OUTER, NO_OVERLAY, map, s.store(false), false, VampireEyes.NO_RANK, VampireEyes.NO_RANK, VampireEyes.Layer.BRIGHT);
+            int[] flat = VampireEyes.paint(WHITE_OUTER, NO_OVERLAY, map, s.store(false), false, VampireEyes.NO_RANK, VampireEyes.NO_RANK, VampireEyes.Layer.FLAT);
+            for (int i = 0; i < all.length; i++) {
+                assertEquals(all[i], bright[i] | flat[i], s + " pixel " + i);
+                assertTrue(bright[i] == 0 || flat[i] == 0, s + " pixel " + i + " is in both layers");
+                if (bright[i] != 0) {
+                    int fx = i % 64 - 8;
+                    assertTrue(fx == 2 || fx == 5, s + ": a glowing pixel at column " + fx + " is not an iris pixel");
+                }
+            }
+        }
     }
 
     @Test
@@ -225,9 +263,9 @@ class EyeStylesTest {
         assertEquals(BLACK, at(dark, 1, 5));
         int[] full = VampireEyes.paint(WHITE_OUTER, NO_OVERLAY, map(WHITE_OUTER), EyeStyle.FULL.store(false), false, gold, rim);
         assertEquals(0xFF000000 | gold, at(full, 2, 5));
-        assertEquals(0xFF000000 | rim, at(full, 1, 5), "the ring is on the sclera pixel");
+        assertEquals(0xFF000000 | rim, at(full, 1, 5), "a coloured sclera takes the ring colour (lit like the skin, not bright)");
         int[] iris = VampireEyes.paint(WHITE_OUTER, NO_OVERLAY, map(WHITE_OUTER), EyeStyle.IRIS.store(false), false, gold, rim);
-        assertEquals(0xFF000000 | rim, at(iris, 1, 5));
+        assertEquals(0, at(iris, 1, 5), "the iris style leaves the sclera alone: the glow colour never bleeds onto it");
     }
 
     @Test

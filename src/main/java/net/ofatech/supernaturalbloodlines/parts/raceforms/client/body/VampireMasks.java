@@ -27,7 +27,7 @@ public final class VampireMasks {
     private static final int LIMIT = 64;
     private static final String NAMESPACE = "vampirism";
 
-    private record Key(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim) {
+    private record Key(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim, VampireEyes.Layer layer) {
     }
 
     /** The registered texture and the 64x64 ARGB it was made from. */
@@ -60,16 +60,16 @@ public final class VampireMasks {
 
     /** The same mask with its pixels. */
     public static Optional<Made> made(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay) {
-        return made(skin, eyes, type, fit, overlay, VampireEyes.NO_RANK, VampireEyes.NO_RANK);
+        return made(skin, eyes, type, fit, overlay, VampireEyes.NO_RANK, VampireEyes.NO_RANK, VampireEyes.Layer.ALL);
     }
 
-    /** The mask of eye style {@code type} in a werewolf rank's colour ({@code rankCore} an RGB; see {@link VampireEyes#paint}); a negative core is the skin's own. */
-    public static Optional<ResourceLocation> of(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim) {
-        return made(skin, eyes, type, fit, overlay, rankCore, rankRim).map(Made::texture);
+    /** The mask of eye style {@code type} in a werewolf rank's colour ({@code rankCore} an RGB; see {@link VampireEyes#paint}); a negative core is the skin's own; {@code layer} the pixels that glow, the others, or all. */
+    public static Optional<ResourceLocation> of(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim, VampireEyes.Layer layer) {
+        return made(skin, eyes, type, fit, overlay, rankCore, rankRim, layer).map(Made::texture);
     }
 
-    public static Optional<Made> made(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim) {
-        Key key = new Key(skin, eyes, eyes ? EyeStyle.normalise(type) : type, fit, overlay, rankCore, rankRim);
+    public static Optional<Made> made(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim, VampireEyes.Layer layer) {
+        Key key = new Key(skin, eyes, eyes ? EyeStyle.normalise(type) : type, fit, overlay, rankCore, rankRim, layer);
         Optional<Made> made = CACHE.get(key);
         if (made == null) {
             made = make(key);
@@ -88,7 +88,7 @@ public final class VampireMasks {
             FaceMaps.Read skin = FaceMaps.read(key.skin());
             FaceMap map = skin.map().fitted(key.fit());
             // the eyes are the skin's own eye colour (or a dark version of it), the fangs Vampirism's texture moved onto the skin's mouth
-            int[] argb = key.eyes() ? VampireEyes.paint(skin.face(), skin.hat(), map, key.type(), key.overlay(), key.rankCore(), key.rankRim())
+            int[] argb = key.eyes() ? VampireEyes.paint(skin.face(), skin.hat(), map, key.type(), key.overlay(), key.rankCore(), key.rankRim(), key.layer())
                     : VampireFace.fangs(read(original(false, key.type())), map, key.overlay());
             NativeImage image = new NativeImage(64, 64, false);
             for (int y = 0; y < 64; y++) {
@@ -96,7 +96,7 @@ public final class VampireMasks {
                     image.setPixelRGBA(x, y, SkinImages.argb(argb[y * 64 + x]));
                 }
             }
-            String text = key.skin() + "|" + key.eyes() + "|" + key.type() + "|" + key.fit() + "|" + key.overlay() + "|" + key.rankCore() + "|" + key.rankRim();
+            String text = key.skin() + "|" + key.eyes() + "|" + key.type() + "|" + key.fit() + "|" + key.overlay() + "|" + key.rankCore() + "|" + key.rankRim() + "|" + key.layer();
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID,
                     "vampire_mask/" + UUID.nameUUIDFromBytes(text.getBytes(StandardCharsets.UTF_8)));
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));

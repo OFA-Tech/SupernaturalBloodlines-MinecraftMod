@@ -25,7 +25,7 @@ public abstract class WerewolfEyesLayerMixin {
             at = @At("HEAD"), cancellable = true, require = 0)
     private void supernaturalbloodlines$painted(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity entity, float a, float b, float c, float d, float e, float f,
                                                 CallbackInfo ci) {
-        if (entity instanceof Player player && WolfEyes.drawForm(((RenderLayer<?, ?>) (Object) this).getParentModel(), pose, buffers, player)) {
+        if (entity instanceof Player player && WolfEyes.drawForm(((RenderLayer<?, ?>) (Object) this).getParentModel(), pose, buffers, light, player)) {
             ci.cancel();
         }
     }

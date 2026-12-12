@@ -18,8 +18,17 @@ public final class WolfEyePaint {
         return 299 * (argb >> 16 & 0xFF) + 587 * (argb >> 8 & 0xFF) + 114 * (argb & 0xFF);
     }
 
-    /** The eye texture with each of its pixels in the colour; what has no pixel stays clear. */
+    /** Which pixels of the eye texture a recolour keeps: the lit centre (the part that glows), the darker round it (drawn lit like the fur), or both. */
+    public enum Part {
+        ALL, CORE, RIM
+    }
+
     public static int[] recolour(int[] eyeTexture, WolfEyeColour.Colour colour) {
+        return recolour(eyeTexture, colour, Part.ALL);
+    }
+
+    /** The eye texture with each of its pixels (of this part) in the colour; what has no pixel, or is not of the part, stays clear. */
+    public static int[] recolour(int[] eyeTexture, WolfEyeColour.Colour colour, Part part) {
         int[] out = new int[eyeTexture.length];
         int brightest = 0;
         for (int argb : eyeTexture) {
@@ -30,7 +39,10 @@ public final class WolfEyePaint {
         for (int i = 0; i < eyeTexture.length; i++) {
             int argb = eyeTexture[i];
             if (argb >>> 24 != 0) {
-                out[i] = 0xFF000000 | (tone(argb) * 100 >= brightest * LIT_PERCENT ? colour.core() : colour.rim());
+                boolean core = tone(argb) * 100 >= brightest * LIT_PERCENT;
+                if (part == Part.ALL || part == Part.CORE == core) {
+                    out[i] = 0xFF000000 | (core ? colour.core() : colour.rim());
+                }
             }
         }
         return out;

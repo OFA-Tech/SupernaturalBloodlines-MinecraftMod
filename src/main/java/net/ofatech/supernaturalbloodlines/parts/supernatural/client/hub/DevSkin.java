@@ -22,6 +22,8 @@ public final class DevSkin {
     private static final int IRIS = 0xFF3246A0;
     private static final int MOUTH = 0xFF8C5A46;
     private static final int DARK = 0xFF0F0F0F;
+    /** {@code skin=low_eyes_amber}: the same face with amber iris pixels, so a glow shot shows a colour (the owner's skin has dark ones). */
+    private static final int AMBER = 0xFFD9A21A;
     /** Eyes two rows tall (rows 5 and 6), the white on the outside and a dark pixel on the inside, like the owner's skin. */
     private static final String[] FACE = {"HHHHHHHH", "HHHHHHHH", "HHHHHHHH", "HHH..HHH", "........", ".wd..dw.", ".wd..dw.", "...mm..."};
 
@@ -29,7 +31,8 @@ public final class DevSkin {
     }
 
     public static boolean wanted() {
-        return "low_eyes".equals(System.getProperty("supernaturalbloodlines.devshots.skin"));
+        String skin = System.getProperty("supernaturalbloodlines.devshots.skin");
+        return "low_eyes".equals(skin) || "low_eyes_amber".equals(skin);
     }
 
     /** Makes the skin once, when asked for. */
@@ -48,7 +51,7 @@ public final class DevSkin {
                         case 'H' -> HAIR;
                         case 'w' -> WHITE;
                         case 'b' -> IRIS;
-                        case 'd' -> DARK;
+                        case 'd' -> "low_eyes_amber".equals(System.getProperty("supernaturalbloodlines.devshots.skin")) ? AMBER : DARK;
                         case 'm' -> MOUTH;
                         default -> SKIN;
                     };

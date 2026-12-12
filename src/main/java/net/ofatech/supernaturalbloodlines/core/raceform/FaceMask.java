@@ -55,16 +55,16 @@ public final class FaceMask {
         return out;
     }
 
-    /** A werewolf's lit eyes on the skin's own: the iris pixels in {@code core}, the pixels round them (the whites) in {@code rim}; RGB, drawn opaque. */
-    public static int[] glowEyes(FaceMap map, boolean onOverlay, int core, int rim) {
+    /**
+     * A werewolf's glowing eyes on the skin's own: the iris pixels in {@code core}, RGB, drawn opaque. Only the iris glows; the sclera (the whites) is left as the skin
+     * has it, never lit and never tinted.
+     */
+    public static int[] glowEyes(FaceMap map, boolean onOverlay, int core) {
         int[] out = new int[SIZE * SIZE];
         int dx = 8 + (onOverlay ? OVERLAY_DX : 0);
-        FaceMap.Eyes e = map.eyes();
-        eyeColumns(out, dx, e, e.scleraColumns(), 0xFF000000 | rim);
-        eyeColumns(out, dx, e, e.irisColumns(), 0xFF000000 | core);
+        eyeColumns(out, dx, map.eyes(), map.eyes().irisColumns(), 0xFF000000 | core);
         return out;
     }
-
     /** Every face column an eye covers, in order. */
     private static int[] boxColumns(FaceMap.Eyes e) {
         return e.width() == 2 ? new int[] {e.leftX(), e.leftX() + 1, e.rightX(), e.rightX() + 1} : new int[] {e.leftX(), e.rightX()};

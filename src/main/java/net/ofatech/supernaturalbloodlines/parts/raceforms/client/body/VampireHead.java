@@ -133,11 +133,17 @@ public final class VampireHead {
         // glowing, lit like the skin when not
         EyeLight.Decision how = EyeLight.decide(VampireLook.isHybrid(player), look.glowing(), EyeStyle.dark(look.eye()));
         Optional<WolfEyeColour.Colour> rank = how.source() == EyeLight.Source.RANK ? WolfEyes.colourOf(player) : Optional.empty();
-        ResourceLocation eyes = VampireMasks.of(skin, true, look.eye(), fit, eyesOnHat, rank.map(WolfEyeColour.Colour::core).orElse(VampireEyes.NO_RANK),
-                rank.map(WolfEyeColour.Colour::rim).orElse(VampireEyes.NO_RANK)).orElse(null);
+        int rankCore = rank.map(WolfEyeColour.Colour::core).orElse(VampireEyes.NO_RANK);
+        int rankRim = rank.map(WolfEyeColour.Colour::rim).orElse(VampireEyes.NO_RANK);
+        ModelPart eyePart = eyesOnHat ? model.hat : model.head;
+        ResourceLocation eyes = VampireMasks.of(skin, true, look.eye(), fit, eyesOnHat, rankCore, rankRim, how.fullBright() ? VampireEyes.Layer.FLAT : VampireEyes.Layer.ALL).orElse(null);
         if (eyes != null) {
-            (eyesOnHat ? model.hat : model.head).render(pose, buffers.getBuffer(how.fullBright() ? RenderType.eyes(eyes) : RenderType.entityCutoutNoCull(eyes)),
-                    how.fullBright() ? 0xF000F0 : light, overlayCoords);
+            // only the iris glows: the sclera, the pupil and a coloured sclera are drawn lit like the skin, the iris pixels full bright on top
+            eyePart.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(eyes)), light, overlayCoords);
+            if (how.fullBright()) {
+                VampireMasks.of(skin, true, look.eye(), fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.BRIGHT)
+                        .ifPresent(bright -> eyePart.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, overlayCoords));
+            }
         } else {
             ResourceLocation original = VampireMasks.original(true, look.eye());
             model.head.render(pose, buffers.getBuffer(look.glowing() ? RenderType.eyes(original) : RenderType.entityCutoutNoCull(original)), light, overlayCoords);

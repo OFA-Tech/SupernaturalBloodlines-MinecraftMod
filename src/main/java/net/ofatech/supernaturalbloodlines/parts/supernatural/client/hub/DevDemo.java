@@ -173,7 +173,7 @@ final class DevDemo {
         if (player != null && variant.startsWith("appearance_hybrid")) {
             // a real Original hybrid (no Vampirism vampire): the Vampirism group opens and the eyes come from our own attachment
             DevSkin.install();
-            var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, 2, true);
+            var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, variant.startsWith("appearance_hybrid_eyes_dark") ? 4 : 2, true);
             player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.HYBRID_FACE, look);
             var server = net.minecraft.client.Minecraft.getInstance().getSingleplayerServer();
             if (server != null) {
@@ -217,7 +217,7 @@ final class DevDemo {
             case "appearance_vampire_dark" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
             case "appearance_true", "appearance_lizard" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE, "");
             case "appearance_face", "appearance_face_fit", "appearance_face_iris", "appearance_hybrid_face" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
-            case "appearance_vampire", "appearance_vampire_eyes", "appearance_vampire_glow", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_eyes", "appearance_hybrid_glow" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
+            case "appearance_vampire", "appearance_vampire_eyes", "appearance_vampire_glow", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_eyes", "appearance_hybrid_eyes_dark", "appearance_hybrid_glow" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
             case "appearance_wolf", "appearance_wolf_eyes", "appearance_wolf_glow", "appearance_wolf_fur" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "BEAST");
             case "appearance_wolf_survival", "appearance_wolf_survival_eyes", "appearance_wolf_survival_fur" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "SURVIVALIST");
             case "appearance_wolf_human", "appearance_wolf_human_glow", "appearance_wolf_human_glow_fit" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "HUMAN");

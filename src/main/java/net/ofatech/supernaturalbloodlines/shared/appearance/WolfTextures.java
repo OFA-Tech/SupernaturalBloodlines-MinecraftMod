@@ -82,10 +82,10 @@ public final class WolfTextures {
         return id;
     }
 
-    /** Werewolves' eye texture of this type with its pixels in the colour (128x64, laid out like its beast and survivalist skins). */
-    public static Optional<ResourceLocation> eyes(int eyeType, WolfEyeColour.Colour colour) {
+    /** Werewolves' eye texture of this type with its pixels (of this part: the lit centre that glows, the darker rest, or all) in the colour (128x64, laid out like its beast and survivalist skins). */
+    public static Optional<ResourceLocation> eyes(int eyeType, WolfEyeColour.Colour colour, WolfEyePaint.Part part) {
         int shapeType = WolfEyeShapes.typeOf(WolfEyeShapes.shape(eyeType));
-        return cached(new Key("wolf_eyes", "", shapeType, colour.core(), colour.rim()), () -> {
+        return cached(new Key("wolf_eyes", part.name(), shapeType, colour.core(), colour.rim()), () -> {
             ResourceLocation source = ResourceLocation.fromNamespaceAndPath("werewolves", "textures/entity/werewolf/eye/eye_" + shapeType + ".png");
             try (NativeImage image = read(source)) {
                 if (image.getWidth() != 128 || image.getHeight() != 64) {
@@ -97,7 +97,7 @@ public final class WolfTextures {
                         texture[y * 128 + x] = argb(image.getPixelRGBA(x, y));
                     }
                 }
-                return Optional.of(register("wolf_eyes", "eyes|" + shapeType + "|" + colour, 128, 64, WolfEyePaint.recolour(texture, colour)));
+                return Optional.of(register("wolf_eyes", "eyes|" + shapeType + "|" + colour + "|" + part, 128, 64, WolfEyePaint.recolour(texture, colour, part)));
             } catch (IOException | RuntimeException | LinkageError e) {
                 SupernaturalBloodlines.LOGGER.warn("Werewolves: the eyes {} could not be painted ({}); none are drawn", shapeType, e.toString());
                 return Optional.empty();
@@ -141,7 +141,7 @@ public final class WolfTextures {
     public static Optional<ResourceLocation> skinEyes(ResourceLocation skin, FaceMap map, boolean onOverlay, WolfEyeColour.Colour colour) {
         return cached(new Key("skin_eyes", skin + "|" + map.eyes() + "|" + onOverlay, colour.core(), colour.rim(), 0), () -> {
             try {
-                return Optional.of(register("wolf_skin_eyes", skin + "|" + map.eyes() + "|" + onOverlay + "|" + colour, 64, 64, FaceMask.glowEyes(map, onOverlay, colour.core(), colour.rim())));
+                return Optional.of(register("wolf_skin_eyes", skin + "|" + map.eyes() + "|" + onOverlay + "|" + colour, 64, 64, FaceMask.glowEyes(map, onOverlay, colour.core())));
             } catch (RuntimeException | LinkageError e) {
                 SupernaturalBloodlines.LOGGER.warn("Werewolves: the eyes of the skin {} could not be painted ({}); none are drawn", skin, e.toString());
                 return Optional.empty();

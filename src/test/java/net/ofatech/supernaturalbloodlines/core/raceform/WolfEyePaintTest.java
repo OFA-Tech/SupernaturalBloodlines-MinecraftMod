@@ -47,25 +47,37 @@ class WolfEyePaintTest {
     }
 
     @Test
-    void onTheSkinTheIrisIsTheCoreAndTheWhiteTheRim() {
+    void onTheSkinOnlyTheIrisIsPaintedAndTheWhiteIsLeftAlone() {
         FaceMap steve = FaceMap.of(Faces.STEVE, NO_OVERLAY);
-        int[] mask = FaceMask.glowEyes(steve, false, 0xFF1E1E, 0xFFC21A);
+        int[] mask = FaceMask.glowEyes(steve, false, 0xFF1E1E);
         // Steve's eyes: row 4 (y 12), white at x 1 and 6, iris at x 2 and 5 (head front starts at x 8)
-        assertEquals(0xFF000000 | 0xFFC21A, mask[12 * 64 + 9]);
+        assertEquals(0, mask[12 * 64 + 9], "the white does not glow and is not tinted");
         assertEquals(0xFF000000 | 0xFF1E1E, mask[12 * 64 + 10]);
         assertEquals(0xFF000000 | 0xFF1E1E, mask[12 * 64 + 13]);
-        assertEquals(0xFF000000 | 0xFFC21A, mask[12 * 64 + 14]);
+        assertEquals(0, mask[12 * 64 + 14]);
         int lit = 0;
         for (int px : mask) {
             lit += px != 0 ? 1 : 0;
         }
-        assertEquals(4, lit);
+        assertEquals(2, lit);
+    }
+
+    @Test
+    void theRimOfAWolfEyeAndItsCoreAreSeparateParts() {
+        int[] eye = texture(7, 8, 0xFFEADB84, 6, 8, 0xFFD1A75D, 7, 9, 0xFFD1A75D);
+        WolfEyeColour.Colour c = WolfEyeColour.of(Rank.TRUE_ALPHA, false);
+        int[] core = WolfEyePaint.recolour(eye, c, WolfEyePaint.Part.CORE);
+        int[] rim = WolfEyePaint.recolour(eye, c, WolfEyePaint.Part.RIM);
+        assertEquals(0xFF000000 | c.core(), core[8 * 128 + 7]);
+        assertEquals(0, core[8 * 128 + 6], "no rim pixel in the glowing part");
+        assertEquals(0xFF000000 | c.rim(), rim[8 * 128 + 6]);
+        assertEquals(0, rim[8 * 128 + 7], "no core pixel in the lit-like-the-fur part");
     }
 
     @Test
     void aOnePixelEyeIsJustTheCore() {
         FaceMap m = FaceMap.of(Faces.of("HHHHHHHH", "HHHHHHHH", "........", "........", "..d..d..", "........", "...mm...", "........"), NO_OVERLAY);
-        int[] mask = FaceMask.glowEyes(m, false, 0xFF1E1E, 0xFFC21A);
+        int[] mask = FaceMask.glowEyes(m, false, 0xFF1E1E);
         assertEquals(0xFF000000 | 0xFF1E1E, mask[12 * 64 + 10]);
         assertEquals(0xFF000000 | 0xFF1E1E, mask[12 * 64 + 13]);
         int lit = 0;
@@ -78,7 +90,7 @@ class WolfEyePaintTest {
     @Test
     void underTheHatTheMaskIsInTheHatsPlace() {
         FaceMap steve = FaceMap.of(Faces.STEVE, NO_OVERLAY);
-        int[] mask = FaceMask.glowEyes(steve, true, 0xFF1E1E, 0xFFC21A);
+        int[] mask = FaceMask.glowEyes(steve, true, 0xFF1E1E);
         assertEquals(0xFF000000 | 0xFF1E1E, mask[12 * 64 + 42]);
         assertEquals(0, mask[12 * 64 + 10]);
     }

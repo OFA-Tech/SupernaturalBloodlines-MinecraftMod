@@ -42,11 +42,11 @@ class EyeLightTest {
     private static final int[] OWNER = Faces.of("HHHHHHHH", "HHHHHHHH", "HHHHHHHH", "HHH..HHH", "........", ".wd..dw.", ".wd..dw.", "...mm...");
 
     @Test
-    void theRankColourIsPaintedOnTheIrisPixelsAndItsRingOnTheWhites() {
+    void theRankColourIsPaintedOnTheIrisPixelsOnlyAndTheWhitesAreLeftAlone() {
         FaceMap map = FaceMap.of(OWNER, NO_OVERLAY);
         int[] red = VampireEyes.paint(OWNER, null, map, 0, false, 0xFF1E1E, 0xFFC21A);
         assertEquals(0xFFFF1E1E, red[13 * 64 + 10], "the iris is the core colour");
-        assertEquals(0xFFFFC21A, red[13 * 64 + 9], "True Alpha's ring is on the white pixel");
+        assertEquals(0, red[13 * 64 + 9], "True Alpha's ring does not tint the white pixel of the iris style");
         assertEquals(0, red[12 * 64 + 10], "nothing on the fringe or the brow line");
         int[] gold = VampireEyes.paint(OWNER, null, map, 0, false, 0xFFC21A, 0xFFC21A);
         assertEquals(0xFFFFC21A, gold[14 * 64 + 13]);

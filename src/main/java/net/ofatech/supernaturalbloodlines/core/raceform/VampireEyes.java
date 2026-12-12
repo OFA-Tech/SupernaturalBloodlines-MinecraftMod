@@ -40,12 +40,23 @@ public final class VampireEyes {
         return paint(face, hat, map, EyeStyle.IRIS.store(dark), onOverlay, NO_RANK, NO_RANK);
     }
 
+    /** Which pixels of the eyes a mask holds: all of them, the ones that glow (iris pixels, drawn full bright), or the rest (drawn lit like the skin). */
+    public enum Layer {
+        ALL, BRIGHT, FLAT
+    }
+
+    public static int[] paint(int[] face, int[] hat, FaceMap map, int stored, boolean onOverlay, int rankCore, int rankRim) {
+        return paint(face, hat, map, stored, onOverlay, rankCore, rankRim, Layer.ALL);
+    }
+
     /**
      * The mask of the eyes in the style and colour of the stored eye number {@code stored}. {@code rankCore} an RGB (0 to 0xFFFFFF) paints a werewolf rank's colour in
-     * place of the skin's own, with {@code rankRim} as the ring colour where a style colours the sclera (a True Alpha's gold ring); otherwise the skin's own colour is
-     * read from the pixel the finder (or Face fit) calls the iris of each row of each eye (the inner pixel of an iris that fills the eye). Nothing is drawn where the skin has no pixel.
+     * place of the skin's own, with {@code rankRim} as the colour of a coloured sclera (a True Alpha's gold ring); otherwise the skin's own colour is read from the pixel
+     * the finder (or Face fit) calls the iris of each row of each eye (the inner pixel of an iris that fills the eye). What is painted, and what glows, is decided per pixel
+     * by {@link EyePixel#decide} as if the eyes glow; {@code layer} picks the glowing pixels ({@link Layer#BRIGHT}), the others ({@link Layer#FLAT}) or both. Nothing is drawn
+     * where the skin has no pixel.
      */
-    public static int[] paint(int[] face, int[] hat, FaceMap map, int stored, boolean onOverlay, int rankCore, int rankRim) {
+    public static int[] paint(int[] face, int[] hat, FaceMap map, int stored, boolean onOverlay, int rankCore, int rankRim, Layer layer) {
         int[] out = new int[SIZE * SIZE];
         if (face == null || face.length != 64) {
             return out;
@@ -67,46 +78,37 @@ public final class VampireEyes {
                 }
                 int own = 0xFF000000 | pixel(face, hat, map, colourX, y);
                 int main = rank ? 0xFF000000 | rankCore : dark ? darken(own) : own;
-                // the ring: a rank's rim, otherwise the main colour itself
+                // the colour of a coloured sclera: a rank's rim (a True Alpha's ring), otherwise the main colour itself
                 int ring = rank && rankRim >= 0 ? 0xFF000000 | rankRim : main;
-                int irisColour;
-                int scleraColour;
-                switch (style) {
-                    case IRIS_WHITE -> {
-                        irisColour = main;
-                        scleraColour = WHITE;
-                    }
-                    case IRIS_DARK -> {
-                        irisColour = main;
-                        scleraColour = BLACK;
-                    }
-                    case WHITE_IRIS -> {
-                        irisColour = WHITE;
-                        scleraColour = ring;
-                    }
-                    case FULL -> {
-                        irisColour = main;
-                        scleraColour = ring;
-                    }
-                    case SLIT -> {
-                        irisColour = sclera.length == 0 ? main : BLACK;
-                        scleraColour = ring;
-                    }
-                    default -> {
-                        irisColour = main;
-                        // the sclera stays the skin's, except that a rank's ring shows on it
-                        scleraColour = rank && ring != main ? ring : 0;
-                    }
-                }
                 for (int x : sclera) {
-                    put(out, face, hat, map, onOverlay, x, y, scleraColour);
+                    put(out, face, hat, map, onOverlay, x, y, EyePixel.decide(style, EyePixel.Role.SCLERA, true, main, ring), layer);
                 }
+                int pupil = style == EyeStyle.SLIT ? pupilColumn(e, left, iris) : -1;
                 for (int x : iris) {
-                    put(out, face, hat, map, onOverlay, x, y, irisColour);
+                    boolean isPupil = x == pupil && (iris.length >= 2 || y == e.row() + e.height() - 1);
+                    put(out, face, hat, map, onOverlay, x, y, EyePixel.decide(style, isPupil ? EyePixel.Role.PUPIL : EyePixel.Role.IRIS, true, main, ring), layer);
                 }
             }
         }
         return out;
+    }
+
+    /** The column of the dark pupil of the slit style, or -1 when the iris is a single pixel: the inner pixel of an iris two wide, else (two rows tall) the lower pixel. */
+    private static int pupilColumn(FaceMap.Eyes e, boolean left, int[] iris) {
+        if (iris.length >= 2) {
+            return left ? iris[iris.length - 1] : iris[0];
+        }
+        return e.height() >= 2 ? iris[0] : -1;
+    }
+
+    private static void put(int[] out, int[] face, int[] hat, FaceMap map, boolean onOverlay, int x, int y, EyePixel.Paint paint, Layer layer) {
+        if (paint.argb() == 0 || layer == Layer.BRIGHT && !paint.bright() || layer == Layer.FLAT && paint.bright()) {
+            return;
+        }
+        if (x < 0 || x > 7 || y < 0 || y > 7 || !opaque(face, hat, map, x, y)) {
+            return;
+        }
+        out[(8 + y) * SIZE + 8 + (onOverlay ? OVERLAY_DX : 0) + x] = paint.argb();
     }
 
     private static int pixel(int[] face, int[] hat, FaceMap map, int x, int y) {
@@ -115,12 +117,5 @@ public final class VampireEyes {
 
     private static boolean opaque(int[] face, int[] hat, FaceMap map, int x, int y) {
         return pixel(face, hat, map, x, y) >>> 24 != 0;
-    }
-
-    private static void put(int[] out, int[] face, int[] hat, FaceMap map, boolean onOverlay, int x, int y, int argb) {
-        if (argb == 0 || x < 0 || x > 7 || y < 0 || y > 7 || !opaque(face, hat, map, x, y)) {
-            return;
-        }
-        out[(8 + y) * SIZE + 8 + (onOverlay ? OVERLAY_DX : 0) + x] = argb;
     }
 }

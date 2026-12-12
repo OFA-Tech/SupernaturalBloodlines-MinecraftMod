@@ -18,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.core.raceform.WolfEyePaint;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook;
 import net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook;
@@ -47,7 +48,7 @@ public final class WolfEyes {
      * Werewolves' eye layer for a player in a wolf form: draws the painted eyes on the model it is drawing and says so, so the mixin cancels the layer. False (and
      * nothing drawn) when anything about it is not as expected: Werewolves then draws its own.
      */
-    public static boolean drawForm(EntityModel<?> model, PoseStack pose, MultiBufferSource buffers, Player player) {
+    public static boolean drawForm(EntityModel<?> model, PoseStack pose, MultiBufferSource buffers, int light, Player player) {
         try {
             Optional<String> form = WolfLook.current(player);
             Optional<WolfEyeColour.Colour> colour = colourOf(player);
@@ -55,11 +56,14 @@ public final class WolfEyes {
                 return false;
             }
             int type = WolfLook.read(player, form.get()).map(LookPreset.Wolf::eye).orElse(0);
-            Optional<ResourceLocation> eyes = WolfTextures.eyes(type, colour.get());
-            if (eyes.isEmpty()) {
+            Optional<ResourceLocation> core = WolfTextures.eyes(type, colour.get(), WolfEyePaint.Part.CORE);
+            if (core.isEmpty()) {
                 return false;
             }
-            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(eyes.get())), 0xF000F0, OverlayTexture.NO_OVERLAY, -1);
+            // only the lit centre glows; the darker pixels round it are drawn lit like the fur
+            WolfTextures.eyes(type, colour.get(), WolfEyePaint.Part.RIM).ifPresent(rim -> model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(rim)), light,
+                    OverlayTexture.NO_OVERLAY, -1));
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(core.get())), 0xF000F0, OverlayTexture.NO_OVERLAY, -1);
             return true;
         } catch (RuntimeException | LinkageError e) {
             SupernaturalBloodlines.LOGGER.warn("Werewolves: the painted eyes could not be drawn ({}); Werewolves draws its own", e.toString());
