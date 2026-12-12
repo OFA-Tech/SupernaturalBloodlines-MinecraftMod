@@ -113,6 +113,7 @@ public final class RaceFormsClient {
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installFaces(id -> net.minecraft.client.Minecraft.getInstance().level == null ? java.util.Optional.empty()
                 : java.util.Optional.ofNullable(net.minecraft.client.Minecraft.getInstance().level.getPlayerByUUID(id)).filter(AbstractClientPlayer.class::isInstance)
                         .map(p -> net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMaps.of(((AbstractClientPlayer) p).getSkin().texture())));
+        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installFaceViews(net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceViews::of);
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installBodies(net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.BodyRender::copyOf);
         FormClientView.installSender(form -> PacketDistributor.sendToServer(new FormNet.SwitchRequest((byte) (form == Form.HUMAN ? 1 : 0))));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {

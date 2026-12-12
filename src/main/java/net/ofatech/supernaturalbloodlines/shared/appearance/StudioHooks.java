@@ -67,6 +67,22 @@ public final class StudioHooks {
         }
     }
 
+    private static volatile Function<UUID, Optional<net.ofatech.supernaturalbloodlines.core.raceform.FaceView>> faceViews = id -> Optional.empty();
+
+    /** The race-forms draw installs how to build the picture of a player's head front that the Face fit section shows. */
+    public static void installFaceViews(Function<UUID, Optional<net.ofatech.supernaturalbloodlines.core.raceform.FaceView>> f) {
+        faceViews = f == null ? id -> Optional.empty() : f;
+    }
+
+    /** The head front of this player as drawn now with their fit, our marks and Vampirism's eyes and fangs; empty with the race forms part off or a skin not read yet. */
+    public static Optional<net.ofatech.supernaturalbloodlines.core.raceform.FaceView> faceView(UUID player) {
+        try {
+            return faceViews.apply(player);
+        } catch (RuntimeException | LinkageError e) {
+            return Optional.empty();
+        }
+    }
+
     /** The race-forms draw installs how to find the creature copy standing in for a player (to size the preview). */
     public static void installBodies(Function<UUID, Optional<LivingEntity>> f) {
         bodies = f == null ? id -> Optional.empty() : f;

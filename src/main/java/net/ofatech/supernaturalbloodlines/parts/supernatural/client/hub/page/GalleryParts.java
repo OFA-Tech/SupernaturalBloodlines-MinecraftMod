@@ -31,6 +31,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicVariants;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.core.raceform.FaceView;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.AppearanceRedirect;
@@ -634,10 +635,71 @@ final class GalleryParts {
                 x, y, w, ink, dots);
     }
 
-    /** The Face fit: where the marks sit on the face, eight steppers, "Back to automatic" and what was found on the skin. */
+    /**
+     * The player's head front, enlarged to fill a box of square pixels (nearest neighbour): the skin's face and hat layer with what is drawn on them now (our marks,
+     * Vampirism's eyes and fangs, each at the player's fit), and thin outlines round the eyes, the mouth and the hair line the fit gives. It is built again when a
+     * stepper changes. Returns the y under it and its legend; unchanged y when the race forms part gives no picture.
+     */
+    static int facePreview(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w) {
+        Optional<FaceView> shot = StudioHooks.faceView(c.p().getUUID());
+        if (shot.isEmpty()) {
+            return y;
+        }
+        HubTheme t = f.theme();
+        FaceView view = shot.get();
+        int s = Math.max(3, Math.min(10, (w - 10) / 8));
+        int size = s * 8;
+        int bx = x + (w - size) / 2;
+        int by = y + 2;
+        Rect frame = new Rect(bx - 3, by - 3, size + 6, size + 6);
+        if (f.whole(frame.y(), frame.h())) {
+            BookKit.inset(f, frame);
+            KitDraw.batch(f.g, () -> {
+                for (int py = 0; py < 8; py++) {
+                    for (int px = 0; px < 8; px++) {
+                        f.g.fill(bx + px * s, by + py * s, bx + (px + 1) * s, by + (py + 1) * s, view.pixels()[py * 8 + px]);
+                    }
+                }
+            });
+            FaceMap m = view.map();
+            FaceMap.Eyes e = m.eyes();
+            int eyes = t.accent();
+            f.g.renderOutline(bx + e.leftX() * s - 1, by + e.row() * s - 1, e.width() * s + 2, e.height() * s + 2, eyes);
+            f.g.renderOutline(bx + e.rightX() * s - 1, by + e.row() * s - 1, e.width() * s + 2, e.height() * s + 2, eyes);
+            FaceMap.Mouth mo = m.mouth();
+            f.g.renderOutline(bx + mo.x0() * s - 1, by + mo.row() * s - 1, (mo.x1() - mo.x0() + 1) * s + 2, s + 2, t.ink());
+            if (m.hairLine() >= 0) {
+                int ly = by + (m.hairLine() + 1) * s;
+                int line = t.muted();
+                KitDraw.batch(f.g, () -> {
+                    for (int dx = 0; dx < size; dx += 4) {
+                        f.g.fill(bx + dx, ly, bx + Math.min(size, dx + 2), ly + 1, line);
+                    }
+                });
+            }
+        }
+        y = frame.bottom() + 3;
+        Component[] words = {Component.translatable(STUDIO + "face.legend.eyes"), Component.translatable(STUDIO + "face.legend.mouth"), Component.translatable(STUDIO + "face.legend.hair")};
+        int[] colours = {t.accent(), t.ink(), t.muted()};
+        int total = -8;
+        for (Component word : words) {
+            total += f.font().width(word) + 8;
+        }
+        if (total <= w && f.whole(y, 10)) {
+            int wx = x + (w - total) / 2;
+            for (int i = 0; i < words.length; i++) {
+                f.g.drawString(f.font(), words[i], wx, y, colours[i], false);
+                wx += f.font().width(words[i]) + 8;
+            }
+        }
+        return PageKit.wrapped(f, Component.translatable(STUDIO + "face.preview"), x, y + 11, w, t.muted()) + 3;
+    }
+
+    /** The Face fit: where the marks sit on the face, a live picture of the head, nine steppers, "Back to automatic" and what was found on the skin. */
     static int face(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w, int ink, int muted, boolean dots) {
         HubTheme t = f.theme();
         y = PageKit.wrapped(f, Component.translatable(STUDIO + "face.about"), x, y, w, muted) + 3;
+        y = facePreview(f, c, x, y, w);
         y = caps(f, Component.translatable(STUDIO + "face.eyes"), x, y, t.accent());
         y = faceStep(f, c, "eye_row", FaceFit.EYE_ROW, x, y, w, ink, dots);
         y = faceStep(f, c, "gap", FaceFit.GAP, x, y, w, ink, dots);

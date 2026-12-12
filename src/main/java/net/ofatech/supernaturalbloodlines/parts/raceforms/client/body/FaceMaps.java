@@ -9,13 +9,19 @@ import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 
 /**
  * The feature map of each skin, found once from the skin texture read back from the GPU (the same readback the grey skin uses) and kept per texture, never
- * worked out per frame. A skin that cannot be read, or is not 64 pixels wide, gets Steve's positions ({@link FaceMap#STEVE}) and is not tried again.
+ * worked out per frame, with the 8x8 head front and hat front it was found from (the Face fit preview draws them). A skin that cannot be read, or is not 64
+ * pixels wide, gets Steve's positions ({@link FaceMap#STEVE}) and Steve's skin tone for its pixels, and is not tried again.
  */
 public final class FaceMaps {
     private static final int LIMIT = 48;
-    private static final Map<ResourceLocation, FaceMap> CACHE = new LinkedHashMap<>(16, 0.75f, true) {
+
+    /** What was read of a skin: its map and the 64 ARGB pixels of the face front and of the hat front (null for a skin with no hat layer). */
+    public record Read(FaceMap map, int[] face, int[] hat) {
+    }
+
+    private static final Map<ResourceLocation, Read> CACHE = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<ResourceLocation, FaceMap> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<ResourceLocation, Read> eldest) {
             return size() > LIMIT;
         }
     };
@@ -25,7 +31,12 @@ public final class FaceMaps {
 
     /** The map of this skin; render thread only. */
     public static FaceMap of(ResourceLocation skin) {
-        FaceMap made = CACHE.get(skin);
+        return read(skin).map();
+    }
+
+    /** The map and the pixels of this skin; render thread only. */
+    public static Read read(ResourceLocation skin) {
+        Read made = CACHE.get(skin);
         if (made == null) {
             made = make(skin);
             CACHE.put(skin, made);
@@ -37,18 +48,24 @@ public final class FaceMaps {
         CACHE.clear();
     }
 
-    private static FaceMap make(ResourceLocation skin) {
+    private static Read make(ResourceLocation skin) {
         try (NativeImage image = SkinImages.read(skin)) {
             if (image == null || image.getWidth() < 64 || image.getHeight() < 16) {
-                return FaceMap.STEVE;
+                return steve();
             }
             int[] face = region(image, 8);
             int[] hat = image.getHeight() >= 16 ? region(image, 40) : null;
-            return FaceMap.of(face, hat);
+            return new Read(FaceMap.of(face, hat), face, hat);
         } catch (RuntimeException | LinkageError e) {
             SupernaturalBloodlines.LOGGER.warn("Race forms: the face of the skin {} could not be read ({}); marks go where Steve's would", skin, e.toString());
-            return FaceMap.STEVE;
+            return steve();
         }
+    }
+
+    private static Read steve() {
+        int[] plain = new int[64];
+        java.util.Arrays.fill(plain, FaceMap.STEVE.skin());
+        return new Read(FaceMap.STEVE, plain, null);
     }
 
     private static int[] region(NativeImage image, int x0) {

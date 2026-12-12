@@ -17,8 +17,8 @@ import net.ofatech.supernaturalbloodlines.core.raceform.VampireFace;
 
 /**
  * Vampirism's eyes and fangs made for one skin: Vampirism's own texture (read at runtime by its resource name, never copied into this mod) moved onto the skin's
- * eyes or mouth by {@link VampireFace}, registered once under our own name per (skin, kind, type, nudges, layer) and kept. A texture that cannot be read or made
- * gives nothing, and the caller draws Vampirism's texture as it is.
+ * eyes or mouth by {@link VampireFace}, registered once under our own name per (skin, kind, type, nudges, layer) and kept, with its pixels for the Face fit
+ * preview. A texture that cannot be read or made gives nothing, and the caller draws Vampirism's texture as it is.
  */
 public final class VampireMasks {
     private static final int LIMIT = 64;
@@ -27,13 +27,17 @@ public final class VampireMasks {
     private record Key(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay) {
     }
 
-    private static final Map<Key, Optional<ResourceLocation>> CACHE = new LinkedHashMap<>(16, 0.75f, true) {
+    /** The registered texture and the 64x64 ARGB it was made from. */
+    public record Made(ResourceLocation texture, int[] argb) {
+    }
+
+    private static final Map<Key, Optional<Made>> CACHE = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<Key, Optional<ResourceLocation>> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<Key, Optional<Made>> eldest) {
             if (size() <= LIMIT) {
                 return false;
             }
-            eldest.getValue().ifPresent(rl -> Minecraft.getInstance().getTextureManager().release(rl));
+            eldest.getValue().ifPresent(m -> Minecraft.getInstance().getTextureManager().release(m.texture()));
             return true;
         }
     };
@@ -48,8 +52,13 @@ public final class VampireMasks {
 
     /** The mask of eye or fang type {@code type} for this skin; render thread only. */
     public static Optional<ResourceLocation> of(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay) {
+        return made(skin, eyes, type, fit, overlay).map(Made::texture);
+    }
+
+    /** The same mask with its pixels. */
+    public static Optional<Made> made(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay) {
         Key key = new Key(skin, eyes, type, fit, overlay);
-        Optional<ResourceLocation> made = CACHE.get(key);
+        Optional<Made> made = CACHE.get(key);
         if (made == null) {
             made = make(key);
             CACHE.put(key, made);
@@ -58,11 +67,11 @@ public final class VampireMasks {
     }
 
     public static void clear() {
-        CACHE.values().forEach(rl -> rl.ifPresent(r -> Minecraft.getInstance().getTextureManager().release(r)));
+        CACHE.values().forEach(m -> m.ifPresent(r -> Minecraft.getInstance().getTextureManager().release(r.texture())));
         CACHE.clear();
     }
 
-    private static Optional<ResourceLocation> make(Key key) {
+    private static Optional<Made> make(Key key) {
         try {
             int[] texture = read(original(key.eyes(), key.type()));
             FaceMap map = FaceMaps.of(key.skin()).fitted(key.fit());
@@ -77,7 +86,7 @@ public final class VampireMasks {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID,
                     "vampire_mask/" + UUID.nameUUIDFromBytes(text.getBytes(StandardCharsets.UTF_8)));
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
-            return Optional.of(id);
+            return Optional.of(new Made(id, argb));
         } catch (IOException | RuntimeException | LinkageError e) {
             SupernaturalBloodlines.LOGGER.warn("Race forms: Vampirism's {} {} for the skin {} could not be fitted ({}); Vampirism's own is drawn", key.eyes() ? "eyes" : "fangs", key.type(), key.skin(), e.toString());
             return Optional.empty();

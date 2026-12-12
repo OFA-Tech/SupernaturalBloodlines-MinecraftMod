@@ -50,6 +50,7 @@ public final class BodyRenderEvents {
             GreySkins.clear();
             FaceMasks.clear();
             VampireMasks.clear();
+            FaceViews.clear();
             FaceMaps.clear();
         });
     }
