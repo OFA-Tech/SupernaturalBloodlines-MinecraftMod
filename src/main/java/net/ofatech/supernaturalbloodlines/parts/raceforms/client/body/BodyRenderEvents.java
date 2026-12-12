@@ -49,6 +49,7 @@ public final class BodyRenderEvents {
             BodyRender.clearAll();
             GreySkins.clear();
             FaceMasks.clear();
+            HairPaint.clear();
             VampireMasks.clear();
             net.ofatech.supernaturalbloodlines.shared.appearance.WolfTextures.clear();
             FaceViews.clear();

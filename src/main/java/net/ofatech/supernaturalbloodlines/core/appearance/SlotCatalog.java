@@ -24,13 +24,15 @@ public final class SlotCatalog {
         put(m, Slot.HORNS, "horns_small", "horns_large", "horns_curved", "horn_single");
         put(m, Slot.HEAD, "crown", "halo", "leaf_crown", "skull_mask", "void_head");
         put(m, Slot.EARS, "beast_ears", "fox_ears", "ears_pointed", "antennae", "gill_fins");
-        put(m, Slot.EYES, "wolf_eyes", "kakugan", "extra_eyes", "eye_stalk");
+        put(m, Slot.EYES, "wolf_eyes", "kakugan", "gold_eyes", "extra_eyes", "eye_stalk");
         put(m, Slot.MOUTH, "tusks", "mandibles", "tentacles_face");
         put(m, Slot.SKIN, "ghoul_veins", "fur_overlay", "scale_overlay", "bone_overlay", "chitin_overlay", "stone_overlay", "bark", "oni_skin", "metal_overlay", "doll_joints");
         put(m, Slot.WINGS, "wings_feathered", "wings_leather", "wings_insect");
         put(m, Slot.TAIL, "tail_fox", "tails_fox_three", "tails_fox_six", "tails_fox_nine", "tail_lizard", "tail_wolf", "tail_monkey", "tail_scorpion");
         put(m, Slot.AURA, "flame_aura", "crystal_shards");
         put(m, Slot.LOWER, "ghost_lower", "serpent_lower", "spider_lower");
+        put(m, Slot.BODY, PieceNames.BODY_NAMES.toArray(new String[0]));
+        put(m, Slot.HAIR, PieceNames.HAIR_NAMES.toArray(new String[0]));
         return Map.copyOf(m);
     }
 
@@ -46,6 +48,18 @@ public final class SlotCatalog {
 
     /** The pieces of a slot, in {@link PieceNames#ALL} order. */
     public static List<String> pieces(Slot slot) {
+        if (slot == Slot.BODY) {
+            return PieceNames.BODY_NAMES;
+        }
+        if (slot == Slot.HAIR) {
+            return PieceNames.HAIR_NAMES;
+        }
         return PieceNames.ALL.stream().filter(p -> SLOT_OF.get(p) == slot).toList();
+    }
+
+    /** The slot palette colour a Hair choice stands for, or empty for any other piece name. */
+    public static Optional<Integer> hairColour(String piece) {
+        int i = PieceNames.HAIR_NAMES.indexOf(piece);
+        return i < 0 ? Optional.empty() : Optional.of(PALETTE.get(i));
     }
 }

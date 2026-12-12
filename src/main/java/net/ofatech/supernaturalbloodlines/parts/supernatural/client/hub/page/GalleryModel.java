@@ -199,6 +199,13 @@ public final class GalleryModel {
 
     /** The race's own pieces in a slot as the form shows them: in a human form of a race with its own body only the catches. */
     public static List<String> raceInSlot(Slot slot, List<String> racePieces, boolean humanForm, boolean humanBodied) {
+        if (slot == Slot.HAIR) {
+            return List.of();
+        }
+        if (slot == Slot.BODY) {
+            // the race's own body (a creature of Tensura's, a body of ours) is the first tile of the true form's Body slot; a human form has no body to change
+            return humanForm ? List.of() : List.of("default_body");
+        }
         return racePieces.stream().filter(n -> SlotCatalog.slotOf(n).filter(slot::equals).isPresent())
                 .filter(n -> !humanForm || humanBodied || PieceNames.CATCH.contains(n)).toList();
     }

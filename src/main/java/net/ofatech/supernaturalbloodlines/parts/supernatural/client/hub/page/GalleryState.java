@@ -275,8 +275,8 @@ public final class GalleryState {
         }
         StudioHooks.RacePieces race = StudioHooks.racePieces();
         boolean greyed = form == Form.TRUE && !race.trueOnPlayer();
-        List<Slot> slots = SlotOffer.tabs();
-        List<Slot> open = SlotOffer.openTabs(race.tree(), p.getData(AppearanceSaved.LOOKS).of(form));
+        List<Slot> slots = SlotOffer.tabs().stream().filter(s -> s != Slot.BODY || form == Form.TRUE).toList();
+        List<Slot> open = SlotOffer.openTabs(race.tree(), p.getData(AppearanceSaved.LOOKS).of(form)).stream().filter(slots::contains).toList();
         if (slot == null || !open.contains(slot)) {
             slot = open.isEmpty() ? null : open.get(0);
         }

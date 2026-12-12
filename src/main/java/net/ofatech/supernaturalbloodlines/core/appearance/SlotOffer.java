@@ -42,11 +42,15 @@ public final class SlotOffer {
         for (String entry : entries) {
             named.addAll(piecesOf.apply(raceOf(entry), familyOf(entry)));
         }
-        return PieceNames.ALL.stream().filter(named::contains).filter(p -> SlotCatalog.slotOf(p).isPresent()).toList();
+        return java.util.stream.Stream.concat(PieceNames.ALL.stream(), PieceNames.BODY_NAMES.stream()).filter(named::contains).filter(p -> SlotCatalog.slotOf(p).isPresent()).toList();
     }
 
     /** The pieces a slot offers: the catalog's pieces of that slot that the line has, then any the player has chosen there that it has not, in catalog order. */
     public static List<String> variants(Slot slot, Collection<String> line, Collection<String> chosen) {
+        if (slot == Slot.HAIR) {
+            // the player's own hair can be recoloured whatever the race: every colour is offered, no race has one by default
+            return SlotCatalog.pieces(slot);
+        }
         List<String> out = new ArrayList<>();
         for (String piece : SlotCatalog.pieces(slot)) {
             if (line.contains(piece) || chosen.contains(piece)) {

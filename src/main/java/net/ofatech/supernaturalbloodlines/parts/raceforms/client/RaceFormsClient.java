@@ -90,6 +90,7 @@ public final class RaceFormsClient {
         var view = player.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW);
         List<String> base = new java.util.ArrayList<>(own);
         LookAssets.of(view.family()).ifPresent(spec -> spec.family().pieces().forEach(p -> base.add(p.name())));
+        base.addAll(PieceNames.BODY_VARIANTS.getOrDefault(view.family(), List.of()));
         List<String> used = entries.isEmpty() ? List.of(race + "|" + view.family()) : entries;
         return net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer.treePieces(used, LookAssets::piecesOf, base);
     }

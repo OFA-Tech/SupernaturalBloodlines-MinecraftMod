@@ -29,7 +29,7 @@ public record ThumbFraming(float yaw, float focus, float span) {
             case HAIR, HORNS, HEAD, EARS -> HEAD;
             case EYES, MOUTH -> FACE;
             case WINGS, TAIL, LOWER -> BACK;
-            case SKIN, AURA -> BODY;
+            case BODY, SKIN, AURA -> BODY;
         };
     }
 

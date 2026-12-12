@@ -37,7 +37,7 @@ public final class SlotLooks {
         for (Slot slot : Slot.values()) {
             SlotChoice choice = offered.contains(slot) ? choices.of(slot).cleaned(slot) : SlotChoice.DEFAULT;
             List<String> chosen = choice.pieces().orElse(List.of());
-            for (String n : SlotCatalog.pieces(slot).stream().filter(chosen::contains).toList()) {
+            for (String n : SlotCatalog.pieces(slot).stream().filter(chosen::contains).filter(p -> !net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.VIRTUAL.contains(p)).toList()) {
                 int colour = choice.tint() >= 0 ? SlotCatalog.PALETTE.get(choice.tint())
                         : raceAll.stream().filter(p -> name.apply(p).equals(n)).findFirst().map(tint).orElse(Tint.NONE);
                 out.add(make.apply(n, colour));

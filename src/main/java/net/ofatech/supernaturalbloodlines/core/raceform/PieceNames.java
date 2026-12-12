@@ -11,7 +11,7 @@ import java.util.Set;
 public final class PieceNames {
     public static final List<String> ALL = List.of(
             // head
-            "horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "eye_stalk", "extra_eyes", "wolf_eyes", "kakugan", "ghoul_veins", "tusks", "mandibles", "antennae",
+            "horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "eye_stalk", "extra_eyes", "wolf_eyes", "kakugan", "gold_eyes", "ghoul_veins", "tusks", "mandibles", "antennae",
             "beast_ears", "fox_ears", "ears_pointed", "gill_fins", "skull_mask", "void_head", "tentacles_face", "leaf_crown",
             // back and tail
             "wings_feathered", "wings_leather", "wings_insect", "tail_fox", "tails_fox_three", "tails_fox_six", "tails_fox_nine", "tail_lizard", "tail_wolf", "tail_monkey",
@@ -20,19 +20,39 @@ public final class PieceNames {
             "fur_overlay", "scale_overlay", "bone_overlay", "chitin_overlay", "stone_overlay", "bark", "oni_skin", "metal_overlay", "doll_joints");
 
     /** The bodies of our own, drawn in place of the player. */
-    public static final List<String> MODELS = List.of("dragon", "beetle", "mantis", "scorpion", "phoenix", "chimera", "treant", "beholder", "wisp");
+    public static final List<String> MODELS = List.of("dragon", "beetle", "mantis", "scorpion", "phoenix", "chimera", "treant", "beholder", "wisp",
+            "slime_droplet", "slime_round", "slime_puddle", "slime_metal", "slime_demon", "slime_god");
+
+    /**
+     * The bodies of ours a family offers as variants of its true form, by family id (the Body slot of the gallery). The family's own look (a creature of Tensura's, a
+     * body) stays the default; a player picks one of these instead, and nobody's current look changes.
+     */
+    public static final java.util.Map<String, List<String>> BODY_VARIANTS = java.util.Map.of("slime",
+            List.of("slime_droplet", "slime_round", "slime_puddle", "slime_metal", "slime_demon", "slime_god"));
+
+    /** Every body of ours that is a gallery variant of some family. */
+    public static final List<String> BODY_NAMES = BODY_VARIANTS.values().stream().flatMap(List::stream).distinct().toList();
+
+    /**
+     * The Hair slot's choices, one per colour of the slot palette in its order ({@code SlotCatalog.PALETTE}): they recolour the player's own hair and are never a piece
+     * to draw. No race or character has one by default.
+     */
+    public static final List<String> HAIR_NAMES = List.of("hair_gold", "hair_cream", "hair_black", "hair_crimson", "hair_blue", "hair_green", "hair_silver", "hair_violet");
+
+    /** Choices of a slot that are not pieces with geometry: bodies and hair colours. */
+    public static final java.util.Set<String> VIRTUAL = java.util.stream.Stream.concat(BODY_NAMES.stream(), HAIR_NAMES.stream()).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** Drawn in human form too. */
-    public static final Set<String> CATCH = Set.of("wolf_eyes", "tusks");
+    public static final Set<String> CATCH = Set.of("wolf_eyes", "tusks", "gold_eyes");
 
     /**
      * Marks on the face with no model of their own: the texture is a mask in the skin's layout, drawn over the player's own head, so it sits on the
      * face whatever the head is made of and follows it wherever an animation moves it.
      */
-    public static final Set<String> FACE = Set.of("wolf_eyes", "kakugan", "ghoul_veins");
+    public static final Set<String> FACE = Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes");
 
     /** Face marks painted over the skin in their own colours (a kakugan's black eyes, the veins); the others only add light. */
-    public static final Set<String> FACE_PAINTED = Set.of("kakugan", "ghoul_veins");
+    public static final Set<String> FACE_PAINTED = Set.of("kakugan", "ghoul_veins", "gold_eyes");
 
     /** Face marks that glow: drawn once more with the additive eyes render type. */
     public static final Set<String> FACE_GLOW = Set.of("wolf_eyes", "kakugan");

@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 
 /** A place on the body where a look can have one choice. The order is the gallery's order. */
 public enum Slot {
+    BODY(null),
     HAIR(EquipmentSlot.HEAD),
     HORNS(EquipmentSlot.HEAD),
     HEAD(EquipmentSlot.HEAD),

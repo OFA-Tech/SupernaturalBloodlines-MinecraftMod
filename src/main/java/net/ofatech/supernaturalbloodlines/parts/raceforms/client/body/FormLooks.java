@@ -120,12 +120,14 @@ public final class FormLooks {
             catches = resolve(catches, look.pieces(), choices, offered);
             return catches.isEmpty() ? Optional.empty() : Optional.of(new Entry(look, catches, Optional.empty(), 0f, drawn(choices, catches, offered)));
         }
-        Optional<String> model = look.model().filter(ModelBodies::has);
+        FormChoices choices = choicesOf.apply(Form.TRUE, saved);
+        // a body of ours the player picked in the Body slot stands in for the race's own creature or body
+        Optional<String> chosenBody = SlotOffer.chosenIn(choices, Slot.BODY).stream().filter(n -> PieceNames.BODY_VARIANTS.getOrDefault(view.family(), List.of()).contains(n)).filter(ModelBodies::has).findFirst();
+        Optional<String> model = chosenBody.or(() -> look.model().filter(ModelBodies::has));
         boolean bodied = model.isPresent() || BodyRender.has(id);
         if (bodied) {
             return Optional.of(new Entry(look, List.of(), model, 0f, FormChoices.EMPTY));
         }
-        FormChoices choices = choicesOf.apply(Form.TRUE, saved);
         Set<Slot> offered = SlotOffer.drawn();
         List<PieceRef> pieces = resolve(look.pieces(), look.pieces(), choices, offered);
         return Optional.of(new Entry(look, pieces, model, look.grey(), drawn(choices, pieces, offered)));
@@ -156,7 +158,11 @@ public final class FormLooks {
                 k -> compute(p, (f, saved) -> f == form ? saved.of(f).with(slot, choice.cleaned(slot)) : saved.of(f)));
         drawing = new Drawing(p.getUUID(), entry);
         try {
-            draw.run();
+            if (slot == Slot.HAIR) {
+                HairPaint.preview(p.getUUID(), choice.pieces().orElse(List.of()).stream().map(SlotCatalog::hairColour).flatMap(Optional::stream).findFirst(), draw);
+            } else {
+                draw.run();
+            }
         } finally {
             drawing = null;
         }
