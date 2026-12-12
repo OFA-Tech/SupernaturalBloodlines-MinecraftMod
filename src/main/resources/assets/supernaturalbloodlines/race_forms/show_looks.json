@@ -295,7 +295,8 @@
    "face": true
   },
   "carrion_wings": {
-   "slot": "WINGS"
+   "slot": "WINGS",
+   "canon": true
   },
   "carrion_wings_folded": {
    "slot": "WINGS"
@@ -304,14 +305,16 @@
    "slot": "WINGS"
   },
   "carrion_ruff": {
-   "slot": "AURA"
+   "slot": "AURA",
+   "canon": true
   },
   "carrion_ruff_small": {
    "slot": "AURA"
   },
   "carrion_circlet": {
    "slot": "HEAD",
-   "onTop": true
+   "onTop": true,
+   "canon": true
   },
   "carrion_band": {
    "slot": "HEAD",
@@ -319,7 +322,8 @@
   },
   "carrion_stripes": {
    "slot": "MARKS",
-   "face": true
+   "face": true,
+   "canon": true
   },
   "carrion_stripes_thin": {
    "slot": "MARKS",

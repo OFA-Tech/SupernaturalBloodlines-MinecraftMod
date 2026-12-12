@@ -144,24 +144,23 @@ public final class FaceMask {
                 }
             }
             case "carrion_stripes", "carrion_stripes_thin" -> {
-                // Tiger stripes: dark marks on the cheeks and around the eyes. Three diagonal stripes per cheek,
-                // stepping inward as they go down. The thin variant has one fewer stripe and narrower lines.
-                int stripe = 0xff2a1a10;
-                int outerLeft = e.leftX();
-                int outerRight = e.rightX() + e.width() - 1;
-                int top = e.row() - 1;
-                int rows = piece.equals("carrion_stripes_thin") ? 3 : 4;
+                // Tiger stripes (canon: dark marks on the cheeks and around the eyes), kept inside the eyes' own columns so a skin's side hair never hides them:
+                // a line over each eye, one under it, and a cheek stripe a row lower; the thin variant leaves out the line under the eye and keeps one pixel of the others.
+                int stripe = 0xff140c08;
+                boolean thin = piece.equals("carrion_stripes_thin");
+                FaceMap.Mouth m = map.mouth();
                 for (boolean left : new boolean[] {true, false}) {
-                    int base = left ? outerLeft - 1 : outerRight + 1;
-                    int dir = left ? -1 : 1;
-                    for (int i = 0; i < rows; i++) {
-                        int y = top + i;
-                        int x = base + dir * (i / 2);
-                        if (y >= 0 && y <= 7 && x >= 0 && x <= 7 && y > map.hairLine()) {
+                    int outer = left ? e.leftX() : e.rightX() + e.width() - 1;
+                    int inward = left ? 1 : -1;
+                    // {columns inward from the eye's outer pixel, row}
+                    int[][] marks = thin ? new int[][] {{0, e.row() - 1}, {0, e.row() + e.height() + 1}}
+                            : new int[][] {{0, e.row() - 1}, {1, e.row() - 1}, {0, e.row() + e.height()}, {1, e.row() + e.height()}, {0, e.row() + e.height() + 2}, {1, e.row() + e.height() + 2}};
+                    for (int[] mark : marks) {
+                        int x = outer + inward * mark[0];
+                        int y = mark[1];
+                        boolean inMouth = y >= m.row() && x >= m.x0() && x <= m.x1();
+                        if (y > map.hairLine() && !inMouth) {
                             put(out, dx, y, x, stripe);
-                            if (!piece.equals("carrion_stripes_thin")) {
-                                put(out, dx, y, x + dir, stripe);
-                            }
                         }
                     }
                 }

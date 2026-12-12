@@ -19,7 +19,6 @@ import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
-import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
@@ -439,7 +438,7 @@ public final class GalleryState {
     }
 
     String star(Ctx c) {
-        return ShowLooks.defaults(c.race().raceId(), form).stream().filter(n -> SlotCatalog.slotOf(n).orElse(null) == slot).findFirst().orElse("");
+        return slot == null ? "" : ShowLooks.star(c.race().raceId(), form, slot);
     }
 
     /** Whether the race's look in the chosen slot is nothing (the daemons' claws are usually hidden): None is then the starred, first tile and what an unset choice means. */

@@ -101,6 +101,20 @@ class FaceMaskTest {
     }
 
     @Test
+    void carrionsStripesLineTheEyesAndCheekInsideTheEyeColumns() {
+        Map<String, Integer> lit = lit(FaceMask.paint("carrion_stripes", steve(), false));
+        java.util.Set<String> want = new java.util.TreeSet<>();
+        for (int y : new int[] {11, 13, 15}) {
+            for (int x : new int[] {9, 10, 13, 14}) {
+                want.add(x + "," + y);
+            }
+        }
+        assertEquals(want, lit.keySet(), "over, under and a row below each eye");
+        assertTrue(lit.values().stream().allMatch(v -> v == 0xff140c08), lit.toString());
+        assertEquals(4, lit(FaceMask.paint("carrion_stripes_thin", steve(), false)).size());
+    }
+
+    @Test
     void theVeinsFollowTheEyesAndSkipHair() {
         FaceMap m = FaceMap.of(Faces.of("HHHHHHHH", "HHHHHHHH", "HHHHHHHH", "HHHHHHHH", ".wb..bw.", "........", "...mm...", "........"), NO_OVERLAY);
         Map<String, Integer> lit = lit(FaceMask.paint("ghoul_veins", m, false));

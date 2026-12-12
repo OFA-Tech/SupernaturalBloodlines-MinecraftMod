@@ -24,8 +24,11 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 public final class ShowData {
     public static final String RESOURCE = "/assets/supernaturalbloodlines/race_forms/show_looks.json";
 
-    /** What a piece is: its slot, whether it is a mask on the face, sits on the top of the head, is drawn in the human form too, and the colours of its swatch row (empty: the slot's). */
-    public record Piece(Slot slot, boolean face, boolean onTop, boolean catches, List<Integer> palette) {
+    /**
+     * What a piece is: its slot, whether it is a mask on the face, sits on the top of the head, is drawn in the human form too, the colours of its swatch row (empty: the
+     * slot's), and whether it is the character's canon look: starred in the gallery where the race has no default there (a character's pieces that are never a race default).
+     */
+    public record Piece(Slot slot, boolean face, boolean onTop, boolean catches, List<Integer> palette, boolean canon) {
     }
 
     /** The choices a race starts from in one form: the pieces set, and the slots emptied first (pieces of the old look that are not canon). */
@@ -95,7 +98,7 @@ public final class ShowData {
             if (o.has("palette")) {
                 o.getAsJsonArray("palette").forEach(c -> palette.add(c.getAsInt()));
             }
-            pieces.put(e.getKey(), new Piece(Slot.valueOf(o.get("slot").getAsString()), flag(o, "face"), flag(o, "onTop"), flag(o, "catch"), List.copyOf(palette)));
+            pieces.put(e.getKey(), new Piece(Slot.valueOf(o.get("slot").getAsString()), flag(o, "face"), flag(o, "onTop"), flag(o, "catch"), List.copyOf(palette), flag(o, "canon")));
         });
         Map<String, List<String>> shows = new LinkedHashMap<>();
         root.getAsJsonObject("shows").entrySet().forEach(e -> shows.put(e.getKey(), strings(e.getValue().getAsJsonArray())));

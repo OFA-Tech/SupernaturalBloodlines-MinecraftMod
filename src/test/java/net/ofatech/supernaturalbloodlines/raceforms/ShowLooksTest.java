@@ -207,7 +207,12 @@ class ShowLooksTest {
             assertTrue(pieces.stream().noneMatch(p -> p.contains("ear") || p.contains("tail")), "no ears or tail: " + race);
             // Carrion's features are his unique skill, not a race default — offered as starred options only
             assertTrue(ShowLooks.defaults(race, Form.HUMAN).isEmpty(), "Carrion features are not race defaults: " + race);
+            assertEquals(List.of("carrion_wings", "carrion_ruff", "carrion_circlet", "carrion_stripes"),
+                    List.of(Slot.WINGS, Slot.AURA, Slot.HEAD, Slot.MARKS).stream().map(s -> ShowLooks.star(race, Form.HUMAN, s)).toList(), "the canon pieces are starred: " + race);
+            assertEquals("", ShowLooks.star(race, Form.HUMAN, Slot.TAIL));
         }
+        // a race default is still the star where there is one
+        assertEquals("ogre_pair", ShowLooks.star("tensura:ogre", Form.TRUE, Slot.HORNS));
     }
 
     @Test
