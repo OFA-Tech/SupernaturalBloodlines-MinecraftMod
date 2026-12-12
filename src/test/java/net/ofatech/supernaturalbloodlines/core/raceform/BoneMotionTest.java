@@ -32,6 +32,19 @@ class BoneMotionTest {
     }
 
     @Test
+    void theArmsSwingAgainstTheLegsAndTheRightArmSlamsOnTheAttack() {
+        Inputs in = walking(1.0f);
+        assertEquals(-BoneMotion.of("arm_l", in).rx(), BoneMotion.of("arm_r", in).rx(), 0.2f, "an arm swings opposite its partner");
+        assertEquals(BoneMotion.of("leg_fl", in).rx() > 0, BoneMotion.of("arm_l", in).rx() < 0, "the left arm swings against the left leg");
+        Inputs still = new Inputs(0, 0, 20f, 0f, 0f, true);
+        float swung = BoneMotion.of("arm_r", still, 0.5f).rx();
+        assertTrue(swung < -1.5f, "the main arm is raised forward on the strike: " + swung);
+        assertTrue(BoneMotion.of("arm_l", still, 0.5f).rx() > swung, "the other arm goes half as far");
+        assertTrue(BoneMotion.of("arm_r_low", still, 0.5f).rx() > 0.6f, "the forearm bends where the arm is raised");
+        assertEquals(Delta.NONE.rx(), BoneMotion.of("arm_x", still).rx(), 0f, "an unknown arm stays");
+    }
+
+    @Test
     void theHeadFollowsTheViewInRadians() {
         Delta d = BoneMotion.of("head", new Inputs(0, 0, 0, 90f, -45f, true));
         assertEquals((float) Math.PI / 2, d.ry(), 1e-4);

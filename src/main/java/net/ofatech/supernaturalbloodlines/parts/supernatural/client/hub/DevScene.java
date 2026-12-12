@@ -44,13 +44,25 @@ final class DevScene {
     private static boolean listening;
     private static boolean showing;
 
+    /** The bodies of the Horizons families, by scene name: the race the stand-in wears and its family. */
+    private static final java.util.Map<String, String[]> HORIZONS = java.util.Map.ofEntries(
+            java.util.Map.entry("chimera", new String[] {"tensurahorizons:chimeran", "chimera"}), java.util.Map.entry("chimera_blue", new String[] {"tensurahorizons:leviathan_chimera", "chimera"}),
+            java.util.Map.entry("chimera_apex", new String[] {"tensurahorizons:apex_chimera", "chimera"}), java.util.Map.entry("phoenix", new String[] {"tensurahorizons:phoenix", "phoenix"}),
+            java.util.Map.entry("phoenix_blue", new String[] {"tensurahorizons:eternal_phoenix", "phoenix"}), java.util.Map.entry("phoenix_dawn", new String[] {"tensurahorizons:dawn_phoenix", "phoenix"}),
+            java.util.Map.entry("treant", new String[] {"tensurahorizons:treant", "treant"}), java.util.Map.entry("treant_world", new String[] {"tensurahorizons:world_tree_guardian", "treant"}),
+            java.util.Map.entry("golem", new String[] {"tensurahorizons:iron_colossus", "golem"}), java.util.Map.entry("golem_clay", new String[] {"tensurahorizons:clay_golem", "golem"}),
+            java.util.Map.entry("colossus", new String[] {"tensurahorizons:adamant_colossus", "golem"}), java.util.Map.entry("automaton", new String[] {"tensurahorizons:grand_automaton", "automaton"}),
+            java.util.Map.entry("automaton_divine", new String[] {"tensurahorizons:divine_automaton", "automaton"}), java.util.Map.entry("spider", new String[] {"tensurahorizons:arachnid", "spider"}),
+            java.util.Map.entry("spider_queen", new String[] {"tensurahorizons:eclipse_broodmother", "spider"}), java.util.Map.entry("spider_silk", new String[] {"tensurahorizons:silk_sovereign", "spider"}));
+
     static void show(String name, List<String> flags, boolean gallery) {
         var mc = Minecraft.getInstance();
         var p = mc.player;
         if (p == null) {
             return;
         }
-        String race = switch (name.replace("_human", "")) {
+        String[] hz = HORIZONS.get(name);
+        String race = hz != null ? hz[0] : switch (name.replace("_human", "")) {
             case "storm" -> "tensurahorizons:storm_dragon";
             case "ogre" -> "tensura:ogre";
             case "kijin" -> "tensura:kijin";
@@ -73,7 +85,7 @@ final class DevScene {
             case "dryad" -> "stextras:dryad";
             default -> throw new IllegalArgumentException(name);
         };
-        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : "";
+        String family = hz != null ? hz[1] : name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : "";
         Form form = family.isEmpty() || name.endsWith("_human") || name.equals("daemon") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
         for (String flag : flags) {
@@ -152,8 +164,8 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad").contains(name.replace("_human", ""));
-        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
+        showing = HORIZONS.containsKey(name) || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad").contains(name.replace("_human", ""));
+        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 38 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
         restNow = name.equals("ranga") && !howlNow;
@@ -189,7 +201,7 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
         if (showing) {
-            mc.options.fov().set(flags.contains("close") ? 26 : name.equals("ranga") ? 70 : 57);
+            mc.options.fov().set(flags.contains("close") ? 26 : HORIZONS.containsKey(name) ? 80 : name.equals("ranga") ? 70 : 57);
             show(name, flags, false);
             return;
         }
@@ -215,6 +227,13 @@ final class DevScene {
                 case "real_giant" -> "tensura:giant";
                 case "real_skeleton" -> "tensura:wight_king";
                 case "real_dryad" -> "tensurahorizons:dryad";
+                case "real_chimera" -> "tensurahorizons:chimeran";
+                case "real_phoenix" -> "tensurahorizons:blazing_phoenix";
+                case "real_golem" -> "tensurahorizons:clay_golem";
+                case "real_colossus" -> "tensurahorizons:eternal_colossus";
+                case "real_automaton" -> "tensurahorizons:grand_automaton";
+                case "real_treant" -> "tensurahorizons:world_tree_guardian";
+                case "real_spider" -> "tensurahorizons:fate_weaver";
                 default -> "mysticism:true_dragonoid";
             };
             PreviewOverride.clearAll();

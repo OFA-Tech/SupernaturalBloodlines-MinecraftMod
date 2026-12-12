@@ -26,7 +26,7 @@ public final class PieceNames {
 
     /** The bodies of our own, drawn in place of the player. */
     public static final List<String> MODELS = java.util.stream.Stream.concat(
-            java.util.stream.Stream.of("dragon", "beetle", "mantis", "scorpion", "phoenix", "chimera", "treant", "beholder", "wisp", "storm_drake"),
+            java.util.stream.Stream.of("dragon", "beetle", "mantis", "scorpion", "phoenix", "chimera", "treant", "beholder", "wisp", "storm_drake", "golem", "automaton", "spider"),
             SHOW.bodies().values().stream().flatMap(b -> b.names().stream())).distinct().toList();
 
     /**
