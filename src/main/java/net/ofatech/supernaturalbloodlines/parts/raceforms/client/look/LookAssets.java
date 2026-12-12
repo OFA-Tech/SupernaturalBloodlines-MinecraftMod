@@ -59,6 +59,12 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
      */
     public record RaceLook(List<ResourceLocation> creatures, Optional<String> model, CompoundTag variant, int tint, float scale, float grey, List<PieceRef> pieces,
                            List<PieceRef> choiceTints, boolean plain, Set<String> hide, Optional<HeldSpot> held) {
+        /** The shape before {@code choiceTints}: its choices are coloured by the pieces alone. */
+        public RaceLook(List<ResourceLocation> creatures, Optional<String> model, CompoundTag variant, int tint, float scale, float grey, List<PieceRef> pieces,
+                        boolean plain, Set<String> hide, Optional<HeldSpot> held) {
+            this(creatures, model, variant, tint, scale, grey, pieces, pieces, plain, hide, held);
+        }
+
         /** The true form is a human body with pieces (no creature, no model): its Human Form may wear any of them (owner 2026-12-09). */
         public boolean humanBodied() {
             return creatures.isEmpty() && model.isEmpty();
@@ -193,7 +199,7 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
         }
         List<PieceRef> pieces = o.has("pieces") ? pieces(o.get("pieces")) : base.pieces();
         List<PieceRef> choiceTints = o.has("choiceTints")
-                ? java.util.stream.Stream.concat(pieces.stream(), pieces(o.get("choiceTints")).stream()).toList()
+                ? java.util.stream.Stream.concat(pieces(o.get("choiceTints")).stream(), pieces.stream()).toList()
                 : o.has("pieces") ? pieces : base.choiceTints();
         CompoundTag variant = o.has("variant") ? variant(o.getAsJsonObject("variant")) : base.variant();
         int tint = o.has("tint") ? Tint.parse(o.get("tint").getAsString()) : base.tint();

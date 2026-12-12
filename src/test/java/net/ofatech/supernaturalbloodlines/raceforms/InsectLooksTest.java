@@ -16,6 +16,13 @@ import org.junit.jupiter.api.Test;
 
 class InsectLooksTest {
     @Test
+    void theShapeBeforeChoiceTintsColoursItsChoicesByItsPieces() {
+        var piece = new PieceRef("antennae", 0xff0000);
+        var look = new LookAssets.RaceLook(List.of(), java.util.Optional.empty(), new net.minecraft.nbt.CompoundTag(), 0xffffff, 1f, 0f, List.of(piece), false, java.util.Set.of(), java.util.Optional.empty());
+        assertEquals(List.of(piece), look.choiceTints());
+    }
+
+    @Test
     void aLegacyFireAntKeepsItsOldShellUntilReset() throws Exception {
         String race = "mysticism:fire_ant_insectar";
         var look = LookAssets.parse(LooksJsonTest.looks()).families().get("insectar").of(race);
@@ -42,7 +49,19 @@ class InsectLooksTest {
                 String race = "mysticism:" + id;
                 var look = families.get(family).of(race);
                 var parts = ShowLooks.defaults(race, divine ? Form.HUMAN : Form.TRUE);
-                assertTrue(parts.containsAll(List.of("chitin_" + line, "antennae_" + line, "wings_" + line)), race);
+                List<String> own = switch (line) {
+                    case "centipede" -> List.of("chitin_centipede", "antennae_centipede", "ridge_centipede");
+                    case "scorpion" -> List.of("chitin_scorpion", "pincers_scorpion", "tail_scorpion");
+                    default -> List.of("chitin_" + line, "antennae_" + line, "wings_" + line);
+                };
+                assertTrue(parts.containsAll(own), race);
+                assertEquals(!line.equals("centipede") && !line.equals("scorpion"), parts.contains("wings_" + line), race);
+                assertEquals(!line.equals("scorpion"), parts.contains("antennae_" + line), race);
+                assertEquals(line.equals("mantis") && !id.endsWith("_insectar"), parts.contains("forelegs_mantis"), race);
+                for (String piece : parts) {
+                    int rgb = look.choiceTints().stream().filter(p -> p.name().equals(piece)).findFirst().orElseThrow(() -> new AssertionError(race + " " + piece)).tint();
+                    assertTrue(rgb >= 0 && !((rgb >> 16 & 255) == (rgb >> 8 & 255) && (rgb >> 8 & 255) == (rgb & 255)), race + " " + piece + " would draw grey");
+                }
                 assertTrue(ShowLooks.pieces(race).containsAll(parts), race);
                 int tint = look.choiceTints().stream().filter(p -> p.name().equals("chitin_" + line)).findFirst().orElseThrow().tint();
                 assertTrue(tint >= 0 && colours.add(tint), race);

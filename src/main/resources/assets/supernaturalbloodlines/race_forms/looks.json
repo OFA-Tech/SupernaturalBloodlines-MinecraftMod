@@ -966,12 +966,12 @@
     },
     "races": {
       "mysticism:divine_fire_ant": {
-        "choiceTints": ["chitin_ant:#ffce61", "antennae_ant:#ffce61", "wings_ant:#ffef75", "insect_regalia:#ffef75", "ant_gaster:#ffce61"],
+        "choiceTints": ["chitin_ant:#ff8a1f", "antennae_ant:#ff8a1f", "wings_ant:#ffd84a", "insect_regalia:#ffd84a", "ant_gaster:#ff8a1f"],
         "tint": "#ff6a40",
         "scale": 1.4
       },
       "mysticism:divine_hardshell_ant": {
-        "choiceTints": ["chitin_ant:#f7d687", "antennae_ant:#f7d687", "wings_ant:#fff0a2", "insect_regalia:#fff0a2", "ant_gaster:#f7d687"],
+        "choiceTints": ["chitin_ant:#c9942e", "antennae_ant:#c9942e", "wings_ant:#ffe27a", "insect_regalia:#ffe27a", "ant_gaster:#c9942e"],
         "tint": "#9aa0a8",
         "scale": 1.4
       },
@@ -998,11 +998,11 @@
     },
     "races": {
       "mysticism:divine_army_wasp": {
-        "choiceTints": ["chitin_wasp:#ffe797", "antennae_wasp:#ffe797", "wings_wasp:#96ffe9", "insect_regalia:#96ffe9", "wasp_sting:#ffe797"],
+        "choiceTints": ["chitin_wasp:#ffc61a", "antennae_wasp:#ffc61a", "wings_wasp:#19e8d0", "insect_regalia:#19e8d0", "wasp_sting:#ffc61a"],
         "scale": 1.4
       },
       "mysticism:divine_queen_wasp": {
-        "choiceTints": ["chitin_wasp:#fff0c1", "antennae_wasp:#fff0c1", "wings_wasp:#fffefa", "insect_regalia:#fffefa", "wasp_sting:#fff0c1"],
+        "choiceTints": ["chitin_wasp:#ff9d1f", "antennae_wasp:#ff9d1f", "wings_wasp:#c46bff", "insect_regalia:#c46bff", "wasp_sting:#ff9d1f"],
         "scale": 1.4
       },
       "mysticism:queen_wasp": {
@@ -1028,17 +1028,17 @@
         "tint": "#5a8aff"
       },
       "mysticism:divine_blue_centipede": {
-        "choiceTints": ["chitin_centipede:#aeefff", "antennae_centipede:#aeefff", "wings_centipede:#91fffe", "insect_regalia:#91fffe"],
+        "choiceTints": ["chitin_centipede:#2f6fff", "antennae_centipede:#2f6fff", "wings_centipede:#3df0ff", "insect_regalia:#3df0ff", "ridge_centipede:#2f6fff"],
         "tint": "#5a8aff",
         "scale": 1.4
       },
       "mysticism:divine_purple_centipede": {
-        "choiceTints": ["chitin_centipede:#bfabff", "antennae_centipede:#bfabff", "wings_centipede:#99f5ff", "insect_regalia:#99f5ff"],
+        "choiceTints": ["chitin_centipede:#8a3cff", "antennae_centipede:#8a3cff", "wings_centipede:#ff8bff", "insect_regalia:#ff8bff", "ridge_centipede:#8a3cff"],
         "tint": "#a060e0",
         "scale": 1.4
       },
       "mysticism:divine_yellow_centipede": {
-        "choiceTints": ["chitin_centipede:#d5cbff", "antennae_centipede:#d5cbff", "wings_centipede:#fff166", "insect_regalia:#fff166"],
+        "choiceTints": ["chitin_centipede:#e8b81a", "antennae_centipede:#e8b81a", "wings_centipede:#fff470", "insect_regalia:#fff470", "ridge_centipede:#e8b81a"],
         "tint": "#e8d050",
         "scale": 1.4
       },
@@ -1074,13 +1074,13 @@
         "tint": "#5a6a8a"
       },
       "mysticism:divine_drone_beetle": {
-        "choiceTints": ["chitin_beetle:#cde6ff", "antennae_beetle:#cde6ff", "wings_beetle:#ffe861", "insect_regalia:#ffe861"],
+        "choiceTints": ["chitin_beetle:#3e9bd9", "antennae_beetle:#3e9bd9", "wings_beetle:#ffd21f", "insect_regalia:#ffd21f"],
         "model": "beetle",
         "tint": "#7ab050",
         "scale": 1.4
       },
       "mysticism:divine_lixivant_mantis": {
-        "choiceTints": ["chitin_mantis:#e3fa83", "antennae_mantis:#e3fa83", "wings_mantis:#eeff7a", "insect_regalia:#eeff7a"],
+        "choiceTints": ["chitin_mantis:#8fcf1f", "antennae_mantis:#8fcf1f", "wings_mantis:#f5ff3a", "insect_regalia:#f5ff3a", "forelegs_mantis:#8fcf1f"],
         "model": "mantis",
         "tint": "#c8e040",
         "scale": 1.4,
@@ -1097,13 +1097,13 @@
         }
       },
       "mysticism:divine_loxodrome_scorpion": {
-        "choiceTints": ["chitin_scorpion:#f1b698", "antennae_scorpion:#f1b698", "wings_scorpion:#ec99ff", "insect_regalia:#ec99ff"],
+        "choiceTints": ["chitin_scorpion:#e0742a", "antennae_scorpion:#e0742a", "wings_scorpion:#c05bff", "insect_regalia:#c05bff", "pincers_scorpion:#e0742a", "tail_scorpion:#e0742a"],
         "model": "scorpion",
         "tint": "#5a8ad0",
         "scale": 1.4
       },
       "mysticism:divine_preying_mantis": {
-        "choiceTints": ["chitin_mantis:#b3f5cb", "antennae_mantis:#b3f5cb", "wings_mantis:#dcfff4", "insect_regalia:#dcfff4"],
+        "choiceTints": ["chitin_mantis:#1fbf66", "antennae_mantis:#1fbf66", "wings_mantis:#7dffd4", "insect_regalia:#7dffd4", "forelegs_mantis:#1fbf66"],
         "model": "mantis",
         "tint": "#5a9a48",
         "scale": 1.4,
@@ -1120,13 +1120,13 @@
         }
       },
       "mysticism:divine_singularity_scorpion": {
-        "choiceTints": ["chitin_scorpion:#cca5ad", "antennae_scorpion:#cca5ad", "wings_scorpion:#b79cff", "insect_regalia:#b79cff"],
+        "choiceTints": ["chitin_scorpion:#5a3fb5", "antennae_scorpion:#5a3fb5", "wings_scorpion:#b79cff", "insect_regalia:#b79cff", "pincers_scorpion:#5a3fb5", "tail_scorpion:#5a3fb5"],
         "model": "scorpion",
         "tint": "#8a5ac8",
         "scale": 1.4
       },
       "mysticism:divine_stag_beetle": {
-        "choiceTints": ["chitin_beetle:#dfbcff", "antennae_beetle:#dfbcff", "wings_beetle:#ffc0ef", "insect_regalia:#ffc0ef"],
+        "choiceTints": ["chitin_beetle:#a64dd9", "antennae_beetle:#a64dd9", "wings_beetle:#ff6cc8", "insect_regalia:#ff6cc8"],
         "model": "beetle",
         "tint": "#8a5a3a",
         "scale": 1.4
@@ -1137,7 +1137,7 @@
         "tint": "#7ab050"
       },
       "mysticism:lixivant_mantis": {
-        "choiceTints": ["chitin_mantis:#8fc83b"],
+        "choiceTints": ["chitin_mantis:#8fc83b", "forelegs_mantis:#8fc83b"],
         "model": "mantis",
         "tint": "#c8e040",
         "held": {
@@ -1153,7 +1153,7 @@
         }
       },
       "mysticism:loxodrome_scorpion": {
-        "choiceTints": ["chitin_scorpion:#b97548"],
+        "choiceTints": ["chitin_scorpion:#b97548", "pincers_scorpion:#b97548", "tail_scorpion:#b97548", "antennae_scorpion:#b97548"],
         "model": "scorpion",
         "tint": "#5a8ad0"
       },
@@ -1173,7 +1173,7 @@
         }
       },
       "mysticism:preying_mantis": {
-        "choiceTints": ["chitin_mantis:#53b96b"],
+        "choiceTints": ["chitin_mantis:#53b96b", "forelegs_mantis:#53b96b"],
         "model": "mantis",
         "tint": "#5a9a48",
         "held": {
@@ -1193,7 +1193,7 @@
         "tint": "#c8a870"
       },
       "mysticism:singularity_scorpion": {
-        "choiceTints": ["chitin_scorpion:#997058"],
+        "choiceTints": ["chitin_scorpion:#997058", "pincers_scorpion:#997058", "tail_scorpion:#997058", "antennae_scorpion:#997058"],
         "model": "scorpion",
         "tint": "#8a5ac8"
       },
@@ -1223,7 +1223,7 @@
     },
     "races": {
       "mysticism:army_wasp_insectar": {
-        "choiceTints": ["chitin_wasp:#ffbe28", "antennae_wasp:#ffbe28", "wings_wasp:#ffefcf"],
+        "choiceTints": ["chitin_wasp:#ffbe28", "antennae_wasp:#ffbe28", "wings_wasp:#ffefcf", "wasp_sting:#ffbe28"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1242,7 +1242,7 @@
         ]
       },
       "mysticism:blue_centipede_insectar": {
-        "choiceTints": ["chitin_centipede:#6089ed", "antennae_centipede:#6089ed", "wings_centipede:#6089ed"],
+        "choiceTints": ["chitin_centipede:#6089ed", "antennae_centipede:#6089ed", "wings_centipede:#6089ed", "ridge_centipede:#6089ed"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1250,7 +1250,7 @@
         ]
       },
       "mysticism:blue_centipede_savant": {
-        "choiceTints": ["chitin_centipede:#539dff", "antennae_centipede:#539dff", "wings_centipede:#539dff", "insect_bands:#91fffe"],
+        "choiceTints": ["chitin_centipede:#539dff", "antennae_centipede:#539dff", "wings_centipede:#539dff", "insect_bands:#91fffe", "ridge_centipede:#539dff"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1259,7 +1259,7 @@
         ]
       },
       "mysticism:corrosion_soul_insect": {
-        "choiceTints": ["chitin_mantis:#d2ea43", "antennae_mantis:#d2ea43", "wings_mantis:#eeff7a", "insect_marks:#eeff7a"],
+        "choiceTints": ["chitin_mantis:#d2ea43", "antennae_mantis:#d2ea43", "wings_mantis:#eeff7a", "insect_marks:#eeff7a", "forelegs_mantis:#d2ea43"],
         "pieces": [
           "antennae",
           "wings_insect:#8ac830",
@@ -1305,7 +1305,7 @@
         ]
       },
       "mysticism:fire_ant_insectar": {
-        "choiceTints": ["chitin_ant:#ffab39", "antennae_ant:#ffab39", "wings_ant:#ffab39"],
+        "choiceTints": ["chitin_ant:#ffab39", "antennae_ant:#ffab39", "wings_ant:#ffab39", "ant_gaster:#ffab39"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1331,7 +1331,7 @@
         ]
       },
       "mysticism:gravity_soul_insect": {
-        "choiceTints": ["chitin_scorpion:#96668e", "antennae_scorpion:#96668e", "wings_scorpion:#b79cff", "insect_marks:#b79cff"],
+        "choiceTints": ["chitin_scorpion:#96668e", "antennae_scorpion:#96668e", "wings_scorpion:#b79cff", "insect_marks:#b79cff", "pincers_scorpion:#96668e", "tail_scorpion:#96668e"],
         "pieces": [
           "antennae",
           "wings_insect:#6a5a9a",
@@ -1340,7 +1340,7 @@
         ]
       },
       "mysticism:hardshell_ant_insectar": {
-        "choiceTints": ["chitin_ant:#dfb455", "antennae_ant:#dfb455", "wings_ant:#dfb455"],
+        "choiceTints": ["chitin_ant:#dfb455", "antennae_ant:#dfb455", "wings_ant:#dfb455", "ant_gaster:#dfb455"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1372,7 +1372,7 @@
         ]
       },
       "mysticism:lixivant_mantis_insectar": {
-        "choiceTints": ["chitin_mantis:#8fc83b", "antennae_mantis:#8fc83b", "wings_mantis:#8fc83b"],
+        "choiceTints": ["chitin_mantis:#8fc83b", "antennae_mantis:#8fc83b", "wings_mantis:#8fc83b", "forelegs_mantis:#8fc83b"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1380,7 +1380,7 @@
         ]
       },
       "mysticism:lixivant_mantis_savant": {
-        "choiceTints": ["chitin_mantis:#b4df4d", "antennae_mantis:#b4df4d", "wings_mantis:#b4df4d", "insect_bands:#eeff7a"],
+        "choiceTints": ["chitin_mantis:#b4df4d", "antennae_mantis:#b4df4d", "wings_mantis:#b4df4d", "insect_bands:#eeff7a", "forelegs_mantis:#b4df4d"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1389,7 +1389,7 @@
         ]
       },
       "mysticism:loxodrome_scorpion_insectar": {
-        "choiceTints": ["chitin_scorpion:#b97548", "antennae_scorpion:#b97548", "wings_scorpion:#b97548"],
+        "choiceTints": ["chitin_scorpion:#b97548", "antennae_scorpion:#b97548", "wings_scorpion:#b97548", "pincers_scorpion:#b97548", "tail_scorpion:#b97548"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1398,7 +1398,7 @@
         ]
       },
       "mysticism:loxodrome_scorpion_savant": {
-        "choiceTints": ["chitin_scorpion:#d4925e", "antennae_scorpion:#d4925e", "wings_scorpion:#d4925e", "insect_bands:#ec99ff"],
+        "choiceTints": ["chitin_scorpion:#d4925e", "antennae_scorpion:#d4925e", "wings_scorpion:#d4925e", "insect_bands:#ec99ff", "pincers_scorpion:#d4925e", "tail_scorpion:#d4925e"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1408,7 +1408,7 @@
         ]
       },
       "mysticism:paralysis_soul_insect": {
-        "choiceTints": ["chitin_centipede:#b7a7f9", "antennae_centipede:#b7a7f9", "wings_centipede:#fff166", "insect_marks:#fff166"],
+        "choiceTints": ["chitin_centipede:#b7a7f9", "antennae_centipede:#b7a7f9", "wings_centipede:#fff166", "insect_marks:#fff166", "ridge_centipede:#b7a7f9"],
         "pieces": [
           "antennae",
           "wings_insect:#e8e060",
@@ -1417,7 +1417,7 @@
         ]
       },
       "mysticism:poison_soul_insect": {
-        "choiceTints": ["chitin_scorpion:#ae6f74", "antennae_scorpion:#ae6f74", "wings_scorpion:#ec99ff", "insect_marks:#ec99ff"],
+        "choiceTints": ["chitin_scorpion:#ae6f74", "antennae_scorpion:#ae6f74", "wings_scorpion:#ec99ff", "insect_marks:#ec99ff", "pincers_scorpion:#ae6f74", "tail_scorpion:#ae6f74"],
         "pieces": [
           "antennae",
           "wings_insect:#9a50c8",
@@ -1426,7 +1426,7 @@
         ]
       },
       "mysticism:preying_mantis_insectar": {
-        "choiceTints": ["chitin_mantis:#53b96b", "antennae_mantis:#53b96b", "wings_mantis:#53b96b"],
+        "choiceTints": ["chitin_mantis:#53b96b", "antennae_mantis:#53b96b", "wings_mantis:#53b96b", "forelegs_mantis:#53b96b"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1434,7 +1434,7 @@
         ]
       },
       "mysticism:preying_mantis_savant": {
-        "choiceTints": ["chitin_mantis:#69cc87", "antennae_mantis:#69cc87", "wings_mantis:#69cc87", "insect_bands:#dcfff4"],
+        "choiceTints": ["chitin_mantis:#69cc87", "antennae_mantis:#69cc87", "wings_mantis:#69cc87", "insect_bands:#dcfff4", "forelegs_mantis:#69cc87"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1443,7 +1443,7 @@
         ]
       },
       "mysticism:purple_centipede_insectar": {
-        "choiceTints": ["chitin_centipede:#975dd9", "antennae_centipede:#975dd9", "wings_centipede:#975dd9"],
+        "choiceTints": ["chitin_centipede:#975dd9", "antennae_centipede:#975dd9", "wings_centipede:#975dd9", "ridge_centipede:#975dd9"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1451,7 +1451,7 @@
         ]
       },
       "mysticism:purple_centipede_savant": {
-        "choiceTints": ["chitin_centipede:#a274ff", "antennae_centipede:#a274ff", "wings_centipede:#a274ff", "insect_bands:#99f5ff"],
+        "choiceTints": ["chitin_centipede:#a274ff", "antennae_centipede:#a274ff", "wings_centipede:#a274ff", "insect_bands:#99f5ff", "ridge_centipede:#a274ff"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1460,7 +1460,7 @@
         ]
       },
       "mysticism:queen_wasp_insectar": {
-        "choiceTints": ["chitin_wasp:#e29b24", "antennae_wasp:#e29b24", "wings_wasp:#ffefcf"],
+        "choiceTints": ["chitin_wasp:#e29b24", "antennae_wasp:#e29b24", "wings_wasp:#ffefcf", "wasp_sting:#e29b24"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1479,7 +1479,7 @@
         ]
       },
       "mysticism:singularity_scorpion_insectar": {
-        "choiceTints": ["chitin_scorpion:#997058", "antennae_scorpion:#997058", "wings_scorpion:#997058"],
+        "choiceTints": ["chitin_scorpion:#997058", "antennae_scorpion:#997058", "wings_scorpion:#997058", "pincers_scorpion:#997058", "tail_scorpion:#997058"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1488,7 +1488,7 @@
         ]
       },
       "mysticism:singularity_scorpion_savant": {
-        "choiceTints": ["chitin_scorpion:#ad7767", "antennae_scorpion:#ad7767", "wings_scorpion:#ad7767", "insect_bands:#b79cff"],
+        "choiceTints": ["chitin_scorpion:#ad7767", "antennae_scorpion:#ad7767", "wings_scorpion:#ad7767", "insect_bands:#b79cff", "pincers_scorpion:#ad7767", "tail_scorpion:#ad7767"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1498,7 +1498,7 @@
         ]
       },
       "mysticism:spatial_soul_insect": {
-        "choiceTints": ["chitin_centipede:#8879f0", "antennae_centipede:#8879f0", "wings_centipede:#99f5ff", "insect_marks:#99f5ff"],
+        "choiceTints": ["chitin_centipede:#8879f0", "antennae_centipede:#8879f0", "wings_centipede:#99f5ff", "insect_marks:#99f5ff", "ridge_centipede:#8879f0"],
         "pieces": [
           "antennae",
           "wings_insect:#50d0d8",
@@ -1535,7 +1535,7 @@
         ]
       },
       "mysticism:steel_soul_insect": {
-        "choiceTints": ["chitin_mantis:#8bd4ac", "antennae_mantis:#8bd4ac", "wings_mantis:#dcfff4", "insect_marks:#dcfff4"],
+        "choiceTints": ["chitin_mantis:#8bd4ac", "antennae_mantis:#8bd4ac", "wings_mantis:#dcfff4", "insect_marks:#dcfff4", "forelegs_mantis:#8bd4ac"],
         "pieces": [
           "antennae",
           "wings_insect:#aab4c0",
@@ -1544,7 +1544,7 @@
         ]
       },
       "mysticism:water_soul_insect": {
-        "choiceTints": ["chitin_centipede:#56caff", "antennae_centipede:#56caff", "wings_centipede:#91fffe", "insect_marks:#91fffe"],
+        "choiceTints": ["chitin_centipede:#56caff", "antennae_centipede:#56caff", "wings_centipede:#91fffe", "insect_marks:#91fffe", "ridge_centipede:#56caff"],
         "pieces": [
           "antennae",
           "wings_insect:#50a0f0",
@@ -1562,7 +1562,7 @@
         ]
       },
       "mysticism:yellow_centipede_insectar": {
-        "choiceTints": ["chitin_centipede:#8276cc", "antennae_centipede:#8276cc", "wings_centipede:#8276cc"],
+        "choiceTints": ["chitin_centipede:#8276cc", "antennae_centipede:#8276cc", "wings_centipede:#8276cc", "ridge_centipede:#8276cc"],
         "pieces": [
           "antennae",
           "mandibles",
@@ -1570,7 +1570,7 @@
         ]
       },
       "mysticism:yellow_centipede_savant": {
-        "choiceTints": ["chitin_centipede:#9c8cda", "antennae_centipede:#9c8cda", "wings_centipede:#9c8cda", "insect_bands:#fff166"],
+        "choiceTints": ["chitin_centipede:#9c8cda", "antennae_centipede:#9c8cda", "wings_centipede:#9c8cda", "insect_bands:#fff166", "ridge_centipede:#9c8cda"],
         "pieces": [
           "antennae",
           "mandibles",
