@@ -32,3 +32,15 @@ Result:
 - Ears, Tail and Royal Beast Form stay `uncertain`. The Race row's "canine" also stays wrong; Carrion is feline (lion).
 - To promote Royal Beast Form, one of these must be viewed directly: manga chapter 70, an anime episode 36 frame, or the wiki image.
 - If the Royal Beast Form is confirmed, it also needs the feathered wings.
+
+## Owner-supplied references (2026-12-12)
+
+The owner supplied an anime still (Royal Beast Form, Unique skill caption) and a manga panel (Royal Beast) as canon. These supersede the earlier "uncertain" rows for the beast form. Hair and the mane are not used. No ears or tail are visible in either source, so none are built.
+
+| feature | value | source | status |
+|---|---|---|---|
+| Royal Beast Form wings | one pair of large feathered eagle-like wings: dark brown-black flight feathers with white/cream coverts along the top edge | anime still; manga panel | confirmed (owner reference) |
+| Face marks | dark tiger-stripe marks on the cheeks and around the eyes | anime still; manga panel | confirmed (owner reference) |
+| Fur ruff | white fur ruff over the shoulders and upper arms | anime still; manga panel | confirmed (owner reference) |
+| Circlet | a gold circlet with a small gem on the forehead | anime still; manga panel | confirmed (owner reference) |
+| Body | still humanoid (no animal body) | both | confirmed (owner reference) |

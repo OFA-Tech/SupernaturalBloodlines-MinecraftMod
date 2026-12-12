@@ -23,3 +23,17 @@ The still numbers below count the images on each official episode page from 1. L
 
 - EN and PT agree on gold eyes and a black-steel **appearance**. PT does not supply the horn count or marking layout. EN's black facial lines read as dark red-brown in the anime. Gold is directly visible in human form; distinguish it from the dragon's glow.
 - [EN Gallery, Manga and Anime](https://tensura.fandom.com/wiki/Veldora_Tempest/Gallery) identifies manga chs. 1, 70–71 and anime 2 and 37. [Anime 1, Adaptation](https://tensura.fandom.com/wiki/The_Storm_Dragon,_Veldora#Adaptation) maps to LN 1 ch. 1; [anime 36](https://tensura.fandom.com/wiki/The_One_Unleashed#Adaptation) and [37](https://tensura.fandom.com/wiki/The_Visitors#Adaptation) list LN 5 ch. 5. [Manga 71, Adaptation Notes](https://tensura.fandom.com/wiki/The_Unleashed#Adaptation_Notes) instead lists the epilogue. These indexes do not establish a different LN or manga horn colour.
+
+## Owner-supplied references (2026-12-12)
+
+The owner supplied two images as canon for the True Dragon form: a manga panel of Veldora and a light-novel colour illustration of a true dragon. Rows below are confirmed (owner reference).
+
+| feature | value | source | status |
+|---|---|---|---|
+| Horns | a pale horn sweeping back from the head on each side | manga panel | confirmed (owner reference) |
+| Spines | tall jagged spines along the head, neck and back | manga panel; colour art (feathery spines) | confirmed (owner reference) |
+| Spot pattern | rows of pale oval spots along the neck, back and tail | manga panel | confirmed (owner reference) |
+| Belly | lighter belly with ridged segmented plates | manga panel; colour art | confirmed (owner reference) |
+| Eyes | glowing white-hot eye | manga panel | confirmed (owner reference) |
+| Wings | very large dark wings | manga panel | confirmed (owner reference) |
+| Alternative palette | teal-blue scales with tan/pink belly plates and teal wings | colour art | confirmed (owner reference) |

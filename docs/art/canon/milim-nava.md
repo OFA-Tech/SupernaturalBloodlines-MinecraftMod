@@ -17,3 +17,19 @@
 
 - EN and PT agree on blue eyes and one crimson forehead horn. PT calls the appearance battle attire and does not describe the wing palette. Purple membranes are confirmed for the anime only.
 - [EN Gallery](https://tensura.fandom.com/wiki/Milim_Nava/Gallery) identifies ch. 70 and episode 36 as the Dragonoid reveal. [Episode 36, Adaptation](https://tensura.fandom.com/wiki/The_One_Unleashed#Adaptation) includes LN 5 prologue. The [chapter 28 debut](https://tensura.fandom.com/wiki/Dragonoid) and episode 16 concern the concealed appearance. No independent LN or manga colour comparison was available.
+
+## Owner-supplied references (2026-12-12)
+
+The owner supplied three images as canon for Milim's True Dragonoid form: official light-novel-style colour art, an anime still, and official game art. Rows below are confirmed (owner reference). Hair is not used.
+
+| feature | value | source | status |
+|---|---|---|---|
+| Horn | one horn at the forehead centre; crimson in the anime, iridescent pale white in the colour art | anime still; colour art | confirmed (owner reference) |
+| Eyes | blue iris | all three | confirmed (owner reference) |
+| Face mark | one thin black streak running down from the lower eyelid on the cheek | colour art | confirmed (owner reference) |
+| Wings | one pair of bat wings; anime: violet spars with lavender membrane; colour art: black spars with blue-grey membrane | anime still; colour art | confirmed (owner reference) |
+| Body scales | black scaled hide over the body, arms and legs; gold-tan segmented scales on the inner arms and inner thighs; red overlapping scales on the lower belly; thin red vein lines on the chest | colour art | confirmed (owner reference) |
+| Fur | white fur collar at the chest and a white fur band at the hips | colour art | confirmed (owner reference) |
+| Shoulder gem | a red round gem on the shoulder | colour art | confirmed (owner reference) |
+| Claws | long red claws on hands (5) and feet | colour art | confirmed (owner reference) |
+| Tail | long tail: black scaled at the base, then alternating pink and white bands, ending in a red pointed tip | colour art | confirmed (owner reference) |
