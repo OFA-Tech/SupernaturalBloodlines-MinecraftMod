@@ -46,7 +46,8 @@ final class PageKit {
         if (r == SupernaturalRace.HUMAN) {
             return v.snapshot().humanLike() ? Component.translatable(HUB + "race.human_like", tensura) : tensura;
         }
-        return Component.translatable(HUB + "race.with_tensura", race(r), tensura);
+        return net.ofatech.supernaturalbloodlines.shared.hub.kit.RaceLabel.same(race(r).getString(), tensura.getString()) ? race(r)
+                : Component.translatable(HUB + "race.with_tensura", race(r), tensura);
     }
 
     static Component race(SupernaturalRace r) {
