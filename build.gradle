@@ -145,10 +145,6 @@ neoForge {
             gameDirectory = project.file('run-safeshots')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'supernaturalbloodlines.devshots.hidden', 'true'
-            systemProperty 'supernaturalbloodlines.devshots', 'scene:apex_alpha:alpha_front,scene:apex_witch:witch_front,scene:apex_elder_vampire:elder_front,scene:apex_hunter:hunter_front,scene:apex_moonblood:moonblood_front,scene:apex_primordial_hybrid:primordial_hybrid_front,scene:apex_primordial_vampire:primordial_vampire_front,scene:apex_tribrid:tribrid_front,scene:apex_void:void_front'
-            systemProperty 'supernaturalbloodlines.devshots.scales', '2'
-            systemProperty 'supernaturalbloodlines.devshots.demo', 'true'
-            systemProperty 'supernaturalbloodlines.devshots.quit', 'true'
             // -PshotSize=1280x720 to check a smaller window (a screen that must fit it)
             def shotSize = (project.findProperty('shotSize') ?: '1920x1080').toString().split('x')
             programArguments.addAll '--width', shotSize[0], '--height', shotSize[1]
