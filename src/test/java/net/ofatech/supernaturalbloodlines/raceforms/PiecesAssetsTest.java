@@ -91,8 +91,10 @@ class PiecesAssetsTest {
     @Test
     void theFaceKindsAreNamedAndNestedRight() {
         assertTrue(PieceNames.FACE.containsAll(Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes")));
+        // FACE_PAINTED = FACE minus wolf_eyes minus tinted pieces (apex grey ramps)
         Set<String> painted = new HashSet<>(PieceNames.FACE);
         painted.remove("wolf_eyes");
+        painted.removeAll(PieceNames.FACE_TINTED);
         assertEquals(painted, PieceNames.FACE_PAINTED);
         assertTrue(PieceNames.FACE_GLOW.containsAll(Set.of("wolf_eyes", "kakugan")), "the older glowing marks still glow");
         assertTrue(PieceNames.FACE.containsAll(PieceNames.FACE_PAINTED) && PieceNames.FACE.containsAll(PieceNames.FACE_GLOW));
