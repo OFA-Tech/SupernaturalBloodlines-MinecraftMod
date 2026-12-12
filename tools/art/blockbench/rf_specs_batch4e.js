@@ -362,7 +362,7 @@
   // the embers (canon: bright fissure-like ember areas on the throat, breastbone, chest, shoulders, arms and abdomen of a dark body, not the legs): a dark overlay on the
   // torso, arms and legs with sparse branching crack lines, densest on the chest and arms and thinning out toward the legs. One grey ramp, a dark base and bright cracks,
   // tinted orange; PiecesLayer draws the cracks once more with the additive eyes render type (PieceNames.GLOW_PASS), so they glow where the base only takes the light.
-  const ASH = [0x58, 0x4a, 0x3c, 0x2c];
+  const ASH = [0x3c, 0x32, 0x2a, 0x20]; // dark: the glow pass adds the whole texture at full bright, so the base must stay near black
   const cracks = (lines) => {
     const set = new Map();
     for (const pts of lines) {
@@ -386,7 +386,8 @@
       const m = maps[part + ':' + face] || maps[part + ':*'];
       const e = m && m.get(x + ',' + y);
       if (e !== undefined) return [0, 255, rgb(e === 0 ? 0xffffff : 0x9a9a9a)];
-      let i = x + y === 0 ? 0 : edge(x, y, w, h) ? 3 : (x * 3 + y * 5) % 13 === 0 ? 3 : (x + y) % 2 ? 1 : 2;
+      // plain plates of the two middle shades with a sparse, low-contrast fleck, so the bright cracks carry the colour
+      let i = x + y === 0 ? 0 : edge(x, y, w, h) ? 3 : (x * 3 + y * 5) % 11 === 0 ? 2 : 1;
       if (face === 'top') i = Math.max(0, i - 1);
       const v = ASH[i];
       return [0, 255, [v, v, v]];
@@ -396,7 +397,7 @@
     M['ifr_' + name + '_leg'] = mat('leg');
     const arm = (s) => ({ ...C(s < 0 ? -8 : 4, 12, -2, 4, 12, 4, 'ifr_' + name + '_arm'), inf: 0.35 });
     const legC = (s) => ({ ...C(s < 0 ? -3.9 : -0.1, 0, -2, 4, 12, 4, 'ifr_' + name + '_leg'), inf: 0.35 });
-    RF.specs[name] = { name, kind: 'piece', tex: [64, 64], tint: '#ff9030', mounts: {
+    RF.specs[name] = { name, kind: 'piece', tex: [64, 64], tint: '#e08030', mounts: {
       body: [B('body_' + name, [0, 24, 0], [{ ...C(-4, 12, -2, 8, 12, 4, 'ifr_' + name + '_torso'), inf: 0.35 }])],
       right_arm: [B('arm_r_' + name, [-5, 22, 0], [arm(-1)])], left_arm: [B('arm_l_' + name, [5, 22, 0], [arm(1)])],
       right_leg: [B('leg_r_' + name, [-1.9, 12, 0], [legC(-1)])], left_leg: [B('leg_l_' + name, [1.9, 12, 0], [legC(1)])] } };

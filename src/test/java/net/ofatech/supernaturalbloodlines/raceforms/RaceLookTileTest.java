@@ -52,6 +52,24 @@ class RaceLookTileTest {
     }
 
     @Test
+    void aSlotTheRaceHasNoLookInIsNotCalledTheRacesAndHasNoRaceLookTile() {
+        // a Harpy Queen's Hair: nothing worn, nothing reset, so the first tile is only the first option
+        var hair = SlotLooks.raceTiles(Slot.HAIR, false, "", false, List.of(), List.of("hair_gold", "hair_cream"));
+        assertEquals(new Tile(Kind.PIECE, "hair_gold"), hair.getFirst());
+        assertTrue(hair.stream().noneMatch(t -> t.kind() == Kind.RACE));
+        assertFalse(SlotLooks.givesLook(hair, "", false), "the tip must not claim a race look here");
+        assertFalse(ShowLooks.resetsToNone("tensura:harpy_queen", Form.HUMAN, Slot.HAIR));
+        assertTrue(ShowLooks.defaults("tensura:harpy_queen", Form.HUMAN).stream().noneMatch(n -> SlotCatalog.slotOf(n).orElse(null) == Slot.HAIR));
+    }
+
+    @Test
+    void theTipMayClaimARaceLookOnlyWhereTheRaceSetsClearsOrWearsOne() {
+        assertTrue(SlotLooks.givesLook(SlotLooks.raceTiles(Slot.HEAD, false, "", true, List.of("halo"), List.of("halo", "crown")), "", true), "cleared: None is the race look");
+        assertTrue(SlotLooks.givesLook(SlotLooks.raceTiles(Slot.WINGS, false, "seraph_wings", false, List.of(), List.of("seraph_wings")), "seraph_wings", false), "a default's piece");
+        assertTrue(SlotLooks.givesLook(SlotLooks.raceTiles(Slot.HEAD, false, "", false, List.of("halo"), List.of("halo", "crown")), "", false), "the race's own look tile");
+    }
+
+    @Test
     void aRaceWithNoDefaultInTheSlotKeepsItsOwnLookTileFirst() {
         var tiles = SlotLooks.raceTiles(Slot.HEAD, false, "", false, List.of("halo"), List.of("halo", "crown"));
         assertEquals(new Tile(Kind.RACE, ""), tiles.getFirst());

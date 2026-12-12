@@ -463,6 +463,11 @@ public final class GalleryState {
         return out;
     }
 
+    /** Whether the race gives the chosen slot a look (so the tip may call the first tile the race's): not for a slot it neither wears nor resets. */
+    boolean givesLook(Ctx c) {
+        return slot != null && SlotLooks.givesLook(raceTiles(c), star(c), noneIsLook(c));
+    }
+
     private List<SlotLooks.Tile> raceTiles(Ctx c) {
         if (slot == null) {
             return List.of();

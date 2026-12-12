@@ -211,7 +211,7 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
         if (showing) {
-            mc.options.fov().set(flags.contains("close") ? 30 : name.equals("ranga") || name.equals("salamander") || name.equals("war_gnome") || flags.stream().anyMatch(f -> f.startsWith("war_gnome")) ? 70 : 57);
+            mc.options.fov().set(flags.contains("close") ? 30 : name.equals("war_gnome") ? 88 : name.equals("ranga") || name.equals("salamander") ? 70 : 57);
             show(name, flags, false);
             return;
         }

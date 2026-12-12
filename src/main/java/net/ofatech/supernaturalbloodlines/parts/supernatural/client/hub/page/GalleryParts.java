@@ -504,7 +504,9 @@ final class GalleryParts {
             Component sub = raceTile ? Component.translatable(KEY + "value.race") : Component.empty();
             SlotChoice picked = tile.piece().equals(star) && !star.isEmpty() && st.slot.colourOnly() ? ShowLooks.choice(star) : SlotLooks.choiceFor(tile, cur);
             // an unset choice draws the old look's piece when the race has one there, so None is only "chosen" by default when there is none
-            boolean on = chosen(tile, cur, noneIsLook && raceIn.isEmpty());
+            // a player who never pressed Reset has the choice unset and still wears the old look's piece: that tile shows as chosen
+            boolean wearingOld = noneIsLook && cur.pieces().isEmpty() && tile.kind() == SlotLooks.Kind.PIECE && raceIn.contains(tile.piece());
+            boolean on = wearingOld || chosen(tile, cur, noneIsLook && raceIn.isEmpty());
             boolean drawn = f.visible(tr);
             if (drawn) {
                 BookKit.card(f, tr, on ? t.accent() : 0);

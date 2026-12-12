@@ -84,6 +84,11 @@ public final class SlotLooks {
         return out;
     }
 
+    /** Whether the slot's tiles hold a look the race gives (the race's own tile, a default's piece, or None after a clear): only then may the gallery say its first tile is the race's. */
+    public static boolean givesLook(List<Tile> tiles, String star, boolean noneIsLook) {
+        return noneIsLook || !star.isEmpty() || tiles.stream().anyMatch(t -> t.kind() == Kind.RACE);
+    }
+
     /** What picking a tile does to the current choice: the pieces change, the fit, colour and armour setting stay. */
     public static SlotChoice choiceFor(Tile tile, SlotChoice current) {
         Optional<List<String>> pieces = switch (tile.kind()) {
