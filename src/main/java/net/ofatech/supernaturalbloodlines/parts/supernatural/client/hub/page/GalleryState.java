@@ -287,6 +287,7 @@ public final class GalleryState {
         boolean drake = dragon && SlotOffer.chosenIn(saved, Slot.BODY).stream().anyMatch(ShowLooks.DRAKE.get(Slot.BODY)::contains);
         List<Slot> open = dragon ? slots.stream().filter(s -> s == Slot.BODY || drake && ShowLooks.DRAKE.containsKey(s)).toList()
                 : SlotOffer.openTabs(race.tree(), saved).stream().filter(slots::contains).toList();
+        open = SlotOffer.drawable(open, form == Form.TRUE && !race.trueOnPlayer() && !dragon);
         if (slot == null || !open.contains(slot)) {
             slot = open.isEmpty() ? null : open.get(0);
         }

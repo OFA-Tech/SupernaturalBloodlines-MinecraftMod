@@ -59,6 +59,14 @@ class SlotOfferTest {
     }
 
     @Test
+    void aTrueFormDrawnAsABodyOfOursOffersNoPieceSlotButTheBodyOne() {
+        List<Slot> open = List.of(Slot.BODY, Slot.HAIR, Slot.WINGS);
+        assertEquals(List.of(Slot.BODY), SlotOffer.drawable(open, true));
+        assertEquals(List.of(), SlotOffer.drawable(List.of(Slot.HAIR, Slot.WINGS), true), "a chimera or a golem: no slot is live");
+        assertEquals(open, SlotOffer.drawable(open, false));
+    }
+
+    @Test
     void aTreeEntryIsReadAsRaceAndFamily() {
         assertEquals("tensura:dragonewt", SlotOffer.raceOf("tensura:dragonewt|evolved"));
         assertEquals("evolved", SlotOffer.familyOf("tensura:dragonewt|evolved"));

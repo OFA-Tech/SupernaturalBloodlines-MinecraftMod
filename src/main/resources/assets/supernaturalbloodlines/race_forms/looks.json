@@ -2331,6 +2331,7 @@
       },
       "tensurahorizons:eternal_colossus": {
         "hide": [],
+        "tint": "#ffe6b0",
         "scale": 1.4
       },
       "tensurahorizons:iron_colossus": {
