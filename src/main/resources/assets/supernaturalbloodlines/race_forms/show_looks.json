@@ -293,6 +293,37 @@
   "frey_gem_wide": {
    "slot": "MARKS",
    "face": true
+  },
+  "carrion_wings": {
+   "slot": "WINGS"
+  },
+  "carrion_wings_folded": {
+   "slot": "WINGS"
+  },
+  "carrion_wings_raised": {
+   "slot": "WINGS"
+  },
+  "carrion_ruff": {
+   "slot": "AURA"
+  },
+  "carrion_ruff_small": {
+   "slot": "AURA"
+  },
+  "carrion_circlet": {
+   "slot": "HEAD",
+   "onTop": true
+  },
+  "carrion_band": {
+   "slot": "HEAD",
+   "onTop": true
+  },
+  "carrion_stripes": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "carrion_stripes_thin": {
+   "slot": "MARKS",
+   "face": true
   }
  },
  "shows": {
@@ -373,6 +404,17 @@
    "frey_gem",
    "frey_gem_small",
    "frey_gem_wide"
+  ],
+  "carrion": [
+   "carrion_wings",
+   "carrion_wings_folded",
+   "carrion_wings_raised",
+   "carrion_ruff",
+   "carrion_ruff_small",
+   "carrion_circlet",
+   "carrion_band",
+   "carrion_stripes",
+   "carrion_stripes_thin"
   ]
  },
  "races": {
@@ -924,6 +966,54 @@
      ],
      "clear": [
       "TAIL"
+     ]
+    }
+   }
+  },
+  "tensura:beastfolk": {
+   "show": "carrion",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "carrion_wings",
+      "carrion_ruff",
+      "carrion_stripes"
+     ]
+    }
+   }
+  },
+  "tensura:beast_lord": {
+   "show": "carrion",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "carrion_wings",
+      "carrion_ruff",
+      "carrion_stripes"
+     ]
+    }
+   }
+  },
+  "tensura:divine_beast": {
+   "show": "carrion",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "carrion_wings",
+      "carrion_ruff",
+      "carrion_stripes"
+     ]
+    }
+   }
+  },
+  "tensura:spirit_beast": {
+   "show": "carrion",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "carrion_wings",
+      "carrion_ruff",
+      "carrion_stripes"
      ]
     }
    }

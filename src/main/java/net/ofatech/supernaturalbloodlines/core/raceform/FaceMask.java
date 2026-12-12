@@ -143,6 +143,29 @@ public final class FaceMask {
                     }
                 }
             }
+            case "carrion_stripes", "carrion_stripes_thin" -> {
+                // Tiger stripes: dark marks on the cheeks and around the eyes. Three diagonal stripes per cheek,
+                // stepping inward as they go down. The thin variant has one fewer stripe and narrower lines.
+                int stripe = 0xff2a1a10;
+                int outerLeft = e.leftX();
+                int outerRight = e.rightX() + e.width() - 1;
+                int top = e.row() - 1;
+                int rows = piece.equals("carrion_stripes_thin") ? 3 : 4;
+                for (boolean left : new boolean[] {true, false}) {
+                    int base = left ? outerLeft - 1 : outerRight + 1;
+                    int dir = left ? -1 : 1;
+                    for (int i = 0; i < rows; i++) {
+                        int y = top + i;
+                        int x = base + dir * (i / 2);
+                        if (y >= 0 && y <= 7 && x >= 0 && x <= 7 && y > map.hairLine()) {
+                            put(out, dx, y, x, stripe);
+                            if (!piece.equals("carrion_stripes_thin")) {
+                                put(out, dx, y, x + dir, stripe);
+                            }
+                        }
+                    }
+                }
+            }
             default -> {
             }
         }

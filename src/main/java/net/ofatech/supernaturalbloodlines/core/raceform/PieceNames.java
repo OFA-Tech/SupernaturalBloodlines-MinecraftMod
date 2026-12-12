@@ -60,7 +60,7 @@ public final class PieceNames {
      * Marks on the face with no model of their own: the texture is a mask in the skin's layout, drawn over the player's own head, so it sits on the
      * face whatever the head is made of and follows it wherever an animation moves it.
      */
-    public static final Set<String> FACE = with(Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes"), p -> p.face());
+    public static final Set<String> FACE = with(Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes", "carrion_stripes", "carrion_stripes_thin"), p -> p.face());
 
     /** Face marks painted over the skin in their own colours (a kakugan's black eyes, the veins); the others only add light. */
     public static final Set<String> FACE_PAINTED = FACE.stream().filter(n -> !n.equals("wolf_eyes")).collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -69,7 +69,7 @@ public final class PieceNames {
     public static final Set<String> FACE_GLOW = Set.of("wolf_eyes", "kakugan");
 
     /** Worn on the top of the head: raised when the skin's hat layer carries hair over the head ({@link FaceOffsets#lift()}). */
-    public static final Set<String> ON_TOP = with(Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae"), p -> p.onTop());
+    public static final Set<String> ON_TOP = with(Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae", "carrion_circlet", "carrion_band"), p -> p.onTop());
 
     /** Worn at the eyes: moved to the rows the skin's eyes are on. */
     public static final Set<String> AT_EYES = Set.of("extra_eyes");
@@ -79,7 +79,7 @@ public final class PieceNames {
     public static final Set<String> SKIN_TONED = Set.of("goblin_ears", "goblin_ears_long", "goblin_ears_short");
 
     /** Pieces painted in several real colours (a harpy's white and pink feathers with gold tips): a Colour swatch would multiply over all of them, so the row is not offered. */
-    public static final Set<String> PAINTED_PIECES = Set.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised");
+    public static final Set<String> PAINTED_PIECES = Set.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised", "carrion_wings", "carrion_wings_folded", "carrion_wings_raised");
 
     public static final Set<String> AT_MOUTH = Set.of("tusks", "mandibles", "tentacles_face", "orc_tusks", "orc_tusks_long", "orc_tusks_boar");
 

@@ -201,7 +201,11 @@ class ShowLooksTest {
             assertTrue(pieces.containsAll(List.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised", "harpy_talons", "harpy_talons_long", "harpy_talons_hooked", "frey_gem")), race);
             assertTrue(pieces.stream().noneMatch(p -> p.contains("horn")), "no horns: " + race);
         }
-        assertTrue(ShowLooks.pieces("tensura:beastfolk").isEmpty(), "Carrion's ears, tail and Royal Beast Form are not confirmed canon, so nothing is offered");
+        for (String race : List.of("tensura:beastfolk", "tensura:beast_lord", "tensura:divine_beast", "tensura:spirit_beast")) {
+            var pieces = ShowLooks.pieces(race);
+            assertTrue(pieces.containsAll(List.of("carrion_wings", "carrion_wings_folded", "carrion_wings_raised", "carrion_ruff", "carrion_ruff_small", "carrion_circlet", "carrion_band", "carrion_stripes", "carrion_stripes_thin")), race);
+            assertTrue(pieces.stream().noneMatch(p -> p.contains("ear") || p.contains("tail")), "no ears or tail: " + race);
+        }
     }
 
     @Test
