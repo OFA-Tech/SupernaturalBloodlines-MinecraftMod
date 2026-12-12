@@ -971,52 +971,16 @@
    }
   },
   "tensura:beastfolk": {
-   "show": "carrion",
-   "defaults": {
-    "HUMAN": {
-     "set": [
-      "carrion_wings",
-      "carrion_ruff",
-      "carrion_stripes"
-     ]
-    }
-   }
+   "show": "carrion"
   },
   "tensura:beast_lord": {
-   "show": "carrion",
-   "defaults": {
-    "HUMAN": {
-     "set": [
-      "carrion_wings",
-      "carrion_ruff",
-      "carrion_stripes"
-     ]
-    }
-   }
+   "show": "carrion"
   },
   "tensura:divine_beast": {
-   "show": "carrion",
-   "defaults": {
-    "HUMAN": {
-     "set": [
-      "carrion_wings",
-      "carrion_ruff",
-      "carrion_stripes"
-     ]
-    }
-   }
+   "show": "carrion"
   },
   "tensura:spirit_beast": {
-   "show": "carrion",
-   "defaults": {
-    "HUMAN": {
-     "set": [
-      "carrion_wings",
-      "carrion_ruff",
-      "carrion_stripes"
-     ]
-    }
-   }
+   "show": "carrion"
   }
  }
 }

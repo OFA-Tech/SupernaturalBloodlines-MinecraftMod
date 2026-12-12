@@ -205,6 +205,8 @@ class ShowLooksTest {
             var pieces = ShowLooks.pieces(race);
             assertTrue(pieces.containsAll(List.of("carrion_wings", "carrion_wings_folded", "carrion_wings_raised", "carrion_ruff", "carrion_ruff_small", "carrion_circlet", "carrion_band", "carrion_stripes", "carrion_stripes_thin")), race);
             assertTrue(pieces.stream().noneMatch(p -> p.contains("ear") || p.contains("tail")), "no ears or tail: " + race);
+            // Carrion's features are his unique skill, not a race default — offered as starred options only
+            assertTrue(ShowLooks.defaults(race, Form.HUMAN).isEmpty(), "Carrion features are not race defaults: " + race);
         }
     }
 
