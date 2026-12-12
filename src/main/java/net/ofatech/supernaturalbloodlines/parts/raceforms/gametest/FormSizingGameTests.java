@@ -99,12 +99,14 @@ public final class FormSizingGameTests {
      */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aDragonDrawnAsTheDrakeGetsTheBoxOfWhatIsDrawn(GameTestHelper helper) {
+        int checked = 0;
         for (String race : List.of("tensura:divine_dragon", "tensurahorizons:storm_dragon")) {
             Optional<FamilyTable.Resolved> family = FamilyTables.current().resolve(race);
             if (family.isEmpty() || !net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.drakeFamily(family.get().family().id())
                     || RaceAPI.getRaceRegistry().get(ResourceLocation.parse(race)) == null) {
                 continue; // Tensura Horizons absent
             }
+            checked++;
             ServerPlayer p = playerOf(helper, race);
             float[] plain = plainBox(helper, race);
             FormView before = p.getData(RaceFormSaved.VIEW);
@@ -115,6 +117,7 @@ public final class FormSizingGameTests {
             helper.assertTrue(near(p.getBbWidth(), plain[0] * d.width() / 0.6) && near(p.getBbHeight(), plain[1] * d.height() / 1.8)
                     && near(p.getEyeHeight(), p.getBbHeight() * d.eye() / d.height()), race + ": the box is " + p.getBbWidth() + " x " + p.getBbHeight() + ", eyes " + p.getEyeHeight());
         }
+        helper.assertTrue(checked > 0, "setup: Tensura's Divine Dragon is a dragon-family race");
         helper.succeed();
     }
 
