@@ -51,9 +51,10 @@ final class DevScene {
             case "ogre" -> "tensura:ogre";
             case "kijin" -> "tensura:kijin";
             case "wicked" -> "tensura:wicked_oni";
+            case "milim" -> "mysticism:true_dragonoid";
             default -> throw new IllegalArgumentException(name);
         };
-        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : "";
+        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : "";
         Form form = family.isEmpty() || name.endsWith("_human") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
         for (String flag : flags) {
@@ -123,16 +124,12 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm") || List.of("ogre", "kijin", "wicked").contains(name);
+        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked").contains(name);
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         if (!listening) {
             listening = true;
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
                 var p = Minecraft.getInstance().player;
-                if (p != null && p.tickCount % 100 == 0) {
-                    net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE client scale={} box={}x{} view={} lookEntry={}", p.getScale(), p.getBbWidth(), p.getBbHeight(),
-                            p.getData(RaceFormSaved.VIEW), net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks.of(p.getUUID()).map(en -> en.model() + " scale=" + en.look().scale()).orElse("none"));
-                }
                 if (p != null && Minecraft.getInstance().options.hideGui) {
                     p.setXRot(showing ? -5f : p.isCrouching() ? 14f : 16f);
                     p.xRotO = p.getXRot();

@@ -28,6 +28,12 @@ public final class ShowLooks {
     private static final List<String> OGRE_PIECES = java.util.stream.Stream.concat(OGRE_HORNS.stream(),
             java.util.stream.Stream.of("crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "tear_lines", "tear_short", "tear_long")).toList();
 
+    /** Milim Nava: the Dragonoid starters, what Dragonoid merges into (the Dragonewt line) and the one race Milim stays unique as. */
+    private static final Set<String> DRAGONOID = Set.of("mysticism:dragonoid", "mysticism:true_dragonoid", "tensura:dragonewt", "tensura:true_dragonewt");
+    private static final Set<String> MILIM_STARTERS = Set.of("mysticism:dragonoid", "mysticism:true_dragonoid");
+    public static final List<String> MILIM_TRUE = List.of("milim_horn_facet", "milim_horn_spire", "milim_horn_blade", "milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold",
+            "milim_eyes_slit", "milim_eyes_pale", "milim_eyes_blue");
+
     private ShowLooks() {
     }
 
@@ -38,6 +44,9 @@ public final class ShowLooks {
     public static List<String> pieces(String race) {
         if (OGRES.contains(race) || ONI.contains(race)) {
             return OGRE_PIECES;
+        }
+        if (DRAGONOID.contains(race)) {
+            return MILIM_TRUE;
         }
         return dragon(race) ? HUMAN : List.of();
     }
@@ -50,6 +59,9 @@ public final class ShowLooks {
             boolean wicked = race.endsWith(":wicked_oni") || race.endsWith(":wrath_oni") || race.endsWith(":ogre_king");
             return wicked ? List.of("oni_single", "violet_eyes") : List.of("oni_pair", "crimson_eyes", "tear_lines");
         }
+        if (MILIM_STARTERS.contains(race)) {
+            return form == Form.TRUE ? List.of("milim_horn_facet", "milim_wing_violet_bat", "milim_eyes_slit") : List.of("milim_eyes_blue");
+        }
         if (dragon(race)) {
             return form == Form.TRUE ? DRAKE.values().stream().map(List::getFirst).toList() : List.of("gold_eyes", "storm_lines");
         }
@@ -61,6 +73,9 @@ public final class ShowLooks {
         List<String> defaults = defaults(race, form);
         if (ONI.contains(race) && !defaults.isEmpty()) {
             out = without(out, form, Slot.SKIN, Slot.AURA, Slot.HEAD);
+        }
+        if (MILIM_STARTERS.contains(race) && form == Form.TRUE) {
+            out = without(out, form, Slot.TAIL, Slot.SKIN, Slot.AURA, Slot.HEAD);
         }
         for (String piece : defaults) {
             out = out.with(form, SlotCatalog.slotOf(piece).orElseThrow(), choice(piece));

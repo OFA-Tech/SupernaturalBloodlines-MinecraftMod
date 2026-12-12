@@ -26,7 +26,9 @@ public final class SlotCatalog {
         put(m, Slot.EYES, "gold_rim", "gold_bright");
         put(m, Slot.HORNS, ShowLooks.OGRE_HORNS.toArray(String[]::new));
         put(m, Slot.MARKS, "tear_lines", "tear_short", "tear_long");
-        put(m, Slot.EYES, "crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes");
+        put(m, Slot.EYES, "crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "milim_eyes_blue", "milim_eyes_slit", "milim_eyes_pale");
+        put(m, Slot.HORNS, "milim_horn_facet", "milim_horn_spire", "milim_horn_blade");
+        put(m, Slot.WINGS, "milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold");
         put(m, Slot.HORNS, "horns_small", "horns_large", "horns_curved", "horn_single");
         put(m, Slot.HEAD, "crown", "halo", "leaf_crown", "skull_mask", "void_head");
         put(m, Slot.EARS, "beast_ears", "fox_ears", "ears_pointed", "antennae", "gill_fins");

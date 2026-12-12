@@ -46,6 +46,45 @@ class ShowLooksTest {
     }
 
     @Test
+    void milimsPiecesAreOfferedAcrossTheWholeDragonoidTreeAndOnlyTheStartersGetThemByDefault() {
+        for (String race : List.of("mysticism:dragonoid", "mysticism:true_dragonoid", "tensura:dragonewt", "tensura:true_dragonewt")) {
+            assertEquals(ShowLooks.MILIM_TRUE, ShowLooks.pieces(race), race);
+        }
+        var lizardTree = SlotOffer.treePieces(List.of("tensura:lizardman|lizardman", "tensura:dragonewt|evolved"), (id, family) -> List.of(), List.of());
+        assertTrue(lizardTree.containsAll(ShowLooks.MILIM_TRUE), "a Lizardman's tree reaches the Dragonewt");
+        assertEquals(List.of("milim_horn_facet", "milim_horn_spire", "milim_horn_blade"), SlotOffer.variants(Slot.HORNS, lizardTree, List.of()));
+        assertEquals(List.of("milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold"), SlotOffer.variants(Slot.WINGS, lizardTree, List.of()));
+        assertTrue(SlotOffer.variants(Slot.EYES, lizardTree, List.of()).containsAll(List.of("milim_eyes_slit", "milim_eyes_blue", "milim_eyes_pale")));
+        assertEquals(List.of("milim_horn_facet", "milim_wing_violet_bat", "milim_eyes_slit"), ShowLooks.defaults("mysticism:true_dragonoid", Form.TRUE));
+        assertEquals(List.of("milim_eyes_blue"), ShowLooks.defaults("mysticism:dragonoid", Form.HUMAN), "the concealed form is blue eyes only");
+        assertEquals(List.of(), ShowLooks.defaults("tensura:dragonewt", Form.TRUE), "nobody else's look changes");
+    }
+
+    @Test
+    void milimsTrueFormDropsTheUnconfirmedTailAndScalesAndKeepsAnythingChosenInTheOtherForm() {
+        var old = LookChoices.EMPTY.with(Form.HUMAN, Slot.HORNS, ShowLooks.choice("horns_small"));
+        var next = ShowLooks.reset(old, "mysticism:dragonoid", Form.TRUE);
+        assertEquals(old.of(Form.HUMAN), next.of(Form.HUMAN));
+        assertEquals(List.of("milim_wing_violet_bat"), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.WINGS));
+        assertEquals(List.of(), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.TAIL));
+        assertEquals(List.of(), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.SKIN));
+        assertEquals(List.of("milim_eyes_blue"), SlotOffer.chosenIn(ShowLooks.reset(old, "mysticism:dragonoid", Form.HUMAN).of(Form.HUMAN), Slot.EYES));
+    }
+
+    @Test
+    void milimsEyesAndTheOgreEyesFollowTheirConfirmedColours() {
+        int row = (8 + 4) * 64;
+        int[] blue = FaceMask.paint("milim_eyes_blue", FaceMap.STEVE, false);
+        assertEquals(0xff3c78d8, blue[row + 10]);
+        assertEquals(0xfff7f4f0, blue[row + 9], "white sclera");
+        assertEquals(0xffa6d4f8, FaceMask.paint("milim_eyes_slit", FaceMap.STEVE, false)[row + 10], "pale blue iris");
+        for (String piece : List.of("violet_eyes", "rose_eyes", "crimson_eyes")) {
+            assertEquals(0xfff7f0ed, FaceMask.paint(piece, FaceMap.STEVE, false)[row + 9], piece + " has a white sclera: only the iris is coloured");
+        }
+        assertEquals(0xffa36bde, FaceMask.paint("violet_eyes", FaceMap.STEVE, false)[row + 10]);
+    }
+
+    @Test
     void independentChannelsAndUnpaintedIvory() {
         assertEquals(0xff123456, ShowLooks.paint(0xff19243b, 0x123456, 0, 0));
         assertEquals(0xff987654, ShowLooks.paint(0xff86a8c7, 0, 0x987654, 0));

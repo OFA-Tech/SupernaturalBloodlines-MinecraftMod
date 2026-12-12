@@ -17,6 +17,8 @@ public final class PieceNames {
             // back and tail
             "ogre_pair", "ogre_single", "ogre_short", "oni_pair", "oni_single", "oni_short",
             "crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "tear_lines", "tear_short", "tear_long",
+            "milim_eyes_blue", "milim_eyes_slit", "milim_eyes_pale", "milim_horn_facet", "milim_horn_spire", "milim_horn_blade",
+            "milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold",
             "wings_feathered", "wings_leather", "wings_insect", "tail_fox", "tails_fox_three", "tails_fox_six", "tails_fox_nine", "tail_lizard", "tail_wolf", "tail_monkey",
             "tail_scorpion", "crystal_shards", "flame_aura", "ghost_lower", "serpent_lower", "spider_lower",
             // over the whole body
@@ -47,7 +49,7 @@ public final class PieceNames {
     public static final java.util.Set<String> VIRTUAL = java.util.stream.Stream.of(BODY_NAMES, HAIR_NAMES, DRAKE).flatMap(List::stream).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** Drawn in human form too. */
-    public static final Set<String> CATCH = Set.of("wolf_eyes", "tusks", "gold_eyes");
+    public static final Set<String> CATCH = Set.of("wolf_eyes", "tusks", "gold_eyes", "milim_eyes_blue", "milim_eyes_slit", "milim_eyes_pale");
 
     /**
      * Marks on the face with no model of their own: the texture is a mask in the skin's layout, drawn over the player's own head, so it sits on the
@@ -55,7 +57,7 @@ public final class PieceNames {
      */
     public static final Set<String> FACE = Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes",
             "crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "tear_lines", "tear_short", "tear_long",
-            "gold_rim", "gold_bright", "storm_lines", "storm_short", "storm_wide");
+            "milim_eyes_blue", "milim_eyes_slit", "milim_eyes_pale", "gold_rim", "gold_bright", "storm_lines", "storm_short", "storm_wide");
 
     /** Face marks painted over the skin in their own colours (a kakugan's black eyes, the veins); the others only add light. */
     public static final Set<String> FACE_PAINTED = FACE.stream().filter(n -> !n.equals("wolf_eyes")).collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -64,7 +66,7 @@ public final class PieceNames {
     public static final Set<String> FACE_GLOW = Set.of("wolf_eyes", "kakugan");
 
     /** Worn on the top of the head: raised when the skin's hat layer carries hair over the head ({@link FaceOffsets#lift()}). */
-    public static final Set<String> ON_TOP = Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae");
+    public static final Set<String> ON_TOP = Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "milim_horn_facet", "milim_horn_spire", "milim_horn_blade", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae");
 
     /** Worn at the eyes: moved to the rows the skin's eyes are on. */
     public static final Set<String> AT_EYES = Set.of("extra_eyes");
