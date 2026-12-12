@@ -57,6 +57,14 @@ public final class VampireEyes {
      * where the skin has no pixel.
      */
     public static int[] paint(int[] face, int[] hat, FaceMap map, int stored, boolean onOverlay, int rankCore, int rankRim, Layer layer) {
+        return paint(face, hat, map, stored, onOverlay, rankCore, rankRim, layer, NO_RANK, NO_RANK);
+    }
+
+    /**
+     * The same with odd eyes: {@code oddLeft} and {@code oddRight} (RGB, or {@link #NO_RANK}) are the iris colours of the image-left and image-right eye (Luminous' crimson
+     * and sky blue), painted in the chosen style and dark or own brightness, and lit like any iris when the eyes glow. A rank's colour still wins over them.
+     */
+    public static int[] paint(int[] face, int[] hat, FaceMap map, int stored, boolean onOverlay, int rankCore, int rankRim, Layer layer, int oddLeft, int oddRight) {
         int[] out = new int[SIZE * SIZE];
         if (face == null || face.length != 64) {
             return out;
@@ -77,7 +85,8 @@ public final class VampireEyes {
                     continue;
                 }
                 int own = 0xFF000000 | pixel(face, hat, map, colourX, y);
-                int main = rank ? 0xFF000000 | rankCore : dark ? darken(own) : own;
+                int odd = left ? oddLeft : oddRight;
+                int main = rank ? 0xFF000000 | rankCore : odd >= 0 ? dark ? darken(0xFF000000 | odd) : 0xFF000000 | odd : dark ? darken(own) : own;
                 // the colour of a coloured sclera: a rank's rim (a True Alpha's ring), otherwise the main colour itself
                 int ring = rank && rankRim >= 0 ? 0xFF000000 | rankRim : main;
                 for (int x : sclera) {

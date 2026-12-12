@@ -166,4 +166,24 @@ class ShowLooksTest {
         assertEquals(0xff000001, ShowLooks.paint(0xff467bb2, 0, 0, 1));
         assertEquals(0xffeaddbd, ShowLooks.paint(0xffeaddbd, 0, 0, 0));
     }
+
+    @Test
+    void luminousEyesAreCrimsonOnHerRightAndSkyBlueOnHerLeftAndTheTreeOfAVampireIsOfferedThem() {
+        int row = (8 + 4) * 64;
+        int[] eyes = FaceMask.paint("luminous_eyes", FaceMap.STEVE, false);
+        assertEquals(0xffb01230, eyes[row + 10], "the image-left eye (her right) is crimson");
+        assertEquals(0xff8ccbf0, eyes[row + 13], "the image-right eye (her left) is sky blue");
+        assertEquals(0xfff7f0ed, eyes[row + 9], "white sclera");
+        assertEquals(0xff8ccbf0, FaceMask.paint("luminous_eyes_swapped", FaceMap.STEVE, false)[row + 10]);
+        assertEquals(0xffb01230, FaceMask.paint("luminous_eyes_crimson", FaceMap.STEVE, false)[row + 13]);
+        for (String race : List.of("tensura:vampire", "tensura:vampire_lord", "tensura:vampire_overcomer", "tensura:divine_vampire")) {
+            assertEquals(List.of("luminous_eyes", "luminous_eyes_swapped", "luminous_eyes_crimson"), ShowLooks.pieces(race), race);
+            assertEquals(List.of("luminous_eyes"), ShowLooks.defaults(race, Form.HUMAN), race);
+            assertEquals(List.of(), ShowLooks.defaults(race, Form.TRUE), race);
+        }
+        assertEquals(List.of(), ShowLooks.pieces("tensura:human"), "nobody else is offered her eyes");
+        var tree = SlotOffer.treePieces(List.of("tensura:vampire|vampire", "tensura:vampire_lord|vampire"), (id, family) -> List.of(), List.of());
+        assertEquals(List.of("luminous_eyes", "luminous_eyes_swapped", "luminous_eyes_crimson"), SlotOffer.variants(Slot.EYES, tree, List.of()));
+        assertTrue(FaceMask.oddEyes("luminous_eyes") != null && FaceMask.oddEyes("crimson_eyes") == null);
+    }
 }

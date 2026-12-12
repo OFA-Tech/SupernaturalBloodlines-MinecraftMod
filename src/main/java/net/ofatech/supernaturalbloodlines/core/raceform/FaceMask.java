@@ -13,7 +13,20 @@ public final class FaceMask {
     private static final int GOLD = 0xFFE6B422;
     private static final int OVERLAY_DX = 32;
 
+    /** Luminous Valentine's eyes (canon): deep crimson on her right, light sky blue on her left; her right eye is the one on the image's left of the face. */
+    public static final int CRIMSON = 0xB01230;
+    public static final int SKY = 0x8CCBF0;
+    private static final java.util.Map<String, int[]> ODD_EYES = java.util.Map.of(
+            "luminous_eyes", new int[] {CRIMSON, SKY},
+            "luminous_eyes_swapped", new int[] {SKY, CRIMSON},
+            "luminous_eyes_crimson", new int[] {CRIMSON, CRIMSON});
+
     private FaceMask() {
+    }
+
+    /** The two iris colours (0xrrggbb, image-left eye first) of an odd-eyed piece, or null for any other piece: the Vampirism eye draw paints these in the style the player chose. */
+    public static int[] oddEyes(String piece) {
+        return ODD_EYES.get(piece);
     }
 
     /** The mask of a face piece ({@code kakugan}, {@code ghoul_veins}, {@code wolf_eyes}); empty for any other name. */
@@ -46,6 +59,12 @@ public final class FaceMask {
             case "rose_eyes" -> {
                 eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f0ed);
                 eyeColumns(out, dx, e, e.irisColumns(), 0xffef6e94);
+            }
+            case "luminous_eyes", "luminous_eyes_swapped", "luminous_eyes_crimson" -> {
+                int[] colours = ODD_EYES.get(piece);
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f0ed);
+                eyeColumns(out, dx, e, e.irisColumns(true), 0xff000000 | colours[0]);
+                eyeColumns(out, dx, e, e.irisColumns(false), 0xff000000 | colours[1]);
             }
             case "milim_eyes_blue" -> {
                 eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f4f0);

@@ -52,10 +52,14 @@ final class DevScene {
             case "kijin" -> "tensura:kijin";
             case "wicked" -> "tensura:wicked_oni";
             case "milim" -> "mysticism:true_dragonoid";
+            case "luminous" -> "tensura:vampire";
+            case "daemon" -> "tensura:arch_daemon";
+            case "ranga" -> "mysticism:tempest_star_wolf";
+            case "gabiru" -> "tensura:dragonewt";
             default -> throw new IllegalArgumentException(name);
         };
-        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : "";
-        Form form = family.isEmpty() || name.endsWith("_human") ? Form.HUMAN : Form.TRUE;
+        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : "";
+        Form form = family.isEmpty() || name.endsWith("_human") || name.equals("daemon") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
         for (String flag : flags) {
             var slot = SlotCatalog.slotOf(flag);
@@ -75,7 +79,16 @@ final class DevScene {
         p.setData(AppearanceSaved.LOOKS, looks);
         p.setData(RaceFormSaved.VIEW, new FormView(family, form, Optional.empty()));
         FormClientView.set(new FormStatePayload(true, family, form, true, "none", "", 0, ""));
+        net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.clearVampireHover(p.getUUID());
         var preview = new PreviewOverride.Spec(Optional.of(family), Optional.of(race), Optional.of(form));
+        for (String flag : flags) {
+            // "vamp5" / "vampglow5": the player draws as a Vampirism vampire with eye number 5 (and glowing), to see a piece next to Vampirism's own eyes
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("vamp(glow)?(\\d+)").matcher(flag);
+            if (m.matches()) {
+                net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.hoverVampire(p.getUUID(),
+                        new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(0, Integer.parseInt(m.group(2)), m.group(1) != null));
+            }
+        }
         if (gallery) {
             net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(() ->
                     new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), !family.equals("dragon"),
@@ -124,7 +137,7 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked").contains(name);
+        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru").contains(name);
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         if (!listening) {
             listening = true;
@@ -158,6 +171,10 @@ final class DevScene {
                 case "real_storm" -> "tensurahorizons:storm_dragon";
                 case "real_ogre" -> "tensura:ogre";
                 case "real_kijin" -> "tensura:kijin";
+                case "real_luminous" -> "tensura:vampire";
+                case "real_daemon" -> "tensura:arch_daemon";
+                case "real_ranga" -> "mysticism:tempest_star_wolf";
+                case "real_gabiru" -> "tensura:dragonewt";
                 default -> "mysticism:true_dragonoid";
             };
             PreviewOverride.clearAll();

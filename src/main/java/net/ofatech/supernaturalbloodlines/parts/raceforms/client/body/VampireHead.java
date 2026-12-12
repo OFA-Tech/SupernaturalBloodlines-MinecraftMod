@@ -21,6 +21,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour;
 import net.ofatech.supernaturalbloodlines.core.raceform.EyeLight;
 import net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.core.raceform.FaceMask;
 import net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes;
 import net.ofatech.supernaturalbloodlines.core.raceform.VampireFace;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.WerewolfAside;
@@ -120,6 +121,22 @@ public final class VampireHead {
         }
     }
 
+    /** What is drawn on this player now: a gallery tile or hover first, else what Vampirism would draw (a werewolf-like in a wolf body: nothing). */
+    private static Optional<Look> current(Player player) {
+        return PreviewOverride.vampireFor(player.getUUID()).map(v -> new Look(v.eye(), v.fang(), v.glowing()))
+                .or(() -> VampireLook.isHybrid(player) && inWolfBody(player) ? Optional.empty() : look(player));
+    }
+
+    /** Whether the eyes of this player are drawn here, in the style they chose: a piece that paints eyes of its own (Luminous' odd eyes) leaves them to this draw. */
+    public static boolean drawsEyes(Player player) {
+        return takesOver(player) && current(player).isPresent();
+    }
+
+    /** The two iris colours of the odd-eyed piece this player wears (RGB, image-left eye first), or null when they wear none. */
+    private static int[] oddEyes(Player player) {
+        return FormLooks.of(player.getUUID()).stream().flatMap(e -> e.pieces().stream()).map(r -> FaceMask.oddEyes(r.name())).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
     /**
      * Draws the eyes and the fangs of this player on the head; nothing when Vampirism would draw nothing. A gallery tile or hover ({@link PreviewOverride#vampireFor})
      * stands in for the player's own look, drawn even for a player who is no vampire (only the gallery of a vampire asks).
@@ -128,8 +145,7 @@ public final class VampireHead {
         if (!takesOver(player)) {
             return;
         }
-        Look look = PreviewOverride.vampireFor(player.getUUID()).map(v -> new Look(v.eye(), v.fang(), v.glowing()))
-                .or(() -> VampireLook.isHybrid(player) && inWolfBody(player) ? Optional.empty() : look(player)).orElse(null);
+        Look look = current(player).orElse(null);
         if (look == null) {
             return;
         }
@@ -146,12 +162,15 @@ public final class VampireHead {
         int rankCore = rank.map(WolfEyeColour.Colour::core).orElse(VampireEyes.NO_RANK);
         int rankRim = rank.map(WolfEyeColour.Colour::rim).orElse(VampireEyes.NO_RANK);
         ModelPart eyePart = eyesOnHat ? model.hat : model.head;
-        ResourceLocation eyes = VampireMasks.of(skin, true, look.eye(), fit, eyesOnHat, rankCore, rankRim, how.fullBright() ? VampireEyes.Layer.FLAT : VampireEyes.Layer.ALL).orElse(null);
+        int[] odd = oddEyes(player);
+        int oddLeft = odd == null ? VampireEyes.NO_RANK : odd[0];
+        int oddRight = odd == null ? VampireEyes.NO_RANK : odd[1];
+        ResourceLocation eyes = VampireMasks.of(skin, look.eye(), fit, eyesOnHat, rankCore, rankRim, how.fullBright() ? VampireEyes.Layer.FLAT : VampireEyes.Layer.ALL, oddLeft, oddRight).orElse(null);
         if (eyes != null) {
             // only the iris glows: the sclera, the pupil and a coloured sclera are drawn lit like the skin, the iris pixels full bright on top
             eyePart.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(eyes)), light, overlayCoords);
             if (how.fullBright()) {
-                VampireMasks.of(skin, true, look.eye(), fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.BRIGHT)
+                VampireMasks.of(skin, look.eye(), fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.BRIGHT, oddLeft, oddRight)
                         .ifPresent(bright -> eyePart.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, overlayCoords));
             }
         } else {

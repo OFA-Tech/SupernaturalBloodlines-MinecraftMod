@@ -193,6 +193,21 @@
   },
   "milim_wing_violet_fold": {
    "slot": "WINGS"
+  },
+  "luminous_eyes": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true
+  },
+  "luminous_eyes_swapped": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true
+  },
+  "luminous_eyes_crimson": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true
   }
  },
  "shows": {
@@ -230,6 +245,11 @@
    "milim_wing_violet_bat",
    "milim_wing_violet_arch",
    "milim_wing_violet_fold"
+  ],
+  "luminous": [
+   "luminous_eyes",
+   "luminous_eyes_swapped",
+   "luminous_eyes_crimson"
   ]
  },
  "races": {
@@ -579,6 +599,46 @@
      "set": [
       "gold_eyes",
       "storm_lines"
+     ]
+    }
+   }
+  },
+  "tensura:vampire": {
+   "show": "luminous",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "luminous_eyes"
+     ]
+    }
+   }
+  },
+  "tensura:vampire_lord": {
+   "show": "luminous",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "luminous_eyes"
+     ]
+    }
+   }
+  },
+  "tensura:vampire_overcomer": {
+   "show": "luminous",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "luminous_eyes"
+     ]
+    }
+   }
+  },
+  "tensura:divine_vampire": {
+   "show": "luminous",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "luminous_eyes"
      ]
     }
    }

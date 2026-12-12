@@ -20,6 +20,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmFit;
+import net.ofatech.supernaturalbloodlines.core.raceform.FaceMask;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceOffsets;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 import net.ofatech.supernaturalbloodlines.core.raceform.SkinBase;
@@ -75,7 +76,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             for (PieceRef ref : entry.pieces()) {
                 at++;
                 if (PieceNames.FACE.contains(ref.name())) {
-                    drawFace(pose, buffers, light, ref, skin, fit);
+                    drawFace(pose, buffers, light, ref, skin, fit, player);
                     continue;
                 }
                 List<PieceModels.Mounted> mounts = models.get(ref.name());
@@ -96,7 +97,11 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
      * eyes use), where the dark of the mask adds nothing; a painted one ({@link PieceNames#FACE_PAINTED}, the kakugan's black eyes and the veins) is first drawn
      * over the skin as it is, lit like the skin.
      */
-    private void drawFace(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, ResourceLocation skin, FaceFit fit) {
+    private void drawFace(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, ResourceLocation skin, FaceFit fit, AbstractClientPlayer player) {
+        if (FaceMask.oddEyes(ref.name()) != null && VampireHead.drawsEyes(player)) {
+            // odd eyes on a vampire are drawn by the Vampirism eye draw, in the style and glow the player chose, so the two never fight over the same pixels
+            return;
+        }
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         boolean overlay = model.hat.visible && FaceMaps.of(skin).eyesOnOverlay();
         var made = FaceMasks.of(skin, ref.name(), fit, overlay);
