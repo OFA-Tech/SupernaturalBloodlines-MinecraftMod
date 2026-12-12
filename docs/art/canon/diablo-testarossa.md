@@ -1,0 +1,15 @@
+# Diablo and Testarossa (Daemon)
+
+| Feature | Value | Citation | Status |
+|---|---|---|---|
+| Race: Daemon | Spiritual life-form requiring incarnation into a vessel. | [EN, Daemon](https://tensura.fandom.com/wiki/Daemon); [PT, Demônio](https://tensura.fandom.com/pt-br/wiki/Dem%C3%B4nio); [Official bio, Testarossa](https://www.ten-sura.com/character/testarossa) (受肉) | confirmed |
+| Horns | Characteristic of the race; usually hidden in human form. Diablo has two black horns; Testarossa has two pale/white horns. | [EN, Diablo Appearance](https://tensura.fandom.com/wiki/Diablo#Appearance); [EN, Testarossa Appearance](https://tensura.fandom.com/wiki/Testarossa#Appearance); [Anime 48 stills](https://www.ten-sura.com/anime/tensura/story/no51) | uncertain; re-check: both EN pages say the horns are kept hidden "so it is unknown how they look"; no count or colour is given, neither official figure shows horns, and anime 48 (no51) stills show neither Diablo nor Testarossa |
+| Wings | Characteristic of the race; usually hidden. Diablo can unfold black bat-like wings; Testarossa has twelve bat-like wings in true form. | [EN, Diablo Appearance](https://tensura.fandom.com/wiki/Diablo#Appearance); [EN, Ultima Appearance](https://tensura.fandom.com/wiki/Ultima#Appearance) (Testarossa is similar); [Anime 48 stills](https://www.ten-sura.com/anime/tensura/story/no51) | uncertain; re-check: EN Diablo only says he "was able to unfold wings" (no colour or shape); the twelve bat-like wings are Ultima's (LN 15), not Testarossa's, whose page says it is unknown how hers look; anime 48 (no51) stills show neither character |
+| Claws | Characteristic of the race; usually hidden. | [EN, Diablo Appearance](https://tensura.fandom.com/wiki/Diablo#Appearance) | confirmed |
+| Eyes | Diablo: Red irises. Testarossa: Mint green/light blue irises. | [Official site character art](https://www.ten-sura.com/character/diablo); [Official site character art](https://www.ten-sura.com/character/testarossa) | uncertain; re-check: EN Diablo gives golden irises with red pupils and black sclera, and anime 34 still 1 (no37) shows red and gold in a dark eye, not plain red irises; EN Testarossa gives blood-red eyes and her official figure has red eyes, while mint green is the colour of her dress |
+| Body plan | Humanoid in concealed form. True form reveals horns, wings, and claws. | [EN, Diablo Appearance](https://tensura.fandom.com/wiki/Diablo#Appearance); [EN, Testarossa Appearance](https://tensura.fandom.com/wiki/Testarossa#Appearance); [Official figure, Diablo](https://www.ten-sura.com/character/diablo); [Official figure, Testarossa](https://www.ten-sura.com/character/testarossa) | confirmed |
+
+## Disagreements
+
+- The number of wings for Primordials varies by rank. Ultima is cited as having twelve; Testarossa is described similarly but not always explicitly counted in every source.
+- Horn colour for Testarossa is described as "characteristic" but often appears pale or white in anime stills, contrasting with Diablo's black.

@@ -1,0 +1,14 @@
+# Kijin (鬼人)
+
+| Feature | Value | Citation | Status |
+|---|---|---|---|
+| Build | Smaller, more human-looking bodies after the six Ogres are named. | [Official glossary, 鬼人](https://www.ten-sura.com/keyword/#A-47); [manga ch. 15, Summary](https://tensura.fandom.com/wiki/An_Anomaly_in_the_Forest#Summary); [anime 10, Adaptation, LN 2 chs. 1–2](https://tensura.fandom.com/wiki/The_Orc_Lord#Adaptation) | confirmed |
+| Horns | The six retain their original single central horn or paired forehead horns. Profiles generally narrow. White and black both occur. | [Anime 9, still 4, before naming](https://www.ten-sura.com/anime/tensura/story/no9); [official Shuna](https://www.ten-sura.com/character/shuna), [Shion](https://www.ten-sura.com/character/shion), [Benimaru](https://www.ten-sura.com/character/benimaru), [Souei](https://www.ten-sura.com/character/soei), [Hakurou](https://www.ten-sura.com/character/hakuro), [Kurobee](https://www.ten-sura.com/character/kurobe); [EN, Appearance](https://tensura.fandom.com/wiki/Kijin#Appearance) | confirmed |
+| Skin and marks | Strong Ogre skin tints subside. Benimaru keeps his red cheek lines; Shuna loses hers. No common eye colour or face pattern. | [Anime 10, stills 3–4](https://www.ten-sura.com/anime/tensura/story/no10); [official Benimaru](https://www.ten-sura.com/character/benimaru) and [Shuna](https://www.ten-sura.com/character/shuna); [EN Benimaru, Kijin: skin turns human, marks persist](https://tensura.fandom.com/wiki/Benimaru#Kijin); [EN Shuna, Kijin: tint and markings gone](https://tensura.fandom.com/wiki/Shuna#Kijin) (recheck: anime 10 still 3 is Shuna before naming and still 4 hides Benimaru's face; the official art and EN text carry this row) | confirmed |
+| Teeth | EN describes smaller canines that do not protrude at rest. A uniform length or universal absence of visible fangs when speaking is not established. | [EN, Appearance](https://tensura.fandom.com/wiki/Kijin#Appearance); [Shion, Kijin](https://tensura.fandom.com/wiki/Shion#Kijin); [PT, Shuna, Aparência](https://tensura.fandom.com/pt-br/wiki/Shuna#Apar%C3%AAncia) | uncertain |
+| Other anatomy | No common eye glow, scleral change, crest, scales, wings, claws or tail verified. | [Official glossary, 鬼人](https://www.ten-sura.com/keyword/#A-47); [EN, Appearance](https://tensura.fandom.com/wiki/Kijin#Appearance) | uncertain |
+
+## Disagreements
+
+- [EN, introduction, citing LN 2 ch. 2](https://tensura.fandom.com/wiki/Kijin) and [PT, infobox](https://tensura.fandom.com/pt-br/wiki/Kijin) both allow “Oni” as a name for Kijin. The official glossary separately lists [妖鬼](https://www.ten-sura.com/keyword/#B-139) as a later evolution.
+- PT calls the next branches Fair Oni and Dark Oni; EN lists Oni and Wicked oni. The labels alone do not support recolouring horns. Manga ch. 15 identifies the change; the palette here is the anime's.

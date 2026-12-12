@@ -1,0 +1,16 @@
+# Hakurou (Hakuro)
+
+| Feature | Value | Citation | Status |
+|---|---|---|---|
+| Ogre horns | Two ivory-white horns, spaced across the forehead, projecting forward and curving upward to points. | [Anime 9, still 4, rightmost figure](https://www.ten-sura.com/anime/tensura/story/no9); [EN, Ogre](https://tensura.fandom.com/wiki/Hakurou#Ogre) | confirmed |
+| Kijin horns | Two much shorter pale tapered horns with textured, ringed roots high on the forehead. | [Official character art](https://www.ten-sura.com/character/hakuro); [anime 34, still 3](https://www.ten-sura.com/anime/tensura/story/no36); [EN, Kijin](https://tensura.fandom.com/wiki/Hakurou#Kijin) | confirmed |
+| Later Oni appearance | EN reports little further change. The precise later horn size and colour were not independently checked. | [EN, Kijin and species infobox](https://tensura.fandom.com/wiki/Hakurou#Kijin); [Oni, Known oni](https://tensura.fandom.com/wiki/Oni#Known_oni) | uncertain |
+| Ordinary eyes and ears | Narrow eyes with white sclera and dark lower outlines. Pointed ears. | [Official portrait](https://www.ten-sura.com/character/hakuro); [anime 34, still 3](https://www.ten-sura.com/anime/tensura/story/no36) | confirmed |
+| Exact iris colour | Both infoboxes say black. The official art shows a very small dark centre with grey shading; pure black iris versus pupil is hard to separate. | [EN, infobox](https://tensura.fandom.com/wiki/Hakurou); [PT, infobox](https://tensura.fandom.com/pt-br/wiki/Hakurou); [official portrait](https://www.ten-sura.com/character/hakuro) | uncertain |
+| Heavenly Eye, active only | A vertical third eye opens in the middle of the forehead between the horns. It is closed in his ordinary design. | [Anime 34, inactive still 3](https://www.ten-sura.com/anime/tensura/story/no36), [active episode frame, dub clip thumbnail](https://i.ytimg.com/vi/DckzFJ6QBLI/hq3.jpg); [Heavenly Eye, introduction and gallery, LN 5, manga ch. 64, anime 34](https://tensura.fandom.com/wiki/Heavenly_Eye); [ch. 64, Gallery](https://tensura.fandom.com/wiki/Difference_in_Class#Gallery); [EN infobox image, Episode 34 - Heavenly Eye](https://tensura.fandom.com/wiki/File:Episode_34_-_Heavenly_Eye.png) (recheck: the dub thumbnail is a fan upload, "Hakurou vs Kyoya Rematch ENG (DUB)" by Anime Matrix, so prefer the wiki text and its episode 34 image) | confirmed |
+| Third-eye colour and glow | The opening appears dark blue-violet in the battle frame. Exact iris, sclera and luminosity are unresolved under the scene lighting. | [Anime 34, active frame](https://i.ytimg.com/vi/DckzFJ6QBLI/hq3.jpg); [EN, Heavenly Eye](https://tensura.fandom.com/wiki/Heavenly_Eye) | uncertain |
+
+## Disagreements
+
+- [PT, “Aarência”](https://tensura.fandom.com/pt-br/wiki/Hakurou#Aar%C3%AAncia) and EN agree on the ivory pair, pointed ears and dark lower lids. The normal eye-colour label is less precise than the horn evidence.
+- PT lists ch. 13; [EN ch. 12, Appearances](https://tensura.fandom.com/wiki/Mighty_Foes_in_the_Forest_of_Jura#Appearances) already lists him. [Manga ch. 15](https://tensura.fandom.com/wiki/An_Anomaly_in_the_Forest#Summary) covers the Kijin change. No independent LN or manga colour comparison.

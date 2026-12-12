@@ -1,0 +1,16 @@
+# Gabiru (Lizardman / Dragonewt)
+
+| Feature | Value | Citation | Status |
+|---|---|---|---|
+| Race: Lizardman | Green anthropomorphic lizard with two horns. Webbed feet. | [EN, Gabiru Web Novel](https://tensura.fandom.com/wiki/Gabiru_(Web_Novel)); [Tensura.gg, Lizardman](https://tensura.wiki.gg/wiki/Races/Lizardman); [EN, Gabiru Appearance, Lizardman](https://tensura.fandom.com/wiki/Gabiru#Lizardman); [EN, Lizardman Appearance](https://tensura.fandom.com/wiki/Lizardman#Appearance) | uncertain; re-check: green lizard with two horns is supported (EN Gabiru, official figure, anime 10 still 5), but "webbed feet" rests only on EN Lizardman text; the official figure shows clawed toes with no visible webbing. The cited "Gabiru (Web Novel)" page does not exist and tensura.wiki.gg is the Minecraft mod's wiki, not canon |
+| Race: Dragonewt | Evolved from Lizardman via naming. Sprouts dragon-like wings. | [EN, Gabiru Dragonewt](https://tensura.fandom.com/wiki/Gabiru#Dragonewt); [EN, Dragonewt](https://tensura.fandom.com/wiki/Dragonewt); [EN, Gabiru Trivia](https://tensura.fandom.com/wiki/Gabiru#Trivia) (his name was overwritten) | confirmed |
+| Horns | Two horns. In Dragonewt form, they grow longer and are covered by dense scales. | [EN, Gabiru Appearance](https://tensura.fandom.com/wiki/Gabiru#Appearance) (two horns; "noticeably bigger horns" as Dragonewt); [EN, Dragonewt](https://tensura.fandom.com/wiki/Dragonewt); [Official figure](https://www.ten-sura.com/character/gabiru) | confirmed |
+| Wings | Dragon-like wings sprout in Dragonewt form. | [EN, Gabiru Dragonewt](https://tensura.fandom.com/wiki/Gabiru#Dragonewt); [EN, Dragonewt](https://tensura.fandom.com/wiki/Dragonewt) | confirmed |
+| Scales | Covered by dense scales in Dragonewt form acting as a multi-layer barrier. Colour may darken. | [EN, Dragonewt](https://tensura.fandom.com/wiki/Dragonewt) | uncertain; re-check: EN Dragonewt says dense scales and a colour that "may change to be darker", but nothing about a multi-layer barrier; EN Gabiru says his own scales went from greenish-black to purple as a Dragonewt and reddish as a True dragonewt |
+| Body plan | Anthropomorphic lizard. Does not take a human-like demi-human form like other named monsters. | [Reddit, Gabiru form](https://www.reddit.com/r/TenseiSlime/comments/14sdc7b/why_didnt_gabiru_take_a_demihuman_form_like_the/); [EN, Gabiru](https://tensura.fandom.com/wiki/Gabiru); [EN, Dragonewt Appearance](https://tensura.fandom.com/wiki/Dragonewt#Appearance) (Gabiru and his subordinates "don't look much different than lizardmen"); [Official figure](https://www.ten-sura.com/character/gabiru) | confirmed |
+
+## Disagreements
+
+- EN wiki states Dragonewts "sprout dragon wings" and "horns grew longer". PT wiki states males look like lizardmen and females human, but Gabiru remains a lizardman-like Dragonewt.
+- Scale colour change is noted as "may change to be darker" but not a fixed rule for all individuals.
+- EN Gabiru says the True dragonewt form has horns at the temples in the manga/anime but not in the LN illustrations.
