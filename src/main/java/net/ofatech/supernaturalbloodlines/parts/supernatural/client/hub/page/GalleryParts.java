@@ -193,7 +193,7 @@ final class GalleryParts {
                 cx = x;
                 y += 12;
             }
-            int color = !tab.enabled() ? t.muted() : tab.on() ? t.accent() : t.ink();
+            int color = !tab.enabled() ? (t.muted() & 0xFFFFFF) | 0x66000000 : tab.on() ? t.accent() : t.ink(); // a locked tab is faded, not only the muted ink
             Rect hit = new Rect(cx - 2, y - 2, tw + 4, 12);
             boolean hot = tab.enabled() && f.hovered(hit);
             if (f.whole(y, 10)) {
@@ -475,7 +475,7 @@ final class GalleryParts {
             Component sub = tile.kind() == SlotLooks.Kind.RACE ? Component.translatable(KEY + "value.race") : Component.empty();
             SlotChoice picked = SlotLooks.choiceFor(tile, cur);
             boolean on = chosen(tile, cur);
-            boolean drawn = f.whole(tr.y(), tr.h()) && tr.y() >= f.clipTop();
+            boolean drawn = f.visible(tr);
             if (drawn) {
                 BookKit.card(f, tr, on ? t.accent() : 0);
                 Rect thumb = new Rect(tr.x() + 3, tr.y() + 3, tr.w() - 6, thumbH);
@@ -777,7 +777,6 @@ final class GalleryParts {
         HubTheme t = f.theme();
         int ink = cardInk(t);
         LookPreset.Vampire now = vampireNow(c.p());
-        y = textTabs(f, vampireTabs(st), x, y, w, 10);
         GalleryModel.VampireTab tab = st.vtab;
         int count = tab.tiles();
         int tw = (w - (cols - 1) * TILE_GAP) / cols;
@@ -794,7 +793,7 @@ final class GalleryParts {
             LookPreset.Vampire picked = GalleryModel.vampireWith(tab, n, now);
             Component name = vampireTileName(tab, n);
             Component label = on ? Component.literal("\u2605 ").append(name) : name;
-            boolean drawn = f.whole(tr.y(), tr.h()) && tr.y() >= f.clipTop();
+            boolean drawn = f.visible(tr);
             if (drawn) {
                 BookKit.card(f, tr, on ? t.accent() : 0);
                 Rect thumb = new Rect(tr.x() + 3, tr.y() + 3, tr.w() - 6, thumbH);
@@ -921,7 +920,7 @@ final class GalleryParts {
             MimicryModel.Row row = rows.get(idx);
             Rect r = new Rect(x + (i % cols) * (tw + TILE_GAP), y + (i / cols) * (th + TILE_GAP), tw, th);
             boolean current = row.state() == MimicryModel.State.CURRENT;
-            boolean drawn = f.whole(r.y(), r.h()) && r.y() >= f.clipTop();
+            boolean drawn = f.visible(r);
             int cardInk = cardInk(t);
             Rect pal = new Rect(r.right() - 13, r.y() + 3, 10, 10);
             if (rows.size() > 1) {

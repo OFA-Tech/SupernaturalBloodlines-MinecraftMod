@@ -308,6 +308,7 @@ public final class HubScreen extends Screen {
         theme.drawFrame(g, layout);
         maxScroll.clear();
         reserved.clear();
+        reservedTop.clear();
         emblemRect = null;
         Frame f = new Frame(g, mouseX, mouseY, view);
         List<net.ofatech.supernaturalbloodlines.shared.supernatural.HubRequests.Request> requests = net.ofatech.supernaturalbloodlines.parts.supernatural.client.RequestsClient.requests();
@@ -395,11 +396,15 @@ public final class HubScreen extends Screen {
     /** Pixels at the bottom of a region that a page keeps for something pinned (a wax seal), set by {@link Frame#reserve} before {@link Frame#begin}. */
     private final Map<String, Integer> reserved = new java.util.HashMap<>();
 
-    /** The part of a region that scrolls: the region less what the page reserved at its bottom. */
+    /** Pixels at the top of a region that a page keeps for a header drawn before {@link Frame#begin} (tabs, a title): it does not scroll and the scroll bar does not cover it. */
+    private final Map<String, Integer> reservedTop = new java.util.HashMap<>();
+
+    /** The part of a region that scrolls: the region less what the page reserved at its top (a fixed header) and at its bottom (a seal). */
     private Rect viewport(String name) {
         Rect r = layout.region(name);
-        int full = Math.max(0, r.h() - Math.max(0, reserved.getOrDefault(name, 0)));
-        return new Rect(r.x(), r.y(), r.w(), net.ofatech.supernaturalbloodlines.shared.hub.ScrollHint.clipHeight(full, overflowed.getOrDefault(name, false)));
+        int top = Math.min(r.h(), Math.max(0, reservedTop.getOrDefault(name, 0)));
+        int full = Math.max(0, r.h() - top - Math.max(0, reserved.getOrDefault(name, 0)));
+        return new Rect(r.x(), r.y() + top, r.w(), net.ofatech.supernaturalbloodlines.shared.hub.ScrollHint.clipHeight(full, overflowed.getOrDefault(name, false)));
     }
 
     /** The regions whose content did not fit last frame: each keeps a strip under it for the "more below" marker. */
@@ -488,7 +493,7 @@ public final class HubScreen extends Screen {
         }
         switch (variant) {
             case "moon" -> openMoon();
-            case "appearance", "appearance_true", "appearance_face", "appearance_face_fit", "appearance_vampire", "appearance_wolf", "appearance_mimicry", "appearance_lizard", "appearance_lizard_human", "appearance_tail" -> {
+            case "appearance", "appearance_true", "appearance_face", "appearance_face_fit", "appearance_vampire", "appearance_wolf", "appearance_mimicry", "appearance_lizard", "appearance_lizard_human", "appearance_tail", "appearance_skin", "appearance_bone", "appearance_vampire_lizard" -> {
                 DevDemo.appearance(variant);
                 openAppearance();
             }
@@ -631,10 +636,18 @@ public final class HubScreen extends Screen {
         }
     }
 
+    /** Whether the pointer is on a target that can be seen there: on its rectangle and, for one in a scrolling region, inside that region's viewport (a tile half under a fixed header is not there above the header). */
+    private boolean under(Target t, double x, double y) {
+        if (!t.shown() || !t.rect().contains(x, y)) {
+            return false;
+        }
+        return t.region() == null || !layout.regions().containsKey(t.region()) || viewport(t.region()).contains(x, y);
+    }
+
     private void tooltip(GuiGraphics g, int mouseX, int mouseY) {
         Target hovered = null;
         for (Target t : targets) {
-            if (t.shown() && t.rect().contains(mouseX, mouseY)) {
+            if (under(t, mouseX, mouseY)) {
                 hovered = t;
             }
         }
@@ -700,7 +713,7 @@ public final class HubScreen extends Screen {
         }
         if (button == 0) {
             for (Target t : targets) {
-                if (t.shown() && t.action() != null && t.rect().contains(mouseX, mouseY)) {
+                if (t.action() != null && under(t, mouseX, mouseY)) {
                     focus = t.id();
                     keyboard = false; // the mouse moved the focus: no tooltip pinned to it
                     t.action().run();
@@ -1088,6 +1101,11 @@ public final class HubScreen extends Screen {
             reserved.put(name, pixels);
         }
 
+        /** Keeps {@code pixels} at the top of a region out of its scrolling content: draw the header there (from {@code region(name).y()}) before {@link #begin}; call this first. */
+        public void reserveTop(String name, int pixels) {
+            reservedTop.put(name, pixels);
+        }
+
         /** Starts drawing into a region: clips to it and returns the top y, moved by its scroll. */
         public int begin(String name) {
             region = name;
@@ -1106,6 +1124,11 @@ public final class HubScreen extends Screen {
             return clip == null ? Integer.MIN_VALUE : clip.y();
         }
 
+        /** Whether any of {@code r} is inside the clip being drawn into: a tile that is, even half, is drawn and the scissor cuts it; one that is not is neither drawn nor pointed at. */
+        public boolean visible(Rect r) {
+            return clip == null || r.overlaps(clip);
+        }
+
         /** Whether a row {@code h} tall at {@code y} is whole above the clip: the pages draw only such rows (their targets are registered either way). */
         public boolean whole(int y, int h) {
             return net.ofatech.supernaturalbloodlines.shared.hub.ScrollHint.rowFits(y, h, clipBottom());
@@ -1115,7 +1138,7 @@ public final class HubScreen extends Screen {
         public void end(int bottom) {
             g.disableScissor();
             int now = scroll.getOrDefault(region, 0);
-            int full = layout.region(region).h() - Math.max(0, reserved.getOrDefault(region, 0));
+            int full = layout.region(region).h() - Math.max(0, reservedTop.getOrDefault(region, 0)) - Math.max(0, reserved.getOrDefault(region, 0));
             overflowed.put(region, net.ofatech.supernaturalbloodlines.shared.hub.ScrollHint.overflows(bottom + now - clip.y(), full));
             int max = Math.max(0, bottom + now - clip.bottom());
             maxScroll.put(region, max);

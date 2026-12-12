@@ -1,4 +1,4 @@
-package net.ofatech.supernaturalbloodlines.shared.tensura;
+package net.ofatech.supernaturalbloodlines.parts.raceforms;
 
 import io.github.manasmods.manascore.race.api.ManasRace;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.ofatech.supernaturalbloodlines.core.race.MergedRaces;
 import net.ofatech.supernaturalbloodlines.core.raceform.EvolutionLine;
 
-/** Reads what a race can become from Tensura's race classes (with our race merge's redirects), and the whole tree of a race. Needs Tensura. */
+/** Reads what a race can become from Tensura's race classes (with our race merge's redirects), and the whole tree of a race. Needs Tensura (the race forms part does). The speciestensura part reads the same lists for its own purpose and keeps its own copy. */
 public final class RaceLine {
     private RaceLine() {
     }

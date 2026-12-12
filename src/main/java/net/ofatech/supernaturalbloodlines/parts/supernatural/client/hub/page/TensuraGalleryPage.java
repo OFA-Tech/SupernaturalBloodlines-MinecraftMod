@@ -38,17 +38,20 @@ public final class TensuraGalleryPage implements HubPageView {
             v.takesPane();
         }
         Rect r = f.region(FULL);
-        int y = f.begin(FULL);
         if (c == null) {
-            f.end(y);
+            f.end(f.begin(FULL));
             return;
         }
         int x = r.x();
         int w = r.w();
-        y = tabs(f, c, x, y, w);
+        // the form tabs and the title of what is open stay at the top; the preview, the list and the tiles scroll under them
+        int y = tabs(f, c, x, r.y(), w);
         int leftW = Math.max(96, Math.min(190, w * 40 / 100));
         int gx = x + leftW + 8;
         int gw = r.right() - gx;
+        int headBottom = head(f, c, gx + 6, y + 2, gw - 12);
+        f.reserveTop(FULL, headBottom - r.y());
+        y = f.begin(FULL);
         int left = left(f, c, x, y + 2, leftW, r);
         int right = right(f, c, gx, y + 2, gw, left - 16);
         f.end(Math.max(left, right));
@@ -104,6 +107,27 @@ public final class TensuraGalleryPage implements HubPageView {
         return ly + 18;
     }
 
+    /** The title of what is open (the slot and its count, Vampirism's tabs): fixed above the card. Returns the y under it. */
+    private int head(HubScreen.Frame f, GalleryState.Ctx c, int ix, int y, int iw) {
+        if (st.section == GalleryState.Section.FACE) {
+            return headLine(f, Component.translatable(GalleryState.STUDIO + "tab.face"), Component.empty(), ix, y, iw);
+        }
+        if (st.section == GalleryState.Section.MIMICRY) {
+            return headLine(f, Component.translatable(HUB + "mimicry.title"), Component.empty(), ix, y, iw);
+        }
+        if (st.group == GalleryModel.Group.VAMPIRISM) {
+            y = headLine(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), ix, y, iw);
+            return GalleryParts.textTabs(f, GalleryParts.vampireTabs(st), ix, y, iw, 10) + 2;
+        }
+        if (st.group == GalleryModel.Group.WEREWOLVES) {
+            return headLine(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), ix, y, iw);
+        }
+        if (st.slot == null) {
+            return y;
+        }
+        return headLine(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", st.tiles(c).size()), ix, y, iw);
+    }
+
     /** The middle of the stage: the tiles of the slot (or the section that is open) in a card, and a line of tip under them. */
     private int right(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w, int minBottom) {
         HubTheme t = f.theme();
@@ -115,22 +139,16 @@ public final class TensuraGalleryPage implements HubPageView {
         }
         y += 6;
         if (st.section == GalleryState.Section.FACE) {
-            y = head(f, Component.translatable(GalleryState.STUDIO + "tab.face"), Component.empty(), ix, y, iw);
             y = GalleryParts.face(f, c, ix, y, iw, t.ink(), t.muted(), false);
         } else if (st.section == GalleryState.Section.MIMICRY) {
-            y = head(f, Component.translatable(HUB + "mimicry.title"), Component.empty(), ix, y, iw);
             y = GalleryParts.mimicry(f, st, c, ix, y, iw, t.ink(), t.muted());
         } else if (st.group == GalleryModel.Group.VAMPIRISM) {
-            y = head(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), ix, y, iw);
             y = GalleryParts.vampire(f, st, c, ix, y + 1, iw, GalleryParts.columns(iw));
         } else if (st.group == GalleryModel.Group.WEREWOLVES) {
-            y = head(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), ix, y, iw);
             y = GalleryParts.wolf(f, st, c, ix, y, iw, t.ink(), t.muted(), false);
         } else if (st.slot == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "nothing"), ix, y, iw, t.muted());
         } else {
-            int count = st.tiles(c).size();
-            y = head(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", count), ix, y, iw);
             y = GalleryParts.tiles(f, st, c, ix, y, iw, GalleryParts.columns(iw));
             y = PageKit.wrapped(f, Component.translatable(KEY + "tip"), ix, y + 2, iw, t.muted());
         }
@@ -139,15 +157,12 @@ public final class TensuraGalleryPage implements HubPageView {
         return y;
     }
 
-    private int head(HubScreen.Frame f, Component title, Component right, int x, int y, int w) {
+    private int headLine(HubScreen.Frame f, Component title, Component right, int x, int y, int w) {
         HubTheme t = f.theme();
-        if (f.whole(y, 10)) {
-            f.g.drawString(f.font(), LabelFit.cut(title.getString().toUpperCase(java.util.Locale.ROOT), Math.max(20, w - f.font().width(right) - 6), f.font()::width), x, y, t.muted(), false);
-            f.g.drawString(f.font(), right, x + w - f.font().width(right), y, t.muted(), false);
-        }
+        f.g.drawString(f.font(), LabelFit.cut(title.getString().toUpperCase(java.util.Locale.ROOT), Math.max(20, w - f.font().width(right) - 6), f.font()::width), x, y, t.muted(), false);
+        f.g.drawString(f.font(), right, x + w - f.font().width(right), y, t.muted(), false);
         return y + 13;
     }
-
     /** The info pane: the slot, what the variant is, where it comes from, the saved look, Your Fit and the colour, and the two buttons at the foot. */
     private void pane(HubScreen.Frame f, GalleryState.Ctx c) {
         Rect d = f.layout().chrome().detail();

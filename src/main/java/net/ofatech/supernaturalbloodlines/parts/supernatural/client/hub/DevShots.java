@@ -380,7 +380,7 @@ public final class DevShots {
         }
         File dir = new File(mc.gameDirectory, "screenshots/devshots");
         dir.mkdirs();
-        String tag = (demo() == null || demo().equals("true") ? "" : "-" + demo()) + (Boolean.getBoolean(PROPERTY + ".scroll") ? "-scrolled" : "") + (System.getProperty(PROPERTY + ".focus") != null ? "-focus" : "");
+        String tag = (demo() == null || demo().equals("true") ? "" : "-" + demo()) + (Boolean.getBoolean(PROPERTY + ".scroll") ? "-scrolled" : "") + (Integer.getInteger(PROPERTY + ".scrollAt", 0) > 0 ? "-at" + Integer.getInteger(PROPERTY + ".scrollAt", 0) : "") + (System.getProperty(PROPERTY + ".focus") != null ? "-focus" : "");
         String name = "devshots/" + (s.hud() != null ? "hud-" : "") + s.theme() + "-" + (s.hud() != null ? s.hud() : s.menu() ? "menu" : s.variant() != null ? s.variant() : s.page().name().toLowerCase(Locale.ROOT)) + tag + "-s" + mc.options.guiScale().get() + ".png";
         Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), c -> { });
         SupernaturalBloodlines.LOGGER.warn("DEVSHOTS {}", name);

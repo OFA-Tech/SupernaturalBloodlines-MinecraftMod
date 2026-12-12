@@ -163,35 +163,44 @@ public final class StageGalleryPage implements HubPageView {
         f.end(y + 16);
     }
 
+    /** The right card: its title (and Vampirism's tabs) stay at the top; the tiles, the colour and the rest scroll under it. */
     private void rightCard(HubScreen.Frame f, GalleryState.Ctx c) {
         HubTheme t = f.theme();
         Rect r = f.region(RIGHT);
-        int y = f.begin(RIGHT);
         int x = r.x();
         int w = r.w();
+        boolean tiles = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot != null;
+        int top = r.y();
         if (st.section == GalleryState.Section.FACE) {
-            y = title(f, Component.translatable(GalleryState.STUDIO + "tab.face"), Component.empty(), x, y, w);
+            top = title(f, Component.translatable(GalleryState.STUDIO + "tab.face"), Component.empty(), x, top, w);
+        } else if (st.section == GalleryState.Section.MIMICRY) {
+            top = title(f, Component.translatable(HUB + "mimicry.title"), Component.empty(), x, top, w);
+        } else if (st.group == GalleryModel.Group.VAMPIRISM) {
+            top = title(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), x, top, w);
+            top = GalleryParts.textTabs(f, GalleryParts.vampireTabs(st), x, top, w, 10);
+        } else if (st.group == GalleryModel.Group.WEREWOLVES) {
+            top = title(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, top, w);
+        } else if (tiles) {
+            top = title(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", st.tiles(c).size()), x, top, w);
+        }
+        f.reserveTop(RIGHT, top - r.y());
+        int y = f.begin(RIGHT);
+        if (st.section == GalleryState.Section.FACE) {
             y = GalleryParts.face(f, c, x, y, w, t.ink(), t.muted(), false);
         } else if (st.section == GalleryState.Section.MIMICRY) {
-            y = title(f, Component.translatable(HUB + "mimicry.title"), Component.empty(), x, y, w);
             y = GalleryParts.mimicry(f, st, c, x, y, w, t.ink(), t.muted());
         } else if (st.group == GalleryModel.Group.VAMPIRISM) {
-            y = title(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), x, y, w);
             y = GalleryParts.vampire(f, st, c, x, y + 1, w, w >= 100 ? 2 : 1);
         } else if (st.group == GalleryModel.Group.WEREWOLVES) {
-            y = title(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, y, w);
             y = GalleryParts.wolf(f, st, c, x, y, w, t.ink(), t.muted(), false);
         } else if (st.slot == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "nothing"), x, y, w, t.muted());
         } else {
-            int count = st.tiles(c).size();
-            y = title(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", count), x, y, w);
             y = GalleryParts.tiles(f, st, c, x, y + 1, w, w >= 100 ? 2 : 1);
             y = GalleryParts.colour(f, st, c, x, y + 2, w);
         }
         f.end(y);
     }
-
     private int title(HubScreen.Frame f, Component title, Component right, int x, int y, int w) {
         HubTheme t = f.theme();
         int next = PageKit.title(f, title, x, y, Math.max(40, w - f.font().width(right) - 6), t.ink());

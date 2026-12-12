@@ -90,15 +90,19 @@ final class DevDemo {
      * Celestials is not in the dev runtime. Goes through the same {@code LunarMoods} the real source uses.
      */
     /** The Appearance gallery shot: a True Dragon in Human Form with the pieces the Figma frames show, whatever the dev player really is (the preview itself is the real player). */
+    /** The pieces worn anywhere in the tree the server reads for a Lizardman (Lizardman, Dragonewt, True Dragonewt, Divine Dragon): what its gallery offers. */
+    private static final List<String> LIZARDMAN_TREE = List.of("horns_small", "horns_large", "halo", "wings_leather", "tail_lizard", "scale_overlay");
+
     static void appearance(String variant) {
         // appearance_lizard: a creature true form (Tensura's Lizardman), whose slots are listed greyed with the note; the others are the True Dragon of the Figma frames
         boolean lizard = variant.startsWith("appearance_lizard");
         net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.set(new net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload(true, lizard ? "lizardman" : "dragon",
                 net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, true, "none", "", 0, ""));
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(() -> lizard
-                ? new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), false, net.minecraft.network.chat.Component.literal("Lizardman"))
+                ? new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), false, net.minecraft.network.chat.Component.literal("Lizardman"), LIZARDMAN_TREE)
                 : new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(
-                        List.of("horns_large", "horns_curved", "wolf_eyes", "tusks", "ears_pointed", "wings_leather", "tail_lizard", "scale_overlay", "flame_aura"), true));
+                        List.of("horns_large", "horns_curved", "wolf_eyes", "tusks", "ears_pointed", "wings_leather", "tail_lizard", "scale_overlay", "flame_aura"), true,
+                        net.minecraft.network.chat.Component.empty(), net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.ALL));
         var player = net.minecraft.client.Minecraft.getInstance().player;
         if (player != null) {
             var book = player.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.PRESETS);
@@ -111,18 +115,23 @@ final class DevDemo {
                     net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.AUTO.with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.EYE_ROW, -1)
                             .with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.HEIGHT, 2));
         }
-        if (player != null && (variant.equals("appearance_vampire") || variant.equals("appearance_face") || variant.equals("appearance_face_fit"))) {
+        if (player != null && (variant.startsWith("appearance_vampire") || variant.equals("appearance_face") || variant.equals("appearance_face_fit"))) {
             // a vampire whose skin has low eyes (with -Ddevshots.skin=low_eyes): the preview wears Vampirism's red eyes without the player being one
             DevSkin.install();
             net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.hoverVampire(player.getUUID(), new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, 4, true));
         }
+        if (player != null && variant.equals("appearance_vampire_lizard")) {
+            // a player whose true form is a Lizardman creature, looking at Vampirism: the preview must still be the human form
+            player.setData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW,
+                    new net.ofatech.supernaturalbloodlines.core.raceform.FormView("lizardman", net.ofatech.supernaturalbloodlines.core.raceform.Form.TRUE, Optional.empty()));
+        }
         var gallery = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.get();
-        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = variant.equals("appearance_vampire");
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = variant.startsWith("appearance_vampire");
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolf = variant.equals("appearance_wolf");
         var tab = switch (variant) {
             case "appearance_true", "appearance_lizard" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE, "");
             case "appearance_face", "appearance_face_fit" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
-            case "appearance_vampire" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
+            case "appearance_vampire", "appearance_vampire_lizard" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
             case "appearance_wolf" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "BEAST");
             case "appearance_mimicry" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.MIMICRY, "");
             default -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN, "");
@@ -132,6 +141,14 @@ final class DevDemo {
         gallery.devLook(2);
         if (variant.equals("appearance_tail")) {
             gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.TAIL);
+        }
+        if (player != null && variant.equals("appearance_bone")) {
+            player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.LOOKS, net.ofatech.supernaturalbloodlines.core.appearance.LookChoices.EMPTY.with(
+                    net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.SKIN,
+                    new net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice(Optional.of(List.of("bone_overlay")), -1, 0, 0, 100, false)));
+        }
+        if (variant.equals("appearance_skin") || variant.equals("appearance_bone")) {
+            gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.SKIN);
         }
     }
 

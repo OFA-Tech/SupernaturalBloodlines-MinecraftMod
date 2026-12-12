@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.core.race.RaceGraphEpoch;
 import net.ofatech.supernaturalbloodlines.core.raceform.FamilyTable;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
-import net.ofatech.supernaturalbloodlines.shared.tensura.RaceLine;
 
 /** Tells the player's client the whole evolution tree of their race (each race with its family), which the gallery reads the pieces to offer from. */
 public final class RaceTreeSync {

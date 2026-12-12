@@ -45,7 +45,8 @@ public final class BookGalleryPage implements HubPageView {
         Rect r = f.region(HubLayout.MAIN);
         int x = r.x();
         int w = r.w();
-        int y = f.begin(HubLayout.MAIN);
+        // the head (fixed: it does not scroll with the page):
+        int y = r.y();
         int top = y;
         // the head: the title, the race and form, and at the right the saved look that is chosen
         Component title = Component.translatable(KEY + "title");
@@ -65,6 +66,8 @@ public final class BookGalleryPage implements HubPageView {
         y = BookKit.small(f, subtitle(f, c), x, y, w, t.muted());
         t.drawRule(f.g, x, y + 2, w);
         y += 8;
+        f.reserveTop(HubLayout.MAIN, y - r.y());
+        y = f.begin(HubLayout.MAIN);
 
         boolean fit = raceGallery() && st.slot != null;
         int fitH = fit ? 11 + 12 * 4 + 22 : 18;
@@ -117,36 +120,54 @@ public final class BookGalleryPage implements HubPageView {
         return races.isEmpty() ? formName : Component.translatable(KEY + "line", PageKit.race(f.view, races.get(0)), formName);
     }
 
+    /**
+     * The right page: the group tabs, the slot tabs and the slot's title stay at the top, the wax seal and "Save as a new look" at the foot; only what is between them
+     * (the tiles, the colour row and the description) scrolls, and the scroll bar covers just that.
+     */
     private void right(HubScreen.Frame f, GalleryState.Ctx c) {
         HubTheme t = f.theme();
         Rect r = f.region(HubLayout.SIDE);
         f.reserve(HubLayout.SIDE, BookKit.SEAL + 4);
         int x = r.x();
         int w = r.w();
-        int y = f.begin(HubLayout.SIDE);
         if (c.forms().isEmpty()) {
+            f.reserveTop(HubLayout.SIDE, 0);
+            int y = f.begin(HubLayout.SIDE);
             y = PageKit.wrapped(f, Component.translatable(HUB + "no_forms"), x, y, w, t.muted());
-        } else {
-            y = GalleryParts.textTabs(f, GalleryParts.groupTabs(st, c), x, y, w, 16);
-            if (raceGallery()) {
-                y = GalleryParts.textTabs(f, GalleryParts.slotTabs(st, c), x, y, w, 10);
-                y = GalleryParts.greyNote(f, c, x, y, w, t.muted());
-                if (st.slot != null) {
-                    y = sectionTitle(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", variants(c)), x, y + 1, w);
-                    y = GalleryParts.tiles(f, st, c, x, y + 1, w, GalleryParts.columns(w));
-                    y = GalleryParts.colour(f, st, c, x, y + 2, w);
-                    y = BookKit.small(f, Component.literal(LabelFit.cut(describe(c).getString(), w, f.font()::width)), x, y + 2, w, t.ink());
-                } else {
-                    y = PageKit.wrapped(f, Component.translatable(KEY + "nothing"), x, y + 3, w, t.muted());
-                }
-            } else {
-                y = other(f, c, x, y + 3, w);
+            f.end(y);
+            seal(f, r, c);
+            return;
+        }
+        int top = r.y();
+        top = GalleryParts.textTabs(f, GalleryParts.groupTabs(st, c), x, top, w, 16);
+        if (raceGallery()) {
+            top = GalleryParts.textTabs(f, GalleryParts.slotTabs(st, c), x, top, w, 10);
+            top = GalleryParts.greyNote(f, c, x, top, w, t.muted());
+            if (st.slot != null) {
+                top = sectionTitle(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", variants(c)), x, top + 1, w);
             }
+        } else {
+            top = otherTitle(f, x, top + 3, w);
+            if (st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.VAMPIRISM) {
+                top = GalleryParts.textTabs(f, GalleryParts.vampireTabs(st), x, top, w, 10);
+            }
+        }
+        f.reserveTop(HubLayout.SIDE, top - r.y());
+        int y = f.begin(HubLayout.SIDE);
+        if (raceGallery()) {
+            if (st.slot != null) {
+                y = GalleryParts.tiles(f, st, c, x, y + 1, w, GalleryParts.columns(w));
+                y = GalleryParts.colour(f, st, c, x, y + 2, w);
+                y = BookKit.small(f, Component.literal(LabelFit.cut(describe(c).getString(), w, f.font()::width)), x, y + 2, w, t.ink());
+            } else {
+                y = PageKit.wrapped(f, Component.translatable(KEY + "nothing"), x, y + 3, w, t.muted());
+            }
+        } else {
+            y = otherBody(f, c, x, y + 2, w);
         }
         f.end(y);
         seal(f, r, c);
     }
-
     private int variants(GalleryState.Ctx c) {
         return st.tiles(c).size();
     }
@@ -167,24 +188,33 @@ public final class BookGalleryPage implements HubPageView {
         return next + 1;
     }
 
-    private int other(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w) {
+    /** The title of the Face fit, Mimicry, Vampirism or Werewolves section: it stays with the tabs. */
+    private int otherTitle(HubScreen.Frame f, int x, int y, int w) {
+        if (st.section == GalleryState.Section.FACE) {
+            return sectionTitle(f, Component.translatable(GalleryState.STUDIO + "tab.face"), Component.empty(), x, y, w);
+        }
+        if (st.section == GalleryState.Section.MIMICRY) {
+            return sectionTitle(f, Component.translatable(HUB + "mimicry.title"), Component.empty(), x, y, w);
+        }
+        if (st.group == GalleryModel.Group.VAMPIRISM) {
+            return sectionTitle(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), x, y, w);
+        }
+        return sectionTitle(f, st.formLabel(new GalleryModel.FormRow("", net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, y, w);
+    }
+
+    private int otherBody(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w) {
         HubTheme t = f.theme();
         if (st.section == GalleryState.Section.FACE) {
-            y = sectionTitle(f, Component.translatable(GalleryState.STUDIO + "tab.face"), Component.empty(), x, y, w);
             return GalleryParts.face(f, c, x, y, w, t.ink(), t.muted(), true);
         }
         if (st.section == GalleryState.Section.MIMICRY) {
-            y = sectionTitle(f, Component.translatable(HUB + "mimicry.title"), Component.empty(), x, y, w);
             return GalleryParts.mimicry(f, st, c, x, y, w, t.ink(), t.muted());
         }
         if (st.group == GalleryModel.Group.VAMPIRISM) {
-            y = sectionTitle(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), x, y, w);
             return GalleryParts.vampire(f, st, c, x, y + 1, w, GalleryParts.columns(w));
         }
-        y = sectionTitle(f, st.formLabel(new GalleryModel.FormRow("", net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, y, w);
         return GalleryParts.wolf(f, st, c, x, y, w, t.ink(), t.muted(), true);
     }
-
     /** The wax seal that applies the saved look, pinned at the foot, with "Save as a new look" and how many of the ten are used beside it. */
     private void seal(HubScreen.Frame f, Rect r, GalleryState.Ctx c) {
         HubTheme t = f.theme();

@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
@@ -21,6 +22,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmFit;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceOffsets;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
+import net.ofatech.supernaturalbloodlines.core.raceform.SkinBase;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMaps;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMasks;
@@ -64,14 +66,20 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 }
                 return offsets[0];
             };
+            boolean[] bases = SkinBase.bases(entry.pieces().stream().map(PieceRef::name).toList());
+            int at = -1;
             for (PieceRef ref : entry.pieces()) {
+                at++;
                 if (PieceNames.FACE.contains(ref.name())) {
                     drawFace(pose, buffers, light, ref, skin, fit);
                     continue;
                 }
                 List<PieceModels.Mounted> mounts = models.get(ref.name());
                 if (mounts != null) {
-                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices());
+                    if (bases[at]) {
+                        draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), SKIN_BASE, true);
+                    }
+                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), PieceModels.texture(ref.name()), false);
                 }
             }
         });
@@ -99,11 +107,20 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         }
     }
 
+    /** A plain white texture: the solid layer under a see-through skin piece ({@link SkinBase}). */
+    private static final ResourceLocation SKIN_BASE = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/entity/race_forms/skin_base.png");
+
+    /** How dark the solid layer under a skin piece is against the piece, so the pattern on it still reads. */
+    private static final float BASE_DARKNESS = 0.55f;
+
     private void draw(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, List<PieceModels.Mounted> mounts, boolean legless, Supplier<FaceOffsets> where,
-                      FormChoices choices) {
+                      FormChoices choices, ResourceLocation texture, boolean solid) {
         String name = ref.name();
         SlotChoice slotFit = SlotCatalog.slotOf(name).map(choices::of).orElse(SlotChoice.DEFAULT);
         int rgb = ref.tint() == Tint.NONE ? PieceModels.defaultTint(name) : ref.tint();
+        if (solid) {
+            rgb = (Math.round(((rgb >> 16) & 0xFF) * BASE_DARKNESS) << 16) | (Math.round(((rgb >> 8) & 0xFF) * BASE_DARKNESS) << 8) | Math.round((rgb & 0xFF) * BASE_DARKNESS);
+        }
         int lit = PieceModels.geometry(name).glow() ? 0xF000F0 : light;
         VertexConsumer buffer = null;
         for (PieceModels.Mounted m : mounts) {
@@ -148,7 +165,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     pose.scale(s, s, s);
                 }
                 if (buffer == null) {
-                    buffer = buffers.getBuffer(RenderType.entityTranslucent(PieceModels.texture(name)));
+                    buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));
                 }
                 part.render(pose, buffer, lit, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
             } finally {

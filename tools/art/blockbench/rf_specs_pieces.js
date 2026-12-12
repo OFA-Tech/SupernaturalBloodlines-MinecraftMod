@@ -157,10 +157,10 @@
   // ---- over the whole body ----
   overlay('fur_overlay', 'fur', '#b08a5a', 0.35);
   overlay('scale_overlay', 'scale', '#5a8a5a', 0.35);
-  overlay('bone_overlay', 'limbbone', '#e8e0d0', 0.3, { body: 'ribs' });
+  overlay('bone_overlay', 'limbbone', '#e8e0d0', 0.4, { body: 'ribs' });
   overlay('chitin_overlay', 'chitin', '#5a3a2a', 0.35);
   overlay('stone_overlay', 'stone', '#8a8a8a', 0.4);
   overlay('bark', 'plates', '#6a4a30', 0.4);
-  overlay('oni_skin', 'oni', '#c85a4a', 0.2);
+  overlay('oni_skin', 'oni', '#c85a4a', 0.4);
   overlay('metal_overlay', 'metal', '#8a9ab0', 0.45);
 })();
