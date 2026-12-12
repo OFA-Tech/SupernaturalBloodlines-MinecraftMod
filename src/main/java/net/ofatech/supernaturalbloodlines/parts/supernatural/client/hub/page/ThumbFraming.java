@@ -13,6 +13,15 @@ public record ThumbFraming(float yaw, float focus, float span) {
     public static final ThumbFraming BACK = new ThumbFraming(150f, 0.5f, 1.05f);
     public static final ThumbFraming BODY = new ThumbFraming(-15f, 0.5f, 1.1f);
 
+    /** A wolf's head (eyes and glow tiles): a wolf's head sits lower than a person's under the height of its body, and the human form's is the face. */
+    public static ThumbFraming wolfHead(String form) {
+        return switch (form) {
+            case "BEAST" -> new ThumbFraming(-12f, 0.88f, 0.42f);
+            case "SURVIVALIST" -> new ThumbFraming(-12f, 0.8f, 0.6f);
+            default -> FACE;
+        };
+    }
+
     public static ThumbFraming of(Slot slot) {
         return switch (slot) {
             case HAIR, HORNS, HEAD, EARS -> HEAD;

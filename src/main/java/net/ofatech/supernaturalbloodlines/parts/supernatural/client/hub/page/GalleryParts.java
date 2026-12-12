@@ -21,7 +21,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
@@ -34,13 +33,11 @@ import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceView;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
-import net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.AppearanceRedirect;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.PreviewPane;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceNet;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks;
 import net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook;
-import net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.KitSprites;
@@ -239,17 +236,27 @@ final class GalleryParts {
             boolean on = st.selected(row);
             Component label = st.formLabel(row);
             Component value = st.formValue(c, row);
-            Rect hit = new Rect(x - 2, y - 2, w + 4, ROW + 1);
-            if (on && f.whole(y, 10)) {
-                f.g.fill(x - 4, y, x - 2, y + 9, t.accent());
+            // a row whose value does not fit beside its name keeps both whole: the value goes under the name
+            boolean stacked = !value.getString().isEmpty() && f.font().width(label) + f.font().width(value) + 14 > w;
+            int rowH = stacked ? ROW + 9 : ROW;
+            Rect hit = new Rect(x - 2, y - 2, w + 4, rowH + 1);
+            if (on && f.whole(y, rowH - 2)) {
+                f.g.fill(x - 4, y, x - 2, y + rowH - 3, t.accent());
             }
-            valueRow(f, label, value, x, y, w, on ? t.accent() : ink, ink, dots);
+            if (stacked) {
+                if (f.whole(y, 19)) {
+                    f.g.drawString(f.font(), LabelFit.cut(label.getString(), w, f.font()::width), x, y, on ? t.accent() : ink, false);
+                    f.g.drawString(f.font(), LabelFit.cut(value.getString(), w - 6, f.font()::width), x + 6, y + 10, t.muted(), false);
+                }
+            } else {
+                valueRow(f, label, value, x, y, w, on ? t.accent() : ink, ink, dots);
+            }
             String id = "gallery:form:" + row.key();
             f.target(id, hit, List.of(label), () -> st.pick(row));
             if (f.focused(id)) {
                 t.drawFocus(f.g, hit);
             }
-            y += ROW;
+            y += rowH;
         }
         return y;
     }
@@ -334,11 +341,19 @@ final class GalleryParts {
                     }
                 }
                 case WEREWOLVES -> {
-                    LookPreset.Wolf wv = WolfLook.read(c.p(), st.wolf).orElse(new LookPreset.Wolf(0, 0, false));
-                    Runnable pick = () -> st.pickGroup(GalleryModel.Group.WEREWOLVES, c);
-                    y = optionRow(f, "gallery:opt:wskin", Component.translatable(STUDIO + "wolf.skin"), Component.literal(Integer.toString(wv.skin())), x, y, w, false, ink, false, pick);
-                    y = optionRow(f, "gallery:opt:weyes", Component.translatable(STUDIO + "wolf.eyes"), Component.literal(Integer.toString(wv.eye())), x, y, w, false, ink, false, pick);
-                    y = optionRow(f, "gallery:opt:wglow", Component.translatable(STUDIO + "wolf.glow"), Component.translatable(KEY + (wv.glowing() ? "yes" : "no")), x, y, w, false, ink, false, pick);
+                    LookPreset.Wolf wv = GalleryState.wolfNow(c.p(), st.wolf);
+                    for (GalleryModel.WolfTab tab : GalleryModel.wolfTabs(st.wolf)) {
+                        Component value = switch (tab) {
+                            case SKIN -> Component.literal(Integer.toString(wv.skin() + 1));
+                            case EYES -> Component.literal(Integer.toString(wv.eye() + 1));
+                            case GLOW -> Component.translatable(KEY + (wv.glowing() ? "yes" : "no"));
+                        };
+                        boolean on = wolfOpen(st) && st.wtab == tab;
+                        y = optionRow(f, "gallery:opt:w" + tab.key(), Component.translatable(KEY + "wolf.tab." + tab.key()), value, x, y, w, on, ink, false, () -> {
+                            st.pickGroup(GalleryModel.Group.WEREWOLVES, c);
+                            st.wtab = tab;
+                        });
+                    }
                 }
             }
             y += 3;
@@ -367,7 +382,12 @@ final class GalleryParts {
 
     // ---- the preview ---------------------------------------------------------------------------------------------------------------------------
 
-    /** The player in a card, turned by dragging. With the true form a body of ours, or a Werewolves form the player is not in, it says so instead of lying. */
+    /** Whether the Werewolves group is open on one of the player's wolf forms. */
+    static boolean wolfOpen(GalleryState st) {
+        return st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.WEREWOLVES && !st.wolf.isEmpty();
+    }
+
+    /** The player in a card, turned by dragging. The Werewolves group draws the wolf form that is open wearing the tile under the pointer (or what they wear). */
     static void preview(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, Rect box, int ink, boolean card) {
         st.previewBox = box;
         if (!f.whole(box.y(), box.h())) {
@@ -376,16 +396,12 @@ final class GalleryParts {
         if (card) {
             BookKit.card(f, box, 0);
         }
-        boolean wolfOff = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.WEREWOLVES && !WolfLook.current(c.p()).filter(st.wolf::equals).isPresent();
-        if (wolfOff) {
-            int y = box.y() + 6;
-            for (var l : f.font().split(Component.translatable(STUDIO + "wolf.no_preview"), box.w() - 12)) {
-                f.g.drawString(f.font(), l, box.x() + 6, y, ink, false);
-                y += 10;
-            }
-            return;
+        if (wolfOpen(st)) {
+            LookPreset.Wolf look = GalleryState.shownWolf != null ? GalleryState.shownWolf : GalleryState.wolfNow(c.p(), st.wolf);
+            GalleryThumbs.drawWolfBig(f.g, box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 14, st.yaw, c.p(), st.wolf, look);
+        } else {
+            PreviewPane.draw(f.g, box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 14, st.yaw, c.p(), st.armour);
         }
-        PreviewPane.draw(f.g, box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 14, st.yaw, c.p(), st.armour);
         Component drag = Component.translatable(STUDIO + "drag");
         String shown = LabelFit.cut(drag.getString(), box.w() - 4, f.font()::width);
         f.g.drawString(f.font(), shown, box.x() + (box.w() - f.font().width(shown)) / 2, box.bottom() - 11, ink, false);
@@ -818,33 +834,105 @@ final class GalleryParts {
         return PageKit.wrapped(f, Component.translatable(KEY + "vampire.about"), x, y + 1, w, t.muted());
     }
 
-    /** The skin, eyes and glowing eyes of one Werewolves form, kept by Werewolves itself. */
-    static int wolf(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, int muted, boolean dots) {
-        String form = st.wolf;
-        y = PageKit.wrapped(f, Component.translatable(STUDIO + "wolf.about"), x, y, w, muted) + 3;
-        LookPreset.Wolf now = WolfLook.read(c.p(), form).orElse(new LookPreset.Wolf(0, 0, false));
-        y = stepOption(f, "gallery:w:skin", Component.translatable(STUDIO + "wolf.skin"), now.skin(), v -> GalleryState.send(new AppearanceNet.Wolf(form, v, now.eye(), now.glowing())), x, y, w, ink, dots);
-        y = stepOption(f, "gallery:w:eyes", Component.translatable(STUDIO + "wolf.eyes"), now.eye(), v -> GalleryState.send(new AppearanceNet.Wolf(form, now.skin(), v, now.glowing())), x, y, w, ink, dots);
-        y = toggleRow(f, "gallery:w:glow", Component.translatable(STUDIO + "wolf.glow"), now.glowing(), x, y, w, ink, dots,
-                () -> GalleryState.send(new AppearanceNet.Wolf(form, now.skin(), now.eye(), !now.glowing())));
-        if (!WolfLook.current(c.p()).filter(form::equals).isPresent() && ModList.get().isLoaded("werewolves")) {
-            Component open = Component.translatable(STUDIO + "wolf.open");
-            y += 4;
-            BookKit.link(f, "gallery:w:open", open, x, y, List.of(open), GalleryParts::openWerewolves);
-            y += 14;
+    /** The form tabs of the Werewolves group (one per wolf form the player owns; none when there is only one). */
+    static List<Tab> wolfFormTabs(GalleryState st, GalleryState.Ctx c) {
+        List<Tab> out = new ArrayList<>();
+        java.util.Set<String> forms = GalleryState.wolfForms(c);
+        if (forms.size() < 2) {
+            return out;
         }
-        return y;
+        for (String form : forms) {
+            out.add(new Tab("gallery:wform:" + form, Component.translatable(KEY + "wolf.form." + form.toLowerCase(java.util.Locale.ROOT)), st.wolf.equalsIgnoreCase(form), true, null, () -> st.wolf = form));
+        }
+        return out;
     }
 
-    private static void openWerewolves() {
-        try {
-            Object screen = Class.forName("de.teamlapen.werewolves.client.gui.WerewolfPlayerAppearanceScreen").getDeclaredConstructor(net.minecraft.client.gui.screens.Screen.class)
-                    .newInstance(Minecraft.getInstance().screen);
-            // the redirect takes the mod's screen for ours: this open is the one it lets through
-            AppearanceRedirect.through(() -> Minecraft.getInstance().setScreen((net.minecraft.client.gui.screens.Screen) screen));
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
-            // the mod's screen is not what we expect: the link does nothing
+    /** Skin, Eyes and Glow of the wolf form that is open (the human form has only its skin). */
+    static List<Tab> wolfTabs(GalleryState st) {
+        List<Tab> out = new ArrayList<>();
+        for (GalleryModel.WolfTab tab : GalleryModel.wolfTabs(st.wolf)) {
+            out.add(new Tab("gallery:wtab:" + tab.key(), Component.translatable(KEY + "wolf.tab." + tab.key()), st.wtab == tab, true, null, () -> st.wtab = tab));
         }
+        return out;
+    }
+
+    /** The fixed tabs of the Werewolves group: a row for the forms (when there are several) and a row for Skin, Eyes and Glow. Returns the y under them. */
+    static int wolfHeader(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
+        List<Tab> forms = wolfFormTabs(st, c);
+        if (!forms.isEmpty()) {
+            y = textTabs(f, forms, x, y, w, 12);
+        }
+        return textTabs(f, wolfTabs(st), x, y, w, 10);
+    }
+
+    /** What a Werewolves tile is called: "Skin 3" ("Ears and claws 3" for the human form), "Eyes 4", "Glowing" / "Not glowing". */
+    static Component wolfTileName(String form, GalleryModel.WolfTab tab, int index) {
+        return switch (tab) {
+            case SKIN -> Component.translatable(KEY + ("HUMAN".equals(form) ? "wolf.skin_human_n" : "wolf.skin_n"), index + 1);
+            case EYES -> Component.translatable(KEY + "wolf.eyes_n", index + 1);
+            case GLOW -> Component.translatable(KEY + (index == 0 ? "wolf.glow_on" : "wolf.glow_off"));
+        };
+    }
+
+    /**
+     * A werewolf's skin, eyes and glow in the form that is open, as items like Vampirism's: one tile per skin or eye type Werewolves has for that form (or On and Off),
+     * each the wolf of that form wearing it, the whole body for a skin and the head for eyes and glow, the one they wear starred. Choosing sends what Werewolves keeps;
+     * hovering a tile shows it on the big picture.
+     */
+    static int wolf(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int cols) {
+        HubTheme t = f.theme();
+        int ink = cardInk(t);
+        String form = st.wolf;
+        LookPreset.Wolf now = GalleryState.wolfNow(c.p(), form);
+        GalleryModel.WolfTab tab = st.wtab;
+        int skins = GalleryState.wolfSkins(form);
+        int count = GalleryModel.wolfTiles(tab, skins);
+        int tw = (w - (cols - 1) * TILE_GAP) / cols;
+        int thumbH = Math.max(22, Math.min(tw - 6, tab == GalleryModel.WolfTab.SKIN ? 56 : 46));
+        int nameLines = 1;
+        for (int i = 0; i < count; i++) {
+            nameLines = Math.max(nameLines, LabelFit.wrap("\u2605 " + wolfTileName(form, tab, i).getString(), tw - 4, 2, f.font()::width).size());
+        }
+        int th = thumbH + 8 + 10 * nameLines;
+        y += 2;
+        for (int n = 0; n < count; n++) {
+            Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
+            boolean on = GalleryModel.wolfChosen(tab, n, now);
+            LookPreset.Wolf picked = GalleryModel.wolfWith(tab, n, skins, now);
+            Component name = wolfTileName(form, tab, n);
+            Component label = on ? Component.literal("\u2605 ").append(name) : name;
+            boolean drawn = f.visible(tr);
+            if (drawn) {
+                BookKit.card(f, tr, on ? t.accent() : 0);
+                Rect thumb = new Rect(tr.x() + 3, tr.y() + 3, tr.w() - 6, thumbH);
+                BookKit.inset(f, thumb);
+                if (!GalleryThumbs.drawWolf(f.g, thumb.x() + 1, thumb.y() + 1, thumb.right() - 1, thumb.bottom() - 1, c.p(), form, tab, picked)) {
+                    String num = Integer.toString(n + 1);
+                    f.g.drawString(f.font(), num, thumb.x() + (thumb.w() - f.font().width(num)) / 2, thumb.y() + (thumb.h() - 8) / 2, ink, false);
+                }
+                int ly = thumb.bottom() + 3;
+                for (String line : LabelFit.wrap(label.getString(), tr.w() - 4, 2, f.font()::width)) {
+                    f.g.drawString(f.font(), line, tr.x() + (tr.w() - f.font().width(line)) / 2, ly, on ? t.accent() : ink, false);
+                    ly += 10;
+                }
+            }
+            String id = "gallery:wtile:" + tab.key() + ":" + n;
+            f.target(id, tr, List.of(Component.translatable(KEY + "wolf.tab." + tab.key()), name), () -> {
+                if (GalleryState.devWolf) {
+                    GalleryState.devWolfLooks.put(form, picked);
+                } else {
+                    GalleryState.send(new AppearanceNet.Wolf(form, picked.skin(), picked.eye(), picked.glowing()));
+                }
+            });
+            if (drawn && f.focused(id)) {
+                t.drawFocus(f.g, tr);
+            }
+            if (f.hovered(tr) || f.focused(id)) {
+                st.hoverWolf = picked;
+            }
+        }
+        y += ((count + cols - 1) / cols) * (th + TILE_GAP);
+        return PageKit.wrapped(f, Component.translatable(KEY + ("HUMAN".equals(form) ? "wolf.about_human" : "wolf.about")), x, y + 1, w, t.muted());
     }
 
     // ---- Mimicry -------------------------------------------------------------------------------------------------------------------------------

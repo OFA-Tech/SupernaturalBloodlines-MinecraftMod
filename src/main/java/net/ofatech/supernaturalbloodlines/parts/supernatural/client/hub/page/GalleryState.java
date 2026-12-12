@@ -82,6 +82,12 @@ public final class GalleryState {
     LookPreset.Vampire hoverVamp;
     @Nullable
     private static LookPreset.Vampire shownVamp;
+    GalleryModel.WolfTab wtab = GalleryModel.WolfTab.SKIN;
+    /** The Werewolves tile under the pointer this frame, and the one the big picture shows (it follows a frame later). */
+    @Nullable
+    LookPreset.Wolf hoverWolf;
+    @Nullable
+    static LookPreset.Wolf shownWolf;
     String search = "";
     boolean searching;
     final Map<String, Integer> variantIndex = new LinkedHashMap<>();
@@ -113,6 +119,7 @@ public final class GalleryState {
         specForm = null;
         hoverKey = "";
         shownVamp = null;
+        shownWolf = null;
         SHARED.tileEntities.clear();
         SHARED.searching = false;
     }
@@ -127,6 +134,24 @@ public final class GalleryState {
     /** Development only (the dev screenshots): lets the shots show the Vampirism and Werewolves groups for a player who is neither. */
     public static boolean devVampire;
     public static boolean devWolf;
+    /** Development only: what the dev player wears in each wolf form (the shots need a form that is not the first tile). */
+    public static final Map<String, LookPreset.Wolf> devWolfLooks = new LinkedHashMap<>();
+
+    /** What the player wears in a wolf form: Werewolves' own record, nothing set yet reads as the first of each. */
+    static LookPreset.Wolf wolfNow(LocalPlayer p, String form) {
+        return devWolf && devWolfLooks.containsKey(form) ? devWolfLooks.get(form) : WolfLook.read(p, form).orElse(new LookPreset.Wolf(0, 0, false));
+    }
+
+    /** How many skins this form has: Werewolves' own number, or what it has in the version this was written for. */
+    static int wolfSkins(String form) {
+        int n = WolfLook.skinTypes(form);
+        return n > 0 ? n : GalleryModel.defaultWolfSkins(form);
+    }
+
+    /** Development only: the Werewolves tab (skin, eyes or glow) the gallery opens on. */
+    public void devWolfTab(GalleryModel.WolfTab tab) {
+        wtab = tab;
+    }
 
     /** Development only: the slot the gallery opens on. */
     public void devSlot(Slot s) {
@@ -149,7 +174,7 @@ public final class GalleryState {
     /** The tabs this player has, in the order of {@link StudioTabs}. */
     static List<StudioTabs.Tab> tabsFor(LocalPlayer p) {
         StudioTabs.Gates gates = new StudioTabs.Gates(true, true, vampirismThere(), werewolvesThere());
-        Set<String> wolves = devWolf ? Set.of("BEAST") : WolfLook.owned(p);
+        Set<String> wolves = devWolf ? Set.of("HUMAN", "BEAST", "SURVIVALIST") : WolfLook.owned(p);
         StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), wolves, MimicClientView.get().available(), devVampire || VampireLook.wearsFace(p));
         return StudioTabs.of(owned, gates);
     }
@@ -234,9 +259,13 @@ public final class GalleryState {
             slot = open.isEmpty() ? null : open.get(0);
         }
         applyPreviewForm(p);
+        if (!GalleryModel.wolfTabs(wolf).contains(wtab)) {
+            wtab = GalleryModel.WolfTab.SKIN;
+        }
         hoverNow = "";
         hoverTile = null;
         hoverVamp = null;
+        hoverWolf = null;
         previewBox = null;
         return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed);
     }
@@ -261,6 +290,7 @@ public final class GalleryState {
 
     /** The tile under the pointer (or focused) is shown on the preview; nothing is sent. Only a change of tile tells the preview. */
     void syncHover(LocalPlayer p) {
+        shownWolf = hoverWolf;
         if (!java.util.Objects.equals(hoverVamp, shownVamp)) {
             shownVamp = hoverVamp;
             if (hoverVamp == null) {

@@ -66,13 +66,14 @@ public final class StageGalleryPage implements HubPageView {
         Rect h = f.region(HEAD);
         Component name = st.lookName(c.p());
         Component text = Component.translatable(KEY + "look.line", name, st.look + 1);
-        int w = f.font().width(text) + 10;
-        if (w > h.w() / 2) {
-            return;
+        if (f.font().width(text) + 10 > h.w() / 2) {
+            // too narrow for the name: only the number, the name is in the tooltip
+            text = Component.literal((st.look + 1) + "/10 \u25BC");
         }
+        int w = f.font().width(text) + 10;
         Rect sel = new Rect(h.right() - w, h.y(), w, 12);
         f.g.drawString(f.font(), text, sel.x() + 2, sel.y() + 3, f.hovered(sel) ? t.ink() : t.accent(), false);
-        f.target("gallery:look", sel, List.of(Component.translatable(KEY + "look.next")), () -> st.cycleLook(1));
+        f.target("gallery:look", sel, List.of(Component.translatable(KEY + "look.next"), name), () -> st.cycleLook(1));
         if (f.focused("gallery:look")) {
             t.drawFocus(f.g, sel);
         }
@@ -180,6 +181,7 @@ public final class StageGalleryPage implements HubPageView {
             top = GalleryParts.textTabs(f, GalleryParts.vampireTabs(st), x, top, w, 10);
         } else if (st.group == GalleryModel.Group.WEREWOLVES) {
             top = title(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, top, w);
+            top = GalleryParts.wolfHeader(f, st, c, x, top, w);
         } else if (tiles) {
             top = title(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", st.tiles(c).size()), x, top, w);
         }
@@ -192,7 +194,7 @@ public final class StageGalleryPage implements HubPageView {
         } else if (st.group == GalleryModel.Group.VAMPIRISM) {
             y = GalleryParts.vampire(f, st, c, x, y + 1, w, w >= 100 ? 2 : 1);
         } else if (st.group == GalleryModel.Group.WEREWOLVES) {
-            y = GalleryParts.wolf(f, st, c, x, y, w, t.ink(), t.muted(), false);
+            y = GalleryParts.wolf(f, st, c, x, y + 1, w, w >= 100 ? 2 : 1);
         } else if (st.slot == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "nothing"), x, y, w, t.muted());
         } else {

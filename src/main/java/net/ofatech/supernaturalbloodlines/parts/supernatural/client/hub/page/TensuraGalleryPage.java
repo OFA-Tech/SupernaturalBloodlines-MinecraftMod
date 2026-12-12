@@ -120,7 +120,8 @@ public final class TensuraGalleryPage implements HubPageView {
             return GalleryParts.textTabs(f, GalleryParts.vampireTabs(st), ix, y, iw, 10) + 2;
         }
         if (st.group == GalleryModel.Group.WEREWOLVES) {
-            return headLine(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), ix, y, iw);
+            y = headLine(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), ix, y, iw);
+            return GalleryParts.wolfHeader(f, st, c, ix, y, iw) + 2;
         }
         if (st.slot == null) {
             return y;
@@ -145,7 +146,7 @@ public final class TensuraGalleryPage implements HubPageView {
         } else if (st.group == GalleryModel.Group.VAMPIRISM) {
             y = GalleryParts.vampire(f, st, c, ix, y + 1, iw, GalleryParts.columns(iw));
         } else if (st.group == GalleryModel.Group.WEREWOLVES) {
-            y = GalleryParts.wolf(f, st, c, ix, y, iw, t.ink(), t.muted(), false);
+            y = GalleryParts.wolf(f, st, c, ix, y + 1, iw, GalleryParts.columns(iw));
         } else if (st.slot == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "nothing"), ix, y, iw, t.muted());
         } else {

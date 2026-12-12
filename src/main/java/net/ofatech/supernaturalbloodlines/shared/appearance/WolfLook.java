@@ -47,8 +47,18 @@ public final class WolfLook {
         return loaded() && Impl.write(p, form, w);
     }
 
+    /** How many skins Werewolves has for this form (3 ears-and-claws for the human form, 11 for a wolf); 0 when absent or not a form it has. */
+    public static int skinTypes(String form) {
+        return loaded() ? Impl.skinTypes(form) : 0;
+    }
+
     /** Own class so Werewolves is only linked when it is installed. */
     private static final class Impl {
+        static int skinTypes(String name) {
+            WerewolfForm f = form(name);
+            return f == null ? 0 : f.getSkinTypes();
+        }
+
         private static Class<?> impl;
         private static Method get;
         private static Method getSkin;

@@ -493,7 +493,7 @@ public final class HubScreen extends Screen {
         }
         switch (variant) {
             case "moon" -> openMoon();
-            case "appearance", "appearance_true", "appearance_face", "appearance_face_fit", "appearance_vampire", "appearance_wolf", "appearance_mimicry", "appearance_lizard", "appearance_lizard_human", "appearance_tail", "appearance_skin", "appearance_bone", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_face" -> {
+            case "appearance", "appearance_true", "appearance_face", "appearance_face_fit", "appearance_vampire", "appearance_wolf", "appearance_wolf_eyes", "appearance_wolf_glow", "appearance_wolf_survival", "appearance_wolf_survival_eyes", "appearance_wolf_human", "appearance_mimicry", "appearance_lizard", "appearance_lizard_human", "appearance_tail", "appearance_skin", "appearance_bone", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_face" -> {
                 DevDemo.appearance(variant);
                 openAppearance();
             }

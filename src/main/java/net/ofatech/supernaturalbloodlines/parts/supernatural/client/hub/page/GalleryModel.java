@@ -120,6 +120,56 @@ public final class GalleryModel {
         };
     }
 
+    /** The three things a werewolf changes in a form: the skin (Werewolves' own number of them), the eyes (9) and whether the eyes glow. */
+    public enum WolfTab {
+        SKIN, EYES, GLOW;
+
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** Werewolves has nine eye types; every wolf form shares them. */
+    public static final int WOLF_EYES = 9;
+
+    /** The human form draws only ears and claws (its skin); Werewolves draws no eyes and no glow on it. The wolf forms have all three. */
+    public static List<WolfTab> wolfTabs(String form) {
+        return "HUMAN".equals(form) ? List.of(WolfTab.SKIN) : List.of(WolfTab.SKIN, WolfTab.EYES, WolfTab.GLOW);
+    }
+
+    /** What Werewolves 2.0 has when it cannot be asked: three ears-and-claws skins for the human form, eleven for each wolf. */
+    public static int defaultWolfSkins(String form) {
+        return "HUMAN".equals(form) ? 3 : 11;
+    }
+
+    /** How many tiles a wolf tab has: one per skin, one per eye type, and On and Off. */
+    public static int wolfTiles(WolfTab tab, int skins) {
+        return switch (tab) {
+            case SKIN -> skins;
+            case EYES -> WOLF_EYES;
+            case GLOW -> 2;
+        };
+    }
+
+    /** What the werewolf wears in this form when tile {@code index} of {@code tab} is chosen: the other two things stay. Glow tile 0 is "On", 1 is "Off". */
+    public static LookPreset.Wolf wolfWith(WolfTab tab, int index, int skins, LookPreset.Wolf now) {
+        int i = Math.max(0, Math.min(wolfTiles(tab, skins) - 1, index));
+        return switch (tab) {
+            case SKIN -> new LookPreset.Wolf(i, now.eye(), now.glowing());
+            case EYES -> new LookPreset.Wolf(now.skin(), i, now.glowing());
+            case GLOW -> new LookPreset.Wolf(now.skin(), now.eye(), i == 0);
+        };
+    }
+
+    /** Whether tile {@code index} of {@code tab} is what the werewolf wears now. */
+    public static boolean wolfChosen(WolfTab tab, int index, LookPreset.Wolf now) {
+        return switch (tab) {
+            case SKIN -> now.skin() == index;
+            case EYES -> now.eye() == index;
+            case GLOW -> now.glowing() == (index == 0);
+        };
+    }
+
     /** The lang key suffix of what a slot's choice reads as: {@code race}, {@code none}, {@code piece} or {@code mixed}. */
     public static String valueLabel(SlotChoice c) {
         return c.pieces().map(l -> l.isEmpty() ? "none" : l.size() == 1 ? "piece" : "mixed").orElse("race");

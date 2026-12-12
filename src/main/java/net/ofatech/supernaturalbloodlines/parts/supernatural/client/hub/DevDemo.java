@@ -149,12 +149,24 @@ final class DevDemo {
         }
         var gallery = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.get();
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = variant.startsWith("appearance_vampire");
-        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolf = variant.equals("appearance_wolf");
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolf = variant.startsWith("appearance_wolf");
+        if (variant.startsWith("appearance_wolf")) {
+            // what the dev player wears in each wolf form: none of them the first tile, so the star is seen to move
+            var looks = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolfLooks;
+            looks.put("BEAST", new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Wolf(3, 2, true));
+            looks.put("SURVIVALIST", new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Wolf(5, 4, true));
+            looks.put("HUMAN", new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Wolf(1, 0, false));
+            gallery.devWolfTab(variant.endsWith("_eyes") ? net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryModel.WolfTab.EYES
+                    : variant.endsWith("_glow") ? net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryModel.WolfTab.GLOW
+                    : net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryModel.WolfTab.SKIN);
+        }
         var tab = switch (variant) {
             case "appearance_true", "appearance_lizard" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE, "");
             case "appearance_face", "appearance_face_fit", "appearance_hybrid_face" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
             case "appearance_vampire", "appearance_vampire_lizard", "appearance_hybrid" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
-            case "appearance_wolf" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "BEAST");
+            case "appearance_wolf", "appearance_wolf_eyes", "appearance_wolf_glow" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "BEAST");
+            case "appearance_wolf_survival", "appearance_wolf_survival_eyes" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "SURVIVALIST");
+            case "appearance_wolf_human" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "HUMAN");
             case "appearance_mimicry" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.MIMICRY, "");
             default -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN, "");
         };

@@ -133,4 +133,54 @@ class GalleryModelTest {
         assertEquals(Optional.of(truth), GalleryModel.previewForm(false, true, GalleryModel.Group.RACE, truth));
         assertEquals(Optional.empty(), GalleryModel.previewForm(false, true, GalleryModel.Group.WEREWOLVES, truth));
         assertEquals(Optional.empty(), GalleryModel.previewForm(false, false, GalleryModel.Group.RACE, truth));
-    }}
+    }
+
+    @Test
+    void theHumanFormHasOnlySkinTilesAndEachWolfFormHasSkinEyesAndGlow() {
+        assertEquals(List.of(GalleryModel.WolfTab.SKIN), GalleryModel.wolfTabs("HUMAN"));
+        assertEquals(List.of(GalleryModel.WolfTab.SKIN, GalleryModel.WolfTab.EYES, GalleryModel.WolfTab.GLOW), GalleryModel.wolfTabs("BEAST"));
+        assertEquals(GalleryModel.wolfTabs("BEAST"), GalleryModel.wolfTabs("SURVIVALIST"));
+        assertEquals(3, GalleryModel.defaultWolfSkins("HUMAN"));
+        assertEquals(11, GalleryModel.defaultWolfSkins("BEAST"));
+        assertEquals(11, GalleryModel.wolfTiles(GalleryModel.WolfTab.SKIN, 11));
+        assertEquals(9, GalleryModel.wolfTiles(GalleryModel.WolfTab.EYES, 11));
+        assertEquals(2, GalleryModel.wolfTiles(GalleryModel.WolfTab.GLOW, 11));
+    }
+
+    @Test
+    void choosingAWolfTileChangesOnlyItsOwnThing() {
+        var now = new LookPreset.Wolf(2, 5, false);
+        assertEquals(new LookPreset.Wolf(7, 5, false), GalleryModel.wolfWith(GalleryModel.WolfTab.SKIN, 7, 11, now));
+        assertEquals(new LookPreset.Wolf(2, 8, false), GalleryModel.wolfWith(GalleryModel.WolfTab.EYES, 8, 11, now));
+        assertEquals(new LookPreset.Wolf(2, 5, true), GalleryModel.wolfWith(GalleryModel.WolfTab.GLOW, 0, 11, now), "tile 0 is On");
+        assertEquals(new LookPreset.Wolf(2, 5, false), GalleryModel.wolfWith(GalleryModel.WolfTab.GLOW, 1, 11, new LookPreset.Wolf(2, 5, true)), "tile 1 is Off");
+        assertEquals(new LookPreset.Wolf(2, 8, false), GalleryModel.wolfWith(GalleryModel.WolfTab.EYES, 99, 11, now), "a tile past the end is the last one");
+        assertEquals(new LookPreset.Wolf(2, 5, false), GalleryModel.wolfWith(GalleryModel.WolfTab.SKIN, 2, 3, now));
+        assertEquals(new LookPreset.Wolf(2, 5, false), GalleryModel.wolfWith(GalleryModel.WolfTab.SKIN, 9, 3, now), "the human form's last skin is 2");
+    }
+
+    @Test
+    void theWolfTileThePlayerWearsIsTheStarredOne() {
+        var now = new LookPreset.Wolf(2, 5, true);
+        assertTrue(GalleryModel.wolfChosen(GalleryModel.WolfTab.SKIN, 2, now));
+        assertFalse(GalleryModel.wolfChosen(GalleryModel.WolfTab.SKIN, 3, now));
+        assertTrue(GalleryModel.wolfChosen(GalleryModel.WolfTab.EYES, 5, now));
+        assertTrue(GalleryModel.wolfChosen(GalleryModel.WolfTab.GLOW, 0, now));
+        assertFalse(GalleryModel.wolfChosen(GalleryModel.WolfTab.GLOW, 1, now));
+        assertTrue(GalleryModel.wolfChosen(GalleryModel.WolfTab.GLOW, 1, new LookPreset.Wolf(0, 0, false)));
+    }
+
+    @Test
+    void everyWolfTabAndFormHasAName() throws Exception {
+        String lang;
+        try (var in = GalleryModelTest.class.getResourceAsStream("/assets/supernaturalbloodlines/lang/en_us.json")) {
+            lang = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+        for (var tab : GalleryModel.WolfTab.values()) {
+            assertTrue(lang.contains("\"supernaturalbloodlines.studio.gallery.wolf.tab." + tab.key() + "\""), "no name for wolf tab " + tab);
+        }
+        for (String form : List.of("human", "beast", "survivalist")) {
+            assertTrue(lang.contains("\"supernaturalbloodlines.studio.gallery.wolf.form." + form + "\""), "no name for wolf form " + form);
+        }
+    }
+}
