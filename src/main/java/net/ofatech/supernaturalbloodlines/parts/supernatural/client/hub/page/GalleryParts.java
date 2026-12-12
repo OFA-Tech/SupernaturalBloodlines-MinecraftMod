@@ -417,7 +417,7 @@ final class GalleryParts {
     /** Up, Forward, Size and "Hide the helmet under it" for the chosen slot of the race; nothing when there is no slot or it is greyed. */
     static int fit(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, boolean dots) {
         if (st.slot == null || st.section != GalleryState.Section.GALLERY || st.group != GalleryModel.Group.RACE
-                || st.form == Form.TRUE && ShowLooks.dragon(c.race().raceId())) {
+                || st.form == Form.TRUE && ShowLooks.dragonTree(c.race().raceId(), c.race().tree())) {
             return y;
         }
         SlotChoice cur = st.choice(c.p());
@@ -589,13 +589,22 @@ final class GalleryParts {
         return Language.getInstance().has(key) ? Component.translatable(key) : Component.empty();
     }
 
+    /** "1 variant" or "N variants". */
+    static Component variantCount(int n) {
+        return Component.translatable(KEY + (n == 1 ? "variant" : "variants"), n);
+    }
+
     /** The eight colours and "own colour" (a crossed swatch), on one line with their label when they fit and under it when not. */
     static int colour(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
-        if (st.slot == null || st.form == Form.TRUE && ShowLooks.dragon(c.race().raceId()) && !st.slot.colourOnly()) {
+        if (st.slot == null || st.form == Form.TRUE && ShowLooks.dragonTree(c.race().raceId(), c.race().tree()) && !st.slot.colourOnly()) {
             return y;
         }
         HubTheme t = f.theme();
         SlotChoice cur = st.choice(c.p());
+        if (cur.pieces().orElse(List.of()).stream().anyMatch(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.FACE_PAINTED::contains)) {
+            // a face mark is painted in its own colours on the skin: swatches would do nothing
+            return y;
+        }
         boolean live = !c.greyed();
         Component label = Component.translatable(KEY + "colour");
         int lw = f.font().width(label) + 6;

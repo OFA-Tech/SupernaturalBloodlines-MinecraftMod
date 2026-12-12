@@ -6,8 +6,12 @@
   RF.specs = RF.specs || {};
   const cube = (x, y, z, w, h, d, mat) => ({ f: [x, y, z], s: [w, h, d], mat });
 
+  // a neutral four-shade ramp: the piece's tint makes it crimson, a swatch of the gallery's colour row makes it another colour
+  RF.materials.garnet = (x, y, w, h) => {
+    const g = [255, 212, 164, 126][Math.min(3, Math.floor((x + 2 * y + (x === 0 && y === 0 ? 0 : 1)) * 4 / (w + 2 * h)))];
+    return [0, 255, [g, g, g]];
+  };
   for (const [name, ramp] of Object.entries({
-    garnet: [0xff9793, 0xf44359, 0xbf143c, 0x720e33],
     spar: [0x76509d, 0x513671, 0x351f51, 0x211339],
     silk: [0xe7cbff, 0xc6a1ed, 0x9f73d0, 0x704da1]
   })) {
@@ -17,21 +21,24 @@
     };
   }
 
-  // Horns, base on the forehead (y 29..31, z -5.5..-3.5), each tapering as it rises: facet (canon: long, sharply tapered, rising forward and up), spire (thin and upright),
-  // blade (short, wide, leaning far forward).
-  const horns = {
-    milim_horn_facet: { pitch: -24, parts: [[4, 2, 3, 0], [3, 2, 3, -.4], [2, 2, 2, -.8], [2, 1, 2, -1.2], [1, 2, 1, -1.5]] },
-    milim_horn_spire: { pitch: -6, parts: [[3, 2, 3, 0], [2, 3, 2, -.3], [2, 2, 2, -.5], [1, 3, 1, -.7], [1, 2, 1, -.9]] },
-    milim_horn_blade: { pitch: -48, parts: [[4, 2, 3, 0], [3, 2, 3, -.4], [2, 2, 2, -.8], [1, 2, 1, -1.2]] }
-  };
-  for (const [name, h] of Object.entries(horns)) {
+  // Horns, base on the forehead (y 29.., z -4.5), painted in the grey ramp and tinted crimson (style guide rule 2: a swatch then changes the colour). Three silhouettes:
+  // facet (canon: long, sharply tapered, faceted, rising forward and up), spire (very tall and thin, straight up), split blade (a broad base with two short prongs).
+  const stack = (parts, x0 = 0) => {
     let y = 29;
-    const cubes = h.parts.map(([w, ht, d, dz]) => {
-      const c = cube(-w / 2, y, -4.5 + dz - d / 2, w, ht, d, 'garnet');
+    return parts.map(([w, ht, d, dz]) => {
+      const c = cube(x0 - w / 2, y, -4.5 + dz - d / 2, w, ht, d, 'garnet');
       y += ht;
       return c;
     });
-    RF.specs[name] = { name, kind: 'piece', tex: [32, 32], mounts: { head: [{ n: 'horn', o: [0, 30, -4], r: [h.pitch, 0, 0], cubes }] } };
+  };
+  const horns = {
+    milim_horn_facet: { pitch: -24, cubes: stack([[4, 2, 3, 0], [3, 2, 3, -.4], [3, 2, 2, -.8], [2, 2, 2, -1.2], [2, 1, 2, -1.5], [1, 2, 1, -1.7]]) },
+    milim_horn_spire: { pitch: -3, cubes: stack([[3, 2, 3, 0], [2, 2, 2, 0], [2, 2, 2, 0], [1, 2, 1, 0], [1, 2, 1, 0], [1, 2, 1, 0], [1, 2, 1, 0], [1, 2, 1, 0]]) },
+    milim_horn_blade: { pitch: -30, cubes: [...stack([[5, 2, 3, 0], [5, 1, 3, -.2]]), ...stack([[1, 3, 2, -.4], [1, 2, 1, -.8], [1, 2, 1, -1.2]], -1.5).map((c) => ({ ...c, f: [c.f[0], c.f[1] + 2, c.f[2]] })),
+      ...stack([[1, 3, 2, -.4], [1, 2, 1, -.8], [1, 2, 1, -1.2]], 1.5).map((c) => ({ ...c, f: [c.f[0], c.f[1] + 2, c.f[2]] }))] }
+  };
+  for (const [name, h] of Object.entries(horns)) {
+    RF.specs[name] = { name, kind: 'piece', tex: [32, 32], tint: '#e8405a', mounts: { head: [{ n: 'horn', o: [0, 30, -4], r: [h.pitch, 0, 0], cubes: h.cubes }] } };
   }
 
   // Wings: one pair of bat wings from the shoulder blades, behind the back (the player's back is z 2): a dark-violet top spar and a rib every sixth column carrying a

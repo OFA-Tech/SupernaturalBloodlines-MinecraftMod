@@ -55,7 +55,7 @@ public final class SlotCatalog {
     }
 
     public static List<Integer> palette(String piece) {
-        return ShowLooks.OGRE_HORNS.contains(piece) ? List.of(0x201d30, 0xf7f8ff) : PALETTE;
+        return ShowLooks.OGRE_HORNS.contains(piece) ? List.of(0x2c2940, 0xffffff) : PALETTE;
     }
 
     /** The pieces of a slot, in {@link PieceNames#ALL} order. */

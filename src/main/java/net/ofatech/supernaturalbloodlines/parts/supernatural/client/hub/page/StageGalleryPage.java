@@ -183,7 +183,7 @@ public final class StageGalleryPage implements HubPageView {
             top = title(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, top, w);
             top = GalleryParts.wolfHeader(f, st, c, x, top, w);
         } else if (tiles) {
-            top = title(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", st.tiles(c).size()), x, top, w);
+            top = title(f, GalleryParts.slotName(st.slot), GalleryParts.variantCount(st.tiles(c).size()), x, top, w);
         }
         f.reserveTop(RIGHT, top - r.y());
         int y = f.begin(RIGHT);

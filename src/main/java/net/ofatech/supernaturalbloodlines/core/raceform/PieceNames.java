@@ -66,7 +66,7 @@ public final class PieceNames {
     public static final Set<String> FACE_GLOW = Set.of("wolf_eyes", "kakugan");
 
     /** Worn on the top of the head: raised when the skin's hat layer carries hair over the head ({@link FaceOffsets#lift()}). */
-    public static final Set<String> ON_TOP = Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "milim_horn_facet", "milim_horn_spire", "milim_horn_blade", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae");
+    public static final Set<String> ON_TOP = Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "milim_horn_facet", "milim_horn_spire", "milim_horn_blade", "ogre_pair", "ogre_single", "ogre_short", "oni_pair", "oni_single", "oni_short", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae");
 
     /** Worn at the eyes: moved to the rows the skin's eyes are on. */
     public static final Set<String> AT_EYES = Set.of("extra_eyes");

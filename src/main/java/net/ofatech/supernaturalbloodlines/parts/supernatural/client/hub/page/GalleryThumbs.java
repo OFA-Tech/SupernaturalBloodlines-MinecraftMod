@@ -27,9 +27,12 @@ public final class GalleryThumbs {
             frame = switch (slot) {
                 case HORNS -> new ThumbFraming(-60f, .69f, .52f);
                 case EYES -> new ThumbFraming(-15f, .63f, .36f);
-                case SPINES, TAIL -> new ThumbFraming(125f, .46f, 1.05f);
+                case SPINES, TAIL -> new ThumbFraming(90f, .46f, 1.1f);
                 default -> new ThumbFraming(-30f, .46f, 1.15f);
             };
+        }
+        if (slot == Slot.HORNS && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("milim_horn"))) {
+            frame = ThumbFraming.TALL_HORN;
         }
         LivingEntity shown = StudioHooks.bodyOf(p.getUUID()).orElse(p);
         float height = drake ? 2.2f : shown.getBbHeight();

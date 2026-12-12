@@ -158,7 +158,7 @@ public final class BookGalleryPage implements HubPageView {
             top = GalleryParts.textTabs(f, GalleryParts.slotTabs(st, c), x, top, w, 10);
             top = GalleryParts.greyNote(f, c, x, top, w, t.muted());
             if (st.slot != null) {
-                top = sectionTitle(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", variants(c)), x, top + 1, w);
+                top = sectionTitle(f, GalleryParts.slotName(st.slot), GalleryParts.variantCount(variants(c)), x, top + 1, w);
             }
         } else {
             top = otherTitle(f, x, top + 3, w);
