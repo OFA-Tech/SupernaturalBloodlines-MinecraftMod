@@ -75,6 +75,12 @@ public final class GalleryState {
     @Nullable
     SlotLooks.Tile hoverTile;
     int wolfCount;
+    GalleryModel.VampireTab vtab = GalleryModel.VampireTab.EYES;
+    /** The Vampirism tile under the pointer this frame, and the one the preview was last told about. */
+    @Nullable
+    LookPreset.Vampire hoverVamp;
+    @Nullable
+    private static LookPreset.Vampire shownVamp;
     String search = "";
     boolean searching;
     final Map<String, Integer> variantIndex = new LinkedHashMap<>();
@@ -100,11 +106,12 @@ public final class GalleryState {
     /** Takes the preview back to the player's real look: the route was left or the hub closed. */
     public static void release() {
         LocalPlayer p = Minecraft.getInstance().player;
-        if (p != null && (specForm != null || !hoverKey.isEmpty())) {
+        if (p != null && (specForm != null || !hoverKey.isEmpty() || shownVamp != null)) {
             PreviewOverride.clear(p.getUUID());
         }
         specForm = null;
         hoverKey = "";
+        shownVamp = null;
         SHARED.tileEntities.clear();
         SHARED.searching = false;
     }
@@ -227,6 +234,7 @@ public final class GalleryState {
         applyPreviewForm(p);
         hoverNow = "";
         hoverTile = null;
+        hoverVamp = null;
         previewBox = null;
         return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, greyed);
     }
@@ -247,6 +255,14 @@ public final class GalleryState {
 
     /** The tile under the pointer (or focused) is shown on the preview; nothing is sent. Only a change of tile tells the preview. */
     void syncHover(LocalPlayer p) {
+        if (!java.util.Objects.equals(hoverVamp, shownVamp)) {
+            shownVamp = hoverVamp;
+            if (hoverVamp == null) {
+                PreviewOverride.clearVampireHover(p.getUUID());
+            } else {
+                PreviewOverride.hoverVampire(p.getUUID(), hoverVamp);
+            }
+        }
         if (hoverNow.isEmpty()) {
             if (!hoverKey.isEmpty()) {
                 PreviewOverride.clearHover(p.getUUID());

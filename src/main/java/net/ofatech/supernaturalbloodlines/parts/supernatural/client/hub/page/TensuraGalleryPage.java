@@ -122,7 +122,7 @@ public final class TensuraGalleryPage implements HubPageView {
             y = GalleryParts.mimicry(f, st, c, ix, y, iw, t.ink(), t.muted());
         } else if (st.group == GalleryModel.Group.VAMPIRISM) {
             y = head(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), ix, y, iw);
-            y = GalleryParts.vampire(f, c, ix, y, iw, t.ink(), t.muted(), false);
+            y = GalleryParts.vampire(f, st, c, ix, y + 1, iw, GalleryParts.columns(iw));
         } else if (st.group == GalleryModel.Group.WEREWOLVES) {
             y = head(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), ix, y, iw);
             y = GalleryParts.wolf(f, st, c, ix, y, iw, t.ink(), t.muted(), false);

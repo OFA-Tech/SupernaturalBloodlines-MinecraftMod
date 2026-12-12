@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
@@ -23,5 +24,15 @@ public final class GalleryThumbs {
         int scale = frame.scale(y1 - y0, height);
         int footY = frame.footY((y0 + y1) / 2, scale, height);
         PreviewOverride.thumb(p, form, slot, choice, () -> PreviewPane.drawAt(g, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, frame.yaw(), p, false));
+    }
+
+    /** Draws {@code p}'s face inside the box wearing these Vampirism fangs, eyes and glow (fitted to their skin by the race-forms draw). Without armour. */
+    public static void drawVampire(GuiGraphics g, int x0, int y0, int x1, int y1, Player p, LookPreset.Vampire look) {
+        ThumbFraming frame = ThumbFraming.FACE;
+        LivingEntity shown = StudioHooks.bodyOf(p.getUUID()).orElse(p);
+        float height = shown.getBbHeight();
+        int scale = frame.scale(y1 - y0, height);
+        int footY = frame.footY((y0 + y1) / 2, scale, height);
+        PreviewOverride.thumbVampire(p, look, () -> PreviewPane.drawAt(g, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, frame.yaw(), p, false));
     }
 }

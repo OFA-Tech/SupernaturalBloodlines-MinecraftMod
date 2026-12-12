@@ -19,6 +19,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.VampireFace;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
 
 /**
  * Vampirism's red eyes and fangs on a player, drawn by us so they sit on the skin's own eyes and mouth. Vampirism's {@code VampirePlayerHeadLayer} draws two
@@ -42,7 +43,6 @@ public final class VampireHead {
     private static Handles handles;
     private static boolean failed;
     private static boolean layerOn;
-    private static Look shown;
 
     private VampireHead() {
     }
@@ -96,23 +96,15 @@ public final class VampireHead {
         }
     }
 
-    /** Draws {@code body} with the given look standing in for the player's own (the gallery's thumbnails and previews); the look is dropped again afterwards. */
-    public static void showing(Look look, Runnable body) {
-        Look before = shown;
-        shown = look;
-        try {
-            body.run();
-        } finally {
-            shown = before;
-        }
-    }
-
-    /** Draws the eyes and the fangs of this player on the head; nothing when Vampirism would draw nothing. */
+    /**
+     * Draws the eyes and the fangs of this player on the head; nothing when Vampirism would draw nothing. A gallery tile or hover ({@link PreviewOverride#vampireFor})
+     * stands in for the player's own look, drawn even for a player who is no vampire (only the gallery of a vampire asks).
+     */
     public static void draw(PlayerModel<AbstractClientPlayer> model, PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player) {
         if (!takesOver(player)) {
             return;
         }
-        Look look = shown != null ? shown : look(player).orElse(null);
+        Look look = PreviewOverride.vampireFor(player.getUUID()).map(v -> new Look(v.eye(), v.fang(), v.glowing())).or(() -> look(player)).orElse(null);
         if (look == null) {
             return;
         }

@@ -8,12 +8,15 @@ import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
  */
 public record ThumbFraming(float yaw, float focus, float span) {
     public static final ThumbFraming HEAD = new ThumbFraming(-25f, 0.88f, 0.5f);
+    /** The face alone, nearly from the front, so that a pair of eyes a pixel high is several pixels of the tile. */
+    public static final ThumbFraming FACE = new ThumbFraming(-10f, 0.9f, 0.3f);
     public static final ThumbFraming BACK = new ThumbFraming(150f, 0.5f, 1.05f);
     public static final ThumbFraming BODY = new ThumbFraming(-15f, 0.5f, 1.1f);
 
     public static ThumbFraming of(Slot slot) {
         return switch (slot) {
-            case HAIR, HORNS, HEAD, EARS, EYES, MOUTH -> HEAD;
+            case HAIR, HORNS, HEAD, EARS -> HEAD;
+            case EYES, MOUTH -> FACE;
             case WINGS, TAIL, LOWER -> BACK;
             case SKIN, AURA -> BODY;
         };

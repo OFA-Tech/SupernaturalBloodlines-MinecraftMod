@@ -177,7 +177,7 @@ public final class StageGalleryPage implements HubPageView {
             y = GalleryParts.mimicry(f, st, c, x, y, w, t.ink(), t.muted());
         } else if (st.group == GalleryModel.Group.VAMPIRISM) {
             y = title(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), x, y, w);
-            y = GalleryParts.vampire(f, c, x, y, w, t.ink(), t.muted(), false);
+            y = GalleryParts.vampire(f, st, c, x, y + 1, w, w >= 100 ? 2 : 1);
         } else if (st.group == GalleryModel.Group.WEREWOLVES) {
             y = title(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, y, w);
             y = GalleryParts.wolf(f, st, c, x, y, w, t.ink(), t.muted(), false);

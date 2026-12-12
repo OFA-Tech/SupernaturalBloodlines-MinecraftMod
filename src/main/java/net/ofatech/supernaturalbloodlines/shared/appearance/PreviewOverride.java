@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.entity.player.Player;
 import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
@@ -67,6 +68,46 @@ public final class PreviewOverride {
         thumbDraw.around(p, form, slot, choice, draw);
     }
 
+    // ---- Vampirism's eyes and fangs ------------------------------------------------------------------------------------------------------------
+
+    private static final Map<UUID, LookPreset.Vampire> VAMPIRE_HOVERS = new ConcurrentHashMap<>();
+    private static volatile UUID thumbId;
+    private static volatile LookPreset.Vampire thumbLook;
+
+    /** Shows these fangs, eyes and glow on the player in every draw, over what Vampirism has, until {@link #clearVampireHover}. Never sent anywhere. */
+    public static void hoverVampire(UUID id, LookPreset.Vampire look) {
+        VAMPIRE_HOVERS.put(id, look);
+    }
+
+    public static void clearVampireHover(UUID id) {
+        VAMPIRE_HOVERS.remove(id);
+    }
+
+    /**
+     * Runs {@code draw} (one GUI render of {@code p}) with the player shown wearing these fangs, eyes and glow, for that render only (a gallery tile). The race-forms draw
+     * reads it ({@link #vampireFor}); without it, or with Vampirism off, it just runs {@code draw}.
+     */
+    public static void thumbVampire(Player p, LookPreset.Vampire look, Runnable draw) {
+        UUID beforeId = thumbId;
+        LookPreset.Vampire beforeLook = thumbLook;
+        thumbId = p.getUUID();
+        thumbLook = look;
+        try {
+            draw.run();
+        } finally {
+            thumbId = beforeId;
+            thumbLook = beforeLook;
+        }
+    }
+
+    /** The fangs, eyes and glow to draw on this player instead of their own: the tile being drawn, else the tile under the pointer. */
+    public static Optional<LookPreset.Vampire> vampireFor(UUID id) {
+        if (id.equals(thumbId) && thumbLook != null) {
+            return Optional.of(thumbLook);
+        }
+        return Optional.ofNullable(VAMPIRE_HOVERS.get(id));
+    }
+
     public static void set(UUID id, Spec spec) {
         SPECS.put(id, spec);
         refresher.run();
@@ -79,6 +120,7 @@ public final class PreviewOverride {
     }
 
     public static void clear(UUID id) {
+        VAMPIRE_HOVERS.remove(id);
         boolean had = SPECS.remove(id) != null | DUMMIES.remove(id) != null | HOVERS.remove(id) != null;
         if (had) {
             refresher.run();
@@ -89,6 +131,7 @@ public final class PreviewOverride {
         SPECS.clear();
         DUMMIES.clear();
         HOVERS.clear();
+        VAMPIRE_HOVERS.clear();
     }
 
     /** Shows {@code choice} in {@code slot} of {@code form} for this player, over what they saved, until {@link #clearHover}. Never sent anywhere. */

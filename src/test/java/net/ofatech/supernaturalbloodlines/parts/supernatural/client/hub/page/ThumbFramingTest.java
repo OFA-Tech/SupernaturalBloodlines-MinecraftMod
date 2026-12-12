@@ -16,9 +16,13 @@ class ThumbFramingTest {
 
     @Test
     void headSlotsShowTheHeadBackSlotsTheBackAndSkinAndAuraTheBody() {
-        for (Slot s : new Slot[] {Slot.HAIR, Slot.HORNS, Slot.HEAD, Slot.EARS, Slot.EYES, Slot.MOUTH}) {
+        for (Slot s : new Slot[] {Slot.HAIR, Slot.HORNS, Slot.HEAD, Slot.EARS}) {
             assertEquals(ThumbFraming.HEAD, ThumbFraming.of(s), s.name());
         }
+        for (Slot s : new Slot[] {Slot.EYES, Slot.MOUTH}) {
+            assertEquals(ThumbFraming.FACE, ThumbFraming.of(s), s.name() + ": a mark a pixel high needs the face alone");
+        }
+        assertTrue(ThumbFraming.FACE.scale(48, 1.8f) > ThumbFraming.HEAD.scale(48, 1.8f));
         for (Slot s : new Slot[] {Slot.WINGS, Slot.TAIL, Slot.LOWER}) {
             assertEquals(ThumbFraming.BACK, ThumbFraming.of(s), s.name());
         }

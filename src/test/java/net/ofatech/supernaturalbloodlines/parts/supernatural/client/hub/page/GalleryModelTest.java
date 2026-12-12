@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
@@ -71,6 +72,45 @@ class GalleryModelTest {
         }
         for (Slot slot : Slot.values()) {
             assertTrue(lang.contains("\"supernaturalbloodlines.studio.gallery.slot." + slot.key() + "\""), "no name for slot " + slot);
+        }
+    }
+
+    @Test
+    void vampirismHasSevenFangsSeventeenEyesAndOnOrOffGlow() {
+        assertEquals(7, GalleryModel.VampireTab.FANGS.tiles());
+        assertEquals(17, GalleryModel.VampireTab.EYES.tiles());
+        assertEquals(2, GalleryModel.VampireTab.GLOW.tiles());
+    }
+
+    @Test
+    void choosingATileChangesOnlyItsOwnPartOfTheLook() {
+        var now = new LookPreset.Vampire(2, 5, false);
+        assertEquals(new LookPreset.Vampire(4, 5, false), GalleryModel.vampireWith(GalleryModel.VampireTab.FANGS, 4, now));
+        assertEquals(new LookPreset.Vampire(2, 16, false), GalleryModel.vampireWith(GalleryModel.VampireTab.EYES, 16, now));
+        assertEquals(new LookPreset.Vampire(2, 5, true), GalleryModel.vampireWith(GalleryModel.VampireTab.GLOW, 0, now), "tile 0 is On");
+        assertEquals(new LookPreset.Vampire(2, 5, false), GalleryModel.vampireWith(GalleryModel.VampireTab.GLOW, 1, new LookPreset.Vampire(2, 5, true)), "tile 1 is Off");
+        assertEquals(new LookPreset.Vampire(2, 16, false), GalleryModel.vampireWith(GalleryModel.VampireTab.EYES, 99, now), "a tile past the end is the last one");
+    }
+
+    @Test
+    void theChosenTileIsTheOneTheVampireWearsNow() {
+        var now = new LookPreset.Vampire(2, 5, true);
+        assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.FANGS, 2, now));
+        assertFalse(GalleryModel.vampireChosen(GalleryModel.VampireTab.FANGS, 3, now));
+        assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.EYES, 5, now));
+        assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.GLOW, 0, now));
+        assertFalse(GalleryModel.vampireChosen(GalleryModel.VampireTab.GLOW, 1, now));
+        assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.GLOW, 1, new LookPreset.Vampire(0, 0, false)));
+    }
+
+    @Test
+    void everyVampireTabHasAName() throws Exception {
+        String lang;
+        try (var in = GalleryModelTest.class.getResourceAsStream("/assets/supernaturalbloodlines/lang/en_us.json")) {
+            lang = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+        for (var tab : GalleryModel.VampireTab.values()) {
+            assertTrue(lang.contains("\"supernaturalbloodlines.studio.gallery.vampire." + tab.key() + "\""), "no name for tab " + tab);
         }
     }
 

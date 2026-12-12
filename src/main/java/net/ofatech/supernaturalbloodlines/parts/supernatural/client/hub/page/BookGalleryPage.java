@@ -179,7 +179,7 @@ public final class BookGalleryPage implements HubPageView {
         }
         if (st.group == GalleryModel.Group.VAMPIRISM) {
             y = sectionTitle(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), x, y, w);
-            return GalleryParts.vampire(f, c, x, y, w, t.ink(), t.muted(), true);
+            return GalleryParts.vampire(f, st, c, x, y + 1, w, GalleryParts.columns(w));
         }
         y = sectionTitle(f, st.formLabel(new GalleryModel.FormRow("", net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, y, w);
         return GalleryParts.wolf(f, st, c, x, y, w, t.ink(), t.muted(), true);

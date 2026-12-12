@@ -317,11 +317,19 @@ final class GalleryParts {
                     }
                 }
                 case VAMPIRISM -> {
-                    LookPreset.Vampire v = VampireLook.read(c.p()).orElse(new LookPreset.Vampire(0, 0, false));
-                    Runnable pick = () -> st.pickGroup(GalleryModel.Group.VAMPIRISM, c);
-                    y = optionRow(f, "gallery:opt:fangs", Component.translatable(STUDIO + "vampire.fangs"), Component.literal(Integer.toString(v.fang())), x, y, w, false, ink, false, pick);
-                    y = optionRow(f, "gallery:opt:veyes", Component.translatable(STUDIO + "vampire.eyes"), Component.literal(Integer.toString(v.eye())), x, y, w, false, ink, false, pick);
-                    y = optionRow(f, "gallery:opt:vglow", Component.translatable(STUDIO + "vampire.glow"), Component.translatable(KEY + (v.glowing() ? "yes" : "no")), x, y, w, false, ink, false, pick);
+                    LookPreset.Vampire v = vampireNow(c.p());
+                    for (GalleryModel.VampireTab tab : GalleryModel.VampireTab.values()) {
+                        Component value = switch (tab) {
+                            case FANGS -> v.fang() == GalleryModel.BLANK_FANGS ? Component.translatable(KEY + "value.none") : Component.literal(Integer.toString(v.fang() + 1));
+                            case EYES -> v.eye() == GalleryModel.BLANK_EYES ? Component.translatable(KEY + "value.none") : Component.literal(Integer.toString(v.eye() + 1));
+                            case GLOW -> Component.translatable(KEY + (v.glowing() ? "yes" : "no"));
+                        };
+                        boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.VAMPIRISM && st.vtab == tab;
+                        y = optionRow(f, "gallery:opt:v" + tab.key(), vampireTabName(tab), value, x, y, w, on, ink, false, () -> {
+                            st.pickGroup(GalleryModel.Group.VAMPIRISM, c);
+                            st.vtab = tab;
+                        });
+                    }
                 }
                 case WEREWOLVES -> {
                     LookPreset.Wolf wv = WolfLook.read(c.p(), st.wolf).orElse(new LookPreset.Wolf(0, 0, false));
@@ -659,14 +667,80 @@ final class GalleryParts {
         return stepRow(f, id, label, Integer.toString(value), value > 0, true, () -> set.accept(Math.max(0, value - 1)), () -> set.accept(value + 1), x, y, w, ink, dots);
     }
 
-    /** Vampirism's fangs and eyes, kept by Vampirism itself. */
-    static int vampire(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w, int ink, int muted, boolean dots) {
-        y = PageKit.wrapped(f, Component.translatable(STUDIO + "vampire.about"), x, y, w, muted) + 3;
-        LookPreset.Vampire now = VampireLook.read(c.p()).orElse(new LookPreset.Vampire(0, 0, false));
-        y = stepOption(f, "gallery:v:fangs", Component.translatable(STUDIO + "vampire.fangs"), now.fang(), v -> GalleryState.send(new AppearanceNet.Vampire(v, now.eye(), now.glowing())), x, y, w, ink, dots);
-        y = stepOption(f, "gallery:v:eyes", Component.translatable(STUDIO + "vampire.eyes"), now.eye(), v -> GalleryState.send(new AppearanceNet.Vampire(now.fang(), v, now.glowing())), x, y, w, ink, dots);
-        return toggleRow(f, "gallery:v:glow", Component.translatable(STUDIO + "vampire.glow"), now.glowing(), x, y, w, ink, dots,
-                () -> GalleryState.send(new AppearanceNet.Vampire(now.fang(), now.eye(), !now.glowing())));
+    static LookPreset.Vampire vampireNow(LocalPlayer p) {
+        return VampireLook.read(p).orElse(new LookPreset.Vampire(0, 0, false));
+    }
+
+    static Component vampireTabName(GalleryModel.VampireTab tab) {
+        return Component.translatable(KEY + "vampire." + tab.key());
+    }
+
+    /** What a Vampirism tile is called: "Eyes 3", "None" for Vampirism's own blank type, "Glowing" / "Not glowing". */
+    static Component vampireTileName(GalleryModel.VampireTab tab, int index) {
+        return switch (tab) {
+            case FANGS -> index == GalleryModel.BLANK_FANGS ? Component.translatable(KEY + "value.none") : Component.translatable(KEY + "vampire.fangs_n", index + 1);
+            case EYES -> index == GalleryModel.BLANK_EYES ? Component.translatable(KEY + "value.none") : Component.translatable(KEY + "vampire.eyes_n", index + 1);
+            case GLOW -> Component.translatable(KEY + (index == 0 ? "vampire.glow_on" : "vampire.glow_off"));
+        };
+    }
+
+    static List<Tab> vampireTabs(GalleryState st) {
+        List<Tab> out = new ArrayList<>();
+        for (GalleryModel.VampireTab tab : GalleryModel.VampireTab.values()) {
+            out.add(new Tab("gallery:vtab:" + tab.key(), vampireTabName(tab), st.vtab == tab, true, null, () -> st.vtab = tab));
+        }
+        return out;
+    }
+
+    /**
+     * Vampirism's fangs, eyes and glow as items, like a slot of the race: the tabs Fangs, Eyes and Glow, and under them one tile per type (7 fangs, 17 eyes,
+     * On and Off), each showing the player's own face wearing it, fitted to their skin, the one they wear starred. Choosing sends what Vampirism keeps; hovering a
+     * tile shows it on the preview.
+     */
+    static int vampire(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int cols) {
+        HubTheme t = f.theme();
+        int ink = cardInk(t);
+        LookPreset.Vampire now = vampireNow(c.p());
+        y = textTabs(f, vampireTabs(st), x, y, w, 10);
+        GalleryModel.VampireTab tab = st.vtab;
+        int count = tab.tiles();
+        int tw = (w - (cols - 1) * TILE_GAP) / cols;
+        int thumbH = Math.max(22, Math.min(tw - 6, 46));
+        int nameLines = 1;
+        for (int i = 0; i < count; i++) {
+            nameLines = Math.max(nameLines, LabelFit.wrap("\u2605 " + vampireTileName(tab, i).getString(), tw - 4, 2, f.font()::width).size());
+        }
+        int th = thumbH + 8 + 10 * nameLines;
+        y += 2;
+        for (int n = 0; n < count; n++) {
+            Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
+            boolean on = GalleryModel.vampireChosen(tab, n, now);
+            LookPreset.Vampire picked = GalleryModel.vampireWith(tab, n, now);
+            Component name = vampireTileName(tab, n);
+            Component label = on ? Component.literal("\u2605 ").append(name) : name;
+            boolean drawn = f.whole(tr.y(), tr.h()) && tr.y() >= f.clipTop();
+            if (drawn) {
+                BookKit.card(f, tr, on ? t.accent() : 0);
+                Rect thumb = new Rect(tr.x() + 3, tr.y() + 3, tr.w() - 6, thumbH);
+                BookKit.inset(f, thumb);
+                GalleryThumbs.drawVampire(f.g, thumb.x() + 1, thumb.y() + 1, thumb.right() - 1, thumb.bottom() - 1, c.p(), picked);
+                int ly = thumb.bottom() + 3;
+                for (String line : LabelFit.wrap(label.getString(), tr.w() - 4, 2, f.font()::width)) {
+                    f.g.drawString(f.font(), line, tr.x() + (tr.w() - f.font().width(line)) / 2, ly, on ? t.accent() : ink, false);
+                    ly += 10;
+                }
+            }
+            String id = "gallery:vtile:" + tab.key() + ":" + n;
+            f.target(id, tr, List.of(vampireTabName(tab), name), () -> GalleryState.send(new AppearanceNet.Vampire(picked.fang(), picked.eye(), picked.glowing())));
+            if (drawn && f.focused(id)) {
+                t.drawFocus(f.g, tr);
+            }
+            if (f.hovered(tr) || f.focused(id)) {
+                st.hoverVamp = picked;
+            }
+        }
+        y += ((count + cols - 1) / cols) * (th + TILE_GAP);
+        return PageKit.wrapped(f, Component.translatable(KEY + "vampire.about"), x, y + 1, w, t.muted());
     }
 
     /** The skin, eyes and glowing eyes of one Werewolves form, kept by Werewolves itself. */

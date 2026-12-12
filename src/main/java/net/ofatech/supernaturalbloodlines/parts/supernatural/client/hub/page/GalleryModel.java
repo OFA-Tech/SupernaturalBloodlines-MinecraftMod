@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
@@ -56,6 +57,48 @@ public final class GalleryModel {
     /** The slots the player can change, in the gallery's (enum) order. */
     public static List<Slot> slots(Set<Slot> offered) {
         return Arrays.stream(Slot.values()).filter(offered::contains).toList();
+    }
+
+    /** The three things a vampire changes: the fangs (Vampirism has 7 types), the eyes (17) and whether the eyes glow. */
+    public enum VampireTab {
+        FANGS(7), EYES(17), GLOW(2);
+
+        private final int tiles;
+
+        VampireTab(int tiles) {
+            this.tiles = tiles;
+        }
+
+        public int tiles() {
+            return tiles;
+        }
+
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** Vampirism's own blank types: no eyes drawn (eye type 13) and no fangs drawn (fang type 6). */
+    public static final int BLANK_EYES = 13;
+    public static final int BLANK_FANGS = 6;
+
+    /** What a vampire wears when tile {@code index} of {@code tab} is chosen: the other two things stay as they are. Glow tile 0 is "On", 1 is "Off". */
+    public static LookPreset.Vampire vampireWith(VampireTab tab, int index, LookPreset.Vampire now) {
+        int i = Math.max(0, Math.min(tab.tiles() - 1, index));
+        return switch (tab) {
+            case FANGS -> new LookPreset.Vampire(i, now.eye(), now.glowing());
+            case EYES -> new LookPreset.Vampire(now.fang(), i, now.glowing());
+            case GLOW -> new LookPreset.Vampire(now.fang(), now.eye(), i == 0);
+        };
+    }
+
+    /** Whether tile {@code index} of {@code tab} is what the vampire wears now. */
+    public static boolean vampireChosen(VampireTab tab, int index, LookPreset.Vampire now) {
+        return switch (tab) {
+            case FANGS -> now.fang() == index;
+            case EYES -> now.eye() == index;
+            case GLOW -> now.glowing() == (index == 0);
+        };
     }
 
     /** The lang key suffix of what a slot's choice reads as: {@code race}, {@code none}, {@code piece} or {@code mixed}. */
