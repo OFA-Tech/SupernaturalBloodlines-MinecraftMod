@@ -147,6 +147,9 @@ final class DevDemo {
                     net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.AUTO.with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.EYE_ROW, -1)
                             .with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.HEIGHT, 2));
         }
+        if (player != null && variant.startsWith("appearance_wolf_human")) {
+            DevSkin.install();
+        }
         if (player != null && (variant.startsWith("appearance_vampire") || variant.equals("appearance_face") || variant.equals("appearance_face_fit"))) {
             // a vampire whose skin has low eyes (with -Ddevshots.skin=low_eyes): the preview wears Vampirism's red eyes without the player being one
             DevSkin.install();

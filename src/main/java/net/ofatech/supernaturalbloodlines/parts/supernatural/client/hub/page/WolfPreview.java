@@ -29,6 +29,7 @@ import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks;
 import net.ofatech.supernaturalbloodlines.shared.appearance.WolfTextures;
 import org.joml.Quaternionf;
@@ -173,7 +174,7 @@ public final class WolfPreview {
         body.renderToBuffer(ps, g.bufferSource().getBuffer(RenderType.entityTranslucent(skin.texture())), LIGHT, OverlayTexture.NO_OVERLAY, -1);
         if (eyes) {
             // the rank's colour on the eyes of the player's own skin, found as in the world (Face fit included)
-            FaceMap map = StudioHooks.faceOf(p.getUUID()).orElse(FaceMap.STEVE);
+            FaceMap map = StudioHooks.fittedFaceOf(p.getUUID(), p.getData(AppearanceSaved.FACE_FIT)).orElse(FaceMap.STEVE);
             boolean onHat = body.hat.visible && map.eyesOnOverlay();
             WolfTextures.skinEyes(skin.texture(), map, onHat, WolfEyeColour.of(BloodlineAccess.get(p).wolf())).ifPresent(mask -> (onHat ? body.hat : body.head)
                     .render(ps, g.bufferSource().getBuffer(RenderType.entityTranslucentEmissive(mask)), LIGHT, OverlayTexture.NO_OVERLAY));

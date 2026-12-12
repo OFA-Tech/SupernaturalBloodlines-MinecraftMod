@@ -72,6 +72,11 @@ public final class StudioHooks {
         }
     }
 
+    /** What is on this player's face as the world draws it: what was found on the skin with the player's Face fit applied (the one every face mark is painted from). */
+    public static Optional<net.ofatech.supernaturalbloodlines.core.raceform.FaceMap> fittedFaceOf(UUID player, net.ofatech.supernaturalbloodlines.core.appearance.FaceFit fit) {
+        return faceOf(player).map(found -> found.fitted(fit));
+    }
+
     private static volatile Function<UUID, Optional<net.ofatech.supernaturalbloodlines.core.raceform.FaceView>> faceViews = id -> Optional.empty();
 
     /** The race-forms draw installs how to build the picture of a player's head front that the Face fit section shows. */

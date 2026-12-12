@@ -21,7 +21,9 @@ public final class DevSkin {
     private static final int WHITE = 0xFFEBEBEB;
     private static final int IRIS = 0xFF3246A0;
     private static final int MOUTH = 0xFF8C5A46;
-    private static final String[] FACE = {"HHHHHHHH", "HHHHHHHH", "HHHHHHHH", "HHH..HHH", "........", ".wb..bw.", "........", "...mm..."};
+    private static final int DARK = 0xFF0F0F0F;
+    /** Eyes two rows tall (rows 5 and 6), the white on the outside and a dark pixel on the inside, like the owner's skin. */
+    private static final String[] FACE = {"HHHHHHHH", "HHHHHHHH", "HHHHHHHH", "HHH..HHH", "........", ".wd..dw.", ".wd..dw.", "...mm..."};
 
     private DevSkin() {
     }
@@ -46,6 +48,7 @@ public final class DevSkin {
                         case 'H' -> HAIR;
                         case 'w' -> WHITE;
                         case 'b' -> IRIS;
+                        case 'd' -> DARK;
                         case 'm' -> MOUTH;
                         default -> SKIN;
                     };
