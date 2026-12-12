@@ -51,7 +51,7 @@ final class DevScene {
             return;
         }
         if (DollScenes.is(name)) {
-            DollScenes.show(name);
+            DollScenes.show(name, flags);
             return;
         }
         String race = switch (name.replace("_human", "")) {

@@ -42,14 +42,37 @@ final class DollScenes {
         return name.startsWith("real_") && RACES.containsKey(name.substring(5));
     }
 
+    /** The dev world keeps the species of the last shot: a hybrid gets Vampirism's red mouth and fangs on the doll's face, so the dolls are shot as no species. */
+    private static void noSpecies(MinecraftServer server) {
+        var me = Minecraft.getInstance().player;
+        if (me == null) {
+            return;
+        }
+        var attachment = net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments.BLOODLINE;
+        var none = me.getData(attachment).toBuilder().species(net.ofatech.supernaturalbloodlines.core.bloodline.Species.NONE).build();
+        me.setData(attachment, none);
+        if (server != null) {
+            server.execute(() -> server.getPlayerList().getPlayers().forEach(sp -> sp.setData(attachment, none)));
+        }
+    }
+
     /** The race's true form in the world, drawn from its look pieces. */
-    static void show(String name) {
+    static void show(String name, java.util.List<String> flags) {
         var p = Minecraft.getInstance().player;
         if (p == null) {
             return;
         }
+        noSpecies(Minecraft.getInstance().getSingleplayerServer());
         Race race = RACES.get(name);
-        p.setData(AppearanceSaved.LOOKS, ShowLooks.reset(LookChoices.EMPTY, race.id(), Form.TRUE));
+        var looks = ShowLooks.reset(LookChoices.EMPTY, race.id(), Form.TRUE);
+        for (String flag : flags) {
+            // a piece name picks that one tile of its slot, as the gallery does
+            var slot = net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog.slotOf(flag);
+            if (slot.isPresent()) {
+                looks = looks.with(Form.TRUE, slot.get(), ShowLooks.choice(flag));
+            }
+        }
+        p.setData(AppearanceSaved.LOOKS, looks);
         p.setData(RaceFormSaved.VIEW, new FormView(race.family(), Form.TRUE, Optional.empty()));
         FormClientView.set(new FormStatePayload(true, race.family(), Form.TRUE, true, "none", "", 0, ""));
         PreviewOverride.clearVampireHover(p.getUUID());
@@ -59,6 +82,7 @@ final class DollScenes {
     /** The dev player really becomes this race on the server, then Resets both forms, as DevScene does for the show races. */
     static void real(String name, MinecraftServer server) {
         PreviewOverride.clearAll();
+        noSpecies(server);
         net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.installRaceHook();
         if (server == null) {
             return;

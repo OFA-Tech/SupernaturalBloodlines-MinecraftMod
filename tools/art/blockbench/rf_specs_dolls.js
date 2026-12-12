@@ -73,8 +73,6 @@
     if (face === 'back') {
       v = x <= 2 ? plate(x, y, 0, 0, 2, 5) : x >= 5 ? plate(x, y, 5, 0, 7, 5) : (y % 2 === 1 ? SH : x === 3 ? HI : LI);   // two shoulder blades, a notched spine between them
       if (y >= 6) v = x === 3 || x === 4 ? (y % 2 === 1 ? SH : x === 3 ? HI : LI) : lame(y, 6);
-      const rv = rivets(x, y, [[1, 1], [6, 1]]);
-      if (rv !== null && y <= 5) v = rv;
       return px(v);
     }
     // the sides: one plate down the chest, then the same lames
@@ -93,12 +91,12 @@
     else if (y === 6) v = x % 2 === 0 ? BA : SH;
     else if (y <= 10) v = plate(x, y, 0, 7, w - 1, 10);
     else v = x % 2 === 0 ? BA : SH;
-    const rv = rivets(x, y, face === 'front' || face === 'back' ? [[1, 1], [1, 8]] : [[2, 2]]);
+    const rv = rivets(x, y, face === 'front' ? [[1, 1], [1, 8]] : face === 'back' ? [] : [[2, 2]]);   // none on the back: they read as noise there
     if (rv !== null && (y <= 5 || (y >= 7 && y <= 10))) v = rv;
     if ((face === 'front' || face === 'back') && y >= 8 && y <= 9 && x === 2) v = HI;   // the ridge down a vambrace or a greave
     return px(v);
   };
-  overlay('metal_overlay', '#a4b2c6', 0.45, 'doll_torso', 'doll_limb');
+  overlay('metal_overlay', '#a4b2c6', 0.3, 'doll_torso', 'doll_limb');
 
   // ---- the ball joints: collars that stand proud of the plating, with a bolt on the outer side ----
   M.doll_ring = (x, y, w, h, r, face) => {
@@ -125,12 +123,13 @@
     if (y === h - 1) return px(SH);
     return px((x % 4 === 1 && face === 'front') ? HI : LI);                              // a row of rivets along the belt
   };
-  // the cubes of one arm and one leg, written for the right side (pair() makes the left)
-  const armJoints = [C([-9, 23.1, -3], [6, 2, 6], 'doll_ring'), C([-8, 25.1, -2], [4, 1, 4], 'doll_cap'),   // the shoulder cap
-    C([-9, 17, -3], [6, 2, 6], 'doll_ring'), C([-10, 17, -1], [1, 2, 2], 'doll_bolt'),                       // the elbow and its bolt on the outer side
-    C([-9, 11.6, -3], [6, 2, 6], 'doll_ring')];                                                              // the wrist cuff
-  const legJoints = [C([-4.9, 5.2, -3], [5, 2, 6], 'doll_ring'), C([-3.4, 4.7, -3.6], [3, 3, 1], 'doll_knee'), C([-5.9, 5.2, -1], [1, 2, 2], 'doll_bolt'),   // the knee, kneecap and bolt
-    C([-4.9, 0.3, -3], [5, 2, 6], 'doll_ring')];                                                                                                          // the ankle cuff
+  // the cubes of one arm and one leg, written for the right side (pair() makes the left): a low plate on the shoulder (clear of the head), a ball at the elbow and the knee
+  // (a knuckle on the outer side and one in front, not a collar), a cuff at the wrist and the ankle
+  const armJoints = [C([-8.5, 24.3, -2], [4, 1, 4], 'doll_cap'),
+    C([-9.3, 16, -1.5], [1, 3, 3], 'doll_cap'), C([-7, 16, -3.3], [2, 3, 1], 'doll_knee'),
+    C([-8.5, 11.6, -2.5], [5, 2, 5], 'doll_ring')];
+  const legJoints = [C([-5.2, 4, -1.5], [1, 3, 3], 'doll_cap'), C([-3.4, 4, -3.3], [3, 3, 1], 'doll_knee'),
+    C([-4.4, 0.3, -2.5], [5, 2, 5], 'doll_ring')];
   const [armR, armL] = pair('joint_arm', [-5, 22, 0], [0, 0, 0], armJoints);
   const [legR, legL] = pair('joint_leg', [-1.9, 12, 0], [0, 0, 0], legJoints);
   add('doll_joints', [64, 64], '#7c8aa0', {
@@ -140,7 +139,7 @@
       ...pair('jaw_seam', [-2.5, 25, -4], [0, 0, 0], [C([-3, 24, -4.5], [1, 2, 1], 'doll_ring')]),
     ],
     body: [
-      B('belt', [0, 24, 0], [C([-5, 11.4, -3], [10, 2, 6], 'doll_belt'), C([-1.5, 11.4, -3.6], [3, 2, 1], 'doll_cap')]),
+      B('belt', [0, 24, 0], [C([-4.5, 11.4, -2.5], [9, 2, 5], 'doll_belt'), C([-1.5, 11.4, -3.5], [3, 2, 1], 'doll_cap')]),
       B('spine', [0, 24, 0], [C([-1, 20.6, 1.9], [2, 2, 1], 'doll_bolt'), C([-1, 17, 1.9], [2, 2, 1], 'doll_bolt'), C([-1, 13.4, 1.9], [2, 2, 1], 'doll_bolt')]),
     ],
     right_arm: [armR], left_arm: [armL], right_leg: [legR], left_leg: [legL],

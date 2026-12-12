@@ -99,6 +99,25 @@ class DollLooksTest {
         assertEquals(Set.of("doll_veins"), glowing, "only the inlay glows");
     }
 
+    /** Every Skin tile that is a doll piece, picked alone, still draws the plating under it: the seams, spurs and joints never float over the bare player. */
+    @Test
+    void noSkinTileDrawsTheSeamsSpursOrJointsWithoutThePlating() {
+        record P(String name, int tint) {
+        }
+        for (String piece : SlotCatalog.pieces(Slot.SKIN)) {
+            var choices = net.ofatech.supernaturalbloodlines.core.appearance.FormChoices.EMPTY.with(Slot.SKIN, net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks.choiceFor(
+                    new net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks.Tile(net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks.Kind.PIECE, piece),
+                    net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.DEFAULT));
+            List<P> drawn = net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks.resolve(List.of(), List.of(new P("metal_overlay", 0x6a5880)), P::name, P::tint, P::new, choices, Set.of(Slot.SKIN));
+            Set<String> names = new HashSet<>();
+            drawn.forEach(d -> names.add(d.name()));
+            if (names.contains("doll_veins") || names.contains("doll_spikes") || names.contains("doll_joints")) {
+                assertTrue(names.contains("metal_overlay"), piece + " alone draws " + names + " without the plating");
+                assertEquals(0x6a5880, drawn.stream().filter(d -> d.name().equals("metal_overlay")).findFirst().orElseThrow().tint(), piece + " does not keep the race's plating colour");
+            }
+        }
+    }
+
     /** One ramp of four greys per piece (style guide rule 2): the joints, plating and spurs use exactly these, the inlay four light levels, and nothing is pure black. */
     @Test
     void thePiecesKeepToTheirRamps() throws Exception {

@@ -30,6 +30,6 @@
     if ((face === 'front' || face === 'back') && x === 1 && ((y >= 1 && y <= 4) || y === 8 || y === 9)) return lit(y === 1 || y === 8 ? TIP : LINE);   // a line fades in at its start
     return GAP;
   };
-  // 0.48 out from the body: over the plating's 0.45 and under the leggings' 0.5
-  overlay('doll_veins', '#8ad8ff', 0.48, 'doll_vein_torso', 'doll_vein_limb', { glow: true });
+  // 0.33 out from the body: over the plating's 0.3 and under the leggings' 0.5
+  overlay('doll_veins', '#8ad8ff', 0.33, 'doll_vein_torso', 'doll_vein_limb', { glow: true });
 })();

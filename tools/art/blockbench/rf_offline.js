@@ -1,5 +1,7 @@
 // Builds pieces from rf_specs_*.js without the Blockbench app (which is one shared window, so two builders at once can overwrite each other's project):
 //   node tools/art/blockbench/rf_offline.js [--out <dir>] <piece> [<piece> ...]
+//   node tools/art/blockbench/rf_offline.js --check [<piece> ...]   (no piece: all) compares with the committed geometry and texture, exits 1 on a difference
+// Verified against Blockbench's own export (see --check on the committed pieces): geometry and texture of pieces; the .bbmodel is only a close copy (uuids, colour indices).
 // It paints each cube with rf_lib.js's own materials and writes what RF.save writes: the geometry JSON and the texture under src/main/resources/assets/supernaturalbloodlines
 // (or <dir>/assets when --out is given) and the .bbmodel under tools/art/blockbench/pieces (or <dir>/sources). Pieces only (kind 'piece'); bodies still go through the app.
 const fs = require('fs');
@@ -105,7 +107,37 @@ function bbmodel(spec, pngBytes) {
 
 function eachCube(bones, fn) { for (const b of bones) { for (const c of b.cubes || []) fn(c, b); eachCube(b.kids || [], fn); } }
 const mkdir = (d) => { fs.mkdirSync(d, { recursive: true }); return d; };
-for (const name of args) {
+
+// reads an 8-bit RGBA png (what Blockbench and this tool write) into a Uint8Array of W*H*4
+function decodePng(bytes) {
+  let pos = 8, W = 0, H = 0;
+  const idat = [];
+  while (pos < bytes.length) {
+    const len = bytes.readUInt32BE(pos), type = bytes.toString('latin1', pos + 4, pos + 8), data = bytes.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') { W = data.readUInt32BE(0); H = data.readUInt32BE(4); if (data[8] !== 8 || data[9] !== 6) throw new Error('not 8-bit RGBA'); }
+    if (type === 'IDAT') idat.push(data);
+    pos += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat)), stride = W * 4, out = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) {
+    const ft = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const cur = raw[y * (stride + 1) + 1 + x];
+      const a = x >= 4 ? out[y * stride + x - 4] : 0, b = y > 0 ? out[(y - 1) * stride + x] : 0, c = x >= 4 && y > 0 ? out[(y - 1) * stride + x - 4] : 0;
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      out[y * stride + x] = (cur + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][ft]) & 255;
+    }
+  }
+  return { W, H, px: out };
+}
+
+// --check: re-exports each piece in memory and compares it with what is committed (geometry JSON byte for byte, texture pixel for pixel, the colour of fully
+// transparent pixels ignored, translucent ones within the rounding of premultiplied alpha), so a change in rf_lib.js that this tool does not follow, or art that was edited by hand, shows up as a difference. Exits 1 on any.
+const check = args[0] === '--check';
+if (check) args.shift();
+const names = args.length ? args : check ? Object.keys(RF.specs).filter((n) => RF.specs[n].kind === 'piece').sort() : [];
+let bad = 0;
+for (const name of names) {
   const spec = RF.specs[name];
   if (!spec || spec.kind !== 'piece') throw new Error(name + ' is not a piece spec');
   RF.pack(spec);
@@ -113,8 +145,29 @@ for (const name of args) {
   const buf = new Uint8ClampedArray(W * H * 4);
   for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(buf, W, c, spec.name + b.n));
   const pngBytes = png(buf, W, H);
-  fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'race_forms/geo/pieces')), name + '.json'), JSON.stringify(RF.geometry(spec), null, 1) + '\n');
+  const geo = JSON.stringify(RF.geometry(spec), null, 1) + '\n';
+  if (check) {
+    const geoFile = path.join(dirs.assets, 'race_forms/geo/pieces', name + '.json'), texFile = path.join(dirs.assets, 'textures/entity/race_forms/pieces', name + '.png');
+    const problems = [];
+    if (!fs.existsSync(geoFile) || !fs.existsSync(texFile)) problems.push('not committed');
+    else {
+      if (fs.readFileSync(geoFile, 'utf8') !== geo) problems.push('geometry differs');
+      const have = decodePng(fs.readFileSync(texFile));
+      let diff = 0;
+      if (have.W !== W || have.H !== H) diff = -1;
+      else for (let i = 0; i < W * H * 4; i += 4) {
+        const tol = buf[i + 3] < 255 ? Math.max(1, Math.ceil(128 / buf[i + 3])) : 0;   // the app's canvas keeps colours premultiplied by alpha, which costs translucent pixels a few levels
+        const same = have.px[i + 3] === buf[i + 3] && (buf[i + 3] === 0 || [0, 1, 2].every((k) => Math.abs(have.px[i + k] - buf[i + k]) <= tol));
+        if (!same) diff++;
+      }
+      if (diff) problems.push(diff < 0 ? 'texture size differs' : diff + ' texture pixels differ');
+    }
+    if (problems.length) { bad++; console.log('DIFF ' + name + ': ' + problems.join(', ')); } else console.log('ok   ' + name);
+    continue;
+  }
+  fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'race_forms/geo/pieces')), name + '.json'), geo);
   fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms/pieces')), name + '.png'), pngBytes);
   fs.writeFileSync(path.join(mkdir(path.join(dirs.sources, 'pieces')), name + '.bbmodel'), JSON.stringify(bbmodel(spec, pngBytes)));
   console.log(name, W + 'x' + H);
 }
+if (bad) process.exit(1);
