@@ -173,6 +173,10 @@ public final class ModelBodies {
             part.yRot += d.ry();
             part.zRot += d.rz();
             part.y += d.dy();
+            float[] scale = BoneMotion.scaleOf(e.getKey(), in);
+            part.xScale = scale[0];
+            part.yScale = scale[1];
+            part.zScale = scale[2];
             part.visible = !look.hide().contains(e.getKey());
         }
         pose.pushPose();

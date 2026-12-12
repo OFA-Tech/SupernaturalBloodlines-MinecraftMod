@@ -1,26 +1,58 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
+import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+import net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView;
+import net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /**
- * Development only ({@code -Dsupernaturalbloodlines.devshots=grimoire:scene:crouch_lizard,...}): world shots of the dev player in third person from the front, with no
- * GUI, wearing a stand-in form. Names: {@code stand_lizard}, {@code crouch_lizard} (a creature copy of Tensura's lizardman), {@code stand_dragon},
- * {@code crouch_dragon} (one of our own bodies), the {@code crouch_} ones holding the sneak key.
+ * Development only ({@code -Dsupernaturalbloodlines.devshots=scene:grimoire:<name>,...}): world shots of the dev player in third person from the front, with no GUI,
+ * wearing a stand-in form. {@code <name>} is a base, then flags joined with {@code -} (written {@code +} on the command line is turned into it):
+ * <ul>
+ * <li>bases: {@code stand_lizard}, {@code crouch_lizard} (a creature copy of Tensura's lizardman), {@code stand_dragon}, {@code crouch_dragon} (one of our bodies),
+ * {@code hybrid_human}, {@code hybrid_human_glow} (an Original hybrid in Werewolves' human form), {@code slime} (the slime family's true form as it is today),
+ * {@code slime_droplet} and the other bodies of {@code PieceNames.BODY_VARIANTS} (that body picked in the Body slot), {@code slime_human} (its human form);</li>
+ * <li>flags: {@code crouch} (hold sneak), {@code side} and {@code back} (the body turned 90 and 180 degrees from the view), {@code armour} (iron armour),
+ * {@code sword} (an iron sword in hand).</li>
+ * </ul>
  */
 final class DevScene {
+    private static int bodyOffset;
+    private static boolean listening;
+
     private DevScene() {
     }
 
-    static void apply(String name) {
+    static void apply(String spec) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return;
         }
+        if (!ModList.get().isLoaded("tensura")) {
+            return;
+        }
+        if (!ModList.get().isLoaded("vampirism")) {
+            return;
+        }
+        String[] parts = spec.split("-");
+        String name = parts[0];
+        List<String> flags = List.of(parts).subList(1, parts.length);
         mc.options.pauseOnLostFocus = false; // an unfocused window opens the pause menu over the shot and stops the world
         var server = mc.getSingleplayerServer();
         if (server != null) {
@@ -29,36 +61,92 @@ final class DevScene {
                 for (String c : new String[] {"time set noon", "weather clear 100000"}) {
                     server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), c);
                 }
+                if (!name.startsWith("hybrid_human") && net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+                    // out of Werewolves' forms, which leave the player's body to Werewolves; the hybrid scenes need them
+                    de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(null, 0);
+                }
             });
         }
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
-        boolean crouch = name.startsWith("crouch");
-        mc.options.keyShift.setDown(crouch);
+        mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
+        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 180 : 0;
+        if (!listening) {
+            listening = true;
+            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+                var p = Minecraft.getInstance().player;
+                if (p != null && p.tickCount % 100 == 0) {
+                    net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE client scale={} box={}x{} view={} lookEntry={}", p.getScale(), p.getBbWidth(), p.getBbHeight(),
+                            p.getData(RaceFormSaved.VIEW), net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks.of(p.getUUID()).map(en -> en.model() + " scale=" + en.look().scale()).orElse("none"));
+                }
+                if (p != null && Minecraft.getInstance().options.hideGui) {
+                    p.setXRot(p.isCrouching() ? 14f : 16f);
+                    p.xRotO = p.getXRot();
+                }
+                if (p != null && bodyOffset != 0) {
+                    p.yBodyRot = p.getYRot() + bodyOffset;
+                    p.yBodyRotO = p.yBodyRot;
+                }
+            });
+        }
+        mc.player.setItemSlot(EquipmentSlot.MAINHAND, flags.contains("sword") ? new ItemStack(Items.IRON_SWORD) : ItemStack.EMPTY);
+        mc.player.setItemSlot(EquipmentSlot.HEAD, flags.contains("armour") ? new ItemStack(Items.IRON_HELMET) : ItemStack.EMPTY);
+        mc.player.setItemSlot(EquipmentSlot.CHEST, flags.contains("armour") ? new ItemStack(Items.IRON_CHESTPLATE) : ItemStack.EMPTY);
+        mc.player.setItemSlot(EquipmentSlot.LEGS, flags.contains("armour") ? new ItemStack(Items.IRON_LEGGINGS) : ItemStack.EMPTY);
+        mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
         if (name.startsWith("hybrid_human") && server != null) {
             // an Original hybrid whose dev-player werewolf side is in Werewolves' human form; "_glow" has the Glowing choice on
             boolean glow = name.endsWith("_glow");
             var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, 2, glow);
-            mc.player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.HYBRID_FACE, look);
+            mc.player.setData(AppearanceSaved.HYBRID_FACE, look);
             server.execute(() -> {
                 var sp = server.getPlayerList().getPlayers().get(0);
-                sp.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.HYBRID_FACE, look);
+                sp.setData(AppearanceSaved.HYBRID_FACE, look);
                 net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(sp, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(sp).toBuilder()
                         .species(net.ofatech.supernaturalbloodlines.core.bloodline.Species.ORIGINAL_HYBRID).build());
             });
-            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE werewolf form = {}", net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(mc.player));
         }
-        String family = name.endsWith("lizard") ? "lizardman" : name.endsWith("dragon") ? "dragon" : null;
+        String family = name.endsWith("lizard") ? "lizardman" : name.endsWith("dragon") ? "dragon" : name.startsWith("slime") ? "slime" : null;
+        Form form = name.endsWith("_human") ? Form.HUMAN : Form.TRUE;
         if (family != null && server != null) {
-            // the server's player holds the view and syncs it back, so a later sync cannot undo it
+            // the server recomputes the view from the player's race, so the dev player is given a race of the family (and the human form's rite when that form is shot)
+            String race = switch (family) {
+                case "lizardman" -> "tensura:lizardman";
+                case "dragon" -> "tensura:true_dragon";
+                default -> "tensura:slime";
+            };
             server.execute(() -> {
                 var sp = server.getPlayerList().getPlayers().get(0);
-                sp.setData(RaceFormSaved.VIEW, new FormView(family, Form.TRUE, Optional.empty()));
+                io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).setRace(net.minecraft.resources.ResourceLocation.parse(race), false);
+                net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.familyOf(sp).map(r -> r.family().route())
+                        .filter(r -> r instanceof net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite)
+                        .ifPresent(r -> net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.unlock(sp, ((net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite) r).routeId()));
+                sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(form, 0L));
+                // Tensura gives a slime a scale of 0.25, which also pulls the third-person camera to a block away: put it back to where a normal player's is
+                var scale = sp.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+                if (scale != null) {
+                    scale.setBaseValue(name.startsWith("slime") ? 2.0 : 1.0);
+                }
+                net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
+                net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE {} race={} family={} view={} state={}", name, io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).getRace().map(r -> r.getRaceId().toString()).orElse("none"),
+                        net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.familyOf(sp).map(r -> r.family().id()).orElse("none"), sp.getData(RaceFormSaved.VIEW), sp.getData(RaceFormSaved.STATE));
             });
         }
         if (family != null) {
-            net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.set(new net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload(true, family, Form.TRUE, true, "none", "", 0, ""));
-            mc.player.setData(RaceFormSaved.VIEW, new FormView(family, Form.TRUE, Optional.empty()));
+            FormClientView.set(new FormStatePayload(true, family, form, true, "none", "", 0, ""));
+            mc.player.setData(RaceFormSaved.VIEW, new FormView(family, form, Optional.empty()));
+        }
+        // a body of ours picked in the Body slot of the true form, written the way the gallery's Apply does (on the server, which syncs it back)
+        if (server != null) {
+            boolean pick = name.startsWith("slime_") && !name.endsWith("_human");
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayers().get(0);
+                sp.setData(AppearanceSaved.LOOKS, LookChoices.EMPTY);
+                if (pick) {
+                    net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(sp, Form.TRUE, Slot.BODY,
+                            new SlotChoice(Optional.of(List.of(name.toLowerCase(Locale.ROOT))), -1, 0, 0, 100, false));
+                }
+            });
         }
     }
 }

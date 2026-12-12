@@ -114,7 +114,7 @@ public final class DevShots {
             if (parts[0].equalsIgnoreCase("scene")) {
                 // scene:<look>:<name>: the dev player in the world from the front, no GUI (see DevScene); parts[0] is "scene" and a look is parts[1]
                 for (int scale : scales) {
-                    shots.add(new Shot(parts[1].toLowerCase(Locale.ROOT), HubPage.PATH, scale, false, null, "scene_" + parts[2].toLowerCase(Locale.ROOT)));
+                    shots.add(new Shot(parts[1].toLowerCase(Locale.ROOT), HubPage.PATH, scale, false, null, "scene_" + parts[2].toLowerCase(Locale.ROOT).replace('+', '-')));
                 }
                 continue;
             }
@@ -389,7 +389,7 @@ public final class DevShots {
             }
         }
         // a world scene needs the form to sync (every ten ticks), the copy to be made and the weather to clear
-        if (++wait < (s.variant() != null && s.variant().startsWith("scene_") ? SETTLE_TICKS + 80 : SETTLE_TICKS)) {
+        if (++wait < (s.variant() != null && s.variant().startsWith("scene_") ? SETTLE_TICKS + (index == 0 ? 400 : 80) : SETTLE_TICKS)) {
             return;
         }
         File dir = new File(mc.gameDirectory, "screenshots/devshots");

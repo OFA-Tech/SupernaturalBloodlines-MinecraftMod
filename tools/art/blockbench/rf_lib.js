@@ -69,11 +69,16 @@
       const mat = M[(c.faces && c.faces[face]) || c.mat || 'solid'];
       const img = ctx.getImageData(fx, fy, fw, fh);
       for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
-        let [g, a] = mat(x, y, fw, fh, r);
+        let [g, a, rgb] = mat(x, y, fw, fh, r);
         const edge = x === 0 || y === 0 || x === fw - 1 || y === fh - 1;
-        g = clamp(g * FACE_LIGHT[face] * (edge && fw > 2 && fh > 2 ? 0.86 : 1) * (c.shade || 1));
         const i = (y * fw + x) * 4;
-        img.data[i] = img.data[i + 1] = img.data[i + 2] = g;
+        if (rgb) {
+          // a material that paints real colours (the slimes' ramps): used as it is, the ramp already holds the light
+          img.data[i] = rgb[0]; img.data[i + 1] = rgb[1]; img.data[i + 2] = rgb[2];
+        } else {
+          g = clamp(g * FACE_LIGHT[face] * (edge && fw > 2 && fh > 2 ? 0.86 : 1) * (c.shade || 1));
+          img.data[i] = img.data[i + 1] = img.data[i + 2] = g;
+        }
         img.data[i + 3] = a;
       }
       ctx.putImageData(img, fx, fy);

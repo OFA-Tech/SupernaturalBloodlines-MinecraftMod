@@ -14,6 +14,24 @@ class BoneMotionTest {
     }
 
     @Test
+    void aSlimeHopsWhileItWalksAndRestsStill() {
+        assertEquals(0f, BoneMotion.of("hop", new Inputs(1.0f, 0f, 20f, 0f, 0f, true)).dy(), 1e-6);
+        float up = BoneMotion.of("hop", walking(1.0f)).dy();
+        assertTrue(up < 0f && up >= -3f, "a hop lifts the body, at most three sixteenths of a block: " + up);
+    }
+
+    @Test
+    void theSquashBoneBreathesAtRestAndKeepsItsVolumeRoughlyWhileHopping() {
+        float[] still = BoneMotion.scaleOf("squash", new Inputs(0f, 0f, 15.7f, 0f, 0f, true));
+        assertTrue(Math.abs(still[1] - 1f) <= 0.031f && still[0] == still[2], "a breath is a few per cent");
+        float[] air = BoneMotion.scaleOf("squash", new Inputs(1.7f, 1f, 0f, 0f, 0f, true));
+        float[] land = BoneMotion.scaleOf("squash", new Inputs(0f, 1f, 0f, 0f, 0f, true));
+        assertTrue(air[1] > 1f && air[0] < 1f, "stretched in the air");
+        assertTrue(land[1] < 1f && land[0] > 1f, "squashed on landing");
+        assertEquals(1f, BoneMotion.scaleOf("head", walking(1f))[1], 0f);
+    }
+
+    @Test
     void theHeadFollowsTheViewInRadians() {
         Delta d = BoneMotion.of("head", new Inputs(0, 0, 0, 90f, -45f, true));
         assertEquals((float) Math.PI / 2, d.ry(), 1e-4);

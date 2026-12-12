@@ -44,7 +44,27 @@ public final class BoneMotion {
         if (bone.equals("hover")) {
             return new Delta(0, 0, 0, (float) Math.sin(in.age() * 0.08) * 1.2f);
         }
+        if (bone.equals("hop")) {
+            // a body with no legs (a slime) bounces along: up by up to three sixteenths of a block per step, nothing at rest
+            return new Delta(0, 0, 0, -Math.abs((float) Math.sin(in.limbSwing() * 0.9)) * 3.0f * in.limbSwingAmount());
+        }
         return Delta.NONE;
+    }
+
+    /**
+     * The scale of a bone ({@code x, y, z}, 1 for most): {@code squash} breathes at rest and stretches while the body is in the air of its hop and squashes as it lands, about
+     * the pivot of the bone (the floor). Volume is kept roughly.
+     */
+    public static float[] scaleOf(String bone, Inputs in) {
+        if (!bone.equals("squash")) {
+            return new float[] {1f, 1f, 1f};
+        }
+        float breath = (float) Math.sin(in.age() * 0.1);
+        float amount = in.limbSwingAmount();
+        float air = Math.abs((float) Math.sin(in.limbSwing() * 0.9)) - 0.5f;
+        float y = 1f + (1f - amount) * 0.03f * breath + amount * 0.14f * air;
+        float xz = 1f - (1f - amount) * 0.015f * breath - amount * 0.07f * air;
+        return new float[] {xz, y, xz};
     }
 
     private static Delta leg(String id, Inputs in) {
