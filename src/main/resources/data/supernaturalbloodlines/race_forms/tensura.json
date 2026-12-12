@@ -382,7 +382,7 @@
     "tensura:divine_beast": "beastfolk",
     "tensura:divine_bird": "harpy",
     "tensura:divine_boar": "orc",
-    "tensura:divine_dragon": "dragon",
+    "tensura:divine_dragon": { "family": "dragon", "dims": { "width": 2.8, "height": 2.6, "eye": 2.2 } },
     "tensura:divine_dwarf": "human_like",
     "tensura:divine_elf": "human_like",
     "tensura:divine_fighter": "human_like",

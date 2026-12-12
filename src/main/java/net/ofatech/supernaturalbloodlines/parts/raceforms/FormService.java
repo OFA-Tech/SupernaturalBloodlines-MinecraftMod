@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.FamilyTable.Resolved;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
+import net.ofatech.supernaturalbloodlines.core.raceform.Dims;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormDims;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormRoute;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormRules;
@@ -120,7 +121,9 @@ public final class FormService {
         if (!next.equals(s)) {
             p.setData(RaceFormSaved.STATE, next);
         }
-        return new FormView(family.family().id(), current, FormDims.of(current, family.family().dims()));
+        // Per-race dims override (e.g. True Dragon drake) takes priority over the family's shared dims
+        Optional<Dims> effectiveDims = family.raceDims().isPresent() ? family.raceDims() : family.family().dims();
+        return new FormView(family.family().id(), current, FormDims.of(current, effectiveDims));
     }
 
     /** What the player's Appearance page needs to know, read now. {@code reason} answers "switch to the other form now". */

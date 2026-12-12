@@ -19,75 +19,127 @@
     eye_in: [0xfe01a1, 0xfe02a2, 0xfe03a3, 0xfe04a4],
     eye_out: [0xfe11b1, 0xfe12b2, 0xfe13b3, 0xfe14b4]
   };
-  const px = (c) => [0, 255, [c >> 16, (c >> 8) & 255, c & 255]];
+  // Grey ramp values per part: PartRamps maps grey 252-part to ramp index 0, 252-48-part to index 1, etc.
+  // storm_drake has 8 parts: midnight(0), plate(1), sail(2), ivory(3), coal(4), spot(5), eye_in(6), eye_out(7)
+  const GREY = {
+    midnight: [252, 204, 156, 108], plate: [251, 203, 155, 107], sail: [250, 202, 154, 106],
+    ivory: [249, 201, 153, 105], coal: [248, 200, 152, 104], spot: [247, 199],
+    eye_in: [246], eye_out: [245]
+  };
+  // Returns [0, 255, [g,g,g]] so rf_offline.js paints the exact grey without FACE_LIGHT scaling
+ const g = (part, idx) => { const v = GREY[part][idx] ?? GREY[part][0]; return [0, 255, [v, v, v]]; };
   const SIDE = { top: 0, front: 0, right: 1, left: 1, back: 1, bottom: 2 };
   const hash = (x, y, w, h, face) => ((x * 73 + y * 151 + w * 31 + h * 17 + (face || '').length * 41) >>> 0) % 13;
-  // the base shade: lit from the top left, the rim darkest, faces away from the light a shade darker
   const shade = (x, y, w, h, face) => {
     const rim = (x === w - 1 && w > 1) || (y === h - 1 && h > 1);
     const base = rim ? 3 : x + y === 0 ? 0 : x + y < (w + h) * 0.45 ? 1 : 2;
     return Math.min(3, base + (rim ? 0 : Math.min(1, SIDE[face] || 0)));
   };
-  // pixel noise: a lighter or a darker fleck now and then, never off the ramp
-  // r is the cube's own seeded random, so cubes of the same size are not speckled alike
   const noisy = (i, x, y, w, h, face, r) => {
     const n = r ? Math.floor(r() * 13) : hash(x, y, w, h, face);
     return n === 0 ? Math.max(0, i - 1) : n === 1 || n === 2 ? Math.min(3, i + 1) : i;
   };
-  for (const [key, ramp] of Object.entries(ramps)) {
-    RF.materials[key] = (x, y, w, h, r, face) => px(ramp[key.startsWith('eye') ? shade(x, y, w, h, 'front') : noisy(shade(x, y, w, h, face), x, y, w, h, face, r)]);
+  // Base materials: map ramp name to grey part
+  const PART_MAP = { midnight: 'midnight', plate: 'plate', sail: 'sail', ivory: 'ivory', coal: 'coal', eye_in: 'eye_in', eye_out: 'eye_out' };
+  for (const key of Object.keys(ramps)) {
+    const part = PART_MAP[key] || key;
+    RF.materials[key] = (x, y, w, h, r, face) => g(part, key.startsWith('eye') ? shade(x, y, w, h, 'front') : noisy(shade(x, y, w, h, face), x, y, w, h, face, r));
   }
-  // black steel scales: a staggered scale grid (each scale's top pixel lit, its lower right dark) over the noise
   const scaleShade = (x, y, w, h, face, r) => {
     let i = noisy(shade(x, y, w, h, face), x, y, w, h, face, r);
     const cx = (x + (Math.floor(y / 2) % 2) * 2) % 4, cy = y % 2;
     if (cy === 0 && cx === 1) i = Math.max(0, i - 1);
     else if (cy === 1 && cx === 3) i = Math.min(3, i + 1);
+    if (h > 4 && y % 5 === 0) i = Math.min(3, i + 1);
+    const n = r ? Math.floor(r() * 17) : hash(x, y, w, h, face + 'scale');
+    if (n === 0) i = Math.max(0, i - 1);
+    else if (n >= 14) i = Math.min(3, i + 1);
     return i;
   };
-  RF.materials.midnight = (x, y, w, h, r, face) => px(ramps.midnight[scaleShade(x, y, w, h, face, r)]);
+  RF.materials.midnight = (x, y, w, h, r, face) => g('midnight', scaleShade(x, y, w, h, face, r));
   // the spot rows: two marker shades (light, then the darker lower edge of each spot) the game keeps pale (spot_rows) or paints as the scales (plain)
-  const SPOT = [0xdfe7f1, 0xb4c3d6];
-  // scales with pale oval spots: two rows of 2x2 spots along the top or the back of a part (one row on a narrow face), a row high on each flank
+  // scales with pale oval spots: spot part (5) for spots, midnight for the rest
   RF.materials.spotted = (x, y, w, h, r, face) => {
     if ((face === 'top' || face === 'back') && w >= 2) {
       const cols = w >= 6 ? [1, 2, w - 3, w - 2] : [Math.floor(w / 2) - 1, Math.floor(w / 2)];
-      if (cols.includes(x) && (y % 4 === 1 || y % 4 === 2)) return px(SPOT[y % 4 === 2 ? 1 : 0]);
+      if (cols.includes(x) && (y % 4 === 1 || y % 4 === 2)) return g('spot', y % 4 === 2 ? 1 : 0);
     }
-    if ((face === 'left' || face === 'right') && h >= 3 && (y === 1 || y === 2) && x % 4 !== 3 && x % 4 !== 0) return px(SPOT[y === 2 ? 1 : 0]);
-    return px(ramps.midnight[scaleShade(x, y, w, h, face, r)]);
+    if ((face === 'left' || face === 'right') && h >= 3 && (y === 1 || y === 2) && x % 4 !== 3 && x % 4 !== 0) return g('spot', y === 2 ? 1 : 0);
+    return g('midnight', scaleShade(x, y, w, h, face, r));
   };
-  // dark legs and arms with blue bands: every fourth row is the underside's blue (so it follows the Underside colour)
+  // dark legs and arms with clean blue band rings: band uses plate part, body uses midnight
   RF.materials.banded = (x, y, w, h, r, face) => {
-    if (face !== 'top' && face !== 'bottom' && y % 4 === 1 && h > 3) return px(ramps.plate[Math.min(3, 2 + (SIDE[face] ? 1 : 0) - (x === 0 ? 1 : 0))]);
-    return px(ramps.midnight[scaleShade(x, y, w, h, face, r)]);
+    if (face !== 'top' && face !== 'bottom' && h > 3) {
+      const bandRow = y % 4;
+      if (bandRow === 1) {
+        const bi = Math.min(3, 2 + (SIDE[face] ? 1 : 0) - (x === 0 ? 1 : 0));
+        if (x > 0 && x < w - 1) return g('plate', Math.max(0, bi - 1));
+        return g('plate', bi);
+      }
+      if (bandRow === 2) return g('midnight', Math.min(3, scaleShade(x, y, w, h, face, r) + 1));
+    }
+    return g('midnight', scaleShade(x, y, w, h, face, r));
   };
-  // the ab plates: a grid of rounded plates, dark seams between rows and down the middle
+  // the ab plates: sculpted rounded plates with dark seams, highlight ridges and noise
   RF.materials.abs = (x, y, w, h, r, face) => {
-    if (face !== 'front') return px(ramps.plate[3]);
+    if (face !== 'front') return g('plate', 3);
     const seam = y % 3 === 2 || x === Math.floor(w / 2) || x === 0 || x === w - 1;
     const top = y % 3 === 0;
-    return px(ramps.plate[seam ? 3 : top ? 0 : noisy(1, x, y, w, h, face)]);
+    let i = seam ? 3 : top ? 0 : noisy(1, x, y, w, h, face);
+    if (!seam && y % 3 === 1 && w > 3) i = Math.max(0, i - 1);
+    if (!seam && !top) {
+      const n = r ? Math.floor(r() * 11) : hash(x, y, w, h, face + 'abs');
+      if (n === 0) i = Math.max(0, i - 1);
+      else if (n >= 9) i = Math.min(2, i + 1);
+    }
+    return g('plate', i);
   };
-  // a pec plate: lit top left, a darker lower edge
-  RF.materials.pec = (x, y, w, h, r, face) => px(ramps.plate[face !== 'front' ? 3 : y === h - 1 || x === (w > 3 ? w - 1 : -1) ? 3 : y === 0 ? 0 : noisy(1 + (x + y > (w + h) / 2 ? 1 : 0), x, y, w, h, face)]);
-  // the thick leading spar of a wing: near-black, mottled with ivory flecks
+  // a pec plate: sculpted with a highlight arc, darker lower and outer edge, noise
+  RF.materials.pec = (x, y, w, h, r, face) => {
+    if (face !== 'front') return g('plate', 3);
+    const edge = y === h - 1 || x === (w > 3 ? w - 1 : -1) || x === 0;
+    let i = edge ? 3 : y === 0 ? 0 : noisy(1 + (x + y > (w + h) / 2 ? 1 : 0), x, y, w, h, face);
+    if (!edge && x < w * 0.5 && y < h * 0.4) i = Math.max(0, i - 1);
+    if (!edge) {
+      const n = r ? Math.floor(r() * 11) : hash(x, y, w, h, face + 'pec');
+      if (n === 0) i = Math.max(0, i - 1);
+      else if (n >= 9) i = Math.min(2, i + 1);
+    }
+    return g('plate', i);
+  };
+  // the thick leading spar: ivory mottling over coal bone grain
   RF.materials.spar = (x, y, w, h, r, face) => {
     const n = r();
-    if (n < .34) return px(ramps.ivory[n < .13 ? 0 : 2]);
-    return px(ramps.coal[noisy(shade(x, y, w, h, face), x, y, w, h, face, r)]);
+    if (n < .38) {
+      const ni = n < .10 ? 0 : n < .22 ? 1 : 2;
+      return g('ivory', ni);
+    }
+    let i = noisy(shade(x, y, w, h, face), x, y, w, h, face, r);
+    if (h > 2 && y % 3 === 0) i = Math.min(3, i + 1);
+    if (w > 2 && x >= w - 2) i = Math.max(0, i - 1);
+    return g('coal', i);
   };
 
-  // the pale muscle of the chest, shoulders and arms: lit from the top left, a darker groove every third column, a fleck of noise
+  // the pale muscle: sculpted with fibre grooves, highlights and noise
   RF.materials.muscle = (x, y, w, h, r, face) => {
     let i = noisy(shade(x, y, w, h, face), x, y, w, h, face, r);
-    if (face !== 'top' && face !== 'bottom' && x % 3 === 2 && w > 3) i = Math.min(3, i + 1);
-    return px(ramps.plate[Math.min(2, i)]);
+    if (face !== 'top' && face !== 'bottom') {
+      if (x % 3 === 2 && w > 3) i = Math.min(3, i + 1);
+      if (h > 4 && y % 4 === 0) i = Math.min(3, i + 1);
+      if (x < w * 0.4 && y < h * 0.35) i = Math.max(0, i - 1);
+      const n = r ? Math.floor(r() * 13) : hash(x, y, w, h, face + 'muscle');
+      if (n === 0) i = Math.max(0, i - 1);
+      else if (n >= 11) i = Math.min(3, i + 1);
+    }
+    return g('plate', Math.min(2, i));
   };
   // the head: black scales speckled with the membrane's blue
   RF.materials.speckle = (x, y, w, h, r, face) => {
     const i = scaleShade(x, y, w, h, face, r);
-    return r() < 0.16 ? px(ramps.sail[i < 2 ? 1 : 2]) : px(ramps.midnight[i]);
+    const n = r ? Math.floor(r() * 19) : hash(x, y, w, h, face + 'speck');
+    if (n < 4) return g('sail', n < 2 ? 1 : 2);
+    if (n >= 17) return g('midnight', Math.max(0, i - 1));
+    return g('midnight', i);
   };
 
   const B = (n, o, cubes = [], kids = [], r) => ({ n, o, cubes, kids, r });
@@ -196,8 +248,22 @@
       const dist = Math.hypot(uc - A[0], v - A[1]) / Math.hypot(T[0] - A[0], T[1] - A[1]);
       let i = edge ? 3 : dist < 0.35 ? 1 : dist < 0.75 ? 1 + (hash(u, y, w, h, face) === 0 ? 1 : 0) : 2;
       const ang = Math.atan2(v - A[1], uc - A[0]);
-      if (!edge && Math.abs(Math.sin(ang * 9)) < 0.22 && dist > 0.15) i = 0;
-      return px(ramps.sail[i]);
+      // vein streaks: multiple frequencies radiating from the wrist for the reference's veined membrane
+      if (!edge && dist > 0.10) {
+        const vein1 = Math.abs(Math.sin(ang * 9)) < 0.18;
+        const vein2 = Math.abs(Math.sin(ang * 14 + 0.7)) < 0.12;
+        const vein3 = Math.abs(Math.sin(ang * 5 + dist * 3)) < 0.14;
+        if (vein1 || vein2 || vein3) i = Math.max(0, i - 1);
+        // secondary highlight between veins for depth
+        if (!vein1 && !vein2 && !vein3 && Math.abs(Math.sin(ang * 11 + 1.5)) < 0.08 && dist > 0.3) i = Math.max(0, i - 1);
+      }
+      // noise within the membrane for organic texture
+      if (!edge && i > 0) {
+        const mn = hash(u, y, w, h, face + 'mem');
+        if (mn === 0) i = Math.min(3, i + 1);
+        else if (mn >= 11) i = Math.max(0, i - 1);
+      }
+      return g('sail', i);
     };
     const cubes = [{ f: [X(0, W), vmin, -0.5], s: [W, H, 1], mat }];
     // the arm and the two fingers: two pixels thick, mottled black and white; pale claws at the wrist and the outer corner

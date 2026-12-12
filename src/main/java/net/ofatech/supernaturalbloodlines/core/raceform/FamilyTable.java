@@ -22,10 +22,10 @@ public final class FamilyTable {
     public record Source(String name, String json) {
     }
 
-    public record Resolved(RaceFamily family, int tier, Optional<String> creature, boolean fromFallback) {
+    public record Resolved(RaceFamily family, int tier, Optional<String> creature, Optional<Dims> raceDims, boolean fromFallback) {
     }
 
-    private record Row(String family, int tier, Optional<String> creature) {
+    private record Row(String family, int tier, Optional<String> creature, Optional<Dims> dims) {
     }
 
     private record Guess(Pattern pattern, String family) {
@@ -135,11 +135,16 @@ public final class FamilyTable {
             try {
                 JsonElement v = e.getValue();
                 if (v.isJsonPrimitive()) {
-                    row = new Row(v.getAsString(), 1, Optional.empty());
+                    row = new Row(v.getAsString(), 1, Optional.empty(), Optional.empty());
                 } else {
                     JsonObject o = v.getAsJsonObject();
+                    Optional<Dims> rd = Optional.empty();
+                    if (o.has("dims")) {
+                        JsonObject d = o.getAsJsonObject("dims");
+                        rd = Optional.of(new Dims(d.get("width").getAsFloat(), d.get("height").getAsFloat(), d.get("eye").getAsFloat()));
+                    }
                     row = new Row(o.get("family").getAsString(), o.has("tier") ? o.get("tier").getAsInt() : 1,
-                            o.has("creature") ? Optional.of(o.get("creature").getAsString()) : Optional.empty());
+                            o.has("creature") ? Optional.of(o.get("creature").getAsString()) : Optional.empty(), rd);
                 }
             } catch (RuntimeException ex) {
                 problems.add(s.name() + ": race " + e.getKey() + " skipped (" + ex.getMessage() + ")");
@@ -160,12 +165,12 @@ public final class FamilyTable {
         Row row = races.get(raceId);
         if (row != null) {
             RaceFamily f = families.get(row.family());
-            return f == null ? Optional.empty() : Optional.of(new Resolved(f, row.tier(), row.creature(), false));
+            return f == null ? Optional.empty() : Optional.of(new Resolved(f, row.tier(), row.creature(), row.dims(), false));
         }
         for (Guess g : guesses) {
             if (g.pattern().matcher(raceId).matches()) {
                 RaceFamily f = families.get(g.family());
-                return f == null ? Optional.empty() : Optional.of(new Resolved(f, tierOfId(raceId), Optional.empty(), true));
+                return f == null ? Optional.empty() : Optional.of(new Resolved(f, tierOfId(raceId), Optional.empty(), Optional.empty(), true));
             }
         }
         return Optional.empty();
