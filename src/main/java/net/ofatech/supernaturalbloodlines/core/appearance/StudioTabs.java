@@ -54,6 +54,15 @@ public final class StudioTabs {
         return out;
     }
 
+    /**
+     * Whether the Werewolves group hides its Human wolf form: the player's race has forms, the way to its human form is a rite, a skill or a body (or a slower rite), and
+     * that form is not open. The client's view of the same rule the server enforces ({@code WolfHumanGate}); a human-like race has no forms here and is never hidden.
+     */
+    public static boolean wolfHumanLocked(boolean hasForms, boolean humanAvailable, String route, String slow) {
+        boolean way = !slow.isEmpty() || route.startsWith("rite:") || route.startsWith("skill:") || route.equals("possession");
+        return hasForms && way && !humanAvailable;
+    }
+
     /** The Profile offers the studio button to a player with at least one tab. */
     public static boolean hasStudio(Owned o, Gates g) {
         return !of(o, g).isEmpty();

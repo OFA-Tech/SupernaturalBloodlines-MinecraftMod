@@ -28,6 +28,7 @@ public final class RaceFormsPart {
         RaceChangeReset.register();
         FormSizing.register();
         PassAsHumanEvents.register();
+        WolfHumanForm.register();
         net.ofatech.supernaturalbloodlines.parts.raceforms.catches.FeastCatch.register();
         net.ofatech.supernaturalbloodlines.parts.raceforms.net.FormNet.register(modBus);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
@@ -52,6 +53,7 @@ public final class RaceFormsPart {
             e.register(LookEntitiesGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.RaceChangeResetGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.RaceTreeGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.WolfHumanFormGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");
     }

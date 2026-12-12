@@ -17,6 +17,15 @@ class StudioTabsTest {
     private static final Tab FACE = new Tab(Kind.FACE, "");
 
     @Test
+    void theWerewolfHumanTabIsHiddenOnlyForARaceThatNeedsOurHumanFormAndLacksIt() {
+        org.junit.jupiter.api.Assertions.assertTrue(StudioTabs.wolfHumanLocked(true, false, "rite:second_shape", ""));
+        org.junit.jupiter.api.Assertions.assertTrue(StudioTabs.wolfHumanLocked(true, false, "evolution:a", "rite_x"), "a slower rite counts");
+        org.junit.jupiter.api.Assertions.assertFalse(StudioTabs.wolfHumanLocked(true, true, "rite:second_shape", ""));
+        org.junit.jupiter.api.Assertions.assertFalse(StudioTabs.wolfHumanLocked(false, false, "none", ""), "a race with no forms (human-like) is never locked");
+        org.junit.jupiter.api.Assertions.assertFalse(StudioTabs.wolfHumanLocked(true, false, "none", ""));
+    }
+
+    @Test
     void ownedOnlyShow() {
         assertEquals(List.of(new Tab(Kind.HUMAN, ""), new Tab(Kind.TRUE, ""), FACE), StudioTabs.of(new Owned(true, Set.of(), false, false), ALL));
         assertEquals(List.of(new Tab(Kind.MIMICRY, ""), FACE), StudioTabs.of(new Owned(false, Set.of(), true, false), ALL));

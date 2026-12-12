@@ -191,6 +191,12 @@ public final class GalleryState {
     static List<StudioTabs.Tab> tabsFor(LocalPlayer p) {
         StudioTabs.Gates gates = new StudioTabs.Gates(true, true, vampirismThere(), werewolvesThere());
         Set<String> wolves = devWolf ? Set.of("HUMAN", "BEAST", "SURVIVALIST") : WolfLook.owned(p);
+        var form = FormClientView.get();
+        if (!devWolf && StudioTabs.wolfHumanLocked(form.hasForms(), form.humanAvailable(), form.route(), form.slow())) {
+            // a race that is not human-like needs our Human Form for Werewolves' human form (the server refuses it too)
+            wolves = new java.util.LinkedHashSet<>(wolves);
+            wolves.remove("HUMAN");
+        }
         StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), wolves, MimicClientView.get().available(), devVampire || VampireLook.wearsFace(p));
         return StudioTabs.of(owned, gates);
     }
