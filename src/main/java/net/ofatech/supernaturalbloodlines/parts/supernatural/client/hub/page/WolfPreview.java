@@ -114,8 +114,8 @@ public final class WolfPreview {
      * The form wearing {@code look}, its feet at ({@code footX}, {@code footY}) at {@code scale} pixels a block, turned by {@code yaw}, cut at the box. A wolf form always
      * has its eyes lit in the player's rank colour; the human form has them {@code humanEyes} or not. False when the models could not be built (nothing is drawn).
      */
-    public static boolean draw(GuiGraphics g, AbstractClientPlayer p, String form, LookPreset.Wolf look, boolean humanEyes, int x0, int y0, int x1, int y1, int footX, int footY, int scale,
-            float yaw) {
+    public static boolean draw(GuiGraphics g, AbstractClientPlayer p, String form, LookPreset.Wolf look, int fur, boolean humanEyes, int x0, int y0, int x1, int y1, int footX, int footY,
+            int scale, float yaw) {
         if (!ready()) {
             return false;
         }
@@ -139,7 +139,7 @@ public final class WolfPreview {
                 if (person) {
                     drawHuman(g, ps, p, look, humanEyes);
                 } else {
-                    drawWolf(g, ps, p, "BEAST".equals(form) ? beast : survivalist, "BEAST".equals(form) ? beastSkins : survivalSkins, look);
+                    drawWolf(g, ps, p, "BEAST".equals(form) ? beast : survivalist, "BEAST".equals(form) ? beastSkins : survivalSkins, look, fur, form);
                 }
             });
             g.flush();
@@ -151,10 +151,11 @@ public final class WolfPreview {
         return true;
     }
 
-    private static void drawWolf(GuiGraphics g, PoseStack ps, AbstractClientPlayer p, WerewolfBaseModel<LivingEntity> model, List<ResourceLocation> skins, LookPreset.Wolf look) {
+    private static void drawWolf(GuiGraphics g, PoseStack ps, AbstractClientPlayer p, WerewolfBaseModel<LivingEntity> model, List<ResourceLocation> skins, LookPreset.Wolf look, int fur, String form) {
         model.young = false;
         model.setupAnim(p, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-        ResourceLocation skin = skins.get(Math.floorMod(look.skin(), skins.size()));
+        // a chosen fur colour is the recoloured pattern; with none, the numbered skin Werewolves keeps
+        ResourceLocation skin = (fur >= 0 ? WolfTextures.fur(form, fur) : java.util.Optional.<ResourceLocation>empty()).orElseGet(() -> skins.get(Math.floorMod(look.skin(), skins.size())));
         VertexConsumer body = g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(skin));
         model.renderToBuffer(ps, body, LIGHT, OverlayTexture.NO_OVERLAY, -1);
         // the eyes are Werewolves' pixels of the chosen shape in the rank's colour, full bright, as the world draws them

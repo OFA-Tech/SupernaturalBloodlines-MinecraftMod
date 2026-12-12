@@ -99,7 +99,22 @@ final class DevDemo {
         String variant = at < 0 ? shot : shot.substring(0, at);
         if (at >= 0) {
             var me = net.minecraft.client.Minecraft.getInstance().player;
-            var rank = switch (shot.substring(at + 1)) {
+            // "@alpha~3A6FA8": the rank, then (after a tilde) the fur colour the dev player has in both wolf forms
+            String rest = shot.substring(at + 1);
+            int tilde = rest.indexOf('~');
+            String rankName = tilde < 0 ? rest : rest.substring(0, tilde);
+            var furs = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devFur;
+            furs.clear();
+            if (tilde >= 0) {
+                int rgb = Integer.parseInt(rest.substring(tilde + 1), 16);
+                furs.put("BEAST", rgb);
+                furs.put("SURVIVALIST", rgb);
+                if (me != null) {
+                    // the real attachment too, so the world draw of the dev player (a werewolf in a form) wears it
+                    me.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FUR, new net.ofatech.supernaturalbloodlines.core.appearance.WolfFur(rgb, rgb));
+                }
+            }
+            var rank = switch (rankName) {
                 case "alpha" -> net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.ALPHA;
                 case "true_alpha" -> net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.TRUE_ALPHA;
                 default -> net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.BETA;
@@ -107,7 +122,7 @@ final class DevDemo {
             if (me != null) {
                 var state = me.getData(net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments.BLOODLINE);
                 me.setData(net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments.BLOODLINE, state.toBuilder()
-                        .wolf(state.wolf().toBuilder().rank(rank).killedInnocent(shot.endsWith("@innocent")).build()).build());
+                        .wolf(state.wolf().toBuilder().rank(rank).killedInnocent(rankName.equals("innocent")).build()).build());
             }
         }
         // appearance_lizard: a creature true form (Tensura's Lizardman), whose slots are listed greyed with the note; the others are the True Dragon of the Figma frames

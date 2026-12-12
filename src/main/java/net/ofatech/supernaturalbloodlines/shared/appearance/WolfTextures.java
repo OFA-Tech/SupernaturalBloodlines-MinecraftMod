@@ -15,6 +15,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeShapes;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMask;
+import net.ofatech.supernaturalbloodlines.core.raceform.FurTint;
 import net.ofatech.supernaturalbloodlines.core.raceform.WolfEyePaint;
 
 /**
@@ -99,6 +100,32 @@ public final class WolfTextures {
                 return Optional.of(register("wolf_eyes", "eyes|" + shapeType + "|" + colour, 128, 64, WolfEyePaint.recolour(texture, colour)));
             } catch (IOException | RuntimeException | LinkageError e) {
                 SupernaturalBloodlines.LOGGER.warn("Werewolves: the eyes {} could not be painted ({}); none are drawn", shapeType, e.toString());
+                return Optional.empty();
+            }
+        });
+    }
+
+    /** The fur pattern of each wolf form: one of Werewolves' own skins, the pale grey one with the most detail, recoloured by {@link FurTint}. */
+    private static final int PATTERN_INDEX = 9;
+
+    /** Werewolves' fur pattern of this form ({@code BEAST} or {@code SURVIVALIST}) tinted to {@code rgb}; the same 128x64 layout as its skins. */
+    public static Optional<ResourceLocation> fur(String form, int rgb) {
+        return cached(new Key("fur", form, rgb, 0, 0), () -> {
+            String folder = "BEAST".equals(form) ? "beast/beast_" : "survivalist/survivalist_";
+            ResourceLocation source = ResourceLocation.fromNamespaceAndPath("werewolves", "textures/entity/werewolf/" + folder + PATTERN_INDEX + ".png");
+            try (NativeImage image = read(source)) {
+                if (image.getWidth() != 128 || image.getHeight() != 64) {
+                    throw new IOException("not 128x64: " + source);
+                }
+                int[] texture = new int[128 * 64];
+                for (int y = 0; y < 64; y++) {
+                    for (int x = 0; x < 128; x++) {
+                        texture[y * 128 + x] = argb(image.getPixelRGBA(x, y));
+                    }
+                }
+                return Optional.of(register("wolf_fur", "fur|" + form + "|" + rgb, 128, 64, FurTint.tint(texture, rgb)));
+            } catch (IOException | RuntimeException | LinkageError e) {
+                SupernaturalBloodlines.LOGGER.warn("Werewolves: the {} fur could not be coloured ({}); its own skin is drawn", form, e.toString());
                 return Optional.empty();
             }
         });

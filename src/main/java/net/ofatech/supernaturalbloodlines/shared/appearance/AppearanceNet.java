@@ -22,7 +22,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Form;
  * themselves ({@link AppearanceSaved}) and the mods' own syncs. A client without the channel never sends. Always registered; the sections gate themselves.
  */
 public final class AppearanceNet {
-    public static final String PROTOCOL = "7";
+    public static final String PROTOCOL = "8";
     public static final int OP_SAVE = 0;
     public static final int OP_APPLY = 1;
     public static final int OP_CLEAR = 2;
@@ -119,6 +119,17 @@ public final class AppearanceNet {
         }
     }
 
+    /** The fur colour (RGB, negative for none) of one wolf form; the server checks that the player owns the form. */
+    public record Fur(String form, int rgb) implements CustomPacketPayload {
+        public static final Type<Fur> TYPE = new Type<>(id("appearance_fur"));
+        public static final StreamCodec<ByteBuf, Fur> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(16), Fur::form, ByteBufCodecs.INT, Fur::rgb, Fur::new);
+
+        @Override
+        public Type<Fur> type() {
+            return TYPE;
+        }
+    }
+
     private AppearanceNet() {
     }
 
@@ -163,6 +174,11 @@ public final class AppearanceNet {
             registrar.playToServer(Wolf.TYPE, Wolf.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
                 if (net.neoforged.fml.ModList.get().isLoaded("werewolves") && ctx.player() instanceof ServerPlayer sp) {
                     AppearanceService.setWolf(sp, p.form(), new LookPreset.Wolf(p.skin(), p.eye(), p.glowing()));
+                }
+            }));
+            registrar.playToServer(Fur.TYPE, Fur.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (net.neoforged.fml.ModList.get().isLoaded("werewolves") && ctx.player() instanceof ServerPlayer sp) {
+                    AppearanceService.setFur(sp, p.form(), p.rgb());
                 }
             }));
         });

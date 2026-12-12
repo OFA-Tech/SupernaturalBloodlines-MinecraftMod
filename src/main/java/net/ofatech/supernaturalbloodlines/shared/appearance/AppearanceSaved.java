@@ -14,6 +14,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.HybridFace;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
+import net.ofatech.supernaturalbloodlines.core.appearance.WolfFur;
 
 /**
  * What the Appearance Studio saves. Core registers both whether the parts are on or off, so a world saved with hidden pieces or presets keeps them while
@@ -47,6 +48,10 @@ public final class AppearanceSaved {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<LookPreset.Vampire>> HYBRID_FACE = ATTACHMENTS.register("appearance_hybrid_face",
             () -> AttachmentType.builder(() -> HybridFace.DEFAULT).serialize(LookPreset.Vampire.CODEC, v -> !v.equals(HybridFace.DEFAULT)).copyOnDeath()
                     .sync(ByteBufCodecs.fromCodec(LookPreset.Vampire.CODEC)).build());
+
+    /** Everyone who can see the holder gets it (and the holder): the fur colour of each wolf form (beast, survivalist); unset is not saved. Saved and kept through death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<WolfFur>> FUR = ATTACHMENTS.register("appearance_fur",
+            () -> AttachmentType.builder(() -> WolfFur.NONE).serialize(WolfFur.CODEC, f -> !f.equals(WolfFur.NONE)).copyOnDeath().sync(WolfFur.STREAM).build());
 
     /**
      * The player's evolution tree as the server reads it, each race as {@code race|family} (family empty when it has none): the gallery offers the pieces these races wear. Not saved

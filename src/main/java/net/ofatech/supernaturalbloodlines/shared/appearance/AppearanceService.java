@@ -16,6 +16,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
+import net.ofatech.supernaturalbloodlines.core.appearance.WolfFur;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
@@ -134,6 +135,22 @@ public final class AppearanceService {
 
     public static boolean setWolf(ServerPlayer p, String form, LookPreset.Wolf w) {
         return StudioTabs.WOLF_FORMS.contains(form) && WolfLook.write(p, form, w);
+    }
+
+    /**
+     * Sets the fur colour of a wolf form the player owns (the beast or the survivalist); a negative colour goes back to Werewolves' own skin. False, changing nothing,
+     * for a form with no fur, one the player does not own or a colour outside 0 to 0xFFFFFF.
+     */
+    public static boolean setFur(ServerPlayer p, String form, int rgb) {
+        if (!WolfFur.hasFur(form) || rgb > 0xFFFFFF || !WolfLook.owned(p).contains(form)) {
+            return false;
+        }
+        WolfFur now = p.getData(AppearanceSaved.FUR);
+        WolfFur next = now.with(form, rgb);
+        if (!next.equals(now)) {
+            p.setData(AppearanceSaved.FUR, next);
+        }
+        return true;
     }
 
     /** The look the player has now, as a preset with this name. */

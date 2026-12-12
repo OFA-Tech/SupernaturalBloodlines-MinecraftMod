@@ -22,6 +22,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
+import net.ofatech.supernaturalbloodlines.core.appearance.FurColours;
+import net.ofatech.supernaturalbloodlines.core.appearance.WolfFur;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
@@ -345,7 +347,8 @@ final class GalleryParts {
                     LookPreset.Wolf wv = GalleryState.wolfNow(c.p(), st.wolf);
                     for (GalleryModel.WolfTab tab : GalleryModel.wolfTabs(st.wolf)) {
                         Component value = switch (tab) {
-                            case SKIN -> Component.literal(Integer.toString(wv.skin() + 1));
+                            case SKIN -> WolfFur.hasFur(st.wolf) ? (GalleryState.furNow(c.p(), st.wolf) >= 0 ? Component.literal(String.format("#%06X", GalleryState.furNow(c.p(), st.wolf)))
+                                    : Component.translatable(KEY + "wolf.fur.default.short")) : Component.literal(Integer.toString(wv.skin() + 1));
                             case EYES -> wolfTileName(st.wolf, tab, net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeShapes.shape(wv.eye()));
                             case GLOW -> Component.translatable(KEY + (wv.glowing() ? "yes" : "no"));
                         };
@@ -869,6 +872,122 @@ final class GalleryParts {
         return textTabs(f, wolfTabs(st), x, y, w, 10);
     }
 
+    private static void sendFur(String form, int rgb) {
+        if (GalleryState.devWolf) {
+            if (rgb < 0) {
+                GalleryState.devFur.remove(form);
+            } else {
+                GalleryState.devFur.put(form, rgb);
+            }
+        } else {
+            GalleryState.send(new AppearanceNet.Fur(form, rgb));
+        }
+    }
+
+    /**
+     * The skin of a beast or a survivalist is one fur pattern in a colour: a row of swatches (the eight colours of the gallery, and "Werewolves' own skin" to go back to its
+     * numbered skin), the colour it is now, and a bar each for hue, saturation and brightness to make any other. Pointing at a swatch shows it on the big picture; a click sends
+     * it. Until a colour is chosen the bars start from the average colour of the numbered skin the player has.
+     */
+    static int furPicker(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
+        HubTheme t = f.theme();
+        String form = st.wolf;
+        int stored = GalleryState.furNow(c.p(), form);
+        int shown = stored >= 0 ? stored : FurColours.closestColour(form, GalleryState.wolfNow(c.p(), form).skin());
+        float[] hsb = FurColours.toHsb(shown);
+        if (hsb[1] < 0.02f || hsb[2] < 0.02f) {
+            hsb[0] = st.furHue;
+        } else {
+            st.furHue = hsb[0];
+        }
+        Component label = Component.translatable(KEY + "wolf.fur.colour");
+        y += 2;
+        y = caps(f, label, x, y, t.accent());
+        List<Integer> palette = SlotCatalog.PALETTE;
+        int step = SWATCH + 3;
+        int perRow = Math.max(1, (w + 3) / step);
+        for (int i = -1; i < palette.size(); i++) {
+            int idx = i + 1;
+            Rect sw = new Rect(x + (idx % perRow) * step, y + (idx / perRow) * step, SWATCH, SWATCH);
+            boolean on = i < 0 ? stored < 0 : stored == palette.get(i);
+            if (f.whole(sw.y(), sw.h())) {
+                if (i < 0) {
+                    BookKit.inset(f, sw);
+                    KitDraw.line(f.g, sw.x() + 1, sw.bottom() - 2, sw.right() - 2, sw.y() + 1, t.muted());
+                } else {
+                    f.g.fill(sw.x(), sw.y(), sw.right(), sw.bottom(), 0xFF000000 | palette.get(i));
+                }
+                f.g.renderOutline(sw.x(), sw.y(), sw.w(), sw.h(), on || f.hovered(sw) ? t.accent() : t.muted());
+                if (on) {
+                    f.g.renderOutline(sw.x() - 1, sw.y() - 1, sw.w() + 2, sw.h() + 2, t.accent());
+                }
+            }
+            int rgb = i < 0 ? -1 : palette.get(i);
+            String id = "gallery:fur:swatch:" + i;
+            Component name = i < 0 ? Component.translatable(KEY + "wolf.fur.default") : Component.literal(String.format("#%06X", palette.get(i)));
+            f.target(id, sw, List.of(label, name), () -> sendFur(form, rgb));
+            if (f.focused(id)) {
+                t.drawFocus(f.g, sw);
+            }
+            if (rgb >= 0 && (f.hovered(sw) || f.focused(id))) {
+                st.hoverFur = rgb;
+            }
+        }
+        y += ((palette.size() + 1 + perRow - 1) / perRow) * step + 3;
+        // what the fur is now: a patch of the colour and its number
+        Rect patch = new Rect(x, y, 22, 10);
+        if (f.whole(y, 10)) {
+            f.g.fill(patch.x(), patch.y(), patch.right(), patch.bottom(), 0xFF000000 | shown);
+            f.g.renderOutline(patch.x(), patch.y(), patch.w(), patch.h(), t.muted());
+            Component text = stored >= 0 ? Component.literal(String.format("#%06X", stored)) : Component.translatable(KEY + "wolf.fur.default");
+            f.g.drawString(f.font(), LabelFit.cut(text.getString(), w - 28, f.font()::width), x + 27, y + 1, t.ink(), false);
+        }
+        y += 14;
+        y = furBar(f, st, form, "hue", x, y, w, hsb, 0);
+        y = furBar(f, st, form, "saturation", x, y, w, hsb, 1);
+        y = furBar(f, st, form, "brightness", x, y, w, hsb, 2);
+        return PageKit.wrapped(f, Component.translatable(KEY + "wolf.fur.about"), x, y + 3, w, t.muted());
+    }
+
+    /** One bar of the picker: its name, a strip of the colours it can make with the other two as they are, a mark where the colour is; a click picks the colour under the pointer. */
+    private static int furBar(HubScreen.Frame f, GalleryState st, String form, String which, int x, int y, int w, float[] hsb, int part) {
+        HubTheme t = f.theme();
+        Component name = Component.translatable(KEY + "wolf.fur." + which);
+        int lw = f.font().width(Component.translatable(KEY + "wolf.fur.brightness")) + 6;
+        Rect bar = new Rect(x + lw, y, Math.max(24, w - lw), 9);
+        if (f.whole(y, 10)) {
+            f.g.drawString(f.font(), name, x, y + 1, t.ink(), false);
+            int cells = bar.w() / 2;
+            for (int i = 0; i < cells; i++) {
+                float v = i / (float) (cells - 1);
+                int rgb = switch (part) {
+                    case 0 -> FurColours.fromHsb(v, 1f, 1f);
+                    case 1 -> FurColours.fromHsb(hsb[0], v, Math.max(0.35f, hsb[2]));
+                    default -> FurColours.fromHsb(hsb[0], Math.max(0.35f, hsb[1]), v);
+                };
+                f.g.fill(bar.x() + i * 2, bar.y(), bar.x() + i * 2 + 2, bar.bottom(), 0xFF000000 | rgb);
+            }
+            f.g.renderOutline(bar.x() - 1, bar.y() - 1, bar.w() + 2, bar.h() + 2, f.hovered(bar) ? t.accent() : t.muted());
+            int markX = bar.x() + Math.round(hsb[part] * (bar.w() - 1));
+            f.g.fill(markX - 1, bar.y() - 2, markX + 1, bar.bottom() + 2, 0xFF000000);
+            f.g.fill(markX, bar.y() - 2, markX + 1, bar.bottom() + 2, 0xFFFFFFFF);
+        }
+        String id = "gallery:fur:" + which;
+        f.target(id, new Rect(bar.x(), bar.y() - 2, bar.w(), bar.h() + 4), List.of(name), () -> {
+            float v = (float) Math.max(0.0, Math.min(1.0, (f.mouseX - bar.x()) / (double) (bar.w() - 1)));
+            float[] now = hsb.clone();
+            now[part] = v;
+            if (part == 0) {
+                st.furHue = v;
+            }
+            sendFur(form, FurColours.fromHsb(now[0], now[1], now[2]));
+        });
+        if (f.focused(id)) {
+            t.drawFocus(f.g, bar);
+        }
+        return y + 14;
+    }
+
     /** What a Werewolves tile is called: "Skin 3" ("Ears and claws 3" for the human form), "Eyes 4", "Glowing" / "Not glowing". */
     static Component wolfTileName(String form, GalleryModel.WolfTab tab, int index) {
         return switch (tab) {
@@ -889,6 +1008,9 @@ final class GalleryParts {
         String form = st.wolf;
         LookPreset.Wolf now = GalleryState.wolfNow(c.p(), form);
         GalleryModel.WolfTab tab = st.wtab;
+        if (tab == GalleryModel.WolfTab.SKIN && WolfFur.hasFur(form)) {
+            return furPicker(f, st, c, x, y, w);
+        }
         int skins = GalleryState.wolfSkins(form);
         int count = GalleryModel.wolfTiles(tab, skins);
         int tw = (w - (cols - 1) * TILE_GAP) / cols;

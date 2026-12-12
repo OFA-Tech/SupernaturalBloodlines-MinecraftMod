@@ -7,7 +7,8 @@
   "client": [
     "HideArmourMixin",
     "VampireHeadLayerMixin",
-    "WerewolfEyesLayerMixin"
+    "WerewolfEyesLayerMixin",
+    "WerewolfSkinMixin"
   ],
   "injectors": {
     "defaultRequire": 0

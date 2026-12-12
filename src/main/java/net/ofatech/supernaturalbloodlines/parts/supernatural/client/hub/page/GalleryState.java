@@ -88,6 +88,8 @@ public final class GalleryState {
     LookPreset.Wolf hoverWolf;
     @Nullable
     static LookPreset.Wolf shownWolf;
+    /** The hue the fur picker last made: a colour with no saturation or no brightness has none of its own. */
+    float furHue;
     String search = "";
     boolean searching;
     final Map<String, Integer> variantIndex = new LinkedHashMap<>();
@@ -120,6 +122,7 @@ public final class GalleryState {
         hoverKey = "";
         shownVamp = null;
         shownWolf = null;
+        shownFur = -1;
         SHARED.tileEntities.clear();
         SHARED.searching = false;
     }
@@ -134,6 +137,18 @@ public final class GalleryState {
     /** Development only (the dev screenshots): lets the shots show the Vampirism and Werewolves groups for a player who is neither. */
     public static boolean devVampire;
     public static boolean devWolf;
+    /** Development only: the fur colour the dev player has in each wolf form (there is no server to keep it). */
+    public static final Map<String, Integer> devFur = new LinkedHashMap<>();
+    /** The fur colour under the pointer this frame (a swatch), -1 for none; the big picture shows it. */
+    static int hoverFur = -1;
+    /** The swatch colour the big picture shows (it follows a frame later), -1 for none. */
+    static int shownFur = -1;
+
+    /** The fur colour the player has in this wolf form (-1: none, Werewolves' own skin is drawn). */
+    static int furNow(net.minecraft.world.entity.player.Player p, String form) {
+        return devWolf && devFur.containsKey(form) ? devFur.get(form) : p.getData(AppearanceSaved.FUR).of(form);
+    }
+
     /** Development only: what the dev player wears as a vampire (the shots need an eye choice that is not the first tile). */
     public static LookPreset.Vampire devVampireLook;
     /** Development only: what the dev player wears in each wolf form (the shots need a form that is not the first tile). */
@@ -268,6 +283,7 @@ public final class GalleryState {
         hoverTile = null;
         hoverVamp = null;
         hoverWolf = null;
+        hoverFur = -1;
         previewBox = null;
         return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed);
     }
@@ -293,6 +309,7 @@ public final class GalleryState {
     /** The tile under the pointer (or focused) is shown on the preview; nothing is sent. Only a change of tile tells the preview. */
     void syncHover(LocalPlayer p) {
         shownWolf = hoverWolf;
+        shownFur = hoverFur;
         if (!java.util.Objects.equals(hoverVamp, shownVamp)) {
             shownVamp = hoverVamp;
             if (hoverVamp == null) {
