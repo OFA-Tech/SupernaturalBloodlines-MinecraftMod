@@ -170,8 +170,8 @@ class VisibleGatingTest {
     private static final Pattern LAUNCHER = Pattern.compile("(?:OtherMods\\.Entry|\\botherModsEntry)\\(\\s*\"(\\w+)\"");
     private static final Pattern KEY = Pattern.compile("new\\s+KeyMapping\\(\\s*\"([\\w.]+)\"");
     private static final Pattern INSTALL = Pattern.compile("WheelCatalogue\\.install\\(\\s*new\\s+(?:[\\w.]+\\.)?(\\w+)\\(");
-    /** {@code RiteLinks.open} refuses without the book by itself (see {@link #riteLinksRefuseWithoutTheBook}); {@code openEnchantedBook} throws without Modopedia. */
-    private static final Pattern BOOK_LINK = Pattern.compile("\\bopenEnchantedBook\\b");
+    /** {@code RiteLinks.open} refuses without the book by itself (see {@link #riteLinksRefuseWithoutTheBook}); {@code openEnchantedBook} throws without Modopedia. After removing the Home doNow section, {@code EnchantedBook.openRite/openEntry} are the callers outside HubClient. */
+    private static final Pattern BOOK_LINK = Pattern.compile("\\b(?:openEnchantedBook|EnchantedBook\\.open(?:Rite|Entry))\\b");
 
     static Set<String> uiOffenders() {
         Set<String> out = new TreeSet<>();

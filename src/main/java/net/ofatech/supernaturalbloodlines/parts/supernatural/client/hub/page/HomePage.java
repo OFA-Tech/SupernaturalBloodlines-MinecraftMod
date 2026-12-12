@@ -403,35 +403,4 @@ public final class HomePage implements HubPageView {
         return PageKit.wrapped(f, line, s.x() + 12, y, s.w() - 12, color);
     }
 
-    /** What the viewer can do now, each with a button; one that does not apply is off and says why. */
-    private int doNow(HubScreen.Frame f, Rect s, int y) {
-        HubTheme t = f.theme();
-        y = section(f, s, y, "do");
-        SupernaturalRace race = f.view.races().get(0);
-        boolean line = race == SupernaturalRace.ORIGINAL || race == SupernaturalRace.HYBRID || race == SupernaturalRace.ORIGINAL_HYBRID || race == SupernaturalRace.TRIBRID;
-        boolean alpha = f.view.bloodline().wolf().rank().ordinal() >= WolfState.Rank.ALPHA.ordinal();
-        record Do(String id, Component label, boolean on, String why, Runnable run) {
-        }
-        List<Do> all = new ArrayList<>();
-        all.add(new Do("call", Component.translatable(KEY + "call"), line && !f.view.snapshot().sired().isEmpty(), line ? "no_sired" : "not_line", () -> HubClient.runCommand("B3", List.of())));
-        all.add(new Do("roar", Component.translatable(KEY + "roar"), alpha, "not_alpha", () -> HubClient.runCommand("P14", List.of())));
-        boolean wolf = f.view.bloodline().wolf().lineage() != WolfState.Lineage.NONE;
-        all.add(new Do("surge", Component.translatable(KEY + "surge"), wolf && net.ofatech.supernaturalbloodlines.shared.supernatural.HubSocial.surgeMates(f.view.snapshot().pack(), f.view.player().getUUID()) > 0, wolf ? "no_pack" : "not_werewolf", () -> HubClient.runCommand("P19", List.of())));
-        all.add(new Do("spirits", Component.translatable(KEY + "spirits"), alpha, "not_alpha_spirits", () -> HubClient.runCommand("P20", List.of())));
-        all.add(new Do("quests", Component.translatable(KEY + "open_quests"), true, "", () -> f.screen().setPage(HubPage.QUESTS)));
-        if (f.view.context().enchanted()) {
-            // the book is a Modopedia book: without Modopedia the button stays, off, and says so (hasBook is false then, so openEnchantedBook never runs)
-            all.add(new Do("rites", Component.translatable(KEY + "rites_line"), RiteLinks.hasBook(), RiteLinks.available() ? "no_book" : "no_modopedia", HubClient::openEnchantedBook));
-        }
-        for (Do d : all) {
-            Rect b = new Rect(s.x(), y + 2, Math.min(s.w(), PageWidgets.widthOf(f.font(), d.label())), PageWidgets.H);
-            Component why = d.on() ? null : Component.translatable(KEY + "why." + d.why());
-            PageWidgets.button(f, "stage:do:" + d.id(), b, d.label(), d.on(), false, why, d.run());
-            y = b.bottom();
-            if (why != null) {
-                y = PageKit.wrapped(f, why, s.x() + 2, y + 1, s.w() - 2, t.muted());
-            }
-        }
-        return y;
     }
-}

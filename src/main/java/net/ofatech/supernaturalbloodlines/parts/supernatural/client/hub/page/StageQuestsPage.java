@@ -59,6 +59,29 @@ public final class StageQuestsPage implements HubPageView {
                 y = card(f, row, x, y, w, chosen);
             }
         }
+        // Tensura evolution progress: read-only rows from the snapshot, shown under TEN filter or All
+        List<net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution> tensura = f.view.snapshot().tensuraProgress();
+        if (!tensura.isEmpty() && (quests.filter() == 0 || quests.filter() == QuestFilter.FILTERS.indexOf(net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.TEN) + 1)) {
+            y = BookKit.caps(f, Component.translatable(KEY + "tensura"), x, y + 2, t.muted());
+            for (net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution evo : tensura) {
+                String pct = Math.round(evo.progress() * 100) + "%";
+                Component label = Component.translatable(KEY + "tensura_row", evo.targetName(), pct);
+                Rect box = new Rect(x, y, w, 24);
+                BookKit.card(f, box, t.accent());
+                int tw = KitDraw.sourceTag(f.g, f.font(), t, net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.TEN, box.x() + 5, box.y() + 7);
+                int barW = Math.max(30, Math.min(w / 3, 110));
+                int textW = w - tw - barW - 20;
+                f.g.drawString(f.font(), net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(label.getString(), textW, f.font()::width), box.x() + tw + 10, box.y() + 8, t.ink(), false);
+                t.drawBar(f.g, new Rect(box.right() - barW - 6, box.y() + 10, barW, 5), evo.progress());
+                y = box.bottom() + 4;
+                for (net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine req : evo.requirements()) {
+                    String rpct = Math.round(req.progress() * 100) + "%";
+                    Component rlabel = Component.literal(req.text() + " " + rpct);
+                    y = PageKit.wrapped(f, rlabel, x + tw + 10, y, w - tw - 16, t.muted()) + 1;
+                }
+                y += 2;
+            }
+        }
         List<HubModel.QuestView> skillQuests = HubModel.quests(f.view.skills(), f.view.state(), f.view.races());
         if (all.isEmpty() && skillQuests.isEmpty() && quests.filter() == 0) {
             y = EmptyState.render(f, new Rect(x, y, w, 0), y + 14, "quests", HubPage.PATH);
