@@ -31,6 +31,7 @@ import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicVariants;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceView;
+import net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.PreviewPane;
@@ -330,7 +331,7 @@ final class GalleryParts {
                     for (GalleryModel.VampireTab tab : GalleryModel.VampireTab.values()) {
                         Component value = switch (tab) {
                             case FANGS -> v.fang() == GalleryModel.BLANK_FANGS ? Component.translatable(KEY + "value.none") : Component.literal(Integer.toString(v.fang() + 1));
-                            case EYES -> v.eye() == GalleryModel.BLANK_EYES ? Component.translatable(KEY + "value.none") : Component.literal(Integer.toString(v.eye() + 1));
+                            case EYES -> vampireTileName(tab, VampireEyes.style(v.eye()));
                             case GLOW -> Component.translatable(KEY + (v.glowing() ? "yes" : "no"));
                         };
                         boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.VAMPIRISM && st.vtab == tab;
@@ -774,7 +775,7 @@ final class GalleryParts {
     static Component vampireTileName(GalleryModel.VampireTab tab, int index) {
         return switch (tab) {
             case FANGS -> index == GalleryModel.BLANK_FANGS ? Component.translatable(KEY + "value.none") : Component.translatable(KEY + "vampire.fangs_n", index + 1);
-            case EYES -> index == GalleryModel.BLANK_EYES ? Component.translatable(KEY + "value.none") : Component.translatable(KEY + "vampire.eyes_n", index + 1);
+            case EYES -> Component.translatable(KEY + (index == VampireEyes.DARK ? "vampire.eyes_dark" : "vampire.eyes_own"));
             case GLOW -> Component.translatable(KEY + (index == 0 ? "vampire.glow_on" : "vampire.glow_off"));
         };
     }

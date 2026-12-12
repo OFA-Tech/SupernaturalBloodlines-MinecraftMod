@@ -13,12 +13,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes;
 import net.ofatech.supernaturalbloodlines.core.raceform.VampireFace;
 
 /**
- * Vampirism's eyes and fangs made for one skin: Vampirism's own texture (read at runtime by its resource name, never copied into this mod) moved onto the skin's
- * eyes or mouth by {@link VampireFace}, registered once under our own name per (skin, kind, type, nudges, layer) and kept, with its pixels for the Face fit
- * preview. A texture that cannot be read or made gives nothing, and the caller draws Vampirism's texture as it is.
+ * A vampire's eyes and fangs made for one skin: the eyes are the skin's own eye colour or a dark version of it ({@link VampireEyes}); the fangs are Vampirism's own
+ * texture (read at runtime by its resource name, never copied into this mod) moved onto the skin's mouth by {@link VampireFace}. Registered once under our own name
+ * per (skin, kind, style or type, nudges, layer) and kept, with its pixels for the Face fit preview. A texture that cannot be read or made gives nothing, and the
+ * caller draws Vampirism's texture as it is.
  */
 public final class VampireMasks {
     private static final int LIMIT = 64;
@@ -50,14 +52,14 @@ public final class VampireMasks {
         return ResourceLocation.fromNamespaceAndPath(NAMESPACE, "textures/entity/vanilla/" + (eyes ? "eyes" : "fangs") + type + ".png");
     }
 
-    /** The mask of eye or fang type {@code type} for this skin; render thread only. */
+    /** The mask of eye style or fang type {@code type} for this skin; render thread only. */
     public static Optional<ResourceLocation> of(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay) {
         return made(skin, eyes, type, fit, overlay).map(Made::texture);
     }
 
     /** The same mask with its pixels. */
     public static Optional<Made> made(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay) {
-        Key key = new Key(skin, eyes, type, fit, overlay);
+        Key key = new Key(skin, eyes, eyes ? VampireEyes.style(type) : type, fit, overlay);
         Optional<Made> made = CACHE.get(key);
         if (made == null) {
             made = make(key);
@@ -73,9 +75,11 @@ public final class VampireMasks {
 
     private static Optional<Made> make(Key key) {
         try {
-            int[] texture = read(original(key.eyes(), key.type()));
-            FaceMap map = FaceMaps.of(key.skin()).fitted(key.fit());
-            int[] argb = key.eyes() ? VampireFace.eyes(texture, map, key.fit().eyeHeight() != 0, key.overlay()) : VampireFace.fangs(texture, map, key.overlay());
+            FaceMaps.Read skin = FaceMaps.read(key.skin());
+            FaceMap map = skin.map().fitted(key.fit());
+            // the eyes are the skin's own eye colour (or a dark version of it), the fangs Vampirism's texture moved onto the skin's mouth
+            int[] argb = key.eyes() ? VampireEyes.paint(skin.face(), skin.hat(), map, VampireEyes.style(key.type()) == VampireEyes.DARK, key.overlay())
+                    : VampireFace.fangs(read(original(false, key.type())), map, key.overlay());
             NativeImage image = new NativeImage(64, 64, false);
             for (int y = 0; y < 64; y++) {
                 for (int x = 0; x < 64; x++) {

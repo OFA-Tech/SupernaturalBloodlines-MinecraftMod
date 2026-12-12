@@ -126,9 +126,14 @@ public final class VampireHead {
         int overlayCoords = LivingEntityRenderer.getOverlayCoords(player, 0f);
         boolean eyesOnHat = model.hat.visible && map.eyesOnOverlay();
         ResourceLocation eyes = VampireMasks.of(skin, true, look.eye(), fit, eyesOnHat).orElse(null);
-        ModelPart eyePart = eyes != null && eyesOnHat ? model.hat : model.head;
-        ResourceLocation eyeTexture = eyes != null ? eyes : VampireMasks.original(true, look.eye());
-        eyePart.render(pose, buffers.getBuffer(look.glowing() ? RenderType.eyes(eyeTexture) : RenderType.entityCutoutNoCull(eyeTexture)), light, overlayCoords);
+        if (eyes != null) {
+            // the skin's own eye colour (or a dark version of it): full bright when glowing, lit like the skin when not
+            (eyesOnHat ? model.hat : model.head).render(pose, buffers.getBuffer(look.glowing() ? RenderType.entityTranslucentEmissive(eyes) : RenderType.entityCutoutNoCull(eyes)), light,
+                    overlayCoords);
+        } else {
+            ResourceLocation original = VampireMasks.original(true, look.eye());
+            model.head.render(pose, buffers.getBuffer(look.glowing() ? RenderType.eyes(original) : RenderType.entityCutoutNoCull(original)), light, overlayCoords);
+        }
         boolean fangsOnHat = model.hat.visible && VampireFace.mouthOnOverlay(map);
         ResourceLocation fangs = VampireMasks.of(skin, false, look.fang(), fit, fangsOnHat).orElse(null);
         ModelPart fangPart = fangs != null && fangsOnHat ? model.hat : model.head;

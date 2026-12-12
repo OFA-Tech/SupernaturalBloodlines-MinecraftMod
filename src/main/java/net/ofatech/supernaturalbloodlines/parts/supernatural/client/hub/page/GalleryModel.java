@@ -12,6 +12,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeShapes;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
+import net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes;
 
 /** What the gallery decides before it draws: the forms list, the group tabs, the slots of a group and how a slot's choice reads. Pure. */
 public final class GalleryModel {
@@ -79,9 +80,12 @@ public final class GalleryModel {
         };
     }
 
-    /** The three things a vampire changes: the fangs (Vampirism has 7 types), the eyes (17) and whether the eyes glow. */
+    /**
+     * The three things a vampire changes: the fangs (Vampirism has 7 types), the eyes (the skin's own colour, or a dark version of it: stored as Vampirism's eye number 0
+     * and 1) and whether the eyes glow.
+     */
     public enum VampireTab {
-        FANGS(7), EYES(17), GLOW(2);
+        FANGS(7), EYES(2), GLOW(2);
 
         private final int tiles;
 
@@ -98,8 +102,7 @@ public final class GalleryModel {
         }
     }
 
-    /** Vampirism's own blank types: no eyes drawn (eye type 13) and no fangs drawn (fang type 6). */
-    public static final int BLANK_EYES = 13;
+    /** Vampirism's own blank fang type: no fangs drawn (fang type 6). */
     public static final int BLANK_FANGS = 6;
 
     /** What a vampire wears when tile {@code index} of {@code tab} is chosen: the other two things stay as they are. Glow tile 0 is "On", 1 is "Off". */
@@ -116,7 +119,7 @@ public final class GalleryModel {
     public static boolean vampireChosen(VampireTab tab, int index, LookPreset.Vampire now) {
         return switch (tab) {
             case FANGS -> now.fang() == index;
-            case EYES -> now.eye() == index;
+            case EYES -> VampireEyes.style(now.eye()) == index;
             case GLOW -> now.glowing() == (index == 0);
         };
     }
