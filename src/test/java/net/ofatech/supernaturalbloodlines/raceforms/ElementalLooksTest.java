@@ -74,7 +74,8 @@ class ElementalLooksTest {
         }
         assertTrue(PieceNames.OWN_COLOUR_BODIES.containsAll(List.of("motes", "salamander", "war_gnome")));
         assertFalse(PieceNames.OWN_COLOUR_BODIES.contains("wolf_star"), "Ranga's wolf keeps taking its race's tint as before");
-        assertTrue(PieceNames.SKIN_TONED.contains("ifrit_ears") && PieceNames.PAINTED_PIECES.contains("ifrit_embers"));
+        assertTrue(PieceNames.SKIN_TONED.contains("ifrit_ears") && PieceNames.GLOW_PASS.contains("ifrit_embers") && !PieceNames.PAINTED_PIECES.contains("ifrit_embers"),
+                "the embers are a grey ramp with a tint (the Colour row stays), drawn once more full bright");
     }
 
     @Test

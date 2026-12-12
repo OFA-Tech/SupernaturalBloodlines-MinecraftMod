@@ -442,39 +442,32 @@ public final class GalleryState {
         return ShowLooks.defaults(c.race().raceId(), form).stream().filter(n -> SlotCatalog.slotOf(n).orElse(null) == slot).findFirst().orElse("");
     }
 
-    /** Whether the race's look in the chosen slot is nothing (the daemons' claws are usually hidden): None is then the starred, first tile and what an unset choice means. */
+    /**
+     * Whether the race's look in the chosen slot is nothing: the daemons' claws are usually hidden, and a slot the race's defaults clear is empty after a Reset. None is then the
+     * starred, first tile, and no tile claims the old look's piece is the race's.
+     */
     boolean noneIsLook(Ctx c) {
-        return slot == Slot.CLAWS && star(c).isEmpty() && !variants(c).isEmpty();
+        return slot != null && star(c).isEmpty() && !variants(c).isEmpty()
+                && (slot == Slot.CLAWS || ShowLooks.resetsToNone(c.race().raceId(), form, slot));
     }
 
     /** The tiles of the chosen slot: a show character's own features first (starred), then the race's own look, each piece it offers, then None. */
     List<SlotLooks.Tile> tiles(Ctx c) {
-        return ShowLooks.starredFirst(raceTiles(c));
+        var tiles = raceTiles(c);
+        if (tiles.isEmpty() || tiles.getFirst().kind() == SlotLooks.Kind.PIECE && ShowLooks.starred(tiles.getFirst().piece())) {
+            return ShowLooks.starredFirst(tiles);
+        }
+        // the race's own look stays first: the characters' features come after it
+        var out = new java.util.ArrayList<SlotLooks.Tile>(List.of(tiles.getFirst()));
+        out.addAll(ShowLooks.starredFirst(tiles.subList(1, tiles.size())));
+        return out;
     }
 
     private List<SlotLooks.Tile> raceTiles(Ctx c) {
         if (slot == null) {
             return List.of();
         }
-        if (noneIsLook(c)) {
-            var tiles = new java.util.ArrayList<SlotLooks.Tile>();
-            tiles.add(new SlotLooks.Tile(SlotLooks.Kind.NONE, ""));
-            variants(c).forEach(n -> tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, n)));
-            return tiles;
-        }
-        String star = star(c);
-        if (star.isEmpty()) {
-            return SlotLooks.tiles(raceIn(c), variants(c));
-        }
-        var tiles = new java.util.ArrayList<SlotLooks.Tile>();
-        tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, star));
-        variants(c).stream().filter(n -> !n.equals(star)).forEach(n -> tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, n)));
-        if (slot == Slot.BODY) {
-            tiles.add(new SlotLooks.Tile(SlotLooks.Kind.RACE, ""));
-        } else if (form != Form.TRUE || !ShowLooks.dragonTree(c.race().raceId(), c.race().tree()) || slot == Slot.SPINES) {
-            tiles.add(new SlotLooks.Tile(SlotLooks.Kind.NONE, ""));
-        }
-        return tiles;
+        return SlotLooks.raceTiles(slot, form == Form.TRUE && ShowLooks.dragonTree(c.race().raceId(), c.race().tree()), star(c), noneIsLook(c), raceIn(c), variants(c));
     }
 
     void choose(SlotChoice choice) {

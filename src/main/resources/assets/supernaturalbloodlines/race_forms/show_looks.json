@@ -467,14 +467,35 @@
   },
   "ifrit_embers": {
    "slot": "SKIN",
+   "palette": [
+    16748592,
+    16765770,
+    16730654,
+    16758904,
+    16773320
+   ],
    "starred": true
   },
   "ifrit_embers_bright": {
    "slot": "SKIN",
+   "palette": [
+    16748592,
+    16765770,
+    16730654,
+    16758904,
+    16773320
+   ],
    "starred": true
   },
   "ifrit_embers_few": {
    "slot": "SKIN",
+   "palette": [
+    16748592,
+    16765770,
+    16730654,
+    16758904,
+    16773320
+   ],
    "starred": true
   },
   "ifrit_tail": {

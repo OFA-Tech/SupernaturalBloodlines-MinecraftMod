@@ -80,8 +80,10 @@ public final class PieceNames {
             "ifrit_ears", "ifrit_ears_long", "ifrit_ears_small");
 
     /** Pieces painted in several real colours (a harpy's white and pink feathers with gold tips): a Colour swatch would multiply over all of them, so the row is not offered. */
-    public static final Set<String> PAINTED_PIECES = Set.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised",
-            "ifrit_embers", "ifrit_embers_bright", "ifrit_embers_few");
+    public static final Set<String> PAINTED_PIECES = Set.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised");
+
+    /** Pieces drawn once more with the additive eyes render type, full bright (what the eyes of a spider use): the dark of the texture adds nothing, so only its bright lines glow. */
+    public static final Set<String> GLOW_PASS = Set.of("ifrit_embers", "ifrit_embers_bright", "ifrit_embers_few");
 
     /** Bodies of ours painted in their own colours (an elemental's lights, the Salamander, the War Gnome): the race's tint, a spirit's pale glow, is not laid over them. */
     public static final Set<String> OWN_COLOUR_BODIES = Set.copyOf(BODY_VARIANTS.getOrDefault("spirit", List.of()));

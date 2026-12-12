@@ -491,7 +491,7 @@ final class GalleryParts {
             String nm = k.kind() == SlotLooks.Kind.RACE ? "\u2605 " + pieceName(raceIn.get(0)).getString() : k.kind() == SlotLooks.Kind.NONE ? "" : pieceName(k.piece()).getString();
             nameLines = Math.max(nameLines, LabelFit.wrap(nm, tw - 4, 2, f.font()::width).size());
         }
-        int th = thumbH + 8 + 10 * nameLines + (hasRace ? 10 : 0);
+        int th = thumbH + 8 + 10 * nameLines + (hasRace || noneIsLook ? 10 : 0);
         int n = 0;
         for (SlotLooks.Tile tile : tiles) {
             Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
@@ -500,9 +500,11 @@ final class GalleryParts {
                 case NONE -> Component.literal(noneIsLook ? "\u2605 " : "").append(Component.translatable(KEY + "value.none"));
                 case PIECE -> Component.literal(tile.piece().equals(star) || net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.starred(tile.piece()) ? "\u2605 " : "").append(pieceName(tile.piece()));
             };
-            Component sub = hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star)) ? Component.translatable(KEY + "value.race") : Component.empty();
+            boolean raceTile = noneIsLook ? tile.kind() == SlotLooks.Kind.NONE : hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star));
+            Component sub = raceTile ? Component.translatable(KEY + "value.race") : Component.empty();
             SlotChoice picked = tile.piece().equals(star) && !star.isEmpty() && st.slot.colourOnly() ? ShowLooks.choice(star) : SlotLooks.choiceFor(tile, cur);
-            boolean on = chosen(tile, cur, noneIsLook);
+            // an unset choice draws the old look's piece when the race has one there, so None is only "chosen" by default when there is none
+            boolean on = chosen(tile, cur, noneIsLook && raceIn.isEmpty());
             boolean drawn = f.visible(tr);
             if (drawn) {
                 BookKit.card(f, tr, on ? t.accent() : 0);

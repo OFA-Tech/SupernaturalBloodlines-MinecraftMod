@@ -83,6 +83,12 @@ public final class ShowLooks {
         return DATA.race(race).map(r -> r.of(form).set()).orElse(List.of());
     }
 
+    /** Whether "Reset to race default" leaves the slot empty: the race's defaults clear it and set no piece of their own there. */
+    public static boolean resetsToNone(String race, Form form, Slot slot) {
+        var d = DATA.race(race).map(r -> r.of(form)).orElse(ShowData.Defaults.NONE);
+        return d.clear().contains(slot) && d.set().stream().noneMatch(n -> SlotCatalog.slotOf(n).orElse(null) == slot);
+    }
+
     public static LookChoices reset(LookChoices saved, String race, Form form) {
         LookChoices out = saved.reset(form);
         ShowData.Defaults d = DATA.race(race).map(r -> r.of(form)).orElse(ShowData.Defaults.NONE);

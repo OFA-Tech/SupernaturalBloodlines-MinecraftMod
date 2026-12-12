@@ -3664,7 +3664,7 @@
   "supernaturalbloodlines.studio.gallery.body.unnamed": "creature",
   "supernaturalbloodlines.studio.gallery.desc.race": "The look your race gives this slot.",
   "supernaturalbloodlines.studio.gallery.desc.none": "Nothing is worn in this slot.",
-  "supernaturalbloodlines.studio.gallery.tip": "Tip: the starred variant is the look your race gives this slot.",
+  "supernaturalbloodlines.studio.gallery.tip": "Tip: the first tile is the look your race gives this slot; a star also marks a show character's own features.",
   "supernaturalbloodlines.studio.gallery.fit.only_you": "Your Fit \u00b7 only you",
   "supernaturalbloodlines.studio.gallery.pane.slot": "Slot",
   "supernaturalbloodlines.studio.gallery.pane.from": "From",

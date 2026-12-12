@@ -198,7 +198,7 @@
     const plates = sides((c, s) => [B('plate_' + (s < 0 ? 'r' : 'l'), [s * 5, 18, 0], [c(4.5, 12, -3.5, 2, 6, 7, 'gn_stone'), c(5 + hip - 3, 11, -3, hip - 1, 1, 6, 'gn_stone')], [], [0, 0, -s * 16])]);
     const torso = [C(-4, 16, -2.5, 8, 3, 5, 'gn_joint'), C(-3, 19, -2, 6, 2, 4, 'gn_stone'), C(-3.5, 21, -2.3, 7, 1, 4.6, 'gn_joint'), C(-3.2, 22, -2, 6.4, 2, 4, 'gn_stone'),
       C(-6, 24, -4, 12, 9, 8, 'gn_stone'), C(-4, 26, -4.6, 8, 5, 1, 'gn_stone'), C(-2, 33, -3, 4, 1, 5, 'gn_joint'), ...shoulders];
-    const big = (b) => ({ ...b, o: b.o.map((v) => v * 1.25), cubes: b.cubes.map((c) => ({ ...c, f: c.f.map((v) => v * 1.25), s: c.s.map((v) => Math.max(1, Math.round(v * 1.25))) })), kids: b.kids.map(big) });
+    const big = (b) => ({ ...b, o: b.o.map((v) => v * 1.4), cubes: b.cubes.map((c) => ({ ...c, f: c.f.map((v) => v * 1.4), s: c.s.map((v) => Math.max(1, Math.round(v * 1.4))) })), kids: b.kids.map(big) });
     RF.specs[name] = { name, kind: 'model', tex: [256, 128], tint: '#ffffff',
       mounts: { root: [big(B('torso', [0, 18, 0], torso, [head, arm(-1), arm(1), leg(-1), leg(1), ...plates]))] } };
   };
@@ -353,15 +353,16 @@
       const cubes = toe ? [0, 1, 2].map((i) => C(x0 + 0.5 + i * 1.3, 0, -2 - toe, 1, 1, toe, i === 1 ? 'e4grey' : 'e4dark')) : [];
       return B(s < 0 ? 'toes_r' : 'toes_l', [s < 0 ? -1.9 : 1.9, 12, 0], cubes);
     };
-    RF.specs[name] = { name, kind: 'piece', tex: [32, 32], tint: '#3a2620', mounts: { right_arm: [arm(-1)], left_arm: [arm(1)], right_leg: [foot(-1)], left_leg: [foot(1)] } };
+    RF.specs[name] = { name, kind: 'piece', tex: [32, 32], tint: '#9a7a5e', mounts: { right_arm: [arm(-1)], left_arm: [arm(1)], right_leg: [foot(-1)], left_leg: [foot(1)] } };
   };
-  ifritClaws('ifrit_claws', 2, 1);
-  ifritClaws('ifrit_claws_long', 3, 2);
-  ifritClaws('ifrit_claws_short', 1, 1);
+  ifritClaws('ifrit_claws', 3, 1);
+  ifritClaws('ifrit_claws_long', 4, 2);
+  ifritClaws('ifrit_claws_short', 2, 1);
 
-  // the embers: a dark brown overlay on the torso, arms and legs with glowing fissures (yellow at the core, orange, red at the rim), painted in real colours
-  const BROWN = [0x6e4632, 0x583624, 0x46291c, 0x341d14];
-  const EMBER = [0xfff2a0, 0xffb43c, 0xe8501e];
+  // the embers (canon: bright fissure-like ember areas on the throat, breastbone, chest, shoulders, arms and abdomen of a dark body, not the legs): a dark overlay on the
+  // torso, arms and legs with sparse branching crack lines, densest on the chest and arms and thinning out toward the legs. One grey ramp, a dark base and bright cracks,
+  // tinted orange; PiecesLayer draws the cracks once more with the additive eyes render type (PieceNames.GLOW_PASS), so they glow where the base only takes the light.
+  const ASH = [0x58, 0x4a, 0x3c, 0x2c];
   const cracks = (lines) => {
     const set = new Map();
     for (const pts of lines) {
@@ -371,11 +372,11 @@
         for (let t = 0; t <= n; t++) set.set(Math.round(x0 + ((x1 - x0) * t) / n) + ',' + Math.round(y0 + ((y1 - y0) * t) / n), 0);
       }
     }
-    // a glow round each fissure pixel: orange next to it, red one further, where it is not fissure already
+    // a dim rim on every other side pixel of a crack, where it is not crack already
     const out = new Map(set);
     for (const k of set.keys()) {
       const [x, y] = k.split(',').map(Number);
-      for (const [dx, dy] of [[1, 0], [0, 1]]) if (!out.has(x + dx + ',' + (y + dy)) && (x + y) % 2 === 0) out.set(x + dx + ',' + (y + dy), 2);
+      for (const [dx, dy] of [[1, 0], [0, 1]]) if (!out.has(x + dx + ',' + (y + dy)) && (x + y) % 2 === 0) out.set(x + dx + ',' + (y + dy), 1);
     }
     return out;
   };
@@ -384,32 +385,34 @@
     const mat = (part) => (x, y, w, h, r, face) => {
       const m = maps[part + ':' + face] || maps[part + ':*'];
       const e = m && m.get(x + ',' + y);
-      if (e !== undefined) return [0, 255, rgb(EMBER[e === 0 ? ((x + y) % 3 === 0 ? 1 : 0) : 2])];
+      if (e !== undefined) return [0, 255, rgb(e === 0 ? 0xffffff : 0x9a9a9a)];
       let i = x + y === 0 ? 0 : edge(x, y, w, h) ? 3 : (x * 3 + y * 5) % 13 === 0 ? 3 : (x + y) % 2 ? 1 : 2;
       if (face === 'top') i = Math.max(0, i - 1);
-      return [0, 255, rgb(BROWN[i])];
+      const v = ASH[i];
+      return [0, 255, [v, v, v]];
     };
     M['ifr_' + name + '_torso'] = mat('torso');
     M['ifr_' + name + '_arm'] = mat('arm');
     M['ifr_' + name + '_leg'] = mat('leg');
     const arm = (s) => ({ ...C(s < 0 ? -8 : 4, 12, -2, 4, 12, 4, 'ifr_' + name + '_arm'), inf: 0.35 });
     const legC = (s) => ({ ...C(s < 0 ? -3.9 : -0.1, 0, -2, 4, 12, 4, 'ifr_' + name + '_leg'), inf: 0.35 });
-    RF.specs[name] = { name, kind: 'piece', tex: [64, 64], tint: '#ffffff', mounts: {
+    RF.specs[name] = { name, kind: 'piece', tex: [64, 64], tint: '#ff9030', mounts: {
       body: [B('body_' + name, [0, 24, 0], [{ ...C(-4, 12, -2, 8, 12, 4, 'ifr_' + name + '_torso'), inf: 0.35 }])],
       right_arm: [B('arm_r_' + name, [-5, 22, 0], [arm(-1)])], left_arm: [B('arm_l_' + name, [5, 22, 0], [arm(1)])],
       right_leg: [B('leg_r_' + name, [-1.9, 12, 0], [legC(-1)])], left_leg: [B('leg_l_' + name, [1.9, 12, 0], [legC(1)])] } };
   };
   // faces are 8 by 12 (torso front and back), 4 by 12 (arm and leg sides), 4 by 4 (tops); y 0 is the top of the face
-  const chest = [[[3, 0], [3, 3], [4, 4], [4, 7]], [[4, 3], [6, 4], [7, 4]], [[3, 3], [1, 4], [0, 5]], [[2, 6], [3, 7], [4, 7], [5, 6]], [[2, 9], [3, 10]], [[5, 9], [5, 11]]];
+  const chest = [[[4, 0], [4, 2], [3, 3], [3, 5], [4, 6], [4, 8], [3, 10]], [[3, 3], [2, 3], [1, 2], [0, 2]], [[3, 4], [5, 5], [6, 5], [7, 6]], [[4, 8], [5, 9], [6, 9]]];
   embers('ifrit_embers', {
-    'torso:front': chest, 'torso:back': [[[2, 1], [3, 3], [5, 4]], [[4, 7], [5, 9]]], 'torso:top': [[[1, 1], [6, 2]]],
-    'arm:*': [[[1, 0], [1, 3], [2, 5], [2, 8]], [[3, 9], [2, 11]]], 'arm:top': [[[0, 1], [3, 2]]], 'leg:*': [[[1, 2], [2, 5]]],
+    'torso:front': chest, 'torso:back': [[[3, 0], [3, 2], [4, 3], [4, 6]], [[3, 2], [2, 3], [1, 3]]], 'torso:top': [[[1, 1], [3, 2]]],
+    'arm:*': [[[1, 0], [1, 3], [2, 5], [2, 7]], [[1, 3], [0, 4]]], 'arm:top': [[[1, 1], [2, 2]]], 'leg:*': [[[1, 0], [2, 2]]],
   });
   embers('ifrit_embers_bright', {
-    'torso:front': [...chest, [[0, 1], [2, 2]], [[7, 1], [5, 2]], [[1, 8], [2, 9]], [[6, 8], [5, 10]]], 'torso:back': [[[1, 1], [3, 3], [6, 4]], [[4, 6], [3, 9], [4, 11]]], 'torso:top': [[[0, 1], [7, 2]]],
-    'arm:*': [[[1, 0], [1, 3], [2, 5], [2, 8], [1, 11]], [[3, 2], [3, 4]]], 'arm:top': [[[0, 1], [3, 2]]], 'leg:*': [[[1, 1], [2, 5], [1, 8]]],
+    'torso:front': [...chest, [[3, 5], [2, 6], [1, 7]], [[5, 5], [5, 3], [6, 2]], [[4, 6], [5, 7], [6, 8]]], 'torso:back': [[[3, 0], [3, 2], [4, 3], [4, 6], [3, 8]], [[3, 2], [2, 3], [1, 3]], [[4, 5], [5, 6], [6, 6]]],
+    'torso:top': [[[1, 1], [3, 2], [5, 1]]],
+    'arm:*': [[[1, 0], [1, 3], [2, 5], [2, 8]], [[1, 3], [0, 4]], [[2, 5], [3, 6]], [[2, 8], [1, 10]]], 'arm:top': [[[1, 1], [2, 2]]], 'leg:*': [[[1, 0], [1, 2], [2, 4]]],
   });
-  embers('ifrit_embers_few', { 'torso:front': [[[3, 0], [3, 3], [4, 4], [4, 6]], [[4, 3], [6, 4]], [[3, 3], [1, 4]]], 'arm:top': [[[0, 1], [3, 2]]], 'arm:*': [[[2, 1], [2, 4]]] });
+  embers('ifrit_embers_few', { 'torso:front': [[[4, 0], [4, 2], [3, 3], [3, 5]], [[3, 3], [2, 3], [1, 2]]], 'arm:top': [[[1, 1], [2, 2]]], 'arm:*': [[[1, 0], [1, 3], [2, 5]]] });
 
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------
   // Sylphide (canon: translucent turquoise insect-like wings with long upper lobes, fine veins and a smaller lower lobe; a bright cyan-green outline): two plates a side,
@@ -440,8 +443,8 @@
     });
     RF.specs[name] = { name, kind: 'piece', tex: [64, 64], tint: '#86f4e6', glow: true, mounts: { body: bones } };
   };
-  sylph('sylphide_wings', { L: 18, W: 3.5, skew: 1.6, sweep: 26, rise: 32 }, { L: 10, W: 2.6, skew: 1.2, sweep: 30, drop: 28 });
-  sylph('sylphide_wings_long', { L: 21, W: 3, skew: 2, sweep: 30, rise: 40 }, { L: 11, W: 2, skew: 1.4, sweep: 34, drop: 36 });
+  sylph('sylphide_wings', { L: 21, W: 3.5, skew: 1.6, sweep: 26, rise: 32 }, { L: 10, W: 2.6, skew: 1.2, sweep: 30, drop: 28 });
+  sylph('sylphide_wings_long', { L: 24, W: 3, skew: 2, sweep: 30, rise: 40 }, { L: 11, W: 2, skew: 1.4, sweep: 34, drop: 36 });
   sylph('sylphide_wings_round', { L: 13, W: 4.5, skew: 1, sweep: 22, rise: 24 }, { L: 9, W: 3.5, skew: 1, sweep: 26, drop: 22 });
 
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------
