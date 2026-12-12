@@ -111,6 +111,13 @@ public final class DevShots {
                 }
                 continue;
             }
+            if (parts[0].equalsIgnoreCase("scene")) {
+                // scene:<look>:<name>: the dev player in the world from the front, no GUI (see DevScene); parts[0] is "scene" and a look is parts[1]
+                for (int scale : scales) {
+                    shots.add(new Shot(parts[1].toLowerCase(Locale.ROOT), HubPage.PATH, scale, false, null, "scene_" + parts[2].toLowerCase(Locale.ROOT)));
+                }
+                continue;
+            }
             if (parts[0].equalsIgnoreCase("wheel")) {
                 // wheel:<look>:<state>, states open, alt, page, picker, aim, closed: the skill wheel with demo powers (the HUD part's DevWheel)
                 for (int scale : scales) {
@@ -324,6 +331,12 @@ public final class DevShots {
                 wait = 1;
                 return;
             }
+            if (s.variant() != null && s.variant().startsWith("scene_")) {
+                mc.gui.getChat().clearMessages(false);
+                DevScene.apply(s.variant().substring(6));
+                wait = 1;
+                return;
+            }
             if (bossShot) {
                 mc.gui.getChat().clearMessages(false);
                 parkCursor(mc, 1, 1);
@@ -375,7 +388,8 @@ public final class DevShots {
                 hs.focusOn(focusId);
             }
         }
-        if (++wait < SETTLE_TICKS) {
+        // a world scene needs the form to sync (every ten ticks), the copy to be made and the weather to clear
+        if (++wait < (s.variant() != null && s.variant().startsWith("scene_") ? SETTLE_TICKS + 80 : SETTLE_TICKS)) {
             return;
         }
         File dir = new File(mc.gameDirectory, "screenshots/devshots");

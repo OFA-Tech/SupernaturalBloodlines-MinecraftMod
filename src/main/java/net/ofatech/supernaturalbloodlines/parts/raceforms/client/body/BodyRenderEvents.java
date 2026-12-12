@@ -73,9 +73,10 @@ public final class BodyRenderEvents {
         FormLooks.Entry entry = FormLooks.of(player.getUUID()).orElse(null);
         if (entry != null && entry.model().isPresent() && entry.look() != null && player instanceof AbstractClientPlayer client) {
             try {
-                if (ModelBodies.draw(entry.model().get(), entry.look(), client, e.getPartialTick(), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight())) {
+                PoseStack upright = uncrouched(e, player);
+                if (ModelBodies.draw(entry.model().get(), entry.look(), client, e.getPartialTick(), upright, e.getMultiBufferSource(), e.getPackedLight())) {
                     e.setCanceled(true);
-                    drawHeld(player, entry, e, client);
+                    drawHeld(player, entry, e, client, upright);
                     return;
                 }
             } catch (RuntimeException | LinkageError ex) {
@@ -99,9 +100,8 @@ public final class BodyRenderEvents {
             LookAssets.HeldSpot spot = held.active() ? mimicSpot(held) : entry != null && entry.look() != null ? entry.look().held().orElse(null) : null;
             CopyHands.Held hands = CopyHands.prepare(player, copy, spot);
             PoseMirror.copy(player, copy, e.getPartialTick());
-            PoseStack own = new PoseStack();
-            own.last().pose().set(e.getPoseStack().last().pose());
-            own.last().normal().set(e.getPoseStack().last().normal());
+            PoseStack own = uncrouched(e, player);
+            bendIfHumanoid(copy, player);
             MultiBufferSource buffers = e.getMultiBufferSource();
             float rollScale = entry != null && entry.look() != null && !held.active() ? entry.look().scale() : 1.0F;
             if (player instanceof AbstractClientPlayer client) {
@@ -129,10 +129,10 @@ public final class BodyRenderEvents {
             }
             if (held.active()) {
                 if (spot != null) {
-                    HeldItemSpot.draw(player, spot, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
+                    HeldItemSpot.draw(player, spot, uncrouched(e, player), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
                 }
             } else if (form == Form.TRUE) {
-                drawHeld(player, entry, e, null);
+                drawHeld(player, entry, e, null, uncrouched(e, player));
             }
         } catch (RuntimeException | LinkageError ex) {
             BodyRender.drawFailed(player.getUUID(), ex);
@@ -232,15 +232,40 @@ public final class BodyRenderEvents {
     }
 
     /** The item of a form that is drawn as a body of ours or as the player with a spot on the body: in the mouth of the body when its look says so, else on it. */
-    private static void drawHeld(Player player, FormLooks.Entry entry, RenderPlayerEvent.Pre e, AbstractClientPlayer client) {
+    private static void drawHeld(Player player, FormLooks.Entry entry, RenderPlayerEvent.Pre e, AbstractClientPlayer client, PoseStack pose) {
         if (entry == null || entry.look() == null || entry.look().held().isEmpty()) {
             return;
         }
         LookAssets.HeldSpot spot = entry.look().held().get();
         if (client != null && spot.anchor() == HeldSpots.Anchor.HEAD && entry.model().isPresent()
-                && ModelBodies.drawHeld(entry.model().get(), entry.look(), spot, client, e.getPartialTick(), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight())) {
+                && ModelBodies.drawHeld(entry.model().get(), entry.look(), spot, client, e.getPartialTick(), pose, e.getMultiBufferSource(), e.getPackedLight())) {
             return;
         }
-        HeldItemSpot.draw(player, spot, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
+        HeldItemSpot.draw(player, spot, pose, e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
+    }
+
+    /**
+     * A copy of the event's pose stack with the player renderer's crouch drop given back. The dispatcher moves a crouching player down by the player renderer's render
+     * offset before the event fires; a body drawn in the player's place from that stack sank into the floor by it, and it has no crouch of its own that would account for
+     * the drop (a GeckoLib creature plays no sneak clip, our bodies have none). The body's own renderer applies its own offset when it is drawn.
+     */
+    private static PoseStack uncrouched(RenderPlayerEvent.Pre e, Player player) {
+        PoseStack own = new PoseStack();
+        own.last().pose().set(e.getPoseStack().last().pose());
+        own.last().normal().set(e.getPoseStack().last().normal());
+        if (player instanceof AbstractClientPlayer client) {
+            net.minecraft.world.phys.Vec3 drop = e.getRenderer().getRenderOffset(client, e.getPartialTick());
+            double[] back = net.ofatech.supernaturalbloodlines.core.raceform.CrouchOffset.undo(drop.x, drop.y, drop.z);
+            own.translate(back[0], back[1], back[2]);
+        }
+        return own;
+    }
+
+    /** A creature copy that is a vanilla humanoid model (a zombie, a skeleton, a piglin) bends as a crouching player does; a GeckoLib creature plays its own clips. */
+    private static void bendIfHumanoid(LivingEntity copy, Player player) {
+        if (Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(copy) instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> living
+                && living.getModel() instanceof net.minecraft.client.model.HumanoidModel<?> humanoid) {
+            humanoid.crouching = player.isCrouching();
+        }
     }
 }
