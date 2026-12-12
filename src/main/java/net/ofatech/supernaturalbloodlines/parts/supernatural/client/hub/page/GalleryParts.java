@@ -31,9 +31,9 @@ import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicVariants;
+import net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceView;
-import net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.PreviewPane;
@@ -333,7 +333,7 @@ final class GalleryParts {
                     for (GalleryModel.VampireTab tab : GalleryModel.VampireTab.values()) {
                         Component value = switch (tab) {
                             case FANGS -> v.fang() == GalleryModel.BLANK_FANGS ? Component.translatable(KEY + "value.none") : Component.literal(Integer.toString(v.fang() + 1));
-                            case EYES -> vampireTileName(tab, VampireEyes.style(v.eye()));
+                            case EYES -> vampireTileName(tab, EyeStyle.of(v.eye()).ordinal());
                             case GLOW -> Component.translatable(KEY + (v.glowing() ? "yes" : "no"));
                         };
                         boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.VAMPIRISM && st.vtab == tab;
@@ -656,6 +656,14 @@ final class GalleryParts {
                 x, y, w, ink, dots);
     }
 
+    /** A Face fit setting with a few named values (0 is automatic): the stepper shows the name and stays inside {@code 0 .. count - 1}. */
+    private static int faceChoice(HubScreen.Frame f, GalleryState.Ctx c, String key, int index, int count, int x, int y, int w, int ink, boolean dots) {
+        int v = Math.max(0, Math.min(count - 1, faceFit(c.p()).value(index)));
+        return stepRow(f, "gallery:face:" + key, Component.translatable(STUDIO + "face." + key), Component.translatable(STUDIO + "face." + key + "." + v).getString(), v > 0, v < count - 1,
+                () -> GalleryState.send(new AppearanceNet.Face(faceFit(c.p()).with(index, v - 1))), () -> GalleryState.send(new AppearanceNet.Face(faceFit(c.p()).with(index, v + 1))),
+                x, y, w, ink, dots);
+    }
+
     /**
      * The player's head front, enlarged to fill a box of square pixels (nearest neighbour): the skin's face and hat layer with what is drawn on them now (our marks,
      * Vampirism's eyes and fangs, each at the player's fit), and thin outlines round the eyes, the mouth and the hair line the fit gives. It is built again when a
@@ -685,8 +693,10 @@ final class GalleryParts {
             // the outlines are bright hues of their own: the face under them can be any colour, dark red included
             FaceMap m = view.map();
             FaceMap.Eyes e = m.eyes();
-            for (int ex : new int[] {e.leftX(), e.rightX()}) {
-                outline(f, bx + ex * s - 1, by + e.row() * s - 1, e.width() * s + 2, e.height() * s + 2, OUTLINE_EYES);
+            // the iris and the sclera of each eye in two colours
+            for (boolean left : new boolean[] {true, false}) {
+                outlineColumns(f, bx, by, s, e, e.scleraColumns(left), OUTLINE_SCLERA);
+                outlineColumns(f, bx, by, s, e, e.irisColumns(left), OUTLINE_IRIS);
             }
             FaceMap.Mouth mo = m.mouth();
             outline(f, bx + mo.x0() * s - 1, by + mo.row() * s - 1, (mo.x1() - mo.x0() + 1) * s + 2, s + 2, OUTLINE_MOUTH);
@@ -701,8 +711,9 @@ final class GalleryParts {
             }
         }
         y = frame.bottom() + 4;
-        Component[] words = {Component.translatable(STUDIO + "face.legend.eyes"), Component.translatable(STUDIO + "face.legend.mouth"), Component.translatable(STUDIO + "face.legend.hair")};
-        int[] colours = {OUTLINE_EYES, OUTLINE_MOUTH, OUTLINE_HAIR};
+        Component[] words = {Component.translatable(STUDIO + "face.legend.iris"), Component.translatable(STUDIO + "face.legend.sclera"), Component.translatable(STUDIO + "face.legend.mouth"),
+                Component.translatable(STUDIO + "face.legend.hair")};
+        int[] colours = {OUTLINE_IRIS, OUTLINE_SCLERA, OUTLINE_MOUTH, OUTLINE_HAIR};
         int total = -8;
         for (Component word : words) {
             total += f.font().width(word) + 8 + 8;
@@ -719,9 +730,24 @@ final class GalleryParts {
         return PageKit.wrapped(f, Component.translatable(STUDIO + "face.preview"), x, y + 11, w, t.muted()) + 3;
     }
 
-    private static final int OUTLINE_EYES = 0xFF35E0FF;
+    private static final int OUTLINE_IRIS = 0xFF35E0FF;
+    private static final int OUTLINE_SCLERA = 0xFFFF5CF0;
     private static final int OUTLINE_MOUTH = 0xFFFFD23A;
     private static final int OUTLINE_HAIR = 0xFFFFFFFF;
+
+    /** An outline round these face columns of an eye (one box over the run of columns, as tall as the eyes). */
+    private static void outlineColumns(HubScreen.Frame f, int bx, int by, int s, FaceMap.Eyes e, int[] columns, int color) {
+        if (columns.length == 0) {
+            return;
+        }
+        int lo = Integer.MAX_VALUE;
+        int hi = Integer.MIN_VALUE;
+        for (int cx : columns) {
+            lo = Math.min(lo, cx);
+            hi = Math.max(hi, cx);
+        }
+        outline(f, bx + lo * s - 1, by + e.row() * s - 1, (hi - lo + 1) * s + 2, e.height() * s + 2, color);
+    }
 
     /** A one-pixel outline with a dark edge outside it, so that it reads on a face of any colour. */
     private static void outline(HubScreen.Frame f, int x, int y, int w, int h, int color) {
@@ -739,6 +765,8 @@ final class GalleryParts {
         y = faceStep(f, c, "gap", FaceFit.GAP, x, y, w, ink, dots);
         y = faceStep(f, c, "width", FaceFit.WIDTH, x, y, w, ink, dots);
         y = faceStep(f, c, "height", FaceFit.HEIGHT, x, y, w, ink, dots);
+        y = faceChoice(f, c, "iris_side", FaceFit.IRIS_SIDE, 4, x, y, w, ink, dots);
+        y = faceChoice(f, c, "iris_width", FaceFit.IRIS_WIDTH, 3, x, y, w, ink, dots);
         y = faceStep(f, c, "left_x", FaceFit.LEFT_X, x, y, w, ink, dots);
         y = faceStep(f, c, "right_x", FaceFit.RIGHT_X, x, y, w, ink, dots);
         y += 3;
@@ -778,7 +806,7 @@ final class GalleryParts {
     static Component vampireTileName(GalleryModel.VampireTab tab, int index) {
         return switch (tab) {
             case FANGS -> index == GalleryModel.BLANK_FANGS ? Component.translatable(KEY + "value.none") : Component.translatable(KEY + "vampire.fangs_n", index + 1);
-            case EYES -> Component.translatable(KEY + (index == VampireEyes.DARK ? "vampire.eyes_dark" : "vampire.eyes_own"));
+            case EYES -> Component.translatable(KEY + "vampire.style." + EyeStyle.values()[Math.max(0, Math.min(EyeStyle.COUNT - 1, index))].name().toLowerCase(java.util.Locale.ROOT));
             case GLOW -> Component.translatable(KEY + (index == 0 ? "vampire.glow_on" : "vampire.glow_off"));
         };
     }
@@ -802,11 +830,14 @@ final class GalleryParts {
         LookPreset.Vampire now = vampireNow(c.p());
         GalleryModel.VampireTab tab = st.vtab;
         int count = tab.tiles();
+        // the eye styles have long names ("Iris colour, white sclera"): wider tiles, up to three lines
+        int maxLines = tab == GalleryModel.VampireTab.EYES ? 3 : 2;
+        cols = tab == GalleryModel.VampireTab.EYES ? Math.min(cols, 3) : cols;
         int tw = (w - (cols - 1) * TILE_GAP) / cols;
         int thumbH = Math.max(22, Math.min(tw - 6, 46));
         int nameLines = 1;
         for (int i = 0; i < count; i++) {
-            nameLines = Math.max(nameLines, LabelFit.wrap("\u2605 " + vampireTileName(tab, i).getString(), tw - 4, 2, f.font()::width).size());
+            nameLines = Math.max(nameLines, LabelFit.wrap("\u2605 " + vampireTileName(tab, i).getString(), tw - 4, maxLines, f.font()::width).size());
         }
         int th = thumbH + 8 + 10 * nameLines;
         y += 2;
@@ -823,7 +854,7 @@ final class GalleryParts {
                 BookKit.inset(f, thumb);
                 GalleryThumbs.drawVampire(f.g, thumb.x() + 1, thumb.y() + 1, thumb.right() - 1, thumb.bottom() - 1, c.p(), picked);
                 int ly = thumb.bottom() + 3;
-                for (String line : LabelFit.wrap(label.getString(), tr.w() - 4, 2, f.font()::width)) {
+                for (String line : LabelFit.wrap(label.getString(), tr.w() - 4, maxLines, f.font()::width)) {
                     f.g.drawString(f.font(), line, tr.x() + (tr.w() - f.font().width(line)) / 2, ly, on ? t.accent() : ink, false);
                     ly += 10;
                 }
@@ -838,7 +869,30 @@ final class GalleryParts {
             }
         }
         y += ((count + cols - 1) / cols) * (th + TILE_GAP);
+        if (tab == GalleryModel.VampireTab.EYES) {
+            y = vampireColour(f, st, now, x, y + 2, w);
+        }
         return PageKit.wrapped(f, Component.translatable(KEY + "vampire.about"), x, y + 1, w, t.muted());
+    }
+
+    /** The colour of the eyes under the style tiles: the skin's own, or a darker version of it. Pointing at one shows it on the big picture. Returns the y under it. */
+    private static int vampireColour(HubScreen.Frame f, GalleryState st, LookPreset.Vampire now, int x, int y, int w) {
+        HubTheme t = f.theme();
+        y = caps(f, Component.translatable(KEY + "vampire.colour"), x, y, t.accent());
+        boolean dark = EyeStyle.dark(now.eye());
+        int cx = x;
+        for (int d = 0; d < 2; d++) {
+            Component label = Component.translatable(KEY + (d == 0 ? "vampire.eyes_own" : "vampire.eyes_dark"));
+            LookPreset.Vampire picked = GalleryModel.vampireColour(d == 1, now);
+            Rect chip = new Rect(cx, y, PageWidgets.widthOf(f.font(), label), PageWidgets.H);
+            String id = "gallery:vcolour:" + d;
+            PageWidgets.button(f, id, chip, label, true, dark == (d == 1), null, () -> GalleryState.send(new AppearanceNet.Vampire(picked.fang(), picked.eye(), picked.glowing())));
+            if (f.hovered(chip) || f.focused(id)) {
+                st.hoverVamp = picked;
+            }
+            cx += chip.w() + 4;
+        }
+        return y + PageWidgets.H + 4;
     }
 
     /** The form tabs of the Werewolves group (one per wolf form the player owns; none when there is only one). */

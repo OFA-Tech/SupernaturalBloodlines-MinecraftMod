@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
+import net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes;
 import net.ofatech.supernaturalbloodlines.core.raceform.VampireFace;
@@ -68,7 +69,7 @@ public final class VampireMasks {
     }
 
     public static Optional<Made> made(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim) {
-        Key key = new Key(skin, eyes, eyes ? VampireEyes.style(type) : type, fit, overlay, rankCore, rankRim);
+        Key key = new Key(skin, eyes, eyes ? EyeStyle.normalise(type) : type, fit, overlay, rankCore, rankRim);
         Optional<Made> made = CACHE.get(key);
         if (made == null) {
             made = make(key);
@@ -87,7 +88,7 @@ public final class VampireMasks {
             FaceMaps.Read skin = FaceMaps.read(key.skin());
             FaceMap map = skin.map().fitted(key.fit());
             // the eyes are the skin's own eye colour (or a dark version of it), the fangs Vampirism's texture moved onto the skin's mouth
-            int[] argb = key.eyes() ? VampireEyes.paint(skin.face(), skin.hat(), map, VampireEyes.style(key.type()) == VampireEyes.DARK, key.overlay(), key.rankCore(), key.rankRim())
+            int[] argb = key.eyes() ? VampireEyes.paint(skin.face(), skin.hat(), map, key.type(), key.overlay(), key.rankCore(), key.rankRim())
                     : VampireFace.fangs(read(original(false, key.type())), map, key.overlay());
             NativeImage image = new NativeImage(64, 64, false);
             for (int y = 0; y < 64; y++) {

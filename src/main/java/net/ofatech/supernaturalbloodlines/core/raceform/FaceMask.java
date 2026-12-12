@@ -22,17 +22,13 @@ public final class FaceMask {
         FaceMap.Eyes e = map.eyes();
         switch (piece) {
             case "kakugan" -> {
-                eyeColumns(out, dx, e, e.leftSclera(), BLACK);
-                eyeColumns(out, dx, e, e.rightSclera(), BLACK);
-                eyeColumns(out, dx, e, e.leftIris(), IRIS);
-                eyeColumns(out, dx, e, e.rightIris(), IRIS);
+                eyeColumns(out, dx, e, e.scleraColumns(), BLACK);
+                eyeColumns(out, dx, e, e.irisColumns(), IRIS);
             }
             case "wolf_eyes" -> {
-                eyeColumns(out, dx, e, e.leftSclera(), 0xFFC8C8C8);
-                eyeColumns(out, dx, e, e.rightSclera(), 0xFFC8C8C8);
-                eyeColumns(out, dx, e, e.leftIris(), 0xFFFFFFFF);
-                eyeColumns(out, dx, e, e.rightIris(), 0xFFFFFFFF);
-                for (int x : new int[] {e.leftSclera(), e.leftIris(), e.rightIris(), e.rightSclera()}) {
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xFFC8C8C8);
+                eyeColumns(out, dx, e, e.irisColumns(), 0xFFFFFFFF);
+                for (int x : boxColumns(e)) {
                     for (int y : new int[] {e.row() - 1, e.row() + e.height()}) {
                         if (y > map.hairLine()) {
                             put(out, dx, y, x, 0xFF303030);
@@ -64,17 +60,22 @@ public final class FaceMask {
         int[] out = new int[SIZE * SIZE];
         int dx = 8 + (onOverlay ? OVERLAY_DX : 0);
         FaceMap.Eyes e = map.eyes();
-        eyeColumns(out, dx, e, e.leftSclera(), 0xFF000000 | rim);
-        eyeColumns(out, dx, e, e.rightSclera(), 0xFF000000 | rim);
-        eyeColumns(out, dx, e, e.leftIris(), 0xFF000000 | core);
-        eyeColumns(out, dx, e, e.rightIris(), 0xFF000000 | core);
+        eyeColumns(out, dx, e, e.scleraColumns(), 0xFF000000 | rim);
+        eyeColumns(out, dx, e, e.irisColumns(), 0xFF000000 | core);
         return out;
     }
 
-    /** One column of the eyes (a pixel of an eye), as tall as the eyes are. */
-    private static void eyeColumns(int[] out, int dx, FaceMap.Eyes e, int x, int argb) {
-        for (int y = e.row(); y < e.row() + e.height(); y++) {
-            put(out, dx, y, x, argb);
+    /** Every face column an eye covers, in order. */
+    private static int[] boxColumns(FaceMap.Eyes e) {
+        return e.width() == 2 ? new int[] {e.leftX(), e.leftX() + 1, e.rightX(), e.rightX() + 1} : new int[] {e.leftX(), e.rightX()};
+    }
+
+    /** These columns of the eyes (a pixel each), as tall as the eyes are. */
+    private static void eyeColumns(int[] out, int dx, FaceMap.Eyes e, int[] xs, int argb) {
+        for (int x : xs) {
+            for (int y = e.row(); y < e.row() + e.height(); y++) {
+                put(out, dx, y, x, argb);
+            }
         }
     }
 

@@ -19,6 +19,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour;
 import net.ofatech.supernaturalbloodlines.core.raceform.EyeLight;
+import net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes;
 import net.ofatech.supernaturalbloodlines.core.raceform.VampireFace;
@@ -130,7 +131,7 @@ public final class VampireHead {
         boolean eyesOnHat = model.hat.visible && map.eyesOnOverlay();
         // a werewolf-like that chose Glowing has its rank's colour; everyone else the Eyes tab's colour (own or dark): lit full bright with the eyes render type when
         // glowing, lit like the skin when not
-        EyeLight.Decision how = EyeLight.decide(VampireLook.isHybrid(player), look.glowing(), VampireEyes.style(look.eye()) == VampireEyes.DARK);
+        EyeLight.Decision how = EyeLight.decide(VampireLook.isHybrid(player), look.glowing(), EyeStyle.dark(look.eye()));
         Optional<WolfEyeColour.Colour> rank = how.source() == EyeLight.Source.RANK ? WolfEyes.colourOf(player) : Optional.empty();
         ResourceLocation eyes = VampireMasks.of(skin, true, look.eye(), fit, eyesOnHat, rank.map(WolfEyeColour.Colour::core).orElse(VampireEyes.NO_RANK),
                 rank.map(WolfEyeColour.Colour::rim).orElse(VampireEyes.NO_RANK)).orElse(null);

@@ -164,6 +164,11 @@ public final class GalleryState {
         wtab = tab;
     }
 
+    /** Development only: the Vampirism tab (fangs, eyes or glow) the gallery opens on. */
+    public void devVampireTab(GalleryModel.VampireTab tab) {
+        vtab = tab;
+    }
+
     /** Development only: the slot the gallery opens on. */
     public void devSlot(Slot s) {
         slot = s;

@@ -117,7 +117,7 @@ class FaceFitTest {
         FaceFit f = new FaceFit(1, -2, 2, 3, -3, 1, -1, 2);
         ByteBuf buf = Unpooled.buffer();
         FaceFit.STREAM.encode(buf, f);
-        assertEquals(9, buf.readableBytes(), "small ints only: nine bytes");
+        assertEquals(11, buf.readableBytes(), "small ints only: eleven bytes");
         assertEquals(f, FaceFit.STREAM.decode(buf));
         assertEquals(f, FaceFit.CODEC.parse(JsonOps.INSTANCE, FaceFit.CODEC.encodeStart(JsonOps.INSTANCE, f).getOrThrow()).getOrThrow());
     }
@@ -125,10 +125,10 @@ class FaceFitTest {
     @Test
     void whatTheNetworkBringsIsCleaned() {
         ByteBuf buf = Unpooled.buffer();
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < FaceFit.COUNT; i++) {
             buf.writeByte(100);
         }
-        assertEquals(new FaceFit(3, 3, 2, 3, 3, 3, 3, 3, 2), FaceFit.STREAM.decode(buf));
+        assertEquals(new FaceFit(3, 3, 2, 3, 3, 3, 3, 3, 2, 3, 2), FaceFit.STREAM.decode(buf));
         assertEquals(FaceFit.AUTO, FaceFit.CODEC.parse(JsonOps.INSTANCE, JsonOps.INSTANCE.createList(List.<Integer>of().stream().map(JsonOps.INSTANCE::createInt))).getOrThrow(),
                 "a short list is auto, mended");
     }
@@ -137,6 +137,26 @@ class FaceFitTest {
     void aFitSavedWithEightNumbersReadsWithAnAutomaticEyeHeight() {
         var old = JsonOps.INSTANCE.createList(List.of(1, -1, 2, 3, -3, 1, -2, 2).stream().map(JsonOps.INSTANCE::createInt));
         assertEquals(new FaceFit(1, -1, 2, 3, -3, 1, -2, 2, 0), FaceFit.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow());
+    }
+
+    @Test
+    void aFitSavedWithNineNumbersReadsWithAnAutomaticIris() {
+        var old = JsonOps.INSTANCE.createList(List.of(1, -1, 2, 3, -3, 1, -2, 2, 1).stream().map(JsonOps.INSTANCE::createInt));
+        FaceFit read = FaceFit.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow();
+        assertEquals(new FaceFit(1, -1, 2, 3, -3, 1, -2, 2, 1, 0, 0), read);
+        assertEquals(0, read.irisSide());
+        assertEquals(0, read.irisWidth());
+        assertEquals(read, new FaceFit(1, -1, 2, 3, -3, 1, -2, 2, 1), "the nine-number constructor is the same fit");
+    }
+
+    @Test
+    void theIrisSideIsAutoInnerOuterOrCentreAndTheIrisWidthAutoOneOrTwo() {
+        assertEquals(3, new FaceFit(0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0).sanitized().irisSide());
+        assertEquals(0, new FaceFit(0, 0, 0, 0, 0, 0, 0, 0, 0, -2, 0).sanitized().irisSide());
+        assertEquals(2, new FaceFit(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9).sanitized().irisWidth());
+        assertEquals(FaceFit.IRIS_OUTER, FaceFit.AUTO.with(FaceFit.IRIS_SIDE, 2).value(FaceFit.IRIS_SIDE));
+        assertEquals(1, FaceFit.AUTO.with(FaceFit.IRIS_WIDTH, 1).value(FaceFit.IRIS_WIDTH));
+        assertFalse(FaceFit.AUTO.with(FaceFit.IRIS_SIDE, 1).isAuto());
     }
 
     @Test

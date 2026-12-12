@@ -18,8 +18,43 @@ public record FaceMap(Eyes eyes, Mouth mouth, Optional<Brows> brows, int hairLin
      * @param height how many rows tall the eyes are, 1 or 2, from {@code row} down
      */
     public record Eyes(boolean found, int row, int leftX, int rightX, int width, int leftSclera, int leftIris, int rightIris, int rightSclera, int height) {
-    }
+        /** Whether the iris is as wide as the eye: a two-pixel eye with no sclera pixel (the player said so with Face fit; the finder always finds a sclera pixel). */
+        public boolean irisFillsEye() {
+            return width == 2 && leftSclera < 0;
+        }
 
+        /** The face columns of the iris pixels of one eye (both pixels when the iris fills it). */
+        public int[] irisColumns(boolean left) {
+            int x = left ? leftX : rightX;
+            if (irisFillsEye()) {
+                return new int[] {x, x + 1};
+            }
+            int iris = left ? leftIris : rightIris;
+            return iris < 0 ? new int[0] : new int[] {iris};
+        }
+
+        /** The face columns of the sclera pixels of one eye: none for a one-pixel eye or when the iris fills the eye. */
+        public int[] scleraColumns(boolean left) {
+            int sclera = left ? leftSclera : rightSclera;
+            return sclera < 0 ? new int[0] : new int[] {sclera};
+        }
+
+        /** The face columns of the iris pixels of both eyes, left eye first. */
+        public int[] irisColumns() {
+            return both(irisColumns(true), irisColumns(false));
+        }
+
+        /** The face columns of the sclera pixels of both eyes, left eye first. */
+        public int[] scleraColumns() {
+            return both(scleraColumns(true), scleraColumns(false));
+        }
+
+        private static int[] both(int[] a, int[] b) {
+            int[] out = java.util.Arrays.copyOf(a, a.length + b.length);
+            System.arraycopy(b, 0, out, a.length, b.length);
+            return out;
+        }
+    }
     /** @param x0 the leftmost and {@code x1} the rightmost pixel of the mouth on its row */
     public record Mouth(boolean found, int row, int x0, int x1) {
     }
@@ -346,10 +381,30 @@ public record FaceMap(Eyes eyes, Mouth mouth, Optional<Brows> brows, int hairLin
         int row = clamp(eyes.row() + fit.eyeRow(), 0, 8 - h);
         int li = newL + left[2];
         int ri = newR + right[2];
-        Eyes moved = new Eyes(eyes.found(), row, newL, newR, w, w == 2 ? newL + 1 - left[2] : -1, li, ri, w == 2 ? newR + 1 - right[2] : -1, h);
+        Eyes moved = irisOf(new Eyes(eyes.found(), row, newL, newR, w, w == 2 ? newL + 1 - left[2] : -1, li, ri, w == 2 ? newR + 1 - right[2] : -1, h), fit);
         int mx = clamp(fit.mouthX(), -mouth.x0(), 7 - mouth.x1());
         Mouth mouthMoved = new Mouth(mouth.found(), clamp(mouth.row() + fit.mouthRow(), 0, 7), mouth.x0() + mx, mouth.x1() + mx);
         return new FaceMap(moved, mouthMoved, brows, clamp(hairLine + fit.hairRow(), -1, 7), skin, eyesOnOverlay, hatHair, covered);
+    }
+
+    /**
+     * The player's say on which part of a two-pixel eye is the iris. Centre, or an iris two pixels wide, makes the whole eye iris (no sclera); inner or outer puts the
+     * one-pixel iris on that side (the inner pixel is the one nearer the nose) and the other pixel is the sclera. Automatic leaves what was found; a one-pixel eye has
+     * no sclera to choose.
+     */
+    private static Eyes irisOf(Eyes e, FaceFit fit) {
+        if (e.width() != 2 || fit.irisSide() == FaceFit.IRIS_AUTO && fit.irisWidth() == 0) {
+            return e;
+        }
+        if (fit.irisSide() == FaceFit.IRIS_CENTRE || fit.irisWidth() == 2) {
+            return new Eyes(e.found(), e.row(), e.leftX(), e.rightX(), 2, -1, e.leftIris(), e.rightIris(), -1, e.height());
+        }
+        boolean inner = fit.irisSide() == FaceFit.IRIS_AUTO ? e.leftIris() == e.leftX() + 1 : fit.irisSide() == FaceFit.IRIS_INNER;
+        int li = inner ? e.leftX() + 1 : e.leftX();
+        int ls = inner ? e.leftX() : e.leftX() + 1;
+        int ri = inner ? e.rightX() : e.rightX() + 1;
+        int rs = inner ? e.rightX() + 1 : e.rightX();
+        return new Eyes(e.found(), e.row(), e.leftX(), e.rightX(), 2, ls, li, ri, rs, e.height());
     }
 
     /** One eye as {start, width, iris offset} after its width is changed to {@code to}: narrowing keeps the iris pixel, widening adds the white on the outside. */

@@ -90,11 +90,24 @@ class VampireEyesTest {
     }
 
     @Test
-    void anythingVampirismStoredButOneReadsAsOwn() {
+    void theEyeNumberIsTheStyleTimesTwoPlusTheDarkBit() {
         assertEquals(VampireEyes.OWN, VampireEyes.style(0));
         assertEquals(VampireEyes.DARK, VampireEyes.style(1));
-        for (int stored : new int[] {2, 5, 13, 16, -3}) {
-            assertEquals(VampireEyes.OWN, VampireEyes.style(stored));
+        assertEquals(VampireEyes.OWN, VampireEyes.style(2));
+        assertEquals(VampireEyes.DARK, VampireEyes.style(11));
+        assertEquals(EyeStyle.SLIT, EyeStyle.of(10));
+        assertEquals(EyeStyle.IRIS_WHITE, EyeStyle.of(3));
+        for (int stored : new int[] {12, 13, 16, -3}) {
+            assertEquals(VampireEyes.OWN, VampireEyes.style(stored), "a number Vampirism stored from before the styles reads as own colour: " + stored);
+            assertEquals(EyeStyle.IRIS, EyeStyle.of(stored));
+            assertEquals(0, EyeStyle.normalise(stored));
+        }
+        for (EyeStyle s : EyeStyle.values()) {
+            for (boolean dark : new boolean[] {false, true}) {
+                assertEquals(s, EyeStyle.of(s.store(dark)));
+                assertEquals(dark, EyeStyle.dark(s.store(dark)));
+                assertTrue(s.store(dark) <= 16, "Vampirism keeps eye numbers 0 to 16");
+            }
         }
     }
 

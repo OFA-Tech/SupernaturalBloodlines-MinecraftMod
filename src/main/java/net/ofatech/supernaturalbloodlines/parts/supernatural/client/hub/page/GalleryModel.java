@@ -10,9 +10,9 @@ import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeShapes;
+import net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
-import net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes;
 
 /** What the gallery decides before it draws: the forms list, the group tabs, the slots of a group and how a slot's choice reads. Pure. */
 public final class GalleryModel {
@@ -81,11 +81,11 @@ public final class GalleryModel {
     }
 
     /**
-     * The three things a vampire changes: the fangs (Vampirism has 7 types), the eyes (the skin's own colour, or a dark version of it: stored as Vampirism's eye number 0
-     * and 1) and whether the eyes glow.
+     * The three things a vampire changes: the fangs (Vampirism has 7 types), the eyes (one of the {@link EyeStyle}s, in the skin's own colour or a dark version of it:
+     * stored together as Vampirism's eye number, {@code style * 2 + dark}) and whether the eyes glow.
      */
     public enum VampireTab {
-        FANGS(7), EYES(2), GLOW(2);
+        FANGS(7), EYES(EyeStyle.COUNT), GLOW(2);
 
         private final int tiles;
 
@@ -110,16 +110,21 @@ public final class GalleryModel {
         int i = Math.max(0, Math.min(tab.tiles() - 1, index));
         return switch (tab) {
             case FANGS -> new LookPreset.Vampire(i, now.eye(), now.glowing());
-            case EYES -> new LookPreset.Vampire(now.fang(), i, now.glowing());
+            case EYES -> new LookPreset.Vampire(now.fang(), EyeStyle.values()[i].store(EyeStyle.dark(now.eye())), now.glowing());
             case GLOW -> new LookPreset.Vampire(now.fang(), now.eye(), i == 0);
         };
+    }
+
+    /** What the vampire wears when the eye colour is changed to the skin's own ({@code dark} false) or the dark version: the style, the fangs and the glow stay. */
+    public static LookPreset.Vampire vampireColour(boolean dark, LookPreset.Vampire now) {
+        return new LookPreset.Vampire(now.fang(), EyeStyle.of(now.eye()).store(dark), now.glowing());
     }
 
     /** Whether tile {@code index} of {@code tab} is what the vampire wears now. */
     public static boolean vampireChosen(VampireTab tab, int index, LookPreset.Vampire now) {
         return switch (tab) {
             case FANGS -> now.fang() == index;
-            case EYES -> VampireEyes.style(now.eye()) == index;
+            case EYES -> EyeStyle.of(now.eye()).ordinal() == index;
             case GLOW -> now.glowing() == (index == 0);
         };
     }

@@ -76,9 +76,9 @@ class GalleryModelTest {
     }
 
     @Test
-    void vampirismHasSevenFangsTwoEyeStylesAndOnOrOffGlow() {
+    void vampirismHasSevenFangsSixEyeStylesAndOnOrOffGlow() {
         assertEquals(7, GalleryModel.VampireTab.FANGS.tiles());
-        assertEquals(2, GalleryModel.VampireTab.EYES.tiles(), "own colour and dark");
+        assertEquals(6, GalleryModel.VampireTab.EYES.tiles(), "iris, iris and white, iris and dark, white iris, full colour, slit");
         assertEquals(2, GalleryModel.VampireTab.GLOW.tiles());
     }
 
@@ -86,10 +86,19 @@ class GalleryModelTest {
     void choosingATileChangesOnlyItsOwnPartOfTheLook() {
         var now = new LookPreset.Vampire(2, 0, false);
         assertEquals(new LookPreset.Vampire(4, 0, false), GalleryModel.vampireWith(GalleryModel.VampireTab.FANGS, 4, now));
-        assertEquals(new LookPreset.Vampire(2, 1, false), GalleryModel.vampireWith(GalleryModel.VampireTab.EYES, 1, now), "dark is Vampirism's eye number 1");
+        assertEquals(new LookPreset.Vampire(2, 2, false), GalleryModel.vampireWith(GalleryModel.VampireTab.EYES, 1, now), "style 1 (iris, white sclera) in the own colour is eye number 2");
         assertEquals(new LookPreset.Vampire(2, 0, true), GalleryModel.vampireWith(GalleryModel.VampireTab.GLOW, 0, now), "tile 0 is On");
         assertEquals(new LookPreset.Vampire(2, 0, false), GalleryModel.vampireWith(GalleryModel.VampireTab.GLOW, 1, new LookPreset.Vampire(2, 0, true)), "tile 1 is Off");
-        assertEquals(new LookPreset.Vampire(2, 1, false), GalleryModel.vampireWith(GalleryModel.VampireTab.EYES, 99, now), "a tile past the end is the last one");
+        assertEquals(new LookPreset.Vampire(2, 10, false), GalleryModel.vampireWith(GalleryModel.VampireTab.EYES, 99, now), "a tile past the end is the last one (the slit)");
+    }
+
+    @Test
+    void aStyleTileKeepsTheChosenColourAndTheColourKeepsTheStyle() {
+        var dark = new LookPreset.Vampire(2, 5, false);
+        assertEquals(new LookPreset.Vampire(2, 9, false), GalleryModel.vampireWith(GalleryModel.VampireTab.EYES, 4, dark), "full colour, still dark");
+        assertEquals(new LookPreset.Vampire(2, 4, true), GalleryModel.vampireColour(false, new LookPreset.Vampire(2, 5, true)), "iris and dark sclera, own colour");
+        assertEquals(new LookPreset.Vampire(2, 5, true), GalleryModel.vampireColour(true, new LookPreset.Vampire(2, 4, true)));
+        assertEquals(new LookPreset.Vampire(2, 1, false), GalleryModel.vampireColour(true, new LookPreset.Vampire(2, 14, false)), "a number from before the styles is the first style");
     }
 
     @Test
@@ -97,9 +106,9 @@ class GalleryModelTest {
         var now = new LookPreset.Vampire(2, 5, true);
         assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.FANGS, 2, now));
         assertFalse(GalleryModel.vampireChosen(GalleryModel.VampireTab.FANGS, 3, now));
-        assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.EYES, 0, now), "any number but 1 is the own colour");
-        assertFalse(GalleryModel.vampireChosen(GalleryModel.VampireTab.EYES, 1, now));
-        assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.EYES, 1, new LookPreset.Vampire(2, 1, true)));
+        assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.EYES, 2, now), "eye number 5 is style 2 in the dark colour");
+        assertFalse(GalleryModel.vampireChosen(GalleryModel.VampireTab.EYES, 0, now));
+        assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.EYES, 0, new LookPreset.Vampire(2, 15, true)), "a stored number past 11 is the first style");
         assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.GLOW, 0, now));
         assertFalse(GalleryModel.vampireChosen(GalleryModel.VampireTab.GLOW, 1, now));
         assertTrue(GalleryModel.vampireChosen(GalleryModel.VampireTab.GLOW, 1, new LookPreset.Vampire(0, 0, false)));
@@ -113,6 +122,9 @@ class GalleryModelTest {
         }
         for (var tab : GalleryModel.VampireTab.values()) {
             assertTrue(lang.contains("\"supernaturalbloodlines.studio.gallery.vampire." + tab.key() + "\""), "no name for tab " + tab);
+        }
+        for (var style : net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle.values()) {
+            assertTrue(lang.contains("\"supernaturalbloodlines.studio.gallery.vampire.style." + style.name().toLowerCase(java.util.Locale.ROOT) + "\""), "no name for eye style " + style);
         }
     }
 
