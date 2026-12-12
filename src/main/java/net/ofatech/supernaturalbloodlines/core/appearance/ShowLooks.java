@@ -3,46 +3,33 @@ package net.ofatech.supernaturalbloodlines.core.appearance;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 
-/** New defaults are explicit choices. Empty choices, including pre-gallery saves, still mean the old looks.json look. */
+/**
+ * New defaults are explicit choices. Empty choices, including pre-gallery saves, still mean the old looks.json look. Which races are show races, what their trees are
+ * offered and what they start from is data ({@link ShowData}); this class is the rules on top of it.
+ */
 public final class ShowLooks {
-    private static final Set<String> DRAGONS = Set.of("tensurahorizons:storm_dragon", "tensurahorizons:star_king_dragon",
-            "tensurahorizons:scorch_dragon", "tensurahorizons:frost_dragon");
+    private static final ShowData DATA = ShowData.get();
 
-    public static final Map<Slot, List<String>> DRAKE = Map.of(
-            Slot.BODY, List.of("storm_drake", "drake_broad", "drake_lean"),
-            Slot.HORNS, List.of("drake_swept", "drake_lyre", "drake_lance"),
-            Slot.WINGS, List.of("wing_bat", "wing_falcon", "wing_mantle"),
-            Slot.TAIL, List.of("tail_spined", "tail_rising", "tail_low"),
-            Slot.SPINES, List.of("drake_jagged", "drake_ridge", "drake_saw"),
-            Slot.EYES, List.of("ember_full", "ember_slit", "ember_iris_dark", "ember_white_iris"),
-            Slot.SCALES, List.of("midnight"), Slot.UNDERSIDE, List.of("ice_plate"), Slot.MEMBRANE, List.of("blue_sail"));
-    private static final List<String> HUMAN = List.of("gold_eyes", "gold_rim", "gold_bright", "storm_lines", "storm_short", "storm_wide");
-    /** What a true dragon of the show wears in the tree: the human form marks, and the drake body (its own slots follow from the body being offered). */
-    private static final List<String> DRAGON_PIECES = java.util.stream.Stream.concat(HUMAN.stream(), java.util.stream.Stream.of("storm_drake")).toList();
-    private static final Set<String> OGRES = Set.of("tensura:ogre", "tensura_kumodesu:ogre_shaman");
-    private static final Set<String> ONI = Set.of("tensura:kijin", "tensura:death_oni", "tensura:divine_oni", "tensura:mystic_oni", "tensura:spirit_oni",
-            "tensura:wicked_oni", "tensura:enlightened_ogre", "tensura_kumodesu:high_ogre", "tensura_kumodesu:ogre_general",
-            "tensura_kumodesu:ogre_king", "tensura_kumodesu:wrath_oni");
-    public static final List<String> OGRE_HORNS = List.of("ogre_pair", "ogre_single", "ogre_short", "oni_pair", "oni_single", "oni_short");
-    private static final List<String> OGRE_PIECES = java.util.stream.Stream.concat(OGRE_HORNS.stream(),
-            java.util.stream.Stream.of("crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "tear_lines", "tear_short", "tear_long")).toList();
+    /** The dragon's slot lists: the body, then each slot's variants, the first of each being the canon look. */
+    public static final Map<Slot, List<String>> DRAKE = DATA.drake();
 
-    /**
-     * Milim Nava: the two Dragonoid races of Mysticism. The Dragonewt and Lizardman lines reach her pieces only through the race merge (it puts Dragonoid into the
-     * Dragonewt line and adds True Dragonoid as an evolution), so they come with the tree and go when the merge is off or Mysticism is absent.
-     */
-    private static final Set<String> MILIM_STARTERS = Set.of("mysticism:dragonoid", "mysticism:true_dragonoid");
-    public static final List<String> MILIM_TRUE = List.of("milim_horn_facet", "milim_horn_spire", "milim_horn_blade", "milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold",
-            "milim_eyes_slit", "milim_eyes_pale", "milim_eyes_blue");
+    /** The pieces of one show (a character's set), in file order. */
+    public static List<String> show(String id) {
+        return DATA.show(id);
+    }
+
+    /** The pieces of one show that sit in this slot, in file order. */
+    public static List<String> show(String id, Slot slot) {
+        return DATA.show(id).stream().filter(p -> SlotCatalog.slotOf(p).filter(slot::equals).isPresent()).toList();
+    }
 
     private ShowLooks() {
     }
 
     public static boolean dragon(String race) {
-        return DRAGONS.contains(race);
+        return DATA.dragon(race);
     }
 
     /** Whether the race is one of the four true dragons, or a tree that reaches one (the drake body is in its pieces): the whole-tree rule for the drake. */
@@ -55,48 +42,26 @@ public final class ShowLooks {
         return "dragon".equals(family);
     }
 
+    /** What this race's tree is offered from the shows: the pieces of its show, none for a race that is no show race. */
     public static List<String> pieces(String race) {
-        if (OGRES.contains(race) || ONI.contains(race)) {
-            return OGRE_PIECES;
-        }
-        if (MILIM_STARTERS.contains(race)) {
-            return MILIM_TRUE;
-        }
-        return dragon(race) ? DRAGON_PIECES : List.of();
+        return DATA.race(race).map(r -> DATA.show(r.show())).orElse(List.of());
     }
 
     public static List<String> defaults(String race, Form form) {
-        if (OGRES.contains(race) && form == Form.TRUE) {
-            return List.of("ogre_pair", "crimson_eyes", "tear_lines");
-        }
-        if (ONI.contains(race) && (race.startsWith("tensura_kumodesu:") ? form == Form.TRUE : form == Form.HUMAN)) {
-            boolean wicked = race.endsWith(":wicked_oni") || race.endsWith(":wrath_oni") || race.endsWith(":ogre_king");
-            return wicked ? List.of("oni_single", "violet_eyes") : List.of("oni_pair", "crimson_eyes", "tear_lines");
-        }
-        if (MILIM_STARTERS.contains(race)) {
-            return form == Form.TRUE ? List.of("milim_horn_facet", "milim_wing_violet_bat", "milim_eyes_slit") : List.of("milim_eyes_blue");
-        }
-        if (dragon(race)) {
-            return form == Form.TRUE ? DRAKE.values().stream().map(List::getFirst).toList() : List.of("gold_eyes", "storm_lines");
-        }
-        return List.of();
+        return DATA.race(race).map(r -> r.of(form).set()).orElse(List.of());
     }
 
     public static LookChoices reset(LookChoices saved, String race, Form form) {
         LookChoices out = saved.reset(form);
-        List<String> defaults = defaults(race, form);
-        if (ONI.contains(race) && !defaults.isEmpty()) {
-            out = without(out, form, Slot.SKIN, Slot.AURA, Slot.HEAD);
+        ShowData.Defaults d = DATA.race(race).map(r -> r.of(form)).orElse(ShowData.Defaults.NONE);
+        if (!d.set().isEmpty() && !d.clear().isEmpty()) {
+            out = without(out, form, d.clear().toArray(Slot[]::new));
         }
-        if (MILIM_STARTERS.contains(race) && form == Form.TRUE) {
-            out = without(out, form, Slot.TAIL, Slot.SKIN, Slot.AURA, Slot.HEAD);
-        }
-        for (String piece : defaults) {
+        for (String piece : d.set()) {
             out = out.with(form, SlotCatalog.slotOf(piece).orElseThrow(), choice(piece));
         }
         return out;
     }
-
     private static LookChoices without(LookChoices choices, Form form, Slot... slots) {
         for (Slot slot : slots) {
             choices = choices.with(form, slot, new SlotChoice(Optional.of(List.of()), -1, 0, 0, 100, false));

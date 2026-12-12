@@ -14,6 +14,8 @@ public record ThumbFraming(float yaw, float focus, float span) {
     public static final ThumbFraming EARS = new ThumbFraming(-50f, 0.9f, 0.3f);
     /** The face from the front, a little closer and lower than the eyes' frame, so what runs down from the eyes fills the tile. */
     public static final ThumbFraming MARKS_FRAME = new ThumbFraming(-8f, .87f, .23f);
+    /** The hands, a little to the side and low: where the claws are. */
+    public static final ThumbFraming CLAWS_FRAME = new ThumbFraming(-35f, .40f, .55f);
     /** A head with a tall horn on it, the whole horn in the frame. */
     public static final ThumbFraming TALL_HORN = new ThumbFraming(-25f, .97f, .66f);
     public static final ThumbFraming BACK = new ThumbFraming(150f, 0.5f, 1.05f);
@@ -35,6 +37,7 @@ public record ThumbFraming(float yaw, float focus, float span) {
             case HAIR, HORNS, HEAD, EARS -> HEAD;
             case EYES, MOUTH -> FACE;
             case MARKS -> MARKS_FRAME;
+            case CLAWS -> CLAWS_FRAME;
             case WINGS, TAIL, LOWER, SPINES, MEMBRANE -> BACK;
             case SKIN, AURA, SCALES, UNDERSIDE -> BODY;
             case BODY -> BODY_SLOT;

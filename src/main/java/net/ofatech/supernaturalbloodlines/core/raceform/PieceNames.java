@@ -9,31 +9,36 @@ import java.util.Set;
  * Both are made in Blockbench (tools/art/blockbench).
  */
 public final class PieceNames {
-    public static final List<String> ALL = List.of(
-            "gold_rim", "gold_bright", "storm_lines", "storm_short", "storm_wide",
+    private static final net.ofatech.supernaturalbloodlines.core.appearance.ShowData SHOW = net.ofatech.supernaturalbloodlines.core.appearance.ShowData.get();
+
+    private static final List<String> BASE = List.of(
             // head
             "horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "eye_stalk", "extra_eyes", "wolf_eyes", "kakugan", "gold_eyes", "ghoul_veins", "tusks", "mandibles", "antennae",
             "beast_ears", "fox_ears", "ears_pointed", "gill_fins", "skull_mask", "void_head", "tentacles_face", "leaf_crown",
             // back and tail
-            "ogre_pair", "ogre_single", "ogre_short", "oni_pair", "oni_single", "oni_short",
-            "crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "tear_lines", "tear_short", "tear_long",
-            "milim_eyes_blue", "milim_eyes_slit", "milim_eyes_pale", "milim_horn_facet", "milim_horn_spire", "milim_horn_blade",
-            "milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold",
             "wings_feathered", "wings_leather", "wings_insect", "tail_fox", "tails_fox_three", "tails_fox_six", "tails_fox_nine", "tail_lizard", "tail_wolf", "tail_monkey",
             "tail_scorpion", "crystal_shards", "flame_aura", "ghost_lower", "serpent_lower", "spider_lower",
             // over the whole body
             "fur_overlay", "scale_overlay", "bone_overlay", "chitin_overlay", "stone_overlay", "bark", "oni_skin", "metal_overlay", "doll_joints");
 
+    /** Every piece: the shared ones above, then the show pieces of {@code show_looks.json} in its order. */
+    public static final List<String> ALL = java.util.stream.Stream.concat(BASE.stream(), SHOW.pieces().keySet().stream()).distinct().toList();
+
     /** The bodies of our own, drawn in place of the player. */
-    public static final List<String> MODELS = List.of("dragon", "beetle", "mantis", "scorpion", "phoenix", "chimera", "treant", "beholder", "wisp",
-            "slime_droplet", "slime_round", "slime_puddle", "slime_metal", "slime_demon", "slime_god", "storm_drake");
+    public static final List<String> MODELS = java.util.stream.Stream.concat(
+            java.util.stream.Stream.of("dragon", "beetle", "mantis", "scorpion", "phoenix", "chimera", "treant", "beholder", "wisp", "storm_drake"),
+            SHOW.bodies().values().stream().flatMap(b -> b.names().stream())).distinct().toList();
 
     /**
      * The bodies of ours a family offers as variants of its true form, by family id (the Body slot of the gallery). The family's own look (a creature of Tensura's, a
      * body) stays the default; a player picks one of these instead, and nobody's current look changes.
      */
-    public static final java.util.Map<String, List<String>> BODY_VARIANTS = java.util.Map.of("slime",
-            List.of("slime_droplet", "slime_round", "slime_puddle", "slime_metal", "slime_demon", "slime_god"));
+    public static final java.util.Map<String, List<String>> BODY_VARIANTS = SHOW.bodies().entrySet().stream()
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(java.util.Map.Entry::getKey, e -> e.getValue().names()));
+
+    /** The families whose own race is offered all their bodies; for the others only a tree that reaches a show race listing them is. */
+    public static final java.util.Set<String> BODY_FAMILIES_OFFERED = SHOW.bodies().entrySet().stream().filter(e -> e.getValue().offerWithFamily())
+            .map(java.util.Map.Entry::getKey).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** Every body of ours that is a gallery variant of some family. */
     public static final List<String> BODY_NAMES = BODY_VARIANTS.values().stream().flatMap(List::stream).distinct().toList();
@@ -49,15 +54,13 @@ public final class PieceNames {
     public static final java.util.Set<String> VIRTUAL = java.util.stream.Stream.of(BODY_NAMES, HAIR_NAMES, DRAKE).flatMap(List::stream).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** Drawn in human form too. */
-    public static final Set<String> CATCH = Set.of("wolf_eyes", "tusks", "gold_eyes", "milim_eyes_blue", "milim_eyes_slit", "milim_eyes_pale");
+    public static final Set<String> CATCH = with(Set.of("wolf_eyes", "tusks", "gold_eyes"), p -> p.catches());
 
     /**
      * Marks on the face with no model of their own: the texture is a mask in the skin's layout, drawn over the player's own head, so it sits on the
      * face whatever the head is made of and follows it wherever an animation moves it.
      */
-    public static final Set<String> FACE = Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes",
-            "crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "tear_lines", "tear_short", "tear_long",
-            "milim_eyes_blue", "milim_eyes_slit", "milim_eyes_pale", "gold_rim", "gold_bright", "storm_lines", "storm_short", "storm_wide");
+    public static final Set<String> FACE = with(Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes"), p -> p.face());
 
     /** Face marks painted over the skin in their own colours (a kakugan's black eyes, the veins); the others only add light. */
     public static final Set<String> FACE_PAINTED = FACE.stream().filter(n -> !n.equals("wolf_eyes")).collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -66,7 +69,7 @@ public final class PieceNames {
     public static final Set<String> FACE_GLOW = Set.of("wolf_eyes", "kakugan");
 
     /** Worn on the top of the head: raised when the skin's hat layer carries hair over the head ({@link FaceOffsets#lift()}). */
-    public static final Set<String> ON_TOP = Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "milim_horn_facet", "milim_horn_spire", "milim_horn_blade", "ogre_pair", "ogre_single", "ogre_short", "oni_pair", "oni_single", "oni_short", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae");
+    public static final Set<String> ON_TOP = with(Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae"), p -> p.onTop());
 
     /** Worn at the eyes: moved to the rows the skin's eyes are on. */
     public static final Set<String> AT_EYES = Set.of("extra_eyes");
@@ -89,6 +92,17 @@ public final class PieceNames {
     /** True when one of these pieces is a lower body: the player's legs (and what is drawn on them) are left out. */
     public static boolean replacesLegs(java.util.Collection<String> pieces) {
         return pieces.stream().anyMatch(LOWER::contains);
+    }
+
+    /** The shared names plus the show pieces that have the flag. */
+    private static Set<String> with(Set<String> shared, java.util.function.Predicate<net.ofatech.supernaturalbloodlines.core.appearance.ShowData.Piece> flag) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>(shared);
+        SHOW.pieces().forEach((name, piece) -> {
+            if (flag.test(piece)) {
+                out.add(name);
+            }
+        });
+        return java.util.Collections.unmodifiableSet(out);
     }
 
     private PieceNames() {
