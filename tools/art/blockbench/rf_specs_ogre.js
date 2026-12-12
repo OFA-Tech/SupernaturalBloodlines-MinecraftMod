@@ -4,7 +4,7 @@
   RF.specs = RF.specs || {};
   const horn = (x,y,z,w,h,d) => ({f:[x-w/2,y,z],s:[w,h,d],mat:'polish'});
   RF.materials.polish = (x,y,w,h) => {
-    const grey = x+y === 0 ? 255 : x === w-1 ? 126 : y === h-1 ? 164 : 212;
+    const grey = x+y === 0 ? 255 : x === w-1 && y > 0 && w > 1 ? 126 : y === h-1 && h > 1 ? 164 : 212;
     return [0,255,[grey,grey,grey]];
   };
   for (const slim of [false,true]) {

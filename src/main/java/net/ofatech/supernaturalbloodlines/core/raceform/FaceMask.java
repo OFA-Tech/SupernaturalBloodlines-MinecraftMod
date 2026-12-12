@@ -39,11 +39,26 @@ public final class FaceMask {
                 eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f0ed);
                 eyeColumns(out, dx, e, e.irisColumns(), 0xffce1837);
             }
-            case "violet_eyes" -> eyeColumns(out, dx, e, boxColumns(e), 0xffa36bde);
-            case "rose_eyes" -> {
-                eyeColumns(out, dx, e, e.irisColumns(), 0xffef6e94);
-                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff5d9df);
+            case "violet_eyes" -> {
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f0ed);
+                eyeColumns(out, dx, e, e.irisColumns(), 0xffa36bde);
             }
+            case "rose_eyes" -> {
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f0ed);
+                eyeColumns(out, dx, e, e.irisColumns(), 0xffef6e94);
+            }
+            case "milim_eyes_blue" -> {
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f4f0);
+                eyeColumns(out, dx, e, e.irisColumns(), 0xff3c78d8);
+            }
+            case "milim_eyes_slit" -> {
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f4f0);
+                eyeColumns(out, dx, e, e.irisColumns(), 0xffa6d4f8);
+                if (e.irisFillsEye()) {
+                    eyeColumns(out, dx, e, new int[] {e.leftX() + 1, e.rightX()}, 0xff1c2a44);
+                }
+            }
+            case "milim_eyes_pale" -> eyeColumns(out, dx, e, boxColumns(e), 0xffcfe9ff);
             case "azure_eyes" -> {
                 eyeColumns(out, dx, e, e.irisColumns(), 0xff489ae8);
                 int y = e.row() + e.height();
