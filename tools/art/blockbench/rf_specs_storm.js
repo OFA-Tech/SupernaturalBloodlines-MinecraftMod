@@ -17,14 +17,16 @@
     coal: [0x364665, 0x222c44, 0x12192c, 0x0a1020],
     // markers, never drawn as they are: the inner and the outer cube of each eye
     eye_in: [0xfe01a1, 0xfe02a2, 0xfe03a3, 0xfe04a4],
-    eye_out: [0xfe11b1, 0xfe12b2, 0xfe13b3, 0xfe14b4]
+    eye_out: [0xfe11b1, 0xfe12b2, 0xfe13b3, 0xfe14b4],
+    // the white spikes of the reference look (never recoloured)
+    spike: [0xffffff, 0xdfe9f6, 0xb3c3da, 0x7787a3]
   };
   // Grey ramp values per part: PartRamps maps grey 252-part to ramp index 0, 252-48-part to index 1, etc.
-  // storm_drake has 8 parts: midnight(0), plate(1), sail(2), ivory(3), coal(4), spot(5), eye_in(6), eye_out(7)
+  // storm_drake has 9 parts: midnight(0), plate(1), sail(2), ivory(3), coal(4), spot(5), eye_in(6), eye_out(7), spike(8)
   const GREY = {
     midnight: [252, 204, 156, 108], plate: [251, 203, 155, 107], sail: [250, 202, 154, 106],
     ivory: [249, 201, 153, 105], coal: [248, 200, 152, 104], spot: [247, 199],
-    eye_in: [246], eye_out: [245]
+    eye_in: [246], eye_out: [245], spike: [244, 196, 148, 100]
   };
   // Returns [0, 255, [g,g,g]] so rf_offline.js paints the exact grey without FACE_LIGHT scaling
  const g = (part, idx) => { const v = GREY[part][idx] ?? GREY[part][0]; return [0, 255, [v, v, v]]; };
@@ -40,7 +42,7 @@
     return n === 0 ? Math.max(0, i - 1) : n === 1 || n === 2 ? Math.min(3, i + 1) : i;
   };
   // Base materials: map ramp name to grey part
-  const PART_MAP = { midnight: 'midnight', plate: 'plate', sail: 'sail', ivory: 'ivory', coal: 'coal', eye_in: 'eye_in', eye_out: 'eye_out' };
+  const PART_MAP = { midnight: 'midnight', plate: 'plate', sail: 'sail', ivory: 'ivory', coal: 'coal', eye_in: 'eye_in', eye_out: 'eye_out', spike: 'spike' };
   for (const key of Object.keys(ramps)) {
     const part = PART_MAP[key] || key;
     RF.materials[key] = (x, y, w, h, r, face) => g(part, key.startsWith('eye') ? shade(x, y, w, h, 'front') : noisy(shade(x, y, w, h, face), x, y, w, h, face, r));
@@ -67,18 +69,14 @@
     if ((face === 'left' || face === 'right') && h >= 3 && (y === 1 || y === 2) && x % 4 !== 3 && x % 4 !== 0) return g('spot', y === 2 ? 1 : 0);
     return g('midnight', scaleShade(x, y, w, h, face, r));
   };
-  // dark legs and arms with clean blue band rings: band uses plate part, body uses midnight
+  // the reference's black armour plates on the legs and forearms: a lit top edge, a darker body, the far edge darkest, and a blue seam (the membrane's blue) between plates
   RF.materials.banded = (x, y, w, h, r, face) => {
-    if (face !== 'top' && face !== 'bottom' && h > 3) {
-      const bandRow = y % 4;
-      if (bandRow === 1) {
-        const bi = Math.min(3, 2 + (SIDE[face] ? 1 : 0) - (x === 0 ? 1 : 0));
-        if (x > 0 && x < w - 1) return g('plate', Math.max(0, bi - 1));
-        return g('plate', bi);
-      }
-      if (bandRow === 2) return g('midnight', Math.min(3, scaleShade(x, y, w, h, face, r) + 1));
-    }
-    return g('midnight', scaleShade(x, y, w, h, face, r));
+    if (face === 'top' || face === 'bottom') return g('coal', noisy(1, x, y, w, h, face, r));
+    const row = y % 4;
+    if (row === 3 && h > 3) return g('sail', x === 0 || x === w - 1 ? 2 : 1);
+    let i = x === w - 1 && w > 2 ? 3 : row === 0 ? 0 : row === 1 ? 1 : 2;
+    if (SIDE[face]) i = Math.min(3, i + 1);
+    return g('coal', noisy(i, x, y, w, h, face, r));
   };
   // the ab plates: sculpted rounded plates with dark seams, highlight ridges and noise
   RF.materials.abs = (x, y, w, h, r, face) => {
@@ -133,15 +131,13 @@
     }
     return g('plate', Math.min(2, i));
   };
-  // the head: black scales speckled with the membrane's blue
+  // the head: black, speckled with the membrane's blue
   RF.materials.speckle = (x, y, w, h, r, face) => {
-    const i = scaleShade(x, y, w, h, face, r);
+    const i = noisy(shade(x, y, w, h, face), x, y, w, h, face, r);
     const n = r ? Math.floor(r() * 19) : hash(x, y, w, h, face + 'speck');
     if (n < 4) return g('sail', n < 2 ? 1 : 2);
-    if (n >= 17) return g('midnight', Math.max(0, i - 1));
-    return g('midnight', i);
+    return g('coal', n >= 17 ? Math.max(0, i - 1) : i);
   };
-
   const B = (n, o, cubes = [], kids = [], r) => ({ n, o, cubes, kids, r });
   const C = (x, y, z, w, h, d, mat = 'midnight', faces) => ({ f: [x, y, z], s: [w, h, d], mat, ...(faces ? { faces } : {}) });
   const sides = (fn) => [-1, 1].flatMap((s) => fn((x, y, z, w, h, d, m, f) => C(s < 0 ? -x - w : x, y, z, w, h, d, m, f), s));
@@ -166,13 +162,13 @@
   // one eye bone: the inner and the outer cube of each eye, in the two marker ramps the eye style paints
   const eyes = B('eyes', [0, 20.5, -17.5], sides((c) => [c(1.4, 20, -17.65, 1, 1, 1, 'eye_in'), c(2.4, 20, -17.65, 1, 1, 1, 'eye_out')]));
   // the crest: jagged coal teeth along the top of the skull, behind the brow
-  const headSpines = B('drake_tall_head', [0, 22, -15], [0, 1, 2, 3].flatMap((j) => [C(-0.5, 22, -17 + 1.4 * j, 1, 1 + (j % 2), 1, 'coal'),
-    C(-1.6, 22, -16.3 + 1.4 * j, 1, 0.8, 1, 'coal'), C(0.6, 22, -16.3 + 1.4 * j, 1, 0.8, 1, 'coal')]));
+  const headSpines = B('drake_tall_head', [0, 22, -15], [0, 1, 2, 3].flatMap((j) => [C(-0.5, 22, -17 + 1.4 * j, 1, 1 + (j % 2), 1, 'spike'),
+    C(-1.6, 22, -16.3 + 1.4 * j, 1, 0.8, 1, 'spike'), C(0.6, 22, -16.3 + 1.4 * j, 1, 0.8, 1, 'spike')]));
   // the head hangs low in front of the chest, as the reference's does: everything above was drawn at the shoulder line, drop it
   const drop = (b, dy) => { b.o = [b.o[0], b.o[1] + dy, b.o[2]]; b.cubes.forEach((c) => (c.f = [c.f[0], c.f[1] + dy, c.f[2]])); b.kids.forEach((k) => drop(k, dy)); return b; };
   const head = drop(B('head', [0, 21, -12.5], face, [...crown, eyes, headSpines], [-10, 0, 0]), -2.5);
   // ---- the neck: up out of the shoulders, over and down to the head; pale throat plates under it, tall spines along it ----
-  const neckSpines = B('drake_tall_neck', [0, 25, -6], [[-3.5, 24.5, 2], [-6, 25.5, 2.5], [-8.5, 25.5, 2], [-11, 22.5, 1.5]].map(([z, y, h]) => C(-0.5, y, z, 1, h, 1.2, 'coal')));
+  const neckSpines = B('drake_tall_neck', [0, 25, -6], [[-3.5, 24.5, 2], [-6, 25.5, 2.5], [-8.5, 25.5, 2], [-11, 22.5, 1.5]].map(([z, y, h]) => C(-0.5, y, z, 1, h, 1.2, 'spike')));
   const neck = B('strike', [0, 21, -2], [C(-2.25, 20.5, -6, 4.5, 4, 4.5, 'spotted'), C(-2, 22, -9.5, 4, 3.5, 4, 'spotted'), C(-1.75, 19, -12.5, 3.5, 3.5, 3.5, 'spotted'),
     C(-1.75, 19.8, -5.5, 3.5, 1, 4, 'pec'), C(-1.5, 21.3, -9, 3, 1, 3.5, 'pec'), C(-1.25, 18.3, -12, 2.5, 1, 3, 'pec')], [head, neckSpines]);
   // ---- the torso: hips, a narrower belly with ab plates, a broad chest with two pec plates leaning forward, big shoulders with pale spike tufts ----
@@ -185,26 +181,26 @@
     const end = s < 0 ? 'r' : 'l';
     const toes = [0, 1.6, 3.2].map((i) => c(2.3 + i, 0, -5, 1, 1, 1.2, 'ivory'));
     const claws = [0, 1.1, 2.2].map((i) => c(6.8 + i, 7, -4.6, 0.8, 1.6, 0.8, 'ivory'));
-    return [B('leg_b' + end, [s * 3.5, 12, 1], [c(2, 6.5, -2, 4.5, 5.5, 5, 'banded'), c(2.5, 2, -1, 3.5, 5, 3.5, 'banded'), c(2, 0, -4, 4.5, 2, 5.5), c(6.5, 9, 0, 1, 1, 1.5, 'coal'),
-      c(6.2, 4, 0, 0.8, 0.8, 1.2, 'coal'), ...toes]),
-      B('leg_f' + end, [s * 7, 21.5, -1], [c(6.5, 15, -2.5, 3.5, 5.5, 3.5, 'muscle'), c(6.8, 10.5, -3.5, 3, 5, 3, 'banded'), c(6.6, 8.5, -4, 3.2, 2, 3.2), ...claws],
+    return [B('leg_b' + end, [s * 3.5, 12, 1], [c(2, 6.5, -2, 4.5, 5.5, 5, 'banded'), c(2.5, 2, -1, 3.5, 5, 3.5, 'banded'), c(2, 0, -4, 4.5, 2, 5.5, 'coal'), c(6.5, 9, 0, 1, 1, 1.5, 'spike'),
+      c(6.2, 4, 0, 0.8, 0.8, 1.2, 'spike'), ...toes]),
+      B('leg_f' + end, [s * 7, 21.5, -1], [c(6.5, 15, -2.5, 3.5, 5.5, 3.5, 'muscle'), c(6.8, 10.5, -3.5, 3, 5, 3, 'banded'), c(6.6, 8.5, -4, 3.2, 2, 3.2, 'coal'), ...claws],
         // the grip of a held item, in this hand: it follows the arm through the walk
         s > 0 ? [B('held', [8.4, 9, -2.5], [], [], [0, 70, 0])] : [])];
   });
   // ---- back spines down the hunched back: jagged, ridge, saw, and the tall hooked teeth of the reference art, falling in size towards the hips ----
   const backSpines = (kind, depth, hook) => B('drake_' + kind, [0, 18, 3], [0, 1, 2, 3, 4].flatMap((k) => {
     const y = 23 - k * 2.5, z = [2.5, 2, 2, 2.5, 3.5][k], d = depth[k];
-    const out = [C(-1, y - 1, z, 2, 2, d, 'coal'), C(-0.5, y, z + d - 1, 1, 1, 1, 'coal')];
-    if (hook) out.push(C(-0.5, y + 1, z + d - 1, 1, 1, 1, 'coal'), C(-0.5, y + 2, z + d - 2, 1, 1, 1, 'coal'));
+    const out = [C(-1, y - 1, z, 2, 2, d, 'spike'), C(-0.5, y, z + d - 1, 1, 1, 1, 'spike')];
+    if (hook) out.push(C(-0.5, y + 1, z + d - 1, 1, 1, 1, 'spike'), C(-0.5, y + 2, z + d - 2, 1, 1, 1, 'spike'));
     return out;
   }));
   const spines = [backSpines('jagged', [3, 4, 3, 3, 2], false), backSpines('ridge', [1, 1, 1, 1, 1], false), backSpines('saw', [4, 3, 2, 3, 2], false),
     backSpines('tall', [4, 5, 4, 3, 2], true)];
   // ---- the tail: long and level from the hips, spotted on top, pale beneath, a spike on every segment and a three-pronged tip ----
-  const tails = ['spined', 'rising', 'low'].map((kind, i) => B('tail_' + kind, [0, 12, 3.5], [0, 1, 2, 3, 4, 5].flatMap((k) => {
-    const w = [4, 3.5, 3, 2.5, 2, 1.5][k], y = [12 - 0.3 * k, 12 + 0.7 * k, 11 - 1.7 * k][i], z = 3.5 + 3 * k;
-    const out = [C(-w / 2, y - w / 2, z, w, w, 3, 'spotted', { bottom: 'muscle' }), C(-0.5, y + w / 2, z + 1, 1, 1.5 - k * 0.15, 1, k % 2 ? 'ivory' : 'coal')];
-    if (k === 5) out.push(C(-0.5, y - 0.5, z + 3, 1, 1, 2.5, 'ivory'), C(-1.7, y - 0.5, z + 2.5, 1, 1, 1.5, 'coal'), C(0.7, y - 0.5, z + 2.5, 1, 1, 1.5, 'coal'));
+  const tails = ['spined', 'rising', 'low'].map((kind, i) => B('tail_' + kind, [0, 12, 3.5], [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => {
+    const w = [4, 3.6, 3.2, 2.8, 2.4, 2, 1.7, 1.4][k], y = [12 - 0.2 * k, 12 + 0.6 * k, 11 - 1.3 * k][i], z = 3.5 + 3 * k;
+    const out = [C(-w / 2, y - w / 2, z, w, w, 3, 'spotted', { bottom: 'muscle' }), C(-0.5, y + w / 2, z + 1, 1, 1.6 - k * 0.12, 1, 'spike')];
+    if (k === 7) out.push(C(-0.5, y - 0.5, z + 3, 1, 1, 2.5, 'spike'), C(-1.7, y - 0.5, z + 2.5, 1, 1, 1.5, 'coal'), C(0.7, y - 0.5, z + 2.5, 1, 1, 1.5, 'coal'));
     return out;
   })));
   // ---- the wings: one flat membrane plate each, whose outline is the texture's alpha (as RF.batWing), between a thick mottled arm from the shoulder up to
@@ -246,22 +242,15 @@
       // the darkest shade along the lower edge, lighter towards the arm, and paler streaks fanning out from the wrist
       const edge = !inside(outline, uc, v - 1.2) || !inside(outline, uc + 1, v - 1) || !inside(outline, uc - 1, v - 1);
       const dist = Math.hypot(uc - A[0], v - A[1]) / Math.hypot(T[0] - A[0], T[1] - A[1]);
-      let i = edge ? 3 : dist < 0.35 ? 1 : dist < 0.75 ? 1 + (hash(u, y, w, h, face) === 0 ? 1 : 0) : 2;
+      // the reference's membrane: mid blue, long pale streaks fanning out from the wrist, a darker band and the darkest rim along the lower edge
       const ang = Math.atan2(v - A[1], uc - A[0]);
-      // vein streaks: multiple frequencies radiating from the wrist for the reference's veined membrane
-      if (!edge && dist > 0.10) {
-        const vein1 = Math.abs(Math.sin(ang * 9)) < 0.18;
-        const vein2 = Math.abs(Math.sin(ang * 14 + 0.7)) < 0.12;
-        const vein3 = Math.abs(Math.sin(ang * 5 + dist * 3)) < 0.14;
-        if (vein1 || vein2 || vein3) i = Math.max(0, i - 1);
-        // secondary highlight between veins for depth
-        if (!vein1 && !vein2 && !vein3 && Math.abs(Math.sin(ang * 11 + 1.5)) < 0.08 && dist > 0.3) i = Math.max(0, i - 1);
-      }
-      // noise within the membrane for organic texture
-      if (!edge && i > 0) {
-        const mn = hash(u, y, w, h, face + 'mem');
-        if (mn === 0) i = Math.min(3, i + 1);
-        else if (mn >= 11) i = Math.max(0, i - 1);
+      const nearEdge = !inside(outline, uc, v - 2.4);
+      let i = edge ? 3 : nearEdge ? 2 : dist < 0.3 ? 1 : 2;
+      if (!edge && dist > 0.12) {
+        const streak = Math.abs(Math.sin(ang * 8 + Math.sin(dist * 5) * 0.35)) < 0.16 + 0.1 * dist;
+        const fine = Math.abs(Math.sin(ang * 19 + 0.9)) < 0.07;
+        if (streak) i = nearEdge ? 1 : 0;
+        else if (fine && !nearEdge) i = 1;
       }
       return g('sail', i);
     };
@@ -279,11 +268,25 @@
     return { n: 'wing_' + kind + (s < 0 ? '_r' : '_l'), o: [cfg.x * s, cfg.y0, cfg.z], r: [cfg.tilt, -s * cfg.turn, 0], cubes };
   });
   // great (the reference art's: the wrist over the head, the outer finger almost to the ground; as large as two blocks allow), bat, high arch, mantle (folded back)
-  const wings = [...wing('great', { A: [3, 9.5], AO: [11, 7], O: [18, -0.5], OT: [16, -10], T: [6, -19.5], B: [4.5, -9], x: 3, y0: 21.5, z: 2.5, tilt: -22, turn: 14 }),
+  const wings = [...wing('great', { A: [3, 14.2], AO: [10.5, 12], O: [16, 3], OT: [15, -12], T: [7.5, -26], B: [4.5, -12], x: 3, y0: 21.5, z: 2.5, tilt: -22, turn: 14 }),
     ...wing('bat', { A: [3, 9.5], AO: [11, 7], O: [18, -0.5], OT: [16, -10], T: [6, -19.5], B: [4.5, -9], k: 0.72, x: 3, y0: 21.5, z: 2.5, tilt: -6, turn: 30 }),
     ...wing('falcon', { A: [6, 9.5], AO: [11, 8.5], O: [15, 5], OT: [14.5, -3], T: [9, -10], B: [0.5, -5], x: 3, y0: 21.5, z: 2.5, tilt: -4, turn: 40 }),
     ...wing('mantle', { A: [3, 9.5], AO: [11, 7], O: [18, -0.5], OT: [16, -10], T: [6, -19.5], B: [4.5, -9], k: 0.8, x: 3, y0: 21, z: 2.5, tilt: 0, turn: 62 })];
+  // The owner's ruling (2026-12-12): the True Dragon takes the reference's proportions, about 2.6 blocks tall, and its true-form hitbox grows to match
+  // (ShowLooks.DRAKE_DIMS; ShowLooksTest checks the drawn bounds against it). Every part but the wings is drawn above at the old size and grown here about the feet;
+  // the wings are drawn at their full size, only their shoulder moves.
+  const GROW = 1.25;
+  const grow = (b) => {
+    const o = b.o.map((v) => v * GROW), d = o.map((v, i) => v - b.o[i]);
+    for (const c of b.cubes || []) {
+      if (b.n.startsWith('wing_')) c.f = c.f.map((v, i) => v + d[i]);
+      else { c.f = c.f.map((v) => v * GROW); c.s = c.s.map((v) => v * GROW); }
+    }
+    b.o = o;
+    (b.kids || []).forEach(grow);
+    return b;
+  };
   RF.specs = RF.specs || {};
   RF.specs.storm_drake = { name: 'storm_drake', kind: 'model', tex: [512, 512], tint: '#ffffff',
-    mounts: { root: [B('torso', [0, 12, 1], body, [neck, ...limbs, ...tails, ...spines, ...wings])] } };
+    mounts: { root: [grow(B('torso', [0, 12, 1], body, [neck, ...limbs, ...tails, ...spines, ...wings]))] } };
 })();

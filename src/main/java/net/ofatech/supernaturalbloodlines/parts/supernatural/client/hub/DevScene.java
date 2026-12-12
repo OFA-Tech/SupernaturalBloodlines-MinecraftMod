@@ -31,7 +31,7 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
  * <li>bases: {@code stand_lizard}, {@code crouch_lizard} (a creature copy of Tensura's lizardman), {@code stand_dragon}, {@code crouch_dragon} (one of our bodies),
  * {@code hybrid_human}, {@code hybrid_human_glow} (an Original hybrid in Werewolves' human form), {@code slime} (the slime family's true form as it is today),
  * {@code slime_droplet} and the other bodies of {@code PieceNames.BODY_VARIANTS} (that body picked in the Body slot), {@code slime_human} (its human form);</li>
- * <li>flags: {@code crouch} (hold sneak), {@code side} and {@code back} (the body turned 90 and 180 degrees from the view), {@code armour} (iron armour),
+ * <li>flags: {@code crouch} (hold sneak), {@code side}, {@code back} and {@code quarter} (the body turned 90, 145 and 40 degrees from the view), {@code armour} (iron armour),
  * {@code sword} (an iron sword in hand).</li>
  * </ul>
  */
@@ -163,7 +163,7 @@ final class DevScene {
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy").contains(name.replace("_human", ""));
-        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
+        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 40 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
         restNow = name.equals("ranga") && !howlNow;

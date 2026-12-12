@@ -1,7 +1,7 @@
 """Offline preview of one of our race-form bodies: the geometry JSON and texture as the game draws them (ModelPart's box UV, bone transforms, PartRamps colours).
 Painter's algorithm over texel quads, flat light per face. Not the game renderer: use DevShots to confirm, this is for fast iteration from any angle.
 
-  py tools/art/geo_preview.py <body> <out.png> [--views front,left,...] [--size 384] [--hide bone,bone] [--show prefix,prefix]
+  py tools/art/geo_preview.py <body> <out.png> [--views front,left,...] [--size 384] [--hide bone,bone] [--show prefix,prefix] [--tint scales,underside,membrane]
 
 Views: front back left right top bottom d1 d2 d3 d4 (diagonals: front-left, front-right, back-right, back-left) or az:el in degrees.
 --show keeps only the variant bones whose names start with these (the others of a variant slot are hidden), as the gallery's choices do.
@@ -21,6 +21,22 @@ VIEWS = {"front": (0, 8), "back": (180, 8), "left": (90, 5), "right": (-90, 5), 
 DRAKE_VARIANTS = ["drake_swept", "drake_lyre", "drake_lance", "drake_jagged", "drake_ridge", "drake_saw", "drake_tall", "tail_spined", "tail_rising", "tail_low",
                   "wing_great", "wing_bat", "wing_falcon", "wing_mantle"]
 DRAKE_DEFAULT = ["drake_swept", "drake_tall", "tail_spined", "wing_great"]
+# the drake's three painted ramps (ShowLooks.paint): shade colours to (channel, lift percent)
+PAINTED = {0x485c80: (0, 36), 0x293955: (0, 16), 0x19243b: (0, 0), 0x10162a: (0, -30), 0xe6f7ff: (1, 36), 0xb1cee1: (1, 16), 0x86a8c7: (1, 0), 0x5978a1: (1, -30),
+           0x97cfea: (2, 36), 0x67a9d6: (2, 16), 0x467bb2: (2, 0), 0x2c5088: (2, -30)}
+
+
+def paint(rgb, tints):
+    if not tints or rgb not in PAINTED or tints[PAINTED[rgb][0]] < 0:
+        return rgb
+    target, lift = tints[PAINTED[rgb][0]], PAINTED[rgb][1]
+    out = 0
+    for shift in (0, 8, 16):
+        ch = target >> shift & 255
+        out |= (ch + (255 - ch if lift > 0 else ch) * lift // 100) << shift
+    return out
+
+
 EYE_MARKERS = {0xfe01a1: 0xff641e, 0xfe02a2: 0xff641e, 0xfe03a3: 0xff641e, 0xfe04a4: 0xff641e, 0xfe11b1: 0xb8321a, 0xfe12b2: 0xb8321a, 0xfe13b3: 0xb8321a, 0xfe14b4: 0xb8321a}
 
 
@@ -53,7 +69,7 @@ def app(m, t, v):
     return [t[i] + sum(m[i][k] * v[k] for k in range(3)) for i in range(3)]
 
 
-def quads(geo, tex, colours, visible):
+def quads(geo, tex, colours, visible, tints=None):
     W, H = tex.size
     px = tex.load()
     out = []
@@ -105,7 +121,7 @@ def quads(geo, tex, colours, visible):
                     rgb = (r << 16) | (g << 8) | bb
                     if r == g == bb and r in colours:
                         rgb = colours[r]
-                    rgb = EYE_MARKERS.get(rgb, rgb)
+                    rgb = paint(EYE_MARKERS.get(rgb, rgb), tints)
                     s0, s1, w0, w1 = i / nu, (i + 1) / nu, j / nv, (j + 1) / nv
                     out.append(([at(s0, w0), at(s1, w0), at(s1, w1), at(s0, w1)], rgb, n))
 
@@ -169,7 +185,8 @@ def main(argv):
     show = opts.get("--show", ",".join(DRAKE_DEFAULT)).split(",")
     hide = set(opts.get("--hide", "").split(","))
     visible = lambda b: b not in hide and not any((b == v or b.startswith(v + "_")) and not any(b.startswith(s) for s in show) for v in DRAKE_VARIANTS)
-    qs = quads(geo, tex, ramps(name), visible)
+    tints = [int(t, 16) for t in opts['--tint'].split(',')] if '--tint' in opts else None
+    qs = quads(geo, tex, ramps(name), visible, tints)
     size = int(opts.get("--size", 384))
     views = opts.get("--views", "front,left,back,d1").split(",")
     sheet = Image.new("RGB", (size * len(views), size))

@@ -196,9 +196,24 @@ public final class ShowLooks {
         return !part(choices, Slot.SCALES).equals("midnight");
     }
 
+    /** The Scales choices that are colour presets, in the order of the first swatches of each drake colour row: the owner's reference look, then the teal true dragon. */
+    public static final List<String> DRAKE_PRESETS = List.of("veldora_blue", "teal_true");
+
     public static int drakeTint(FormChoices choices, Slot slot) {
         int tint = choices.of(slot).tint();
-        return tint < 0 && part(choices, Slot.SCALES).equals("teal_true") ? DATA.drakeSwatches(slot).getFirst() : tint;
+        int preset = DRAKE_PRESETS.indexOf(part(choices, Slot.SCALES));
+        return tint < 0 && preset >= 0 ? DATA.drakeSwatches(slot).get(preset) : tint;
+    }
+
+    /**
+     * The true-form box of a body drawn as the drake (owner ruling 2026-12-12: what you see is what you hit): its wingspan, the top of its great wings and the height
+     * of its eyes, in blocks at a scale of 1. ShowLooksTest checks it against the drawn geometry.
+     */
+    public static final net.ofatech.supernaturalbloodlines.core.raceform.Dims DRAKE_DIMS = new net.ofatech.supernaturalbloodlines.core.raceform.Dims(2.8f, 2.6f, 1.35f);
+
+    /** Whether a true form with these choices is drawn as the drake: the dragon family with a drake body picked. Old looks with no Body choice keep the family's own look and box. */
+    public static boolean drawsDrake(String family, FormChoices trueForm) {
+        return drakeFamily(family) && SlotOffer.chosenIn(trueForm, Slot.BODY).stream().anyMatch(DRAKE.get(Slot.BODY)::contains);
     }
 
     /** The two marker shades the spots are painted in (light, then the darker lower edge of each spot). */

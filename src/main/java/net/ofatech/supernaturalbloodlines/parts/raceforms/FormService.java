@@ -6,14 +6,16 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
+import net.ofatech.supernaturalbloodlines.core.raceform.Dims;
 import net.ofatech.supernaturalbloodlines.core.raceform.FamilyTable.Resolved;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
-import net.ofatech.supernaturalbloodlines.core.raceform.Dims;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormDims;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormRoute;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormRules;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormState;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /**
@@ -121,9 +123,10 @@ public final class FormService {
         if (!next.equals(s)) {
             p.setData(RaceFormSaved.STATE, next);
         }
-        // Per-race dims override (e.g. True Dragon drake) takes priority over the family's shared dims
-        Optional<Dims> effectiveDims = family.raceDims().isPresent() ? family.raceDims() : family.family().dims();
-        return new FormView(family.family().id(), current, FormDims.of(current, effectiveDims));
+        // the drake is drawn far larger than the dragon family's shared box, so its true form gets the box of what is drawn (owner ruling: what you see is what you hit)
+        Optional<Dims> shape = ShowLooks.drawsDrake(family.family().id(), p.getData(AppearanceSaved.LOOKS).of(Form.TRUE)) ? Optional.of(ShowLooks.DRAKE_DIMS)
+                : family.family().dims();
+        return new FormView(family.family().id(), current, FormDims.of(current, shape));
     }
 
     /** What the player's Appearance page needs to know, read now. {@code reason} answers "switch to the other form now". */

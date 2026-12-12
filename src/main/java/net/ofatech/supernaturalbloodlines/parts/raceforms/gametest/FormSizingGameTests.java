@@ -93,6 +93,31 @@ public final class FormSizingGameTests {
         helper.succeed();
     }
 
+    /**
+     * Owner ruling 2026-12-12 (what you see is what you hit): a dragon drawn as the drake gets the drake's box in true form, whichever True Dragon race it is, as soon
+     * as the body is picked; one with no drake body keeps the dragon family's box.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aDragonDrawnAsTheDrakeGetsTheBoxOfWhatIsDrawn(GameTestHelper helper) {
+        for (String race : List.of("tensura:divine_dragon", "tensurahorizons:storm_dragon")) {
+            Optional<FamilyTable.Resolved> family = FamilyTables.current().resolve(race);
+            if (family.isEmpty() || !net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.drakeFamily(family.get().family().id())
+                    || RaceAPI.getRaceRegistry().get(ResourceLocation.parse(race)) == null) {
+                continue; // Tensura Horizons absent
+            }
+            ServerPlayer p = playerOf(helper, race);
+            float[] plain = plainBox(helper, race);
+            FormView before = p.getData(RaceFormSaved.VIEW);
+            helper.assertTrue(before.form() == Form.TRUE && before.dims().equals(family.get().family().dims()), race + ": with no drake body the box is the family's, got " + before);
+            net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.reset(p, Form.TRUE); // a True Dragon's defaults pick the drake body
+            var d = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.DRAKE_DIMS;
+            helper.assertTrue(p.getData(RaceFormSaved.VIEW).dims().equals(Optional.of(d)), race + ": picking the drake did not give its box: " + p.getData(RaceFormSaved.VIEW));
+            helper.assertTrue(near(p.getBbWidth(), plain[0] * d.width() / 0.6) && near(p.getBbHeight(), plain[1] * d.height() / 1.8)
+                    && near(p.getEyeHeight(), p.getBbHeight() * d.eye() / d.height()), race + ": the box is " + p.getBbWidth() + " x " + p.getBbHeight() + ", eyes " + p.getEyeHeight());
+        }
+        helper.succeed();
+    }
+
     /** What vanilla gives every player: width, height and eye height by pose. */
     private static final Map<Pose, float[]> VANILLA = Map.of(Pose.STANDING, new float[] {0.6f, 1.8f, 1.62f}, Pose.CROUCHING, new float[] {0.6f, 1.5f, 1.27f},
             Pose.SWIMMING, new float[] {0.6f, 0.6f, 0.4f}, Pose.FALL_FLYING, new float[] {0.6f, 0.6f, 0.4f});

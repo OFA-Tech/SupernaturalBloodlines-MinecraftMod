@@ -44,6 +44,7 @@
   ],
   "SCALES": [
    "midnight",
+   "veldora_blue",
    "spot_rows",
    "teal_true"
   ],
@@ -55,14 +56,17 @@
   ]
  },
  "drakeSwatches": {
-  "_comment": "The teal true dragon of the owner's colour art, first in each colour row of the drake: teal scales, tan-pink belly plates, teal wings.",
+  "_comment": "The drake's colour presets, first in each colour row, in the order of ShowLooks.DRAKE_PRESETS: the owner's reference look (blue scales, pale blue chest, blue wings; owner decision 2026-12-12), then the teal true dragon of the owner's colour art (teal scales, tan-pink belly plates, teal wings).",
   "SCALES": [
+   3823800,
    2914687
   ],
   "UNDERSIDE": [
+   10269414,
    14529434
   ],
   "MEMBRANE": [
+   4878300,
    3384754
   ]
  },
@@ -846,7 +850,7 @@
       "tail_spined",
       "drake_tall",
       "ember_full",
-      "spot_rows",
+      "veldora_blue",
       "ice_plate",
       "blue_sail"
      ]
@@ -869,7 +873,7 @@
       "tail_spined",
       "drake_tall",
       "ember_full",
-      "spot_rows",
+      "veldora_blue",
       "ice_plate",
       "blue_sail"
      ]
@@ -892,7 +896,7 @@
       "tail_spined",
       "drake_tall",
       "ember_full",
-      "spot_rows",
+      "veldora_blue",
       "ice_plate",
       "blue_sail"
      ]
@@ -915,7 +919,7 @@
       "tail_spined",
       "drake_tall",
       "ember_full",
-      "spot_rows",
+      "veldora_blue",
       "ice_plate",
       "blue_sail"
      ]
@@ -938,7 +942,7 @@
       "tail_spined",
       "drake_tall",
       "ember_full",
-      "spot_rows",
+      "veldora_blue",
       "ice_plate",
       "blue_sail"
      ]

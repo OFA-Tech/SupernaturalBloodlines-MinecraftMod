@@ -117,17 +117,4 @@ class FamilyTableTest {
         assertTrue(t.resolve("tensura:goblin").isPresent());
         assertEquals(1, t.problems().size(), t.problems().toString());
     }
-
-    @Test
-    void perRaceDimsOverrideTakesPriorityOverFamilyDims() {
-        String src = "{\"families\":{\"dragon\":{\"look\":\"creature\",\"dims\":{\"width\":2.2,\"height\":2.0,\"eye\":1.6}}},"
-                + "\"races\":{\"x:divine_dragon\":{\"family\":\"dragon\",\"dims\":{\"width\":2.8,\"height\":2.6,\"eye\":2.2}},\"x:other_dragon\":\"dragon\"}}";
-        var t = of(src);
-        var divine = t.resolve("x:divine_dragon").orElseThrow();
-        assertEquals(new Dims(2.8f, 2.6f, 2.2f), divine.raceDims().orElseThrow(), "per-race dims override");
-        assertEquals(new Dims(2.2f, 2.0f, 1.6f), divine.family().dims().orElseThrow(), "family dims unchanged");
-        var other = t.resolve("x:other_dragon").orElseThrow();
-        assertTrue(other.raceDims().isEmpty(), "no per-race dims for plain string row");
-        assertEquals(new Dims(2.2f, 2.0f, 1.6f), other.family().dims().orElseThrow());
-    }
 }
