@@ -28,6 +28,7 @@ Spec: `docs/superpowers/specs/2026-12-11-cosmetic-gallery-design.md` (show table
 | 4E | 17 Spirits and elementals (Ifrit-style flame body, humanoid elemental), 18 Angels (halo, wings), 19 Human line (saint and divine: halo, eyes) |
 
 | 4D-later | Merfolk forearm fin and webbed hands (left out of 4D; build once canon-confirmed) |
+| 4D-later | Dwarf beard (owner 2026-12-12: race-wide hair/beard features are allowed), coloured from the player's own hair, with 2+ shape alternatives |
 
 ## Stage 5: named character variants (our own art)
 
