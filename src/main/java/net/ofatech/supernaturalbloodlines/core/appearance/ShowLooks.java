@@ -42,6 +42,17 @@ public final class ShowLooks {
         return "dragon".equals(family);
     }
 
+    /**
+     * Whether a body of ours is offered to a race's tree: the whole family when it wears all its bodies (the slimes), else only a tree that reaches a show race that lists it
+     * (Ranga's wolves). {@code entries} are the tree's {@code race|family}; none means just the race.
+     */
+    public static boolean bodyReached(String family, String race, java.util.Collection<String> entries, String body) {
+        if (net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_FAMILIES_OFFERED.contains(family)) {
+            return true;
+        }
+        return SlotOffer.treePieces(entries.isEmpty() ? List.of(race + "|" + family) : entries, (r, f) -> List.of(), List.of()).contains(body);
+    }
+
     /** What this race's tree is offered from the shows: the pieces of its show, none for a race that is no show race. */
     public static List<String> pieces(String race) {
         return DATA.race(race).map(r -> DATA.show(r.show())).orElse(List.of());

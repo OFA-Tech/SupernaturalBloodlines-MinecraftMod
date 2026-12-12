@@ -37,6 +37,8 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
  */
 final class DevScene {
     private static int bodyOffset;
+    private static boolean howlNow;
+    private static boolean strikeNow;
     private static boolean listening;
     private static boolean showing;
 
@@ -139,6 +141,8 @@ final class DevScene {
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru").contains(name);
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
+        howlNow = flags.contains("howl");
+        strikeNow = flags.contains("strike");
         if (!listening) {
             listening = true;
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
@@ -146,6 +150,13 @@ final class DevScene {
                 if (p != null && Minecraft.getInstance().options.hideGui) {
                     p.setXRot(showing ? -5f : p.isCrouching() ? 14f : 16f);
                     p.xRotO = p.getXRot();
+                }
+                if (p != null && howlNow) {
+                    p.tickCount = 640 * 100 + 45; // the middle of a howl
+                }
+                if (p != null && strikeNow) {
+                    p.attackAnim = 0.5f; // the middle of a swing: the strike
+                    p.oAttackAnim = 0.5f;
                 }
                 if (p != null && (bodyOffset != 0 || showing)) {
                     p.yBodyRot = p.getYRot() + bodyOffset;
@@ -161,7 +172,7 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
         if (showing) {
-            mc.options.fov().set(57);
+            mc.options.fov().set(name.equals("ranga") ? (flags.contains("close") ? 26 : 70) : 57);
             show(name, flags, false);
             return;
         }

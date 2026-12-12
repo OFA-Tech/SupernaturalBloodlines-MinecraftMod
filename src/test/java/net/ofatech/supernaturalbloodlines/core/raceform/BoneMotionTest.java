@@ -91,4 +91,33 @@ class BoneMotionTest {
     void anUnknownBoneDoesNotMove() {
         assertEquals(new Delta(0, 0, 0, 0), BoneMotion.of("body", walking(2f)));
     }
+
+    @Test
+    void theJawOpensOnTheAttackAndAHowlingBodyOpensItWithItsHead() {
+        Inputs rest = new Inputs(0, 0, 100, 0, 0, true);
+        assertEquals(0f, BoneMotion.of("howl_jaw", rest, 0f).rx(), 1e-6);
+        assertTrue(BoneMotion.of("howl_jaw", rest, 0.5f).rx() > 0.6f, "the attack opens it");
+        assertTrue(BoneMotion.of("jaw", rest, 0.5f).rx() > 0.6f);
+        Inputs howling = new Inputs(0, 0, 45, 0, 0, true);
+        assertTrue(BoneMotion.howl(howling) > 0.99f, "mid-howl at tick 45");
+        assertTrue(BoneMotion.of("howl", howling).rx() < -0.7f, "the head is up");
+        assertTrue(BoneMotion.of("howl_jaw", howling, 0f).rx() > 0.5f, "the mouth is open");
+        assertEquals(0f, BoneMotion.of("jaw", howling, 0f).rx(), 1e-6, "a plain jaw does not howl");
+        assertEquals(0f, BoneMotion.of("howl", new Inputs(0, 0.5f, 45, 0, 0, true)).rx(), 1e-6, "no howl while it walks");
+        assertEquals(0f, BoneMotion.howl(new Inputs(0, 0, 300, 0, 0, true)), 1e-6, "and none between howls");
+    }
+
+    @Test
+    void anEarFlicksNowAndThenAndTheLowerLegFollowsTheUpperOne() {
+        assertEquals(0f, BoneMotion.of("ear_l", new Inputs(0, 0, 100, 0, 0, true)).rz(), 1e-6);
+        Inputs flick = new Inputs(0, 0, 5, 0, 0, true);
+        assertTrue(BoneMotion.of("ear_l", flick).rz() > 0.3f && BoneMotion.of("ear_r", new Inputs(0, 0, 5 + 170 - 37, 0, 0, true)).rz() < -0.3f);
+        for (float swing = 0; swing < 7; swing += 0.5f) {
+            Inputs walk = new Inputs(swing, 1f, 10, 0, 0, true);
+            float upper = BoneMotion.of("leg_fl", walk).rx();
+            assertEquals(0.8f * Math.max(0f, -upper), BoneMotion.of("leg_fl_low", walk).rx(), 1e-5);
+            assertTrue(BoneMotion.of("leg_bl_low", walk).rx() >= 0f, "a lower leg never bends the wrong way");
+        }
+        assertEquals(0f, BoneMotion.of("leg_fl_low", new Inputs(0, 0, 3, 0, 0, true)).rx(), 1e-6, "standing");
+    }
 }

@@ -31,7 +31,7 @@ public final class PreviewPane {
      */
     public static void draw(GuiGraphics g, int x0, int y0, int x1, int y1, float yaw, Player p, boolean armour) {
         LivingEntity shown = StudioHooks.bodyOf(p.getUUID()).orElse(p);
-        float size = Math.max(0.5f, Math.max(shown.getBbHeight(), shown.getBbWidth()));
+        float size = Math.max(0.5f, Math.max(Math.max(shown.getBbHeight(), shown.getBbWidth()), StudioHooks.bodySizeOf(p.getUUID()).orElse(0f)));
         int scale = Math.max(10, Math.min(120, (int) ((y1 - y0 - 24) / size)));
         drawAt(g, x0, y0, x1, y1, (x0 + x1) / 2, y1 - 12, scale, yaw, p, armour);
     }

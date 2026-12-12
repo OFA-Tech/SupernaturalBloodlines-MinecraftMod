@@ -138,6 +138,9 @@ public final class RaceFormsClient {
                         .map(p -> net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMaps.of(((AbstractClientPlayer) p).getSkin().texture())));
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installFaceViews(net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceViews::of);
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installBodies(net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.BodyRender::copyOf);
+        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installBodySizes(id -> net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks.of(id)
+                .filter(e -> e.look() != null).flatMap(e -> e.model().filter(net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.ModelBodies::has)
+                        .map(m -> net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.ModelBodies.height(m) * e.look().scale())));
         FormClientView.installSender(form -> PacketDistributor.sendToServer(new FormNet.SwitchRequest((byte) (form == Form.HUMAN ? 1 : 0))));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             FormClientView.clear();

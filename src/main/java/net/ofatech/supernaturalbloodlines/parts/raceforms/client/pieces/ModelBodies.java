@@ -182,6 +182,34 @@ public final class ModelBodies {
         return BAKED.containsKey(name);
     }
 
+    /** How high the body stands, at its pose, in blocks (before the look's scale): the top of its highest cube. */
+    public static float height(String name) {
+        Baked b = BAKED.get(name);
+        if (b == null) {
+            return 0f;
+        }
+        float top = 0f;
+        for (Geometry.Mount m : b.geometry().mounts()) {
+            for (Geometry.Bone bone : m.bones()) {
+                top = Math.max(top, topOf(bone, 24f));
+            }
+        }
+        return top / 16f;
+    }
+
+    /** Geometry bones hang from a root 24 sixteenths over the feet, y down: the height of the highest cube of this bone and its children. */
+    private static float topOf(Geometry.Bone bone, float parentY) {
+        float y = parentY - bone.pivot().y();
+        float top = 0f;
+        for (Geometry.Cube c : bone.cubes()) {
+            top = Math.max(top, y - c.origin().y());
+        }
+        for (Geometry.Bone kid : bone.children()) {
+            top = Math.max(top, topOf(kid, y));
+        }
+        return top;
+    }
+
     /**
      * Draws the body at the player's feet ({@code pose} is there already). Returns false when there is no such body, so the caller can fall back.
      */

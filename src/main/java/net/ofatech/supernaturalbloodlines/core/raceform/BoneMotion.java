@@ -29,6 +29,21 @@ public final class BoneMotion {
         if (bone.equals("head")) {
             return new Delta(in.headPitchDeg() * DEG, in.headYawDeg() * DEG, 0, 0);
         }
+        if (bone.equals("howl")) {
+            // the neck and head lift while the body stands, as a flourish every so often
+            return new Delta(-0.75f * howl(in), 0, 0, 0);
+        }
+        if (bone.equals("jaw") || bone.equals("howl_jaw")) {
+            // the mouth opens on the attack; a howling body also opens it while its head is up
+            float open = 0.7f * (float) Math.sin(attack * Math.PI) + (bone.equals("howl_jaw") ? 0.55f * howl(in) : 0f);
+            return new Delta(open, 0, 0, 0);
+        }
+        if (bone.startsWith("ear_")) {
+            // an ear flicks every so often
+            float t = (in.age() + (bone.endsWith("_l") ? 0 : 37)) % EAR_PERIOD;
+            float flick = t < 10f ? (float) Math.sin(t / 10f * Math.PI) : 0f;
+            return new Delta(0, 0, (bone.endsWith("_l") ? 1f : -1f) * 0.4f * flick, 0);
+        }
         if (bone.startsWith("leg_")) {
             return leg(bone.substring(4), in);
         }
@@ -74,7 +89,25 @@ public final class BoneMotion {
         return new float[] {xz, y, xz};
     }
 
+    private static final float EAR_PERIOD = 170f;
+    private static final float HOWL_PERIOD = 640f;
+    private static final float HOWL_LENGTH = 90f;
+
+    /** How far into a howl the body is, 0 to 1 and back to 0 over {@link #HOWL_LENGTH} ticks every {@link #HOWL_PERIOD}, and nothing while it walks. */
+    public static float howl(Inputs in) {
+        if (in.limbSwingAmount() > 0.05f) {
+            return 0f;
+        }
+        float t = in.age() % HOWL_PERIOD;
+        return t < HOWL_LENGTH ? (float) Math.sin(t / HOWL_LENGTH * Math.PI) : 0f;
+    }
+
     private static Delta leg(String id, Inputs in) {
+        if (id.endsWith("_low")) {
+            // the lower leg bends back while the leg swings forward
+            Delta up = leg(id.substring(0, id.length() - 4), in);
+            return new Delta(0.8f * Math.max(0f, -up.rx()), 0, 0, 0);
+        }
         float amount = in.limbSwingAmount();
         float phase = in.limbSwing() * 0.6662f;
         switch (id) {

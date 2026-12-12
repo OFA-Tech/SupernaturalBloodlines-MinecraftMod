@@ -106,6 +106,18 @@ public final class StudioHooks {
         return bodies.apply(player);
     }
 
+    private static volatile Function<UUID, Optional<Float>> sizes = id -> Optional.empty();
+
+    /** The race-forms draw installs how tall one of our own bodies drawn in place of a player stands (blocks), so the big preview can fit it. */
+    public static void installBodySizes(Function<UUID, Optional<Float>> f) {
+        sizes = f == null ? id -> Optional.empty() : f;
+    }
+
+    /** The height of the body of ours standing in for this player, if there is one. */
+    public static Optional<Float> bodySizeOf(UUID player) {
+        return sizes.apply(player);
+    }
+
     public static void installPieces(Supplier<List<String>> supplier) {
         pieces = supplier == null ? List::of : supplier;
     }
