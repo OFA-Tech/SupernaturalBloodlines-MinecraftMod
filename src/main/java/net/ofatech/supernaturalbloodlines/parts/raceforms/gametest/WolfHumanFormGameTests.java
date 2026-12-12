@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
-import net.ofatech.supernaturalbloodlines.core.raceform.FormRoute;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.FormService;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.WolfHumanForm;
@@ -34,9 +33,9 @@ public final class WolfHumanFormGameTests {
         ServerPlayer p = TestPlayers.create(helper);
         setRace(p, "tensura:lizardman");
         var family = FormService.familyOf(p);
-        helper.assertTrue(family.isPresent() && family.get().family().route() instanceof FormRoute.Rite, "the lizardman has no rite route: " + family);
+        helper.assertTrue(family.isPresent() && family.get().family().slow().isPresent(), "the lizardman has no rite to its human form: " + family);
         helper.assertTrue(!WolfHumanForm.allowed(p), "a Lizardman without the Human Form was allowed Werewolves' human form");
-        FormService.unlock(p, ((FormRoute.Rite) family.get().family().route()).routeId());
+        FormService.unlock(p, family.get().family().slow().get().routeId());
         helper.assertTrue(WolfHumanForm.allowed(p), "a Lizardman with the Human Form open was refused");
         helper.succeed();
     }
