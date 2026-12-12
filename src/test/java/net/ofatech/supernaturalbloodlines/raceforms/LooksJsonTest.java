@@ -79,6 +79,26 @@ class LooksJsonTest {
         }
     }
 
+    /** The player render is cancelled where a body of ours is drawn, so no piece is drawn on it: the family must not list pieces (the gallery would offer them). */
+    @Test
+    void theHorizonsBodiesListNoPiecesTheyNeverDraw() throws Exception {
+        Looks parsed = LookAssets.parse(looks());
+        for (String family : List.of("chimera", "phoenix", "treant", "golem", "automaton", "spider")) {
+            for (RaceLook look : all(parsed.families().get(family))) {
+                assertTrue(look.model().isPresent() && look.pieces().isEmpty(), family + " is a body and lists " + look.pieces());
+            }
+        }
+    }
+
+    @Test
+    void onlyTheColossiWearTheCrownOfTheGolemBody() throws Exception {
+        LookAssets.LookSpec golem = LookAssets.parse(looks()).families().get("golem");
+        assertEquals(Set.of("crown"), golem.of("tensurahorizons:clay_golem").hide());
+        for (String colossus : List.of("iron_colossus", "adamant_colossus", "eternal_colossus")) {
+            assertTrue(golem.of("tensurahorizons:" + colossus).hide().isEmpty(), colossus);
+        }
+    }
+
     @Test
     void theArachneIsAPlayersUpperBodyOnASpiderBodyWithNoCreatureOrBodyOfOurOwnToDrawOverIt() throws Exception {
         RaceLook arachne = LookAssets.parse(looks()).families().get("arachne").of("tensurahorizons:arachne");

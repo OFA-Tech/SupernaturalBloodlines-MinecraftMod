@@ -167,6 +167,19 @@ class HeldSpotsTest {
     }
 
     @Test
+    void everyCreatureOfTheFixtureIsStillNamedByALook() throws Exception {
+        java.util.Set<String> named = new java.util.HashSet<>();
+        for (var f : CosmeticsDataTest.looks().families().values()) {
+            List<RaceLook> all = new ArrayList<>(List.of(f.family()));
+            all.addAll(f.races().values());
+            all.forEach(look -> look.creatures().forEach(c -> named.add(c.toString())));
+        }
+        java.util.Set<String> orphans = new java.util.TreeSet<>(fixture().getAsJsonObject("creatures").keySet());
+        orphans.removeAll(named);
+        assertTrue(orphans.isEmpty(), "creatures in the fixture that no look names any more (a body of ours replaced them): " + orphans);
+    }
+
+    @Test
     void theOffHandIsHiddenWhereTheItemIsCarriedInAMouthOrAFloatingBlob() throws Exception {
         Looks looks = CosmeticsDataTest.looks();
         for (String family : List.of("slime", "wolf", "spider", "ant", "wasp", "centipede", "dragon", "phoenix", "chimera", "insect_other", "beholder")) {

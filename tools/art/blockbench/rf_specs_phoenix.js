@@ -3,7 +3,7 @@
 // name (BoneMotion): head follows the view, strike lunges the neck, wing_l/_r flap in the air, tail* sway, stalk_crest* ripple, leg_bl/br walk.
 (function () {
   const RF = window.RF;
-  const { paint, pat, B, C, sides, side } = RF.H;
+  const { paint, pat, B, C, sides, side, shift } = RF.H;
   const plume = [0xfff0a8, 0xffc23a, 0xf07a1e, 0xb02a18];
   paint('phfeather', plume, pat.feather);
   paint('phbreast', [0xffffe0, 0xfff2a8, 0xffd24a, 0xe8962a], pat.feather);
@@ -40,14 +40,14 @@
   // a leg: feathered thigh, a bare tarsus, three forward toes and a back claw, each toe a pixel wide
   const leg = (s) => {
     const x = s * 3;
-    const id = 'leg_b' + side(s);
+    const id = 'talon_' + side(s);
     return B(id, [x, 10, 0], [C(x - 2, 5, -2, 4, 5, 4, 'phfeather'), C(x - 2.5, 7.5, -1.5, 1, 2, 3, 'phbreast')], [
       B(id + '_low', [x, 5, 0], [C(x - 0.5, 1, -0.5, 1, 4, 1, 'phtalon'),
         ...[-1.5, 0, 1.5].map((dx) => C(x + dx - 0.5, 0, -4.5, 1, 1, 5, 'phtalon')), ...[-1.5, 0, 1.5].map((dx) => C(x + dx - 0.5, 0, -6, 1, 1, 1.5, 'phbeak')),
         C(x - 0.5, 0, 0.5, 1, 1, 3, 'phtalon')])]);
   };
   // a tail plume: a bright quill, a vane each side, a glowing tip; it droops from the rump and the fan spreads by the ry of each
-  const plumeBone = (i, ry, rx, len) => B('tail' + (i + 1), [0, 14, 6], [
+  const plumeBone = (i, ry, rx, len) => B('tailfan' + (i + 1), [0, 14, 6], [
     C(-0.5, 13.6, 5.5, 1, 1, len, 'phquill'), C(-2.5, 13.2, 6, 2, 1, len - 4, 'phtailvane'), C(0.5, 13.2, 6, 2, 1, len - 4, 'phtailvane'),
     C(-1.5, 13.2, 6 + len - 7, 3, 1, 4, 'phtail'), C(-1, 13.2, 5.5 + len - 2, 2, 1, 4, 'phtip'),
   ], [], [rx, ry, 0]);
@@ -60,23 +60,26 @@
     C(-1.5, 24, -16.5, 3, 3, 4, 'phbeak'), C(-1, 24.5, -19, 2, 2, 3, 'phbeak'), C(-0.5, 22.5, -20, 1, 2, 1, 'phbeak'), C(-1, 23, -17, 2, 1, 4, 'phbeak'),
     ...sides((s, c) => [c(2.5, 25.4, -11.8, 1, 2, 2, 'pheye'), c(2, 27, -11.4, 2, 1, 2, 'phquill'), c(2.5, 23, -9, 1, 2, 2, 'phtail')]),
   ], [...crest, B('held', [0, 23.5, -17.5], [], [], [0, 70, 0])]);
+  // the chest: rows of overlapping feathers, cream and gold in turn, each a little in front of the one above, so the front is plumage and not a plate; the head is pushed
+  // forward of the neck so the beak and eyes stand clear of the chest
   const neck = B('neck', [0, 18, -7], [C(-2.5, 17, -9, 5, 5, 5, 'phfeather'), C(-2, 21, -10.5, 4, 4, 4, 'phfeather'), C(-3, 13, -8.5, 6, 5, 4, 'phbreast'),
-    ...[0, 1, 2].map((i) => C(-2 - i * 0.4, 14.5 + i * 2, -9.8, 4 + i * 0.8, 2, 1, 'phbreast'))], [head]);
+    ...[0, 1, 2, 3, 4].map((i) => { const w = [6, 5, 6, 5, 4][i]; return C(-w / 2, 12.5 + i * 2, -9.9 - (i % 2) * 0.5 + i * 0.1, w, 2, 1, i % 2 ? 'phfeather' : 'phbreast'); })], [shift(head, 0, 0, -1.5)]);
 
   RF.specs = RF.specs || {};
   RF.specs.phoenix = {
     name: 'phoenix', kind: 'model', tex: [256, 256], tint: '#ffffff', glow: true,
     mounts: {
-      root: [
+      // `fly` carries the whole bird: in the air it pitches forward (BoneMotion), with the talons folded back and the tail fanned
+      root: [B('fly', [0, 13, 0], [], [
         B('body', [0, 13, 0], [
           C(-4.5, 9, -7, 9, 9, 9, 'phfeather'), C(-4, 10, 1, 8, 8, 7, 'phfeather'), C(-3.5, 8, -6, 7, 2, 10, 'phbreast'),
-          C(-4, 14, -8, 8, 4, 2, 'phbreast'), C(-3.5, 18, -2, 7, 1, 7, 'phfeather'),
+          C(-4, 14, -8, 8, 4, 2, 'phfeather'), C(-3.5, 18, -2, 7, 1, 7, 'phfeather'),
           ...sides((s, c) => [c(4, 11, -6, 2, 5, 3, 'phfeather'), c(3.6, 13.5, -1, 2, 4, 5, 'phfeather'), c(3.2, 12, 3, 2, 4, 4, 'phfeather')]),
         ]),
         B('strike', [0, 16, -7], [], [neck]),
         leg(-1), leg(1), ...wings,
         plumeBone(0, -26, 14, 20), plumeBone(1, -13, 10, 24), plumeBone(2, 0, 7, 28), plumeBone(3, 13, 10, 24), plumeBone(4, 26, 14, 20),
-      ],
+      ])],
     },
   };
 })();

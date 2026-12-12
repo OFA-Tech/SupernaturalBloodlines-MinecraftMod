@@ -93,6 +93,20 @@ class BoneMotionTest {
     }
 
     @Test
+    void aBirdPitchesForwardFoldsItsTalonsAndFansItsTailInTheAirOnly() {
+        Inputs ground = walking(1f);
+        Inputs air = new Inputs(1f, 1f, 20f, 0f, 0f, false);
+        assertEquals(0f, BoneMotion.of("fly", ground).rx(), 0f);
+        assertTrue(BoneMotion.of("fly", air).rx() > 0.2f, "nose down in the air");
+        assertEquals(BoneMotion.of("leg_bl", ground).rx(), BoneMotion.of("talon_l", ground).rx(), 1e-6f, "on the ground a talon walks as a hind leg");
+        assertTrue(BoneMotion.of("talon_r", air).rx() > 0.8f && BoneMotion.of("talon_r_low", air).rx() > 0.5f, "folded back in the air");
+        float left = BoneMotion.of("tailfan1", air).ry() - BoneMotion.of("tailfan1", ground).ry();
+        float right = BoneMotion.of("tailfan5", air).ry() - BoneMotion.of("tailfan5", ground).ry();
+        assertTrue(left < 0f && right > 0f, "the outer plumes open out: " + left + " " + right);
+        assertEquals(0f, BoneMotion.of("tailfan3", air).ry() - BoneMotion.of("tailfan3", ground).ry(), 1e-6f, "the middle one stays");
+    }
+
+    @Test
     void theHoverBobStaysSmallAndTheSpinTurns() {
         for (float age = 0; age < 200; age += 3) {
             assertTrue(Math.abs(BoneMotion.of("hover", new Inputs(0, 0, age, 0, 0, false)).dy()) <= 1.3f);

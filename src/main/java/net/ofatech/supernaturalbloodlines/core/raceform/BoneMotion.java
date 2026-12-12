@@ -54,6 +54,24 @@ public final class BoneMotion {
             float flap = in.onGround() ? (float) Math.sin(in.age() * 0.08) * 0.05f : (float) Math.sin(in.age() * 0.4) * 0.6f;
             return new Delta(0, 0, bone.endsWith("_l") ? -flap : flap, 0);
         }
+        if (bone.equals("fly")) {
+            // a bird's whole body pitches forward in the air
+            return new Delta(in.onGround() ? 0f : 0.35f, 0, 0, 0);
+        }
+        if (bone.startsWith("talon_")) {
+            // a bird's legs walk as a quadruped's hind legs and fold back under it in the air
+            boolean low = bone.endsWith("_low");
+            if (in.onGround()) {
+                return leg((bone.charAt(6) == 'l' ? "bl" : "br") + (low ? "_low" : ""), in);
+            }
+            return new Delta(low ? 0.8f : 1.0f, 0, 0, 0);
+        }
+        if (bone.startsWith("tailfan")) {
+            // the plumes of a tail fan: they sway and, in the air, spread (the middle one stays, the outer ones open out)
+            int n = bone.charAt(bone.length() - 1) - '0';
+            float sway = (float) Math.sin(in.age() * 0.12 + n) * 0.1f;
+            return new Delta(0, sway + (in.onGround() ? 0f : (n - 3) * 0.14f), 0, 0);
+        }
         if (bone.startsWith("tail")) {
             int index = bone.length() > 4 && Character.isDigit(bone.charAt(bone.length() - 1)) ? bone.charAt(bone.length() - 1) - '0' : 0;
             float sway = (float) Math.sin(in.age() * 0.12 + index) * 0.18f + (float) Math.cos(in.limbSwing() * 0.6662) * 0.3f * in.limbSwingAmount();

@@ -20,7 +20,7 @@
   paint('chbone', [0xb48a74, 0x8c6454, 0x65443a, 0x3e2923], pat.fur);
   RF.materials.cheyeband = (x, y, w, h, r, face) => { const c = face === 'front' && x === 1 ? 0x2e2531 : face === 'front' ? 0xffc23a : 0xd27a12; return [0, 255, [c >> 16, (c >> 8) & 255, c & 255]]; };
   const ramp = [0xf0cfae, 0xd6a584, 0xa97560, 0x6e4540];
-  const wingBones = RF.batWing({ id: 'chwing', ramp, arm: 'chbone', rib: 'chbone', k: 0.8, turn: 12, y0: 18 }).map((b) => ({ ...shift(b, 0, 0, -8), r: [0, b.r[1], b.n === 'wing_l' ? -14 : 14] }));
+  const wingBones = RF.batWing({ id: 'chwing', ramp, arm: 'chbone', rib: 'chbone', k: 0.8, turn: 28, y0: 18 }).map((b) => ({ ...shift(b, 0, 0, -8), r: [0, b.r[1], b.n === 'wing_l' ? -14 : 14] }));
 
   // the lion's mane: rows of tufts from a dark root to a lighter tip, cheeks, nape, shoulders and withers
   const cheek = sides((s, c) => [[4.4, 22.5], [4.6, 20.5], [4.2, 18.5]].flatMap(([x, y]) => tuft(s * x, y, -12.5, s * 0.5, 'chmane2', 'chmane', 'chmane')));

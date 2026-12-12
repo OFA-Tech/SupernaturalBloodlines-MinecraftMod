@@ -41,6 +41,7 @@ final class DevScene {
     private static boolean realScene;
     private static boolean restNow;
     private static boolean strikeNow;
+    private static boolean airNow;
     private static boolean listening;
     private static boolean showing;
 
@@ -50,8 +51,9 @@ final class DevScene {
             java.util.Map.entry("chimera_apex", new String[] {"tensurahorizons:apex_chimera", "chimera"}), java.util.Map.entry("phoenix", new String[] {"tensurahorizons:phoenix", "phoenix"}),
             java.util.Map.entry("phoenix_blue", new String[] {"tensurahorizons:eternal_phoenix", "phoenix"}), java.util.Map.entry("phoenix_dawn", new String[] {"tensurahorizons:dawn_phoenix", "phoenix"}),
             java.util.Map.entry("treant", new String[] {"tensurahorizons:treant", "treant"}), java.util.Map.entry("treant_world", new String[] {"tensurahorizons:world_tree_guardian", "treant"}),
-            java.util.Map.entry("golem", new String[] {"tensurahorizons:iron_colossus", "golem"}), java.util.Map.entry("golem_clay", new String[] {"tensurahorizons:clay_golem", "golem"}),
-            java.util.Map.entry("colossus", new String[] {"tensurahorizons:adamant_colossus", "golem"}), java.util.Map.entry("automaton", new String[] {"tensurahorizons:grand_automaton", "automaton"}),
+            java.util.Map.entry("golem", new String[] {"tensurahorizons:clay_golem", "golem"}), java.util.Map.entry("golem_magic", new String[] {"tensurahorizons:magic_golem", "golem"}),
+            java.util.Map.entry("colossus", new String[] {"tensurahorizons:adamant_colossus", "golem"}), java.util.Map.entry("colossus_iron", new String[] {"tensurahorizons:iron_colossus", "golem"}),
+            java.util.Map.entry("colossus_eternal", new String[] {"tensurahorizons:eternal_colossus", "golem"}), java.util.Map.entry("automaton", new String[] {"tensurahorizons:grand_automaton", "automaton"}),
             java.util.Map.entry("automaton_divine", new String[] {"tensurahorizons:divine_automaton", "automaton"}), java.util.Map.entry("spider", new String[] {"tensurahorizons:arachnid", "spider"}),
             java.util.Map.entry("spider_queen", new String[] {"tensurahorizons:eclipse_broodmother", "spider"}), java.util.Map.entry("spider_silk", new String[] {"tensurahorizons:silk_sovereign", "spider"}));
 
@@ -170,6 +172,7 @@ final class DevScene {
         realScene = name.startsWith("real_");
         restNow = name.equals("ranga") && !howlNow;
         strikeNow = flags.contains("strike");
+        airNow = flags.contains("air");
         if (!listening) {
             listening = true;
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
@@ -182,6 +185,9 @@ final class DevScene {
                     p.tickCount = 640 * 100 + 45; // the middle of a howl
                 } else if (p != null && restNow) {
                     p.tickCount = 640 * 100 + 300; // between howls
+                }
+                if (p != null && airNow) {
+                    p.setOnGround(false); // off the ground: the winged bodies fly
                 }
                 if (p != null && strikeNow) {
                     p.attackAnim = 0.5f; // the middle of a swing: the strike
