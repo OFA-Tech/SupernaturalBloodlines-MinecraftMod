@@ -33,6 +33,25 @@ The last builder's three commits (76ff4cc4, 9c9d2c14, b1e69e4f) were dropped wit
 
 **show_looks.json** has 4 changed lines, each adding `"canon": true` to an existing Carrion piece. There is no reformatting.
 
+## Slime size and shape (owner decision: rounder, lower, Tensura's size)
+
+Tensura's slime geometry (studied from the dev jar in a temp folder, not copied) is a flat-topped block: a 28 by 14 body over a 24-wide foot, a 24 by 4 and a 20 by 3 cap, so about three quarters as high as wide with a nearly flat top. As a player wears it in the DevShots scene it measures 86 by 72 px (front, same camera).
+
+The Droplet is now 12 layers, 16 wide, with straight sides, a domed top and a 6-wide cap. Body geometry has a new `scale` (Geometry, ModelBodies), and the slimes are drawn at 0.3. In the same scene the bodies measure:
+
+| Body | Size (px) | Compared with Tensura's 86 x 72 |
+|---|---|---|
+| Droplet | 84 x 70 | within 3% |
+| Metal | 82 x 64 | similar |
+| Round | 74 x 64 | -14% / -11% |
+| Puddle | 94 x 51 | flat by design |
+
+`PieceModelsTest` checks every body against Tensura's size, within 20%.
+
+The grey ramp and tint, the eyes, the shine, and the squash and hop bones are unchanged. The held item is now sized to the body as drawn: `HeldSpots.itemScale` caps it at 0.6 of the body's height, and the grip is undone from the body scale. The grip itself sits low on the front-right side.
+
+The side-by-side sheet (front, side, quarter, and armour plus sword, for Tensura's slime and every stage) is `s4r_sheet_slime_vs_tensura.png`. DevScene gained a `quarter` flag (40 degrees).
+
 ## Shots (`docs/superpowers/specs/2026-12-12-refs-carrion-slime-shots/`, prefix `s4r_`)
 
 These were taken in the s6-bodies world with the owo_version swap, which was reverted afterwards. All 38 files were read.

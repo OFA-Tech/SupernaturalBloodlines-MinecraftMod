@@ -154,7 +154,7 @@ final class DevScene {
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion").contains(name.replace("_human", ""));
-        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
+        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 40 : 0;
         bodyFront = name.startsWith("slime");
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");

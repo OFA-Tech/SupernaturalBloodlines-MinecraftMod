@@ -22,6 +22,24 @@ class PieceModelsTest {
         }
     }
 
+    /** Tensura's slime as a player wears it, measured in the DevShots scene: about 4.7 sixteenths wide and 3.9 high. Ours stay within a fifth of it (Puddle is flat by design). */
+    @Test
+    void theSlimeBodiesAreTheSizeOfTensurasSlime() {
+        for (String name : PieceNames.BODY_VARIANTS.get("slime")) {
+            Geometry g = GeometryModels.load("models", name);
+            float high = g.heightBlocks() * 16f;
+            float wide = 0f;
+            Geometry.Bone hop = g.mounts().getFirst().bones().getFirst().children().getFirst();
+            for (Geometry.Cube c : hop.cubes()) {
+                wide = Math.max(wide, c.size().x() * g.scale());
+            }
+            assertTrue(wide >= 4.7f * 0.8f && wide <= 4.7f * 1.2f, name + " is " + wide + " wide");
+            if (!name.equals("slime_puddle")) {
+                assertTrue(high >= 3.9f * 0.8f && high <= 3.9f * 1.2f, name + " is " + high + " high");
+            }
+        }
+    }
+
     @Test
     void everyPieceBuildsALayerFromItsGeometry() {
         for (String name : PieceNames.GEOMETRY) {

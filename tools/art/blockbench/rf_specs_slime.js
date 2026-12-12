@@ -60,9 +60,14 @@
   const layer = (v, y, h, w, H, isCore) => C([-w / 2, y, -w / 2], [w, h, w], sideName(v, (y + h / 2) / H, isCore), { faces: { top: 'sl_top_' + v, bottom: 'sl_bot_' + v } });
   const nowhere = (v) => ({ back: 'sl_bot_' + v, left: 'sl_bot_' + v, right: 'sl_bot_' + v, top: 'sl_bot_' + v, bottom: 'sl_bot_' + v });
   const eyes = (v, y, z) => [-3, 1].map((x) => C([x, y, z], [2, 3, 0.4], 'sl_eye_' + v, { faces: Object.assign({ front: 'sl_eye_' + v }, nowhere(v)) }));
+  // Drawn at SCALE (ModelBodies: a body's geometry scale): fine pixels on a small creature, sized after Tensura's slime as a player wears it (measured in the
+  // DevShots scene: about 4.7 by 3.9 of a block's sixteenths wide and high, a flat-topped blob). At 0.3 the Droplet is 4.8 by 3.6, the Round 4.2 by 3.3.
+  const SCALE = 0.3;
+  // the grip: front right, low on the body, so a held item sits half in the slime's side
+  const GRIPS = { slime_round: [5, 3, -6], slime_puddle: [7, 2, -8] };
   const body = (name, cubes, v) => {
-    const grip = B('held', name === 'slime_puddle' ? [8, 4, -8] : [5, 4, -4], [], [], [0, 70, 0]);
-    RF.specs[name] = { name, kind: 'model', tex: [128, 128], tint: TINTS[v], mounts: { root: [B('squash', [0, 0, 0], [], [B('hop', [0, 0, 0], cubes, [grip])])] }, glow: false };
+    const grip = B('held', GRIPS[name] || [6, 3, -7], [], [], [0, 70, 0]);
+    RF.specs[name] = { name, kind: 'model', tex: [128, 128], tint: TINTS[v], scale: SCALE, mounts: { root: [B('squash', [0, 0, 0], [], [B('hop', [0, 0, 0], cubes, [grip])])] }, glow: false };
   };
   // one pixel per layer, the widths following the outline of the shape
   const stack = (v, widths, coreStart, coreEnd) => widths.map((w, y) => {
@@ -70,18 +75,16 @@
     return layer(v, y, 1, w, widths.length, isCore);
   });
 
-  // MERGED DROPLET: wider and taller than stage 3, with Tensura's stepped-silhouette feel smoothed out.
-  // Base is wide (14), belly stays wide (16) for several layers like Tensura's main body, then narrows
-  // through a shoulder step (12→10) before tapering to the tip. Total height 17 vs stage 3's 13.
-  // Core hint layers 5-11 (the middle third where Tensura's opaque core shows through).
-  const DROPLET = [10, 12, 14, 14, 16, 16, 16, 16, 16, 16, 14, 12, 10, 8, 6, 4, 2];
-  const droplet = (name, v) => body(name, [...stack(v, DROPLET, 5, 11), ...eyes(v, 6, -8.3)], v);
+  // DROPLET, merged with Tensura's slime: a low rounded blob (12 high, 16 wide, as Tensura's is about three quarters as high as wide) with a narrower foot, straight
+  // sides and a domed top that ends in a small cap, the only hint of a drop's peak. Core hint in the middle layers; the eyes on the full-width belly.
+  const DROPLET = [12, 14, 16, 16, 16, 16, 16, 14, 14, 12, 10, 6];
+  const droplet = (name, v) => body(name, [...stack(v, DROPLET, 3, 7), ...eyes(v, 4, -8.3)], v);
   droplet('slime_droplet', 'droplet');
   droplet('slime_metal', 'metal');
   droplet('slime_demon', 'demon');
   droplet('slime_god', 'god');
-  // ROUND: scaled up proportionally from stage 3
-  body('slime_round', [...stack('droplet', [8, 10, 12, 14, 14, 14, 14, 14, 12, 10, 8]), ...eyes('droplet', 5, -7.3)], 'droplet');
-  // PUDDLE: scaled up proportionally from stage 3
-  body('slime_puddle', [...stack('droplet', [14, 16, 18, 16, 12, 8, 4]), ...eyes('droplet', 3, -9.3)], 'droplet');
+  // ROUND: a ball, a little smaller, with a flat top as Tensura's
+  body('slime_round', [...stack('droplet', [8, 12, 14, 14, 14, 14, 14, 12, 12, 10, 8]), ...eyes('droplet', 4, -7.3)], 'droplet');
+  // PUDDLE: spread flat, the eyes low on its front
+  body('slime_puddle', [...stack('droplet', [16, 18, 18, 18, 18, 16, 12, 6]), ...eyes('droplet', 2, -9.3)], 'droplet');
 })();
