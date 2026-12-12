@@ -1,9 +1,13 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio;
 
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.EnumMap;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -15,6 +19,8 @@ import org.joml.Vector3f;
 /** The player as this mod draws them, turned to a dragged angle: the Appearance Studio's big preview and the hub gallery's. */
 public final class PreviewPane {
     private static final EquipmentSlot[] ARMOUR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    /** The light every gallery picture is drawn in: dusk, so full-bright glowing eyes stand out from a skin lit like the world is. */
+    public static final int DUSK = LightTexture.pack(8, 8);
 
     private PreviewPane() {
     }
@@ -48,6 +54,29 @@ public final class PreviewPane {
         }
     }
 
+    /**
+     * What vanilla's {@code InventoryScreen.renderEntityInInventory} does, with the light as a parameter: vanilla draws a GUI entity at full brightness (15728880), where
+     * a lit-like-the-skin piece and a full-bright glowing one are the same, so no gallery picture could show a glow. {@link #DUSK} lets the glow read.
+     */
+    private static void renderLit(GuiGraphics g, float x, float y, float scale, Vector3f translate, Quaternionf pose, LivingEntity e) {
+        g.pose().pushPose();
+        g.pose().translate((double) x, (double) y, 50.0);
+        g.pose().scale(scale, scale, -scale);
+        g.pose().translate(translate.x, translate.y, translate.z);
+        g.pose().mulPose(pose);
+        Lighting.setupForEntityInInventory();
+        EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+        dispatcher.setRenderShadow(false);
+        try {
+            RenderSystem.runAsFancy(() -> dispatcher.render(e, 0.0, 0.0, 0.0, 0.0F, 1.0F, g.pose(), g.bufferSource(), DUSK));
+            g.flush();
+        } finally {
+            dispatcher.setRenderShadow(true);
+            g.pose().popPose();
+            Lighting.setupFor3DItems();
+        }
+    }
+
     /** The entity turned to the dragged angle, drawn through the ordinary renderer (so through {@code RenderPlayerEvent}, our body and our pieces). */
     public static void drawEntity(GuiGraphics g, int x, int y, int scale, float yaw, LivingEntity e) {
         float oBody = e.yBodyRot;
@@ -63,7 +92,7 @@ public final class PreviewPane {
         try {
             // vanilla puts the middle of the body at (x, y), so the feet this is asked to stand on are half a body (and the shadow's 1/16) lower
             int middleY = y - Math.round((e.getBbHeight() / 2.0F + 0.0625F) * scale);
-            InventoryScreen.renderEntityInInventory(g, x, middleY, scale, new Vector3f(0.0F, e.getBbHeight() / 2.0F + 0.0625F, 0.0F), new Quaternionf().rotateZ((float) Math.PI), null, e);
+            renderLit(g, x, middleY, scale, new Vector3f(0.0F, e.getBbHeight() / 2.0F + 0.0625F, 0.0F), new Quaternionf().rotateZ((float) Math.PI), e);
         } finally {
             e.yBodyRot = oBody;
             e.setYRot(oYRot);

@@ -41,7 +41,7 @@ import org.joml.Quaternionf;
  * and {@link #draw} says no, so the tile falls back to its label.
  */
 public final class WolfPreview {
-    private static final int LIGHT = 15728880;
+    private static final int LIGHT = net.ofatech.supernaturalbloodlines.parts.supernatural.client.studio.PreviewPane.DUSK;
     private static final float HUMAN_HEIGHT = 1.8f;
     private static final float WOLF_MODEL_HEIGHT = 2.0f;
     private static final float SURVIVALIST_HEIGHT = 1.3f;

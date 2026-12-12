@@ -1,0 +1,57 @@
+package net.ofatech.supernaturalbloodlines.core.raceform;
+
+import static net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Source.DARK;
+import static net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Source.OWN;
+import static net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Source.RANK;
+import static net.ofatech.supernaturalbloodlines.core.raceform.Faces.NO_OVERLAY;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+import org.junit.jupiter.api.Test;
+
+class EyeLightTest {
+    @Test
+    void aWerewolfLikeThatGlowsHasTheColourOfItsRankFullBright() {
+        assertEquals(new EyeLight.Decision(RANK, true), EyeLight.decide(true, true, false));
+        assertEquals(new EyeLight.Decision(RANK, true), EyeLight.decide(true, true, true), "the rank wins over the Eyes tab while glowing");
+    }
+
+    @Test
+    void aWerewolfLikeThatDoesNotGlowHasTheEyesTabColourNotBright() {
+        assertEquals(new EyeLight.Decision(OWN, false), EyeLight.decide(true, false, false));
+        assertEquals(new EyeLight.Decision(DARK, false), EyeLight.decide(true, false, true));
+    }
+
+    @Test
+    void aPureVampireHasTheEyesTabColourEitherWayAndOnlyTheBrightnessChanges() {
+        assertEquals(new EyeLight.Decision(OWN, true), EyeLight.decide(false, true, false));
+        assertEquals(new EyeLight.Decision(OWN, false), EyeLight.decide(false, false, false));
+        assertEquals(new EyeLight.Decision(DARK, true), EyeLight.decide(false, true, true));
+        assertEquals(new EyeLight.Decision(DARK, false), EyeLight.decide(false, false, true));
+    }
+
+    @Test
+    void glowingAndNotGlowingAreNeverTheSameDecisionForAnyKind() {
+        for (boolean wolf : new boolean[] {true, false}) {
+            for (boolean dark : new boolean[] {true, false}) {
+                assertNotEquals(EyeLight.decide(wolf, true, dark), EyeLight.decide(wolf, false, dark), "wolf-like " + wolf + " dark " + dark);
+            }
+        }
+    }
+
+    private static final int[] OWNER = Faces.of("HHHHHHHH", "HHHHHHHH", "HHHHHHHH", "HHH..HHH", "........", ".wd..dw.", ".wd..dw.", "...mm...");
+
+    @Test
+    void theRankColourIsPaintedOnTheIrisPixelsAndItsRingOnTheWhites() {
+        FaceMap map = FaceMap.of(OWNER, NO_OVERLAY);
+        int[] red = VampireEyes.paint(OWNER, null, map, false, false, 0xFF1E1E, 0xFFC21A);
+        assertEquals(0xFFFF1E1E, red[13 * 64 + 10], "the iris is the core colour");
+        assertEquals(0xFFFFC21A, red[13 * 64 + 9], "True Alpha's ring is on the white pixel");
+        assertEquals(0, red[12 * 64 + 10], "nothing on the fringe or the brow line");
+        int[] gold = VampireEyes.paint(OWNER, null, map, false, false, 0xFFC21A, 0xFFC21A);
+        assertEquals(0xFFFFC21A, gold[14 * 64 + 13]);
+        assertEquals(0, gold[13 * 64 + 9], "an ordinary rank has no ring to paint");
+        int[] own = VampireEyes.paint(OWNER, null, map, false, false);
+        assertEquals(Faces.colour('d') | 0xFF000000, own[13 * 64 + 10], "no rank: the skin's own colour, as before");
+    }
+}

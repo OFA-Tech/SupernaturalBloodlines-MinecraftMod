@@ -17,7 +17,10 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
+import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour;
+import net.ofatech.supernaturalbloodlines.core.raceform.EyeLight;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes;
 import net.ofatech.supernaturalbloodlines.core.raceform.VampireFace;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.WerewolfAside;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
@@ -125,11 +128,15 @@ public final class VampireHead {
         FaceMap map = FaceMaps.of(skin).fitted(fit);
         int overlayCoords = LivingEntityRenderer.getOverlayCoords(player, 0f);
         boolean eyesOnHat = model.hat.visible && map.eyesOnOverlay();
-        ResourceLocation eyes = VampireMasks.of(skin, true, look.eye(), fit, eyesOnHat).orElse(null);
+        // a werewolf-like that chose Glowing has its rank's colour; everyone else the Eyes tab's colour (own or dark): lit full bright with the eyes render type when
+        // glowing, lit like the skin when not
+        EyeLight.Decision how = EyeLight.decide(VampireLook.isHybrid(player), look.glowing(), VampireEyes.style(look.eye()) == VampireEyes.DARK);
+        Optional<WolfEyeColour.Colour> rank = how.source() == EyeLight.Source.RANK ? WolfEyes.colourOf(player) : Optional.empty();
+        ResourceLocation eyes = VampireMasks.of(skin, true, look.eye(), fit, eyesOnHat, rank.map(WolfEyeColour.Colour::core).orElse(VampireEyes.NO_RANK),
+                rank.map(WolfEyeColour.Colour::rim).orElse(VampireEyes.NO_RANK)).orElse(null);
         if (eyes != null) {
-            // the skin's own eye colour (or a dark version of it): full bright when glowing, lit like the skin when not
-            (eyesOnHat ? model.hat : model.head).render(pose, buffers.getBuffer(look.glowing() ? RenderType.entityTranslucentEmissive(eyes) : RenderType.entityCutoutNoCull(eyes)), light,
-                    overlayCoords);
+            (eyesOnHat ? model.hat : model.head).render(pose, buffers.getBuffer(how.fullBright() ? RenderType.eyes(eyes) : RenderType.entityCutoutNoCull(eyes)),
+                    how.fullBright() ? 0xF000F0 : light, overlayCoords);
         } else {
             ResourceLocation original = VampireMasks.original(true, look.eye());
             model.head.render(pose, buffers.getBuffer(look.glowing() ? RenderType.eyes(original) : RenderType.entityCutoutNoCull(original)), light, overlayCoords);
