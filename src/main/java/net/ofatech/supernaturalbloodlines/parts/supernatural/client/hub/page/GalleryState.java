@@ -205,15 +205,7 @@ public final class GalleryState {
             wolves.remove("HUMAN");
         }
         StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), wolves, MimicClientView.get().available(), devVampire || VampireLook.wearsFace(p));
-        List<StudioTabs.Tab> tabs = StudioTabs.of(owned, gates);
-        if (!owned.raceForms() && tabs.stream().noneMatch(t -> t.kind() == StudioTabs.Kind.HUMAN)
-                && !StudioHooks.racePieces().tree().isEmpty()) {
-            // a race with no forms of its own (a Kijin) still wears the pieces its tree offers: its one body gets a Human tab, so they can be reached
-            List<StudioTabs.Tab> withHuman = new java.util.ArrayList<>(tabs);
-            withHuman.add(0, new StudioTabs.Tab(StudioTabs.Kind.HUMAN, ""));
-            return withHuman;
-        }
-        return tabs;
+        return StudioTabs.withHumanIfFormless(StudioTabs.of(owned, gates), owned.raceForms(), !StudioHooks.racePieces().tree().isEmpty());
     }
 
     private void apply(StudioTabs.Tab tab) {

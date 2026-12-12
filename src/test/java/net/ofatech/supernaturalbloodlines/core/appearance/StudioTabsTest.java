@@ -17,6 +17,18 @@ class StudioTabsTest {
     private static final Tab FACE = new Tab(Kind.FACE, "");
 
     @Test
+    void aRaceWithNoFormsGetsOneHumanTabOnlyWhenItsTreeWearsSomething() {
+        var base = StudioTabs.of(new Owned(false, Set.of(), false, false), ALL);
+        assertEquals(List.of(FACE), base);
+        var with = StudioTabs.withHumanIfFormless(base, false, true);
+        assertEquals(List.of(new Tab(Kind.HUMAN, ""), FACE), with);
+        assertEquals(base, StudioTabs.withHumanIfFormless(base, false, false), "no pieces in the tree: no tab");
+        var forms = StudioTabs.of(new Owned(true, Set.of(), false, false), ALL);
+        assertEquals(forms, StudioTabs.withHumanIfFormless(forms, true, true), "a race with forms already has the tab");
+        assertEquals(with, StudioTabs.withHumanIfFormless(with, false, true), "never twice");
+    }
+
+    @Test
     void theWerewolfHumanTabIsHiddenOnlyForARaceThatNeedsOurHumanFormAndLacksIt() {
         org.junit.jupiter.api.Assertions.assertTrue(StudioTabs.wolfHumanLocked(true, false, "rite:second_shape", ""));
         org.junit.jupiter.api.Assertions.assertTrue(StudioTabs.wolfHumanLocked(true, false, "evolution:a", "rite_x"), "a slower rite counts");

@@ -50,6 +50,11 @@ public final class ShowLooks {
         return dragon(race) || treePieces.contains("storm_drake");
     }
 
+    /** The drake is drawn only for the dragon family: a saved Body choice of it on any other race (a modified client, a choice that outlived a race change) draws that race's own look. */
+    public static boolean drakeFamily(String family) {
+        return "dragon".equals(family);
+    }
+
     public static List<String> pieces(String race) {
         if (OGRES.contains(race) || ONI.contains(race)) {
             return OGRE_PIECES;

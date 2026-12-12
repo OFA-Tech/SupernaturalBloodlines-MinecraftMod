@@ -126,13 +126,13 @@ public final class FaceMask {
     /**
      * Veldora's human-form marks (canon: two thin red-brown zigzag lines under each eye), one pixel a row: two lines per eye one skin pixel apart (the outer one just
      * outside the eye's outer corner, the other under the eye's own columns), each stepping one pixel towards the nose on every other row. {@code storm_lines} runs down
-     * to the mouth's row, {@code storm_wide} runs three rows down to the chin, {@code storm_short} is one line two rows long. The mouth's own pixels stay clear.
+     * to the mouth's row, {@code storm_wide} is the same two lines with the outer one carried on down to the chin, {@code storm_short} is one line two rows long. The mouth's own pixels stay clear.
      */
     private static void zigzags(int[] out, int dx, FaceMap map, String piece) {
         FaceMap.Eyes e = map.eyes();
         FaceMap.Mouth m = map.mouth();
         int top = e.row() + e.height();
-        int last = Math.min(7, piece.equals("storm_wide") ? m.row() + 1 : m.row());
+        int last = Math.min(7, piece.equals("storm_wide") ? 7 : m.row());
         int rows = piece.equals("storm_short") ? 2 : piece.equals("storm_wide") ? 3 : 8;
         for (boolean left : new boolean[] {true, false}) {
             int outward = left ? -1 : 1;
@@ -142,7 +142,11 @@ public final class FaceMask {
             int[] bases = piece.equals("storm_short") ? new int[] {first - outward * 2} : new int[] {first, first - outward * 2};
             for (int i = 0; i < rows && top + i <= last; i++) {
                 int y = top + i;
-                for (int base : bases) {
+                for (int b = 0; b < bases.length; b++) {
+                    int base = bases[b];
+                    if (b > 0 && y > m.row()) {
+                        continue;
+                    }
                     int x = base - outward * (piece.equals("storm_short") ? -(i % 2) : i % 2);
                     boolean inMouth = y >= m.row() && x >= m.x0() && x <= m.x1();
                     if (!inMouth && y > map.hairLine()) {

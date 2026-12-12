@@ -55,6 +55,19 @@ public final class StudioTabs {
     }
 
     /**
+     * A race with no forms of its own that still wears pieces somewhere in its tree gets one Human tab (its one body), so the gallery can reach them; with forms, or
+     * with nothing to wear, the tabs are left as they are.
+     */
+    public static List<Tab> withHumanIfFormless(List<Tab> tabs, boolean hasForms, boolean treeHasPieces) {
+        if (hasForms || !treeHasPieces || tabs.stream().anyMatch(t -> t.kind() == Kind.HUMAN)) {
+            return tabs;
+        }
+        List<Tab> out = new ArrayList<>(tabs);
+        out.add(0, new Tab(Kind.HUMAN, ""));
+        return out;
+    }
+
+    /**
      * Whether the Werewolves group hides its Human wolf form: the player's race has forms, the way to its human form is a rite, a skill or a body (or a slower rite), and
      * that form is not open. The client's view of the same rule the server enforces ({@code WolfHumanGate}); a human-like race has no forms here and is never hidden.
      */

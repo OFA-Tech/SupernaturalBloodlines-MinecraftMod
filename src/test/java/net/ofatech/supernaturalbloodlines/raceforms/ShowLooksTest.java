@@ -78,6 +78,14 @@ class ShowLooksTest {
     }
 
     @Test
+    void theDrakeIsDrawnOnlyForTheDragonFamily() {
+        assertTrue(ShowLooks.drakeFamily("dragon"));
+        for (String other : List.of("ogre", "slime", "lizardman", "dragonkin", "")) {
+            assertFalse(ShowLooks.drakeFamily(other), other + " keeps its own look even with a drake choice saved");
+        }
+    }
+
+    @Test
     void theDragonEyeStylesAreOnlyTheOnesThatLookDifferent() {
         var styles = ShowLooks.DRAKE.get(Slot.EYES);
         assertEquals(List.of("ember_full", "ember_slit", "ember_iris_dark", "ember_white_iris"), styles);
@@ -104,6 +112,7 @@ class ShowLooksTest {
         };
         assertEquals(java.util.Set.of("0,5", "2,5", "5,5", "7,5", "1,6", "6,6"), lit.apply(lines), "two lines a pixel apart under each eye, stepping in on the second row, off the mouth's columns");
         assertEquals(java.util.Set.of("2,5", "5,5", "1,6", "6,6"), lit.apply(short1), "one line each, two rows");
+        assertEquals(java.util.Set.of("0,5", "2,5", "5,5", "7,5", "1,6", "6,6", "0,7", "7,7"), lit.apply(wide), "the outer line goes on down to the chin, the inner one stops at the mouth row: no checker");
         assertTrue(lit.apply(wide).containsAll(lit.apply(lines)) && lit.apply(wide).size() > lit.apply(lines).size(), "wide runs on down to the chin");
         for (int[] m : List.of(lines, short1, wide)) {
             for (int x = 3; x <= 4; x++) {
