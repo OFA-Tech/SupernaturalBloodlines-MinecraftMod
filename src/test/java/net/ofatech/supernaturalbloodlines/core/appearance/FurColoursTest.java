@@ -54,14 +54,41 @@ class FurColoursTest {
         assertEquals(0x336699, fur.of("BEAST"));
         assertEquals(WolfFur.UNSET, fur.of("SURVIVALIST"));
         assertEquals(WolfFur.UNSET, fur.of("HUMAN"));
-        assertEquals(fur, fur.with("HUMAN", 5), "the human form has no fur");
+        assertEquals(5, fur.with("HUMAN", 5).of("HUMAN"), "the human form's ears have a colour of their own");
+        assertEquals(0x336699, fur.with("HUMAN", 5).beast());
+        assertEquals(fur, fur.with("BEAST4L", 5), "a form with nothing to colour is left alone");
         assertEquals(WolfFur.NONE, fur.with("BEAST", -1));
         assertEquals(0x123456, new WolfFur(0x0A123456, -7).beast(), "bits above the colour are dropped, a negative number is unset");
         assertEquals(WolfFur.UNSET, new WolfFur(0xFF123456, 0).beast());
         assertEquals(WolfFur.UNSET, new WolfFur(0, -7).survivalist());
         assertTrue(WolfFur.hasFur("BEAST"));
-        assertFalse(WolfFur.hasFur("HUMAN"));
+        assertTrue(WolfFur.hasFur("HUMAN"));
+        assertFalse(WolfFur.hasFur("BEAST4L"));
         assertArrayEquals(new int[] {0, 0}, new int[] {new WolfFur(0, 0).beast(), new WolfFur(0, 0).survivalist()}, "black is a colour, not unset");
+        assertEquals(WolfFur.UNSET, new WolfFur(0, 0).ears(), "the two-number form (data saved before the ears) has no ears colour");
+    }
+
+    @Test
+    void theEarsHaveThreePresetsInTheirOwnColours() {
+        assertEquals(3, FurColours.presets("HUMAN"));
+        assertEquals(11, FurColours.presets("BEAST"));
+        assertEquals(0x190E09, FurColours.closestColour("HUMAN", 0), "brown");
+        assertEquals(0x1C0304, FurColours.closestColour("HUMAN", 2), "dark red");
+    }
+
+    @Test
+    void aSwatchLiftsADarkSkinToABrightnessItCanShowAndKeepsItsHue() {
+        for (String form : new String[] {"BEAST", "SURVIVALIST", "HUMAN"}) {
+            for (int i = 0; i < FurColours.presets(form); i++) {
+                int own = FurColours.closestColour(form, i);
+                int shown = FurColours.swatch(own);
+                assertTrue(FurColours.toHsb(shown)[2] >= 0.33f, form + " " + i);
+                if (FurColours.toHsb(own)[1] > 0.3f) {
+                    assertEquals(FurColours.toHsb(own)[0], FurColours.toHsb(shown)[0], 0.02f, "hue of " + form + " " + i);
+                }
+            }
+        }
+        assertEquals(0xD2D3D2, FurColours.swatch(0xD2D3D2), "a pale skin is shown as it is");
     }
 
     private static final class SlotCatalogPalette {

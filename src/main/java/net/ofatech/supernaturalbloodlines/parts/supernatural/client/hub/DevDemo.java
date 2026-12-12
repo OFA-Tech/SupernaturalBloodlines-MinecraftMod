@@ -109,9 +109,10 @@ final class DevDemo {
                 int rgb = Integer.parseInt(rest.substring(tilde + 1), 16);
                 furs.put("BEAST", rgb);
                 furs.put("SURVIVALIST", rgb);
+                furs.put("HUMAN", rgb);
                 if (me != null) {
                     // the real attachment too, so the world draw of the dev player (a werewolf in a form) wears it
-                    me.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FUR, new net.ofatech.supernaturalbloodlines.core.appearance.WolfFur(rgb, rgb));
+                    me.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FUR, new net.ofatech.supernaturalbloodlines.core.appearance.WolfFur(rgb, rgb, rgb));
                 }
             }
             var rank = switch (rankName) {

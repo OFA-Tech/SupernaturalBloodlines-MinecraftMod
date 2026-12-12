@@ -7,6 +7,7 @@
   "client": [
     "HideArmourMixin",
     "VampireHeadLayerMixin",
+    "WerewolfEarsMixin",
     "WerewolfEyesLayerMixin",
     "WerewolfSkinMixin"
   ],

@@ -10,13 +10,34 @@ public final class FurColours {
     private static final int[] BEAST = {0x180C06, 0x23120A, 0x131417, 0x270303, 0x34322F, 0x180601, 0x120905, 0x0A0A0C, 0xD2D3D2, 0x9B979F, 0x9C6F5A};
     private static final int[] SURVIVALIST = {0x180C06, 0x23120A, 0x131417, 0x280303, 0x34322F, 0x180601, 0x120905, 0x0A0A0C, 0xD1D1D0, 0x9B979F, 0x9C705B};
 
+    /** The average RGB of the three ears-and-claws textures of the human form (werewolf/human/werewolf_ear_claws_N.png): brown, black, dark red. */
+    private static final int[] EARS = {0x190E09, 0x0C0E0E, 0x1C0304};
+
     private FurColours() {
+    }
+
+    private static int[] table(String form) {
+        return "SURVIVALIST".equals(form) ? SURVIVALIST : "HUMAN".equals(form) ? EARS : BEAST;
+    }
+
+    /** How many of Werewolves' own presets this form has, as measured (the real count comes from Werewolves; this is what the tables hold). */
+    public static int presets(String form) {
+        return table(form).length;
     }
 
     /** The colour closest to the skin the player had: that texture's average colour; a number out of range is the nearest skin. */
     public static int closestColour(String form, int skinIndex) {
-        int[] table = "SURVIVALIST".equals(form) ? SURVIVALIST : BEAST;
+        int[] table = table(form);
         return table[Math.max(0, Math.min(table.length - 1, skinIndex))];
+    }
+
+    /**
+     * The colour a preset's swatch is drawn in: the preset's own average colour, lifted to a brightness a swatch can show (most of Werewolves' skins are near black, so
+     * their true averages would be eight black squares); hue and saturation are kept.
+     */
+    public static int swatch(int rgb) {
+        float[] hsb = toHsb(rgb);
+        return fromHsb(hsb[0], hsb[1], Math.max(hsb[2], 0.34f));
     }
 
     /** Hue (0 to 1), saturation (0 to 1) and brightness (0 to 1) of an RGB colour. */

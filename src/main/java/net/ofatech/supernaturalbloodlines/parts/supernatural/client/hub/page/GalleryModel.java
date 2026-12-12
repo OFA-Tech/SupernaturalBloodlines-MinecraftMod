@@ -177,6 +177,16 @@ public final class GalleryModel {
         };
     }
 
+    /** Whether skin tile {@code index} is what the werewolf wears: a custom fur colour ({@code fur} 0 or more) replaces every numbered skin. */
+    public static boolean wolfSkinChosen(int index, LookPreset.Wolf now, int fur) {
+        return fur < 0 && now.skin() == index;
+    }
+
+    /** The custom fur colour a picture shows: none while it shows one of the numbered skins (a skin tile, or the Skin tab's hover), else the one the player has. */
+    public static int furDrawn(WolfTab tab, boolean presetShown, int stored) {
+        return tab == WolfTab.SKIN && presetShown ? -1 : stored;
+    }
+
     /** The lang key suffix of what a slot's choice reads as: {@code race}, {@code none}, {@code piece} or {@code mixed}. */
     public static String valueLabel(SlotChoice c) {
         return c.pieces().map(l -> l.isEmpty() ? "none" : l.size() == 1 ? "piece" : "mixed").orElse("race");

@@ -347,13 +347,13 @@ final class GalleryParts {
                     LookPreset.Wolf wv = GalleryState.wolfNow(c.p(), st.wolf);
                     for (GalleryModel.WolfTab tab : GalleryModel.wolfTabs(st.wolf)) {
                         Component value = switch (tab) {
-                            case SKIN -> WolfFur.hasFur(st.wolf) ? (GalleryState.furNow(c.p(), st.wolf) >= 0 ? Component.literal(String.format("#%06X", GalleryState.furNow(c.p(), st.wolf)))
-                                    : Component.translatable(KEY + "wolf.fur.default.short")) : Component.literal(Integer.toString(wv.skin() + 1));
+                            case SKIN -> WolfFur.hasFur(st.wolf) && GalleryState.furNow(c.p(), st.wolf) >= 0 ? Component.literal(String.format("#%06X", GalleryState.furNow(c.p(), st.wolf)))
+                                    : Component.literal(Integer.toString(wv.skin() + 1));
                             case EYES -> wolfTileName(st.wolf, tab, net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeShapes.shape(wv.eye()));
                             case GLOW -> Component.translatable(KEY + (wv.glowing() ? "yes" : "no"));
                         };
                         boolean on = wolfOpen(st) && st.wtab == tab;
-                        y = optionRow(f, "gallery:opt:w" + tab.key(), Component.translatable(KEY + "wolf.tab." + tab.key()), value, x, y, w, on, ink, false, () -> {
+                        y = optionRow(f, "gallery:opt:w" + tab.key(), wolfTabName(st.wolf, tab), value, x, y, w, on, ink, false, () -> {
                             st.pickGroup(GalleryModel.Group.WEREWOLVES, c);
                             st.wtab = tab;
                         });
@@ -402,7 +402,7 @@ final class GalleryParts {
         }
         if (wolfOpen(st)) {
             LookPreset.Wolf look = GalleryState.shownWolf != null ? GalleryState.shownWolf : GalleryState.wolfNow(c.p(), st.wolf);
-            GalleryThumbs.drawWolfBig(f.g, box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 14, st.yaw, c.p(), st.wolf, look, st.wtab != GalleryModel.WolfTab.GLOW || look.glowing());
+            GalleryThumbs.drawWolfBig(f.g, box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 14, st.yaw, c.p(), st.wolf, look, st.wtab != GalleryModel.WolfTab.GLOW || look.glowing(), st.wtab);
         } else {
             PreviewPane.draw(f.g, box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 14, st.yaw, c.p(), st.armour);
         }
@@ -854,11 +854,16 @@ final class GalleryParts {
         return out;
     }
 
-    /** Skin, Eyes and Glow of the wolf form that is open (the human form has only its skin). */
+    /** What a Werewolves tab is called: the colour of the human form's ears is "Ears", the rest by their key. */
+    static Component wolfTabName(String form, GalleryModel.WolfTab tab) {
+        return Component.translatable(KEY + "wolf.tab." + ("HUMAN".equals(form) && tab == GalleryModel.WolfTab.SKIN ? "ears" : tab.key()));
+    }
+
+    /** Skin, Eyes and Glow of the wolf form that is open (the human form has Ears and Glow). */
     static List<Tab> wolfTabs(GalleryState st) {
         List<Tab> out = new ArrayList<>();
         for (GalleryModel.WolfTab tab : GalleryModel.wolfTabs(st.wolf)) {
-            out.add(new Tab("gallery:wtab:" + tab.key(), Component.translatable(KEY + "wolf.tab." + tab.key()), st.wtab == tab, true, null, () -> st.wtab = tab));
+            out.add(new Tab("gallery:wtab:" + tab.key(), wolfTabName(st.wolf, tab), st.wtab == tab, true, null, () -> st.wtab = tab));
         }
         return out;
     }
@@ -885,70 +890,83 @@ final class GalleryParts {
     }
 
     /**
-     * The skin of a beast or a survivalist is one fur pattern in a colour: a row of swatches (the eight colours of the gallery, and "Werewolves' own skin" to go back to its
-     * numbered skin), the colour it is now, and a bar each for hue, saturation and brightness to make any other. Pointing at a swatch shows it on the big picture; a click sends
-     * it. Until a colour is chosen the bars start from the average colour of the numbered skin the player has.
+     * The colour of a wolf form's fur (or of the ears of the human form) as one row of swatches: one per preset Werewolves has for that form, each in that skin's own
+     * colour, and "Custom" last. A preset draws Werewolves' own numbered texture (the exact original); pointing at one shows it on the big picture, a click sends it
+     * and clears any custom colour. Custom recolours one pattern: choosing it starts from the colour of the skin you have, and its hue, saturation and brightness bars
+     * open under the row (a click on a bar picks the colour there).
      */
     static int furPicker(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
         HubTheme t = f.theme();
         String form = st.wolf;
+        LookPreset.Wolf now = GalleryState.wolfNow(c.p(), form);
         int stored = GalleryState.furNow(c.p(), form);
-        int shown = stored >= 0 ? stored : FurColours.closestColour(form, GalleryState.wolfNow(c.p(), form).skin());
-        float[] hsb = FurColours.toHsb(shown);
-        if (hsb[1] < 0.02f || hsb[2] < 0.02f) {
-            hsb[0] = st.furHue;
-        } else {
-            st.furHue = hsb[0];
-        }
-        Component label = Component.translatable(KEY + "wolf.fur.colour");
+        int presets = GalleryState.wolfSkins(form);
+        int start = FurColours.closestColour(form, now.skin());
+        Component label = Component.translatable(KEY + ("HUMAN".equals(form) ? "wolf.fur.presets_ears" : "wolf.fur.presets"));
         y += 2;
         y = caps(f, label, x, y, t.accent());
-        List<Integer> palette = SlotCatalog.PALETTE;
         int step = SWATCH + 3;
         int perRow = Math.max(1, (w + 3) / step);
-        for (int i = -1; i < palette.size(); i++) {
-            int idx = i + 1;
-            Rect sw = new Rect(x + (idx % perRow) * step, y + (idx / perRow) * step, SWATCH, SWATCH);
-            boolean on = i < 0 ? stored < 0 : stored == palette.get(i);
+        int total = presets + 1;
+        for (int i = 0; i < total; i++) {
+            boolean custom = i == presets;
+            Rect sw = new Rect(x + (i % perRow) * step, y + (i / perRow) * step, SWATCH, SWATCH);
+            boolean on = custom ? stored >= 0 : GalleryModel.wolfSkinChosen(i, now, stored);
+            int shown = custom ? (stored >= 0 ? stored : start) : FurColours.swatch(FurColours.closestColour(form, i));
             if (f.whole(sw.y(), sw.h())) {
-                if (i < 0) {
-                    BookKit.inset(f, sw);
-                    KitDraw.line(f.g, sw.x() + 1, sw.bottom() - 2, sw.right() - 2, sw.y() + 1, t.muted());
-                } else {
-                    f.g.fill(sw.x(), sw.y(), sw.right(), sw.bottom(), 0xFF000000 | palette.get(i));
+                f.g.fill(sw.x(), sw.y(), sw.right(), sw.bottom(), 0xFF000000 | shown);
+                if (custom) {
+                    // the picker's own mark: a hue strip along the bottom edge says "any colour"
+                    for (int k = 0; k < sw.w(); k++) {
+                        f.g.fill(sw.x() + k, sw.bottom() - 3, sw.x() + k + 1, sw.bottom() - 1, 0xFF000000 | FurColours.fromHsb(k / (float) sw.w(), 1f, 1f));
+                    }
                 }
                 f.g.renderOutline(sw.x(), sw.y(), sw.w(), sw.h(), on || f.hovered(sw) ? t.accent() : t.muted());
                 if (on) {
                     f.g.renderOutline(sw.x() - 1, sw.y() - 1, sw.w() + 2, sw.h() + 2, t.accent());
                 }
             }
-            int rgb = i < 0 ? -1 : palette.get(i);
+            LookPreset.Wolf picked = custom ? now : GalleryModel.wolfWith(GalleryModel.WolfTab.SKIN, i, presets, now);
+            Component name = custom ? Component.translatable(KEY + "wolf.fur.custom") : wolfTileName(form, GalleryModel.WolfTab.SKIN, i);
             String id = "gallery:fur:swatch:" + i;
-            Component name = i < 0 ? Component.translatable(KEY + "wolf.fur.default") : Component.literal(String.format("#%06X", palette.get(i)));
-            f.target(id, sw, List.of(label, name), () -> sendFur(form, rgb));
+            f.target(id, sw, List.of(label, name), () -> {
+                if (custom) {
+                    if (stored < 0) {
+                        sendFur(form, start);
+                    }
+                } else {
+                    sendFur(form, WolfFur.UNSET);
+                    if (GalleryState.devWolf) {
+                        GalleryState.devWolfLooks.put(form, picked);
+                    } else {
+                        GalleryState.send(new AppearanceNet.Wolf(form, picked.skin(), picked.eye(), picked.glowing()));
+                    }
+                }
+            });
             if (f.focused(id)) {
                 t.drawFocus(f.g, sw);
             }
-            if (rgb >= 0 && (f.hovered(sw) || f.focused(id))) {
-                st.hoverFur = rgb;
+            if (!custom && (f.hovered(sw) || f.focused(id))) {
+                st.hoverWolf = picked;
             }
         }
-        y += ((palette.size() + 1 + perRow - 1) / perRow) * step + 3;
-        // what the fur is now: a patch of the colour and its number
-        Rect patch = new Rect(x, y, 22, 10);
-        if (f.whole(y, 10)) {
-            f.g.fill(patch.x(), patch.y(), patch.right(), patch.bottom(), 0xFF000000 | shown);
-            f.g.renderOutline(patch.x(), patch.y(), patch.w(), patch.h(), t.muted());
-            Component text = stored >= 0 ? Component.literal(String.format("#%06X", stored)) : Component.translatable(KEY + "wolf.fur.default");
-            f.g.drawString(f.font(), LabelFit.cut(text.getString(), w - 28, f.font()::width), x + 27, y + 1, t.ink(), false);
+        y += ((total + perRow - 1) / perRow) * step + 3;
+        Component text = stored >= 0 ? Component.translatable(KEY + "wolf.fur.custom_now", String.format("#%06X", stored)) : wolfTileName(form, GalleryModel.WolfTab.SKIN, now.skin());
+        f.g.drawString(f.font(), LabelFit.cut(text.getString(), w, f.font()::width), x, y, t.ink(), false);
+        y += 13;
+        if (stored >= 0) {
+            float[] hsb = FurColours.toHsb(stored);
+            if (hsb[1] < 0.02f || hsb[2] < 0.02f) {
+                hsb[0] = st.furHue;
+            } else {
+                st.furHue = hsb[0];
+            }
+            y = furBar(f, st, form, "hue", x, y, w, hsb, 0);
+            y = furBar(f, st, form, "saturation", x, y, w, hsb, 1);
+            y = furBar(f, st, form, "brightness", x, y, w, hsb, 2);
         }
-        y += 14;
-        y = furBar(f, st, form, "hue", x, y, w, hsb, 0);
-        y = furBar(f, st, form, "saturation", x, y, w, hsb, 1);
-        y = furBar(f, st, form, "brightness", x, y, w, hsb, 2);
-        return PageKit.wrapped(f, Component.translatable(KEY + "wolf.fur.about"), x, y + 3, w, t.muted());
+        return PageKit.wrapped(f, Component.translatable(KEY + ("HUMAN".equals(form) ? "wolf.fur.about_ears" : "wolf.fur.about")), x, y + 3, w, t.muted());
     }
-
     /** One bar of the picker: its name, a strip of the colours it can make with the other two as they are, a mark where the colour is; a click picks the colour under the pointer. */
     private static int furBar(HubScreen.Frame f, GalleryState st, String form, String which, int x, int y, int w, float[] hsb, int part) {
         HubTheme t = f.theme();

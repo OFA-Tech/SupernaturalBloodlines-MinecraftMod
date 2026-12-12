@@ -43,17 +43,17 @@ public final class GalleryThumbs {
         int scale = frame.scale(y1 - y0, height);
         int footY = frame.footY((y0 + y1) / 2, scale, height);
         boolean eyes = tab != GalleryModel.WolfTab.GLOW || look.glowing();
-        return WolfPreview.draw(g, p, form, look, GalleryState.furNow(p, form), eyes, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, frame.yaw());
+        return WolfPreview.draw(g, p, form, look, GalleryModel.furDrawn(tab, true, GalleryState.furNow(p, form)), eyes, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, frame.yaw());
     }
 
     /** The big picture of the Werewolves group: the form standing in the box, sized to fit it, turned to the dragged angle. */
-    public static void drawWolfBig(GuiGraphics g, int x0, int y0, int x1, int y1, float yaw, AbstractClientPlayer p, String form, LookPreset.Wolf look, boolean humanEyes) {
+    public static void drawWolfBig(GuiGraphics g, int x0, int y0, int x1, int y1, float yaw, AbstractClientPlayer p, String form, LookPreset.Wolf look, boolean humanEyes, GalleryModel.WolfTab tab) {
         if (!ModList.get().isLoaded("werewolves")) {
             return;
         }
         float size = Math.max(0.5f, Math.max(WolfPreview.height(form), WolfPreview.width(form)));
         int scale = Math.max(10, Math.min(120, (int) ((y1 - y0 - 24) / size)));
-        WolfPreview.draw(g, p, form, look, GalleryState.shownFur >= 0 ? GalleryState.shownFur : GalleryState.furNow(p, form), humanEyes, x0, y0, x1, y1, (x0 + x1) / 2, y1 - 12, scale, yaw);
+        WolfPreview.draw(g, p, form, look, GalleryModel.furDrawn(tab, GalleryState.shownWolf != null, GalleryState.furNow(p, form)), humanEyes, x0, y0, x1, y1, (x0 + x1) / 2, y1 - 12, scale, yaw);
     }
 
     /** Draws {@code p}'s face inside the box wearing these Vampirism fangs, eyes and glow (fitted to their skin by the race-forms draw). Without armour. */

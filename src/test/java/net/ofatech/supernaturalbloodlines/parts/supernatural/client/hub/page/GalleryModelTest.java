@@ -174,6 +174,17 @@ class GalleryModelTest {
     }
 
     @Test
+    void aCustomFurColourReplacesEveryNumberedSkinAndIsDrawnOnlyWhereNoPresetIsShown() {
+        var now = new LookPreset.Wolf(2, 0, true);
+        assertTrue(GalleryModel.wolfSkinChosen(2, now, -1));
+        assertFalse(GalleryModel.wolfSkinChosen(3, now, -1));
+        assertFalse(GalleryModel.wolfSkinChosen(2, now, 0x336699), "a custom colour is not the numbered skin");
+        assertEquals(-1, GalleryModel.furDrawn(GalleryModel.WolfTab.SKIN, true, 0x336699), "a preset under the pointer is drawn as Werewolves draws it");
+        assertEquals(0x336699, GalleryModel.furDrawn(GalleryModel.WolfTab.SKIN, false, 0x336699));
+        assertEquals(0x336699, GalleryModel.furDrawn(GalleryModel.WolfTab.EYES, true, 0x336699), "the eye tiles keep the player's fur");
+    }
+
+    @Test
     void everyWolfTabAndFormHasAName() throws Exception {
         String lang;
         try (var in = GalleryModelTest.class.getResourceAsStream("/assets/supernaturalbloodlines/lang/en_us.json")) {

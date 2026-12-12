@@ -137,7 +137,7 @@ public final class WolfPreview {
             com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
             RenderSystem.runAsFancy(() -> {
                 if (person) {
-                    drawHuman(g, ps, p, look, humanEyes);
+                    drawHuman(g, ps, p, look, fur, humanEyes);
                 } else {
                     drawWolf(g, ps, p, "BEAST".equals(form) ? beast : survivalist, "BEAST".equals(form) ? beastSkins : survivalSkins, look, fur, form);
                 }
@@ -163,7 +163,7 @@ public final class WolfPreview {
                 g.bufferSource().getBuffer(RenderType.entityTranslucentEmissive(eye)), LIGHT, OverlayTexture.NO_OVERLAY, -1));
     }
 
-    private static void drawHuman(GuiGraphics g, PoseStack ps, AbstractClientPlayer p, LookPreset.Wolf look, boolean eyes) {
+    private static void drawHuman(GuiGraphics g, PoseStack ps, AbstractClientPlayer p, LookPreset.Wolf look, int fur, boolean eyes) {
         PlayerSkin skin = p.getSkin();
         boolean slim = skin.model() == PlayerSkin.Model.SLIM;
         PlayerModel<LivingEntity> body = slim ? humanSlim : human;
@@ -179,7 +179,7 @@ public final class WolfPreview {
                     .render(ps, g.bufferSource().getBuffer(RenderType.entityTranslucentEmissive(mask)), LIGHT, OverlayTexture.NO_OVERLAY));
         }
         body.copyPropertiesTo(claws);
-        ResourceLocation overlay = earSkins.get(Math.floorMod(look.skin(), earSkins.size()));
+        ResourceLocation overlay = (fur >= 0 ? WolfTextures.fur("HUMAN", fur) : java.util.Optional.<ResourceLocation>empty()).orElseGet(() -> earSkins.get(Math.floorMod(look.skin(), earSkins.size())));
         claws.renderToBuffer(ps, g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(overlay)), LIGHT, OverlayTexture.NO_OVERLAY, -1);
     }
 }

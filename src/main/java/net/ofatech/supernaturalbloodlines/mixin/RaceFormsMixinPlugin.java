@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 public final class RaceFormsMixinPlugin extends PartMixinPlugin {
     /** A mixin that targets a mod other than Tensura is applied only when that mod is installed too (by the mixin's simple class name). */
     private static final Map<String, List<String>> REQUIRED_MODS = Map.of("VampireHeadLayerMixin", List.of("vampirism"),
-            "WerewolfEyesLayerMixin", List.of("werewolves"), "WerewolfSkinMixin", List.of("werewolves"));
+            "WerewolfEyesLayerMixin", List.of("werewolves"), "WerewolfSkinMixin", List.of("werewolves"), "WerewolfEarsMixin", List.of("werewolves"));
 
     public RaceFormsMixinPlugin() {
         super(Part.RACE_FORMS);
@@ -50,6 +50,12 @@ public final class RaceFormsMixinPlugin extends PartMixinPlugin {
                 log.info("WerewolfSkinMixin hook in place ({})", targetClassName);
             } else {
                 log.warn("WerewolfSkinMixin hook MISSING on {} (a Werewolves update?): a werewolf's fur colour is not drawn", targetClassName);
+            }
+        } else if (mixinClassName.endsWith(".WerewolfEarsMixin")) {
+            if (calls(targetClass, "lambda$render$1", "supernaturalbloodlines$ears")) {
+                log.info("WerewolfEarsMixin hook in place");
+            } else {
+                log.warn("WerewolfEarsMixin hook MISSING (a Werewolves update?): the custom ears colour of a werewolf in human form is not drawn");
             }
         } else if (mixinClassName.endsWith(".WerewolfEyesLayerMixin")) {
             if (calls(targetClass, "render", "supernaturalbloodlines$painted")) {
