@@ -3,7 +3,7 @@
 //   node tools/art/blockbench/rf_offline.js --check [<piece> ...]   (no piece: all) compares with the committed geometry and texture, exits 1 on a difference
 // Verified against Blockbench's own export (see --check on the committed pieces): geometry and texture of pieces; the .bbmodel is only a close copy (uuids, colour indices).
 // It paints each cube with rf_lib.js's own materials and writes what RF.save writes: the geometry JSON and the texture under src/main/resources/assets/supernaturalbloodlines
-// (or <dir>/assets when --out is given) and the .bbmodel under tools/art/blockbench/pieces (or <dir>/sources). Pieces only (kind 'piece'); bodies still go through the app.
+// (or <dir>/assets when --out is given) and the .bbmodel under tools/art/blockbench/pieces (or <dir>/sources). Bodies (kind 'model') go to the models folders, with no mount group in the .bbmodel.
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -96,6 +96,7 @@ function bbmodel(spec, pngBytes) {
   }
   const outliner = [];
   for (const [attach, bones] of Object.entries(spec.mounts)) {
+    if (spec.kind !== 'piece') { bones.forEach((b) => outliner.push(build(b, spec.name))); continue; }
     const m = group('@' + attach, RF.ORIGINS[attach], [0, 0, 0], spec.name + '/@' + attach);
     groups.push(m);
     outliner.push({ uuid: m.uuid, isOpen: false, children: bones.map((b) => build(b, spec.name + '/@' + attach)) });
@@ -139,7 +140,8 @@ const names = args.length ? args : check ? Object.keys(RF.specs).filter((n) => R
 let bad = 0;
 for (const name of names) {
   const spec = RF.specs[name];
-  if (!spec || spec.kind !== 'piece') throw new Error(name + ' is not a piece spec');
+  if (!spec) throw new Error(name + ' is not a spec');
+  const sub = spec.kind === 'piece' ? 'pieces' : 'models';
   RF.pack(spec);
   const [W, H] = spec.tex;
   const buf = new Uint8ClampedArray(W * H * 4);
@@ -147,7 +149,7 @@ for (const name of names) {
   const pngBytes = png(buf, W, H);
   const geo = JSON.stringify(RF.geometry(spec), null, 1) + '\n';
   if (check) {
-    const geoFile = path.join(dirs.assets, 'race_forms/geo/pieces', name + '.json'), texFile = path.join(dirs.assets, 'textures/entity/race_forms/pieces', name + '.png');
+    const geoFile = path.join(dirs.assets, 'race_forms/geo', sub, name + '.json'), texFile = path.join(dirs.assets, 'textures/entity/race_forms', sub, name + '.png');
     const problems = [];
     if (!fs.existsSync(geoFile) || !fs.existsSync(texFile)) problems.push('not committed');
     else {
@@ -165,9 +167,9 @@ for (const name of names) {
     if (problems.length) { bad++; console.log('DIFF ' + name + ': ' + problems.join(', ')); } else console.log('ok   ' + name);
     continue;
   }
-  fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'race_forms/geo/pieces')), name + '.json'), geo);
-  fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms/pieces')), name + '.png'), pngBytes);
-  fs.writeFileSync(path.join(mkdir(path.join(dirs.sources, 'pieces')), name + '.bbmodel'), JSON.stringify(bbmodel(spec, pngBytes)));
+  fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'race_forms/geo', sub)), name + '.json'), geo);
+  fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms', sub)), name + '.png'), pngBytes);
+  fs.writeFileSync(path.join(mkdir(path.join(dirs.sources, sub)), name + '.bbmodel'), JSON.stringify(bbmodel(spec, pngBytes)));
   console.log(name, W + 'x' + H);
 }
 if (bad) process.exit(1);
