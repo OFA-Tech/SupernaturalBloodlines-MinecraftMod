@@ -24,6 +24,7 @@ import net.ofatech.supernaturalbloodlines.core.mimicry.BodyChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
+import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.DisguiseAside;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.WerewolfAside;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
@@ -132,7 +133,10 @@ public final class FormLooks {
         Optional<String> model = chosenBody.or(() -> look.model().filter(ModelBodies::has));
         boolean bodied = model.isPresent() || BodyRender.has(id);
         if (bodied) {
-            return Optional.of(new Entry(look, List.of(), model, 0f, FormChoices.EMPTY));
+            // a body of ours picked in the gallery is painted in its own colours: the race's tint is for the creature copy it stands in for
+            RaceLook drawn = chosenBody.isPresent() && look.tint() != Tint.NONE
+                    ? new RaceLook(look.creatures(), look.model(), look.variant(), Tint.NONE, look.scale(), look.grey(), look.pieces(), look.plain(), look.hide(), look.held()) : look;
+            return Optional.of(new Entry(drawn, List.of(), model, 0f, FormChoices.EMPTY));
         }
         Set<Slot> offered = SlotOffer.drawn();
         List<PieceRef> pieces = resolve(look.pieces(), look.pieces(), choices, offered);

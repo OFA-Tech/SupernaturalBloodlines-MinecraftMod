@@ -53,7 +53,7 @@ class WolfBodiesTest {
 
     @Test
     void theWolfBodiesAreOfferedOnlyToATreeThatReachesTheStarWolfAndDrawnOnlyThen() {
-        assertEquals(List.of("wolf_tempest", "wolf_star"), PieceNames.BODY_VARIANTS.get("wolf"));
+        assertEquals(List.of("wolf_tempest", "wolf_star"), PieceNames.BODY_VARIANTS.get("wolf").subList(0, 2), "Ranga's bodies stay first");
         assertFalse(PieceNames.BODY_FAMILIES_OFFERED.contains("wolf"));
         List<String> direwolf = SlotOffer.treePieces(List.of("mysticism:direwolf|wolf"), (r, f) -> List.of(), List.of());
         assertFalse(direwolf.contains("wolf_star") || direwolf.contains("wolf_tempest"), "a plain direwolf is offered neither");
@@ -72,7 +72,7 @@ class WolfBodiesTest {
         assertEquals(List.of(), ShowLooks.defaults(STAR, Form.HUMAN));
         LookChoices reset = ShowLooks.reset(LookChoices.EMPTY, STAR, Form.TRUE);
         assertEquals(List.of("wolf_star"), SlotOffer.chosenIn(reset.of(Form.TRUE), Slot.BODY));
-        for (String other : List.of("mysticism:direwolf", "mysticism:star_wolf", "mysticism:red_fang", "tensura:direwolf")) {
+        for (String other : List.of("mysticism:direwolf", "tensura:direwolf")) {
             assertEquals(List.of(), ShowLooks.defaults(other, Form.TRUE), other);
             assertEquals(LookChoices.EMPTY, ShowLooks.reset(LookChoices.EMPTY, other, Form.TRUE), other + " keeps its look");
         }

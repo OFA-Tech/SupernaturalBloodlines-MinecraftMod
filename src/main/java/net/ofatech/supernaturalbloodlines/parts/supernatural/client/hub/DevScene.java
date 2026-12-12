@@ -45,6 +45,11 @@ final class DevScene {
     private static boolean showing;
 
     static void show(String name, List<String> flags, boolean gallery) {
+        if (WolfScenes.is(name)) {
+            Minecraft.getInstance().options.fov().set(70);
+            WolfScenes.show(name);
+            return;
+        }
         var mc = Minecraft.getInstance();
         var p = mc.player;
         if (p == null) {
@@ -152,11 +157,11 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad").contains(name.replace("_human", ""));
+        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad").contains(name.replace("_human", "")) || WolfScenes.is(name);
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
-        restNow = name.equals("ranga") && !howlNow;
+        restNow = (name.equals("ranga") || WolfScenes.is(name)) && !howlNow;
         strikeNow = flags.contains("strike");
         if (!listening) {
             listening = true;
@@ -189,7 +194,7 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
         if (showing) {
-            mc.options.fov().set(flags.contains("close") ? 26 : name.equals("ranga") ? 70 : 57);
+            mc.options.fov().set(flags.contains("close") ? 40 : name.equals("ranga") ? 70 : 57);
             show(name, flags, false);
             return;
         }
@@ -215,7 +220,7 @@ final class DevScene {
                 case "real_giant" -> "tensura:giant";
                 case "real_skeleton" -> "tensura:wight_king";
                 case "real_dryad" -> "tensurahorizons:dryad";
-                default -> "mysticism:true_dragonoid";
+                default -> WolfScenes.raceOf(base.substring(5)).orElse("mysticism:true_dragonoid");
             };
             PreviewOverride.clearAll();
             net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.installRaceHook();
