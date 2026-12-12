@@ -148,6 +148,23 @@ final class DevDemo {
             player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FACE_FIT,
                     net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.AUTO.with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.IRIS_SIDE, net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.IRIS_OUTER));
         }
+        if (player != null && variant.startsWith("appearance_hybrid")) {
+            player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FACE_FIT, net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.AUTO);
+        }
+        if (player != null && variant.equals("appearance_hybrid_fangs_far")) {
+            player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FACE_FIT,
+                    net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.AUTO.with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.MOUTH_ROW, 1).with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.MOUTH_X, -2));
+        }
+        if (player != null && variant.startsWith("appearance_hybrid_face_mouth")) {
+            // the mouth nudged: one row down (and, for _x, two pixels to the left): the head picture and the fangs in it and on the 3D preview follow
+            var fit = net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.AUTO.with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.MOUTH_ROW, 1);
+            player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FACE_FIT,
+                    variant.endsWith("_x") ? fit.with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.MOUTH_X, -2) : fit);
+        }
+        if (player != null && variant.equals("appearance_hybrid_fangs_low")) {
+            player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FACE_FIT,
+                    net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.AUTO.with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.MOUTH_ROW, 1));
+        }
         if (player != null && variant.equals("appearance_wolf_human_glow_fit")) {
             // the player set their eyes one row tall: the rank-coloured glow must follow, not stay two rows tall
             player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FACE_FIT,
@@ -185,7 +202,7 @@ final class DevDemo {
                     }
                 });
             }
-            if (variant.equals("appearance_hybrid") || variant.startsWith("appearance_hybrid_eyes") || variant.startsWith("appearance_hybrid_glow")) {
+            if (variant.equals("appearance_hybrid") || variant.startsWith("appearance_hybrid_eyes") || variant.startsWith("appearance_hybrid_glow") || variant.startsWith("appearance_hybrid_face_mouth") || variant.startsWith("appearance_hybrid_fangs")) {
                 // the dev player is in a werewolf form, which the world draw leaves to Werewolves: show the human-form look in the 3D preview as the owner sees it
                 net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.hoverVampire(player.getUUID(), look);
             }
@@ -210,14 +227,16 @@ final class DevDemo {
         }
         if (variant.endsWith("_glow") && (variant.startsWith("appearance_vampire") || variant.startsWith("appearance_hybrid"))) {
             gallery.devVampireTab(net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryModel.VampireTab.GLOW);
+        } else if (variant.contains("fangs")) {
+            gallery.devVampireTab(net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryModel.VampireTab.FANGS);
         } else {
             gallery.devVampireTab(net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryModel.VampireTab.EYES);
         }
         var tab = switch (variant) {
             case "appearance_vampire_dark" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
             case "appearance_true", "appearance_lizard" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE, "");
-            case "appearance_face", "appearance_face_fit", "appearance_face_iris", "appearance_hybrid_face" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
-            case "appearance_vampire", "appearance_vampire_eyes", "appearance_vampire_glow", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_eyes", "appearance_hybrid_eyes_dark", "appearance_hybrid_glow" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
+            case "appearance_face", "appearance_face_fit", "appearance_face_iris", "appearance_hybrid_face", "appearance_hybrid_face_mouth", "appearance_hybrid_face_mouth_x" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
+            case "appearance_vampire", "appearance_vampire_eyes", "appearance_vampire_glow", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_eyes", "appearance_hybrid_eyes_dark", "appearance_hybrid_glow", "appearance_hybrid_fangs", "appearance_hybrid_fangs_low", "appearance_hybrid_fangs_far" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
             case "appearance_wolf", "appearance_wolf_eyes", "appearance_wolf_glow", "appearance_wolf_fur" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "BEAST");
             case "appearance_wolf_survival", "appearance_wolf_survival_eyes", "appearance_wolf_survival_fur" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "SURVIVALIST");
             case "appearance_wolf_human", "appearance_wolf_human_glow", "appearance_wolf_human_glow_fit" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "HUMAN");

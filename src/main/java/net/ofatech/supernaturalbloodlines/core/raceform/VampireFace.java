@@ -67,14 +67,18 @@ public final class VampireFace {
         return shrink ? wanted : Math.max(height, wanted);
     }
 
-    /** A fangs texture moved onto the skin's mouth; the few pixels on the eye rows (one design has them) move with the eyes. */
+    /**
+     * A fangs texture moved onto the skin's mouth (the fitted one: the finder's mouth with the player's mouth row and x nudges): its mouth row lands on the mouth's row
+     * and its centre on the mouth's centre, half a pixel rounding outward. A design that hangs below the mouth row loses the rows that fall off the chin rather than
+     * being pushed back up, so a lower mouth always takes the fangs down with it. The few pixels on the eye rows (one design has them) move with the eyes.
+     */
     public static int[] fangs(int[] texture, FaceMap map, boolean onOverlay) {
         int[] out = outside(texture);
         FaceMap.Eyes e = map.eyes();
         FaceMap.Mouth m = map.mouth();
         int[][] face = face(texture);
-        int mouthDy = clamp(m.row() - STEVE_MOUTH_ROW, -minRowFrom(face, STEVE_EYE_ROW + 1), 7 - maxRow(face));
-        int mouthDx = (m.x0() + m.x1() - 7) / 2;
+        int mouthDy = m.row() - STEVE_MOUTH_ROW;
+        int mouthDx = Math.floorDiv(m.x0() + m.x1() - 6, 2);
         int eyeDy = clamp(e.row() - STEVE_EYE_ROW, -minRow(face), 7 - maxRow(face));
         for (int y = 0; y < 8; y++) {
             for (int x = 0; x < 8; x++) {

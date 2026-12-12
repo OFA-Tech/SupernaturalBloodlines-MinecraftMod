@@ -144,6 +144,9 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     if (dy != 0f) {
                         pose.translate(0f, dy / 16f, 0f);
                     }
+                    if (PieceNames.AT_MOUTH.contains(name) && where.get().mouthDx() != 0f) {
+                        pose.translate(where.get().mouthDx() / 16f, 0f, 0f);
+                    }
                     List<String> corners = PieceNames.MOUTH_CORNERS.get(name);
                     if (corners != null && part.hasChild(corners.get(0)) && part.hasChild(corners.get(1))) {
                         float half = where.get().mouthHalfDx();

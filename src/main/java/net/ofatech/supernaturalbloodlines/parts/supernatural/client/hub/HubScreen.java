@@ -494,7 +494,7 @@ public final class HubScreen extends Screen {
         switch (variant.contains("@") ? variant.substring(0, variant.indexOf('@')) : variant) {
             case "moon" -> openMoon();
             case "appearance", "appearance_true", "appearance_face", "appearance_face_fit", "appearance_face_iris", "appearance_vampire", "appearance_vampire_dark", "appearance_vampire_eyes", "appearance_vampire_glow", "appearance_wolf", "appearance_wolf_eyes", "appearance_wolf_glow",
-                    "appearance_wolf_survival", "appearance_wolf_survival_eyes", "appearance_wolf_human", "appearance_wolf_human_glow", "appearance_wolf_human_glow_fit", "appearance_wolf_fur", "appearance_wolf_survival_fur", "appearance_mimicry", "appearance_lizard", "appearance_lizard_human", "appearance_tail", "appearance_skin", "appearance_bone", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_eyes", "appearance_hybrid_eyes_dark", "appearance_hybrid_glow", "appearance_hybrid_face" -> {
+                    "appearance_wolf_survival", "appearance_wolf_survival_eyes", "appearance_wolf_human", "appearance_wolf_human_glow", "appearance_wolf_human_glow_fit", "appearance_wolf_fur", "appearance_wolf_survival_fur", "appearance_mimicry", "appearance_lizard", "appearance_lizard_human", "appearance_tail", "appearance_skin", "appearance_bone", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_eyes", "appearance_hybrid_eyes_dark", "appearance_hybrid_glow", "appearance_hybrid_face", "appearance_hybrid_face_mouth", "appearance_hybrid_face_mouth_x", "appearance_hybrid_fangs", "appearance_hybrid_fangs_low", "appearance_hybrid_fangs_far" -> {
                 DevDemo.appearance(variant);
                 openAppearance();
             }

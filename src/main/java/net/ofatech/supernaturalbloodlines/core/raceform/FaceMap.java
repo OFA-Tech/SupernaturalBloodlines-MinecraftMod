@@ -307,7 +307,7 @@ public record FaceMap(Eyes eyes, Mouth mouth, Optional<Brows> brows, int hairLin
                 stands[x] = !near(c, skin, MOUTH_D) && (!hasHair || !near(c, hair, HAIR_EYE_D));
             }
             for (Run run : runs(stands, 0, 7)) {
-                if (run.len() > 6 || Math.abs(run.x0() + run.x1() - 7) > 2) {
+                if (run.len() > 6 || Math.abs(run.x0() + run.x1() - 7) > 4) {
                     continue;
                 }
                 long sum = 0;

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
 import java.util.TreeSet;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import org.junit.jupiter.api.Test;
 
 class VampireFaceTest {
@@ -161,8 +162,8 @@ class VampireFaceTest {
         assertEquals(7, m.mouth().row());
         assertEquals(Set.of("2,7", "3,7", "4,7"), lit(VampireFace.fangs(FANGS0, m, false)));
         assertEquals(Set.of("2,7", "3,7", "4,7", "5,7"), lit(VampireFace.fangs(texture("2,6", "3,6", "4,6", "5,6"), m, false)));
-        assertEquals(Set.of("2,6", "3,6", "4,6", "5,6", "2,7", "3,7", "4,7", "5,7"), lit(VampireFace.fangs(FANGS3, m, false)),
-                "a design that already reaches the last row cannot go lower: it keeps to the face");
+        assertEquals(Set.of("2,7", "3,7", "4,7", "5,7"), lit(VampireFace.fangs(FANGS3, m, false)),
+                "a two-row design goes down with the mouth; its lower row falls off the chin instead of the whole design being kept back on Steve's row");
     }
 
     @Test
@@ -171,7 +172,46 @@ class VampireFaceTest {
         assertEquals(4, m.mouth().x0());
         assertEquals(Set.of("3,6", "4,6", "5,6"), lit(VampireFace.fangs(FANGS0, m, false)), "a mouth one pixel to the right takes the fangs with it");
         FaceMap far = map(Faces.of("HHHHHHHH", "HHHHHHHH", "........", "........", ".wb..bw.", "........", "...mmm..", "........"));
-        assertEquals(Set.of("2,6", "3,6", "4,6"), lit(VampireFace.fangs(FANGS0, far, false)), "half a pixel of difference is not chased");
+        assertEquals(Set.of("3,6", "4,6", "5,6"), lit(VampireFace.fangs(FANGS0, far, false)), "a three-pixel mouth takes the three fangs under it, half a pixel rounded outward");
+    }
+
+    /** A skin whose mouth is one row lower and two pixels left of Steve's: mouth on row 7, x 1 and 2. */
+    private static final FaceMap LOW_LEFT_MOUTH = new FaceMap(FaceMap.STEVE.eyes(), new FaceMap.Mouth(true, 7, 1, 2), java.util.Optional.empty(), -1, FaceMap.STEVE.skin(), false, false, 0L);
+
+    @Test
+    void fangsLandUnderAMouthOneRowLowerAndTwoPixelsLeft() {
+        assertEquals(Set.of("0,7", "1,7", "2,7"), lit(VampireFace.fangs(FANGS0, LOW_LEFT_MOUTH, false)));
+        assertEquals(Set.of("0,7", "1,7", "2,7", "3,7"), lit(VampireFace.fangs(texture("2,6", "3,6", "4,6", "5,6"), LOW_LEFT_MOUTH, false)));
+        assertEquals(Set.of("0,7", "1,7", "2,7", "3,7"), lit(VampireFace.fangs(FANGS3, LOW_LEFT_MOUTH, false)), "the row that hangs below the mouth is off the chin");
+    }
+
+    @Test
+    void theMouthNudgesOfFaceFitMoveTheFangs() {
+        FaceMap steve = FaceMap.STEVE;
+        assertEquals(Set.of("2,6", "3,6", "4,6"), lit(VampireFace.fangs(FANGS0, steve, false)));
+        assertEquals(Set.of("2,5", "3,5", "4,5"), lit(VampireFace.fangs(FANGS0, steve.fitted(FaceFit.AUTO.with(FaceFit.MOUTH_ROW, -1)), false)), "mouth row -1");
+        assertEquals(Set.of("2,7", "3,7", "4,7"), lit(VampireFace.fangs(FANGS0, steve.fitted(FaceFit.AUTO.with(FaceFit.MOUTH_ROW, 1)), false)), "mouth row +1");
+        assertEquals(Set.of("0,6", "1,6", "2,6"), lit(VampireFace.fangs(FANGS0, steve.fitted(FaceFit.AUTO.with(FaceFit.MOUTH_X, -2)), false)), "mouth x -2");
+        assertEquals(Set.of("1,7", "2,7", "3,7"), lit(VampireFace.fangs(FANGS0, steve.fitted(FaceFit.AUTO.with(FaceFit.MOUTH_ROW, 1).with(FaceFit.MOUTH_X, -1)), false)), "both together");
+        FaceMap lowLeftNudged = LOW_LEFT_MOUTH.fitted(FaceFit.AUTO.with(FaceFit.MOUTH_ROW, -2).with(FaceFit.MOUTH_X, 2));
+        assertEquals(Set.of("2,5", "3,5", "4,5"), lit(VampireFace.fangs(FANGS0, lowLeftNudged, false)), "nudged back to Steve's x, two rows up from the low mouth");
+    }
+
+    @Test
+    void tusksAndMandiblesFollowTheFittedMouthSideways() {
+        assertEquals(0f, FaceOffsets.of(FaceMap.STEVE).mouthDx());
+        assertEquals(-2f, FaceOffsets.of(LOW_LEFT_MOUTH).mouthDx());
+        assertEquals(1f, FaceOffsets.of(FaceMap.STEVE.fitted(FaceFit.AUTO.with(FaceFit.MOUTH_X, 1))).mouthDx());
+        assertEquals(1f, FaceOffsets.of(LOW_LEFT_MOUTH).mouthDy());
+    }
+
+    @Test
+    void aMouthTwoPixelsOffCentreIsFoundAndTheFangsGoUnderIt() {
+        FaceMap m = map(Faces.of("HHHHHHHH", "HHHHHHHH", "........", "........", ".wb..bw.", "........", "........", ".mm....."));
+        assertTrue(m.mouth().found());
+        assertEquals(7, m.mouth().row());
+        assertEquals(1, m.mouth().x0());
+        assertEquals(Set.of("0,7", "1,7", "2,7"), lit(VampireFace.fangs(FANGS0, m, false)));
     }
 
     @Test
