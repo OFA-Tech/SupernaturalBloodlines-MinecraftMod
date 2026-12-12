@@ -123,4 +123,14 @@ class GalleryModelTest {
         assertTrue(GalleryModel.raceInSlot(Slot.HORNS, race, true, false).isEmpty());
         assertFalse(GalleryModel.raceInSlot(Slot.HORNS, race, false, false).isEmpty());
     }
-}
+
+    @Test
+    void vampirismAndFaceFitPreviewTheHumanForm() {
+        var human = net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN;
+        var truth = net.ofatech.supernaturalbloodlines.core.raceform.Form.TRUE;
+        assertEquals(Optional.of(human), GalleryModel.previewForm(false, true, GalleryModel.Group.VAMPIRISM, truth));
+        assertEquals(Optional.of(human), GalleryModel.previewForm(true, false, GalleryModel.Group.RACE, truth));
+        assertEquals(Optional.of(truth), GalleryModel.previewForm(false, true, GalleryModel.Group.RACE, truth));
+        assertEquals(Optional.empty(), GalleryModel.previewForm(false, true, GalleryModel.Group.WEREWOLVES, truth));
+        assertEquals(Optional.empty(), GalleryModel.previewForm(false, false, GalleryModel.Group.RACE, truth));
+    }}

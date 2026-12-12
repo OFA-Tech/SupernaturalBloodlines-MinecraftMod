@@ -93,6 +93,7 @@ public final class FormService {
             p.setData(RaceFormSaved.VIEW, after);
         }
         HumanFormBonus.sync(p);
+        RaceTreeSync.sync(p);
         FormSizing.sync(p, before, after);
         net.ofatech.supernaturalbloodlines.parts.raceforms.net.FormNet.send(p, null, false);
     }

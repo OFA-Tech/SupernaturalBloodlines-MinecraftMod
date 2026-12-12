@@ -189,25 +189,7 @@ public final class HumanLikeSource {
      * harvest-festival ones Tensura reads from its own race classes. Read with no entity; a race whose list needs one throws and is skipped.
      */
     private static List<String> lineEvolutions(String id) {
-        ManasRace race = RaceAPI.getRaceRegistry().get(ResourceLocation.parse(id));
-        if (race == null) {
-            return List.of();
-        }
-        ManasRaceInstance inst = race.createDefaultInstance();
-        Set<ManasRace> out = new LinkedHashSet<>(inst.getNextEvolutions((LivingEntity) null));
-        out.add(inst.getDefaultEvolution((LivingEntity) null));
-        if (race instanceof TensuraRace t) {
-            out.add(t.getAwakeningEvolution(inst, null));
-            out.add(t.getHarvestFestivalEvolution(inst, null));
-        }
-        List<String> ids = new ArrayList<>();
-        for (ManasRace next : out) {
-            ResourceLocation nid = next == null ? null : RaceAPI.getRaceRegistry().getId(next);
-            if (nid != null && !nid.toString().equals(id)) {
-                ids.add(nid.toString());
-            }
-        }
-        return ids;
+        return net.ofatech.supernaturalbloodlines.shared.tensura.RaceLine.evolutions(id);
     }
 
     /** Undead, daemon and the vampire line: the races the closure never takes in (no-blood is not one of them). */

@@ -25,6 +25,7 @@ public final class RaceFormsPart {
         AdminSpecs.register(RaceFormsConfig.FILE, RaceFormsConfig.SPEC);
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new FamilyLoader(e.getConditionContext())));
         FormEvents.register();
+        RaceChangeReset.register();
         FormSizing.register();
         PassAsHumanEvents.register();
         net.ofatech.supernaturalbloodlines.parts.raceforms.catches.FeastCatch.register();
@@ -49,6 +50,8 @@ public final class RaceFormsPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.CarvedBodyGameTests.class);
             e.register(RaceInventoryGameTests.class);
             e.register(LookEntitiesGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.RaceChangeResetGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.RaceTreeGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");
     }

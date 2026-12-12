@@ -129,7 +129,7 @@ public final class TensuraGalleryPage implements HubPageView {
         } else if (st.slot == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "nothing"), ix, y, iw, t.muted());
         } else {
-            int count = SlotLooks.tiles(st.slot, st.raceIn(c)).size();
+            int count = st.tiles(c).size();
             y = head(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", count), ix, y, iw);
             y = GalleryParts.tiles(f, st, c, ix, y, iw, GalleryParts.columns(iw));
             y = PageKit.wrapped(f, Component.translatable(KEY + "tip"), ix, y + 2, iw, t.muted());

@@ -115,6 +115,19 @@ public final class AppearanceService {
         return true;
     }
 
+    /** A new race starts from its own look: the gallery's choices and the hidden and shown pieces go; the Face fit and the saved looks stay. */
+    public static void clearForNewRace(ServerPlayer p) {
+        if (!p.getData(AppearanceSaved.LOOKS).isEmpty()) {
+            p.setData(AppearanceSaved.LOOKS, LookChoices.EMPTY);
+        }
+        if (!p.getData(AppearanceSaved.HIDDEN).names().isEmpty()) {
+            p.setData(AppearanceSaved.HIDDEN, HiddenPieces.NONE);
+        }
+        if (!p.getData(AppearanceSaved.SHOWN).names().isEmpty()) {
+            p.setData(AppearanceSaved.SHOWN, HiddenPieces.NONE);
+        }
+    }
+
     public static boolean setVampire(ServerPlayer p, LookPreset.Vampire v) {
         return VampireLook.write(p, v);
     }

@@ -3,7 +3,6 @@ package net.ofatech.supernaturalbloodlines.core.appearance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -74,36 +73,25 @@ class SlotLooksTest {
     }
 
     @Test
-    void humanFormOffersEverySlotWithPieces() {
-        Set<Slot> every = EnumSet.allOf(Slot.class);
-        every.remove(Slot.HAIR);
-        assertEquals(every, SlotLooks.offered(true, false));
-        assertEquals(every, SlotLooks.offered(true, true));
-    }
-
-    @Test
-    void trueFormWithPiecesOffersEverySlotWithPieces() {
-        assertEquals(SlotLooks.offered(true, true), SlotLooks.offered(false, true));
-        assertTrue(SlotLooks.offered(false, true).contains(Slot.HORNS));
-    }
-
-    @Test
-    void trueFormWithBodyOffersNone() {
-        assertEquals(Set.of(), SlotLooks.offered(false, false));
-    }
-
-    @Test
-    void aChoiceInASlotTheRaceHasNoPiecesIsWornInHumanForm() {
-        assertEquals(List.of(new P("horns_curved", Tint.NONE)), resolve(List.of(), choice(Slot.HORNS, pieces(-1, "horns_curved")), SlotLooks.offered(true, false)));
+    void aChosenPieceTheRaceDoesNotHaveIsStillWorn() {
+        FormChoices chosen = choice(Slot.HORNS, pieces(-1, "horns_curved"));
+        assertEquals(List.of(new P("horns_curved", Tint.NONE)), resolve(List.of(), chosen, SlotOffer.drawn()));
     }
 
     @Test
     void tilesStartWithRaceAndEndWithNone() {
-        var t = SlotLooks.tiles(Slot.HORNS, List.of("horns_large"));
+        var t = SlotLooks.tiles(List.of("horns_large"), List.of("horns_small", "horns_large"));
         assertEquals(SlotLooks.Kind.RACE, t.get(0).kind());
         assertEquals(SlotLooks.Kind.NONE, t.get(t.size() - 1).kind());
-        assertEquals(6, t.size());
-        assertEquals(SlotLooks.Kind.PIECE, SlotLooks.tiles(Slot.HORNS, List.of()).get(0).kind());
+        assertEquals(4, t.size());
+        assertEquals(SlotLooks.Kind.PIECE, SlotLooks.tiles(List.of(), List.of("horns_small")).get(0).kind());
+    }
+
+    @Test
+    void aSlotWithNoVariantsStillHasNone() {
+        var t = SlotLooks.tiles(List.of(), List.of());
+        assertEquals(1, t.size());
+        assertEquals(SlotLooks.Kind.NONE, t.get(0).kind());
     }
 
     @Test

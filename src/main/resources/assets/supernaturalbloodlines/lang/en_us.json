@@ -3533,6 +3533,8 @@
   "supernaturalbloodlines.studio.preset.clear": "Clear",
   "supernaturalbloodlines.studio.drag": "Drag to turn",
   "supernaturalbloodlines.studio.gallery.title": "Appearance",
+  "supernaturalbloodlines.studio.gallery.slot.locked": "Nothing in your race's whole evolution tree fits the %s slot.",
+  "supernaturalbloodlines.studio.gallery.slot.locked.short": "Locked",
   "supernaturalbloodlines.studio.gallery.line": "%s \u00b7 %s",
   "supernaturalbloodlines.studio.gallery.slot.hair": "Hair",
   "supernaturalbloodlines.studio.gallery.slot.horns": "Horns",

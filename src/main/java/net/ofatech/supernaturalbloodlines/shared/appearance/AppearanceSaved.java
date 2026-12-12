@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.shared.appearance;
 
+import java.util.List;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -39,6 +40,14 @@ public final class AppearanceSaved {
     /** Everyone who can see the holder gets it (and the holder): the nudges of the Face fit section (nine small ints). Saved and kept through death; all zeros is not saved. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<FaceFit>> FACE_FIT = ATTACHMENTS.register("appearance_face_fit",
             () -> AttachmentType.builder(() -> FaceFit.AUTO).serialize(FaceFit.CODEC, f -> !f.isAuto()).copyOnDeath().sync(FaceFit.STREAM).build());
+
+    /**
+     * The player's evolution tree as the server reads it, each race as {@code race|family} (family empty when it has none): the gallery offers the pieces these races wear. Not saved
+     * (the server works it out again), sent to its holder only.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<String>>> TREE = ATTACHMENTS.register("appearance_tree",
+            () -> AttachmentType.<List<String>>builder(() -> List.of())
+                    .sync((holder, to) -> holder == to, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(256))).build());
 
     private AppearanceSaved() {
     }

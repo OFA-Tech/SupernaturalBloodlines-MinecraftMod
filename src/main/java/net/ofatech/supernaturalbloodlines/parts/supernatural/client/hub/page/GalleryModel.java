@@ -9,6 +9,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
+import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 
 /** What the gallery decides before it draws: the forms list, the group tabs, the slots of a group and how a slot's choice reads. Pure. */
@@ -57,6 +58,24 @@ public final class GalleryModel {
     /** The slots the player can change, in the gallery's (enum) order. */
     public static List<Slot> slots(Set<Slot> offered) {
         return Arrays.stream(Slot.values()).filter(offered::contains).toList();
+    }
+
+    /**
+     * The form the big preview and the thumbnails are drawn in: the chosen form for the race's slots; the human form for Vampirism (its fangs and eyes only show there)
+     * and the Face fit (a face is the player's own); nothing (the player's real look) for Werewolves, whose wolf form is the real one when worn, and for Mimicry.
+     */
+    public static java.util.Optional<Form> previewForm(boolean face, boolean gallery, Group group, Form chosen) {
+        if (face) {
+            return java.util.Optional.of(Form.HUMAN);
+        }
+        if (!gallery) {
+            return java.util.Optional.empty();
+        }
+        return switch (group) {
+            case RACE -> java.util.Optional.of(chosen);
+            case VAMPIRISM -> java.util.Optional.of(Form.HUMAN);
+            case WEREWOLVES -> java.util.Optional.empty();
+        };
     }
 
     /** The three things a vampire changes: the fangs (Vampirism has 7 types), the eyes (17) and whether the eyes glow. */

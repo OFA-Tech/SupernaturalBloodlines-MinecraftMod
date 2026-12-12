@@ -1,7 +1,6 @@
 package net.ofatech.supernaturalbloodlines.core.appearance;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -47,30 +46,13 @@ public final class SlotLooks {
         return out;
     }
 
-    /**
-     * The slots a player can change: every slot that has pieces to pick from, in Human Form for any race and in the true form when it is drawn on the player's own body
-     * ({@code trueFormOnPlayer}); none when the true form is a creature or one of our bodies.
-     */
-    public static Set<Slot> offered(boolean humanForm, boolean trueFormOnPlayer) {
-        if (!humanForm && !trueFormOnPlayer) {
-            return Set.of();
-        }
-        Set<Slot> out = EnumSet.noneOf(Slot.class);
-        for (Slot slot : Slot.values()) {
-            if (!SlotCatalog.pieces(slot).isEmpty()) {
-                out.add(slot);
-            }
-        }
-        return Set.copyOf(out);
-    }
-
-    /** The tiles of a slot: the race's own look (when it has pieces there), each piece, then nothing. */
-    public static List<Tile> tiles(Slot slot, List<String> raceInSlot) {
+    /** The tiles of a slot: the race's own look (when it has pieces there), each offered piece ({@link SlotOffer#variants}), then nothing. */
+    public static List<Tile> tiles(List<String> raceInSlot, List<String> variants) {
         List<Tile> out = new ArrayList<>();
         if (!raceInSlot.isEmpty()) {
             out.add(new Tile(Kind.RACE, ""));
         }
-        SlotCatalog.pieces(slot).forEach(p -> out.add(new Tile(Kind.PIECE, p)));
+        variants.forEach(p -> out.add(new Tile(Kind.PIECE, p)));
         out.add(new Tile(Kind.NONE, ""));
         return out;
     }

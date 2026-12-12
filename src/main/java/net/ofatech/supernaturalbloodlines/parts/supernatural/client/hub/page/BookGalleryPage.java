@@ -148,7 +148,7 @@ public final class BookGalleryPage implements HubPageView {
     }
 
     private int variants(GalleryState.Ctx c) {
-        return net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks.tiles(st.slot, st.raceIn(c)).size();
+        return st.tiles(c).size();
     }
 
     private Component describe(GalleryState.Ctx c) {

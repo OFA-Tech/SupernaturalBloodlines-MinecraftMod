@@ -184,7 +184,7 @@ public final class StageGalleryPage implements HubPageView {
         } else if (st.slot == null) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "nothing"), x, y, w, t.muted());
         } else {
-            int count = SlotLooks.tiles(st.slot, st.raceIn(c)).size();
+            int count = st.tiles(c).size();
             y = title(f, GalleryParts.slotName(st.slot), Component.translatable(KEY + "variants", count), x, y, w);
             y = GalleryParts.tiles(f, st, c, x, y + 1, w, w >= 100 ? 2 : 1);
             y = GalleryParts.colour(f, st, c, x, y + 2, w);

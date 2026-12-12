@@ -96,6 +96,27 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
         return current.worn().getOrDefault(raceId, List.of());
     }
 
+    /** Every piece one race wears, from the looks: its family's look (its own entry on top) when it has a family, any entry that names it in another family, and its worn marks. */
+    public static List<String> piecesOf(String raceId, String familyId) {
+        return piecesOf(current, raceId, familyId);
+    }
+
+    public static List<String> piecesOf(Looks looks, String raceId, String familyId) {
+        Set<String> out = new LinkedHashSet<>();
+        LookSpec family = looks.families().get(familyId);
+        if (family != null) {
+            family.of(raceId).pieces().forEach(p -> out.add(p.name()));
+        }
+        looks.families().values().forEach(spec -> {
+            RaceLook own = spec.races().get(raceId);
+            if (own != null) {
+                own.pieces().forEach(p -> out.add(p.name()));
+            }
+        });
+        looks.worn().getOrDefault(raceId, List.of()).forEach(p -> out.add(p.name()));
+        return List.copyOf(out);
+    }
+
     /** The pure parse: an entry that is bad is left out, not thrown for. */
     public static Looks parse(String json) {
         JsonObject root;

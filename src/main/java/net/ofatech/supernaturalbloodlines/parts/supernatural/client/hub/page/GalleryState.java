@@ -18,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
@@ -56,7 +57,7 @@ public final class GalleryState {
 
     /** Everything the views need from the player this frame. */
     public record Ctx(LocalPlayer p, FormStatePayload state, List<StudioTabs.Tab> tabs, List<GalleryModel.FormRow> forms, List<GalleryModel.GroupTab> groups,
-            StudioHooks.RacePieces race, List<Slot> slots, boolean greyed) {
+            StudioHooks.RacePieces race, List<Slot> slots, List<Slot> open, boolean greyed) {
     }
 
     Form form = Form.HUMAN;
@@ -227,21 +228,26 @@ public final class GalleryState {
         }
         StudioHooks.RacePieces race = StudioHooks.racePieces();
         boolean greyed = form == Form.TRUE && !race.trueOnPlayer();
-        List<Slot> slots = GalleryModel.slotTabs(GalleryModel.Group.RACE, greyed ? SlotLooks.offered(true, true) : SlotLooks.offered(form == Form.HUMAN, race.trueOnPlayer()));
-        if (slot == null || !slots.contains(slot)) {
-            slot = slots.isEmpty() ? null : slots.get(0);
+        List<Slot> slots = SlotOffer.tabs();
+        List<Slot> open = SlotOffer.openTabs(race.tree(), p.getData(AppearanceSaved.LOOKS).of(form));
+        if (slot == null || !open.contains(slot)) {
+            slot = open.isEmpty() ? null : open.get(0);
         }
         applyPreviewForm(p);
         hoverNow = "";
         hoverTile = null;
         hoverVamp = null;
         previewBox = null;
-        return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, greyed);
+        return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed);
+    }
+
+    private static Form previewForm(Section section, GalleryModel.Group group, Form form) {
+        return GalleryModel.previewForm(section == Section.FACE, section == Section.GALLERY, group, form).orElse(null);
     }
 
     /** The preview is told which form to draw; only when it changes, because telling it settles the looks at once. */
     private void applyPreviewForm(LocalPlayer p) {
-        Form want = section == Section.GALLERY && group == GalleryModel.Group.RACE ? form : null;
+        Form want = previewForm(section, group, form);
         if (specForm != want) {
             specForm = want;
             if (want == null) {
@@ -358,6 +364,16 @@ public final class GalleryState {
 
     List<String> raceIn(Ctx c) {
         return slot == null ? List.of() : GalleryModel.raceInSlot(slot, c.race().names(), form == Form.HUMAN, c.race().humanBodied());
+    }
+
+    /** The pieces the chosen slot offers: those the race's whole evolution tree wears, and any the player still has chosen there. */
+    List<String> variants(Ctx c) {
+        return slot == null ? List.of() : SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot));
+    }
+
+    /** The tiles of the chosen slot: the race's own look, each piece it offers, then None. */
+    List<SlotLooks.Tile> tiles(Ctx c) {
+        return slot == null ? List.of() : SlotLooks.tiles(raceIn(c), variants(c));
     }
 
     void choose(SlotChoice choice) {

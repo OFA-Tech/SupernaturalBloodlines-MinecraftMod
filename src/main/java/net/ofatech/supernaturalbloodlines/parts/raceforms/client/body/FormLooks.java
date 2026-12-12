@@ -18,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
 import net.ofatech.supernaturalbloodlines.core.mimicry.BodyChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
@@ -104,7 +105,7 @@ public final class FormLooks {
         if (view.equals(FormView.NONE) || spec.isEmpty() && view.form() == Form.HUMAN) {
             List<PieceRef> all = LookAssets.worn(race);
             FormChoices choices = choicesOf.apply(Form.HUMAN, saved);
-            Set<Slot> offered = SlotLooks.offered(true, true);
+            Set<Slot> offered = SlotOffer.drawn();
             List<PieceRef> worn = resolve(PieceHide.visible(all, PieceRef::name, hide, Form.HUMAN), all, choices, offered);
             return worn.isEmpty() ? Optional.empty() : Optional.of(new Entry(null, worn, Optional.empty(), 0f, drawn(choices, worn, offered)));
         }
@@ -115,7 +116,7 @@ public final class FormLooks {
         if (view.form() == Form.HUMAN) {
             List<PieceRef> catches = PieceHide.humanFormPieces(look.pieces(), PieceRef::name, p.getData(AppearanceSaved.SHOWN).names(), hide, look.humanBodied());
             FormChoices choices = choicesOf.apply(Form.HUMAN, saved);
-            Set<Slot> offered = SlotLooks.offered(true, look.humanBodied());
+            Set<Slot> offered = SlotOffer.drawn();
             catches = resolve(catches, look.pieces(), choices, offered);
             return catches.isEmpty() ? Optional.empty() : Optional.of(new Entry(look, catches, Optional.empty(), 0f, drawn(choices, catches, offered)));
         }
@@ -125,7 +126,7 @@ public final class FormLooks {
             return Optional.of(new Entry(look, List.of(), model, 0f, FormChoices.EMPTY));
         }
         FormChoices choices = choicesOf.apply(Form.TRUE, saved);
-        Set<Slot> offered = SlotLooks.offered(false, true);
+        Set<Slot> offered = SlotOffer.drawn();
         List<PieceRef> pieces = resolve(look.pieces(), look.pieces(), choices, offered);
         return Optional.of(new Entry(look, pieces, model, look.grey(), drawn(choices, pieces, offered)));
     }

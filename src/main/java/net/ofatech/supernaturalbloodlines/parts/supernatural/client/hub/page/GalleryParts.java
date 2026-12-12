@@ -225,7 +225,7 @@ final class GalleryParts {
     static List<Tab> slotTabs(GalleryState st, GalleryState.Ctx c) {
         List<Tab> out = new ArrayList<>();
         for (Slot s : c.slots()) {
-            out.add(new Tab("gallery:slot:" + s.key(), slotName(s), s == st.slot, true, null, () -> st.slot = s));
+            out.add(new Tab("gallery:slot:" + s.key(), slotName(s), s == st.slot, c.open().contains(s), Component.translatable(KEY + "slot.locked", slotName(s)), () -> st.slot = s));
         }
         return out;
     }
@@ -310,7 +310,8 @@ final class GalleryParts {
                     for (Slot s : c.slots()) {
                         SlotChoice cur = c.p().getData(AppearanceSaved.LOOKS).of(st.form).of(s).cleaned(s);
                         boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot == s;
-                        y = optionRow(f, "gallery:opt:" + s.key(), slotName(s), valueText(cur, s, c, st.form), x, y, w, on, ink, c.greyed(), () -> {
+                        boolean locked = !c.open().contains(s);
+                        y = optionRow(f, "gallery:opt:" + s.key(), slotName(s), locked ? Component.translatable(KEY + "slot.locked.short") : valueText(cur, s, c, st.form), x, y, w, on, ink, c.greyed() || locked, () -> {
                             st.section = GalleryState.Section.GALLERY;
                             st.group = GalleryModel.Group.RACE;
                             st.slot = s;
@@ -453,7 +454,7 @@ final class GalleryParts {
         int ink = cardInk(t);
         SlotChoice cur = st.choice(c.p());
         List<String> raceIn = st.raceIn(c);
-        List<SlotLooks.Tile> tiles = SlotLooks.tiles(st.slot, raceIn);
+        List<SlotLooks.Tile> tiles = st.tiles(c);
         int tw = (w - (cols - 1) * TILE_GAP) / cols;
         int thumbH = Math.max(22, Math.min(tw - 6, 46));
         boolean hasRace = tiles.stream().anyMatch(k -> k.kind() == SlotLooks.Kind.RACE);
@@ -531,7 +532,7 @@ final class GalleryParts {
             return null;
         }
         SlotChoice cur = st.choice(c.p());
-        return st.hoverTile != null ? st.hoverTile : SlotLooks.tiles(st.slot, st.raceIn(c)).stream().filter(k -> chosen(k, cur)).findFirst().orElse(null);
+        return st.hoverTile != null ? st.hoverTile : st.tiles(c).stream().filter(k -> chosen(k, cur)).findFirst().orElse(null);
     }
 
     /** "Horns · Veldora": the slot and the pointed-at (or chosen) variant. */

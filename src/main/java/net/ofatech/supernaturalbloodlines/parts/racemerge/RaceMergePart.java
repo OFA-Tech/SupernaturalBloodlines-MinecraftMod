@@ -25,6 +25,7 @@ public final class RaceMergePart {
 
     public static void init(IEventBus modBus, ModContainer container) {
         loaded = true;
+        net.ofatech.supernaturalbloodlines.core.race.MergedRaces.install(() -> RaceMergeData.table().merged());
         container.registerConfig(ModConfig.Type.COMMON, RaceMergeConfig.SPEC, RaceMergeConfig.FILE);
         AdminSpecs.register(RaceMergeConfig.FILE, RaceMergeConfig.SPEC);
         RaceRedirect.register();

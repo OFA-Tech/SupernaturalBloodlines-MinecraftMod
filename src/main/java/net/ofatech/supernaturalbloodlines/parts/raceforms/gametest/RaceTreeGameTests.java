@@ -1,0 +1,63 @@
+package net.ofatech.supernaturalbloodlines.parts.raceforms.gametest;
+
+import io.github.manasmods.manascore.race.api.RaceAPI;
+import java.util.List;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.EnabledParts;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
+import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.FormService;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.RaceTreeSync;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+
+/** The evolution tree the server tells a player's gallery: every branch below the race and the races merged into them. */
+@PrefixGameTestTemplate(false)
+public final class RaceTreeGameTests {
+    private static final String NS = SupernaturalBloodlines.MODID;
+
+    private RaceTreeGameTests() {
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void lizardmanTreeReachesTheWholeDragonewtBranch(GameTestHelper helper) {
+        if (!EnabledParts.isEnabled("raceForms")) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer p = TestPlayers.create(helper);
+        RaceAPI.getRaceFrom(p).setRace(ResourceLocation.parse("tensura:lizardman"), false);
+        FormService.refresh(p);
+        List<String> sent = p.getData(AppearanceSaved.TREE);
+        List<String> races = sent.stream().map(SlotOffer::raceOf).toList();
+        SupernaturalBloodlines.LOGGER.info("RaceTree lizardman: {}", sent);
+        helper.assertTrue(sent.equals(RaceTreeSync.entries("tensura:lizardman")), "the tree was not sent to the player: " + sent);
+        helper.assertTrue(races.get(0).equals("tensura:lizardman"), "the race itself is not first: " + races);
+        helper.assertTrue(races.contains("tensura:dragonewt") && races.contains("tensura:true_dragonewt"), "the Dragonewt branch is missing: " + races);
+        if (ModList.get().isLoaded("mysticism") && net.ofatech.supernaturalbloodlines.core.race.MergedRaces.merged().containsKey("mysticism:dragonoid")) {
+            helper.assertTrue(races.contains("mysticism:dragonoid"), "the race merged into Dragonewt is missing: " + races);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aRaceChangeBringsTheNewTree(GameTestHelper helper) {
+        if (!EnabledParts.isEnabled("raceForms")) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer p = TestPlayers.create(helper);
+        RaceAPI.getRaceFrom(p).setRace(ResourceLocation.parse("tensura:lizardman"), false);
+        FormService.refresh(p);
+        RaceAPI.getRaceFrom(p).setRace(ResourceLocation.parse("tensura:elf"), false);
+        FormService.refresh(p);
+        List<String> races = p.getData(AppearanceSaved.TREE).stream().map(SlotOffer::raceOf).toList();
+        helper.assertTrue(races.get(0).equals("tensura:elf") && !races.contains("tensura:dragonewt"), "the old tree stayed: " + races);
+        helper.succeed();
+    }
+}

@@ -71,12 +71,27 @@ public final class RaceFormsClient {
         String race = FormLookSync.raceOf(player);
         var view = player.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW);
         if (view.family().isEmpty()) {
-            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(names(LookAssets.worn(race)), true);
+            List<String> own = names(LookAssets.worn(race));
+            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(own, true, net.minecraft.network.chat.Component.empty(), tree(player, race, own));
         }
         return LookAssets.of(view.family()).map(spec -> {
             var look = spec.of(race);
-            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(names(look.pieces()), look.humanBodied(), bodyName(look));
+            List<String> own = names(look.pieces());
+            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(own, look.humanBodied(), bodyName(look), tree(player, race, own));
         }).orElse(none);
+    }
+
+    /**
+     * The pieces of the player's whole evolution tree, every branch and the races merged into them, as the server reads it. Without a tree (not sent yet, or a
+     * race preview) the race's own pieces and its family's are all there is.
+     */
+    private static List<String> tree(net.minecraft.client.player.LocalPlayer player, String race, List<String> own) {
+        List<String> entries = player.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.TREE);
+        var view = player.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW);
+        List<String> base = new java.util.ArrayList<>(own);
+        LookAssets.of(view.family()).ifPresent(spec -> spec.family().pieces().forEach(p -> base.add(p.name())));
+        List<String> used = entries.isEmpty() ? List.of(race + "|" + view.family()) : entries;
+        return net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer.treePieces(used, LookAssets::piecesOf, base);
     }
 
     /** What a creature or one of our bodies is called, for the note on a true form that is not drawn on the player; empty for a look on the player's own body. */
