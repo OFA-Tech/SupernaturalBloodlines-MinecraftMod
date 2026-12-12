@@ -62,6 +62,23 @@ public final class GalleryModel {
         return Arrays.stream(Slot.values()).filter(offered::contains).toList();
     }
 
+    /** What a pane that is not about one slot is headed by: every section and group names itself, the race's own (all its slots locked) too. */
+    public enum Heading { FACE, MIMICRY, VAMPIRISM, WEREWOLVES, RACE }
+
+    public static Heading headingOf(boolean face, boolean mimicry, Group group) {
+        if (face) {
+            return Heading.FACE;
+        }
+        if (mimicry) {
+            return Heading.MIMICRY;
+        }
+        return switch (group) {
+            case RACE -> Heading.RACE;
+            case VAMPIRISM -> Heading.VAMPIRISM;
+            case WEREWOLVES -> Heading.WEREWOLVES;
+        };
+    }
+
     /**
      * The form the big preview and the thumbnails are drawn in: the chosen form for the race's slots; the human form for Vampirism (its fangs and eyes only show there)
      * and the Face fit (a face is the player's own); nothing (the player's real look) for Werewolves, whose wolf form is the real one when worn, and for Mimicry.

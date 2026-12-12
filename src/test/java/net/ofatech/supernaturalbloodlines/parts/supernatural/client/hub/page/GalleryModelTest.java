@@ -147,6 +147,12 @@ class GalleryModelTest {
         assertEquals(Optional.of(truth), GalleryModel.previewForm(false, true, GalleryModel.Group.RACE, truth));
         assertEquals(Optional.empty(), GalleryModel.previewForm(false, true, GalleryModel.Group.WEREWOLVES, truth));
         assertEquals(Optional.empty(), GalleryModel.previewForm(false, false, GalleryModel.Group.RACE, truth));
+        // a pane with no slot (every slot of a body locked) is headed by the race, never by the Werewolves label it used to fall through to
+        assertEquals(GalleryModel.Heading.RACE, GalleryModel.headingOf(false, false, GalleryModel.Group.RACE));
+        assertEquals(GalleryModel.Heading.WEREWOLVES, GalleryModel.headingOf(false, false, GalleryModel.Group.WEREWOLVES));
+        assertEquals(GalleryModel.Heading.VAMPIRISM, GalleryModel.headingOf(false, false, GalleryModel.Group.VAMPIRISM));
+        assertEquals(GalleryModel.Heading.FACE, GalleryModel.headingOf(true, true, GalleryModel.Group.RACE));
+        assertEquals(GalleryModel.Heading.MIMICRY, GalleryModel.headingOf(false, true, GalleryModel.Group.WEREWOLVES));
     }
 
     @Test
