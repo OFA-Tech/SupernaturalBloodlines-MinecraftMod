@@ -1,0 +1,102 @@
+package net.ofatech.supernaturalbloodlines.parts.raceforms.client.body;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
+import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.core.raceform.VampireFace;
+
+/**
+ * Vampirism's eyes and fangs made for one skin: Vampirism's own texture (read at runtime by its resource name, never copied into this mod) moved onto the skin's
+ * eyes or mouth by {@link VampireFace}, registered once under our own name per (skin, kind, type, nudges, layer) and kept. A texture that cannot be read or made
+ * gives nothing, and the caller draws Vampirism's texture as it is.
+ */
+public final class VampireMasks {
+    private static final int LIMIT = 64;
+    private static final String NAMESPACE = "vampirism";
+
+    private record Key(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay) {
+    }
+
+    private static final Map<Key, Optional<ResourceLocation>> CACHE = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Key, Optional<ResourceLocation>> eldest) {
+            if (size() <= LIMIT) {
+                return false;
+            }
+            eldest.getValue().ifPresent(rl -> Minecraft.getInstance().getTextureManager().release(rl));
+            return true;
+        }
+    };
+
+    private VampireMasks() {
+    }
+
+    /** Vampirism's own texture of this eye or fang type: what it draws on Steve's face. */
+    public static ResourceLocation original(boolean eyes, int type) {
+        return ResourceLocation.fromNamespaceAndPath(NAMESPACE, "textures/entity/vanilla/" + (eyes ? "eyes" : "fangs") + type + ".png");
+    }
+
+    /** The mask of eye or fang type {@code type} for this skin; render thread only. */
+    public static Optional<ResourceLocation> of(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay) {
+        Key key = new Key(skin, eyes, type, fit, overlay);
+        Optional<ResourceLocation> made = CACHE.get(key);
+        if (made == null) {
+            made = make(key);
+            CACHE.put(key, made);
+        }
+        return made;
+    }
+
+    public static void clear() {
+        CACHE.values().forEach(rl -> rl.ifPresent(r -> Minecraft.getInstance().getTextureManager().release(r)));
+        CACHE.clear();
+    }
+
+    private static Optional<ResourceLocation> make(Key key) {
+        try {
+            int[] texture = read(original(key.eyes(), key.type()));
+            FaceMap map = FaceMaps.of(key.skin()).fitted(key.fit());
+            int[] argb = key.eyes() ? VampireFace.eyes(texture, map, key.fit().eyeHeight() != 0, key.overlay()) : VampireFace.fangs(texture, map, key.overlay());
+            NativeImage image = new NativeImage(64, 64, false);
+            for (int y = 0; y < 64; y++) {
+                for (int x = 0; x < 64; x++) {
+                    image.setPixelRGBA(x, y, SkinImages.argb(argb[y * 64 + x]));
+                }
+            }
+            String text = key.skin() + "|" + key.eyes() + "|" + key.type() + "|" + key.fit() + "|" + key.overlay();
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID,
+                    "vampire_mask/" + UUID.nameUUIDFromBytes(text.getBytes(StandardCharsets.UTF_8)));
+            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
+            return Optional.of(id);
+        } catch (IOException | RuntimeException | LinkageError e) {
+            SupernaturalBloodlines.LOGGER.warn("Race forms: Vampirism's {} {} for the skin {} could not be fitted ({}); Vampirism's own is drawn", key.eyes() ? "eyes" : "fangs", key.type(), key.skin(), e.toString());
+            return Optional.empty();
+        }
+    }
+
+    private static int[] read(ResourceLocation texture) throws IOException {
+        var resource = Minecraft.getInstance().getResourceManager().getResourceOrThrow(texture);
+        try (var in = resource.open(); NativeImage image = NativeImage.read(in)) {
+            if (image.getWidth() != 64 || image.getHeight() != 64) {
+                throw new IOException("not 64x64: " + texture);
+            }
+            int[] out = new int[64 * 64];
+            for (int y = 0; y < 64; y++) {
+                for (int x = 0; x < 64; x++) {
+                    out[y * 64 + x] = SkinImages.argb(image.getPixelRGBA(x, y));
+                }
+            }
+            return out;
+        }
+    }
+}

@@ -45,6 +45,7 @@ public final class RaceFormsClient {
                 renderer.addLayer(new PiecesLayer((RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>>) (Object) renderer, models, skin == PlayerSkin.Model.SLIM));
             }
         }
+        net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.VampireHead.layerInstalled();
     }
 
     /** The pieces of the viewer's race that draw in a human-like form: a family's catches, or a human-like race's marks. */

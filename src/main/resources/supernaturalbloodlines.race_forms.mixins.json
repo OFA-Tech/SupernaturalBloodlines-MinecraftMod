@@ -5,7 +5,8 @@
   "plugin": "net.ofatech.supernaturalbloodlines.mixin.RaceFormsMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "HideArmourMixin"
+    "HideArmourMixin",
+    "VampireHeadLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 0

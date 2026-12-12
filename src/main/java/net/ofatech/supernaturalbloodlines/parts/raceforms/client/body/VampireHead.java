@@ -1,0 +1,134 @@
+package net.ofatech.supernaturalbloodlines.parts.raceforms.client.body;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.Optional;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
+import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.core.raceform.VampireFace;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+
+/**
+ * Vampirism's red eyes and fangs on a player, drawn by us so they sit on the skin's own eyes and mouth. Vampirism's {@code VampirePlayerHeadLayer} draws two
+ * textures of Steve's face over the player's head; a mixin ({@code VampireHeadLayerMixin}) cancels that for players while this class can take over, and
+ * {@link #draw} puts the same textures on the head moved by {@link VampireFace}, under exactly the rule Vampirism uses: its "render vampire eyes" client option on,
+ * the player alive, a vampire level above zero, not disguised, not invisible; the player's own eye type (0 to 16), fang type (0 to 6) and glow option; a glowing
+ * eye is drawn with the additive "eyes" render type, a plain one as a cut-out. Vampirism's classes are only on the API jar at build time, so its attributes are
+ * read by name; if that fails, {@link #takesOver} is false and Vampirism keeps drawing, unfitted.
+ */
+public final class VampireHead {
+    private static final int EYE_TYPES = 17;
+    private static final int FANG_TYPES = 7;
+
+    /** What a vampire wears on the face: eye type, fang type and whether the eyes glow. */
+    public record Look(int eye, int fang, boolean glowing) {
+    }
+
+    private record Handles(Method attributes, Field level, Method special, Field disguised, Field eye, Field fang, Field glow, Object clientConfig, Field renderEyes) {
+    }
+
+    private static Handles handles;
+    private static boolean failed;
+    private static boolean layerOn;
+    private static Look shown;
+
+    private VampireHead() {
+    }
+
+    /** The pieces layer is on the player renderers: the head layer of Vampirism may give way. */
+    public static void layerInstalled() {
+        layerOn = true;
+    }
+
+    private static synchronized Handles handles() {
+        if (handles == null && !failed) {
+            try {
+                Class<?> attrs = Class.forName("de.teamlapen.vampirism.entity.player.VampirismPlayerAttributes");
+                Class<?> special = Class.forName("de.teamlapen.vampirism.entity.player.vampire.VampirePlayerSpecialAttributes");
+                Class<?> config = Class.forName("de.teamlapen.vampirism.config.VampirismConfig");
+                Object client = config.getField("CLIENT").get(null);
+                handles = new Handles(attrs.getMethod("get", Player.class), attrs.getField("vampireLevel"), attrs.getMethod("getVampSpecial"), special.getField("disguised"),
+                        special.getField("eyeType"), special.getField("fangType"), special.getField("glowingEyes"), client, client.getClass().getField("renderVampireEyes"));
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                failed = true;
+                SupernaturalBloodlines.LOGGER.warn("Race forms: Vampirism's player attributes are not as expected ({}); its eyes and fangs are drawn by Vampirism, not fitted to the skin", e.toString());
+            }
+        }
+        return handles;
+    }
+
+    /** Whether Vampirism's head layer should draw nothing for this player because {@link #draw} does. */
+    public static boolean takesOver(Player player) {
+        return layerOn && player instanceof AbstractClientPlayer && ModList.get().isLoaded("vampirism") && handles() != null;
+    }
+
+    /** What Vampirism's layer would draw on this player now, or nothing when it would draw nothing (the same conditions it checks). */
+    public static Optional<Look> look(Player player) {
+        Handles h = handles();
+        if (h == null || !ModList.get().isLoaded("vampirism")) {
+            return Optional.empty();
+        }
+        try {
+            if (!((ModConfigSpec.BooleanValue) h.renderEyes().get(h.clientConfig())).get() || !player.isAlive()) {
+                return Optional.empty();
+            }
+            Object attrs = h.attributes().invoke(null, player);
+            Object special = h.special().invoke(attrs);
+            if (h.level().getInt(attrs) <= 0 || h.disguised().getBoolean(special) || player.isInvisible()) {
+                return Optional.empty();
+            }
+            return Optional.of(new Look(Math.max(0, Math.min(EYE_TYPES - 1, h.eye().getInt(special))), Math.max(0, Math.min(FANG_TYPES - 1, h.fang().getInt(special))),
+                    h.glow().getBoolean(special)));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return Optional.empty();
+        }
+    }
+
+    /** Draws {@code body} with the given look standing in for the player's own (the gallery's thumbnails and previews); the look is dropped again afterwards. */
+    public static void showing(Look look, Runnable body) {
+        Look before = shown;
+        shown = look;
+        try {
+            body.run();
+        } finally {
+            shown = before;
+        }
+    }
+
+    /** Draws the eyes and the fangs of this player on the head; nothing when Vampirism would draw nothing. */
+    public static void draw(PlayerModel<AbstractClientPlayer> model, PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player) {
+        if (!takesOver(player)) {
+            return;
+        }
+        Look look = shown != null ? shown : look(player).orElse(null);
+        if (look == null) {
+            return;
+        }
+        ResourceLocation skin = player.getSkin().texture();
+        FaceFit fit = player.getData(AppearanceSaved.FACE_FIT);
+        FaceMap map = FaceMaps.of(skin).fitted(fit);
+        int overlayCoords = LivingEntityRenderer.getOverlayCoords(player, 0f);
+        boolean eyesOnHat = model.hat.visible && map.eyesOnOverlay();
+        ResourceLocation eyes = VampireMasks.of(skin, true, look.eye(), fit, eyesOnHat).orElse(null);
+        ModelPart eyePart = eyes != null && eyesOnHat ? model.hat : model.head;
+        ResourceLocation eyeTexture = eyes != null ? eyes : VampireMasks.original(true, look.eye());
+        eyePart.render(pose, buffers.getBuffer(look.glowing() ? RenderType.eyes(eyeTexture) : RenderType.entityCutoutNoCull(eyeTexture)), light, overlayCoords);
+        boolean fangsOnHat = model.hat.visible && VampireFace.mouthOnOverlay(map);
+        ResourceLocation fangs = VampireMasks.of(skin, false, look.fang(), fit, fangsOnHat).orElse(null);
+        ModelPart fangPart = fangs != null && fangsOnHat ? model.hat : model.head;
+        ResourceLocation fangTexture = fangs != null ? fangs : VampireMasks.original(false, look.fang());
+        fangPart.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(fangTexture)), light, overlayCoords);
+    }
+}

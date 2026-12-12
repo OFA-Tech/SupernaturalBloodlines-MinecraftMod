@@ -1,16 +1,33 @@
 package net.ofatech.supernaturalbloodlines.mixin;
 
+import java.util.List;
+import java.util.Map;
+import net.neoforged.fml.loading.LoadingModList;
 import net.ofatech.supernaturalbloodlines.core.Part;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * The race forms part's client mixin (budget 3, 1 used: the armour that a drawn slot asks to hide). Applied when Tensura is installed and the part is on;
+ * The race forms part's client mixins (budget 3, 2 used: the armour that a drawn slot asks to hide, and Vampirism's head layer giving way to our fitted eyes and
+ * fangs). Applied when Tensura is installed and the part is on;
  * {@link #postApply} checks the hook landed, since {@code require = 0} skips a renamed method silently.
  */
 public final class RaceFormsMixinPlugin extends PartMixinPlugin {
+    /** A mixin that targets a mod other than Tensura is applied only when that mod is installed too (by the mixin's simple class name). */
+    private static final Map<String, List<String>> REQUIRED_MODS = Map.of("VampireHeadLayerMixin", List.of("vampirism"));
+
     public RaceFormsMixinPlugin() {
         super(Part.RACE_FORMS);
+    }
+
+    @Override
+    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (!super.shouldApplyMixin(targetClassName, mixinClassName)) {
+            return false;
+        }
+        String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+        LoadingModList mods = LoadingModList.get();
+        return REQUIRED_MODS.getOrDefault(simple, List.of()).stream().allMatch(id -> mods.getModFileById(id) != null);
     }
 
     @Override
@@ -20,6 +37,12 @@ public final class RaceFormsMixinPlugin extends PartMixinPlugin {
                 log.info("HideArmourMixin hook in place");
             } else {
                 log.warn("HideArmourMixin hook MISSING (a NeoForge or Minecraft update?): a slot's \"hide armour\" setting will not hide any armour");
+            }
+        } else if (mixinClassName.endsWith(".VampireHeadLayerMixin")) {
+            if (calls(targetClass, "render", "supernaturalbloodlines$fitted")) {
+                log.info("VampireHeadLayerMixin hook in place");
+            } else {
+                log.warn("VampireHeadLayerMixin hook MISSING (a Vampirism update?): Vampirism's eyes and fangs are drawn by Vampirism, not fitted to the skin");
             }
         }
     }
