@@ -43,7 +43,7 @@ public final class SlotOffer {
             named.addAll(piecesOf.apply(raceOf(entry), familyOf(entry)));
             named.addAll(ShowLooks.pieces(raceOf(entry)));
         }
-        return java.util.stream.Stream.concat(PieceNames.ALL.stream(), PieceNames.BODY_NAMES.stream()).filter(named::contains).filter(p -> SlotCatalog.slotOf(p).isPresent()).toList();
+        return java.util.stream.Stream.concat(PieceNames.ALL.stream(), SlotCatalog.pieces(Slot.BODY).stream()).filter(named::contains).filter(p -> SlotCatalog.slotOf(p).isPresent()).toList();
     }
 
     /** The pieces a slot offers: the catalog's pieces of that slot that the line has, then any the player has chosen there that it has not, in catalog order. */

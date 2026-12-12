@@ -68,7 +68,8 @@ public final class RaceChangeReset {
         }
     }
 
-    static void firstLogin(ServerPlayer p) {
+    /** A player who has never played and has no gallery choices is flagged for the show defaults and gets their race's now. Public for the tests. */
+    public static void firstLogin(ServerPlayer p) {
         if (p.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.PLAY_TIME)) != 0 || !p.getData(AppearanceSaved.LOOKS).isEmpty()) {
             return;
         }

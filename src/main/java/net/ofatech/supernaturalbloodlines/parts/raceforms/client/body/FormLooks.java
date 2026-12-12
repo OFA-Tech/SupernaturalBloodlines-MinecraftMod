@@ -122,7 +122,7 @@ public final class FormLooks {
             return catches.isEmpty() ? Optional.empty() : Optional.of(new Entry(look, catches, Optional.empty(), 0f, drawn(choices, catches, offered)));
         }
         FormChoices choices = choicesOf.apply(Form.TRUE, saved);
-        if (ShowLooks.dragon(race) && ModelBodies.has("storm_drake")
+        if (ModelBodies.has("storm_drake")
                 && SlotOffer.chosenIn(choices, Slot.BODY).stream().anyMatch(ShowLooks.DRAKE.get(Slot.BODY)::contains)) {
             RaceLook drake = new RaceLook(List.of(), Optional.of("storm_drake"), look.variant(), 0xffffff, 1f, 0f, List.of(), false, Set.of(), look.held());
             return Optional.of(new Entry(drake, List.of(), drake.model(), 0f, choices));

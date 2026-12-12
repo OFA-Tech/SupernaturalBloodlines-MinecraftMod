@@ -26,6 +26,13 @@ public final class RaceFormsPart {
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new FamilyLoader(e.getConditionContext())));
         FormEvents.register();
         RaceChangeReset.register();
+        net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.raceOf = p -> {
+            try {
+                return io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString());
+            } catch (RuntimeException e) {
+                return java.util.Optional.empty();
+            }
+        };
         FormSizing.register();
         PassAsHumanEvents.register();
         WolfHumanForm.register();
@@ -54,6 +61,7 @@ public final class RaceFormsPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.RaceChangeResetGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.RaceTreeGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.WolfHumanFormGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.ShowLooksGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");
     }

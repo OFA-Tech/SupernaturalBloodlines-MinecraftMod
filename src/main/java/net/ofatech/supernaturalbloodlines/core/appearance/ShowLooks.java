@@ -17,9 +17,11 @@ public final class ShowLooks {
             Slot.WINGS, List.of("wing_bat", "wing_falcon", "wing_mantle"),
             Slot.TAIL, List.of("tail_spined", "tail_rising", "tail_low"),
             Slot.SPINES, List.of("drake_jagged", "drake_ridge", "drake_saw"),
-            Slot.EYES, List.of("ember_full", "ember_slit", "ember_iris_dark", "ember_iris_white", "ember_white_iris", "ember_iris"),
+            Slot.EYES, List.of("ember_full", "ember_slit", "ember_iris_dark", "ember_white_iris"),
             Slot.SCALES, List.of("midnight"), Slot.UNDERSIDE, List.of("ice_plate"), Slot.MEMBRANE, List.of("blue_sail"));
     private static final List<String> HUMAN = List.of("gold_eyes", "gold_rim", "gold_bright", "storm_lines", "storm_short", "storm_wide");
+    /** What a true dragon of the show wears in the tree: the human form marks, and the drake body (its own slots follow from the body being offered). */
+    private static final List<String> DRAGON_PIECES = java.util.stream.Stream.concat(HUMAN.stream(), java.util.stream.Stream.of("storm_drake")).toList();
     private static final Set<String> OGRES = Set.of("tensura:ogre", "tensura_kumodesu:ogre_shaman");
     private static final Set<String> ONI = Set.of("tensura:kijin", "tensura:death_oni", "tensura:divine_oni", "tensura:mystic_oni", "tensura:spirit_oni",
             "tensura:wicked_oni", "tensura:enlightened_ogre", "tensura_kumodesu:high_ogre", "tensura_kumodesu:ogre_general",
@@ -28,8 +30,10 @@ public final class ShowLooks {
     private static final List<String> OGRE_PIECES = java.util.stream.Stream.concat(OGRE_HORNS.stream(),
             java.util.stream.Stream.of("crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "tear_lines", "tear_short", "tear_long")).toList();
 
-    /** Milim Nava: the Dragonoid starters, what Dragonoid merges into (the Dragonewt line) and the one race Milim stays unique as. */
-    private static final Set<String> DRAGONOID = Set.of("mysticism:dragonoid", "mysticism:true_dragonoid", "tensura:dragonewt", "tensura:true_dragonewt");
+    /**
+     * Milim Nava: the two Dragonoid races of Mysticism. The Dragonewt and Lizardman lines reach her pieces only through the race merge (it puts Dragonoid into the
+     * Dragonewt line and adds True Dragonoid as an evolution), so they come with the tree and go when the merge is off or Mysticism is absent.
+     */
     private static final Set<String> MILIM_STARTERS = Set.of("mysticism:dragonoid", "mysticism:true_dragonoid");
     public static final List<String> MILIM_TRUE = List.of("milim_horn_facet", "milim_horn_spire", "milim_horn_blade", "milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold",
             "milim_eyes_slit", "milim_eyes_pale", "milim_eyes_blue");
@@ -41,14 +45,19 @@ public final class ShowLooks {
         return DRAGONS.contains(race);
     }
 
+    /** Whether the race is one of the four true dragons, or a tree that reaches one (the drake body is in its pieces): the whole-tree rule for the drake. */
+    public static boolean dragonTree(String race, java.util.Collection<String> treePieces) {
+        return dragon(race) || treePieces.contains("storm_drake");
+    }
+
     public static List<String> pieces(String race) {
         if (OGRES.contains(race) || ONI.contains(race)) {
             return OGRE_PIECES;
         }
-        if (DRAGONOID.contains(race)) {
+        if (MILIM_STARTERS.contains(race)) {
             return MILIM_TRUE;
         }
-        return dragon(race) ? HUMAN : List.of();
+        return dragon(race) ? DRAGON_PIECES : List.of();
     }
 
     public static List<String> defaults(String race, Form form) {

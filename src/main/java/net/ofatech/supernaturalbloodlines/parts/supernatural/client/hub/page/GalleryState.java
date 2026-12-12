@@ -205,7 +205,15 @@ public final class GalleryState {
             wolves.remove("HUMAN");
         }
         StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), wolves, MimicClientView.get().available(), devVampire || VampireLook.wearsFace(p));
-        return StudioTabs.of(owned, gates);
+        List<StudioTabs.Tab> tabs = StudioTabs.of(owned, gates);
+        if (!owned.raceForms() && tabs.stream().noneMatch(t -> t.kind() == StudioTabs.Kind.HUMAN)
+                && !StudioHooks.racePieces().tree().isEmpty()) {
+            // a race with no forms of its own (a Kijin) still wears the pieces its tree offers: its one body gets a Human tab, so they can be reached
+            List<StudioTabs.Tab> withHuman = new java.util.ArrayList<>(tabs);
+            withHuman.add(0, new StudioTabs.Tab(StudioTabs.Kind.HUMAN, ""));
+            return withHuman;
+        }
+        return tabs;
     }
 
     private void apply(StudioTabs.Tab tab) {
@@ -283,7 +291,7 @@ public final class GalleryState {
         StudioHooks.RacePieces race = StudioHooks.racePieces();
         List<Slot> slots = SlotOffer.tabs().stream().filter(s -> s != Slot.BODY || form == Form.TRUE).toList();
         var saved = p.getData(AppearanceSaved.LOOKS).of(form);
-        boolean dragon = form == Form.TRUE && ShowLooks.dragon(race.raceId());
+        boolean dragon = form == Form.TRUE && ShowLooks.dragonTree(race.raceId(), race.tree());
         boolean drake = dragon && SlotOffer.chosenIn(saved, Slot.BODY).stream().anyMatch(ShowLooks.DRAKE.get(Slot.BODY)::contains);
         List<Slot> open = dragon ? slots.stream().filter(s -> s == Slot.BODY || drake && ShowLooks.DRAKE.containsKey(s)).toList()
                 : SlotOffer.openTabs(race.tree(), saved).stream().filter(slots::contains).toList();
@@ -432,7 +440,7 @@ public final class GalleryState {
 
     /** The pieces the chosen slot offers: those the race's whole evolution tree wears, and any the player still has chosen there. */
     List<String> variants(Ctx c) {
-        if (slot != null && form == Form.TRUE && ShowLooks.dragon(c.race().raceId())) {
+        if (slot != null && form == Form.TRUE && ShowLooks.dragonTree(c.race().raceId(), c.race().tree())) {
             return ShowLooks.DRAKE.getOrDefault(slot, List.of());
         }
         return slot == null ? List.of() : SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot));
@@ -456,7 +464,7 @@ public final class GalleryState {
         variants(c).stream().filter(n -> !n.equals(star)).forEach(n -> tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, n)));
         if (slot == Slot.BODY) {
             tiles.add(new SlotLooks.Tile(SlotLooks.Kind.RACE, ""));
-        } else if (form != Form.TRUE || !ShowLooks.dragon(c.race().raceId()) || slot == Slot.SPINES) {
+        } else if (form != Form.TRUE || !ShowLooks.dragonTree(c.race().raceId(), c.race().tree()) || slot == Slot.SPINES) {
             tiles.add(new SlotLooks.Tile(SlotLooks.Kind.NONE, ""));
         }
         return tiles;

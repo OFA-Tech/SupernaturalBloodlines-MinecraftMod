@@ -84,6 +84,12 @@ public final class AppearanceService {
         return true;
     }
 
+    /**
+     * The race the player has right now, read from the race mod (race forms installs it): the tree sent to the client can lag a race change by a tick, and a reset
+     * must not write the old race's defaults. Empty until installed.
+     */
+    public static volatile java.util.function.Function<ServerPlayer, Optional<String>> raceOf = p -> Optional.empty();
+
     /** Stores what the player chose for one slot of one form, cleaned against that slot; false for a missing choice or with the race forms part off. */
     public static boolean choose(ServerPlayer p, Form form, Slot slot, SlotChoice choice) {
         if (!piecesOn() || form == null || slot == null || choice == null) {
@@ -104,7 +110,8 @@ public final class AppearanceService {
         }
         LookChoices now = p.getData(AppearanceSaved.LOOKS);
         var tree = p.getData(AppearanceSaved.TREE);
-        LookChoices next = ShowLooks.reset(now, tree.isEmpty() ? "" : SlotOffer.raceOf(tree.getFirst()), form);
+        String race = raceOf.apply(p).orElseGet(() -> tree.isEmpty() ? "" : SlotOffer.raceOf(tree.getFirst()));
+        LookChoices next = ShowLooks.reset(now, race, form);
         if (!next.equals(now)) {
             p.setData(AppearanceSaved.LOOKS, next);
         }

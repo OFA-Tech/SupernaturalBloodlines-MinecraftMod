@@ -29,7 +29,7 @@
       c([2,3,2][i],26,-1,1,[2,4,1][i],[4,2,6][i],'ivory'),
       c(2,22,-5,2,2,4,'ivory'),c(3,23,-2,1,1,4,'ivory'),
       c([4,3,3][i],23,1,1,[1,2,1][i],[2,1,4][i],'ivory')])));
-  const eyes = ['full','slit','iris_dark','iris_white','white_iris','iris'].map(style =>
+  const eyes = ['full','slit','iris_dark','white_iris'].map(style =>
     B('ember_'+style,[0,22,-8],sides(c=>[
       c(1,22,-9.1,1,1,1,style==='slit'?'coal':style==='white_iris'?'ivory':'ember'),
       c(2.1,22,-9.1,1,1,2,style==='iris_white'?'ivory':style==='iris_dark'?'coal':style==='iris'?'midnight':'ember')])));
@@ -50,7 +50,9 @@
     const claws = (x,y,z) => [0,1.45,2.9].map(i=>c(x+i,y,z,1,1,2,'ivory'));
     return [B('leg_b'+end,[s*4,10,4],[c(3,5,1,4,7,6),c(3,2,4,3,5,3),c(3,0,1,4,3,5),...claws(3,0,0)]),
       B('leg_f'+end,[s*4,14,-3],[c(3,9,-5,3,6,3),c(4,8,-7,2,3,4),c(3,6,-8,4,3,3),
-        c(4,10,-3,1,1,4,'ivory'),...claws(3,5.5,-9)])];
+        c(4,10,-3,1,1,4,'ivory'),...claws(3,5.5,-9)],
+      // the grip of a held item, in the right claw: it follows the foreleg through the walk and the strike
+      s>0 ? [B('held',[5,6,-9],[],[],[0,70,0])] : [])];
   });
   const spines = ['jagged','ridge','saw'].map((kind,i)=>B('drake_'+kind,[0,12,0],
     [0,1,2,3].flatMap(k=>[C(-1,13-k*.4,k*2,2,[4,2,5-k][i],2,'coal'),
