@@ -152,8 +152,7 @@ public final class FaceMask {
                     }
                 }
             }
-            default -> {
-            }
+            default -> ApexMasks.paint(out, dx, map, piece);
         }
         return out;
     }

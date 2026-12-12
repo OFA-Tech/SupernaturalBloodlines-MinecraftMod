@@ -412,9 +412,246 @@
   },
   "treyni_motes": {
    "slot": "AURA"
+  },
+  "blood_veins": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#b01830"
+  },
+  "blood_veins_fine": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#b01830"
+  },
+  "blood_veins_wide": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#b01830"
+  },
+  "elder_lines": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#4a3a66"
+  },
+  "elder_lines_deep": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#4a3a66"
+  },
+  "elder_lines_crow": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#4a3a66"
+  },
+  "hybrid_veins": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#c9bca4"
+  },
+  "hybrid_veins_fork": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#c9bca4"
+  },
+  "hybrid_veins_brow": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#c9bca4"
+  },
+  "crescent_mark": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#bfd4ff",
+   "glow": true
+  },
+  "crescent_small": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#bfd4ff",
+   "glow": true
+  },
+  "crescent_double": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#bfd4ff",
+   "glow": true
+  },
+  "claw_scars": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#8a6a48"
+  },
+  "claw_scars_two": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#8a6a48"
+  },
+  "claw_scars_brow": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#8a6a48"
+  },
+  "sigil": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#9a6aff",
+   "glow": true
+  },
+  "sigil_ring": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#9a6aff",
+   "glow": true
+  },
+  "sigil_crown": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#9a6aff",
+   "glow": true
+  },
+  "witch_eyes": {
+   "slot": "EYES",
+   "face": true,
+   "tint": "#9a6aff",
+   "glow": true
+  },
+  "witch_eyes_ring": {
+   "slot": "EYES",
+   "face": true,
+   "tint": "#9a6aff",
+   "glow": true
+  },
+  "witch_eyes_pupil": {
+   "slot": "EYES",
+   "face": true,
+   "tint": "#9a6aff",
+   "glow": true
+  },
+  "void_veins": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#4a2a7a"
+  },
+  "void_veins_spread": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#4a2a7a"
+  },
+  "void_veins_cheek": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#4a2a7a"
+  },
+  "void_eyes": {
+   "slot": "EYES",
+   "face": true,
+   "tint": "#7a3aff",
+   "glow": true
+  },
+  "void_eyes_hollow": {
+   "slot": "EYES",
+   "face": true,
+   "tint": "#7a3aff",
+   "glow": true
+  },
+  "void_eyes_slit": {
+   "slot": "EYES",
+   "face": true,
+   "tint": "#7a3aff",
+   "glow": true
+  },
+  "tri_sigil": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#e8d49a",
+   "glow": true
+  },
+  "tri_sigil_open": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#e8d49a",
+   "glow": true
+  },
+  "tri_sigil_brow": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#e8d49a",
+   "glow": true
+  },
+  "hunter_brand": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#8a1e1e"
+  },
+  "hunter_brand_line": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#8a1e1e"
+  },
+  "hunter_brand_scar": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#8a1e1e"
   }
  },
  "shows": {
+  "apex_alpha": [
+   "claw_scars",
+   "claw_scars_two",
+   "claw_scars_brow"
+  ],
+  "apex_witch": [
+   "sigil",
+   "sigil_ring",
+   "sigil_crown",
+   "witch_eyes",
+   "witch_eyes_ring",
+   "witch_eyes_pupil"
+  ],
+  "apex_elder_vampire": [
+   "elder_lines",
+   "elder_lines_deep",
+   "elder_lines_crow"
+  ],
+  "apex_hunter": [
+   "hunter_brand",
+   "hunter_brand_line",
+   "hunter_brand_scar"
+  ],
+  "apex_moonblood": [
+   "crescent_mark",
+   "crescent_small",
+   "crescent_double",
+   "hybrid_veins",
+   "hybrid_veins_fork",
+   "hybrid_veins_brow"
+  ],
+  "apex_primordial_hybrid": [
+   "hybrid_veins",
+   "hybrid_veins_fork",
+   "hybrid_veins_brow",
+   "blood_veins",
+   "blood_veins_fine",
+   "blood_veins_wide"
+  ],
+  "apex_primordial_vampire": [
+   "blood_veins",
+   "blood_veins_fine",
+   "blood_veins_wide"
+  ],
+  "apex_tribrid": [
+   "tri_sigil",
+   "tri_sigil_open",
+   "tri_sigil_brow"
+  ],
+  "apex_void": [
+   "void_veins",
+   "void_veins_spread",
+   "void_veins_cheek",
+   "void_eyes",
+   "void_eyes_hollow",
+   "void_eyes_slit"
+  ],
   "true_dragon": [
    "gold_eyes",
    "gold_rim",
@@ -1341,6 +1578,100 @@
     "HUMAN": {
      "set": [
       "treyni_vines"
+     ]
+    }
+   }
+  },
+  "supernaturalbloodlines:alpha_primeval": {
+   "show": "apex_alpha",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "claw_scars"
+     ]
+    }
+   }
+  },
+  "supernaturalbloodlines:ancestral_witch": {
+   "show": "apex_witch",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "sigil",
+      "witch_eyes"
+     ]
+    }
+   }
+  },
+  "supernaturalbloodlines:elder_vampire": {
+   "show": "apex_elder_vampire",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "elder_lines"
+     ]
+    }
+   }
+  },
+  "supernaturalbloodlines:eternal_hunter": {
+   "show": "apex_hunter",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "hunter_brand"
+     ]
+    }
+   }
+  },
+  "supernaturalbloodlines:moonblood_hybrid": {
+   "show": "apex_moonblood",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "crescent_mark",
+      "hybrid_veins"
+     ]
+    }
+   }
+  },
+  "supernaturalbloodlines:primordial_hybrid": {
+   "show": "apex_primordial_hybrid",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "blood_veins",
+      "hybrid_veins"
+     ]
+    }
+   }
+  },
+  "supernaturalbloodlines:primordial_vampire": {
+   "show": "apex_primordial_vampire",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "blood_veins"
+     ]
+    }
+   }
+  },
+  "supernaturalbloodlines:tribrid_ascendant": {
+   "show": "apex_tribrid",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "tri_sigil"
+     ]
+    }
+   }
+  },
+  "supernaturalbloodlines:void_siphon": {
+   "show": "apex_void",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "void_veins",
+      "void_eyes"
      ]
     }
    }
