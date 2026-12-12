@@ -10,6 +10,7 @@ public final class FaceMask {
     private static final int BLACK = 0xFF000000;
     private static final int IRIS = 0xFFE01010;
     private static final int VEIN = 0xAA280610;
+    private static final int GOLD = 0xFFE6B422;
     private static final int OVERLAY_DX = 32;
 
     private FaceMask() {
@@ -25,6 +26,7 @@ public final class FaceMask {
                 eyeColumns(out, dx, e, e.scleraColumns(), BLACK);
                 eyeColumns(out, dx, e, e.irisColumns(), IRIS);
             }
+            case "gold_eyes" -> eyeColumns(out, dx, e, e.irisColumns(), GOLD);
             case "wolf_eyes" -> {
                 eyeColumns(out, dx, e, e.scleraColumns(), 0xFFC8C8C8);
                 eyeColumns(out, dx, e, e.irisColumns(), 0xFFFFFFFF);

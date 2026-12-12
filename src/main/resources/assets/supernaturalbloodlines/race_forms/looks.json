@@ -1,6 +1,7 @@
 {
   "slime": {
     "creature": "tensura:slime",
+    "pieces": ["gold_eyes"],
     "held": {
       "anchor": "body",
       "x": 0.0,

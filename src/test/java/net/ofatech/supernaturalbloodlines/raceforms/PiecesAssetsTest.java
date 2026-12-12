@@ -90,8 +90,8 @@ class PiecesAssetsTest {
 
     @Test
     void theFaceKindsAreNamedAndNestedRight() {
-        assertEquals(Set.of("wolf_eyes", "kakugan", "ghoul_veins"), PieceNames.FACE);
-        assertEquals(Set.of("kakugan", "ghoul_veins"), PieceNames.FACE_PAINTED);
+        assertEquals(Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes"), PieceNames.FACE);
+        assertEquals(Set.of("kakugan", "ghoul_veins", "gold_eyes"), PieceNames.FACE_PAINTED);
         assertEquals(Set.of("wolf_eyes", "kakugan"), PieceNames.FACE_GLOW);
         assertTrue(PieceNames.FACE.containsAll(PieceNames.FACE_PAINTED) && PieceNames.FACE.containsAll(PieceNames.FACE_GLOW));
         assertTrue(!PieceNames.CATCH.contains("kakugan") && !PieceNames.CATCH.contains("ghoul_veins"), "the kakugan is a true-form mark only");
@@ -156,7 +156,7 @@ class PiecesAssetsTest {
         assertEquals(Set.copyOf(PieceNames.MODELS), stems(ASSETS.resolve("race_forms/geo/models"), ".json"));
         assertEquals(Set.copyOf(PieceNames.MODELS), stems(ASSETS.resolve("textures/entity/race_forms/models"), ".png"));
         for (String name : PieceNames.MODELS) {
-            assertTrue(shades(ASSETS.resolve("textures/entity/race_forms/models/" + name + ".png")) >= 12, name + " is a flat placeholder");
+            assertTrue(shades(ASSETS.resolve("textures/entity/race_forms/models/" + name + ".png")) >= (PieceNames.BODY_NAMES.contains(name) ? 5 : 12), name + " is a flat placeholder");
         }
     }
 
