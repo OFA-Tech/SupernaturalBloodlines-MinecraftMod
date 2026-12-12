@@ -17,7 +17,16 @@ public enum Slot {
     WINGS(EquipmentSlot.CHEST),
     TAIL(EquipmentSlot.LEGS),
     AURA(null),
-    LOWER(EquipmentSlot.LEGS);
+    LOWER(EquipmentSlot.LEGS),
+    MARKS(EquipmentSlot.HEAD),
+    SPINES(null),
+    SCALES(null),
+    UNDERSIDE(null),
+    MEMBRANE(null);
+
+    public boolean colourOnly() {
+        return this == SCALES || this == UNDERSIDE || this == MEMBRANE;
+    }
 
     private final EquipmentSlot armour;
 

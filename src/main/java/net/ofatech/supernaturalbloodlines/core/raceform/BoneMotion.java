@@ -19,6 +19,13 @@ public final class BoneMotion {
     }
 
     public static Delta of(String bone, Inputs in) {
+        return of(bone, in, 0f);
+    }
+
+    public static Delta of(String bone, Inputs in, float attack) {
+        if (bone.equals("strike")) {
+            return new Delta(0.035f * (float) Math.sin(in.age() * 0.1) + 0.55f * (float) Math.sin(attack * Math.PI), 0, 0, 0);
+        }
         if (bone.equals("head")) {
             return new Delta(in.headPitchDeg() * DEG, in.headYawDeg() * DEG, 0, 0);
         }

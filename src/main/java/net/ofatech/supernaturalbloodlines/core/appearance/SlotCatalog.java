@@ -21,6 +21,9 @@ public final class SlotCatalog {
 
     private static Map<String, Slot> build() {
         Map<String, Slot> m = new HashMap<>();
+        ShowLooks.DRAKE.forEach((slot, pieces) -> pieces.forEach(p -> m.put(p, slot)));
+        put(m, Slot.MARKS, "storm_lines", "storm_short", "storm_wide");
+        put(m, Slot.EYES, "gold_rim", "gold_bright");
         put(m, Slot.HORNS, "horns_small", "horns_large", "horns_curved", "horn_single");
         put(m, Slot.HEAD, "crown", "halo", "leaf_crown", "skull_mask", "void_head");
         put(m, Slot.EARS, "beast_ears", "fox_ears", "ears_pointed", "antennae", "gill_fins");
@@ -49,12 +52,12 @@ public final class SlotCatalog {
     /** The pieces of a slot, in {@link PieceNames#ALL} order. */
     public static List<String> pieces(Slot slot) {
         if (slot == Slot.BODY) {
-            return PieceNames.BODY_NAMES;
+            return java.util.stream.Stream.concat(PieceNames.BODY_NAMES.stream(), ShowLooks.DRAKE.get(slot).stream()).toList();
         }
         if (slot == Slot.HAIR) {
             return PieceNames.HAIR_NAMES;
         }
-        return PieceNames.ALL.stream().filter(p -> SLOT_OF.get(p) == slot).toList();
+        return java.util.stream.Stream.concat(PieceNames.ALL.stream().filter(p -> SLOT_OF.get(p) == slot), ShowLooks.DRAKE.getOrDefault(slot, List.of()).stream()).toList();
     }
 
     /** The slot palette colour a Hair choice stands for, or empty for any other piece name. */

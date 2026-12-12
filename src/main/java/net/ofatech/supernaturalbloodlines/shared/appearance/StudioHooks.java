@@ -22,8 +22,12 @@ public final class StudioHooks {
      * @param bodyName what the true form is drawn as when it is a creature or one of our bodies (the true-form note names it); empty otherwise
      * @param tree every catalog piece worn anywhere in the race's whole evolution tree (every branch, the races merged into them): what the gallery offers
      */
-    public record RacePieces(List<String> names, boolean humanBodied, Component bodyName, List<String> tree) {
+    public record RacePieces(List<String> names, boolean humanBodied, Component bodyName, List<String> tree, String raceId) {
         public static final RacePieces NONE = new RacePieces(List.of(), false, Component.empty(), List.of());
+
+        public RacePieces(List<String> names, boolean humanBodied, Component bodyName, List<String> tree) {
+            this(names, humanBodied, bodyName, tree, "");
+        }
 
         public RacePieces(List<String> names, boolean humanBodied, Component bodyName) {
             this(names, humanBodied, bodyName, names);

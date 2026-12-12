@@ -21,11 +21,22 @@ public final class GalleryThumbs {
     /** Draws {@code p} inside ({@code x0..x1}, {@code y0..y1}) as if {@code choice} were set for {@code slot} of {@code form}. Without armour. */
     public static void draw(GuiGraphics g, int x0, int y0, int x1, int y1, Player p, Form form, Slot slot, SlotChoice choice) {
         ThumbFraming frame = ThumbFraming.of(slot);
+        boolean drake = form == Form.TRUE && choice.pieces().orElse(java.util.List.of()).stream()
+                .anyMatch(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.DRAKE::contains);
+        if (drake) {
+            frame = switch (slot) {
+                case HORNS -> new ThumbFraming(-60f, .69f, .52f);
+                case EYES -> new ThumbFraming(-15f, .63f, .36f);
+                case SPINES, TAIL -> new ThumbFraming(125f, .46f, 1.05f);
+                default -> new ThumbFraming(-30f, .46f, 1.15f);
+            };
+        }
         LivingEntity shown = StudioHooks.bodyOf(p.getUUID()).orElse(p);
-        float height = shown.getBbHeight();
+        float height = drake ? 2.2f : shown.getBbHeight();
         int scale = frame.scale(y1 - y0, height);
         int footY = frame.footY((y0 + y1) / 2, scale, height);
-        PreviewOverride.thumb(p, form, slot, choice, () -> PreviewPane.drawAt(g, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, frame.yaw(), p, false));
+        float yaw = frame.yaw();
+        PreviewOverride.thumb(p, form, slot, choice, () -> PreviewPane.drawAt(g, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, yaw, p, false));
     }
 
     /**

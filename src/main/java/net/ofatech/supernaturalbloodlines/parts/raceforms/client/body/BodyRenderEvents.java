@@ -75,7 +75,7 @@ public final class BodyRenderEvents {
         if (entry != null && entry.model().isPresent() && entry.look() != null && player instanceof AbstractClientPlayer client) {
             try {
                 PoseStack upright = uncrouched(e, player);
-                if (ModelBodies.draw(entry.model().get(), entry.look(), client, e.getPartialTick(), upright, e.getMultiBufferSource(), e.getPackedLight())) {
+                if (ModelBodies.draw(entry.model().get(), entry.look(), entry.choices(), client, e.getPartialTick(), upright, e.getMultiBufferSource(), e.getPackedLight())) {
                     e.setCanceled(true);
                     drawHeld(player, entry, e, client, upright);
                     return;

@@ -15,6 +15,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.PieceHide;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
@@ -121,6 +122,11 @@ public final class FormLooks {
             return catches.isEmpty() ? Optional.empty() : Optional.of(new Entry(look, catches, Optional.empty(), 0f, drawn(choices, catches, offered)));
         }
         FormChoices choices = choicesOf.apply(Form.TRUE, saved);
+        if (ShowLooks.dragon(race) && ModelBodies.has("storm_drake")
+                && SlotOffer.chosenIn(choices, Slot.BODY).stream().anyMatch(ShowLooks.DRAKE.get(Slot.BODY)::contains)) {
+            RaceLook drake = new RaceLook(List.of(), Optional.of("storm_drake"), look.variant(), 0xffffff, 1f, 0f, List.of(), false, Set.of(), look.held());
+            return Optional.of(new Entry(drake, List.of(), drake.model(), 0f, choices));
+        }
         // a body of ours the player picked in the Body slot stands in for the race's own creature or body
         Optional<String> chosenBody = SlotOffer.chosenIn(choices, Slot.BODY).stream().filter(n -> PieceNames.BODY_VARIANTS.getOrDefault(view.family(), List.of()).contains(n)).filter(ModelBodies::has).findFirst();
         Optional<String> model = chosenBody.or(() -> look.model().filter(ModelBodies::has));

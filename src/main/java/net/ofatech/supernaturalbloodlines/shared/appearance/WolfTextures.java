@@ -43,6 +43,28 @@ public final class WolfTextures {
     private WolfTextures() {
     }
 
+    public static ResourceLocation drake(ResourceLocation source, int scales, int plate, int sail) {
+        if (scales < 0 && plate < 0 && sail < 0) {
+            return source;
+        }
+        Key key = new Key("drake", source.toString(), scales, plate, sail);
+        return cached(key, () -> {
+            try (NativeImage image = read(source)) {
+                int w = image.getWidth(), h = image.getHeight();
+                int[] pixels = new int[w * h];
+                for (int y = 0; y < h; y++) {
+                    for (int x = 0; x < w; x++) {
+                        pixels[y * w + x] = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.paint(argb(image.getPixelRGBA(x, y)), scales, plate, sail);
+                    }
+                }
+                return Optional.of(register("drake", key.toString(), w, h, pixels));
+            } catch (IOException | RuntimeException e) {
+                SupernaturalBloodlines.LOGGER.warn("Storm drake: cannot tint {}", source, e);
+                return Optional.empty();
+            }
+        }).orElse(source);
+    }
+
     public static void clear() {
         CACHE.values().forEach(rl -> rl.ifPresent(r -> Minecraft.getInstance().getTextureManager().release(r)));
         CACHE.clear();

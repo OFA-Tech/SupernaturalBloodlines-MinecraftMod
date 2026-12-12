@@ -19,6 +19,8 @@ import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
+import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
@@ -174,6 +176,11 @@ public final class GalleryState {
         slot = s;
     }
 
+    public void devPreview(PreviewOverride.Spec spec) {
+        specForm = spec.form().orElseThrow();
+        PreviewOverride.set(Minecraft.getInstance().player.getUUID(), spec);
+    }
+
     /** Development only: the saved look the gallery starts on. */
     public void devLook(int index) {
         look = index;
@@ -275,12 +282,16 @@ public final class GalleryState {
         }
         StudioHooks.RacePieces race = StudioHooks.racePieces();
         List<Slot> slots = SlotOffer.tabs().stream().filter(s -> s != Slot.BODY || form == Form.TRUE).toList();
-        List<Slot> open = SlotOffer.openTabs(race.tree(), p.getData(AppearanceSaved.LOOKS).of(form)).stream().filter(slots::contains).toList();
+        var saved = p.getData(AppearanceSaved.LOOKS).of(form);
+        boolean dragon = form == Form.TRUE && ShowLooks.dragon(race.raceId());
+        boolean drake = dragon && SlotOffer.chosenIn(saved, Slot.BODY).stream().anyMatch(ShowLooks.DRAKE.get(Slot.BODY)::contains);
+        List<Slot> open = dragon ? slots.stream().filter(s -> s == Slot.BODY || drake && ShowLooks.DRAKE.containsKey(s)).toList()
+                : SlotOffer.openTabs(race.tree(), saved).stream().filter(slots::contains).toList();
         if (slot == null || !open.contains(slot)) {
             slot = open.isEmpty() ? null : open.get(0);
         }
         // a true form drawn as a creature has its slots greyed, but its Body slot is the one thing that is live: it swaps the creature for a body of ours
-        boolean greyed = form == Form.TRUE && !race.trueOnPlayer() && slot != Slot.BODY;
+        boolean greyed = form == Form.TRUE && !race.trueOnPlayer() && slot != Slot.BODY && !drake;
         applyPreviewForm(p);
         if (!GalleryModel.wolfTabs(wolf).contains(wtab)) {
             wtab = GalleryModel.WolfTab.SKIN;
@@ -421,12 +432,34 @@ public final class GalleryState {
 
     /** The pieces the chosen slot offers: those the race's whole evolution tree wears, and any the player still has chosen there. */
     List<String> variants(Ctx c) {
+        if (slot != null && form == Form.TRUE && ShowLooks.dragon(c.race().raceId())) {
+            return ShowLooks.DRAKE.getOrDefault(slot, List.of());
+        }
         return slot == null ? List.of() : SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot));
+    }
+
+    String star(Ctx c) {
+        return ShowLooks.defaults(c.race().raceId(), form).stream().filter(n -> SlotCatalog.slotOf(n).orElse(null) == slot).findFirst().orElse("");
     }
 
     /** The tiles of the chosen slot: the race's own look, each piece it offers, then None. */
     List<SlotLooks.Tile> tiles(Ctx c) {
-        return slot == null ? List.of() : SlotLooks.tiles(raceIn(c), variants(c));
+        if (slot == null) {
+            return List.of();
+        }
+        String star = star(c);
+        if (star.isEmpty()) {
+            return SlotLooks.tiles(raceIn(c), variants(c));
+        }
+        var tiles = new java.util.ArrayList<SlotLooks.Tile>();
+        tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, star));
+        variants(c).stream().filter(n -> !n.equals(star)).forEach(n -> tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, n)));
+        if (slot == Slot.BODY) {
+            tiles.add(new SlotLooks.Tile(SlotLooks.Kind.RACE, ""));
+        } else if (form != Form.TRUE || !ShowLooks.dragon(c.race().raceId()) || slot == Slot.SPINES) {
+            tiles.add(new SlotLooks.Tile(SlotLooks.Kind.NONE, ""));
+        }
+        return tiles;
     }
 
     void choose(SlotChoice choice) {

@@ -14,6 +14,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
+import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
+import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
@@ -35,6 +38,50 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 final class DevScene {
     private static int bodyOffset;
     private static boolean listening;
+    private static boolean showing;
+
+    static void show(String name, List<String> flags, boolean gallery) {
+        var mc = Minecraft.getInstance();
+        var p = mc.player;
+        if (p == null) {
+            return;
+        }
+        String race = switch (name.replace("_human", "")) {
+            case "storm" -> "tensurahorizons:storm_dragon";
+            default -> throw new IllegalArgumentException(name);
+        };
+        String family = "dragon";
+        Form form = name.endsWith("_human") ? Form.HUMAN : Form.TRUE;
+        var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
+        for (String flag : flags) {
+            var slot = SlotCatalog.slotOf(flag);
+            if (slot.isPresent()) {
+                looks = looks.with(form, slot.get(), ShowLooks.choice(flag));
+            }
+        }
+        if (flags.contains("custom")) {
+            for (Slot s : List.of(Slot.SCALES, Slot.UNDERSIDE, Slot.MEMBRANE)) {
+                int rgb = s == Slot.SCALES ? 0x682043 : s == Slot.UNDERSIDE ? 0xfad77e : 0x36b6bc;
+                looks = looks.with(form, s, new SlotChoice(Optional.empty(), rgb, 0, 0, 100, false));
+            }
+        }
+        p.setData(AppearanceSaved.LOOKS, looks);
+        p.setData(RaceFormSaved.VIEW, new FormView(family, form, Optional.empty()));
+        FormClientView.set(new FormStatePayload(true, family, form, true, "none", "", 0, ""));
+        var preview = new PreviewOverride.Spec(Optional.of(family), Optional.of(race), Optional.of(form));
+        if (gallery) {
+            net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(() ->
+                    new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), !family.equals("dragon"),
+                            net.minecraft.network.chat.Component.literal("Dragon"), ShowLooks.pieces(race), race));
+            var state = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.get();
+            var kind = form == Form.TRUE ? net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE : net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN;
+            state.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(kind, ""));
+            state.devSlot(Slot.valueOf(flags.getFirst().toUpperCase(Locale.ROOT)));
+            state.devPreview(preview);
+        } else {
+            PreviewOverride.set(p.getUUID(), preview);
+        }
+    }
 
     private DevScene() {
     }
@@ -70,7 +117,8 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 180 : 0;
+        showing = name.startsWith("storm");
+        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         if (!listening) {
             listening = true;
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
@@ -80,12 +128,13 @@ final class DevScene {
                             p.getData(RaceFormSaved.VIEW), net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks.of(p.getUUID()).map(en -> en.model() + " scale=" + en.look().scale()).orElse("none"));
                 }
                 if (p != null && Minecraft.getInstance().options.hideGui) {
-                    p.setXRot(p.isCrouching() ? 14f : 16f);
+                    p.setXRot(showing ? -5f : p.isCrouching() ? 14f : 16f);
                     p.xRotO = p.getXRot();
                 }
-                if (p != null && bodyOffset != 0) {
+                if (p != null && (bodyOffset != 0 || showing)) {
                     p.yBodyRot = p.getYRot() + bodyOffset;
                     p.yBodyRotO = p.yBodyRot;
+                    p.yHeadRotO = p.yHeadRot = p.yBodyRot;
                 }
             });
         }
@@ -94,6 +143,12 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.CHEST, flags.contains("armour") ? new ItemStack(Items.IRON_CHESTPLATE) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.LEGS, flags.contains("armour") ? new ItemStack(Items.IRON_LEGGINGS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
+        mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
+        if (showing) {
+            mc.options.fov().set(57);
+            show(name, flags, false);
+            return;
+        }
         if (name.startsWith("hybrid_human") && server != null) {
             // an Original hybrid whose dev-player werewolf side is in Werewolves' human form; "_glow" has the Glowing choice on
             boolean glow = name.endsWith("_glow");
@@ -112,7 +167,7 @@ final class DevScene {
             // the server recomputes the view from the player's race, so the dev player is given a race of the family (and the human form's rite when that form is shot)
             String race = switch (family) {
                 case "lizardman" -> "tensura:lizardman";
-                case "dragon" -> "tensura:true_dragon";
+                case "dragon" -> "tensura:divine_dragon";
                 default -> "tensura:slime";
             };
             server.execute(() -> {

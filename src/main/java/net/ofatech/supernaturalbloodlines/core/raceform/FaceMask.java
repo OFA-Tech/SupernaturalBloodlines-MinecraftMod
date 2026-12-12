@@ -27,6 +27,25 @@ public final class FaceMask {
                 eyeColumns(out, dx, e, e.irisColumns(), IRIS);
             }
             case "gold_eyes" -> eyeColumns(out, dx, e, e.irisColumns(), GOLD);
+            case "gold_rim" -> {
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff8f2e2);
+                eyeColumns(out, dx, e, e.irisColumns(), GOLD);
+                for (int x : boxColumns(e)) {
+                    put(out, dx, e.row() - 1, x, 0xff553526);
+                }
+            }
+            case "gold_bright" -> eyeColumns(out, dx, e, boxColumns(e), GOLD);
+            case "storm_lines", "storm_short", "storm_wide" -> {
+                int y = e.row() + e.height();
+                int rows = piece.equals("storm_short") ? 2 : 3;
+                for (int i = 0; i < rows; i++) {
+                    int shift = piece.equals("storm_wide") ? i / 2 : i % 2;
+                    for (int line : new int[] {0, 2}) {
+                        put(out, dx, y + i, e.leftX() + 1 - line + shift, 0xff9a4131);
+                        put(out, dx, y + i, e.rightX() + e.width() - 2 + line - shift, 0xff9a4131);
+                    }
+                }
+            }
             case "wolf_eyes" -> {
                 eyeColumns(out, dx, e, e.scleraColumns(), 0xFFC8C8C8);
                 eyeColumns(out, dx, e, e.irisColumns(), 0xFFFFFFFF);

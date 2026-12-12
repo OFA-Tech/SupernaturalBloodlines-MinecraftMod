@@ -26,6 +26,7 @@ public final class FormEvents {
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
+            RaceChangeReset.firstLogin(p);
             MoonBoundCatch.tick(p);
             CarvedBodyCatch.check(p);
             refresh(p);

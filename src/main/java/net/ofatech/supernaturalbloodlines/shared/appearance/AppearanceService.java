@@ -14,6 +14,8 @@ import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.PieceHide;
 import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfFur;
@@ -101,7 +103,8 @@ public final class AppearanceService {
             return false;
         }
         LookChoices now = p.getData(AppearanceSaved.LOOKS);
-        LookChoices next = now.reset(form);
+        var tree = p.getData(AppearanceSaved.TREE);
+        LookChoices next = ShowLooks.reset(now, tree.isEmpty() ? "" : SlotOffer.raceOf(tree.getFirst()), form);
         if (!next.equals(now)) {
             p.setData(AppearanceSaved.LOOKS, next);
         }

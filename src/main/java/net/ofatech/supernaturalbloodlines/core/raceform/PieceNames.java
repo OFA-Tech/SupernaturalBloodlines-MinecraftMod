@@ -10,6 +10,7 @@ import java.util.Set;
  */
 public final class PieceNames {
     public static final List<String> ALL = List.of(
+            "gold_rim", "gold_bright", "storm_lines", "storm_short", "storm_wide",
             // head
             "horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "eye_stalk", "extra_eyes", "wolf_eyes", "kakugan", "gold_eyes", "ghoul_veins", "tusks", "mandibles", "antennae",
             "beast_ears", "fox_ears", "ears_pointed", "gill_fins", "skull_mask", "void_head", "tentacles_face", "leaf_crown",
@@ -21,7 +22,7 @@ public final class PieceNames {
 
     /** The bodies of our own, drawn in place of the player. */
     public static final List<String> MODELS = List.of("dragon", "beetle", "mantis", "scorpion", "phoenix", "chimera", "treant", "beholder", "wisp",
-            "slime_droplet", "slime_round", "slime_puddle", "slime_metal", "slime_demon", "slime_god");
+            "slime_droplet", "slime_round", "slime_puddle", "slime_metal", "slime_demon", "slime_god", "storm_drake");
 
     /**
      * The bodies of ours a family offers as variants of its true form, by family id (the Body slot of the gallery). The family's own look (a creature of Tensura's, a
@@ -40,7 +41,8 @@ public final class PieceNames {
     public static final List<String> HAIR_NAMES = List.of("hair_gold", "hair_cream", "hair_black", "hair_crimson", "hair_blue", "hair_green", "hair_silver", "hair_violet");
 
     /** Choices of a slot that are not pieces with geometry: bodies and hair colours. */
-    public static final java.util.Set<String> VIRTUAL = java.util.stream.Stream.concat(BODY_NAMES.stream(), HAIR_NAMES.stream()).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    public static final List<String> DRAKE = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.DRAKE.values().stream().flatMap(List::stream).toList();
+    public static final java.util.Set<String> VIRTUAL = java.util.stream.Stream.of(BODY_NAMES, HAIR_NAMES, DRAKE).flatMap(List::stream).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** Drawn in human form too. */
     public static final Set<String> CATCH = Set.of("wolf_eyes", "tusks", "gold_eyes");
@@ -49,10 +51,11 @@ public final class PieceNames {
      * Marks on the face with no model of their own: the texture is a mask in the skin's layout, drawn over the player's own head, so it sits on the
      * face whatever the head is made of and follows it wherever an animation moves it.
      */
-    public static final Set<String> FACE = Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes");
+    public static final Set<String> FACE = Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes",
+            "gold_rim", "gold_bright", "storm_lines", "storm_short", "storm_wide");
 
     /** Face marks painted over the skin in their own colours (a kakugan's black eyes, the veins); the others only add light. */
-    public static final Set<String> FACE_PAINTED = Set.of("kakugan", "ghoul_veins", "gold_eyes");
+    public static final Set<String> FACE_PAINTED = FACE.stream().filter(n -> !n.equals("wolf_eyes")).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** Face marks that glow: drawn once more with the additive eyes render type. */
     public static final Set<String> FACE_GLOW = Set.of("wolf_eyes", "kakugan");

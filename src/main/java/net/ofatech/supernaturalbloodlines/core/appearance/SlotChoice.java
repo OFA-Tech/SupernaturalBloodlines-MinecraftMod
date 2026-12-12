@@ -10,7 +10,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * What a player chose for one slot. {@code pieces} empty means the race's own look, an empty list means nothing, a list means exactly those pieces. {@code tint} is a
- * {@link SlotCatalog#PALETTE} index or -1 for the race's own colour; {@code up} and {@code forward} are pixels, {@code size} a percent. Pure.
+ * {@link SlotCatalog#PALETTE} index (raw RGB for colour-only slots) or -1 for the race's own colour; {@code up} and {@code forward} are pixels, {@code size} a percent. Pure.
  */
 public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int forward, int size, boolean hideArmour) {
     public static final int MAX_SHIFT = 8;
@@ -43,7 +43,7 @@ public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int fo
     public SlotChoice cleaned(Slot slot) {
         List<String> allowed = SlotCatalog.pieces(slot);
         return new SlotChoice(pieces.map(l -> l.stream().filter(allowed::contains).distinct().limit(SlotCatalog.MAX_PIECES).toList()),
-                tint >= 0 && tint < SlotCatalog.PALETTE.size() ? tint : -1, clamp(up, -MAX_SHIFT, MAX_SHIFT), clamp(forward, -MAX_SHIFT, MAX_SHIFT),
+                tint >= 0 && tint < (slot.colourOnly() ? 0x1000000 : SlotCatalog.PALETTE.size()) ? tint : -1, clamp(up, -MAX_SHIFT, MAX_SHIFT), clamp(forward, -MAX_SHIFT, MAX_SHIFT),
                 clamp(size, MIN_SIZE, MAX_SIZE), hideArmour && slot.armour().isPresent());
     }
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Added: True Dragon gallery.** Pick a storm drake build, horns, wings, tail, spines and glowing eye style. Tint scales, belly plates and wing membranes independently with swatches or custom colours. Human form gets gold eyes and twin lightning marks. New defaults apply to new players or on Reset. Appearance protocol 11 adds slots; update server and clients together.
+
 - **Fixed: floating slime items.** Each gallery slime now carries its item at a grip on its own body that moves with its hop.
 
 - **Added: hair colour.** The gallery has a Hair slot for everyone: eight colours (gold, cream, black, crimson, blue, green, silver, violet) that recolour your own hair, keeping its light and dark detail; the skin's face, eyes and mouth are left alone. No race or character has a hair default and none gets one, and the hair is never replaced by a character's hair. The choice is an ordinary slot choice, so nothing in the network protocol changed.

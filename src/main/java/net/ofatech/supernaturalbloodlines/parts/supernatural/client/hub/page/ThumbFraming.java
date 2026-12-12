@@ -29,9 +29,9 @@ public record ThumbFraming(float yaw, float focus, float span) {
     public static ThumbFraming of(Slot slot) {
         return switch (slot) {
             case HAIR, HORNS, HEAD, EARS -> HEAD;
-            case EYES, MOUTH -> FACE;
-            case WINGS, TAIL, LOWER -> BACK;
-            case SKIN, AURA -> BODY;
+            case EYES, MOUTH, MARKS -> FACE;
+            case WINGS, TAIL, LOWER, SPINES, MEMBRANE -> BACK;
+            case SKIN, AURA, SCALES, UNDERSIDE -> BODY;
             case BODY -> BODY_SLOT;
         };
     }

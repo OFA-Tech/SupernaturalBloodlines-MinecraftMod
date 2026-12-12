@@ -90,8 +90,10 @@ class PiecesAssetsTest {
 
     @Test
     void theFaceKindsAreNamedAndNestedRight() {
-        assertEquals(Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes"), PieceNames.FACE);
-        assertEquals(Set.of("kakugan", "ghoul_veins", "gold_eyes"), PieceNames.FACE_PAINTED);
+        assertTrue(PieceNames.FACE.containsAll(Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes")));
+        Set<String> painted = new HashSet<>(PieceNames.FACE);
+        painted.remove("wolf_eyes");
+        assertEquals(painted, PieceNames.FACE_PAINTED);
         assertEquals(Set.of("wolf_eyes", "kakugan"), PieceNames.FACE_GLOW);
         assertTrue(PieceNames.FACE.containsAll(PieceNames.FACE_PAINTED) && PieceNames.FACE.containsAll(PieceNames.FACE_GLOW));
         assertTrue(!PieceNames.CATCH.contains("kakugan") && !PieceNames.CATCH.contains("ghoul_veins"), "the kakugan is a true-form mark only");

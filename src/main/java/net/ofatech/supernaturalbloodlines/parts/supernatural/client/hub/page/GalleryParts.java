@@ -29,6 +29,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
+import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicVariants;
 import net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle;
@@ -415,7 +416,8 @@ final class GalleryParts {
 
     /** Up, Forward, Size and "Hide the helmet under it" for the chosen slot of the race; nothing when there is no slot or it is greyed. */
     static int fit(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, boolean dots) {
-        if (st.slot == null || st.section != GalleryState.Section.GALLERY || st.group != GalleryModel.Group.RACE) {
+        if (st.slot == null || st.section != GalleryState.Section.GALLERY || st.group != GalleryModel.Group.RACE
+                || st.form == Form.TRUE && ShowLooks.dragon(c.race().raceId())) {
             return y;
         }
         SlotChoice cur = st.choice(c.p());
@@ -475,6 +477,7 @@ final class GalleryParts {
         SlotChoice cur = st.choice(c.p());
         List<String> raceIn = st.raceIn(c);
         List<SlotLooks.Tile> tiles = st.tiles(c);
+        String star = st.star(c);
         int tw = (w - (cols - 1) * TILE_GAP) / cols;
         int thumbH = Math.max(22, Math.min(tw - 6, 46));
         boolean hasRace = tiles.stream().anyMatch(k -> k.kind() == SlotLooks.Kind.RACE);
@@ -488,12 +491,12 @@ final class GalleryParts {
         for (SlotLooks.Tile tile : tiles) {
             Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
             Component label = switch (tile.kind()) {
-                case RACE -> Component.literal("\u2605 ").append(pieceName(raceIn.get(0)));
+                case RACE -> Component.literal(star.isEmpty() ? "\u2605 " : "").append(pieceName(raceIn.get(0)));
                 case NONE -> Component.translatable(KEY + "value.none");
-                case PIECE -> pieceName(tile.piece());
+                case PIECE -> Component.literal(tile.piece().equals(star) ? "\u2605 " : "").append(pieceName(tile.piece()));
             };
-            Component sub = tile.kind() == SlotLooks.Kind.RACE ? Component.translatable(KEY + "value.race") : Component.empty();
-            SlotChoice picked = SlotLooks.choiceFor(tile, cur);
+            Component sub = hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star)) ? Component.translatable(KEY + "value.race") : Component.empty();
+            SlotChoice picked = tile.piece().equals(star) && !star.isEmpty() && st.slot.colourOnly() ? ShowLooks.choice(star) : SlotLooks.choiceFor(tile, cur);
             boolean on = chosen(tile, cur);
             boolean drawn = f.visible(tr);
             if (drawn) {
@@ -588,7 +591,7 @@ final class GalleryParts {
 
     /** The eight colours and "own colour" (a crossed swatch), on one line with their label when they fit and under it when not. */
     static int colour(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
-        if (st.slot == null) {
+        if (st.slot == null || st.form == Form.TRUE && ShowLooks.dragon(c.race().raceId()) && !st.slot.colourOnly()) {
             return y;
         }
         HubTheme t = f.theme();
@@ -608,7 +611,8 @@ final class GalleryParts {
         for (int i = -1; i < palette.size(); i++) {
             int idx = i + 1;
             Rect sw = new Rect(sx + (idx % perRow) * step, sy + (idx / perRow) * step, SWATCH, SWATCH);
-            boolean on = cur.tint() == i;
+            int tint = i >= 0 && st.slot.colourOnly() ? palette.get(i) : i;
+            boolean on = cur.tint() == tint;
             if (f.whole(sw.y(), sw.h())) {
                 if (i < 0) {
                     BookKit.inset(f, sw);
@@ -621,7 +625,6 @@ final class GalleryParts {
                     f.g.renderOutline(sw.x() - 1, sw.y() - 1, sw.w() + 2, sw.h() + 2, t.accent());
                 }
             }
-            int tint = i;
             String id = "gallery:swatch:" + i;
             Component name = i < 0 ? Component.translatable(KEY + "colour.own") : Component.literal(String.format("#%06X", palette.get(i)));
             f.target(id, sw, List.of(label, name), live ? () -> st.choose(with(cur, tint, cur.up(), cur.forward(), cur.size(), cur.hideArmour())) : null);
@@ -630,7 +633,13 @@ final class GalleryParts {
             }
         }
         int rows = (palette.size() + 1 + perRow - 1) / perRow;
-        return sy + rows * step + 2;
+        int below = sy + rows * step + 2;
+        if (st.slot.colourOnly()) {
+            int rgb = cur.tint() < 0 ? ShowLooks.base(st.slot) : cur.tint();
+            f.g.drawString(f.font(), Component.translatable(KEY + "wolf.fur.custom_now", String.format("#%06X", rgb)), x, below, t.ink(), false);
+            return colourBars(f, st, x, below + 14, w, rgb, value -> st.choose(with(cur, value, 0, 0, 100, false)));
+        }
+        return below;
     }
 
     /** The note over a greyed list: the true form is a body of ours, its own variants come later. */
@@ -1009,20 +1018,24 @@ final class GalleryParts {
         f.g.drawString(f.font(), LabelFit.cut(text.getString(), w, f.font()::width), x, y, t.ink(), false);
         y += 13;
         if (stored >= 0) {
-            float[] hsb = FurColours.toHsb(stored);
-            if (hsb[1] < 0.02f || hsb[2] < 0.02f) {
-                hsb[0] = st.furHue;
-            } else {
-                st.furHue = hsb[0];
-            }
-            y = furBar(f, st, form, "hue", x, y, w, hsb, 0);
-            y = furBar(f, st, form, "saturation", x, y, w, hsb, 1);
-            y = furBar(f, st, form, "brightness", x, y, w, hsb, 2);
+            y = colourBars(f, st, x, y, w, stored, rgb -> sendFur(form, rgb));
         }
         return PageKit.wrapped(f, Component.translatable(KEY + ("HUMAN".equals(form) ? "wolf.fur.about_ears" : "wolf.fur.about")), x, y + 3, w, t.muted());
     }
+
+    private static int colourBars(HubScreen.Frame f, GalleryState st, int x, int y, int w, int stored, java.util.function.IntConsumer send) {
+        float[] hsb = FurColours.toHsb(stored);
+        if (hsb[1] < 0.02f || hsb[2] < 0.02f) {
+            hsb[0] = st.furHue;
+        } else {
+            st.furHue = hsb[0];
+        }
+        y = furBar(f, st, send, "hue", x, y, w, hsb, 0);
+        y = furBar(f, st, send, "saturation", x, y, w, hsb, 1);
+        return furBar(f, st, send, "brightness", x, y, w, hsb, 2);
+    }
     /** One bar of the picker: its name, a strip of the colours it can make with the other two as they are, a mark where the colour is; a click picks the colour under the pointer. */
-    private static int furBar(HubScreen.Frame f, GalleryState st, String form, String which, int x, int y, int w, float[] hsb, int part) {
+    private static int furBar(HubScreen.Frame f, GalleryState st, java.util.function.IntConsumer send, String which, int x, int y, int w, float[] hsb, int part) {
         HubTheme t = f.theme();
         Component name = Component.translatable(KEY + "wolf.fur." + which);
         int lw = f.font().width(Component.translatable(KEY + "wolf.fur.brightness")) + 6;
@@ -1052,7 +1065,7 @@ final class GalleryParts {
             if (part == 0) {
                 st.furHue = v;
             }
-            sendFur(form, FurColours.fromHsb(now[0], now[1], now[2]));
+            send.accept(FurColours.fromHsb(now[0], now[1], now[2]));
         });
         if (f.focused(id)) {
             t.drawFocus(f.g, bar);

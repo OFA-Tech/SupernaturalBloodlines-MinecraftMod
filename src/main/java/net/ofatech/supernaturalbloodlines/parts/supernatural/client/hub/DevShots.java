@@ -389,7 +389,9 @@ public final class DevShots {
             }
         }
         // a world scene needs the form to sync (every ten ticks), the copy to be made and the weather to clear
-        if (++wait < (s.variant() != null && s.variant().startsWith("scene_") ? SETTLE_TICKS + (index == 0 ? 400 : 80) : SETTLE_TICKS)) {
+        boolean scene = s.variant() != null && s.variant().startsWith("scene_");
+        int settle = scene ? (index == 0 ? 400 : s.variant().startsWith("scene_storm") ? 4 : 80) : 0;
+        if (++wait < SETTLE_TICKS + settle) {
             return;
         }
         File dir = new File(mc.gameDirectory, "screenshots/devshots");

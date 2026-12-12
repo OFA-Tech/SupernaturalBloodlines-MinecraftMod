@@ -22,7 +22,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Form;
  * themselves ({@link AppearanceSaved}) and the mods' own syncs. A client without the channel never sends. Always registered; the sections gate themselves.
  */
 public final class AppearanceNet {
-    public static final String PROTOCOL = "10";
+    public static final String PROTOCOL = "11";
     public static final int OP_SAVE = 0;
     public static final int OP_APPLY = 1;
     public static final int OP_CLEAR = 2;

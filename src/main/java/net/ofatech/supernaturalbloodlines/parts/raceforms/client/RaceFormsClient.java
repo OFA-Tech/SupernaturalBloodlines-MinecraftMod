@@ -72,12 +72,12 @@ public final class RaceFormsClient {
         var view = player.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW);
         if (view.family().isEmpty()) {
             List<String> own = names(LookAssets.worn(race));
-            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(own, true, net.minecraft.network.chat.Component.empty(), tree(player, race, own));
+            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(own, true, net.minecraft.network.chat.Component.empty(), tree(player, race, own), race);
         }
         return LookAssets.of(view.family()).map(spec -> {
             var look = spec.of(race);
             List<String> own = names(look.pieces());
-            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(own, look.humanBodied(), bodyName(look), tree(player, race, own));
+            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(own, look.humanBodied(), bodyName(look), tree(player, race, own), race);
         }).orElse(none);
     }
 

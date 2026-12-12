@@ -17,6 +17,10 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.BoneMotion;
+import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
+import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
+import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.shared.appearance.WolfTextures;
 import net.ofatech.supernaturalbloodlines.core.raceform.Geometry;
 import net.ofatech.supernaturalbloodlines.core.raceform.HandBones;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
@@ -181,7 +185,7 @@ public final class ModelBodies {
     /**
      * Draws the body at the player's feet ({@code pose} is there already). Returns false when there is no such body, so the caller can fall back.
      */
-    public static boolean draw(String name, RaceLook look, AbstractClientPlayer p, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+    public static boolean draw(String name, RaceLook look, FormChoices choices, AbstractClientPlayer p, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         Baked b = BAKED.get(name);
         if (b == null) {
             return false;
@@ -190,10 +194,11 @@ public final class ModelBodies {
         float headYaw = Mth.wrapDegrees(Mth.rotLerp(partial, p.yHeadRotO, p.yHeadRot) - bodyYaw);
         float pitch = Mth.lerp(partial, p.xRotO, p.getXRot());
         BoneMotion.Inputs in = new BoneMotion.Inputs(p.walkAnimation.position(partial), Math.min(1f, p.walkAnimation.speed(partial)), p.tickCount + partial, headYaw, pitch, p.onGround());
+        boolean drake = name.equals("storm_drake");
         for (Map.Entry<String, ModelPart> e : b.bones().entrySet()) {
             ModelPart part = e.getValue();
             part.resetPose();
-            BoneMotion.Delta d = BoneMotion.of(e.getKey(), in);
+            BoneMotion.Delta d = BoneMotion.of(e.getKey(), in, p.getAttackAnim(partial));
             part.xRot += d.rx();
             part.yRot += d.ry();
             part.zRot += d.rz();
@@ -202,15 +207,35 @@ public final class ModelBodies {
             part.xScale = scale[0];
             part.yScale = scale[1];
             part.zScale = scale[2];
-            part.visible = !look.hide().contains(e.getKey());
+            part.visible = !look.hide().contains(e.getKey()) && (!drake || ShowLooks.visible(e.getKey(), choices));
+        }
+        ResourceLocation texture = b.texture();
+        if (drake) {
+            ModelPart torso = b.bones().get("torso");
+            switch (ShowLooks.part(choices, Slot.BODY)) {
+                case "drake_broad" -> { torso.xScale = 1.08f; torso.zScale = 1.1f; b.bones().get("strike").xRot += .24f; }
+                case "drake_lean" -> { torso.xScale = .78f; b.bones().get("strike").yScale = 1.1f; }
+            }
+            texture = WolfTextures.drake(texture, choices.of(Slot.SCALES).tint(), choices.of(Slot.UNDERSIDE).tint(), choices.of(Slot.MEMBRANE).tint());
         }
         pose.pushPose();
         try {
             bodyFrame(look, p, partial, pose);
             int rgb = look.tint() == Tint.NONE ? b.geometry().tint() : look.tint();
             int light2 = b.geometry().glow() ? 0xF000F0 : light;
-            VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(b.texture()));
+            VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));
             b.root().render(pose, buffer, light2, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+            if (drake) {
+                pose.pushPose();
+                try {
+                    for (String parent : java.util.List.of("torso", "strike", "head")) {
+                        b.bones().get(parent).translateAndRotate(pose);
+                    }
+                    b.bones().get(ShowLooks.part(choices, Slot.EYES)).render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), 0xF000F0, OverlayTexture.NO_OVERLAY);
+                } finally {
+                    pose.popPose();
+                }
+            }
         } finally {
             pose.popPose();
             b.bones().values().forEach(part -> part.visible = true);
