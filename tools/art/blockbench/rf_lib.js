@@ -145,7 +145,8 @@
       if ((face === 'back') !== flip) u = w - 1 - x;
       const v = vmax - y;
       const top = interp(topPts, u), bot = bottomAt(u);
-      if (face !== 'front' && face !== 'back') return [0, 255, cfg.ramp[2].map ? cfg.ramp[2] : [cfg.ramp[2] >> 16, (cfg.ramp[2] >> 8) & 255, cfg.ramp[2] & 255]];
+      // the plate is one pixel thick: its four edge faces stay empty, or they draw a straight box frame round the wing
+      if (face !== 'front' && face !== 'back') return [0, 0, [0, 0, 0]];
       if (v > top + 0.5 || v < bot - 0.5) return [0, 0, [0, 0, 0]];
       const up = top - v;
       const edge = v - bot < 1.2;

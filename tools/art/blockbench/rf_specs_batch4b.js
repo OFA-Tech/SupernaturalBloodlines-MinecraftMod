@@ -56,7 +56,13 @@
 
   // ---- Ranga: a wolf of ours, because the copy of Tensura's direwolf has neither the horn, the star mark nor the ruff ----
   // a tuft of the mane: three overlapping slabs swept down and back, each row of the mane in its own shade (pale at the front, darker behind and under)
-  const tuft = (x, y, z, dx, mat) => [C(x - 2, y - 3, z, 4, 3, 3, mat), C(x - 1.5 + dx, y - 6, z + 1.5, 3, 3, 3, mat), C(x - 1 + dx * 2, y - 8.5, z + 3.5, 2, 3, 2, mat)];
+  const tuft = (x, y, z, dx, mat) => {
+    // every tuft sweeps back and down at the same angle (about 27 degrees off the vertical), four overlapping shingles from a dark root to a pale tip
+    const root = mat === 'wruff' ? 'wruff2' : 'wruff3';
+    const mid = mat === 'wruff3' ? 'wruff3' : mat === 'wruff2' ? 'wruff2' : 'wruff';
+    const tip = mat === 'wruff3' ? 'wruff2' : 'wruff';
+    return [C(x - 2, y - 2, z, 4, 2, 3, root), C(x - 2 + dx * 0.4, y - 4, z + 1, 4, 2, 3, mid), C(x - 1.5 + dx * 0.8, y - 6, z + 2, 3, 2, 3, mid), C(x - 1 + dx * 1.2, y - 8, z + 3, 2, 2, 3, tip)];
+  };
   // move a bone, its cubes and everything under it
   const shift = (bone, dy, dz) => {
     bone.o = [bone.o[0], bone.o[1] + dy, bone.o[2] + dz];

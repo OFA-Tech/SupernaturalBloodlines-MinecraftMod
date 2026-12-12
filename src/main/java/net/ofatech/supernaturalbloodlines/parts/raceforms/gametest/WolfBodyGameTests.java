@@ -40,6 +40,25 @@ public final class WolfBodyGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
+    public static void aSavedLookWithARangaBodyAppliedByALizardmanKeepsNoBody(GameTestHelper helper) {
+        if (!EnabledParts.isEnabled("raceForms")) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer p = TestPlayers.create(helper);
+        RaceAPI.getRaceFrom(p).setRace(ResourceLocation.parse("tensura:lizardman"), false);
+        var looks = LookChoices.EMPTY.with(Form.TRUE, Slot.BODY, ShowLooks.choice("wolf_star")).with(Form.TRUE, Slot.HORNS, ShowLooks.choice("gabiru_horns"));
+        var preset = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset("old", java.util.Set.of(), java.util.Optional.empty(), java.util.Map.of(), java.util.Optional.empty(),
+                net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.AUTO, looks);
+        p.setData(AppearanceSaved.PRESETS, p.getData(AppearanceSaved.PRESETS).with(0, preset));
+        helper.assertTrue(AppearanceService.apply(p, 0), "the look was not applied");
+        var applied = p.getData(AppearanceSaved.LOOKS).of(Form.TRUE);
+        helper.assertTrue(SlotOffer.chosenIn(applied, Slot.BODY).isEmpty(), "a body the tree does not reach was applied: " + applied);
+        helper.assertTrue(!SlotOffer.chosenIn(applied, Slot.HORNS).isEmpty(), "the rest of the look was dropped with it");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
     public static void aSlimeSavesItsOwnBodyAndTheSyncedLookCarriesIt(GameTestHelper helper) {
         if (!EnabledParts.isEnabled("raceForms")) {
             helper.succeed();

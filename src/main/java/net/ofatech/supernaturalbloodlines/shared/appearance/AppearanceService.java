@@ -220,7 +220,7 @@ public final class AppearanceService {
         if (piecesOn()) {
             p.setData(AppearanceSaved.HIDDEN, new HiddenPieces(use.hidden()));
             setFace(p, use.face());
-            p.setData(AppearanceSaved.LOOKS, use.looks());
+            p.setData(AppearanceSaved.LOOKS, use.looks().withBodiesAllowedBy(n -> bodyAllowed(p, n)));
         }
         use.vampire().ifPresent(v -> VampireLook.write(p, v));
         use.wolf().forEach((form, w) -> WolfLook.write(p, form, w));

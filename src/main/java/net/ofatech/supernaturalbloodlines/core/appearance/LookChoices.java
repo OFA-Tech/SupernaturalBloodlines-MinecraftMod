@@ -37,6 +37,22 @@ public record LookChoices(Map<Form, FormChoices> forms) {
         return new LookChoices(copy);
     }
 
+    /** The same choices with every Body choice that names a body {@code allowed} refuses dropped (that form's Body goes back to the race's own); other slots are kept. */
+    public LookChoices withBodiesAllowedBy(java.util.function.Predicate<String> allowed) {
+        Map<Form, FormChoices> out = new HashMap<>();
+        forms.forEach((form, choices) -> {
+            var body = choices.of(Slot.BODY).pieces().orElse(java.util.List.of());
+            if (body.stream().allMatch(allowed)) {
+                out.put(form, choices);
+            } else {
+                Map<Slot, SlotChoice> kept = new HashMap<>(choices.slots());
+                kept.remove(Slot.BODY);
+                out.put(form, new FormChoices(kept));
+            }
+        });
+        return new LookChoices(out);
+    }
+
     /** Back to the race's own look in one form; the other form is kept. */
     public LookChoices reset(Form form) {
         Map<Form, FormChoices> copy = new HashMap<>(forms);

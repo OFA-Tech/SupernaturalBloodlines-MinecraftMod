@@ -48,7 +48,7 @@ public final class ShowLooks {
      */
     public static boolean bodyReached(String family, String race, java.util.Collection<String> entries, String body) {
         if (net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_FAMILIES_OFFERED.contains(family)) {
-            return true;
+            return net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_VARIANTS.getOrDefault(family, List.of()).contains(body);
         }
         return SlotOffer.treePieces(entries.isEmpty() ? List.of(race + "|" + family) : entries, (r, f) -> List.of(), List.of()).contains(body);
     }

@@ -168,4 +168,29 @@ class PiecesAssetsTest {
         assertEquals(PieceNames.MODELS.size(), Set.copyOf(PieceNames.MODELS).size());
         assertTrue(PieceNames.ALL.containsAll(PieceNames.CATCH));
     }
-}
+
+    /** A bat wing's membrane is one flat plate: its four one-pixel edge faces must be empty, or they draw a straight box frame round the wing. */
+    @Test
+    void aWingPlatesEdgeFacesAreTransparent() throws Exception {
+        for (String name : PieceNames.GEOMETRY) {
+            if (!name.startsWith("gabiru_wings") && !name.startsWith("milim_wing_violet")) {
+                continue;
+            }
+            var json = com.google.gson.JsonParser.parseString(Files.readString(GEO.resolve(name + ".json"), StandardCharsets.UTF_8)).getAsJsonObject();
+            var cube = json.getAsJsonArray("mounts").get(0).getAsJsonObject().getAsJsonArray("bones").get(0).getAsJsonObject().getAsJsonArray("cubes").get(0).getAsJsonObject();
+            int w = cube.getAsJsonArray("size").get(0).getAsInt();
+            int h = cube.getAsJsonArray("size").get(1).getAsInt();
+            int u = cube.getAsJsonArray("uv").get(0).getAsInt();
+            int v = cube.getAsJsonArray("uv").get(1).getAsInt();
+            assertEquals(1, cube.getAsJsonArray("size").get(2).getAsInt(), name + " plate is one pixel thick");
+            java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(TEXTURES.resolve(name + ".png").toFile());
+            int[][] faces = {{u + 1, v, w, 1}, {u + 1 + w, v, w, 1}, {u, v + 1, 1, h}, {u + 1 + w, v + 1, 1, h}};
+            for (int[] f : faces) {
+                for (int y = f[1]; y < f[1] + f[3]; y++) {
+                    for (int x = f[0]; x < f[0] + f[2]; x++) {
+                        assertEquals(0, img.getRGB(x, y) >>> 24, name + " edge face pixel (" + x + "," + y + ") is opaque");
+                    }
+                }
+            }
+        }
+    }}
