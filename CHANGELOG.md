@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Added: Milim's look for the Dragonoid tree.** The Horns, Wings and Eyes slots of the Dragonoid line (Dragonoid, True Dragonoid and the Dragonewt line it merges into) offer Milim's faceted crimson forehead horn, one pair of bat wings with dark-violet spars and lavender-purple membranes, and pale slit-pupil blue eyes, each with two alternatives (a crimson spire and blade, raised and folded wings, pale glow eyes); the concealed form has blue eyes only. They are the default for new Dragonoid starters or after "Reset to race default"; nobody's current look changes. Only what the canon sheet confirms is built: no tail, scales or hair.
+- **Fixed: Ogre eyes only colour the iris.** Shion's violet and Shuna's rose eyes now have a white sclera like Benimaru's crimson; the Ogre and Oni horn textures keep all four shades of the style guide.
+- **Changed: the storm drake carries its head on a long neck.**
+
 - **Added: Ogre, Kijin and Oni features.** Choose wide or slim upturned horns in black or white, red cheek streaks and fitted eyes across the tree, including Wicked and Wrath Oni.
 
 - **Added: True Dragon gallery.** Pick a storm drake build, horns, wings, tail, spines and glowing eye style. Tint scales, belly plates and wing membranes independently with swatches or custom colours. Human form gets gold eyes and twin lightning marks. New defaults apply to new players or on Reset. Appearance protocol 11 adds slots; update server and clients together.
