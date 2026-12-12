@@ -68,7 +68,7 @@ public final class PieceNames {
     public static final Set<String> FACE_PAINTED = FACE.stream().filter(n -> !n.equals("wolf_eyes")).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** Face marks that glow: drawn once more with the additive eyes render type. */
-    public static final Set<String> FACE_GLOW = Set.of("wolf_eyes", "kakugan");
+    public static final Set<String> FACE_GLOW = Set.of("wolf_eyes", "kakugan", "diablo_glow");
 
     /** Worn on the top of the head: raised when the skin's hat layer carries hair over the head ({@link FaceOffsets#lift()}). */
     public static final Set<String> ON_TOP = with(Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae"), p -> p.onTop());

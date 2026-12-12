@@ -193,7 +193,12 @@ public final class ShowLooks {
 
     /** Whether the drake wears the rows of pale spots (the reference art's pattern) rather than plain scales. */
     public static boolean spots(FormChoices choices) {
-        return part(choices, Slot.SCALES).equals("spot_rows");
+        return !part(choices, Slot.SCALES).equals("midnight");
+    }
+
+    public static int drakeTint(FormChoices choices, Slot slot) {
+        int tint = choices.of(slot).tint();
+        return tint < 0 && part(choices, Slot.SCALES).equals("teal_true") ? DATA.drakeSwatches(slot).getFirst() : tint;
     }
 
     /** The two marker shades the spots are painted in (light, then the darker lower edge of each spot). */

@@ -110,7 +110,7 @@ class PiecesAssetsTest {
         Set<String> painted = new HashSet<>(PieceNames.FACE);
         painted.remove("wolf_eyes");
         assertEquals(painted, PieceNames.FACE_PAINTED);
-        assertEquals(Set.of("wolf_eyes", "kakugan"), PieceNames.FACE_GLOW);
+        assertEquals(Set.of("wolf_eyes", "kakugan", "diablo_glow"), PieceNames.FACE_GLOW);
         assertTrue(PieceNames.FACE.containsAll(PieceNames.FACE_PAINTED) && PieceNames.FACE.containsAll(PieceNames.FACE_GLOW));
         assertTrue(!PieceNames.CATCH.contains("kakugan") && !PieceNames.CATCH.contains("ghoul_veins"), "the kakugan is a true-form mark only");
     }
@@ -189,7 +189,7 @@ class PiecesAssetsTest {
     @Test
     void aWingPlatesEdgeFacesAreTransparent() throws Exception {
         for (String name : PieceNames.GEOMETRY) {
-            if (!name.startsWith("gabiru_wings") && !name.startsWith("milim_wing_violet")) {
+            if (!name.startsWith("gabiru_wings") && !name.startsWith("milim_wing_violet") && !name.startsWith("diablo_wings") && !name.startsWith("souka_wings")) {
                 continue;
             }
             var json = com.google.gson.JsonParser.parseString(Files.readString(GEO.resolve(name + ".json"), StandardCharsets.UTF_8)).getAsJsonObject();

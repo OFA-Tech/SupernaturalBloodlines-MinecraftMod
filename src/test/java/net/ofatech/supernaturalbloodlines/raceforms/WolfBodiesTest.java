@@ -87,8 +87,12 @@ class WolfBodiesTest {
         for (String race : List.of("tensura:lesser_daemon", "tensura:greater_daemon", "tensura:arch_daemon", "tensura:daemon_lord", "tensura:devil_lord")) {
             assertEquals(List.of(), ShowLooks.defaults(race, Form.HUMAN), race + " starts with the claws hidden");
             assertEquals(List.of(), ShowLooks.defaults(race, Form.TRUE), race);
-            assertEquals(List.of("daemon_claws", "daemon_claws_long", "daemon_claws_hooked"), ShowLooks.show("daemon", Slot.CLAWS));
-            assertTrue(SlotOffer.variants(Slot.CLAWS, SlotOffer.treePieces(List.of(race + "|daemon"), (r, f) -> List.of(), List.of()), List.of()).size() == 3);
+            assertEquals(List.of("diablo_claws", "diablo_gauntlet", "daemon_claws", "daemon_claws_long", "daemon_claws_hooked"), ShowLooks.show("daemon", Slot.CLAWS));
+            var tree = SlotOffer.treePieces(List.of(race + "|daemon"), (r, f) -> List.of(), List.of());
+            assertEquals(ShowLooks.show("daemon", Slot.CLAWS), SlotOffer.variants(Slot.CLAWS, tree, List.of()));
+            assertEquals(List.of("diablo_eyes", "diablo_slit", "diablo_glow"), SlotOffer.variants(Slot.EYES, tree, List.of()));
+            assertEquals(List.of("diablo_wings", "diablo_wings_violet", "diablo_wings_swept"), SlotOffer.variants(Slot.WINGS, tree, List.of()));
+            assertTrue(SlotOffer.variants(Slot.HORNS, tree, List.of()).isEmpty());
         }
         assertEquals(List.of(), SlotOffer.variants(Slot.CLAWS, SlotOffer.treePieces(List.of("tensura:human|"), (r, f) -> List.of(), List.of()), List.of()), "nobody else is offered them");
     }

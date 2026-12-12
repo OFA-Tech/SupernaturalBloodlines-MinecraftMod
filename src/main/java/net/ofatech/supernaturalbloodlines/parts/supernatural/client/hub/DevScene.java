@@ -96,10 +96,7 @@ final class DevScene {
             }
         }
         if (flags.contains("teal")) {
-            // the teal true dragon of the reference art: the first swatch of each drake colour row
-            for (Slot s : List.of(Slot.SCALES, Slot.UNDERSIDE, Slot.MEMBRANE)) {
-                looks = looks.with(form, s, new SlotChoice(looks.of(form).of(s).pieces(), net.ofatech.supernaturalbloodlines.core.appearance.ShowData.get().drakeSwatches(s).getFirst(), 0, 0, 100, false));
-            }
+            looks = looks.with(form, Slot.SCALES, ShowLooks.choice("teal_true"));
         }
         if (flags.contains("white") || flags.contains("black")) {
             looks = looks.with(form, Slot.HORNS, new SlotChoice(looks.of(form).of(Slot.HORNS).pieces(), flags.contains("black") ? 0 : 1, 0, 0, 100, false));

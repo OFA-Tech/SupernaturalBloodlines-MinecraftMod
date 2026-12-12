@@ -502,7 +502,8 @@ final class GalleryParts {
                 case PIECE -> Component.literal(tile.piece().equals(star) || tile.piece().equals(shown) ? "\u2605 " : "").append(pieceName(tile.piece()));
             };
             Component sub = hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star)) ? Component.translatable(KEY + "value.race") : Component.empty();
-            SlotChoice picked = tile.piece().equals(star) && !star.isEmpty() && st.slot.colourOnly() ? ShowLooks.choice(star) : SlotLooks.choiceFor(tile, cur);
+            SlotChoice picked = st.slot.colourOnly() && (tile.piece().equals("teal_true") || !star.isEmpty() && tile.piece().equals(star))
+                    ? ShowLooks.choice(tile.piece()) : SlotLooks.choiceFor(tile, cur);
             boolean on = chosen(tile, cur, noneIsLook);
             boolean drawn = f.visible(tr);
             if (drawn) {
@@ -655,7 +656,8 @@ final class GalleryParts {
         int rows = (palette.size() + 1 + perRow - 1) / perRow;
         int below = sy + rows * step + 2;
         if (st.slot.colourOnly()) {
-            int rgb = cur.tint() >= 0 ? cur.tint() : st.bodyOn(c).isPresent() ? palette.getFirst() : ShowLooks.base(st.slot);
+            int tint = GalleryState.drakeTree(st.form, c.race()) ? ShowLooks.drakeTint(c.p().getData(AppearanceSaved.LOOKS).of(st.form), st.slot) : cur.tint();
+            int rgb = tint >= 0 ? tint : st.bodyOn(c).isPresent() ? palette.getFirst() : ShowLooks.base(st.slot);
             f.g.drawString(f.font(), Component.translatable(KEY + "wolf.fur.custom_now", String.format("#%06X", rgb)), x, below, t.ink(), false);
             return colourBars(f, st, x, below + 14, w, rgb, value -> st.choose(with(cur, value, 0, 0, 100, false)));
         }

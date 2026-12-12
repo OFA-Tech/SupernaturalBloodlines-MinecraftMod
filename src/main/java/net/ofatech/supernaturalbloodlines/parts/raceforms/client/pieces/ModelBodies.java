@@ -269,7 +269,7 @@ public final class ModelBodies {
                 case "drake_broad" -> { torso.xScale = 1.08f; torso.zScale = 1.1f; b.bones().get("strike").xRot += .24f; }
                 case "drake_lean" -> { torso.xScale = .78f; b.bones().get("strike").yScale = 1.1f; }
             }
-            texture = WolfTextures.tinted(name, texture, choices.of(Slot.SCALES).tint(), choices.of(Slot.UNDERSIDE).tint(), choices.of(Slot.MEMBRANE).tint(),
+            texture = WolfTextures.tinted(name, texture, ShowLooks.drakeTint(choices, Slot.SCALES), ShowLooks.drakeTint(choices, Slot.UNDERSIDE), ShowLooks.drakeTint(choices, Slot.MEMBRANE),
                     ShowLooks.part(choices, Slot.EYES), ShowLooks.spots(choices));
         }
         pose.pushPose();

@@ -44,7 +44,8 @@
   ],
   "SCALES": [
    "midnight",
-   "spot_rows"
+   "spot_rows",
+   "teal_true"
   ],
   "UNDERSIDE": [
    "ice_plate"
@@ -271,6 +272,14 @@
    "face": true,
    "catch": true
   },
+  "diablo_wings": {"slot": "WINGS", "painted": true},
+  "diablo_wings_violet": {"slot": "WINGS", "painted": true},
+  "diablo_wings_swept": {"slot": "WINGS", "painted": true},
+  "diablo_claws": {"slot": "CLAWS"},
+  "diablo_gauntlet": {"slot": "CLAWS"},
+  "diablo_eyes": {"slot": "EYES", "face": true, "catch": true},
+  "diablo_slit": {"slot": "EYES", "face": true, "catch": true},
+  "diablo_glow": {"slot": "EYES", "face": true, "catch": true},
   "daemon_claws": {
    "slot": "CLAWS"
   },
@@ -514,6 +523,14 @@
    "luminous_eyes_crimson"
   ],
   "daemon": [
+   "diablo_wings",
+   "diablo_wings_violet",
+   "diablo_wings_swept",
+   "diablo_claws",
+   "diablo_gauntlet",
+   "diablo_eyes",
+   "diablo_slit",
+   "diablo_glow",
    "daemon_claws",
    "daemon_claws_long",
    "daemon_claws_hooked"

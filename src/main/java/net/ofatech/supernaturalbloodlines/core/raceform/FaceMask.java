@@ -117,6 +117,19 @@ public final class FaceMask {
                     put(out, dx, y, e.rightX() + e.width() - 1 + shift, 0xffd2182c);
                 }
             }
+            case "diablo_eyes", "diablo_slit", "diablo_glow" -> {
+                boolean slit = piece.equals("diablo_slit");
+                eyeColumns(out, dx, e, boxColumns(e), slit ? 0xffffcc54 : 0xffb71932);
+                int[] iris = e.irisFillsEye() ? new int[] {e.leftX() + 1, e.rightX()} : e.irisColumns();
+                eyeColumns(out, dx, e, iris, slit ? 0xff40122a : 0xffffcc54);
+                if (piece.equals("diablo_glow")) {
+                    for (int x : boxColumns(e)) {
+                        put(out, dx, e.row() - 1, x, 0xb0f02330);
+                    }
+                    put(out, dx, e.row(), e.leftX() - 1, 0xcc911127);
+                    put(out, dx, e.row(), e.rightX() + e.width(), 0xcc911127);
+                }
+            }
             case "souka_eyes" -> {
                 // Souka's green irises on a white sclera
                 eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f2ec);

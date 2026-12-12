@@ -198,6 +198,11 @@ class ShowLooksTest {
         assertEquals(0x2c797f, SlotCatalog.palette("spot_rows").getFirst());
         assertEquals(0xddb39a, SlotCatalog.palette("ice_plate").getFirst());
         assertEquals(0x33a5b2, SlotCatalog.palette("blue_sail").getFirst());
+        var teal = FormChoices.EMPTY.with(Slot.SCALES, ShowLooks.choice("teal_true").cleaned(Slot.SCALES));
+        assertEquals(0x2c797f, ShowLooks.drakeTint(teal, Slot.SCALES));
+        assertEquals(0xddb39a, ShowLooks.drakeTint(teal, Slot.UNDERSIDE));
+        assertEquals(0x33a5b2, ShowLooks.drakeTint(teal, Slot.MEMBRANE));
+        assertTrue(ShowLooks.spots(teal));
         assertTrue(SlotCatalog.palette("spot_rows").containsAll(SlotCatalog.PALETTE));
         Geometry body = GeometryModels.load("models", "storm_drake");
         assertTrue(body.boneNames().containsAll(List.of("drake_tall", "drake_tall_neck", "drake_tall_head", "wing_great_l", "wing_great_r")));
