@@ -82,6 +82,12 @@ final class DevScene {
                 looks = looks.with(form, s, new SlotChoice(Optional.empty(), rgb, 0, 0, 100, false));
             }
         }
+        if (flags.contains("teal")) {
+            // the teal true dragon of the reference art: the first swatch of each drake colour row
+            for (Slot s : List.of(Slot.SCALES, Slot.UNDERSIDE, Slot.MEMBRANE)) {
+                looks = looks.with(form, s, new SlotChoice(looks.of(form).of(s).pieces(), net.ofatech.supernaturalbloodlines.core.appearance.ShowData.get().drakeSwatches(s).getFirst(), 0, 0, 100, false));
+            }
+        }
         if (flags.contains("white") || flags.contains("black")) {
             looks = looks.with(form, Slot.HORNS, new SlotChoice(looks.of(form).of(Slot.HORNS).pieces(), flags.contains("black") ? 0 : 1, 0, 0, 100, false));
         }
@@ -192,6 +198,7 @@ final class DevScene {
             // the dev player really becomes this race, then Resets both forms as the gallery's Reset does; the shot after it is the gallery of that real player
             String race = switch (name) {
                 case "real_storm" -> "tensurahorizons:storm_dragon";
+                case "real_divine" -> "tensura:divine_dragon";
                 case "real_ogre" -> "tensura:ogre";
                 case "real_kijin" -> "tensura:kijin";
                 case "real_luminous" -> "tensura:vampire";

@@ -55,8 +55,11 @@ public final class ShowData {
     private final Map<String, Piece> pieces;
     private final Map<String, List<String>> shows;
     private final Map<String, Race> races;
+    private final Map<Slot, List<Integer>> drakeSwatches;
 
-    private ShowData(Set<String> dragons, Map<Slot, List<String>> drake, Map<String, Bodies> bodies, Map<String, Piece> pieces, Map<String, List<String>> shows, Map<String, Race> races) {
+    private ShowData(Set<String> dragons, Map<Slot, List<String>> drake, Map<String, Bodies> bodies, Map<String, Piece> pieces, Map<String, List<String>> shows, Map<String, Race> races,
+            Map<Slot, List<Integer>> drakeSwatches) {
+        this.drakeSwatches = drakeSwatches;
         this.dragons = dragons;
         this.drake = drake;
         this.bodies = bodies;
@@ -89,6 +92,14 @@ public final class ShowData {
         Set<String> dragons = new java.util.LinkedHashSet<>(strings(root.getAsJsonArray("dragons")));
         Map<Slot, List<String>> drake = new EnumMap<>(Slot.class);
         root.getAsJsonObject("drake").entrySet().forEach(e -> drake.put(Slot.valueOf(e.getKey()), strings(e.getValue().getAsJsonArray())));
+        Map<Slot, List<Integer>> swatches = new EnumMap<>(Slot.class);
+        if (root.has("drakeSwatches")) {
+            root.getAsJsonObject("drakeSwatches").entrySet().stream().filter(e -> !e.getKey().startsWith("_")).forEach(e -> {
+                List<Integer> colours = new ArrayList<>();
+                e.getValue().getAsJsonArray().forEach(c -> colours.add(c.getAsInt()));
+                swatches.put(Slot.valueOf(e.getKey()), List.copyOf(colours));
+            });
+        }
         Map<String, Bodies> bodies = new LinkedHashMap<>();
         root.getAsJsonObject("bodies").entrySet().forEach(e -> {
             JsonObject o = e.getValue().getAsJsonObject();
@@ -126,7 +137,7 @@ public final class ShowData {
             races.put(e.getKey(), new Race(show, Collections.unmodifiableMap(defaults)));
         });
         return new ShowData(Set.copyOf(dragons), Collections.unmodifiableMap(drake), Collections.unmodifiableMap(bodies), Collections.unmodifiableMap(pieces),
-                Collections.unmodifiableMap(shows), Collections.unmodifiableMap(races));
+                Collections.unmodifiableMap(shows), Collections.unmodifiableMap(races), Collections.unmodifiableMap(swatches));
     }
 
     private static boolean flag(JsonObject o, String key) {
@@ -147,6 +158,11 @@ public final class ShowData {
 
     public Map<Slot, List<String>> drake() {
         return drake;
+    }
+
+    /** The colours a drake colour slot offers first in its swatch row (a canon palette), before the slot's own. */
+    public List<Integer> drakeSwatches(Slot slot) {
+        return drakeSwatches.getOrDefault(slot, List.of());
     }
 
     public Map<String, Bodies> bodies() {

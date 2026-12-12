@@ -265,7 +265,8 @@ public final class ModelBodies {
                 case "drake_broad" -> { torso.xScale = 1.08f; torso.zScale = 1.1f; b.bones().get("strike").xRot += .24f; }
                 case "drake_lean" -> { torso.xScale = .78f; b.bones().get("strike").yScale = 1.1f; }
             }
-            texture = WolfTextures.drake(texture, choices.of(Slot.SCALES).tint(), choices.of(Slot.UNDERSIDE).tint(), choices.of(Slot.MEMBRANE).tint());
+            texture = WolfTextures.drake(texture, choices.of(Slot.SCALES).tint(), choices.of(Slot.UNDERSIDE).tint(), choices.of(Slot.MEMBRANE).tint(),
+                    ShowLooks.part(choices, Slot.EYES), ShowLooks.spots(choices));
         }
         pose.pushPose();
         try {
@@ -280,7 +281,9 @@ public final class ModelBodies {
                     for (String parent : java.util.List.of("torso", "strike", "head")) {
                         b.bones().get(parent).translateAndRotate(pose);
                     }
-                    b.bones().get(ShowLooks.part(choices, Slot.EYES)).render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), 0xF000F0, OverlayTexture.NO_OVERLAY);
+                    // white-hot is drawn once more added on top (the eyes render type, unshaded), or the face shading leaves it grey
+                    boolean whiteHot = ShowLooks.part(choices, Slot.EYES).equals("ember_white");
+                    b.bones().get(ShowLooks.EYES_BONE).render(pose, buffers.getBuffer(whiteHot ? RenderType.eyes(texture) : RenderType.entityTranslucentEmissive(texture)), 0xF000F0, OverlayTexture.NO_OVERLAY);
                 } finally {
                     pose.popPose();
                 }

@@ -417,7 +417,7 @@ final class GalleryParts {
     /** Up, Forward, Size and "Hide the helmet under it" for the chosen slot of the race; nothing when there is no slot or it is greyed. */
     static int fit(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, boolean dots) {
         if (st.slot == null || st.section != GalleryState.Section.GALLERY || st.group != GalleryModel.Group.RACE
-                || st.form == Form.TRUE && ShowLooks.dragonTree(c.race().raceId(), c.race().tree())) {
+                || GalleryState.drakeTree(st.form, c.race())) {
             return y;
         }
         SlotChoice cur = st.choice(c.p());
@@ -482,6 +482,7 @@ final class GalleryParts {
         List<String> raceIn = st.raceIn(c);
         List<SlotLooks.Tile> tiles = st.tiles(c);
         String star = st.star(c);
+        String shown = st.showStar(c);
         boolean noneIsLook = st.noneIsLook(c);
         int tw = (w - (cols - 1) * TILE_GAP) / cols;
         int thumbH = Math.max(22, Math.min(tw - 6, 46));
@@ -496,9 +497,9 @@ final class GalleryParts {
         for (SlotLooks.Tile tile : tiles) {
             Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
             Component label = switch (tile.kind()) {
-                case RACE -> Component.literal(star.isEmpty() ? "\u2605 " : "").append(pieceName(raceIn.get(0)));
+                case RACE -> Component.literal(star.isEmpty() && shown.isEmpty() ? "\u2605 " : "").append(pieceName(raceIn.get(0)));
                 case NONE -> Component.literal(noneIsLook ? "\u2605 " : "").append(Component.translatable(KEY + "value.none"));
-                case PIECE -> Component.literal(tile.piece().equals(star) ? "\u2605 " : "").append(pieceName(tile.piece()));
+                case PIECE -> Component.literal(tile.piece().equals(star) || tile.piece().equals(shown) ? "\u2605 " : "").append(pieceName(tile.piece()));
             };
             Component sub = hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star)) ? Component.translatable(KEY + "value.race") : Component.empty();
             SlotChoice picked = tile.piece().equals(star) && !star.isEmpty() && st.slot.colourOnly() ? ShowLooks.choice(star) : SlotLooks.choiceFor(tile, cur);
@@ -601,7 +602,7 @@ final class GalleryParts {
 
     /** The eight colours and "own colour" (a crossed swatch), on one line with their label when they fit and under it when not. */
     static int colour(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
-        if (st.slot == null || st.slot == Slot.BODY || st.form == Form.TRUE && ShowLooks.dragonTree(c.race().raceId(), c.race().tree()) && !st.slot.colourOnly()) {
+        if (st.slot == null || st.slot == Slot.BODY || GalleryState.drakeTree(st.form, c.race()) && !st.slot.colourOnly()) {
             // a body is picked whole (its colours are its own): a swatch would do nothing
             return y;
         }

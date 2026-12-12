@@ -44,7 +44,8 @@ class SlotOfferTest {
     @Test
     void whatNoRaceOfTheTreeWearsIsLocked() throws IOException {
         List<Slot> open = SlotOffer.openTabs(lizardmanPieces(looks()), FormChoices.EMPTY);
-        for (Slot locked : List.of(Slot.EARS, Slot.EYES, Slot.MOUTH, Slot.AURA, Slot.LOWER)) {
+        // Divine Dragon is a True Dragon (owner ruling): its human-form eyes and marks are offered too, so Eyes and Marks are open for the whole tree
+        for (Slot locked : List.of(Slot.EARS, Slot.MOUTH, Slot.AURA, Slot.LOWER)) {
             assertFalse(open.contains(locked), locked + " should be locked: " + open);
         }
     }
@@ -52,10 +53,10 @@ class SlotOfferTest {
     @Test
     void aLockedSlotStaysOpenForAPieceThePlayerStillWears() throws IOException {
         List<String> tree = lizardmanPieces(looks());
-        FormChoices wolfEyes = FormChoices.EMPTY.with(Slot.EYES, new SlotChoice(Optional.of(List.of("wolf_eyes")), -1, 0, 0, 100, false));
-        assertTrue(SlotOffer.openTabs(tree, wolfEyes).contains(Slot.EYES));
-        assertEquals(List.of("wolf_eyes"), SlotOffer.variants(Slot.EYES, tree, SlotOffer.chosenIn(wolfEyes, Slot.EYES)));
-        assertEquals(SlotLooks.Kind.NONE, SlotLooks.tiles(List.of(), SlotOffer.variants(Slot.EYES, tree, List.of("wolf_eyes"))).get(1).kind(), "None is there to take it off");
+        FormChoices wolfEyes = FormChoices.EMPTY.with(Slot.EARS, new SlotChoice(Optional.of(List.of("beast_ears")), -1, 0, 0, 100, false));
+        assertTrue(SlotOffer.openTabs(tree, wolfEyes).contains(Slot.EARS));
+        assertEquals(List.of("beast_ears"), SlotOffer.variants(Slot.EARS, tree, SlotOffer.chosenIn(wolfEyes, Slot.EARS)));
+        assertEquals(SlotLooks.Kind.NONE, SlotLooks.tiles(List.of(), SlotOffer.variants(Slot.EARS, tree, List.of("beast_ears"))).get(1).kind(), "None is there to take it off");
     }
 
     @Test

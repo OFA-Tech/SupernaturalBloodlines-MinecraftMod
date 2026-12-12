@@ -43,18 +43,16 @@ public final class WolfTextures {
     private WolfTextures() {
     }
 
-    public static ResourceLocation drake(ResourceLocation source, int scales, int plate, int sail) {
-        if (scales < 0 && plate < 0 && sail < 0) {
-            return source;
-        }
-        Key key = new Key("drake", source.toString(), scales, plate, sail);
+    /** The drake's texture as drawn: always painted, because its eyes and spots are marker colours the eye style and the scale pattern choose. */
+    public static ResourceLocation drake(ResourceLocation source, int scales, int plate, int sail, String eyes, boolean spots) {
+        Key key = new Key("drake", source + "|" + eyes + "|" + spots, scales, plate, sail);
         return cached(key, () -> {
             try (NativeImage image = read(source)) {
                 int w = image.getWidth(), h = image.getHeight();
                 int[] pixels = new int[w * h];
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
-                        pixels[y * w + x] = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.paint(argb(image.getPixelRGBA(x, y)), scales, plate, sail);
+                        pixels[y * w + x] = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.paint(argb(image.getPixelRGBA(x, y)), scales, plate, sail, eyes, spots);
                     }
                 }
                 return Optional.of(register("drake", key.toString(), w, h, pixels));

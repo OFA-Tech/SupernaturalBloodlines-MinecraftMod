@@ -4,7 +4,8 @@
   "tensurahorizons:storm_dragon",
   "tensurahorizons:star_king_dragon",
   "tensurahorizons:scorch_dragon",
-  "tensurahorizons:frost_dragon"
+  "tensurahorizons:frost_dragon",
+  "tensura:divine_dragon"
  ],
  "drake": {
   "BODY": [
@@ -20,7 +21,8 @@
   "WINGS": [
    "wing_bat",
    "wing_falcon",
-   "wing_mantle"
+   "wing_mantle",
+   "wing_great"
   ],
   "TAIL": [
    "tail_spined",
@@ -30,22 +32,37 @@
   "SPINES": [
    "drake_jagged",
    "drake_ridge",
-   "drake_saw"
+   "drake_saw",
+   "drake_tall"
   ],
   "EYES": [
    "ember_full",
    "ember_slit",
    "ember_iris_dark",
-   "ember_white_iris"
+   "ember_white_iris",
+   "ember_white"
   ],
   "SCALES": [
-   "midnight"
+   "midnight",
+   "spot_rows"
   ],
   "UNDERSIDE": [
    "ice_plate"
   ],
   "MEMBRANE": [
    "blue_sail"
+  ]
+ },
+ "drakeSwatches": {
+  "_comment": "The teal true dragon of the owner's colour art, first in each colour row of the drake: teal scales, tan-pink belly plates, teal wings.",
+  "SCALES": [
+   2914687
+  ],
+  "UNDERSIDE": [
+   14529434
+  ],
+  "MEMBRANE": [
+   3384754
   ]
  },
  "bodies": {
@@ -722,19 +739,18 @@
      "set": [
       "storm_drake",
       "drake_swept",
-      "wing_bat",
+      "wing_great",
       "tail_spined",
-      "drake_jagged",
+      "drake_tall",
       "ember_full",
-      "midnight",
+      "spot_rows",
       "ice_plate",
       "blue_sail"
      ]
     },
     "HUMAN": {
      "set": [
-      "gold_eyes",
-      "storm_lines"
+      "gold_eyes"
      ]
     }
    }
@@ -746,19 +762,18 @@
      "set": [
       "storm_drake",
       "drake_swept",
-      "wing_bat",
+      "wing_great",
       "tail_spined",
-      "drake_jagged",
+      "drake_tall",
       "ember_full",
-      "midnight",
+      "spot_rows",
       "ice_plate",
       "blue_sail"
      ]
     },
     "HUMAN": {
      "set": [
-      "gold_eyes",
-      "storm_lines"
+      "gold_eyes"
      ]
     }
    }
@@ -770,19 +785,18 @@
      "set": [
       "storm_drake",
       "drake_swept",
-      "wing_bat",
+      "wing_great",
       "tail_spined",
-      "drake_jagged",
+      "drake_tall",
       "ember_full",
-      "midnight",
+      "spot_rows",
       "ice_plate",
       "blue_sail"
      ]
     },
     "HUMAN": {
      "set": [
-      "gold_eyes",
-      "storm_lines"
+      "gold_eyes"
      ]
     }
    }
@@ -794,19 +808,41 @@
      "set": [
       "storm_drake",
       "drake_swept",
-      "wing_bat",
+      "wing_great",
       "tail_spined",
-      "drake_jagged",
+      "drake_tall",
       "ember_full",
-      "midnight",
+      "spot_rows",
       "ice_plate",
       "blue_sail"
      ]
     },
     "HUMAN": {
      "set": [
-      "gold_eyes",
-      "storm_lines"
+      "gold_eyes"
+     ]
+    }
+   }
+  },
+  "tensura:divine_dragon": {
+   "show": "true_dragon",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "storm_drake",
+      "drake_swept",
+      "wing_great",
+      "tail_spined",
+      "drake_tall",
+      "ember_full",
+      "spot_rows",
+      "ice_plate",
+      "blue_sail"
+     ]
+    },
+    "HUMAN": {
+     "set": [
+      "gold_eyes"
      ]
     }
    }

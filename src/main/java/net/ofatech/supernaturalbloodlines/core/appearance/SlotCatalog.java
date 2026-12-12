@@ -50,6 +50,11 @@ public final class SlotCatalog {
 
     public static List<Integer> palette(String piece) {
         var show = ShowData.get().pieces().get(piece);
+        Slot drake = SLOT_OF.get(piece);
+        if (show == null && drake != null && drake.colourOnly() && ShowLooks.DRAKE.getOrDefault(drake, List.of()).contains(piece)) {
+            // the drake's colour slots: the canon palette of the reference art first, then the slot's colours
+            return java.util.stream.Stream.concat(ShowData.get().drakeSwatches(drake).stream(), PALETTE.stream()).distinct().toList();
+        }
         return show == null || show.palette().isEmpty() ? PALETTE : show.palette();
     }
 

@@ -47,6 +47,10 @@ public final class ShowLooks {
      * (Ranga's wolves). {@code entries} are the tree's {@code race|family}; none means just the race.
      */
     public static boolean bodyReached(String family, String race, java.util.Collection<String> entries, String body) {
+        if (DRAKE.get(Slot.BODY).contains(body) && !drakeFamily(family)) {
+            // the drake is drawn only for the dragon family: a Lizardman whose tree reaches Divine Dragon is not let save one
+            return false;
+        }
         if (net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_FAMILIES_OFFERED.contains(family)) {
             return net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_VARIANTS.getOrDefault(family, List.of()).contains(body);
         }
@@ -107,11 +111,77 @@ public final class ShowLooks {
             return bone.startsWith(part(choices, Slot.WINGS) + "_");
         }
         for (Slot slot : List.of(Slot.HORNS, Slot.TAIL, Slot.SPINES, Slot.EYES)) {
-            if (DRAKE.get(slot).contains(bone)) {
-                return part(choices, slot).equals(bone);
+            // a variant may be several bones that follow different parents (the tall spines on the head, the neck and the back): its name, then "_"
+            for (String variant : DRAKE.get(slot)) {
+                if (bone.equals(variant) || bone.startsWith(variant + "_")) {
+                    return part(choices, slot).equals(variant);
+                }
             }
         }
         return true;
+    }
+
+    /** The bone of the drake's eyes: one bone, painted in the colours of the chosen style ({@link #paint}). */
+    public static final String EYES_BONE = "eyes";
+
+    /** Whether the drake wears the rows of pale spots (the reference art's pattern) rather than plain scales. */
+    public static boolean spots(FormChoices choices) {
+        return part(choices, Slot.SCALES).equals("spot_rows");
+    }
+
+    /** The two marker shades the spots are painted in (light, then the darker lower edge of each spot). */
+    private static final int SPOT_LIGHT = 0xdfe7f1;
+    private static final int SPOT_DARK = 0xb4c3d6;
+    /** The marker ramps of the inner and the outer cube of each eye, light to dark. */
+    private static final int[] EYE_IN = {0xfe01a1, 0xfe02a2, 0xfe03a3, 0xfe04a4};
+    private static final int[] EYE_OUT = {0xfe11b1, 0xfe12b2, 0xfe13b3, 0xfe14b4};
+    private static final int[] EMBER = {0xff641e, 0xff932c, 0xff5218, 0xf33312};
+    private static final int[] COAL = {0x364665, 0x222c44, 0x12192c, 0x0a1020};
+    private static final int[] IVORY = {0xfffaeb, 0xeaddbd, 0xbfae94, 0x877971};
+    /** White-hot: a white core with a pale gold edge, as in the manga panel's glowing eye. */
+    private static final int[] WHITE_HOT = {0xffffff, 0xfffbea, 0xfff1c4, 0xffdc8e};
+
+    /** The ramp of an eye cube in a style: {inner, outer}. */
+    private static int[][] eyeRamps(String style) {
+        return switch (style) {
+            case "ember_slit" -> new int[][] {COAL, EMBER};
+            case "ember_iris_dark" -> new int[][] {EMBER, COAL};
+            case "ember_white_iris" -> new int[][] {IVORY, EMBER};
+            case "ember_white" -> new int[][] {WHITE_HOT, WHITE_HOT};
+            default -> new int[][] {EMBER, EMBER};
+        };
+    }
+
+    private static int indexOf(int[] ramp, int rgb) {
+        for (int i = 0; i < ramp.length; i++) {
+            if (ramp[i] == rgb) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * A pixel of the drake's texture as drawn: the eye cubes in the colours of the eye style, the spots pale or painted as the scales under them, then the three painted
+     * ramps recoloured ({@link #paint(int, int, int, int)}).
+     */
+    public static int paint(int pixel, int scales, int plate, int sail, String eyes, boolean spots) {
+        int rgb = pixel & 0xffffff;
+        int at = indexOf(EYE_IN, rgb);
+        if (at >= 0) {
+            return pixel & 0xff000000 | eyeRamps(eyes)[0][at];
+        }
+        at = indexOf(EYE_OUT, rgb);
+        if (at >= 0) {
+            return pixel & 0xff000000 | eyeRamps(eyes)[1][at];
+        }
+        if (rgb == SPOT_LIGHT || rgb == SPOT_DARK) {
+            if (spots) {
+                return pixel;
+            }
+            pixel = pixel & 0xff000000 | (rgb == SPOT_LIGHT ? 0x293955 : 0x19243b);
+        }
+        return paint(pixel, scales, plate, sail);
     }
 
     public static int base(Slot slot) {
