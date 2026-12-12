@@ -1,0 +1,170 @@
+{
+ "texture": [
+  64,
+  32
+ ],
+ "tint": "#8ad8ff",
+ "mounts": [
+  {
+   "attach": "body",
+   "bones": [
+    {
+     "name": "body_doll_veins",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -4,
+        0,
+        -2
+       ],
+       "size": [
+        8,
+        12,
+        4
+       ],
+       "uv": [
+        16,
+        16
+       ],
+       "inflate": 0.48
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "attach": "right_arm",
+   "bones": [
+    {
+     "name": "arm_r_doll_veins",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -3,
+        -2,
+        -2
+       ],
+       "size": [
+        4,
+        12,
+        4
+       ],
+       "uv": [
+        40,
+        16
+       ],
+       "inflate": 0.48
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "attach": "left_arm",
+   "bones": [
+    {
+     "name": "arm_l_doll_veins",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        -2,
+        -2
+       ],
+       "size": [
+        4,
+        12,
+        4
+       ],
+       "uv": [
+        40,
+        16
+       ],
+       "inflate": 0.48
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "attach": "right_leg",
+   "bones": [
+    {
+     "name": "leg_r_doll_veins",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -2,
+        0,
+        -2
+       ],
+       "size": [
+        4,
+        12,
+        4
+       ],
+       "uv": [
+        0,
+        16
+       ],
+       "inflate": 0.48
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "attach": "left_leg",
+   "bones": [
+    {
+     "name": "leg_l_doll_veins",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -2,
+        0,
+        -2
+       ],
+       "size": [
+        4,
+        12,
+        4
+       ],
+       "uv": [
+        0,
+        16
+       ],
+       "inflate": 0.48
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "glow": true
+}
