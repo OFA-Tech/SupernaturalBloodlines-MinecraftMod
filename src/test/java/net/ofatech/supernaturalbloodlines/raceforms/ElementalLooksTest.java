@@ -35,13 +35,18 @@ class ElementalLooksTest {
     }
 
     @Test
-    void onlyTheLesserElementalStartsFromANewLookTheOthersSummonsAreOptions() {
-        // the lights are every lesser elemental's (canon); the Salamander, the War Gnome, Hinata's elementals, Ifrit, the Sylphide and Undine are particular summons
+    void theLesserAndGreaterElementalsStartFromTheirRaceRowTheOthersSummonsAreOptions() {
+        // the lights are every lesser elemental's and the crest, pale body and curling lower form every greater elemental's (canon); the Salamander, the War Gnome,
+        // Ifrit, the Sylphide and Undine are particular summons
         assertEquals(List.of("motes"), SlotOffer.chosenIn(ShowLooks.reset(LookChoices.EMPTY, "mysticism:lesser_elemental", Form.TRUE).of(Form.TRUE), Slot.BODY));
         assertTrue(ShowLooks.reset(LookChoices.EMPTY, "mysticism:medium_elemental", Form.TRUE).isEmpty());
-        assertTrue(ShowLooks.reset(LookChoices.EMPTY, "mysticism:greater_elemental", Form.TRUE).isEmpty());
+        var greater = ShowLooks.reset(LookChoices.EMPTY, "mysticism:greater_elemental", Form.TRUE).of(Form.TRUE);
+        assertEquals(List.of("elemental_crest"), SlotOffer.chosenIn(greater, Slot.HEAD));
+        assertEquals(List.of("elemental_body"), SlotOffer.chosenIn(greater, Slot.SKIN));
+        assertEquals(List.of("elemental_trail"), SlotOffer.chosenIn(greater, Slot.LOWER));
+        assertTrue(greater.of(Slot.AURA).pieces().isPresent() && SlotOffer.chosenIn(greater, Slot.AURA).isEmpty(), "the old flame aura is cleared, not kept");
         for (String piece : ShowLooks.pieces("mysticism:greater_elemental")) {
-            assertTrue(ShowLooks.starred(piece), piece + " is a character's own: starred");
+            assertEquals(!piece.startsWith("elemental_"), ShowLooks.starred(piece), piece + ": the race row is no character's, every summon is");
         }
         for (String body : List.of("salamander", "salamander_lean", "salamander_broad", "war_gnome")) {
             assertTrue(ShowLooks.starred(body), body);

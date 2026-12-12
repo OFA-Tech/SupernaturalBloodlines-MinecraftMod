@@ -15,7 +15,10 @@ class SeraphLooksTest {
         for (String race : List.of("mysticism:seraph", "ascension:seraphim")) {
             var look = ShowLooks.reset(LookChoices.EMPTY, race, Form.TRUE).of(Form.TRUE);
             assertEquals(List.of("seraph_wings"), SlotOffer.chosenIn(look, Slot.WINGS), race);
-            assertTrue(look.of(Slot.HEAD).pieces().isEmpty(), "the halo and crown are uncertain, not refuted: the old look keeps them");
+            // the canon row is the six wings only: a new or Reset seraph drops the old halo, crown and flame aura (they stay offered as options)
+            for (Slot slot : List.of(Slot.HEAD, Slot.AURA)) {
+                assertTrue(look.of(slot).pieces().isPresent() && SlotOffer.chosenIn(look, slot).isEmpty(), race + " " + slot);
+            }
         }
     }
 

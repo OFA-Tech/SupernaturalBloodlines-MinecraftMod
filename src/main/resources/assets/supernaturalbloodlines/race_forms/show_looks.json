@@ -327,8 +327,7 @@
     16743072,
     16760906,
     16054527
-   ],
-   "starred": true
+   ]
   },
   "elemental_crest_tall": {
    "slot": "HEAD",
@@ -339,8 +338,7 @@
     16743072,
     16760906,
     16054527
-   ],
-   "starred": true
+   ]
   },
   "elemental_crest_swept": {
    "slot": "HEAD",
@@ -351,8 +349,7 @@
     16743072,
     16760906,
     16054527
-   ],
-   "starred": true
+   ]
   },
   "elemental_body": {
    "slot": "SKIN",
@@ -362,8 +359,7 @@
     16743072,
     16760906,
     16054527
-   ],
-   "starred": true
+   ]
   },
   "elemental_body_v": {
    "slot": "SKIN",
@@ -373,8 +369,7 @@
     16743072,
     16760906,
     16054527
-   ],
-   "starred": true
+   ]
   },
   "elemental_body_band": {
    "slot": "SKIN",
@@ -384,8 +379,7 @@
     16743072,
     16760906,
     16054527
-   ],
-   "starred": true
+   ]
   },
   "elemental_trail": {
    "slot": "LOWER",
@@ -395,8 +389,7 @@
     16743072,
     16760906,
     16054527
-   ],
-   "starred": true
+   ]
   },
   "elemental_trail_coil": {
    "slot": "LOWER",
@@ -406,8 +399,7 @@
     16743072,
     16760906,
     16054527
-   ],
-   "starred": true
+   ]
   },
   "undine_trails": {
    "slot": "LOWER",
@@ -1254,7 +1246,19 @@
    "show": "salamander"
   },
   "mysticism:greater_elemental": {
-   "show": "greater_elemental"
+   "show": "greater_elemental",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "elemental_crest",
+      "elemental_body",
+      "elemental_trail"
+     ],
+     "clear": [
+      "AURA"
+     ]
+    }
+   }
   },
   "mysticism:seraph": {
    "show": "seraph",
@@ -1262,6 +1266,10 @@
     "TRUE": {
      "set": [
       "seraph_wings"
+     ],
+     "clear": [
+      "HEAD",
+      "AURA"
      ]
     }
    }
@@ -1272,6 +1280,10 @@
     "TRUE": {
      "set": [
       "seraph_wings"
+     ],
+     "clear": [
+      "HEAD",
+      "AURA"
      ]
     }
    }

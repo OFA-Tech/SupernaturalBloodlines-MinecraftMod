@@ -128,13 +128,13 @@
       B('leg_b' + e, [s * (tw / 2), 9, p.length - 6], [c(tw / 2 - 0.5, 4, p.length - 7, 2, 5, 3, 'sal_red'), c(tw / 2, 1, p.length - 7, 2, 3, 2, 'sal_red'),
         c(tw / 2 - 0.2, 0, p.length - 8, 3, 1, 3, 'sal_dark'), ...claws(p.length - 8)])];
     });
-    // the tail: nested segments that thin to a point, small spurs on the last three
+    // the tail: nested segments that thin to a point, dark red like the back, small spurs on the last third only
     let tail = null;
     for (let k = p.tail - 1; k >= 0; k--) {
       const z0 = p.length - 4 + k * p.seg;
       const w = Math.max(1, 3 - k * (2 / p.tail));
-      const cubes = [C(-w / 2, 9 - k * 0.5 - w / 2, z0, w, w, p.seg, 'sal_red')];
-      if (k >= p.tail - 3) cubes.push(...sides((c) => [c(w / 2, 9 - k * 0.5, z0 + p.seg / 2, 1, 1, 1, 'sal_ivory')]), C(-0.5, 9 - k * 0.5 + w / 2, z0 + 1, 1, 1, 1, 'sal_ivory'));
+      const cubes = [C(-w / 2, 9 - k * 0.5 - w / 2, z0, w, w, p.seg, k >= p.tail - 2 ? 'sal_dark' : 'sal_red')];
+      if (k >= p.tail - Math.ceil(p.tail / 3)) cubes.push(...sides((c) => [c(w / 2, 9 - k * 0.5, z0 + p.seg / 2, 1, 1, 1, 'sal_ivory')]), C(-0.5, 9 - k * 0.5 + w / 2, z0 + 1, 1, 1, 1, 'sal_ivory'));
       tail = B('tail' + (k + 1), [0, 9 - k * 0.5, z0], cubes, tail ? [tail] : [], k ? [k % 2 ? 4 : -3, 0, 0] : [6, 0, 0]);
     }
     // the wings: RF.batWing's plate and ribs in the membrane's red, moved from a player's shoulders to the salamander's back
@@ -247,6 +247,7 @@
   M.e4trail = (x, y, w, h, r, face) => {
     let i = x + y === 0 ? 0 : edge(x, y, w, h) ? 2 : (x + y) % 4 === 0 ? 2 : 1;
     if (face === 'top') i = 0;
+    if (face === 'bottom') i = 3;
     return [0, 235, rgb(GREY[i])];
   };
   M.e4trail_thin = (x, y, w, h) => [0, 190, rgb(GREY[x + y === 0 ? 0 : 1])];
@@ -424,7 +425,7 @@
       const rim = Math.abs(d) > hw - 0.9 || u >= L - 1;
       const vein = Math.abs(d) < 0.5 || (u % 4 === 1 && Math.abs(d) < hw - 0.5) || Math.abs(Math.abs(d) - hw * 0.5) < 0.4;
       // the root, where the lobe joins the back, is the darkest shade
-      return u <= 1 ? [230, GREY[3]] : rim ? [225, GREY[0]] : vein ? [190, GREY[1]] : [96, GREY[0]];
+      return u <= 1 ? [230, GREY[3]] : rim ? [225, u <= 4 ? GREY[2] : GREY[0]] : vein ? [190, u <= 4 ? GREY[2] : GREY[1]] : u <= 3 ? [130, GREY[2]] : [96, GREY[0]];
     });
     return { L, H: Math.ceil(Wd * 2) + 1, mid: Wd };
   };
@@ -469,7 +470,7 @@
       feather(p[0], p[1] - 1, cfg.secAngle, cfg.covLen, 3, 0);
     }
     // v counts up from the plate's bottom: the arm is near the top
-    plate(id, cfg.W, cfg.H, (u, v) => { const s = grid[u] && grid[u][v]; return s === null || s === undefined ? null : [255, [0xffffff, 0xeef0f6, 0xd2d6e2, 0xaab0c2][s]]; });
+    plate(id, cfg.W, cfg.H, (u, v) => { const s = grid[u] && grid[u][v]; return s === null || s === undefined ? null : [255, [0xffffff, 0xf0f0f0, 0xd8d8d8, 0xb4b4b4][s]]; });
   };
   const seraph = (name, pairs) => {
     const bones = [];
@@ -481,7 +482,7 @@
         bones.push(B('wing_' + e + '_' + (n + 1), [s * 1.5, cfg.y0, 3 + n * 0.6], cubes, [], [0, s * cfg.turn, -s * cfg.lift]));
       }
     });
-    RF.specs[name] = { name, kind: 'piece', tex: [128, 128], tint: '#ffffff', mounts: { body: bones } };
+    RF.specs[name] = { name, kind: 'piece', tex: [128, 128], tint: '#f4f2ff', mounts: { body: bones } };
   };
   const spreadWing = (W, H, armV, y0, lift, turn, scale) => ({ W, H, armV, y0, lift, turn, arm: [[0, H - 2], [Math.round(5 * scale), H - 1], [Math.round(11 * scale), H - 2]],
     prim: [[12, 15], [-2, 16], [-16, 16], [-30, 15], [-44, 13], [-58, 11], [-72, 9]].map(([a, l]) => [a, Math.round(l * scale)]), sec: 6, secAngle: -82, secLen: Math.round(10 * scale), tertLen: 5, cov: 8, covLen: 4 });
