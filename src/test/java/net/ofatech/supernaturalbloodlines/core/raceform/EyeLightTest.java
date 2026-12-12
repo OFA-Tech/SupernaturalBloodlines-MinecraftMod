@@ -11,6 +11,14 @@ import org.junit.jupiter.api.Test;
 
 class EyeLightTest {
     @Test
+    void inWerewolvesHumanFormTheEyesAlwaysShowTheRankAndGlowingOnlyMakesThemBright() {
+        assertEquals(new EyeLight.Decision(RANK, false), EyeLight.decide(true, false, false, true));
+        assertEquals(new EyeLight.Decision(RANK, true), EyeLight.decide(true, true, false, true));
+        assertEquals(new EyeLight.Decision(OWN, false), EyeLight.decide(true, false, false, false), "outside that form the Eyes tab's colour is kept");
+        assertEquals(new EyeLight.Decision(DARK, false), EyeLight.decide(false, false, true, true), "a pure vampire is never a wolf");
+    }
+
+    @Test
     void aWerewolfLikeThatGlowsHasTheColourOfItsRankFullBright() {
         assertEquals(new EyeLight.Decision(RANK, true), EyeLight.decide(true, true, false));
         assertEquals(new EyeLight.Decision(RANK, true), EyeLight.decide(true, true, true), "the rank wins over the Eyes tab while glowing");

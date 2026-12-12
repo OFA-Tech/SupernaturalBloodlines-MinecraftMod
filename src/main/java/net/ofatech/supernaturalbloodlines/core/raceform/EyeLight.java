@@ -22,7 +22,15 @@ public final class EyeLight {
     }
 
     public static Decision decide(boolean werewolfLike, boolean glowing, boolean dark) {
+        return decide(werewolfLike, glowing, dark, false);
+    }
+
+    /**
+     * {@code wolfHuman}: the player is in Werewolves' human form. There the eyes always show the rank's colour; Glowing (or an angry wolf, which the caller passes as
+     * glowing) only makes them full bright, otherwise they are lit like the skin.
+     */
+    public static Decision decide(boolean werewolfLike, boolean glowing, boolean dark, boolean wolfHuman) {
         Source chosen = dark ? Source.DARK : Source.OWN;
-        return new Decision(werewolfLike && glowing ? Source.RANK : chosen, glowing);
+        return new Decision(werewolfLike && (glowing || wolfHuman) ? Source.RANK : chosen, glowing);
     }
 }

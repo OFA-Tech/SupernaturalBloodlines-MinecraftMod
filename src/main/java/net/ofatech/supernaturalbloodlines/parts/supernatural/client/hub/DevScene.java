@@ -35,6 +35,19 @@ final class DevScene {
         mc.options.hideGui = true;
         boolean crouch = name.startsWith("crouch");
         mc.options.keyShift.setDown(crouch);
+        if (name.startsWith("hybrid_human") && server != null) {
+            // an Original hybrid whose dev-player werewolf side is in Werewolves' human form; "_glow" has the Glowing choice on
+            boolean glow = name.endsWith("_glow");
+            var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, 2, glow);
+            mc.player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.HYBRID_FACE, look);
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayers().get(0);
+                sp.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.HYBRID_FACE, look);
+                net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(sp, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(sp).toBuilder()
+                        .species(net.ofatech.supernaturalbloodlines.core.bloodline.Species.ORIGINAL_HYBRID).build());
+            });
+            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE werewolf form = {}", net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(mc.player));
+        }
         String family = name.endsWith("lizard") ? "lizardman" : name.endsWith("dragon") ? "dragon" : null;
         if (family != null && server != null) {
             // the server's player holds the view and syncs it back, so a later sync cannot undo it

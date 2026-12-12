@@ -79,23 +79,27 @@ public final class WolfEyes {
         return !VampireLook.isHybrid(p) && WolfLook.read(p, "HUMAN").map(LookPreset.Wolf::glowing).orElse(false);
     }
 
-    /** The painted eyes on the head of a player in human form: nothing unless they glow now. */
-    public static void drawHuman(PlayerModel<AbstractClientPlayer> model, PoseStack pose, MultiBufferSource buffers, AbstractClientPlayer player) {
+    /**
+     * The rank's eyes on the head of a player in Werewolves' human form: always coloured, full bright only while they glow ({@link #glowsInHuman}), otherwise lit like the
+     * skin. A hybrid kind's human-form eyes are drawn by {@link VampireHead} (its vampire side), which follows the same rule.
+     */
+    public static void drawHuman(PlayerModel<AbstractClientPlayer> model, PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player) {
         Optional<WolfEyeColour.Colour> colour = colourOf(player);
-        if (colour.isEmpty() || !glowsInHuman(player)) {
+        if (colour.isEmpty() || VampireLook.isHybrid(player) || WolfLook.current(player).filter("HUMAN"::equals).isEmpty()) {
             return;
         }
-        paintOn(model, pose, buffers, player.getSkin().texture(), player.getData(AppearanceSaved.FACE_FIT), colour.get());
+        paintOn(model, pose, buffers, player.getSkin().texture(), player.getData(AppearanceSaved.FACE_FIT), colour.get(), glowsInHuman(player) ? 0xF000F0 : light);
     }
 
-    /** The colour on the eyes of this skin, full bright, on the head or on the hat when it covers them. */
-    public static void paintOn(PlayerModel<?> model, PoseStack pose, MultiBufferSource buffers, ResourceLocation skin, FaceFit fit, WolfEyeColour.Colour colour) {
+    /** The colour on the eyes of this skin, on the head or on the hat when it covers them, lit at {@code light} (full bright is 0xF000F0). */
+    public static void paintOn(PlayerModel<?> model, PoseStack pose, MultiBufferSource buffers, ResourceLocation skin, FaceFit fit, WolfEyeColour.Colour colour, int light) {
         FaceMap map = FaceMaps.of(skin).fitted(fit);
         boolean onHat = model.hat.visible && map.eyesOnOverlay();
         Optional<ResourceLocation> mask = WolfTextures.skinEyes(skin, map, onHat, colour);
         if (mask.isPresent()) {
             ModelPart part = onHat ? model.hat : model.head;
-            part.render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(mask.get())), 0xF000F0, OverlayTexture.NO_OVERLAY);
+            RenderType type = light == 0xF000F0 ? RenderType.entityTranslucentEmissive(mask.get()) : RenderType.entityTranslucent(mask.get());
+            part.render(pose, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
         }
     }
 }

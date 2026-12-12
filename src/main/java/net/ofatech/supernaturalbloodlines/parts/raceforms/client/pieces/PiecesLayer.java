@@ -56,7 +56,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             return;
         }
         VampireHead.draw(getParentModel(), pose, buffers, light, player);
-        WolfEyes.drawHuman(getParentModel(), pose, buffers, player);
+        WolfEyes.drawHuman(getParentModel(), pose, buffers, light, player);
         FormLooks.of(player.getUUID()).ifPresent(entry -> {
             boolean legless = PieceNames.replacesLegs(entry.pieces().stream().map(PieceRef::name).toList());
             ResourceLocation skin = player.getSkin().texture();

@@ -27,6 +27,7 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.WerewolfAside;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
 import net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook;
+import net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook;
 
 /**
  * Vampirism's red eyes and fangs on a player, drawn by us so they sit on the skin's own eyes and mouth. Vampirism's {@code VampirePlayerHeadLayer} draws two
@@ -82,6 +83,14 @@ public final class VampireHead {
         return layerOn && player instanceof AbstractClientPlayer && ModList.get().isLoaded("vampirism") && handles() != null;
     }
 
+    /**
+     * Werewolves shows a wolf body (beast or survivalist), which has no face of the player's to paint. Werewolves' HUMAN form is a transformed form too, but the
+     * player's own head is drawn there, so the eyes belong on it (the owner's rule: they always show the rank colour in that form).
+     */
+    private static boolean inWolfBody(Player player) {
+        return WerewolfAside.transformed(player) && WolfLook.current(player).filter(f -> !"HUMAN".equals(f)).isPresent();
+    }
+
     /** What Vampirism's layer would draw on this player now, or nothing when it would draw nothing (the same conditions it checks). */
     public static Optional<Look> look(Player player) {
         Handles h = handles();
@@ -120,7 +129,7 @@ public final class VampireHead {
             return;
         }
         Look look = PreviewOverride.vampireFor(player.getUUID()).map(v -> new Look(v.eye(), v.fang(), v.glowing()))
-                .or(() -> VampireLook.isHybrid(player) && WerewolfAside.transformed(player) ? Optional.empty() : look(player)).orElse(null);
+                .or(() -> VampireLook.isHybrid(player) && inWolfBody(player) ? Optional.empty() : look(player)).orElse(null);
         if (look == null) {
             return;
         }
@@ -131,7 +140,8 @@ public final class VampireHead {
         boolean eyesOnHat = model.hat.visible && map.eyesOnOverlay();
         // a werewolf-like that chose Glowing has its rank's colour; everyone else the Eyes tab's colour (own or dark): lit full bright with the eyes render type when
         // glowing, lit like the skin when not
-        EyeLight.Decision how = EyeLight.decide(VampireLook.isHybrid(player), look.glowing(), EyeStyle.dark(look.eye()));
+        boolean wolfHuman = VampireLook.isHybrid(player) && WolfLook.current(player).filter("HUMAN"::equals).isPresent();
+        EyeLight.Decision how = EyeLight.decide(VampireLook.isHybrid(player), look.glowing() || wolfHuman && WolfEyes.glowsInHuman(player), EyeStyle.dark(look.eye()), wolfHuman);
         Optional<WolfEyeColour.Colour> rank = how.source() == EyeLight.Source.RANK ? WolfEyes.colourOf(player) : Optional.empty();
         int rankCore = rank.map(WolfEyeColour.Colour::core).orElse(VampireEyes.NO_RANK);
         int rankRim = rank.map(WolfEyeColour.Colour::rim).orElse(VampireEyes.NO_RANK);
