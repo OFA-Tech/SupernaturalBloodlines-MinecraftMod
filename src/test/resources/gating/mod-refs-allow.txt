@@ -318,3 +318,4 @@ parts/supernatural/vampireside/TaskLists.java | vampirism | parts/supernatural/n
 parts/raceforms/WolfHumanForm.java | vampirism | parts/raceforms/WolfHumanForm.java#register | the only use is the Impl inner class, called only after isLoaded("werewolves") and isLoaded("vampirism")
 parts/supernatural/client/hub/DevScene.java | tensura | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); apply returns unless tensura and vampirism are loaded
 parts/supernatural/client/hub/DevScene.java | vampirism | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); apply returns unless tensura and vampirism are loaded
+parts/supernatural/client/hub/DollScenes.java | tensura | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); only DevScene.apply calls it, and apply returns unless tensura and vampirism are loaded

@@ -69,6 +69,12 @@
   }
  },
  "pieces": {
+  "doll_veins": {
+   "slot": "SKIN"
+  },
+  "doll_spikes": {
+   "slot": "SKIN"
+  },
   "storm_lines": {
    "slot": "MARKS",
    "face": true
