@@ -19,6 +19,7 @@ class HairRecolourTest {
                 px[y * 64 + x] = y < 10 ? DARK : SKIN;
             }
         }
+        px[12 * 64 + 8] = DARK;
         px[12 * 64 + 9] = 0xFF101010;
         px[12 * 64 + 14] = 0xFF101010;
         for (int y = 0; y < 8; y++) {
@@ -56,6 +57,7 @@ class HairRecolourTest {
         int[] m = HairRecolour.mask(head(), map(), 0x808080);
         assertEquals(0, m[12 * 64 + 9], "an eye");
         assertEquals(0, m[14 * 64 + 12], "the skin of the face");
+        assertTrue(m[12 * 64 + 8] != 0, "a lock of hair beside the face, below the hair line");
         assertTrue(m[8 * 64 + 12] != 0 && m[9 * 64 + 12] != 0, "the fringe on the first two rows");
     }
 

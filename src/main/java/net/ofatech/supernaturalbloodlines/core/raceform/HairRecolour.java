@@ -3,7 +3,7 @@ package net.ofatech.supernaturalbloodlines.core.raceform;
 /**
  * The player's own hair in another colour: a 64x64 mask the size of the skin that paints the hair pixels of the head and the hat layer, each by its light or dark
  * against the hair's own average, onto the chosen colour. The light and dark detail stays, the colour changes. Pixels of the face's skin tone are left alone, and so is
- * everything on the front of the head below the hair line (the eyes, the brows, the mouth). Nothing is drawn where there is no hair. Pure.
+ * everything on the front of the head below the hair line (the eyes, the brows, the mouth) but the locks that hang down beside the face. Nothing is drawn where there is no hair. Pure.
  */
 public final class HairRecolour {
     private static final int SKIN_NEAR = 40;
@@ -25,7 +25,7 @@ public final class HairRecolour {
             for (int[] f : FACES) {
                 for (int y = f[1]; y < f[3]; y++) {
                     for (int x = f[0]; x < f[2]; x++) {
-                        if (isHair(skin[y * 64 + x + layer * 32], map, f[4] == 1 && y - f[1] > map.hairLine())) {
+                        if (isHair(skin[y * 64 + x + layer * 32], map, belowLine(f, x, y, map))) {
                             sum += luma(skin[y * 64 + x + layer * 32]);
                             count++;
                         }
@@ -42,7 +42,7 @@ public final class HairRecolour {
                 for (int y = f[1]; y < f[3]; y++) {
                     for (int x = f[0]; x < f[2]; x++) {
                         int i = y * 64 + x + layer * 32;
-                        if (isHair(skin[i], map, f[4] == 1 && y - f[1] > map.hairLine())) {
+                        if (isHair(skin[i], map, belowLine(f, x, y, map))) {
                             float k = Math.max(MIN_LIGHT, Math.min(MAX_LIGHT, luma(skin[i]) / mean));
                             out[i] = 0xFF000000 | channel(rgb >> 16 & 0xFF, k) << 16 | channel(rgb >> 8 & 0xFF, k) << 8 | channel(rgb & 0xFF, k);
                         }
@@ -51,6 +51,11 @@ public final class HairRecolour {
             }
         }
         return out;
+    }
+
+    /** On the front of the head, below the hair line: the face, except its two outer columns, where the locks beside the face hang down. */
+    private static boolean belowLine(int[] f, int x, int y, FaceMap map) {
+        return f[4] == 1 && y - f[1] > map.hairLine() && x != f[0] && x != f[2] - 1;
     }
 
     private static boolean isHair(int argb, FaceMap map, boolean belowHairLineOnFront) {

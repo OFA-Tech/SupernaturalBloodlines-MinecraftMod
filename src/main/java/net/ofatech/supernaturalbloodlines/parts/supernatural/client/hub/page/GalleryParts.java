@@ -321,7 +321,7 @@ final class GalleryParts {
                         SlotChoice cur = c.p().getData(AppearanceSaved.LOOKS).of(st.form).of(s).cleaned(s);
                         boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot == s;
                         boolean locked = !c.open().contains(s);
-                        y = optionRow(f, "gallery:opt:" + s.key(), slotName(s), locked ? Component.translatable(KEY + "slot.locked.short") : valueText(cur, s, c, st.form), x, y, w, on, ink, c.greyed() || locked, () -> {
+                        y = optionRow(f, "gallery:opt:" + s.key(), slotName(s), locked ? Component.translatable(KEY + "slot.locked.short") : valueText(cur, s, c, st.form), x, y, w, on, ink, (c.greyed() && s != Slot.BODY) || locked, () -> {
                             st.section = GalleryState.Section.GALLERY;
                             st.group = GalleryModel.Group.RACE;
                             st.slot = s;

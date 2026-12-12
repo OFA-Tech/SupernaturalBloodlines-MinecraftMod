@@ -124,7 +124,7 @@ final class DevScene {
                 sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(form, 0L));
                 // Tensura gives a slime a scale of 0.25, which also pulls the third-person camera to a block away: put it back to where a normal player's is
                 var scale = sp.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
-                if (scale != null) {
+                if (scale != null && !flags.contains("rawscale")) {
                     scale.setBaseValue(name.startsWith("slime") ? 2.0 : 1.0);
                 }
                 net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
@@ -146,6 +146,8 @@ final class DevScene {
                     net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(sp, Form.TRUE, Slot.BODY,
                             new SlotChoice(Optional.of(List.of(name.toLowerCase(Locale.ROOT))), -1, 0, 0, 100, false));
                 }
+                flags.stream().filter(fl -> fl.startsWith("hair_")).findFirst().ifPresent(hair -> net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(sp, Form.HUMAN,
+                        Slot.HAIR, new SlotChoice(Optional.of(List.of(hair)), -1, 0, 0, 100, false)));
             });
         }
     }

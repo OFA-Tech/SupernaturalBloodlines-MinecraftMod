@@ -130,9 +130,12 @@ final class DevDemo {
         speciesFor(variant.startsWith("appearance_hybrid") ? net.ofatech.supernaturalbloodlines.core.bloodline.Species.ORIGINAL_HYBRID : net.ofatech.supernaturalbloodlines.core.bloodline.Species.NONE);
         // appearance_lizard: a creature true form (Tensura's Lizardman), whose slots are listed greyed with the note; the others are the True Dragon of the Figma frames
         boolean lizard = variant.startsWith("appearance_lizard");
-        net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.set(new net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload(true, lizard ? "lizardman" : "dragon",
-                net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, true, "none", "", 0, ""));
-        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(() -> lizard
+        boolean slimeBody = variant.equals("appearance_slime_body");
+        net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.set(new net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload(true, lizard ? "lizardman" : slimeBody ? "slime" : "dragon",
+                slimeBody ? net.ofatech.supernaturalbloodlines.core.raceform.Form.TRUE : net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, true, "none", "", 0, ""));
+        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(() -> slimeBody
+                ? new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), false, net.minecraft.network.chat.Component.literal("Slime"), net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_NAMES)
+                : lizard
                 ? new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), false, net.minecraft.network.chat.Component.literal("Lizardman"), LIZARDMAN_TREE)
                 : new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(
                         List.of("horns_large", "horns_curved", "wolf_eyes", "tusks", "ears_pointed", "wings_leather", "tail_lizard", "scale_overlay", "flame_aura"), true,
@@ -234,7 +237,7 @@ final class DevDemo {
         }
         var tab = switch (variant) {
             case "appearance_vampire_dark" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
-            case "appearance_true", "appearance_lizard" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE, "");
+            case "appearance_true", "appearance_lizard", "appearance_slime_body" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE, "");
             case "appearance_face", "appearance_face_fit", "appearance_face_iris", "appearance_hybrid_face", "appearance_hybrid_face_mouth", "appearance_hybrid_face_mouth_x" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
             case "appearance_vampire", "appearance_vampire_eyes", "appearance_vampire_glow", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_eyes", "appearance_hybrid_eyes_dark", "appearance_hybrid_glow", "appearance_hybrid_fangs", "appearance_hybrid_fangs_low", "appearance_hybrid_fangs_far" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
             case "appearance_wolf", "appearance_wolf_eyes", "appearance_wolf_glow", "appearance_wolf_fur" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "BEAST");
@@ -253,6 +256,17 @@ final class DevDemo {
             player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.LOOKS, net.ofatech.supernaturalbloodlines.core.appearance.LookChoices.EMPTY.with(
                     net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.SKIN,
                     new net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice(Optional.of(List.of("bone_overlay")), -1, 0, 0, 100, false)));
+        }
+        if (variant.equals("appearance_hair")) {
+            if (player != null) {
+                player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.LOOKS, net.ofatech.supernaturalbloodlines.core.appearance.LookChoices.EMPTY.with(
+                        net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.HAIR,
+                        new net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice(Optional.of(List.of("hair_silver")), -1, 0, 0, 100, false)));
+            }
+            gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.HAIR);
+        }
+        if (slimeBody) {
+            gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.BODY);
         }
         if (variant.equals("appearance_skin") || variant.equals("appearance_bone")) {
             gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.SKIN);

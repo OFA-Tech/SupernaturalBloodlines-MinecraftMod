@@ -274,12 +274,13 @@ public final class GalleryState {
             group = GalleryModel.Group.RACE;
         }
         StudioHooks.RacePieces race = StudioHooks.racePieces();
-        boolean greyed = form == Form.TRUE && !race.trueOnPlayer();
         List<Slot> slots = SlotOffer.tabs().stream().filter(s -> s != Slot.BODY || form == Form.TRUE).toList();
         List<Slot> open = SlotOffer.openTabs(race.tree(), p.getData(AppearanceSaved.LOOKS).of(form)).stream().filter(slots::contains).toList();
         if (slot == null || !open.contains(slot)) {
             slot = open.isEmpty() ? null : open.get(0);
         }
+        // a true form drawn as a creature has its slots greyed, but its Body slot is the one thing that is live: it swaps the creature for a body of ours
+        boolean greyed = form == Form.TRUE && !race.trueOnPlayer() && slot != Slot.BODY;
         applyPreviewForm(p);
         if (!GalleryModel.wolfTabs(wolf).contains(wtab)) {
             wtab = GalleryModel.WolfTab.SKIN;

@@ -14,6 +14,8 @@ public record ThumbFraming(float yaw, float focus, float span) {
     public static final ThumbFraming EARS = new ThumbFraming(-50f, 0.9f, 0.3f);
     public static final ThumbFraming BACK = new ThumbFraming(150f, 0.5f, 1.05f);
     public static final ThumbFraming BODY = new ThumbFraming(-15f, 0.5f, 1.1f);
+    /** A whole body of ours, small and low (a slime is under a block): all of it in the tile, from a little to the side. */
+    public static final ThumbFraming BODY_SLOT = new ThumbFraming(-30f, 0.42f, 1.9f);
 
     /** A wolf's head (eyes and glow tiles): a wolf's head sits lower than a person's under the height of its body, and the human form's is the face. */
     public static ThumbFraming wolfHead(String form) {
@@ -29,7 +31,8 @@ public record ThumbFraming(float yaw, float focus, float span) {
             case HAIR, HORNS, HEAD, EARS -> HEAD;
             case EYES, MOUTH -> FACE;
             case WINGS, TAIL, LOWER -> BACK;
-            case BODY, SKIN, AURA -> BODY;
+            case SKIN, AURA -> BODY;
+            case BODY -> BODY_SLOT;
         };
     }
 
