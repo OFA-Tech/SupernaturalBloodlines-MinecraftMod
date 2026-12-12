@@ -1,0 +1,64 @@
+package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+
+/**
+ * Development only ({@code -Dsupernaturalbloodlines.devshots.skin=low_eyes}, applied by {@code DevSkinMixin}): the owner's kind of skin for the dev screenshots, a
+ * default skin whose head front has a dark fringe down to the forehead and eyes one row lower than Steve's, so a shot shows whether Vampirism's red eyes and our marks
+ * sit on the skin's own eyes. Painted over a copy of Steve's skin, registered once under our own name.
+ */
+public final class DevSkin {
+    /** The texture the local player is drawn with, or null when the dev skin is off. */
+    public static volatile ResourceLocation texture;
+
+    private static final int SKIN = 0xFFC69679;
+    private static final int HAIR = 0xFF3C281E;
+    private static final int WHITE = 0xFFEBEBEB;
+    private static final int IRIS = 0xFF3246A0;
+    private static final int MOUTH = 0xFF8C5A46;
+    private static final String[] FACE = {"HHHHHHHH", "HHHHHHHH", "HHHHHHHH", "HHH..HHH", "........", ".wb..bw.", "........", "...mm..."};
+
+    private DevSkin() {
+    }
+
+    public static boolean wanted() {
+        return "low_eyes".equals(System.getProperty("supernaturalbloodlines.devshots.skin"));
+    }
+
+    /** Makes the skin once, when asked for. */
+    public static void install() {
+        if (!wanted() || texture != null) {
+            return;
+        }
+        try {
+            NativeImage image;
+            try (var in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png")).open()) {
+                image = NativeImage.read(in);
+            }
+            for (int y = 0; y < 8; y++) {
+                for (int x = 0; x < 8; x++) {
+                    int argb = switch (FACE[y].charAt(x)) {
+                        case 'H' -> HAIR;
+                        case 'w' -> WHITE;
+                        case 'b' -> IRIS;
+                        case 'm' -> MOUTH;
+                        default -> SKIN;
+                    };
+                    // the head front is x 8 to 15, y 8 to 15; its hat layer (x 40 to 47) is cleared so the fringe is not covered
+                    image.setPixelRGBA(8 + x, 8 + y, argb & 0xFF00FF00 | (argb & 0xFF) << 16 | argb >> 16 & 0xFF | 0xFF000000);
+                    image.setPixelRGBA(40 + x, 8 + y, 0);
+                }
+            }
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "dev/low_eyes_skin");
+            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
+            texture = id;
+        } catch (IOException | RuntimeException e) {
+            SupernaturalBloodlines.LOGGER.warn("DEVSHOTS: the low eyes skin could not be made ({})", e.toString());
+        }
+    }
+}

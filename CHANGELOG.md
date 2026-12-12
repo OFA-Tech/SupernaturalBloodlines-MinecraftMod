@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-**Server and every player must run the same jar:** the optional `appearance` channel goes from 3 to 4. Nobody's current look changes until they pick something in the gallery.
+**Server and every player must run the same jar:** the optional `appearance` channel goes from 3 to 4 to 5 (appearance channel 4 → 5: the Face fit now carries nine numbers, an eye height was added). Nobody's current look changes until they pick something in the gallery; a Face fit saved before has an automatic eye height.
 
 - **New: the Appearance gallery.** Profile → Appearance now opens a gallery inside the hub, in all three themes: Human and True form tabs, one row per slot (horns, head, ears, eyes, mouth, skin, wings, tail, aura, lower body), and for the chosen slot a tile per variant (the race's own look, every piece that fits there, or none). Hovering a tile previews it.
 - **New: a colour per slot** (eight swatches, or the race's own colour), **your fit** (up, forward, size: it moves the piece on you only), and **hide your helmet, chestplate or leggings under a piece**.
@@ -13,6 +13,10 @@
 - **Changed: each hub look draws the gallery like its design** (Grimoire: two pages with the Forms list, Your Fit with leaders and the wax seal; Blood Moon: form pills, a list card, the player in front of the moon, a tile card and the bottom bar; Tensura: form tabs, preview and list, tile grid and the info pane).
 - **Changed: Face fit, Mimicry, Vampirism and Werewolves are in the gallery.** The old Appearance Studio screen is gone, and Vampirism's and Werewolves' own appearance screens open the hub's gallery on the matching group.
 - **Fixed: the preview stood too low in its box** (the player's feet were half a body under the edge).
+- **Fixed: Vampirism's red eyes and fangs now follow your skin's face.** Vampirism draws them as two pictures made for Steve's face, so on a skin with a dark fringe and lower eyes the red sat in the fringe. With Tensura and the race forms part on, they are drawn by us on your skin's own eyes and mouth (the same finder as the kakugan and the veins, your Face fit applied, on the hat layer when it covers them), under Vampirism's own rule: its "render vampire eyes" option, alive, a vampire, not disguised, not invisible, your eye type 1 to 17, fang type 1 to 7 and glow. A client mixin (`VampireHeadLayerMixin`, `require = 0`) makes Vampirism's own layer step aside for players only; if Vampirism is not as expected, nothing is cancelled and Vampirism draws as before. **Not checked in a real game with Vampirism's own vampire:** the shots use a stand-in look on a synthetic low-eyes skin.
+- **New: Vampirism's fangs, eyes and glow are items in the gallery.** A Vampirism group with the tabs Fangs, Eyes and Glow: a tile for each of the 7 fang types, the 17 eye types and On or Off, each showing your own face wearing it on your skin, the one you wear starred; picking one sends it to Vampirism as before, pointing at one shows it on the preview.
+- **New: eye height in Face fit** (0 is automatic, 1 or 2 rows): the finder now finds two-row eyes, and the kakugan, wolf eyes, veins and Vampirism's eyes are drawn as tall as your eyes are.
+- **New: Face fit shows your head.** A picture of your head front, enlarged, with what is drawn on it now (your face marks, Vampirism's eyes and fangs, the hat layer) and outlines round the eyes, the mouth and the hair line the fit gives; it changes as you nudge. In all three themes.
 
 ## 0.6.0-beta (2026-12-10)
 

@@ -105,12 +105,23 @@ final class DevDemo {
             player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.PRESETS, book.with(2, new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset("Storm Lord",
                     java.util.Set.of(), Optional.empty(), java.util.Map.of(), Optional.empty())));
         }
+        if (player != null && variant.equals("appearance_face_fit")) {
+            // the fit as if the player had nudged the eye row up one and set their height to two rows: the head picture and the 3D preview must both follow
+            player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FACE_FIT,
+                    net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.AUTO.with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.EYE_ROW, -1)
+                            .with(net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.HEIGHT, 2));
+        }
+        if (player != null && (variant.equals("appearance_vampire") || variant.equals("appearance_face") || variant.equals("appearance_face_fit"))) {
+            // a vampire whose skin has low eyes (with -Ddevshots.skin=low_eyes): the preview wears Vampirism's red eyes without the player being one
+            DevSkin.install();
+            net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.hoverVampire(player.getUUID(), new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, 4, true));
+        }
         var gallery = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.get();
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = variant.equals("appearance_vampire");
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolf = variant.equals("appearance_wolf");
         var tab = switch (variant) {
             case "appearance_true", "appearance_lizard" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE, "");
-            case "appearance_face" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
+            case "appearance_face", "appearance_face_fit" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
             case "appearance_vampire" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
             case "appearance_wolf" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "BEAST");
             case "appearance_mimicry" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.MIMICRY, "");

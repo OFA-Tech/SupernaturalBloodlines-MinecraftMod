@@ -5,6 +5,7 @@
   "plugin": "net.ofatech.supernaturalbloodlines.mixin.DevShotsMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "DevShotsWindowMixin"
+    "DevShotsWindowMixin",
+    "DevSkinMixin"
   ]
 }

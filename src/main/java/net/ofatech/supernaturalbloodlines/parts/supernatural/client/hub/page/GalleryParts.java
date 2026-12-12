@@ -661,45 +661,58 @@ final class GalleryParts {
                     }
                 }
             });
+            // the outlines are bright hues of their own: the face under them can be any colour, dark red included
             FaceMap m = view.map();
             FaceMap.Eyes e = m.eyes();
-            int eyes = t.accent();
-            f.g.renderOutline(bx + e.leftX() * s - 1, by + e.row() * s - 1, e.width() * s + 2, e.height() * s + 2, eyes);
-            f.g.renderOutline(bx + e.rightX() * s - 1, by + e.row() * s - 1, e.width() * s + 2, e.height() * s + 2, eyes);
+            for (int ex : new int[] {e.leftX(), e.rightX()}) {
+                outline(f, bx + ex * s - 1, by + e.row() * s - 1, e.width() * s + 2, e.height() * s + 2, OUTLINE_EYES);
+            }
             FaceMap.Mouth mo = m.mouth();
-            f.g.renderOutline(bx + mo.x0() * s - 1, by + mo.row() * s - 1, (mo.x1() - mo.x0() + 1) * s + 2, s + 2, t.ink());
+            outline(f, bx + mo.x0() * s - 1, by + mo.row() * s - 1, (mo.x1() - mo.x0() + 1) * s + 2, s + 2, OUTLINE_MOUTH);
             if (m.hairLine() >= 0) {
                 int ly = by + (m.hairLine() + 1) * s;
-                int line = t.muted();
                 KitDraw.batch(f.g, () -> {
                     for (int dx = 0; dx < size; dx += 4) {
-                        f.g.fill(bx + dx, ly, bx + Math.min(size, dx + 2), ly + 1, line);
+                        f.g.fill(bx + dx, ly, bx + Math.min(size, dx + 2), ly + 1, 0xFF000000);
+                        f.g.fill(bx + dx, ly - 1, bx + Math.min(size, dx + 2), ly, OUTLINE_HAIR);
                     }
                 });
             }
         }
-        y = frame.bottom() + 3;
+        y = frame.bottom() + 4;
         Component[] words = {Component.translatable(STUDIO + "face.legend.eyes"), Component.translatable(STUDIO + "face.legend.mouth"), Component.translatable(STUDIO + "face.legend.hair")};
-        int[] colours = {t.accent(), t.ink(), t.muted()};
+        int[] colours = {OUTLINE_EYES, OUTLINE_MOUTH, OUTLINE_HAIR};
         int total = -8;
         for (Component word : words) {
-            total += f.font().width(word) + 8;
+            total += f.font().width(word) + 8 + 8;
         }
         if (total <= w && f.whole(y, 10)) {
             int wx = x + (w - total) / 2;
             for (int i = 0; i < words.length; i++) {
-                f.g.drawString(f.font(), words[i], wx, y, colours[i], false);
-                wx += f.font().width(words[i]) + 8;
+                f.g.fill(wx, y + 1, wx + 6, y + 7, 0xFF000000);
+                f.g.fill(wx + 1, y + 2, wx + 5, y + 6, colours[i]);
+                f.g.drawString(f.font(), words[i], wx + 9, y, t.ink(), false);
+                wx += f.font().width(words[i]) + 8 + 8;
             }
         }
         return PageKit.wrapped(f, Component.translatable(STUDIO + "face.preview"), x, y + 11, w, t.muted()) + 3;
     }
 
+    private static final int OUTLINE_EYES = 0xFF35E0FF;
+    private static final int OUTLINE_MOUTH = 0xFFFFD23A;
+    private static final int OUTLINE_HAIR = 0xFFFFFFFF;
+
+    /** A one-pixel outline with a dark edge outside it, so that it reads on a face of any colour. */
+    private static void outline(HubScreen.Frame f, int x, int y, int w, int h, int color) {
+        f.g.renderOutline(x - 1, y - 1, w + 2, h + 2, 0xFF000000);
+        f.g.renderOutline(x, y, w, h, color);
+    }
+
     /** The Face fit: where the marks sit on the face, a live picture of the head, nine steppers, "Back to automatic" and what was found on the skin. */
     static int face(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w, int ink, int muted, boolean dots) {
         HubTheme t = f.theme();
-        y = PageKit.wrapped(f, Component.translatable(STUDIO + "face.about"), x, y, w, muted) + 3;
         y = facePreview(f, c, x, y, w);
+        y = PageKit.wrapped(f, Component.translatable(STUDIO + "face.about"), x, y, w, muted) + 3;
         y = caps(f, Component.translatable(STUDIO + "face.eyes"), x, y, t.accent());
         y = faceStep(f, c, "eye_row", FaceFit.EYE_ROW, x, y, w, ink, dots);
         y = faceStep(f, c, "gap", FaceFit.GAP, x, y, w, ink, dots);

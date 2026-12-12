@@ -21,6 +21,9 @@ public final class DevShotsMixinPlugin extends PartMixinPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.endsWith(".DevSkinMixin")) {
+            return System.getProperty("supernaturalbloodlines.devshots.skin") != null;
+        }
         return DevShotsGate.hidden();
     }
 }

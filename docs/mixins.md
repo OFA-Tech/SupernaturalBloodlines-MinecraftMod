@@ -83,13 +83,14 @@ Config `supernaturalbloodlines.race_merge.mixins.json`, plugin `RaceMergeMixinPl
 - `EvolutionListMixin` on ManasCore's `ManasRaceInstance`: `@WrapMethod` of `getNextEvolutions(LivingEntity)` and `getDefaultEvolution(LivingEntity)` (R572); it also runs after species_tensura's apex hook on the first, because a wrap is outside every other hook. `require = 0`.
 - Reserved: one. `getAwakeningEvolution` / `getHarvestFestivalEvolution` are overridden per Tensura race class and called directly by `RaceHelper`; a mixin on them would need one per class, so they are caught when set (`RaceRedirect`).
 
-## race_forms (1 of 3)
+## race_forms (2 of 3)
 
-Config `supernaturalbloodlines.race_forms.mixins.json` (client only), plugin `RaceFormsMixinPlugin`, package `mixin.raceforms`. Applies only when Tensura is installed and the `raceForms` part is on (`PartMixinPlugin`); `postApply` logs whether the hook landed.
+Config `supernaturalbloodlines.race_forms.mixins.json` (client only), plugin `RaceFormsMixinPlugin`, package `mixin.raceforms`. Applies only when Tensura is installed and the `raceForms` part is on (`PartMixinPlugin`); `VampireHeadLayerMixin` also needs Vampirism installed (the plugin's `REQUIRED_MODS`); `postApply` logs whether each hook landed.
 
 | Part | Mixin | Target | Why | Config switch |
 |---|---|---|---|---|
 | race_forms | `HideArmourMixin` | `HumanoidArmorLayer.renderArmorPiece(PoseStack, MultiBufferSource, LivingEntity, EquipmentSlot, int, HumanoidModel, float x6)V` (HEAD, cancellable, `require = 0`; verified with javap on NeoForge 21.1.265) | A drawn slot of the player's look can ask the armour on its part of the body to stay off (cosmetic gallery). Cancels one armour piece for a player whose `FormLooks` entry has such a slot on that armour slot. It is the six-float overload because NeoForge's `render` calls that one; the six-argument overload only forwards to it and nothing calls it. No event covers it: `RenderLivingEvent` is all or nothing and armour layers are drawn inside the model render. | the slot's "hide armour" choice (saved per player) |
+| race_forms | `VampireHeadLayerMixin` | `de.teamlapen.vampirism.client.renderer.entity.layers.VampirePlayerHeadLayer.render(PoseStack, MultiBufferSource, int, Player, float x6)V` (HEAD, cancellable, `@Pseudo`, string target, `require = 0`; verified with javap on Vampirism 1.10.13). It is the overload with the six floats; the one with an `Entity` argument only forwards to it. | Vampirism draws a vampire's red eyes and fangs as two textures of Steve's face (eyes on row 4, mouth on row 6), so they sit in the fringe of a skin with lower eyes. Cancels that draw for players while `VampireHead.takesOver` (our pieces layer is installed and Vampirism's `VampirismPlayerAttributes` could be read by name); `PiecesLayer` then draws the same textures moved to the skin's own eyes and mouth by `VampireFace`, under the rule Vampirism's layer uses (`renderVampireEyes` client option, alive, `vampireLevel > 0`, not disguised, not invisible, eye type clamped 0 to 16, fang type 0 to 6, `RenderType.eyes` when glowing else `entityCutoutNoCull`). Nothing else it draws, and no other entity, is touched. No event covers it: the layer is Vampirism's own. If the hook is missing (a Vampirism update) `postApply` warns and Vampirism keeps drawing. | none (follows Vampirism's own "render vampire eyes" client option and the player's saved eye, fang and glow) |
 
 ## Plan 18
 
@@ -106,6 +107,8 @@ Plan 17a (original lines) adds no mixin.
 ## Dev tooling (not a part, not counted in the budget)
 
 Config `supernaturalbloodlines.devshots.mixins.json`, plugin `DevShotsMixinPlugin`, package `mixin.dev`. `DevShotsWindowMixin` is applied **only** when the JVM has `-Dsupernaturalbloodlines.devshots.hidden=true`; the plugin answers `false` otherwise, so a normal run and a release jar (which carries the config, never the property) apply nothing. It is client only. Exception to the `require = 0` rule on purpose: it is `require = 1`, because with the property on a missed hook must stop the start, not show a window.
+
+`DevSkinMixin` (`AbstractClientPlayer.getSkin`, RETURN, `require = 1`) is applied only when the JVM has `-Dsupernaturalbloodlines.devshots.skin=low_eyes`: the local player is drawn with a synthetic skin whose eyes sit one row lower than Steve's under a dark fringe (`DevSkin`), so a dev screenshot shows whether Vampirism's eyes and our marks sit on the skin's own eyes.
 
 | Mixin | Target | Why |
 |---|---|---|
