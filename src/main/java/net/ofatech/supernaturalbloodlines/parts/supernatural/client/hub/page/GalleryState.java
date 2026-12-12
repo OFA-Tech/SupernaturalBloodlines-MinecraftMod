@@ -150,7 +150,7 @@ public final class GalleryState {
     static List<StudioTabs.Tab> tabsFor(LocalPlayer p) {
         StudioTabs.Gates gates = new StudioTabs.Gates(true, true, vampirismThere(), werewolvesThere());
         Set<String> wolves = devWolf ? Set.of("BEAST") : WolfLook.owned(p);
-        StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), wolves, MimicClientView.get().available(), devVampire || VampireLook.isVampire(p));
+        StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), wolves, MimicClientView.get().available(), devVampire || VampireLook.wearsFace(p));
         return StudioTabs.of(owned, gates);
     }
 

@@ -144,7 +144,7 @@ public final class AppearanceService {
         }
         Optional<String> form = mimicryOn() ? p.getData(MimicSaved.VIEW).form().map(MimicKey::text) : Optional.empty();
         return new LookPreset(name, piecesOn() ? p.getData(AppearanceSaved.HIDDEN).names() : java.util.Set.of(),
-                VampireLook.isVampire(p) ? VampireLook.read(p) : Optional.empty(), wolves, form, piecesOn() ? p.getData(AppearanceSaved.FACE_FIT) : FaceFit.AUTO,
+                VampireLook.wearsFace(p) ? VampireLook.read(p) : Optional.empty(), wolves, form, piecesOn() ? p.getData(AppearanceSaved.FACE_FIT) : FaceFit.AUTO,
                 piecesOn() ? p.getData(AppearanceSaved.LOOKS) : LookChoices.EMPTY).sanitized();
     }
 

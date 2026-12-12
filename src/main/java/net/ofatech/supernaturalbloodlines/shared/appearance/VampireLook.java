@@ -5,6 +5,8 @@ import java.util.Optional;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.appearance.HybridFace;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 
 /**
@@ -60,7 +62,20 @@ public final class VampireLook {
         }).orElse(false);
     }
 
+    /** Vampirism is there and the player is a hybrid kind: no Vampirism vampire, so the eyes and fangs are kept in {@link AppearanceSaved#HYBRID_FACE}. */
+    public static boolean isHybrid(Player p) {
+        return ModList.get().isLoaded("vampirism") && HybridFace.wears(BloodlineAccess.get(p).species());
+    }
+
+    /** A Vampirism vampire or a hybrid kind: the players with Vampirism eyes and fangs to choose. */
+    public static boolean wearsFace(Player p) {
+        return isHybrid(p) || isVampire(p);
+    }
+
     public static Optional<LookPreset.Vampire> read(Player p) {
+        if (isHybrid(p)) {
+            return Optional.of(p.getData(AppearanceSaved.HYBRID_FACE));
+        }
         return player(p).flatMap(vp -> {
             try {
                 return Optional.of(new LookPreset.Vampire((Integer) handles.fang.invoke(vp), (Integer) handles.eye.invoke(vp), (Boolean) handles.glowing.invoke(vp)));
@@ -72,6 +87,15 @@ public final class VampireLook {
 
     /** Sets all three; false when Vampirism is absent, the player is no vampire, or a number is outside what Vampirism has (that one is left as it was). */
     public static boolean write(Player p, LookPreset.Vampire v) {
+        if (isHybrid(p)) {
+            if (!HybridFace.valid(v)) {
+                return false;
+            }
+            if (!v.equals(p.getData(AppearanceSaved.HYBRID_FACE))) {
+                p.setData(AppearanceSaved.HYBRID_FACE, v);
+            }
+            return true;
+        }
         if (!isVampire(p)) {
             return false;
         }

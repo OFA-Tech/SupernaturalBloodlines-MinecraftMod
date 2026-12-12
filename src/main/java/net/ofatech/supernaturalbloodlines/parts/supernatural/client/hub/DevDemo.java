@@ -120,6 +120,28 @@ final class DevDemo {
             DevSkin.install();
             net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.hoverVampire(player.getUUID(), new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, 4, true));
         }
+        if (player != null && variant.startsWith("appearance_hybrid")) {
+            // a real Original hybrid (no Vampirism vampire): the Vampirism group opens and the eyes come from our own attachment
+            DevSkin.install();
+            player.setData(net.ofatech.supernaturalbloodlines.core.attachment.ModAttachments.BLOODLINE,
+                    net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState.NONE.toBuilder().species(net.ofatech.supernaturalbloodlines.core.bloodline.Species.ORIGINAL_HYBRID).build());
+            var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, 4, true);
+            player.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.HYBRID_FACE, look);
+            var server = net.minecraft.client.Minecraft.getInstance().getSingleplayerServer();
+            if (server != null) {
+                // the real path: the server's player holds the species and the look, and syncs them back
+                server.execute(() -> {
+                    var sp = server.getPlayerList().getPlayer(player.getUUID());
+                    if (sp != null) {
+                        sp.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.HYBRID_FACE, look);
+                    }
+                });
+            }
+            if (variant.equals("appearance_hybrid")) {
+                // the dev player is in a werewolf form, which the world draw leaves to Werewolves: show the human-form look in the 3D preview as the owner sees it
+                net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.hoverVampire(player.getUUID(), look);
+            }
+        }
         if (player != null && variant.equals("appearance_vampire_lizard")) {
             // a player whose true form is a Lizardman creature, looking at Vampirism: the preview must still be the human form
             player.setData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW,
@@ -130,8 +152,8 @@ final class DevDemo {
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolf = variant.equals("appearance_wolf");
         var tab = switch (variant) {
             case "appearance_true", "appearance_lizard" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE, "");
-            case "appearance_face", "appearance_face_fit" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
-            case "appearance_vampire", "appearance_vampire_lizard" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
+            case "appearance_face", "appearance_face_fit", "appearance_hybrid_face" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, "");
+            case "appearance_vampire", "appearance_vampire_lizard", "appearance_hybrid" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
             case "appearance_wolf" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "BEAST");
             case "appearance_mimicry" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.MIMICRY, "");
             default -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN, "");

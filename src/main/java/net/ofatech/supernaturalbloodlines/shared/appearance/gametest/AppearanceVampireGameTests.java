@@ -9,7 +9,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.minecraft.nbt.NbtOps;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
+import net.ofatech.supernaturalbloodlines.core.appearance.HybridFace;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
+import net.ofatech.supernaturalbloodlines.core.bloodline.Species;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService;
@@ -55,6 +59,50 @@ public final class AppearanceVampireGameTests {
         helper.assertTrue(ModList.get().isLoaded("vampirism"), "the test needs Vampirism");
         ServerPlayer p = TestPlayers.create(helper);
         helper.assertTrue(!VampireLook.isVampire(p) && !AppearanceService.setVampire(p, new LookPreset.Vampire(1, 1, true)), "a human got a vampire's look");
+        helper.succeed();
+    }
+
+    private static ServerPlayer hybrid(GameTestHelper helper, Species species) {
+        helper.assertTrue(ModList.get().isLoaded("vampirism"), "the test needs Vampirism");
+        ServerPlayer p = TestPlayers.create(helper);
+        BloodlineAccess.set(p, BloodlineAccess.get(p).toBuilder().species(species).build());
+        return p;
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anOriginalHybridCanSetFangsEyesAndGlowAndItIsSaved(GameTestHelper helper) {
+        for (Species s : new Species[] {Species.ORIGINAL_HYBRID, Species.HYBRID, Species.TRIBRID}) {
+            ServerPlayer p = hybrid(helper, s);
+            helper.assertTrue(!VampireLook.isVampire(p) && VampireLook.wearsFace(p), s + " is not a hybrid face wearer");
+            helper.assertTrue(AppearanceService.setVampire(p, new LookPreset.Vampire(5, 9, true)), s + " was refused");
+            helper.assertTrue(VampireLook.read(p).equals(Optional.of(new LookPreset.Vampire(5, 9, true))), s + " read back " + VampireLook.read(p));
+            var saved = LookPreset.Vampire.CODEC.encodeStart(NbtOps.INSTANCE, p.getData(AppearanceSaved.HYBRID_FACE)).getOrThrow();
+            helper.assertTrue(LookPreset.Vampire.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().equals(new LookPreset.Vampire(5, 9, true)), s + " is not saved");
+            helper.assertTrue(!AppearanceService.setVampire(p, new LookPreset.Vampire(7, 0, false)) && !AppearanceService.setVampire(p, new LookPreset.Vampire(0, 17, false)),
+                    s + " got a number Vampirism does not have");
+            helper.assertTrue(VampireLook.read(p).get().fang() == 5, s + " lost its fang to a refused look");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aHybridKindKeepsItsLookInAPreset(GameTestHelper helper) {
+        ServerPlayer p = hybrid(helper, Species.ORIGINAL_HYBRID);
+        AppearanceService.setVampire(p, new LookPreset.Vampire(4, 3, true));
+        helper.assertTrue(AppearanceService.save(p, 0, "Fanged"), "save was refused");
+        helper.assertTrue(p.getData(AppearanceSaved.PRESETS).slot(0).vampire().equals(Optional.of(new LookPreset.Vampire(4, 3, true))), "the preset did not capture the look");
+        AppearanceService.setVampire(p, new LookPreset.Vampire(0, 0, false));
+        helper.assertTrue(AppearanceService.apply(p, 0) && VampireLook.read(p).equals(Optional.of(new LookPreset.Vampire(4, 3, true))), "apply did not put the look back");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aPlainHumanOrAWitchCannotSetAHybridFace(GameTestHelper helper) {
+        for (Species s : new Species[] {Species.NONE, Species.WITCH, Species.ORIGINAL}) {
+            ServerPlayer p = hybrid(helper, s);
+            helper.assertTrue(!VampireLook.wearsFace(p) && !AppearanceService.setVampire(p, new LookPreset.Vampire(1, 1, true)), s + " got a hybrid's face");
+            helper.assertTrue(p.getData(AppearanceSaved.HYBRID_FACE).equals(HybridFace.DEFAULT), s + " has a hybrid look stored");
+        }
         helper.succeed();
     }
 

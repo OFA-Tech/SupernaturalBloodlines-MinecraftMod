@@ -653,7 +653,7 @@ final class GalleryParts {
         int bx = x + (w - size) / 2;
         int by = y + 2;
         Rect frame = new Rect(bx - 3, by - 3, size + 6, size + 6);
-        if (f.whole(frame.y(), frame.h())) {
+        if (f.visible(frame)) {
             BookKit.inset(f, frame);
             KitDraw.batch(f.g, () -> {
                 for (int py = 0; py < 8; py++) {

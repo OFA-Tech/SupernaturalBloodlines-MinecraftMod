@@ -16,10 +16,13 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.VampireFace;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.WerewolfAside;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
+import net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook;
 
 /**
  * Vampirism's red eyes and fangs on a player, drawn by us so they sit on the skin's own eyes and mouth. Vampirism's {@code VampirePlayerHeadLayer} draws two
@@ -27,7 +30,8 @@ import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
  * {@link #draw} puts the same textures on the head moved by {@link VampireFace}, under exactly the rule Vampirism uses: its "render vampire eyes" client option on,
  * the player alive, a vampire level above zero, not disguised, not invisible; the player's own eye type (0 to 16), fang type (0 to 6) and glow option; a glowing
  * eye is drawn with the additive "eyes" render type, a plain one as a cut-out. Vampirism's classes are only on the API jar at build time, so its attributes are
- * read by name; if that fails, {@link #takesOver} is false and Vampirism keeps drawing, unfitted.
+ * read by name; if that fails, {@link #takesOver} is false and Vampirism keeps drawing, unfitted. A hybrid kind (no Vampirism vampire) wears the same eyes and
+ * fangs from our own attachment, always while in the human form (not drawn in the world while Werewolves shows a werewolf form; the gallery and the Face fit picture show it anyway).
  */
 public final class VampireHead {
     private static final int EYE_TYPES = 17;
@@ -84,6 +88,13 @@ public final class VampireHead {
             if (!((ModConfigSpec.BooleanValue) h.renderEyes().get(h.clientConfig())).get() || !player.isAlive()) {
                 return Optional.empty();
             }
+            if (VampireLook.isHybrid(player)) {
+                if (player.isInvisible()) {
+                    return Optional.empty();
+                }
+                LookPreset.Vampire v = player.getData(AppearanceSaved.HYBRID_FACE);
+                return Optional.of(new Look(Math.max(0, Math.min(EYE_TYPES - 1, v.eye())), Math.max(0, Math.min(FANG_TYPES - 1, v.fang())), v.glowing()));
+            }
             Object attrs = h.attributes().invoke(null, player);
             Object special = h.special().invoke(attrs);
             if (h.level().getInt(attrs) <= 0 || h.disguised().getBoolean(special) || player.isInvisible()) {
@@ -104,7 +115,8 @@ public final class VampireHead {
         if (!takesOver(player)) {
             return;
         }
-        Look look = PreviewOverride.vampireFor(player.getUUID()).map(v -> new Look(v.eye(), v.fang(), v.glowing())).or(() -> look(player)).orElse(null);
+        Look look = PreviewOverride.vampireFor(player.getUUID()).map(v -> new Look(v.eye(), v.fang(), v.glowing()))
+                .or(() -> VampireLook.isHybrid(player) && WerewolfAside.transformed(player) ? Optional.empty() : look(player)).orElse(null);
         if (look == null) {
             return;
         }

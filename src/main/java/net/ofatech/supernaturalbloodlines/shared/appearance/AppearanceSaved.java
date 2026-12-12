@@ -10,7 +10,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.HiddenPieces;
+import net.ofatech.supernaturalbloodlines.core.appearance.HybridFace;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
 
 /**
@@ -40,6 +42,11 @@ public final class AppearanceSaved {
     /** Everyone who can see the holder gets it (and the holder): the nudges of the Face fit section (nine small ints). Saved and kept through death; all zeros is not saved. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<FaceFit>> FACE_FIT = ATTACHMENTS.register("appearance_face_fit",
             () -> AttachmentType.builder(() -> FaceFit.AUTO).serialize(FaceFit.CODEC, f -> !f.isAuto()).copyOnDeath().sync(FaceFit.STREAM).build());
+
+    /** Everyone who can see the holder gets it (and the holder): the Vampirism eyes and fangs of a hybrid kind, which is no Vampirism vampire. Saved and kept through death; the default is not saved. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LookPreset.Vampire>> HYBRID_FACE = ATTACHMENTS.register("appearance_hybrid_face",
+            () -> AttachmentType.builder(() -> HybridFace.DEFAULT).serialize(LookPreset.Vampire.CODEC, v -> !v.equals(HybridFace.DEFAULT)).copyOnDeath()
+                    .sync(ByteBufCodecs.fromCodec(LookPreset.Vampire.CODEC)).build());
 
     /**
      * The player's evolution tree as the server reads it, each race as {@code race|family} (family empty when it has none): the gallery offers the pieces these races wear. Not saved
