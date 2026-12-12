@@ -15,14 +15,15 @@
     const width = 25, height = 36;
     const wrist = raised ? [8, 0] : [10, 3];
     const top = [[0, 15], wrist, [19, raised ? 4 : 7], [24, raised ? 11 : 15]];
-    const hem = [[0, 24], [3, 27], [5, 34], [7, 30], [10, 27], [12, 32], [13, 27], [16, 24], [19, 28], [20, 23], [22, 19], [24, top[3][1]]];
+    // finger tips only a little below the scallops between them, so the hem reads as a bat wing's and not as hanging strands
+    const hem = [[0, 24], [3, 28], [5, 31], [8, 28], [10, 27], [12, 30], [14, 27], [16, 25], [19, 27], [20, 24], [22, 20], [24, top[3][1]]];
     const at = (points, x) => {
       const i = points.findIndex(p => p[0] > x);
       if (i < 0) return points.at(-1)[1];
       const [a, b] = points[i - 1], [c, d] = points[i];
       return Math.round(b + (d - b) * (x - a) / (c - a));
     };
-    const torn = (x, y) => x < 0 || x >= width || y < at(top, x) || y > at(hem, x) - (x % 3 === 1 ? 2 : 0)
+    const torn = (x, y) => x < 0 || x >= width || y < at(top, x) || y > at(hem, x) - (x % 3 === 1 ? 1 : 0)
       || (x === 4 && y >= 17 && y <= 20) || (x === 5 && y >= 16 && y <= 18)
       || (x === 8 && y >= 24) || (x === 14 && y >= 15 && y <= 17)
       || (x === 15 && y >= 13 && y <= 16) || (x === 18 && y === 20) || (x === 20 && y === 13);
