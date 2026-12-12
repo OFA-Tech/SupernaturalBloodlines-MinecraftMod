@@ -132,7 +132,10 @@ public final class FormLooks {
         Optional<String> model = chosenBody.or(() -> look.model().filter(ModelBodies::has));
         boolean bodied = model.isPresent() || BodyRender.has(id);
         if (bodied) {
-            return Optional.of(new Entry(look, List.of(), model, 0f, FormChoices.EMPTY));
+            RaceLook drawn = chosenBody.filter(PieceNames.OWN_COLOUR_BODIES::contains).isEmpty() ? look
+                    : new RaceLook(look.creatures(), look.model(), look.variant(), net.ofatech.supernaturalbloodlines.core.raceform.Tint.NONE, look.scale(), look.grey(), look.pieces(),
+                            look.plain(), look.hide(), look.held());
+            return Optional.of(new Entry(drawn, List.of(), model, 0f, FormChoices.EMPTY));
         }
         Set<Slot> offered = SlotOffer.drawn();
         List<PieceRef> pieces = resolve(look.pieces(), look.pieces(), choices, offered);

@@ -24,8 +24,11 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 public final class ShowData {
     public static final String RESOURCE = "/assets/supernaturalbloodlines/race_forms/show_looks.json";
 
-    /** What a piece is: its slot, whether it is a mask on the face, sits on the top of the head, is drawn in the human form too, and the colours of its swatch row (empty: the slot's). */
-    public record Piece(Slot slot, boolean face, boolean onTop, boolean catches, List<Integer> palette) {
+    /**
+     * What a piece is: its slot, whether it is a mask on the face, sits on the top of the head, is drawn in the human form too, the colours of its swatch row (empty: the
+     * slot's), and whether it is a show character's own feature ({@code starred}: starred and sorted first in the gallery, never a race's default; owner 2026-12-12).
+     */
+    public record Piece(Slot slot, boolean face, boolean onTop, boolean catches, List<Integer> palette, boolean starred) {
     }
 
     /** The choices a race starts from in one form: the pieces set, and the slots emptied first (pieces of the old look that are not canon). */
@@ -40,7 +43,7 @@ public final class ShowData {
     }
 
     /** The bodies of ours a family's true form can wear; {@code offerWithFamily}: every race of the family is offered them, otherwise only a tree that reaches a show race that lists them. */
-    public record Bodies(List<String> names, boolean offerWithFamily) {
+    public record Bodies(List<String> names, boolean offerWithFamily, List<String> starred) {
     }
 
     private final Set<String> dragons;
@@ -86,7 +89,8 @@ public final class ShowData {
         Map<String, Bodies> bodies = new LinkedHashMap<>();
         root.getAsJsonObject("bodies").entrySet().forEach(e -> {
             JsonObject o = e.getValue().getAsJsonObject();
-            bodies.put(e.getKey(), new Bodies(strings(o.getAsJsonArray("names")), "family".equals(o.get("offer").getAsString())));
+            bodies.put(e.getKey(), new Bodies(strings(o.getAsJsonArray("names")), "family".equals(o.get("offer").getAsString()),
+                    o.has("starred") ? strings(o.getAsJsonArray("starred")) : List.of()));
         });
         Map<String, Piece> pieces = new LinkedHashMap<>();
         root.getAsJsonObject("pieces").entrySet().forEach(e -> {
@@ -95,7 +99,7 @@ public final class ShowData {
             if (o.has("palette")) {
                 o.getAsJsonArray("palette").forEach(c -> palette.add(c.getAsInt()));
             }
-            pieces.put(e.getKey(), new Piece(Slot.valueOf(o.get("slot").getAsString()), flag(o, "face"), flag(o, "onTop"), flag(o, "catch"), List.copyOf(palette)));
+            pieces.put(e.getKey(), new Piece(Slot.valueOf(o.get("slot").getAsString()), flag(o, "face"), flag(o, "onTop"), flag(o, "catch"), List.copyOf(palette), flag(o, "starred")));
         });
         Map<String, List<String>> shows = new LinkedHashMap<>();
         root.getAsJsonObject("shows").entrySet().forEach(e -> shows.put(e.getKey(), strings(e.getValue().getAsJsonArray())));
@@ -114,7 +118,14 @@ public final class ShowData {
                     if (d.has("clear")) {
                         d.getAsJsonArray("clear").forEach(s -> clear.add(Slot.valueOf(s.getAsString())));
                     }
-                    defaults.put(Form.valueOf(f.getKey()), new Defaults(strings(d.getAsJsonArray("set")), List.copyOf(clear)));
+                    List<String> set = strings(d.getAsJsonArray("set"));
+                    for (String piece : set) {
+                        if (pieces.containsKey(piece) && pieces.get(piece).starred() || bodies.values().stream().anyMatch(b -> b.starred().contains(piece))) {
+                            // owner 2026-12-12: a character's own feature is an option, never a race's default; a default uses only what the whole race shares in canon
+                            throw new IllegalArgumentException(e.getKey() + " starts with " + piece + ", a character's own feature");
+                        }
+                    }
+                    defaults.put(Form.valueOf(f.getKey()), new Defaults(set, List.copyOf(clear)));
                 });
             }
             races.put(e.getKey(), new Race(show, Collections.unmodifiableMap(defaults)));

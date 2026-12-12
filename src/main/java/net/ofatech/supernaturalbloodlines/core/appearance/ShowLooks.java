@@ -67,6 +67,18 @@ public final class ShowLooks {
         return DATA.race(race).map(r -> DATA.show(r.show())).orElse(List.of());
     }
 
+    /** Whether the piece is a show character's own feature: starred in the gallery and sorted first, never a race's default (owner 2026-12-12). */
+    public static boolean starred(String piece) {
+        var p = DATA.pieces().get(piece);
+        return p != null && p.starred() || DATA.bodies().values().stream().anyMatch(b -> b.starred().contains(piece));
+    }
+
+    /** The tiles with the starred pieces moved to the front, each group in its own order. */
+    public static List<SlotLooks.Tile> starredFirst(List<SlotLooks.Tile> tiles) {
+        java.util.function.Predicate<SlotLooks.Tile> star = t -> t.kind() == SlotLooks.Kind.PIECE && starred(t.piece());
+        return java.util.stream.Stream.concat(tiles.stream().filter(star), tiles.stream().filter(star.negate())).toList();
+    }
+
     public static List<String> defaults(String race, Form form) {
         return DATA.race(race).map(r -> r.of(form).set()).orElse(List.of());
     }
@@ -74,7 +86,8 @@ public final class ShowLooks {
     public static LookChoices reset(LookChoices saved, String race, Form form) {
         LookChoices out = saved.reset(form);
         ShowData.Defaults d = DATA.race(race).map(r -> r.of(form)).orElse(ShowData.Defaults.NONE);
-        if (!d.set().isEmpty() && !d.clear().isEmpty()) {
+        // a race may only clear (a Human Saint starts without the old look's halo: canon has no ring over a saint)
+        if (!d.clear().isEmpty()) {
             out = without(out, form, d.clear().toArray(Slot[]::new));
         }
         for (String piece : d.set()) {

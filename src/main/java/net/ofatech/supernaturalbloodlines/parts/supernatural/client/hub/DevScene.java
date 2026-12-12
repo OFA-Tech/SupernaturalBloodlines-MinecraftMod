@@ -65,15 +65,32 @@ final class DevScene {
             case "orc" -> "tensura:orc";
             case "orclord" -> "tensura:orc_lord";
             case "harpy" -> "tensura:harpy";
+            case "motes" -> "mysticism:lesser_elemental";
+            case "salamander" -> "mysticism:medium_elemental";
+            case "elemental" -> "mysticism:greater_elemental";
+            case "seraph" -> "mysticism:seraph";
+            case "saint" -> "tensura:human_saint";
             default -> throw new IllegalArgumentException(name);
         };
-        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : "";
+        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : List.of("motes", "salamander", "elemental").contains(name) ? "spirit" : name.equals("seraph") ? "angel" : "";
         Form form = family.isEmpty() || name.endsWith("_human") || name.equals("daemon") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
+        // these scenes show a character's starred pieces, which no race starts with (owner 2026-12-12): set here, a flag can still swap one
+        List<String> base = name.equals("salamander") ? List.of("salamander") : name.equals("elemental") ? List.of("elemental_crest", "elemental_body", "elemental_trail") : List.of();
+        for (String piece : base) {
+            looks = looks.with(form, SlotCatalog.slotOf(piece).orElseThrow(), ShowLooks.choice(piece));
+        }
+        if (name.equals("elemental")) {
+            looks = looks.with(form, Slot.AURA, new SlotChoice(Optional.of(List.of()), -1, 0, 0, 100, false));
+        }
         for (String flag : flags) {
             var slot = SlotCatalog.slotOf(flag);
             if (slot.isPresent()) {
                 looks = looks.with(form, slot.get(), ShowLooks.choice(flag));
+            }
+            if (flag.startsWith("no_")) {
+                // "no_head": that slot set to None, to see a set of pieces without the race default's piece there
+                looks = looks.with(form, Slot.valueOf(flag.substring(3).toUpperCase(Locale.ROOT)), new SlotChoice(Optional.of(List.of()), -1, 0, 0, 100, false));
             }
         }
         if (flags.contains("custom")) {
@@ -146,7 +163,7 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy").contains(name.replace("_human", ""));
+        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "motes", "salamander", "elemental", "seraph", "saint").contains(name.replace("_human", ""));
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
@@ -183,7 +200,7 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
         if (showing) {
-            mc.options.fov().set(flags.contains("close") ? 26 : name.equals("ranga") ? 70 : 57);
+            mc.options.fov().set(flags.contains("close") ? 26 : name.equals("ranga") || name.equals("salamander") || flags.stream().anyMatch(f -> f.startsWith("war_gnome")) ? 70 : 57);
             show(name, flags, false);
             return;
         }
@@ -201,6 +218,11 @@ final class DevScene {
                 case "real_goblin" -> "tensura:hobgoblin";
                 case "real_orc" -> "tensura:orc_lord";
                 case "real_harpy" -> "tensura:harpy_queen";
+                case "real_motes" -> "mysticism:lesser_elemental";
+                case "real_salamander" -> "mysticism:medium_elemental";
+                case "real_elemental" -> "mysticism:greater_elemental";
+                case "real_seraph" -> "mysticism:seraph";
+                case "real_saint" -> "tensura:human_saint";
                 default -> "mysticism:true_dragonoid";
             };
             PreviewOverride.clearAll();

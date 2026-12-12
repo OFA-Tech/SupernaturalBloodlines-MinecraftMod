@@ -447,8 +447,12 @@ public final class GalleryState {
         return slot == Slot.CLAWS && star(c).isEmpty() && !variants(c).isEmpty();
     }
 
-    /** The tiles of the chosen slot: the race's own look, each piece it offers, then None. */
+    /** The tiles of the chosen slot: a show character's own features first (starred), then the race's own look, each piece it offers, then None. */
     List<SlotLooks.Tile> tiles(Ctx c) {
+        return ShowLooks.starredFirst(raceTiles(c));
+    }
+
+    private List<SlotLooks.Tile> raceTiles(Ctx c) {
         if (slot == null) {
             return List.of();
         }
