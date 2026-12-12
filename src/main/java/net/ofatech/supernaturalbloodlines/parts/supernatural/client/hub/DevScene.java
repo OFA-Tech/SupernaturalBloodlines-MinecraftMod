@@ -65,6 +65,7 @@ final class DevScene {
             case "orc" -> "tensura:orc";
             case "orclord" -> "tensura:orc_lord";
             case "harpy" -> "tensura:harpy";
+            case "carrion" -> "tensura:beastfolk";
             default -> throw new IllegalArgumentException(name);
         };
         String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : "";
@@ -146,7 +147,7 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy").contains(name.replace("_human", ""));
+        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion").contains(name.replace("_human", ""));
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
@@ -201,6 +202,7 @@ final class DevScene {
                 case "real_goblin" -> "tensura:hobgoblin";
                 case "real_orc" -> "tensura:orc_lord";
                 case "real_harpy" -> "tensura:harpy_queen";
+                case "real_carrion" -> "tensura:beastfolk";
                 default -> "mysticism:true_dragonoid";
             };
             PreviewOverride.clearAll();
