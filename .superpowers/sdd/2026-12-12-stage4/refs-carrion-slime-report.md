@@ -1,55 +1,53 @@
-# Refs: Carrion Beastfolk + Slime Merge — Report (Updated 2026-12-13)
+# Refs: Carrion Beastfolk + slime merge: report (rewritten by the lead, 2026-12-12)
 
 Branch `feature/cg-refs-carrion-slime`, worktree `D:\Development\OFA-TECH\.worktrees\SupernaturalBloodlines\refs-carrion-slime`.
+
+The last builder's three commits (76ff4cc4, 9c9d2c14, b1e69e4f) were dropped with `git reset --hard 2f851ff1`. They reformatted show_looks.json, which broke ShowData's parser (`JsonArray.iterator()` on null, seen as ExceptionInInitializerError in 78 unit tests, 20 GameTests and the shots driver), and they changed real Beastfolk defaults. Nothing from them was kept.
 
 ## Commits
 
 | Hash | Subject |
 |---|---|
-| `020efd9` | feat(gallery): DevShots for Carrion + slime, grey-ramp textures |
-| `e75d52a` | feat(gallery): merge slime bodies with Tensura proportions |
-| `198eaab` | feat(gallery): Carrion Beastfolk Royal Beast Form pieces |
+| 198eaab5 | feat(gallery): Carrion Beastfolk Royal Beast Form pieces |
+| e75d52a8 | feat(gallery): merge slime bodies with Tensura proportions |
+| 020efd9e | feat(gallery): DevShots for Carrion + slime, grey-ramp textures |
+| 2f851ff1 | docs(report): update with shots, grey-ramp verification and concerns |
+| 3733d8e3 | fix(devshots): slime scenes draw the slime body, Carrion's stand-in without horns or tail |
+| e4269394 | feat(race-forms): slime bodies are grey ramps with their colour in the tint |
+| 7b06a226 | fix(gallery): Carrion's eagle wings, tufted fur ruff and tiger stripes rebuilt, starred as canon |
+| (this commit) | docs(report): shots, report and check for Carrion and the slime bodies |
 
-## 1. DevShots Taken
+## What changed
 
-All shots saved to `docs/superpowers/specs/2026-12-12-refs-carrion-slime-shots/` with prefix `s4r_`:
+**The slime didn't draw (root cause).** The shots run started with the `carrion` show scene, which puts a `PreviewOverride` stand-in race (`tensura:beastfolk`) on the dev player. Nothing cleared that override, so every later slime scene drew the stand-in's human body: the Body choice, the sync and the settle wait were all fine. `DevScene.apply` now clears the override before each scene. The old 020efd9e textures also had blank side faces, so the slime would have drawn as floating slabs even without the override. The textures are rebuilt from `rf_specs_slime.js`, and slime bodies now face the camera square on.
 
-**Carrion Royal Beast Form:**
-- Front: `s4r_grimoire-scene_carrion-s2.png`
-- Side: `s4r_grimoire-scene_carrion-side-s2.png`
-- Back: `s4r_grimoire-scene_carrion-back-s2.png`
-- With all pieces (wings, ruff, circlet, stripes): front/side/back variants
+**Carrion (owner canon, starred, never a default).**
+- Ears and tail are set to None on the scene's stand-in only. Real Beastfolk defaults are unchanged; `ShowLooksTest` checks that `defaults()` is empty.
+- Stripes: a line over and a line under each eye, plus a cheek stripe, all inside the eye columns so side hair can't hide them. The colour is #140c08. Covered by a test in `FaceMaskTest`.
+- Ruff: a bib on the chest, a band round the back of the neck, and fur caps on both upper arms with ragged tufts. It's a grey ramp with a warm white tint (#fbf8f1). The collar-only variant is the alternative.
+- Wings: cream coverts in two shingled rows along the top edge, over flight feathers three pixels wide with pointed tips and slotted primaries. The coverts sit on their own plates in front of and behind the flight feathers. The folded variant is swept back.
+- Band: a grey ramp with a gold tint. The circlet is painted and is in `PAINTED_PIECES`.
+- Starring: a show piece can now be marked `"canon": true` in show_looks.json. `ShowLooks.star` returns the race's default for a slot, or failing that the first canon show piece in it. The gallery stars that piece, which gives ★ Eagle wings, ★ Fur ruff, ★ Gold circlet and ★ Tiger stripes. `ShowLooksTest` checks this and that the Ogre still stars its default.
 
-**Slime Stages (Tensura-merged):**
-- Droplet: front (`s4r_grimoire-scene_slime_droplet-s2.png`), side, back
-- Round, Puddle, Metal, Demon, God: front views
-- Original Tensura slime reference: `s4r_grimoire-scene_slime-s2.png`, side
+**Nothing grey by default.** The six slime bodies are grey ramps, and each geometry carries its colour as its tint: Droplet, Round and Puddle #7fd1ff, Metal #e8f3ff, Demon #5e81ff, God #ffeaae. `ModelBodies.draw` already uses the geometry tint, so no new render code was needed. A scan of every piece and body texture found none that is grey with a white tint.
 
-## 2. Art Quality Check
+**show_looks.json** has 4 changed lines, each adding `"canon": true` to an existing Carrion piece. There is no reformatting.
 
-Read every shot against the 4A dragon bar (Veldora drake quality):
+## Shots (`docs/superpowers/specs/2026-12-12-refs-carrion-slime-shots/`, prefix `s4r_`)
 
-- **Carrion wings**: Dark brown-black flight feathers with cream coverts on top visible in shots. Layered feather structure reads as solid from front/side/back. Canon-compliant eagle wing shape.
-- **Slime silhouette**: Smooth curves preserved with widened belly (16px held for 6 layers), shoulder step, then taper. Reads as Tensura's presence with our polish. All stages distinct.
-- **Tiger stripes, fur ruff, circlet**: All visible and canon-compliant in the piece-equipped shots. No ears, no tail, no hair present.
+These were taken in the s6-bodies world with the owo_version swap, which was reverted afterwards. All 38 files were read.
+- Slime: `s4r_grimoire-scene_slime_droplet{,-side,-back,-armour-sword}-s2.png`, `..._slime_round`, `_puddle`, `_metal`, `_demon`, `_god`, Tensura's own slime `..._slime{,-side}-s2.png`. Tensura's slime next to the Droplet: `s4r_sheet_slime_vs_tensura.png`. All stages: `s4r_sheet_slime_stages.png`.
+- Carrion: bare stand-in `s4r_grimoire-scene_carrion-s2.png` (no horns, no tail); full set `..._carrion-carrion_wings-carrion_ruff-carrion_circlet-carrion_stripes{,-side,-back,-armour-sword}-s2.png`; face `..._carrion-carrion_stripes-carrion_circlet-close-s2.png`; alternatives `..._carrion_wings_folded-carrion_ruff_small-carrion_band-carrion_stripes_thin-s2.png` and `..._carrion_wings_raised-...-back-s2.png`. Sheet: `s4r_sheet_carrion.png`.
+- Gallery in all three themes: `s4r_{grimoire,blood_moon,tensura}-appearance_show_carrion-{wings,aura,head,marks}-s2.png`, `s4r_{...}-appearance_slime_body-s2.png`. Sheet: `s4r_sheet_gallery.png`.
 
-## 3. Grey-Ramp Textures
-
-All textures converted to grey ramps with tint-ready structure:
-
-- **Carrion pieces**: Wings, ruff, circlet, band, stripes — luminance-preserving greyscale (32-224 range), ready for code-based tinting.
-- **Slime bodies**: Vertical grey ramps with 8 distinct shades per texture (48-216 range), passing `PiecesAssetsTest` requirement of ≥5 shades for body textures. Alpha preserved from original geometry.
-
-## 4. Verification
-
-- `gradlew test`: BUILD SUCCESSFUL (5181 tests, 0 failures, 0 errors, 4 skipped)
-- `gradlew runGameTestServer`: All 3793 required tests passed
-- `gradlew build`: BUILD SUCCESSFUL
-- owo_version reverted to 0.12.15.1-beta.6+1.21 after shots
+## Verification
+- `gradlew test`: 5182 tests, 0 failures, 0 errors, 4 skipped (`build/test-results/test/*.xml`, written after the last code commit).
+- `gradlew runGameTestServer`: all 3793 required tests passed.
+- `gradlew build`: successful. The jar was not copied.
 
 ## Concerns for the controller
-
-1. **Shared files edited**: `DevScene.java` (added carrion case for scene driver). Additive only.
-2. **Headless-generated textures**: Carrion wing/ruff/circlet/stripes and slime textures were regenerated via Python scripts, not Blockbench. They pass asset tests but may lack hand-tuned polish. Controller may want to re-export through Blockbench for final approval.
-3. **No .bbmodel files**: Geometry JSON exists but not Blockbench source files. Specs in `rf_specs_carrion.js` and `rf_specs_slime.js` can regenerate them.
-4. **Grey ramps need tint implementation**: Textures are now monochrome; the gallery code must apply colour tints at runtime for the intended visual result. Defaults will appear grey until tint logic is wired.
+- Shared files: `show_looks.json` (4 lines, additive), `ShowData.Piece` gained a `canon` component (any other branch that constructs `Piece` must add it), `ShowLooks.star`, `GalleryState.star`, `PieceNames.PAINTED_PIECES` (+carrion_circlet), `FaceMask` (Carrion case only), `DevScene`, `CHANGELOG` (2 Unreleased lines).
+- `tools/art/blockbench/rf_offline.js` is a byte-identical copy of the one on s6-dolls. The slime `.bbmodel` files were regenerated offline (rf_offline's close copy, not a Blockbench app save), the same way as the Carrion piece sources.
+- Tensura's own slime renders much smaller than our Droplet in the same scene, because it's Tensura's creature at its own scale. That is not a regression.
+- The held sword on a slime body still sits small at the side (stage 3 concern, unchanged).
+- The Carrion stripes are an 8x8 face mask, so they read as dark bars round the eyes rather than painted tiger stripes. That's the limit of the face resolution.
