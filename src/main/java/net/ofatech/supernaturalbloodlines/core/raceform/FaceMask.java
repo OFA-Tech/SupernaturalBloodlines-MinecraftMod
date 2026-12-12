@@ -52,10 +52,16 @@ public final class FaceMask {
                 eyeColumns(out, dx, e, e.irisColumns(), 0xff3c78d8);
             }
             case "milim_eyes_slit" -> {
-                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f4f0);
-                eyeColumns(out, dx, e, e.irisColumns(), 0xffa6d4f8);
+                // pale blue iris with a vertical slit pupil: where the iris fills a two-pixel eye the inner pixel is the slit; where a sclera pixel sits beside a one-pixel
+                // iris, that sclera pixel goes pale blue and the iris pixel is the slit, so the eye still reads pale blue round a dark vertical centre
                 if (e.irisFillsEye()) {
+                    eyeColumns(out, dx, e, e.irisColumns(), 0xffa6d4f8);
                     eyeColumns(out, dx, e, new int[] {e.leftX() + 1, e.rightX()}, 0xff1c2a44);
+                } else if (e.scleraColumns().length > 0) {
+                    eyeColumns(out, dx, e, e.scleraColumns(), 0xffa6d4f8);
+                    eyeColumns(out, dx, e, e.irisColumns(), 0xff1c2a44);
+                } else {
+                    eyeColumns(out, dx, e, e.irisColumns(), 0xffa6d4f8);
                 }
             }
             case "milim_eyes_pale" -> eyeColumns(out, dx, e, boxColumns(e), 0xffcfe9ff);
@@ -74,17 +80,7 @@ public final class FaceMask {
                     put(out, dx, y, e.rightX() + e.width() - 1 + shift, 0xffd2182c);
                 }
             }
-            case "storm_lines", "storm_short", "storm_wide" -> {
-                int y = e.row() + e.height();
-                int rows = piece.equals("storm_short") ? 2 : 3;
-                for (int i = 0; i < rows; i++) {
-                    int shift = piece.equals("storm_wide") ? i / 2 : i % 2;
-                    for (int line : new int[] {0, 2}) {
-                        put(out, dx, y + i, e.leftX() + 1 - line + shift, 0xff9a4131);
-                        put(out, dx, y + i, e.rightX() + e.width() - 2 + line - shift, 0xff9a4131);
-                    }
-                }
-            }
+            case "storm_lines", "storm_short", "storm_wide" -> zigzags(out, dx, map, piece);
             case "wolf_eyes" -> {
                 eyeColumns(out, dx, e, e.scleraColumns(), 0xFFC8C8C8);
                 eyeColumns(out, dx, e, e.irisColumns(), 0xFFFFFFFF);
@@ -125,6 +121,38 @@ public final class FaceMask {
         eyeColumns(out, dx, map.eyes(), map.eyes().irisColumns(), 0xFF000000 | core);
         return out;
     }
+    private static final int ZIGZAG = 0xff9a4131;
+
+    /**
+     * Veldora's human-form marks (canon: two thin red-brown zigzag lines under each eye), one pixel a row: two lines per eye one skin pixel apart (the outer one just
+     * outside the eye's outer corner, the other under the eye's own columns), each stepping one pixel towards the nose on every other row. {@code storm_lines} runs down
+     * to the mouth's row, {@code storm_wide} runs three rows down to the chin, {@code storm_short} is one line two rows long. The mouth's own pixels stay clear.
+     */
+    private static void zigzags(int[] out, int dx, FaceMap map, String piece) {
+        FaceMap.Eyes e = map.eyes();
+        FaceMap.Mouth m = map.mouth();
+        int top = e.row() + e.height();
+        int last = Math.min(7, piece.equals("storm_wide") ? m.row() + 1 : m.row());
+        int rows = piece.equals("storm_short") ? 2 : piece.equals("storm_wide") ? 3 : 8;
+        for (boolean left : new boolean[] {true, false}) {
+            int outward = left ? -1 : 1;
+            int outer = left ? e.leftX() : e.rightX() + e.width() - 1;
+            int edge = outer + outward;
+            int first = edge >= 0 && edge <= 7 ? edge : outer;
+            int[] bases = piece.equals("storm_short") ? new int[] {first - outward * 2} : new int[] {first, first - outward * 2};
+            for (int i = 0; i < rows && top + i <= last; i++) {
+                int y = top + i;
+                for (int base : bases) {
+                    int x = base - outward * (piece.equals("storm_short") ? -(i % 2) : i % 2);
+                    boolean inMouth = y >= m.row() && x >= m.x0() && x <= m.x1();
+                    if (!inMouth && y > map.hairLine()) {
+                        put(out, dx, y, x, ZIGZAG);
+                    }
+                }
+            }
+        }
+    }
+
     /** Every face column an eye covers, in order. */
     private static int[] boxColumns(FaceMap.Eyes e) {
         return e.width() == 2 ? new int[] {e.leftX(), e.leftX() + 1, e.rightX(), e.rightX() + 1} : new int[] {e.leftX(), e.rightX()};
