@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fixed: floating slime items.** Each gallery slime now carries its item at a grip on its own body that moves with its hop.
+
 - **Added: hair colour.** The gallery has a Hair slot for everyone: eight colours (gold, cream, black, crimson, blue, green, silver, violet) that recolour your own hair, keeping its light and dark detail; the skin's face, eyes and mouth are left alone. No race or character has a hair default and none gets one, and the hair is never replaced by a character's hair. The choice is an ordinary slot choice, so nothing in the network protocol changed.
 - **Added: slime bodies.** The Slime line's true form has a Body slot with six bodies of our own, drawn after Rimuru in *That Time I Got Reincarnated as a Slime*: Droplet, Round and Puddle in sky blue, and the Droplet as Metal slime (silver), Demon slime (deep blue) and God slime (pale gold-white). They hop, breathe and squash as they walk. Tensura's slime stays the default; nobody's look changes unless they pick one. The art follows the new style guide in `docs/art/style-guide.md`.
 - **Added: gold eyes.** A new face mark, painted on the skin's own eyes, which the Slime line's human form wears (Rimuru's eyes); it is only the default for a new player or after "Reset to race default".

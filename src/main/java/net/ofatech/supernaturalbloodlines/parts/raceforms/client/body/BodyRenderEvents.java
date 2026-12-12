@@ -238,7 +238,7 @@ public final class BodyRenderEvents {
             return;
         }
         LookAssets.HeldSpot spot = entry.look().held().get();
-        if (client != null && spot.anchor() == HeldSpots.Anchor.HEAD && entry.model().isPresent()
+        if (client != null && entry.model().isPresent()
                 && ModelBodies.drawHeld(entry.model().get(), entry.look(), spot, client, e.getPartialTick(), pose, e.getMultiBufferSource(), e.getPackedLight())) {
             return;
         }

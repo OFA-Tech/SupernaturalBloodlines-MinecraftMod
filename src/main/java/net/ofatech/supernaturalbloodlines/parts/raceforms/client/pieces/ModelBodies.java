@@ -107,6 +107,28 @@ public final class ModelBodies {
         if (b == null) {
             return false;
         }
+        // A model-space grip follows its animated parents, independent of the creature's hitbox.
+        if (b.bones().containsKey("held")) {
+            pose.pushPose();
+            try {
+                bodyFrame(look, p, partial, pose);
+                boolean left = HeldItemSpot.side(p) < 0;
+                for (String part : path(b.geometry().mounts().getFirst().bones(), "held")) {
+                    if (left && part.equals("held")) {
+                        pose.scale(-1f, 1f, 1f);
+                    }
+                    b.bones().get(part).translateAndRotate(pose);
+                }
+                pose.scale(left ? 1f : -1f, -1f, 1f);
+                HeldItemSpot.item(p, p.getMainHandItem(), left, spot, spot.scale(), pose, buffers, light);
+            } finally {
+                pose.popPose();
+            }
+            return true;
+        }
+        if (spot.anchor() != net.ofatech.supernaturalbloodlines.core.raceform.HeldSpots.Anchor.HEAD) {
+            return false;
+        }
         String head = HandBones.head(b.bones().keySet()).orElse(null);
         Geometry.Mount mount = b.geometry().mounts().get(0);
         java.util.List<String> chain = head == null ? java.util.List.of() : path(mount.bones(), head);
@@ -127,14 +149,9 @@ public final class ModelBodies {
             maxY = Math.max(maxY, c.origin().y() + c.size().y());
             minZ = Math.min(minZ, c.origin().z());
         }
-        float bodyYaw = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
         pose.pushPose();
         try {
-            float s = look.scale();
-            pose.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
-            RollFollow.apply(pose, p, partial, p.getBbHeight() * 0.5F);
-            pose.scale(-s, -s, s);
-            pose.translate(0.0F, -1.501F, 0.0F);
+            bodyFrame(look, p, partial, pose);
             for (String part : chain) {
                 b.bones().get(part).translateAndRotate(pose);
             }
@@ -147,6 +164,14 @@ public final class ModelBodies {
             pose.popPose();
         }
         return true;
+    }
+
+    private static void bodyFrame(RaceLook look, AbstractClientPlayer p, float partial, PoseStack pose) {
+        float s = look.scale();
+        pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot)));
+        RollFollow.apply(pose, p, partial, p.getBbHeight() * 0.5F);
+        pose.scale(-s, -s, s);
+        pose.translate(0.0F, -1.501F, 0.0F);
     }
 
     public static boolean has(String name) {
@@ -181,11 +206,7 @@ public final class ModelBodies {
         }
         pose.pushPose();
         try {
-            float s = look.scale();
-            pose.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
-            RollFollow.apply(pose, p, partial, p.getBbHeight() * 0.5F);
-            pose.scale(-s, -s, s);
-            pose.translate(0.0F, -1.501F, 0.0F);
+            bodyFrame(look, p, partial, pose);
             int rgb = look.tint() == Tint.NONE ? b.geometry().tint() : look.tint();
             int light2 = b.geometry().glow() ? 0xF000F0 : light;
             VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(b.texture()));

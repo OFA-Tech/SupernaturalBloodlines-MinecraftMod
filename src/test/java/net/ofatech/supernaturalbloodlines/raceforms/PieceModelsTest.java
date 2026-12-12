@@ -14,6 +14,15 @@ import org.junit.jupiter.api.Test;
 /** The piece and body geometry load from the jar and build models (their boxes are valid); how they look is not tested. */
 class PieceModelsTest {
     @Test
+    void slimeGripMovesWithTheHopAndSquash() {
+        for (String name : PieceNames.BODY_VARIANTS.get("slime")) {
+            var root = GeometryModels.layerDefinition(GeometryModels.load("models", name)).bakeRoot();
+            var grip = root.getChild("mount_0").getChild("squash").getChild("hop").getChild("held");
+            assertTrue(grip.y < 0 && grip.y >= -4 && grip.z < 0, name);
+        }
+    }
+
+    @Test
     void everyPieceBuildsALayerFromItsGeometry() {
         for (String name : PieceNames.GEOMETRY) {
             assertNotNull(PieceModels.layerDefinition(name), name);

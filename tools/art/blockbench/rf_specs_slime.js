@@ -47,7 +47,10 @@
   const layer = (v, y, h, w, H) => C([-w / 2, y, -w / 2], [w, h, w], sideName(v, (y + h / 2) / H), { faces: { top: 'sl_top_' + v, bottom: 'sl_bot_' + v } });
   const nowhere = (v) => ({ back: 'sl_bot_' + v, left: 'sl_bot_' + v, right: 'sl_bot_' + v, top: 'sl_bot_' + v, bottom: 'sl_bot_' + v });
   const eyes = (v, y, z) => [-3, 1].map((x) => C([x, y, z], [2, 3, 0.4], 'sl_eye_' + v, { faces: Object.assign({ front: 'sl_eye_' + v }, nowhere(v)) }));
-  const body = (name, cubes) => (RF.specs[name] = { name, kind: 'model', tex: [128, 128], tint: '#ffffff', mounts: { root: [B('squash', [0, 0, 0], [], [B('hop', [0, 0, 0], cubes)])] }, glow: false });
+  const body = (name, cubes) => {
+    const grip = B('held', name === 'slime_puddle' ? [6, 3, -6] : [5, 4, -4], [], [], [0, 70, 0]);
+    RF.specs[name] = { name, kind: 'model', tex: [128, 128], tint: '#ffffff', mounts: { root: [B('squash', [0, 0, 0], [], [B('hop', [0, 0, 0], cubes, [grip])])] }, glow: false };
+  };
   // one pixel per layer, the widths following the outline of the shape: a wide soft belly, a rounded shoulder, a small tip
   const stack = (v, widths) => widths.map((w, y) => layer(v, y, 1, w, widths.length));
 

@@ -118,6 +118,7 @@ final class DevScene {
             server.execute(() -> {
                 var sp = server.getPlayerList().getPlayers().get(0);
                 io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).setRace(net.minecraft.resources.ResourceLocation.parse(race), false);
+                net.ofatech.supernaturalbloodlines.parts.raceforms.RaceChangeReset.settle(sp);
                 net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.familyOf(sp).map(r -> r.family().route())
                         .filter(r -> r instanceof net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite)
                         .ifPresent(r -> net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.unlock(sp, ((net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite) r).routeId()));
