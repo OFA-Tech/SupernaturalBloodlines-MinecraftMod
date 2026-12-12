@@ -132,7 +132,7 @@
   const spread = { W: 29, H: 18, vtop: 9, y0: 22, arm: [[0, 1], [5, 6], [11, 5]], prim: [[12, 17], [-1, 18], [-14, 18], [-27, 17], [-40, 15], [-53, 13], [-66, 11]], sec: 6, secAngle: -78, secLen: 10, tertLen: 6, cov: 8, covLen: 4, turn: 22, lift: 6 };
   harpyWings('harpy_wings', spread);
   harpyWings('harpy_wings_folded', { W: 12, H: 20, vtop: 3, y0: 22, arm: [[0, 1], [2, -2], [4, -6]], prim: [[-80, 13], [-86, 14], [-92, 14], [-98, 13], [-104, 12], [-110, 10], [-116, 8]], sec: 5, secAngle: -88, secLen: 10, tertLen: 6, cov: 6, covLen: 4, turn: 4, lift: 0 });
-  harpyWings('harpy_wings_raised', { ...spread, turn: 14, lift: 52 });
+  harpyWings('harpy_wings_raised', { ...spread, turn: 10, lift: -62 });
   // ---- harpy talons: three forward toes and a rear claw on each foot, in a pale horn colour; a long raptor pair and a hooked pair as alternatives ----
   const talons = (name, toes, rear, hook) => {
     const foot = (s) => {

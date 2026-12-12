@@ -1014,22 +1014,64 @@
    }
   },
   "tensura:orc": {
-   "show": "orc"
+   "show": "orc",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "orc_tusks"
+     ]
+    }
+   }
   },
   "tensura:high_orc": {
-   "show": "orc"
+   "show": "orc",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "orc_tusks"
+     ]
+    }
+   }
   },
   "tensura:spirit_boar": {
-   "show": "orc"
+   "show": "orc",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "orc_tusks"
+     ]
+    }
+   }
   },
   "tensura:orc_lord": {
-   "show": "orc"
+   "show": "orc",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "orc_tusks"
+     ]
+    }
+   }
   },
   "tensura:orc_disaster": {
-   "show": "orc"
+   "show": "orc",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "orc_tusks"
+     ]
+    }
+   }
   },
   "tensura:divine_boar": {
-   "show": "orc"
+   "show": "orc",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "orc_tusks"
+     ]
+    }
+   }
   },
   "tensura:harpy": {
    "show": "harpy",

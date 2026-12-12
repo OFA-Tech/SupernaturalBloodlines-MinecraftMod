@@ -250,4 +250,11 @@ class ShowLooksTest {
         assertTrue(SlotOffer.chosenIn(kept.of(Form.TRUE), Slot.BODY).isEmpty(), "the refused body stayed");
         assertEquals(List.of("gabiru_horns"), SlotOffer.chosenIn(kept.of(Form.TRUE), Slot.HORNS), "the rest of the form is kept");
         assertEquals(List.of("slime_metal"), SlotOffer.chosenIn(kept.of(Form.HUMAN), Slot.BODY), "an allowed body is kept");
+    }
+    @Test
+    void aNewOrcStartsWithTheTusksAtTheMouthNotTheOldCheekBars() {
+        for (String race : List.of("tensura:orc", "tensura:high_orc", "tensura:orc_lord", "tensura:orc_disaster", "tensura:spirit_boar", "tensura:divine_boar")) {
+            var mouth = ShowLooks.reset(LookChoices.EMPTY, race, Form.HUMAN).of(Form.HUMAN).of(Slot.MOUTH).pieces();
+            assertEquals(java.util.Optional.of(List.of("orc_tusks")), mouth, race);
+        }
     }}
