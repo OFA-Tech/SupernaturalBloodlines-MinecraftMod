@@ -878,6 +878,9 @@
      "set": [
       "harpy_wings",
       "harpy_talons"
+     ],
+     "clear": [
+      "TAIL"
      ]
     }
    }
@@ -889,6 +892,10 @@
      "set": [
       "harpy_wings",
       "harpy_talons"
+     ],
+     "clear": [
+      "TAIL",
+      "HEAD"
      ]
     }
    }
@@ -900,6 +907,9 @@
      "set": [
       "harpy_wings",
       "harpy_talons"
+     ],
+     "clear": [
+      "TAIL"
      ]
     }
    }
@@ -911,6 +921,9 @@
      "set": [
       "harpy_wings",
       "harpy_talons"
+     ],
+     "clear": [
+      "TAIL"
      ]
     }
    }

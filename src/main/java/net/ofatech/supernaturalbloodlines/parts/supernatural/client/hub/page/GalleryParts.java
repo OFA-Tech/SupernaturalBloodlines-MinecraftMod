@@ -611,6 +611,10 @@ final class GalleryParts {
             // a face mark is painted in its own colours on the skin: swatches would do nothing
             return y;
         }
+        if (cur.pieces().orElse(List.of()).stream().anyMatch(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.PAINTED_PIECES::contains)) {
+            // painted in several real colours (a harpy's feathers and their gold tips): a swatch would multiply over all of them
+            return y;
+        }
         boolean live = !c.greyed();
         Component label = Component.translatable(KEY + "colour");
         int lw = f.font().width(label) + 6;

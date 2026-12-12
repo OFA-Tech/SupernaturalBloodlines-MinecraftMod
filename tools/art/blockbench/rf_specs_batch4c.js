@@ -13,6 +13,7 @@
   RF.materials.c4light = ramp((x, y, w, h) => (x + y === 0 ? 0 : edge(x, y, w, h) ? 2 : 1));
   RF.materials.c4mid = ramp((x, y, w, h) => (x + y === 0 ? 1 : edge(x, y, w, h) ? 3 : 2));
   RF.materials.c4dark = ramp((x, y, w, h) => (x + y === 0 ? 2 : 3));
+  RF.materials.c4fd = (x, y, w, h) => { const c = [0xe6c8d2, 0xcba3b2, 0xa77c8c][x + y === 0 ? 0 : edge(x, y, w, h) ? 2 : 1]; return [0, 255, [c >> 16, (c >> 8) & 255, c & 255]]; };
   RF.materials.c4tip = ramp((x, y, w, h) => (edge(x, y, w, h) ? 1 : 0));
   // the gold at the tips of a harpy's feathers: a real colour (the piece's tint is near white, so it stays gold)
   const gold = [0xfff0a0, 0xf2cf58, 0xcfa032, 0x8d6a1c];
@@ -20,15 +21,7 @@
     const c = gold[x + y === 0 ? 0 : edge(x, y, w, h) ? 3 : y < h / 2 ? 1 : 2];
     return [0, 255, [c >> 16, (c >> 8) & 255, c & 255]];
   };
-  // feather ramps: white with a pale pink tint, a pink-grey shadow; a feather is 2 px wide so its left pixel is the lit one and its right the shaded one (a quill between them)
-  const featherRamp = (cols) => (x, y, w, h) => {
-    const i = y >= h - 1 && h > 3 ? 3 : x === 0 ? (y < 2 ? 0 : 1) : (y % 5 === 4 ? 3 : 2);
-    const c = cols[i];
-    return [0, 255, [c >> 16, (c >> 8) & 255, c & 255]];
-  };
-  RF.materials.c4fw = featherRamp([0xffffff, 0xfdf0f3, 0xf0d6de, 0xcfaeba]);
-  RF.materials.c4fm = featherRamp([0xfdf0f3, 0xf0d6de, 0xdcb9c6, 0xb7919f]);
-  RF.materials.c4fd = featherRamp([0xf0d6de, 0xdcb9c6, 0xc59dac, 0x9d7886]);  const B = (n, o, cubes, kids, r) => ({ n, o, cubes: cubes || [], kids: kids || [], r });
+  const B = (n, o, cubes, kids, r) => ({ n, o, cubes: cubes || [], kids: kids || [], r });
   const R = (n) => Math.max(1, Math.round(n));
   const C = (x, y, z, w, h, d, mat) => ({ f: [x, y, z], s: [R(w), R(h), R(d)], mat });
 
@@ -44,16 +37,19 @@
     RF.specs[name] = { name, kind: 'piece', tex: [64, 32], tint: '#78a468', mounts: { head: [side(-1), side(1)] } };
   };
   ears('goblin_ears', [[2, 4, 2], [2, 3, 2], [2, 2, 1], [1, 1, 1]], 20);
-  ears('goblin_ears_long', [[2, 4, 2], [2, 3, 2], [2, 3, 1], [2, 2, 1], [2, 2, 1], [1, 1, 1]], 32);
+  ears('goblin_ears_long', [[2, 4, 2], [2, 3, 2], [2, 3, 1], [2, 2, 1], [1, 1, 1]], 27);
   ears('goblin_ears_short', [[2, 3, 2], [2, 2, 2], [1, 1, 1]], 6);
 
   // ---- orc tusks: two from the lower jaw, standing up past the lip; a short pair (canon), long ones and boar tusks that curve out ----
   const tusks = (name, parts) => {
+    // rooted at the mouth corners (x about 1 to 3 from the middle), each standing up and a little outward in front of the lip: a 2-px base tapering to a 1-px tip, 2 px deep so
+    // it stands out of the face from the side; the base is the darkest shade, the tip the lightest
     const side = (s) => {
-      let y = 24.6;
-      let x = 1.6;
+      let y = 24.0;
+      let x = 0.8;
       const cubes = parts.map(([w, h, d, dx], i) => {
-        const c = C(s * x - (s > 0 ? 0 : R(w)) + (s > 0 ? 0 : 0), y, -5.9, w, h, Math.max(2, d), i === parts.length - 1 ? 'c4tip' : i === 0 ? 'c4dark' : i === 1 ? 'c4mid' : 'c4light');
+        const mat = i === 0 ? 'c4dark' : i === parts.length - 1 ? 'c4tip' : i === 1 ? 'c4mid' : 'c4light';
+        const c = C(s * x - (s > 0 ? 0 : R(w)), y, -5.9, w, h, Math.max(2, d), mat);
         y += h;
         x += dx;
         return c;
@@ -62,51 +58,90 @@
     };
     RF.specs[name] = { name, kind: 'piece', tex: [32, 32], tint: '#ece4cc', mounts: { head: [side(-1), side(1)] } };
   };
-  tusks('orc_tusks', [[1, 2, 2, 0], [1, 1, 2, 0], [1, 1, 2, 0]]);
-  tusks('orc_tusks_long', [[1, 2, 2, 0], [1, 2, 2, 0], [1, 1, 2, 0.4], [1, 1, 2, 0.4]]);
-  tusks('orc_tusks_boar', [[2, 1, 1, 0], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 0.5]]);
-
-  // ---- harpy wings: one pair of large feathered wings, built like a bird's: a bone arm rising from the shoulder to the wrist, then three rows of feathers hanging from it, each
-  //      a 2-px-wide blade in its own bone, longer and more fanned towards the tip; the outer primaries end in gold. Rows overlap front to back (coverts, secondaries,
-  //      primaries). `lift` raises the whole wing, `drop` narrows the fan for the folded pair. ----
-  const featherBone = (id, s, x, y, z, len, ang, mat, tip) => {
-    const cubes = [C(s > 0 ? x : x - 2, y - len, z, 2, len, 1, mat)];
-    if (tip) cubes.push(C(s > 0 ? x : x - 2, y - len - 4, z, 2, 4, 1, tip));
-    return B(id, [x, y, z], cubes, [], [0, 0, s * ang]);
+  tusks('orc_tusks', [[2, 1, 2, 0.5], [1, 2, 2, 0.5], [1, 1, 2, 0]]);
+  tusks('orc_tusks_long', [[2, 1, 2, 0.5], [1, 2, 2, 0.3], [1, 2, 2, 0.3], [1, 2, 2, 0.3], [1, 1, 2, 0]]);
+  tusks('orc_tusks_boar', [[2, 1, 2, 0.5], [2, 1, 2, 0.6], [1, 1, 2, 0.8], [1, 1, 2, 0.8], [1, 1, 2, 0]]);
+  // ---- harpy wings: one pair of large feathered wings, built like a bird's. The wing is one flat plate whose silhouette and feathers are painted in the texture (overlapping
+  //      like shingles: a row of coverts along the arm, short tertials on the upper arm, secondaries hanging from the forearm, seven long primaries fanning from the wrist), with a
+  //      real two-segment arm (shoulder, elbow, wrist) of cubes in front. White to pale pink in four shades lit from the top left; the outer primaries end in 3 px of gold.
+  //      Painted, so the Colour row is hidden for them (PieceNames.PAINTED_PIECES). ----
+  const FEATHER = [0xffffff, 0xfdeef2, 0xecd0da, 0xc7a3b2];
+  const GOLD = [0xfff0a0, 0xf2cf58, 0xcfa032, 0x8d6a1c];
+  const buildGrid = (cfg) => {
+    const grid = Array.from({ length: cfg.W }, () => Array(cfg.H).fill(null));
+    const feather = (x0, y0, ang, len, wd, base, goldLen) => {
+      const ca = Math.cos((ang * Math.PI) / 180), sa = Math.sin((ang * Math.PI) / 180);
+      for (let t = 0; t <= len; t += 0.5) {
+        for (let k = -((wd - 1) >> 1); k <= wd >> 1; k++) {
+          const ox = -sa * k, oy = ca * k;
+          const px = Math.round(x0 + ca * t + ox), py = Math.round(y0 + sa * t + oy), row = cfg.vtop - py;
+          if (px < 0 || px >= cfg.W || row < 0 || row >= cfg.H) continue;
+          const dark = ox * -1 + oy * 1 < -0.01 ? 1 : 0;
+          grid[px][row] = { i: Math.min(3, base + dark + (t > len - 1 ? 1 : 0)), gold: t > len - goldLen };
+        }
+      }
+    };
+    const [sh, el, wr] = cfg.arm;
+    const along = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    // flight feathers behind, then the shorter rows over them
+    cfg.prim.forEach(([ang, len], i) => feather(wr[0], wr[1], ang, len, 3, i % 2, i < 4 ? 3 : 0));
+    for (let i = 0; i < cfg.sec; i++) {
+      const p = along(el, wr, i / (cfg.sec - 1));
+      feather(p[0], p[1], cfg.secAngle - i * 2, cfg.secLen - i, 3, 1 + (i % 2), 0);
+    }
+    for (let i = 0; i < 3; i++) {
+      const p = along(sh, el, (i + 0.5) / 3);
+      feather(p[0], p[1], cfg.secAngle + 8, cfg.tertLen, 3, 2, 0);
+    }
+    for (let i = 0; i < cfg.cov; i++) {
+      const p = i < cfg.cov / 2 ? along(sh, el, (i + 0.5) / (cfg.cov / 2)) : along(el, wr, (i - cfg.cov / 2 + 0.5) / (cfg.cov / 2));
+      feather(p[0], p[1] - 1, cfg.secAngle, cfg.covLen, 3, 0, 0);
+    }
+    return grid;
   };
   const harpyWings = (name, cfg) => {
+    const grid = buildGrid(cfg);
+    const make = (flip) => (x, y, w, h, r, face) => {
+      if (face !== 'front' && face !== 'back') return [0, 0, [0, 0, 0]];
+      const u = (face === 'back') !== flip ? w - 1 - x : x;
+      const px = grid[u] && grid[u][y];
+      if (!px) return [0, 0, [0, 0, 0]];
+      const col = px.gold ? GOLD[px.i] : FEATHER[px.i];
+      return [0, 255, [col >> 16, (col >> 8) & 255, col & 255]];
+    };
+    RF.materials['hw_' + name + '_l'] = make(false);
+    RF.materials['hw_' + name + '_r'] = make(true);
     const bones = [-1, 1].map((s) => {
       const side = s < 0 ? 'r' : 'l';
-      const kids = [];
-      const n = cfg.cols;
-      for (let i = 0; i < n; i++) {
-        const t = i / (n - 1);
-        const x = 3 + Math.round(t * cfg.span);
-        const armY = cfg.y0 + Math.round(t * cfg.rise);
-        const ang = cfg.fan0 + t * (cfg.fan1 - cfg.fan0);
-        const len = Math.round(cfg.len0 + t * (cfg.len1 - cfg.len0));
-        const outer = t > 0.3;
-        kids.push(featherBone('fp_' + side + i, s, s * x, armY, 3.9, len, ang, 'c4fw', outer ? 'c4gold' : null));
-        kids.push(featherBone('fs_' + side + i, s, s * x, armY, 2.9, Math.round(len * 0.78), ang * 0.8, 'c4fm', null));
-        if (i < n - 2) kids.push(featherBone('fc_' + side + i, s, s * x, armY, 1.9, Math.round(len * 0.5), ang * 0.6, 'c4fd', null));
-      }
-      const arm = [];
-      for (let i = 0; i <= cfg.span; i++) arm.push(C(s > 0 ? 2 + i : -3 - i, cfg.y0 + Math.round((i / cfg.span) * cfg.rise), 2, 1, 2, 3, 'c4fd'));
-      return B('wing_' + side, [2 * s, cfg.y0, 3], arm, kids, [0, s * cfg.turn, s * cfg.lift]);
+      const xOf = (u) => (s > 0 ? 2 + u : -3 - u);
+      const cubes = [{ f: [s > 0 ? 2 : -2 - cfg.W, cfg.y0 + cfg.vtop - cfg.H + 1, 3], s: [cfg.W, cfg.H, 1], mat: 'hw_' + name + (s > 0 ? '_l' : '_r') }];
+      const [sh, el, wr] = cfg.arm;
+      const seg = (a, b) => {
+        const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+        for (let i = 0; i <= n; i++) {
+          const p = n === 0 ? a : [Math.round(a[0] + ((b[0] - a[0]) * i) / n), Math.round(a[1] + ((b[1] - a[1]) * i) / n)];
+          cubes.push({ f: [xOf(p[0]), cfg.y0 + p[1] - 1, 2], s: [1, 2, 2], mat: 'c4fd' });
+        }
+      };
+      seg(sh, el);
+      seg(el, wr);
+      return B('wing_' + side, [2 * s, cfg.y0, 3], cubes, [], [0, s * cfg.turn, s * cfg.lift]);
     });
     RF.specs[name] = { name, kind: 'piece', tex: [128, 128], tint: '#ffffff', mounts: { body: bones } };
   };
-  harpyWings('harpy_wings', { y0: 22, cols: 9, span: 16, rise: 4, len0: 11, len1: 22, fan0: 8, fan1: 58, turn: 18, lift: 14 });
-  harpyWings('harpy_wings_folded', { y0: 22, cols: 7, span: 8, rise: 3, len0: 10, len1: 15, fan0: 2, fan1: 10, turn: 6, lift: 0 });
-  harpyWings('harpy_wings_raised', { y0: 22, cols: 9, span: 14, rise: 5, len0: 10, len1: 20, fan0: 6, fan1: 40, turn: 12, lift: 58 });
+  const spread = { W: 29, H: 18, vtop: 9, y0: 22, arm: [[0, 1], [5, 6], [11, 5]], prim: [[12, 17], [-1, 18], [-14, 18], [-27, 17], [-40, 15], [-53, 13], [-66, 11]], sec: 6, secAngle: -78, secLen: 10, tertLen: 6, cov: 8, covLen: 4, turn: 22, lift: 6 };
+  harpyWings('harpy_wings', spread);
+  harpyWings('harpy_wings_folded', { W: 12, H: 20, vtop: 3, y0: 22, arm: [[0, 1], [2, -2], [4, -6]], prim: [[-80, 13], [-86, 14], [-92, 14], [-98, 13], [-104, 12], [-110, 10], [-116, 8]], sec: 5, secAngle: -88, secLen: 10, tertLen: 6, cov: 6, covLen: 4, turn: 4, lift: 0 });
+  harpyWings('harpy_wings_raised', { ...spread, turn: 14, lift: 52 });
   // ---- harpy talons: three forward toes and a rear claw on each foot, in a pale horn colour; a long raptor pair and a hooked pair as alternatives ----
   const talons = (name, toes, rear, hook) => {
     const foot = (s) => {
       const x0 = s < 0 ? -3.9 : -0.1;
       const cubes = [];
       toes.forEach(([dx, len], i) => {
-        cubes.push(C(x0 + 1.5 + dx, 0, -2 - len, 1, 1, len, 'c4mid'));
-        cubes.push(C(x0 + 1.5 + dx, hook ? -0 : 0, -2 - len - 1, 1, 1, 1, 'c4tip'));
+        cubes.push(C(x0 + 1.5 + dx, 0, -3, 1, 1, 1, 'c4dark'));
+        cubes.push(C(x0 + 1.5 + dx, 0, -3 - len, 1, 1, len, 'c4mid'));
+        cubes.push(C(x0 + 1.5 + dx, hook ? -0 : 0, -4 - len, 1, 1, 1, 'c4tip'));
       });
       cubes.push(C(x0 + 1.5, 1, 2, 1, 1, rear, 'c4light'));
       cubes.push(C(x0 + 1.5, 0, 2 + rear, 1, 1, 1, 'c4dark'));

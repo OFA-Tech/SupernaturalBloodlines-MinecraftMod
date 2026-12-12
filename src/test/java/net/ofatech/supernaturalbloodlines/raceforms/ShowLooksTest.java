@@ -225,4 +225,29 @@ class ShowLooksTest {
         int top = java.util.stream.IntStream.range(0, mask.length).filter(i -> mask[i] != 0).min().orElseThrow() / 64;
         int lowerTop = java.util.stream.IntStream.range(0, lower.length).filter(i -> lower[i] != 0).min().orElseThrow() / 64;
         assertEquals(top + 1, lowerTop, "an eye-row nudge of one moves the gem one row");
+    }
+    @Test
+    void aNewHarpyHasNoWolfTailAndTheQueenNoCrown() {
+        var harpy = ShowLooks.reset(LookChoices.EMPTY, "tensura:harpy", Form.HUMAN).of(Form.HUMAN);
+        assertEquals(java.util.Optional.of(List.of()), harpy.of(Slot.TAIL).pieces(), "a harpy's race look has a wolf tail: not canon, so the default hides it");
+        var queen = ShowLooks.reset(LookChoices.EMPTY, "tensura:harpy_queen", Form.HUMAN).of(Form.HUMAN);
+        assertEquals(java.util.Optional.of(List.of()), queen.of(Slot.TAIL).pieces());
+        assertEquals(java.util.Optional.of(List.of()), queen.of(Slot.HEAD).pieces(), "the crown is not Frey's");
+    }
+
+    @Test
+    void aBodyIsReachedOnlyByTheFamilyThatListsIt() {
+        assertTrue(ShowLooks.bodyReached("slime", "tensura:slime", List.of(), "slime_metal"));
+        assertTrue(!ShowLooks.bodyReached("slime", "tensura:slime", List.of(), "wolf_star"), "a slime saved a wolf body");
+        assertTrue(!ShowLooks.bodyReached("slime", "tensura:slime", List.of(), "storm_drake"));
+    }
+
+    @Test
+    void anAppliedLookKeepsOnlyTheBodiesTheServerAllows() {
+        var looks = LookChoices.EMPTY.with(Form.TRUE, Slot.BODY, ShowLooks.choice("wolf_star")).with(Form.TRUE, Slot.HORNS, ShowLooks.choice("gabiru_horns"))
+                .with(Form.HUMAN, Slot.BODY, ShowLooks.choice("slime_metal"));
+        var kept = looks.withBodiesAllowedBy(n -> n.startsWith("slime"));
+        assertTrue(SlotOffer.chosenIn(kept.of(Form.TRUE), Slot.BODY).isEmpty(), "the refused body stayed");
+        assertEquals(List.of("gabiru_horns"), SlotOffer.chosenIn(kept.of(Form.TRUE), Slot.HORNS), "the rest of the form is kept");
+        assertEquals(List.of("slime_metal"), SlotOffer.chosenIn(kept.of(Form.HUMAN), Slot.BODY), "an allowed body is kept");
     }}

@@ -73,8 +73,10 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             };
             boolean[] bases = SkinBase.bases(entry.pieces().stream().map(PieceRef::name).toList());
             int at = -1;
-            for (PieceRef ref : entry.pieces()) {
+            for (PieceRef listed : entry.pieces()) {
                 at++;
+                PieceRef ref = PieceNames.SKIN_TONED.contains(listed.name()) && listed.tint() == Tint.NONE
+                        ? new PieceRef(listed.name(), FaceMaps.of(skin).skin() & 0xFFFFFF) : listed;
                 if (PieceNames.FACE.contains(ref.name())) {
                     drawFace(pose, buffers, light, ref, skin, fit, player);
                     continue;
