@@ -27,6 +27,8 @@ Spec: `docs/superpowers/specs/2026-12-11-cosmetic-gallery-design.md` (show table
 | 4D | 13 Elf/Dwarf/Merfolk (ears; fins and scales), 14 Giant (Dagruel), 15 Skeleton (Adalmann), 16 Dryad (Treyni) |
 | 4E | 17 Spirits and elementals (Ifrit-style flame body, humanoid elemental), 18 Angels (halo, wings), 19 Human line (saint and divine: halo, eyes) |
 
+| 4D-later | Merfolk forearm fin and webbed hands (left out of 4D; build once canon-confirmed) |
+
 ## Stage 5: named character variants (our own art)
 
 For each iconic character, one extra starred-set of variants built from their official look, offered to the matching race tree: Veldora (dragon body variant set and human-form features), Milim, Benimaru/Shuna/Shion (Kijin horns and eyes), Diablo, Luminous, Carrion (Royal Beast form body), Ranga, Gabiru, Geld, Treyni, Rimuru (done in stage 3). Named "<Character> look". Research each on the Tensura wiki (EN `https://tensura.fandom.com/api.php?action=parse&page=<Title>&format=json&prop=wikitext`, PT wiki) and note EN/PT conflicts.
