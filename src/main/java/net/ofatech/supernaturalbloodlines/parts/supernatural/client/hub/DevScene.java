@@ -43,6 +43,8 @@ final class DevScene {
     private static boolean strikeNow;
     private static boolean listening;
     private static boolean showing;
+    /** A slime body faces the camera square on (its body otherwise keeps whatever yaw it last had, and the front view is a corner). */
+    private static boolean bodyFront;
 
     static void show(String name, List<String> flags, boolean gallery) {
         var mc = Minecraft.getInstance();
@@ -82,6 +84,10 @@ final class DevScene {
                 int rgb = s == Slot.SCALES ? 0x682043 : s == Slot.UNDERSIDE ? 0xfad77e : 0x36b6bc;
                 looks = looks.with(form, s, new SlotChoice(Optional.empty(), rgb, 0, 0, 100, false));
             }
+        }
+        if (name.equals("carrion")) {
+            // the Beastfolk stand-in's own ears and wolf tail: Carrion's Royal Beast Form has neither (canon), so the scene shows the slots at None
+            looks = looks.with(form, Slot.EARS, new SlotChoice(Optional.of(List.of()), -1, 0, 0, 100, false)).with(form, Slot.TAIL, new SlotChoice(Optional.of(List.of()), -1, 0, 0, 100, false));
         }
         if (flags.contains("white") || flags.contains("black")) {
             looks = looks.with(form, Slot.HORNS, new SlotChoice(looks.of(form).of(Slot.HORNS).pieces(), flags.contains("black") ? 0 : 1, 0, 0, 100, false));
@@ -149,6 +155,7 @@ final class DevScene {
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion").contains(name.replace("_human", ""));
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
+        bodyFront = name.startsWith("slime");
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
         restNow = name.equals("ranga") && !howlNow;
@@ -170,7 +177,7 @@ final class DevScene {
                     p.attackAnim = 0.5f; // the middle of a swing: the strike
                     p.oAttackAnim = 0.5f;
                 }
-                if (p != null && (bodyOffset != 0 || showing)) {
+                if (p != null && (bodyOffset != 0 || showing || bodyFront)) {
                     p.yBodyRot = p.getYRot() + bodyOffset;
                     p.yBodyRotO = p.yBodyRot;
                     p.yHeadRotO = p.yHeadRot = p.yBodyRot;
@@ -183,6 +190,8 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.LEGS, flags.contains("armour") ? new ItemStack(Items.IRON_LEGGINGS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
+        // a show scene's stand-in race outlives the scene otherwise, and the next scene (a slime body) is drawn as that race's human body
+        PreviewOverride.clear(mc.player.getUUID());
         if (showing) {
             mc.options.fov().set(flags.contains("close") ? 26 : name.equals("ranga") ? 70 : 57);
             show(name, flags, false);
