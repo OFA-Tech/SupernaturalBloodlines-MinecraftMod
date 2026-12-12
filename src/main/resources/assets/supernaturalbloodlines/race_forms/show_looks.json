@@ -729,10 +729,6 @@
      "set": [
       "gabiru_horns_long",
       "gabiru_wings"
-     ],
-     "clear": [
-      "TAIL",
-      "SKIN"
      ]
     }
    }
@@ -744,10 +740,6 @@
      "set": [
       "gabiru_horns_long",
       "gabiru_wings"
-     ],
-     "clear": [
-      "TAIL",
-      "SKIN"
      ]
     }
    }
