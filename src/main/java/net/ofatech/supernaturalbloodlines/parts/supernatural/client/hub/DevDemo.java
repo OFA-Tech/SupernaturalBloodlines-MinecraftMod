@@ -93,6 +93,23 @@ final class DevDemo {
     /** The pieces worn anywhere in the tree the server reads for a Lizardman (Lizardman, Dragonewt, True Dragonewt, Divine Dragon): what its gallery offers. */
     private static final List<String> LIZARDMAN_TREE = List.of("horns_small", "horns_large", "halo", "wings_leather", "tail_lizard", "scale_overlay");
 
+    /**
+     * {@code appearance_real_<slot>_<true|human>}: the gallery of the dev player as they really are (the race the scene before it gave them on the server, after a Reset),
+     * with the real race hook, no stand-in tree, no preview override.
+     */
+    static void real(String arg) {
+        net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.installRaceHook();
+        net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.clearAll();
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = false;
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolf = false;
+        var gallery = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.get();
+        boolean human = arg.endsWith("_human");
+        String slot = arg.substring(0, arg.lastIndexOf('_'));
+        var kind = human ? net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN : net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE;
+        gallery.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(kind, ""));
+        gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.valueOf(slot.toUpperCase(java.util.Locale.ROOT)));
+    }
+
     /** "appearance_wolf@alpha": the shot's page, then the wolf rank the dev player holds for it (beta, alpha, innocent = a Beta who killed an innocent, true_alpha). */
     static void appearance(String shot) {
         int at = shot.indexOf('@');

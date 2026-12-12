@@ -488,6 +488,11 @@ public final class HubScreen extends Screen {
 
     /** Development only (the dev screenshots): puts the screen in a route or section no click is needed for. */
     void devVariant(String variant) {
+        if (variant.startsWith("appearance_real_")) {
+            DevDemo.real(variant.substring("appearance_real_".length()));
+            openAppearance();
+            return;
+        }
         if (variant.startsWith("appearance_show_")) {
             String[] parts = variant.substring("appearance_show_".length()).split("-");
             DevScene.show(parts[0], java.util.List.of(parts[1]), true);

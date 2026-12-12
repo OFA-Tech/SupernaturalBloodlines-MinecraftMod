@@ -61,6 +61,11 @@ public final class RaceFormsClient {
         return refs.stream().map(LookAssets.PieceRef::name).filter(PieceNames.ALL::contains).distinct().toList();
     }
 
+    /** Puts the real race hook back (the dev screenshots swap in stand-ins and need the real one for the shots that show a real race). */
+    public static void installRaceHook() {
+        net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(RaceFormsClient::racePieces);
+    }
+
     /** All the pieces of the viewer's race (a family's true form, or a human-like race's marks) and whether its true form is a human body: the gallery's starting point. */
     private static net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces racePieces() {
         var none = net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces.NONE;

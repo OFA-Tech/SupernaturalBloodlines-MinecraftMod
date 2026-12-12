@@ -152,6 +152,31 @@ final class DevScene {
             show(name, flags, false);
             return;
         }
+        if (name.startsWith("real_")) {
+            // the dev player really becomes this race, then Resets both forms as the gallery's Reset does; the shot after it is the gallery of that real player
+            String race = switch (name) {
+                case "real_storm" -> "tensurahorizons:storm_dragon";
+                case "real_ogre" -> "tensura:ogre";
+                case "real_kijin" -> "tensura:kijin";
+                default -> "mysticism:true_dragonoid";
+            };
+            PreviewOverride.clearAll();
+            net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.installRaceHook();
+            if (server != null) {
+                server.execute(() -> {
+                    var sp = server.getPlayerList().getPlayers().get(0);
+                    sp.setData(AppearanceSaved.LOOKS, LookChoices.EMPTY);
+                    io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).setRace(net.minecraft.resources.ResourceLocation.parse(race), false);
+                    net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE real {} -> {}", race, io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).getRace().map(r -> r.getRaceId().toString()).orElse("none"));
+                    net.ofatech.supernaturalbloodlines.parts.raceforms.RaceChangeReset.settle(sp);
+                    net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.reset(sp, Form.TRUE);
+                    net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.reset(sp, Form.HUMAN);
+                    net.ofatech.supernaturalbloodlines.parts.raceforms.RaceTreeSync.sync(sp);
+                    net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
+                });
+            }
+            return;
+        }
         if (name.startsWith("hybrid_human") && server != null) {
             // an Original hybrid whose dev-player werewolf side is in Werewolves' human form; "_glow" has the Glowing choice on
             boolean glow = name.endsWith("_glow");
