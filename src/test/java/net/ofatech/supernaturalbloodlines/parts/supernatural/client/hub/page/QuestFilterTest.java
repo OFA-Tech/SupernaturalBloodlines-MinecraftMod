@@ -17,14 +17,15 @@ class QuestFilterTest {
     }
 
     @Test
-    void aHybridStepIsUnderTheVampireTabAndTheWerewolfTabBoth() {
+    void aGroupHeaderMatchesNoModTabOnlyItsMembersDo() {
         HubModel.TaskRow wolf = row("w", TaskState.OPEN, "werewolves");
         HubModel.TaskRow vampire = row("v", TaskState.OPEN, "vampirism");
         TaskSpec group = new TaskSpec("g", null, Map.of(), 0, null, null, false, List.of(wolf.task(), vampire.task()));
         HubModel.TaskRow mixed = new HubModel.TaskRow(SupernaturalRace.HYBRID, group, TaskState.OPEN, 0, 1, true, "species", wolf.text(), List.of(wolf, vampire));
-        org.junit.jupiter.api.Assertions.assertTrue(QuestFilter.matches(mixed, net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.VMP));
-        org.junit.jupiter.api.Assertions.assertTrue(QuestFilter.matches(mixed, net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.WW));
-        org.junit.jupiter.api.Assertions.assertFalse(QuestFilter.matches(mixed, net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.ENC));
+        org.junit.jupiter.api.Assertions.assertFalse(QuestFilter.matches(mixed, net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.VMP), "group header stays on All/SB");
+        org.junit.jupiter.api.Assertions.assertFalse(QuestFilter.matches(mixed, net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.WW), "group header stays on All/SB");
+        org.junit.jupiter.api.Assertions.assertTrue(QuestFilter.matches(vampire, net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.VMP));
+        org.junit.jupiter.api.Assertions.assertTrue(QuestFilter.matches(wolf, net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.WW));
         org.junit.jupiter.api.Assertions.assertFalse(QuestFilter.matches(vampire, net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.WW), "a plain row has one tab");
     }
 

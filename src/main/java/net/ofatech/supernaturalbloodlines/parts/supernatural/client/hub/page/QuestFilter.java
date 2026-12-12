@@ -56,14 +56,33 @@ final class QuestFilter {
         return filter == 0 || matches(row, FILTERS.get(filter - 1));
     }
 
-    /** A row is under a tab when its source is that mod's, or, for a group, when any member's is (a hybrid step is the Werewolf tab's and the Vampire tab's both). */
+    /**
+     * A row is under a tab when its source is that mod's. For a group ("One of"), the group itself lists only under All/SB;
+     * each member lists under its own mod's tab so VMP shows only vampire children and WW only werewolf children.
+     */
     static boolean matches(HubModel.TaskRow row, SourceTag tag) {
-        return SourceTag.of(row.source()) == tag || row.members().stream().anyMatch(m -> SourceTag.of(m.source()) == tag);
+        if (!row.members().isEmpty()) {
+            return false; // group headers stay on All/SB only; members are listed individually below
+        }
+        return SourceTag.of(row.source()) == tag;
     }
 
-    /** The rows of {@code ladder} that pass the filter. */
+    /** The rows of {@code ladder} that pass the filter. Under a mod tab, group members are listed individually; under All/SB the group header stays. */
     List<HubModel.TaskRow> rows(HubModel.LadderView ladder) {
-        return ladder.tasks().stream().filter(this::shown).toList();
+        List<HubModel.TaskRow> out = new ArrayList<>();
+        for (HubModel.TaskRow row : ladder.tasks()) {
+            if (!row.members().isEmpty() && filter > 0) {
+                SourceTag tag = FILTERS.get(filter - 1);
+                for (HubModel.TaskRow m : row.members()) {
+                    if (SourceTag.of(m.source()) == tag && !(hideDone && m.state() == TaskState.CLAIMED)) {
+                        out.add(m);
+                    }
+                }
+            } else if (shown(row)) {
+                out.add(row);
+            }
+        }
+        return out;
     }
 
     /** Every task of every ladder, then the real tasks of the mods (R609), that passes the filter. */
