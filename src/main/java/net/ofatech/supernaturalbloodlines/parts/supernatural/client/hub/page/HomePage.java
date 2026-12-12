@@ -62,7 +62,6 @@ public final class HomePage implements HubPageView {
         y = you(f, r, y + 6);
         y = next(f, r, y + 6);
         y = world(f, r, y + 6);
-        y = doNow(f, r, y + 6);
         f.end(y);
         PageWidgets.info(f, Component.translatable(KEY + "title"), Component.translatable(KEY + "info"));
 
@@ -113,22 +112,28 @@ public final class HomePage implements HubPageView {
         int ty = PageKit.title(f, Component.literal(name), tx, y + 2, r.right() - tx, t.ink());
         WolfState wolf = f.view.bloodline().wolf();
         List<Component> chips = new ArrayList<>();
-        if (BookPackPage.shownRank(f, wolf) != WolfState.Rank.NONE) {
-            chips.add(BookPackPage.rankLabel(f, wolf));
+        boolean hasRank = BookPackPage.shownRank(f, wolf) != WolfState.Rank.NONE;
+        if (hasRank) {
+            chips.add(BookPackPage.rankSymbol(f, wolf));
         }
         List<Component> races = new ArrayList<>();
         f.view.races().forEach(race -> races.add(PageKit.race(f.view, race)));
         chips.add(races.size() > 1 ? Component.empty().append(races.get(0)).append(" + ").append(races.get(1)) : races.get(0));
         int cx = tx;
         int cy = ty + 1;
-        for (Component chip : chips) {
+        for (int ci = 0; ci < chips.size(); ci++) {
+            Component chip = chips.get(ci);
             int w = f.font().width(chip) + 8;
             if (cx + w > r.right() && cx > tx) {
                 cx = tx;
                 cy += 12;
             }
-            int text = BookKit.chip(f, new Rect(cx, cy, w, 11), false);
+            Rect chipRect = new Rect(cx, cy, w, 11);
+            int text = BookKit.chip(f, chipRect, false);
             f.g.drawString(f.font(), chip, cx + 4, cy + 2, text, false);
+            if (ci == 0 && hasRank) {
+                f.target("home:rank", chipRect, List.of(BookPackPage.rankLabel(f, wolf)), null);
+            }
             cx += w + 4;
         }
         y = Math.max(PortraitGeometry.below(y, face), cy + 14);
