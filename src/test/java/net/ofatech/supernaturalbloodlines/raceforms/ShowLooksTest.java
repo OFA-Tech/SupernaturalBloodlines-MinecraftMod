@@ -54,17 +54,18 @@ class ShowLooksTest {
         for (String race : List.of("mysticism:dragonoid", "mysticism:true_dragonoid")) {
             assertEquals(ShowLooks.show("milim"), ShowLooks.pieces(race), race);
         }
-        assertEquals(List.of(), ShowLooks.pieces("tensura:dragonewt"), "the Dragonewt has none of its own");
+        assertEquals(ShowLooks.show("gabiru"), ShowLooks.pieces("tensura:dragonewt"), "the Dragonewt has Gabiru's pieces, none of Milim's");
         var merged = SlotOffer.treePieces(MERGED_LIZARDMAN_TREE, (id, family) -> List.of(), List.of());
         assertTrue(merged.containsAll(ShowLooks.show("milim")), "the merge puts True Dragonoid in a Lizardman's tree");
-        assertEquals(List.of("milim_horn_facet", "milim_horn_spire", "milim_horn_blade"), SlotOffer.variants(Slot.HORNS, merged, List.of()));
-        assertEquals(List.of("milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold"), SlotOffer.variants(Slot.WINGS, merged, List.of()));
+        assertEquals(List.of("milim_horn_facet", "milim_horn_spire", "milim_horn_blade", "gabiru_horns", "gabiru_horns_long", "gabiru_horns_curved"), SlotOffer.variants(Slot.HORNS, merged, List.of()));
+        assertEquals(List.of("milim_wing_violet_bat", "milim_wing_violet_arch", "milim_wing_violet_fold", "gabiru_wings", "gabiru_wings_small", "gabiru_wings_swept"), SlotOffer.variants(Slot.WINGS, merged, List.of()));
         assertTrue(SlotOffer.variants(Slot.EYES, merged, List.of()).containsAll(List.of("milim_eyes_slit", "milim_eyes_blue", "milim_eyes_pale")));
         var unmerged = SlotOffer.treePieces(UNMERGED_LIZARDMAN_TREE, (id, family) -> List.of(), List.of());
         assertTrue(unmerged.stream().noneMatch(ShowLooks.show("milim")::contains), "with the race merge off, or Mysticism absent, Gabiru's line is not offered Milim's pieces");
         assertEquals(List.of("milim_horn_facet", "milim_wing_violet_bat", "milim_eyes_slit"), ShowLooks.defaults("mysticism:true_dragonoid", Form.TRUE));
         assertEquals(List.of("milim_eyes_blue"), ShowLooks.defaults("mysticism:dragonoid", Form.HUMAN), "the concealed form is blue eyes only");
-        assertEquals(List.of(), ShowLooks.defaults("tensura:dragonewt", Form.TRUE), "nobody else's look changes");
+        assertEquals(List.of("gabiru_horns_long", "gabiru_wings"), ShowLooks.defaults("tensura:dragonewt", Form.HUMAN), "Gabiru's canon look on the Dragonewt's one form, for new Dragonewts and a Reset only");
+        assertEquals(List.of(), ShowLooks.defaults("tensura:lizardman", Form.TRUE), "nobody else's look changes");
     }
 
     @Test

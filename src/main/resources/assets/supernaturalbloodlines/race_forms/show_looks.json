@@ -59,6 +59,13 @@
     "slime_god"
    ],
    "offer": "family"
+  },
+  "wolf": {
+   "names": [
+    "wolf_tempest",
+    "wolf_star"
+   ],
+   "offer": "tree"
   }
  },
  "pieces": {
@@ -208,6 +215,36 @@
    "slot": "EYES",
    "face": true,
    "catch": true
+  },
+  "daemon_claws": {
+   "slot": "CLAWS"
+  },
+  "daemon_claws_long": {
+   "slot": "CLAWS"
+  },
+  "daemon_claws_hooked": {
+   "slot": "CLAWS"
+  },
+  "gabiru_horns": {
+   "slot": "HORNS",
+   "onTop": true
+  },
+  "gabiru_horns_long": {
+   "slot": "HORNS",
+   "onTop": true
+  },
+  "gabiru_horns_curved": {
+   "slot": "HORNS",
+   "onTop": true
+  },
+  "gabiru_wings": {
+   "slot": "WINGS"
+  },
+  "gabiru_wings_small": {
+   "slot": "WINGS"
+  },
+  "gabiru_wings_swept": {
+   "slot": "WINGS"
   }
  },
  "shows": {
@@ -250,6 +287,23 @@
    "luminous_eyes",
    "luminous_eyes_swapped",
    "luminous_eyes_crimson"
+  ],
+  "daemon": [
+   "daemon_claws",
+   "daemon_claws_long",
+   "daemon_claws_hooked"
+  ],
+  "ranga": [
+   "wolf_tempest",
+   "wolf_star"
+  ],
+  "gabiru": [
+   "gabiru_horns",
+   "gabiru_horns_long",
+   "gabiru_horns_curved",
+   "gabiru_wings",
+   "gabiru_wings_small",
+   "gabiru_wings_swept"
   ]
  },
  "races": {
@@ -639,6 +693,61 @@
     "HUMAN": {
      "set": [
       "luminous_eyes"
+     ]
+    }
+   }
+  },
+  "tensura:lesser_daemon": {
+   "show": "daemon"
+  },
+  "tensura:greater_daemon": {
+   "show": "daemon"
+  },
+  "tensura:arch_daemon": {
+   "show": "daemon"
+  },
+  "tensura:daemon_lord": {
+   "show": "daemon"
+  },
+  "tensura:devil_lord": {
+   "show": "daemon"
+  },
+  "mysticism:tempest_star_wolf": {
+   "show": "ranga",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_star"
+     ]
+    }
+   }
+  },
+  "tensura:dragonewt": {
+   "show": "gabiru",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "gabiru_horns_long",
+      "gabiru_wings"
+     ],
+     "clear": [
+      "TAIL",
+      "SKIN"
+     ]
+    }
+   }
+  },
+  "tensura:true_dragonewt": {
+   "show": "gabiru",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "gabiru_horns_long",
+      "gabiru_wings"
+     ],
+     "clear": [
+      "TAIL",
+      "SKIN"
      ]
     }
    }

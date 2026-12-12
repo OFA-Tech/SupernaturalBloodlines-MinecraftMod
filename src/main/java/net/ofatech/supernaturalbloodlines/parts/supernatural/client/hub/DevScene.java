@@ -91,8 +91,8 @@ final class DevScene {
         }
         if (gallery) {
             net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(() ->
-                    new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), !family.equals("dragon"),
-                            net.minecraft.network.chat.Component.literal("Dragon"), ShowLooks.pieces(race), race));
+                    new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), !family.equals("dragon") && !family.equals("wolf"),
+                            net.minecraft.network.chat.Component.literal(family.equals("wolf") ? "Tempest wolf" : "Dragon"), ShowLooks.pieces(race), race));
             var state = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.get();
             var kind = form == Form.TRUE ? net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE : net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN;
             state.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(kind, ""));
