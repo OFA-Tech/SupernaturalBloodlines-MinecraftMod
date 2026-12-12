@@ -33,10 +33,14 @@
     B('ember_'+style,[0,22,-8],sides(c=>[
       c(1,22,-9.1,1,1,1,style==='slit'?'coal':style==='white_iris'?'ivory':'ember'),
       c(2.1,22,-9.1,1,1,2,style==='iris_white'?'ivory':style==='iris_dark'?'coal':style==='iris'?'midnight':'ember')])));
-  const head = B('head',[0,21,-5],face,[...crown,...eyes]);
-  const neck = B('strike',[0,13,-2],[C(-2,13,-6,4,6,5),C(-2,17,-7,4,5,4),
-    ...[0,1,2,3].map(i=>C(-1.5,13+i*2,-6.3-i*.45,3,2,2,'plate')),
-    ...[0,1,2].map(i=>C(-1,15+i*2,-2-i,2,2,4,'coal'))],[head]);
+  // the head is carried out on a long neck: moved up and forward from where the face and crown were drawn
+  const lift = (b,dy,dz) => ({...b,o:[b.o[0],b.o[1]+dy,b.o[2]+dz],
+    cubes:b.cubes.map(c=>({...c,f:[c.f[0],c.f[1]+dy,c.f[2]+dz]})),kids:b.kids.map(k=>lift(k,dy,dz))});
+  const head = lift(B('head',[0,21,-5],face,[...crown,...eyes]),1,-4);
+  // four segments leaning forward, light plates down the throat, a row of dark spines up the back of it
+  const neck = B('strike',[0,13,-2],[C(-2,13,-6,4,6,5),C(-2,17,-7,4,5,4),C(-1.8,21,-10,3.6,3.5,4),C(-1.8,22.5,-12.5,3.6,3.5,4),
+    ...[0,1,2,3,4,5].map(i=>C(-1.5,13+i*2,-6.3-i*.7,3,2,2,'plate')),
+    ...[0,1,2,3,4].map(i=>C(-1,15+i*2,-2-i,2,2,4,'coal'))],[head]);
   const body = [C(-4,7,-3,8,7,9),C(-4,11,-5,8,5,6),C(-3,6,0,6,3,6),
     C(-3,10,-5.4,6,3,2,'plate'),C(-2.5,8,-4.4,5,3,2,'plate'),C(-2,6,-3.5,4,3,2,'plate'),
     C(-2,5.8,-2,4,2,5,'plate'),...sides(c=>[c(3,14,-3,2,4,2,'ivory'),c(4,16,-2,1,3,2,'ivory'),
