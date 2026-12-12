@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
 
+import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 
 /**
@@ -29,6 +30,19 @@ public record ThumbFraming(float yaw, float focus, float span) {
             case "BEAST" -> new ThumbFraming(-12f, 0.88f, 0.42f);
             case "SURVIVALIST" -> new ThumbFraming(-12f, 0.8f, 0.6f);
             default -> FACE;
+        };
+    }
+
+    public static ThumbFraming of(Slot slot, String piece) {
+        if (!ShowLooks.show("insects").contains(piece)) {
+            return of(slot);
+        }
+        return switch (slot) {
+            case MARKS -> new ThumbFraming(-8f, .61f, .55f); // on the thorax, not the face
+            case EARS -> new ThumbFraming(-25f, 1.13f, .80f);
+            case TAIL -> new ThumbFraming(98f, .42f, .89f);
+            case WINGS -> new ThumbFraming(150f, .62f, 1.36f);
+            default -> of(slot);
         };
     }
 

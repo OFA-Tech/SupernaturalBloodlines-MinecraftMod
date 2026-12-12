@@ -71,9 +71,14 @@ final class DevScene {
             case "skeleton" -> "tensura:wight_king";
             case "adalmann" -> "tensura:wight";
             case "dryad" -> "stextras:dryad";
-            default -> throw new IllegalArgumentException(name);
+            default -> {
+                if (!name.startsWith("bug_")) {
+                    throw new IllegalArgumentException(name);
+                }
+                yield "mysticism:" + name.substring(4).replace("_human", "");
+            }
         };
-        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : "";
+        String family = name.startsWith("bug_") ? insectFamily(race) : name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : "";
         Form form = family.isEmpty() || name.endsWith("_human") || name.equals("daemon") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
         for (String flag : flags) {
@@ -118,6 +123,13 @@ final class DevScene {
         }
     }
 
+    private static String insectFamily(String race) {
+        if (!race.startsWith("mysticism:divine_")) {
+            return "insectar";
+        }
+        return List.of("ant", "centipede", "wasp").stream().filter(race::endsWith).findFirst().orElse("insect_other");
+    }
+
     private DevScene() {
     }
 
@@ -152,7 +164,7 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad").contains(name.replace("_human", ""));
+        showing = name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad").contains(name.replace("_human", ""));
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
@@ -215,6 +227,7 @@ final class DevScene {
                 case "real_giant" -> "tensura:giant";
                 case "real_skeleton" -> "tensura:wight_king";
                 case "real_dryad" -> "tensurahorizons:dryad";
+                case "real_insect" -> "mysticism:wind_soul_insect";
                 default -> "mysticism:true_dragonoid";
             };
             PreviewOverride.clearAll();

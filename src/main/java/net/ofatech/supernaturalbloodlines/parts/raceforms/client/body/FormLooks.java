@@ -118,13 +118,13 @@ public final class FormLooks {
             List<PieceRef> catches = PieceHide.humanFormPieces(look.pieces(), PieceRef::name, p.getData(AppearanceSaved.SHOWN).names(), hide, look.humanBodied());
             FormChoices choices = choicesOf.apply(Form.HUMAN, saved);
             Set<Slot> offered = SlotOffer.drawn();
-            catches = resolve(catches, look.pieces(), choices, offered);
+            catches = resolve(catches, look.choiceTints(), choices, offered);
             return catches.isEmpty() ? Optional.empty() : Optional.of(new Entry(look, catches, Optional.empty(), 0f, drawn(choices, catches, offered)));
         }
         FormChoices choices = choicesOf.apply(Form.TRUE, saved);
         if (ModelBodies.has("storm_drake") && ShowLooks.drakeFamily(view.family())
                 && SlotOffer.chosenIn(choices, Slot.BODY).stream().anyMatch(ShowLooks.DRAKE.get(Slot.BODY)::contains)) {
-            RaceLook drake = new RaceLook(List.of(), Optional.of("storm_drake"), look.variant(), 0xffffff, 1f, 0f, List.of(), false, Set.of(), look.held());
+            RaceLook drake = new RaceLook(List.of(), Optional.of("storm_drake"), look.variant(), 0xffffff, 1f, 0f, List.of(), List.of(), false, Set.of(), look.held());
             return Optional.of(new Entry(drake, List.of(), drake.model(), 0f, choices));
         }
         // a body of ours the player picked in the Body slot stands in for the race's own creature or body
@@ -135,7 +135,7 @@ public final class FormLooks {
             return Optional.of(new Entry(look, List.of(), model, 0f, FormChoices.EMPTY));
         }
         Set<Slot> offered = SlotOffer.drawn();
-        List<PieceRef> pieces = resolve(look.pieces(), look.pieces(), choices, offered);
+        List<PieceRef> pieces = resolve(look.pieces(), look.choiceTints(), choices, offered);
         return Optional.of(new Entry(look, pieces, model, look.grey(), drawn(choices, pieces, offered)));
     }
 

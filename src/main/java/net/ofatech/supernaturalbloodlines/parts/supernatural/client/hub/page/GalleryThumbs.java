@@ -20,7 +20,7 @@ public final class GalleryThumbs {
 
     /** Draws {@code p} inside ({@code x0..x1}, {@code y0..y1}) as if {@code choice} were set for {@code slot} of {@code form}. Without armour. */
     public static void draw(GuiGraphics g, int x0, int y0, int x1, int y1, Player p, Form form, Slot slot, SlotChoice choice) {
-        ThumbFraming frame = ThumbFraming.of(slot);
+        ThumbFraming frame = ThumbFraming.of(slot, choice.pieces().filter(list -> !list.isEmpty()).map(java.util.List::getFirst).orElse(""));
         boolean drake = form == Form.TRUE && choice.pieces().orElse(java.util.List.of()).stream()
                 .anyMatch(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.DRAKE::contains);
         if (drake) {
