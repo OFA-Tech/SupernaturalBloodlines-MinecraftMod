@@ -50,20 +50,34 @@ public final class BookGalleryPage implements HubPageView {
         int top = y;
         // the head: the title, the race and form, and at the right the saved look that is chosen
         Component title = Component.translatable(KEY + "title");
-        int lookW = Math.max(f.font().width(st.lookName(c.p())), f.font().width(lookLine(c)));
-        y = PageKit.title(f, title, x, y, Math.max(40, w - lookW - 8), t.accent());
-        Rect sel = new Rect(r.right() - lookW - 2, top - 1, lookW + 4, 21);
-        if (f.whole(sel.y(), sel.h())) {
-            Component name = st.lookName(c.p());
-            f.g.drawString(f.font(), name, r.right() - f.font().width(name), top, t.accent(), false);
-            Component line = Component.literal(lookLine(c));
-            f.g.drawString(f.font(), line, r.right() - f.font().width(line), top + 10, t.muted(), false);
+        Component name = st.lookName(c.p());
+        Component sub = subtitle(f, c);
+        int lookW = Math.max(f.font().width(name), f.font().width(lookLine(c)));
+        // the saved look sits at the right of the title with its two lines only while the subtitle (which starts under the title) clears it; otherwise it takes its own line
+        boolean lookBeside = f.font().width(sub) + lookW + 10 <= w;
+        Rect sel;
+        if (lookBeside) {
+            y = PageKit.title(f, title, x, y, Math.max(40, w - lookW - 8), t.accent());
+            sel = new Rect(r.right() - lookW - 2, top - 1, lookW + 4, 21);
+            if (f.whole(sel.y(), sel.h())) {
+                f.g.drawString(f.font(), name, r.right() - f.font().width(name), top, t.accent(), false);
+                Component line = Component.literal(lookLine(c));
+                f.g.drawString(f.font(), line, r.right() - f.font().width(line), top + 10, t.muted(), false);
+            }
+        } else {
+            y = PageKit.title(f, title, x, y, w, t.accent());
+            String line = LabelFit.cut(name.getString() + "  \u00b7  " + lookLine(c), w, f.font()::width);
+            sel = new Rect(x - 2, y - 1, f.font().width(line) + 4, 11);
+            if (f.whole(sel.y(), sel.h())) {
+                f.g.drawString(f.font(), line, x, y, f.hovered(sel) ? t.ink() : t.accent(), false);
+            }
+            y += 11;
         }
         f.target("gallery:look", sel, List.of(Component.translatable(KEY + "look.next")), () -> st.cycleLook(1));
         if (f.focused("gallery:look")) {
             t.drawFocus(f.g, sel);
         }
-        y = BookKit.small(f, subtitle(f, c), x, y, w, t.muted());
+        y = BookKit.small(f, sub, x, y, w, t.muted());
         t.drawRule(f.g, x, y + 2, w);
         y += 8;
         f.reserveTop(HubLayout.MAIN, y - r.y());
@@ -150,6 +164,8 @@ public final class BookGalleryPage implements HubPageView {
             top = otherTitle(f, x, top + 3, w);
             if (st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.VAMPIRISM) {
                 top = GalleryParts.textTabs(f, GalleryParts.vampireTabs(st), x, top, w, 10);
+            } else if (GalleryParts.wolfOpen(st)) {
+                top = GalleryParts.wolfHeader(f, st, c, x, top, w);
             }
         }
         f.reserveTop(HubLayout.SIDE, top - r.y());
@@ -213,7 +229,7 @@ public final class BookGalleryPage implements HubPageView {
         if (st.group == GalleryModel.Group.VAMPIRISM) {
             return GalleryParts.vampire(f, st, c, x, y + 1, w, GalleryParts.columns(w));
         }
-        return GalleryParts.wolf(f, st, c, x, y, w, t.ink(), t.muted(), true);
+        return GalleryParts.wolf(f, st, c, x, y + 1, w, GalleryParts.columns(w));
     }
     /** The wax seal that applies the saved look, pinned at the foot, with "Save as a new look" and how many of the ten are used beside it. */
     private void seal(HubScreen.Frame f, Rect r, GalleryState.Ctx c) {
