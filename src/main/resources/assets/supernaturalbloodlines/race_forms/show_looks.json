@@ -339,11 +339,13 @@
   },
   "wight_lights": {
    "slot": "EYES",
-   "face": true
+   "face": true,
+   "glow": true
   },
   "adalmann_flames": {
    "slot": "EYES",
-   "face": true
+   "face": true,
+   "glow": true
   },
   "skeleton_teeth": {
    "slot": "MOUTH",
@@ -1211,48 +1213,16 @@
    }
   },
   "tensura:giant": {
-   "show": "giant",
-   "defaults": {
-    "HUMAN": {
-     "set": [
-      "dagruel_strokes",
-      "dagruel_bands"
-     ]
-    }
-   }
+   "show": "giant"
   },
   "tensura:ancient_giant": {
-   "show": "giant",
-   "defaults": {
-    "HUMAN": {
-     "set": [
-      "dagruel_strokes",
-      "dagruel_bands"
-     ]
-    }
-   }
+   "show": "giant"
   },
   "tensura:divine_giant": {
-   "show": "giant",
-   "defaults": {
-    "HUMAN": {
-     "set": [
-      "dagruel_strokes",
-      "dagruel_bands"
-     ]
-    }
-   }
+   "show": "giant"
   },
   "tensurahorizons:greater_giant": {
-   "show": "giant",
-   "defaults": {
-    "HUMAN": {
-     "set": [
-      "dagruel_strokes",
-      "dagruel_bands"
-     ]
-    }
-   }
+   "show": "giant"
   },
   "tensura:spirit_skeleton": {
    "show": "skeleton",
@@ -1350,8 +1320,6 @@
    "defaults": {
     "HUMAN": {
      "set": [
-      "treyni_eyes",
-      "treyni_leaf",
       "treyni_vines"
      ]
     }
@@ -1362,8 +1330,6 @@
    "defaults": {
     "HUMAN": {
      "set": [
-      "treyni_eyes",
-      "treyni_leaf",
       "treyni_vines"
      ]
     }
@@ -1374,8 +1340,6 @@
    "defaults": {
     "HUMAN": {
      "set": [
-      "treyni_eyes",
-      "treyni_leaf",
       "treyni_vines"
      ]
     }

@@ -302,29 +302,34 @@ public final class FaceMask {
         FaceMap.Eyes e = map.eyes();
         FaceMap.Mouth m = map.mouth();
         int dark = 0xFF2C2430;
+        int soft = 0xFF6A5058;
         int ny = e.row() + e.height();
         int len = piece.equals("dagruel_strokes_short") ? 2 : piece.equals("dagruel_strokes_bold") ? 4 : 3;
+        // the lower lids: a lighter outline than the strokes, so lid and stroke do not merge into one dark patch
         for (int x : boxColumns(e)) {
-            put(out, dx, ny, x, 0xFF3A2A34);
+            put(out, dx, ny, x, 0xFF5A4048);
         }
+        // the forehead stroke: at least three pixels, dark at the top and lighter at its tip
         int mid = nasal(e);
-        for (int i = 1; i <= len - 1 && e.row() - i > map.hairLine(); i++) {
-            put(out, dx, e.row() - i, mid, dark);
+        int forehead = Math.max(3, len);
+        for (int i = 1; i <= forehead && e.row() - i > map.hairLine(); i++) {
+            put(out, dx, e.row() - i, mid, i == forehead ? soft : dark);
         }
+        // the cheek strokes under each eye, running down and, on the last pixels, outward; a one-pixel gap below the lid when the face has the rows for it
+        int gap = ny + 2 + len - 1 <= 7 ? 1 : 0;
         for (boolean left : new boolean[] {true, false}) {
             int outward = left ? -1 : 1;
             int x = left ? e.leftX() : e.rightX() + e.width() - 1;
             for (int i = 1; i <= len; i++) {
                 int sx = x + (i >= 2 ? outward : 0);
-                int sy = ny + i;
+                int sy = ny + i + gap;
                 boolean inMouth = sy >= m.row() && sx >= m.x0() && sx <= m.x1();
                 if (!inMouth) {
-                    put(out, dx, sy, sx, dark);
+                    put(out, dx, sy, sx, i == len ? soft : dark);
                 }
             }
         }
     }
-
     /** Treyni's leaf-like stroke under the outer corner of each eye (canon: one short tapered green stroke): two pixels, darker at the root; long three, broad two columns wide. */
     private static void leaves(int[] out, int dx, FaceMap.Eyes e, String piece) {
         int ny = e.row() + e.height();

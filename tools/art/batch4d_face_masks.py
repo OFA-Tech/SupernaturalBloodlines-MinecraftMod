@@ -71,15 +71,16 @@ MASKS["skeleton_cracks"] = nose("cracks")
 def strokes(length):
     m = {}
     for x in BOX:
-        put(m, x, 5, 0xFF3A2A34)
-    for i in range(1, length):
+        put(m, x, 5, 0xFF5A4048)
+    forehead = max(3, length)
+    for i in range(1, forehead + 1):
         if 4 - i > -1:
-            put(m, 3, 4 - i, 0xFF2C2430)
+            put(m, 3, 4 - i, 0xFF6A5058 if i == forehead else 0xFF2C2430)
+    gap = 1 if 5 + 2 + length - 1 <= 7 else 0
     for x, out in ((1, -1), (6, 1)):
         for i in range(1, length + 1):
-            put(m, x + (out if i >= 2 else 0), 5 + i, 0xFF2C2430)
+            put(m, x + (out if i >= 2 else 0), 5 + i + gap, 0xFF6A5058 if i == length else 0xFF2C2430)
     return m
-
 MASKS["dagruel_strokes"] = strokes(3)
 MASKS["dagruel_strokes_short"] = strokes(2)
 MASKS["dagruel_strokes_bold"] = strokes(4)

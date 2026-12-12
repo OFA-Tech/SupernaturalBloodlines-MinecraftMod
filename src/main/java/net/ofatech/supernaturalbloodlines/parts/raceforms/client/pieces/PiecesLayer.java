@@ -113,7 +113,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         }
         if (PieceNames.FACE_GLOW.contains(ref.name())) {
-            int rgb = ref.tint() == Tint.NONE ? PieceNames.FACE_TINT : ref.tint();
+            int rgb = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.FACE_GLOW_OWN_COLOUR.contains(ref.name()) ? 0xFFFFFF : PieceNames.FACE_TINT;
             face.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
         }
     }

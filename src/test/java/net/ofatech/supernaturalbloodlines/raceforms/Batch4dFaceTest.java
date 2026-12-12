@@ -78,4 +78,27 @@ class Batch4dFaceTest {
         var skeleton = ShowLooks.reset(LookChoices.EMPTY, "tensura:wight_king", Form.HUMAN).of(Form.HUMAN);
         assertEquals(List.of("skeleton_sockets"), skeleton.of(Slot.EYES).pieces().orElseThrow(), "the default is the dark sockets: the cyan lights are a combat option");
     }
-}
+
+    @Test
+    void theGiantHasNoCharacterDefaultsAndTheDryadStartsWithItsVines() {
+        var giant = ShowLooks.reset(LookChoices.EMPTY, "tensura:giant", Form.HUMAN).of(Form.HUMAN);
+        assertTrue(giant.of(Slot.MARKS).pieces().isEmpty() && giant.of(Slot.SKIN).pieces().isEmpty(), "Dagruel's marks and bands are options, not every giant's default");
+        var dryad = ShowLooks.reset(LookChoices.EMPTY, "tensurahorizons:dryad", Form.HUMAN).of(Form.HUMAN);
+        assertEquals(java.util.Optional.of(List.of("treyni_vines")), dryad.of(Slot.AURA).pieces());
+        assertTrue(dryad.of(Slot.EYES).pieces().isEmpty() && dryad.of(Slot.MARKS).pieces().isEmpty(), "Treyni's eyes and leaf are options");
+    }
+
+    @Test
+    void dagruelsForeheadStrokeIsThreePixelsAndTheLidsAreLighterThanTheStrokes() {
+        int[] m = FaceMask.paint("dagruel_strokes", FaceMap.STEVE, false);
+        assertTrue(lit(m, 3, 3) && lit(m, 3, 2) && lit(m, 3, 1), "a forehead stroke of three pixels");
+        assertTrue((at(m, 3, 3) & 0xFF) < (at(m, 3, 1) & 0xFF), "dark at the top of the stroke... lighter at its tip");
+        assertTrue((at(m, 1, 5) & 0xFF) > (at(m, 1, 6) & 0xFF), "the lid outline is lighter than the cheek stroke under it");
+    }
+
+    @Test
+    void theSocketLightsGlowAndTheOlderMarksStillDo() {
+        assertTrue(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.FACE_GLOW.containsAll(List.of("wight_lights", "adalmann_flames", "wolf_eyes", "kakugan")));
+        assertTrue(!net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.FACE_GLOW.contains("skeleton_sockets"), "the hollow sockets do not glow");
+        assertTrue(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.FACE_GLOW_OWN_COLOUR.containsAll(List.of("wight_lights", "adalmann_flames")));
+    }}

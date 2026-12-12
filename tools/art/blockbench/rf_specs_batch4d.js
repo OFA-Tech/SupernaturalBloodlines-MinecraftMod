@@ -13,6 +13,9 @@
   RF.materials.d4light = ramp((x, y, w, h) => (x + y === 0 ? 0 : edge(x, y, w, h) ? 2 : 1));
   RF.materials.d4mid = ramp((x, y, w, h) => (x + y === 0 ? 1 : edge(x, y, w, h) ? 3 : 2));
   RF.materials.d4dark = ramp((x, y, w, h) => (x + y === 0 ? 2 : 3));
+  RF.materials.e4lit = (x, y, w, h) => [0, 255, [255, 255, 255]];
+  RF.materials.e4mid = (x, y, w, h) => { const g = x + y === 0 ? 255 : edge(x, y, w, h) ? 196 : 230; return [0, 255, [g, g, g]]; };
+  RF.materials.e4dark = (x, y, w, h) => { const g = edge(x, y, w, h) ? 150 : 190; return [0, 255, [g, g, g]]; };
   RF.materials.d4tip = ramp((x, y, w, h) => (edge(x, y, w, h) ? 1 : 0));
   const B = (n, o, cubes, kids, r) => ({ n, o, cubes: cubes || [], kids: kids || [], r });
   const R = (n) => Math.max(1, Math.round(n));
@@ -24,7 +27,7 @@
     const one = (s) => {
       const cubes = segs.map(([len, h, d], i) => {
         const x0 = 4 + segs.slice(0, i).reduce((a, g) => a + g[0], 0);
-        return C(s > 0 ? x0 : -x0 - len, 28 - h / 2, -d / 2, len, h, d, i === 0 ? 'd4mid' : i === segs.length - 1 ? 'd4tip' : 'd4light');
+        return C(s > 0 ? x0 : -x0 - len, 28 - h / 2, -d / 2, len, h, d, i === 0 ? 'e4mid' : i === segs.length - 1 ? 'e4dark' : 'e4lit');
       });
       return B(s < 0 ? 'ear_r' : 'ear_l', [s * 4, 28, 0], cubes, [], [0, 0, s * -tilt]);
     };
@@ -36,22 +39,34 @@
 
   // ---- merfolk head fin: a high triangular dorsal fin at the crown (a thin plate, tallest in the middle), and small pointed sections down the back of the head ----
   const fin = (name, heights, startZ, nape) => {
-    const cubes = heights.map((h, i) => C(-1, 32, startZ + i, 2, h, 1, i === Math.floor(heights.length / 2) ? 'd4light' : 'd4mid'));
-    nape.forEach(([y, h]) => cubes.push(C(-0.5, y, 4, 1, h, 2, 'd4dark')));
+    // each column of the fin is a root 3 px wide in its lowest third, 2 px wide above it and a 1 px tip, so from the front it reads as a fin root rising into a thin blade
+    const cubes = [];
+    heights.forEach((h, i) => {
+      const z = startZ + i;
+      const root = Math.max(1, Math.round(h / 3));
+      const tip = h > 3 ? 1 : 0;
+      const mat = i === Math.floor(heights.length / 2) ? 'd4light' : 'd4mid';
+      cubes.push(C(-1.5, 32, z, 3, root, 1, 'd4dark'));
+      if (h - root - tip > 0) cubes.push(C(-1, 32 + root, z, 2, h - root - tip, 1, mat));
+      if (tip) cubes.push(C(-0.5, 32 + h - tip, z, 1, tip, 1, 'd4tip'));
+    });
+    nape.forEach(([y, h]) => cubes.push(C(-1, y, 4, 2, h, 2, 'd4dark')));
     RF.specs[name] = { name, kind: 'piece', tex: [64, 32], tint: '#5fa3b8', mounts: { head: [B('fin', [0, 32, 0], cubes)] } };
   };
   fin('merfolk_fin', [2, 4, 6, 8, 6, 4, 2], -3, [[29, 3], [26, 2]]);
   fin('merfolk_fin_swept', [2, 3, 4, 5, 6, 7, 8], -3, [[29, 3], [26, 2]]);
   fin('merfolk_fin_low', [1, 2, 3, 4, 3, 2, 1], -3, [[30, 2], [28, 2], [26, 2]]);
-
   // ---- Dagruel's two broad dark blue bands, one over each outer pectoral, sloping down toward the outside ----
   const bands = (name, steps, thick) => {
+    // one band on each outer pectoral: the inner end about 1.5 px out from the middle (the breastbone stays clear, at least 3 px between the bands), running down and outward
+    // to the side of the ribcage
     const one = (s) => {
       const cubes = [];
+      const span = 2.4;
       for (let i = 0; i < steps; i++) {
-        const x = 0.8 + i * (3.4 / steps);
-        const y = 21.5 - i * (4.4 / steps);
-        cubes.push(C(s > 0 ? x : -x - 1, y - thick / 2, -2.3, Math.max(1, 3.4 / steps + 1), thick, 1, ['d4dark', 'd4mid', 'd4light'][i % 3]));
+        const x = 1.5 + i * (span / steps);
+        const y = 21.8 - i * (steps > 4 ? 4.6 : 3.4) / steps;
+        cubes.push(C(s > 0 ? x : -x - 2, y - thick / 2, -2.3, 2, thick, 1, ['d4dark', 'd4mid', 'd4light'][i % 3]));
       }
       return B(s < 0 ? 'band_r' : 'band_l', [0, 24, 0], cubes);
     };
@@ -60,7 +75,6 @@
   bands('dagruel_bands', 4, 3);
   bands('dagruel_bands_narrow', 4, 2);
   bands('dagruel_bands_long', 6, 2);
-
   // ---- a skeleton's ribs: a breastbone down the front and rib arcs, a spine with its bumps down the back, collarbones across the top ----
   const ribs = (name, rows, bone) => {
     const cubes = [];
@@ -71,10 +85,12 @@
       cubes.push(C(1, y, -2.3, 3, 1, 1, 'd4mid'), C(-4, y, -2.3, 3, 1, 1, 'd4mid'));
       cubes.push(C(3.7, y, -2, 1, 1, 1, 'd4dark'), C(-4.7, y, -2, 1, 1, 1, 'd4dark'));
     });
+    // the spine on the back of the rib cage: a 2 px column with a notch every second pixel (a vertebra)
+    cubes.push(C(-1, 13, 2.1, 2, 10, 1, 'd4mid'));
+    for (let y = 13; y < 23; y += 2) cubes.push(C(-1.5, y, 2.1, 3, 1, 1, 'd4light'));
     if (bone) {
       cubes.push(C(0.5, 22.5, -2.3, 3, 1, 1, 'd4light'), C(-3.5, 22.5, -2.3, 3, 1, 1, 'd4light'), C(3, 21.5, -2.3, 1, 1, 1, 'd4mid'), C(-4, 21.5, -2.3, 1, 1, 1, 'd4mid'));
-      cubes.push(C(-0.5, 24, 1.6, 1, 2, 1, 'd4light'), C(-0.5, 12, 2.0, 1, 12, 1, 'd4mid'));
-      for (let y = 13; y < 24; y += 2) cubes.push(C(-1, y, 2.2, 2, 1, 1, 'd4light'));
+      cubes.push(C(-0.5, 24, 1.6, 1, 2, 1, 'd4light'));
     }
     RF.specs[name] = { name, kind: 'piece', tex: [64, 32], tint: '#e9e0c9', mounts: { body: [B('ribs', [0, 24, 0], cubes)] } };
   };
@@ -112,7 +128,7 @@
   };
   const motes = [[-7, 26, -2], [7, 22, 1], [-6, 14, 4], [6, 30, -4], [-3, 33, 6], [4, 12, -6], [0, 36, -2], [-8, 20, -5], [8, 16, 5], [2, 28, 8]];
   RF.specs.treyni_motes = {
-    name: 'treyni_motes', kind: 'piece', tex: [64, 32], tint: '#d2e86a', glow: true,
+    name: 'treyni_motes', kind: 'piece', tex: [64, 32], tint: '#f2ff86', glow: true,
     mounts: { body: [B('motes', [0, 24, 0], motes.map(([x, y, z], i) => (i % 3 === 0 ? C(x, y, z, 2, 2, 2, 'd4light') : i % 3 === 1 ? C(x, y, z, 1, 1, 1, 'd4mid') : C(x, y, z, 2, 1, 1, 'd4dark'))))] }
   };
 })();

@@ -94,7 +94,7 @@ class PiecesAssetsTest {
         Set<String> painted = new HashSet<>(PieceNames.FACE);
         painted.remove("wolf_eyes");
         assertEquals(painted, PieceNames.FACE_PAINTED);
-        assertEquals(Set.of("wolf_eyes", "kakugan"), PieceNames.FACE_GLOW);
+        assertTrue(PieceNames.FACE_GLOW.containsAll(Set.of("wolf_eyes", "kakugan")), "the older glowing marks still glow");
         assertTrue(PieceNames.FACE.containsAll(PieceNames.FACE_PAINTED) && PieceNames.FACE.containsAll(PieceNames.FACE_GLOW));
         assertTrue(!PieceNames.CATCH.contains("kakugan") && !PieceNames.CATCH.contains("ghoul_veins"), "the kakugan is a true-form mark only");
     }

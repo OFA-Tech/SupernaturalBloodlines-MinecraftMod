@@ -32,4 +32,11 @@ class PieceNamesTest {
             }
         }
     }
-}
+
+    /** HiddenPieces syncs names with a 32-character string cap: a longer piece name would fail to sync. */
+    @Test
+    void everyPieceNameFitsTheSyncStringCap() {
+        for (String name : net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.ALL) {
+            assertTrue(name.length() <= 32, name + " is " + name.length() + " characters");
+        }
+    }}

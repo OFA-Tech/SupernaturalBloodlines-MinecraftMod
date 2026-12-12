@@ -194,9 +194,12 @@ final class DevScene {
             return;
         }
         if (name.startsWith("real_")) {
-            mc.options.fov().set(name.equals("real_ranga") ? 90 : 70);
+            // "real_<race>_human": the player also takes the human form (its rite unlocked), the form the human-form defaults are drawn in
+            boolean humanNow = name.endsWith("_human");
+            String base = humanNow ? name.substring(0, name.length() - "_human".length()) : name;
+            mc.options.fov().set(base.equals("real_ranga") ? 90 : 70);
             // the dev player really becomes this race, then Resets both forms as the gallery's Reset does; the shot after it is the gallery of that real player
-            String race = switch (name) {
+            String race = switch (base) {
                 case "real_storm" -> "tensurahorizons:storm_dragon";
                 case "real_ogre" -> "tensura:ogre";
                 case "real_kijin" -> "tensura:kijin";
@@ -211,7 +214,7 @@ final class DevScene {
                 case "real_merfolk" -> "tensura:merfolk";
                 case "real_giant" -> "tensura:giant";
                 case "real_skeleton" -> "tensura:wight_king";
-                case "real_dryad" -> "stextras:dryad";
+                case "real_dryad" -> "tensurahorizons:dryad";
                 default -> "mysticism:true_dragonoid";
             };
             PreviewOverride.clearAll();
@@ -226,6 +229,12 @@ final class DevScene {
                     net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.reset(sp, Form.TRUE);
                     net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.reset(sp, Form.HUMAN);
                     net.ofatech.supernaturalbloodlines.parts.raceforms.RaceTreeSync.sync(sp);
+                    if (humanNow) {
+                        net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.familyOf(sp).map(r -> r.family().route())
+                                .filter(r -> r instanceof net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite)
+                                .ifPresent(r -> net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.unlock(sp, ((net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite) r).routeId()));
+                        sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(Form.HUMAN, 0L));
+                    }
                     net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
                 });
             }
