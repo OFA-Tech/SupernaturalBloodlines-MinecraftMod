@@ -442,10 +442,21 @@ public final class GalleryState {
         return ShowLooks.defaults(c.race().raceId(), form).stream().filter(n -> SlotCatalog.slotOf(n).orElse(null) == slot).findFirst().orElse("");
     }
 
+    /** Whether the race's look in the chosen slot is nothing (the daemons' claws are usually hidden): None is then the starred, first tile and what an unset choice means. */
+    boolean noneIsLook(Ctx c) {
+        return slot == Slot.CLAWS && star(c).isEmpty() && !variants(c).isEmpty();
+    }
+
     /** The tiles of the chosen slot: the race's own look, each piece it offers, then None. */
     List<SlotLooks.Tile> tiles(Ctx c) {
         if (slot == null) {
             return List.of();
+        }
+        if (noneIsLook(c)) {
+            var tiles = new java.util.ArrayList<SlotLooks.Tile>();
+            tiles.add(new SlotLooks.Tile(SlotLooks.Kind.NONE, ""));
+            variants(c).forEach(n -> tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, n)));
+            return tiles;
         }
         String star = star(c);
         if (star.isEmpty()) {

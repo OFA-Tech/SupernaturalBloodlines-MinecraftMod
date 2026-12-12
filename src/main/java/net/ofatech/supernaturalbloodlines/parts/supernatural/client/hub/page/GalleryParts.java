@@ -455,9 +455,13 @@ final class GalleryParts {
     // ---- the tile grid and the colour ----------------------------------------------------------------------------------------------------------
 
     private static boolean chosen(SlotLooks.Tile tile, SlotChoice c) {
+        return chosen(tile, c, false);
+    }
+
+    private static boolean chosen(SlotLooks.Tile tile, SlotChoice c, boolean noneIsLook) {
         return switch (tile.kind()) {
             case RACE -> c.pieces().isEmpty();
-            case NONE -> c.pieces().filter(List::isEmpty).isPresent();
+            case NONE -> c.pieces().filter(List::isEmpty).isPresent() || noneIsLook && c.pieces().isEmpty();
             case PIECE -> c.pieces().filter(l -> l.size() == 1 && l.get(0).equals(tile.piece())).isPresent();
         };
     }
@@ -478,6 +482,7 @@ final class GalleryParts {
         List<String> raceIn = st.raceIn(c);
         List<SlotLooks.Tile> tiles = st.tiles(c);
         String star = st.star(c);
+        boolean noneIsLook = st.noneIsLook(c);
         int tw = (w - (cols - 1) * TILE_GAP) / cols;
         int thumbH = Math.max(22, Math.min(tw - 6, 46));
         boolean hasRace = tiles.stream().anyMatch(k -> k.kind() == SlotLooks.Kind.RACE);
@@ -492,12 +497,12 @@ final class GalleryParts {
             Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
             Component label = switch (tile.kind()) {
                 case RACE -> Component.literal(star.isEmpty() ? "\u2605 " : "").append(pieceName(raceIn.get(0)));
-                case NONE -> Component.translatable(KEY + "value.none");
+                case NONE -> Component.literal(noneIsLook ? "\u2605 " : "").append(Component.translatable(KEY + "value.none"));
                 case PIECE -> Component.literal(tile.piece().equals(star) ? "\u2605 " : "").append(pieceName(tile.piece()));
             };
             Component sub = hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star)) ? Component.translatable(KEY + "value.race") : Component.empty();
             SlotChoice picked = tile.piece().equals(star) && !star.isEmpty() && st.slot.colourOnly() ? ShowLooks.choice(star) : SlotLooks.choiceFor(tile, cur);
-            boolean on = chosen(tile, cur);
+            boolean on = chosen(tile, cur, noneIsLook);
             boolean drawn = f.visible(tr);
             if (drawn) {
                 BookKit.card(f, tr, on ? t.accent() : 0);
@@ -596,7 +601,8 @@ final class GalleryParts {
 
     /** The eight colours and "own colour" (a crossed swatch), on one line with their label when they fit and under it when not. */
     static int colour(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
-        if (st.slot == null || st.form == Form.TRUE && ShowLooks.dragonTree(c.race().raceId(), c.race().tree()) && !st.slot.colourOnly()) {
+        if (st.slot == null || st.slot == Slot.BODY || st.form == Form.TRUE && ShowLooks.dragonTree(c.race().raceId(), c.race().tree()) && !st.slot.colourOnly()) {
+            // a body is picked whole (its colours are its own): a swatch would do nothing
             return y;
         }
         HubTheme t = f.theme();

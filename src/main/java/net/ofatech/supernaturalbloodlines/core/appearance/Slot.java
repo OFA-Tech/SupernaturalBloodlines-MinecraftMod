@@ -19,7 +19,7 @@ public enum Slot {
     AURA(null),
     LOWER(EquipmentSlot.LEGS),
     MARKS(EquipmentSlot.HEAD),
-    CLAWS(EquipmentSlot.CHEST),
+    CLAWS(null),
     SPINES(null),
     SCALES(null),
     UNDERSIDE(null),

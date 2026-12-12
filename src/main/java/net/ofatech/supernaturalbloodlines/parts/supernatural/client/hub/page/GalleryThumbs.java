@@ -31,15 +31,35 @@ public final class GalleryThumbs {
                 default -> new ThumbFraming(-30f, .46f, 1.15f);
             };
         }
-        if (slot == Slot.HORNS && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("milim_horn"))) {
+        if (slot == Slot.HORNS && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("milim_horn") || n.startsWith("gabiru_horn"))) {
             frame = ThumbFraming.TALL_HORN;
         }
+        // a wolf of ours is a long body over two blocks high: all of it in the tile, from the side and a little in front
+        boolean wolf = slot == Slot.BODY && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("wolf_"));
+        if (wolf) {
+            frame = new ThumbFraming(-55f, .5f, 1.25f);
+        }
         LivingEntity shown = StudioHooks.bodyOf(p.getUUID()).orElse(p);
-        float height = drake ? 2.2f : shown.getBbHeight();
+        float height = drake || wolf ? 2.2f : shown.getBbHeight();
         int scale = frame.scale(y1 - y0, height);
         int footY = frame.footY((y0 + y1) / 2, scale, height);
         float yaw = frame.yaw();
-        PreviewOverride.thumb(p, form, slot, choice, () -> PreviewPane.drawAt(g, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, yaw, p, false));
+        // the claws are the point of their tile: nothing is held over the hand
+        net.minecraft.world.item.ItemStack main = p.getMainHandItem();
+        net.minecraft.world.item.ItemStack off = p.getOffhandItem();
+        boolean handsFree = slot == Slot.CLAWS;
+        if (handsFree) {
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        try {
+            PreviewOverride.thumb(p, form, slot, choice, () -> PreviewPane.drawAt(g, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, yaw, p, false));
+        } finally {
+            if (handsFree) {
+                p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, main);
+                p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, off);
+            }
+        }
     }
 
     /**
