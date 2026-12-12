@@ -14,3 +14,20 @@
 - EN wiki states Dragonewts "sprout dragon wings" and "horns grew longer". PT wiki states males look like lizardmen and females human, but Gabiru remains a lizardman-like Dragonewt.
 - Scale colour change is noted as "may change to be darker" but not a fixed rule for all individuals.
 - EN Gabiru says the True dragonewt form has horns at the temples in the manga/anime but not in the LN illustrations.
+
+## Owner-supplied references (2026-12-12): two Dragonewt true forms
+
+The owner supplied a manga illustration of Gabiru, two anime stills of Gabiru and his followers, an anime still of Souka, and official game art of Souka. The owner says Dragonewts have two true forms, one lizard-like and one humanoid, and wants both. Rows below are confirmed (owner reference). Hair and clothing (Gabiru's fur-trimmed vest, scarves, armour) are not used.
+
+| feature | value | source | status |
+|---|---|---|---|
+| Draconic true form: head | dragon head with a long snout, scaled face, heavy brow | manga; anime stills | confirmed (owner reference) |
+| Draconic: horns | two long horns sweeping back from the top of the head (Gabiru); small horn on one follower | manga; anime | confirmed (owner reference) |
+| Draconic: eyes | yellow-green iris (Gabiru); green, amber on followers | anime | confirmed (owner reference) |
+| Draconic: wings | one pair of bat wings on the back; Gabiru purple membrane with darker spars; followers green, tan | anime | confirmed (owner reference) |
+| Draconic: body | humanoid stance, scaled body, cream/pale belly and throat, clawed hands and feet, thick tail | anime beach still; manga | confirmed (owner reference) |
+| Draconic: colours | purple (Gabiru), green, tan/olive, blue | anime beach still | confirmed (owner reference) |
+| Humanoid true form: body | human body and face (Souka) | anime still; game art | confirmed (owner reference) |
+| Humanoid: horns | two red-brown horns curving up and back from the sides of the head | anime still; game art | confirmed (owner reference) |
+| Humanoid: wings | one pair of red bat wings with darker spars | anime still; game art | confirmed (owner reference) |
+| Humanoid: eyes | green iris | anime still; game art | confirmed (owner reference) |
