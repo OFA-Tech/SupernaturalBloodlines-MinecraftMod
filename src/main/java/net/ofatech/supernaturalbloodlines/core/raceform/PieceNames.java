@@ -75,10 +75,11 @@ public final class PieceNames {
     public static final Set<String> AT_EYES = Set.of("extra_eyes");
 
     /** Worn at the mouth: moved to the row the skin's mouth is on. */
-    public static final Set<String> AT_MOUTH = Set.of("tusks", "mandibles", "tentacles_face");
+    public static final Set<String> AT_MOUTH = Set.of("tusks", "mandibles", "tentacles_face", "orc_tusks", "orc_tusks_long", "orc_tusks_boar");
 
     /** The right and left bones of a mouth piece, moved outward or inward with the width of the skin's mouth (tusks stand at its corners). */
-    public static final java.util.Map<String, List<String>> MOUTH_CORNERS = java.util.Map.of("tusks", List.of("tusk_r", "tusk_l"), "mandibles", List.of("mandible_r", "mandible_l"));
+    public static final java.util.Map<String, List<String>> MOUTH_CORNERS = java.util.Map.of("tusks", List.of("tusk_r", "tusk_l"), "mandibles", List.of("mandible_r", "mandible_l"), "orc_tusks", List.of("tusk_r", "tusk_l"),
+            "orc_tusks_long", List.of("tusk_r", "tusk_l"), "orc_tusks_boar", List.of("tusk_r", "tusk_l"));
 
     /** The pieces that have a geometry file and a model. */
     public static final List<String> GEOMETRY = ALL.stream().filter(n -> !FACE.contains(n)).toList();

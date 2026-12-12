@@ -187,4 +187,42 @@ class ShowLooksTest {
         assertEquals(List.of("luminous_eyes", "luminous_eyes_swapped", "luminous_eyes_crimson"), SlotOffer.variants(Slot.EYES, tree, List.of()));
         assertTrue(FaceMask.oddEyes("luminous_eyes") != null && FaceMask.oddEyes("crimson_eyes") == null);
     }
-}
+
+    @Test
+    void goblinsOrcsAndHarpiesGetOnlyTheirCanonPieces() {
+        for (String race : List.of("tensura:goblin", "tensura:hobgoblin", "tensura:enlightened_hobgoblin", "tensura:hobgoblin_saint")) {
+            assertEquals(List.of("goblin_ears", "goblin_ears_long", "goblin_ears_short"), ShowLooks.pieces(race), race);
+        }
+        for (String race : List.of("tensura:orc", "tensura:high_orc", "tensura:orc_lord", "tensura:orc_disaster", "tensura:spirit_boar", "tensura:divine_boar")) {
+            assertEquals(List.of("orc_tusks", "orc_tusks_long", "orc_tusks_boar"), ShowLooks.pieces(race), race);
+        }
+        for (String race : List.of("tensura:harpy", "tensura:harpy_queen")) {
+            var pieces = ShowLooks.pieces(race);
+            assertTrue(pieces.containsAll(List.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised", "harpy_talons", "harpy_talons_long", "harpy_talons_hooked", "frey_gem")), race);
+            assertTrue(pieces.stream().noneMatch(p -> p.contains("horn")), "no horns: " + race);
+        }
+        assertTrue(ShowLooks.pieces("tensura:beastfolk").isEmpty(), "Carrion's ears, tail and Royal Beast Form are not confirmed canon, so nothing is offered");
+    }
+
+    @Test
+    void harpyAndGoblinDefaultsAreNewPlayersOnly() {
+        var harpy = ShowLooks.reset(LookChoices.EMPTY, "tensura:harpy", Form.HUMAN);
+        assertTrue(harpy.of(Form.HUMAN).of(Slot.WINGS).pieces().orElseThrow().contains("harpy_wings"));
+        assertTrue(harpy.of(Form.HUMAN).of(Slot.CLAWS).pieces().orElseThrow().contains("harpy_talons"));
+        assertTrue(harpy.of(Form.HUMAN).of(Slot.MARKS).pieces().isEmpty(), "the gem is Frey's own, so it is an option and not the race default");
+        var goblin = ShowLooks.reset(LookChoices.EMPTY, "tensura:hobgoblin", Form.HUMAN);
+        assertTrue(goblin.of(Form.HUMAN).of(Slot.EARS).pieces().orElseThrow().contains("goblin_ears"));
+    }
+
+    @Test
+    void theFaceGemFollowsTheEyesLikeEveryFaceMark() {
+        var fit = FaceMap.STEVE;
+        int[] mask = FaceMask.paint("frey_gem", fit, false);
+        long lit = java.util.Arrays.stream(mask).filter(p -> p != 0).count();
+        assertEquals(6, lit, "a 2 by 3 gem");
+        int[] lower = FaceMask.paint("frey_gem", FaceMap.STEVE.fitted(new FaceFit(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), false);
+        assertEquals(6, java.util.Arrays.stream(lower).filter(p -> p != 0).count(), "still a whole gem after a nudge");
+        int top = java.util.stream.IntStream.range(0, mask.length).filter(i -> mask[i] != 0).min().orElseThrow() / 64;
+        int lowerTop = java.util.stream.IntStream.range(0, lower.length).filter(i -> lower[i] != 0).min().orElseThrow() / 64;
+        assertEquals(top + 1, lowerTop, "an eye-row nudge of one moves the gem one row");
+    }}

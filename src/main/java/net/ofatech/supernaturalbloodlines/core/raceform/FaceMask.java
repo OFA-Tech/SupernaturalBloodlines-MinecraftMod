@@ -24,6 +24,24 @@ public final class FaceMask {
     private FaceMask() {
     }
 
+    /** Frey's red gemstone on the forehead, centred between the eyes and above them: 2 by 3 pixels (small: 2 by 2, wide: 4 by 2), lit from the top left. */
+    private static void gem(int[] out, int dx, FaceMap.Eyes e, String piece) {
+        int mid = (e.leftX() + e.rightX() + e.width() - 1) / 2;
+        int top = Math.max(0, e.row() - (piece.equals("frey_gem_small") ? 3 : 4));
+        int hi = 0xffff8c8c;
+        int main = 0xffd8202e;
+        int dark = 0xffa1121f;
+        // {column offset from the middle, row, colour}
+        int[][] cells = switch (piece) {
+            case "frey_gem_small" -> new int[][] {{0, 0, hi}, {1, 0, main}, {0, 1, main}, {1, 1, dark}};
+            case "frey_gem_wide" -> new int[][] {{-1, 0, hi}, {0, 0, main}, {1, 0, main}, {2, 0, main}, {-1, 1, main}, {0, 1, main}, {1, 1, dark}, {2, 1, dark}};
+            default -> new int[][] {{0, 0, hi}, {1, 0, main}, {0, 1, main}, {1, 1, main}, {0, 2, dark}, {1, 2, dark}};
+        };
+        for (int[] cell : cells) {
+            put(out, dx, top + cell[1], mid + cell[0], cell[2]);
+        }
+    }
+
     /** The two iris colours (0xrrggbb, image-left eye first) of an odd-eyed piece, or null for any other piece: the Vampirism eye draw paints these in the style the player chose. */
     public static int[] oddEyes(String piece) {
         return ODD_EYES.get(piece);
@@ -100,6 +118,7 @@ public final class FaceMask {
                 }
             }
             case "storm_lines", "storm_short", "storm_wide" -> zigzags(out, dx, map, piece);
+            case "frey_gem", "frey_gem_small", "frey_gem_wide" -> gem(out, dx, e, piece);
             case "wolf_eyes" -> {
                 eyeColumns(out, dx, e, e.scleraColumns(), 0xFFC8C8C8);
                 eyeColumns(out, dx, e, e.irisColumns(), 0xFFFFFFFF);

@@ -60,9 +60,14 @@ final class DevScene {
             case "daemon" -> "tensura:arch_daemon";
             case "ranga" -> "mysticism:tempest_star_wolf";
             case "gabiru" -> "tensura:dragonewt";
+            case "goblin" -> "tensura:goblin";
+            case "hobgoblin" -> "tensura:hobgoblin";
+            case "orc" -> "tensura:orc";
+            case "orclord" -> "tensura:orc_lord";
+            case "harpy" -> "tensura:harpy";
             default -> throw new IllegalArgumentException(name);
         };
-        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : "";
+        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : "";
         Form form = family.isEmpty() || name.endsWith("_human") || name.equals("daemon") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
         for (String flag : flags) {
@@ -141,7 +146,7 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru").contains(name);
+        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy").contains(name.replace("_human", ""));
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
@@ -193,6 +198,9 @@ final class DevScene {
                 case "real_daemon" -> "tensura:arch_daemon";
                 case "real_ranga" -> "mysticism:tempest_star_wolf";
                 case "real_gabiru" -> "tensura:dragonewt";
+                case "real_goblin" -> "tensura:hobgoblin";
+                case "real_orc" -> "tensura:orc_lord";
+                case "real_harpy" -> "tensura:harpy_queen";
                 default -> "mysticism:true_dragonoid";
             };
             PreviewOverride.clearAll();

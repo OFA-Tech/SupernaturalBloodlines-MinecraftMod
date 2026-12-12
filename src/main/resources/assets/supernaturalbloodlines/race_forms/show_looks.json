@@ -245,6 +245,54 @@
   },
   "gabiru_wings_swept": {
    "slot": "WINGS"
+  },
+  "goblin_ears": {
+   "slot": "EARS"
+  },
+  "goblin_ears_long": {
+   "slot": "EARS"
+  },
+  "goblin_ears_short": {
+   "slot": "EARS"
+  },
+  "orc_tusks": {
+   "slot": "MOUTH"
+  },
+  "orc_tusks_long": {
+   "slot": "MOUTH"
+  },
+  "orc_tusks_boar": {
+   "slot": "MOUTH"
+  },
+  "harpy_wings": {
+   "slot": "WINGS"
+  },
+  "harpy_wings_folded": {
+   "slot": "WINGS"
+  },
+  "harpy_wings_raised": {
+   "slot": "WINGS"
+  },
+  "harpy_talons": {
+   "slot": "CLAWS"
+  },
+  "harpy_talons_long": {
+   "slot": "CLAWS"
+  },
+  "harpy_talons_hooked": {
+   "slot": "CLAWS"
+  },
+  "frey_gem": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "frey_gem_small": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "frey_gem_wide": {
+   "slot": "MARKS",
+   "face": true
   }
  },
  "shows": {
@@ -304,6 +352,27 @@
    "gabiru_wings",
    "gabiru_wings_small",
    "gabiru_wings_swept"
+  ],
+  "goblin": [
+   "goblin_ears",
+   "goblin_ears_long",
+   "goblin_ears_short"
+  ],
+  "orc": [
+   "orc_tusks",
+   "orc_tusks_long",
+   "orc_tusks_boar"
+  ],
+  "harpy": [
+   "harpy_wings",
+   "harpy_wings_folded",
+   "harpy_wings_raised",
+   "harpy_talons",
+   "harpy_talons_long",
+   "harpy_talons_hooked",
+   "frey_gem",
+   "frey_gem_small",
+   "frey_gem_wide"
   ]
  },
  "races": {
@@ -740,6 +809,108 @@
      "set": [
       "gabiru_horns_long",
       "gabiru_wings"
+     ]
+    }
+   }
+  },
+  "tensura:goblin": {
+   "show": "goblin",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "goblin_ears"
+     ]
+    }
+   }
+  },
+  "tensura:hobgoblin": {
+   "show": "goblin",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "goblin_ears"
+     ]
+    }
+   }
+  },
+  "tensura:enlightened_hobgoblin": {
+   "show": "goblin",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "goblin_ears"
+     ]
+    }
+   }
+  },
+  "tensura:hobgoblin_saint": {
+   "show": "goblin",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "goblin_ears"
+     ]
+    }
+   }
+  },
+  "tensura:orc": {
+   "show": "orc"
+  },
+  "tensura:high_orc": {
+   "show": "orc"
+  },
+  "tensura:spirit_boar": {
+   "show": "orc"
+  },
+  "tensura:orc_lord": {
+   "show": "orc"
+  },
+  "tensura:orc_disaster": {
+   "show": "orc"
+  },
+  "tensura:divine_boar": {
+   "show": "orc"
+  },
+  "tensura:harpy": {
+   "show": "harpy",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "harpy_wings",
+      "harpy_talons"
+     ]
+    }
+   }
+  },
+  "tensura:harpy_queen": {
+   "show": "harpy",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "harpy_wings",
+      "harpy_talons"
+     ]
+    }
+   }
+  },
+  "tensura:spirit_bird": {
+   "show": "harpy",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "harpy_wings",
+      "harpy_talons"
+     ]
+    }
+   }
+  },
+  "tensura:divine_bird": {
+   "show": "harpy",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "harpy_wings",
+      "harpy_talons"
      ]
     }
    }
