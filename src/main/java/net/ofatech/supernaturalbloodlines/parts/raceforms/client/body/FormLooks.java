@@ -106,6 +106,17 @@ public final class FormLooks {
         if (view.equals(FormView.NONE) || spec.isEmpty() && view.form() == Form.HUMAN) {
             List<PieceRef> all = LookAssets.worn(race);
             FormChoices choices = choicesOf.apply(Form.HUMAN, saved);
+            if (!choices.of(Slot.BODY).equals(saved.of(Form.HUMAN).of(Slot.BODY)) && ShowLooks.hasOneFormBody(race)) {
+                saved = ShowLooks.pickBody(saved, race, choices.of(Slot.BODY));
+                choices = saved.of(Form.HUMAN);
+            }
+            // a race with no forms whose one form has a body of ours chosen (the Dragonewt's draconic body): drawn from the race and the synced look only
+            Optional<String> oneForm = ShowLooks.oneFormBody(race, SlotOffer.chosenIn(choices, Slot.BODY)).filter(ModelBodies::has);
+            if (oneForm.isPresent()) {
+                RaceLook body = new RaceLook(List.of(), oneForm, new net.minecraft.nbt.CompoundTag(), 0xffffff, 1f, 0f, List.of(), false, Set.of(),
+                        Optional.of(new LookAssets.HeldSpot(net.ofatech.supernaturalbloodlines.core.raceform.HeldSpots.Anchor.BODY, 0f, 0f, 0f, 0f, 0f, 1f, 0f, true)));
+                return Optional.of(new Entry(body, List.of(), oneForm, 0f, choicesOf.apply(Form.TRUE, saved)));
+            }
             Set<Slot> offered = SlotOffer.drawn();
             List<PieceRef> worn = resolve(PieceHide.visible(all, PieceRef::name, hide, Form.HUMAN), all, choices, offered);
             return worn.isEmpty() ? Optional.empty() : Optional.of(new Entry(null, worn, Optional.empty(), 0f, drawn(choices, worn, offered)));

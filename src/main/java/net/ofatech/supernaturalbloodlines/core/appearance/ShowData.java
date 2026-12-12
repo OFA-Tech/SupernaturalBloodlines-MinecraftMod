@@ -45,6 +45,13 @@ public final class ShowData {
         }
     }
 
+    /**
+     * A body of ours worn on the one form of a race with no forms (a Dragonewt's draconic body), picked in that form's Body slot: the choices of its own parts by slot (the
+     * first is the canon one) and the colours each colour slot offers first. Its texture is painted like the drake's ({@code ShowLooks.paint}).
+     */
+    public record OneFormBody(Map<Slot, List<String>> parts, Map<Slot, List<Integer>> swatches) {
+    }
+
     /** The bodies of ours a family's true form can wear; {@code offerWithFamily}: every race of the family is offered them, otherwise only a tree that reaches a show race that lists them. */
     public record Bodies(List<String> names, boolean offerWithFamily) {
     }
@@ -56,10 +63,12 @@ public final class ShowData {
     private final Map<String, List<String>> shows;
     private final Map<String, Race> races;
     private final Map<Slot, List<Integer>> drakeSwatches;
+    private final Map<String, OneFormBody> oneFormBodies;
 
     private ShowData(Set<String> dragons, Map<Slot, List<String>> drake, Map<String, Bodies> bodies, Map<String, Piece> pieces, Map<String, List<String>> shows, Map<String, Race> races,
-            Map<Slot, List<Integer>> drakeSwatches) {
+            Map<Slot, List<Integer>> drakeSwatches, Map<String, OneFormBody> oneFormBodies) {
         this.drakeSwatches = drakeSwatches;
+        this.oneFormBodies = oneFormBodies;
         this.dragons = dragons;
         this.drake = drake;
         this.bodies = bodies;
@@ -105,6 +114,23 @@ public final class ShowData {
             JsonObject o = e.getValue().getAsJsonObject();
             bodies.put(e.getKey(), new Bodies(strings(o.getAsJsonArray("names")), "family".equals(o.get("offer").getAsString())));
         });
+        Map<String, OneFormBody> oneForm = new LinkedHashMap<>();
+        if (root.has("oneFormBodies")) {
+            root.getAsJsonObject("oneFormBodies").entrySet().stream().filter(e -> !e.getKey().startsWith("_")).forEach(e -> {
+                JsonObject o = e.getValue().getAsJsonObject();
+                Map<Slot, List<String>> parts = new EnumMap<>(Slot.class);
+                o.getAsJsonObject("parts").entrySet().forEach(p -> parts.put(Slot.valueOf(p.getKey()), strings(p.getValue().getAsJsonArray())));
+                Map<Slot, List<Integer>> sw = new EnumMap<>(Slot.class);
+                if (o.has("swatches")) {
+                    o.getAsJsonObject("swatches").entrySet().forEach(p -> {
+                        List<Integer> colours = new ArrayList<>();
+                        p.getValue().getAsJsonArray().forEach(c -> colours.add(c.getAsInt()));
+                        sw.put(Slot.valueOf(p.getKey()), List.copyOf(colours));
+                    });
+                }
+                oneForm.put(e.getKey(), new OneFormBody(Collections.unmodifiableMap(parts), Collections.unmodifiableMap(sw)));
+            });
+        }
         Map<String, Piece> pieces = new LinkedHashMap<>();
         root.getAsJsonObject("pieces").entrySet().forEach(e -> {
             JsonObject o = e.getValue().getAsJsonObject();
@@ -137,7 +163,8 @@ public final class ShowData {
             races.put(e.getKey(), new Race(show, Collections.unmodifiableMap(defaults)));
         });
         return new ShowData(Set.copyOf(dragons), Collections.unmodifiableMap(drake), Collections.unmodifiableMap(bodies), Collections.unmodifiableMap(pieces),
-                Collections.unmodifiableMap(shows), Collections.unmodifiableMap(races), Collections.unmodifiableMap(swatches));
+                Collections.unmodifiableMap(shows), Collections.unmodifiableMap(races), Collections.unmodifiableMap(swatches),
+                Collections.unmodifiableMap(oneForm));
     }
 
     private static boolean flag(JsonObject o, String key) {
@@ -158,6 +185,11 @@ public final class ShowData {
 
     public Map<Slot, List<String>> drake() {
         return drake;
+    }
+
+    /** The bodies worn on the one form of a race with no forms, with their parts. */
+    public Map<String, OneFormBody> oneFormBodies() {
+        return oneFormBodies;
     }
 
     /** The colours a drake colour slot offers first in its swatch row (a canon palette), before the slot's own. */

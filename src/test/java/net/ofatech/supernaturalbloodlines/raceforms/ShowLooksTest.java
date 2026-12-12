@@ -63,9 +63,11 @@ class ShowLooksTest {
         assertTrue(SlotOffer.variants(Slot.EYES, merged, List.of()).containsAll(List.of("milim_eyes_slit", "milim_eyes_blue", "milim_eyes_pale")));
         var unmerged = SlotOffer.treePieces(UNMERGED_LIZARDMAN_TREE, (id, family) -> List.of(), List.of());
         assertTrue(unmerged.stream().noneMatch(ShowLooks.show("milim")::contains), "with the race merge off, or Mysticism absent, Gabiru's line is not offered Milim's pieces");
-        assertEquals(List.of("milim_horn_facet", "milim_wing_violet_bat", "milim_eyes_slit", "milim_tail", "milim_claws", "milim_hide"), ShowLooks.defaults("mysticism:true_dragonoid", Form.TRUE));
+        assertEquals(List.of("milim_horn_facet", "milim_wing_violet_bat", "milim_eyes_slit", "milim_hide"), ShowLooks.defaults("mysticism:true_dragonoid", Form.TRUE));
         assertEquals(List.of("milim_eyes_blue"), ShowLooks.defaults("mysticism:dragonoid", Form.HUMAN), "the concealed form is blue eyes only");
-        assertEquals(List.of("gabiru_horns_long", "gabiru_wings"), ShowLooks.defaults("tensura:dragonewt", Form.HUMAN), "Gabiru's canon look on the Dragonewt's one form, for new Dragonewts and a Reset only");
+        assertEquals(List.of("dnewt_draconic", "souka_horns", "souka_wings", "souka_eyes"), ShowLooks.defaults("tensura:dragonewt", Form.HUMAN));
+        assertEquals(0x553a80, SlotCatalog.palette("dnewt_scales").getFirst());
+        assertEquals(0xff3fae4c, FaceMask.paint("souka_eyes", FaceMap.STEVE, false)[12 * 64 + 10]);
         assertEquals(List.of(), ShowLooks.defaults("tensura:lizardman", Form.TRUE), "nobody else's look changes");
     }
 
@@ -143,12 +145,12 @@ class ShowLooksTest {
         assertEquals(0xffa6d4f8, wide[row + 9]);
     }
     @Test
-    void milimsTrueFormWearsTheConfirmedTailAndNoHideAsADragonoidAndKeepsAnythingChosenInTheOtherForm() {
+    void milimsTailIsOptionalAndResetKeepsAnythingChosenInTheOtherForm() {
         var old = LookChoices.EMPTY.with(Form.HUMAN, Slot.HORNS, ShowLooks.choice("horns_small"));
         var next = ShowLooks.reset(old, "mysticism:dragonoid", Form.TRUE);
         assertEquals(old.of(Form.HUMAN), next.of(Form.HUMAN));
         assertEquals(List.of("milim_wing_violet_bat"), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.WINGS));
-        assertEquals(List.of("milim_tail"), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.TAIL));
+        assertEquals(java.util.Optional.of(List.of()), next.of(Form.TRUE).of(Slot.TAIL).pieces());
         assertEquals(List.of(), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.SKIN));
         assertEquals(List.of("milim_eyes_blue"), SlotOffer.chosenIn(ShowLooks.reset(old, "mysticism:dragonoid", Form.HUMAN).of(Form.HUMAN), Slot.EYES));
     }

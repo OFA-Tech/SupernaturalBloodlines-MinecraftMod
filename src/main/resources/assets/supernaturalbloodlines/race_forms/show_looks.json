@@ -65,6 +65,44 @@
    3384754
   ]
  },
+ "oneFormBodies": {
+  "_comment": "Bodies of ours worn on the one form of a race with no forms, picked in that form's Body slot (the Dragonewt's two true forms: draconic, or humanoid on the player's own skin). parts: the choices of each slot while the body is worn, the canon one first. swatches: the colours a colour slot offers first.",
+  "dnewt_draconic": {
+   "parts": {
+    "BODY": [
+     "dnewt_draconic",
+     "dnewt_humanoid"
+    ],
+    "HORNS": [
+     "dnewt_horns_swept",
+     "dnewt_horns_short",
+     "dnewt_horns_curled"
+    ],
+    "WINGS": [
+     "wing_dnewt_bat",
+     "wing_dnewt_small",
+     "wing_dnewt_folded"
+    ],
+    "EYES": [
+     "dnewt_slit",
+     "dnewt_full",
+     "dnewt_green",
+     "dnewt_amber"
+    ],
+    "SCALES": [
+     "dnewt_scales"
+    ]
+   },
+   "swatches": {
+    "SCALES": [
+     5585536,
+     4160058,
+     9075262,
+     3429775
+    ]
+   }
+  }
+ },
  "bodies": {
   "slime": {
    "names": [
@@ -263,6 +301,45 @@
   "gabiru_wings_swept": {
    "slot": "WINGS"
   },
+  "souka_horns": {
+   "slot": "HORNS",
+   "onTop": true
+  },
+  "souka_horns_short": {
+   "slot": "HORNS",
+   "onTop": true
+  },
+  "souka_horns_swept": {
+   "slot": "HORNS",
+   "onTop": true
+  },
+  "souka_wings": {
+   "slot": "WINGS",
+   "painted": true
+  },
+  "souka_wings_small": {
+   "slot": "WINGS",
+   "painted": true
+  },
+  "souka_wings_swept": {
+   "slot": "WINGS",
+   "painted": true
+  },
+  "souka_eyes": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true
+  },
+  "souka_eyes_slit": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true
+  },
+  "souka_eyes_gold": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true
+  },
   "goblin_ears": {
    "slot": "EARS"
   },
@@ -451,7 +528,18 @@
    "gabiru_horns_curved",
    "gabiru_wings",
    "gabiru_wings_small",
-   "gabiru_wings_swept"
+   "gabiru_wings_swept",
+   "dnewt_draconic",
+   "dnewt_humanoid",
+   "souka_horns",
+   "souka_horns_short",
+   "souka_horns_swept",
+   "souka_wings",
+   "souka_wings_small",
+   "souka_wings_swept",
+   "souka_eyes",
+   "souka_eyes_slit",
+   "souka_eyes_gold"
   ],
   "goblin": [
    "goblin_ears",
@@ -691,12 +779,11 @@
      "set": [
       "milim_horn_facet",
       "milim_wing_violet_bat",
-      "milim_eyes_slit",
-      "milim_tail",
-      "milim_claws"
+      "milim_eyes_slit"
      ],
      "clear": [
       "SKIN",
+      "TAIL",
       "AURA",
       "HEAD"
      ]
@@ -716,11 +803,10 @@
       "milim_horn_facet",
       "milim_wing_violet_bat",
       "milim_eyes_slit",
-      "milim_tail",
-      "milim_claws",
       "milim_hide"
      ],
      "clear": [
+      "TAIL",
       "AURA",
       "HEAD"
      ]
@@ -915,10 +1001,18 @@
   "tensura:dragonewt": {
    "show": "gabiru",
    "defaults": {
+    "TRUE": {
+     "set": ["dnewt_scales", "dnewt_horns_swept", "wing_dnewt_bat", "dnewt_slit"]
+    },
     "HUMAN": {
      "set": [
-      "gabiru_horns_long",
-      "gabiru_wings"
+      "dnewt_draconic",
+      "souka_horns",
+      "souka_wings",
+      "souka_eyes"
+     ],
+     "clear": [
+      "SKIN", "TAIL", "HEAD"
      ]
     }
    }
@@ -926,10 +1020,18 @@
   "tensura:true_dragonewt": {
    "show": "gabiru",
    "defaults": {
+    "TRUE": {
+     "set": ["dnewt_scales", "dnewt_horns_swept", "wing_dnewt_bat", "dnewt_slit"]
+    },
     "HUMAN": {
      "set": [
-      "gabiru_horns_long",
-      "gabiru_wings"
+      "dnewt_draconic",
+      "souka_horns",
+      "souka_wings",
+      "souka_eyes"
+     ],
+     "clear": [
+      "SKIN", "TAIL", "HEAD"
      ]
     }
    }

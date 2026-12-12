@@ -319,7 +319,7 @@ final class GalleryParts {
             switch (g.group()) {
                 case RACE -> {
                     for (Slot s : c.slots()) {
-                        SlotChoice cur = c.p().getData(AppearanceSaved.LOOKS).of(st.form).of(s).cleaned(s);
+                        SlotChoice cur = c.p().getData(AppearanceSaved.LOOKS).of(st.choiceForm(s)).of(s).cleaned(s);
                         boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot == s;
                         boolean locked = !c.open().contains(s);
                         y = optionRow(f, "gallery:opt:" + s.key(), slotName(s), locked ? Component.translatable(KEY + "slot.locked.short") : valueText(cur, s, c, st.form), x, y, w, on, ink, (c.greyed() && s != Slot.BODY) || locked, () -> {
@@ -417,7 +417,7 @@ final class GalleryParts {
     /** Up, Forward, Size and "Hide the helmet under it" for the chosen slot of the race; nothing when there is no slot or it is greyed. */
     static int fit(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, boolean dots) {
         if (st.slot == null || st.section != GalleryState.Section.GALLERY || st.group != GalleryModel.Group.RACE
-                || GalleryState.drakeTree(st.form, c.race())) {
+                || GalleryState.drakeTree(st.form, c.race()) || st.bodyOn(c).isPresent()) {
             return y;
         }
         SlotChoice cur = st.choice(c.p());
@@ -524,7 +524,7 @@ final class GalleryParts {
                     KitDraw.line(f.g, cx - r * 7 / 10, cy + r * 7 / 10, cx + r * 7 / 10, cy - r * 7 / 10, ink);
                 } else if (!c.greyed()) {
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryThumbs.draw(f.g, thumb.x() + 1, thumb.y() + 1, thumb.right() - 1, thumb.bottom() - 1,
-                            c.p(), st.form, st.slot, picked);
+                            c.p(), st.choiceForm(st.slot), st.slot, picked);
                 }
                 int ly = thumb.bottom() + 3;
                 for (String line : LabelFit.wrap(label.getString(), tr.w() - 4, 2, f.font()::width)) {
@@ -602,7 +602,7 @@ final class GalleryParts {
 
     /** The eight colours and "own colour" (a crossed swatch), on one line with their label when they fit and under it when not. */
     static int colour(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
-        if (st.slot == null || st.slot == Slot.BODY || GalleryState.drakeTree(st.form, c.race()) && !st.slot.colourOnly()) {
+        if (st.slot == null || st.slot == Slot.BODY || (GalleryState.drakeTree(st.form, c.race()) || st.bodyOn(c).isPresent()) && !st.slot.colourOnly()) {
             // a body is picked whole (its colours are its own): a swatch would do nothing
             return y;
         }
@@ -619,7 +619,7 @@ final class GalleryParts {
         boolean live = !c.greyed();
         Component label = Component.translatable(KEY + "colour");
         int lw = f.font().width(label) + 6;
-        List<Integer> palette = SlotCatalog.palette(cur.pieces().orElse(List.of()).stream().findFirst().orElse(""));
+        List<Integer> palette = SlotCatalog.palette(cur.pieces().orElse(List.of()).stream().findFirst().orElse(st.star(c)));
         int step = SWATCH + 3;
         boolean inline = lw + (palette.size() + 1) * step <= w;
         if (f.whole(y, 10)) {
@@ -655,7 +655,7 @@ final class GalleryParts {
         int rows = (palette.size() + 1 + perRow - 1) / perRow;
         int below = sy + rows * step + 2;
         if (st.slot.colourOnly()) {
-            int rgb = cur.tint() < 0 ? ShowLooks.base(st.slot) : cur.tint();
+            int rgb = cur.tint() >= 0 ? cur.tint() : st.bodyOn(c).isPresent() ? palette.getFirst() : ShowLooks.base(st.slot);
             f.g.drawString(f.font(), Component.translatable(KEY + "wolf.fur.custom_now", String.format("#%06X", rgb)), x, below, t.ink(), false);
             return colourBars(f, st, x, below + 14, w, rgb, value -> st.choose(with(cur, value, 0, 0, 100, false)));
         }

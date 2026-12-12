@@ -16,6 +16,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeShapes;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMask;
 import net.ofatech.supernaturalbloodlines.core.raceform.FurTint;
+import net.ofatech.supernaturalbloodlines.core.raceform.PartRamps;
 import net.ofatech.supernaturalbloodlines.core.raceform.WolfEyePaint;
 
 /**
@@ -43,21 +44,26 @@ public final class WolfTextures {
     private WolfTextures() {
     }
 
-    /** The drake's texture as drawn: always painted, because its eyes and spots are marker colours the eye style and the scale pattern choose. */
-    public static ResourceLocation drake(ResourceLocation source, int scales, int plate, int sail, String eyes, boolean spots) {
-        Key key = new Key("drake", source + "|" + eyes + "|" + spots, scales, plate, sail);
+    public static ResourceLocation piece(String name, ResourceLocation source) {
+        return PartRamps.has(name) ? tinted(name, source, -1, -1, -1, "", false) : source;
+    }
+
+    /** Tint each material once per palette, then apply a body’s custom colours and eye style. */
+    public static ResourceLocation tinted(String name, ResourceLocation source, int scales, int plate, int sail, String eyes, boolean spots) {
+        Key key = new Key("tinted", source + "|" + eyes + "|" + spots, scales, plate, sail);
         return cached(key, () -> {
             try (NativeImage image = read(source)) {
                 int w = image.getWidth(), h = image.getHeight();
                 int[] pixels = new int[w * h];
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
-                        pixels[y * w + x] = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.paint(argb(image.getPixelRGBA(x, y)), scales, plate, sail, eyes, spots);
+                        int pixel = PartRamps.tint(name, argb(image.getPixelRGBA(x, y)));
+                        pixels[y * w + x] = eyes.isEmpty() ? pixel : net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.paint(pixel, scales, plate, sail, eyes, spots);
                     }
                 }
-                return Optional.of(register("drake", key.toString(), w, h, pixels));
+                return Optional.of(register("tinted", key.toString(), w, h, pixels));
             } catch (IOException | RuntimeException e) {
-                SupernaturalBloodlines.LOGGER.warn("Storm drake: cannot tint {}", source, e);
+                SupernaturalBloodlines.LOGGER.warn("Race forms: cannot tint {}", source, e);
                 return Optional.empty();
             }
         }).orElse(source);

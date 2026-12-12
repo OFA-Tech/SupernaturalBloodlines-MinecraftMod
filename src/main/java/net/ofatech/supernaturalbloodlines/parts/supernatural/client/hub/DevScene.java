@@ -59,7 +59,7 @@ final class DevScene {
             case "luminous" -> "tensura:vampire";
             case "daemon" -> "tensura:arch_daemon";
             case "ranga" -> "mysticism:tempest_star_wolf";
-            case "gabiru" -> "tensura:dragonewt";
+            case "gabiru", "souka" -> "tensura:dragonewt";
             case "goblin" -> "tensura:goblin";
             case "hobgoblin" -> "tensura:hobgoblin";
             case "orc" -> "tensura:orc";
@@ -70,10 +70,23 @@ final class DevScene {
         String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : "";
         Form form = family.isEmpty() || name.endsWith("_human") || name.equals("daemon") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
+        if (name.equals("souka")) {
+            looks = looks.with(Form.HUMAN, Slot.BODY, ShowLooks.choice("dnewt_humanoid"));
+        }
         for (String flag : flags) {
             var slot = SlotCatalog.slotOf(flag);
             if (slot.isPresent()) {
-                looks = looks.with(form, slot.get(), ShowLooks.choice(flag));
+                boolean rig = slot.get() != Slot.BODY && ShowLooks.oneFormParts("dnewt_draconic", slot.get()).contains(flag);
+                looks = looks.with(rig ? Form.TRUE : form, slot.get(), ShowLooks.choice(flag));
+            }
+        }
+        if (name.equals("gabiru")) {
+            var palette = SlotCatalog.palette("dnewt_scales");
+            for (String flag : flags) {
+                int i = List.of("purple", "green", "olive", "blue", "custom").indexOf(flag);
+                if (i >= 0) {
+                    looks = looks.with(Form.TRUE, Slot.SCALES, new SlotChoice(Optional.of(List.of("dnewt_scales")), i == 4 ? 0xad3462 : palette.get(i), 0, 0, 100, false));
+                }
             }
         }
         if (flags.contains("custom")) {
@@ -152,7 +165,7 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy").contains(name.replace("_human", ""));
+        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy").contains(name.replace("_human", ""));
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
@@ -189,7 +202,7 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
         if (showing) {
-            mc.options.fov().set(flags.contains("close") ? 30 : name.equals("ranga") ? 70 : 57);
+            mc.options.fov().set(flags.contains("close") ? 40 : name.equals("ranga") ? 70 : 57);
             show(name, flags, false);
             return;
         }

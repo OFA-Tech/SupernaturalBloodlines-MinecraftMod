@@ -36,9 +36,9 @@ class SlotOfferTest {
         List<String> tree = lizardmanPieces(looks());
         List<Slot> open = SlotOffer.openTabs(tree, FormChoices.EMPTY);
         assertTrue(open.containsAll(List.of(Slot.HORNS, Slot.TAIL, Slot.SKIN, Slot.WINGS, Slot.HEAD)), "open: " + open);
-        assertEquals(List.of("horns_small", "horns_large", "gabiru_horns", "gabiru_horns_long", "gabiru_horns_curved"), SlotOffer.variants(Slot.HORNS, tree, List.of()));
+        assertEquals(List.of("horns_small", "horns_large", "gabiru_horns", "gabiru_horns_long", "gabiru_horns_curved", "souka_horns", "souka_horns_short", "souka_horns_swept"), SlotOffer.variants(Slot.HORNS, tree, List.of()));
         assertEquals(List.of("tail_lizard"), SlotOffer.variants(Slot.TAIL, tree, List.of()));
-        assertEquals(List.of("wings_leather", "gabiru_wings", "gabiru_wings_small", "gabiru_wings_swept"), SlotOffer.variants(Slot.WINGS, tree, List.of()));
+        assertEquals(List.of("wings_leather", "gabiru_wings", "gabiru_wings_small", "gabiru_wings_swept", "souka_wings", "souka_wings_small", "souka_wings_swept"), SlotOffer.variants(Slot.WINGS, tree, List.of()));
     }
 
     @Test

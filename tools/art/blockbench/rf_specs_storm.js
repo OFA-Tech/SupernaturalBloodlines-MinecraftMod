@@ -73,8 +73,8 @@
   RF.materials.pec = (x, y, w, h, r, face) => px(ramps.plate[face !== 'front' ? 3 : y === h - 1 || x === (w > 3 ? w - 1 : -1) ? 3 : y === 0 ? 0 : noisy(1 + (x + y > (w + h) / 2 ? 1 : 0), x, y, w, h, face)]);
   // the thick leading spar of a wing: near-black, mottled with ivory flecks
   RF.materials.spar = (x, y, w, h, r, face) => {
-    const n = hash(x, y, w, h, face);
-    if (n === 4 || n === 9) return px(ramps.ivory[n === 4 ? 1 : 2]);
+    const n = r();
+    if (n < .34) return px(ramps.ivory[n < .13 ? 0 : 2]);
     return px(ramps.coal[noisy(shade(x, y, w, h, face), x, y, w, h, face, r)]);
   };
 
@@ -93,7 +93,7 @@
   const eyes = B('eyes', [0, 28, -9], sides((c) => [c(1, 27.6, -10.1, 1, 1, 1, 'eye_in'), c(2, 27.6, -10.1, 1, 1, 1, 'eye_out')]));
   // the crest: jagged coal teeth along the top of the skull, behind the brow
   const headSpines = B('drake_tall_head', [0, 30, -8], [0, 1, 2, 3].flatMap((j) => [C(-0.5, 30, -9 + 1.6 * j, 1, 1 + (j % 2), 1, 'coal'), C(-1.5, 30, -8.2 + 1.6 * j, 1, 1, 1, 'coal'), C(0.5, 30, -8.2 + 1.6 * j, 1, 1, 1, 'coal')]));
-  const head = B('head', [0, 27, -6], face, [...crown, eyes, headSpines], [-10, 0, 0]);
+  const head = B('head', [0, 27, -6], face, [...crown, eyes, headSpines], [-20, 0, 0]);
   // ---- the neck: short and thick out of the top of the chest, leaning forward; spines up its back ----
   const neckSpines = B('drake_tall_neck', [0, 28, -2], [0, 1, 2].map((i) => C(-0.5, 28, -4 + 1.2 * i, 1, 2 - (i % 2), 1, 'coal')));
   const neck = B('strike', [0, 25, -1], [C(-2, 24, -6, 4, 4, 5, 'spotted'), C(-1.5, 23.5, -6.5, 3, 3, 1, 'pec')], [head, neckSpines]);
@@ -132,9 +132,10 @@
   const wing = (kind, cfg) => [-1, 1].map((s) => {
     const k = cfg.k;
     const P = (pts) => pts.map(([u, v]) => [Math.round(u * k), Math.round(v * k)]);
-    const topPts = P([[0, 1], [9, 7], [14, 5]]);
+    const great = kind === 'great';
+    const topPts = P(great ? [[0, 1], [10, 14], [19, 7]] : [[0, 1], [9, 7], [14, 5]]);
     const wrist = topPts[1];
-    const tips = P([[14, -20], [10, -17], [5, -13]]);
+    const tips = P(great ? [[19, -22], [13, -18], [6, -12]] : [[14, -20], [10, -17], [5, -13]]);
     const base = P([[0, -8]])[0];
     const lower = [base, ...[...tips].sort((a, b) => a[0] - b[0])];
     const W = Math.max(...tips.map((t) => t[0])) + 1;
@@ -171,7 +172,7 @@
       const edge = v - bot < 1.2;
       let i = edge ? 3 : top - v < 2.5 ? 0 : v > (top + bot) / 2 ? 1 : 2;
       // lighter streaks running down and out from the wrist, and a little noise
-      if (!edge && i > 0 && ((u * 2 + v * 3) % 11 === 0 || (u * 2 + v * 3) % 11 === 1)) i -= 1;
+      if (!edge && i > 0 && (u * 3 + v + 33) % 13 < 3) i -= 1;
       else if (!edge && hash(u, v, w, h, face) === 0) i = Math.min(3, i + 1);
       return px(ramps.sail[i]);
     };
@@ -179,20 +180,21 @@
     const xOf = (u) => (s > 0 ? 4 + u : -5 - u);
     const cubes = [{ f: [s > 0 ? 4 : -4 - W, y0 + vmin, 3.5], s: [W, H, 1], mat }];
     // the top spar, two pixels thick, its outer end a pale tip
-    for (let u = 0; u < W; u++) cubes.push({ f: [xOf(u), y0 + Math.round(interp(topPts, u)) - 1, 3.2], s: [1, 2, 1], mat: u === W - 1 ? 'ivory' : 'spar' });
+    for (let u = 0; u < W; u++) cubes.push({ f: [xOf(u), y0 + Math.round(interp(topPts, u)) - 1, 2.6], s: [1, 3, 3], mat: u === W - 1 ? 'ivory' : 'spar' });
     // the leading spar down the outer edge, two pixels wide, with a pale point at the bottom
     const outer = tips[0];
-    const n = Math.max(Math.abs(outer[0] - wrist[0]), Math.abs(outer[1] - wrist[1]));
+    const elbow = topPts[2];
+    const n = elbow[1] - outer[1];
     for (let i = 0; i <= n; i++) {
-      const u = Math.round(wrist[0] + ((outer[0] - wrist[0]) * i) / n), v = Math.round(wrist[1] + ((outer[1] - wrist[1]) * i) / n);
-      cubes.push({ f: [s > 0 ? 3 + u : -5 - u, y0 + v - 0.5, 3.1], s: [2, 1, 1], mat: i === n ? 'ivory' : 'spar' });
+      const u = outer[0], v = elbow[1] - i;
+      cubes.push({ f: [s > 0 ? 3 + u : -5 - u, y0 + v - 0.5, 2.8], s: [2, 1, 2], mat: i === n ? 'ivory' : 'spar' });
     }
     // dark finger ribs from the wrist to the other tips
     for (const [tu, tv] of tips.slice(1)) {
       const m = Math.max(Math.abs(tu - wrist[0]), Math.abs(tv - wrist[1]));
       for (let i = 1; i <= m; i++) {
         const u = Math.round(wrist[0] + ((tu - wrist[0]) * i) / m), v = Math.round(wrist[1] + ((tv - wrist[1]) * i) / m);
-        cubes.push({ f: [xOf(u), y0 + v - 0.5, 3.3], s: [1, 1, 1], mat: 'coal' });
+        cubes.push({ f: [xOf(u), y0 + v - 0.5, 3], s: [1, 1, 2], mat: 'coal' });
       }
     }
     return { n: 'wing_' + kind + (s < 0 ? '_r' : '_l'), o: [4 * s, y0, 3.5], r: [0, s * cfg.turn, 0], cubes };
@@ -201,6 +203,6 @@
   const wings = [...wing('great', { k: 1, y0: 24, turn: 16 }), ...wing('bat', { k: 0.8, y0: 24, turn: 24 }), ...wing('falcon', { k: 0.85, y0: 25, turn: 40 }),
     ...wing('mantle', { k: 0.7, y0: 23, turn: 62 })];
   RF.specs = RF.specs || {};
-  RF.specs.storm_drake = { name: 'storm_drake', kind: 'model', tex: [512, 256], tint: '#ffffff',
+  RF.specs.storm_drake = { name: 'storm_drake', kind: 'model', tex: [512, 512], tint: '#ffffff',
     mounts: { root: [B('torso', [0, 12, 1], body, [neck, ...limbs, ...tails, ...spines, ...wings])] } };
 })();

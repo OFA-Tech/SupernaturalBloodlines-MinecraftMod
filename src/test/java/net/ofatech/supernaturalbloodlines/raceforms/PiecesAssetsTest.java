@@ -51,6 +51,22 @@ class PiecesAssetsTest {
     }
 
     @Test
+    void allPartRampMasksAreGreyAndResolveToTheirMaterialColours() throws Exception {
+        for (String name : java.util.stream.Stream.concat(PieceNames.ALL.stream(), PieceNames.MODELS.stream()).toList()) {
+            if (!net.ofatech.supernaturalbloodlines.core.raceform.PartRamps.has(name)) {
+                continue;
+            }
+            var img = javax.imageio.ImageIO.read(TEXTURES.resolve(PieceNames.MODELS.contains(name) ? "../models" : ".").resolve(name + ".png").toFile());
+            for (int pixel : img.getRGB(0, 0, img.getWidth(), img.getHeight(), null, 0, img.getWidth())) {
+                if (pixel >>> 24 != 0) {
+                    assertEquals((pixel & 255) * 0x010101, pixel & 0xffffff, name);
+                    assertTrue(net.ofatech.supernaturalbloodlines.core.raceform.PartRamps.tint(name, pixel) != pixel, name);
+                }
+            }
+        }
+    }
+
+    @Test
     void everyPieceHasATextureAndNoTextureIsLeftOver() throws Exception {
         for (String name : PieceNames.ALL) {
             assertTrue(Files.isRegularFile(TEXTURES.resolve(name + ".png")), name + ".png is missing");

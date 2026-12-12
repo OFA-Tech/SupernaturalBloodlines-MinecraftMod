@@ -33,6 +33,7 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.VampireHea
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfEyes;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.PieceRef;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+import net.ofatech.supernaturalbloodlines.shared.appearance.WolfTextures;
 
 /**
  * Wears the pieces of a player's race: horns, wings, tails, overlays, a halo. Which pieces is worked out every ten ticks by {@link FormLooks} (true form: the
@@ -86,7 +87,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     if (bases[at]) {
                         draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), SKIN_BASE, true);
                     }
-                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), PieceModels.texture(ref.name()), false);
+                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())), false);
                 }
             }
         });
@@ -107,7 +108,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         boolean overlay = model.hat.visible && FaceMaps.of(skin).eyesOnOverlay();
         var made = FaceMasks.of(skin, ref.name(), fit, overlay);
-        ResourceLocation mask = made.orElseGet(() -> PieceModels.texture(ref.name()));
+        ResourceLocation mask = made.orElseGet(() -> WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())));
         ModelPart face = overlay && made.isPresent() ? model.hat : model.head;
         if (PieceNames.FACE_PAINTED.contains(ref.name())) {
             face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);

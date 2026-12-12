@@ -111,7 +111,8 @@ public final class AppearanceService {
             return false;
         }
         LookChoices now = p.getData(AppearanceSaved.LOOKS);
-        LookChoices next = now.with(form, slot, choice.cleaned(slot));
+        LookChoices next = form == Form.HUMAN && slot == Slot.BODY
+                ? ShowLooks.pickBody(now, raceOf.apply(p).orElse(""), choice.cleaned(slot)) : now.with(form, slot, choice.cleaned(slot));
         if (!next.equals(now)) {
             p.setData(AppearanceSaved.LOOKS, next);
         }

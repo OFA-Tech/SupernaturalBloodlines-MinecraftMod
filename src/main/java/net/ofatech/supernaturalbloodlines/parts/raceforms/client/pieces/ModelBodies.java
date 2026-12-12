@@ -244,6 +244,7 @@ public final class ModelBodies {
         float pitch = Mth.lerp(partial, p.xRotO, p.getXRot());
         BoneMotion.Inputs in = new BoneMotion.Inputs(p.walkAnimation.position(partial), Math.min(1f, p.walkAnimation.speed(partial)), p.tickCount + partial, headYaw, pitch, p.onGround());
         boolean drake = name.equals("storm_drake");
+        boolean oneForm = ShowLooks.ONE_FORM.containsKey(name);
         for (Map.Entry<String, ModelPart> e : b.bones().entrySet()) {
             ModelPart part = e.getValue();
             part.resetPose();
@@ -256,16 +257,19 @@ public final class ModelBodies {
             part.xScale = scale[0];
             part.yScale = scale[1];
             part.zScale = scale[2];
-            part.visible = !look.hide().contains(e.getKey()) && (!drake || ShowLooks.visible(e.getKey(), choices));
+            part.visible = !look.hide().contains(e.getKey()) && (drake ? ShowLooks.visible(e.getKey(), choices) : !oneForm || ShowLooks.oneFormVisible(name, e.getKey(), choices));
         }
         ResourceLocation texture = b.texture();
+        if (oneForm) {
+            texture = WolfTextures.tinted(name, texture, choices.of(Slot.SCALES).tint(), -1, -1, ShowLooks.oneFormPart(name, choices, Slot.EYES), false);
+        }
         if (drake) {
             ModelPart torso = b.bones().get("torso");
             switch (ShowLooks.part(choices, Slot.BODY)) {
                 case "drake_broad" -> { torso.xScale = 1.08f; torso.zScale = 1.1f; b.bones().get("strike").xRot += .24f; }
                 case "drake_lean" -> { torso.xScale = .78f; b.bones().get("strike").yScale = 1.1f; }
             }
-            texture = WolfTextures.drake(texture, choices.of(Slot.SCALES).tint(), choices.of(Slot.UNDERSIDE).tint(), choices.of(Slot.MEMBRANE).tint(),
+            texture = WolfTextures.tinted(name, texture, choices.of(Slot.SCALES).tint(), choices.of(Slot.UNDERSIDE).tint(), choices.of(Slot.MEMBRANE).tint(),
                     ShowLooks.part(choices, Slot.EYES), ShowLooks.spots(choices));
         }
         pose.pushPose();

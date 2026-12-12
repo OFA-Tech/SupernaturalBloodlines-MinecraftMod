@@ -1,0 +1,22 @@
+{
+ "storm_drake": [
+  "485c80 293955 19243b 10162a", "e6f7ff b1cee1 86a8c7 5978a1", "97cfea 67a9d6 467bb2 2c5088",
+  "fffaeb eaddbd bfae94 877971", "364665 222c44 12192c 0a1020", "dfe7f1 b4c3d6", "fe01a1", "fe11b1"
+ ],
+ "dnewt_draconic": [
+  "9a7cc4 7556a3 553a80 36235a", "fff4d6 eedcb0 d4be8c a89064", "f4ecdc d8ccb4 b0a288 7a6e5a",
+  "f6efe0 dcd0b8 b8a888 86785e", "5a2a2e 3e1c20 2a1215 1a0a0c", "b593e0 8f6cc0 6b4c9c 4a3172", "fe02a2", "fe12b2"
+ ],
+ "souka_wings souka_wings_small souka_wings_swept": ["f0605a d03a38 a8242a 781620", "6a1a1e 4e1014 380a0e 240608"],
+ "souka_eyes souka_eyes_slit souka_eyes_gold": ["f7f2ec 3fae4c 142a16", "b6d03a"],
+ "milim_horn_pale": ["f6fcff e4f3fc cde2f2", "fff7fc fbe6f2 eccfe2", "f7fffa e6f8ee cfe9dc", "ffffff f7f4fd e6e0f2"],
+ "milim_wing_dusk": ["c3cedc 9cabbf 76869f 515f78", "3c3c46 26262e 17171d 0b0b0f"],
+ "milim_tail milim_tail_short milim_tail_curl": [
+  "48404f 2b2532 1a161f 0d0b11", "ffd2e4 f7a8c8 e07fa8 b4577e", "ffffff f2eef4 d8d0dc b0a6b6", "ff6b6b dc2a32 a6141d 6c0b12"
+ ],
+ "milim_hide milim_hide_bare milim_hide_dark": [
+  "48404f 2b2532 1a161f 0d0b11", "f2dca2 d8b673 b38c4c 7e6032", "f05a50 cf302d a31f22 6f1215", "ffffff eef0f5 cfd4de a6adbb", "dc2a32"
+ ],
+ "milim_gem milim_gem_large milim_gem_pair": ["ffe28a e0b24a b0822c 7a5416", "ff9a9a e8323c b0141e 6e0810"],
+ "milim_streak milim_streak_long milim_streak_inner": ["17151c"]
+}

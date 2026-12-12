@@ -27,7 +27,7 @@ public final class PieceNames {
     /** The bodies of our own, drawn in place of the player. */
     public static final List<String> MODELS = java.util.stream.Stream.concat(
             java.util.stream.Stream.of("dragon", "beetle", "mantis", "scorpion", "phoenix", "chimera", "treant", "beholder", "wisp", "storm_drake"),
-            SHOW.bodies().values().stream().flatMap(b -> b.names().stream())).distinct().toList();
+            java.util.stream.Stream.concat(SHOW.bodies().values().stream().flatMap(b -> b.names().stream()), SHOW.oneFormBodies().keySet().stream())).distinct().toList();
 
     /**
      * The bodies of ours a family offers as variants of its true form, by family id (the Body slot of the gallery). The family's own look (a creature of Tensura's, a
@@ -51,7 +51,9 @@ public final class PieceNames {
 
     /** Choices of a slot that are not pieces with geometry: bodies and hair colours. */
     public static final List<String> DRAKE = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.DRAKE.values().stream().flatMap(List::stream).toList();
-    public static final java.util.Set<String> VIRTUAL = java.util.stream.Stream.of(BODY_NAMES, HAIR_NAMES, DRAKE).flatMap(List::stream).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    /** The parts of the bodies worn on a formless race's one form (eye styles, colour slots): painted on the body, never drawn as pieces. */
+    public static final List<String> ONE_FORM_PARTS = SHOW.oneFormBodies().values().stream().flatMap(b -> b.parts().values().stream()).flatMap(List::stream).toList();
+    public static final java.util.Set<String> VIRTUAL = java.util.stream.Stream.of(BODY_NAMES, HAIR_NAMES, DRAKE, ONE_FORM_PARTS).flatMap(List::stream).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** Drawn in human form too. */
     public static final Set<String> CATCH = with(Set.of("wolf_eyes", "tusks", "gold_eyes"), p -> p.catches());

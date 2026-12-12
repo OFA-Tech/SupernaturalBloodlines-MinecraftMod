@@ -31,6 +31,18 @@ public final class GalleryThumbs {
                 default -> new ThumbFraming(-30f, .46f, 1.15f);
             };
         }
+        boolean newt = choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> !n.equals("dnewt_humanoid")
+                && net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.ONE_FORM_PARTS.contains(n));
+        if (newt) {
+            frame = switch (slot) {
+                case HORNS -> new ThumbFraming(-60f, .86f, .45f);
+                case EYES -> new ThumbFraming(-10f, .8f, .28f);
+                default -> new ThumbFraming(-35f, .49f, 1.1f);
+            };
+        }
+        if (slot == Slot.BODY && choice.pieces().orElse(java.util.List.of()).contains("dnewt_humanoid")) {
+            frame = ThumbFraming.BODY;
+        }
         if (slot == Slot.HORNS && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("milim_horn") || n.startsWith("gabiru_horn"))) {
             frame = ThumbFraming.TALL_HORN;
         }
@@ -48,7 +60,7 @@ public final class GalleryThumbs {
             frame = new ThumbFraming(-55f, .5f, 1.25f);
         }
         LivingEntity shown = StudioHooks.bodyOf(p.getUUID()).orElse(p);
-        float height = drake || wolf ? 2.2f : shown.getBbHeight();
+        float height = drake || wolf || newt ? 2.2f : shown.getBbHeight();
         int scale = frame.scale(y1 - y0, height);
         int footY = frame.footY((y0 + y1) / 2, scale, height);
         float yaw = frame.yaw();

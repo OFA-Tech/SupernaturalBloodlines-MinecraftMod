@@ -94,14 +94,30 @@ class WolfBodiesTest {
     }
 
     @Test
-    void aResetDragonewtKeepsItsLizardTailAndScalesAndGainsGabirusHornsAndWings() {
+    void dragonewtBodiesAreOptInForOldLooksAndKeepSeparateParts() {
         for (String race : List.of("tensura:dragonewt", "tensura:true_dragonewt")) {
             LookChoices saved = LookChoices.EMPTY.with(Form.HUMAN, Slot.TAIL, ShowLooks.choice("tail_lizard")).with(Form.HUMAN, Slot.SKIN, SlotChoiceNone.NONE);
             LookChoices reset = ShowLooks.reset(saved, race, Form.HUMAN);
-            assertTrue(reset.of(Form.HUMAN).of(Slot.TAIL).pieces().isEmpty(), race + ": the tail is the race's own again");
-            assertTrue(reset.of(Form.HUMAN).of(Slot.SKIN).pieces().isEmpty(), race + ": and so are the scales");
-            assertEquals(List.of("gabiru_horns_long"), SlotOffer.chosenIn(reset.of(Form.HUMAN), Slot.HORNS));
-            assertEquals(List.of("gabiru_wings"), SlotOffer.chosenIn(reset.of(Form.HUMAN), Slot.WINGS));
+            assertTrue(ShowLooks.oneFormBody(race, SlotOffer.chosenIn(saved.of(Form.HUMAN), Slot.BODY)).isEmpty());
+            assertEquals(List.of("souka_horns"), SlotOffer.chosenIn(ShowLooks.pickBody(saved, race, ShowLooks.choice("dnewt_humanoid")).of(Form.HUMAN), Slot.HORNS));
+            assertEquals("dnewt_draconic", ShowLooks.oneFormBody(race, SlotOffer.chosenIn(reset.of(Form.HUMAN), Slot.BODY)).orElseThrow());
+            assertEquals("dnewt_horns_swept", ShowLooks.oneFormPart("dnewt_draconic", reset.of(Form.TRUE), Slot.HORNS));
+            assertTrue(ShowLooks.oneFormVisible("dnewt_draconic", "wing_dnewt_bat_l", reset.of(Form.TRUE)));
+            assertFalse(ShowLooks.oneFormVisible("dnewt_draconic", "wing_dnewt_small_l", reset.of(Form.TRUE)));
+            var human = reset.with(Form.TRUE, Slot.WINGS, ShowLooks.choice("wing_dnewt_small"))
+                    .with(Form.HUMAN, Slot.BODY, ShowLooks.choice("dnewt_humanoid"));
+            assertTrue(ShowLooks.oneFormBody(race, SlotOffer.chosenIn(human.of(Form.HUMAN), Slot.BODY)).isEmpty());
+            for (Slot clear : List.of(Slot.TAIL, Slot.SKIN, Slot.HEAD)) {
+                assertEquals(java.util.Optional.of(List.of()), human.of(Form.HUMAN).of(clear).pieces());
+            }
+            assertEquals(List.of("souka_horns"), SlotOffer.chosenIn(human.of(Form.HUMAN), Slot.HORNS));
+            assertEquals(List.of("souka_wings"), SlotOffer.chosenIn(human.of(Form.HUMAN), Slot.WINGS));
+            assertEquals(List.of("souka_eyes"), SlotOffer.chosenIn(human.of(Form.HUMAN), Slot.EYES));
+            assertTrue(ShowLooks.oneFormVisible("dnewt_draconic", "wing_dnewt_small_l", human.of(Form.TRUE)));
+            for (String body : List.of("dnewt_draconic", "dnewt_humanoid")) {
+                assertTrue(ShowLooks.bodyReached("evolved", race, List.of(), body));
+                assertFalse(ShowLooks.bodyReached("lizardman", "tensura:lizardman", List.of(race + "|evolved"), body));
+            }
         }
     }
 
