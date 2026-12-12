@@ -345,7 +345,7 @@ final class GalleryParts {
                     for (GalleryModel.WolfTab tab : GalleryModel.wolfTabs(st.wolf)) {
                         Component value = switch (tab) {
                             case SKIN -> Component.literal(Integer.toString(wv.skin() + 1));
-                            case EYES -> Component.literal(Integer.toString(wv.eye() + 1));
+                            case EYES -> wolfTileName(st.wolf, tab, net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeShapes.shape(wv.eye()));
                             case GLOW -> Component.translatable(KEY + (wv.glowing() ? "yes" : "no"));
                         };
                         boolean on = wolfOpen(st) && st.wtab == tab;
@@ -398,7 +398,7 @@ final class GalleryParts {
         }
         if (wolfOpen(st)) {
             LookPreset.Wolf look = GalleryState.shownWolf != null ? GalleryState.shownWolf : GalleryState.wolfNow(c.p(), st.wolf);
-            GalleryThumbs.drawWolfBig(f.g, box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 14, st.yaw, c.p(), st.wolf, look);
+            GalleryThumbs.drawWolfBig(f.g, box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 14, st.yaw, c.p(), st.wolf, look, st.wtab != GalleryModel.WolfTab.GLOW || look.glowing());
         } else {
             PreviewPane.draw(f.g, box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 14, st.yaw, c.p(), st.armour);
         }
@@ -760,6 +760,9 @@ final class GalleryParts {
     }
 
     static LookPreset.Vampire vampireNow(LocalPlayer p) {
+        if (GalleryState.devVampire && GalleryState.devVampireLook != null) {
+            return GalleryState.devVampireLook;
+        }
         return VampireLook.read(p).orElse(new LookPreset.Vampire(0, 0, false));
     }
 
@@ -869,7 +872,7 @@ final class GalleryParts {
     static Component wolfTileName(String form, GalleryModel.WolfTab tab, int index) {
         return switch (tab) {
             case SKIN -> Component.translatable(KEY + ("HUMAN".equals(form) ? "wolf.skin_human_n" : "wolf.skin_n"), index + 1);
-            case EYES -> Component.translatable(KEY + "wolf.eyes_n", index + 1);
+            case EYES -> Component.translatable(KEY + "wolf.eye_shape." + index);
             case GLOW -> Component.translatable(KEY + (index == 0 ? "wolf.glow_on" : "wolf.glow_off"));
         };
     }

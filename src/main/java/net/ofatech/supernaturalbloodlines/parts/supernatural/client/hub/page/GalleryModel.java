@@ -9,6 +9,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
+import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeShapes;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 
@@ -132,9 +133,12 @@ public final class GalleryModel {
     /** Werewolves has nine eye types; every wolf form shares them. */
     public static final int WOLF_EYES = 9;
 
-    /** The human form draws only ears and claws (its skin); Werewolves draws no eyes and no glow on it. The wolf forms have all three. */
+    /**
+     * The eye colour is the rank's, never chosen, and a wolf form always glows: a wolf form has its skin and the shape of its eyes. The human form has its ears and claws
+     * and whether its eyes glow (they show the rank's colour while the wolf is angry or when this is on).
+     */
     public static List<WolfTab> wolfTabs(String form) {
-        return "HUMAN".equals(form) ? List.of(WolfTab.SKIN) : List.of(WolfTab.SKIN, WolfTab.EYES, WolfTab.GLOW);
+        return "HUMAN".equals(form) ? List.of(WolfTab.SKIN, WolfTab.GLOW) : List.of(WolfTab.SKIN, WolfTab.EYES);
     }
 
     /** What Werewolves 2.0 has when it cannot be asked: three ears-and-claws skins for the human form, eleven for each wolf. */
@@ -142,11 +146,11 @@ public final class GalleryModel {
         return "HUMAN".equals(form) ? 3 : 11;
     }
 
-    /** How many tiles a wolf tab has: one per skin, one per eye type, and On and Off. */
+    /** How many tiles a wolf tab has: one per skin, one per eye shape, and On and Off. */
     public static int wolfTiles(WolfTab tab, int skins) {
         return switch (tab) {
             case SKIN -> skins;
-            case EYES -> WOLF_EYES;
+            case EYES -> WolfEyeShapes.COUNT;
             case GLOW -> 2;
         };
     }
@@ -156,7 +160,7 @@ public final class GalleryModel {
         int i = Math.max(0, Math.min(wolfTiles(tab, skins) - 1, index));
         return switch (tab) {
             case SKIN -> new LookPreset.Wolf(i, now.eye(), now.glowing());
-            case EYES -> new LookPreset.Wolf(now.skin(), i, now.glowing());
+            case EYES -> new LookPreset.Wolf(now.skin(), WolfEyeShapes.typeOf(i), now.glowing());
             case GLOW -> new LookPreset.Wolf(now.skin(), now.eye(), i == 0);
         };
     }
@@ -165,7 +169,7 @@ public final class GalleryModel {
     public static boolean wolfChosen(WolfTab tab, int index, LookPreset.Wolf now) {
         return switch (tab) {
             case SKIN -> now.skin() == index;
-            case EYES -> now.eye() == index;
+            case EYES -> WolfEyeShapes.shape(now.eye()) == index;
             case GLOW -> now.glowing() == (index == 0);
         };
     }

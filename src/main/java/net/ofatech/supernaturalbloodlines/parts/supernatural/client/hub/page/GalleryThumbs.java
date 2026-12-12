@@ -29,28 +29,31 @@ public final class GalleryThumbs {
     }
 
     /**
-     * Draws the wolf {@code form} wearing {@code look} inside the box: the whole body for a skin tile, the head for eyes and glow. False when Werewolves' models cannot be
-     * built (the tile then shows its number).
+     * Draws the wolf {@code form} wearing {@code look} inside the box: the whole body for a wolf's skin tile, the head for a wolf's eyes and for the human form's ears and
+     * glow (the ears are small, so the head fills the tile). The human form shows the rank's colour on its eyes in its ears tiles and in a Glow tile that is On. False when
+     * Werewolves' models cannot be built (the tile then shows its number).
      */
     public static boolean drawWolf(GuiGraphics g, int x0, int y0, int x1, int y1, AbstractClientPlayer p, String form, GalleryModel.WolfTab tab, LookPreset.Wolf look) {
         if (!ModList.get().isLoaded("werewolves")) {
             return false;
         }
-        ThumbFraming frame = tab == GalleryModel.WolfTab.SKIN ? ThumbFraming.BODY : ThumbFraming.wolfHead(form);
+        boolean human = "HUMAN".equals(form);
+        ThumbFraming frame = human ? ThumbFraming.EARS : tab == GalleryModel.WolfTab.SKIN ? ThumbFraming.BODY : ThumbFraming.wolfHead(form);
         float height = WolfPreview.height(form);
         int scale = frame.scale(y1 - y0, height);
         int footY = frame.footY((y0 + y1) / 2, scale, height);
-        return WolfPreview.draw(g, p, form, look, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, frame.yaw());
+        boolean eyes = tab != GalleryModel.WolfTab.GLOW || look.glowing();
+        return WolfPreview.draw(g, p, form, look, eyes, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, frame.yaw());
     }
 
     /** The big picture of the Werewolves group: the form standing in the box, sized to fit it, turned to the dragged angle. */
-    public static void drawWolfBig(GuiGraphics g, int x0, int y0, int x1, int y1, float yaw, AbstractClientPlayer p, String form, LookPreset.Wolf look) {
+    public static void drawWolfBig(GuiGraphics g, int x0, int y0, int x1, int y1, float yaw, AbstractClientPlayer p, String form, LookPreset.Wolf look, boolean humanEyes) {
         if (!ModList.get().isLoaded("werewolves")) {
             return;
         }
         float size = Math.max(0.5f, Math.max(WolfPreview.height(form), WolfPreview.width(form)));
         int scale = Math.max(10, Math.min(120, (int) ((y1 - y0 - 24) / size)));
-        WolfPreview.draw(g, p, form, look, x0, y0, x1, y1, (x0 + x1) / 2, y1 - 12, scale, yaw);
+        WolfPreview.draw(g, p, form, look, humanEyes, x0, y0, x1, y1, (x0 + x1) / 2, y1 - 12, scale, yaw);
     }
 
     /** Draws {@code p}'s face inside the box wearing these Vampirism fangs, eyes and glow (fitted to their skin by the race-forms draw). Without armour. */

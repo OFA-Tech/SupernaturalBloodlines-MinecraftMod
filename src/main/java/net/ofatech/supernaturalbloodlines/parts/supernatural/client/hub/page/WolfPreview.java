@@ -17,7 +17,6 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
@@ -26,7 +25,12 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.BloodlineAccess;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
+import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour;
+import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
+import net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks;
+import net.ofatech.supernaturalbloodlines.shared.appearance.WolfTextures;
 import org.joml.Quaternionf;
 
 /**
@@ -52,13 +56,6 @@ public final class WolfPreview {
     private static List<ResourceLocation> beastSkins = List.of();
     private static List<ResourceLocation> survivalSkins = List.of();
     private static List<ResourceLocation> earSkins = List.of();
-    private static final ResourceLocation[] EYES = new ResourceLocation[GalleryModel.WOLF_EYES];
-
-    static {
-        for (int i = 0; i < EYES.length; i++) {
-            EYES[i] = ResourceLocation.fromNamespaceAndPath("werewolves", "textures/entity/werewolf/eye/eye_" + i + ".png");
-        }
-    }
 
     private WolfPreview() {
     }
@@ -114,10 +111,11 @@ public final class WolfPreview {
     }
 
     /**
-     * The form wearing {@code look}, its feet at ({@code footX}, {@code footY}) at {@code scale} pixels a block, turned by {@code yaw}, cut at the box. False when the models
-     * could not be built (nothing is drawn).
+     * The form wearing {@code look}, its feet at ({@code footX}, {@code footY}) at {@code scale} pixels a block, turned by {@code yaw}, cut at the box. A wolf form always
+     * has its eyes lit in the player's rank colour; the human form has them {@code humanEyes} or not. False when the models could not be built (nothing is drawn).
      */
-    public static boolean draw(GuiGraphics g, AbstractClientPlayer p, String form, LookPreset.Wolf look, int x0, int y0, int x1, int y1, int footX, int footY, int scale, float yaw) {
+    public static boolean draw(GuiGraphics g, AbstractClientPlayer p, String form, LookPreset.Wolf look, boolean humanEyes, int x0, int y0, int x1, int y1, int footX, int footY, int scale,
+            float yaw) {
         if (!ready()) {
             return false;
         }
@@ -139,7 +137,7 @@ public final class WolfPreview {
             com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
             RenderSystem.runAsFancy(() -> {
                 if (person) {
-                    drawHuman(g, ps, p, look);
+                    drawHuman(g, ps, p, look, humanEyes);
                 } else {
                     drawWolf(g, ps, p, "BEAST".equals(form) ? beast : survivalist, "BEAST".equals(form) ? beastSkins : survivalSkins, look);
                 }
@@ -159,13 +157,12 @@ public final class WolfPreview {
         ResourceLocation skin = skins.get(Math.floorMod(look.skin(), skins.size()));
         VertexConsumer body = g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(skin));
         model.renderToBuffer(ps, body, LIGHT, OverlayTexture.NO_OVERLAY, -1);
-        ResourceLocation eye = EYES[Math.max(0, Math.min(EYES.length - 1, look.eye()))];
-        // lit eyes are drawn as Werewolves draws them (full bright); eyes that do not glow sit in the dim light of the tile
-        VertexConsumer eyes = g.bufferSource().getBuffer(look.glowing() ? RenderType.eyes(eye) : RenderType.entityCutoutNoCull(eye));
-        model.renderToBuffer(ps, eyes, look.glowing() ? LIGHT : LightTexture.pack(4, 2), OverlayTexture.NO_OVERLAY, -1);
+        // the eyes are Werewolves' pixels of the chosen shape in the rank's colour, full bright, as the world draws them
+        WolfTextures.eyes(look.eye(), WolfEyeColour.of(BloodlineAccess.get(p).wolf())).ifPresent(eye -> model.renderToBuffer(ps,
+                g.bufferSource().getBuffer(RenderType.entityTranslucentEmissive(eye)), LIGHT, OverlayTexture.NO_OVERLAY, -1));
     }
 
-    private static void drawHuman(GuiGraphics g, PoseStack ps, AbstractClientPlayer p, LookPreset.Wolf look) {
+    private static void drawHuman(GuiGraphics g, PoseStack ps, AbstractClientPlayer p, LookPreset.Wolf look, boolean eyes) {
         PlayerSkin skin = p.getSkin();
         boolean slim = skin.model() == PlayerSkin.Model.SLIM;
         PlayerModel<LivingEntity> body = slim ? humanSlim : human;
@@ -173,6 +170,13 @@ public final class WolfPreview {
         body.young = false;
         body.setupAnim(p, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         body.renderToBuffer(ps, g.bufferSource().getBuffer(RenderType.entityTranslucent(skin.texture())), LIGHT, OverlayTexture.NO_OVERLAY, -1);
+        if (eyes) {
+            // the rank's colour on the eyes of the player's own skin, found as in the world (Face fit included)
+            FaceMap map = StudioHooks.faceOf(p.getUUID()).orElse(FaceMap.STEVE);
+            boolean onHat = body.hat.visible && map.eyesOnOverlay();
+            WolfTextures.skinEyes(skin.texture(), map, onHat, WolfEyeColour.of(BloodlineAccess.get(p).wolf())).ifPresent(mask -> (onHat ? body.hat : body.head)
+                    .render(ps, g.bufferSource().getBuffer(RenderType.entityTranslucentEmissive(mask)), LIGHT, OverlayTexture.NO_OVERLAY));
+        }
         body.copyPropertiesTo(claws);
         ResourceLocation overlay = earSkins.get(Math.floorMod(look.skin(), earSkins.size()));
         claws.renderToBuffer(ps, g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(overlay)), LIGHT, OverlayTexture.NO_OVERLAY, -1);

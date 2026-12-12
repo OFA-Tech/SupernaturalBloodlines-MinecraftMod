@@ -10,6 +10,8 @@ public record ThumbFraming(float yaw, float focus, float span) {
     public static final ThumbFraming HEAD = new ThumbFraming(-25f, 0.88f, 0.5f);
     /** The face alone, nearly from the front, so that a pair of eyes a pixel high is several pixels of the tile. */
     public static final ThumbFraming FACE = new ThumbFraming(-10f, 0.9f, 0.3f);
+    /** The human form's head, close and turned, so that three pairs of ears and the eyes under them look different: the ears are the point of the tile. */
+    public static final ThumbFraming EARS = new ThumbFraming(-28f, 0.9f, 0.3f);
     public static final ThumbFraming BACK = new ThumbFraming(150f, 0.5f, 1.05f);
     public static final ThumbFraming BODY = new ThumbFraming(-15f, 0.5f, 1.1f);
 

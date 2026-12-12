@@ -28,6 +28,7 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMaps;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMasks;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.VampireHead;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfEyes;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.PieceRef;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 
@@ -55,6 +56,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             return;
         }
         VampireHead.draw(getParentModel(), pose, buffers, light, player);
+        WolfEyes.drawHuman(getParentModel(), pose, buffers, player);
         FormLooks.of(player.getUUID()).ifPresent(entry -> {
             boolean legless = PieceNames.replacesLegs(entry.pieces().stream().map(PieceRef::name).toList());
             ResourceLocation skin = player.getSkin().texture();

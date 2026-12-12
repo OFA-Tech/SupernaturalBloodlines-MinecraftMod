@@ -136,14 +136,14 @@ class GalleryModelTest {
     }
 
     @Test
-    void theHumanFormHasOnlySkinTilesAndEachWolfFormHasSkinEyesAndGlow() {
-        assertEquals(List.of(GalleryModel.WolfTab.SKIN), GalleryModel.wolfTabs("HUMAN"));
-        assertEquals(List.of(GalleryModel.WolfTab.SKIN, GalleryModel.WolfTab.EYES, GalleryModel.WolfTab.GLOW), GalleryModel.wolfTabs("BEAST"));
+    void theHumanFormHasSkinAndGlowAndEachWolfFormHasSkinAndTheShapeOfItsEyes() {
+        assertEquals(List.of(GalleryModel.WolfTab.SKIN, GalleryModel.WolfTab.GLOW), GalleryModel.wolfTabs("HUMAN"));
+        assertEquals(List.of(GalleryModel.WolfTab.SKIN, GalleryModel.WolfTab.EYES), GalleryModel.wolfTabs("BEAST"));
         assertEquals(GalleryModel.wolfTabs("BEAST"), GalleryModel.wolfTabs("SURVIVALIST"));
         assertEquals(3, GalleryModel.defaultWolfSkins("HUMAN"));
         assertEquals(11, GalleryModel.defaultWolfSkins("BEAST"));
         assertEquals(11, GalleryModel.wolfTiles(GalleryModel.WolfTab.SKIN, 11));
-        assertEquals(9, GalleryModel.wolfTiles(GalleryModel.WolfTab.EYES, 11));
+        assertEquals(3, GalleryModel.wolfTiles(GalleryModel.WolfTab.EYES, 11), "small, wide and large: the colour is the rank's");
         assertEquals(2, GalleryModel.wolfTiles(GalleryModel.WolfTab.GLOW, 11));
     }
 
@@ -151,10 +151,10 @@ class GalleryModelTest {
     void choosingAWolfTileChangesOnlyItsOwnThing() {
         var now = new LookPreset.Wolf(2, 5, false);
         assertEquals(new LookPreset.Wolf(7, 5, false), GalleryModel.wolfWith(GalleryModel.WolfTab.SKIN, 7, 11, now));
-        assertEquals(new LookPreset.Wolf(2, 8, false), GalleryModel.wolfWith(GalleryModel.WolfTab.EYES, 8, 11, now));
+        assertEquals(new LookPreset.Wolf(2, 4, false), GalleryModel.wolfWith(GalleryModel.WolfTab.EYES, 1, 11, now), "a shape is stored as its gold eye type");
         assertEquals(new LookPreset.Wolf(2, 5, true), GalleryModel.wolfWith(GalleryModel.WolfTab.GLOW, 0, 11, now), "tile 0 is On");
         assertEquals(new LookPreset.Wolf(2, 5, false), GalleryModel.wolfWith(GalleryModel.WolfTab.GLOW, 1, 11, new LookPreset.Wolf(2, 5, true)), "tile 1 is Off");
-        assertEquals(new LookPreset.Wolf(2, 8, false), GalleryModel.wolfWith(GalleryModel.WolfTab.EYES, 99, 11, now), "a tile past the end is the last one");
+        assertEquals(new LookPreset.Wolf(2, 2, false), GalleryModel.wolfWith(GalleryModel.WolfTab.EYES, 99, 11, now), "a tile past the end is the last one (large)");
         assertEquals(new LookPreset.Wolf(2, 5, false), GalleryModel.wolfWith(GalleryModel.WolfTab.SKIN, 2, 3, now));
         assertEquals(new LookPreset.Wolf(2, 5, false), GalleryModel.wolfWith(GalleryModel.WolfTab.SKIN, 9, 3, now), "the human form's last skin is 2");
     }
@@ -164,7 +164,8 @@ class GalleryModelTest {
         var now = new LookPreset.Wolf(2, 5, true);
         assertTrue(GalleryModel.wolfChosen(GalleryModel.WolfTab.SKIN, 2, now));
         assertFalse(GalleryModel.wolfChosen(GalleryModel.WolfTab.SKIN, 3, now));
-        assertTrue(GalleryModel.wolfChosen(GalleryModel.WolfTab.EYES, 5, now));
+        assertTrue(GalleryModel.wolfChosen(GalleryModel.WolfTab.EYES, 1, now), "eye type 5 is the wide shape (in red)");
+        assertFalse(GalleryModel.wolfChosen(GalleryModel.WolfTab.EYES, 0, now));
         assertTrue(GalleryModel.wolfChosen(GalleryModel.WolfTab.GLOW, 0, now));
         assertFalse(GalleryModel.wolfChosen(GalleryModel.WolfTab.GLOW, 1, now));
         assertTrue(GalleryModel.wolfChosen(GalleryModel.WolfTab.GLOW, 1, new LookPreset.Wolf(0, 0, false)));

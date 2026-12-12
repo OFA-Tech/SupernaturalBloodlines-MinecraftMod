@@ -134,6 +134,8 @@ public final class GalleryState {
     /** Development only (the dev screenshots): lets the shots show the Vampirism and Werewolves groups for a player who is neither. */
     public static boolean devVampire;
     public static boolean devWolf;
+    /** Development only: what the dev player wears as a vampire (the shots need an eye choice that is not the first tile). */
+    public static LookPreset.Vampire devVampireLook;
     /** Development only: what the dev player wears in each wolf form (the shots need a form that is not the first tile). */
     public static final Map<String, LookPreset.Wolf> devWolfLooks = new LinkedHashMap<>();
 

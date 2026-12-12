@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  */
 public final class RaceFormsMixinPlugin extends PartMixinPlugin {
     /** A mixin that targets a mod other than Tensura is applied only when that mod is installed too (by the mixin's simple class name). */
-    private static final Map<String, List<String>> REQUIRED_MODS = Map.of("VampireHeadLayerMixin", List.of("vampirism"));
+    private static final Map<String, List<String>> REQUIRED_MODS = Map.of("VampireHeadLayerMixin", List.of("vampirism"),
+            "WerewolfEyesLayerMixin", List.of("werewolves"));
 
     public RaceFormsMixinPlugin() {
         super(Part.RACE_FORMS);
@@ -43,6 +44,12 @@ public final class RaceFormsMixinPlugin extends PartMixinPlugin {
                 log.info("VampireHeadLayerMixin hook in place");
             } else {
                 log.warn("VampireHeadLayerMixin hook MISSING (a Vampirism update?): Vampirism's eyes and fangs are drawn by Vampirism, not fitted to the skin");
+            }
+        } else if (mixinClassName.endsWith(".WerewolfEyesLayerMixin")) {
+            if (calls(targetClass, "render", "supernaturalbloodlines$painted")) {
+                log.info("WerewolfEyesLayerMixin hook in place");
+            } else {
+                log.warn("WerewolfEyesLayerMixin hook MISSING (a Werewolves update?): a werewolf's eyes are drawn by Werewolves, not in the rank's colour");
             }
         }
     }
