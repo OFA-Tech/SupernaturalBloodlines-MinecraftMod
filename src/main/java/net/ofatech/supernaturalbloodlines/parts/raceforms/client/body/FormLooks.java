@@ -128,8 +128,7 @@ public final class FormLooks {
             return Optional.of(new Entry(drake, List.of(), drake.model(), 0f, choices));
         }
         // a body of ours the player picked in the Body slot stands in for the race's own creature or body
-        Optional<String> chosenBody = SlotOffer.chosenIn(choices, Slot.BODY).stream().filter(n -> PieceNames.BODY_VARIANTS.getOrDefault(view.family(), List.of()).contains(n))
-                .filter(n -> bodyReached(p, race, view.family(), n)).filter(ModelBodies::has).findFirst();
+        Optional<String> chosenBody = ShowLooks.drawnBody(view.family(), SlotOffer.chosenIn(choices, Slot.BODY).stream().filter(ModelBodies::has).toList());
         Optional<String> model = chosenBody.or(() -> look.model().filter(ModelBodies::has));
         boolean bodied = model.isPresent() || BodyRender.has(id);
         if (bodied) {
@@ -138,13 +137,6 @@ public final class FormLooks {
         Set<Slot> offered = SlotOffer.drawn();
         List<PieceRef> pieces = resolve(look.pieces(), look.pieces(), choices, offered);
         return Optional.of(new Entry(look, pieces, model, look.grey(), drawn(choices, pieces, offered)));
-    }
-
-    /** Whether the race's tree offers this body of ours (an unsent tree, another player's, reads as just their race): the draw is gated like the offer. */
-    static boolean bodyReached(Player p, String race, String family, String body) {
-        // a race shown in a preview has no tree of its own: it is just that race
-        List<String> tree = PreviewOverride.race(p.getUUID()).isPresent() ? List.of() : p.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.TREE);
-        return ShowLooks.bodyReached(family, race, tree, body);
     }
 
     private record Thumb(UUID player, Form form, Slot slot, SlotChoice choice) {

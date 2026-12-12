@@ -50,6 +50,7 @@ public final class DevShots {
     private final int height;
     private int index;
     private int wait;
+    private int idleTicks;
     private int worldTicks;
     private boolean sized;
     private boolean lunarSet;
@@ -266,6 +267,9 @@ public final class DevShots {
             sized = true;
         }
         if (mc.player == null || mc.level == null) {
+            if (++idleTicks % 200 == 0) {
+                SupernaturalBloodlines.LOGGER.warn("DEVSHOTS waiting: screen={} sized={} opened={}", mc.screen == null ? "none" : mc.screen.getClass().getName(), sized, opened);
+            }
             if (mc.screen instanceof TitleScreen && !opened && sized) {
                 opened = true;
                 mc.createWorldOpenFlows().openWorld(world, () -> mc.setScreen(new TitleScreen()));

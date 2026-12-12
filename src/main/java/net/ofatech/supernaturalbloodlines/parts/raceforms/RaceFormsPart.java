@@ -33,6 +33,8 @@ public final class RaceFormsPart {
                 return java.util.Optional.empty();
             }
         };
+        net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.treeOf = p -> net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.raceOf.apply(p)
+                .map(RaceTreeSync::entries).orElseGet(() -> p.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.TREE));
         FormSizing.register();
         PassAsHumanEvents.register();
         WolfHumanForm.register();
@@ -62,6 +64,7 @@ public final class RaceFormsPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.RaceTreeGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.WolfHumanFormGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.ShowLooksGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.WolfBodyGameTests.class);
         });
         SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");
     }

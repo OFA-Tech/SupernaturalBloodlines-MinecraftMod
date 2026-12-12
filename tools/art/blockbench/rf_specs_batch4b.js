@@ -24,7 +24,7 @@
       else if (r() < 0.05) i = Math.max(0, i - 1);
       return i;
     }],
-    wmuzzle: [[0x5b4f8c, 0x3f3664, 0x2b2448, 0x191428], (x, y, w, h) => (rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.25 ? 0 : lit(x, y, w, h) < 0.55 ? 1 : 2)],
+    wmuzzle: [[0x6d6299, 0x514878, 0x3a3258, 0x252040], (x, y, w, h) => (rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.25 ? 0 : lit(x, y, w, h) < 0.55 ? 1 : 2)],
     wnose: [[0x2e2a40, 0x1a1726, 0x0f0d17, 0x07060c], (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.4 ? 1 : 2)],
     wruff: [[0xffffff, 0xe6ebf4, 0xbfc7d8, 0x8a93aa], (x, y, w, h, r) => {
       const u = lit(x, y, w, h);
@@ -33,11 +33,13 @@
       else if (i === 1 && r() < 0.2) i = 0;
       return i;
     }],
+    wruff2: [[0xe6ebf4, 0xc7cedd, 0xa1a9bf, 0x7a8299], (x, y, w, h, r) => { const u = lit(x, y, w, h); let i = x + y === 0 ? 0 : u < 0.5 ? 1 : u < 0.9 ? 2 : 1; if (y >= h - 1 && h > 2) i = 3; else if (i === 1 && r() < 0.2) i = 0; return i; }],
+    wruff3: [[0xc7cedd, 0xa1a9bf, 0x7a8299, 0x555c72], (x, y, w, h, r) => { const u = lit(x, y, w, h); let i = x + y === 0 ? 0 : u < 0.5 ? 1 : u < 0.9 ? 2 : 1; if (y >= h - 1 && h > 2) i = 3; else if (i === 1 && r() < 0.2) i = 0; return i; }],
     wivory: [[0xfaf6ea, 0xe0d8c2, 0xb0a68e, 0x786f5c], (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.5 ? 1 : 2)],
     wgold: [[0xfff0b0, 0xebc85a, 0xb98f28, 0x76551a], (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.45 ? 1 : 2)],
     wstarrim: [[0x7a65b8, 0x5f4f98, 0x44377a, 0x2e2456], (x, y) => (x + y === 0 ? 0 : 1)],
     wstarcore: [[0x2a2048, 0x1b1432, 0x120d24, 0x0a0716], (x, y) => (x + y === 0 ? 0 : 2)],
-    weye: [[0xffffff, 0xdceaf8, 0xb0c8e6, 0x7790b8], (x, y, w) => (x === 0 ? 0 : x === w - 1 ? 2 : 1)],
+    weye: [[0xffffff, 0xcfe6ff, 0x9cc4f0, 0x5f8cc4], (x, y, w, h) => (y === h - 1 ? 3 : x === 0 ? 0 : 1)],
     // the neutral grey ramp of every tinted piece
     gdark: [[0xf0f0f0, 0xcdcdcd, 0x9b9b9b, 0x696969], (x, y, w, h) => (x + y === 0 ? 2 : 3)],
     gmid: [[0xf0f0f0, 0xcdcdcd, 0x9b9b9b, 0x696969], (x, y, w, h) => (x + y === 0 ? 1 : y === h - 1 && h > 1 ? 3 : 2)],
@@ -53,22 +55,26 @@
   const sides = (fn) => [-1, 1].flatMap(fn);
 
   // ---- Ranga: a wolf of ours, because the copy of Tensura's direwolf has neither the horn, the star mark nor the ruff ----
-  // a tuft of the ruff: three tapering cubes swept back and down from where it grows (dx drifts it outwards)
-  let jitter = 0;
-  const tuft = (x, y, z, dx) => {
-    jitter += 0.011;
-    const j = jitter % 0.09;
-    return [C(x - 1, y - 1.2, z + j, 2, 2, 3, 'wruff'), C(x - 0.5 + dx, y - 2.2, z + 2.6 + j, 1, 2, 2, 'wruff'), C(x - 0.5 + dx * 2, y - 3.0, z + 4.4 + j, 1, 1, 2, 'wruff')];
+  // a tuft of the mane: three overlapping slabs swept down and back, each row of the mane in its own shade (pale at the front, darker behind and under)
+  const tuft = (x, y, z, dx, mat) => [C(x - 2, y - 3, z, 4, 3, 3, mat), C(x - 1.5 + dx, y - 6, z + 1.5, 3, 3, 3, mat), C(x - 1 + dx * 2, y - 8.5, z + 3.5, 2, 3, 2, mat)];
+  // move a bone, its cubes and everything under it
+  const shift = (bone, dy, dz) => {
+    bone.o = [bone.o[0], bone.o[1] + dy, bone.o[2] + dz];
+    bone.cubes.forEach((cu) => { cu.f = [cu.f[0], cu.f[1] + dy, cu.f[2] + dz]; });
+    bone.kids.forEach((k) => shift(k, dy, dz));
+    return bone;
   };
   const wolf = (name, horns) => {
-    jitter = 0;
     const clawLen = horns === 1 ? 1 : 3;
-    // the dark star mark: a rim of lighter violet round a dark core, five pixels across, on the forehead between the eyes
-    const star = [[0, 0, 'rim'], [-1, 1, 'rim'], [0, 1, 'core'], [1, 1, 'rim'], [-2, 2, 'rim'], [-1, 2, 'core'], [0, 2, 'core'], [1, 2, 'core'], [2, 2, 'rim'], [-1, 3, 'rim'], [0, 3, 'core'], [1, 3, 'rim'], [0, 4, 'rim']]
-      .map(([x, row, kind]) => C(x - 0.5, 21.2 + row, -17.5, 1, 1, 1, kind === 'rim' ? 'wstarrim' : 'wstarcore'));
-    // the horn(s) rise out of the star's centre, forward and up, in three tapering steps; the star wolf has a pair side by side
-    const horn = (cx, lean, wide) => [C(cx - wide / 2, 22.9, -18.0, wide, 2, 2, 'wgold'), C(cx - 0.5 + lean * 0.4, 24.7, -19.0, 1, 2, 2, 'wgold'), C(cx - 0.5 + lean * 0.8, 26.5, -20.0, 1, 2, 2, 'wgold')];
-    const hornCubes = horns === 1 ? horn(0, 0, 2) : [...horn(-1.3, -1, 1), ...horn(1.3, 1, 1)];
+    // the dark star mark on the forehead: a diamond of a violet rim round a near-black core, five wide at its middle
+    const widths = [1, 3, 5, 3, 1];
+    const star = widths.flatMap((w, j) => Array.from({ length: w }, (_, i) => i - (w - 1) / 2).map((x) => {
+      const core = (j === 1 || j === 3) ? x === 0 : j === 2 ? Math.abs(x) <= 1 : false;
+      return C(x - 0.5, 20 + j, -17.5, 1, 1, 1, core ? 'wstarcore' : 'wstarrim');
+    }));
+    // the horn(s) are one tapering stack standing in the star, the bone leans it forward; the star wolf's pair stand a pixel apart and open a little
+    const horn = (cx, spread) => B(horns === 1 ? 'horn' : cx < 0 ? 'horn_r' : 'horn_l', [cx, 22.5, -17.5], [C(cx - 1, 22.5, -18.5, 2, 2, 2, 'wgold'), C(cx - 0.5 - (horns === 1 ? 0 : 0), 24.5, -18.5, 1, 2, 2, 'wgold'), C(cx - 0.5, 26.5, -18, 1, 2, 1, 'wgold')], [], [-35, 0, spread]);
+    const hornBones = horns === 1 ? [horn(0, 0)] : [horn(-1.2, -9), horn(1.2, 9)];
     const frontLeg = (s) => {
       const x = s * 3.1;
       const id = 'leg_f' + (s < 0 ? 'r' : 'l');
@@ -83,33 +89,33 @@
         B(id + '_low', [x, 8.8, 7.4], [C(x - 1, 1.4, 6.5, 2, 7, 2, 'wfur'), C(x - 1.5, 0, 3.8, 3, 2, 5, 'wfur'),
           ...[-1, 0, 1].map((dx) => C(x + dx - 0.5, 0, 3.8 - clawLen + 0.5, 1, 1, clawLen, 'wivory'))], [], [-22, 0, 0])], [12, 0, 0]);
     };
-    // the mane: rows of tufts, the cheeks, the neck, the shoulders and a bib on the chest
-    const cheek = sides((s) => [[3.9, 19.2], [3.9, 17.4], [3.4, 16.0]].flatMap(([x, y]) => tuft(s * x, y, -14.0, s * 0.4)));
-    const neckRuff = [
-      ...[[0, 22.1], [-1.9, 21.8], [1.9, 21.8], [-3.2, 20.4], [3.2, 20.4], [-3.5, 18.5], [3.5, 18.5], [-3.4, 16.6], [3.4, 16.6]].flatMap(([x, y]) => tuft(x, y, -11.0, Math.sign(x) * 0.5)),];
-    const shoulder = [
-      ...[[0, 18.0], [-1.8, 17.8], [1.8, 17.8], [-3.4, 17.2], [3.4, 17.2], [-4.4, 15.4], [4.4, 15.4], [-4.5, 13.0], [4.5, 13.0]].flatMap(([x, y]) => tuft(x, y, -5.4, Math.sign(x) * 0.5)),];
-    const bib = [-2.6, 0, 2.6].flatMap((x) => [C(x - 1, 12.2, -10.9, 2, 3, 2, 'wruff'), C(x - 1, 10.0, -10.5, 2, 2, 2, 'wruff'), C(x - 0.5, 8.6, -10.1, 1, 2, 1, 'wruff')]);
+    // the mane in rows: cheeks, the nape, the withers, and a bib hanging from the chest; every row a shade darker than the one in front
+    const cheek = sides((s) => tuft(s * 4.6, 22, -15, s * 0.6, 'wruff'));
+    const nape = [-3.6, 0, 3.6].flatMap((x) => tuft(x, 24, -11.5, Math.sign(x) * 0.5, 'wruff'));
+    const neckRow = [-4, 0, 4].flatMap((x) => tuft(x, 22, -7, Math.sign(x) * 0.6, 'wruff2'));
+    const withers = [-4.4, -1.5, 1.5, 4.4].flatMap((x) => tuft(x, 19.5, -2.5, Math.sign(x) * 0.5, 'wruff3'));
+    const bib = [-2.6, 0, 2.6].flatMap((x) => [C(x - 1.5, 11.5, -11.4, 3, 4, 2, 'wruff'), C(x - 1, 9, -11, 2, 3, 2, 'wruff2'), C(x - 0.5, 7.4, -10.6, 1, 2, 2, 'wruff3')]);
     RF.specs[name] = {
       name, kind: 'model', tex: [256, 128], tint: '#ffffff', held: { x: 0, y: 1, z: -0.5, rot: 0 },
       mounts: {
         root: [
-          // deep chest, tucked waist, narrow hips; the pale ruff on the shoulders and the bib hang off the chest
-          B('body', [0, 13, 0], [C(-4, 8.6, -9.4, 8, 8, 8, 'wfur'), C(-3, 9.8, -1.4, 6, 5, 5, 'wfur'), C(-3.5, 9.2, 3.6, 7, 6, 6, 'wfur'), ...shoulder, ...bib]),
+          // deep chest, tucked waist, narrow hips; the mane sits on the shoulders, the bib hangs from the chest
+          B('body', [0, 13, 0], [C(-4, 8.6, -9.4, 8, 8, 8, 'wfur'), C(-3, 9.8, -1.4, 6, 5, 5, 'wfur'), C(-3.5, 9.2, 3.6, 7, 6, 6, 'wfur'), ...withers, ...bib]),
           // the strike: the whole neck and head lunge from the chest; the howl lifts the head
-          B('strike', [0, 15, -7], [], [
+          shift(B('strike', [0, 15, -7], [], [
             B('howl', [0, 16, -9], [], [
-              B('neck', [0, 18, -10.5], [C(-3, 14.6, -11.6, 6, 5, 5, 'wfur'), C(-2.5, 17.6, -13.2, 5, 4, 4, 'wfur'), ...neckRuff], [
+              B('neck', [0, 18, -10.5], [C(-3, 14.6, -11.6, 6, 5, 5, 'wfur'), C(-2.5, 17.6, -13.2, 5, 4, 4, 'wfur'), ...neckRow], [
                 B('head', [0, 20, -12], [
-                  C(-3.5, 16.8, -17, 7, 6, 7, 'wfur'), C(-3, 22.6, -17, 6, 4, 7, 'wfur'),
-                  C(-2, 17.4, -22, 4, 3, 5, 'wmuzzle'), C(-1.5, 20.4, -22, 3, 1, 5, 'wmuzzle'), C(-1.5, 18.9, -24, 3, 2, 2, 'wnose'),
-                  C(-2.5, 17.0, -21.5, 5, 1, 4, 'wnose'),
-                  ...sides((s) => [M(s, 1.5, 21.4, -17.5, 2, 2, 1, 'weye'), M(s, 1.4, 23.4, -17.6, 2, 1, 2, 'wfur')]),
-                  ...star, ...hornCubes, ...cheek], [
-                  B('howl_jaw', [0, 17.5, -16.4], [C(-1.5, 15.8, -22, 3, 2, 6, 'wfur'), C(-1, 15.4, -21, 2, 1, 4, 'wmuzzle'),
-                    ...sides((s) => [M(s, 1.0, 17.3, -21.6, 1, 1, 1, 'wivory'), M(s, 1.0, 17.3, -19.6, 1, 1, 1, 'wivory')])], [
+                  // skull wider than the snout, a stepped snout narrowing to a small nose pad, a mouth line under it
+                  C(-4, 17.5, -17, 8, 8, 6, 'wfur'),
+                  C(-2, 17.5, -20, 4, 3, 3, 'wmuzzle'), C(-1.5, 17.8, -22, 3, 2, 2, 'wmuzzle'), C(-1, 18.8, -23, 2, 1, 1, 'wnose'),
+                  ...sides((s) => [M(s, 2.0, 19.5, -17.5, 2, 2, 1, 'weye')]),
+                  ...star, ...cheek, ...nape], [
+                  ...hornBones,
+                  B('howl_jaw', [0, 17.5, -16.4], [C(-1.5, 16.5, -21.5, 3, 1, 5, 'wmuzzle'),
+                    ...sides((s) => [M(s, 1.0, 17.0, -21.2, 1, 1, 1, 'wivory'), M(s, 1.0, 17.0, -19.2, 1, 1, 1, 'wivory')])], [
                     B('held', [0, 16.6, -20.6], [], [], [0, 55, 0])]),
-                  ...sides((s) => [B(s < 0 ? 'ear_r' : 'ear_l', [s * 2.6, 25.2, -12.4], [M(s, 1.4, 25.0, -12.8, 2, 3, 2, 'wfur'), M(s, 1.9, 28.0, -12.5, 1, 2, 1, 'wfur')])])])])])]),
+                  ...sides((s) => [B(s < 0 ? 'ear_r' : 'ear_l', [s * 2.6, 25.5, -13], [M(s, 1.4, 25.5, -13.6, 2, 3, 2, 'wfur'), M(s, 1.9, 28.5, -13.2, 1, 2, 1, 'wfur')])])])])])]), -4.5, -1.5),
           frontLeg(-1), frontLeg(1), hindLeg(-1), hindLeg(1),
           // the tail hangs and curves down, bushy in the middle
           B('tail1', [0, 14.6, 9.2], [C(-1.5, 12.4, 9.2, 3, 3, 4, 'wfur')], [
@@ -121,7 +127,6 @@
   };
   wolf('wolf_tempest', 1);
   wolf('wolf_star', 2);
-
   // ---- the daemons' claws: three short talons at the fingertips of each hand, the race's own and usually hidden; three shapes (a grey ramp, tinted) ----
   const claws = (name, len, tilt, hook) => {
     const arm = (s) => {
@@ -160,60 +165,11 @@
   horns('gabiru_horns_long', [[2, 2, 2, 1.6, 0.9], [2, 2, 2, 1.5, 1.4], [2, 2, 2, 1.3, 1.6], [1, 2, 1, 1, 1.5], [1, 1, 1, 0.8, 1.3]]);
   horns('gabiru_horns_curved', [[2, 2, 2, 1.6, 0.4], [2, 2, 2, 1.7, 0.2], [1, 2, 2, 1.6, -0.3], [1, 1, 1, 1.3, -0.9], [1, 1, 1, 0.9, -1.1]]);
 
-  // ---- Gabiru's wings: dragon-like, built like a bat's: a dark arm spar up to the wrist, finger ribs fanning down and out from it, a membrane between them with a scalloped
-  //      lower edge, the whole sheet swept back so it has depth from the side ----
-  const interp = (pts, u) => {
-    for (let i = 0; i + 1 < pts.length; i++) {
-      const [u0, v0] = pts[i];
-      const [u1, v1] = pts[i + 1];
-      if (u >= u0 && u <= u1) return u1 === u0 ? v1 : v0 + ((v1 - v0) * (u - u0)) / (u1 - u0);
-    }
-    return pts[pts.length - 1][1];
-  };
+  // ---- Gabiru's wings: dragon-like, built like a bat's (RF.batWing): a dark arm spar, finger ribs and one membrane plate swept back, in one grey ramp with a tint ----
+  const grey = [0xf0f0f0, 0xcdcdcd, 0x9b9b9b, 0x696969];
   const wing = (name, cfg) => {
-    const k = cfg.k;
-    const P = (pts) => pts.map(([u, v]) => [Math.round(u * k), Math.round(v * k)]);
-    const topPts = P([[0, 2], [6, 13], [15, 9]]);
-    const wrist = topPts[1];
-    const tips = P([[15, 9], [14, 1], [10, -8], [5, -12]]);
-    const base = P([[0, -6]])[0];
-    const lower = [base, ...[...tips].sort((a, b) => a[0] - b[0])];
-    const W = tips[0][0];
-    const bottomAt = (u) => {
-      for (let i = 0; i + 1 < lower.length; i++) {
-        const [u0, v0] = lower[i];
-        const [u1, v1] = lower[i + 1];
-        if (u >= u0 && u <= u1) {
-          const t = u1 === u0 ? 0 : (u - u0) / (u1 - u0);
-          return v0 + (v1 - v0) * t + (i === 0 ? 0 : Math.max(1, Math.round(2.4 * k)) * Math.sin(Math.PI * t));
-        }
-      }
-      return lower[lower.length - 1][1];
-    };
-    const bones = [-1, 1].map((s) => {
-      const cubes = [];
-      const xOf = (u) => (s > 0 ? 2 + u : -3 - u);
-      const zOf = (u) => 3 + u * cfg.slope;
-      for (let u = 0; u <= W; u++) {
-        const top = Math.round(interp(topPts, u));
-        const bot = Math.round(bottomAt(u));
-        if (top - bot >= 1) cubes.push(C(xOf(u), 20 + bot, zOf(u), 1, top - bot, 1, 'glight'));
-        cubes.push(C(xOf(u), 20 + top - 1, zOf(u) - 0.3, 1, 1, 1, 'gdark'));
-      }
-      for (const [tu, tv] of tips) {
-        const n = Math.max(Math.abs(tu - wrist[0]), Math.abs(tv - wrist[1]));
-        for (let i = 0; i <= n; i++) {
-          const u = Math.round(wrist[0] + ((tu - wrist[0]) * i) / n);
-          const v = Math.round(wrist[1] + ((tv - wrist[1]) * i) / n);
-          cubes.push(C(xOf(u), 20 + v - 0.5, zOf(u) - 0.3, 1, 1, 1, 'gdark'));
-        }
-      }
-      cubes.push(C(s > 0 ? 1 : -3, 19, 2, 2, 5, 2, 'gdark'));
-      return B(s < 0 ? 'wing_r' : 'wing_l', [2 * s, 20, 3], cubes, [], [0, s * (cfg.turn || 0), 0]);
-    });
-    RF.specs[name] = { name, kind: 'piece', tex: [128, 128], tint: '#80aaa0', mounts: { body: bones } };
+    RF.specs[name] = { name, kind: 'piece', tex: [128, 128], tint: '#80aaa0', mounts: { body: RF.batWing({ id: 'gw_' + name, ramp: grey, arm: 'gdark', rib: 'gdark', ...cfg }) } };
   };
-  wing('gabiru_wings', { k: 1, slope: 0.5 });
-  wing('gabiru_wings_small', { k: 0.55, slope: 0.5 });
-  wing('gabiru_wings_swept', { k: 1, slope: 1.0, turn: -6 });
-})();
+  wing('gabiru_wings', { k: 1, turn: 26 });
+  wing('gabiru_wings_small', { k: 0.55, turn: 38 });
+  wing('gabiru_wings_swept', { k: 1, turn: 50 });})();

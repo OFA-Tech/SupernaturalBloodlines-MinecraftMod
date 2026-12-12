@@ -38,6 +38,8 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 final class DevScene {
     private static int bodyOffset;
     private static boolean howlNow;
+    private static boolean realScene;
+    private static boolean restNow;
     private static boolean strikeNow;
     private static boolean listening;
     private static boolean showing;
@@ -127,7 +129,7 @@ final class DevScene {
         if (server != null) {
             server.execute(() -> {
                 var p = server.getPlayerList().getPlayers().get(0);
-                for (String c : new String[] {"time set noon", "weather clear 100000"}) {
+                for (String c : new String[] {"time set noon", "weather clear 100000", "gamerule doMobSpawning false", "kill @e[type=!minecraft:player]"}) {
                     server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), c);
                 }
                 if (!name.startsWith("hybrid_human") && net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
@@ -142,17 +144,21 @@ final class DevScene {
         showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru").contains(name);
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         howlNow = flags.contains("howl");
+        realScene = name.startsWith("real_");
+        restNow = name.equals("ranga") && !howlNow;
         strikeNow = flags.contains("strike");
         if (!listening) {
             listening = true;
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
                 var p = Minecraft.getInstance().player;
                 if (p != null && Minecraft.getInstance().options.hideGui) {
-                    p.setXRot(showing ? -5f : p.isCrouching() ? 14f : 16f);
+                    p.setXRot(showing || realScene ? -5f : p.isCrouching() ? 14f : 16f);
                     p.xRotO = p.getXRot();
                 }
                 if (p != null && howlNow) {
                     p.tickCount = 640 * 100 + 45; // the middle of a howl
+                } else if (p != null && restNow) {
+                    p.tickCount = 640 * 100 + 300; // between howls
                 }
                 if (p != null && strikeNow) {
                     p.attackAnim = 0.5f; // the middle of a swing: the strike
@@ -177,6 +183,7 @@ final class DevScene {
             return;
         }
         if (name.startsWith("real_")) {
+            mc.options.fov().set(name.equals("real_ranga") ? 90 : 70);
             // the dev player really becomes this race, then Resets both forms as the gallery's Reset does; the shot after it is the gallery of that real player
             String race = switch (name) {
                 case "real_storm" -> "tensurahorizons:storm_dragon";

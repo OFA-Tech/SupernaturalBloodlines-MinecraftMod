@@ -53,6 +53,15 @@ public final class ShowLooks {
         return SlotOffer.treePieces(entries.isEmpty() ? List.of(race + "|" + family) : entries, (r, f) -> List.of(), List.of()).contains(body);
     }
 
+    /**
+     * The body of ours a player is drawn as, from what every client has of them (their family and the synced body choices): the first chosen body their family has. The offer
+     * and the server gate use {@link #bodyReached}; the draw needs no tree, because the server only saves a body the tree reaches.
+     */
+    public static java.util.Optional<String> drawnBody(String family, java.util.Collection<String> chosenBodies) {
+        List<String> own = net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_VARIANTS.getOrDefault(family, List.of());
+        return chosenBodies.stream().filter(own::contains).findFirst();
+    }
+
     /** What this race's tree is offered from the shows: the pieces of its show, none for a race that is no show race. */
     public static List<String> pieces(String race) {
         return DATA.race(race).map(r -> DATA.show(r.show())).orElse(List.of());

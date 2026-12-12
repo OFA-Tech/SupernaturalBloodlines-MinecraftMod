@@ -197,6 +197,27 @@ public final class ModelBodies {
         return top / 16f;
     }
 
+    /** The longest side of the body, height or length front to back, in blocks (before the look's scale): what a preview pane has to fit. */
+    public static float extent(String name) {
+        Baked b = BAKED.get(name);
+        if (b == null) {
+            return 0f;
+        }
+        float[] z = {Float.MAX_VALUE, -Float.MAX_VALUE};
+        for (Geometry.Mount m : b.geometry().mounts()) {
+            m.bones().forEach(bone -> zRange(bone, z));
+        }
+        return Math.max(height(name), Math.max(0f, z[1] - z[0]) / 16f);
+    }
+
+    private static void zRange(Geometry.Bone bone, float[] z) {
+        for (Geometry.Cube c : bone.cubes()) {
+            z[0] = Math.min(z[0], c.origin().z());
+            z[1] = Math.max(z[1], c.origin().z() + c.size().z());
+        }
+        bone.children().forEach(kid -> zRange(kid, z));
+    }
+
     /** Geometry bones hang from a root 24 sixteenths over the feet, y down: the height of the highest cube of this bone and its children. */
     private static float topOf(Geometry.Bone bone, float parentY) {
         float y = parentY - bone.pivot().y();

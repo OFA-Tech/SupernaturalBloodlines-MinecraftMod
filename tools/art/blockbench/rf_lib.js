@@ -69,7 +69,7 @@
       const mat = M[(c.faces && c.faces[face]) || c.mat || 'solid'];
       const img = ctx.getImageData(fx, fy, fw, fh);
       for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
-        let [g, a, rgb] = mat(x, y, fw, fh, r);
+        let [g, a, rgb] = mat(x, y, fw, fh, r, face);
         const edge = x === 0 || y === 0 || x === fw - 1 || y === fh - 1;
         const i = (y * fw + x) * 4;
         if (rgb) {
@@ -105,6 +105,78 @@
     Object.values(spec.mounts).forEach(each);
   };
 
+  // A bat wing: a dark arm spar up to the wrist, finger ribs fanning down from it, and ONE flat membrane plate between them whose silhouette (the top line along the arm,
+  // the scalloped lower edge) is the texture's alpha, the whole wing swept back about the shoulder. cfg: k (size), turn (sweep, degrees), slope (extra depth per column
+  // for the ribs), ramp (the four membrane colours, light to dark), arm and rib (material names), y0 (the shoulder's height). Returns the two bones, wing_r and wing_l.
+  RF.batWing = function (cfg) {
+    const k = cfg.k || 1;
+    const P = (pts) => pts.map(([u, v]) => [Math.round(u * k), Math.round(v * k)]);
+    const topPts = P([[0, 2], [6, 13], [15, 9]]);
+    const wrist = topPts[1];
+    const tips = P([[15, 9], [14, 1], [10, -8], [5, -12]]);
+    const base = P([[0, -6]])[0];
+    const lower = [base, ...[...tips].sort((a, b) => a[0] - b[0])];
+    const W = tips[0][0] + 1;
+    const scallop = Math.max(1, Math.round(2.4 * k));
+    const interp = (pts, u) => {
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const [u0, v0] = pts[i], [u1, v1] = pts[i + 1];
+        if (u >= u0 && u <= u1) return u1 === u0 ? v1 : v0 + ((v1 - v0) * (u - u0)) / (u1 - u0);
+      }
+      return pts[pts.length - 1][1];
+    };
+    const bottomAt = (u) => {
+      for (let i = 0; i + 1 < lower.length; i++) {
+        const [u0, v0] = lower[i], [u1, v1] = lower[i + 1];
+        if (u >= u0 && u <= u1) {
+          const t = u1 === u0 ? 0 : (u - u0) / (u1 - u0);
+          return v0 + (v1 - v0) * t + (i === 0 ? 0 : scallop * Math.sin(Math.PI * t));
+        }
+      }
+      return lower[lower.length - 1][1];
+    };
+    const vmin = Math.floor(Math.min(...lower.map((p) => p[1]))) - 1;
+    const vmax = Math.max(...topPts.map((p) => p[1]));
+    const H = vmax - vmin + 1;
+    // the membrane: opaque between the lower edge and the top line; the four shades run from the top (light) to the lower edge (dark), the very edge the darkest
+    const make = (flip) => (x, y, w, h, r, face) => {
+      let u = x;
+      // a face seen from the front has its first column at the wing's outer end on the left wing's mirror: flip says which
+      if ((face === 'back') !== flip) u = w - 1 - x;
+      const v = vmax - y;
+      const top = interp(topPts, u), bot = bottomAt(u);
+      if (face !== 'front' && face !== 'back') return [0, 255, cfg.ramp[2].map ? cfg.ramp[2] : [cfg.ramp[2] >> 16, (cfg.ramp[2] >> 8) & 255, cfg.ramp[2] & 255]];
+      if (v > top + 0.5 || v < bot - 0.5) return [0, 0, [0, 0, 0]];
+      const up = top - v;
+      const edge = v - bot < 1.2;
+      const i = edge ? 3 : up < 2.5 ? 0 : v > (top + bot) / 2 ? 1 : 2;
+      const c = cfg.ramp[i];
+      return [0, 255, [c >> 16, (c >> 8) & 255, c & 255]];
+    };
+    const id = cfg.id;
+    RF.materials[id + '_l'] = make(false);
+    RF.materials[id + '_r'] = make(true);
+    return [-1, 1].map((s) => {
+      const cubes = [];
+      const xOf = (u) => (s > 0 ? 2 + u : -3 - u);
+      const y0 = cfg.y0 || 20;
+      // the plate: x from the shoulder out, y from the lowest scallop to the top line, one pixel thick
+      cubes.push({ f: [s > 0 ? 2 : -2 - W, y0 + vmin, 3], s: [W, H, 1], mat: id + (s > 0 ? '_l' : '_r') });
+      cubes.push({ f: [s > 0 ? 1 : -3, y0 - 1, 2], s: [2, 5, 2], mat: cfg.arm });
+      for (let u = 0; u < W; u++) {
+        cubes.push({ f: [xOf(u), y0 + Math.round(interp(topPts, u)) - 1, 2.6], s: [1, 1, 1], mat: cfg.arm });
+      }
+      for (const [tu, tv] of tips) {
+        const n = Math.max(Math.abs(tu - wrist[0]), Math.abs(tv - wrist[1]));
+        for (let i = 0; i <= n; i++) {
+          const u = Math.round(wrist[0] + ((tu - wrist[0]) * i) / n);
+          const v = Math.round(wrist[1] + ((tv - wrist[1]) * i) / n);
+          cubes.push({ f: [xOf(u), y0 + v - 0.5, 2.7], s: [1, 1, 1], mat: cfg.rib || cfg.arm });
+        }
+      }
+      return { n: s < 0 ? 'wing_r' : 'wing_l', o: [2 * s, y0, 3], r: [0, s * (cfg.turn || 0), 0], cubes };
+    });
+  };
   RF.make = function (spec) {
     RF.pack(spec);
     Project.texture_width = spec.tex[0];

@@ -36,6 +36,7 @@ class WolfBodiesTest {
                 assertTrue(bones(g.mounts().get(0).bones()) <= 30, body + " has too many bones");
                 List<String> names = new ArrayList<>();
                 collect(g.mounts().get(0).bones(), names);
+                assertEquals(names.size(), new java.util.HashSet<>(names).size(), body + " has two bones with one name (the game refuses it)");
                 for (String need : List.of("body", "strike", "howl", "neck", "head", "howl_jaw", "ear_l", "ear_r", "held", "leg_fl", "leg_fl_low", "leg_br", "leg_br_low", "tail1", "tail2", "tail3")) {
                     assertTrue(names.contains(need), body + " lacks the bone " + need);
                 }
@@ -104,6 +105,18 @@ class WolfBodiesTest {
         }
     }
 
+    @Test
+    void anotherClientDrawsTheBodyFromOnlyTheSyncedRaceFamilyAndAppearanceSoItAgreesWithTheOwner() {
+        // the owner's gallery offers the body from their evolution tree (which only they receive); the server saves it only when the same rule passes
+        List<String> tree = List.of("mysticism:direwolf|wolf", "mysticism:star_wolf|wolf", STAR + "|wolf");
+        assertTrue(ShowLooks.bodyReached("wolf", "mysticism:star_wolf", tree, "wolf_tempest"), "the owner is offered Ranga's wolf");
+        assertFalse(ShowLooks.bodyReached("wolf", "mysticism:star_wolf", List.of(), "wolf_tempest"), "a tree the server does not know offers nothing");
+        // an observer has the family and the synced look and nothing else (no tree): the saved choice is all they need
+        List<String> synced = SlotOffer.chosenIn(LookChoices.EMPTY.with(Form.TRUE, Slot.BODY, ShowLooks.choice("wolf_tempest")).of(Form.TRUE), Slot.BODY);
+        assertEquals(java.util.Optional.of("wolf_tempest"), ShowLooks.drawnBody("wolf", synced), "the observer draws Ranga's wolf, like the owner");
+        assertEquals(java.util.Optional.empty(), ShowLooks.drawnBody("lizardman", synced), "another family has no such body");
+        assertEquals(java.util.Optional.empty(), ShowLooks.drawnBody("wolf", List.of()), "nothing chosen is the race's own wolf");
+    }
     /** A choice of "None" for a slot: an empty piece list. */
     private static final class SlotChoiceNone {
         static final net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice NONE = new net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice(java.util.Optional.of(List.of()), 0, 0, 0, 100, false);

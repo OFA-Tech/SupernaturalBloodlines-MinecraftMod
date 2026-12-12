@@ -1,6 +1,7 @@
 package net.ofatech.supernaturalbloodlines.shared.appearance;
 
 import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.BiConsumer;
@@ -90,9 +91,23 @@ public final class AppearanceService {
      */
     public static volatile java.util.function.Function<ServerPlayer, Optional<String>> raceOf = p -> Optional.empty();
 
-    /** Stores what the player chose for one slot of one form, cleaned against that slot; false for a missing choice or with the race forms part off. */
+    /** The player's whole evolution tree as the server works it out from their race now (race forms installs it); empty until installed. */
+    public static volatile java.util.function.Function<ServerPlayer, List<String>> treeOf = p -> p.getData(AppearanceSaved.TREE);
+
+    /** Whether the server lets this player wear this body of ours: the same rule the gallery offers it by, read from the tree the server knows, not what a client says. */
+    public static boolean bodyAllowed(ServerPlayer p, String body) {
+        List<String> tree = treeOf.apply(p);
+        String race = raceOf.apply(p).orElseGet(() -> tree.isEmpty() ? "" : SlotOffer.raceOf(tree.getFirst()));
+        String family = tree.stream().filter(e -> SlotOffer.raceOf(e).equals(race)).map(SlotOffer::familyOf).findFirst().orElse("");
+        return ShowLooks.bodyReached(family, race, tree, body);
+    }
+
+    /** Stores what the player chose for one slot of one form, cleaned against that slot; false for a missing choice, a body their tree does not reach, or with the race forms part off. */
     public static boolean choose(ServerPlayer p, Form form, Slot slot, SlotChoice choice) {
         if (!piecesOn() || form == null || slot == null || choice == null) {
+            return false;
+        }
+        if (slot == Slot.BODY && choice.pieces().orElse(List.of()).stream().anyMatch(n -> !bodyAllowed(p, n))) {
             return false;
         }
         LookChoices now = p.getData(AppearanceSaved.LOOKS);
