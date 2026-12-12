@@ -293,6 +293,123 @@
   "frey_gem_wide": {
    "slot": "MARKS",
    "face": true
+  },
+  "elf_ears": {
+   "slot": "EARS"
+  },
+  "elf_ears_swept": {
+   "slot": "EARS"
+  },
+  "elf_ears_long": {
+   "slot": "EARS"
+  },
+  "merfolk_fin": {
+   "slot": "HEAD"
+  },
+  "merfolk_fin_swept": {
+   "slot": "HEAD"
+  },
+  "merfolk_fin_low": {
+   "slot": "HEAD"
+  },
+  "dagruel_strokes": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "dagruel_strokes_short": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "dagruel_strokes_bold": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "dagruel_bands": {
+   "slot": "SKIN"
+  },
+  "dagruel_bands_narrow": {
+   "slot": "SKIN"
+  },
+  "dagruel_bands_long": {
+   "slot": "SKIN"
+  },
+  "skeleton_sockets": {
+   "slot": "EYES",
+   "face": true
+  },
+  "wight_lights": {
+   "slot": "EYES",
+   "face": true
+  },
+  "adalmann_flames": {
+   "slot": "EYES",
+   "face": true
+  },
+  "skeleton_teeth": {
+   "slot": "MOUTH",
+   "face": true
+  },
+  "skeleton_teeth_double": {
+   "slot": "MOUTH",
+   "face": true
+  },
+  "skeleton_teeth_gap": {
+   "slot": "MOUTH",
+   "face": true
+  },
+  "skeleton_nose": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "skeleton_nose_split": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "skeleton_cracks": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "skeleton_ribs": {
+   "slot": "SKIN"
+  },
+  "skeleton_ribs_half": {
+   "slot": "SKIN"
+  },
+  "skeleton_collar": {
+   "slot": "SKIN"
+  },
+  "treyni_eyes": {
+   "slot": "EYES",
+   "face": true
+  },
+  "treyni_eyes_teal": {
+   "slot": "EYES",
+   "face": true
+  },
+  "treyni_eyes_deep": {
+   "slot": "EYES",
+   "face": true
+  },
+  "treyni_leaf": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "treyni_leaf_long": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "treyni_leaf_broad": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "treyni_vines": {
+   "slot": "AURA"
+  },
+  "treyni_vines_arms": {
+   "slot": "AURA"
+  },
+  "treyni_motes": {
+   "slot": "AURA"
   }
  },
  "shows": {
@@ -373,6 +490,49 @@
    "frey_gem",
    "frey_gem_small",
    "frey_gem_wide"
+  ],
+  "elf": [
+   "elf_ears",
+   "elf_ears_swept",
+   "elf_ears_long"
+  ],
+  "merfolk": [
+   "merfolk_fin",
+   "merfolk_fin_swept",
+   "merfolk_fin_low"
+  ],
+  "giant": [
+   "dagruel_strokes",
+   "dagruel_strokes_short",
+   "dagruel_strokes_bold",
+   "dagruel_bands",
+   "dagruel_bands_narrow",
+   "dagruel_bands_long"
+  ],
+  "skeleton": [
+   "skeleton_sockets",
+   "wight_lights",
+   "adalmann_flames",
+   "skeleton_teeth",
+   "skeleton_teeth_double",
+   "skeleton_teeth_gap",
+   "skeleton_nose",
+   "skeleton_nose_split",
+   "skeleton_cracks",
+   "skeleton_ribs",
+   "skeleton_ribs_half",
+   "skeleton_collar"
+  ],
+  "dryad": [
+   "treyni_eyes",
+   "treyni_eyes_teal",
+   "treyni_eyes_deep",
+   "treyni_leaf",
+   "treyni_leaf_long",
+   "treyni_leaf_broad",
+   "treyni_vines",
+   "treyni_vines_arms",
+   "treyni_motes"
   ]
  },
  "races": {
@@ -924,6 +1084,257 @@
      ],
      "clear": [
       "TAIL"
+     ]
+    }
+   }
+  },
+  "tensura:elf": {
+   "show": "elf",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "elf_ears"
+     ]
+    }
+   }
+  },
+  "tensura:enlightened_elf": {
+   "show": "elf",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "elf_ears"
+     ]
+    }
+   }
+  },
+  "tensura:elf_saint": {
+   "show": "elf",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "elf_ears"
+     ]
+    }
+   }
+  },
+  "tensura:divine_elf": {
+   "show": "elf",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "elf_ears"
+     ]
+    }
+   }
+  },
+  "tensurahorizons:ascendant_elf": {
+   "show": "elf",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "elf_ears"
+     ]
+    }
+   }
+  },
+  "tensura:merfolk": {
+   "show": "merfolk",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "merfolk_fin"
+     ]
+    }
+   }
+  },
+  "tensura:enlightened_merfolk": {
+   "show": "merfolk",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "merfolk_fin"
+     ]
+    }
+   }
+  },
+  "tensura:merfolk_saint": {
+   "show": "merfolk",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "merfolk_fin"
+     ]
+    }
+   }
+  },
+  "tensura:giant": {
+   "show": "giant",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "dagruel_strokes",
+      "dagruel_bands"
+     ]
+    }
+   }
+  },
+  "tensura:ancient_giant": {
+   "show": "giant",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "dagruel_strokes",
+      "dagruel_bands"
+     ]
+    }
+   }
+  },
+  "tensura:divine_giant": {
+   "show": "giant",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "dagruel_strokes",
+      "dagruel_bands"
+     ]
+    }
+   }
+  },
+  "tensurahorizons:greater_giant": {
+   "show": "giant",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "dagruel_strokes",
+      "dagruel_bands"
+     ]
+    }
+   }
+  },
+  "tensura:spirit_skeleton": {
+   "show": "skeleton",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "skeleton_sockets",
+      "skeleton_teeth",
+      "skeleton_nose",
+      "skeleton_ribs"
+     ]
+    }
+   }
+  },
+  "tensura:divine_skeleton": {
+   "show": "skeleton",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "skeleton_sockets",
+      "skeleton_teeth",
+      "skeleton_nose",
+      "skeleton_ribs"
+     ]
+    }
+   }
+  },
+  "tensura:wight": {
+   "show": "skeleton",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "skeleton_sockets",
+      "skeleton_teeth",
+      "skeleton_nose",
+      "skeleton_ribs"
+     ]
+    }
+   }
+  },
+  "tensura:wight_king": {
+   "show": "skeleton",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "skeleton_sockets",
+      "skeleton_teeth",
+      "skeleton_nose",
+      "skeleton_ribs"
+     ]
+    }
+   }
+  },
+  "ascension:undead_skeleton": {
+   "show": "skeleton",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "skeleton_sockets",
+      "skeleton_teeth",
+      "skeleton_nose",
+      "skeleton_ribs"
+     ]
+    }
+   }
+  },
+  "ascension:skeleton_warrior": {
+   "show": "skeleton",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "skeleton_sockets",
+      "skeleton_teeth",
+      "skeleton_nose",
+      "skeleton_ribs"
+     ]
+    }
+   }
+  },
+  "ascension:mage_skeleton": {
+   "show": "skeleton",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "skeleton_sockets",
+      "skeleton_teeth",
+      "skeleton_nose",
+      "skeleton_ribs"
+     ]
+    }
+   }
+  },
+  "stextras:dryad": {
+   "show": "dryad",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "treyni_eyes",
+      "treyni_leaf",
+      "treyni_vines"
+     ]
+    }
+   }
+  },
+  "stextras:divine_dryad": {
+   "show": "dryad",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "treyni_eyes",
+      "treyni_leaf",
+      "treyni_vines"
+     ]
+    }
+   }
+  },
+  "tensurahorizons:dryad": {
+   "show": "dryad",
+   "defaults": {
+    "HUMAN": {
+     "set": [
+      "treyni_eyes",
+      "treyni_leaf",
+      "treyni_vines"
      ]
     }
    }

@@ -76,7 +76,7 @@ public final class PieceNames {
 
     /** Worn at the mouth: moved to the row the skin's mouth is on. */
     /** Pieces drawn in the colour of the player's own skin unless the player picks a colour: a goblin's ears on a skin that is not green. */
-    public static final Set<String> SKIN_TONED = Set.of("goblin_ears", "goblin_ears_long", "goblin_ears_short");
+    public static final Set<String> SKIN_TONED = Set.of("goblin_ears", "goblin_ears_long", "goblin_ears_short", "elf_ears", "elf_ears_swept", "elf_ears_long");
 
     /** Pieces painted in several real colours (a harpy's white and pink feathers with gold tips): a Colour swatch would multiply over all of them, so the row is not offered. */
     public static final Set<String> PAINTED_PIECES = Set.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised");

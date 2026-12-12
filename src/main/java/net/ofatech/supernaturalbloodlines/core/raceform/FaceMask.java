@@ -119,6 +119,15 @@ public final class FaceMask {
             }
             case "storm_lines", "storm_short", "storm_wide" -> zigzags(out, dx, map, piece);
             case "frey_gem", "frey_gem_small", "frey_gem_wide" -> gem(out, dx, e, piece);
+            case "skeleton_sockets", "wight_lights", "adalmann_flames" -> sockets(out, dx, e, piece);
+            case "skeleton_teeth", "skeleton_teeth_double", "skeleton_teeth_gap" -> teeth(out, dx, map.mouth(), piece);
+            case "skeleton_nose", "skeleton_nose_split", "skeleton_cracks" -> nose(out, dx, map, piece);
+            case "dagruel_strokes", "dagruel_strokes_short", "dagruel_strokes_bold" -> strokes(out, dx, map, piece);
+            case "treyni_eyes", "treyni_eyes_teal", "treyni_eyes_deep" -> {
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xFFF1F4F2);
+                eyeColumns(out, dx, e, e.irisColumns(), piece.equals("treyni_eyes") ? 0xFF8FCFE6 : piece.equals("treyni_eyes_teal") ? 0xFF66C2B0 : 0xFF4F9FC0);
+            }
+            case "treyni_leaf", "treyni_leaf_long", "treyni_leaf_broad" -> leaves(out, dx, e, piece);
             case "wolf_eyes" -> {
                 eyeColumns(out, dx, e, e.scleraColumns(), 0xFFC8C8C8);
                 eyeColumns(out, dx, e, e.irisColumns(), 0xFFFFFFFF);
@@ -195,6 +204,143 @@ public final class FaceMask {
         }
     }
 
+    private static final int BONE = 0xFFE8DFC8;
+    private static final int BONE_SHADE = 0xFFB7AB92;
+    private static final int HOLLOW = 0xFF1B1618;
+
+    /** The columns midway between the eyes: the face's nasal columns (the left one first). */
+    private static int nasal(FaceMap.Eyes e) {
+        return (e.leftX() + e.rightX() + e.width() - 1) / 2;
+    }
+
+    /**
+     * A skull's hollow eye sockets over the skin's eyes: every eye column, from one row above the eye's row to its last row, in deep violet-black. {@code wight_lights} puts a small cyan
+     * light in the iris column of each (canon: the Wight King's, in combat); {@code adalmann_flames} two small irregular cyan-blue flame lights (Adalmann's), the right one a row higher.
+     */
+    private static void sockets(int[] out, int dx, FaceMap.Eyes e, String piece) {
+        for (int x : boxColumns(e)) {
+            for (int y = e.row() - 1; y < e.row() + e.height(); y++) {
+                put(out, dx, y, x, HOLLOW);
+            }
+        }
+        int[] iris = e.irisColumns();
+        if (piece.equals("wight_lights")) {
+            for (int x : iris) {
+                put(out, dx, e.row(), x, 0xFF7FE8FF);
+            }
+        } else if (piece.equals("adalmann_flames")) {
+            for (int i = 0; i < iris.length; i++) {
+                boolean right = i >= iris.length / 2;
+                put(out, dx, e.row() + (right ? -1 : 0), iris[i], 0xFF3A9CE0);
+                put(out, dx, e.row() + (right ? 0 : -1), iris[i], 0xFFB5F0FF);
+            }
+        }
+    }
+
+    /**
+     * A skull's exposed teeth on the mouth: a row of bone-coloured teeth with dark gaps, two pixels wider than the mouth each side ({@code skeleton_teeth}); two staggered rows
+     * (Adalmann's, {@code skeleton_teeth_double}); or the jaw open, one row of teeth over a dark gap ({@code skeleton_teeth_gap}).
+     */
+    private static void teeth(int[] out, int dx, FaceMap.Mouth m, String piece) {
+        int from = m.x0() - 2;
+        int to = m.x1() + 2;
+        for (int x = from; x <= to; x++) {
+            int i = x - from;
+            boolean gap = i % 3 == 1;
+            switch (piece) {
+                case "skeleton_teeth" -> put(out, dx, m.row(), x, gap ? BONE_SHADE : BONE);
+                case "skeleton_teeth_double" -> {
+                    put(out, dx, m.row(), x, gap ? BONE_SHADE : BONE);
+                    put(out, dx, m.row() + 1, x, (i + 1) % 3 == 1 ? BONE_SHADE : BONE);
+                }
+                default -> {
+                    if (x >= m.x0() - 1 && x <= m.x1() + 1) {
+                        put(out, dx, m.row(), x, BONE);
+                        put(out, dx, m.row() + 1, x, HOLLOW);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The skull's nose: the open nasal cavity, two dark pixels under the eyes' row between them, with the bone of the bridge above them; {@code skeleton_nose_split} a split opening (Adalmann's), one dark slit each side of a
+     * bone bridge; {@code skeleton_cracks} the open cavity and fine cracks down the sides of the skull.
+     */
+    private static void nose(int[] out, int dx, FaceMap map, String piece) {
+        FaceMap.Eyes e = map.eyes();
+        int ny = Math.min(7, e.row() + e.height());
+        int mid = nasal(e);
+        if (piece.equals("skeleton_nose_split")) {
+            put(out, dx, ny, mid - 1, HOLLOW);
+            put(out, dx, ny, mid + 2, HOLLOW);
+            put(out, dx, ny - 1, mid, BONE_SHADE);
+            put(out, dx, ny - 1, mid + 1, BONE_SHADE);
+            return;
+        }
+        put(out, dx, ny, mid, HOLLOW);
+        put(out, dx, ny, mid + 1, HOLLOW);
+        put(out, dx, ny - 1, mid, BONE);
+        put(out, dx, ny - 1, mid + 1, BONE);
+        if (piece.equals("skeleton_cracks")) {
+            int[][] crack = {{0, -1}, {0, 0}, {1, 1}, {0, 2}};
+            for (int[] c : crack) {
+                int y = e.row() + c[1];
+                if (y > map.hairLine()) {
+                    put(out, dx, y, c[0], 0xFF6E6455);
+                    put(out, dx, y, 7 - c[0], 0xFF6E6455);
+                }
+            }
+        }
+    }
+
+    /**
+     * Dagruel's face marks (canon): three narrow dark tapered strokes, one down the middle of the forehead and one under each eye running down and slightly outward, and dark outlines
+     * along the lower eyelids. {@code dagruel_strokes_short} one pixel shorter, {@code dagruel_strokes_bold} the strokes and lids one pixel longer.
+     */
+    private static void strokes(int[] out, int dx, FaceMap map, String piece) {
+        FaceMap.Eyes e = map.eyes();
+        FaceMap.Mouth m = map.mouth();
+        int dark = 0xFF2C2430;
+        int ny = e.row() + e.height();
+        int len = piece.equals("dagruel_strokes_short") ? 2 : piece.equals("dagruel_strokes_bold") ? 4 : 3;
+        for (int x : boxColumns(e)) {
+            put(out, dx, ny, x, 0xFF3A2A34);
+        }
+        int mid = nasal(e);
+        for (int i = 1; i <= len - 1 && e.row() - i > map.hairLine(); i++) {
+            put(out, dx, e.row() - i, mid, dark);
+        }
+        for (boolean left : new boolean[] {true, false}) {
+            int outward = left ? -1 : 1;
+            int x = left ? e.leftX() : e.rightX() + e.width() - 1;
+            for (int i = 1; i <= len; i++) {
+                int sx = x + (i >= 2 ? outward : 0);
+                int sy = ny + i;
+                boolean inMouth = sy >= m.row() && sx >= m.x0() && sx <= m.x1();
+                if (!inMouth) {
+                    put(out, dx, sy, sx, dark);
+                }
+            }
+        }
+    }
+
+    /** Treyni's leaf-like stroke under the outer corner of each eye (canon: one short tapered green stroke): two pixels, darker at the root; long three, broad two columns wide. */
+    private static void leaves(int[] out, int dx, FaceMap.Eyes e, String piece) {
+        int ny = e.row() + e.height();
+        int rows = piece.equals("treyni_leaf_long") ? 3 : 2;
+        for (boolean left : new boolean[] {true, false}) {
+            int outward = left ? -1 : 1;
+            int x = left ? e.leftX() : e.rightX() + e.width() - 1;
+            for (int i = 0; i < rows; i++) {
+                int px = x + (i == rows - 1 ? outward : 0);
+                put(out, dx, ny + i, px, i == rows - 1 ? 0xFF86C26A : 0xFF4F9A4A);
+                if (piece.equals("treyni_leaf_broad") && i == 0) {
+                    put(out, dx, ny, x - outward, 0xFF4F9A4A);
+                }
+            }
+        }
+    }
     /** Every face column an eye covers, in order. */
     private static int[] boxColumns(FaceMap.Eyes e) {
         return e.width() == 2 ? new int[] {e.leftX(), e.leftX() + 1, e.rightX(), e.rightX() + 1} : new int[] {e.leftX(), e.rightX()};
