@@ -20,6 +20,13 @@ public final class ShowLooks {
             Slot.EYES, List.of("ember_full", "ember_slit", "ember_iris_dark", "ember_iris_white", "ember_white_iris", "ember_iris"),
             Slot.SCALES, List.of("midnight"), Slot.UNDERSIDE, List.of("ice_plate"), Slot.MEMBRANE, List.of("blue_sail"));
     private static final List<String> HUMAN = List.of("gold_eyes", "gold_rim", "gold_bright", "storm_lines", "storm_short", "storm_wide");
+    private static final Set<String> OGRES = Set.of("tensura:ogre", "tensura_kumodesu:ogre_shaman");
+    private static final Set<String> ONI = Set.of("tensura:kijin", "tensura:death_oni", "tensura:divine_oni", "tensura:mystic_oni", "tensura:spirit_oni",
+            "tensura:wicked_oni", "tensura:enlightened_ogre", "tensura_kumodesu:high_ogre", "tensura_kumodesu:ogre_general",
+            "tensura_kumodesu:ogre_king", "tensura_kumodesu:wrath_oni");
+    public static final List<String> OGRE_HORNS = List.of("ogre_pair", "ogre_single", "ogre_short", "oni_pair", "oni_single", "oni_short");
+    private static final List<String> OGRE_PIECES = java.util.stream.Stream.concat(OGRE_HORNS.stream(),
+            java.util.stream.Stream.of("crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "tear_lines", "tear_short", "tear_long")).toList();
 
     private ShowLooks() {
     }
@@ -29,10 +36,20 @@ public final class ShowLooks {
     }
 
     public static List<String> pieces(String race) {
+        if (OGRES.contains(race) || ONI.contains(race)) {
+            return OGRE_PIECES;
+        }
         return dragon(race) ? HUMAN : List.of();
     }
 
     public static List<String> defaults(String race, Form form) {
+        if (OGRES.contains(race) && form == Form.TRUE) {
+            return List.of("ogre_pair", "crimson_eyes", "tear_lines");
+        }
+        if (ONI.contains(race) && (race.startsWith("tensura_kumodesu:") ? form == Form.TRUE : form == Form.HUMAN)) {
+            boolean wicked = race.endsWith(":wicked_oni") || race.endsWith(":wrath_oni") || race.endsWith(":ogre_king");
+            return wicked ? List.of("oni_single", "violet_eyes") : List.of("oni_pair", "crimson_eyes", "tear_lines");
+        }
         if (dragon(race)) {
             return form == Form.TRUE ? DRAKE.values().stream().map(List::getFirst).toList() : List.of("gold_eyes", "storm_lines");
         }
@@ -41,10 +58,21 @@ public final class ShowLooks {
 
     public static LookChoices reset(LookChoices saved, String race, Form form) {
         LookChoices out = saved.reset(form);
-        for (String piece : defaults(race, form)) {
+        List<String> defaults = defaults(race, form);
+        if (ONI.contains(race) && !defaults.isEmpty()) {
+            out = without(out, form, Slot.SKIN, Slot.AURA, Slot.HEAD);
+        }
+        for (String piece : defaults) {
             out = out.with(form, SlotCatalog.slotOf(piece).orElseThrow(), choice(piece));
         }
         return out;
+    }
+
+    private static LookChoices without(LookChoices choices, Form form, Slot... slots) {
+        for (Slot slot : slots) {
+            choices = choices.with(form, slot, new SlotChoice(Optional.of(List.of()), -1, 0, 0, 100, false));
+        }
+        return choices;
     }
 
     public static SlotChoice choice(String piece) {

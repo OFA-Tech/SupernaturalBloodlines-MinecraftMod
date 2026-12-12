@@ -35,6 +35,30 @@ public final class FaceMask {
                 }
             }
             case "gold_bright" -> eyeColumns(out, dx, e, boxColumns(e), GOLD);
+            case "crimson_eyes" -> {
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f0ed);
+                eyeColumns(out, dx, e, e.irisColumns(), 0xffce1837);
+            }
+            case "violet_eyes" -> eyeColumns(out, dx, e, boxColumns(e), 0xffa36bde);
+            case "rose_eyes" -> {
+                eyeColumns(out, dx, e, e.irisColumns(), 0xffef6e94);
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff5d9df);
+            }
+            case "azure_eyes" -> {
+                eyeColumns(out, dx, e, e.irisColumns(), 0xff489ae8);
+                int y = e.row() + e.height();
+                put(out, dx, y, e.leftX(), 0xff214a98);
+                put(out, dx, y, e.rightX() + e.width() - 1, 0xff214a98);
+            }
+            case "tear_lines", "tear_short", "tear_long" -> {
+                int rows = piece.equals("tear_short") ? 2 : 3;
+                for (int i = 0; i < rows; i++) {
+                    int shift = piece.equals("tear_lines") && i == 2 ? 1 : 0;
+                    int y = e.row() + e.height() + i;
+                    put(out, dx, y, e.leftX() - shift, 0xffd2182c);
+                    put(out, dx, y, e.rightX() + e.width() - 1 + shift, 0xffd2182c);
+                }
+            }
             case "storm_lines", "storm_short", "storm_wide" -> {
                 int y = e.row() + e.height();
                 int rows = piece.equals("storm_short") ? 2 : 3;

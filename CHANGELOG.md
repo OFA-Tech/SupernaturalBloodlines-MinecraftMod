@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Added: Ogre, Kijin and Oni features.** Choose wide or slim upturned horns in black or white, red cheek streaks and fitted eyes across the tree, including Wicked and Wrath Oni.
+
 - **Added: True Dragon gallery.** Pick a storm drake build, horns, wings, tail, spines and glowing eye style. Tint scales, belly plates and wing membranes independently with swatches or custom colours. Human form gets gold eyes and twin lightning marks. New defaults apply to new players or on Reset. Appearance protocol 11 adds slots; update server and clients together.
 
 - **Fixed: floating slime items.** Each gallery slime now carries its item at a grip on its own body that moves with its hop.

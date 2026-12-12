@@ -15,6 +15,8 @@ public final class PieceNames {
             "horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "eye_stalk", "extra_eyes", "wolf_eyes", "kakugan", "gold_eyes", "ghoul_veins", "tusks", "mandibles", "antennae",
             "beast_ears", "fox_ears", "ears_pointed", "gill_fins", "skull_mask", "void_head", "tentacles_face", "leaf_crown",
             // back and tail
+            "ogre_pair", "ogre_single", "ogre_short", "oni_pair", "oni_single", "oni_short",
+            "crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "tear_lines", "tear_short", "tear_long",
             "wings_feathered", "wings_leather", "wings_insect", "tail_fox", "tails_fox_three", "tails_fox_six", "tails_fox_nine", "tail_lizard", "tail_wolf", "tail_monkey",
             "tail_scorpion", "crystal_shards", "flame_aura", "ghost_lower", "serpent_lower", "spider_lower",
             // over the whole body
@@ -52,6 +54,7 @@ public final class PieceNames {
      * face whatever the head is made of and follows it wherever an animation moves it.
      */
     public static final Set<String> FACE = Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes",
+            "crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes", "tear_lines", "tear_short", "tear_long",
             "gold_rim", "gold_bright", "storm_lines", "storm_short", "storm_wide");
 
     /** Face marks painted over the skin in their own colours (a kakugan's black eyes, the veins); the others only add light. */

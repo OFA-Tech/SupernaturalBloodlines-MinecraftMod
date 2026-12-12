@@ -24,6 +24,9 @@ public final class SlotCatalog {
         ShowLooks.DRAKE.forEach((slot, pieces) -> pieces.forEach(p -> m.put(p, slot)));
         put(m, Slot.MARKS, "storm_lines", "storm_short", "storm_wide");
         put(m, Slot.EYES, "gold_rim", "gold_bright");
+        put(m, Slot.HORNS, ShowLooks.OGRE_HORNS.toArray(String[]::new));
+        put(m, Slot.MARKS, "tear_lines", "tear_short", "tear_long");
+        put(m, Slot.EYES, "crimson_eyes", "violet_eyes", "rose_eyes", "azure_eyes");
         put(m, Slot.HORNS, "horns_small", "horns_large", "horns_curved", "horn_single");
         put(m, Slot.HEAD, "crown", "halo", "leaf_crown", "skull_mask", "void_head");
         put(m, Slot.EARS, "beast_ears", "fox_ears", "ears_pointed", "antennae", "gill_fins");
@@ -47,6 +50,10 @@ public final class SlotCatalog {
 
     public static Optional<Slot> slotOf(String piece) {
         return Optional.ofNullable(SLOT_OF.get(piece));
+    }
+
+    public static List<Integer> palette(String piece) {
+        return ShowLooks.OGRE_HORNS.contains(piece) ? List.of(0x201d30, 0xf7f8ff) : PALETTE;
     }
 
     /** The pieces of a slot, in {@link PieceNames#ALL} order. */

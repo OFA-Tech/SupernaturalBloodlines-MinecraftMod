@@ -390,7 +390,7 @@ public final class DevShots {
         }
         // a world scene needs the form to sync (every ten ticks), the copy to be made and the weather to clear
         boolean scene = s.variant() != null && s.variant().startsWith("scene_");
-        int settle = scene ? (index == 0 ? 400 : s.variant().startsWith("scene_storm") ? 4 : 80) : 0;
+        int settle = scene ? (index == 0 ? 400 : s.variant().matches("scene_(storm|ogre|kijin|wicked).*") ? 4 : 80) : 0;
         if (++wait < SETTLE_TICKS + settle) {
             return;
         }

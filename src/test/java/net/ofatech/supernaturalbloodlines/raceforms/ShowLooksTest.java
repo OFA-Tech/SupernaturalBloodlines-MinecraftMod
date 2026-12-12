@@ -10,6 +10,15 @@ import org.junit.jupiter.api.Test;
 
 class ShowLooksTest {
     @Test
+    void mergedOniShareAllShapesButDefaultToASingleHorn() {
+        for (String race : List.of("tensura:wicked_oni", "tensura_kumodesu:wrath_oni")) {
+            var line = SlotOffer.treePieces(List.of(race + "|ogre"), (id, family) -> List.of(), List.of());
+            assertTrue(line.containsAll(ShowLooks.OGRE_HORNS));
+            assertFalse(SlotOffer.open(Slot.WINGS, line, List.of()));
+            assertTrue(ShowLooks.defaults(race, race.startsWith("tensura:") ? Form.HUMAN : Form.TRUE).contains("oni_single"));
+        }
+    }
+    @Test
     void onlyResetFormGetsNewChoices() {
         var old = LookChoices.EMPTY.with(Form.TRUE, Slot.HORNS, ShowLooks.choice("horn_single"));
         var next = ShowLooks.reset(old, "tensurahorizons:storm_dragon", Form.HUMAN);

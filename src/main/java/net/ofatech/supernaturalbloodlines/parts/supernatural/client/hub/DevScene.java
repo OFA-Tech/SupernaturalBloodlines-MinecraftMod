@@ -48,10 +48,13 @@ final class DevScene {
         }
         String race = switch (name.replace("_human", "")) {
             case "storm" -> "tensurahorizons:storm_dragon";
+            case "ogre" -> "tensura:ogre";
+            case "kijin" -> "tensura:kijin";
+            case "wicked" -> "tensura:wicked_oni";
             default -> throw new IllegalArgumentException(name);
         };
-        String family = "dragon";
-        Form form = name.endsWith("_human") ? Form.HUMAN : Form.TRUE;
+        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : "";
+        Form form = family.isEmpty() || name.endsWith("_human") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
         for (String flag : flags) {
             var slot = SlotCatalog.slotOf(flag);
@@ -64,6 +67,9 @@ final class DevScene {
                 int rgb = s == Slot.SCALES ? 0x682043 : s == Slot.UNDERSIDE ? 0xfad77e : 0x36b6bc;
                 looks = looks.with(form, s, new SlotChoice(Optional.empty(), rgb, 0, 0, 100, false));
             }
+        }
+        if (flags.contains("white") || flags.contains("black")) {
+            looks = looks.with(form, Slot.HORNS, new SlotChoice(looks.of(form).of(Slot.HORNS).pieces(), flags.contains("black") ? 0 : 1, 0, 0, 100, false));
         }
         p.setData(AppearanceSaved.LOOKS, looks);
         p.setData(RaceFormSaved.VIEW, new FormView(family, form, Optional.empty()));
@@ -117,7 +123,7 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm");
+        showing = name.startsWith("storm") || List.of("ogre", "kijin", "wicked").contains(name);
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
         if (!listening) {
             listening = true;

@@ -599,7 +599,7 @@ final class GalleryParts {
         boolean live = !c.greyed();
         Component label = Component.translatable(KEY + "colour");
         int lw = f.font().width(label) + 6;
-        List<Integer> palette = SlotCatalog.PALETTE;
+        List<Integer> palette = SlotCatalog.palette(cur.pieces().orElse(List.of()).stream().findFirst().orElse(""));
         int step = SWATCH + 3;
         boolean inline = lw + (palette.size() + 1) * step <= w;
         if (f.whole(y, 10)) {
