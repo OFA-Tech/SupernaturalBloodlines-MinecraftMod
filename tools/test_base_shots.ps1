@@ -1,2 +1,0 @@
-$env:JAVA_TOOL_OPTIONS = '-Dsupernaturalbloodlines.devshots=scene:phantom:phantom -Dsupernaturalbloodlines.devshots.scales=2 -Dsupernaturalbloodlines.devshots.demo=true -Dsupernaturalbloodlines.devshots.quit=true'
-& .\gradlew.bat runSafeShots -PaddonJars=build/addons --console=plain 2>&1 | Select-String "owo|handshake|Sided Packet|lost connection|DEVSHOTS|BUILD" | Select-Object -First 15

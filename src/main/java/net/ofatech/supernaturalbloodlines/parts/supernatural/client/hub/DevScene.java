@@ -36,6 +36,30 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
  * </ul>
  */
 final class DevScene {
+    /** The addon spirits, djinn and fey (stage 6 package 2) by scene name; none has show canon. */
+    private static final java.util.Map<String, String> ADDON_RACES = java.util.Map.ofEntries(
+            java.util.Map.entry("phantom", "mysticism:phantom"),
+            java.util.Map.entry("elemental_lord", "mysticism:elemental_lord"),
+            java.util.Map.entry("majin_lord", "mysticism:majin_lord"),
+            java.util.Map.entry("divine_elemental", "mysticism:divine_elemental"),
+            java.util.Map.entry("divine_majin", "mysticism:divine_majin_elemental"),
+            java.util.Map.entry("whisper_djinn", "ascension:whisper_djinn"),
+            java.util.Map.entry("royal_djinn", "ascension:royal_djinn"),
+            java.util.Map.entry("sovereign_djinn", "ascension:sovereign_djinn"),
+            java.util.Map.entry("ascended_djinn", "ascension:ascended_djinn"),
+            java.util.Map.entry("infinite_djinn", "ascension:infinite_djinn"),
+            java.util.Map.entry("omniversal_djinn", "ascension:omniversal_djinn"),
+            java.util.Map.entry("phantom_djinn", "ascension:phantom_djinn"),
+            java.util.Map.entry("primordial_djinn", "ascension:primordial_djinn"),
+            java.util.Map.entry("trickster_djinn", "ascension:trickster_djinn"),
+            java.util.Map.entry("wishbound_djinn", "ascension:wishbound_djinn"),
+            java.util.Map.entry("pixie", "stextras:pixie"),
+            java.util.Map.entry("high_pixie", "stextras:high_pixie"),
+            java.util.Map.entry("divine_wisp", "stextras:divine_wisp"),
+            java.util.Map.entry("gale_wisp", "stextras:gale_wisp"),
+            java.util.Map.entry("wispfolk", "stextras:wispfolk"),
+            java.util.Map.entry("zephyr_wisp", "stextras:zephyr_wisp"));
+    private static final java.util.Set<String> ADDON_SPIRITS = ADDON_RACES.keySet();
     private static int bodyOffset;
     private static boolean howlNow;
     private static boolean realScene;
@@ -70,30 +94,15 @@ final class DevScene {
             case "elemental", "ifrit", "sylphide", "undine", "war_gnome" -> "mysticism:greater_elemental";
             case "seraph" -> "mysticism:seraph";
             case "saint", "hinata" -> "tensura:human_saint";
-            case "phantom" -> "mysticism:phantom";
-            case "elemental_lord" -> "mysticism:elemental_lord";
-            case "majin_lord" -> "mysticism:majin_lord";
-            case "divine_elemental" -> "mysticism:divine_elemental";
-            case "divine_majin" -> "mysticism:divine_majin_elemental";
-            case "whisper_djinn" -> "ascension:whisper_djinn";
-            case "royal_djinn" -> "ascension:royal_djinn";
-            case "sovereign_djinn" -> "ascension:sovereign_djinn";
-            case "ascended_djinn" -> "ascension:ascended_djinn";
-            case "infinite_djinn" -> "ascension:infinite_djinn";
-            case "omniversal_djinn" -> "ascension:omniversal_djinn";
-            case "phantom_djinn" -> "ascension:phantom_djinn";
-            case "primordial_djinn" -> "ascension:primordial_djinn";
-            case "trickster_djinn" -> "ascension:trickster_djinn";
-            case "wishbound_djinn" -> "ascension:wishbound_djinn";
-            case "pixie" -> "stextras:pixie";
-            case "high_pixie" -> "stextras:high_pixie";
-            case "divine_wisp" -> "stextras:divine_wisp";
-            case "gale_wisp" -> "stextras:gale_wisp";
-            case "wispfolk" -> "stextras:wispfolk";
-            case "zephyr_wisp" -> "stextras:zephyr_wisp";
-            default -> throw new IllegalArgumentException(name);
+            default -> {
+                String addon = ADDON_RACES.get(name.replace("_human", ""));
+                if (addon == null) {
+                    throw new IllegalArgumentException(name);
+                }
+                yield addon;
+            }
         };
-        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : List.of("motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "phantom", "elemental_lord", "majin_lord", "divine_elemental", "divine_majin", "whisper_djinn", "royal_djinn", "sovereign_djinn", "ascended_djinn", "infinite_djinn", "omniversal_djinn", "phantom_djinn", "primordial_djinn", "trickster_djinn", "wishbound_djinn", "pixie", "high_pixie", "divine_wisp", "gale_wisp", "wispfolk", "zephyr_wisp").contains(name) ? "spirit" : name.equals("seraph") ? "angel" : "";
+        String family = name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : (List.of("motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome").contains(name) || ADDON_SPIRITS.contains(name)) ? "spirit" : name.equals("seraph") ? "angel" : "";
         Form form = family.isEmpty() || name.endsWith("_human") || name.equals("daemon") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
         // these scenes show a character's starred pieces, which no race starts with (owner 2026-12-12): set here, a flag can still swap one. The greater elemental's race row
@@ -195,8 +204,8 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", ""));
-        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
+        showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", "")) || ADDON_SPIRITS.contains(name);
+        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 38 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
         restNow = name.equals("ranga") && !howlNow;
@@ -255,7 +264,7 @@ final class DevScene {
                 case "real_elemental" -> "mysticism:greater_elemental";
                 case "real_seraph" -> "mysticism:seraph";
                 case "real_saint" -> "tensura:human_saint";
-                default -> "mysticism:true_dragonoid";
+                default -> ADDON_RACES.getOrDefault(name.substring(5), "mysticism:true_dragonoid");
             };
             PreviewOverride.clearAll();
             net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.installRaceHook();
