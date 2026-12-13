@@ -868,19 +868,39 @@ final class GalleryParts {
             // a body is picked whole (its colours are its own): a swatch would do nothing
             return y;
         }
-        y = typeColours(f, st, c, x, y, w);
-        if (st.slot == Slot.HAIR) {
-            // the hair colours are the type's swatches above, Custom included
-            return y;
-        }
         HubTheme t = f.theme();
         SlotChoice cur = st.choice(c.p());
-        if (cur.pieces().orElse(List.of()).stream().anyMatch(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.PAINTED_PIECES::contains)) {
-            // painted in several real colours (a harpy's feathers and their gold tips): a swatch would multiply over all of them
-            return y;
-        }
         boolean live = !c.greyed();
         Component label = Component.translatable(KEY + "colour");
+        // owner 2026-12-13 (round 3): one Colour row, the type's own colours first, then the palette, then Custom
+        List<Swatch> types = typeSwatches(st, c, cur);
+        if (st.slot == Slot.HAIR) {
+            // the hair colours are the type's swatches, Custom included
+            y = swatchRow(f, st, c, "gallery:type:", label, types, x, y, w);
+            return SlotChoice.isCustom(cur.tint()) && live ? colourBars(f, st, x, y, w, cur.tint() & 0xFFFFFF, rgb -> st.choose(cur.withTint(SlotChoice.custom(rgb)))) : y;
+        }
+        if (types.size() < 2) {
+            types = List.of();
+        }
+        if (cur.pieces().orElse(List.of()).stream().anyMatch(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.PAINTED_PIECES::contains)) {
+            // painted in several real colours (a harpy's feathers and their gold tips): a swatch would multiply over all of them; only its own colours
+            return swatchRow(f, st, c, "gallery:type:", label, types, x, y, w);
+        }
+        if (!st.slot.colourOnly()) {
+            List<Integer> palette = SlotCatalog.palette(cur.pieces().orElse(List.of()).stream().findFirst().orElse(st.star(c)));
+            boolean custom = SlotChoice.isCustom(cur.tint());
+            List<Swatch> row = new ArrayList<>(types);
+            if (row.isEmpty()) {
+                row.add(new Swatch(-1, cur.tint() == -1, false, Component.translatable(KEY + "colour.own"), with(cur, -1, cur.up(), cur.forward(), cur.size(), cur.hideArmour())));
+            }
+            for (int i = 0; i < palette.size(); i++) {
+                row.add(new Swatch(palette.get(i), cur.tint() == i, false, Component.literal(String.format("#%06X", palette.get(i))), with(cur, i, cur.up(), cur.forward(), cur.size(), cur.hideArmour())));
+            }
+            int start = custom ? cur.tint() & 0xFFFFFF : palette.isEmpty() ? 0x808080 : palette.getFirst();
+            row.add(new Swatch(start, custom, true, Component.translatable(KEY + "colour.custom"), with(cur, SlotChoice.custom(start), cur.up(), cur.forward(), cur.size(), cur.hideArmour())));
+            y = swatchRow(f, st, c, "gallery:swatch:", label, row, x, y, w);
+            return custom && live ? colourBars(f, st, x, y, w, cur.tint() & 0xFFFFFF, rgb -> st.choose(cur.withTint(SlotChoice.custom(rgb)))) : y;
+        }
         int lw = f.font().width(label) + 6;
         List<Integer> palette = SlotCatalog.palette(cur.pieces().orElse(List.of()).stream().findFirst().orElse(st.star(c)));
         int step = SWATCH + 3;
@@ -965,6 +985,10 @@ final class GalleryParts {
             if (f.whole(sw.y(), sw.h())) {
                 if (s.custom()) {
                     customSwatch(f, sw, s.on() ? s.rgb() : -1);
+                } else if (s.rgb() < 0) {
+                    // the piece's own colour: a crossed swatch
+                    BookKit.inset(f, sw);
+                    KitDraw.line(f.g, sw.x() + 1, sw.bottom() - 2, sw.right() - 2, sw.y() + 1, t.muted());
                 } else {
                     f.g.fill(sw.x(), sw.y(), sw.right(), sw.bottom(), 0xFF000000 | s.rgb());
                 }
@@ -989,10 +1013,9 @@ final class GalleryParts {
 
     /**
      * The colours of the chosen type (owner 2026-12-13: the palette is colour) outside Eyes: one swatch per colour the type comes in (its members, picking which wears
-     * that member) and, for hair, Custom. Nothing for a piece that is a type of its own. Returns the y under them.
+     * that member) and, for hair, Custom. None for a piece that is a type of its own. The Colour row starts with them.
      */
-    static int typeColours(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
-        SlotChoice cur = st.choice(c.p());
+    static List<Swatch> typeSwatches(GalleryState st, GalleryState.Ctx c, SlotChoice cur) {
         String worn = cur.pieces().orElse(List.of()).stream().findFirst().orElse(st.star(c));
         if (worn.isEmpty() && st.slot == Slot.HAIR) {
             // the hair colours are the slot's palette even before one is picked: the player's own hair has no tile of its own
@@ -1000,12 +1023,12 @@ final class GalleryParts {
         }
         var group = ColourGroups.of(worn);
         if (group.isEmpty()) {
-            return y;
+            return List.of();
         }
         var g = group.get();
         List<String> offered = st.members(c).stream().filter(g.members()::contains).toList();
         boolean hair = st.slot == Slot.HAIR;
-        boolean custom = hair && SlotChoice.isCustom(cur.tint());
+        boolean custom = SlotChoice.isCustom(cur.tint()) || !hair && cur.tint() >= 0;
         List<Swatch> row = new ArrayList<>();
         int at = g.members().indexOf(worn);
         for (String m : offered) {
@@ -1022,14 +1045,7 @@ final class GalleryParts {
             row.add(new Swatch(rgb, custom, true, Component.translatable(KEY + "colour.custom"),
                     SlotLooks.choiceFor(new SlotLooks.Tile(SlotLooks.Kind.PIECE, keep), cur).withTint(SlotChoice.custom(rgb))));
         }
-        if (row.size() < 2 && !hair) {
-            return y;
-        }
-        y = swatchRow(f, st, c, "gallery:type:", Component.translatable(KEY + "colour"), row, x, y, w);
-        if (custom && !c.greyed()) {
-            y = colourBars(f, st, x, y, w, cur.tint() & 0xFFFFFF, rgb -> st.choose(cur.withTint(SlotChoice.custom(rgb))));
-        }
-        return y;
+        return row;
     }
 
     /**
