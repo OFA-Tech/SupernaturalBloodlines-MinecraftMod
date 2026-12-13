@@ -32,15 +32,27 @@ class ItemRampsTest {
     @Test void encodedTexturesDecodeToOriginals() throws Exception {
         var originals = json("/item_ramps/originals.json");
         assertEquals(143, originals.size());
-        for (var entry : ramps().textures().entrySet()) {
-            String key = entry.getKey();
-            if (!originals.has(key)) continue;
+        var textures = ramps().textures();
+        for (String key : originals.keySet()) {
+            int[] lookup = textures.get(key);
             var hash = MessageDigest.getInstance("SHA-256");
             for (int pixel : pixels(key)) {
-                int argb = pixel >>> 24 == 0 ? 0 : PartRamps.decode(pixel, entry.getValue());
+                int argb = pixel >>> 24 == 0 ? 0 : PartRamps.decode(pixel, lookup);
                 for (int shift : new int[]{16, 8, 0, 24}) hash.update((byte) (argb >>> shift));
             }
             assertEquals(originals.get(key).getAsString(), HexFormat.of().formatHex(hash.digest()), key);
+        }
+    }
+
+    @Test void paintedPackOverridesKeepEvenGreysThatAreRampCodes() throws IOException {
+        int[] painted = {0xffcccccc, 0x80fcfcfc, 0xff1278ab};
+        var data = ramps();
+        var tables = new java.util.ArrayList<>(data.variants().get("item/sun_ring").values());
+        tables.add(data.textures().get("item/sun_ring"));
+        for (int[] table : tables) {
+            var override = ItemRamps.forPack("file/painted.zip", table);
+            assertArrayEquals(painted, java.util.Arrays.stream(painted).map(p -> PartRamps.decode(p, override)).toArray());
+            assertNotEquals(painted[0], PartRamps.decode(painted[0], ItemRamps.forPack("mod/supernaturalbloodlines", table)));
         }
     }
 

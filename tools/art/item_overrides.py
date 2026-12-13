@@ -11,10 +11,10 @@ def write(name, model):
     (MODELS / f"{name}.json").write_text(json.dumps(model, indent=2) + "\n", newline="\n")
 
 
-def generate(name, suffixes, has_3d):
+def generate(name, suffixes, has_3d, prop):
     model = json.loads((MODELS / f"{name}.json").read_text())
     overrides = model.pop("overrides", [])
-    if any("supernaturalbloodlines:tint" not in row["predicate"] for row in overrides):
+    if any(set(row["predicate"]) not in ({"supernaturalbloodlines:tint"}, {prop}) for row in overrides):
         raise ValueError(f"{name}: unrelated overrides")
     rows = []
     for i, suffix in enumerate(suffixes, 1):
@@ -31,7 +31,7 @@ def generate(name, suffixes, has_3d):
             child["textures"]["layer0"] += "_" + suffix
         variant = f"{name}_{suffix}"
         write(variant, child)
-        rows.append({"predicate": {"supernaturalbloodlines:tint": i / (len(suffixes) + 1)},
+        rows.append({"predicate": {prop: i / (len(suffixes) + 1)},
                      "model": PREFIX + variant})
     model["overrides"] = rows
     write(name, model)
@@ -44,7 +44,8 @@ if __name__ == "__main__":
             continue
         name = key.removeprefix("item/")
         palette = data["palettes"][choice["palette"]]
+        prop = "supernaturalbloodlines:metal" if choice["palette"] == "metal" else "supernaturalbloodlines:tint"
         has_3d = f"item/3d/{name}" in data["choices"]
         if has_3d:
-            generate(name + "_3d", palette, True)
-        generate(name, palette, has_3d)
+            generate(name + "_3d", palette, True, prop)
+        generate(name, palette, has_3d, prop)

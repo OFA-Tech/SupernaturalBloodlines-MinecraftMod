@@ -23,13 +23,10 @@ final class ArtifactsClient {
     }
 
     private static void registerMetals() {
-        var tint = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "tint");
-        var metal = BuiltInRegistries.DATA_COMPONENT_TYPE.get(tint.withPath("metal"));
-        if (metal == null) return;
+        var metal = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "metal");
         for (var item : BuiltInRegistries.ITEM) {
             if (item instanceof BoundRingItem || item instanceof ResurrectionRingItem) {
-                ItemProperties.register(item, tint, (stack, level, entity, seed) ->
-                        stack.get(metal) instanceof Enum<?> value ? (value.ordinal() + 1) / 5f : 0f);
+                ItemProperties.register(item, metal, (stack, level, entity, seed) -> MetalProperty.value(stack));
             }
         }
     }

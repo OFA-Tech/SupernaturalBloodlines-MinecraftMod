@@ -6,6 +6,10 @@ import java.util.Map;
 
 /** Sprite ids relative to textures/, with one optional swappable material per sprite. */
 public record ItemRamps(Map<String, int[]> textures, Map<String, Map<String, int[]>> variants) {
+    public static int[] forPack(String sourcePack, int[] lookup) {
+        return sourcePack.equals("mod/supernaturalbloodlines") ? lookup : null;
+    }
+
     public static ItemRamps parse(JsonObject json) {
         var textures = new HashMap<String, int[]>();
         var variants = new HashMap<String, Map<String, int[]>>();

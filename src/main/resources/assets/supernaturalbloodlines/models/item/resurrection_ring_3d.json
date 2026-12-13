@@ -1033,25 +1033,25 @@
   "overrides": [
     {
       "predicate": {
-        "supernaturalbloodlines:tint": 0.2
+        "supernaturalbloodlines:metal": 0.2
       },
       "model": "supernaturalbloodlines:item/resurrection_ring_3d_silver"
     },
     {
       "predicate": {
-        "supernaturalbloodlines:tint": 0.4
+        "supernaturalbloodlines:metal": 0.4
       },
       "model": "supernaturalbloodlines:item/resurrection_ring_3d_iron"
     },
     {
       "predicate": {
-        "supernaturalbloodlines:tint": 0.6
+        "supernaturalbloodlines:metal": 0.6
       },
       "model": "supernaturalbloodlines:item/resurrection_ring_3d_gold"
     },
     {
       "predicate": {
-        "supernaturalbloodlines:tint": 0.8
+        "supernaturalbloodlines:metal": 0.8
       },
       "model": "supernaturalbloodlines:item/resurrection_ring_3d_netherite"
     }
