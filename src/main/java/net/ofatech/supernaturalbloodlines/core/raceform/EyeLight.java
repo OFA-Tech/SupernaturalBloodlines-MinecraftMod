@@ -33,4 +33,12 @@ public final class EyeLight {
         Source chosen = dark ? Source.DARK : Source.OWN;
         return new Decision(werewolfLike && (glowing || wolfHuman) ? Source.RANK : chosen, glowing);
     }
+
+    /**
+     * The eye number drawn: owner rule, a hybrid kind (a hybrid, an Original hybrid, a tribrid) in Werewolves' human form always has a dark sclera round its rank-coloured
+     * iris; everyone else wears the style they chose. (A plain werewolf's human-form eyes are the iris alone, drawn by {@code WolfEyes}, not here.)
+     */
+    public static int style(int stored, boolean hybridKind, boolean wolfHuman) {
+        return hybridKind && wolfHuman ? EyeStyle.IRIS_DARK.store(false) : stored;
+    }
 }
