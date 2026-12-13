@@ -63,7 +63,7 @@ public final class ResurrectionRing {
         if (!speciesAllowed(BloodlineAccess.get(p).species()) || VampirismSupernatural.isVampire(p) || VampirismSupernatural.isWerewolf(p)) {
             return Optional.empty();
         }
-        return ArtifactItems.findBoundWorn(p, ArtifactItems.RESURRECTION_RING.get(), s -> charges(s) > 0);
+        return ArtifactItems.findBoundWorn(p, net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.JewelleryTags.RESURRECTION, s -> charges(s) > 0);
     }
 
     private static int charges(ItemStack ring) {

@@ -45,26 +45,27 @@ public final class SunRing {
     }
 
     /**
-     * Is a Sun Ring bound to this player worn (Accessories, Curios, inventory)? The client's sun vignette asks this, by the same rule as the
-     * protection: an unbound ring or another player's hides nothing. False when the artifacts part is off.
+     * Is a sunlight piece bound to this player worn (Accessories, Curios, inventory)? The client's sun vignette asks this, by the same rule as the
+     * protection: an unbound piece or another player's hides nothing. False when the artifacts part is off.
      */
     public static boolean wornBy(Player p) {
-        return ArtifactItems.SUN_RING.isBound() && ArtifactItems.isBoundWorn(p, ArtifactItems.SUN_RING.get());
+        return ArtifactItems.SUN_RING.isBound() && ArtifactItems.isBoundWorn(p, net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.JewelleryTags.SUNLIGHT);
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent e) {
-        if (e.getEntity() instanceof Player p && e.getSource().is(SUN_DAMAGE) && ArtifactItems.isBoundWorn(p, ArtifactItems.SUN_RING.get())) {
+        if (e.getEntity() instanceof Player p && e.getSource().is(SUN_DAMAGE)
+                && ArtifactItems.isBoundWorn(p, net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.JewelleryTags.SUNLIGHT)) {
             e.setCanceled(true);
         }
     }
 
     /**
-     * Keeps the sunscreen effect on a vampire who wears their own ring (twice as long as the refresh period). A real
+     * Keeps the sunscreen effect on a vampire who wears their own sunlight piece (twice as long as the refresh period). A real
      * sunscreen (a potion or lotion: visible, or a higher level) is left alone, or the hidden one would replace it.
      */
     public static void refreshSunscreen(ServerPlayer p) {
         if (VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == VReference.VAMPIRE_FACTION
-                && ArtifactItems.isBoundWorn(p, ArtifactItems.SUN_RING.get())) {
+                && ArtifactItems.isBoundWorn(p, net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.JewelleryTags.SUNLIGHT)) {
             BuiltInRegistries.MOB_EFFECT.getHolder(SUNSCREEN).ifPresent(effect -> {
                 MobEffectInstance current = p.getEffect(effect);
                 if (current == null || (!current.isVisible() && current.getAmplifier() == 0)) {

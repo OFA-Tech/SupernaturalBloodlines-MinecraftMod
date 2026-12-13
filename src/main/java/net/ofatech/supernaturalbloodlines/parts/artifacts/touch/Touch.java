@@ -46,6 +46,7 @@ public final class Touch {
     public static final TagKey<Item> LOOSE_WOLFSBANE = tag("touch/loose_wolfsbane");
     public static final TagKey<Item> GARLIC = tag("touch/garlic");
     public static final TagKey<Item> WOLFSBANE_POUCH = tag("touch/wolfsbane_pouch");
+    public static final TagKey<Item> SEALED_VERVAIN = tag("touch/sealed_vervain");
     public static final ResourceKey<DamageType> BURN = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "touch_burn"));
 
@@ -138,7 +139,7 @@ public final class Touch {
         Consumer<ItemStack> carry = s -> {
             any[0] |= s.is(LOOSE_ASH);
             any[1] |= s.is(MountainAsh.JAR.get());
-            any[2] |= s.is(ArtifactItems.VERVAIN_POUCH.get());
+            any[2] |= s.is(SEALED_VERVAIN);
             any[3] |= s.is(WOLFSBANE_POUCH);
         };
         forEachStack(p, carry);

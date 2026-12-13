@@ -35,11 +35,16 @@ public final class VervainRules {
         return p.hasEffect(ArtifactItems.VERVAIN_EFFECT) || p.getOffhandItem().is(OurTags.VERVAIN);
     }
 
+    /** Compulsion immunity from vervain jewellery (bound-worn tag check), separate from the bite/burn protection. */
+    public static boolean compulsionImmune(Player p) {
+        return ArtifactItems.isBoundWorn(p, net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.JewelleryTags.VERVAIN);
+    }
+
     public static void register() {
         BiteProtection.register((biter, victim) -> AshDagger.isDesiccated(biter) || victim instanceof Player p && protects(p));
         BiteProtection.registerVictim(v -> v instanceof Player p && protects(p));
         BiteProtection.registerBiter(AshDagger::isDesiccated);
-        CompulsionImmunity.register(e -> e instanceof Player p && protects(p));
+        CompulsionImmunity.register(e -> e instanceof Player p && (protects(p) || compulsionImmune(p)));
         // the event is abstract: a listener goes on each of its subclasses (players, other creatures)
         NeoForge.EVENT_BUS.addListener((BloodDrinkEvent.PlayerDrinkBloodEvent e) -> onBlood(e));
         NeoForge.EVENT_BUS.addListener((BloodDrinkEvent.EntityDrinkBloodEvent e) -> onBlood(e));

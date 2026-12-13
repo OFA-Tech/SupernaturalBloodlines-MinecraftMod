@@ -11,6 +11,6 @@ public final class MoonRing {
 
     public static void register() {
         ForcedShift.register();
-        MoonControl.addSource(p -> ArtifactItems.isBoundWorn(p, ArtifactItems.MOON_RING.get()));
+        MoonControl.addSource(p -> ArtifactItems.isBoundWorn(p, net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.JewelleryTags.MOONLIGHT));
     }
 }
