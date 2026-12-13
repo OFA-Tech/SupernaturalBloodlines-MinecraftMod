@@ -88,7 +88,25 @@ public final class WolfEyes {
         if (colour.isEmpty() || VampireLook.isHybrid(player) || WolfLook.current(player).filter("HUMAN"::equals).isEmpty()) {
             return;
         }
-        paintOn(model, pose, buffers, player.getSkin().texture(), player.getData(AppearanceSaved.FACE_FIT), colour.get(), glowsInHuman(player) ? 0xF000F0 : light);
+        net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Eyes mood = EyeMood.eyes(player, glowsInHuman(player));
+        int lit = mood.glow() ? 0xF000F0 : light;
+        if (mood.iris() < 0 && mood.sclera() < 0) {
+            // the Rank swatch, the default: the rank's colour on the iris, as before
+            paintOn(model, pose, buffers, player.getSkin().texture(), player.getData(AppearanceSaved.FACE_FIT), colour.get(), lit);
+            return;
+        }
+        // calm with picks (owner 2026-12-13): the skin's own eyes with the chosen iris (or the rank's) and the chosen sclera
+        ResourceLocation skin = player.getSkin().texture();
+        FaceFit fit = player.getData(AppearanceSaved.FACE_FIT);
+        FaceMap map = FaceMaps.of(skin).fitted(fit);
+        boolean onHat = model.hat.visible && map.eyesOnOverlay();
+        int core = mood.iris() >= 0 ? mood.iris() : colour.get().core();
+        VampireMasks.of(skin, net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle.IRIS.store(false), fit, onHat, core, net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.NO_RANK, net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.ALL,
+                net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.NO_RANK, net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.NO_RANK, mood.sclera()).ifPresent(mask -> {
+                    ModelPart part = onHat ? model.hat : model.head;
+                    RenderType type = lit == 0xF000F0 ? RenderType.entityTranslucentEmissive(mask) : RenderType.entityTranslucent(mask);
+                    part.render(pose, buffers.getBuffer(type), lit, OverlayTexture.NO_OVERLAY);
+                });
     }
 
     /** The colour on the eyes of this skin, on the head or on the hat when it covers them, lit at {@code light} (full bright is 0xF000F0). */

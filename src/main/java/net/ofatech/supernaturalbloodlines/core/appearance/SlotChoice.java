@@ -10,13 +10,17 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * What a player chose for one slot. {@code pieces} empty means the race's own look, an empty list means nothing, a list means exactly those pieces. {@code tint} is a
- * {@link SlotCatalog#PALETTE} index (raw RGB for colour-only slots) or -1 for the race's own colour; {@code up} and {@code forward} are pixels, {@code size} a percent. Pure.
+ * {@link SlotCatalog#PALETTE} index, a Custom colour ({@link #CUSTOM} plus RGB, owner 2026-12-13), raw RGB for colour-only slots, or -1 for the race's own colour (the
+ * iris colour in Eyes, where -1 is the rank's colour for a werewolf-like); {@code sclera} (Eyes only) is a Custom colour or -1 for the type's own; {@code up} and
+ * {@code forward} are pixels, {@code size} a percent. Pure.
  */
-public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int forward, int size, boolean hideArmour) {
+public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int forward, int size, boolean hideArmour, int sclera) {
     public static final int MAX_SHIFT = 8;
     public static final int MIN_SIZE = 50;
     public static final int MAX_SIZE = 150;
-    public static final SlotChoice DEFAULT = new SlotChoice(Optional.empty(), -1, 0, 0, 100, false);
+    /** The mark of a Custom colour: {@code CUSTOM | 0xrrggbb}. */
+    public static final int CUSTOM = 0x1000000;
+    public static final SlotChoice DEFAULT = new SlotChoice(Optional.empty(), -1, 0, 0, 100, false, -1);
 
     public static final Codec<SlotChoice> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.listOf().optionalFieldOf("pieces").forGetter(SlotChoice::pieces),
@@ -24,27 +28,71 @@ public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int fo
             Codec.INT.optionalFieldOf("up", 0).forGetter(SlotChoice::up),
             Codec.INT.optionalFieldOf("forward", 0).forGetter(SlotChoice::forward),
             Codec.INT.optionalFieldOf("size", 100).forGetter(SlotChoice::size),
-            Codec.BOOL.optionalFieldOf("hide_armour", false).forGetter(SlotChoice::hideArmour)).apply(i, SlotChoice::new));
+            Codec.BOOL.optionalFieldOf("hide_armour", false).forGetter(SlotChoice::hideArmour),
+            Codec.INT.optionalFieldOf("sclera", -1).forGetter(SlotChoice::sclera)).apply(i, SlotChoice::new));
 
-    public static final StreamCodec<ByteBuf, SlotChoice> STREAM = StreamCodec.composite(
-            ByteBufCodecs.optional(ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(SlotCatalog.MAX_PIECES))), SlotChoice::pieces,
-            ByteBufCodecs.VAR_INT, SlotChoice::tint, ByteBufCodecs.VAR_INT, SlotChoice::up, ByteBufCodecs.VAR_INT, SlotChoice::forward,
-            ByteBufCodecs.VAR_INT, SlotChoice::size, ByteBufCodecs.BOOL, SlotChoice::hideArmour, SlotChoice::new);
+    private static final StreamCodec<ByteBuf, Optional<List<String>>> PIECES = ByteBufCodecs.optional(ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(SlotCatalog.MAX_PIECES)));
+
+    /** Protocol 12: the sclera follows the six fields of protocol 11. */
+    public static final StreamCodec<ByteBuf, SlotChoice> STREAM = StreamCodec.of((buf, c) -> {
+        PIECES.encode(buf, c.pieces());
+        ByteBufCodecs.VAR_INT.encode(buf, c.tint());
+        ByteBufCodecs.VAR_INT.encode(buf, c.up());
+        ByteBufCodecs.VAR_INT.encode(buf, c.forward());
+        ByteBufCodecs.VAR_INT.encode(buf, c.size());
+        ByteBufCodecs.BOOL.encode(buf, c.hideArmour());
+        ByteBufCodecs.VAR_INT.encode(buf, c.sclera());
+    }, buf -> new SlotChoice(PIECES.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+            ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.VAR_INT.decode(buf)));
 
     public SlotChoice {
         pieces = pieces.map(List::copyOf);
+    }
+
+    /** A choice from before the sclera (its own colour). */
+    public SlotChoice(Optional<List<String>> pieces, int tint, int up, int forward, int size, boolean hideArmour) {
+        this(pieces, tint, up, forward, size, hideArmour, -1);
     }
 
     public boolean isDefault() {
         return equals(DEFAULT);
     }
 
-    /** The same choice limited to what the slot offers: its pieces only (no repeats, at most {@link SlotCatalog#MAX_PIECES}), numbers in range. */
+    public SlotChoice withTint(int value) {
+        return new SlotChoice(pieces, value, up, forward, size, hideArmour, sclera);
+    }
+
+    public SlotChoice withSclera(int value) {
+        return new SlotChoice(pieces, tint, up, forward, size, hideArmour, value);
+    }
+
+    /** A Custom colour value for RGB. */
+    public static int custom(int rgb) {
+        return CUSTOM | rgb & 0xFFFFFF;
+    }
+
+    public static boolean isCustom(int value) {
+        return (value & ~0xFFFFFF) == CUSTOM;
+    }
+
+    /** The colour (0xrrggbb) a tint or sclera value stands for: a Custom colour, or a {@code palette} index; empty for -1 or a value out of range. */
+    public static Optional<Integer> colourOf(int value, List<Integer> palette) {
+        if (isCustom(value)) {
+            return Optional.of(value & 0xFFFFFF);
+        }
+        return value >= 0 && value < palette.size() ? Optional.of(palette.get(value)) : Optional.empty();
+    }
+
+    /**
+     * The same choice limited to what the slot offers: its pieces only (no repeats, at most {@link SlotCatalog#MAX_PIECES}), numbers in range, a tint that is a palette
+     * index, raw RGB in a colour slot or a Custom colour, and a sclera only in Eyes. This is the server's check of what a client sends.
+     */
     public SlotChoice cleaned(Slot slot) {
         List<String> allowed = SlotCatalog.pieces(slot);
+        boolean tintOk = tint >= 0 && tint < (slot.colourOnly() ? 0x1000000 : SlotCatalog.PALETTE.size()) || !slot.colourOnly() && isCustom(tint);
         return new SlotChoice(pieces.map(l -> l.stream().filter(allowed::contains).distinct().limit(SlotCatalog.MAX_PIECES).toList()),
-                tint >= 0 && tint < (slot.colourOnly() ? 0x1000000 : SlotCatalog.PALETTE.size()) ? tint : -1, clamp(up, -MAX_SHIFT, MAX_SHIFT), clamp(forward, -MAX_SHIFT, MAX_SHIFT),
-                clamp(size, MIN_SIZE, MAX_SIZE), hideArmour && slot.armour().isPresent());
+                tintOk ? tint : -1, clamp(up, -MAX_SHIFT, MAX_SHIFT), clamp(forward, -MAX_SHIFT, MAX_SHIFT),
+                clamp(size, MIN_SIZE, MAX_SIZE), hideArmour && slot.armour().isPresent(), slot == Slot.EYES && isCustom(sclera) ? sclera : -1);
     }
 
     private static int clamp(int v, int min, int max) {

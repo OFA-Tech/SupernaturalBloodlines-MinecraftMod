@@ -285,6 +285,15 @@ public final class ShowLooks {
 
     /** The ramp of an eye cube in a style: {inner, outer}. */
     private static int[][] eyeRamps(String style) {
+        int at = style.indexOf('#');
+        if (at >= 0) {
+            // a Custom iris and sclera (owner 2026-12-13), written by customEyes: the inner cube is the iris, the outer the sclera, each a ramp made from the colour
+            int[][] own = eyeRamps(style.substring(0, at));
+            String[] parts = style.substring(at + 1).split("#", -1);
+            int iris = parts.length > 0 && !parts[0].isEmpty() ? Integer.parseInt(parts[0], 16) : -1;
+            int sclera = parts.length > 1 && !parts[1].isEmpty() ? Integer.parseInt(parts[1], 16) : -1;
+            return new int[][] {iris < 0 ? own[0] : ramp(iris), sclera < 0 ? own[1] : ramp(sclera)};
+        }
         return switch (style) {
             case "ember_slit" -> new int[][] {COAL, EMBER};
             case "ember_iris_dark" -> new int[][] {EMBER, COAL};
@@ -297,6 +306,29 @@ public final class ShowLooks {
             case "dnewt_amber" -> new int[][] {PUPIL, AMBER};
             default -> new int[][] {EMBER, EMBER};
         };
+    }
+
+    /** Four shades of a colour, lightest first, as the eye ramps are. */
+    static int[] ramp(int rgb) {
+        int[] out = new int[4];
+        float[] f = {1.12f, 1f, 0.82f, 0.62f};
+        for (int i = 0; i < 4; i++) {
+            int r = Math.min(255, Math.round((rgb >> 16 & 0xFF) * f[i]));
+            int g = Math.min(255, Math.round((rgb >> 8 & 0xFF) * f[i]));
+            int b = Math.min(255, Math.round((rgb & 0xFF) * f[i]));
+            out[i] = r << 16 | g << 8 | b;
+        }
+        return out;
+    }
+
+    /** The eye style a body of ours draws with the Eyes slot's Custom iris and sclera ({@code style#iris#sclera}, hex, empty for the style's own); the style alone without. */
+    public static String customEyes(String style, SlotChoice eyes) {
+        boolean iris = SlotChoice.isCustom(eyes.tint());
+        boolean sclera = SlotChoice.isCustom(eyes.sclera());
+        if (style.isEmpty() || !iris && !sclera) {
+            return style;
+        }
+        return style + "#" + (iris ? Integer.toHexString(eyes.tint() & 0xFFFFFF) : "") + "#" + (sclera ? Integer.toHexString(eyes.sclera() & 0xFFFFFF) : "");
     }
 
     private static int indexOf(int[] ramp, int rgb) {

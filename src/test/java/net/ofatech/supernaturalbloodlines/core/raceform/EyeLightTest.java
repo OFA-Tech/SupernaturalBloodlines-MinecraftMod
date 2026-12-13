@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import org.junit.jupiter.api.Test;
 
 class EyeLightTest {
-    /** Owner rule (#1821, 2026-12-13 "always"): hybrid kinds always draw a dark sclera round the rank iris, whatever style they chose, in every form that shows the face. */
+    /** Owner rule (#1821): a hybrid kind's default eyes are a dark sclera round the rank iris, whatever style is stored; calm, its own picks go on top (EyeMoodTest). */
     @Test
-    void aHybridKindAlwaysHasADarkScleraWhateverItChose() {
+    void aHybridKindsDefaultIsADarkScleraWhateverStyleIsStored() {
         for (int stored = 0; stored < 12; stored++) {
             assertEquals(EyeStyle.IRIS_DARK, EyeStyle.of(EyeLight.style(stored, true, true)), "eye " + stored);
             assertEquals(false, EyeStyle.dark(EyeLight.style(stored, true, true)), "the rank's own colour, not a darker one");
@@ -30,7 +30,7 @@ class EyeLightTest {
     void inWerewolvesHumanFormTheEyesAlwaysShowTheRankAndGlowingOnlyMakesThemBright() {
         assertEquals(new EyeLight.Decision(RANK, false), EyeLight.decide(true, false, false, true));
         assertEquals(new EyeLight.Decision(RANK, true), EyeLight.decide(true, true, false, true));
-        assertEquals(new EyeLight.Decision(RANK, false), EyeLight.decide(true, false, false, false), "outside that form the rank's colour too: a werewolf-like has no eye colour to choose");
+        assertEquals(new EyeLight.Decision(RANK, false), EyeLight.decide(true, false, false, false), "the default is the rank's colour (the Rank swatch); a custom iris is drawn instead when calm (EyeMoodTest)");
         assertEquals(new EyeLight.Decision(DARK, false), EyeLight.decide(false, false, true, true), "a pure vampire is never a wolf");
     }
 

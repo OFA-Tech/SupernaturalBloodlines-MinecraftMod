@@ -43,6 +43,32 @@ public final class EyeLight {
         return hybridKind ? EyeStyle.IRIS_DARK.store(false) : stored;
     }
 
+    /** Whose eyes: no supernatural eyes, a pure vampire, a pure werewolf, or a hybrid kind (a hybrid, an Original hybrid, a tribrid). */
+    public enum Kind { NONE, VAMPIRE, WOLF, HYBRID }
+
+    /**
+     * What the eyes show now. {@code iris} and {@code sclera} are the colours to paint (0xrrggbb), or -1 for the kind's default: the rank's colour as the iris of a
+     * werewolf-like (the "Rank" swatch) and the skin's own for anyone else; the dark sclera of a hybrid kind and the skin's own for anyone else.
+     */
+    public record Eyes(int iris, int sclera, boolean glow) {
+        public boolean rankIris(Kind kind) {
+            return iris < 0 && (kind == Kind.WOLF || kind == Kind.HYBRID);
+        }
+    }
+
+    /**
+     * Owner rules 2026-12-13. Calm, everyone wears the iris and sclera they picked ({@code pickIris}, {@code pickSclera}, -1 for the default) and glows as their Glow box
+     * says. Angry, in a Werewolves form, or flaring (a supernatural action, feeding, a fight, hunger: {@code flare}), the eyes glow; a werewolf-like's iris takes the rank's
+     * colour, and a hybrid kind's sclera goes dark too; a pure werewolf keeps its sclera and a pure vampire its own iris. Calm again, the picks come back.
+     */
+    public static Eyes now(Kind kind, int pickIris, int pickSclera, boolean glowChosen, boolean angry, boolean transformed, boolean flare) {
+        boolean out = kind != Kind.NONE && (angry || transformed || flare);
+        boolean wolfSide = kind == Kind.WOLF || kind == Kind.HYBRID;
+        int iris = out && wolfSide ? -1 : pickIris;
+        int sclera = out && kind == Kind.HYBRID ? -1 : pickSclera;
+        return new Eyes(iris, sclera, glowChosen || out);
+    }
+
     /** A face mark of the Eyes slot: it paints the eyes' colour, so a werewolf-like is neither offered it nor has it drawn over its rank eyes. */
     public static boolean colourMark(String piece) {
         return PieceNames.FACE.contains(piece) && net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog.slotOf(piece)

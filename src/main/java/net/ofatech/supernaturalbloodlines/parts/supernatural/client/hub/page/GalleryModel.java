@@ -71,16 +71,12 @@ public final class GalleryModel {
     }
 
     /**
-     * Whether the player's eyes always show their werewolf rank's colour (owner #1821): a plain werewolf (the iris alone) or a hybrid kind, a hybrid, an Original hybrid
-     * or a tribrid (a dark sclera round it). Such a player is offered no eye colour: no Vampirism eye styles or Own/Dark, no eye colour marks, no swatches.
+     * Whether the player is a werewolf-like (owner 2026-12-13): a plain werewolf, or a hybrid kind (a hybrid, an Original hybrid, a tribrid). Calm, they pick eye type,
+     * iris and sclera like anyone (the Rank swatch is their default iris); angry, transformed or flaring their iris takes the rank's colour. A hybrid kind has no Vampire
+     * eyes tile: its eyes are the Iris and Sclera rows, the dark sclera its default.
      */
     public static boolean rankEyes(boolean vampire, boolean hybrid, boolean werewolf) {
         return werewolf || vampire && hybrid;
-    }
-
-    /** What a rank-eyed player's Eyes slot keeps: eyes of their own geometry and the shapes painted on a body of ours; every face mark that colours the eyes goes. */
-    public static List<String> rankEyeTiles(List<String> variants) {
-        return variants.stream().filter(p -> !net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.colourMark(p)).toList();
     }
 
     /** The slots the player can change, in the gallery's (enum) order. */

@@ -21,7 +21,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.FaceMask;
 public final class FaceMasks {
     private static final int LIMIT = 64;
 
-    private record Key(ResourceLocation skin, String piece, FaceFit fit, boolean overlay) {
+    private record Key(ResourceLocation skin, String piece, FaceFit fit, boolean overlay, int iris, int sclera, int tint) {
     }
 
     private static final Map<Key, Optional<ResourceLocation>> CACHE = new LinkedHashMap<>(16, 0.75f, true) {
@@ -40,7 +40,12 @@ public final class FaceMasks {
 
     /** The mask of this piece for this skin; render thread only. */
     public static Optional<ResourceLocation> of(ResourceLocation skin, String piece, FaceFit fit, boolean overlay) {
-        Key key = new Key(skin, piece, fit, overlay);
+        return of(skin, piece, fit, overlay, -1, -1, -1);
+    }
+
+    /** The mask in the player's iris and sclera colours (0xrrggbb, -1 keeps the piece's own), a grey piece's other pixels times {@code tint} ({@link FaceMask#recolour}). */
+    public static Optional<ResourceLocation> of(ResourceLocation skin, String piece, FaceFit fit, boolean overlay, int iris, int sclera, int tint) {
+        Key key = new Key(skin, piece, fit, overlay, iris, sclera, tint);
         Optional<ResourceLocation> made = CACHE.get(key);
         if (made == null) {
             made = make(key);
@@ -57,14 +62,15 @@ public final class FaceMasks {
     private static Optional<ResourceLocation> make(Key key) {
         try {
             FaceMap map = FaceMaps.of(key.skin()).fitted(key.fit());
-            int[] argb = FaceMask.paint(key.piece(), map, key.overlay());
+            int[] argb = key.iris() < 0 && key.sclera() < 0 && key.tint() < 0 ? FaceMask.paint(key.piece(), map, key.overlay())
+                    : FaceMask.recolour(key.piece(), map, key.overlay(), key.iris(), key.sclera(), key.tint());
             NativeImage image = new NativeImage(64, 64, false);
             for (int y = 0; y < 64; y++) {
                 for (int x = 0; x < 64; x++) {
                     image.setPixelRGBA(x, y, SkinImages.argb(argb[y * 64 + x]));
                 }
             }
-            String text = key.skin() + "|" + key.piece() + "|" + key.fit() + "|" + key.overlay();
+            String text = key.toString();
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID,
                     "face_mask/" + UUID.nameUUIDFromBytes(text.getBytes(StandardCharsets.UTF_8)));
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));

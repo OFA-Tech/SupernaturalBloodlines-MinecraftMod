@@ -47,6 +47,49 @@ public final class FaceMask {
         return ODD_EYES.get(piece);
     }
 
+    /** The mask colours (ARGB) an eye piece paints its iris and its sclera in, on Steve's face (a slit eye: its pupil and its ring); 0 for a part it leaves to the skin. */
+    public static int[] eyeColours(String piece) {
+        int[] m = paint(piece, FaceMap.STEVE, false);
+        FaceMap.Eyes e = FaceMap.STEVE.eyes();
+        int row = (8 + e.row()) * SIZE + 8;
+        return new int[] {m[row + e.leftIris()], m[row + e.leftSclera()]};
+    }
+
+    /**
+     * The mask of an eye piece in the player's colours (owner 2026-12-13: the type is the tile, the palette sets the iris and the sclera): its iris pixels in {@code iris},
+     * its sclera pixels in {@code sclera} (both 0xrrggbb, -1 to keep the piece's own), the rest as the piece paints them, times {@code keepTint} for a grey piece (-1 none).
+     * A piece that paints no sclera gets one in the skin's sclera columns when a sclera colour is chosen.
+     */
+    public static int[] recolour(String piece, FaceMap map, boolean onOverlay, int iris, int sclera, int keepTint) {
+        int[] own = eyeColours(piece);
+        int[] out = paint(piece, map, onOverlay);
+        for (int i = 0; i < out.length; i++) {
+            int p = out[i];
+            if (p >>> 24 == 0) {
+                continue;
+            }
+            if (iris >= 0 && own[0] != 0 && p == own[0]) {
+                out[i] = p & 0xFF000000 | iris;
+            } else if (sclera >= 0 && own[1] != 0 && p == own[1]) {
+                out[i] = p & 0xFF000000 | sclera;
+            } else if (keepTint >= 0) {
+                out[i] = Tint.multiply(p, keepTint);
+            }
+        }
+        if (sclera >= 0 && own[1] == 0) {
+            int dx = 8 + (onOverlay ? OVERLAY_DX : 0);
+            FaceMap.Eyes e = map.eyes();
+            for (int y = e.row(); y < e.row() + e.height(); y++) {
+                for (int x : e.scleraColumns()) {
+                    if (y >= 0 && y < 8 && x >= 0 && x < 8 && out[(8 + y) * SIZE + dx + x] >>> 24 == 0) {
+                        out[(8 + y) * SIZE + dx + x] = 0xFF000000 | sclera;
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
     /** The mask of a face piece ({@code kakugan}, {@code ghoul_veins}, {@code wolf_eyes}); empty for any other name. */
     public static int[] paint(String piece, FaceMap map, boolean onOverlay) {
         int[] out = new int[SIZE * SIZE];

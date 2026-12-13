@@ -254,9 +254,9 @@ class GalleryModelTest {
         }
     }
 
-    /** Owner 2026-12-13: werewolves, hybrids, tribrids and their Original kinds always show their rank eye colour, so no eye colour is offered them. */
+    /** Owner 2026-12-13 (correcting the first "always rank"): a werewolf-like picks its eyes when calm; a hybrid kind has the Iris and Sclera rows, not Vampirism's eye tile. */
     @Test
-    void aWerewolfLikeIsOfferedNoEyeColour() {
+    void aWerewolfLikeIsARankEyedKindWithoutTheVampireEyeTile() {
         assertTrue(GalleryModel.rankEyes(false, false, true), "a plain werewolf");
         assertTrue(GalleryModel.rankEyes(true, true, false), "a hybrid kind (hybrid, Original hybrid, tribrid)");
         assertFalse(GalleryModel.rankEyes(true, false, false), "a pure vampire chooses its eyes");
@@ -264,9 +264,6 @@ class GalleryModelTest {
         assertEquals(Optional.empty(), GalleryModel.vampireTiles(Slot.EYES, true), "no Vampirism eye tiles: their style and colour are the rank's");
         assertEquals(Optional.of(GalleryModel.VampireTab.FANGS), GalleryModel.vampireTiles(Slot.MOUTH, true), "the fangs stay");
         assertEquals(Optional.of(GalleryModel.VampireTab.EYES), GalleryModel.vampireTiles(Slot.EYES, false));
-        assertEquals(List.of("extra_eyes", "eye_stalk", "dnewt_slit"),
-                GalleryModel.rankEyeTiles(List.of("souka_eyes", "extra_eyes", "eye_stalk", "wolf_eyes", "dnewt_slit", "kakugan", "hinata_eyes")),
-                "what stays: eyes of their own geometry and the draconic eye shapes");
     }
 
     /** Owner 2026-12-13: a True Dragonewt wearing its draconic body was headed "Human form". A race with no forms has one form, named after the body it wears. */

@@ -191,7 +191,7 @@ public final class FormLooks {
         drawing = new Drawing(p.getUUID(), entry);
         try {
             if (slot == Slot.HAIR) {
-                HairPaint.preview(p.getUUID(), choice.pieces().orElse(List.of()).stream().map(SlotCatalog::hairColour).flatMap(Optional::stream).findFirst(), draw);
+                HairPaint.preview(p.getUUID(), HairPaint.colourOf(choice), draw);
             } else {
                 draw.run();
             }

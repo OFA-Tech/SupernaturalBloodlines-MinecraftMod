@@ -280,7 +280,7 @@ public final class ModelBodies {
         }
         ResourceLocation texture = b.texture();
         if (oneForm) {
-            texture = WolfTextures.tinted(name, texture, choices.of(Slot.SCALES).tint(), -1, -1, ShowLooks.oneFormPart(name, choices, Slot.EYES), false);
+            texture = WolfTextures.tinted(name, texture, choices.of(Slot.SCALES).tint(), -1, -1, ShowLooks.customEyes(ShowLooks.oneFormPart(name, choices, Slot.EYES), choices.of(Slot.EYES)), false);
         }
         if (drake) {
             ModelPart torso = b.bones().get("torso");

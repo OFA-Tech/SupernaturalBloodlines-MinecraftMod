@@ -83,6 +83,11 @@ public final class VampireEyes {
      * and sky blue), painted in the chosen style and dark or own brightness, and lit like any iris when the eyes glow. A rank's colour still wins over them.
      */
     public static int[] paint(int[] face, int[] hat, FaceMap map, int stored, boolean onOverlay, int rankCore, int rankRim, Layer layer, int oddLeft, int oddRight) {
+        return paint(face, hat, map, stored, onOverlay, rankCore, rankRim, layer, oddLeft, oddRight, NO_RANK);
+    }
+
+    /** The same with the player's sclera colour (owner 2026-12-13): {@code scleraRgb} an RGB paints every sclera pixel, the style's too where it leaves the skin; negative keeps the style's. */
+    public static int[] paint(int[] face, int[] hat, FaceMap map, int stored, boolean onOverlay, int rankCore, int rankRim, Layer layer, int oddLeft, int oddRight, int scleraRgb) {
         int[] out = new int[SIZE * SIZE];
         if (face == null || face.length != 64) {
             return out;
@@ -108,7 +113,8 @@ public final class VampireEyes {
                 // the colour of a coloured sclera: a rank's rim (a True Alpha's ring), otherwise the main colour itself
                 int ring = rank && rankRim >= 0 ? 0xFF000000 | rankRim : main;
                 for (int x : sclera) {
-                    put(out, face, hat, map, onOverlay, x, y, EyePixel.decide(style, EyePixel.Role.SCLERA, true, main, ring), layer);
+                    EyePixel.Paint paint = scleraRgb >= 0 ? new EyePixel.Paint(0xFF000000 | scleraRgb, false) : EyePixel.decide(style, EyePixel.Role.SCLERA, true, main, ring);
+                    put(out, face, hat, map, onOverlay, x, y, paint, layer);
                 }
                 int pupil = style == EyeStyle.SLIT ? pupilColumn(e, left, iris) : -1;
                 for (int x : iris) {

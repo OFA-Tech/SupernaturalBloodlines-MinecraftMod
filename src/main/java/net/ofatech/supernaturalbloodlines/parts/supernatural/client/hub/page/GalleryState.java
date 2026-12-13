@@ -65,11 +65,6 @@ public final class GalleryState {
         java.util.Optional<GalleryModel.VampireTab> vampireTab(Slot s) {
             return vampire ? GalleryModel.vampireTiles(s, rankEyes) : java.util.Optional.empty();
         }
-
-        /** The race's pieces of a slot this player is offered: a rank-eyed player's Eyes keep no eye colour marks ({@link GalleryModel#rankEyeTiles}). */
-        List<String> eyesKept(Slot s, List<String> pieces) {
-            return s == Slot.EYES && rankEyes ? GalleryModel.rankEyeTiles(pieces) : pieces;
-        }
     }
 
     Form form = Form.HUMAN;
@@ -508,7 +503,7 @@ public final class GalleryState {
     }
 
     List<String> raceIn(Ctx c) {
-        return slot == null ? List.of() : c.eyesKept(slot, GalleryModel.raceInSlot(slot, c.race().names(), form == Form.HUMAN, c.race().humanBodied()));
+        return slot == null ? List.of() : GalleryModel.raceInSlot(slot, c.race().names(), form == Form.HUMAN, c.race().humanBodied());
     }
 
     /**
@@ -550,7 +545,7 @@ public final class GalleryState {
 
     /** Every piece the chosen slot offers, the colours of one type included: what a swatch may pick. */
     List<String> members(Ctx c) {
-        return slot == null ? List.of() : c.eyesKept(slot, offered(c));
+        return slot == null ? List.of() : offered(c);
     }
 
     private static net.ofatech.supernaturalbloodlines.core.appearance.LookChoices p(Ctx c) {
@@ -578,7 +573,7 @@ public final class GalleryState {
     String star(Ctx c) {
         java.util.Optional<String> worn = bodyOn(c);
         String own = slot != null && worn.isPresent() && slot != Slot.BODY && !ShowLooks.oneFormParts(worn.get(), slot).isEmpty() ? ShowLooks.oneFormParts(worn.get(), slot).getFirst()
-                : slot == null ? "" : c.eyesKept(slot, List.of(ShowLooks.star(c.race().raceId(), form, slot))).stream().findFirst().orElse("");
+                : slot == null ? "" : ShowLooks.star(c.race().raceId(), form, slot);
         // the race's piece stands for its type: the tile of that type (in the colour worn) is the starred one, so no type has two tiles
         return net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.of(own)
                 .flatMap(g -> variants(c).stream().filter(g.members()::contains).findFirst()).orElse(own);

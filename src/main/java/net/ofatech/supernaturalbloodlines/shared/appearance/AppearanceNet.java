@@ -22,7 +22,8 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Form;
  * themselves ({@link AppearanceSaved}) and the mods' own syncs. A client without the channel never sends. Always registered; the sections gate themselves.
  */
 public final class AppearanceNet {
-    public static final String PROTOCOL = "11";
+    /** 12: the sclera and Custom colours of a slot choice, and the flare (owner 2026-12-13). */
+    public static final String PROTOCOL = "12";
     public static final int OP_SAVE = 0;
     public static final int OP_APPLY = 1;
     public static final int OP_CLEAR = 2;
@@ -130,6 +131,17 @@ public final class AppearanceNet {
         }
     }
 
+    /** Protocol 12, server to client: whether a player's eyes flare now ({@link FlareService}); sent only on a change. */
+    public record FlareSync(int entity, boolean on) implements CustomPacketPayload {
+        public static final Type<FlareSync> TYPE = new Type<>(id("appearance_flare"));
+        public static final StreamCodec<ByteBuf, FlareSync> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, FlareSync::entity, ByteBufCodecs.BOOL, FlareSync::on, FlareSync::new);
+
+        @Override
+        public Type<FlareSync> type() {
+            return TYPE;
+        }
+    }
+
     private AppearanceNet() {
     }
 
@@ -181,7 +193,9 @@ public final class AppearanceNet {
                     AppearanceService.setFur(sp, p.form(), p.rgb());
                 }
             }));
+            registrar.playToClient(FlareSync.TYPE, FlareSync.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> FlareState.set(p.entity(), p.on())));
         });
+        FlareService.register();
     }
 
     private static Optional<Form> form(String key) {

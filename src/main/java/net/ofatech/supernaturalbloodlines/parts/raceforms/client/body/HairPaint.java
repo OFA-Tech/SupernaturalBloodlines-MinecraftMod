@@ -76,7 +76,15 @@ public final class HairPaint {
         var view = player.getData(RaceFormSaved.VIEW);
         Form form = view.form() == Form.TRUE && !view.family().isEmpty() ? Form.TRUE : Form.HUMAN;
         FormChoices choices = PreviewOverride.choices(player.getUUID(), form, player.getData(AppearanceSaved.LOOKS));
-        return SlotOffer.chosenIn(choices, Slot.HAIR).stream().map(SlotCatalog::hairColour).flatMap(Optional::stream).findFirst();
+        return colourOf(choices.of(Slot.HAIR));
+    }
+
+    /** The colour a Hair choice dyes the hair: its Custom colour, else the colour of its piece; empty for the player's own hair. */
+    public static Optional<Integer> colourOf(net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice hair) {
+        if (net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.isCustom(hair.tint())) {
+            return Optional.of(hair.tint() & 0xFFFFFF);
+        }
+        return hair.cleaned(Slot.HAIR).pieces().orElse(java.util.List.of()).stream().map(SlotCatalog::hairColour).flatMap(Optional::stream).findFirst();
     }
 
     /** Draws the recoloured hair over the head and the hat; render thread only. */

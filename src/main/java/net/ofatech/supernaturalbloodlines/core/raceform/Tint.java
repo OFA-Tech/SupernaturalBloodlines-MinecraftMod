@@ -5,7 +5,19 @@ public final class Tint {
     /** No tint of its own: the piece's or the body's default stands. */
     public static final int NONE = -1;
 
+    /** A player's Custom colour (owner 2026-12-13): {@code CUSTOM | rgb}, drawn on the piece's grey ramp rather than over its own colours. */
+    public static final int CUSTOM = 0x1000000;
+
     private Tint() {
+    }
+
+    public static boolean custom(int tint) {
+        return tint != NONE && (tint & CUSTOM) != 0;
+    }
+
+    /** The colour of a tint without its Custom mark. */
+    public static int rgb(int tint) {
+        return tint == NONE ? NONE : tint & 0xFFFFFF;
     }
 
     /** @return the colour as 0xrrggbb, or {@link #NONE} for text that is not {@code #rrggbb} */
