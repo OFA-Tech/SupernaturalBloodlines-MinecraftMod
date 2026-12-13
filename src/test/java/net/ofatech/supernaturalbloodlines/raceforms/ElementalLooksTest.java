@@ -59,10 +59,71 @@ class ElementalLooksTest {
 
     @Test
     void ranksWithNoConfirmedFeatureGetNothingOfTheirOwn() {
-        for (String race : List.of("mysticism:elemental_lord", "mysticism:majin_lord", "mysticism:divine_elemental", "mysticism:divine_majin_elemental", "mysticism:phantom",
-                "mysticism:scorchtail_salamander")) {
+        for (String race : List.of("mysticism:scorchtail_salamander")) {
             assertTrue(ShowLooks.pieces(race).isEmpty(), race);
             assertTrue(ShowLooks.defaults(race, Form.TRUE).isEmpty(), race);
+        }
+    }
+
+    @Test
+    void theAddonLordsAndDjinnHaveTheirOwnDefaultsAndNeverAShowCharactersFeature() {
+        // owner 2026-12-12: Mysticism's lords and phantom, Ascension's djinn and SlimeThrone's pixies and wisps have no show canon; the plan's descriptions and the addons' own names guide them
+        List<String> races = List.of("mysticism:elemental_lord", "mysticism:majin_lord", "mysticism:divine_elemental", "mysticism:divine_majin_elemental", "mysticism:phantom",
+                "ascension:whisper_djinn", "ascension:royal_djinn", "ascension:sovereign_djinn", "ascension:ascended_djinn", "ascension:infinite_djinn", "ascension:omniversal_djinn",
+                "ascension:phantom_djinn", "ascension:primordial_djinn", "ascension:trickster_djinn", "ascension:wishbound_djinn",
+                "stextras:pixie", "stextras:high_pixie", "stextras:gale_wisp", "stextras:zephyr_wisp", "stextras:divine_wisp", "stextras:wispfolk");
+        for (String race : races) {
+            assertFalse(ShowLooks.defaults(race, Form.TRUE).isEmpty(), race + " starts from a look of its own");
+            assertFalse(ShowLooks.pieces(race).isEmpty(), race);
+            for (String piece : ShowLooks.defaults(race, Form.TRUE)) {
+                assertFalse(ShowLooks.starred(piece), race + " starts with " + piece + ", a character's feature");
+                assertTrue(ShowLooks.pieces(race).contains(piece), race + " is not offered its own default " + piece);
+            }
+        }
+        assertEquals(List.of("pixie"), ShowLooks.defaults("stextras:pixie", Form.TRUE));
+        assertEquals(List.of("djinn_tail_whisper"), ShowLooks.defaults("ascension:whisper_djinn", Form.TRUE), "a Whisper djinn wears no crown");
+        assertTrue(ShowLooks.defaults("ascension:sovereign_djinn", Form.TRUE).contains("djinn_crown_sovereign"));
+        assertTrue(ShowLooks.defaults("ascension:royal_djinn", Form.TRUE).contains("djinn_crown_royal"));
+    }
+
+    @Test
+    void everyDjinnRankAboveRoyalHasACrownOfItsOwn() {
+        List<String> crowns = new java.util.ArrayList<>();
+        for (String rank : List.of("royal", "sovereign", "ascended", "infinite", "omniversal", "primordial", "trickster", "wishbound")) {
+            List<String> own = ShowLooks.defaults("ascension:" + rank + "_djinn", Form.TRUE).stream().filter(p -> p.startsWith("djinn_crown_")).toList();
+            assertEquals(1, own.size(), rank);
+            crowns.add(own.getFirst());
+        }
+        assertEquals(crowns.size(), new java.util.HashSet<>(crowns).size(), "two ranks share a crown: " + crowns);
+        assertTrue(ShowLooks.defaults("ascension:whisper_djinn", Form.TRUE).stream().noneMatch(p -> p.startsWith("djinn_crown_")), "a Whisper wears no crown");
+    }
+
+    @Test
+    void theMysticismPhantomStartsWithoutTheOldLeatherWingsOrCrown() {
+        for (String race : List.of("mysticism:phantom", "ascension:phantom_djinn")) {
+            var look = ShowLooks.reset(LookChoices.EMPTY, race, Form.TRUE).of(Form.TRUE);
+            assertTrue(SlotOffer.chosenIn(look, Slot.WINGS).isEmpty(), race + " still wears wings");
+            assertTrue(look.of(Slot.WINGS).pieces().isPresent(), race + ": the wings slot must be cleared, not left to the old look");
+            assertTrue(look.of(Slot.HEAD).pieces().isPresent() && SlotOffer.chosenIn(look, Slot.HEAD).isEmpty(), race);
+            assertEquals(List.of("phantom_lower"), SlotOffer.chosenIn(look, Slot.LOWER));
+        }
+    }
+
+    @Test
+    void everyNewGreyPieceStartsInItsOwnColourAndNothingRendersGreyByDefault() {
+        // grey ramps with a default tint wired (style guide rule 2); the crowns are painted in real colours, so they stay white and have no Colour row
+        for (String piece : List.of("phantom_lower", "djinn_aura", "djinn_aura_dense", "elemental_lord_crest", "majin_lord_crest", "divine_elemental_aura", "divine_majin_aura",
+                "djinn_tail_whisper", "djinn_tail_royal", "djinn_tail_sovereign", "djinn_tail_ascended", "djinn_tail_infinite", "djinn_tail_omniversal", "djinn_tail_primordial",
+                "djinn_tail_trickster", "djinn_tail_wishbound")) {
+            int tint = net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PieceModels.defaultTint(piece);
+            int r = tint >> 16 & 255, g = tint >> 8 & 255, b = tint & 255;
+            assertTrue(Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) >= 24, piece + " would render grey: tint " + Integer.toHexString(tint));
+            assertEquals(tint & 0xFFFFFF, ShowData.get().pieces().get(piece).palette().getFirst() & 0xFFFFFF, piece + ": the first swatch is not its default tint");
+            assertFalse(PieceNames.PAINTED_PIECES.contains(piece), piece);
+        }
+        for (String crown : List.of("djinn_crown_royal", "djinn_crown_sovereign", "djinn_crown_ascended", "djinn_crown_infinite", "djinn_crown_omniversal", "djinn_crown_primordial", "djinn_crown_trickster", "djinn_crown_wishbound")) {
+            assertTrue(PieceNames.PAINTED_PIECES.contains(crown), crown);
+            assertEquals(0xFFFFFF, net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PieceModels.defaultTint(crown) & 0xFFFFFF, crown);
         }
     }
 

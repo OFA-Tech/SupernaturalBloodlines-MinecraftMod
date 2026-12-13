@@ -4705,5 +4705,35 @@
   ,"supernaturalbloodlines.witch.tier.2": "Advanced"
   ,"supernaturalbloodlines.witch.tier.3": "Saint"
   ,"supernaturalbloodlines.witch.bar.mana": "Mana"
-  ,"supernaturalbloodlines.witch.bar.siphon": "Siphoned power"
+  ,"supernaturalbloodlines.witch.bar.siphon": "Siphoned power",
+  "supernaturalbloodlines.raceform.piece.phantom_lower": "Phantom Lower",
+  "supernaturalbloodlines.raceform.piece.djinn_aura": "Djinn Aura",
+  "supernaturalbloodlines.raceform.piece.djinn_aura_dense": "Dense Djinn Aura",
+  "supernaturalbloodlines.raceform.piece.djinn_crown_royal": "Royal Crown",
+  "supernaturalbloodlines.raceform.piece.djinn_crown_sovereign": "Sovereign Crown",
+  "supernaturalbloodlines.raceform.piece.djinn_crown_primordial": "Primordial Crown",
+  "supernaturalbloodlines.raceform.piece.djinn_crown_trickster": "Trickster Crown",
+  "supernaturalbloodlines.raceform.piece.djinn_crown_wishbound": "Wishbound Crown",
+  "supernaturalbloodlines.raceform.piece.elemental_lord_crest": "Elemental Lord Crest",
+  "supernaturalbloodlines.raceform.piece.majin_lord_crest": "Majin Lord Crest",
+  "supernaturalbloodlines.raceform.piece.divine_elemental_aura": "Divine Elemental Aura",
+  "supernaturalbloodlines.raceform.piece.divine_majin_aura": "Divine Majin Aura",
+  "supernaturalbloodlines.raceform.body.gale_wisp": "Gale Wisp",
+  "supernaturalbloodlines.raceform.body.zephyr_wisp": "Zephyr Wisp",
+  "supernaturalbloodlines.raceform.body.divine_wisp": "Divine Wisp",
+  "supernaturalbloodlines.raceform.body.pixie": "Pixie",
+  "supernaturalbloodlines.raceform.body.high_pixie": "High Pixie",
+  "supernaturalbloodlines.raceform.body.wispfolk": "Wispfolk",
+  "supernaturalbloodlines.raceform.piece.djinn_tail_whisper": "Whisper Djinn Tail",
+  "supernaturalbloodlines.raceform.piece.djinn_tail_royal": "Royal Djinn Tail",
+  "supernaturalbloodlines.raceform.piece.djinn_tail_sovereign": "Sovereign Djinn Tail",
+  "supernaturalbloodlines.raceform.piece.djinn_tail_ascended": "Ascended Djinn Tail",
+  "supernaturalbloodlines.raceform.piece.djinn_tail_infinite": "Infinite Djinn Tail",
+  "supernaturalbloodlines.raceform.piece.djinn_tail_omniversal": "Omniversal Djinn Tail",
+  "supernaturalbloodlines.raceform.piece.djinn_tail_primordial": "Primordial Djinn Tail",
+  "supernaturalbloodlines.raceform.piece.djinn_tail_trickster": "Trickster Djinn Tail",
+  "supernaturalbloodlines.raceform.piece.djinn_tail_wishbound": "Wishbound Djinn Tail",
+  "supernaturalbloodlines.raceform.piece.djinn_crown_ascended": "Ascended Crown",
+  "supernaturalbloodlines.raceform.piece.djinn_crown_infinite": "Infinite Crown",
+  "supernaturalbloodlines.raceform.piece.djinn_crown_omniversal": "Omniversal Crown"
 }

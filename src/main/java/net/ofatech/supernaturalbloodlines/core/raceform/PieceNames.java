@@ -86,7 +86,8 @@ public final class PieceNames {
 
     /** Pieces painted in several real colours (a harpy's white and pink feathers with gold tips): a Colour swatch would multiply over all of them, so the row is not offered. */
     public static final Set<String> PAINTED_PIECES = with(Set.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised", "carrion_wings", "carrion_wings_folded", "carrion_wings_raised",
-            "carrion_circlet"), p -> p.painted());
+            "carrion_circlet", "djinn_crown_royal", "djinn_crown_sovereign", "djinn_crown_ascended", "djinn_crown_infinite", "djinn_crown_omniversal", "djinn_crown_primordial",
+            "djinn_crown_trickster", "djinn_crown_wishbound"), p -> p.painted());
 
     /** Pieces drawn once more with the additive eyes render type, full bright (what the eyes of a spider use): the dark of the texture adds nothing, so only its bright lines glow. */
     public static final Set<String> GLOW_PASS = Set.of("ifrit_embers", "ifrit_embers_bright", "ifrit_embers_few");
@@ -105,7 +106,9 @@ public final class PieceNames {
 
     /** A body from the hips down that stands in for the player's legs. */
     public static final Set<String> LOWER = Set.of("ghost_lower", "serpent_lower", "spider_lower",
-            "elemental_trail", "elemental_trail_coil", "undine_trails", "undine_trails_spray");
+            "elemental_trail", "elemental_trail_coil", "undine_trails", "undine_trails_spray", "phantom_lower",
+            "djinn_tail_whisper", "djinn_tail_royal", "djinn_tail_sovereign", "djinn_tail_ascended", "djinn_tail_infinite", "djinn_tail_omniversal", "djinn_tail_primordial",
+            "djinn_tail_trickster", "djinn_tail_wishbound");
 
     /** The colour of a face piece unless a race asks for another. */
     public static final int FACE_TINT = 0xFFD060;

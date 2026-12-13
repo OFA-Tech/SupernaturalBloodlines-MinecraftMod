@@ -69,7 +69,9 @@ class PieceModelsTest {
 
     @Test
     void aLowerPieceIsOneBodyOnTheTorosHipsAndTheLegsAreLeftOut() {
-        assertEquals(java.util.Set.of("spider_lower", "serpent_lower", "ghost_lower", "elemental_trail", "elemental_trail_coil", "undine_trails", "undine_trails_spray"), PieceNames.LOWER);
+        assertEquals(java.util.Set.of("spider_lower", "serpent_lower", "ghost_lower", "elemental_trail", "elemental_trail_coil", "undine_trails", "undine_trails_spray", "phantom_lower",
+                "djinn_tail_whisper", "djinn_tail_royal", "djinn_tail_sovereign", "djinn_tail_ascended", "djinn_tail_infinite", "djinn_tail_omniversal", "djinn_tail_primordial",
+                "djinn_tail_trickster", "djinn_tail_wishbound"), PieceNames.LOWER);
         for (String name : PieceNames.LOWER) {
             assertTrue(PieceModels.geometry(name).mounts().stream().allMatch(m -> m.attach().equals("body")), name + " must hang from the torso");
         }
