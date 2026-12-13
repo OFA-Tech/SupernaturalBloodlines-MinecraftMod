@@ -520,4 +520,27 @@ public final class FaceMask {
         }
         out[(8 + y) * SIZE + dx + x] = argb;
     }
+
+    /**
+     * Paints a pixel in both the base layer and the matching outer-layer region for Skin Layers 3D compatibility.
+     * Skin Layers builds its voxel mesh from the skin's outer-layer pixels (hat +32x, jacket, sleeves, pants).
+     * This method ensures our paint lands on those voxels by duplicating it to the corresponding outer-layer positions.
+     */
+    static void putSkinLayers(int[] out, int dx, int y, int x, int argb) {
+        if (x < 0 || x > 7 || y < 0 || y > 7) {
+            return;
+        }
+        // Paint the base layer region
+        out[(8 + y) * SIZE + dx + x] = argb;
+        
+        // Paint the matching outer-layer region for Skin Layers 3D
+        // Head front (dx=8) -> Hat overlay (dx=40)
+        if (dx == 8) {
+            out[(8 + y) * SIZE + 40 + x] = argb;
+        }
+        // Hat overlay (dx=40) -> Head front (dx=8)
+        if (dx == 40) {
+            out[(8 + y) * SIZE + 8 + x] = argb;
+        }
+    }
 }
