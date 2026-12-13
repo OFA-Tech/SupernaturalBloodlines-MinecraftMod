@@ -51,13 +51,14 @@ public final class SkinLayersCompat {
      * sit outside the Skin Layers shell. Only applies when Skin Layers is loaded.
      */
     public static void pushOut(ModelPart part) {
-        if (!isAvailable()) {
+        if (!isAvailable() || part == null) {
             return;
         }
         // Skin Layers' shell sits just outside the base model; pushing by its thickness keeps pieces visible.
-        part.x += VOXEL_THICKNESS;
-        part.y += VOXEL_THICKNESS;
-        part.z += VOXEL_THICKNESS;
+        float push = VOXEL_THICKNESS * 1.5f;
+        part.x += push;
+        part.y += push;
+        part.z += push;
     }
 
     /**
