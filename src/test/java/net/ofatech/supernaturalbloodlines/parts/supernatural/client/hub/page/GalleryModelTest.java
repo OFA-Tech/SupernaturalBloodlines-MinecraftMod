@@ -208,6 +208,29 @@ class GalleryModelTest {
         assertEquals(0x336699, GalleryModel.furDrawn(GalleryModel.WolfTab.EYES, true, 0x336699), "the eye tiles keep the player's fur");
     }
 
+    /** Owner 2026-12-13: the star is a badge in the tile's corner, not text before the name; a name wraps to two lines in the tile, else ends in an ellipsis. */
+    @Test
+    void aTileNameNeverCarriesTheStarAndNeverLeavesTheTile() {
+        java.util.function.ToIntFunction<String> six = s -> s.length() * 6;
+        var starred = GalleryModel.tileText("Draconic", true, 50, six);
+        assertTrue(starred.badge());
+        assertEquals(List.of("Draconic"), starred.lines(), "the star no longer pushes the name onto a second line");
+        var plain = GalleryModel.tileText("Draconic", false, 50, six);
+        assertEquals(starred.lines(), plain.lines(), "a starred and an unstarred tile lay out their name the same");
+        var wrapped = GalleryModel.tileText("Green slit eyes", false, 60, six);
+        assertEquals(2, wrapped.lines().size());
+        var cut = GalleryModel.tileText("Raised violet wings of the dusk", false, 60, six);
+        assertEquals(2, cut.lines().size());
+        assertTrue(cut.cut(), "too long for two lines: cut, the whole name in the tooltip");
+        assertTrue(cut.lines().getLast().endsWith("\u2026"));
+        for (var t : List.of(starred, plain, wrapped, cut)) {
+            t.lines().forEach(l -> {
+                assertTrue(six.applyAsInt(l) <= 60, "line wider than the tile: " + l);
+                assertFalse(l.contains("\u2605"), "a star in the name: " + l);
+            });
+        }
+    }
+
     @Test
     void everyWolfTabAndFormHasAName() throws Exception {
         String lang;

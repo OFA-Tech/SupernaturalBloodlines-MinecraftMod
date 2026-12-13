@@ -87,6 +87,7 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
   - Each slot shows a tile per piece, with a live thumbnail of you wearing it. Pointing at a tile previews it.
   - Each slot also has a colour row (swatches, or the race's own colour), your fit (up, forward, size), and a choice to hide your helmet, chestplate or leggings under a piece.
   - The slot icons are in colour: ivory horns, red wings, an eye with a blue iris, brown hair and so on. A locked slot's icon stays a faded grey, and the chosen one has a bar under it.
+  - A starred tile shows its star as a small badge in the top-right corner. Names stay inside the tile: they wrap to two lines, and a longer name ends in "…" with the full name in the tooltip.
 - **Search and filters.**
   - Each slot has a search box. Escape clears it, and typing never triggers hub hotkeys.
   - Filter chips appear when the slot has such tiles: Race, Style, Starred, Worn and Glows.

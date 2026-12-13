@@ -217,6 +217,16 @@ public final class GalleryModel {
         return tab == WolfTab.SKIN && presetShown ? -1 : stored;
     }
 
+    /** A tile's name as drawn: at most two lines inside the tile, cut with an ellipsis when it does not fit ({@code cut}: the tooltip has it whole), and the star badge. */
+    public record TileText(List<String> lines, boolean cut, boolean badge) {
+    }
+
+    /** Owner 2026-12-13: the star is a badge in the tile's top-right corner, never text before the name, so a starred name lays out as an unstarred one. */
+    public static TileText tileText(String name, boolean starred, int width, java.util.function.ToIntFunction<String> measure) {
+        List<String> lines = net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.wrap(name, width, 2, measure);
+        return new TileText(lines, net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.isCut(lines), starred);
+    }
+
     /** The lang key suffix of what a slot's choice reads as: {@code race}, {@code none}, {@code piece} or {@code mixed}. */
     public static String valueLabel(SlotChoice c) {
         return c.pieces().map(l -> l.isEmpty() ? "none" : l.size() == 1 ? "piece" : "mixed").orElse("race");

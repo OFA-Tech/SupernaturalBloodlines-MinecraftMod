@@ -687,6 +687,33 @@ final class GalleryParts {
         return SlotOffer.open(s, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(st.form), s));
     }
 
+    /** A tile's name, without the star (that is the corner badge): the race's pieces, None, or the piece. */
+    private static Component tileLabel(SlotLooks.Tile tile, List<String> raceIn) {
+        return switch (tile.kind()) {
+            case RACE -> raceName(raceIn);
+            case NONE -> Component.translatable(KEY + "value.none");
+            case PIECE -> pieceName(tile.piece());
+        };
+    }
+
+    /** The star badge's size: a 7 x 7 pixel star. */
+    static final int STAR = 7;
+    private static final String[] STAR_ROWS = {"...#...", "..#+#..", "##+++##", "#+++++#", ".#+++#.", "#++#++#", "##...##"};
+
+    /** The star badge in a tile's top-right corner (owner 2026-12-13): gold with a dark edge, so it reads on every theme and over any thumbnail. */
+    static void starBadge(HubScreen.Frame f, int x, int y) {
+        KitDraw.batch(f.g, () -> {
+            for (int r = 0; r < STAR; r++) {
+                for (int col = 0; col < STAR; col++) {
+                    char ch = STAR_ROWS[r].charAt(col);
+                    if (ch != '.') {
+                        f.g.fill(x + col, y + r, x + col + 1, y + r + 1, ch == '#' ? 0xFF4A3010 : 0xFFF2C14A);
+                    }
+                }
+            }
+        });
+    }
+
     private static int raceTiles(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, List<SlotLooks.Tile> tiles, int x, int y, int w, int cols) {
         HubTheme t = f.theme();
         int ink = cardInk(t);
@@ -700,18 +727,19 @@ final class GalleryParts {
         boolean hasRace = tiles.stream().anyMatch(k -> k.kind() == SlotLooks.Kind.RACE);
         int nameLines = 1;
         for (SlotLooks.Tile k : tiles) {
-            String nm = k.kind() == SlotLooks.Kind.RACE ? "\u2605 " + raceName(raceIn).getString() : k.kind() == SlotLooks.Kind.NONE ? "" : pieceName(k.piece()).getString();
-            nameLines = Math.max(nameLines, LabelFit.wrap(nm, tw - 4, 2, f.font()::width).size());
+            nameLines = Math.max(nameLines, GalleryModel.tileText(tileLabel(k, raceIn).getString(), false, tw - 4, f.font()::width).lines().size());
         }
         int th = thumbH + 8 + 10 * nameLines + (hasRace || noneIsLook ? 10 : 0);
         int n = 0;
         for (SlotLooks.Tile tile : tiles) {
             Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
-            Component label = switch (tile.kind()) {
-                case RACE -> Component.literal(star.isEmpty() && shown.isEmpty() ? "\u2605 " : "").append(raceName(raceIn));
-                case NONE -> Component.literal(noneIsLook ? "\u2605 " : "").append(Component.translatable(KEY + "value.none"));
-                case PIECE -> Component.literal(tile.piece().equals(star) || st.starredHere(c, tile.piece()) ? "\u2605 " : "").append(pieceName(tile.piece()));
+            Component label = tileLabel(tile, raceIn);
+            boolean starred = switch (tile.kind()) {
+                case RACE -> star.isEmpty() && shown.isEmpty();
+                case NONE -> noneIsLook;
+                case PIECE -> tile.piece().equals(star) || st.starredHere(c, tile.piece());
             };
+            GalleryModel.TileText text = GalleryModel.tileText(label.getString(), starred, tr.w() - 4, f.font()::width);
             boolean raceTile = noneIsLook ? tile.kind() == SlotLooks.Kind.NONE : hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star));
             Component sub = raceTile ? Component.translatable(KEY + "value.race") : Component.empty();
             SlotChoice picked = st.slot.colourOnly() && (tile.piece().equals("teal_true") || !star.isEmpty() && tile.piece().equals(star))
@@ -739,8 +767,11 @@ final class GalleryParts {
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryThumbs.draw(f.g, thumb.x() + 1, thumb.y() + 1, thumb.right() - 1, thumb.bottom() - 1,
                             c.p(), st.choiceForm(st.slot), st.slot, picked);
                 }
+                if (text.badge()) {
+                    starBadge(f, tr.right() - STAR - 2, tr.y() + 2);
+                }
                 int ly = thumb.bottom() + 3;
-                for (String line : LabelFit.wrap(label.getString(), tr.w() - 4, 2, f.font()::width)) {
+                for (String line : text.lines()) {
                     f.g.drawString(f.font(), line, tr.x() + (tr.w() - f.font().width(line)) / 2, ly, on ? t.accent() : ink, false);
                     ly += 10;
                 }
@@ -753,7 +784,7 @@ final class GalleryParts {
                 }
             }
             String id = "gallery:tile:" + n;
-            f.target(id, tr, List.of(label), c.greyed() ? null : () -> st.choose(picked));
+            f.target(id, tr, starred ? List.of(label, Component.translatable(KEY + "badge.star")) : List.of(label), c.greyed() ? null : () -> st.choose(picked));
             if (drawn && f.focused(id)) {
                 t.drawFocus(f.g, tr);
             }
@@ -1079,7 +1110,7 @@ final class GalleryParts {
         int thumbH = Math.max(22, Math.min(tw - 6, 46));
         int nameLines = 1;
         for (int i : shown) {
-            nameLines = Math.max(nameLines, LabelFit.wrap("\u2605 " + vampireTileName(tab, i).getString(), tw - 4, maxLines, f.font()::width).size());
+            nameLines = Math.max(nameLines, LabelFit.wrap(vampireTileName(tab, i).getString(), tw - 4, maxLines, f.font()::width).size());
         }
         int th = thumbH + 8 + 10 * nameLines;
         y += 2;
@@ -1089,7 +1120,7 @@ final class GalleryParts {
             boolean on = GalleryModel.vampireChosen(tab, n, now);
             LookPreset.Vampire picked = GalleryModel.vampireWith(tab, n, now);
             Component name = vampireTileName(tab, n);
-            Component label = on ? Component.literal("\u2605 ").append(name) : name;
+            Component label = name;
             boolean drawn = f.visible(tr);
             if (drawn) {
                 BookKit.card(f, tr, on ? t.accent() : 0);
