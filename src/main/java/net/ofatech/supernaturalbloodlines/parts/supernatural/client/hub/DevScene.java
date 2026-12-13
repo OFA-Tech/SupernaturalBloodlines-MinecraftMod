@@ -321,6 +321,20 @@ final class DevScene {
                         handler.setFactionAndLevel(f, 1);
                     }
                 }
+                if (!wolfForm) {
+                    // a shot before may have left the dev player in a Werewolves beast form, which the world save keeps: back to no form
+                    try {
+                        Class<?> forms = Class.forName("de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm");
+                        Object wolf = handler.getCurrentFactionPlayer().orElseThrow();
+                        for (var m : wolf.getClass().getMethods()) {
+                            if (m.getName().equals("setForm") && m.getParameterCount() == 2) {
+                                m.invoke(wolf, null, forms.getField("NONE").get(null));
+                            }
+                        }
+                    } catch (ReflectiveOperationException | RuntimeException e) {
+                        net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes: could not leave the Werewolves form ({})", e.toString());
+                    }
+                }
                 if (wolfForm) {
                     // a second later: the client takes the new faction after this tick and would drop a form synced with it
                     server.tell(new net.minecraft.server.TickTask(server.getTickCount() + 20, () -> {
