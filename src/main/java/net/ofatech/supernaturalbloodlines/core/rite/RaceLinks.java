@@ -8,8 +8,10 @@ import java.util.Set;
  * A wolf race adds no kind by itself: a pick that worked gives the Werewolves faction (RaceMapper), and the one werewolf rule is {@link RiteKinds#isWerewolf}. Pure.
  */
 public final class RaceLinks {
+    // Ascension bloodfiends and their Tensura kept stages (race merge redirects ascension:* -> tensura:vampire*/ghoul)
     public static final Set<String> VAMPIRE_RACES = Set.of("ascension:fledgling_bloodfiend", "ascension:kindred_bloodfiend", "ascension:blood_noble",
-            "ascension:elder_bloodfiend", "ascension:progenitor_bloodfiend");
+            "ascension:elder_bloodfiend", "ascension:progenitor_bloodfiend",
+            "tensura:ghoul", "tensura:vampire", "tensura:vampire_overcomer", "tensura:vampire_lord", "tensura:divine_vampire");
 
     private RaceLinks() {
     }
