@@ -2049,7 +2049,7 @@
   "supernaturalbloodlines.lore.hale_fire.page2": "There is a track in the ash that leaves by the cellar door. A wolf's, or a man's on four legs. It comes back, they say, on the night the moon is whole.",
   "item.supernaturalbloodlines.memory_claws": "Memory Claws",
   "item.supernaturalbloodlines.memory_claws.tooltip": "Wear them in a ring or hand slot. A werewolf, a hybrid or a tribrid in Werewolves' human form gets Memory Reading on the skill wheel: aim it at a player to learn their sire and their genes, as they know them at that moment. It shows on their Profile page. No uses; 30 seconds between reads.",
-  "item.supernaturalbloodlines.memory_claws.tooltip_consent": "Only on a player who agrees on purpose: they face you, sneak with a lead in their main hand, PvP is on and you may hurt them.",
+  "item.supernaturalbloodlines.memory_claws.tooltip_consent": "Only on a player who agrees on purpose: they face you, sneak with a lead in their main hand, PvP is on, and you may hurt them (no teams). They are told.",
   "item.supernaturalbloodlines.memory_claws.tooltip_not_you": "They do nothing for you: only a werewolf, a hybrid or a tribrid can read memories with them.",
   "item.supernaturalbloodlines.memory_claws.refused": "The memories will not come. The other player must agree: face you, sneak, hold a lead in their main hand, with PvP on, and you are not on the same team.",
   "item.supernaturalbloodlines.memory_claws.pvp_off": "The claws cannot work here: PvP is off on this server.",
