@@ -60,7 +60,16 @@ public final class GalleryState {
     /** Everything the views need from the player this frame. */
     /** {@code vampire}: a vampire kind (Vampirism's eye styles, glow and fangs in Eyes and Mouth); {@code werewolf}: a werewolf with a human form (its rank glow in Eyes). */
     public record Ctx(LocalPlayer p, FormStatePayload state, List<StudioTabs.Tab> tabs, List<GalleryModel.FormRow> forms, List<GalleryModel.GroupTab> groups,
-            StudioHooks.RacePieces race, List<Slot> slots, List<Slot> open, boolean greyed, boolean vampire, boolean werewolf) {
+            StudioHooks.RacePieces race, List<Slot> slots, List<Slot> open, boolean greyed, boolean vampire, boolean werewolf, boolean rankEyes) {
+        /** The Vampirism tiles of a slot for this player: none for anyone not a vampire kind, no eye styles for a rank-eyed one. */
+        java.util.Optional<GalleryModel.VampireTab> vampireTab(Slot s) {
+            return vampire ? GalleryModel.vampireTiles(s, rankEyes) : java.util.Optional.empty();
+        }
+
+        /** The race's pieces of a slot this player is offered: a rank-eyed player's Eyes keep no eye colour marks ({@link GalleryModel#rankEyeTiles}). */
+        List<String> eyesKept(Slot s, List<String> pieces) {
+            return s == Slot.EYES && rankEyes ? GalleryModel.rankEyeTiles(pieces) : pieces;
+        }
     }
 
     Form form = Form.HUMAN;
@@ -355,7 +364,8 @@ public final class GalleryState {
         hoverVamp = null;
         hoverWolf = null;
         previewBox = null;
-        return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed, vampire, werewolf);
+        return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed, vampire, werewolf,
+                GalleryModel.rankEyes(vampire, VampireLook.isHybrid(p) && !devVampire, werewolf));
     }
 
     private static Form previewForm(Section section, GalleryModel.Group group, Form form) {
@@ -485,7 +495,7 @@ public final class GalleryState {
     }
 
     List<String> raceIn(Ctx c) {
-        return slot == null ? List.of() : GalleryModel.raceInSlot(slot, c.race().names(), form == Form.HUMAN, c.race().humanBodied());
+        return slot == null ? List.of() : c.eyesKept(slot, GalleryModel.raceInSlot(slot, c.race().names(), form == Form.HUMAN, c.race().humanBodied()));
     }
 
     /**
@@ -512,6 +522,10 @@ public final class GalleryState {
 
     /** The pieces the chosen slot offers: those the race's whole evolution tree wears, and any the player still has chosen there. */
     List<String> variants(Ctx c) {
+        return slot == null ? List.of() : c.eyesKept(slot, offered(c));
+    }
+
+    private List<String> offered(Ctx c) {
         java.util.Optional<String> worn = bodyOn(c);
         if (slot != null && worn.isPresent() && slot != Slot.BODY) {
             return ShowLooks.oneFormParts(worn.get(), slot);
@@ -534,7 +548,7 @@ public final class GalleryState {
         if (slot != null && worn.isPresent() && slot != Slot.BODY && !ShowLooks.oneFormParts(worn.get(), slot).isEmpty()) {
             return ShowLooks.oneFormParts(worn.get(), slot).getFirst();
         }
-        return slot == null ? "" : ShowLooks.star(c.race().raceId(), form, slot);
+        return slot == null ? "" : c.eyesKept(slot, List.of(ShowLooks.star(c.race().raceId(), form, slot))).stream().findFirst().orElse("");
     }
 
     /** With no default in the chosen slot: the first piece the race's show offers there (the character's own look), starred; empty otherwise. */

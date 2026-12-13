@@ -10,13 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import org.junit.jupiter.api.Test;
 
 class EyeLightTest {
-    /** Owner rule: hybrid kinds in Werewolves' human form always draw a dark sclera round the rank iris, whatever style they chose. */
+    /** Owner rule (#1821, 2026-12-13 "always"): hybrid kinds always draw a dark sclera round the rank iris, whatever style they chose, in every form that shows the face. */
     @Test
-    void aHybridKindInWerewolvesHumanFormHasADarkScleraWhateverItChose() {
+    void aHybridKindAlwaysHasADarkScleraWhateverItChose() {
         for (int stored = 0; stored < 12; stored++) {
             assertEquals(EyeStyle.IRIS_DARK, EyeStyle.of(EyeLight.style(stored, true, true)), "eye " + stored);
             assertEquals(false, EyeStyle.dark(EyeLight.style(stored, true, true)), "the rank's own colour, not a darker one");
-            assertEquals(stored, EyeLight.style(stored, true, false), "out of that form the chosen style stays");
+            assertEquals(EyeLight.style(stored, true, true), EyeLight.style(stored, true, false), "out of Werewolves' human form too");
             assertEquals(stored, EyeLight.style(stored, false, true), "a pure vampire keeps its style");
         }
         // the dark sclera round a rank iris, pixel by pixel on Steve: x 1 and 6 dark, x 2 and 5 in the rank's gold
@@ -30,8 +30,19 @@ class EyeLightTest {
     void inWerewolvesHumanFormTheEyesAlwaysShowTheRankAndGlowingOnlyMakesThemBright() {
         assertEquals(new EyeLight.Decision(RANK, false), EyeLight.decide(true, false, false, true));
         assertEquals(new EyeLight.Decision(RANK, true), EyeLight.decide(true, true, false, true));
-        assertEquals(new EyeLight.Decision(OWN, false), EyeLight.decide(true, false, false, false), "outside that form the Eyes tab's colour is kept");
+        assertEquals(new EyeLight.Decision(RANK, false), EyeLight.decide(true, false, false, false), "outside that form the rank's colour too: a werewolf-like has no eye colour to choose");
         assertEquals(new EyeLight.Decision(DARK, false), EyeLight.decide(false, false, true, true), "a pure vampire is never a wolf");
+    }
+
+    /** The face marks that colour the eyes (iris, sclera or both): a werewolf-like neither gets them offered nor drawn, its rank eyes would be painted over. */
+    @Test
+    void eyeColourMarksAreTheFaceMarksOfTheEyesSlot() {
+        for (String colour : java.util.List.of("souka_eyes", "milim_eyes_slit", "wolf_eyes", "kakugan", "gold_eyes", "witch_eyes", "hinata_eyes", "luminous_eyes")) {
+            org.junit.jupiter.api.Assertions.assertTrue(EyeLight.colourMark(colour), colour);
+        }
+        for (String shape : java.util.List.of("extra_eyes", "eye_stalk", "dnewt_slit", "ember_full", "tear_lines", "horns_small")) {
+            org.junit.jupiter.api.Assertions.assertFalse(EyeLight.colourMark(shape), shape);
+        }
     }
 
     @Test
@@ -41,9 +52,9 @@ class EyeLightTest {
     }
 
     @Test
-    void aWerewolfLikeThatDoesNotGlowHasTheEyesTabColourNotBright() {
-        assertEquals(new EyeLight.Decision(OWN, false), EyeLight.decide(true, false, false));
-        assertEquals(new EyeLight.Decision(DARK, false), EyeLight.decide(true, false, true));
+    void aWerewolfLikeThatDoesNotGlowStillHasTheRankColourNotBright() {
+        assertEquals(new EyeLight.Decision(RANK, false), EyeLight.decide(true, false, false));
+        assertEquals(new EyeLight.Decision(RANK, false), EyeLight.decide(true, false, true), "an old Dark choice is not drawn");
     }
 
     @Test

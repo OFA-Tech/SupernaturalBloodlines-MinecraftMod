@@ -51,9 +51,9 @@ class GalleryModelTest {
         assertEquals(Set.of(Slot.EYES, Slot.MOUTH), GalleryModel.kindSlots(true, false));
         assertEquals(Set.of(Slot.EYES), GalleryModel.kindSlots(false, true));
         assertEquals(Set.of(), GalleryModel.kindSlots(false, false), "a plain human sees no Vampirism tiles");
-        assertEquals(Optional.of(GalleryModel.VampireTab.EYES), GalleryModel.vampireTiles(Slot.EYES));
-        assertEquals(Optional.of(GalleryModel.VampireTab.FANGS), GalleryModel.vampireTiles(Slot.MOUTH));
-        assertEquals(Optional.empty(), GalleryModel.vampireTiles(Slot.HORNS));
+        assertEquals(Optional.of(GalleryModel.VampireTab.EYES), GalleryModel.vampireTiles(Slot.EYES, false));
+        assertEquals(Optional.of(GalleryModel.VampireTab.FANGS), GalleryModel.vampireTiles(Slot.MOUTH, false));
+        assertEquals(Optional.empty(), GalleryModel.vampireTiles(Slot.HORNS, false));
     }
 
     @Test
@@ -229,6 +229,21 @@ class GalleryModelTest {
                 assertFalse(l.contains("\u2605"), "a star in the name: " + l);
             });
         }
+    }
+
+    /** Owner 2026-12-13: werewolves, hybrids, tribrids and their Original kinds always show their rank eye colour, so no eye colour is offered them. */
+    @Test
+    void aWerewolfLikeIsOfferedNoEyeColour() {
+        assertTrue(GalleryModel.rankEyes(false, false, true), "a plain werewolf");
+        assertTrue(GalleryModel.rankEyes(true, true, false), "a hybrid kind (hybrid, Original hybrid, tribrid)");
+        assertFalse(GalleryModel.rankEyes(true, false, false), "a pure vampire chooses its eyes");
+        assertFalse(GalleryModel.rankEyes(false, false, false));
+        assertEquals(Optional.empty(), GalleryModel.vampireTiles(Slot.EYES, true), "no Vampirism eye tiles: their style and colour are the rank's");
+        assertEquals(Optional.of(GalleryModel.VampireTab.FANGS), GalleryModel.vampireTiles(Slot.MOUTH, true), "the fangs stay");
+        assertEquals(Optional.of(GalleryModel.VampireTab.EYES), GalleryModel.vampireTiles(Slot.EYES, false));
+        assertEquals(List.of("extra_eyes", "eye_stalk", "dnewt_slit"),
+                GalleryModel.rankEyeTiles(List.of("souka_eyes", "extra_eyes", "eye_stalk", "wolf_eyes", "dnewt_slit", "kakugan", "hinata_eyes")),
+                "what stays: eyes of their own geometry and the draconic eye shapes");
     }
 
     @Test

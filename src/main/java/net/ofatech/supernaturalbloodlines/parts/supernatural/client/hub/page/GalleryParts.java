@@ -287,8 +287,8 @@ final class GalleryParts {
             return List.of(slotName(s), Component.translatable(KEY + "slot.locked", slotName(s)));
         }
         SlotChoice cur = c.p().getData(AppearanceSaved.LOOKS).of(st.choiceForm(s)).of(s).cleaned(s);
-        Component value = !raceOpen(st, c, s) && c.vampire() && GalleryModel.vampireTiles(s).isPresent()
-                ? vampireValue(GalleryModel.vampireTiles(s).get(), vampireNow(c.p())) : valueText(cur, s, c, st.form);
+        Component value = !raceOpen(st, c, s) && c.vampireTab(s).isPresent()
+                ? vampireValue(c.vampireTab(s).get(), vampireNow(c.p())) : valueText(cur, s, c, st.form);
         List<Component> tip = new ArrayList<>(List.of(slotName(s), value));
         if (s == st.slot) {
             tip.add(variantCount(tileTotal(st, c)));
@@ -305,7 +305,7 @@ final class GalleryParts {
             return;
         }
         HubTheme t = f.theme();
-        Optional<GalleryModel.VampireTab> vampire = c.vampire() ? GalleryModel.vampireTiles(st.slot) : Optional.empty();
+        Optional<GalleryModel.VampireTab> vampire = c.vampireTab(st.slot);
         List<TileFilter.Entry> entries = filterEntries(st, c, raceOpen(st, c, st.slot) ? st.tiles(c) : List.of(), vampire);
         int kept = TileFilter.kept(entries, st.filter()).size();
         Component hint = Component.translatable(KEY + "filter.search.slot", slotName(st.slot));
@@ -581,7 +581,7 @@ final class GalleryParts {
         if (st.slot == null) {
             return PageKit.wrapped(f, Component.translatable(KEY + "nothing"), x, y, w, f.theme().muted());
         }
-        Optional<GalleryModel.VampireTab> vampire = c.vampire() ? GalleryModel.vampireTiles(st.slot) : Optional.empty();
+        Optional<GalleryModel.VampireTab> vampire = c.vampireTab(st.slot);
         // a slot opened only for the player's kind has no race tiles: only Vampirism's (or, for a werewolf's Eyes, only the rank glow under them)
         List<SlotLooks.Tile> race = raceOpen(st, c, st.slot) ? st.tiles(c) : List.of();
         int vampireCount = vampire.map(GalleryModel.VampireTab::tiles).orElse(0);
@@ -678,7 +678,7 @@ final class GalleryParts {
         if (st.slot == null) {
             return 0;
         }
-        int vampire = c.vampire() ? GalleryModel.vampireTiles(st.slot).map(GalleryModel.VampireTab::tiles).orElse(0) : 0;
+        int vampire = c.vampireTab(st.slot).map(GalleryModel.VampireTab::tiles).orElse(0);
         return (raceOpen(st, c, st.slot) ? st.tiles(c).size() : 0) + vampire;
     }
 
@@ -848,6 +848,10 @@ final class GalleryParts {
     static int colour(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
         if (st.slot == null || st.slot == Slot.BODY || !raceOpen(st, c, st.slot) || (GalleryState.drakeTree(st.form, c.race()) || st.bodyOn(c).isPresent()) && !st.slot.colourOnly()) {
             // a body is picked whole (its colours are its own): a swatch would do nothing
+            return y;
+        }
+        if (st.slot == Slot.EYES && c.rankEyes()) {
+            // a werewolf-like's eyes are always its rank's colour (owner #1821): nothing to colour
             return y;
         }
         HubTheme t = f.theme();
@@ -1158,6 +1162,9 @@ final class GalleryParts {
             return y;
         }
         HubTheme t = f.theme();
+        if (c.rankEyes()) {
+            y = PageKit.wrapped(f, Component.translatable(KEY + "rank_eyes"), x, y, w, t.muted()) + 3;
+        }
         boolean on;
         Runnable flip;
         if (c.vampire()) {

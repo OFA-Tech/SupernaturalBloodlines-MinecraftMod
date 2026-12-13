@@ -20,6 +20,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmFit;
+import net.ofatech.supernaturalbloodlines.core.raceform.EyeLight;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMask;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceOffsets;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
@@ -33,6 +34,7 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.VampireHea
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfEyes;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.PieceRef;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+import net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook;
 import net.ofatech.supernaturalbloodlines.shared.appearance.WolfTextures;
 
 /**
@@ -82,7 +84,10 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     ref = new PieceRef(ref.name(), HairPaint.colourOf(player).orElseGet(() -> HairPaint.natural(skin, fit)));
                 }
                 if (PieceNames.FACE.contains(ref.name())) {
-                    drawFace(pose, buffers, light, ref, skin, fit, player);
+                    // a werewolf-like's eyes are its rank's colour (owner #1821): an eye colour mark, an old choice or the race's own, would paint over them
+                    if (!(EyeLight.colourMark(ref.name()) && (VampireLook.isHybrid(player) || WolfEyes.colourOf(player).isPresent()))) {
+                        drawFace(pose, buffers, light, ref, skin, fit, player);
+                    }
                     continue;
                 }
                 List<PieceModels.Mounted> mounts = models.get(ref.name());

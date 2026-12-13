@@ -62,9 +62,25 @@ public final class GalleryModel {
         return vampire ? Set.of(Slot.EYES, Slot.MOUTH) : werewolf ? Set.of(Slot.EYES) : Set.of();
     }
 
-    /** The Vampirism tiles a race slot shows a vampire kind: the eye styles in Eyes, the fangs in Mouth, none elsewhere. */
-    public static java.util.Optional<VampireTab> vampireTiles(Slot slot) {
-        return slot == Slot.EYES ? java.util.Optional.of(VampireTab.EYES) : slot == Slot.MOUTH ? java.util.Optional.of(VampireTab.FANGS) : java.util.Optional.empty();
+    /**
+     * The Vampirism tiles a race slot shows a vampire kind: the eye styles in Eyes, the fangs in Mouth, none elsewhere. {@code rankEyes}: a hybrid kind, whose eyes are
+     * always its rank's (a dark sclera round the rank iris), has no eye style tiles.
+     */
+    public static java.util.Optional<VampireTab> vampireTiles(Slot slot, boolean rankEyes) {
+        return slot == Slot.EYES && !rankEyes ? java.util.Optional.of(VampireTab.EYES) : slot == Slot.MOUTH ? java.util.Optional.of(VampireTab.FANGS) : java.util.Optional.empty();
+    }
+
+    /**
+     * Whether the player's eyes always show their werewolf rank's colour (owner #1821): a plain werewolf (the iris alone) or a hybrid kind, a hybrid, an Original hybrid
+     * or a tribrid (a dark sclera round it). Such a player is offered no eye colour: no Vampirism eye styles or Own/Dark, no eye colour marks, no swatches.
+     */
+    public static boolean rankEyes(boolean vampire, boolean hybrid, boolean werewolf) {
+        return werewolf || vampire && hybrid;
+    }
+
+    /** What a rank-eyed player's Eyes slot keeps: eyes of their own geometry and the shapes painted on a body of ours; every face mark that colours the eyes goes. */
+    public static List<String> rankEyeTiles(List<String> variants) {
+        return variants.stream().filter(p -> !net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.colourMark(p)).toList();
     }
 
     /** The slots the player can change, in the gallery's (enum) order. */
