@@ -478,6 +478,8 @@ final class DevScene {
                 case "real_elemental" -> "mysticism:greater_elemental";
                 case "real_seraph" -> "mysticism:seraph";
                 case "real_saint" -> "tensura:human_saint";
+                case "real_human_race" -> "tensura:human";
+                case "real_bloodfiend" -> "ascension:kindred_bloodfiend";
                 default -> WolfScenes.raceOf(base.substring(5)).orElse(ADDON_RACES.getOrDefault(base.substring(5), "mysticism:true_dragonoid"));
             };
             PreviewOverride.clearAll();

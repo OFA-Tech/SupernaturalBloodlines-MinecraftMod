@@ -15,7 +15,9 @@ import java.util.Set;
 import java.util.function.Function;
 import net.ofatech.supernaturalbloodlines.SourceTree;
 import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
+import net.ofatech.supernaturalbloodlines.core.appearance.RaceChange;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
 import net.ofatech.supernaturalbloodlines.core.racemerge.MergeTable;
 import net.ofatech.supernaturalbloodlines.core.raceform.EvolutionLine;
@@ -24,14 +26,22 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets
 import org.junit.jupiter.api.Test;
 
 /**
- * Owner rule 2026-12-13: every race of a merged evolution line, on any path and with the merged races' own trees, is offered every piece of every race of that line.
+ * Owner rule 2026-12-13: every race of a merged evolution line, on any path and with the merged races' own trees, is offered every piece of every race of that line. A
+ * line is each merged race's ancestors up to a first stage and every branch below it; never an ancestor's other branches.
  * Read from the real merge files, looks.json, show_looks.json and the family files, over the audit's race graph (fixtures/race_evolutions.json).
  */
 class MergedLinesTest {
     private static final Map<String, List<String>> GRAPH = graph();
     private static final MergeTable TABLE = MergeTable.load(MergedLinesTest::read, mod -> true).onlyExisting(GRAPH::containsKey);
     private static final Function<String, List<String>> NEXT = race -> TABLE.evolutions(race, GRAPH.getOrDefault(race, List.of()));
-    private static final List<Set<String>> LINES = EvolutionLine.mergedLines(GRAPH.keySet(), NEXT, TABLE.mergeGroups());
+    /** The start pool of the audit's instance (config/tensura/reincarnation_config.toml, docs/superpowers/specs/2026-12-07-race-merge-audit.md), less the merge's removed starts. */
+    private static final Set<String> STARTS = Set.of("tensura:beastfolk", "tensura:harpy", "tensura:ogre", "tensura:goblin", "tensura:giant", "tensura:orc", "tensura:lizardman",
+            "tensura:merfolk", "tensura:elf", "tensura:human", "tensura:dwarf", "tensura:slime", "tensura:ghoul", "tensura:wight", "tensura:lesser_daemon", "mysticism:insect",
+            "mysticism:forgotten", "mysticism:lesser_elemental", "mysticism:lesser_angel", "mysticism:phantom", "mysticism:dragonoid", "mysticism:sculk_worm", "mysticism:direwolf",
+            "mysticism:attuned_wyrm", "mysticism:restricted_human", "tensura_kumodesu:small_lesser_taratect", "stextras:kobold", "stextras:mystic_fox", "stextras:wispfolk",
+            "traddon:shardling");
+    private static final List<Set<String>> LINES = EvolutionLine.mergedLines(GRAPH.keySet(), NEXT, TABLE.mergeGroups(),
+            r -> STARTS.contains(r) && !TABLE.startRemoved().containsKey(r));
 
     private static Map<String, List<String>> graph() {
         try {
@@ -98,6 +108,45 @@ class MergedLinesTest {
         assertTrue(open.contains(Slot.CLAWS) && open.contains(Slot.HORNS) && open.contains(Slot.TAIL), "open: " + open);
         // and the other way: Milim's line is offered Gabiru's
         assertTrue(offered(tree("mysticism:true_dragonoid"), CosmeticsDataTest.table(), CosmeticsDataTest.looks()).contains("gabiru_horns"));
+    }
+
+    @Test
+    void aLizardmanIsOfferedTheWingsOfItsLine() throws Exception {
+        List<String> pieces = offered(tree("tensura:lizardman"), CosmeticsDataTest.table(), CosmeticsDataTest.looks());
+        List<String> wings = pieces.stream().filter(p -> SlotCatalog.slotOf(p).orElse(null) == Slot.WINGS).toList();
+        assertTrue(!wings.isEmpty() && pieces.contains("milim_claws"), "a Lizardman is offered its line's wings and Milim's claws: " + pieces);
+    }
+
+    /** Wight evolves into Human (Tensura's WightRace), but Human is a first stage: no line climbs past it, so the undead line never reaches a Human or a vampire. */
+    @Test
+    void unrelatedLinesThatShareOnlyAnAncestorDoNotSharePieces() throws Exception {
+        var table = CosmeticsDataTest.table();
+        var looks = CosmeticsDataTest.looks();
+        List<String> undead = List.of("skeleton_sockets", "skeleton_ribs", "wight_lights", "adalmann_flames", "skull_mask", "void_head");
+        for (String race : List.of("tensura:human", "mysticism:bound_enlightenment", "tensura:vampire", "tensura:ghoul", "tensura:divine_vampire", "ascension:kindred_bloodfiend")) {
+            List<String> tree = tree(race);
+            assertTrue(!tree.contains("tensura:wight") && !tree.contains("ascension:lich") && !tree.contains("ascension:dullahan"), race + " reaches the undead line: " + tree);
+            List<String> pieces = offered(tree, table, looks);
+            assertTrue(undead.stream().noneMatch(pieces::contains), race + " is offered undead pieces: " + pieces);
+        }
+        // the bloodfiend line (A4) climbs to Human but never down Human's other branches (a vampire still meets them on Human's own merged line, A13, which holds Human's whole tree)
+        Set<String> a4 = LINES.stream().filter(l -> l.contains("ascension:fledgling_bloodfiend")).findFirst().orElseThrow();
+        assertTrue(a4.contains("tensura:human") && !a4.contains("tensura:enlightened_human"), "the bloodfiend line: " + a4);
+        // and the other way: a Wight keeps every branch below it (Human and the vampire line included) and nothing of the lines it is not on
+        assertTrue(tree("tensura:wight").contains("tensura:human") && LINES.stream().noneMatch(l -> l.contains("tensura:wight")));
+    }
+
+    /** The race-change reset reads the same tree: leaving the line resets the look, moving along the merged line does not. */
+    @Test
+    void aRaceChangeResetsOnlyOutsideTheCorrectedLine() {
+        for (String[] change : List.of(new String[] {"tensura:human", "tensura:wight_king"}, new String[] {"tensura:vampire", "ascension:lich"},
+                new String[] {"ascension:kindred_bloodfiend", "ascension:death_knight"}, new String[] {"tensura:human", "tensura:wight"})) {
+            assertTrue(RaceChange.wipes(change[0], change[1], tree(change[0])), change[0] + " -> " + change[1] + " must reset");
+        }
+        for (String[] change : List.of(new String[] {"tensura:true_dragonewt", "mysticism:true_dragonoid"}, new String[] {"tensura:lizardman", "tensura:dragonewt"},
+                new String[] {"tensura:vampire", "ascension:blood_noble"}, new String[] {"tensura:human", "tensura:vampire"})) {
+            assertTrue(!RaceChange.wipes(change[0], change[1], tree(change[0])), change[0] + " -> " + change[1] + " stays in the line");
+        }
     }
 
     @Test

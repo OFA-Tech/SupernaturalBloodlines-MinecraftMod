@@ -60,10 +60,12 @@ public final class EvolutionLine {
     }
 
     /**
-     * The merged lines (owner rule 2026-12-13): for each merge group (its merged and kept races), every race above any of them up to the first stages, and every race on
-     * every branch below those first stages. Every race of a line shares the whole line. {@code all} are every race {@code next} knows.
+     * The merged lines (owner rule 2026-12-13): for each merge group (its merged and kept races, as one node), every race on the path above any of them up to a first
+     * stage (a race {@code firstStage} accepts, or one nothing evolves into), and every race on every branch below any of them. Never an ancestor's other branches, so
+     * lines that only share an ancestor stay apart. Every race of a line shares the whole line. {@code all} are every race {@code next} knows.
      */
-    public static List<Set<String>> mergedLines(Collection<String> all, Function<String, List<String>> next, Collection<? extends Collection<String>> groups) {
+    public static List<Set<String>> mergedLines(Collection<String> all, Function<String, List<String>> next, Collection<? extends Collection<String>> groups,
+            java.util.function.Predicate<String> firstStage) {
         Map<String, Set<String>> parents = new java.util.HashMap<>();
         for (String race : all) {
             List<String> following;
@@ -79,11 +81,7 @@ public final class EvolutionLine {
         List<Set<String>> out = new java.util.ArrayList<>();
         for (Collection<String> group : groups) {
             Set<String> line = new LinkedHashSet<>(closure(group, next));
-            for (String root : closure(group, r -> List.copyOf(parents.getOrDefault(r, Set.of())))) {
-                if (parents.getOrDefault(root, Set.of()).isEmpty()) {
-                    line.addAll(closure(root, next));
-                }
-            }
+            line.addAll(closure(group, r -> firstStage.test(r) ? List.of() : List.copyOf(parents.getOrDefault(r, Set.of()))));
             out.add(Set.copyOf(line));
         }
         return out;
