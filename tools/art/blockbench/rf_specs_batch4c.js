@@ -84,7 +84,10 @@
     const [sh, el, wr] = cfg.arm;
     const along = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     // flight feathers behind, then the shorter rows over them
-    cfg.prim.forEach(([ang, len], i) => feather(wr[0], wr[1], ang, len, 3, i % 2, i < 4 ? 3 : 0));
+    cfg.prim.forEach(([ang, len], i) => {
+      feather(wr[0], wr[1], ang, len - 2, 5, i % 2, i < 4 ? 2 : 0);
+      feather(wr[0], wr[1], ang, len, 2, i % 2, i < 4 ? 3 : 0);
+    });
     for (let i = 0; i < cfg.sec; i++) {
       const p = along(el, wr, i / (cfg.sec - 1));
       feather(p[0], p[1], cfg.secAngle - i * 2, cfg.secLen - i, 3, 1 + (i % 2), 0);
@@ -125,7 +128,19 @@
       };
       seg(sh, el);
       seg(el, wr);
-      return B('wing_' + side, [2 * s, cfg.y0, 3], cubes, [], [0, s * cfg.turn, s * cfg.lift]);
+      // Stagger the overlapping coverts in depth, leaving the painted flight tips exposed.
+      const coverts = [];
+      for (let i = 0; i < cfg.cov; i++) {
+        const t = (i + 0.5) / cfg.cov;
+        const x = 2 + wr[0] * t, y = cfg.y0 + (t < 0.5 ? sh[1] + (el[1] - sh[1]) * 2 * t : el[1] + (wr[1] - el[1]) * (2 * t - 1));
+        const length = cfg.covLen + i % 3;
+        const z = 2.4 + (i % 2) * 0.3;
+        coverts.push(B('covert_' + side + i, [s * x, y, 3], [
+          C(s * x - 1, y - length, z, 2, length, 2, 'hw_' + name + (s > 0 ? '_l' : '_r')),
+          C(s * x - 0.5, y - length - 1, z + 0.1, 1, 2, 2, 'hw_' + name + (s > 0 ? '_l' : '_r'))
+        ], [], [0, 0, -s * (10 + t * 24)]));
+      }
+      return B('wing_' + side, [2 * s, cfg.y0, 3], cubes, coverts, [0, s * cfg.turn, s * cfg.lift]);
     });
     RF.specs[name] = { name, kind: 'piece', tex: [128, 128], tint: '#ffffff', mounts: { body: bones } };
   };

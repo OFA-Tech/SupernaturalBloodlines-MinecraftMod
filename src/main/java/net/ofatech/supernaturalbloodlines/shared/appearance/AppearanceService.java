@@ -194,9 +194,11 @@ public final class AppearanceService {
             WolfLook.read(p, form).ifPresent(w -> wolves.put(form, w));
         }
         Optional<String> form = mimicryOn() ? p.getData(MimicSaved.VIEW).form().map(MimicKey::text) : Optional.empty();
+        WolfFur furData = WolfLook.loaded() ? p.getData(AppearanceSaved.FUR) : WolfFur.NONE;
+        Optional<WolfFur> furOpt = furData.equals(WolfFur.NONE) ? Optional.empty() : Optional.of(furData);
         return new LookPreset(name, piecesOn() ? p.getData(AppearanceSaved.HIDDEN).names() : java.util.Set.of(),
                 VampireLook.wearsFace(p) ? VampireLook.read(p) : Optional.empty(), wolves, form, piecesOn() ? p.getData(AppearanceSaved.FACE_FIT) : FaceFit.AUTO,
-                piecesOn() ? p.getData(AppearanceSaved.LOOKS) : LookChoices.EMPTY).sanitized();
+                piecesOn() ? p.getData(AppearanceSaved.LOOKS) : LookChoices.EMPTY, furOpt).sanitized();
     }
 
     /** Saves the current look in a slot; false for a slot out of range. */
@@ -233,6 +235,7 @@ public final class AppearanceService {
         }
         use.vampire().ifPresent(v -> VampireLook.write(p, v));
         use.wolf().forEach((form, w) -> WolfLook.write(p, form, w));
+        use.fur().ifPresent(f -> p.setData(AppearanceSaved.FUR, f));
         use.mimicVariant().ifPresent(text -> mimic.accept(p, text));
         return true;
     }

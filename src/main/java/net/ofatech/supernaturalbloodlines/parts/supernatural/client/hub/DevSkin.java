@@ -30,6 +30,29 @@ public final class DevSkin {
     private DevSkin() {
     }
 
+    static void beard(int rgb) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "dev/beard_" + rgb);
+        if (id.equals(texture)) {
+            return;
+        }
+        var mc = Minecraft.getInstance();
+        try (var in = mc.getResourceManager().getResourceOrThrow(ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png")).open()) {
+            NativeImage image = NativeImage.read(in);
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 32; x++) {
+                    image.setPixelRGBA(x + 32, y, 0);
+                    if (y < 8 && x >= 8 && x < 16 || y >= 8 && (y < 10 || x >= 24 || (x < 8 || x >= 16) && y < 12)) {
+                        image.setPixelRGBA(x, y, 0xFF000000 | (rgb & 255) << 16 | rgb & 0xFF00 | rgb >> 16);
+                    }
+                }
+            }
+            mc.getTextureManager().register(id, new DynamicTexture(image));
+            texture = id;
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     public static boolean wanted() {
         String skin = System.getProperty("supernaturalbloodlines.devshots.skin");
         return "low_eyes".equals(skin) || "low_eyes_amber".equals(skin) || skin != null && skin.startsWith("file:");

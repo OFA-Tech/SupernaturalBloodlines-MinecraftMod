@@ -27,9 +27,10 @@ public final class ShowData {
     /**
      * What a piece is: its slot, whether it is a mask on the face, sits on the top of the head, is drawn in the human form too, glows, the colours of its swatch row
      * (empty: the slot's), whether it is painted in several real colours (no swatch row then: a tint would multiply over all of them), its default tint, and whether it
-     * is a show character's own feature ({@code starred}: starred and sorted first in the gallery, never a race's default; owner 2026-12-12).
+     * is a show character's own feature ({@code starred}: starred and sorted first in the gallery, never a race's default; owner 2026-12-12), or a generic option
+     * ({@code option}: never starred, not even as its show's first piece in a slot; the dwarf beards, owner 2026-12-13).
      */
-    public record Piece(Slot slot, boolean face, boolean onTop, boolean catches, boolean glow, List<Integer> palette, boolean painted, int tint, boolean starred) {
+    public record Piece(Slot slot, boolean face, boolean onTop, boolean catches, boolean glow, List<Integer> palette, boolean painted, int tint, boolean starred, boolean option) {
         /** A grey piece is drawn through this colour (0xrrggbb) unless the player picks another; -1 for a piece painted in its own colours. */
         public boolean tinted() {
             return tint >= 0;
@@ -146,7 +147,7 @@ public final class ShowData {
                 o.getAsJsonArray("palette").forEach(c -> palette.add(c.getAsInt()));
             }
             pieces.put(e.getKey(), new Piece(Slot.valueOf(o.get("slot").getAsString()), flag(o, "face"), flag(o, "onTop"), flag(o, "catch"), flag(o, "glow"), List.copyOf(palette), flag(o, "painted"),
-                    o.has("tint") ? Integer.parseInt(o.get("tint").getAsString().replace("#", ""), 16) : -1, flag(o, "starred")));
+                    o.has("tint") ? Integer.parseInt(o.get("tint").getAsString().replace("#", ""), 16) : -1, flag(o, "starred"), flag(o, "option")));
         });
         Map<String, List<String>> shows = new LinkedHashMap<>();
         root.getAsJsonObject("shows").entrySet().forEach(e -> shows.put(e.getKey(), strings(e.getValue().getAsJsonArray())));

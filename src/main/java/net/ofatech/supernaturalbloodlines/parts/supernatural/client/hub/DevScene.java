@@ -103,7 +103,11 @@ final class DevScene {
             return;
         }
         String[] hz = HORIZONS.get(name);
+        if (name.equals("dwarf") && "beards".equals(System.getProperty("supernaturalbloodlines.devshots.skin"))) {
+            DevSkin.beard(flags.contains("blond") ? 0xF6D776 : flags.contains("red") ? 0xBF4822 : 0x39261D);
+        }
         String race = hz != null ? hz[0] : switch (name.replace("_human", "")) {
+            case "dwarf" -> "tensura:divine_dwarf";
             case "storm" -> "tensurahorizons:storm_dragon";
             case "ogre" -> "tensura:ogre";
             case "kijin" -> "tensura:kijin";
@@ -371,7 +375,7 @@ final class DevScene {
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad",
-                "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", "")) || ADDON_SPIRITS.contains(name)
+                "dwarf", "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", "")) || ADDON_SPIRITS.contains(name)
                 || WolfScenes.is(name);
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 38 : 0;
         bodyFront = name.startsWith("slime");
@@ -480,6 +484,8 @@ final class DevScene {
                 case "real_saint" -> "tensura:human_saint";
                 case "real_human_race" -> "tensura:human";
                 case "real_bloodfiend" -> "ascension:kindred_bloodfiend";
+                case "real_divine_dwarf" -> "tensura:divine_dwarf";
+                case "real_runeforged_dwarf" -> "tensurahorizons:runeforged_dwarf";
                 default -> WolfScenes.raceOf(base.substring(5)).orElse(ADDON_RACES.getOrDefault(base.substring(5), "mysticism:true_dragonoid"));
             };
             PreviewOverride.clearAll();
@@ -507,6 +513,15 @@ final class DevScene {
                         sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(Form.HUMAN, 0L));
                     }
                     net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
+                    // a show scene before this one set the view and looks on the client only; the server re-sends them only when its own value changes, so copy them back
+                    var view = sp.getData(RaceFormSaved.VIEW);
+                    var looks = sp.getData(AppearanceSaved.LOOKS);
+                    mc.execute(() -> {
+                        if (mc.player != null) {
+                            mc.player.setData(RaceFormSaved.VIEW, view);
+                            mc.player.setData(AppearanceSaved.LOOKS, looks);
+                        }
+                    });
                 });
             }
             return;

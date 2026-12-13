@@ -1484,9 +1484,26 @@
   "carrion_stripes_thin": {
    "slot": "MARKS",
    "face": true
+  },
+  "dwarf_beard_full": {
+   "slot": "MOUTH",
+   "option": true
+  },
+  "dwarf_beard_braided": {
+   "slot": "MOUTH",
+   "option": true
+  },
+  "dwarf_beard_short": {
+   "slot": "MOUTH",
+   "option": true
   }
  },
  "shows": {
+  "dwarf": [
+   "dwarf_beard_full",
+   "dwarf_beard_braided",
+   "dwarf_beard_short"
+  ],
   "apex_alpha": [
    "alpha_mane",
    "alpha_mane_ruff",
@@ -1996,6 +2013,12 @@
   ]
  },
  "races": {
+  "tensura:divine_dwarf": {
+   "show": "dwarf"
+  },
+  "tensurahorizons:runeforged_dwarf": {
+   "show": "dwarf"
+  },
   "mysticism:fire_ant_insectar": {"show": "insects", "defaults": {"TRUE": {"set": ["chitin_ant", "antennae_ant", "wings_ant"]}}},
   "mysticism:fire_ant_savant": {"show": "insects", "defaults": {"TRUE": {"set": ["chitin_ant", "antennae_ant", "wings_ant", "insect_bands", "ant_gaster"]}}},
   "mysticism:flame_soul_insect": {"show": "insects", "defaults": {"TRUE": {"set": ["chitin_ant", "antennae_ant", "wings_ant", "insect_marks", "ant_gaster"], "clear": ["AURA"]}}},

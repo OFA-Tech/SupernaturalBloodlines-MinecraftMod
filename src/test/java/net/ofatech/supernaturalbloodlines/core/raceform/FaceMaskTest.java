@@ -101,15 +101,12 @@ class FaceMaskTest {
     }
 
     @Test
-    void carrionsStripesLineTheEyesAndCheekInsideTheEyeColumns() {
+    void carrionsStripesTaperOverTheCheeksAndLeaveTheMouthClear() {
         Map<String, Integer> lit = lit(FaceMask.paint("carrion_stripes", steve(), false));
         java.util.Set<String> want = new java.util.TreeSet<>();
-        for (int y : new int[] {11, 13, 15}) {
-            for (int x : new int[] {9, 10, 13, 14}) {
-                want.add(x + "," + y);
-            }
-        }
-        assertEquals(want, lit.keySet(), "over, under and a row below each eye");
+        want.addAll(java.util.List.of("8,11", "9,11", "14,11", "15,11",
+                "8,13", "9,13", "14,13", "15,13", "10,14", "13,14", "8,15", "9,15", "14,15", "15,15"));
+        assertEquals(want, lit.keySet());
         assertTrue(lit.values().stream().allMatch(v -> v == 0xff140c08), lit.toString());
         assertEquals(4, lit(FaceMask.paint("carrion_stripes_thin", steve(), false)).size());
     }
