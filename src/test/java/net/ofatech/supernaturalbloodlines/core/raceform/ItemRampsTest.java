@@ -44,6 +44,21 @@ class ItemRampsTest {
         }
     }
 
+    /** Plan task 9: every item texture of today ships grey (none was left in colour), and every shipped item PNG is a ramps key. */
+    @Test void everyOriginalIsEncoded() throws Exception {
+        var textures = ramps().textures();
+        for (String key : json("/item_ramps/originals.json").keySet()) {
+            assertNotNull(textures.get(key), key + " still ships in colour");
+        }
+        java.nio.file.Path root = java.nio.file.Path.of(ItemRampsTest.class.getResource(ASSETS + "textures/item").toURI());
+        try (var files = java.nio.file.Files.walk(root)) {
+            for (var png : files.filter(p -> p.toString().endsWith(".png")).toList()) {
+                String key = "item/" + root.relativize(png).toString().replace('\\', '/').replaceAll("\\.png$", "");
+                assertNotNull(textures.get(key), key + " is not in item_ramps.json");
+            }
+        }
+    }
+
     @Test void paintedPackOverridesKeepEvenGreysThatAreRampCodes() throws IOException {
         int[] painted = {0xffcccccc, 0x80fcfcfc, 0xff1278ab};
         var data = ramps();
