@@ -9,9 +9,16 @@ import java.util.Optional;
  * {@code PartOffVisibilityGameTests}; a tab entry behind an {@code isLoaded} guard that is not in here fails the scan.
  */
 public final class ItemMods {
-    public static final Map<String, String> BY_PATH = Map.of("moon_ring", "werewolves", "silver_poppet", "werewolves", "valet_pike", "werewolves",
-            "mantle_of_the_beast", "werewolves", "the_cure", "enchanted",
-            "sun_poppet", "vampirism", "dragon_blood", "bookofdragons");
+    public static final Map<String, String> BY_PATH = Map.ofEntries(
+            Map.entry("moon_ring", "werewolves"),
+            Map.entry("moon_necklace", "werewolves"),
+            Map.entry("moon_bracelet", "werewolves"),
+            Map.entry("silver_poppet", "werewolves"),
+            Map.entry("valet_pike", "werewolves"),
+            Map.entry("mantle_of_the_beast", "werewolves"),
+            Map.entry("the_cure", "enchanted"),
+            Map.entry("sun_poppet", "vampirism"),
+            Map.entry("dragon_blood", "bookofdragons"));
 
     /** Families named by a part every path of theirs holds: the Wolfsbane strains with their seeds, plants and ashes. */
     public static final Map<String, String> FAMILIES = Map.of("wolfsbane", "werewolves", "wolf_lichen", "werewolves");

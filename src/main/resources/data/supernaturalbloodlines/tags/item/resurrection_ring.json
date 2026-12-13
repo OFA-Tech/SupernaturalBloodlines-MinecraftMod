@@ -1,6 +1,6 @@
 {
   "replace": false,
   "values": [
-    "supernaturalbloodlines:resurrection_ring"
+    { "id": "supernaturalbloodlines:resurrection_ring", "required": false }
   ]
 }
