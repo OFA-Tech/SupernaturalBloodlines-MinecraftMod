@@ -229,10 +229,10 @@ public final class ArtifactItems {
         });
     }
 
-    /** The metal a jewellery stack has: the component when set, else the item's default (netherite for the resurrection ring, silver otherwise). */
+    /** The metal a jewellery stack has: the component when set to a known metal, else the item's default (netherite for the resurrection ring, silver otherwise). */
     public static Metal metal(ItemStack stack) {
         Metal m = stack.get(METAL.get());
-        return m != null ? m : Metal.defaultFor(stack.getItem());
+        return m != null && m != Metal.UNKNOWN ? m : Metal.defaultFor(stack.getItem());
     }
 
     /** Is a copy of {@code item} bound to this player worn (Curios slot or inventory)? Another player's ring does not hide their own. */

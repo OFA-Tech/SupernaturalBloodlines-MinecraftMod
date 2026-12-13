@@ -37,6 +37,22 @@ final class MetalTest {
         }
     }
 
+    /** An unknown name in saved data, a /give or a datapack decodes cleanly (the stack is not lost) to UNKNOWN, which reads as the item's default. */
+    @Test
+    void anUnknownNameFallsBackCleanly() {
+        var decoded = Metal.CODEC.parse(JsonOps.INSTANCE, new com.google.gson.JsonPrimitive("copper"));
+        assertTrue(decoded.result().isPresent(), "an unknown metal failed the decode: " + decoded);
+        assertEquals(Metal.UNKNOWN, decoded.result().get());
+        assertEquals(Metal.GOLD, Metal.CODEC.parse(JsonOps.INSTANCE, new com.google.gson.JsonPrimitive("GOLD")).result().orElseThrow(), "names are not case-sensitive");
+        ByteBuf buf = Unpooled.buffer();
+        try {
+            net.minecraft.network.codec.ByteBufCodecs.VAR_INT.encode(buf, 99);
+            assertEquals(Metal.UNKNOWN, Metal.STREAM_CODEC.decode(buf), "an out-of-range index is not checked");
+        } finally {
+            buf.release();
+        }
+    }
+
     @Test
     void defaultForResurrectionIsNetherite() {
         assertEquals(Metal.NETHERITE, Metal.defaultForName("resurrection_ring"));

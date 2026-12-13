@@ -54,6 +54,22 @@ public final class JewelleryFoundationGameTests {
         helper.succeed();
     }
 
+    /** A saved stack whose metal this build does not know loads (it is not lost) and reads as its item's default metal. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anUnknownSavedMetalLoadsAsTheItemsDefault(GameTestHelper helper) {
+        var ops = helper.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        for (var item : java.util.List.of(ArtifactItems.SUN_RING.get(), ArtifactItems.RESURRECTION_RING.get())) {
+            var json = ItemStack.CODEC.encodeStart(ops, new ItemStack(item)).getOrThrow().getAsJsonObject();
+            var components = new com.google.gson.JsonObject();
+            components.addProperty(SupernaturalBloodlines.MODID + ":metal", "copper");
+            json.add("components", components);
+            ItemStack loaded = ItemStack.CODEC.parse(ops, json).result().orElse(ItemStack.EMPTY);
+            helper.assertTrue(loaded.is(item), "a stack with an unknown metal was lost: " + json);
+            helper.assertTrue(ArtifactItems.metal(loaded) == Metal.defaultFor(item), item + " with an unknown metal reads " + ArtifactItems.metal(loaded));
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void boundWornByTagFollowsTheBoundRule(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.createMortal(helper);
