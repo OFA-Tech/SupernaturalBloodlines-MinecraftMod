@@ -343,6 +343,15 @@ final class DevScene {
                 sp.setData(AppearanceSaved.LOOKS, net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.pickBody(LookChoices.EMPTY, "tensura:true_dragonewt",
                         net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.choice("dnewt_draconic")));
             }
+            if (flags.contains("pick")) {
+                // the player's own picks (owner 2026-12-13): a teal Custom iris and a pink Custom sclera, shown when calm
+                var looks = sp.getData(AppearanceSaved.LOOKS);
+                var eyesNow = looks.of(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN).of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES);
+                sp.setData(AppearanceSaved.LOOKS, looks.with(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES,
+                        eyesNow.withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0))));
+            }
+            // "flare": the eyes flare (vamping out, a power used) for the whole shot; without it, calm
+            net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.devFlare(sp, flags.contains("flare"));
             net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
             net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes kind={} eye={} glow={} read={} wolfForm={}", kind, eye, glow,
                     net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.read(sp), net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(sp));
