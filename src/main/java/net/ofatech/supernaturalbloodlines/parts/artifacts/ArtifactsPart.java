@@ -99,8 +99,7 @@ public final class ArtifactsPart {
             e.register(AshDaggerGameTests.class);
             e.register(JewelleryFoundationGameTests.class);
             e.register(JewelleryEffectGameTests.class);
- e.register(JewellerySilverGameTests.class);
- e.register(JewelleryRecipeGameTests.class);
+            e.register(JewelleryRecipeGameTests.class);
             e.register(RingGameTests.class);
             e.register(ResurrectionVervainGameTests.class);
             e.register(CompassHearingGameTests.class);
@@ -136,6 +135,7 @@ public final class ArtifactsPart {
                 e.register(MountainAshWerewolfGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.TouchWerewolfGameTests.class);
                 e.register(MoonRingGameTests.class);
+                e.register(JewellerySilverGameTests.class);
                 if (enchanted) {
                     e.register(CovenForgeGameTests.class);
                 }

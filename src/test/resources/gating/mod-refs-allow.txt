@@ -222,6 +222,7 @@ parts/speciestensura/gametest/ApexWerewolfGameTests.java | werewolves | parts/sp
 parts/speciestensura/gametest/NpcSubordinatesGameTests.java | werewolves | parts/speciestensura/SpeciesTensuraPart.java#init | registered only after isLoaded("werewolves")
 parts/speciestensura/gametest/RankSkillsGameTests.java | werewolves | parts/speciestensura/SpeciesTensuraPart.java#init | registered only after isLoaded("werewolves")
 parts/speciestensura/gametest/SpeciesTensuraWerewolvesGameTests.java | werewolves | parts/speciestensura/SpeciesTensuraPart.java#init | registered only after isLoaded("werewolves") with vampirismTensura on
+parts/artifacts/werewolves/SilverJewellery.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered (SilverJewellery.register) only inside if (werewolves); it calls Werewolves' SilverEffect and balance config as the spec asks
 parts/artifacts/gametest/JewellerySilverGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered only after isLoaded("werewolves"); every class that names it is too
 parts/supernaturaltensura/PrimevalRoarGrant.java | vampirism | parts/supernaturaltensura/SupernaturalTensuraPart.java#init | registered only after isLoaded("vampirism"); PrimevalGameTests is Werewolves-only
 parts/supernaturaltensura/gametest/PrimevalGameTests.java | vampirism | parts/supernaturaltensura/SupernaturalTensuraPart.java#init | registered only after isLoaded("werewolves"), which needs Vampirism
