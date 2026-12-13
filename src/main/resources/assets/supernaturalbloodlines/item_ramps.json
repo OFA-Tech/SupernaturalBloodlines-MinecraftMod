@@ -1,0 +1,261 @@
+{
+  "textures": {
+    "item/3d/curio_moon_ring": [
+      "d4dae4 aab3c4 6a7388",
+      "6fa6dc 3f6fb0 2a4580 16264a",
+      "0c1530",
+      "e8f4ff"
+    ],
+    "item/3d/curio_resurrection_ring": [
+      "d4dae4 aab3c4 6a7388",
+      "8a8aa0 2a2a38 0e0e14"
+    ],
+    "item/3d/curio_sun_ring": [
+      "d4dae4 aab3c4 6a7388",
+      "3d5fc0 1f3a9a 152a78",
+      "c6d6f6",
+      "e8c850"
+    ],
+    "item/3d/moon_ring": [
+      "d4dae4 aab3c4 6a7388",
+      "6fa6dc 2a4580 16264a 0c1530",
+      "e8f4ff"
+    ],
+    "item/3d/resurrection_ring": [
+      "d4dae4 aab3c4 6a7388",
+      "54546a 14141c",
+      "4a5164"
+    ],
+    "item/3d/sun_ring": [
+      "d4dae4 aab3c4 6a7388",
+      "3d5fc0 1f3a9a",
+      "e8c850"
+    ],
+    "item/moon_ring": [
+      "dde4f0 9fa9be 667090",
+      "6fa6dc 3f6fb0 1f3566 16264a",
+      "0c1530",
+      "232a3c",
+      "e8f4ff"
+    ],
+    "item/resurrection_ring": [
+      "c8d0dc 8a93a6 4e566a",
+      "4a4a5e 2a2a38 0e0e14",
+      "171b28",
+      "6a7388 4a5164",
+      "e8ecf2 b9c0cc"
+    ],
+    "item/sun_ring": [
+      "e0e6ee a2abbc 6a7388",
+      "a8c0f0 3d5fc0 1f3a9a 152a78",
+      "232a3c",
+      "e8c850"
+    ],
+    "item/3d/doppelganger_blood": [
+      "d86070 a8142c",
+      "3aa8b8",
+      "e8dcc0 8a6a3a 6b4f2a",
+      "9fb8c4",
+      "cfe3ea"
+    ],
+    "item/3d/klaus_blood": [
+      "c03040 8c0a14",
+      "f0c050 e8dcc0 e8a830 8a6a3a",
+      "6b4f2a",
+      "9fb8c4",
+      "cfe3ea"
+    ],
+    "item/3d/sires_blood": [
+      "a02858 6e0a2c",
+      "3a2c3a 201820",
+      "8a4ac0",
+      "9fb8c4",
+      "cfe3ea d8c8e0"
+    ],
+    "item/3d/vampire_blood": [
+      "c03040 8c010d",
+      "9fb8c4",
+      "e8c060 d8c8a0 c9a24a",
+      "f4f8fc cfe3ea d8e0e6"
+    ],
+    "item/doppelganger_blood": [
+      "d03a50 a8142c 6e0a1c",
+      "2c1a1e",
+      "9ee8f0 3aa8b8",
+      "8a6a3a 6b4f2a",
+      "ffffff cfdde4"
+    ],
+    "item/dragon_blood": [
+      "ff9628 eb5a14 be280a",
+      "ffd278 8c5f37",
+      "c8dceb 96aabe",
+      "ffe696"
+    ],
+    "item/klaus_blood": [
+      "c01a28 920814 6e0a14",
+      "e8a830 8a6a3a 6b4f2a",
+      "c8d2d7"
+    ],
+    "item/sires_blood": [
+      "9a2048 6e0a2c 44061c",
+      "3a2c3a 201820",
+      "2c1a1e",
+      "c890f0 8a4ac0",
+      "ffffff cfdde4"
+    ],
+    "item/spirit_contract_dark": [
+      "aa6edc 582882",
+      "e8dcbe 3a2a1e"
+    ],
+    "item/spirit_contract_earth": [
+      "be9660 78542e",
+      "e8dcbe 3a2a1e"
+    ],
+    "item/spirit_contract_fire": [
+      "ffaa3c d64018",
+      "e8dcbe 3a2a1e"
+    ],
+    "item/spirit_contract_light": [
+      "fffac8 ecc840",
+      "e8dcbe 3a2a1e"
+    ],
+    "item/spirit_contract_water": [
+      "8cc8ff 286ed6",
+      "e8dcbe 3a2a1e"
+    ],
+    "item/spirit_contract_wind": [
+      "c8ffe1 5abe8c",
+      "e8dcbe 3a2a1e"
+    ],
+    "item/vampire_blood": [
+      "b02030 8c010d 5c000a",
+      "2c1a1e",
+      "e8c060 c9a24a",
+      "ffffff d8e0e6 cfdde4"
+    ]
+  },
+  "choices": {
+    "item/3d/curio_moon_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/curio_resurrection_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/curio_sun_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/moon_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/resurrection_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/sun_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/moon_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/resurrection_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/sun_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/doppelganger_blood": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/3d/klaus_blood": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/3d/sires_blood": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/3d/vampire_blood": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/doppelganger_blood": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/dragon_blood": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/klaus_blood": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/sires_blood": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/spirit_contract_dark": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/spirit_contract_earth": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/spirit_contract_fire": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/spirit_contract_light": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/spirit_contract_water": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/spirit_contract_wind": {
+      "part": 0,
+      "palette": "dye"
+    },
+    "item/vampire_blood": {
+      "part": 0,
+      "palette": "dye"
+    }
+  },
+  "palettes": {
+    "dye": {
+      "white": "ffffff e6edf4 a5b1c3",
+      "orange": "ffd268 f38424 b34014",
+      "magenta": "ffa2ed cf44c5 832777",
+      "light_blue": "a5edff 46b9ed 216bad",
+      "yellow": "fff8ac ffda32 bc801a",
+      "lime": "d7fc79 87d333 41851d",
+      "pink": "ffdce4 f68aac bc496a",
+      "gray": "87929c 535c63 2b3039",
+      "light_gray": "dce2df a9aeaa 666e71",
+      "cyan": "65e2db 16989e 125267",
+      "purple": "d795ff 8938c4 481d79",
+      "blue": "719afa 334ed0 16277d",
+      "brown": "cf9661 88512e 502b1d",
+      "green": "a5ca50 578329 294718",
+      "red": "ff6764 c62532 731326",
+      "black": "505266 20212c 0b0c15"
+    },
+    "metal": {
+      "silver": "d4dae4 aab3c4 6a7388",
+      "iron": "ededeb b2afa9 74706c",
+      "gold": "fff5a0 f7bd34 ab6516",
+      "netherite": "786673 493c43 241e27"
+    }
+  }
+}

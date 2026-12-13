@@ -47,6 +47,7 @@ public final class SupernaturalBloodlines {
         CONDITIONS.register(modBus);
         CONDITIONS.register("part_enabled", () -> PartEnabledCondition.CODEC);
         ModAttachments.register(modBus);
+        net.ofatech.supernaturalbloodlines.core.tint.CoreTint.register(modBus);
         net.ofatech.supernaturalbloodlines.core.SbTabs.register(modBus);
         ModNetwork.register(modBus);
         ModList mods = ModList.get();
@@ -86,6 +87,9 @@ public final class SupernaturalBloodlines {
         EnabledParts.set(parts);
         AlwaysRegistered.register(modBus, parts, () -> PartLoader.initAll(parts, modBus, container));
         if (FMLEnvironment.dist == Dist.CLIENT) {
+            // The atlas loads even when the artifacts part is disabled.
+            modBus.addListener(net.ofatech.supernaturalbloodlines.parts.artifacts.client.ItemRampsSource::register);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.ofatech.supernaturalbloodlines.shared.client.TintProperties::register);
             net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitClient.register(modBus);
             net.ofatech.supernaturalbloodlines.shared.hub.kit.client.ConfigScreenClient.register(container);
         }

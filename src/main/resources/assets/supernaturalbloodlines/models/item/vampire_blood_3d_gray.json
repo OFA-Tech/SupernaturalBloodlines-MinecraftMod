@@ -1,0 +1,7 @@
+{
+  "parent": "supernaturalbloodlines:item/vampire_blood_3d",
+  "textures": {
+    "0": "supernaturalbloodlines:item/3d/vampire_blood_gray",
+    "particle": "supernaturalbloodlines:item/3d/vampire_blood_gray"
+  }
+}

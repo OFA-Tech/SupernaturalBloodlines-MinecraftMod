@@ -31,6 +31,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.LodestoneTracker;
@@ -86,6 +87,10 @@ public final class ItemShots {
         SupernaturalBloodlines.LOGGER.warn("ITEMSHOTS on: {} (development only)", spec);
     }
 
+    private static net.minecraft.resources.ResourceLocation id(String path) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, path);
+    }
+
     private static List<Cell> allItems() {
         List<Cell> cells = new ArrayList<>();
         BuiltInRegistries.ITEM.keySet().stream().filter(k -> k.getNamespace().equals(SupernaturalBloodlines.MODID)).sorted().forEach(k -> {
@@ -134,6 +139,39 @@ public final class ItemShots {
                         }
                         screens.add(new WornScreen(ring));
                         names.add("worn-" + ring);
+                    }
+                }
+                case "rings" -> {
+                    // Sun, Moon and Resurrection rings in GUI, ground and held contexts
+                    for (String ring : RingPose.RINGS) {
+                        if (ring.equals("moon_ring") && ArtifactItems.MOON_RING == null) {
+                            continue;
+                        }
+                        Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, ring));
+                        List<Cell> cells = List.of(
+                                new Cell(ring + " gui", new ItemStack(item)),
+                                new Cell(ring + " ground", new ItemStack(item)),
+                                new Cell(ring + " held", new ItemStack(item)));
+                        screens.add(new SheetScreen(cells, 72f, false));
+                        names.add("rings-" + ring);
+                    }
+                }
+                case "dyed" -> {
+                    // One spirit contract and one blood bottle, undyed and in 4 dyes (red, blue, green, yellow)
+                    var tint = net.ofatech.supernaturalbloodlines.core.tint.CoreTint.TINT.get();
+                    String[] tintables = {"spirit_contract_fire", "vampire_blood"};
+                    DyeColor[] dyes = {null, DyeColor.RED, DyeColor.BLUE, DyeColor.GREEN, DyeColor.YELLOW};
+                    for (String path : tintables) {
+                        var opt = BuiltInRegistries.ITEM.getOptional(id(path));
+                        if (opt.isEmpty()) continue;
+                        List<Cell> cells = new ArrayList<>();
+                        for (DyeColor dye : dyes) {
+                            ItemStack stack = new ItemStack(opt.get());
+                            if (dye != null) stack.set(tint, dye);
+                            cells.add(new Cell(dye == null ? path + " undyed" : path + " " + dye.getName(), stack));
+                        }
+                        screens.add(new SheetScreen(cells, 72f, false));
+                        names.add("dyed-" + path);
                     }
                 }
                 default -> SupernaturalBloodlines.LOGGER.error("ITEMSHOTS: unknown kind {}", kind);

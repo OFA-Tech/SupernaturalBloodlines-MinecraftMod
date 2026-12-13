@@ -1,0 +1,7 @@
+{
+  "parent": "supernaturalbloodlines:item/sun_ring_3d",
+  "textures": {
+    "0": "supernaturalbloodlines:item/3d/sun_ring_netherite",
+    "particle": "supernaturalbloodlines:item/3d/sun_ring_netherite"
+  }
+}
