@@ -7,7 +7,7 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
 **For server owners:**
 - **Back up your worlds before updating.** Rings are bound to their owners at first login, and the race merge's line changes can reset a player's gallery choices on a race change.
 - **NeoForge 21.1.267 or newer is required.**
-- **The server and every player must run the same jar.** The appearance channel is now version 11 (it was 3) and the hub protocol version 33 (it was 32), so an older client cannot join.
+- **The server and every player must run the same jar.** The appearance channel is now version 12 (it was 3) and the hub protocol version 33 (it was 32), so an older client cannot join.
 - **With Accessories installed, use owo-lib 0.12.15.6-beta.1 or newer.**
 - Nobody's current look changes when they update. New looks are for new players, or for whoever presses "Reset to race default".
 
@@ -95,6 +95,7 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
   - Werewolves, hybrids, tribrids and their Original kinds pick their eye colours freely when calm. Their iris row starts with "Rank", their rank's colour, which is the default, so nobody's eyes change. Angry, in a Werewolves form, or flaring, the iris takes the rank's colour and glows; a hybrid kind's sclera goes dark too. Calm again, their own colours come back.
   - Eyes flare: using any supernatural power (Vampirism and Werewolves actions, our wheel and slot actions, pack powers, witch spells, the bite), feeding, a fight (a hit dealt or taken) or hunger (6 of 20 blood or less, on Vampirism's blood bar or the hybrid blood bar) lights the eyes for 5 seconds. A pure vampire keeps its own iris and glows; a pure werewolf takes the rank iris; a hybrid kind the rank iris and the dark sclera.
   - Server owners: the appearance protocol is now 12 (a slot choice carries a sclera and Custom colours, and the flare is synced on change). The server and every player need the same jar.
+  - With Skin Layers 3D, the custom iris and sclera colours and the flare glow also show on its 3D hat where it covers the eyes.
   - A starred tile shows its star as a small badge in the top-right corner. Names stay inside the tile: they wrap to two lines, and a longer name ends in "…" with the full name in the tooltip.
 - **Search and filters.**
   - Each slot has a search box. Escape clears it, and typing never triggers hub hotkeys.
@@ -191,7 +192,8 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
 ### Fixed
 
 - **Eye styles and fangs disappeared in the world with a shader pack on.** They are now drawn so the shader keeps them on top.
-- **The True Dragon drake's head hung low beside its chest.** Its long neck now rises gently and almost straight from the shoulders, and the head is held level, a little above the shoulders, looking forward. The eyes (and the camera in true form) are at 2.03 blocks instead of 1.25; the 2.8 by 2.6 hitbox is unchanged.
+- **The True Dragon drake's head hung low beside its chest.** Its long neck now rises gently and almost straight from the shoulders, and the head is held level, a little above the shoulders, looking forward. The eyes (and the camera in true form) are at 2.03 blocks instead of 1.25, so a drake player sees from 0.78 blocks higher than before; the 2.8 by 2.6 hitbox is unchanged.
+- **The True Dragon drake attacked with its head.** A swing now slashes forward with the claw of the swinging hand (the right forelimb for the main hand, the left for the off hand), and the neck and head stay steady. Dodge rolls and blocking are unchanged.
 - **A crouching body sank into the floor.**
 - **The Grimoire page header overlapped at narrow widths or GUI scale 4.**
 - **Floating slime items:** a slime now carries its item.
