@@ -32,25 +32,26 @@ final class RaceMapperListener {
         if (ReentrancyGuard.anyActive(p.getUUID())) {
             return EventResult.pass();
         }
-        // SET_RACE fires before the change; a later listener (race merge redirect) may rewrite the race.
-        // Queue with the original id so RaceSettled can verify the race hasn't changed again, but map using whatever
-        // race the player actually has when the tick runs (the mapper reads the live race via RaceKindTable).
         String raceId = newRace.getRaceId().toString();
-        if (RaceKindTable.kindOf(raceId).isPresent() || RaceKindTable.hasMergeTarget(raceId)) {
+        if (RaceKindTable.kindOf(raceId).isPresent()) {
             SupernaturalBloodlines.LOGGER.debug("race_mapper: pick {} by {}", raceId, p.getName().getString());
             net.ofatech.supernaturalbloodlines.core.race.MapRules.Holds atPick = RaceMapper.heldNow(p);
             if (net.ofatech.supernaturalbloodlines.shared.tensura.HunterLeftOnPick.consume(p.getUUID(), p.level().getGameTime())) {
                 atPick = net.ofatech.supernaturalbloodlines.core.race.MapRules.Holds.HUNTER;
             }
             final var held = atPick;
-            RaceSettled.after(p, raceId, sp -> {
-                String actual = io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).getRace()
-                        .map(r -> r.getRaceId().toString()).orElse(null);
-                if (actual != null) {
-                    RaceMapper.map(sp, actual, held);
-                }
-            });
+            // RaceSettled runs this only when the pick landed: on the race picked, or on exactly its kept stage when the race merge redirected it
+            RaceSettled.after(p, raceId, sp -> RaceMapper.map(sp, mappedRace(sp, raceId), held));
         }
         return EventResult.pass();
+    }
+
+    /**
+     * The race whose kind is mapped: the kept stage when it has a kind of its own (a mystical fang kept as its fang, a fledgling kept as the Ghoul), else the
+     * race picked, so a Bloodfiend kept as a Tensura vampire stage (no kind) still joins at the floor of the Bloodfiend picked, not the stage's lower level.
+     */
+    private static String mappedRace(ServerPlayer p, String picked) {
+        String now = io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse(picked);
+        return RaceKindTable.kindOf(now).isPresent() ? now : picked;
     }
 }

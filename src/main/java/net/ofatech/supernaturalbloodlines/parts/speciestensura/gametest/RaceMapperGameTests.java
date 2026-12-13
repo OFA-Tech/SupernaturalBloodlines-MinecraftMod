@@ -305,6 +305,39 @@ public final class RaceMapperGameTests {
         });
     }
 
+    /**
+     * A player on a race of the table (the Ghoul race, written by us so it maps nothing) picks another race of the table, and a later listener refuses it: ManasCore
+     * leaves the Ghoul race, and the queued mapping must not then map that old race (it would make a Ghoul in transition of a pick that never happened).
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aRefusedPickOverATableRaceMapsTheOldRaceNeither(GameTestHelper helper) {
+        if (!runnable(helper)) {
+            return;
+        }
+        ServerPlayer p = human(helper);
+        net.ofatech.supernaturalbloodlines.core.ReentrancyGuard.run(p.getUUID(), "gametest", () -> setRace(p, "tensura:ghoul"));
+        settleAll();
+        helper.assertTrue("tensura:ghoul".equals(race(p)), "setup: the Ghoul race was not set: " + race(p));
+        boolean ghoulBefore = BloodlineAccess.get(p).ghoul();
+        String factionBefore = factionId(p);
+        helper.assertTrue(!ghoulBefore, "setup: our own write of the Ghoul race made a Ghoul");
+        RaceEvents.SetRaceEvent veto = (oldR, entity, newR, flag, changeable, message) ->
+                entity == p ? EventResult.interruptFalse() : EventResult.pass();
+        RaceEvents.SET_RACE.register(veto);
+        try {
+            pick(p, wolfRace());
+        } finally {
+            RaceEvents.SET_RACE.unregister(veto);
+        }
+        settleAll();
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue("tensura:ghoul".equals(race(p)), "setup: the pick was not refused: " + race(p));
+            helper.assertTrue(!BloodlineAccess.get(p).ghoul() && factionBefore.equals(factionId(p)),
+                    "a refused pick mapped the old race: ghoul=" + BloodlineAccess.get(p).ghoul() + " " + factionBefore + " -> " + factionId(p));
+            helper.succeed();
+        });
+    }
+
     /** Tensura's race command, and any other mod, sets a race with no menu open: the player was still given that race, so it gives its kind. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aGhoulRaceSetByCommandIsAGhoulInTransition(GameTestHelper helper) {
@@ -338,7 +371,11 @@ public final class RaceMapperGameTests {
         });
     }
 
-    /** Every wolf and every beast of the table, by command: each is a werewolf, but the ones the faction rule keeps out (R103: no blood, undead, daemon). With race merge on, some wolves redirect to non-wolf Tensura races, so the test checks the actual race after setRace and verifies the mapping matches the actual race's kind. */
+    /**
+     * Every wolf and every beast of the table, by command: each is a werewolf, but the ones the faction rule keeps out (R103: no blood, undead, daemon). With the race
+     * merge live a merged wolf (a mystical fang, the nivalis, blazing and amped wolves) becomes its kept wolf stage; the race after each set must be exactly that, or
+     * the id itself, and still a wolf or beast, so a set that silently failed fails here.
+     */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void everyWolfAndBeastRaceSetByCommandIsMapped(GameTestHelper helper) {
         if (!runnable(helper) || !werewolves(helper)) {
@@ -353,23 +390,24 @@ public final class RaceMapperGameTests {
             players.add(p);
             setRace(p, id);
         }
+        java.util.Map<String, String> merged = net.ofatech.supernaturalbloodlines.core.race.MergedRaces.merged();
+        List<String> wrong = new ArrayList<>();
         List<Boolean> kept = new ArrayList<>();
-        List<String> actualIds = new ArrayList<>();
-        for (ServerPlayer p : players) {
+        for (int i = 0; i < ids.size(); i++) {
+            ServerPlayer p = players.get(i);
             var instance = RaceAPI.getRaceFrom(p).getRace().orElse(null);
-            String actualId = instance != null ? instance.getRaceId().toString() : "none";
-            actualIds.add(actualId);
-            boolean isWolfOrBeast = RaceKindTable.kindOf(actualId).filter(k -> k == RaceKindTable.Kind.WOLF || k == RaceKindTable.Kind.BEASTFOLK).isPresent();
-            boolean refused = FactionRaceRules.isBloodless(p) || net.ofatech.supernaturalbloodlines.shared.tensura.RaceTags.isUndeadOrDaemon(instance);
-            kept.add(isWolfOrBeast && !refused);
+            String expected = merged.getOrDefault(ids.get(i), ids.get(i));
+            if (!expected.equals(race(p)) || RaceKindTable.kindOf(race(p)).filter(k -> k == RaceKindTable.Kind.WOLF || k == RaceKindTable.Kind.BEASTFOLK).isEmpty()) {
+                wrong.add(ids.get(i) + " set as " + race(p) + " (expected " + expected + ", a wolf or beast)");
+            }
+            kept.add(FactionRaceRules.isBloodless(p) || net.ofatech.supernaturalbloodlines.shared.tensura.RaceTags.isUndeadOrDaemon(instance));
         }
         settleAll();
         helper.runAfterDelay(3, () -> {
-            List<String> wrong = new ArrayList<>();
             for (int i = 0; i < ids.size(); i++) {
                 boolean mapped = WEREWOLF_FACTION.equals(factionId(players.get(i)));
-                if (mapped != kept.get(i)) {
-                    wrong.add(ids.get(i) + " (actual: " + actualIds.get(i) + ") -> " + factionId(players.get(i)) + (kept.get(i) ? " (should be werewolf)" : " (correctly not werewolf)"));
+                if (mapped == kept.get(i)) {
+                    wrong.add(ids.get(i) + " (" + race(players.get(i)) + ") -> " + factionId(players.get(i)) + (kept.get(i) ? " (R103 refuses it)" : ""));
                 }
             }
             note("T14", "wolf and beast races set by command: " + ids.size() + ", wrong: " + wrong);
@@ -514,7 +552,11 @@ public final class RaceMapperGameTests {
         });
     }
 
-    /** With race merge on, Ascension bloodfiend picks redirect to Tensura vampire stages, so the faction is still vampirism:vampire but the floors come from the Tensura line. The test checks that every pick lands on the vampire faction at a non-zero level, and that an existing level 10 vampire is not lowered. */
+    /**
+     * Each Bloodfiend pick joins the vampires at that Bloodfiend's floor (1, 4, 7, 10, the highest), with or without the race merge: the floor is the picked race's,
+     * not the lower level of the Tensura stage the merge keeps it as. A pick kept as the Ghoul is a Ghoul in transition (level 1, the Ghoul flag). The race after each
+     * pick is exactly the merge data's kept stage, or the pick itself. A level 10 vampire is never lowered.
+     */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void bloodfiendPicksGetTheirFloorAndNeverLowerALevel(GameTestHelper helper) {
         if (!runnable(helper)) {
@@ -538,11 +580,19 @@ public final class RaceMapperGameTests {
         pick(tenth, "ascension:fledgling_bloodfiend");
         settleAll();
         helper.runAfterDelay(3, () -> {
+            int max = VReference.VAMPIRE_FACTION.getHighestReachableLevel();
+            int[] want = {1, 4, 7, 10, max};
+            java.util.Map<String, String> merged = net.ofatech.supernaturalbloodlines.core.race.MergedRaces.merged();
             List<String> wrong = new ArrayList<>();
             for (int i = 0; i < ids.size(); i++) {
-                int got = handler(players.get(i)).getCurrentLevel();
-                if (handler(players.get(i)).getCurrentFaction() != VReference.VAMPIRE_FACTION || got < 1) {
-                    wrong.add(ids.get(i) + "=" + got + "@" + handler(players.get(i)).getCurrentFaction());
+                ServerPlayer p = players.get(i);
+                String expected = merged.getOrDefault(ids.get(i), ids.get(i));
+                boolean ghoul = "tensura:ghoul".equals(expected);
+                int got = handler(p).getCurrentLevel();
+                if (!expected.equals(race(p)) || handler(p).getCurrentFaction() != VReference.VAMPIRE_FACTION || got != Math.min(want[i], max)
+                        || BloodlineAccess.get(p).ghoul() != ghoul) {
+                    wrong.add(ids.get(i) + " -> " + race(p) + " (expected " + expected + ") level " + got + " (expected " + Math.min(want[i], max) + ") ghoul "
+                            + BloodlineAccess.get(p).ghoul());
                 }
             }
             helper.assertTrue(wrong.isEmpty(), "floors: " + wrong);

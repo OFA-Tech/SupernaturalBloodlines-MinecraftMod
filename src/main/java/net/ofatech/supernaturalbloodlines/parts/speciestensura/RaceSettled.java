@@ -49,13 +49,14 @@ public final class RaceSettled {
         if (q == null || p == null) {
             return;
         }
+        if (net.ofatech.supernaturalbloodlines.core.race.MergedRaces.redirectWaiting(id)) {
+            // the race merge sets the kept stage a tick later: the race now is the half-done one, so wait a tick (a newer change of the player wins)
+            PENDING.putIfAbsent(id, q);
+            return;
+        }
         String now = RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse(null);
-        // Accept exact match or a known merge redirect: the queued id was the pre-redirect race,
-        // and the action reads the live race itself, so running on the redirected target is correct.
-        boolean match = q.raceId().equals(now)
-                || (now != null && net.ofatech.supernaturalbloodlines.core.race.RaceKindTable.hasMergeTarget(q.raceId())
-                        && net.ofatech.supernaturalbloodlines.core.race.RaceKindTable.kindOf(now).isPresent());
-        if (match) {
+        // the race queued for, or exactly its kept stage when the race merge set that in its place; the old race means the change was refused
+        if (net.ofatech.supernaturalbloodlines.core.race.MergedRaces.landedOn(q.raceId(), now, net.ofatech.supernaturalbloodlines.core.race.MergedRaces.merged())) {
             q.action().accept(p);
         }
     }
