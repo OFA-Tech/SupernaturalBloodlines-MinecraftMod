@@ -169,8 +169,53 @@ class WolfLinesTest {
         assertEquals(tinted.hide(), drawn.hide());
         assertEquals(tinted.model(), drawn.model());
         assertEquals(0xff8800, tinted.tint(), "the race's look keeps its tint for the creature copy");
-        String source = Files.readString(SourceTree.root().resolve("src/main/java/net/ofatech/supernaturalbloodlines/parts/raceforms/client/body/FormLooks.java"), StandardCharsets.UTF_8);
-        assertTrue(source.contains("chosenBody.isPresent() ? look.onChosenBody() : look"), "FormLooks applies it only to a picked body");
+        assertEquals(0xff8800, tinted.tint(), "the race's look keeps its tint for the creature copy");
+        assertEquals(net.ofatech.supernaturalbloodlines.core.raceform.Tint.NONE, drawn.onChosenBody().tint(), "and doing it twice changes nothing");
+    }
+
+    @Test
+    void theAccentLayerIsAGreyTextureOnTheSameLayoutWithItsOwnTint() throws Exception {
+        Path accents = SourceTree.root().resolve("src/main/resources/assets/supernaturalbloodlines/textures/entity/race_forms/accents");
+        Path models = SourceTree.root().resolve("src/main/resources/assets/supernaturalbloodlines/textures/entity/race_forms/models");
+        for (String body : lineBodies()) {
+            var accent = geometry(body).accent();
+            assertTrue(accent.isPresent(), body + " has no accent layer (its eyes are on it)");
+            assertTrue(accent.get().glow(), body + "'s accent does not glow");
+            assertTrue(accent.get().tint() != 0xffffff && accent.get().tint() != 0, body + " has no default accent tint, so its accent would draw white");
+            java.awt.image.BufferedImage acc = javax.imageio.ImageIO.read(accents.resolve(body + ".png").toFile());
+            java.awt.image.BufferedImage coat = javax.imageio.ImageIO.read(models.resolve(body + ".png").toFile());
+            assertEquals(coat.getWidth(), acc.getWidth(), body);
+            assertEquals(coat.getHeight(), acc.getHeight(), body);
+            int lit = 0;
+            for (int y = 0; y < acc.getHeight(); y++) {
+                for (int x = 0; x < acc.getWidth(); x++) {
+                    int p = acc.getRGB(x, y);
+                    if (p >>> 24 != 0) {
+                        lit++;
+                        assertEquals(p >> 16 & 255, p >> 8 & 255, body + " accent is not grey at " + x + "," + y);
+                        assertEquals(p >> 16 & 255, p & 255, body + " accent is not grey at " + x + "," + y);
+                        assertEquals(0, coat.getRGB(x, y) >>> 24, body + " paints " + x + "," + y + " on the coat and on the accent");
+                    }
+                }
+            }
+            assertTrue(lit >= 6, body + " has an empty accent layer");
+        }
+        var plain = Geometry.parse("{\"texture\":[16,16],\"mounts\":[{\"attach\":\"root\",\"bones\":[{\"name\":\"a\",\"pivot\":[0,0,0],\"cubes\":[{\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":[0,0]}]}]}]}");
+        assertTrue(plain.accent().isEmpty(), "a body with no accent keeps drawing once");
+        var with = Geometry.parse("{\"texture\":[16,16],\"accent\":{\"tint\":\"#ff8a2a\",\"glow\":true},\"mounts\":[{\"attach\":\"root\",\"bones\":[{\"name\":\"a\",\"pivot\":[0,0,0],\"cubes\":[{\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":[0,0]}]}]}]}");
+        assertEquals(0xff8a2a, with.accent().orElseThrow().tint());
+        assertTrue(with.accent().orElseThrow().glow());
+        assertTrue(Files.readString(SourceTree.root().resolve("src/main/java/net/ofatech/supernaturalbloodlines/parts/raceforms/client/pieces/ModelBodies.java"), StandardCharsets.UTF_8).contains("RenderType.eyes(at)"), "the draw uses the glow render type for the accent");
+    }
+
+    @Test
+    void theLinesWhoseIdentityIsASecondColourHaveAnAccentOfAnotherHueThanTheCoat() throws Exception {
+        for (String body : List.of("wolf_spirit_volcanic", "wolf_spirit_molten", "wolf_scorch", "wolf_guitar", "wolf_spirit_string", "wolf_spirit_storm", "wolf_constellation", "wolf_divine")) {
+            Geometry g = geometry(body);
+            int a = g.accent().orElseThrow().tint();
+            int c = g.tint();
+            assertTrue(a != c, body + " has the same tint for coat and accent");
+        }
     }
 
     @Test

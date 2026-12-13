@@ -32,13 +32,15 @@ function rng(seed) {
 const clamp = (v, lo = 0, hi = 255) => Math.max(lo, Math.min(hi, v));
 const FACE_LIGHT = { top: 1.0, front: 0.9, left: 0.76, right: 0.76, back: 0.7, bottom: 0.55 };
 // the same painting as rf_lib's paintCube
-function paintCube(buf, W, c, name) {
+function paintCube(buf, W, c, name, accent) {
+  // the accent layer holds only the cubes with cc (painted with that material, full bright); the coat leaves them empty
+  if (!!c.acc !== !!accent) return;
   const [w, h, d] = c.s.map((n) => Math.max(1, Math.ceil(n)));
   const [u, v] = c.uv;
   const r = rng(name + (c.mat || '') + u + ',' + v);
   const faces = { top: [u + d, v, w, d], bottom: [u + d + w, v, w, d], right: [u, v + d, d, h], front: [u + d, v + d, w, h], left: [u + d + w, v + d, d, h], back: [u + 2 * d + w, v + d, w, h] };
   for (const [face, [fx, fy, fw, fh]] of Object.entries(faces)) {
-    const mat = RF.materials[(c.faces && c.faces[face]) || c.mat || 'solid'];
+    const mat = RF.materials[accent ? c.acc : (c.faces && c.faces[face]) || c.mat || 'solid'];
     if (!mat) throw new Error('no material ' + c.mat);
     for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
       let [g, a, rgb] = mat(x, y, fw, fh, r, face);
@@ -119,6 +121,11 @@ for (const name of args) {
   const buf = new Uint8ClampedArray(W * H * 4);
   for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(buf, W, c, spec.name + b.n));
   const pngBytes = png(buf, W, H);
+  if (spec.accent) {
+    const acc = new Uint8ClampedArray(W * H * 4);
+    for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(acc, W, c, spec.name + b.n, true));
+    fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms/accents')), name + '.png'), png(acc, W, H));
+  }
   fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'race_forms/geo/' + sub)), name + '.json'), JSON.stringify(RF.geometry(spec), null, 1) + '\n');
   fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms/' + sub)), name + '.png'), pngBytes);
   fs.writeFileSync(path.join(mkdir(path.join(dirs.sources, sub)), name + '.bbmodel'), JSON.stringify(bbmodel(spec, pngBytes)));

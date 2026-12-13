@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -14,8 +15,12 @@ import java.util.Set;
  * convention of a Java entity model (y down, pivots relative to the parent's), so they go straight into a {@code LayerDefinition}. A piece has a mount on
  * the part of the player it is worn on ({@code head}, {@code body}, an arm or a leg); a body has one mount, {@code root}. Pure: Gson only.
  */
-public record Geometry(int texWidth, int texHeight, int tint, boolean glow, List<Mount> mounts) {
+public record Geometry(int texWidth, int texHeight, int tint, boolean glow, Optional<Accent> accent, List<Mount> mounts) {
     public static final Set<String> ATTACHES = Set.of("head", "body", "right_arm", "left_arm", "right_leg", "left_leg", "root");
+
+    /** A second grey texture of a body (accents/<name>.png, the same uv layout) drawn again over it at this tint, full bright when {@code glow}: its eyes, flames, notes. */
+    public record Accent(int tint, boolean glow) {
+    }
 
     public record Vec(float x, float y, float z) {
     }
@@ -99,7 +104,12 @@ public record Geometry(int texWidth, int texHeight, int tint, boolean glow, List
         if (mounts.isEmpty()) {
             throw new IllegalArgumentException("no mounts");
         }
-        return new Geometry(w, h, tint, o.has("glow") && o.get("glow").getAsBoolean(), List.copyOf(mounts));
+        Optional<Accent> accent = Optional.empty();
+        if (o.has("accent")) {
+            JsonObject a = o.getAsJsonObject("accent");
+            accent = Optional.of(new Accent(Integer.parseInt(a.get("tint").getAsString().replace("#", ""), 16) & 0xffffff, !a.has("glow") || a.get("glow").getAsBoolean()));
+        }
+        return new Geometry(w, h, tint, o.has("glow") && o.get("glow").getAsBoolean(), accent, List.copyOf(mounts));
     }
 
     private static List<Bone> bones(JsonArray array, int w, int h, Set<String> names) {

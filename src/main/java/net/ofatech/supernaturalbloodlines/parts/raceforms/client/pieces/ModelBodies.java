@@ -53,6 +53,11 @@ public final class ModelBodies {
         return ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/entity/race_forms/models/" + name + ".png");
     }
 
+    /** The accent layer of a body that has one: a grey texture on the same uv layout, drawn again over it (see {@link Geometry.Accent}). */
+    public static ResourceLocation accentTexture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/entity/race_forms/accents/" + name + ".png");
+    }
+
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions e) {
         for (String name : PieceNames.MODELS) {
             e.registerLayerDefinition(layer(name), () -> GeometryModels.layerDefinition(GeometryModels.load("models", name)));
@@ -274,6 +279,12 @@ public final class ModelBodies {
             int light2 = b.geometry().glow() ? 0xF000F0 : light;
             VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));
             b.root().render(pose, buffer, light2, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+            b.geometry().accent().ifPresent(a -> {
+                // the accent layer: the same bones again with the accent texture at its own tint, in the eyes' glow render type when it glows
+                ResourceLocation at = accentTexture(name);
+                RenderType type = a.glow() ? RenderType.eyes(at) : RenderType.entityTranslucent(at);
+                b.root().render(pose, buffers.getBuffer(type), a.glow() ? 0xF000F0 : light2, OverlayTexture.NO_OVERLAY, 0xFF000000 | a.tint());
+            });
             if (drake) {
                 pose.pushPose();
                 try {

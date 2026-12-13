@@ -22,6 +22,9 @@ final class WolfScenes {
     /** The field of view of the wolf scenes: the wolf fills about half the frame (vanilla's slider stops at 30). */
     static final int FOV = 52;
 
+    /** The {@code -close} flag: the face fills the frame. */
+    static final int CLOSE_FOV = 30;
+
     private WolfScenes() {
     }
 

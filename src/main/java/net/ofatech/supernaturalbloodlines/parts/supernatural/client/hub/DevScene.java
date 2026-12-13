@@ -46,7 +46,7 @@ final class DevScene {
 
     static void show(String name, List<String> flags, boolean gallery) {
         if (WolfScenes.is(name)) {
-            Minecraft.getInstance().options.fov().set(WolfScenes.FOV);
+            Minecraft.getInstance().options.fov().set(flags.contains("close") ? WolfScenes.CLOSE_FOV : WolfScenes.FOV);
             WolfScenes.show(name);
             return;
         }

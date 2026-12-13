@@ -25,6 +25,10 @@
   const rim = (x, y, w, h) => (x === w - 1 && w > 2) || (y === h - 1 && h > 2);
   const GAP = [0, 0, [0, 0, 0]];
   const rampMat = (ramp, pick, alpha, hx) => (x, y, w, h, r, face) => { const i = pick(x, y, w, h, r, face); return i < 0 ? GAP : [0, alpha || 255, hx(ramp[i])]; };
+  // the accent layer: a second grey texture (same uv layout, <body>_accent.png under textures/entity/race_forms/accents) drawn again over the body at its own tint and full bright
+  // (RenderType.eyes, the glow pass of the 4E Ifrit cracks): eyes, flames, lava, notes, bolts, stars, halos. A cube with `acc` is painted there only, not on the coat.
+  const AR = [0xffffff, 0xe0e0e0, 0xb4b4b4, 0x808080];
+  const accRamp = (pick, alpha) => rampMat(AR, pick, alpha, hex);
   const hash = (x, y, k) => ((x * 73856093) ^ (y * 19349663) ^ (k * 83492791)) >>> 0;
 
   // ---- the fur patterns of the lines: where the mark ramp replaces the fur on a face of a cube (small faces: they read as texture) ----
@@ -50,20 +54,20 @@
   // fur: coat; light: muzzle, ruff, bib; mark: pattern and brow marks; glow: effects (crests, halos, flames); crest: what stands on the back of a fang and a mystic;
   // spirit: the crest of the top stage (its own silhouette); ear: the ear shape; ruff: the shape of the ruff
   const LINES = {
-    red: { fur: [0xc9604a, 0x9e3d30, 0x6e241e, 0x41130f], light: [0xf2c8a8, 0xd9966f, 0xb0654a, 0x7a3a2a], mark: [0xffb04a, 0xff7a2a, 0xd24a14, 0x8a2208], glow: [0xfff0a0, 0xffc040, 0xff7a1a, 0xc23a08], pat: 'ember', crest: 'spikes', spirit: 'flames', halo: 'none', tail: 'flame', extra: 'cracks', paw: 'ember', ear: 'jag', ruff: 'spiky' },
-    blue: { fur: [0x6a9ad0, 0x42709e, 0x2c4c78, 0x192e50], light: [0xd0e8f8, 0xa0c8e8, 0x6f9ccb, 0x46689a], mark: [0xb0f0ff, 0x6ed0f0, 0x2ea0d0, 0x1a6a98], glow: [0xe8fcff, 0x9ae6ff, 0x4ab8e8, 0x2478b0], pat: 'waves', crest: 'fin', spirit: 'wave', halo: 'none', tail: 'fin', extra: 'gillfins', ear: 'fin', ruff: 'long' },
-    green: { fur: [0x78b060, 0x508040, 0x345a2c, 0x1e3a1a], light: [0xdcefb8, 0xb4d890, 0x86b062, 0x56803c], mark: [0xd8f890, 0xa0e060, 0x62b83a, 0x3a7a22], glow: [0xf0ffc0, 0xc0f088, 0x84d050, 0x4a9a2a], pat: 'curls', crest: 'leaves', halo: 'none', tail: 'swirl', extra: 'ribbons', ear: 'tuft', ruff: 'wide' },
-    brown: { fur: [0xa87850, 0x7e5636, 0x583a22, 0x372213], light: [0xe6cfa6, 0xc8a878, 0x9a7a52, 0x6a4e30], mark: [0xd8b078, 0xb08850, 0x8a6234, 0x5a3e1e], glow: [0xe0d8c0, 0xb8a888, 0x8a7a62, 0x5a4e3c], pat: 'dapple', crest: 'plates', halo: 'none', tail: 'club', extra: 'brow', ear: 'round', ruff: 'mantle' },
-    black: { fur: [0x585868, 0x3a3a48, 0x242430, 0x12121a], light: [0x9a9aae, 0x74748a, 0x50506a, 0x30303f], mark: [0xd0d0f0, 0xa0a0d8, 0x7070b8, 0x484890], glow: [0xffffff, 0xd8c8ff, 0x9a7aff, 0x5a3ab8], pat: 'runes', crest: 'spikes', spirit: 'runefloat', halo: 'arcane', tail: 'runes', extra: 'runeplates', ear: 'tall', ruff: 'collar' },
-    darkness: { fur: [0x4a3a60, 0x30264a, 0x1e1630, 0x0e0a1a], light: [0x8a74a8, 0x66528a, 0x483a68, 0x2c2244], mark: [0xc070ff, 0x9040e0, 0x6a22b0, 0x44107a], glow: [0xe0b0ff, 0xb070f0, 0x7a38c8, 0x4a1a90], pat: 'shade', crest: 'tendrils', halo: 'moon', tail: 'wisp', extra: 'tendrils', ear: 'swept', ruff: 'long' },
-    light: { fur: [0xfff4d0, 0xf0dca0, 0xd8b868, 0xa88a40], light: [0xffffff, 0xfff8e0, 0xf0e0b0, 0xd0b878], mark: [0xfffbe0, 0xffe890, 0xf0c040, 0xc08a14], glow: [0xffffff, 0xfff8c0, 0xffe060, 0xf0b020], pat: 'rays', crest: 'rays', spirit: 'fan', halo: 'sun', tail: 'rays', extra: 'none', ear: 'pointed', ruff: 'bib' },
-    purple: { fur: [0xa070d0, 0x7a4aa8, 0x573080, 0x371a56], light: [0xe8d0f8, 0xc8a0e8, 0x9a6ac0, 0x6a3e90], mark: [0xf0c0ff, 0xd080f8, 0xa848d8, 0x7620a8], glow: [0xffe0ff, 0xf0a0ff, 0xc060f0, 0x8a28c0], pat: 'sparks', crest: 'studs', halo: 'orbit', tail: 'moon', extra: 'none', ear: 'star', ruff: 'wide' },
-    frost: { tc: 0xa8d4ff, fur: [0xdcefff, 0xaed4f0, 0x7ab0d8, 0x4a80ac], light: [0xffffff, 0xeaf6ff, 0xc4e2f4, 0x8cb8d8], mark: [0xffffff, 0xd8f4ff, 0x9ae0ff, 0x4ab8e8], glow: [0xffffff, 0xc8f0ff, 0x80d8ff, 0x38a8e0], pat: 'frost', crest: 'crystals', spirit: 'shards', halo: 'none', tail: 'crystal', extra: 'icicles', paw: 'frost', ear: 'crystal', ruff: 'wide' },
-    guitar: { fur: [0xf0d890, 0xd8b45a, 0xb08a32, 0x745a1c], light: [0xfff4d0, 0xf2dc9c, 0xd8b868, 0xa08038], mark: [0x6a5a7a, 0x483a5a, 0x2c2238, 0x160f1e], glow: [0xffc0e8, 0xff80c8, 0xe0409c, 0xa01a68], pat: 'stripes', crest: 'frets', halo: 'notes', tail: 'frets', extra: 'notes', ear: 'droop', ruff: 'mantle' },
-    scorch: { fur: [0x6a5a54, 0x463a36, 0x2c2422, 0x181210], light: [0xa89088, 0x7e6a62, 0x56463f, 0x342a26], mark: [0xffd070, 0xff9030, 0xd05010, 0x8a2a06], glow: [0xfff0a0, 0xffc030, 0xff6a10, 0xc02a04], tm: 0.5, pat: 'scorch', crest: 'flames', spirit: 'slabs', halo: 'none', tail: 'flame', extra: 'cracks', paw: 'ember', ear: 'flick', ruff: 'spiky' },
-    star: { fur: [0x3a4a88, 0x28346a, 0x1a2250, 0x0e1230], light: [0x9ab0e8, 0x6c84c8, 0x485ea0, 0x2c3c78], mark: [0xffffff, 0xfff4c0, 0xffe080, 0xc8a040], glow: [0xffffff, 0xd8e8ff, 0x98b8ff, 0x5a7ad8], pat: 'stars', crest: 'studs', halo: 'none', tail: 'star', extra: 'constellation', ear: 'star', ruff: 'wide' },
-    storm: { fur: [0x8a98b0, 0x5e6c88, 0x404e68, 0x28324a], light: [0xdce4f0, 0xb4c0d8, 0x8898b8, 0x5a6a8a], mark: [0xffffff, 0xfff8a0, 0xffe030, 0xc09a08], glow: [0xffffff, 0xc0d8ff, 0x70a0f0, 0x3868c8], pat: 'bolts', crest: 'bolts', spirit: 'zigzag', halo: 'clouds', tail: 'fork', extra: 'bolts', ear: 'flick', ruff: 'long' },
-    divine: { tc: 0xfffbe6, fur: [0xffffff, 0xfff4d0, 0xf0d890, 0xc8a458], light: [0xffffff, 0xffffff, 0xfff8e8, 0xe8d8b0], mark: [0xffffe0, 0xfff0a0, 0xf0c840, 0xb88a14], glow: [0xffffff, 0xfffbd0, 0xffe880, 0xf0c040], pat: 'halo', crest: 'rays', halo: 'sun', tail: 'rays', extra: 'lightwings', ear: 'tall', ruff: 'bib' },
+    red: { at: 0xff8a2a, ma: 1, tc: 0xff6648, fur: [0xc9604a, 0x9e3d30, 0x6e241e, 0x41130f], light: [0xf2c8a8, 0xd9966f, 0xb0654a, 0x7a3a2a], mark: [0xffb04a, 0xff7a2a, 0xd24a14, 0x8a2208], glow: [0xfff0a0, 0xffc040, 0xff7a1a, 0xc23a08], pat: 'ember', crest: 'spikes', spirit: 'flames', halo: 'none', tail: 'flame', extra: 'cracks', paw: 'ember', ear: 'jag', ruff: 'spiky' },
+    blue: { at: 0x7adcff, fur: [0x6a9ad0, 0x42709e, 0x2c4c78, 0x192e50], light: [0xd0e8f8, 0xa0c8e8, 0x6f9ccb, 0x46689a], mark: [0xb0f0ff, 0x6ed0f0, 0x2ea0d0, 0x1a6a98], glow: [0xe8fcff, 0x9ae6ff, 0x4ab8e8, 0x2478b0], pat: 'waves', crest: 'fin', spirit: 'wave', halo: 'none', tail: 'fin', extra: 'gillfins', ear: 'fin', ruff: 'long' },
+    green: { at: 0xb4f070, fur: [0x78b060, 0x508040, 0x345a2c, 0x1e3a1a], light: [0xdcefb8, 0xb4d890, 0x86b062, 0x56803c], mark: [0xd8f890, 0xa0e060, 0x62b83a, 0x3a7a22], glow: [0xf0ffc0, 0xc0f088, 0x84d050, 0x4a9a2a], pat: 'curls', crest: 'leaves', halo: 'none', tail: 'swirl', extra: 'ribbons', ear: 'tuft', ruff: 'wide' },
+    brown: { at: 0xffbe50, fur: [0xa87850, 0x7e5636, 0x583a22, 0x372213], light: [0xe6cfa6, 0xc8a878, 0x9a7a52, 0x6a4e30], mark: [0xd8b078, 0xb08850, 0x8a6234, 0x5a3e1e], glow: [0xe0d8c0, 0xb8a888, 0x8a7a62, 0x5a4e3c], pat: 'dapple', crest: 'plates', halo: 'none', tail: 'club', extra: 'brow', ear: 'round', ruff: 'mantle' },
+    black: { at: 0xb89aff, fur: [0x585868, 0x3a3a48, 0x242430, 0x12121a], light: [0x9a9aae, 0x74748a, 0x50506a, 0x30303f], mark: [0xd0d0f0, 0xa0a0d8, 0x7070b8, 0x484890], glow: [0xffffff, 0xd8c8ff, 0x9a7aff, 0x5a3ab8], pat: 'runes', crest: 'spikes', spirit: 'runefloat', halo: 'arcane', tail: 'runes', extra: 'runeplates', ear: 'tall', ruff: 'collar' },
+    darkness: { at: 0xc070ff, fur: [0x4a3a60, 0x30264a, 0x1e1630, 0x0e0a1a], light: [0x8a74a8, 0x66528a, 0x483a68, 0x2c2244], mark: [0xc070ff, 0x9040e0, 0x6a22b0, 0x44107a], glow: [0xe0b0ff, 0xb070f0, 0x7a38c8, 0x4a1a90], pat: 'shade', crest: 'tendrils', halo: 'moon', tail: 'wisp', extra: 'tendrils', ear: 'swept', ruff: 'long' },
+    light: { at: 0xfff0a0, ma: 1, fur: [0xfff4d0, 0xf0dca0, 0xd8b868, 0xa88a40], light: [0xffffff, 0xfff8e0, 0xf0e0b0, 0xd0b878], mark: [0xfffbe0, 0xffe890, 0xf0c040, 0xc08a14], glow: [0xffffff, 0xfff8c0, 0xffe060, 0xf0b020], pat: 'rays', crest: 'rays', spirit: 'fan', halo: 'sun', tail: 'rays', extra: 'none', ear: 'pointed', ruff: 'bib' },
+    purple: { at: 0xe890ff, ma: 1, fur: [0xa070d0, 0x7a4aa8, 0x573080, 0x371a56], light: [0xe8d0f8, 0xc8a0e8, 0x9a6ac0, 0x6a3e90], mark: [0xf0c0ff, 0xd080f8, 0xa848d8, 0x7620a8], glow: [0xffe0ff, 0xf0a0ff, 0xc060f0, 0x8a28c0], pat: 'sparks', crest: 'studs', halo: 'orbit', tail: 'moon', extra: 'none', ear: 'star', ruff: 'wide' },
+    frost: { at: 0xa0e8ff, ma: 1, tc: 0xa8d4ff, fur: [0xdcefff, 0xaed4f0, 0x7ab0d8, 0x4a80ac], light: [0xffffff, 0xeaf6ff, 0xc4e2f4, 0x8cb8d8], mark: [0xffffff, 0xd8f4ff, 0x9ae0ff, 0x4ab8e8], glow: [0xffffff, 0xc8f0ff, 0x80d8ff, 0x38a8e0], pat: 'frost', crest: 'crystals', spirit: 'shards', halo: 'none', tail: 'crystal', extra: 'icicles', paw: 'frost', ear: 'crystal', ruff: 'wide' },
+    guitar: { at: 0xff70c0, ma: 1, fur: [0xf0d890, 0xd8b45a, 0xb08a32, 0x745a1c], light: [0xfff4d0, 0xf2dc9c, 0xd8b868, 0xa08038], mark: [0x6a5a7a, 0x483a5a, 0x2c2238, 0x160f1e], glow: [0xffc0e8, 0xff80c8, 0xe0409c, 0xa01a68], pat: 'stripes', crest: 'frets', halo: 'notes', tail: 'frets', extra: 'notes', ear: 'droop', ruff: 'mantle' },
+    scorch: { at: 0xff7a1a, ma: 1, fur: [0x6a5a54, 0x463a36, 0x2c2422, 0x181210], light: [0xa89088, 0x7e6a62, 0x56463f, 0x342a26], mark: [0xffd070, 0xff9030, 0xd05010, 0x8a2a06], glow: [0xfff0a0, 0xffc030, 0xff6a10, 0xc02a04], tm: 0.5, pat: 'scorch', crest: 'flames', spirit: 'slabs', halo: 'none', tail: 'flame', extra: 'cracks', paw: 'ember', ear: 'flick', ruff: 'spiky' },
+    star: { at: 0xffe890, ma: 1, fur: [0x3a4a88, 0x28346a, 0x1a2250, 0x0e1230], light: [0x9ab0e8, 0x6c84c8, 0x485ea0, 0x2c3c78], mark: [0xffffff, 0xfff4c0, 0xffe080, 0xc8a040], glow: [0xffffff, 0xd8e8ff, 0x98b8ff, 0x5a7ad8], pat: 'stars', crest: 'studs', halo: 'none', tail: 'star', extra: 'constellation', ear: 'star', ruff: 'wide' },
+    storm: { at: 0xffee40, ma: 1, fur: [0x8a98b0, 0x5e6c88, 0x404e68, 0x28324a], light: [0xdce4f0, 0xb4c0d8, 0x8898b8, 0x5a6a8a], mark: [0xffffff, 0xfff8a0, 0xffe030, 0xc09a08], glow: [0xffffff, 0xc0d8ff, 0x70a0f0, 0x3868c8], pat: 'bolts', crest: 'bolts', spirit: 'zigzag', halo: 'clouds', tail: 'fork', extra: 'bolts', ear: 'flick', ruff: 'long' },
+    divine: { at: 0xffc840, ma: 1, tc: 0xffe49a, fur: [0xffffff, 0xfff4d0, 0xf0d890, 0xc8a458], light: [0xffffff, 0xffffff, 0xfff8e8, 0xe8d8b0], mark: [0xffffe0, 0xfff0a0, 0xf0c840, 0xb88a14], glow: [0xffffff, 0xfffbd0, 0xffe880, 0xf0c040], pat: 'halo', crest: 'rays', halo: 'sun', tail: 'rays', extra: 'lightwings', ear: 'tall', ruff: 'bib' },
   };
 
   const backY = (z) => (z < -1.4 ? 16.6 : z < 3.6 ? 14.8 : 15.2);
@@ -118,15 +122,19 @@
     M[k('ruff1')] = ruffRow(L.light);
     M[k('ruff2')] = ruffRow([L.light[1], L.light[2], L.light[3], L.fur[3]]);
     M[k('ruff3')] = ruffRow([L.light[2], L.light[3], L.fur[2], L.fur[3]]);
-    M[k('mark')] = solid(L.mark);
-    M[k('glow')] = bright(L.glow);
-    M[k('ghost')] = bright(L.glow, 120);
+    const accPick = (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 2 : lit(x, y, w, h) < 0.45 ? 0 : 1);
+    // glow, ghost (a fainter glow) and, on the lines with `ma`, the mark cubes are accent: they are not on the coat
+    M[k('mark')] = L.ma ? accRamp(accPick) : solid(L.mark);
+    M[k('glow')] = accRamp(accPick);
+    M[k('ghost')] = accRamp(accPick, 130);
+    const accentMats = new Set([k('glow'), k('ghost'), k('eye')]);
+    if (L.ma) accentMats.add(k('mark'));
     M[k('mist')] = bright(L.light, 105);
     M[k('dark')] = solid(dark);
     M[k('stone')] = solid([L.light[1], L.light[2], L.light[3], L.fur[3]]);
     M[k('under')] = solid([L.fur[1], L.fur[2], L.fur[3], dark[1]]);
-    // the eyes: two bright pixels' worth, a highlight top left, in a dark socket
-    M[k('eye')] = rm([L.glow[0], L.glow[1], L.glow[2], L.fur[3]], (x, y, w, h) => (x === 0 && y === 0 ? 0 : x === w - 1 && y === h - 1 ? 2 : 1));
+    // the eyes: small bright almonds in the accent colour, a highlight at the inner end
+    M[k('eye')] = accRamp((x, y, w, h) => (x === 0 ? 0 : 1));
     M[k('ivory')] = rm([0xfaf6ea, 0xe0d8c2, 0xb0a68e, 0x786f5c], (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.5 ? 1 : 2));
     M[k('nose')] = rm([0x2e2a40, 0x1a1726, 0x0f0d17, 0x07060c], (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.4 ? 1 : 2));
     M[k('paw')] = o.paw === 'ember' || L.paw === 'ember'
@@ -136,21 +144,24 @@
     const ivory = k('ivory'), nose = k('nose'), eye = k('eye');
 
     // plates painted with a picture on their flanks (a 1-thick cube): lines of a constellation, notes, lava cracks
+    // (the paint function gives a shade 0..3 of the accent ramp and an optional alpha; the plate is on the accent layer)
     const plateMat = (key, paint) => {
       M[k(key)] = (x, y, w, h, r, face) => {
         if (face !== 'left' && face !== 'right') return GAP;
         const c = paint(face === 'left' ? x : w - 1 - x, y, w, h);
-        return c ? [0, c[1] === undefined ? 255 : c[1], hx(c[0])] : GAP;
+        return c ? [0, c[1] === undefined ? 255 : c[1], hex(AR[c[0]])] : GAP;
       };
+      accentMats.add(k(key));
       return k(key);
     };
-    // a plate painted on its front and back faces (a rune): a border, a dark field and the picture
+    // a plate painted on its front and back faces (a rune): a border and the picture, a faint field
     const facePlate = (key, rows) => {
       M[k(key)] = (x, y, w, h, r, face) => {
-        if (face !== 'front' && face !== 'back') return [0, 255, hx(L.fur[3])];
-        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) return [0, 255, hx(L.mark[2])];
-        return rows[y - 1] && rows[y - 1][x - 1] === 'X' ? [0, 255, hx(L.glow[0])] : [0, 255, hx(dark[1])];
+        if (face !== 'front' && face !== 'back') return [0, 120, hex(AR[3])];
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) return [0, 255, hex(AR[2])];
+        return rows[y - 1] && rows[y - 1][x - 1] === 'X' ? [0, 255, hex(AR[0])] : [0, 120, hex(AR[3])];
       };
+      accentMats.add(k(key));
       return k(key);
     };
 
@@ -326,19 +337,19 @@
     const extraBits = (style) => {
       const b = add.body;
       switch (style) {
-        case 'cracks': sides((s) => { b.push(C(s < 0 ? -5 : 4, 9.6, -8, 1, 6, 6, plateMat('crack', (x, y, w, h) => ((x + y * 2) % 4 === 0 || (x * 2 + y) % 7 === 0 ? [L.glow[1 + ((x + y) % 2)]] : y % 3 === 1 && x % 2 === 0 ? [L.glow[2], 200] : null))), C(s < 0 ? -5 : 4, 10.2, 4, 1, 4, 5, k('crack'))); return []; }); break;
+        case 'cracks': sides((s) => { b.push(C(s < 0 ? -5 : 4, 9.6, -8, 1, 6, 6, plateMat('crack', (x, y, w, h) => ((x + y * 2) % 4 === 0 || (x * 2 + y) % 7 === 0 ? [(x + y) % 2] : y % 3 === 1 && x % 2 === 0 ? [2, 200] : null))), C(s < 0 ? -5 : 4, 10.2, 4, 1, 4, 5, k('crack'))); return []; }); break;
         case 'gillfins': sides((s) => { add.head.push(sideOf(s, 4.4, 20.4, -15.8, 1, 3, 3, mark), sideOf(s, 4.4, 18.6, -15.2, 1, 2, 2, glow)); return []; }); break;
         case 'ribbons': sides((s) => { b.push(sideOf(s, 4.2, 14, -6, 1, 1, 3, ghost), sideOf(s, 5.2, 14.5, -3, 1, 1, 4, ghost), sideOf(s, 6.4, 15, 1, 1, 1, 4, ghost)); if (tier === 3) b.push(sideOf(s, 7.4, 13.6, 5, 1, 1, 5, ghost), sideOf(s, 8.6, 14.4, 10, 1, 1, 4, ghost), sideOf(s, 5, 12, -4, 1, 1, 4, ghost)); return []; }); break;
         case 'brow': add.head.push(C(-3, 24.2, -17.6, 6, 1, 1, stone), ...(tier === 3 ? [C(-3.5, 23.2, -17.6, 1, 1, 1, stone), C(2.5, 23.2, -17.6, 1, 1, 1, stone)] : [])); break;
-        case 'runeplates': sides((s) => { b.push(C(s < 0 ? -5 : 4, 10, -7, 1, 5, 5, plateMat('rune', (x, y, w, h) => ((x === 2 && y >= 1 && y <= 3) || (y === 2 && x >= 1 && x <= 3) || (x === 0 && y === 0) || (x === 4 && y === 4) ? [L.glow[1]] : (x + y) % 5 === 1 ? [L.glow[3], 210] : null)))); return []; }); break;
+        case 'runeplates': sides((s) => { b.push(C(s < 0 ? -5 : 4, 10, -7, 1, 5, 5, plateMat('rune', (x, y, w, h) => ((x === 2 && y >= 1 && y <= 3) || (y === 2 && x >= 1 && x <= 3) || (x === 0 && y === 0) || (x === 4 && y === 4) ? [1] : (x + y) % 5 === 1 ? [3, 210] : null)))); return []; }); break;
         case 'tendrils': sides((s) => { b.push(sideOf(s, 4.2, 15, -7, 1, 2, 3, ghost), sideOf(s, 5, 13, -5, 1, 2, 4, ghost), sideOf(s, 5.8, 11.4, -2, 1, 2, 5, ghost)); if (tier === 3) b.push(sideOf(s, 6.4, 14, 3, 1, 2, 6, ghost), sideOf(s, 7.6, 12.6, 8, 1, 2, 5, ghost), sideOf(s, 8.6, 11.2, 12, 1, 2, 4, ghost)); return []; }); break;
         case 'icicles': add.head.push(C(-3, 14.5, -15.5, 1, 2, 1, glow), C(-1, 14, -15.5, 1, 3, 1, glow), C(1, 14.5, -15.5, 1, 2, 1, glow), C(2.5, 14, -15.5, 1, 3, 1, glow)); if (tier === 3) sides((s) => { b.push(sideOf(s, 3, 7.5, -9, 1, 2, 1, glow), sideOf(s, 2, 7, -5, 1, 3, 1, glow), sideOf(s, 3, 7.5, -1, 1, 2, 1, glow)); return []; }); break;
-        case 'notes': sides((s) => { b.push(C(s < 0 ? -5 : 4, 9, -7, 1, 7, 5, plateMat('note', (x, y, w, h) => { const rows = ['..XX.', '..XXX', '..X..', '..X..', '.XX..', 'XXX..', '.X...']; return rows[y] && rows[y][x] === 'X' ? [L.mark[2]] : null; }))); return []; }); break;
+        case 'notes': sides((s) => { b.push(C(s < 0 ? -5 : 4, 9, -7, 1, 7, 5, plateMat('note', (x, y, w, h) => { const rows = ['..XX.', '..XXX', '..X..', '..X..', '.XX..', 'XXX..', '.X...']; return rows[y] && rows[y][x] === 'X' ? [0] : null; }))); return []; }); break;
         case 'constellation': sides((s) => { b.push(C(s < 0 ? -5 : 4, 9.6, -8, 1, 6, 7, plateMat('const', (x, y, w, h) => {
           const pts = [[1, 1], [3, 2], [5, 1], [5, 4], [2, 4], [0, 3]];
-          for (const [px, py] of pts) if (x === px && y === py) return [L.mark[0]];
+          for (const [px, py] of pts) if (x === px && y === py) return [0];
           const segs = [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5]];
-          for (const [a, c] of segs) { const [x0, y0] = pts[a], [x1, y1] = pts[c]; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 1; i < n; i++) if (Math.round(x0 + ((x1 - x0) * i) / n) === x && Math.round(y0 + ((y1 - y0) * i) / n) === y) return [L.glow[2], 215]; }
+          for (const [a, c] of segs) { const [x0, y0] = pts[a], [x1, y1] = pts[c]; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 1; i < n; i++) if (Math.round(x0 + ((x1 - x0) * i) / n) === x && Math.round(y0 + ((y1 - y0) * i) / n) === y) return [2, 215]; }
           return null;
         }))); return []; }); add.head.push(C(-0.5, 22.5, -17.5, 1, 3, 1, mark), C(-1.5, 23.5, -17.5, 3, 1, 1, mark)); break;
         case 'bolts': sides((s) => { b.push(sideOf(s, 4.2, 12.4, -6, 1, 2, 1, mark), sideOf(s, 4.2 + 1, 10.4, -6.5, 1, 2, 1, mark), sideOf(s, 4.2, 8.4, -7, 1, 2, 1, glow)); if (tier === 3) b.push(sideOf(s, 4.2, 12.4, 2, 1, 2, 1, mark), sideOf(s, 5.2, 10.4, 1.5, 1, 2, 1, mark), sideOf(s, 4.2, 8.4, 1, 1, 2, 1, glow)); return []; }); break;
@@ -349,7 +360,9 @@
 
     // ---- the line's features, by tier ----
     const crestMats = [mark, glow];
-    const crestStyleMats = L.crest === 'tendrils' || L.crest === 'plates' ? [darkM, ghost] : crestMats;
+    // on a line whose mark is accent the coat-coloured parts of a crest are `under` and the glowing ones the accent
+    const accCrest = { spikes: [under, glow], flames: [glow, darkM], frets: [under, glow], studs: [under, glow], rays: [glow, glow], bolts: [glow, glow], crystals: [glow, under] };
+    const crestStyleMats = L.crest === 'tendrils' || L.crest === 'plates' ? [darkM, ghost] : L.ma ? accCrest[L.crest] : crestMats;
     if (tier === 3 && L.spirit) spiritCrest(L.spirit, crestMats); else crest(L.crest, tier === 1 ? 2 : tier === 2 ? 3 : 6, crestStyleMats);
     if (tier >= 2) {
       add.head.push(C(-0.5, 22.5, -17.5, 1, tier === 2 ? 2 : 3, 1, glow));
@@ -391,9 +404,9 @@
           B('head', [0, 20, -12], [
             // skull wider than the snout; a dark brow band with two bright eyes, a nose bridge, a stepped snout narrowing to a dark nose pad, a mouth line
             C(-4, 17.5, -17, 8, 8, 6, fur),
-            ...sides((s) => [sideOf(s, 0.5, 21.5, -17.4, 3, 3, 1, darkM), sideOf(s, 1, 22, -17.9, 2, 2, 1, eye)]),
+            ...sides((s) => [sideOf(s, 0.5, 23.4, -17.3, 3, 1, 1, darkM), sideOf(s, 1, 21.4, -17.3, 2, 1, 1, eye), sideOf(s, 2, 22.4, -17.3, 1, 1, 1, eye)]),
             C(-1, 20.5, -19.5, 2, 1, 2, fur),
-            C(-2, 17.5, -20, 4, 3, 3, light), C(-1.5, 17.8, -22, 3, 2, 2, light), C(-1.5, 18.3, -23.2, 3, 2, 1, nose),
+            C(-2, 17.5, -20, 4, 3, 3, light), C(-1.5, 17.8, -22, 3, 2, 2, light), C(-1, 18.8, -22.3, 2, 1, 1, nose), C(-1.5, 17.8, -22.2, 3, 1, 1, darkM),
             ...sides((s) => [sideOf(s, 1.5, 17.5 - (tier === 1 ? 2 : 3), -19.5, 1, tier === 1 ? 2 : 3, 1, ivory)]),
             ...cheek, ...ruffExtra, ...nape, ...add.head], [
             B('howl_jaw', [0, 17.5, -16.4], [C(-1.5, 16.5, -21.5, 3, 1, 5, light),
@@ -407,9 +420,15 @@
     const tail3 = B('tail3', [0, 13.8, 17.8], [C(-1.5, 11.8, 17.6, 3, 3, 3, fur), C(-1, 11.0, 20.2, 2, 2, 2, tier >= 2 ? k('ruff1') : fur), ...add.tail3], [], [16, 0, 0]);
     const tail = B('tail1', [0, 14.6, 9.2], [C(-1.5, 12.4, 9.2, 3, 3, 4, furm)], [
       B('tail2', [0, 14.0, 13.4], [C(-2, 11.4, 13.2, tier === 1 ? 4 : 5, tier === 1 ? 4 : 5, 5, tier >= 2 ? k('ruff2') : fur), ...add.tail2], [tail3], [18, 0, 0])], [22, 0, 0]);
-    const mounts = { root: [bodyBone, strike, frontLeg(-1), frontLeg(1), hindLeg(-1), hindLeg(1), tail, ...add.bones] };
+    const root = [bodyBone, strike, frontLeg(-1), frontLeg(1), hindLeg(-1), hindLeg(1), tail, ...add.bones];
+    const mounts = { root };
     const tint = '#' + T.map((v) => v.toString(16).padStart(2, '0')).join('');
-    RF.specs[name] = { name, kind: 'model', tex: [256, tier === 3 ? 256 : 128], tint, held: { x: 0, y: 1, z: -0.5, rot: 0 }, mounts };
+    const AT = tintOf(L.at);
+    const accent = { tint: '#' + AT.map((v) => v.toString(16).padStart(2, '0')).join(''), glow: true };
+    // the cubes made of an accent material go to the accent layer
+    const toAccent = (bones) => bones.forEach((b) => { (b.cubes || []).forEach((cu) => { if (accentMats.has(cu.mat)) cu.acc = cu.mat; }); toAccent(b.kids || []); });
+    toAccent(root);
+    RF.specs[name] = { name, kind: 'model', tex: [256, tier === 3 ? 256 : 128], tint, accent, held: { x: 0, y: 1, z: -0.5, rot: 0 }, mounts };
     (RF.wolfBodies = RF.wolfBodies || []).push(name);
   }
 
