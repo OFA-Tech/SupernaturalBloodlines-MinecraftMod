@@ -147,6 +147,9 @@ public final class RaceFormsClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             FormClientView.clear();
             FormLooks.clearAll();
+            net.ofatech.supernaturalbloodlines.compat.skinrestorer.SkinCacheWatcher.clearTracking();
+            net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.SkinPixels.clear();
         });
+        net.ofatech.supernaturalbloodlines.compat.skinrestorer.SkinCacheWatcher.register();
     }
 }
