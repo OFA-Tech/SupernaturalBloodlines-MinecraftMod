@@ -505,7 +505,7 @@ public final class HubScreen extends Screen {
         switch (variant.contains("@") ? variant.substring(0, variant.indexOf('@')) : variant) {
             case "moon" -> openMoon();
             case "appearance", "appearance_hair", "appearance_slime_body", "appearance_true", "appearance_face", "appearance_face_fit", "appearance_face_iris", "appearance_vampire", "appearance_vampire_dark", "appearance_vampire_eyes", "appearance_vampire_glow", "appearance_wolf", "appearance_wolf_eyes", "appearance_wolf_glow",
-                    "appearance_wolf_survival", "appearance_wolf_survival_eyes", "appearance_wolf_human", "appearance_wolf_human_glow", "appearance_wolf_human_glow_fit", "appearance_wolf_fur", "appearance_wolf_survival_fur", "appearance_mimicry", "appearance_lizard", "appearance_lizard_human", "appearance_tail", "appearance_skin", "appearance_bone", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_eyes", "appearance_hybrid_eyes_dark", "appearance_hybrid_glow", "appearance_hybrid_face", "appearance_hybrid_face_mouth", "appearance_hybrid_face_mouth_x", "appearance_hybrid_fangs", "appearance_hybrid_fangs_low", "appearance_hybrid_fangs_far", "appearance_wolf_rank" -> {
+                    "appearance_wolf_survival", "appearance_wolf_survival_eyes", "appearance_wolf_human", "appearance_wolf_human_glow", "appearance_wolf_human_glow_fit", "appearance_wolf_fur", "appearance_wolf_survival_fur", "appearance_mimicry", "appearance_lizard", "appearance_lizard_human", "appearance_tail", "appearance_skin", "appearance_bone", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_eyes", "appearance_hybrid_eyes_dark", "appearance_hybrid_glow", "appearance_hybrid_face", "appearance_hybrid_face_mouth", "appearance_hybrid_face_mouth_x", "appearance_hybrid_fangs", "appearance_hybrid_fangs_low", "appearance_hybrid_fangs_far", "appearance_wolf_rank", "appearance_vampire_eyes_style", "appearance_vampire_eyes_slit", "appearance_vampire_eyes_empty", "appearance_vampire_horns" -> {
                 DevDemo.appearance(variant);
                 openAppearance();
             }
@@ -884,6 +884,11 @@ public final class HubScreen extends Screen {
             }
             return true; // a dialog takes every key: nothing behind it moves
         }
+        HubPageView typing = currentView();
+        if (typing != null && typing.typing()) {
+            typing.keyPressed(key, modifiers); // a search box has the keyboard: no key reaches the hub's hotkeys, not even the hub key
+            return true;
+        }
         if (HubKeybinds.HUB.matches(key, scanCode)) {
             onClose(); // the hub key always wins, even bound to a digit
             return true;
@@ -999,7 +1004,7 @@ public final class HubScreen extends Screen {
     @Override
     public void removed() {
         super.removed();
-        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.release();
+        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.hubClosed();
         net.ofatech.supernaturalbloodlines.shared.hub.kit.TextCache.clear();
         lastView = null;
         net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.clear();

@@ -93,7 +93,40 @@ public final class GalleryState {
     /** The hue the fur picker last made: a colour with no saturation or no brightness has none of its own. */
     float furHue;
     String search = "";
+    /** A search box has the keyboard: the Mimicry one in that section, else the tile filter's of the open slot. */
     boolean searching;
+    /** Each slot's tile filter (text and chips): kept while the hub is open, gone when it closes. */
+    final Map<Slot, net.ofatech.supernaturalbloodlines.core.appearance.TileFilter.State> filters = new java.util.EnumMap<>(Slot.class);
+
+    net.ofatech.supernaturalbloodlines.core.appearance.TileFilter.State filter() {
+        return slot == null ? net.ofatech.supernaturalbloodlines.core.appearance.TileFilter.State.EMPTY
+                : filters.getOrDefault(slot, net.ofatech.supernaturalbloodlines.core.appearance.TileFilter.State.EMPTY);
+    }
+
+    void setFilter(net.ofatech.supernaturalbloodlines.core.appearance.TileFilter.State s) {
+        if (slot != null) {
+            filters.put(slot, s);
+        }
+    }
+
+    /** The text of the search box that has the keyboard. */
+    String typed() {
+        return section == Section.MIMICRY ? search : filter().query();
+    }
+
+    void type(String text) {
+        if (section == Section.MIMICRY) {
+            search = text;
+        } else {
+            setFilter(filter().withQuery(text));
+        }
+    }
+
+    /** The hub closed: the preview goes back and every slot's filter is forgotten. */
+    public static void hubClosed() {
+        release();
+        SHARED.filters.clear();
+    }
     final Map<String, Integer> variantIndex = new LinkedHashMap<>();
     final Map<String, LivingEntity> tileEntities = new LinkedHashMap<>();
 
@@ -169,6 +202,11 @@ public final class GalleryState {
     /** Development only: the race slot holding the Vampirism tiles the gallery opens on (Mouth for the fangs, Eyes for the eye styles and the glow). */
     public void devVampireTab(GalleryModel.VampireTab tab) {
         slot = tab == GalleryModel.VampireTab.FANGS ? Slot.MOUTH : Slot.EYES;
+    }
+
+    /** Development only: a slot's tile filter (the shots of the search and the chips). */
+    public void devFilter(Slot s, net.ofatech.supernaturalbloodlines.core.appearance.TileFilter.State filter) {
+        filters.put(s, filter);
     }
 
     /** Development only: the slot the gallery opens on. */

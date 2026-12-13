@@ -184,7 +184,7 @@ public final class BookGalleryPage implements HubPageView {
         seal(f, r, c);
     }
     private int variants(GalleryState.Ctx c) {
-        return st.tiles(c).size();
+        return GalleryParts.tileTotal(st, c);
     }
 
     private Component describe(GalleryState.Ctx c) {
@@ -236,6 +236,11 @@ public final class BookGalleryPage implements HubPageView {
         Component save = Component.translatable(KEY + "save");
         BookKit.link(f, "gallery:save", save, tx, sy + 12, List.of(save, Component.translatable(KEY + "save.tip")), () -> st.saveNew(c.p()));
         f.g.drawString(f.font(), Component.translatable(KEY + "saved_count", st.savedCount(c.p())), tx, sy + 26, t.muted(), false);
+    }
+
+    @Override
+    public boolean typing() {
+        return st.searching;
     }
 
     @Override

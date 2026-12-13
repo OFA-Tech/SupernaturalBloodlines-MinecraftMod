@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Added: gallery search and filters.** Every slot's tiles have a search box (it matches the tile names as you type; Escape clears it, and typing never triggers the hub's hotkeys) and filter chips shown only when the slot has such tiles: Race, Style (Vampirism's eye styles and fangs), Starred (show characters' options), Worn and Glows. Chips combine; none shows everything. An "n of m" count and a "Clear filters" link when nothing matches. Each slot keeps its search and chips while the hub is open.
 - **Added: old rings are bound once.** On a player's first login with this version, every unbound Sun, Moon or Resurrection Ring they carry (inventory, ring slots, ender chest) is bound to them, keeping its charges, and they are told how many. It never runs again; rings in chests or on the ground are not touched, and a bound ring handed on stays bound to its first owner.
 - **Changed: a vampire's glowing eyes are clearly visible.** A pure vampire's Glowing now paints its iris in the same hue with much more saturation and brightness, lit like the skin, a step below a werewolf's full-bright rank glow. Before, a dark iris (dark brown) added almost nothing as a full-bright overlay.
 - **Changed: werewolf human-form eyes.** A hybrid, an Original hybrid or a tribrid in Werewolves' human form always has a dark sclera round an iris in its rank's colour, whatever eye style it chose (the chosen style shows outside that form and on the gallery tiles). A plain werewolf colours only the iris; its sclera stays the skin's own.

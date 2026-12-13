@@ -30,6 +30,8 @@ import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
+import net.ofatech.supernaturalbloodlines.core.appearance.TileFilter;
+import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicVariants;
@@ -465,12 +467,113 @@ final class GalleryParts {
             return PageKit.wrapped(f, Component.translatable(KEY + "nothing"), x, y, w, f.theme().muted());
         }
         Optional<GalleryModel.VampireTab> vampire = c.vampire() ? GalleryModel.vampireTiles(st.slot) : Optional.empty();
-        if (!raceOpen(st, c, st.slot)) {
-            // a slot opened only for the player's kind: Vampirism's tiles (or, for a werewolf's Eyes, only the rank glow under them)
-            return vampire.isPresent() ? vampireTiles(f, st, c, vampire.get(), false, x, y, w, cols) : y;
+        // a slot opened only for the player's kind has no race tiles: only Vampirism's (or, for a werewolf's Eyes, only the rank glow under them)
+        List<SlotLooks.Tile> race = raceOpen(st, c, st.slot) ? st.tiles(c) : List.of();
+        int vampireCount = vampire.map(GalleryModel.VampireTab::tiles).orElse(0);
+        List<TileFilter.Entry> entries = filterEntries(st, c, race, vampire);
+        if (entries.isEmpty()) {
+            return y;
         }
-        int end = raceTiles(f, st, c, x, y, w, cols);
-        return vampire.isPresent() ? vampireTiles(f, st, c, vampire.get(), true, x, end + 2, w, cols) : end;
+        TileFilter.State filter = st.filter();
+        List<Integer> kept = TileFilter.kept(entries, filter);
+        y = filterBar(f, st, entries, kept.size(), x, y, w);
+        if (kept.isEmpty()) {
+            return emptyFilter(f, st, x, y, w);
+        }
+        List<SlotLooks.Tile> raceKept = kept.stream().filter(i -> i < race.size()).map(race::get).toList();
+        List<Integer> vampireKept = kept.stream().filter(i -> i >= race.size()).map(i -> i - race.size()).filter(i -> i < vampireCount).toList();
+        if (!raceKept.isEmpty()) {
+            y = raceTiles(f, st, c, raceKept, x, y, w, cols) + 2;
+        }
+        return vampireKept.isEmpty() ? y : vampireTiles(f, st, c, vampire.get(), vampireKept, !raceKept.isEmpty(), x, y, w, cols);
+    }
+
+    /**
+     * Each tile of the slot as the filter sees it, the race's tiles then Vampirism's: its shown name and its chips. Race: the race's own look and the tree's pieces
+     * that are not a show character's; Style: Vampirism's eye styles and fangs; Starred: a show character's pieces and the starred canon look; Worn: what is picked
+     * now; Glows: a piece drawn with a glow layer.
+     */
+    static List<TileFilter.Entry> filterEntries(GalleryState st, GalleryState.Ctx c, List<SlotLooks.Tile> race, Optional<GalleryModel.VampireTab> vampire) {
+        List<TileFilter.Entry> out = new ArrayList<>();
+        SlotChoice cur = st.choice(c.p());
+        List<String> raceIn = st.raceIn(c);
+        String star = st.star(c);
+        boolean noneIsLook = st.noneIsLook(c);
+        var show = net.ofatech.supernaturalbloodlines.core.appearance.ShowData.get().pieces();
+        for (SlotLooks.Tile tile : race) {
+            boolean worn = chosen(tile, cur, noneIsLook);
+            TileFilter.Entry e = switch (tile.kind()) {
+                case RACE -> new TileFilter.Entry(raceIn.isEmpty() ? "" : pieceName(raceIn.get(0)).getString(),
+                        TileFilter.flags(true, false, star.isEmpty(), worn, raceIn.stream().anyMatch(PieceNames.FACE_GLOW::contains)));
+                case NONE -> new TileFilter.Entry(Component.translatable(KEY + "value.none").getString(), TileFilter.flags(false, false, noneIsLook, worn, false));
+                case PIECE -> {
+                    String p = tile.piece();
+                    boolean showPiece = show.containsKey(p) || PieceNames.BODY_NAMES.contains(p) || PieceNames.DRAKE.contains(p);
+                    yield new TileFilter.Entry(pieceName(p).getString(), TileFilter.flags(!showPiece && st.slot != Slot.HAIR, false, showPiece || p.equals(star), worn,
+                            PieceNames.FACE_GLOW.contains(p)));
+                }
+            };
+            out.add(e);
+        }
+        if (vampire.isPresent()) {
+            LookPreset.Vampire now = vampireNow(c.p());
+            GalleryModel.VampireTab tab = vampire.get();
+            for (int i = 0; i < tab.tiles(); i++) {
+                out.add(new TileFilter.Entry(vampireTileName(tab, i).getString(), TileFilter.flags(false, true, false, GalleryModel.vampireChosen(tab, i, now), false)));
+            }
+        }
+        return out;
+    }
+
+    /** The search box with "n of m" beside it, then a chip per kind of tile the slot has; a chip that is on is drawn pressed. Returns the y under them. */
+    private static int filterBar(HubScreen.Frame f, GalleryState st, List<TileFilter.Entry> entries, int kept, int x, int y, int w) {
+        HubTheme t = f.theme();
+        TileFilter.State filter = st.filter();
+        Component hint = Component.translatable(KEY + "filter.search");
+        Component count = Component.translatable(KEY + "filter.count", kept, entries.size());
+        int cw = f.font().width(count) + 6;
+        Rect box = new Rect(x, y, Math.max(40, w - cw), PageWidgets.H);
+        String text = filter.query();
+        PageWidgets.field(f, "gallery:filter:search", box, text.isEmpty() && !st.searching ? hint.getString() : text, text.length(), st.searching, false, hint,
+                () -> st.searching = true);
+        if (f.whole(y, PageWidgets.H)) {
+            f.g.drawString(f.font(), count, x + w - f.font().width(count), y + (PageWidgets.H - 8) / 2, kept < entries.size() ? t.accent() : t.muted(), false);
+        }
+        y = box.bottom() + 3;
+        int cx = x;
+        for (TileFilter.Chip chip : TileFilter.shown(entries, filter)) {
+            Component label = Component.translatable(KEY + "filter.chip." + chip.key());
+            int cwid = PageWidgets.widthOf(f.font(), label);
+            if (cx > x && cx + cwid > x + w) {
+                cx = x;
+                y += PageWidgets.H + 3;
+            }
+            Rect r = new Rect(cx, y, cwid, PageWidgets.H);
+            PageWidgets.button(f, "gallery:filter:" + chip.key(), r, label, true, filter.chips().contains(chip), null, () -> st.setFilter(st.filter().toggle(chip)));
+            cx += cwid + 3;
+        }
+        return y + PageWidgets.H + 5;
+    }
+
+    /** Nothing matches: says so, with a link that clears the slot's search and chips. */
+    private static int emptyFilter(HubScreen.Frame f, GalleryState st, int x, int y, int w) {
+        HubTheme t = f.theme();
+        y = PageKit.wrapped(f, Component.translatable(KEY + "filter.none"), x, y + 2, w, t.muted()) + 2;
+        Component clear = Component.translatable(KEY + "filter.clear");
+        BookKit.link(f, "gallery:filter:clear", clear, x, y, List.of(clear), () -> {
+            st.setFilter(TileFilter.State.EMPTY);
+            st.searching = false;
+        });
+        return y + 14;
+    }
+
+    /** How many tiles the open slot has in all, the race's and Vampirism's: the "N variants" over the grid and the "of N" of the filter agree. */
+    static int tileTotal(GalleryState st, GalleryState.Ctx c) {
+        if (st.slot == null) {
+            return 0;
+        }
+        int vampire = c.vampire() ? GalleryModel.vampireTiles(st.slot).map(GalleryModel.VampireTab::tiles).orElse(0) : 0;
+        return (raceOpen(st, c, st.slot) ? st.tiles(c).size() : 0) + vampire;
     }
 
     /** Whether the race's own tree offers this slot (or the player still wears a piece there): its tiles are drawn. */
@@ -478,12 +581,11 @@ final class GalleryParts {
         return SlotOffer.open(s, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(st.form), s));
     }
 
-    private static int raceTiles(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int cols) {
+    private static int raceTiles(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, List<SlotLooks.Tile> tiles, int x, int y, int w, int cols) {
         HubTheme t = f.theme();
         int ink = cardInk(t);
         SlotChoice cur = st.choice(c.p());
         List<String> raceIn = st.raceIn(c);
-        List<SlotLooks.Tile> tiles = st.tiles(c);
         String star = st.star(c);
         boolean noneIsLook = st.noneIsLook(c);
         int tw = (w - (cols - 1) * TILE_GAP) / cols;
@@ -852,27 +954,28 @@ final class GalleryParts {
      * the player's own face wearing it, fitted to their skin, the one they wear starred. {@code heading}: the race's own tiles are above, so these get a heading.
      * Choosing sends what Vampirism (or a hybrid's own record) keeps; hovering a tile shows it on the preview.
      */
-    static int vampireTiles(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, GalleryModel.VampireTab tab, boolean heading, int x, int y, int w, int cols) {
+    static int vampireTiles(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, GalleryModel.VampireTab tab, List<Integer> shown, boolean heading, int x, int y, int w, int cols) {
         HubTheme t = f.theme();
         int ink = cardInk(t);
         LookPreset.Vampire now = vampireNow(c.p());
         if (heading) {
             y = caps(f, Component.translatable(KEY + "vampire.heading." + tab.key()), x, y, t.accent());
         }
-        int count = tab.tiles();
+        int count = shown.size();
         // the eye styles have long names ("Iris colour, white sclera"): wider tiles, up to three lines
         int maxLines = tab == GalleryModel.VampireTab.EYES ? 3 : 2;
         cols = tab == GalleryModel.VampireTab.EYES ? Math.min(cols, 3) : cols;
         int tw = (w - (cols - 1) * TILE_GAP) / cols;
         int thumbH = Math.max(22, Math.min(tw - 6, 46));
         int nameLines = 1;
-        for (int i = 0; i < count; i++) {
+        for (int i : shown) {
             nameLines = Math.max(nameLines, LabelFit.wrap("\u2605 " + vampireTileName(tab, i).getString(), tw - 4, maxLines, f.font()::width).size());
         }
         int th = thumbH + 8 + 10 * nameLines;
         y += 2;
-        for (int n = 0; n < count; n++) {
-            Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
+        for (int k = 0; k < count; k++) {
+            int n = shown.get(k);
+            Rect tr = new Rect(x + (k % cols) * (tw + TILE_GAP), y + (k / cols) * (th + TILE_GAP), tw, th);
             boolean on = GalleryModel.vampireChosen(tab, n, now);
             LookPreset.Vampire picked = GalleryModel.vampireWith(tab, n, now);
             Component name = vampireTileName(tab, n);
@@ -1322,29 +1425,33 @@ final class GalleryParts {
         return Component.translatable(HUB + "mimicry.state." + row.state().name().toLowerCase(java.util.Locale.ROOT), row.secondsLeft());
     }
 
-    /** Gives the typed key to the Mimicry search box while it is being typed in; true when it was used. */
+    /**
+     * Gives the key to the search box that has the keyboard (Mimicry's, or the open slot's tile filter): Backspace deletes, Enter leaves the box, Escape empties it and
+     * leaves it. Every other key is swallowed so it cannot reach the hub's hotkeys. False when no box has the keyboard.
+     */
     static boolean searchKey(GalleryState st, int key) {
         if (!st.searching) {
             return false;
         }
+        String text = st.typed();
         if (key == 259) { // backspace
-            if (!st.search.isEmpty()) {
-                st.search = st.search.substring(0, st.search.length() - 1);
+            if (!text.isEmpty()) {
+                st.type(text.substring(0, text.length() - 1));
             }
-            return true;
-        }
-        if (key == 256 || key == 257 || key == 335) { // escape, enter
+        } else if (key == 256) { // escape
+            st.type("");
             st.searching = false;
-            return true;
+        } else if (key == 257 || key == 335) { // enter
+            st.searching = false;
         }
-        return false;
+        return true;
     }
 
     static boolean searchChar(GalleryState st, char ch) {
-        if (!st.searching || ch < 32 || st.search.length() >= 32) {
+        if (!st.searching || ch < 32 || st.typed().length() >= 32) {
             return st.searching;
         }
-        st.search += ch;
+        st.type(st.typed() + ch);
         return true;
     }
 }

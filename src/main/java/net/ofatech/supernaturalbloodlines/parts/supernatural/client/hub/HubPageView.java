@@ -13,6 +13,11 @@ public interface HubPageView {
         return false;
     }
 
+    /** A text field of the page has the keyboard: every key goes to the page and none to the hub's hotkeys (the hub key, the digits, Backspace). */
+    default boolean typing() {
+        return false;
+    }
+
     /** A typed character, for a page with a text field; true when it was taken. */
     default boolean charTyped(char c, int modifiers) {
         return false;

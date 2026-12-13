@@ -122,7 +122,7 @@ public final class TensuraGalleryPage implements HubPageView {
         if (st.slot == null) {
             return y;
         }
-        return headLine(f, GalleryParts.slotName(st.slot), GalleryParts.variantCount(st.tiles(c).size()), ix, y, iw);
+        return headLine(f, GalleryParts.slotName(st.slot), GalleryParts.variantCount(GalleryParts.tileTotal(st, c)), ix, y, iw);
     }
 
     /** The middle of the stage: the tiles of the slot (or the section that is open) in a card, and a line of tip under them. */
@@ -237,6 +237,11 @@ public final class TensuraGalleryPage implements HubPageView {
             return Component.translatable(HUB + "mimicry.title");
         }
         return st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf));
+    }
+
+    @Override
+    public boolean typing() {
+        return st.searching;
     }
 
     @Override
