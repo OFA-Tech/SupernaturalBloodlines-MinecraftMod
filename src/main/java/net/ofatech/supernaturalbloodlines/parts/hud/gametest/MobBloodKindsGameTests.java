@@ -179,18 +179,6 @@ public final class MobBloodKindsGameTests {
         helper.succeed();
     }
 
-    /** Owner 2026-12-10: a werewolf boss is a hunter's quarry only in its wolf form. */
-    @GameTest(template = "empty", templateNamespace = NS)
-    public static void huntersHuntAWerewolfBossOnlyInItsWolfForm(GameTestHelper helper) {
-        var deucalion = (net.ofatech.supernaturalbloodlines.parts.bosses.entity.DeucalionEntity) spawn(helper, "supernaturalbloodlines:deucalion");
-        deucalion.setForm(net.ofatech.supernaturalbloodlines.core.boss.BossForm.HUMAN);
-        helper.assertFalse(net.ofatech.supernaturalbloodlines.parts.bosses.entity.BossFactions.huntedWolf(deucalion), "hunted as a man");
-        deucalion.setForm(net.ofatech.supernaturalbloodlines.core.boss.BossForm.BEAST);
-        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.bosses.entity.BossFactions.huntedWolf(deucalion), "not hunted as a wolf");
-        deucalion.discard();
-        helper.succeed();
-    }
-
     /** The venom effect, looked up by id so this class needs no species registry import. */
     private static final class SpeciesRegistriesVenom {
         static net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> venom() {

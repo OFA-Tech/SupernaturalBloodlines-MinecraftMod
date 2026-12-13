@@ -1110,4 +1110,23 @@ public final class DeucalionGameTests {
         }
         helper.succeed();
     }
+
+    /**
+     * Owner 2026-12-10: a werewolf boss is a hunter's quarry only in its wolf form. Moved here from the HUD part's MobBloodKindsGameTests: naming DeucalionEntity there
+     * made its class (a GeckoLib entity) load when that class was registered, and sets without the bosses part (no GeckoLib) failed to boot.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void huntersHuntAWerewolfBossOnlyInItsWolfForm(GameTestHelper helper) {
+        DeucalionEntity deucalion = net.ofatech.supernaturalbloodlines.parts.bosses.BossRegistries.DEUCALION.get().create(helper.getLevel());
+        deucalion.setNoAi(true);
+        net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2, 1.5));
+        deucalion.moveTo(at.x, at.y, at.z);
+        helper.getLevel().addFreshEntity(deucalion);
+        deucalion.setForm(net.ofatech.supernaturalbloodlines.core.boss.BossForm.HUMAN);
+        helper.assertFalse(net.ofatech.supernaturalbloodlines.parts.bosses.entity.BossFactions.huntedWolf(deucalion), "hunted as a man");
+        deucalion.setForm(net.ofatech.supernaturalbloodlines.core.boss.BossForm.BEAST);
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.bosses.entity.BossFactions.huntedWolf(deucalion), "not hunted as a wolf");
+        deucalion.discard();
+        helper.succeed();
+    }
 }
