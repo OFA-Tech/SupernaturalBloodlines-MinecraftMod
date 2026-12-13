@@ -557,35 +557,35 @@ public final class ItemShots {
 
     /** Links Accessories: loaded only when Accessories is and Curios is not. Its slots are ring, necklace and wrist (the bracelet). Local to the client player object. */
     private static final class WornAccessories {
-        static void equip(LivingEntity e, String slot, ItemStack piece) {
-            var cap = io.wispforest.accessories.api.AccessoriesCapability.get(e);
-            var container = cap == null ? null : cap.getContainers().get(slot.equals("bracelet") ? "wrist" : slot);
-            if (container == null) {
-                SupernaturalBloodlines.LOGGER.error("ITEMSHOTS: no Accessories {} slot", slot);
-                return;
-            }
-            for (int i = 0; i < Math.min(2, container.getAccessories().getContainerSize()); i++) {
-                container.getAccessories().setItem(i, piece.copy());
+        static void wear(LivingEntity e, String slot, ItemStack piece) {
+            if (ModList.get().isLoaded("accessories")) {
+                var cap = io.wispforest.accessories.api.AccessoriesCapability.get(e);
+                var container = cap == null ? null : cap.getContainers().get(slot.equals("bracelet") ? "wrist" : slot);
+                if (container == null) {
+                    SupernaturalBloodlines.LOGGER.error("ITEMSHOTS: no Accessories {} slot", slot);
+                    return;
+                }
+                for (int i = 0; i < Math.min(2, container.getAccessories().getContainerSize()); i++) {
+                    container.getAccessories().setItem(i, piece.copy());
+                }
             }
         }
     }
 
-    /** Links Curios: loaded only when Curios is; without it, Accessories (the same slots). Local to the client player object, nothing is sent. */
+    /** Links Curios: used only when Curios is loaded; without it, Accessories (the same slots). Local to the client player object, nothing is sent. */
     private static final class WornCurios {
         static void equip(LivingEntity e, String slot, ItemStack ring) {
-            if (!ModList.get().isLoaded("curios")) {
-                if (ModList.get().isLoaded("accessories")) {
-                    WornAccessories.equip(e, slot, ring);
-                }
+            if (ModList.get().isLoaded("curios")) {
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(e).ifPresent(inv -> inv.getStacksHandler(slot).ifPresent(h -> {
+                    if (h.getSlots() < 2) {
+                        h.grow(2 - h.getSlots());
+                    }
+                    h.getStacks().setStackInSlot(0, ring.copy());
+                    h.getStacks().setStackInSlot(1, ring.copy());
+                }));
                 return;
             }
-            top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(e).ifPresent(inv -> inv.getStacksHandler(slot).ifPresent(h -> {
-                if (h.getSlots() < 2) {
-                    h.grow(2 - h.getSlots());
-                }
-                h.getStacks().setStackInSlot(0, ring.copy());
-                h.getStacks().setStackInSlot(1, ring.copy());
-            }));
+            WornAccessories.wear(e, slot, ring);
         }
     }
 }
