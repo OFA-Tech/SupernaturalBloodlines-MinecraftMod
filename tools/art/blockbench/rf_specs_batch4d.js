@@ -46,10 +46,11 @@
       const root = Math.max(1, Math.round(h / 4));
       const tip = h > 3 ? 1 : 0;
       const mat = i === Math.floor(heights.length / 2) ? 'd4light' : 'd4mid';
-      const width = [3, 5, 5, 3, 3, 2, 1][i];
-      cubes.push(C(-width / 2, 32, z, width, root, 1, 'd4dark'));
-      if (h - root - tip > 0) cubes.push(C(-width / 2, 32 + root, z, width, h - root - tip, 1, mat));
-      if (tip) cubes.push(C(-width / 2, 32 + h - tip, z, width, tip, 1, 'd4tip'));
+      // Tapered front profile: narrow at the base, widest at mid-height, splitting into rays at the top; set back half a pixel so it reads edge-on from the front.
+      const width = [1, 3, 5, 5, 3, 2, 1][i] || 1;
+      cubes.push(C(-width / 2, 32, z + 0.5, width, root, 1, 'd4dark'));
+      if (h - root - tip > 0) cubes.push(C(-width / 2, 32 + root, z + 0.5, width, h - root - tip, 1, mat));
+      if (tip) cubes.push(C(-width / 2, 32 + h - tip, z + 0.5, width, tip, 1, 'd4tip'));
     });
     nape.forEach(([y, h]) => cubes.push(C(-1, y, 4, 2, h, 2, 'd4dark')));
     const rays = side(s => B(s > 0 ? 'ray_l' : 'ray_r', [s, 32, -2], [
