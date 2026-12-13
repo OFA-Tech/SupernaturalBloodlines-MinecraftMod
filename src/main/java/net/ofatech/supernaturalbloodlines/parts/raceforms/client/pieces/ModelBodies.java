@@ -120,7 +120,7 @@ public final class ModelBodies {
         if (b.bones().containsKey("held")) {
             pose.pushPose();
             try {
-                bodyFrame(look, b.geometry().scale(), p, partial, pose);
+                bodyFrame(look, b.geometry().scale(), p, partial, pose, !armed(b));
                 boolean left = HeldItemSpot.side(p) < 0;
                 for (String part : path(b.geometry().mounts().getFirst().bones(), "held")) {
                     if (left && part.equals("held")) {
@@ -162,7 +162,7 @@ public final class ModelBodies {
         }
         pose.pushPose();
         try {
-            bodyFrame(look, b.geometry().scale(), p, partial, pose);
+            bodyFrame(look, b.geometry().scale(), p, partial, pose, !armed(b));
             for (String part : chain) {
                 b.bones().get(part).translateAndRotate(pose);
             }
@@ -177,10 +177,18 @@ public final class ModelBodies {
         return true;
     }
 
-    private static void bodyFrame(RaceLook look, float bodyScale, AbstractClientPlayer p, float partial, PoseStack pose) {
+    /** Whether the body has arms to raise in a guard ({@code BoneMotion.guard}); one without braces as a whole instead. */
+    private static boolean armed(Baked b) {
+        return b.bones().containsKey("arm_r") || b.bones().containsKey("arm_l");
+    }
+
+    private static void bodyFrame(RaceLook look, float bodyScale, AbstractClientPlayer p, float partial, PoseStack pose, boolean brace) {
         float s = look.scale() * bodyScale;
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot)));
         RollFollow.apply(pose, p, partial, p.getBbHeight() * 0.5F);
+        if (brace) {
+            net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.BlockFollow.brace(pose, p, p.getBbHeight() * 0.5F);
+        }
         pose.scale(-s, -s, s);
         pose.translate(0.0F, -1.501F, 0.0F);
     }
@@ -252,12 +260,16 @@ public final class ModelBodies {
         BoneMotion.Inputs in = new BoneMotion.Inputs(p.walkAnimation.position(partial), Math.min(1f, p.walkAnimation.speed(partial)), p.tickCount + partial, headYaw, pitch, p.onGround());
         boolean drake = name.equals("storm_drake");
         boolean oneForm = ShowLooks.ONE_FORM.containsKey(name);
+        // a block: a body with arms raises its guarding arm, one without braces as a whole ({@link #bodyFrame})
+        boolean guard = net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.BlockFollow.blocking(p);
+        boolean rightGuards = guard && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.BlockFollow.guardArm(p) == net.minecraft.world.entity.HumanoidArm.RIGHT;
         for (Map.Entry<String, ModelPart> e : b.bones().entrySet()) {
             ModelPart part = e.getValue();
             part.resetPose();
             BoneMotion.Delta d = BoneMotion.of(e.getKey(), in, p.getAttackAnim(partial));
-            part.xRot += d.rx();
-            part.yRot += d.ry();
+            BoneMotion.Delta g = guard ? BoneMotion.guard(e.getKey(), rightGuards) : null;
+            part.xRot += d.rx() + (g == null ? 0f : g.rx());
+            part.yRot += d.ry() + (g == null ? 0f : g.ry());
             part.zRot += d.rz();
             part.y += d.dy();
             float[] scale = BoneMotion.scaleOf(e.getKey(), in);
@@ -281,7 +293,7 @@ public final class ModelBodies {
         }
         pose.pushPose();
         try {
-            bodyFrame(look, b.geometry().scale(), p, partial, pose);
+            bodyFrame(look, b.geometry().scale(), p, partial, pose, !armed(b));
             int rgb = look.tint() == Tint.NONE ? b.geometry().tint() : look.tint();
             int light2 = b.geometry().glow() ? 0xF000F0 : light;
             VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));

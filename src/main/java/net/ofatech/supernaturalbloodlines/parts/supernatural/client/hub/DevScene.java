@@ -408,7 +408,15 @@ final class DevScene {
                 }
             });
         }
-        mc.player.setItemSlot(EquipmentSlot.MAINHAND, flags.contains("sword") ? new ItemStack(Items.IRON_SWORD) : ItemStack.EMPTY);
+        // "item_<namespace>.<path>": that item in the main hand, on both sides (a right-click is the server's); "block": the use key held down, as a player holding a block
+        ItemStack held = flags.stream().filter(fl -> fl.startsWith("item_")).findFirst()
+                .flatMap(fl -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.parse(fl.substring(5).replaceFirst("\\.", ":"))))
+                .map(ItemStack::new).orElseGet(() -> flags.contains("sword") || flags.contains("block") ? new ItemStack(Items.IRON_SWORD) : ItemStack.EMPTY);
+        mc.player.setItemSlot(EquipmentSlot.MAINHAND, held.copy());
+        if (server != null) {
+            server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemSlot(EquipmentSlot.MAINHAND, held.copy()));
+        }
+        mc.options.keyUse.setDown(flags.contains("block"));
         mc.player.setItemSlot(EquipmentSlot.HEAD, flags.contains("armour") ? new ItemStack(Items.IRON_HELMET) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.CHEST, flags.contains("armour") ? new ItemStack(Items.IRON_CHESTPLATE) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.LEGS, flags.contains("armour") ? new ItemStack(Items.IRON_LEGGINGS) : ItemStack.EMPTY);
@@ -447,6 +455,7 @@ final class DevScene {
                 case "real_gabiru" -> "tensura:dragonewt";
                 case "real_true_dragonewt" -> "tensura:true_dragonewt";
                 case "real_lizardman" -> "tensura:lizardman";
+                case "real_person" -> "tensura:human"; // not "real_human": the "_human" suffix asks for the human form
                 case "real_goblin" -> "tensura:hobgoblin";
                 case "real_orc" -> "tensura:orc_lord";
                 case "real_harpy" -> "tensura:harpy_queen";
@@ -486,6 +495,9 @@ final class DevScene {
                     // "wear_<piece>": the player also picks that piece in its human-form slot, as the gallery's Apply does (an option that is not a default)
                     flags.stream().filter(fl -> fl.startsWith("wear_")).map(fl -> fl.substring(5)).forEach(piece -> SlotCatalog.slotOf(piece).ifPresent(s ->
                             net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(sp, Form.HUMAN, s, ShowLooks.choice(piece))));
+                    // "truewear_<piece>": the same in the true form (the drake: truewear_storm_drake on a dragon)
+                    flags.stream().filter(fl -> fl.startsWith("truewear_")).map(fl -> fl.substring(9)).forEach(piece -> SlotCatalog.slotOf(piece).ifPresent(s ->
+                            net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(sp, Form.TRUE, s, ShowLooks.choice(piece))));
                     if (humanNow) {
                         net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.familyOf(sp).map(r -> r.family().route())
                                 .filter(r -> r instanceof net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite)
