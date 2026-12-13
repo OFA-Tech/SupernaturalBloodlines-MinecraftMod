@@ -1,0 +1,1283 @@
+{
+ "_comment": "Every race of the 2026-12-07 race audit (tools/race_merge) and the races it can become before the merge (enext), plus the SlimeThrone Extras 2.1.5 insect and pixie lines read from its race classes (2026-12-13). Read by MergedLinesTest.",
+ "races": {
+  "ascension:abyssal_dragonewt": [
+   "ascension:chaos_dragon"
+  ],
+  "ascension:angel": [
+   "ascension:archangel"
+  ],
+  "ascension:archangel": [
+   "ascension:seraphim"
+  ],
+  "ascension:ascended_djinn": [
+   "ascension:sovereign_djinn"
+  ],
+  "ascension:beholder": [
+   "ascension:death_tyrant"
+  ],
+  "ascension:blood_noble": [
+   "ascension:elder_bloodfiend"
+  ],
+  "ascension:bog_ancient": [
+   "ascension:frog_monarch"
+  ],
+  "ascension:chaos_dragon": [],
+  "ascension:chaotic_deity": [],
+  "ascension:corrupted_dragon": [
+   "ascension:cursed_dragon"
+  ],
+  "ascension:corrupted_dragonkin": [
+   "ascension:corrupted_dragon"
+  ],
+  "ascension:cosmic_deity": [],
+  "ascension:cursed_dragon": [
+   "ascension:demonic_dragon"
+  ],
+  "ascension:cursed_dreadnaught": [
+   "ascension:phantom_corsair"
+  ],
+  "ascension:cursed_mariner": [
+   "ascension:cursed_dreadnaught"
+  ],
+  "ascension:dark_lord_dullahan": [],
+  "ascension:davy_jones": [],
+  "ascension:death_knight": [
+   "ascension:dullahan"
+  ],
+  "ascension:death_tyrant": [],
+  "ascension:demon_dragon_god": [],
+  "ascension:demonic_dragon": [
+   "ascension:demon_dragon_god"
+  ],
+  "ascension:divine_angel": [
+   "ascension:cosmic_deity"
+  ],
+  "ascension:divine_king": [
+   "ascension:sun_wukong"
+  ],
+  "ascension:divine_kitsune": [],
+  "ascension:dullahan": [
+   "ascension:dark_lord_dullahan"
+  ],
+  "ascension:elder_bloodfiend": [
+   "ascension:progenitor_bloodfiend"
+  ],
+  "ascension:elder_lich": [
+   "ascension:lich"
+  ],
+  "ascension:ender_dragonewt": [
+   "ascension:void_dragonewt"
+  ],
+  "ascension:fallen_angel": [
+   "ascension:chaotic_deity"
+  ],
+  "ascension:fledgling_bloodfiend": [
+   "ascension:kindred_bloodfiend"
+  ],
+  "ascension:frog": [
+   "ascension:giant_frog"
+  ],
+  "ascension:frog_monarch": [],
+  "ascension:gauth": [
+   "ascension:beholder"
+  ],
+  "ascension:gazer": [
+   "ascension:spectator_gazer"
+  ],
+  "ascension:giant_frog": [
+   "ascension:poison_toad"
+  ],
+  "ascension:infinite_djinn": [
+   "ascension:omniversal_djinn"
+  ],
+  "ascension:kindred_bloodfiend": [
+   "ascension:blood_noble"
+  ],
+  "ascension:kitsune": [
+   "ascension:three_tail_fox"
+  ],
+  "ascension:lich": [
+   "ascension:lich_king"
+  ],
+  "ascension:lich_king": [],
+  "ascension:mage_skeleton": [
+   "ascension:elder_lich"
+  ],
+  "ascension:mindwitness": [
+   "ascension:gauth"
+  ],
+  "ascension:monkey": [
+   "ascension:monkey_warrior"
+  ],
+  "ascension:monkey_king": [
+   "ascension:divine_king"
+  ],
+  "ascension:monkey_martial_artist": [
+   "ascension:monkey_king"
+  ],
+  "ascension:monkey_warrior": [
+   "ascension:monkey_martial_artist"
+  ],
+  "ascension:nine_tail_fox": [
+   "ascension:divine_kitsune"
+  ],
+  "ascension:omniversal_djinn": [],
+  "ascension:phantom_corsair": [
+   "ascension:davy_jones"
+  ],
+  "ascension:phantom_djinn": [
+   "ascension:royal_djinn"
+  ],
+  "ascension:poison_toad": [
+   "ascension:swamp_sovereign"
+  ],
+  "ascension:primordial_djinn": [
+   "ascension:ascended_djinn"
+  ],
+  "ascension:progenitor_bloodfiend": [],
+  "ascension:royal_djinn": [
+   "ascension:wishbound_djinn"
+  ],
+  "ascension:seraphim": [
+   "ascension:divine_angel",
+   "ascension:fallen_angel"
+  ],
+  "ascension:six_tail_fox": [
+   "ascension:nine_tail_fox"
+  ],
+  "ascension:skeleton_warrior": [
+   "ascension:death_knight"
+  ],
+  "ascension:sovereign_djinn": [
+   "ascension:infinite_djinn"
+  ],
+  "ascension:spectator_gazer": [
+   "ascension:mindwitness"
+  ],
+  "ascension:sun_wukong": [],
+  "ascension:swamp_sovereign": [
+   "ascension:bog_ancient",
+   "ascension:venom_lord"
+  ],
+  "ascension:three_tail_fox": [
+   "ascension:six_tail_fox"
+  ],
+  "ascension:trickster_djinn": [
+   "ascension:phantom_djinn"
+  ],
+  "ascension:undead_skeleton": [
+   "ascension:skeleton_warrior",
+   "ascension:mage_skeleton"
+  ],
+  "ascension:venom_lord": [
+   "ascension:frog_monarch"
+  ],
+  "ascension:void_dragonewt": [
+   "ascension:abyssal_dragonewt"
+  ],
+  "ascension:whisper_djinn": [
+   "ascension:trickster_djinn"
+  ],
+  "ascension:wishbound_djinn": [
+   "ascension:primordial_djinn"
+  ],
+  "ascension:zombie": [
+   "ascension:undead_skeleton"
+  ],
+  "mysticism:amped_guitar_wolf": [
+   "mysticism:string_spirit_wolf"
+  ],
+  "mysticism:ant": [
+   "mysticism:fire_ant",
+   "mysticism:hardshell_ant"
+  ],
+  "mysticism:antumbra_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:arch_angel": [
+   "mysticism:cherub"
+  ],
+  "mysticism:arch_doll": [
+   "mysticism:daemon_doll",
+   "mysticism:chaos_doll"
+  ],
+  "mysticism:arch_fallen": [
+   "mysticism:fallen_lord"
+  ],
+  "mysticism:army_wasp": [
+   "mysticism:army_wasp_insectar"
+  ],
+  "mysticism:army_wasp_insectar": [
+   "mysticism:army_wasp_savant",
+   "mysticism:wind_soul_insect"
+  ],
+  "mysticism:army_wasp_savant": [
+   "mysticism:divine_army_wasp"
+  ],
+  "mysticism:ascended": [
+   "mysticism:divine_excelsius"
+  ],
+  "mysticism:attuned_wyrm": [
+   "mysticism:lesser_glacier_wyrm",
+   "mysticism:lesser_pyre_wyrm"
+  ],
+  "mysticism:beetle": [
+   "mysticism:stag_beetle",
+   "mysticism:drone_beetle"
+  ],
+  "mysticism:black_fang": [
+   "mysticism:mystical_black_fang"
+  ],
+  "mysticism:blazing_scorch_wolf": [
+   "mysticism:molten_spirit_wolf"
+  ],
+  "mysticism:blue_centipede": [
+   "mysticism:blue_centipede_insectar"
+  ],
+  "mysticism:blue_centipede_insectar": [
+   "mysticism:blue_centipede_savant",
+   "mysticism:water_soul_insect"
+  ],
+  "mysticism:blue_centipede_savant": [
+   "mysticism:divine_blue_centipede"
+  ],
+  "mysticism:blue_fang": [
+   "mysticism:mystical_blue_fang"
+  ],
+  "mysticism:bound_enlightenment": [
+   "mysticism:heavenly_restriction"
+  ],
+  "mysticism:brown_fang": [
+   "mysticism:mystical_brown_fang"
+  ],
+  "mysticism:centipede": [
+   "mysticism:yellow_centipede",
+   "mysticism:blue_centipede",
+   "mysticism:purple_centipede"
+  ],
+  "mysticism:chaos_doll": [
+   "mysticism:chaos_metalloid"
+  ],
+  "mysticism:chaos_metalloid": [],
+  "mysticism:charged_perforator": [
+   "mysticism:overloading_worm"
+  ],
+  "mysticism:cherub": [
+   "mysticism:seraph"
+  ],
+  "mysticism:corrosion_soul_insect": [
+   "mysticism:divine_lixivant_mantis"
+  ],
+  "mysticism:daemon_doll": [
+   "mysticism:devil_doll"
+  ],
+  "mysticism:darkness_fang": [
+   "mysticism:mystical_darkness_fang"
+  ],
+  "mysticism:devil_doll": [],
+  "mysticism:direwolf": [
+   "mysticism:black_fang",
+   "mysticism:blue_fang",
+   "mysticism:brown_fang",
+   "mysticism:darkness_fang",
+   "mysticism:frost_wolf",
+   "mysticism:green_fang",
+   "mysticism:guitar_wolf",
+   "mysticism:light_fang",
+   "mysticism:purple_fang",
+   "mysticism:red_fang",
+   "mysticism:scorch_wolf",
+   "mysticism:star_wolf"
+  ],
+  "mysticism:dissonance_deity": [],
+  "mysticism:divine_army_wasp": [],
+  "mysticism:divine_blue_centipede": [],
+  "mysticism:divine_drone_beetle": [],
+  "mysticism:divine_elemental": [],
+  "mysticism:divine_excelsius": [],
+  "mysticism:divine_fire_ant": [],
+  "mysticism:divine_hardshell_ant": [],
+  "mysticism:divine_inferius": [],
+  "mysticism:divine_lixivant_mantis": [],
+  "mysticism:divine_loxodrome_scorpion": [],
+  "mysticism:divine_majin_elemental": [],
+  "mysticism:divine_preying_mantis": [],
+  "mysticism:divine_purple_centipede": [],
+  "mysticism:divine_queen_wasp": [],
+  "mysticism:divine_singularity_scorpion": [],
+  "mysticism:divine_stag_beetle": [],
+  "mysticism:divine_tengu": [],
+  "mysticism:divine_wolf": [],
+  "mysticism:divine_yellow_centipede": [],
+  "mysticism:dragonoid": [
+   "mysticism:true_dragonoid"
+  ],
+  "mysticism:drone_beetle": [
+   "mysticism:drone_beetle_insectar"
+  ],
+  "mysticism:drone_beetle_insectar": [
+   "mysticism:drone_beetle_savant",
+   "mysticism:lightning_soul_insect"
+  ],
+  "mysticism:drone_beetle_savant": [
+   "mysticism:divine_drone_beetle"
+  ],
+  "mysticism:earth_soul_insect": [
+   "mysticism:divine_hardshell_ant"
+  ],
+  "mysticism:elemental_lord": [
+   "mysticism:divine_elemental"
+  ],
+  "mysticism:empty": [
+   "mysticism:revenant"
+  ],
+  "mysticism:enflamed_aberration": [
+   "mysticism:violence_deity"
+  ],
+  "mysticism:fallen": [],
+  "mysticism:fallen_arch_angel": [
+   "mysticism:fallen_cherub"
+  ],
+  "mysticism:fallen_cherub": [
+   "mysticism:fallen_seraph"
+  ],
+  "mysticism:fallen_greater_angel": [
+   "mysticism:fallen_arch_angel"
+  ],
+  "mysticism:fallen_lesser_angel": [
+   "mysticism:fallen_greater_angel"
+  ],
+  "mysticism:fallen_lord": [
+   "mysticism:fallen"
+  ],
+  "mysticism:fallen_seraph": [],
+  "mysticism:fantasy_soul_insect": [
+   "mysticism:divine_stag_beetle"
+  ],
+  "mysticism:field_officer": [
+   "mysticism:general"
+  ],
+  "mysticism:fire_ant": [
+   "mysticism:fire_ant_insectar"
+  ],
+  "mysticism:fire_ant_insectar": [
+   "mysticism:fire_ant_savant",
+   "mysticism:flame_soul_insect"
+  ],
+  "mysticism:fire_ant_savant": [
+   "mysticism:divine_fire_ant"
+  ],
+  "mysticism:flame_soul_insect": [
+   "mysticism:divine_fire_ant"
+  ],
+  "mysticism:forgotten": [
+   "mysticism:remnant"
+  ],
+  "mysticism:frost_wolf": [
+   "mysticism:nivalis_frost_wolf"
+  ],
+  "mysticism:frostcoil_sea_serpent": [
+   "mysticism:frostwrought_leviathan"
+  ],
+  "mysticism:frostwrought_leviathan": [],
+  "mysticism:gale_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:general": [
+   "mysticism:staff_officer"
+  ],
+  "mysticism:glacier_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:gravity_soul_insect": [
+   "mysticism:divine_singularity_scorpion"
+  ],
+  "mysticism:greater_angel": [
+   "mysticism:arch_angel"
+  ],
+  "mysticism:greater_doll": [
+   "mysticism:arch_doll"
+  ],
+  "mysticism:greater_elemental": [
+   "mysticism:elemental_lord",
+   "mysticism:majin_lord"
+  ],
+  "mysticism:greater_fallen": [
+   "mysticism:arch_fallen"
+  ],
+  "mysticism:greater_glacier_wyrm": [
+   "mysticism:frostcoil_sea_serpent",
+   "mysticism:rimefang_drake"
+  ],
+  "mysticism:greater_pyre_wyrm": [
+   "mysticism:scorchtail_salamander",
+   "mysticism:sunfire_lindwurm"
+  ],
+  "mysticism:green_fang": [
+   "mysticism:mystical_green_fang"
+  ],
+  "mysticism:guitar_wolf": [
+   "mysticism:amped_guitar_wolf"
+  ],
+  "mysticism:hardshell_ant": [
+   "mysticism:hardshell_ant_insectar"
+  ],
+  "mysticism:hardshell_ant_insectar": [
+   "mysticism:hardshell_ant_savant",
+   "mysticism:earth_soul_insect"
+  ],
+  "mysticism:hardshell_ant_savant": [
+   "mysticism:divine_hardshell_ant"
+  ],
+  "mysticism:heavenly_restriction": [],
+  "mysticism:insect": [],
+  "mysticism:lesser_angel": [
+   "mysticism:greater_angel"
+  ],
+  "mysticism:lesser_elemental": [
+   "mysticism:medium_elemental"
+  ],
+  "mysticism:lesser_fallen": [
+   "mysticism:greater_fallen"
+  ],
+  "mysticism:lesser_glacier_wyrm": [
+   "mysticism:greater_glacier_wyrm"
+  ],
+  "mysticism:lesser_pyre_wyrm": [
+   "mysticism:greater_pyre_wyrm"
+  ],
+  "mysticism:light_fang": [
+   "mysticism:mystical_light_fang"
+  ],
+  "mysticism:lightning_aberration": [
+   "mysticism:dissonance_deity"
+  ],
+  "mysticism:lightning_soul_insect": [
+   "mysticism:divine_drone_beetle"
+  ],
+  "mysticism:lixivant_mantis": [
+   "mysticism:lixivant_mantis_insectar"
+  ],
+  "mysticism:lixivant_mantis_insectar": [
+   "mysticism:lixivant_mantis_savant",
+   "mysticism:corrosion_soul_insect"
+  ],
+  "mysticism:lixivant_mantis_savant": [
+   "mysticism:divine_lixivant_mantis"
+  ],
+  "mysticism:loxodrome_scorpion": [
+   "mysticism:loxodrome_scorpion_insectar"
+  ],
+  "mysticism:loxodrome_scorpion_insectar": [
+   "mysticism:loxodrome_scorpion_savant",
+   "mysticism:poison_soul_insect"
+  ],
+  "mysticism:loxodrome_scorpion_savant": [
+   "mysticism:divine_loxodrome_scorpion"
+  ],
+  "mysticism:magic_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:magma_worm": [
+   "mysticism:enflamed_aberration"
+  ],
+  "mysticism:majin_lord": [
+   "mysticism:divine_majin_elemental"
+  ],
+  "mysticism:mantis": [
+   "mysticism:preying_mantis",
+   "mysticism:lixivant_mantis"
+  ],
+  "mysticism:medium_elemental": [
+   "mysticism:greater_elemental"
+  ],
+  "mysticism:molten_perforator": [
+   "mysticism:magma_worm"
+  ],
+  "mysticism:molten_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:mountain_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:mystic_angel": [],
+  "mysticism:mystical_black_fang": [
+   "mysticism:magic_spirit_wolf"
+  ],
+  "mysticism:mystical_blue_fang": [
+   "mysticism:ocean_spirit_wolf"
+  ],
+  "mysticism:mystical_brown_fang": [
+   "mysticism:mountain_spirit_wolf"
+  ],
+  "mysticism:mystical_darkness_fang": [
+   "mysticism:penumbra_spirit_wolf"
+  ],
+  "mysticism:mystical_green_fang": [
+   "mysticism:gale_spirit_wolf"
+  ],
+  "mysticism:mystical_light_fang": [
+   "mysticism:antumbra_spirit_wolf"
+  ],
+  "mysticism:mystical_purple_fang": [
+   "mysticism:planet_spirit_wolf"
+  ],
+  "mysticism:mystical_red_fang": [
+   "mysticism:volcanic_spirit_wolf"
+  ],
+  "mysticism:nivalis_frost_wolf": [
+   "mysticism:glacier_spirit_wolf"
+  ],
+  "mysticism:ocean_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:overloading_worm": [
+   "mysticism:lightning_aberration"
+  ],
+  "mysticism:paralysis_soul_insect": [
+   "mysticism:divine_yellow_centipede"
+  ],
+  "mysticism:penumbra_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:phantom": [
+   "mysticism:field_officer"
+  ],
+  "mysticism:planet_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:poison_soul_insect": [
+   "mysticism:divine_loxodrome_scorpion"
+  ],
+  "mysticism:preying_mantis": [
+   "mysticism:preying_mantis_insectar"
+  ],
+  "mysticism:preying_mantis_insectar": [
+   "mysticism:preying_mantis_savant",
+   "mysticism:steel_soul_insect"
+  ],
+  "mysticism:preying_mantis_savant": [
+   "mysticism:divine_preying_mantis"
+  ],
+  "mysticism:purple_centipede": [
+   "mysticism:purple_centipede_insectar"
+  ],
+  "mysticism:purple_centipede_insectar": [
+   "mysticism:purple_centipede_savant",
+   "mysticism:spatial_soul_insect"
+  ],
+  "mysticism:purple_centipede_savant": [
+   "mysticism:divine_purple_centipede"
+  ],
+  "mysticism:purple_fang": [
+   "mysticism:mystical_purple_fang"
+  ],
+  "mysticism:queen_wasp": [
+   "mysticism:queen_wasp_insectar"
+  ],
+  "mysticism:queen_wasp_insectar": [
+   "mysticism:queen_wasp_savant",
+   "mysticism:star_soul_insect"
+  ],
+  "mysticism:queen_wasp_savant": [
+   "mysticism:divine_queen_wasp"
+  ],
+  "mysticism:reaper_aberration": [],
+  "mysticism:red_fang": [
+   "mysticism:mystical_red_fang"
+  ],
+  "mysticism:remnant": [
+   "mysticism:empty",
+   "mysticism:whole"
+  ],
+  "mysticism:restricted_human": [
+   "mysticism:restricted_saint"
+  ],
+  "mysticism:restricted_saint": [
+   "mysticism:bound_enlightenment"
+  ],
+  "mysticism:revenant": [
+   "mysticism:divine_inferius"
+  ],
+  "mysticism:rimeblight_hydra": [],
+  "mysticism:rimefang_drake": [
+   "mysticism:rimeblight_hydra"
+  ],
+  "mysticism:scorch_wolf": [
+   "mysticism:blazing_scorch_wolf"
+  ],
+  "mysticism:scorchtail_salamander": [
+   "mysticism:scorchtalon_wyvern"
+  ],
+  "mysticism:scorchtalon_wyvern": [],
+  "mysticism:scorpion": [
+   "mysticism:loxodrome_scorpion",
+   "mysticism:singularity_scorpion"
+  ],
+  "mysticism:sculk_worm": [
+   "mysticism:soul_shrieker",
+   "mysticism:molten_perforator",
+   "mysticism:charged_perforator"
+  ],
+  "mysticism:seraph": [],
+  "mysticism:singularity_scorpion": [
+   "mysticism:singularity_scorpion_insectar"
+  ],
+  "mysticism:singularity_scorpion_insectar": [
+   "mysticism:singularity_scorpion_savant",
+   "mysticism:gravity_soul_insect"
+  ],
+  "mysticism:singularity_scorpion_savant": [
+   "mysticism:divine_singularity_scorpion"
+  ],
+  "mysticism:soul_aberration": [
+   "mysticism:reaper_aberration",
+   "mysticism:warden"
+  ],
+  "mysticism:soul_shrieker": [
+   "mysticism:warden"
+  ],
+  "mysticism:spatial_soul_insect": [
+   "mysticism:divine_purple_centipede"
+  ],
+  "mysticism:staff_officer": [
+   "mysticism:mystic_angel"
+  ],
+  "mysticism:stag_beetle": [
+   "mysticism:stag_beetle_insectar"
+  ],
+  "mysticism:stag_beetle_insectar": [
+   "mysticism:stag_beetle_savant",
+   "mysticism:fantasy_soul_insect"
+  ],
+  "mysticism:stag_beetle_savant": [
+   "mysticism:divine_stag_beetle"
+  ],
+  "mysticism:star_soul_insect": [
+   "mysticism:divine_queen_wasp"
+  ],
+  "mysticism:star_wolf": [
+   "mysticism:tempest_star_wolf"
+  ],
+  "mysticism:steel_soul_insect": [
+   "mysticism:divine_preying_mantis"
+  ],
+  "mysticism:storm_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:string_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:sundeity_loong": [],
+  "mysticism:sunfire_lindwurm": [
+   "mysticism:sundeity_loong"
+  ],
+  "mysticism:tempest_star_wolf": [
+   "mysticism:storm_spirit_wolf"
+  ],
+  "mysticism:tengu": [
+   "mysticism:tengu_saint"
+  ],
+  "mysticism:tengu_saint": [
+   "mysticism:divine_tengu"
+  ],
+  "mysticism:true_dragonoid": [],
+  "mysticism:violence_deity": [],
+  "mysticism:volcanic_spirit_wolf": [
+   "mysticism:divine_wolf"
+  ],
+  "mysticism:warden": [
+   "mysticism:soul_aberration"
+  ],
+  "mysticism:wasp": [
+   "mysticism:army_wasp",
+   "mysticism:queen_wasp"
+  ],
+  "mysticism:water_soul_insect": [
+   "mysticism:divine_blue_centipede"
+  ],
+  "mysticism:whole": [
+   "mysticism:ascended"
+  ],
+  "mysticism:wind_soul_insect": [
+   "mysticism:divine_army_wasp"
+  ],
+  "mysticism:yellow_centipede": [
+   "mysticism:yellow_centipede_insectar"
+  ],
+  "mysticism:yellow_centipede_insectar": [
+   "mysticism:yellow_centipede_savant",
+   "mysticism:paralysis_soul_insect"
+  ],
+  "mysticism:yellow_centipede_savant": [
+   "mysticism:divine_yellow_centipede"
+  ],
+  "stextras:divine_dryad": [],
+  "stextras:divine_fox": [],
+  "stextras:divine_insect": [],
+  "stextras:divine_kobold": [],
+  "stextras:divine_wisp": [],
+  "stextras:dryad": [
+   "stextras:divine_dryad"
+  ],
+  "stextras:gale_wisp": [
+   "stextras:zephyr_wisp"
+  ],
+  "stextras:high_pixie": [
+   "stextras:dryad"
+  ],
+  "stextras:insect": [
+   "stextras:insectar"
+  ],
+  "stextras:insectar": [
+   "stextras:soul_insect"
+  ],
+  "stextras:kobold": [
+   "stextras:kobold_trader"
+  ],
+  "stextras:kobold_chieftain": [
+   "stextras:divine_kobold"
+  ],
+  "stextras:kobold_trader": [
+   "stextras:kobold_warrior"
+  ],
+  "stextras:kobold_warrior": [
+   "stextras:kobold_chieftain"
+  ],
+  "stextras:mystic_fox": [
+   "stextras:soul_beast"
+  ],
+  "stextras:ninetail": [
+   "stextras:divine_fox"
+  ],
+  "stextras:pixie": [
+   "stextras:high_pixie"
+  ],
+  "stextras:soul_beast": [
+   "stextras:ninetail"
+  ],
+  "stextras:soul_insect": [
+   "stextras:divine_insect"
+  ],
+  "stextras:wispfolk": [
+   "stextras:gale_wisp"
+  ],
+  "stextras:zephyr_wisp": [
+   "stextras:divine_wisp"
+  ],
+  "supernaturalbloodlines:alpha_primeval": [],
+  "supernaturalbloodlines:ancestral_witch": [],
+  "supernaturalbloodlines:elder_vampire": [],
+  "supernaturalbloodlines:eternal_hunter": [],
+  "supernaturalbloodlines:moonblood_hybrid": [],
+  "supernaturalbloodlines:primordial_hybrid": [],
+  "supernaturalbloodlines:primordial_vampire": [],
+  "supernaturalbloodlines:tribrid_ascendant": [],
+  "supernaturalbloodlines:void_siphon": [],
+  "tensura:ancient_giant": [
+   "tensurahorizons:titan"
+  ],
+  "tensura:arch_daemon": [
+   "tensura:daemon_lord"
+  ],
+  "tensura:beast_lord": [
+   "tensura:spirit_beast"
+  ],
+  "tensura:beastfolk": [
+   "tensura:beast_lord",
+   "ascension:kitsune"
+  ],
+  "tensura:daemon_lord": [
+   "tensura:devil_lord"
+  ],
+  "tensura:death_oni": [
+   "tensura:divine_oni",
+   "tensura:divine_fighter"
+  ],
+  "tensura:demon_slime": [
+   "tensura:god_slime"
+  ],
+  "tensura:devil_lord": [],
+  "tensura:divine_beast": [],
+  "tensura:divine_bird": [],
+  "tensura:divine_boar": [],
+  "tensura:divine_dragon": [],
+  "tensura:divine_dwarf": [],
+  "tensura:divine_elf": [],
+  "tensura:divine_fighter": [],
+  "tensura:divine_fish": [],
+  "tensura:divine_giant": [],
+  "tensura:divine_human": [],
+  "tensura:divine_oni": [],
+  "tensura:divine_skeleton": [],
+  "tensura:divine_vampire": [],
+  "tensura:dragonewt": [
+   "tensura:true_dragonewt",
+   "ascension:ender_dragonewt",
+   "ascension:corrupted_dragonkin"
+  ],
+  "tensura:dwarf": [
+   "tensura:enlightened_dwarf"
+  ],
+  "tensura:dwarf_saint": [
+   "tensurahorizons:runeforged_dwarf"
+  ],
+  "tensura:elf": [
+   "tensura:enlightened_elf"
+  ],
+  "tensura:elf_saint": [
+   "tensurahorizons:ascendant_elf"
+  ],
+  "tensura:enlightened_dwarf": [
+   "tensura:dwarf_saint"
+  ],
+  "tensura:enlightened_elf": [
+   "tensura:elf_saint"
+  ],
+  "tensura:enlightened_hobgoblin": [
+   "tensura:hobgoblin_saint"
+  ],
+  "tensura:enlightened_human": [
+   "tensura:human_saint"
+  ],
+  "tensura:enlightened_merfolk": [
+   "tensura:merfolk_saint"
+  ],
+  "tensura:enlightened_ogre": [
+   "tensura:mystic_oni",
+   "tensura:wicked_oni"
+  ],
+  "tensura:ghoul": [
+   "tensura:vampire"
+  ],
+  "tensura:giant": [
+   "tensurahorizons:greater_giant"
+  ],
+  "tensura:goblin": [
+   "tensura:hobgoblin"
+  ],
+  "tensura:god_slime": [],
+  "tensura:greater_daemon": [
+   "tensura:arch_daemon"
+  ],
+  "tensura:harpy": [
+   "tensura:harpy_queen"
+  ],
+  "tensura:harpy_queen": [
+   "tensurahorizons:harpy_empress"
+  ],
+  "tensura:high_orc": [
+   "tensura:spirit_boar",
+   "tensura:orc_lord"
+  ],
+  "tensura:hobgoblin": [
+   "tensura:enlightened_hobgoblin",
+   "tensura:ogre"
+  ],
+  "tensura:hobgoblin_saint": [
+   "tensura:divine_oni"
+  ],
+  "tensura:human": [
+   "tensura:enlightened_human",
+   "tensura:vampire"
+  ],
+  "tensura:human_saint": [
+   "tensura:divine_human"
+  ],
+  "tensura:kijin": [
+   "tensura:mystic_oni",
+   "tensura:wicked_oni"
+  ],
+  "tensura:lesser_daemon": [
+   "tensura:greater_daemon"
+  ],
+  "tensura:lizardman": [
+   "tensura:dragonewt"
+  ],
+  "tensura:merfolk": [
+   "tensura:enlightened_merfolk"
+  ],
+  "tensura:merfolk_saint": [
+   "tensurahorizons:tide_sovereign"
+  ],
+  "tensura:metal_slime": [
+   "tensura:demon_slime"
+  ],
+  "tensura:mystic_oni": [
+   "tensura:spirit_oni"
+  ],
+  "tensura:ogre": [
+   "tensura:enlightened_ogre",
+   "tensura:kijin"
+  ],
+  "tensura:orc": [
+   "tensura:high_orc"
+  ],
+  "tensura:orc_disaster": [
+   "tensura:spirit_boar"
+  ],
+  "tensura:orc_lord": [
+   "tensura:orc_disaster"
+  ],
+  "tensura:slime": [
+   "tensurahorizons:greater_slime"
+  ],
+  "tensura:spirit_beast": [
+   "tensura:divine_beast"
+  ],
+  "tensura:spirit_bird": [
+   "tensura:divine_bird"
+  ],
+  "tensura:spirit_boar": [
+   "tensura:divine_boar"
+  ],
+  "tensura:spirit_oni": [
+   "tensura:divine_oni"
+  ],
+  "tensura:spirit_skeleton": [
+   "tensura:divine_skeleton"
+  ],
+  "tensura:true_dragonewt": [
+   "tensura:divine_dragon"
+  ],
+  "tensura:vampire": [
+   "tensura:vampire_overcomer"
+  ],
+  "tensura:vampire_lord": [
+   "tensura:divine_vampire"
+  ],
+  "tensura:vampire_overcomer": [
+   "tensura:vampire_lord"
+  ],
+  "tensura:wicked_oni": [
+   "tensura:death_oni"
+  ],
+  "tensura:wight": [
+   "tensura:human",
+   "tensura:wight_king",
+   "ascension:cursed_mariner",
+   "ascension:zombie"
+  ],
+  "tensura:wight_king": [
+   "tensura:spirit_skeleton"
+  ],
+  "tensura_kumodesu:arachne": [],
+  "tensura_kumodesu:arch_taratect": [
+   "tensura_kumodesu:queen_taratect"
+  ],
+  "tensura_kumodesu:ede_saine": [
+   "tensura_kumodesu:zana_horowa",
+   "tensura_kumodesu:queen_taratect"
+  ],
+  "tensura_kumodesu:great_poison_taratect": [],
+  "tensura_kumodesu:great_taratect": [
+   "tensura_kumodesu:greater_taratect"
+  ],
+  "tensura_kumodesu:greater_taratect": [
+   "tensura_kumodesu:arch_taratect"
+  ],
+  "tensura_kumodesu:high_ogre": [
+   "tensura_kumodesu:ogre_general"
+  ],
+  "tensura_kumodesu:lesser_poison_taratect": [
+   "tensura_kumodesu:poison_taratect"
+  ],
+  "tensura_kumodesu:lesser_taratect": [
+   "tensura_kumodesu:lesser_poison_taratect"
+  ],
+  "tensura_kumodesu:ogre_general": [
+   "tensura_kumodesu:ogre_king"
+  ],
+  "tensura_kumodesu:ogre_king": [
+   "tensura_kumodesu:wrath_oni",
+   "tensura:divine_fighter"
+  ],
+  "tensura_kumodesu:ogre_shaman": [
+   "tensura_kumodesu:high_ogre"
+  ],
+  "tensura_kumodesu:orthocadinaht": [],
+  "tensura_kumodesu:poison_taratect": [
+   "tensura_kumodesu:great_poison_taratect",
+   "tensura_kumodesu:orthocadinaht"
+  ],
+  "tensura_kumodesu:queen_taratect": [],
+  "tensura_kumodesu:small_lesser_taratect": [
+   "tensura_kumodesu:small_taratect",
+   "tensura_kumodesu:lesser_taratect"
+  ],
+  "tensura_kumodesu:small_poison_taratect": [
+   "tensura_kumodesu:poison_taratect",
+   "tensura_kumodesu:zoa_ele",
+   "tensura_kumodesu:great_taratect"
+  ],
+  "tensura_kumodesu:small_taratect": [
+   "tensura_kumodesu:small_poison_taratect",
+   "tensura_kumodesu:taratect",
+   "tensura_kumodesu:great_taratect"
+  ],
+  "tensura_kumodesu:taratect": [
+   "tensura_kumodesu:great_taratect"
+  ],
+  "tensura_kumodesu:wrath_oni": [],
+  "tensura_kumodesu:zana_horowa": [
+   "tensura_kumodesu:arachne"
+  ],
+  "tensura_kumodesu:zoa_ele": [
+   "tensura_kumodesu:great_taratect",
+   "tensura_kumodesu:ede_saine",
+   "tensura_kumodesu:orthocadinaht"
+  ],
+  "tensurahorizons:abyss_chimera": [
+   "tensurahorizons:leviathan_chimera"
+  ],
+  "tensurahorizons:adamant_chimera": [
+   "tensurahorizons:siege_chimera"
+  ],
+  "tensurahorizons:adamant_colossus": [],
+  "tensurahorizons:adaptive_chimeran": [
+   "tensurahorizons:sky_chimera",
+   "tensurahorizons:abyss_chimera"
+  ],
+  "tensurahorizons:ancient_dragon": [],
+  "tensurahorizons:ancient_nature_spirit": [
+   "tensurahorizons:world_tree_guardian"
+  ],
+  "tensurahorizons:apex_chimera": [
+   "tensurahorizons:calamity_chimera"
+  ],
+  "tensurahorizons:arachne": [
+   "tensurahorizons:brood_sovereign",
+   "tensurahorizons:silk_sovereign"
+  ],
+  "tensurahorizons:arachnid": [
+   "tensurahorizons:greater_arachnid"
+  ],
+  "tensurahorizons:arcane_chimera": [
+   "tensurahorizons:empyrean_chimera"
+  ],
+  "tensurahorizons:ascendant_elf": [
+   "tensura:divine_elf"
+  ],
+  "tensurahorizons:aspect_dragon": [
+   "tensurahorizons:ice_dragon",
+   "tensurahorizons:flame_dragon"
+  ],
+  "tensurahorizons:astral_archon": [],
+  "tensurahorizons:astral_chimera": [
+   "tensurahorizons:empyrean_chimera"
+  ],
+  "tensurahorizons:balanced_dragon": [
+   "tensurahorizons:elder_dragon"
+  ],
+  "tensurahorizons:blazing_phoenix": [
+   "tensurahorizons:solar_phoenix"
+  ],
+  "tensurahorizons:brood_sovereign": [
+   "tensurahorizons:eclipse_broodmother"
+  ],
+  "tensurahorizons:calamity_chimera": [
+   "tensurahorizons:chimera_overlord"
+  ],
+  "tensurahorizons:carapace_chimeran": [
+   "tensurahorizons:adamant_chimera",
+   "tensurahorizons:regenerator_chimera"
+  ],
+  "tensurahorizons:celestial_dragon": [
+   "tensurahorizons:star_king_dragon"
+  ],
+  "tensurahorizons:chimera_overlord": [],
+  "tensurahorizons:chimeran": [
+   "tensurahorizons:feral_chimeran",
+   "tensurahorizons:carapace_chimeran",
+   "tensurahorizons:mystic_chimeran",
+   "tensurahorizons:adaptive_chimeran"
+  ],
+  "tensurahorizons:clay_golem": [
+   "tensurahorizons:magic_golem"
+  ],
+  "tensurahorizons:coil_guardian": [
+   "tensurahorizons:world_serpent"
+  ],
+  "tensurahorizons:crowned_basilisk": [],
+  "tensurahorizons:dawn_phoenix": [
+   "tensurahorizons:radiant_phoenix"
+  ],
+  "tensurahorizons:divine_automaton": [],
+  "tensurahorizons:dragon": [
+   "tensurahorizons:sky_dragon",
+   "tensurahorizons:aspect_dragon",
+   "tensurahorizons:balanced_dragon"
+  ],
+  "tensurahorizons:dryad": [
+   "tensurahorizons:ancient_nature_spirit"
+  ],
+  "tensurahorizons:eclipse_broodmother": [],
+  "tensurahorizons:elder_dragon": [
+   "tensurahorizons:ancient_dragon"
+  ],
+  "tensurahorizons:empyrean_chimera": [
+   "tensurahorizons:astral_archon"
+  ],
+  "tensurahorizons:eternal_behemoth": [],
+  "tensurahorizons:eternal_colossus": [
+   "tensurahorizons:eternal_behemoth"
+  ],
+  "tensurahorizons:eternal_phoenix": [],
+  "tensurahorizons:ether_chimera": [
+   "tensurahorizons:arcane_chimera"
+  ],
+  "tensurahorizons:fate_weaver": [],
+  "tensurahorizons:feral_chimeran": [
+   "tensurahorizons:predator_chimera",
+   "tensurahorizons:venom_chimera"
+  ],
+  "tensurahorizons:flame_dragon": [
+   "tensurahorizons:scorch_dragon"
+  ],
+  "tensurahorizons:frost_dragon": [],
+  "tensurahorizons:grand_automaton": [
+   "tensurahorizons:divine_automaton"
+  ],
+  "tensurahorizons:greater_arachnid": [
+   "tensurahorizons:arachne"
+  ],
+  "tensurahorizons:greater_giant": [
+   "tensura:ancient_giant"
+  ],
+  "tensurahorizons:greater_phoenix": [
+   "tensurahorizons:inferno_phoenix",
+   "tensurahorizons:dawn_phoenix"
+  ],
+  "tensurahorizons:greater_serpentfolk": [
+   "tensurahorizons:naga"
+  ],
+  "tensurahorizons:greater_slime": [
+   "tensura:demon_slime",
+   "tensura:metal_slime"
+  ],
+  "tensurahorizons:greater_wyvern": [
+   "tensurahorizons:dragon"
+  ],
+  "tensurahorizons:harpy_empress": [
+   "tensura:spirit_bird"
+  ],
+  "tensurahorizons:ice_dragon": [
+   "tensurahorizons:frost_dragon"
+  ],
+  "tensurahorizons:inferno_phoenix": [
+   "tensurahorizons:blazing_phoenix"
+  ],
+  "tensurahorizons:iron_colossus": [
+   "tensurahorizons:adamant_colossus"
+  ],
+  "tensurahorizons:lesser_phoenix": [
+   "tensurahorizons:phoenix"
+  ],
+  "tensurahorizons:lesser_wyvern": [
+   "tensurahorizons:greater_wyvern"
+  ],
+  "tensurahorizons:leviathan_chimera": [
+   "tensurahorizons:primordial_chimera"
+  ],
+  "tensurahorizons:lightning_dragon": [
+   "tensurahorizons:storm_dragon"
+  ],
+  "tensurahorizons:living_construct": [
+   "tensurahorizons:grand_automaton",
+   "tensurahorizons:iron_colossus"
+  ],
+  "tensurahorizons:magic_golem": [
+   "tensurahorizons:living_construct"
+  ],
+  "tensurahorizons:mystic_chimeran": [
+   "tensurahorizons:ether_chimera",
+   "tensurahorizons:soul_chimera"
+  ],
+  "tensurahorizons:naga": [
+   "tensurahorizons:venom_sovereign",
+   "tensurahorizons:coil_guardian"
+  ],
+  "tensurahorizons:phoenix": [
+   "tensurahorizons:greater_phoenix"
+  ],
+  "tensurahorizons:plague_chimera": [
+   "tensurahorizons:calamity_chimera"
+  ],
+  "tensurahorizons:predator_chimera": [
+   "tensurahorizons:apex_chimera"
+  ],
+  "tensurahorizons:primordial_chimera": [
+   "tensurahorizons:tempest_leviathan"
+  ],
+  "tensurahorizons:radiant_phoenix": [
+   "tensurahorizons:eternal_phoenix"
+  ],
+  "tensurahorizons:regenerator_chimera": [
+   "tensurahorizons:undying_chimera"
+  ],
+  "tensurahorizons:runeforged_dwarf": [
+   "tensura:divine_dwarf"
+  ],
+  "tensurahorizons:scorch_dragon": [],
+  "tensurahorizons:serpentfolk": [
+   "tensurahorizons:greater_serpentfolk"
+  ],
+  "tensurahorizons:siege_chimera": [
+   "tensurahorizons:eternal_colossus"
+  ],
+  "tensurahorizons:silk_sovereign": [
+   "tensurahorizons:fate_weaver"
+  ],
+  "tensurahorizons:sky_chimera": [
+   "tensurahorizons:tempest_chimera"
+  ],
+  "tensurahorizons:sky_dragon": [
+   "tensurahorizons:lightning_dragon",
+   "tensurahorizons:celestial_dragon"
+  ],
+  "tensurahorizons:solar_phoenix": [],
+  "tensurahorizons:soul_chimera": [
+   "tensurahorizons:astral_chimera"
+  ],
+  "tensurahorizons:sproutling": [
+   "tensurahorizons:treant"
+  ],
+  "tensurahorizons:star_king_dragon": [],
+  "tensurahorizons:storm_dragon": [],
+  "tensurahorizons:tempest_chimera": [
+   "tensurahorizons:primordial_chimera"
+  ],
+  "tensurahorizons:tempest_leviathan": [],
+  "tensurahorizons:tide_sovereign": [
+   "tensura:divine_fish"
+  ],
+  "tensurahorizons:titan": [
+   "tensura:divine_giant"
+  ],
+  "tensurahorizons:treant": [
+   "tensurahorizons:dryad"
+  ],
+  "tensurahorizons:undying_chimera": [
+   "tensurahorizons:eternal_colossus"
+  ],
+  "tensurahorizons:venom_chimera": [
+   "tensurahorizons:plague_chimera"
+  ],
+  "tensurahorizons:venom_sovereign": [
+   "tensurahorizons:crowned_basilisk"
+  ],
+  "tensurahorizons:world_serpent": [],
+  "tensurahorizons:world_tree_guardian": [],
+  "traddon:diamond_sovereign": [],
+  "traddon:geode_golem": [
+   "traddon:prism_knight"
+  ],
+  "traddon:prism_knight": [
+   "traddon:diamond_sovereign"
+  ],
+  "traddon:shardling": [
+   "traddon:geode_golem"
+  ]
+ }
+}

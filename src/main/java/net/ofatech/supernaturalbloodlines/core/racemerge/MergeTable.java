@@ -224,6 +224,15 @@ public final class MergeTable {
         return Map.copyOf(merge);
     }
 
+    /** Each group that merges races: its merged and kept races together (the races of one merged line). */
+    public List<Set<String>> mergeGroups() {
+        return groups.stream().filter(g -> !g.merge().isEmpty()).map(g -> {
+            Set<String> races = new LinkedHashSet<>(g.merge().keySet());
+            races.addAll(g.merge().values());
+            return Set.copyOf(races);
+        }).toList();
+    }
+
     /** Start races taken out of the pool, each with the first stage a pick of it lands on. */
     public Map<String, String> startRemoved() {
         return Map.copyOf(startRemove);
