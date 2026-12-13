@@ -70,6 +70,11 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
             return creatures.isEmpty() && model.isEmpty();
         }
 
+        /** This look for a body of ours picked in the gallery: the body keeps its own default tint, the race's is for the creature copy the body stands in for. */
+        public RaceLook onChosenBody() {
+            return tint == Tint.NONE ? this : new RaceLook(creatures, model, variant, Tint.NONE, scale, grey, pieces, choiceTints, plain, hide, held);
+        }
+
         public Optional<ResourceLocation> pick(Predicate<ResourceLocation> exists) {
             return creatures.stream().filter(exists).findFirst();
         }

@@ -285,6 +285,7 @@
     const out = { texture: spec.tex, tint: spec.tint || '#ffffff', mounts: [] };
     if (spec.glow) out.glow = true;
     if (spec.scale && spec.scale !== 1) out.scale = spec.scale;
+    if (spec.accent) out.accent = spec.accent; // a second grey texture (accents/<name>.png) drawn again at its own tint, full bright if glow
     const r3 = (a) => a.map((n) => Math.round(n * 1000) / 1000);
     function bone(b, parentOrigin) {
       const o = { name: b.n, pivot: r3([b.o[0] - parentOrigin[0], parentOrigin[1] - b.o[1], b.o[2] - parentOrigin[2]]) };

@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -15,8 +16,12 @@ import java.util.Set;
  * the part of the player it is worn on ({@code head}, {@code body}, an arm or a leg); a body has one mount, {@code root}. A body may carry a {@code scale} it is drawn at
  * (a small creature modelled in fine pixels, as the slimes are). Pure: Gson only.
  */
-public record Geometry(int texWidth, int texHeight, int tint, boolean glow, float scale, List<Mount> mounts) {
+public record Geometry(int texWidth, int texHeight, int tint, boolean glow, float scale, Optional<Accent> accent, List<Mount> mounts) {
     public static final Set<String> ATTACHES = Set.of("head", "body", "right_arm", "left_arm", "right_leg", "left_leg", "root");
+
+    /** A second grey texture of a body (accents/<name>.png, the same uv layout) drawn again over it at this tint, full bright when {@code glow}: its eyes, flames, notes. */
+    public record Accent(int tint, boolean glow) {
+    }
 
     public record Vec(float x, float y, float z) {
     }
@@ -104,7 +109,12 @@ public record Geometry(int texWidth, int texHeight, int tint, boolean glow, floa
         if (!(scale > 0f && scale <= 4f)) {
             throw new IllegalArgumentException("scale " + scale);
         }
-        return new Geometry(w, h, tint, o.has("glow") && o.get("glow").getAsBoolean(), scale, List.copyOf(mounts));
+        Optional<Accent> accent = Optional.empty();
+        if (o.has("accent")) {
+            JsonObject a = o.getAsJsonObject("accent");
+            accent = Optional.of(new Accent(Integer.parseInt(a.get("tint").getAsString().replace("#", ""), 16) & 0xffffff, !a.has("glow") || a.get("glow").getAsBoolean()));
+        }
+        return new Geometry(w, h, tint, o.has("glow") && o.get("glow").getAsBoolean(), scale, accent, List.copyOf(mounts));
     }
 
     private static List<Bone> bones(JsonArray array, int w, int h, Set<String> names) {

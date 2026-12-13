@@ -142,9 +142,8 @@ public final class FormLooks {
         Optional<String> model = chosenBody.or(() -> look.model().filter(ModelBodies::has));
         boolean bodied = model.isPresent() || BodyRender.has(id);
         if (bodied) {
-            RaceLook drawn = chosenBody.filter(PieceNames.OWN_COLOUR_BODIES::contains).isEmpty() ? look
-                    : new RaceLook(look.creatures(), look.model(), look.variant(), net.ofatech.supernaturalbloodlines.core.raceform.Tint.NONE, look.scale(), look.grey(), look.pieces(),
-                            look.plain(), look.hide(), look.held());
+            // a body of ours picked in the gallery keeps its own default tint (the 4E spirit bodies' white, a wolf line's hue), not the race's
+            RaceLook drawn = chosenBody.isPresent() ? look.onChosenBody() : look;
             return Optional.of(new Entry(drawn, List.of(), model, 0f, FormChoices.EMPTY));
         }
         Set<Slot> offered = SlotOffer.drawn();

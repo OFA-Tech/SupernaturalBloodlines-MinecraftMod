@@ -1,5 +1,6 @@
 // Builds pieces from rf_specs_*.js without the Blockbench app (which is one shared window, so two builders at once can overwrite each other's project):
 //   node tools/art/blockbench/rf_offline.js [--out <dir>] <piece> [<piece> ...]
+// A body with an `accent` (a second grey texture, textures/entity/race_forms/accents/<name>.png, of the cubes marked `acc`) writes and checks that texture too.
 //   node tools/art/blockbench/rf_offline.js --check [<piece> ...]   (no piece: all) compares with the committed geometry and texture, exits 1 on a difference
 // Verified against Blockbench's own export (see --check on the committed pieces): geometry and texture of pieces; the .bbmodel is only a close copy (uuids, colour indices).
 // It paints each cube with rf_lib.js's own materials and writes what RF.save writes: the geometry JSON and the texture under src/main/resources/assets/supernaturalbloodlines
@@ -35,13 +36,15 @@ function rng(seed) {
 const clamp = (v, lo = 0, hi = 255) => Math.max(lo, Math.min(hi, v));
 const FACE_LIGHT = { top: 1.0, front: 0.9, left: 0.76, right: 0.76, back: 0.7, bottom: 0.55 };
 // the same painting as rf_lib's paintCube
-function paintCube(buf, W, c, name) {
+function paintCube(buf, W, c, name, accent) {
+  // the accent layer holds only the cubes with `acc` (painted with that material, full bright); the coat leaves them empty
+  if (!!c.acc !== !!accent) return;
   const [w, h, d] = c.s.map((n) => Math.max(1, Math.ceil(n)));
   const [u, v] = c.uv;
   const r = rng(name + (c.mat || '') + u + ',' + v);
   const faces = { top: [u + d, v, w, d], bottom: [u + d + w, v, w, d], right: [u, v + d, d, h], front: [u + d, v + d, w, h], left: [u + d + w, v + d, d, h], back: [u + 2 * d + w, v + d, w, h] };
   for (const [face, [fx, fy, fw, fh]] of Object.entries(faces)) {
-    const mat = RF.materials[(c.faces && c.faces[face]) || c.mat || 'solid'];
+    const mat = RF.materials[accent ? c.acc : (c.faces && c.faces[face]) || c.mat || 'solid'];
     if (!mat) throw new Error('no material ' + c.mat);
     for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
       let [g, a, rgb] = mat(x, y, fw, fh, r, face);
@@ -148,6 +151,11 @@ for (const name of names) {
   const buf = new Uint8ClampedArray(W * H * 4);
   for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(buf, W, c, spec.name + b.n));
   const pngBytes = png(buf, W, H);
+  let accBuf = null;
+  if (spec.accent) {
+    accBuf = new Uint8ClampedArray(W * H * 4);
+    for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(accBuf, W, c, spec.name + b.n, true));
+  }
   const geo = JSON.stringify(RF.geometry(spec), null, 1) + '\n';
   if (check) {
     const geoFile = path.join(dirs.assets, 'race_forms/geo', sub, name + '.json'), texFile = path.join(dirs.assets, 'textures/entity/race_forms', sub, name + '.png');
@@ -164,12 +172,23 @@ for (const name of names) {
         if (!same) diff++;
       }
       if (diff) problems.push(diff < 0 ? 'texture size differs' : diff + ' texture pixels differ');
+      if (accBuf) {
+        const accFile = path.join(dirs.assets, 'textures/entity/race_forms/accents', name + '.png');
+        if (!fs.existsSync(accFile)) problems.push('accent texture not committed');
+        else {
+          const ha = decodePng(fs.readFileSync(accFile));
+          let d2 = 0;
+          for (let i = 0; i < W * H * 4; i += 4) if (ha.px[i + 3] !== accBuf[i + 3] || (accBuf[i + 3] !== 0 && [0, 1, 2].some((k) => ha.px[i + k] !== accBuf[i + k]))) d2++;
+          if (d2) problems.push(d2 + ' accent texture pixels differ');
+        }
+      }
     }
     if (problems.length) { bad++; console.log('DIFF ' + name + ': ' + problems.join(', ')); } else console.log('ok   ' + name);
     continue;
   }
   fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'race_forms/geo', sub)), name + '.json'), geo);
   fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms', sub)), name + '.png'), pngBytes);
+  if (accBuf) fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms/accents')), name + '.png'), png(accBuf, W, H));
   fs.writeFileSync(path.join(mkdir(path.join(dirs.sources, sub)), name + '.bbmodel'), JSON.stringify(bbmodel(spec, pngBytes)));
   console.log(name, W + 'x' + H);
 }

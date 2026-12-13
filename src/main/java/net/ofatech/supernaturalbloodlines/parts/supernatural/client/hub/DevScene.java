@@ -84,6 +84,11 @@ final class DevScene {
             java.util.Map.entry("spider_queen", new String[] {"tensurahorizons:eclipse_broodmother", "spider"}), java.util.Map.entry("spider_silk", new String[] {"tensurahorizons:silk_sovereign", "spider"}));
 
     static void show(String name, List<String> flags, boolean gallery) {
+        if (WolfScenes.is(name)) {
+            Minecraft.getInstance().options.fov().set(flags.contains("close") ? WolfScenes.CLOSE_FOV : WolfScenes.FOV);
+            WolfScenes.show(name);
+            return;
+        }
         var mc = Minecraft.getInstance();
         var p = mc.player;
         if (p == null) {
@@ -357,12 +362,13 @@ final class DevScene {
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad",
-                "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", "")) || ADDON_SPIRITS.contains(name);
+                "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", "")) || ADDON_SPIRITS.contains(name)
+                || WolfScenes.is(name);
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 38 : 0;
         bodyFront = name.startsWith("slime");
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
-        restNow = name.equals("ranga") && !howlNow;
+        restNow = (name.equals("ranga") || WolfScenes.is(name)) && !howlNow;
         strikeNow = flags.contains("strike");
         showing |= DollScenes.is(name);
         airNow = flags.contains("air");
@@ -419,7 +425,7 @@ final class DevScene {
             // "real_<race>_human": the player also takes the human form (its rite unlocked), the form the human-form defaults are drawn in
             boolean humanNow = name.endsWith("_human");
             String base = humanNow ? name.substring(0, name.length() - "_human".length()) : name;
-            mc.options.fov().set(base.equals("real_ranga") ? 90 : 70);
+            mc.options.fov().set(base.equals("real_ranga") ? 90 : WolfScenes.is(base.substring(5)) ? WolfScenes.FOV : 70);
             // the dev player really becomes this race, then Resets both forms as the gallery's Reset does; the shot after it is the gallery of that real player
             String race = switch (base) {
                 case "real_storm" -> "tensurahorizons:storm_dragon";
@@ -452,7 +458,7 @@ final class DevScene {
                 case "real_elemental" -> "mysticism:greater_elemental";
                 case "real_seraph" -> "mysticism:seraph";
                 case "real_saint" -> "tensura:human_saint";
-                default -> ADDON_RACES.getOrDefault(name.substring(5), "mysticism:true_dragonoid");
+                default -> WolfScenes.raceOf(base.substring(5)).orElse(ADDON_RACES.getOrDefault(base.substring(5), "mysticism:true_dragonoid"));
             };
             PreviewOverride.clearAll();
             net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.installRaceHook();

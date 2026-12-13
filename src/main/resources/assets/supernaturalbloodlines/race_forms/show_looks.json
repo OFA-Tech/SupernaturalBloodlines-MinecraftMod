@@ -123,7 +123,43 @@
   "wolf": {
    "names": [
     "wolf_tempest",
-    "wolf_star"
+    "wolf_star",
+    "wolf_fang_red",
+    "wolf_mystic_red",
+    "wolf_spirit_volcanic",
+    "wolf_fang_blue",
+    "wolf_mystic_blue",
+    "wolf_spirit_ocean",
+    "wolf_fang_green",
+    "wolf_mystic_green",
+    "wolf_spirit_gale",
+    "wolf_fang_brown",
+    "wolf_mystic_brown",
+    "wolf_spirit_mountain",
+    "wolf_fang_black",
+    "wolf_mystic_black",
+    "wolf_spirit_magic",
+    "wolf_fang_darkness",
+    "wolf_mystic_darkness",
+    "wolf_spirit_penumbra",
+    "wolf_fang_light",
+    "wolf_mystic_light",
+    "wolf_spirit_antumbra",
+    "wolf_fang_purple",
+    "wolf_mystic_purple",
+    "wolf_spirit_planet",
+    "wolf_frost",
+    "wolf_frost_nivalis",
+    "wolf_spirit_glacier",
+    "wolf_guitar",
+    "wolf_guitar_amped",
+    "wolf_spirit_string",
+    "wolf_scorch",
+    "wolf_scorch_blazing",
+    "wolf_spirit_molten",
+    "wolf_constellation",
+    "wolf_spirit_storm",
+    "wolf_divine"
    ],
    "offer": "tree"
   },
@@ -1433,6 +1469,68 @@
    "treyni_vines",
    "treyni_vines_arms",
    "treyni_motes"
+  ],
+  "wolf_red": [
+   "wolf_fang_red",
+   "wolf_mystic_red",
+   "wolf_spirit_volcanic"
+  ],
+  "wolf_blue": [
+   "wolf_fang_blue",
+   "wolf_mystic_blue",
+   "wolf_spirit_ocean"
+  ],
+  "wolf_green": [
+   "wolf_fang_green",
+   "wolf_mystic_green",
+   "wolf_spirit_gale"
+  ],
+  "wolf_brown": [
+   "wolf_fang_brown",
+   "wolf_mystic_brown",
+   "wolf_spirit_mountain"
+  ],
+  "wolf_black": [
+   "wolf_fang_black",
+   "wolf_mystic_black",
+   "wolf_spirit_magic"
+  ],
+  "wolf_darkness": [
+   "wolf_fang_darkness",
+   "wolf_mystic_darkness",
+   "wolf_spirit_penumbra"
+  ],
+  "wolf_light": [
+   "wolf_fang_light",
+   "wolf_mystic_light",
+   "wolf_spirit_antumbra"
+  ],
+  "wolf_purple": [
+   "wolf_fang_purple",
+   "wolf_mystic_purple",
+   "wolf_spirit_planet"
+  ],
+  "wolf_frost": [
+   "wolf_frost",
+   "wolf_frost_nivalis",
+   "wolf_spirit_glacier"
+  ],
+  "wolf_guitar": [
+   "wolf_guitar",
+   "wolf_guitar_amped",
+   "wolf_spirit_string"
+  ],
+  "wolf_scorch": [
+   "wolf_scorch",
+   "wolf_scorch_blazing",
+   "wolf_spirit_molten"
+  ],
+  "wolf_star": [
+   "wolf_constellation",
+   "wolf_spirit_storm"
+  ],
+  "wolf_divine": [
+   "wolf_divine"
   ],
   "carrion": [
    "carrion_wings",
@@ -2778,6 +2876,366 @@
     "HUMAN": {
      "set": [
       "treyni_vines"
+     ]
+    }
+   }
+  },
+  "mysticism:red_fang": {
+   "show": "wolf_red",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_fang_red"
+     ]
+    }
+   }
+  },
+  "mysticism:mystical_red_fang": {
+   "show": "wolf_red",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_mystic_red"
+     ]
+    }
+   }
+  },
+  "mysticism:volcanic_spirit_wolf": {
+   "show": "wolf_red",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_volcanic"
+     ]
+    }
+   }
+  },
+  "mysticism:blue_fang": {
+   "show": "wolf_blue",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_fang_blue"
+     ]
+    }
+   }
+  },
+  "mysticism:mystical_blue_fang": {
+   "show": "wolf_blue",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_mystic_blue"
+     ]
+    }
+   }
+  },
+  "mysticism:ocean_spirit_wolf": {
+   "show": "wolf_blue",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_ocean"
+     ]
+    }
+   }
+  },
+  "mysticism:green_fang": {
+   "show": "wolf_green",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_fang_green"
+     ]
+    }
+   }
+  },
+  "mysticism:mystical_green_fang": {
+   "show": "wolf_green",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_mystic_green"
+     ]
+    }
+   }
+  },
+  "mysticism:gale_spirit_wolf": {
+   "show": "wolf_green",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_gale"
+     ]
+    }
+   }
+  },
+  "mysticism:brown_fang": {
+   "show": "wolf_brown",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_fang_brown"
+     ]
+    }
+   }
+  },
+  "mysticism:mystical_brown_fang": {
+   "show": "wolf_brown",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_mystic_brown"
+     ]
+    }
+   }
+  },
+  "mysticism:mountain_spirit_wolf": {
+   "show": "wolf_brown",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_mountain"
+     ]
+    }
+   }
+  },
+  "mysticism:black_fang": {
+   "show": "wolf_black",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_fang_black"
+     ]
+    }
+   }
+  },
+  "mysticism:mystical_black_fang": {
+   "show": "wolf_black",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_mystic_black"
+     ]
+    }
+   }
+  },
+  "mysticism:magic_spirit_wolf": {
+   "show": "wolf_black",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_magic"
+     ]
+    }
+   }
+  },
+  "mysticism:darkness_fang": {
+   "show": "wolf_darkness",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_fang_darkness"
+     ]
+    }
+   }
+  },
+  "mysticism:mystical_darkness_fang": {
+   "show": "wolf_darkness",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_mystic_darkness"
+     ]
+    }
+   }
+  },
+  "mysticism:penumbra_spirit_wolf": {
+   "show": "wolf_darkness",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_penumbra"
+     ]
+    }
+   }
+  },
+  "mysticism:light_fang": {
+   "show": "wolf_light",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_fang_light"
+     ]
+    }
+   }
+  },
+  "mysticism:mystical_light_fang": {
+   "show": "wolf_light",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_mystic_light"
+     ]
+    }
+   }
+  },
+  "mysticism:antumbra_spirit_wolf": {
+   "show": "wolf_light",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_antumbra"
+     ]
+    }
+   }
+  },
+  "mysticism:purple_fang": {
+   "show": "wolf_purple",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_fang_purple"
+     ]
+    }
+   }
+  },
+  "mysticism:mystical_purple_fang": {
+   "show": "wolf_purple",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_mystic_purple"
+     ]
+    }
+   }
+  },
+  "mysticism:planet_spirit_wolf": {
+   "show": "wolf_purple",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_planet"
+     ]
+    }
+   }
+  },
+  "mysticism:frost_wolf": {
+   "show": "wolf_frost",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_frost"
+     ]
+    }
+   }
+  },
+  "mysticism:nivalis_frost_wolf": {
+   "show": "wolf_frost",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_frost_nivalis"
+     ]
+    }
+   }
+  },
+  "mysticism:glacier_spirit_wolf": {
+   "show": "wolf_frost",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_glacier"
+     ]
+    }
+   }
+  },
+  "mysticism:guitar_wolf": {
+   "show": "wolf_guitar",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_guitar"
+     ]
+    }
+   }
+  },
+  "mysticism:amped_guitar_wolf": {
+   "show": "wolf_guitar",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_guitar_amped"
+     ]
+    }
+   }
+  },
+  "mysticism:string_spirit_wolf": {
+   "show": "wolf_guitar",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_string"
+     ]
+    }
+   }
+  },
+  "mysticism:scorch_wolf": {
+   "show": "wolf_scorch",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_scorch"
+     ]
+    }
+   }
+  },
+  "mysticism:blazing_scorch_wolf": {
+   "show": "wolf_scorch",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_scorch_blazing"
+     ]
+    }
+   }
+  },
+  "mysticism:molten_spirit_wolf": {
+   "show": "wolf_scorch",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_molten"
+     ]
+    }
+   }
+  },
+  "mysticism:star_wolf": {
+   "show": "wolf_star",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_constellation"
+     ]
+    }
+   }
+  },
+  "mysticism:storm_spirit_wolf": {
+   "show": "wolf_star",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_spirit_storm"
+     ]
+    }
+   }
+  },
+  "mysticism:divine_wolf": {
+   "show": "wolf_divine",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "wolf_divine"
      ]
     }
    }
