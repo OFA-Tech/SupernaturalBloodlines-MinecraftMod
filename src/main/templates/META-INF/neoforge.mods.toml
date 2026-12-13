@@ -87,6 +87,10 @@ config="${mod_id}.backpacks.mixins.json"
 [[mixins]]
 config="${mod_id}.silver.mixins.json"
 
+# Sword Blocking Mechanics compat: items with their own right-click keep it instead of being turned into a block. Applied only when SBM is installed.
+[[mixins]]
+config="${mod_id}.swordblocking.mixins.json"
+
 # Development only: applied by DevShotsMixinPlugin only when the JVM has -Dsupernaturalbloodlines.devshots.hidden=true (screenshots with a hidden window). Not a part.
 [[mixins]]
 config="${mod_id}.devshots.mixins.json"
