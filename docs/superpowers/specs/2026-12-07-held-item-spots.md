@@ -18,9 +18,9 @@ Owner playtest 2026-12-07: as a slime, a held sword is drawn huge and standing i
 
 | class | races | what |
 |---|---|---|
-| (a) humanoid model with an arm | 261 | the player's own body (pieces, plain, worn marks, races drawn by another mod) and creatures with a vanilla-style arm model (goblin, zombie, skeleton) |
-| (b) GeckoLib creature with a hand bone | 29 | the item goes on the creature's own hand bone (HandBones) |
-| (c) neither | 172 | the item goes to the family's spot below |
+| (a) humanoid model with an arm | 259 | the player's own body (pieces, plain, worn marks, races drawn by another mod) and creatures with a vanilla-style arm model (goblin, zombie, skeleton) |
+| (b) GeckoLib creature with a hand bone | 27 | the item goes on the creature's own hand bone (HandBones) |
+| (c) neither | 176 | the item goes to the family's spot below |
 
 ## Per family
 
@@ -30,7 +30,7 @@ Owner playtest 2026-12-07: as a slime, a held sword is drawn huge and standing i
 | ant | 0 | 0 | 5 | head 0.0 -0.06 0.05 90 0 0.45 hide | tensura:giant_ant: no hand bone (5) |
 | apex | 9 | 0 | 0 | - | drawn as the player (or by another mod) (9) |
 | arachne | 1 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (1) |
-| automaton | 2 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (2) |
+| automaton | 0 | 0 | 2 | hand 0.35 0.5 0.3 0 0 1.0 mirror | our body automaton (no hand bone is drawn on) (2) |
 | beast_misc | 9 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (9) |
 | beastfolk | 4 | 0 | 0 | - | drawn as the player (or by another mod) (4) |
 | beholder | 0 | 0 | 6 | body 0.55 0.5 0.3 0 0 0.3 hide | our body beholder (no hand bone is drawn on) (6) |
@@ -45,7 +45,7 @@ Owner playtest 2026-12-07: as a slime, a held sword is drawn huge and standing i
 | frog | 0 | 7 | 0 | hand 0.35 0.5 0.3 0 0 0.6 mirror | tensura:aqua_frog: hand bone RightHand (7) |
 | giant | 5 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (5) |
 | goblin | 1 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | a humanoid model with an arm (tensura:goblin) (1) |
-| golem | 0 | 2 | 4 | body 0.6 0.5 0.3 0 0 1.0 mirror | minecraft:iron_golem: no arm model, no hand bone (2); mysticism:clay_golem: no arm model, no hand bone (2); tensura:elemental_colossus: hand bone RightArm (2) |
+| golem | 0 | 0 | 6 | body 0.6 0.5 0.3 0 0 1.0 mirror | our body golem (no hand bone is drawn on) (6) |
 | harpy | 5 | 0 | 0 | - | drawn as the player (or by another mod) (5) |
 | human_like | 31 | 0 | 0 | - | drawn as the player (or by another mod) (31) |
 | insect_other | 0 | 0 | 15 | head 0.0 -0.06 0.05 90 0 0.2 hide | our body beetle (no hand bone is drawn on) (5); our body mantis (no hand bone is drawn on) (5); our body scorpion (no hand bone is drawn on) (5) |
@@ -59,7 +59,7 @@ Owner playtest 2026-12-07: as a slime, a held sword is drawn huge and standing i
 | sculk | 6 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (6) |
 | serpentfolk | 3 | 0 | 0 | hand 0.35 0.5 0.3 0 0 1.0 mirror | the player's own body (3) |
 | slime | 0 | 0 | 5 | body 0.0 0.45 0.42 0 0 0.3 hide | tensura:metal_slime: no hand bone (1); tensura:slime: no hand bone (4) |
-| spider | 0 | 0 | 7 | head 0.0 -0.06 0.05 90 0 0.5 hide | tensura:black_spider: no hand bone (1); tensura:knight_spider: no hand bone (6) |
+| spider | 0 | 0 | 7 | head 0.0 -0.06 0.05 90 0 0.5 hide | our body spider (no hand bone is drawn on) (7) |
 | spirit | 18 | 2 | 4 | body 0.6 0.55 0.25 0 0 0.3 mirror | our body wisp (no hand bone is drawn on) (4); tensura:sylphide: hand bone RightItem (2); the player's own body (18) |
 | taratect | 17 | 0 | 0 | - | drawn as the player (or by another mod) (17) |
 | tengu | 3 | 0 | 0 | - | drawn as the player (or by another mod) (3) |
@@ -176,50 +176,54 @@ Owner playtest 2026-12-07: as a slime, a held sword is drawn huge and standing i
 - `tensura:slime` (slime): tensura:slime: no hand bone
 - `tensurahorizons:abyss_chimera` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:adamant_chimera` (chimera): our body chimera (no hand bone is drawn on)
+- `tensurahorizons:adamant_colossus` (golem): our body golem (no hand bone is drawn on)
 - `tensurahorizons:adaptive_chimeran` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:ancient_dragon` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:ancient_nature_spirit` (treant): our body treant (no hand bone is drawn on)
 - `tensurahorizons:apex_chimera` (chimera): our body chimera (no hand bone is drawn on)
-- `tensurahorizons:arachnid` (spider): tensura:black_spider: no hand bone
+- `tensurahorizons:arachnid` (spider): our body spider (no hand bone is drawn on)
 - `tensurahorizons:arcane_chimera` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:aspect_dragon` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:astral_chimera` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:balanced_dragon` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:blazing_phoenix` (phoenix): our body phoenix (no hand bone is drawn on)
-- `tensurahorizons:brood_sovereign` (spider): tensura:knight_spider: no hand bone
+- `tensurahorizons:brood_sovereign` (spider): our body spider (no hand bone is drawn on)
 - `tensurahorizons:calamity_chimera` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:carapace_chimeran` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:celestial_dragon` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:chimera_overlord` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:chimeran` (chimera): our body chimera (no hand bone is drawn on)
-- `tensurahorizons:clay_golem` (golem): mysticism:clay_golem: no arm model, no hand bone
+- `tensurahorizons:clay_golem` (golem): our body golem (no hand bone is drawn on)
 - `tensurahorizons:coil_guardian` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:crowned_basilisk` (dragon): tensura:basilisk: no hand bone
 - `tensurahorizons:dawn_phoenix` (phoenix): our body phoenix (no hand bone is drawn on)
+- `tensurahorizons:divine_automaton` (automaton): our body automaton (no hand bone is drawn on)
 - `tensurahorizons:dragon` (dragon): our body dragon (no hand bone is drawn on)
-- `tensurahorizons:eclipse_broodmother` (spider): tensura:knight_spider: no hand bone
+- `tensurahorizons:eclipse_broodmother` (spider): our body spider (no hand bone is drawn on)
 - `tensurahorizons:elder_dragon` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:empyrean_chimera` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:eternal_behemoth` (dragon): tensura:armorsaurus: no hand bone
+- `tensurahorizons:eternal_colossus` (golem): our body golem (no hand bone is drawn on)
 - `tensurahorizons:eternal_phoenix` (phoenix): our body phoenix (no hand bone is drawn on)
 - `tensurahorizons:ether_chimera` (chimera): our body chimera (no hand bone is drawn on)
-- `tensurahorizons:fate_weaver` (spider): tensura:knight_spider: no hand bone
+- `tensurahorizons:fate_weaver` (spider): our body spider (no hand bone is drawn on)
 - `tensurahorizons:feral_chimeran` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:flame_dragon` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:frost_dragon` (dragon): our body dragon (no hand bone is drawn on)
-- `tensurahorizons:greater_arachnid` (spider): tensura:knight_spider: no hand bone
+- `tensurahorizons:grand_automaton` (automaton): our body automaton (no hand bone is drawn on)
+- `tensurahorizons:greater_arachnid` (spider): our body spider (no hand bone is drawn on)
 - `tensurahorizons:greater_phoenix` (phoenix): our body phoenix (no hand bone is drawn on)
 - `tensurahorizons:greater_slime` (slime): tensura:slime: no hand bone
 - `tensurahorizons:greater_wyvern` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:ice_dragon` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:inferno_phoenix` (phoenix): our body phoenix (no hand bone is drawn on)
-- `tensurahorizons:iron_colossus` (golem): minecraft:iron_golem: no arm model, no hand bone
+- `tensurahorizons:iron_colossus` (golem): our body golem (no hand bone is drawn on)
 - `tensurahorizons:lesser_phoenix` (phoenix): our body phoenix (no hand bone is drawn on)
 - `tensurahorizons:lesser_wyvern` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:leviathan_chimera` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:lightning_dragon` (dragon): our body dragon (no hand bone is drawn on)
-- `tensurahorizons:living_construct` (golem): minecraft:iron_golem: no arm model, no hand bone
-- `tensurahorizons:magic_golem` (golem): mysticism:clay_golem: no arm model, no hand bone
+- `tensurahorizons:living_construct` (golem): our body golem (no hand bone is drawn on)
+- `tensurahorizons:magic_golem` (golem): our body golem (no hand bone is drawn on)
 - `tensurahorizons:mystic_chimeran` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:phoenix` (phoenix): our body phoenix (no hand bone is drawn on)
 - `tensurahorizons:plague_chimera` (chimera): our body chimera (no hand bone is drawn on)
@@ -229,7 +233,7 @@ Owner playtest 2026-12-07: as a slime, a held sword is drawn huge and standing i
 - `tensurahorizons:regenerator_chimera` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:scorch_dragon` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:siege_chimera` (chimera): our body chimera (no hand bone is drawn on)
-- `tensurahorizons:silk_sovereign` (spider): tensura:knight_spider: no hand bone
+- `tensurahorizons:silk_sovereign` (spider): our body spider (no hand bone is drawn on)
 - `tensurahorizons:sky_chimera` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:sky_dragon` (dragon): our body dragon (no hand bone is drawn on)
 - `tensurahorizons:solar_phoenix` (phoenix): our body phoenix (no hand bone is drawn on)
@@ -241,7 +245,7 @@ Owner playtest 2026-12-07: as a slime, a held sword is drawn huge and standing i
 - `tensurahorizons:treant` (treant): our body treant (no hand bone is drawn on)
 - `tensurahorizons:undying_chimera` (chimera): our body chimera (no hand bone is drawn on)
 - `tensurahorizons:venom_chimera` (chimera): our body chimera (no hand bone is drawn on)
-- `tensurahorizons:venom_sovereign` (spider): tensura:knight_spider: no hand bone
+- `tensurahorizons:venom_sovereign` (spider): our body spider (no hand bone is drawn on)
 - `tensurahorizons:world_serpent` (dragon): tensura:feathered_serpent: no hand bone
 - `tensurahorizons:world_tree_guardian` (treant): our body treant (no hand bone is drawn on)
 

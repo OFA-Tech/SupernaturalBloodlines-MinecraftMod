@@ -230,13 +230,12 @@ public final class TensuraGalleryPage implements HubPageView {
     }
 
     private Component sectionName(GalleryState.Ctx c) {
-        if (st.section == GalleryState.Section.FACE) {
-            return Component.translatable(GalleryState.STUDIO + "tab.face");
-        }
-        if (st.section == GalleryState.Section.MIMICRY) {
-            return Component.translatable(HUB + "mimicry.title");
-        }
-        return st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf));
+        return switch (GalleryModel.headingOf(st.section == GalleryState.Section.FACE, st.section == GalleryState.Section.MIMICRY, st.group)) {
+            case FACE -> Component.translatable(GalleryState.STUDIO + "tab.face");
+            case MIMICRY -> Component.translatable(HUB + "mimicry.title");
+            case WEREWOLVES -> st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf));
+            case RACE -> Component.translatable(KEY + "group.race");
+        };
     }
 
     @Override

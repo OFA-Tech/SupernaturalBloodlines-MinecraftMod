@@ -333,6 +333,7 @@ public final class GalleryState {
         Set<Slot> kind = GalleryModel.kindSlots(vampire, werewolf);
         List<Slot> open = dragon ? slots.stream().filter(s -> s == Slot.BODY || drake && ShowLooks.DRAKE.containsKey(s)).toList()
                 : slots.stream().filter(s -> kind.contains(s) || SlotOffer.openTabs(race.tree(), saved).contains(s)).toList();
+        open = SlotOffer.drawable(open, form == Form.TRUE && !race.trueOnPlayer() && !dragon);
         if (slot == null || !open.contains(slot)) {
             slot = open.isEmpty() ? null : open.get(0);
         }

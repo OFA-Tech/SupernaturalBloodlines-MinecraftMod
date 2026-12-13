@@ -1,16 +1,8 @@
 {
  "creatures": {
-  "minecraft:iron_golem": {
-   "kind": "vanilla",
-   "height": 2.7
-  },
   "minecraft:warden": {
    "kind": "vanilla",
    "height": 2.9
-  },
-  "mysticism:clay_golem": {
-   "kind": "vanilla",
-   "height": 2.7
   },
   "tensura:aqua_frog": {
    "kind": "geo",
@@ -332,96 +324,6 @@
     "MiscSnakeJaw"
    ]
   },
-  "tensura:black_spider": {
-   "kind": "geo",
-   "geo": "black_spider",
-   "height": 5.156,
-   "bones": [
-    "All",
-    "MiscAll",
-    "Body",
-    "MiscBody",
-    "Thorax",
-    "MiscThorax",
-    "Butt",
-    "MiscButt",
-    "ChestWrap",
-    "Chest1",
-    "Chest2",
-    "Chest3",
-    "Chest4",
-    "Saddle",
-    "SaddleStraps",
-    "Head",
-    "MiscHead",
-    "RightClaw",
-    "MiscRC",
-    "RightClaw2",
-    "MiscRC2",
-    "RightClaw3",
-    "MiscRC3",
-    "LeftClaw",
-    "MiscLC",
-    "LeftClaw2",
-    "MiscLC2",
-    "LeftClaw3",
-    "MiscLC3",
-    "RightTeeth",
-    "MiscRT",
-    "LeftTeeth",
-    "MiscLT",
-    "RightLegs",
-    "RightFrontLeg",
-    "MiscRFL",
-    "RightFrontLeg2",
-    "MiscRFL2",
-    "RightFrontLeg3",
-    "MiscRFL3",
-    "RightMiddleFrontLeg",
-    "MiscRMFL",
-    "RightMiddleFrontLeg2",
-    "MiscRMFL2",
-    "RightMiddleFrontLeg3",
-    "MiscRMFL3",
-    "RightMiddleBackLeg",
-    "MiscRMBL",
-    "RightMiddleBackLeg2",
-    "MiscRMBL2",
-    "RightMiddleBackLeg3",
-    "MiscRMBL3",
-    "RightBackLeg",
-    "MiscRBL",
-    "RightBackLeg2",
-    "MiscRBL2",
-    "RightBackLeg3",
-    "MiscRBL3",
-    "LeftLegs",
-    "LeftFrontLeg",
-    "MiscLFL",
-    "LeftFrontLeg2",
-    "MiscLFL2",
-    "LeftFrontLeg3",
-    "MiscLFL3",
-    "LeftMiddleFrontLeg",
-    "MiscLMFL",
-    "LeftMiddleFrontLeg2",
-    "MiscLMFL2",
-    "LeftMiddleFrontLeg3",
-    "MiscLMFL3",
-    "LeftMiddleBackLeg",
-    "MiscLMBL",
-    "LeftMiddleBackLeg2",
-    "MiscLMBL2",
-    "LeftMiddleBackLeg3",
-    "MiscLMBL3",
-    "LeftBackLeg",
-    "MiscLBL",
-    "LeftBackLeg2",
-    "MiscLBL2",
-    "LeftBackLeg3",
-    "MiscLBL3"
-   ]
-  },
   "tensura:charybdis": {
    "kind": "geo",
    "geo": "charybdis",
@@ -527,70 +429,6 @@
     "MiscTail3",
     "End",
     "MiscTailEnd"
-   ]
-  },
-  "tensura:elemental_colossus": {
-   "kind": "geo",
-   "geo": "elemental_colossus",
-   "height": 3.858,
-   "bones": [
-    "All",
-    "MiscAll",
-    "Body",
-    "MiscBody",
-    "Neck",
-    "MiscNeck",
-    "Head",
-    "MiscHead",
-    "LeftTank",
-    "RightTank",
-    "Chest",
-    "LeftArm",
-    "MiscLA",
-    "LeftArm2",
-    "MiscLA2",
-    "LeftArm3",
-    "MiscLA3",
-    "LA",
-    "left_finger",
-    "left_finger2",
-    "left_finger9",
-    "left_finger10",
-    "left_finger3",
-    "left_finger4",
-    "left_finger5",
-    "left_finger6",
-    "left_finger7",
-    "left_finger8",
-    "RightArm",
-    "MiscRA",
-    "RightArm2",
-    "MiscRA2",
-    "RightArm3",
-    "MiscRA3",
-    "RA",
-    "right_finger",
-    "right_finger2",
-    "right_finger9",
-    "right_finger10",
-    "right_finger3",
-    "right_finger4",
-    "right_finger5",
-    "right_finger6",
-    "right_finger7",
-    "right_finger8",
-    "LeftLeg",
-    "MiscLL",
-    "LeftLeg2",
-    "MiscLL2",
-    "LeftLeg3",
-    "MiscLL3",
-    "RightLeg",
-    "MiscRL",
-    "RightLeg2",
-    "MiscRL2",
-    "RightLeg3",
-    "MiscRL3"
    ]
   },
   "tensura:evil_centipede": {
@@ -775,81 +613,6 @@
     "miscLL",
     "left_foot",
     "miscLF"
-   ]
-  },
-  "tensura:knight_spider": {
-   "kind": "geo",
-   "geo": "knight_spider",
-   "height": 6.924,
-   "bones": [
-    "All",
-    "LeftBackLeg",
-    "MiscLBL",
-    "bone16",
-    "MiscLBL2",
-    "bone17",
-    "MiscLBL3",
-    "bone18",
-    "RightBackLeg",
-    "MiscRBL",
-    "bone53",
-    "MiscRBL2",
-    "bone54",
-    "MiscRBL3",
-    "bone55",
-    "LeftMiddleBackLeg",
-    "MiscLMBL",
-    "bone12",
-    "MiscLMBL2",
-    "bone13",
-    "MiscLMBL3",
-    "bone14",
-    "RightMiddleBackLeg",
-    "MiscRMBL",
-    "bone49",
-    "MiscRMBL2",
-    "bone50",
-    "MiscRMBL3",
-    "bone51",
-    "LeftMiddleFrontLeg",
-    "MiscLMFL",
-    "bone8",
-    "MiscLMFL2",
-    "bone9",
-    "MiscLMFL3",
-    "bone10",
-    "RightMiddleFrontLeg",
-    "MiscRMFL",
-    "bone45",
-    "MiscRMFL2",
-    "bone46",
-    "MiscRMFL3",
-    "bone47",
-    "LeftFrontLeg",
-    "MiscLFL",
-    "bone4",
-    "MiscLFL2",
-    "bone5",
-    "MiscLFL3",
-    "bone6",
-    "RightFrontLeg",
-    "MiscRFL",
-    "bone41",
-    "MiscRFL2",
-    "bone42",
-    "MiscRFL3",
-    "bone43",
-    "head",
-    "MiscHead",
-    "RightFang",
-    "LeftFang",
-    "Body",
-    "MainBody",
-    "Saddle",
-    "Chest1",
-    "Chest2",
-    "Chest3",
-    "Chest4"
    ]
   },
   "tensura:lesser_daemon": {
@@ -1243,6 +1006,23 @@
   }
  },
  "models": {
+  "automaton": {
+   "bones": [
+    "body",
+    "head",
+    "spin_halo",
+    "spin_gear",
+    "leg_fr",
+    "leg_fr_low",
+    "leg_fl",
+    "leg_fl_low",
+    "arm_r",
+    "arm_r_low",
+    "held",
+    "arm_l",
+    "arm_l_low"
+   ]
+  },
   "beetle": {
    "bones": [
     "body",
@@ -1285,26 +1065,30 @@
   "chimera": {
    "bones": [
     "body",
+    "strike",
     "neck",
     "head",
     "jaw",
+    "held",
     "head_goat",
-    "goat_horn",
-    "leg_fl",
-    "leg_fl_low",
+    "goat_head",
     "leg_fr",
     "leg_fr_low",
-    "leg_bl",
-    "leg_bl_low",
+    "leg_fl",
+    "leg_fl_low",
     "leg_br",
     "leg_br_low",
+    "leg_bl",
+    "leg_bl_low",
     "wing_r",
-    "wing_b_r",
     "wing_l",
-    "wing_b_l",
     "tail1",
     "tail2",
     "tail3",
+    "tail4",
+    "tail5",
+    "tail6",
+    "tail7",
     "tail_head"
    ]
   },
@@ -1337,6 +1121,22 @@
     "tail4"
    ]
   },
+  "golem": {
+   "bones": [
+    "body",
+    "crown",
+    "head",
+    "leg_fr",
+    "leg_fr_low",
+    "leg_fl",
+    "leg_fl_low",
+    "arm_r",
+    "arm_r_low",
+    "held",
+    "arm_l",
+    "arm_l_low"
+   ]
+  },
   "mantis": {
    "bones": [
     "body",
@@ -1361,23 +1161,26 @@
   },
   "phoenix": {
    "bones": [
+    "fly",
     "body",
+    "strike",
     "neck",
     "head",
-    "crest0",
-    "crest1",
-    "crest2",
+    "stalk_crest1",
+    "stalk_crest2",
+    "stalk_crest3",
+    "held",
+    "talon_r",
+    "talon_r_low",
+    "talon_l",
+    "talon_l_low",
     "wing_r",
-    "wing_b_r",
-    "wing_c_r",
     "wing_l",
-    "wing_b_l",
-    "wing_c_l",
-    "tail1",
-    "tail2",
-    "tail3",
-    "leg_bl",
-    "leg_br"
+    "tailfan1",
+    "tailfan2",
+    "tailfan3",
+    "tailfan4",
+    "tailfan5"
    ]
   },
   "scorpion": {
@@ -1414,19 +1217,125 @@
     "stinger"
    ]
   },
+  "slime_demon": {
+   "bones": [
+    "squash",
+    "hop",
+    "held"
+   ]
+  },
+  "slime_droplet": {
+   "bones": [
+    "squash",
+    "hop",
+    "held"
+   ]
+  },
+  "slime_god": {
+   "bones": [
+    "squash",
+    "hop",
+    "held"
+   ]
+  },
+  "slime_metal": {
+   "bones": [
+    "squash",
+    "hop",
+    "held"
+   ]
+  },
+  "slime_puddle": {
+   "bones": [
+    "squash",
+    "hop",
+    "held"
+   ]
+  },
+  "slime_round": {
+   "bones": [
+    "squash",
+    "hop",
+    "held"
+   ]
+  },
+  "spider": {
+   "bones": [
+    "body",
+    "head",
+    "jaw",
+    "held",
+    "stalk_pal_r",
+    "stalk_pal_l",
+    "tail1",
+    "leg_r1",
+    "leg_r1_low",
+    "leg_l1",
+    "leg_l1_low",
+    "leg_r2",
+    "leg_r2_low",
+    "leg_l2",
+    "leg_l2_low",
+    "leg_r3",
+    "leg_r3_low",
+    "leg_l3",
+    "leg_l3_low",
+    "leg_r4",
+    "leg_r4_low",
+    "leg_l4",
+    "leg_l4_low"
+   ]
+  },
+  "storm_drake": {
+   "bones": [
+    "torso",
+    "strike",
+    "head",
+    "drake_swept",
+    "drake_lyre",
+    "drake_lance",
+    "ember_full",
+    "ember_slit",
+    "ember_iris_dark",
+    "ember_white_iris",
+    "leg_br",
+    "leg_fr",
+    "leg_bl",
+    "leg_fl",
+    "held",
+    "tail_spined",
+    "tail_rising",
+    "tail_low",
+    "drake_jagged",
+    "drake_ridge",
+    "drake_saw",
+    "wing_bat_r",
+    "wing_falcon_r",
+    "wing_mantle_r",
+    "wing_bat_l",
+    "wing_falcon_l",
+    "wing_mantle_l"
+   ]
+  },
   "treant": {
    "bones": [
     "trunk",
     "head",
-    "canopy",
-    "stalk_branch_r",
-    "stalk_branch_low_r",
-    "stalk_branch_l",
-    "stalk_branch_low_l",
-    "leg_fl",
-    "leg_fl_foot",
+    "stalk_leaf1",
+    "stalk_leaf2",
+    "stalk_leaf3",
+    "stalk_leaf4",
+    "stalk_leaf5",
+    "stalk_leaf6",
     "leg_fr",
-    "leg_fr_foot"
+    "leg_fr_low",
+    "leg_fl",
+    "leg_fl_low",
+    "arm_r",
+    "arm_r_low",
+    "held",
+    "arm_l",
+    "arm_l_low"
    ]
   },
   "wisp": {
@@ -1437,11 +1346,62 @@
     "tail3",
     "spin_ring"
    ]
+  },
+  "wolf_star": {
+   "bones": [
+    "body",
+    "strike",
+    "howl",
+    "neck",
+    "head",
+    "horn_r",
+    "horn_l",
+    "howl_jaw",
+    "held",
+    "ear_r",
+    "ear_l",
+    "leg_fr",
+    "leg_fr_low",
+    "leg_fl",
+    "leg_fl_low",
+    "leg_br",
+    "leg_br_low",
+    "leg_bl",
+    "leg_bl_low",
+    "tail1",
+    "tail2",
+    "tail3"
+   ]
+  },
+  "wolf_tempest": {
+   "bones": [
+    "body",
+    "strike",
+    "howl",
+    "neck",
+    "head",
+    "horn",
+    "howl_jaw",
+    "held",
+    "ear_r",
+    "ear_l",
+    "leg_fr",
+    "leg_fr_low",
+    "leg_fl",
+    "leg_fl_low",
+    "leg_br",
+    "leg_br_low",
+    "leg_bl",
+    "leg_bl_low",
+    "tail1",
+    "tail2",
+    "tail3"
+   ]
   }
  },
  "counts": {
-  "a": 261,
-  "b": 29,
-  "c": 172
+  "a": 259,
+  "b": 27,
+  "c": 176
  }
 }

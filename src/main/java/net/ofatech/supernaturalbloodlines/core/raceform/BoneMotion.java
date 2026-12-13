@@ -47,9 +47,30 @@ public final class BoneMotion {
         if (bone.startsWith("leg_")) {
             return leg(bone.substring(4), in);
         }
+        if (bone.startsWith("arm_")) {
+            return arm(bone.substring(4), in, attack);
+        }
         if (bone.startsWith("wing_")) {
             float flap = in.onGround() ? (float) Math.sin(in.age() * 0.08) * 0.05f : (float) Math.sin(in.age() * 0.4) * 0.6f;
             return new Delta(0, 0, bone.endsWith("_l") ? -flap : flap, 0);
+        }
+        if (bone.equals("fly")) {
+            // a bird's whole body pitches forward in the air
+            return new Delta(in.onGround() ? 0f : 0.35f, 0, 0, 0);
+        }
+        if (bone.startsWith("talon_")) {
+            // a bird's legs walk as a quadruped's hind legs and fold back under it in the air
+            boolean low = bone.endsWith("_low");
+            if (in.onGround()) {
+                return leg((bone.charAt(6) == 'l' ? "bl" : "br") + (low ? "_low" : ""), in);
+            }
+            return new Delta(low ? 0.8f : 1.0f, 0, 0, 0);
+        }
+        if (bone.startsWith("tailfan")) {
+            // the plumes of a tail fan: they sway and, in the air, spread (the middle one stays, the outer ones open out)
+            int n = bone.charAt(bone.length() - 1) - '0';
+            float sway = (float) Math.sin(in.age() * 0.12 + n) * 0.1f;
+            return new Delta(0, sway + (in.onGround() ? 0f : (n - 3) * 0.14f), 0, 0);
         }
         if (bone.startsWith("tail")) {
             int index = bone.length() > 4 && Character.isDigit(bone.charAt(bone.length() - 1)) ? bone.charAt(bone.length() - 1) - '0' : 0;
@@ -100,6 +121,26 @@ public final class BoneMotion {
         }
         float t = in.age() % HOWL_PERIOD;
         return t < HOWL_LENGTH ? (float) Math.sin(t / HOWL_LENGTH * Math.PI) : 0f;
+    }
+
+    /**
+     * The arms of a two-legged body ({@code arm_l}, {@code arm_r}, and their forearms {@code arm_l_low}, {@code arm_r_low}): they swing against the legs of their side while
+     * it walks, breathe a little at rest, and swing up and over on the attack (the right, main-hand arm all the way, the left half as far). The forearm bends where its arm is
+     * raised.
+     */
+    private static Delta arm(String id, Inputs in, float attack) {
+        if (id.endsWith("_low")) {
+            Delta up = arm(id.substring(0, id.length() - 4), in, attack);
+            return new Delta(0.6f * Math.max(0f, -up.rx()) + 0.1f, 0, 0, 0);
+        }
+        boolean right = id.equals("r");
+        if (!right && !id.equals("l")) {
+            return Delta.NONE;
+        }
+        float walk = (float) Math.cos(in.limbSwing() * 0.6662f + (right ? 0f : Math.PI)) * 0.8f * in.limbSwingAmount();
+        float breath = (float) Math.sin(in.age() * 0.09 + (right ? 0f : 1.3f)) * 0.03f;
+        float swing = -(right ? 1.9f : 0.9f) * (float) Math.sin(attack * Math.PI);
+        return new Delta(walk + swing, 0, (right ? -1f : 1f) * breath, 0);
     }
 
     private static Delta leg(String id, Inputs in) {

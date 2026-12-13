@@ -79,6 +79,14 @@ public final class SlotOffer {
         return Set.copyOf(tabs());
     }
 
+    /**
+     * What a true form drawn as a creature or a body of ours can really offer: the player's render is replaced, so no piece is drawn on it and only the Body slot (which swaps
+     * the body) does anything. Every other slot would show tiles that change nothing, so it stays locked.
+     */
+    public static List<Slot> drawable(List<Slot> open, boolean bodyDrawn) {
+        return bodyDrawn ? open.stream().filter(s -> s == Slot.BODY).toList() : open;
+    }
+
     /** The slots of the gallery's tabs that are open, in the tabs' order. */
     public static List<Slot> openTabs(Collection<String> line, FormChoices choices) {
         return tabs().stream().filter(s -> open(s, line, chosenIn(choices, s))).toList();

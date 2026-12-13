@@ -32,6 +32,19 @@ class BoneMotionTest {
     }
 
     @Test
+    void theArmsSwingAgainstTheLegsAndTheRightArmSlamsOnTheAttack() {
+        Inputs in = walking(1.0f);
+        assertEquals(-BoneMotion.of("arm_l", in).rx(), BoneMotion.of("arm_r", in).rx(), 0.2f, "an arm swings opposite its partner");
+        assertEquals(BoneMotion.of("leg_fl", in).rx() > 0, BoneMotion.of("arm_l", in).rx() < 0, "the left arm swings against the left leg");
+        Inputs still = new Inputs(0, 0, 20f, 0f, 0f, true);
+        float swung = BoneMotion.of("arm_r", still, 0.5f).rx();
+        assertTrue(swung < -1.5f, "the main arm is raised forward on the strike: " + swung);
+        assertTrue(BoneMotion.of("arm_l", still, 0.5f).rx() > swung, "the other arm goes half as far");
+        assertTrue(BoneMotion.of("arm_r_low", still, 0.5f).rx() > 0.6f, "the forearm bends where the arm is raised");
+        assertEquals(Delta.NONE.rx(), BoneMotion.of("arm_x", still).rx(), 0f, "an unknown arm stays");
+    }
+
+    @Test
     void theHeadFollowsTheViewInRadians() {
         Delta d = BoneMotion.of("head", new Inputs(0, 0, 0, 90f, -45f, true));
         assertEquals((float) Math.PI / 2, d.ry(), 1e-4);
@@ -77,6 +90,20 @@ class BoneMotionTest {
         assertEquals(-l, r, 1e-5);
         assertTrue(Math.abs(BoneMotion.of("wing_front_l", air).rz()) > Math.abs(BoneMotion.of("wing_front_l", ground).rz()));
         assertTrue(Math.abs(BoneMotion.of("wing_l", ground).rz()) < 0.1f);
+    }
+
+    @Test
+    void aBirdPitchesForwardFoldsItsTalonsAndFansItsTailInTheAirOnly() {
+        Inputs ground = walking(1f);
+        Inputs air = new Inputs(1f, 1f, 20f, 0f, 0f, false);
+        assertEquals(0f, BoneMotion.of("fly", ground).rx(), 0f);
+        assertTrue(BoneMotion.of("fly", air).rx() > 0.2f, "nose down in the air");
+        assertEquals(BoneMotion.of("leg_bl", ground).rx(), BoneMotion.of("talon_l", ground).rx(), 1e-6f, "on the ground a talon walks as a hind leg");
+        assertTrue(BoneMotion.of("talon_r", air).rx() > 0.8f && BoneMotion.of("talon_r_low", air).rx() > 0.5f, "folded back in the air");
+        float left = BoneMotion.of("tailfan1", air).ry() - BoneMotion.of("tailfan1", ground).ry();
+        float right = BoneMotion.of("tailfan5", air).ry() - BoneMotion.of("tailfan5", ground).ry();
+        assertTrue(left < 0f && right > 0f, "the outer plumes open out: " + left + " " + right);
+        assertEquals(0f, BoneMotion.of("tailfan3", air).ry() - BoneMotion.of("tailfan3", ground).ry(), 1e-6f, "the middle one stays");
     }
 
     @Test

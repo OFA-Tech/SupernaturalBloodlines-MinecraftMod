@@ -1523,7 +1523,8 @@
     }
   },
   "spider": {
-    "creature": "tensura:black_spider",
+    "model": "spider",
+    "tint": "#7c6650",
     "held": {
       "anchor": "head",
       "x": 0.0,
@@ -1537,29 +1538,24 @@
     },
     "races": {
       "tensurahorizons:brood_sovereign": {
-        "creature": "tensura:knight_spider",
-        "tint": "#9a6a4a"
+        "tint": "#b08a5a"
       },
       "tensurahorizons:eclipse_broodmother": {
-        "creature": "tensura:knight_spider",
-        "tint": "#7a5aa8",
+        "tint": "#8f6ec8",
         "scale": 1.4
       },
       "tensurahorizons:fate_weaver": {
-        "creature": "tensura:knight_spider",
-        "tint": "#f0e0a0",
+        "tint": "#f4e6a8",
         "scale": 1.3
       },
       "tensurahorizons:greater_arachnid": {
-        "creature": "tensura:knight_spider"
+        "scale": 1.15
       },
       "tensurahorizons:silk_sovereign": {
-        "creature": "tensura:knight_spider",
-        "tint": "#d8d8e8"
+        "tint": "#f4f4fa"
       },
       "tensurahorizons:venom_sovereign": {
-        "creature": "tensura:knight_spider",
-        "tint": "#8ad060"
+        "tint": "#8ed860"
       }
     }
   },
@@ -2316,7 +2312,10 @@
     }
   },
   "golem": {
-    "creature": "minecraft:iron_golem",
+    "model": "golem",
+    "hide": [
+      "crown"
+    ],
     "held": {
       "anchor": "body",
       "x": 0.6,
@@ -2330,43 +2329,32 @@
     },
     "races": {
       "tensurahorizons:adamant_colossus": {
-        "creature": "tensura:elemental_colossus",
-        "tint": "#c8a0ff"
+        "hide": [],
+        "scale": 1.3,
+        "tint": "#e6d4ff"
       },
       "tensurahorizons:clay_golem": {
-        "creature": [
-          "mysticism:clay_golem",
-          "minecraft:iron_golem"
-        ],
-        "tint": "#c8956a"
+        "tint": "#e6cfbc"
       },
       "tensurahorizons:eternal_colossus": {
-        "creature": "tensura:elemental_colossus",
-        "scale": 1.2
+        "hide": [],
+        "tint": "#ffe6b0",
+        "scale": 1.4
       },
       "tensurahorizons:iron_colossus": {
-        "creature": "minecraft:iron_golem",
+        "hide": [],
         "scale": 1.35
       },
       "tensurahorizons:living_construct": {
-        "creature": "minecraft:iron_golem",
-        "tint": "#d8e8d8"
+        "tint": "#edf5ed"
       },
       "tensurahorizons:magic_golem": {
-        "creature": [
-          "mysticism:clay_golem",
-          "minecraft:iron_golem"
-        ],
-        "tint": "#a8b8ff"
+        "tint": "#d8dfff"
       }
     }
   },
   "automaton": {
-    "pieces": [
-      "metal_overlay",
-      "doll_joints",
-      "crystal_shards"
-    ],
+    "model": "automaton",
     "held": {
       "anchor": "hand",
       "x": 0.35,
@@ -2380,12 +2368,7 @@
     },
     "races": {
       "tensurahorizons:divine_automaton": {
-        "pieces": [
-          "metal_overlay:#d8c880",
-          "doll_joints:#8a7a40",
-          "crystal_shards:#fff0a0",
-          "halo:#fff0a0"
-        ]
+        "tint": "#f4e4a8"
       }
     }
   },
@@ -2416,10 +2399,6 @@
   },
   "treant": {
     "model": "treant",
-    "pieces": [
-      "bark",
-      "leaf_crown"
-    ],
     "held": {
       "anchor": "body",
       "x": 0.6,
@@ -2433,21 +2412,17 @@
     },
     "races": {
       "tensurahorizons:ancient_nature_spirit": {
-        "tint": "#b8e8e0",
+        "tint": "#e0f4f0",
         "scale": 1.1
       },
       "tensurahorizons:world_tree_guardian": {
-        "tint": "#d8f0c0",
+        "tint": "#ecf8e0",
         "scale": 1.4
       }
     }
   },
   "phoenix": {
     "model": "phoenix",
-    "pieces": [
-      "wings_feathered",
-      "tail_fox"
-    ],
     "held": {
       "anchor": "head",
       "x": 0.0,
@@ -2461,46 +2436,40 @@
     },
     "races": {
       "tensurahorizons:blazing_phoenix": {
-        "tint": "#ff5a20"
+        "tint": "#ffc0a8"
       },
       "tensurahorizons:dawn_phoenix": {
-        "tint": "#ffb0c0"
+        "tint": "#ffd8e0"
       },
       "tensurahorizons:eternal_phoenix": {
-        "tint": "#b8e0ff",
+        "tint": "#fff8e8",
         "scale": 1.2
       },
       "tensurahorizons:greater_phoenix": {
-        "tint": "#ff6a2a",
+        "tint": "#ffe0c8",
         "scale": 1.2
       },
       "tensurahorizons:inferno_phoenix": {
-        "tint": "#c8301a"
+        "tint": "#ff9a8a"
       },
       "tensurahorizons:lesser_phoenix": {
-        "tint": "#ffb060",
+        "tint": "#ffe8b0",
         "scale": 0.8
       },
       "tensurahorizons:phoenix": {
-        "tint": "#ff8a3a"
+        "tint": "#ffffff"
       },
       "tensurahorizons:radiant_phoenix": {
-        "tint": "#fff0a0"
+        "tint": "#ffffd8"
       },
       "tensurahorizons:solar_phoenix": {
-        "tint": "#ffd040",
+        "tint": "#fff0a0",
         "scale": 1.2
       }
     }
   },
   "chimera": {
     "model": "chimera",
-    "pieces": [
-      "horns_small",
-      "wings_leather",
-      "tail_wolf",
-      "fur_overlay"
-    ],
     "held": {
       "anchor": "head",
       "x": 0.0,
@@ -2514,89 +2483,89 @@
     },
     "races": {
       "tensurahorizons:abyss_chimera": {
-        "tint": "#4a4a7a"
+        "tint": "#b7b7ca"
       },
       "tensurahorizons:adamant_chimera": {
-        "tint": "#9aa0b0"
+        "tint": "#d7d9df"
       },
       "tensurahorizons:adaptive_chimeran": {
-        "tint": "#a8c0a0",
+        "tint": "#dce6d9",
         "scale": 0.85
       },
       "tensurahorizons:apex_chimera": {
-        "tint": "#d8a860",
+        "tint": "#efdcbf",
         "scale": 1.3
       },
       "tensurahorizons:arcane_chimera": {
-        "tint": "#a070e0"
+        "tint": "#d9c6f3"
       },
       "tensurahorizons:astral_chimera": {
-        "tint": "#a8b8ff"
+        "tint": "#dce3ff"
       },
       "tensurahorizons:calamity_chimera": {
-        "tint": "#a03a2a",
+        "tint": "#d9b0aa",
         "scale": 1.3
       },
       "tensurahorizons:carapace_chimeran": {
-        "tint": "#7a8a8a",
+        "tint": "#cad0d0",
         "scale": 0.85
       },
       "tensurahorizons:chimera_overlord": {
-        "tint": "#d8c060",
+        "tint": "#efe6bf",
         "scale": 1.3
       },
       "tensurahorizons:chimeran": {
-        "tint": "#c0a078",
+        "tint": "#e6d9c9",
         "scale": 0.85
       },
       "tensurahorizons:empyrean_chimera": {
-        "tint": "#fff0b0",
+        "tint": "#fff9df",
         "scale": 1.3
       },
       "tensurahorizons:ether_chimera": {
-        "tint": "#b8d8f0"
+        "tint": "#e3eff9"
       },
       "tensurahorizons:feral_chimeran": {
-        "tint": "#a07a50",
+        "tint": "#d9cab9",
         "scale": 0.85
       },
       "tensurahorizons:leviathan_chimera": {
-        "tint": "#4a8ab0"
+        "tint": "#b7d0df"
       },
       "tensurahorizons:mystic_chimeran": {
-        "tint": "#a8a0d8",
+        "tint": "#dcd9ef",
         "scale": 0.85
       },
       "tensurahorizons:plague_chimera": {
-        "tint": "#8aa040"
+        "tint": "#d0d9b3"
       },
       "tensurahorizons:predator_chimera": {
-        "tint": "#a85a30"
+        "tint": "#dcbdac"
       },
       "tensurahorizons:primordial_chimera": {
-        "tint": "#d8b090",
+        "tint": "#efdfd3",
         "scale": 1.3
       },
       "tensurahorizons:regenerator_chimera": {
-        "tint": "#d86a8a"
+        "tint": "#efc3d0"
       },
       "tensurahorizons:siege_chimera": {
-        "tint": "#7a7a60"
+        "tint": "#cacabf"
       },
       "tensurahorizons:sky_chimera": {
-        "tint": "#a0d0f0"
+        "tint": "#d9ecf9"
       },
       "tensurahorizons:soul_chimera": {
-        "tint": "#c0e0e0"
+        "tint": "#e6f3f3"
       },
       "tensurahorizons:tempest_chimera": {
-        "tint": "#80a0d0"
+        "tint": "#ccd9ec"
       },
       "tensurahorizons:undying_chimera": {
-        "tint": "#9a8a9a"
+        "tint": "#d7d0d7"
       },
       "tensurahorizons:venom_chimera": {
-        "tint": "#70b050"
+        "tint": "#c6dfb9"
       }
     }
   },
