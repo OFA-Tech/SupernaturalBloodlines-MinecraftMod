@@ -1,78 +1,74 @@
-# Gallery rework: icons, star badge, rank eyes, types and colours (2026-12-13)
+# Gallery rework, round 2 (2026-12-13)
 
-Worktree `cg-gallery2`, branch `feature/cg-gallery2`, from b1834d7bb. I touched no drake files. The design note is `docs/superpowers/specs/2026-12-13-gallery-types-colours-design.md`.
+Worktree `cg-gallery2`, branch `feature/cg-gallery2`. Round 1 (icons, star badge) was accepted. The design note `docs/superpowers/specs/2026-12-13-gallery-types-colours-design.md` is rewritten for round 2. No drake files were touched.
 
 ## Results
 
-1. **Coloured tab icons. Done.** Each slot icon has its own colour: ivory horns, red wings, an eye with a blue iris, brown hair, a gold head with red gems, and so on. Each colour is drawn as a ramp: a dark outline, the colour itself and a lighter highlight, plus an accent for the iris, gems and teeth.
-   - The chosen slot sits on its chip with an accent bar under it.
-   - A locked slot uses the same ramp in a faded grey (alpha 0x66).
-   - Tests check the colours, that every icon reads on both light and dark pages (outline luma under 80, body over 70), and that locked icons are pure grey and faded.
-2. **The star is a badge. Done.** It is a 7×7 gold star with a dark edge in the tile's top-right corner, and its tooltip says "Starred". Tile names leave the star out, wrap to 2 lines and end in "…" when cut, and the full name is in the tooltip. The Vampirism tiles lost their inline star too.
-3. **Werewolf-likes. Done.** Werewolves, hybrids, Original hybrids and tribrids now always show their rank colour in every form:
-   - `EyeLight.decide` returns RANK for any werewolf-like.
-   - `EyeLight.style` gives IRIS_DARK for any hybrid kind.
-   - Their Eyes slot drops the Vampirism eye tile and its pickers, the Own/Dark row, all colour swatches, and every eye face mark (tiles, the starred default and the race tile).
-   - The world draw skips eye face marks on werewolf-likes.
-   - **What stays:** extra_eyes and eye_stalk, the draconic and drake eye shapes (in their own colours), the fangs, and the Glow / Rank glow box, plus the note "Your eyes always show your rank's colour…".
-4. **Types and colours. Done, with no wire change.**
-   - `ColourVariantScan` finds the colour groups from the art. Two pieces are the same type when they have the same flags, the same geometry or face-mask kind and the same alpha, and one's colours are a one-to-one palette swap of the other's. Pixels are compared through `part_ramps`, cube by cube in box-UV order, and face masks are compared on 7 face layouts.
-   - `colour_groups.json` holds the result, and `ColourGroupsTest` fails when it no longer matches the art.
-   - The gallery shows one tile per type, named after the type (Round eyes, Slit eyes, Dyed hair, Solid eyes and so on).
-   - The members of a type become swatches: an Iris row and a Sclera row for eyes whose colours differ in both, otherwise a single Colour row.
-   - Vampirism's 6 eye styles are now 1 "Vampire eyes" tile, with an Iris picker (eye colour, dark, white, black) and a Sclera picker (skin, white, black, eye colour, dark). All 12 stored numbers survive the round trip.
-   - **Migration:** a swatch stores the member's own id, so every old id still means exactly the same look. A test checks that every old id maps to its type and swatch and back, and that its drawn iris and sclera equal the swatch colours.
-   - **Protocol:** unchanged at 11. The first draft of the note had a `sclera` field and protocol 12; I dropped that.
+1. **Eye tiles are types only.**
+   - Types are now found by pixel structure: a 95 % alpha mask match; a colour layout within 6 % of a palette swap, or Spearman luminance rank 0.85 or higher on painted textures; and a pose family within 5° / 5 px.
+   - The eye tiles are now Round, Extra, Coloured iris, Lined, Solid, Slit, Odd, Witch, Ringed witch, the drake's two and the draconic Slit/Solid. "Gold eyes", "Bright gold", "Pale eyes" and "Lined gold" are now swatches of their type.
+   - Every eye type has an Iris row and a Sclera row: the type's colours, the slot palette, and Custom.
+   - A test fails if any eye or wing tile is named after a colour.
+2. **Wings are one tile per shape.** Bat wings (violet bat, dragon, red bat and dusk merged), Swept bat, Raised bat, Folded bat, Small, Leather, Small bat. The pose families stay separate types.
+   - Defaults are unchanged: swatches store the old ids, and the migration test checks that every old id draws the same colours.
+   - The same tolerance pass ran on Horns, Tail, Ears, Marks, Claws and the other slots. Only Marks and Lower merged.
+3. **Custom colour.**
+   - Hue, saturation and brightness bars for iris, sclera, hair and every piece's colour row. On painted pieces the colour is drawn over the grey ramp, so the shading stays.
+   - Protocol 12: `SlotChoice` carries `sclera`, and FlareSync was added.
+   - The server keeps only a palette index or a `0x1000000|rgb` custom value, and keeps a sclera only in Eyes.
+4. **The hybrid shot showed the draconic body.** The scene was wrong, not the draw:
+   - The round-1 shots ran after a scene that picked the Dragonewt's draconic body in the human form's Body slot. That is a real choice the game allows.
+   - The real shots now run after the plain hybrid scene. The draconic views are shot separately.
+   - The header now says which body is worn ("Draconic form").
+5. **One red and one yellow eye on the draconic head.** The red "eye" was a nostril, painted in the mouth's dark red just under the brow.
+   - Fixed: the nostrils are now dark scale and moved lower, re-exported from the spec (`rf_offline --check` is clean).
+   - `DraconicHeadTest` was red before the fix and green after.
+6. **Werewolf-like eyes, using the owner's corrected rule.**
+   - **Calm:** werewolf-likes pick their eyes freely. Their Iris row always starts with "Rank", which is the default, so nobody's look changes.
+   - **Angry, in a beast form, or flaring:** the iris takes the rank colour and glows. Hybrid kinds also get a dark sclera.
+   - Werewolves' human form counts as calm, not transformed.
+   - A calm hybrid that picks an eye type wears that type, and the race default stays as before.
+7. **Vamp-out / supernatural flare.** One hook covers our action dispatch (wheel, slots, pack powers, Alpha Roar, witch spells, the bite) plus Vampirism's action event, which also catches Werewolves' own keys. Every feeding sip, and any hit dealt or taken, also flares.
+   - Each trigger holds the flare for 5 s.
+   - **Hunger:** blood at 6 of 20 or less, on both Vampirism's blood bar (vampires) and the hybrid blood bar. 6 is the line below which a player can no longer sprint.
+   - The flag is sent only when it changes.
+   - What the flare does by kind: a pure werewolf gets the rank iris and glow; a hybrid kind gets the dark sclera, rank iris and glow; a pure vampire keeps its own iris and glows.
 
-## Tile counts (before → after)
-
-Catalog-wide (every race):
+## Tile counts, catalog-wide (before → after)
 
 | Slot | Before | After |
 |---|---|---|
-| Body | 66 | 65 |
-| Hair | 8 | 1 |
-| Eyes | 48 | 28 |
-| Vampirism eyes | 6 | 1 |
+| Eyes | 48 | 25 |
+| Wings | 43 | 39 |
+| Hair | 8 | 1 + swatches + Custom |
+| Body | 66 | 61 |
 | Lower | 17 | 14 |
 | Marks | 57 | 55 |
-| Horns, Head, Ears, Mouth, Skin, Wings, Tail, Aura, Claws, Spines, Scales, Underside, Membrane | unchanged | unchanged |
 
-Hybrid True Dragonewt (the owner's case):
+Unchanged (shapes differ beyond the tolerance): Horns 29, Head 29, Ears 20, Mouth 12, Skin 43, Tail 19, Aura 25, Claws 25, Spines 4.
+
+Hybrid True Dragonewt, as offered:
 
 | Slot | Before | After |
 |---|---|---|
-| Eyes, draconic | 4 | 2 (Slit, Solid) |
-| Eyes, humanoid (race eye tiles + 6 vampire styles) | — | Extra eyes, None |
-| Hair | 8 | 1 + 8 swatches |
-| Wings | 3 | 3 |
-| Body | 2 | 2 |
-
-The owner's other cases:
-
-| Case | Before | After |
-|---|---|---|
-| Pure vampire Eyes (True Dragonewt) | 9 + 6 | 9 + 1 |
-| Plain werewolf Eyes | — | 0 tiles + note + Rank glow |
+| Eyes | 9 race + 6 vampire | 6 types + None |
+| Wings | — | 7 shapes + None |
+| Hair | 8 | 1 |
 
 ## Verification
 
-- `test --rerun`: 5339 tests, 0 failures, 0 errors, 4 skipped. The newest XML is from 14:24:02, after the last commit at 14:21:48.
-- `runGameTestServer`: all 3852 required tests passed.
-- `build`: successful.
-- **Shots:** `docs/superpowers/specs/2026-12-13-gallery2-shots/`. There are 42 gallery shots (`g2_*`): 3 themes × 7 views × s2/s4. The views are the hybrid's Eyes (draconic), Eyes (humanoid), Hair, Wings and Body, the vampire's Eyes and the werewolf's Eyes. I read every shot through the two contact sheets, `g2_sheet_s2.png` and `g2_sheet_s4.png`.
-- **Figma:** in frames 143:2, 146:2 and 148:2 the old "screen" capture is hidden, and a new "screen · types and colours 2026-12-13" layer holds the hybrid Eyes shot for each theme. I read back the screenshot of 146:2.
+- **Unit tests:** 5360 tests, 0 failures, 0 errors, 4 skipped. The XML is from 16:21:37; the last code commit was at 16:18:43.
+- **GameTests:** all 3858 required passed. They include `FlareGameTests` (a pure werewolf's action flares then calms, a hybrid's Werewolves action, a hungry hybrid, a hit, a human never flares) and the tribrid spell flare in `WitchLineGameTests`.
+- **Build:** successful.
+- **Unit test coverage:** `EyeMoodTest` and `EyeLightTest` cover every state for every kind (calm custom, angry, transformed, flaring, hungry hybrid, calm restore). `SlotChoiceCustomTest` covers the wire, the save, old saves and server validation. `ColourGroupsTest` covers groups from the art and the migration of every old id.
+- **Shots:** `docs/superpowers/specs/2026-12-13-gallery2-shots/round2/` holds 112 shots, plus `g2r2_sheet_gallery_s2/s4.png`, `g2r2_sheet_eyes_moods.png` and `g2r2_eyes_moods_zoom.png`. I read every sheet.
+- **Figma:** frames 143:2, 146:2 and 148:2 now have the round-2 hybrid Eyes shot. I read back the screenshot of 146:2.
 
 ## Concerns
 
-- **"Always rank" changes a pinned rule.** Hybrid kinds outside Werewolves' human form used to keep their chosen eye colour and style (EyeLightTest pinned that). They now always get the rank colour with a dark sclera. Without Werewolves there is no rank, so they draw their own colour with a dark sclera and can't change it.
-- **Wings.** No wing pair is an exact palette swap, so "Red bat wings" and "Violet bat wings" stay separate tiles:
-  - dusk/violet bat differ in 40 of 3408 texels;
-  - Souka/violet bat are posed differently;
-  - "Raised violet" is a different geometry.
-  Merging them would need a tolerance or a repaint. That is the owner's call.
-- **No free custom colour** for hair or eyes. The palette is the colours the art comes in. A custom RGB would need a new stored field and protocol 12.
-- **Some groups cross characters.** tear_lines + milim_streak_long are one type ("Long cheek lines"), and Milim's blue eyes are in Souka's Round-eyes group. Only the members a tree offers are shown, but the type names are generic.
-- **Starred tile.** The starred tile (#1830) is now the type's tile and shows the colour worn. Reset still gives the race's own member.
-- **A draw oddity I did not fix.** The draconic body shots show one red and one yellow eye on the dragon head (a vampire/rank eye drawn on the head under the body?). It is outside this task.
-- **Shared files touched:** GalleryParts, GalleryState, GalleryModel, SlotIcons, EyeLight, PiecesLayer, DevDemo (`@tag`), DevScene (`draconic` flag), en_us.json (additive block), CHANGELOG, and the new `race_forms/colour_groups.json`.
+- **The pure werewolf's calm custom eyes do not show in the dev shot.** The client mood is right (the log reads teal iris, pink sclera) and the mask is built, but the werewolf scene still shows the skin's gold eyes, pixel-identical with and without the pick. I did not find what covers it: it is not Werewolves' face overlay or the hat layer, as far as I tested. The hybrid and the vampire show their picks. Check this in game before release.
+- **At Tensura GUI scale 4** the slot pane now clips the colour rows and bars at the footer instead of overlapping Apply and Save. The pane does not scroll, so at that scale the Sclera row and the bars below it are cut off.
+- **The Figma readback of 146:2** may show the image from before the Rank swatch change (the green swatch is selected in it). The upload succeeded with a new hash, so it is possibly a render cache.
+- **The flare also fires on any hit dealt or taken**, PvE included. The 5 s hold and the 6/20 hunger line are my picks.
+- **Groups still cross characters.** Milim's blue eyes are in Souka's Round group, and tear lines share a group with Milim's streaks. The type names are generic.
+- **Shared files touched:** GalleryParts, GalleryState, GalleryModel, SlotIcons, EyeLight, EyeMood (new), VampireHead, WolfEyes, PiecesLayer, EyeColorClient, HubScreen (`within`), TensuraGalleryPage, ActionService, BiteService, WitchCasting, AppearanceNet (protocol 12), en_us.json, CHANGELOG, `colour_groups.json`, and the dnewt_draconic art.
