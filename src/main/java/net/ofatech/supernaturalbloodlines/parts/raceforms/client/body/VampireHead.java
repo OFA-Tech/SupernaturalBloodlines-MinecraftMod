@@ -174,7 +174,11 @@ public final class VampireHead {
         // its dark own colour added almost nothing as a full-bright overlay)
         boolean rankGlow = how.fullBright() && rank.isPresent();
         VampireEyes.Layer layer = rankGlow ? VampireEyes.Layer.FLAT : how.fullBright() ? VampireEyes.Layer.VAMPIRE_GLOW : VampireEyes.Layer.ALL;
-        ResourceLocation eyes = VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, layer, oddLeft, oddRight, mood.sclera()).orElse(null);
+        // a calm hybrid kind that picked an eye type (owner 2026-12-13: it picks its eyes freely) wears that type, drawn by the pieces; its own eyes are not drawn over it.
+        // The race's own eye piece stays under these eyes, as before (#1869)
+        boolean pickedType = VampireLook.isHybrid(player) && !EyeMood.ranked(player)
+                && EyeMood.picks(player).pieces().filter(l -> !l.isEmpty() && net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.colourMark(l.getFirst())).isPresent();
+        ResourceLocation eyes = pickedType ? null : VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, layer, oddLeft, oddRight, mood.sclera()).orElse(null);
         if (eyes != null) {
             // only the iris glows: the sclera, the pupil and a coloured sclera are drawn lit like the skin, the iris pixels full bright on top. Translucent, not cut-out:
             // the mask lies on the skin's own faces, and Iris with a shader pack draws opaque types in any order, so the skin would cover a cut-out mask

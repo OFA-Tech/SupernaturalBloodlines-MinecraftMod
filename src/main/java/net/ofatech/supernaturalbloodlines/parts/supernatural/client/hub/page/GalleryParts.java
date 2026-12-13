@@ -854,6 +854,10 @@ final class GalleryParts {
 
     /** The eight colours and "own colour" (a crossed swatch), then Custom (owner 2026-12-13), on one line with their label when they fit and under it when not. */
     static int colour(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
+        if (st.slot == Slot.EYES && c.rankEyes()) {
+            // a werewolf-like colours its own eyes even when its race offers no eye piece (owner 2026-12-13: Rank, the palette, Custom)
+            return eyeColours(f, st, c, x, y, w);
+        }
         if (st.slot == null || !raceOpen(st, c, st.slot)) {
             return y;
         }

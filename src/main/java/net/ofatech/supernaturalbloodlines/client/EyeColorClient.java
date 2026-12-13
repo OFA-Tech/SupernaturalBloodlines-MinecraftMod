@@ -34,7 +34,7 @@ public final class EyeColorClient {
         return GLOW.stream().anyMatch(c -> c.test(p));
     }
 
-    /** Whether Werewolves shows this player in one of its forms. */
+    /** Whether Werewolves shows this player in one of its beast forms (beast, survivalist…; not its human form). */
     public static boolean inWerewolfForm(Player p) {
         return ModList.get().isLoaded("werewolves") && WerewolvesForm.transformed(p);
     }
@@ -43,7 +43,8 @@ public final class EyeColorClient {
     private static final class WerewolvesForm {
         static boolean transformed(Player p) {
             return VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer()
-                    .filter(f -> f instanceof IWerewolfPlayer w && w.getForm().isTransformed()).isPresent();
+                    // Werewolves' human form (ears and claws) counts as transformed there, but it is the calm form whose eyes the player picks (owner 2026-12-13)
+                    .filter(f -> f instanceof IWerewolfPlayer w && w.getForm().isTransformed() && !"human".equalsIgnoreCase(w.getForm().getName())).isPresent();
         }
     }
 }
