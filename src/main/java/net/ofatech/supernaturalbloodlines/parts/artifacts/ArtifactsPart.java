@@ -26,6 +26,7 @@ import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.MountainAshWe
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.ResurrectionVervainGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.JewelleryFoundationGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.JewelleryEffectGameTests;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.JewellerySilverGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.RingGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.WolfsbaneGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.item.CompassPrivacy;
@@ -35,6 +36,7 @@ import net.ofatech.supernaturalbloodlines.parts.artifacts.ward.WardEnforcer;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ward.WardLifecycle;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.rite.ArtifactRites;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.MoonRing;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.SilverJewellery;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneRules;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.werewolves.WolfsbaneStrains;
 import net.ofatech.supernaturalbloodlines.shared.werewolves.AnchorItems;
@@ -84,6 +86,7 @@ public final class ArtifactsPart {
         if (werewolves) {
             net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch.setWerewolfKind(WolfsbaneStrains::isWerewolfType);
             MoonRing.register();
+            SilverJewellery.register();
             AnchorItems.setWornLookup(p -> ArtifactSlots.isWorn(p, AnchorItems.TAG)); // Curios too (R94 anchors)
             WolfsbaneStrains.register(modBus);
             WolfsbaneRules.register(modBus);
@@ -95,6 +98,7 @@ public final class ArtifactsPart {
             e.register(AshDaggerGameTests.class);
             e.register(JewelleryFoundationGameTests.class);
             e.register(JewelleryEffectGameTests.class);
+ e.register(JewellerySilverGameTests.class);
             e.register(RingGameTests.class);
             e.register(ResurrectionVervainGameTests.class);
             e.register(CompassHearingGameTests.class);
