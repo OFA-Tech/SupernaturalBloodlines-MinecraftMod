@@ -27,6 +27,10 @@ public final class VampirismFlare {
                 FlareService.used(sp);
             }
         });
+        FlareService.werewolfFaction = p -> {
+            var faction = VampirismAPI.factionPlayerHandler(p).getCurrentFaction();
+            return faction != null && "werewolves:werewolf".equals(String.valueOf(faction.getID()));
+        };
         FlareService.vampireBlood = p -> {
             var vampire = VampirismAPI.vampirePlayer(p);
             return vampire.getLevel() > 0 ? vampire.getBloodStats().getBloodLevel() : -1;

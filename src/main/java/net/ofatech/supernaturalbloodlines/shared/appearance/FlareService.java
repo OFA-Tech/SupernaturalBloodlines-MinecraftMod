@@ -27,6 +27,8 @@ public final class FlareService {
 
     /** A Vampirism vampire's blood level, -1 for anyone else; set by the HUD part when Vampirism is there. */
     public static volatile ToIntFunction<Player> vampireBlood = p -> -1;
+    /** Whether a player is a Werewolves werewolf (the faction); set by the HUD part when Vampirism is there. */
+    public static volatile java.util.function.Predicate<Player> werewolfFaction = p -> false;
 
     private FlareService() {
     }
@@ -59,7 +61,7 @@ public final class FlareService {
 
     /** Whose eyes flare: a vampire, a hybrid kind, a werewolf-like. */
     static boolean flares(ServerPlayer p) {
-        return VampireLook.wearsFace(p) || net.ofatech.supernaturalbloodlines.shared.raceform.PackKin.werewolfLike(p);
+        return VampireLook.wearsFace(p) || werewolfFaction.test(p) || net.ofatech.supernaturalbloodlines.shared.raceform.PackKin.werewolfLike(p);
     }
 
     /** A supernatural action, a feed or a bite sip, a hit: the flare holds {@link Flare#HOLD_TICKS} from now. */
@@ -68,6 +70,16 @@ public final class FlareService {
             return;
         }
         LAST.put(p.getUUID(), p.serverLevel().getGameTime());
+        update(p);
+    }
+
+    /** Dev shots only: hold the flare on (for as long as the shot takes) or clear it. */
+    public static void devFlare(ServerPlayer p, boolean on) {
+        if (on) {
+            LAST.put(p.getUUID(), p.serverLevel().getGameTime() + 1_000_000L);
+        } else {
+            LAST.remove(p.getUUID());
+        }
         update(p);
     }
 

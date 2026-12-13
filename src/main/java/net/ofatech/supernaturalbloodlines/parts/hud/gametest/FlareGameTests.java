@@ -31,9 +31,10 @@ public final class FlareGameTests {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void werewolfAction(ServerPlayer p) {
-        NeoForge.EVENT_BUS.post(new ActionEvent.ActionActivatedEvent(VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().orElseThrow(),
-                (IAction) ModActions.BEAST_FORM.get(), 0, 0));
+    private static String werewolfAction(ServerPlayer p) {
+        var event = new ActionEvent.ActionActivatedEvent(VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().orElseThrow(), (IAction) ModActions.RAGE.get(), 0, 0);
+        NeoForge.EVENT_BUS.post(event);
+        return " (event cancelled " + event.isCanceled() + ")";
     }
 
     private static ServerPlayer wolf(GameTestHelper helper, Species species) {
@@ -48,8 +49,8 @@ public final class FlareGameTests {
     public static void aPureWerewolfsActionFlaresItsEyesThenTheyCalm(GameTestHelper helper) {
         ServerPlayer p = wolf(helper, Species.NONE);
         helper.assertFalse(FlareService.flaring(p), "flaring before anything happened");
-        werewolfAction(p);
-        helper.assertTrue(FlareService.flaring(p), "a Werewolves action did not flare the eyes");
+        String how = werewolfAction(p);
+        helper.assertTrue(FlareService.flaring(p), "a Werewolves action did not flare the eyes" + how);
         helper.runAfterDelay(Flare.HOLD_TICKS + 20, () -> {
             helper.assertFalse(FlareService.flaring(p), "still flaring after the hold");
             VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
@@ -61,8 +62,8 @@ public final class FlareGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aHybridsWerewolfActionFlares(GameTestHelper helper) {
         ServerPlayer p = wolf(helper, Species.HYBRID);
-        werewolfAction(p);
-        helper.assertTrue(FlareService.flaring(p), "a hybrid's Werewolves action did not flare");
+        String how = werewolfAction(p);
+        helper.assertTrue(FlareService.flaring(p), "a hybrid's Werewolves action did not flare" + how);
         VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
         helper.succeed();
     }
