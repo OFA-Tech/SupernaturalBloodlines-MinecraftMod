@@ -1793,6 +1793,7 @@
     "HUMAN": {
      "set": [
       "witch_runes",
+      "moon_ring",
       "witch_eyes",
       "sigil"
      ]
@@ -1869,8 +1870,8 @@
     }
    },
    "tints": {
-    "alpha_mane_ruff": "#3a3034",
-    "alpha_mane": "#3a3034",
+    "alpha_mane_ruff": "#7a6660",
+    "alpha_mane": "#7a6660",
     "elder_mantle": "#5a1424"
    }
   },

@@ -119,10 +119,10 @@
   // ---- the primeval alpha: a mane of fur round the neck and shoulders (the first wolf); a high ruff; a pelt over one shoulder ----
   const furTuft = (x, y, z, dx, n) => Array.from({ length: n }, (_, i) => C(x - 2 + dx * 0.4 * i, y - 2 * i, z + i, 4 - (i > 1 ? 1 : 0), 2, 3, i === n - 1 ? 'apLight' : i === 0 ? 'apDark' : 'apFur'));
   RF.specs.alpha_mane = { name: 'alpha_mane', kind: 'piece', tex: [64, 64], tint: '#8a6a48', mounts: { body: [B('mane', [0, 24, 0], [
-    ...[-5, -2, 1, 4].flatMap((x) => furTuft(x, 25, -3.4, Math.sign(x), 4)), ...[-6, 5].flatMap((x) => furTuft(x, 24, -1, Math.sign(x) * 1.5, 4)),
-    ...[-5, -2, 1, 4].flatMap((x) => furTuft(x, 25, 2.2, Math.sign(x), 4)), C(-6, 24, -3, 12, 1, 6, 'apFur')])] } };
+    ...[-5, -2, 1, 4].flatMap((x) => furTuft(x, 22, -3.4, Math.sign(x), 4)), ...[-6, 5].flatMap((x) => furTuft(x, 23, -1, Math.sign(x) * 1.5, 4)),
+    ...[-5, -2, 1, 4].flatMap((x) => furTuft(x, 23, 2.2, Math.sign(x), 4)), C(-6, 24, -3, 12, 1, 6, 'apFur')])] } };
   RF.specs.alpha_mane_ruff = { name: 'alpha_mane_ruff', kind: 'piece', tex: [64, 64], tint: '#8a6a48', mounts: { body: [B('ruff', [0, 24, 0], [
-    ...[-3.5, -1, 1.5].flatMap((x) => furTuft(x, 27, -3.2, Math.sign(x + 0.1), 3)), ...[-3.5, -1, 1.5].flatMap((x) => furTuft(x, 27, 2.4, Math.sign(x + 0.1), 3)),
+    ...[-5.5, 3.5].flatMap((x) => furTuft(x, 25, -3.2, Math.sign(x + 0.1), 3)), ...[-3.5, -1, 1.5].flatMap((x) => furTuft(x, 26, 2.4, Math.sign(x + 0.1), 3)),
     C(-4, 24, -3, 8, 3, 1, 'apFur'), C(-4, 24, 2, 8, 3, 1, 'apFur'), C(-5, 24, -2, 1, 3, 4, 'apDark'), C(4, 24, -2, 1, 3, 4, 'apDark')])] } };
   RF.specs.alpha_mane_pelt = { name: 'alpha_mane_pelt', kind: 'piece', tex: [64, 64], tint: '#8a6a48', mounts: { body: [B('pelt', [0, 24, 0], [
     C(-7, 22.5, -3, 4, 2, 6, 'apFur'), C(-8, 21, -3.4, 4, 2, 6.8, 'apDark'), ...[-8, -6, -4].map((x, i) => C(x, 11 + i * 1.5, -3.4, 2, 8 - i * 1, 1, i === 1 ? 'apFur' : 'apMid')),
@@ -137,7 +137,7 @@
     const sides = [[0, -r, 'xy'], [r, 0, 'zy'], [0, r, 'xy'], [-r, 0, 'zy']][i];
     return picture(g, sides[2] === 'xy' ? sides[0] - 1 : sides[1] - 1, y, sides[2] === 'xy' ? sides[1] : sides[0], sides[2], i % 2 ? 'apLight' : 'apMid');
   });
-  rune('witch_runes', runeRing(8, 14));
+  rune('witch_runes', runeRing(8, 20));
   const orb = (x, y, z) => [C(x, y, z, 2, 2, 2, 'apLight'), C(x - 1, y, z, 1, 2, 2, 'apDark'), C(x + 2, y, z, 1, 2, 2, 'apDark'), C(x, y + 2, z, 2, 1, 2, 'apTip'), C(x, y - 1, z, 2, 1, 2, 'apDark'), C(x, y, z - 1, 2, 2, 1, 'apMid'), C(x, y, z + 2, 2, 2, 1, 'apMid')];
   rune('witch_orbs', [[-8, 28, -2], [7, 22, 4], [-6, 15, 5], [5, 32, -5], [0, 12, -8]].flatMap(([x, y, z]) => orb(x, y, z)));
   const ground = [];
