@@ -311,6 +311,10 @@ final class DevScene {
                     .thirst(flags.contains("hungry") ? 4 : 20).build());
             if (kind.equals("vampire")) {
                 handler.setFactionAndLevel(de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION, 1);
+                // fed, so a calm shot is calm (a vampire at 6 blood or less flares from hunger); "hungry" leaves a new vampire's low blood
+                if (!flags.contains("hungry")) {
+                    de.teamlapen.vampirism.api.VampirismAPI.vampirePlayer(sp).drinkBlood(20, 0f, de.teamlapen.vampirism.api.entity.player.vampire.IDrinkBloodContext.none());
+                }
             } else {
                 for (var f : de.teamlapen.vampirism.api.VampirismAPI.factionRegistry().getPlayableFactions()) {
                     if (f.getID().toString().equals("werewolves:werewolf")) {
