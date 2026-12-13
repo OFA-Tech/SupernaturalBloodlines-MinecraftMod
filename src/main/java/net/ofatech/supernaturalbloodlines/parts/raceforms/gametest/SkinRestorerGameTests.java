@@ -10,7 +10,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
@@ -23,7 +22,6 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
  * server: any answer of SkinRestorer's own shows the command ran. The targets form is proved in
  * {@code CommandGuardTest} on the same tree shape: a test player is not in the server's player list, so {@code targets} cannot name it here.
  */
-@GameTestHolder(SupernaturalBloodlines.MODID)
 @PrefixGameTestTemplate(false)
 public class SkinRestorerGameTests {
 
