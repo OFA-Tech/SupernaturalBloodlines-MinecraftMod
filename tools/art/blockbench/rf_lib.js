@@ -57,7 +57,8 @@
 
   const FACE_LIGHT = { top: 1.0, front: 0.9, left: 0.76, right: 0.76, back: 0.7, bottom: 0.55 };
 
-  function paintCube(ctx, c, name) {
+  // own: the spec's own materials (spec.materials), looked up before the shared ones, for a spec whose material name another spec file also defines
+  function paintCube(ctx, c, name, own) {
     const [w, h, d] = c.s.map((n) => Math.max(1, Math.ceil(n)));
     const [u, v] = c.uv;
     const r = rng(name + (c.mat || '') + u + ',' + v);
@@ -66,7 +67,8 @@
       right: [u, v + d, d, h], front: [u + d, v + d, w, h], left: [u + d + w, v + d, d, h], back: [u + 2 * d + w, v + d, w, h],
     };
     for (const [face, [fx, fy, fw, fh]] of Object.entries(faces)) {
-      const mat = M[(c.faces && c.faces[face]) || c.mat || 'solid'];
+      const key = (c.faces && c.faces[face]) || c.mat || 'solid';
+      const mat = (own && own[key]) || M[key];
       const img = ctx.getImageData(fx, fy, fw, fh);
       for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
         let [g, a, rgb] = mat(x, y, fw, fh, r, face);
@@ -195,7 +197,7 @@
       for (const c of b.cubes || []) {
         const cube = new Cube({ name: b.n, from: c.f, to: [c.f[0] + c.s[0], c.f[1] + c.s[1], c.f[2] + c.s[2]], origin: b.o, uv_offset: c.uv, inflate: c.inf || 0, mirror_uv: !!c.mir, box_uv: true }).init();
         cube.addTo(g);
-        if (c.mat || c.paint !== false) paintCube(ctx, c, spec.name + b.n);
+        if (c.mat || c.paint !== false) paintCube(ctx, c, spec.name + b.n, spec.materials);
       }
       (b.kids || []).forEach((k) => build(k, g));
       return g;

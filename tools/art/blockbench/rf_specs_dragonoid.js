@@ -11,11 +11,13 @@
     const g = [255, 212, 164, 126][Math.min(3, Math.floor((x + 2 * y + (x === 0 && y === 0 ? 0 : 1)) * 4 / (w + 2 * h)))];
     return [0, 255, [g, g, g]];
   };
+  // the storm drake's spec also defines a 'spar': these are this file's own (spec.materials), so neither repaints the other
+  const own = {};
   for (const [name, ramp] of Object.entries({
     spar: [0x76509d, 0x513671, 0x351f51, 0x211339],
     silk: [0xe7cbff, 0xc6a1ed, 0x9f73d0, 0x704da1]
   })) {
-    RF.materials[name] = (x, y, w, h) => {
+    own[name] = RF.materials[name] = (x, y, w, h) => {
       const rgb = ramp[Math.min(3, Math.floor((x + y) * 4 / (w + h - 1)))];
       return [0, 255, [rgb >> 16, rgb >> 8 & 255, rgb & 255]];
     };
@@ -50,5 +52,5 @@
     milim_wing_violet_fold: { k: 0.7, turn: 52 }
   };
   for (const [name, w] of Object.entries(wings)) {
-    RF.specs[name] = { name, kind: 'piece', tex: [128, 128], mounts: { body: RF.batWing({ id: 'mw_' + name, ramp: lavender, arm: 'spar', rib: 'spar', ...w }) } };
+    RF.specs[name] = { name, kind: 'piece', tex: [128, 128], materials: own, mounts: { body: RF.batWing({ id: 'mw_' + name, ramp: lavender, arm: 'spar', rib: 'spar', ...w }) } };
   }})();

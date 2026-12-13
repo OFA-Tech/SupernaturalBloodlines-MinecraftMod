@@ -22,7 +22,7 @@
   const GREY = [0xf2f2f2, 0xcfcfcf, 0x9d9d9d, 0x6b6b6b];
   M.e4grey = lit(GREY);
   M.e4pale = lit([0xffffff, 0xf0f0f0, 0xdcdcdc, 0xb4b4b4]);
-  M.e4dark = lit([0x9d9d9d, 0x7a7a7a, 0x5e5e5e, 0x484848]);
+  M.e4edark = lit([0x9d9d9d, 0x7a7a7a, 0x5e5e5e, 0x484848]);
   M.e4tip = (x, y, w, h) => [0, 255, rgb(edge(x, y, w, h) ? GREY[1] : GREY[0])];
   const shift = (b, dx, dy, dz) => ({ ...b, o: [b.o[0] + dx, b.o[1] + dy, b.o[2] + dz], cubes: b.cubes.map((c) => ({ ...c, f: [c.f[0] + dx, c.f[1] + dy, c.f[2] + dz] })), kids: (b.kids || []).map((k) => shift(k, dx, dy, dz)) });
   // a one-pixel plate whose silhouette and colours are the texture: paint(u, v) gives [alpha, colour] or null, u from the root outward, v from the bottom up; the edge
@@ -313,7 +313,7 @@
     const side = (s) => {
       const cubes = segs.map(([len, h, d], i) => {
         const x0 = 4 + segs.slice(0, i).reduce((a, g) => a + g[0], 0);
-        return C(s > 0 ? x0 : -x0 - len, 28.5 - h / 2, 0.5 - d / 2, len, h, d, i === segs.length - 1 ? 'e4tip' : i === 0 && segs.length < 3 ? 'e4dark' : 'e4grey');
+        return C(s > 0 ? x0 : -x0 - len, 28.5 - h / 2, 0.5 - d / 2, len, h, d, i === segs.length - 1 ? 'e4tip' : i === 0 && segs.length < 3 ? 'e4edark' : 'e4grey');
       });
       return B(s < 0 ? 'ear_r' : 'ear_l', [s * 4, 28.5, 0.5], cubes, [], [0, s * yaw, s * -tilt]);
     };
@@ -344,13 +344,13 @@
       const cubes = [0, 1, 2, 3].flatMap((i) => {
         const x = x0 + 0.1 + i * 1.02;
         const l = i === 0 || i === 3 ? len - 1 : len;
-        return [C(x, 12 - l, -2.1, 1, l, 1, 'e4dark'), C(x, 12 - l - 1, -2.4, 1, 1, 1, 'e4tip')];
+        return [C(x, 12 - l, -2.1, 1, l, 1, 'e4edark'), C(x, 12 - l - 1, -2.4, 1, 1, 1, 'e4tip')];
       });
       return B(s < 0 ? 'claws_r' : 'claws_l', [5 * s, 22, 0], cubes);
     };
     const foot = (s) => {
       const x0 = s < 0 ? -3.9 : -0.1;
-      const cubes = toe ? [0, 1, 2].map((i) => C(x0 + 0.5 + i * 1.3, 0, -2 - toe, 1, 1, toe, i === 1 ? 'e4grey' : 'e4dark')) : [];
+      const cubes = toe ? [0, 1, 2].map((i) => C(x0 + 0.5 + i * 1.3, 0, -2 - toe, 1, 1, toe, i === 1 ? 'e4grey' : 'e4edark')) : [];
       return B(s < 0 ? 'toes_r' : 'toes_l', [s < 0 ? -1.9 : 1.9, 12, 0], cubes);
     };
     RF.specs[name] = { name, kind: 'piece', tex: [32, 32], tint: '#9a7a5e', mounts: { right_arm: [arm(-1)], left_arm: [arm(1)], right_leg: [foot(-1)], left_leg: [foot(1)] } };

@@ -36,7 +36,7 @@ function rng(seed) {
 const clamp = (v, lo = 0, hi = 255) => Math.max(lo, Math.min(hi, v));
 const FACE_LIGHT = { top: 1.0, front: 0.9, left: 0.76, right: 0.76, back: 0.7, bottom: 0.55 };
 // the same painting as rf_lib's paintCube
-function paintCube(buf, W, c, name, accent) {
+function paintCube(buf, W, c, name, accent, own) {
   // the accent layer holds only the cubes with `acc` (painted with that material, full bright); the coat leaves them empty
   if (!!c.acc !== !!accent) return;
   const [w, h, d] = c.s.map((n) => Math.max(1, Math.ceil(n)));
@@ -44,7 +44,8 @@ function paintCube(buf, W, c, name, accent) {
   const r = rng(name + (c.mat || '') + u + ',' + v);
   const faces = { top: [u + d, v, w, d], bottom: [u + d + w, v, w, d], right: [u, v + d, d, h], front: [u + d, v + d, w, h], left: [u + d + w, v + d, d, h], back: [u + 2 * d + w, v + d, w, h] };
   for (const [face, [fx, fy, fw, fh]] of Object.entries(faces)) {
-    const mat = RF.materials[accent ? c.acc : (c.faces && c.faces[face]) || c.mat || 'solid'];
+    const key = accent ? c.acc : (c.faces && c.faces[face]) || c.mat || 'solid';
+    const mat = (own && own[key]) || RF.materials[key];   // a spec's own materials first (rf_lib.js's paintCube does the same)
     if (!mat) throw new Error('no material ' + c.mat);
     for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
       let [g, a, rgb] = mat(x, y, fw, fh, r, face);
@@ -138,6 +139,29 @@ function decodePng(bytes) {
 
 // --check: re-exports each piece in memory and compares it with what is committed (geometry JSON byte for byte, texture pixel for pixel, the colour of fully
 // transparent pixels ignored, translucent ones within the rounding of premultiplied alpha), so a change in rf_lib.js that this tool does not follow, or art that was edited by hand, shows up as a difference. Exits 1 on any.
+// A piece listed in race_forms/part_ramps.json is saved with each material's four shades encoded as greys (what tools/art/part_ramps.py does after an export), so
+// PartRamps can recolour every material on its own: shade s of material m becomes grey 252 - 48 s - m. A colour of no listed ramp is left as it is.
+const RAMPS = (() => {
+  const f = path.join(dirs.assets, 'race_forms/part_ramps.json');
+  const out = {};
+  if (!fs.existsSync(f)) return out;
+  for (const [names, ramps] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')))) {
+    const map = new Map();
+    ramps.forEach((ramp, m) => ramp.split(' ').forEach((hex, s) => map.set(parseInt(hex, 16), 252 - 48 * s - m)));
+    for (const n of names.split(' ')) out[n] = map;
+  }
+  return out;
+})();
+function partRamps(name, buf) {
+  const map = RAMPS[name];
+  if (!map) return;
+  for (let i = 0; i < buf.length; i += 4) {
+    if (!buf[i + 3]) continue;
+    const g = map.get((buf[i] << 16) | (buf[i + 1] << 8) | buf[i + 2]);
+    if (g !== undefined) buf[i] = buf[i + 1] = buf[i + 2] = g;
+  }
+}
+
 const check = args[0] === '--check';
 if (check) args.shift();
 const names = args.length ? args : check ? Object.keys(RF.specs).filter((n) => ['piece', 'model'].includes(RF.specs[n].kind)).sort() : [];
@@ -149,12 +173,13 @@ for (const name of names) {
   RF.pack(spec);
   const [W, H] = spec.tex;
   const buf = new Uint8ClampedArray(W * H * 4);
-  for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(buf, W, c, spec.name + b.n));
+  for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(buf, W, c, spec.name + b.n, false, spec.materials));
+  partRamps(name, buf);
   const pngBytes = png(buf, W, H);
   let accBuf = null;
   if (spec.accent) {
     accBuf = new Uint8ClampedArray(W * H * 4);
-    for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(accBuf, W, c, spec.name + b.n, true));
+    for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(accBuf, W, c, spec.name + b.n, true, spec.materials));
   }
   const geo = JSON.stringify(RF.geometry(spec), null, 1) + '\n';
   if (check) {
