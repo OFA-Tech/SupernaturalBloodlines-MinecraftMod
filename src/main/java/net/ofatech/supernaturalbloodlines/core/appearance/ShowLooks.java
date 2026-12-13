@@ -120,6 +120,11 @@ public final class ShowLooks {
         return DATA.race(race).map(r -> DATA.show(r.show())).orElse(List.of());
     }
 
+    /** The race's own colours of shared grey pieces ({@code tints} in the data), none for a race that gives none. */
+    public static Map<String, Integer> tints(String race) {
+        return DATA.race(race).map(ShowData.Race::tints).orElse(Map.of());
+    }
+
     /** The race's piece of a slot: its default there (empty: none). A show character's own features are {@link #starred} options, never this. */
     public static String star(String race, Form form, Slot slot) {
         return defaults(race, form).stream().filter(n -> SlotCatalog.slotOf(n).filter(slot::equals).isPresent()).findFirst().orElse("");
@@ -140,6 +145,11 @@ public final class ShowLooks {
     public static List<SlotLooks.Tile> starredFirst(List<SlotLooks.Tile> tiles, java.util.function.Predicate<String> starred) {
         java.util.function.Predicate<SlotLooks.Tile> star = t -> t.kind() == SlotLooks.Kind.PIECE && starred.test(t.piece());
         return java.util.stream.Stream.concat(tiles.stream().filter(star), tiles.stream().filter(star.negate())).toList();
+    }
+
+    /** The lang key suffix a slot is named by for this race: its show's own label ({@code labels} in the data) when it gives one, else the slot's key. */
+    public static String slotLabel(String race, Slot slot) {
+        return DATA.race(race).map(r -> DATA.labels(r.show()).get(slot)).orElse(slot.key());
     }
 
     public static List<String> defaults(String race, Form form) {

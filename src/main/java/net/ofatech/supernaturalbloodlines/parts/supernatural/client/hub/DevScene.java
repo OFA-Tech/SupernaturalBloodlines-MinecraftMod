@@ -83,6 +83,10 @@ final class DevScene {
             java.util.Map.entry("automaton_divine", new String[] {"tensurahorizons:divine_automaton", "automaton"}), java.util.Map.entry("spider", new String[] {"tensurahorizons:arachnid", "spider"}),
             java.util.Map.entry("spider_queen", new String[] {"tensurahorizons:eclipse_broodmother", "spider"}), java.util.Map.entry("spider_silk", new String[] {"tensurahorizons:silk_sovereign", "spider"}));
 
+    /** The apex races of ours, shot as {@code real_<race>} (the race id without the namespace). */
+    private static final List<String> APEX = List.of("alpha_primeval", "ancestral_witch", "elder_vampire", "eternal_hunter", "moonblood_hybrid", "primordial_hybrid",
+            "primordial_vampire", "tribrid_ascendant", "void_siphon");
+
     static void show(String name, List<String> flags, boolean gallery) {
         if (WolfScenes.is(name)) {
             Minecraft.getInstance().options.fov().set(flags.contains("close") ? WolfScenes.CLOSE_FOV : WolfScenes.FOV);
@@ -425,9 +429,9 @@ final class DevScene {
             // "real_<race>_human": the player also takes the human form (its rite unlocked), the form the human-form defaults are drawn in
             boolean humanNow = name.endsWith("_human");
             String base = humanNow ? name.substring(0, name.length() - "_human".length()) : name;
-            mc.options.fov().set(base.equals("real_ranga") ? 90 : WolfScenes.is(base.substring(5)) ? WolfScenes.FOV : 70);
+            mc.options.fov().set(flags.contains("close") ? 30 : base.equals("real_ranga") ? 90 : WolfScenes.is(base.substring(5)) ? WolfScenes.FOV : 70);
             // the dev player really becomes this race, then Resets both forms as the gallery's Reset does; the shot after it is the gallery of that real player
-            String race = switch (base) {
+            String race = APEX.contains(base.substring(5)) ? "supernaturalbloodlines:" + base.substring(5) : switch (base) {
                 case "real_storm" -> "tensurahorizons:storm_dragon";
                 case "real_divine" -> "tensura:divine_dragon";
                 case "real_ogre" -> "tensura:ogre";
@@ -472,6 +476,9 @@ final class DevScene {
                     net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.reset(sp, Form.TRUE);
                     net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.reset(sp, Form.HUMAN);
                     net.ofatech.supernaturalbloodlines.parts.raceforms.RaceTreeSync.sync(sp);
+                    // "wear_<piece>": the player also picks that piece in its human-form slot, as the gallery's Apply does (an option that is not a default)
+                    flags.stream().filter(fl -> fl.startsWith("wear_")).map(fl -> fl.substring(5)).forEach(piece -> SlotCatalog.slotOf(piece).ifPresent(s ->
+                            net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(sp, Form.HUMAN, s, ShowLooks.choice(piece))));
                     if (humanNow) {
                         net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.familyOf(sp).map(r -> r.family().route())
                                 .filter(r -> r instanceof net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite)

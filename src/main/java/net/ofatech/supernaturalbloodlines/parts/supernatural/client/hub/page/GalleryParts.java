@@ -71,8 +71,11 @@ final class GalleryParts {
     private GalleryParts() {
     }
 
+    /** The race the open gallery is for, set when its context is built: its show may name a slot its own way (an elder vampire's Claws slot holds rings, "Hands"). */
+    static volatile String labelRace = "";
+
     static Component slotName(Slot s) {
-        return Component.translatable(KEY + "slot." + s.key());
+        return Component.translatable(KEY + "slot." + net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.slotLabel(labelRace, s));
     }
 
     static Component pieceName(String piece) {

@@ -9,6 +9,70 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.Geometry
 import org.junit.jupiter.api.Test;
 
 class ShowLooksTest {
+    private static final List<String> APEX = List.of("alpha_primeval", "ancestral_witch", "elder_vampire", "eternal_hunter", "moonblood_hybrid", "primordial_hybrid",
+            "primordial_vampire", "tribrid_ascendant", "void_siphon");
+
+    /** The apex family keeps the player's body in one form (human: unchanged), so its looks are HUMAN defaults: TRUE ones would never be drawn. */
+    @Test
+    void everyApexRaceStartsFromItsOwnHumanFormLookWithAShapeBeyondTheFace() {
+        java.util.Set<List<String>> seen = new java.util.HashSet<>();
+        for (String id : APEX) {
+            String race = "supernaturalbloodlines:" + id;
+            List<String> set = ShowLooks.defaults(race, Form.HUMAN);
+            assertFalse(set.isEmpty(), race);
+            assertEquals(List.of(), ShowLooks.defaults(race, Form.TRUE), race);
+            assertTrue(ShowLooks.pieces(race).containsAll(set), race + " offers its own defaults");
+            assertTrue(set.stream().anyMatch(p -> !PieceNames.FACE.contains(p)), race + " has more than face marks");
+            assertTrue(seen.add(set), race + " shares its look with another apex race");
+            var line = SlotOffer.treePieces(List.of(race + "|apex"), (r, f) -> List.of(), List.of());
+            for (String p : set) {
+                Slot slot = SlotCatalog.slotOf(p).orElseThrow();
+                assertTrue(SlotOffer.variants(slot, line, List.of()).size() >= 3, race + " offers a choice of three in " + slot);
+            }
+        }
+        assertEquals(0x6b4a2e, ShowLooks.tints("supernaturalbloodlines:alpha_primeval").get("beast_ears"), "the alpha's ears are its own brown");
+        assertTrue(ShowLooks.pieces("supernaturalbloodlines:elder_vampire").stream().noneMatch(p -> SlotCatalog.slotOf(p).filter(Slot.WINGS::equals).isPresent()),
+                "TVD vampires have no wings");
+        ShowData.get().races().forEach((race, r) -> r.tints().keySet().forEach(piece ->
+                assertTrue(ShowData.get().show(r.show()).contains(piece), race + " colours " + piece + ", which its show does not offer")));
+        assertTrue(ShowLooks.tints("tensura:elf").isEmpty(), "a race that gives no colours has none");
+    }
+
+    /** A show may name a slot its own way: the elder vampire's Claws slot holds its rings, so it reads "Hands"; everyone else keeps "Claws". */
+    @Test
+    void aShowCanNameASlotItsOwnWay() {
+        assertEquals("hands", ShowLooks.slotLabel("supernaturalbloodlines:elder_vampire", Slot.CLAWS));
+        assertEquals("eyes", ShowLooks.slotLabel("supernaturalbloodlines:elder_vampire", Slot.EYES));
+        for (String race : List.of("tensura:harpy", "tensura:arch_daemon", "supernaturalbloodlines:primordial_hybrid", "", "nobody:unknown")) {
+            assertEquals("claws", ShowLooks.slotLabel(race, Slot.CLAWS), race);
+        }
+        String lang;
+        try (var in = ShowLooksTest.class.getResourceAsStream("/assets/supernaturalbloodlines/lang/en_us.json")) {
+            lang = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        ShowData.get().shows().keySet().forEach(show -> ShowData.get().labels(show).values().forEach(l ->
+                assertTrue(lang.contains("\"supernaturalbloodlines.studio.gallery.slot." + l + "\""), show + " names a slot " + l + " that has no lang name")));
+        String bad = "{\"dragons\":[],\"drake\":{},\"bodies\":{},\"pieces\":{},\"shows\":{},\"races\":{},\"labels\":{\"nobody\":{\"CLAWS\":\"hands\"}}}";
+        assertThrows(IllegalArgumentException.class, () -> ShowData.parse(bad), "labels for a show that does not exist are refused");
+    }
+
+    /** The hunter's stake bandolier is starred and first in its slot, never a default; the slot reads "Gear" for the hunter. */
+    @Test
+    void theHuntersStakeBandolierIsAStarredOptionNotADefault() {
+        String hunter = "supernaturalbloodlines:eternal_hunter";
+        assertTrue(ShowLooks.starred("stake_bandolier"));
+        assertFalse(ShowLooks.defaults(hunter, Form.HUMAN).contains("stake_bandolier"));
+        var line = SlotOffer.treePieces(List.of(hunter + "|apex"), (r, f) -> List.of(), List.of());
+        var tiles = ShowLooks.starredFirst(SlotLooks.tiles(List.of(), SlotOffer.variants(Slot.AURA, line, List.of())));
+        assertEquals(List.of("stake_bandolier", "stake_belt", "stake_holster", ""), tiles.stream().map(SlotLooks.Tile::piece).toList());
+        assertEquals("gear", ShowLooks.slotLabel(hunter, Slot.AURA));
+        String bad = "{\"dragons\":[],\"drake\":{},\"bodies\":{},\"pieces\":{\"x\":{\"slot\":\"AURA\",\"starred\":true}},\"shows\":{\"s\":[\"x\"]},"
+                + "\"races\":{\"r\":{\"show\":\"s\",\"defaults\":{\"HUMAN\":{\"set\":[\"x\"]}}}}}";
+        assertThrows(IllegalArgumentException.class, () -> ShowData.parse(bad), "a starred piece is never a default");
+    }
+
     @Test
     void mergedOniShareAllShapesButDefaultToASingleHorn() {
         for (String race : List.of("tensura:wicked_oni", "tensura_kumodesu:wrath_oni")) {

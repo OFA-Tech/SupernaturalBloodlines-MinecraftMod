@@ -11,6 +11,8 @@ import java.util.Set;
 public final class PieceNames {
     private static final net.ofatech.supernaturalbloodlines.core.appearance.ShowData SHOW = net.ofatech.supernaturalbloodlines.core.appearance.ShowData.get();
 
+    private static final net.ofatech.supernaturalbloodlines.core.appearance.ShowData.Piece NO_PIECE = new net.ofatech.supernaturalbloodlines.core.appearance.ShowData.Piece(net.ofatech.supernaturalbloodlines.core.appearance.Slot.MARKS, false, false, false, false, List.of(), false, -1, false);
+
     private static final List<String> BASE = List.of(
             // head
             "horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "eye_stalk", "extra_eyes", "wolf_eyes", "kakugan", "gold_eyes", "ghoul_veins", "tusks", "mandibles", "antennae",
@@ -65,13 +67,22 @@ public final class PieceNames {
     public static final Set<String> FACE = with(Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes", "carrion_stripes", "carrion_stripes_thin"), p -> p.face());
 
     /** Face marks painted over the skin in their own colours (a kakugan's black eyes, the veins); the others only add light. */
-    public static final Set<String> FACE_PAINTED = FACE.stream().filter(n -> !n.equals("wolf_eyes")).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    public static final Set<String> FACE_PAINTED = FACE.stream().filter(n -> !n.equals("wolf_eyes") && !SHOW.pieces().getOrDefault(n, NO_PIECE).tinted()).collect(java.util.stream.Collectors.toUnmodifiableSet());
+
+    /** Face marks painted in grey and drawn through a tint (the apex races): they take a Colour swatch like any grey piece, and the tint is the piece's own unless the player picks one. */
+    public static final Set<String> FACE_TINTED = FACE.stream().filter(n -> SHOW.pieces().getOrDefault(n, NO_PIECE).tinted()).collect(java.util.stream.Collectors.toUnmodifiableSet());
+
+    /** The colour a face piece is drawn in unless the player picks another: its own tint when the data gives one, else the gold of the older glowing marks. */
+    public static int faceTint(String piece) {
+        var p = SHOW.pieces().get(piece);
+        return p != null && p.tinted() ? p.tint() : FACE_TINT;
+    }
 
     /** Face marks that glow: drawn once more with the additive eyes render type. */
     public static final Set<String> FACE_GLOW = with(Set.of("wolf_eyes", "kakugan", "diablo_glow"), p -> p.glow());
 
     /** The glowing face pieces whose mask carries its own colours (a socket light is cyan): they glow in those, not in the gold tint of the older glowing marks. */
-    public static final Set<String> FACE_GLOW_OWN_COLOUR = with(Set.of(), p -> p.glow());
+    public static final Set<String> FACE_GLOW_OWN_COLOUR = with(Set.of(), p -> p.glow() && !p.tinted());
 
     /** Worn on the top of the head: raised when the skin's hat layer carries hair over the head ({@link FaceOffsets#lift()}). */
     public static final Set<String> ON_TOP = with(Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae", "carrion_circlet", "carrion_band"), p -> p.onTop());

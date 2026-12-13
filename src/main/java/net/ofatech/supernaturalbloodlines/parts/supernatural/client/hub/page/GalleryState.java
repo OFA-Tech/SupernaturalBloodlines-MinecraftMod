@@ -325,6 +325,7 @@ public final class GalleryState {
             group = GalleryModel.Group.RACE;
         }
         StudioHooks.RacePieces race = StudioHooks.racePieces();
+        GalleryParts.labelRace = race.raceId();
         boolean oneForm = oneForm(form, race);
         List<Slot> slots = SlotOffer.tabs().stream().filter(s -> s != Slot.BODY || form == Form.TRUE || oneForm).toList();
         var saved = p.getData(AppearanceSaved.LOOKS).of(form);

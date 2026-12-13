@@ -1,0 +1,41 @@
+{
+ "texture": [
+  64,
+  64
+ ],
+ "tint": "#1c1a2a",
+ "mounts": [
+  {
+   "attach": "right_arm",
+   "bones": [
+    {
+     "name": "mark_r",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -3,
+        -2,
+        -2
+       ],
+       "size": [
+        4,
+        12,
+        4
+       ],
+       "uv": [
+        0,
+        0
+       ],
+       "inflate": 0.3
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

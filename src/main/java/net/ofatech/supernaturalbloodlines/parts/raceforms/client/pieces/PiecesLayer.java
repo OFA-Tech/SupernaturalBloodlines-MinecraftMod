@@ -113,8 +113,13 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         if (PieceNames.FACE_PAINTED.contains(ref.name())) {
             face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         }
+        if (PieceNames.FACE_TINTED.contains(ref.name())) {
+            // a grey mark: the tint (the player's, else the piece's own) is its colour
+            int tint = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.faceTint(ref.name());
+            face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFF000000 | tint);
+        }
         if (PieceNames.FACE_GLOW.contains(ref.name())) {
-            int rgb = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.FACE_GLOW_OWN_COLOUR.contains(ref.name()) ? 0xFFFFFF : PieceNames.FACE_TINT;
+            int rgb = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.FACE_GLOW_OWN_COLOUR.contains(ref.name()) ? 0xFFFFFF : PieceNames.faceTint(ref.name());
             face.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
         }
     }

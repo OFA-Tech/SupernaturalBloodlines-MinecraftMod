@@ -129,8 +129,11 @@ class PiecesAssetsTest {
     @Test
     void theFaceKindsAreNamedAndNestedRight() {
         assertTrue(PieceNames.FACE.containsAll(Set.of("wolf_eyes", "kakugan", "ghoul_veins", "gold_eyes")));
+        // FACE_PAINTED = FACE minus wolf_eyes minus the apex grey masks, which are drawn through their tint instead; no older mark may leave it
+        assertEquals(net.ofatech.supernaturalbloodlines.core.raceform.ApexMasks.names(), PieceNames.FACE_TINTED, "only the apex masks are tinted");
         Set<String> painted = new HashSet<>(PieceNames.FACE);
         painted.remove("wolf_eyes");
+        painted.removeAll(PieceNames.FACE_TINTED);
         assertEquals(painted, PieceNames.FACE_PAINTED);
         assertTrue(PieceNames.FACE_GLOW.containsAll(Set.of("wolf_eyes", "kakugan", "diablo_glow")), "the older glowing marks still glow");
         assertTrue(PieceNames.FACE.containsAll(PieceNames.FACE_PAINTED) && PieceNames.FACE.containsAll(PieceNames.FACE_GLOW));

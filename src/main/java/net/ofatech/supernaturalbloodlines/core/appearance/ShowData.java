@@ -26,10 +26,14 @@ public final class ShowData {
 
     /**
      * What a piece is: its slot, whether it is a mask on the face, sits on the top of the head, is drawn in the human form too, glows, the colours of its swatch row
-     * (empty: the slot's), whether it is painted in several real colours (no swatch row then: a tint would multiply over all of them), and whether it is a show
-     * character's own feature ({@code starred}: starred and sorted first in the gallery, never a race's default; owner 2026-12-12).
+     * (empty: the slot's), whether it is painted in several real colours (no swatch row then: a tint would multiply over all of them), its default tint, and whether it
+     * is a show character's own feature ({@code starred}: starred and sorted first in the gallery, never a race's default; owner 2026-12-12).
      */
-    public record Piece(Slot slot, boolean face, boolean onTop, boolean catches, boolean glow, List<Integer> palette, boolean painted, boolean starred) {
+    public record Piece(Slot slot, boolean face, boolean onTop, boolean catches, boolean glow, List<Integer> palette, boolean painted, int tint, boolean starred) {
+        /** A grey piece is drawn through this colour (0xrrggbb) unless the player picks another; -1 for a piece painted in its own colours. */
+        public boolean tinted() {
+            return tint >= 0;
+        }
     }
 
     /** The choices a race starts from in one form: the pieces set, and the slots emptied first (pieces of the old look that are not canon). */
@@ -37,7 +41,9 @@ public final class ShowData {
         public static final Defaults NONE = new Defaults(List.of(), List.of());
     }
 
-    public record Race(String show, Map<Form, Defaults> defaults) {
+    /** {@code tints}: the race's own colour (0xrrggbb) of a shared grey piece, used unless the player picks a colour (an alpha's brown ears, a void siphon's purple wings).
+     * Read only on the family-less human-form draw (the apex races); a race with a family takes its colours from looks.json. */
+    public record Race(String show, Map<Form, Defaults> defaults, Map<String, Integer> tints) {
         public Defaults of(Form form) {
             return defaults.getOrDefault(form, Defaults.NONE);
         }
@@ -62,9 +68,10 @@ public final class ShowData {
     private final Map<String, Race> races;
     private final Map<Slot, List<Integer>> drakeSwatches;
     private final Map<String, OneFormBody> oneFormBodies;
+    private final Map<String, Map<Slot, String>> labels;
 
     private ShowData(Set<String> dragons, Map<Slot, List<String>> drake, Map<String, Bodies> bodies, Map<String, Piece> pieces, Map<String, List<String>> shows, Map<String, Race> races,
-            Map<Slot, List<Integer>> drakeSwatches, Map<String, OneFormBody> oneFormBodies) {
+            Map<Slot, List<Integer>> drakeSwatches, Map<String, OneFormBody> oneFormBodies, Map<String, Map<Slot, String>> labels) {
         this.drakeSwatches = drakeSwatches;
         this.oneFormBodies = oneFormBodies;
         this.dragons = dragons;
@@ -73,6 +80,7 @@ public final class ShowData {
         this.pieces = pieces;
         this.shows = shows;
         this.races = races;
+        this.labels = labels;
     }
 
     private static volatile ShowData loaded;
@@ -138,7 +146,7 @@ public final class ShowData {
                 o.getAsJsonArray("palette").forEach(c -> palette.add(c.getAsInt()));
             }
             pieces.put(e.getKey(), new Piece(Slot.valueOf(o.get("slot").getAsString()), flag(o, "face"), flag(o, "onTop"), flag(o, "catch"), flag(o, "glow"), List.copyOf(palette), flag(o, "painted"),
-                    flag(o, "starred")));
+                    o.has("tint") ? Integer.parseInt(o.get("tint").getAsString().replace("#", ""), 16) : -1, flag(o, "starred")));
         });
         Map<String, List<String>> shows = new LinkedHashMap<>();
         root.getAsJsonObject("shows").entrySet().forEach(e -> shows.put(e.getKey(), strings(e.getValue().getAsJsonArray())));
@@ -167,11 +175,27 @@ public final class ShowData {
                     defaults.put(Form.valueOf(f.getKey()), new Defaults(set, List.copyOf(clear)));
                 });
             }
-            races.put(e.getKey(), new Race(show, Collections.unmodifiableMap(defaults)));
+            Map<String, Integer> tints = new LinkedHashMap<>();
+            if (o.has("tints")) {
+                o.getAsJsonObject("tints").entrySet().forEach(t -> tints.put(t.getKey(), Integer.parseInt(t.getValue().getAsString().replace("#", ""), 16)));
+            }
+            races.put(e.getKey(), new Race(show, Collections.unmodifiableMap(defaults), Collections.unmodifiableMap(tints)));
         });
+        // a show's own names for slots, by show: the lang key suffix (studio.gallery.slot.<name>) a slot is called by on that show's races; optional
+        Map<String, Map<Slot, String>> labels = new LinkedHashMap<>();
+        if (root.has("labels")) {
+            root.getAsJsonObject("labels").entrySet().forEach(e -> {
+                if (!shows.containsKey(e.getKey())) {
+                    throw new IllegalArgumentException("labels name the unknown show " + e.getKey());
+                }
+                Map<Slot, String> one = new EnumMap<>(Slot.class);
+                e.getValue().getAsJsonObject().entrySet().forEach(l -> one.put(Slot.valueOf(l.getKey()), l.getValue().getAsString()));
+                labels.put(e.getKey(), Collections.unmodifiableMap(one));
+            });
+        }
         return new ShowData(Set.copyOf(dragons), Collections.unmodifiableMap(drake), Collections.unmodifiableMap(bodies), Collections.unmodifiableMap(pieces),
                 Collections.unmodifiableMap(shows), Collections.unmodifiableMap(races), Collections.unmodifiableMap(swatches),
-                Collections.unmodifiableMap(oneForm));
+                Collections.unmodifiableMap(oneForm), Collections.unmodifiableMap(labels));
     }
 
     private static boolean flag(JsonObject o, String key) {
@@ -223,6 +247,11 @@ public final class ShowData {
 
     public Map<String, Race> races() {
         return races;
+    }
+
+    /** A show's own slot names (lang key suffixes), none for a show that keeps the usual ones. */
+    public Map<Slot, String> labels(String show) {
+        return labels.getOrDefault(show, Map.of());
     }
 
     public java.util.Optional<Race> race(String id) {

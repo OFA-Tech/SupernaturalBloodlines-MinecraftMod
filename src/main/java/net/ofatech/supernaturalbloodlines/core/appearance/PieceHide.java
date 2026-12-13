@@ -14,7 +14,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
  */
 public final class PieceHide {
     /** The most pieces one player can hide; at least the whole catalogue. */
-    public static final int MAX = 256;
+    public static final int MAX = 512;
 
     private PieceHide() {
     }
