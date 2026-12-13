@@ -114,29 +114,63 @@ class WolfLinesTest {
     }
 
     @Test
-    void noTwoStagesAreTheSameTextureAndEveryLineHasItsOwnPalette() throws Exception {
-        Map<Integer, String> mean = new java.util.HashMap<>();
+    void everyTextureIsAGreyRampAndTheLineColourIsTheBodysDefaultTint() throws Exception {
+        Map<Long, String> sums = new java.util.HashMap<>();
+        Map<Integer, String> tints = new java.util.HashMap<>();
         for (String body : lineBodies()) {
             java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(SourceTree.root().resolve("src/main/resources/assets/supernaturalbloodlines/textures/entity/race_forms/models/" + body + ".png").toFile());
-            long r = 0;
-            long g = 0;
-            long b = 0;
-            long n = 0;
+            long sum = 0;
             for (int y = 0; y < img.getHeight(); y++) {
                 for (int x = 0; x < img.getWidth(); x++) {
                     int p = img.getRGB(x, y);
-                    if (p >>> 24 == 255) {
-                        r += p >> 16 & 255;
-                        g += p >> 8 & 255;
-                        b += p & 255;
-                        n++;
+                    if (p >>> 24 != 0) {
+                        assertEquals(p >> 16 & 255, p >> 8 & 255, body + " is not grey at " + x + "," + y);
+                        assertEquals(p >> 16 & 255, p & 255, body + " is not grey at " + x + "," + y);
+                        sum += (p & 255) * 31L + x * 7L + y;
                     }
                 }
             }
-            int key = (int) ((r / n) << 16 | (g / n) << 8 | (b / n));
-            String other = mean.put(key, body);
-            assertTrue(other == null, body + " has the same average colour as " + other);
+            String other = sums.put(sum, body);
+            assertTrue(other == null, body + " is the same texture as " + other);
+            int tint = geometry(body).tint();
+            assertTrue(tint != 0xffffff, body + " has no default tint, so it would draw grey");
+            tints.putIfAbsent(tint, body);
         }
+        assertTrue(tints.size() >= 13, "every line has a tint of its own: " + tints);
+    }
+
+    @Test
+    void noTwoFangBodiesAreTheSameShape() throws Exception {
+        Map<String, String> shapes = new java.util.HashMap<>();
+        for (String body : lineBodies().stream().filter(b -> b.startsWith("wolf_fang_") || List.of("wolf_frost", "wolf_guitar", "wolf_scorch").contains(b)).toList()) {
+            String shape = geometry(body).mounts().get(0).bones().toString();
+            String other = shapes.put(shape, body);
+            assertTrue(other == null, body + " has the same geometry as " + other);
+        }
+        assertEquals(11, shapes.size());
+    }
+
+    @Test
+    void theTopStagesOfALineHaveACrestOfTheirOwn() throws Exception {
+        Set<String> crests = new HashSet<>();
+        for (String body : List.of("wolf_spirit_volcanic", "wolf_spirit_ocean", "wolf_spirit_magic", "wolf_spirit_antumbra", "wolf_spirit_glacier", "wolf_spirit_molten", "wolf_spirit_storm")) {
+            var bodyBone = geometry(body).mounts().get(0).bones().stream().filter(b -> b.name().equals("body")).findFirst().orElseThrow();
+            assertTrue(crests.add(bodyBone.cubes().toString()), body + " has the same back as another top stage");
+        }
+    }
+
+    @Test
+    void aBodyPickedInTheGalleryDropsTheRacesTintAndKeepsItsOwn() throws Exception {
+        net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook tinted = new net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook(
+                List.of(), java.util.Optional.of("wolf_fang_red"), new net.minecraft.nbt.CompoundTag(), 0xff8800, 1.5f, 0f, List.of(), false, Set.of("x"), java.util.Optional.empty());
+        var drawn = tinted.onChosenBody();
+        assertEquals(net.ofatech.supernaturalbloodlines.core.raceform.Tint.NONE, drawn.tint());
+        assertEquals(tinted.scale(), drawn.scale());
+        assertEquals(tinted.hide(), drawn.hide());
+        assertEquals(tinted.model(), drawn.model());
+        assertEquals(0xff8800, tinted.tint(), "the race's look keeps its tint for the creature copy");
+        String source = Files.readString(SourceTree.root().resolve("src/main/java/net/ofatech/supernaturalbloodlines/parts/raceforms/client/body/FormLooks.java"), StandardCharsets.UTF_8);
+        assertTrue(source.contains("chosenBody.isPresent() ? look.onChosenBody() : look"), "FormLooks applies it only to a picked body");
     }
 
     @Test

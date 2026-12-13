@@ -46,7 +46,7 @@ final class DevScene {
 
     static void show(String name, List<String> flags, boolean gallery) {
         if (WolfScenes.is(name)) {
-            Minecraft.getInstance().options.fov().set(70);
+            Minecraft.getInstance().options.fov().set(WolfScenes.FOV);
             WolfScenes.show(name);
             return;
         }
@@ -158,7 +158,7 @@ final class DevScene {
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad").contains(name.replace("_human", "")) || WolfScenes.is(name);
-        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : 0;
+        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 38 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
         restNow = (name.equals("ranga") || WolfScenes.is(name)) && !howlNow;
@@ -202,7 +202,7 @@ final class DevScene {
             // "real_<race>_human": the player also takes the human form (its rite unlocked), the form the human-form defaults are drawn in
             boolean humanNow = name.endsWith("_human");
             String base = humanNow ? name.substring(0, name.length() - "_human".length()) : name;
-            mc.options.fov().set(base.equals("real_ranga") ? 90 : 70);
+            mc.options.fov().set(base.equals("real_ranga") ? 90 : WolfScenes.is(base.substring(5)) ? WolfScenes.FOV : 70);
             // the dev player really becomes this race, then Resets both forms as the gallery's Reset does; the shot after it is the gallery of that real player
             String race = switch (base) {
                 case "real_storm" -> "tensurahorizons:storm_dragon";

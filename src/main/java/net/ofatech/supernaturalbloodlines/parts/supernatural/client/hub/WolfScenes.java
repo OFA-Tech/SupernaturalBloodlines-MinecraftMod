@@ -19,6 +19,9 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
  * Ranga's two bodies are not here (they are DevScene's {@code ranga}).
  */
 final class WolfScenes {
+    /** The field of view of the wolf scenes: the wolf fills about half the frame (vanilla's slider stops at 30). */
+    static final int FOV = 52;
+
     private WolfScenes() {
     }
 
