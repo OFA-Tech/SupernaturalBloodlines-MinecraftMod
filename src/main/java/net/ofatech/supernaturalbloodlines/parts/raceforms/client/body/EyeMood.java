@@ -1,0 +1,54 @@
+package net.ofatech.supernaturalbloodlines.parts.raceforms.client.body;
+
+import net.minecraft.world.entity.player.Player;
+import net.ofatech.supernaturalbloodlines.client.EyeColorClient;
+import net.ofatech.supernaturalbloodlines.core.raceform.Form;
+import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
+import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
+import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
+import net.ofatech.supernaturalbloodlines.core.raceform.EyeLight;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+import net.ofatech.supernaturalbloodlines.shared.appearance.FlareState;
+import net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook;
+import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
+
+/**
+ * The mood of a player's eyes on the client (owner 2026-12-13, {@link EyeLight#now}): their kind, their Eyes picks (a gallery tile or hover first), and whether they are
+ * angry (Werewolves' human-form glow reasons), in a Werewolves form, or flaring ({@link FlareState}, from the server).
+ */
+public final class EyeMood {
+    private EyeMood() {
+    }
+
+    public static EyeLight.Kind kind(Player p) {
+        if (VampireLook.isHybrid(p)) {
+            return EyeLight.Kind.HYBRID;
+        }
+        if (WolfEyes.colourOf(p).isPresent()) {
+            return EyeLight.Kind.WOLF;
+        }
+        return VampireLook.isVampire(p) ? EyeLight.Kind.VAMPIRE : EyeLight.Kind.NONE;
+    }
+
+    /** The Eyes slot choice the player shows now: the form they are in, a gallery tile or hover first. */
+    public static SlotChoice picks(Player p) {
+        var view = p.getData(RaceFormSaved.VIEW);
+        Form form = view.form() == Form.TRUE && !view.family().isEmpty() ? Form.TRUE : Form.HUMAN;
+        FormChoices choices = PreviewOverride.choices(p.getUUID(), form, p.getData(AppearanceSaved.LOOKS));
+        return choices.of(Slot.EYES);
+    }
+
+    public static EyeLight.Eyes eyes(Player p, boolean glowChosen) {
+        SlotChoice eyes = picks(p);
+        int iris = SlotChoice.isCustom(eyes.tint()) ? eyes.tint() & 0xFFFFFF : -1;
+        int sclera = SlotChoice.isCustom(eyes.sclera()) ? eyes.sclera() & 0xFFFFFF : -1;
+        return EyeLight.now(kind(p), iris, sclera, glowChosen, EyeColorClient.angry(p), EyeColorClient.inWerewolfForm(p), FlareState.on(p.getId()));
+    }
+
+    /** A werewolf-like whose iris takes the rank's colour now: angry, in a Werewolves form or flaring. */
+    public static boolean ranked(Player p) {
+        EyeLight.Kind k = kind(p);
+        return (k == EyeLight.Kind.WOLF || k == EyeLight.Kind.HYBRID) && (EyeColorClient.angry(p) || EyeColorClient.inWerewolfForm(p) || FlareState.on(p.getId()));
+    }
+}

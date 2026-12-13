@@ -35,7 +35,7 @@ public final class SlotLooks {
             Optional<Slot> slot = SlotCatalog.slotOf(n).filter(offered::contains);
             SlotChoice choice = slot.map(s -> choices.of(s).cleaned(s)).orElse(SlotChoice.DEFAULT);
             if (choice.pieces().isEmpty()) {
-                out.add(choice.tint() >= 0 ? make.apply(n, SlotCatalog.PALETTE.get(choice.tint())) : piece);
+                out.add(choice.tint() >= 0 ? make.apply(n, drawn(choice.tint(), SlotCatalog.PALETTE)) : piece);
             }
         }
         for (Slot slot : Slot.values()) {
@@ -45,12 +45,17 @@ public final class SlotLooks {
             picked.forEach(n -> chosen.add(UNDER.getOrDefault(n, n)));
             for (String n : SlotCatalog.pieces(slot).stream().filter(chosen::contains).filter(p -> !net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.VIRTUAL.contains(p)).toList()) {
                 var palette = SlotCatalog.palette(n);
-                int colour = choice.tint() >= 0 && choice.tint() < palette.size() ? palette.get(choice.tint())
+                int colour = SlotChoice.colourOf(choice.tint(), palette).isPresent() ? drawn(choice.tint(), palette)
                         : raceAll.stream().filter(p -> name.apply(p).equals(n)).findFirst().map(tint).orElse(Tint.NONE);
                 out.add(make.apply(n, colour));
             }
         }
         return out;
+    }
+
+    /** The tint a piece is drawn in for a choice's tint value: a palette colour, or a Custom colour still marked {@link Tint#CUSTOM} (drawn on the piece's grey ramp). */
+    static int drawn(int value, List<Integer> palette) {
+        return SlotChoice.isCustom(value) ? value : palette.get(value);
     }
 
     /**
@@ -106,6 +111,6 @@ public final class SlotLooks {
             case PIECE -> Optional.of(List.of(tile.piece()));
             case NONE -> Optional.of(List.of());
         };
-        return new SlotChoice(pieces, current.tint(), current.up(), current.forward(), current.size(), current.hideArmour());
+        return new SlotChoice(pieces, current.tint(), current.up(), current.forward(), current.size(), current.hideArmour(), current.sclera());
     }
 }

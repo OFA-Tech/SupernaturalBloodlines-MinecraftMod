@@ -1154,6 +1154,22 @@ public final class HubScreen extends Screen {
             return net.ofatech.supernaturalbloodlines.shared.hub.ScrollHint.rowFits(y, h, clipBottom());
         }
 
+        /**
+         * Draws {@code body} clipped to {@code box} outside any region (a fixed pane): what crosses its bottom is not drawn and cannot be pointed at, so a tall section
+         * never spills over the buttons under it. Returns what {@code body} returns.
+         */
+        public int within(Rect box, java.util.function.IntSupplier body) {
+            Rect saved = clip;
+            clip = box;
+            g.enableScissor(box.x(), box.y(), box.right(), box.bottom());
+            try {
+                return body.getAsInt();
+            } finally {
+                g.disableScissor();
+                clip = saved;
+            }
+        }
+
         /** Ends the region; {@code bottom} is where its content ended, which bounds its scroll. */
         public void end(int bottom) {
             g.disableScissor();

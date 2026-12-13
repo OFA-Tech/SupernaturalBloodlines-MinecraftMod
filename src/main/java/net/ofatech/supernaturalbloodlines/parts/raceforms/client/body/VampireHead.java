@@ -157,9 +157,12 @@ public final class VampireHead {
         // a werewolf-like that chose Glowing has its rank's colour; everyone else the Eyes tab's colour (own or dark): lit full bright with the eyes render type when
         // glowing, lit like the skin when not
         boolean wolfHuman = VampireLook.isHybrid(player) && WolfLook.current(player).filter("HUMAN"::equals).isPresent();
-        EyeLight.Decision how = EyeLight.decide(VampireLook.isHybrid(player), look.glowing() || wolfHuman && WolfEyes.glowsInHuman(player), EyeStyle.dark(look.eye()), wolfHuman);
-        Optional<WolfEyeColour.Colour> rank = how.source() == EyeLight.Source.RANK ? WolfEyes.colourOf(player) : Optional.empty();
-        int rankCore = rank.map(WolfEyeColour.Colour::core).orElse(VampireEyes.NO_RANK);
+        // owner 2026-12-13: calm, the Eyes picks (a Custom iris and sclera; the Rank swatch is the default); angry, transformed or flaring, the rank iris (and a hybrid
+        // kind's dark sclera) and the glow (EyeLight.now)
+        EyeLight.Eyes mood = EyeMood.eyes(player, look.glowing() || wolfHuman && WolfEyes.glowsInHuman(player));
+        EyeLight.Decision how = EyeLight.decide(VampireLook.isHybrid(player), mood.glow(), EyeStyle.dark(look.eye()), wolfHuman);
+        Optional<WolfEyeColour.Colour> rank = how.source() == EyeLight.Source.RANK && mood.iris() < 0 ? WolfEyes.colourOf(player) : Optional.empty();
+        int rankCore = mood.iris() >= 0 ? mood.iris() : rank.map(WolfEyeColour.Colour::core).orElse(VampireEyes.NO_RANK);
         int rankRim = rank.map(WolfEyeColour.Colour::rim).orElse(VampireEyes.NO_RANK);
         // the head, or the hat when it covers the eyes; both when Skin Layers 3D's voxels are on the hat (the masks carry their paint on both)
         java.util.List<ModelPart> eyeParts = net.ofatech.supernaturalbloodlines.compat.skinlayers.SkinLayers3D.faceParts(model, eyesOnHat);
@@ -168,11 +171,15 @@ public final class VampireHead {
         int oddRight = odd == null ? VampireEyes.NO_RANK : odd[1];
         // a tile or hover of the gallery shows the style it stands for; in the world a hybrid kind in Werewolves' human form has the dark sclera round its rank iris
         int eye = PreviewOverride.vampireFor(player.getUUID()).isPresent() ? look.eye() : EyeLight.style(look.eye(), VampireLook.isHybrid(player), wolfHuman);
-        // a werewolf-like's glow is its rank colour full bright; a pure vampire's is its own colour made more vivid, lit like the skin (a step below the rank glow:
-        // its dark own colour added almost nothing as a full-bright overlay)
-        boolean rankGlow = how.fullBright() && how.source() == EyeLight.Source.RANK;
+        // a werewolf-like's glow is its rank colour added full bright; a pure vampire's is its own colour made more vivid and drawn full bright (a step below the rank glow:
+        // its dark own colour added almost nothing as an additive overlay)
+        boolean rankGlow = how.fullBright() && rank.isPresent();
         VampireEyes.Layer layer = rankGlow ? VampireEyes.Layer.FLAT : how.fullBright() ? VampireEyes.Layer.VAMPIRE_GLOW : VampireEyes.Layer.ALL;
-        ResourceLocation eyes = VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, layer, oddLeft, oddRight).orElse(null);
+        // a calm hybrid kind that picked an eye type (owner 2026-12-13: it picks its eyes freely) wears that type, drawn by the pieces; its own eyes are not drawn over it.
+        // The race's own eye piece stays under these eyes, as before (#1869)
+        boolean pickedType = VampireLook.isHybrid(player) && !EyeMood.ranked(player)
+                && EyeMood.picks(player).pieces().filter(l -> !l.isEmpty() && net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.colourMark(l.getFirst())).isPresent();
+        ResourceLocation eyes = pickedType ? null : VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, layer, oddLeft, oddRight, mood.sclera()).orElse(null);
         if (eyes != null) {
             // only the iris glows: the sclera, the pupil and a coloured sclera are drawn lit like the skin, the iris pixels full bright on top. Translucent, not cut-out:
             // the mask lies on the skin's own faces, and Iris with a shader pack draws opaque types in any order, so the skin would cover a cut-out mask
@@ -180,6 +187,10 @@ public final class VampireHead {
             if (rankGlow) {
                 VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.BRIGHT, oddLeft, oddRight)
                         .ifPresent(bright -> eyeParts.forEach(part -> part.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, overlayCoords)));
+            } else if (layer == VampireEyes.Layer.VAMPIRE_GLOW) {
+                // a pure vampire's flare (owner 2026-12-13: it read too faint): the vivid iris full bright over it, not added on top as the rank glow is, a step below that
+                VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.VAMPIRE_BRIGHT, oddLeft, oddRight)
+                        .ifPresent(bright -> eyeParts.forEach(part -> part.render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(bright)), 0xF000F0, overlayCoords)));
             }
         } else {
             ResourceLocation original = VampireMasks.original(true, look.eye());

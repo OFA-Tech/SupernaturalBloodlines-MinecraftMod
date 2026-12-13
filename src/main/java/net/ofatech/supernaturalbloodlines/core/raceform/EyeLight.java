@@ -27,19 +27,59 @@ public final class EyeLight {
     }
 
     /**
-     * {@code wolfHuman}: the player is in Werewolves' human form. There the eyes always show the rank's colour; Glowing (or an angry wolf, which the caller passes as
-     * glowing) only makes them full bright, otherwise they are lit like the skin.
+     * A werewolf-like's eyes always show the rank's colour (owner #1821, "always" 2026-12-13): it has no eye colour to choose. Glowing (or an angry wolf, which the
+     * caller passes as glowing) only makes them full bright, otherwise they are lit like the skin. {@code wolfHuman} (in Werewolves' human form) no longer changes this.
      */
     public static Decision decide(boolean werewolfLike, boolean glowing, boolean dark, boolean wolfHuman) {
         Source chosen = dark ? Source.DARK : Source.OWN;
-        return new Decision(werewolfLike && (glowing || wolfHuman) ? Source.RANK : chosen, glowing);
+        return new Decision(werewolfLike ? Source.RANK : chosen, glowing);
     }
 
     /**
-     * The eye number drawn: owner rule, a hybrid kind (a hybrid, an Original hybrid, a tribrid) in Werewolves' human form always has a dark sclera round its rank-coloured
-     * iris; everyone else wears the style they chose. (A plain werewolf's human-form eyes are the iris alone, drawn by {@code WolfEyes}, not here.)
+     * The eye number drawn: owner rule, a hybrid kind (a hybrid, an Original hybrid, a tribrid) always has a dark sclera round its rank-coloured iris; everyone else
+     * wears the style they chose. (A plain werewolf's human-form eyes are the iris alone, drawn by {@code WolfEyes}, not here.)
      */
     public static int style(int stored, boolean hybridKind, boolean wolfHuman) {
-        return hybridKind && wolfHuman ? EyeStyle.IRIS_DARK.store(false) : stored;
+        return hybridKind ? EyeStyle.IRIS_DARK.store(false) : stored;
+    }
+
+    /** Whose eyes: no supernatural eyes, a pure vampire, a pure werewolf, or a hybrid kind (a hybrid, an Original hybrid, a tribrid). */
+    public enum Kind { NONE, VAMPIRE, WOLF, HYBRID }
+
+    /**
+     * What the eyes show now. {@code iris} and {@code sclera} are the colours to paint (0xrrggbb), or -1 for the kind's default: the rank's colour as the iris of a
+     * werewolf-like (the "Rank" swatch) and the skin's own for anyone else; the dark sclera of a hybrid kind and the skin's own for anyone else.
+     */
+    public record Eyes(int iris, int sclera, boolean glow) {
+        public boolean rankIris(Kind kind) {
+            return iris < 0 && (kind == Kind.WOLF || kind == Kind.HYBRID);
+        }
+    }
+
+    /**
+     * Owner rules 2026-12-13. Calm, everyone wears the iris and sclera they picked ({@code pickIris}, {@code pickSclera}, -1 for the default) and glows as their Glow box
+     * says. Angry, in a Werewolves form, or flaring (a supernatural action, feeding, a fight, hunger: {@code flare}), the eyes glow; a werewolf-like's iris takes the rank's
+     * colour, and a hybrid kind's sclera goes dark too; a pure werewolf keeps its sclera and a pure vampire its own iris. Calm again, the picks come back.
+     */
+    public static Eyes now(Kind kind, int pickIris, int pickSclera, boolean glowChosen, boolean angry, boolean transformed, boolean flare) {
+        boolean out = kind != Kind.NONE && (angry || transformed || flare);
+        boolean wolfSide = kind == Kind.WOLF || kind == Kind.HYBRID;
+        int iris = out && wolfSide ? -1 : pickIris;
+        int sclera = out && kind == Kind.HYBRID ? -1 : pickSclera;
+        return new Eyes(iris, sclera, glowChosen || out);
+    }
+
+    /**
+     * Whether the eyes get the rank glow: a werewolf-like whose iris is the rank's ({@code iris} -1) and glows (angry, transformed, flaring, or its Rank glow box) has its
+     * rank colour added full bright over the eyes, the brighter step over a vampire's glow (#1821, #1883). A picked iris that glows is not the rank's.
+     */
+    public static boolean rankGlow(Kind kind, Eyes eyes) {
+        return (kind == Kind.WOLF || kind == Kind.HYBRID) && eyes.glow() && eyes.iris() < 0;
+    }
+
+    /** A face mark of the Eyes slot: it paints the eyes' colour, so a werewolf-like is neither offered it nor has it drawn over its rank eyes. */
+    public static boolean colourMark(String piece) {
+        return PieceNames.FACE.contains(piece) && net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog.slotOf(piece)
+                .filter(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES::equals).isPresent();
     }
 }

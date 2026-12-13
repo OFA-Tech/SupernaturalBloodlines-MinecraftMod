@@ -108,6 +108,7 @@ public final class WitchCasting {
             p.displayClientMessage(Component.translatable("supernaturalbloodlines.witch.tier_up", Component.translatable("supernaturalbloodlines.witch.spell." + spell.key()),
                     Component.translatable("supernaturalbloodlines.witch.tier." + now)), false);
         }
+        net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.used(p); // a spell cast from any key, a book or the wheel lights the eyes
         return null;
     }
 

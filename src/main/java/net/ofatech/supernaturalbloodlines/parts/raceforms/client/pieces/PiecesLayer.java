@@ -21,6 +21,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmFit;
+import net.ofatech.supernaturalbloodlines.core.raceform.EyeLight;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMask;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceOffsets;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
@@ -37,6 +38,7 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.VampireHea
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfEyes;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.PieceRef;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+import net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook;
 import net.ofatech.supernaturalbloodlines.shared.appearance.WolfTextures;
 
 /**
@@ -86,7 +88,11 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     ref = new PieceRef(ref.name(), HairPaint.colourOf(player).orElseGet(() -> HairPaint.natural(skin, fit)));
                 }
                 if (PieceNames.FACE.contains(ref.name())) {
-                    drawFace(pose, buffers, light, ref, skin, fit, player);
+                    // a werewolf-like's eyes are its rank's colour (owner #1821): an eye colour mark, an old choice or the race's own, would paint over them
+                    // a werewolf-like whose eyes take the rank's colour now (angry, transformed, flaring): an eye colour mark would paint over them
+                    if (!(EyeLight.colourMark(ref.name()) && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.ranked(player))) {
+                        drawFace(pose, buffers, light, ref, skin, fit, player, entry.choices());
+                    }
                     continue;
                 }
                 List<PieceModels.Mounted> mounts = models.get(ref.name());
@@ -107,7 +113,8 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
      * eyes use), where the dark of the mask adds nothing; a painted one ({@link PieceNames#FACE_PAINTED}, the kakugan's black eyes and the veins) is first drawn
      * over the skin as it is, lit like the skin.
      */
-    private void drawFace(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, ResourceLocation skin, FaceFit fit, AbstractClientPlayer player) {
+    private void drawFace(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, ResourceLocation skin, FaceFit fit, AbstractClientPlayer player,
+                          net.ofatech.supernaturalbloodlines.core.appearance.FormChoices choices) {
         if (FaceMask.oddEyes(ref.name()) != null && VampireHead.drawsEyes(player)) {
             // odd eyes on a vampire are drawn by the Vampirism eye draw, in the style and glow the player chose, so the two never fight over the same pixels
             return;
@@ -116,6 +123,25 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         boolean overlay = model.hat.visible && FaceMaps.of(skin).eyesOnOverlay();
         var made = FaceMasks.of(skin, ref.name(), fit, overlay);
         ResourceLocation mask = made.orElseGet(() -> WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())));
+        // the Eyes slot's iris and sclera colours (owner 2026-12-13): the piece's mask with its iris and sclera pixels in them
+        net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice eyes = choices.of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES);
+        boolean eyePiece = EyeLight.colourMark(ref.name());
+        int iris = eyePiece && net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.isCustom(eyes.tint()) ? eyes.tint() & 0xFFFFFF : Tint.NONE;
+        int sclera = eyePiece && net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.isCustom(eyes.sclera()) ? eyes.sclera() & 0xFFFFFF : Tint.NONE;
+        if (iris != Tint.NONE || sclera != Tint.NONE) {
+            int keep = PieceNames.FACE_TINTED.contains(ref.name()) ? ref.tint() != Tint.NONE && !Tint.custom(ref.tint()) ? ref.tint() : PieceNames.faceTint(ref.name()) : Tint.NONE;
+            var coloured = FaceMasks.of(skin, ref.name(), fit, overlay, iris, sclera, keep);
+            if (coloured.isPresent()) {
+                // the head, or the hat when it covers the eyes; both when Skin Layers 3D's voxels are on the hat (the mask carries its paint on both)
+                for (ModelPart on : SkinLayers3D.faceParts(model, overlay)) {
+                    on.render(pose, buffers.getBuffer(RenderType.entityTranslucent(coloured.get())), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+                    if (PieceNames.FACE_GLOW.contains(ref.name())) {
+                        on.render(pose, buffers.getBuffer(RenderType.eyes(coloured.get())), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+                    }
+                }
+                return;
+            }
+        }
         // the head, or the hat when the hat covers the eyes; both when Skin Layers 3D's voxels are on the hat (the mask carries its paint on both). A default mask
         // (no skin-made one) is Steve's placeholder, on the head only
         List<ModelPart> faces = made.isPresent() ? SkinLayers3D.faceParts(model, overlay) : List.of(model.head);
@@ -125,11 +151,11 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             }
             if (PieceNames.FACE_TINTED.contains(ref.name())) {
                 // a grey mark: the tint (the player's, else the piece's own) is its colour
-                int tint = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.faceTint(ref.name());
+                int tint = ref.tint() != Tint.NONE ? Tint.rgb(ref.tint()) : PieceNames.faceTint(ref.name());
                 face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFF000000 | tint);
             }
             if (PieceNames.FACE_GLOW.contains(ref.name())) {
-                int rgb = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.FACE_GLOW_OWN_COLOUR.contains(ref.name()) ? 0xFFFFFF : PieceNames.faceTint(ref.name());
+                int rgb = ref.tint() != Tint.NONE ? Tint.rgb(ref.tint()) : PieceNames.FACE_GLOW_OWN_COLOUR.contains(ref.name()) ? 0xFFFFFF : PieceNames.faceTint(ref.name());
                 face.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
             }
         }
@@ -145,7 +171,11 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                       FormChoices choices, ResourceLocation texture, boolean solid, ResourceLocation skin) {
         String name = ref.name();
         SlotChoice slotFit = SlotCatalog.slotOf(name).map(choices::of).orElse(SlotChoice.DEFAULT);
-        int rgb = ref.tint() == Tint.NONE ? PieceModels.defaultTint(name) : ref.tint();
+        if (Tint.custom(ref.tint())) {
+            // a Custom colour is drawn on the piece's grey ramp, not multiplied over its own colours
+            texture = WolfTextures.grey(texture);
+        }
+        int rgb = ref.tint() == Tint.NONE ? PieceModels.defaultTint(name) : Tint.rgb(ref.tint());
         if (solid) {
             rgb = (Math.round(((rgb >> 16) & 0xFF) * BASE_DARKNESS) << 16) | (Math.round(((rgb >> 8) & 0xFF) * BASE_DARKNESS) << 8) | Math.round((rgb & 0xFF) * BASE_DARKNESS);
         }

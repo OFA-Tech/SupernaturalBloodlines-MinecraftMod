@@ -62,9 +62,21 @@ public final class GalleryModel {
         return vampire ? Set.of(Slot.EYES, Slot.MOUTH) : werewolf ? Set.of(Slot.EYES) : Set.of();
     }
 
-    /** The Vampirism tiles a race slot shows a vampire kind: the eye styles in Eyes, the fangs in Mouth, none elsewhere. */
-    public static java.util.Optional<VampireTab> vampireTiles(Slot slot) {
-        return slot == Slot.EYES ? java.util.Optional.of(VampireTab.EYES) : slot == Slot.MOUTH ? java.util.Optional.of(VampireTab.FANGS) : java.util.Optional.empty();
+    /**
+     * The Vampirism tiles a race slot shows a vampire kind: the eye styles in Eyes, the fangs in Mouth, none elsewhere. {@code rankEyes}: a hybrid kind, whose eyes are
+     * always its rank's (a dark sclera round the rank iris), has no eye style tiles.
+     */
+    public static java.util.Optional<VampireTab> vampireTiles(Slot slot, boolean rankEyes) {
+        return slot == Slot.EYES && !rankEyes ? java.util.Optional.of(VampireTab.EYES) : slot == Slot.MOUTH ? java.util.Optional.of(VampireTab.FANGS) : java.util.Optional.empty();
+    }
+
+    /**
+     * Whether the player is a werewolf-like (owner 2026-12-13): a plain werewolf, or a hybrid kind (a hybrid, an Original hybrid, a tribrid). Calm, they pick eye type,
+     * iris and sclera like anyone (the Rank swatch is their default iris); angry, transformed or flaring their iris takes the rank's colour. A hybrid kind has no Vampire
+     * eyes tile: its eyes are the Iris and Sclera rows, the dark sclera its default.
+     */
+    public static boolean rankEyes(boolean vampire, boolean hybrid, boolean werewolf) {
+        return werewolf || vampire && hybrid;
     }
 
     /** The slots the player can change, in the gallery's (enum) order. */
@@ -125,6 +137,86 @@ public final class GalleryModel {
         public String key() {
             return name().toLowerCase(Locale.ROOT);
         }
+    }
+
+    /** How many tiles a Vampirism tab shows: the eyes are one tile (owner 2026-12-13: a tile is a type, the colour is the iris and sclera pickers under it). */
+    public static int vampireTileCount(VampireTab tab) {
+        return tab == VampireTab.EYES ? 1 : tab.tiles();
+    }
+
+    /** What one part of a vampire's eye is painted in: the skin's eye colour, the dark version of it, white, black, or (a sclera only) the skin left as it is. */
+    public enum EyeShade {
+        COLOUR, DARK, WHITE, BLACK, SKIN;
+
+        boolean colour() {
+            return this == COLOUR || this == DARK;
+        }
+
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** The shades an iris picker offers, and a sclera picker's. */
+    public static final List<EyeShade> IRIS_SHADES = List.of(EyeShade.COLOUR, EyeShade.DARK, EyeShade.WHITE, EyeShade.BLACK);
+    public static final List<EyeShade> SCLERA_SHADES = List.of(EyeShade.SKIN, EyeShade.WHITE, EyeShade.BLACK, EyeShade.COLOUR, EyeShade.DARK);
+
+    /** A stored Vampirism eye number ({@code style * 2 + dark}) as {iris, sclera}. */
+    public static EyeShade[] vampireShades(int stored) {
+        EyeShade c = EyeStyle.dark(stored) ? EyeShade.DARK : EyeShade.COLOUR;
+        return switch (EyeStyle.of(stored)) {
+            case IRIS -> new EyeShade[] {c, EyeShade.SKIN};
+            case IRIS_WHITE -> new EyeShade[] {c, EyeShade.WHITE};
+            case IRIS_DARK -> new EyeShade[] {c, EyeShade.BLACK};
+            case WHITE_IRIS -> new EyeShade[] {EyeShade.WHITE, c};
+            case FULL -> new EyeShade[] {c, c};
+            case SLIT -> new EyeShade[] {EyeShade.BLACK, c};
+        };
+    }
+
+    /** The eye number of an iris and a sclera: each pair is exactly one of Vampirism's styles (a pair with no colour in it keeps the colour in the sclera). */
+    public static int vampireStore(EyeShade iris, EyeShade sclera) {
+        if (iris.colour()) {
+            boolean dark = iris == EyeShade.DARK;
+            EyeStyle style = switch (sclera) {
+                case SKIN -> EyeStyle.IRIS;
+                case WHITE -> EyeStyle.IRIS_WHITE;
+                case BLACK -> EyeStyle.IRIS_DARK;
+                default -> EyeStyle.FULL;
+            };
+            return style.store(dark);
+        }
+        return (iris == EyeShade.BLACK ? EyeStyle.SLIT : EyeStyle.WHITE_IRIS).store(sclera == EyeShade.DARK);
+    }
+
+    /**
+     * The eye number after picking {@code shade} for the iris ({@code iris} true) or the sclera: a white or black iris moves the colour into the sclera, a skin, white
+     * or black sclera moves it back into the iris, and colour in both stays one colour (full). Skin is no iris: picking it changes nothing.
+     */
+    public static int vampirePick(int stored, boolean iris, EyeShade shade) {
+        EyeShade[] now = vampireShades(stored);
+        EyeShade colour = EyeStyle.dark(stored) ? EyeShade.DARK : EyeShade.COLOUR;
+        EyeShade i = now[0];
+        EyeShade s = now[1];
+        if (iris) {
+            if (shade == EyeShade.SKIN) {
+                return EyeStyle.normalise(stored);
+            }
+            if (shade.colour()) {
+                s = s.colour() ? shade : s;
+            } else if (!s.colour()) {
+                s = colour;
+            }
+            i = shade;
+        } else {
+            if (shade.colour()) {
+                i = i.colour() ? shade : i;
+            } else if (!i.colour()) {
+                i = colour;
+            }
+            s = shade;
+        }
+        return vampireStore(i, s);
     }
 
     /** Vampirism's own blank fang type: no fangs drawn (fang type 6). */
@@ -215,6 +307,24 @@ public final class GalleryModel {
     /** The custom fur colour a picture shows: none while it shows one of the numbered skins (a skin tile, or the Skin tab's hover), else the one the player has. */
     public static int furDrawn(WolfTab tab, boolean presetShown, int stored) {
         return tab == WolfTab.SKIN && presetShown ? -1 : stored;
+    }
+
+    /**
+     * What the human-form row of a race with no forms stands for (the True Dragonewt): its one form, worn as the body picked there ({@code "dnewt_draconic"}), or the race's
+     * own look ({@code ""}); empty for a race with forms, whose row is its human form.
+     */
+    public static java.util.Optional<String> oneFormBody(boolean oneForm, java.util.Optional<String> worn) {
+        return oneForm ? java.util.Optional.of(worn.orElse("")) : java.util.Optional.empty();
+    }
+
+    /** A tile's name as drawn: at most two lines inside the tile, cut with an ellipsis when it does not fit ({@code cut}: the tooltip has it whole), and the star badge. */
+    public record TileText(List<String> lines, boolean cut, boolean badge) {
+    }
+
+    /** Owner 2026-12-13: the star is a badge in the tile's top-right corner, never text before the name, so a starred name lays out as an unstarred one. */
+    public static TileText tileText(String name, boolean starred, int width, java.util.function.ToIntFunction<String> measure) {
+        List<String> lines = net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.wrap(name, width, 2, measure);
+        return new TileText(lines, net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.isCut(lines), starred);
     }
 
     /** The lang key suffix of what a slot's choice reads as: {@code race}, {@code none}, {@code piece} or {@code mixed}. */

@@ -128,7 +128,7 @@ public final class BookGalleryPage implements HubPageView {
 
     private Component subtitle(HubScreen.Frame f, GalleryState.Ctx c) {
         Component formName = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE
-                ? Component.translatable(HUB + (st.form == Form.HUMAN ? "form.human" : "form.true"))
+                ? st.formName(st.form)
                 : c.forms().stream().filter(st::selected).findFirst().map(st::formLabel).orElse(Component.translatable(HUB + "form.human"));
         var races = f.view.races();
         return races.isEmpty() ? formName : Component.translatable(KEY + "line", PageKit.race(f.view, races.get(0)), formName);

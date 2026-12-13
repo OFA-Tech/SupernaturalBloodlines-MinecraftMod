@@ -248,6 +248,7 @@ final class DevScene {
     /**
      * {@code eyes-<kind>-e<N>[-glow]}: the owner's case, a True Dragonewt in its human form seen up close, with eye number N (style * 2 + dark) and the Glowing choice.
      * Kinds: {@code vampire} (a Vampirism vampire), {@code hybrid} (an Original hybrid in Werewolves' human form), {@code werewolf} (a plain werewolf in it).
+     * {@code draconic}: the True Dragonewt wears its draconic body.
      */
     private static void eyes(Minecraft mc, net.minecraft.client.server.IntegratedServer server, List<String> flags) {
         if (server == null) {
@@ -263,7 +264,10 @@ final class DevScene {
         DevSkin.install();
         PreviewOverride.clearAll();
         var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, eye, glow);
-        if (kind.equals("werewolf") || flags.contains("wolfhuman")) {
+        // the Werewolves form the scene shows: beast ("beast"), the human form (a werewolf, "wolfhuman"), or none, so a beast form a shot before left in the world
+        // save is gone (a hybrid's draconic body came out as the wolf's head)
+        String wolfFormName = kind.equals("werewolf") || flags.contains("wolfhuman") ? flags.contains("beast") ? "BEAST" : "HUMAN" : "NONE";
+        if (!kind.equals("vampire")) {
             // Werewolves' client reads a synced "form" into the form it already has (deserializeUpdateNBT calls switchForm(form) with its own field), so the
             // client learns a form only from the form action; the scene sets the client's copy itself once the new faction has reached it
             Thread later = new Thread(() -> {
@@ -276,7 +280,12 @@ final class DevScene {
                     try {
                         Class<?> forms = Class.forName("de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm");
                         Object wolf = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(mc.player).getCurrentFactionPlayer().orElseThrow();
-                        wolf.getClass().getMethod("switchForm", forms).invoke(wolf, forms.getField("HUMAN").get(null));
+                        // "beast": Werewolves' beast form, a transformed werewolf
+                        wolf.getClass().getMethod("switchForm", forms).invoke(wolf, forms.getField(wolfFormName).get(null));
+                        if (flags.contains("angry")) {
+                            // "angry": the roar's anger on the client for the whole shot (what an Alpha's roar or a rage sets)
+                            net.ofatech.supernaturalbloodlines.client.RoarClient.show(mc.player.getId(), 1_000_000);
+                        }
                     } catch (ReflectiveOperationException | RuntimeException e) {
                         net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes: no client human form ({})", e.toString());
                     }
@@ -302,16 +311,22 @@ final class DevScene {
                     .ifPresent(r -> net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.unlock(sp, ((net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite) r).routeId()));
             sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(Form.HUMAN, 0L));
             var species = kind.equals("hybrid") ? net.ofatech.supernaturalbloodlines.core.bloodline.Species.ORIGINAL_HYBRID : net.ofatech.supernaturalbloodlines.core.bloodline.Species.NONE;
-            net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(sp, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(sp).toBuilder().species(species).build());
+            // fed, so a calm shot is calm (a hybrid at 6 blood or less flares from hunger); "hungry" for the hungry shot
+            net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(sp, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(sp).toBuilder().species(species)
+                    .thirst(flags.contains("hungry") ? 4 : 20).build());
             if (kind.equals("vampire")) {
                 handler.setFactionAndLevel(de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION, 1);
+                // fed, so a calm shot is calm (a vampire at 6 blood or less flares from hunger); "hungry" leaves a new vampire's low blood
+                if (!flags.contains("hungry")) {
+                    de.teamlapen.vampirism.api.VampirismAPI.vampirePlayer(sp).drinkBlood(20, 0f, de.teamlapen.vampirism.api.entity.player.vampire.IDrinkBloodContext.none());
+                }
             } else {
                 for (var f : de.teamlapen.vampirism.api.VampirismAPI.factionRegistry().getPlayableFactions()) {
                     if (f.getID().toString().equals("werewolves:werewolf")) {
                         handler.setFactionAndLevel(f, 1);
                     }
                 }
-                if (wolfForm) {
+                {
                     // a second later: the client takes the new faction after this tick and would drop a form synced with it
                     server.tell(new net.minecraft.server.TickTask(server.getTickCount() + 20, () -> {
                         try {
@@ -320,7 +335,7 @@ final class DevScene {
                             // setForm(action, form) is the form action's own call: it switches and syncs the form to the client (switchForm alone does not)
                             for (var m : wolf.getClass().getMethods()) {
                                 if (m.getName().equals("setForm") && m.getParameterCount() == 2) {
-                                    m.invoke(wolf, null, forms.getField("HUMAN").get(null));
+                                    m.invoke(wolf, null, forms.getField(wolfFormName).get(null));
                                 }
                             }
                             if (kind.equals("werewolf")) {
@@ -339,6 +354,29 @@ final class DevScene {
                         .ifPresent(i -> sp.getInventory().items.set(8, new ItemStack(i)));
             }
             net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.write(sp, look);
+            if (flags.contains("draconic") && !wolfForm) {
+                // the owner's screenshots: the True Dragonewt in its draconic body (its Body slot's first pick fills in the body's own parts)
+                sp.setData(AppearanceSaved.LOOKS, net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.pickBody(LookChoices.EMPTY, "tensura:true_dragonewt",
+                        net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.choice("dnewt_draconic")));
+            }
+            if (flags.contains("pick")) {
+                // the player's own picks (owner 2026-12-13): a teal Custom iris and a pink Custom sclera, shown when calm; set again after the race change has settled
+                Runnable pick = () -> {
+                    var looks = sp.getData(AppearanceSaved.LOOKS);
+                    var eyesNow = looks.of(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN).of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES);
+                    sp.setData(AppearanceSaved.LOOKS, looks.with(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES,
+                            eyesNow.withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0))));
+                };
+                pick.run();
+                for (int later : new int[] {40, 80, 120}) {
+                    server.tell(new net.minecraft.server.TickTask(server.getTickCount() + later, () -> {
+                        pick.run();
+                        net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE pick eyes={}", sp.getData(AppearanceSaved.LOOKS).of(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN).of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES));
+                    }));
+                }
+            }
+            // "flare": the eyes flare (vamping out, a power used) for the whole shot; without it, calm
+            net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.devFlare(sp, flags.contains("flare"));
             net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
             net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes kind={} eye={} glow={} read={} wolfForm={}", kind, eye, glow,
                     net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.read(sp), net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(sp));

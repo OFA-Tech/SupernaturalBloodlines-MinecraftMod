@@ -27,7 +27,7 @@ public final class VampireMasks {
     private static final int LIMIT = 64;
     private static final String NAMESPACE = "vampirism";
 
-    private record Key(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim, VampireEyes.Layer layer, int oddLeft, int oddRight) {
+    private record Key(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim, VampireEyes.Layer layer, int oddLeft, int oddRight, int sclera) {
     }
 
     /** The registered texture and the 64x64 ARGB it was made from. */
@@ -78,7 +78,17 @@ public final class VampireMasks {
     }
 
     public static Optional<Made> made(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim, VampireEyes.Layer layer, int oddLeft, int oddRight) {
-        Key key = new Key(skin, eyes, eyes ? EyeStyle.normalise(type) : type, fit, overlay, rankCore, rankRim, layer, oddLeft, oddRight);
+        return made(skin, eyes, type, fit, overlay, rankCore, rankRim, layer, oddLeft, oddRight, VampireEyes.NO_RANK);
+    }
+
+    /** The same with the player's sclera colour ({@code sclera} an RGB, negative for the style's own; owner 2026-12-13). */
+    public static Optional<ResourceLocation> of(ResourceLocation skin, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim, VampireEyes.Layer layer, int oddLeft, int oddRight, int sclera) {
+        return made(skin, true, type, fit, overlay, rankCore, rankRim, layer, oddLeft, oddRight, sclera).map(Made::texture);
+    }
+
+    public static Optional<Made> made(ResourceLocation skin, boolean eyes, int type, FaceFit fit, boolean overlay, int rankCore, int rankRim, VampireEyes.Layer layer, int oddLeft, int oddRight,
+            int sclera) {
+        Key key = new Key(skin, eyes, eyes ? EyeStyle.normalise(type) : type, fit, overlay, rankCore, rankRim, layer, oddLeft, oddRight, sclera);
         Optional<Made> made = CACHE.get(key);
         if (made == null) {
             made = make(key);
@@ -97,7 +107,7 @@ public final class VampireMasks {
             FaceMaps.Read skin = FaceMaps.read(key.skin());
             FaceMap map = skin.map().fitted(key.fit());
             // the eyes are the skin's own eye colour (or a dark version of it), the fangs Vampirism's texture moved onto the skin's mouth
-            int[] argb = key.eyes() ? VampireEyes.paint(skin.face(), skin.hat(), map, key.type(), key.overlay(), key.rankCore(), key.rankRim(), key.layer(), key.oddLeft(), key.oddRight())
+            int[] argb = key.eyes() ? VampireEyes.paint(skin.face(), skin.hat(), map, key.type(), key.overlay(), key.rankCore(), key.rankRim(), key.layer(), key.oddLeft(), key.oddRight(), key.sclera())
                     : VampireFace.fangs(read(original(false, key.type())), map, key.overlay());
             // the texture also carries the paint on the hat, for Skin Layers 3D's voxels in front of the face (Made keeps the mask as painted)
             int[] drawn = net.ofatech.supernaturalbloodlines.core.raceform.SkinShell.withOuterCopy(argb, SkinPixels.forShell(key.skin()));
@@ -107,7 +117,7 @@ public final class VampireMasks {
                     image.setPixelRGBA(x, y, SkinImages.argb(drawn[y * 64 + x]));
                 }
             }
-            String text = key.skin() + "|" + key.eyes() + "|" + key.type() + "|" + key.fit() + "|" + key.overlay() + "|" + key.rankCore() + "|" + key.rankRim() + "|" + key.layer() + "|" + key.oddLeft() + "|" + key.oddRight();
+            String text = key.skin() + "|" + key.eyes() + "|" + key.type() + "|" + key.fit() + "|" + key.overlay() + "|" + key.rankCore() + "|" + key.rankRim() + "|" + key.layer() + "|" + key.oddLeft() + "|" + key.oddRight() + "|" + key.sclera();
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID,
                     "vampire_mask/" + UUID.nameUUIDFromBytes(text.getBytes(StandardCharsets.UTF_8)));
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));

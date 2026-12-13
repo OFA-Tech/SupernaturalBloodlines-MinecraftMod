@@ -23,7 +23,7 @@ public final class RaceChange {
 
     /**
      * What a wipe keeps: every slot choice whose pieces the new tree still offers ({@code offered}, the pieces the slot offer works out for the new race's whole tree;
-     * any Hair colour always is). A choice of no piece (the race's own look, None) goes back to the new race's own.
+     * any Hair colour always is). A choice of no piece (the race's own look, None) goes back to the new race's own, except the Custom colours of the player's own eyes.
      */
     public static LookChoices kept(LookChoices now, Collection<String> offered) {
         Map<Form, FormChoices> out = new HashMap<>();
@@ -33,6 +33,9 @@ public final class RaceChange {
                 List<String> pieces = choice.pieces().orElse(List.of());
                 if (!pieces.isEmpty() && SlotOffer.variants(slot, offered, List.of()).containsAll(pieces)) {
                     slots.put(slot, choice);
+                } else if (ownEyeColours(slot, choice)) {
+                    // the colours of the player's own eyes (a Custom iris or sclera, no piece) belong to no race: kept like a hair colour
+                    slots.put(slot, choice);
                 }
             });
             if (!slots.isEmpty()) {
@@ -40,6 +43,11 @@ public final class RaceChange {
             }
         });
         return new LookChoices(out);
+    }
+
+    /** An Eyes choice of the race's own look (no piece list, not None) that colours the eyes with a Custom iris or sclera. */
+    private static boolean ownEyeColours(Slot slot, SlotChoice choice) {
+        return slot == Slot.EYES && choice.pieces().isEmpty() && (SlotChoice.isCustom(choice.tint()) || SlotChoice.isCustom(choice.sclera()));
     }
 
     /** The hidden or shown pieces a wipe keeps: those the new tree still offers. */

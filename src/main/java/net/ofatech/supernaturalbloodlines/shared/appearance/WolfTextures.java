@@ -74,6 +74,27 @@ public final class WolfTextures {
         }).orElse(source);
     }
 
+    /**
+     * A texture on a grey ramp: each pixel's luminance, the brightest made white, so a Custom colour multiplied over it keeps the painting's light and shade in that
+     * colour (owner 2026-12-13: colour variants share one grey ramp). The source is the coloured texture, so the default looks never change.
+     */
+    public static ResourceLocation grey(ResourceLocation source) {
+        Key key = new Key("grey", source.toString(), 0, 0, 0);
+        return cached(key, () -> {
+            try (NativeImage image = read(source)) {
+                int w = image.getWidth(), h = image.getHeight();
+                int[] pixels = new int[w * h];
+                for (int i = 0; i < pixels.length; i++) {
+                    pixels[i] = argb(image.getPixelRGBA(i % w, i / w));
+                }
+                return Optional.of(register("grey", key.toString(), w, h, net.ofatech.supernaturalbloodlines.core.raceform.GreyRamp.of(pixels)));
+            } catch (IOException | RuntimeException e) {
+                SupernaturalBloodlines.LOGGER.warn("Race forms: cannot make the grey ramp of {}", source, e);
+                return Optional.empty();
+            }
+        }).orElse(source);
+    }
+
     /** The full-bright glow layer of the drake's wing veins in the membrane colour ({@link net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks#veinGlow}). */
     public static Optional<ResourceLocation> veinGlow(String name, ResourceLocation source, int sail) {
         Key key = new Key("veins", source.toString(), sail, 0, 0);

@@ -43,6 +43,40 @@ class VampireEyesTest {
         assertEquals(0xA0 * 45 / 100, got[2]);
     }
 
+    /**
+     * Owner 2026-12-13 (round 3: "the vampire flare is too faint"): a flared vampire iris is clearly brighter and more saturated, on a picked colour as on a dark one,
+     * yet a step below a werewolf's rank glow (#1821): its brightness stays under the rank colours' full brightness, and it is drawn full bright, not added on top.
+     */
+    @Test
+    void aVampiresFlareIsClearlyBrighterYetAStepBelowTheRankGlow() {
+        for (int iris : new int[] {0xFF2FA8A0, 0xFF47352B, 0xFF8B1A1A, 0xFF3A4FB0}) {
+            float[] before = net.ofatech.supernaturalbloodlines.core.appearance.FurColours.toHsb(iris & 0xFFFFFF);
+            float[] after = net.ofatech.supernaturalbloodlines.core.appearance.FurColours.toHsb(VampireEyes.glowColour(iris) & 0xFFFFFF);
+            assertTrue(after[2] >= Math.min(0.85f, before[2] + 0.2f), Integer.toHexString(iris) + " is not clearly brighter: " + after[2]);
+            assertTrue(after[1] >= before[1] + (1 - before[1]) * 0.7f - 0.02f, Integer.toHexString(iris) + " is not more saturated: " + after[1]);
+            assertTrue(after[2] <= VampireEyes.GLOW_MAX_BRIGHTNESS + 0.01f, Integer.toHexString(iris) + " as bright as a rank glow");
+        }
+        for (int rank : new int[] {net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour.GOLD, net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour.RED,
+                net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour.BLUE}) {
+            assertTrue(net.ofatech.supernaturalbloodlines.core.appearance.FurColours.toHsb(rank)[2] > VampireEyes.GLOW_MAX_BRIGHTNESS, "the rank glow is the brighter step");
+        }
+        // the full-bright layer of a vampire's flare: its iris pixels only, in the glow colour
+        int[] face = new int[64];
+        java.util.Arrays.fill(face, 0xFF7A5030);
+        FaceMap.Eyes e = FaceMap.STEVE.eyes();
+        face[e.row() * 8 + e.leftIris()] = 0xFF2FA8A0;
+        face[e.row() * 8 + e.rightIris()] = 0xFF2FA8A0;
+        int[] bright = VampireEyes.paint(face, null, FaceMap.STEVE, EyeStyle.IRIS.store(false), false, 0x2FA8A0, VampireEyes.NO_RANK, VampireEyes.Layer.VAMPIRE_BRIGHT);
+        int lit = 0;
+        for (int px : bright) {
+            if (px != 0) {
+                assertEquals(VampireEyes.glowColour(0xFF2FA8A0), px);
+                lit++;
+            }
+        }
+        assertTrue(lit >= 2, "no iris pixel in the bright layer");
+    }
+
     /** Owner rule: a pure vampire's glow is clearly visible on a dark iris (the owner's dark brown): more saturation and brightness, the same hue, the iris pixels only. */
     @Test
     void aVampiresGlowMakesTheIrisMoreVividInItsOwnHue() {

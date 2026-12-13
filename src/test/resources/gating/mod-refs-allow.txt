@@ -326,3 +326,6 @@ parts/raceforms/WolfHumanForm.java | vampirism | parts/raceforms/WolfHumanForm.j
 parts/supernatural/client/hub/DevScene.java | tensura | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); apply returns unless tensura and vampirism are loaded
 parts/supernatural/client/hub/DevScene.java | vampirism | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); apply returns unless tensura and vampirism are loaded
 parts/supernatural/client/hub/DollScenes.java | tensura | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); only DevScene.apply calls it, and apply returns unless tensura and vampirism are loaded
+parts/hud/bite/VampirismFlare.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("vampirism"); FlareService only holds the blood hook and names none of it
+parts/hud/gametest/FlareGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("vampirism") and isLoaded("werewolves")
+parts/hud/gametest/FlareGameTests.java | werewolves | parts/hud/HudPart.java#init | as above

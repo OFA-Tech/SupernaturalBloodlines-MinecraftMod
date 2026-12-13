@@ -60,7 +60,11 @@ public final class GalleryState {
     /** Everything the views need from the player this frame. */
     /** {@code vampire}: a vampire kind (Vampirism's eye styles, glow and fangs in Eyes and Mouth); {@code werewolf}: a werewolf with a human form (its rank glow in Eyes). */
     public record Ctx(LocalPlayer p, FormStatePayload state, List<StudioTabs.Tab> tabs, List<GalleryModel.FormRow> forms, List<GalleryModel.GroupTab> groups,
-            StudioHooks.RacePieces race, List<Slot> slots, List<Slot> open, boolean greyed, boolean vampire, boolean werewolf) {
+            StudioHooks.RacePieces race, List<Slot> slots, List<Slot> open, boolean greyed, boolean vampire, boolean werewolf, boolean rankEyes) {
+        /** The Vampirism tiles of a slot for this player: none for anyone not a vampire kind, no eye styles for a rank-eyed one. */
+        java.util.Optional<GalleryModel.VampireTab> vampireTab(Slot s) {
+            return vampire ? GalleryModel.vampireTiles(s, rankEyes) : java.util.Optional.empty();
+        }
     }
 
     Form form = Form.HUMAN;
@@ -330,7 +334,9 @@ public final class GalleryState {
         List<Slot> slots = SlotOffer.tabs().stream().filter(s -> s != Slot.BODY || form == Form.TRUE || oneForm).toList();
         var saved = p.getData(AppearanceSaved.LOOKS).of(form);
         java.util.Optional<String> worn = bodyOn(form, race, saved);
+        humanBody = oneForm(Form.HUMAN, race) ? java.util.Optional.empty() : bodyOn(Form.HUMAN, race, p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN));
         draconic = worn.isPresent();
+        oneFormBody = GalleryModel.oneFormBody(oneForm(Form.HUMAN, race), bodyOn(Form.HUMAN, race, p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN)));
         boolean dragon = drakeTree(form, race);
         boolean drake = dragon && SlotOffer.chosenIn(saved, Slot.BODY).stream().anyMatch(ShowLooks.DRAKE.get(Slot.BODY)::contains);
         boolean vampire = vampirismThere() && (devVampire || VampireLook.wearsFace(p));
@@ -355,7 +361,8 @@ public final class GalleryState {
         hoverVamp = null;
         hoverWolf = null;
         previewBox = null;
-        return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed, vampire, werewolf);
+        return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed, vampire, werewolf,
+                GalleryModel.rankEyes(vampire, VampireLook.isHybrid(p) && !devVampire, werewolf));
     }
 
     private static Form previewForm(Section section, GalleryModel.Group group, Form form) {
@@ -400,9 +407,28 @@ public final class GalleryState {
 
     // ---- what a row says -----------------------------------------------------------------------------------------------------------------------
 
+    /** The human-form bank's body when the race has no forms ({@link GalleryModel#oneFormBody}), set each frame. */
+    private java.util.Optional<String> oneFormBody = java.util.Optional.empty();
+
+    /** A form's name: "Human form" and "True form", but a race with no forms has one form, named after its body ("Draconic form") or "Race form". */
+    Component formName(Form f) {
+        if (f == Form.HUMAN && oneFormBody.isPresent()) {
+            return oneFormBody.get().isEmpty() ? Component.translatable(KEY + "form.one")
+                    : Component.translatable(KEY + "form.body", GalleryParts.pieceName(oneFormBody.get()));
+        }
+        if (f == Form.HUMAN && humanBody.isPresent()) {
+            // the human form wears a body of ours (a True Dragonewt's draconic body): say so, the picture is that body, not the true form
+            return Component.translatable(KEY + "form.human_body", Component.translatable(HUB + "form.human"), GalleryParts.pieceName(humanBody.get()));
+        }
+        return Component.translatable(HUB + (f == Form.HUMAN ? "form.human" : "form.true"));
+    }
+
+    /** The body of ours the human form wears, set each frame (empty: the player's own body). */
+    private java.util.Optional<String> humanBody = java.util.Optional.empty();
+
     Component formLabel(GalleryModel.FormRow row) {
         return switch (row.kind()) {
-            case HUMAN -> Component.translatable(HUB + "form.human");
+            case HUMAN -> formName(Form.HUMAN);
             case TRUE -> Component.translatable(HUB + "form.true");
             case WEREWOLF -> wolfCount > 1 ? Component.translatable(KEY + "wolf." + row.arg().toLowerCase(Locale.ROOT)) : Component.translatable(KEY + "wolf.one");
             case MIMICRY -> Component.translatable(HUB + "mimicry.title");
@@ -511,7 +537,30 @@ public final class GalleryState {
     }
 
     /** The pieces the chosen slot offers: those the race's whole evolution tree wears, and any the player still has chosen there. */
+    /**
+     * One tile per type (owner 2026-12-13): the offered pieces with each colour group ({@link net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups}) shown
+     * once, as the member worn, else the race's own, else the first offered; the other members are swatches of the palette ({@link #members}).
+     */
     List<String> variants(Ctx c) {
+        if (slot == null) {
+            return List.of();
+        }
+        List<String> prefer = new java.util.ArrayList<>(p(c).of(choiceForm(slot)).of(slot).pieces().orElse(List.of()));
+        prefer.add(ShowLooks.star(c.race().raceId(), form, slot));
+        bodyOn(c).map(b -> ShowLooks.oneFormParts(b, slot)).filter(l -> !l.isEmpty()).ifPresent(l -> prefer.add(l.getFirst()));
+        return net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.collapse(members(c), prefer);
+    }
+
+    /** Every piece the chosen slot offers, the colours of one type included: what a swatch may pick. */
+    List<String> members(Ctx c) {
+        return slot == null ? List.of() : offered(c);
+    }
+
+    private static net.ofatech.supernaturalbloodlines.core.appearance.LookChoices p(Ctx c) {
+        return c.p().getData(AppearanceSaved.LOOKS);
+    }
+
+    private List<String> offered(Ctx c) {
         java.util.Optional<String> worn = bodyOn(c);
         if (slot != null && worn.isPresent() && slot != Slot.BODY) {
             return ShowLooks.oneFormParts(worn.get(), slot);
@@ -531,10 +580,11 @@ public final class GalleryState {
 
     String star(Ctx c) {
         java.util.Optional<String> worn = bodyOn(c);
-        if (slot != null && worn.isPresent() && slot != Slot.BODY && !ShowLooks.oneFormParts(worn.get(), slot).isEmpty()) {
-            return ShowLooks.oneFormParts(worn.get(), slot).getFirst();
-        }
-        return slot == null ? "" : ShowLooks.star(c.race().raceId(), form, slot);
+        String own = slot != null && worn.isPresent() && slot != Slot.BODY && !ShowLooks.oneFormParts(worn.get(), slot).isEmpty() ? ShowLooks.oneFormParts(worn.get(), slot).getFirst()
+                : slot == null ? "" : ShowLooks.star(c.race().raceId(), form, slot);
+        // the race's piece stands for its type: the tile of that type (in the colour worn) is the starred one, so no type has two tiles
+        return net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.of(own)
+                .flatMap(g -> variants(c).stream().filter(g.members()::contains).findFirst()).orElse(own);
     }
 
     /** With no default in the chosen slot: the first piece the race's show offers there (the character's own look), starred; empty otherwise. */

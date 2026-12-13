@@ -88,7 +88,35 @@ public final class WolfEyes {
         if (colour.isEmpty() || VampireLook.isHybrid(player) || WolfLook.current(player).filter("HUMAN"::equals).isEmpty()) {
             return;
         }
-        paintOn(model, pose, buffers, player.getSkin().texture(), player.getData(AppearanceSaved.FACE_FIT), colour.get(), glowsInHuman(player) ? 0xF000F0 : light);
+        net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Eyes mood = EyeMood.eyes(player, glowsInHuman(player));
+        // angry, transformed or flaring (#1883): the rank iris glows at the rank's brightness, as a hybrid kind's: the eyes lit like the skin, the rank colour added full
+        // bright over the iris (an emissive draw alone is still shaded by the face's light, a dull ochre)
+        boolean rankGlow = net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.rankGlow(net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WOLF, mood);
+        int lit = mood.glow() && !rankGlow ? 0xF000F0 : light;
+        if (mood.iris() < 0 && mood.sclera() < 0 && !rankGlow) {
+            // the Rank swatch, the default: the rank's colour on the iris, as before
+            paintOn(model, pose, buffers, player.getSkin().texture(), player.getData(AppearanceSaved.FACE_FIT), colour.get(), lit);
+            return;
+        }
+        // calm with picks (owner 2026-12-13): the skin's own eyes with the chosen iris (or the rank's) and the chosen sclera
+        ResourceLocation skin = player.getSkin().texture();
+        FaceFit fit = player.getData(AppearanceSaved.FACE_FIT);
+        FaceMap map = FaceMaps.of(skin).fitted(fit);
+        boolean onHat = model.hat.visible && map.eyesOnOverlay();
+        int core = mood.iris() >= 0 ? mood.iris() : colour.get().core();
+        var none = net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.NO_RANK;
+        int iris = net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle.IRIS.store(false);
+        // the head, or the hat when it covers the eyes; both when Skin Layers 3D's voxels are on the hat (VampireMasks carries the paint on both)
+        java.util.List<ModelPart> parts = net.ofatech.supernaturalbloodlines.compat.skinlayers.SkinLayers3D.faceParts(model, onHat);
+        VampireMasks.of(skin, iris, fit, onHat, core, none, rankGlow ? net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.FLAT : net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.ALL,
+                none, none, mood.sclera()).ifPresent(mask -> {
+                    RenderType type = lit == 0xF000F0 ? RenderType.entityTranslucentEmissive(mask) : RenderType.entityTranslucent(mask);
+                    parts.forEach(part -> part.render(pose, buffers.getBuffer(type), lit, OverlayTexture.NO_OVERLAY));
+                });
+        if (rankGlow) {
+            VampireMasks.of(skin, iris, fit, onHat, core, none, net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.BRIGHT, none, none)
+                    .ifPresent(bright -> parts.forEach(part -> part.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, OverlayTexture.NO_OVERLAY)));
+        }
     }
 
     /** The colour on the eyes of this skin, on the head or on the hat when it covers them, lit at {@code light} (full bright is 0xF000F0). */

@@ -51,9 +51,9 @@ class GalleryModelTest {
         assertEquals(Set.of(Slot.EYES, Slot.MOUTH), GalleryModel.kindSlots(true, false));
         assertEquals(Set.of(Slot.EYES), GalleryModel.kindSlots(false, true));
         assertEquals(Set.of(), GalleryModel.kindSlots(false, false), "a plain human sees no Vampirism tiles");
-        assertEquals(Optional.of(GalleryModel.VampireTab.EYES), GalleryModel.vampireTiles(Slot.EYES));
-        assertEquals(Optional.of(GalleryModel.VampireTab.FANGS), GalleryModel.vampireTiles(Slot.MOUTH));
-        assertEquals(Optional.empty(), GalleryModel.vampireTiles(Slot.HORNS));
+        assertEquals(Optional.of(GalleryModel.VampireTab.EYES), GalleryModel.vampireTiles(Slot.EYES, false));
+        assertEquals(Optional.of(GalleryModel.VampireTab.FANGS), GalleryModel.vampireTiles(Slot.MOUTH, false));
+        assertEquals(Optional.empty(), GalleryModel.vampireTiles(Slot.HORNS, false));
     }
 
     @Test
@@ -88,6 +88,29 @@ class GalleryModelTest {
         assertEquals(7, GalleryModel.VampireTab.FANGS.tiles());
         assertEquals(6, GalleryModel.VampireTab.EYES.tiles(), "iris, iris and white, iris and dark, white iris, full colour, slit");
         assertEquals(2, GalleryModel.VampireTab.GLOW.tiles());
+    }
+
+    /** Owner 2026-12-13: the eye styles encode colour, so Vampirism's eyes are one tile with an iris picker and a sclera picker. */
+    @Test
+    void vampireEyesAreOneTileWithAnIrisAndAScleraPicker() {
+        assertEquals(1, GalleryModel.vampireTileCount(GalleryModel.VampireTab.EYES));
+        assertEquals(7, GalleryModel.vampireTileCount(GalleryModel.VampireTab.FANGS));
+        for (int stored = 0; stored < 12; stored++) {
+            GalleryModel.EyeShade[] s = GalleryModel.vampireShades(stored);
+            assertEquals(stored, GalleryModel.vampireStore(s[0], s[1]), "eye " + stored + " survives the pickers: " + s[0] + "/" + s[1]);
+        }
+        assertEquals(EyeStyleNumbers.IRIS_DARK_OWN, GalleryModel.vampireStore(GalleryModel.EyeShade.COLOUR, GalleryModel.EyeShade.BLACK));
+        int whiteIris = GalleryModel.vampirePick(0, true, GalleryModel.EyeShade.WHITE);
+        assertEquals(6, whiteIris, "a white iris puts the eye colour in the sclera");
+        assertEquals(0, GalleryModel.vampirePick(whiteIris, false, GalleryModel.EyeShade.SKIN), "a skin sclera puts the colour back in the iris");
+        assertEquals(8, GalleryModel.vampirePick(0, false, GalleryModel.EyeShade.COLOUR), "colour in both: full");
+        assertEquals(9, GalleryModel.vampirePick(8, true, GalleryModel.EyeShade.DARK), "full stays full in the dark colour");
+        assertEquals(11, GalleryModel.vampirePick(9, true, GalleryModel.EyeShade.BLACK), "a black iris on the dark colour: the slit");
+        assertEquals(0, GalleryModel.vampirePick(0, true, GalleryModel.EyeShade.SKIN), "skin is no iris: nothing changes");
+    }
+
+    private static final class EyeStyleNumbers {
+        static final int IRIS_DARK_OWN = 4;
     }
 
     @Test
@@ -206,6 +229,49 @@ class GalleryModelTest {
         assertEquals(-1, GalleryModel.furDrawn(GalleryModel.WolfTab.SKIN, true, 0x336699), "a preset under the pointer is drawn as Werewolves draws it");
         assertEquals(0x336699, GalleryModel.furDrawn(GalleryModel.WolfTab.SKIN, false, 0x336699));
         assertEquals(0x336699, GalleryModel.furDrawn(GalleryModel.WolfTab.EYES, true, 0x336699), "the eye tiles keep the player's fur");
+    }
+
+    /** Owner 2026-12-13: the star is a badge in the tile's corner, not text before the name; a name wraps to two lines in the tile, else ends in an ellipsis. */
+    @Test
+    void aTileNameNeverCarriesTheStarAndNeverLeavesTheTile() {
+        java.util.function.ToIntFunction<String> six = s -> s.length() * 6;
+        var starred = GalleryModel.tileText("Draconic", true, 50, six);
+        assertTrue(starred.badge());
+        assertEquals(List.of("Draconic"), starred.lines(), "the star no longer pushes the name onto a second line");
+        var plain = GalleryModel.tileText("Draconic", false, 50, six);
+        assertEquals(starred.lines(), plain.lines(), "a starred and an unstarred tile lay out their name the same");
+        var wrapped = GalleryModel.tileText("Green slit eyes", false, 60, six);
+        assertEquals(2, wrapped.lines().size());
+        var cut = GalleryModel.tileText("Raised violet wings of the dusk", false, 60, six);
+        assertEquals(2, cut.lines().size());
+        assertTrue(cut.cut(), "too long for two lines: cut, the whole name in the tooltip");
+        assertTrue(cut.lines().getLast().endsWith("\u2026"));
+        for (var t : List.of(starred, plain, wrapped, cut)) {
+            t.lines().forEach(l -> {
+                assertTrue(six.applyAsInt(l) <= 60, "line wider than the tile: " + l);
+                assertFalse(l.contains("\u2605"), "a star in the name: " + l);
+            });
+        }
+    }
+
+    /** Owner 2026-12-13 (correcting the first "always rank"): a werewolf-like picks its eyes when calm; a hybrid kind has the Iris and Sclera rows, not Vampirism's eye tile. */
+    @Test
+    void aWerewolfLikeIsARankEyedKindWithoutTheVampireEyeTile() {
+        assertTrue(GalleryModel.rankEyes(false, false, true), "a plain werewolf");
+        assertTrue(GalleryModel.rankEyes(true, true, false), "a hybrid kind (hybrid, Original hybrid, tribrid)");
+        assertFalse(GalleryModel.rankEyes(true, false, false), "a pure vampire chooses its eyes");
+        assertFalse(GalleryModel.rankEyes(false, false, false));
+        assertEquals(Optional.empty(), GalleryModel.vampireTiles(Slot.EYES, true), "no Vampirism eye tiles: their style and colour are the rank's");
+        assertEquals(Optional.of(GalleryModel.VampireTab.FANGS), GalleryModel.vampireTiles(Slot.MOUTH, true), "the fangs stay");
+        assertEquals(Optional.of(GalleryModel.VampireTab.EYES), GalleryModel.vampireTiles(Slot.EYES, false));
+    }
+
+    /** Owner 2026-12-13: a True Dragonewt wearing its draconic body was headed "Human form". A race with no forms has one form, named after the body it wears. */
+    @Test
+    void theOneFormOfARaceWithNoFormsIsNamedAfterItsBody() {
+        assertEquals(Optional.empty(), GalleryModel.oneFormBody(false, Optional.of("dnewt_draconic")), "a race with forms keeps Human form");
+        assertEquals(Optional.of("dnewt_draconic"), GalleryModel.oneFormBody(true, Optional.of("dnewt_draconic")));
+        assertEquals(Optional.of(""), GalleryModel.oneFormBody(true, Optional.empty()), "no body picked: the race's own form");
     }
 
     @Test

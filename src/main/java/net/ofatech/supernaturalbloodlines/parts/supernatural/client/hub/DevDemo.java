@@ -97,7 +97,9 @@ final class DevDemo {
      * {@code appearance_real_<slot>_<true|human>}: the gallery of the dev player as they really are (the race the scene before it gave them on the server, after a Reset),
      * with the real race hook, no stand-in tree, no preview override.
      */
-    static void real(String arg) {
+    static void real(String shot) {
+        // "eyes_human@hybrid": a tag after "@" only names the file, so one run can shoot the same slot for several kinds
+        String arg = shot.contains("@") ? shot.substring(0, shot.indexOf('@')) : shot;
         net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.installRaceHook();
         net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.clearAll();
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = false;
@@ -107,7 +109,22 @@ final class DevDemo {
         String slot = arg.substring(0, arg.lastIndexOf('_'));
         var kind = human ? net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN : net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE;
         gallery.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(kind, ""));
-        gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.valueOf(slot.toUpperCase(java.util.Locale.ROOT)));
+        var theSlot = net.ofatech.supernaturalbloodlines.core.appearance.Slot.valueOf(slot.toUpperCase(java.util.Locale.ROOT));
+        gallery.devSlot(theSlot);
+        if (shot.contains("~custom")) {
+            // "wings_human@hybrid~custom": the slot wears a Custom colour, so its Custom swatch is on and its colour bars open (owner 2026-12-13)
+            var me = net.minecraft.client.Minecraft.getInstance().player;
+            var form = human ? net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN : net.ofatech.supernaturalbloodlines.core.raceform.Form.TRUE;
+            var now = me.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.LOOKS).of(form).of(theSlot);
+            var choice = now.withTint(net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.custom(0x3FA8E0));
+            if (theSlot == net.ofatech.supernaturalbloodlines.core.appearance.Slot.HAIR && now.pieces().isEmpty()) {
+                choice = new net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice(java.util.Optional.of(List.of("hair_gold")), choice.tint(), 0, 0, 100, false);
+            }
+            if (theSlot == net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES) {
+                choice = choice.withSclera(net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.custom(0xF0A0C0));
+            }
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceNet.Choose(form.key(), theSlot.key(), choice));
+        }
     }
 
     /** "appearance_wolf@alpha": the shot's page, then the wolf rank the dev player holds for it (beta, alpha, innocent = a Beta who killed an innocent, true_alpha). */

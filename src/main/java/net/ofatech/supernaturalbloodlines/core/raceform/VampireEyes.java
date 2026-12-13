@@ -42,14 +42,17 @@ public final class VampireEyes {
 
     /**
      * Which pixels of the eyes a mask holds: all of them, the ones that glow (iris pixels, drawn full bright), the rest (drawn lit like the skin), or all of them with the
-     * iris in its glowing colour ({@link #glowColour}), the whole mask lit like the skin: a pure vampire's glow, a step below a werewolf's full-bright rank glow.
+     * iris in its glowing colour ({@link #glowColour}), the whole mask lit like the skin; or only the iris pixels in that colour ({@code VAMPIRE_BRIGHT}), drawn full
+     * bright over it: a pure vampire's glow, a step below a werewolf's rank glow (its rank colour added full bright on top).
      */
     public enum Layer {
-        ALL, BRIGHT, FLAT, VAMPIRE_GLOW
+        ALL, BRIGHT, FLAT, VAMPIRE_GLOW, VAMPIRE_BRIGHT
     }
 
-    /** How far a vampire's glowing iris moves its saturation and its brightness towards full, in percent. */
-    public static final int GLOW_PERCENT = 60;
+    /** How far a vampire's glowing iris moves its saturation and its brightness towards full, in percent (owner 2026-12-13: 60 read too faint). */
+    public static final int GLOW_PERCENT = 80;
+    /** The brightest a vampire's glowing iris gets: a step below the rank colours, which are at full brightness (#1821). */
+    public static final float GLOW_MAX_BRIGHTNESS = 0.9f;
 
     /**
      * A pure vampire's glowing iris: the same hue with its saturation and brightness each moved {@link #GLOW_PERCENT} of the way to full, so a dark iris (the owner's
@@ -59,7 +62,7 @@ public final class VampireEyes {
         float[] hsb = net.ofatech.supernaturalbloodlines.core.appearance.FurColours.toHsb(argb & 0xFFFFFF);
         // a grey iris has no hue of its own to saturate (it would turn red): only its brightness goes up
         float s = hsb[1] < 0.05f ? hsb[1] : hsb[1] + (1f - hsb[1]) * GLOW_PERCENT / 100f;
-        float b = hsb[2] + (1f - hsb[2]) * GLOW_PERCENT / 100f;
+        float b = Math.min(GLOW_MAX_BRIGHTNESS, Math.max(hsb[2], hsb[2] + (1f - hsb[2]) * GLOW_PERCENT / 100f));
         return argb & 0xFF000000 | net.ofatech.supernaturalbloodlines.core.appearance.FurColours.fromHsb(hsb[0], s, b) & 0xFFFFFF;
     }
 
@@ -83,6 +86,11 @@ public final class VampireEyes {
      * and sky blue), painted in the chosen style and dark or own brightness, and lit like any iris when the eyes glow. A rank's colour still wins over them.
      */
     public static int[] paint(int[] face, int[] hat, FaceMap map, int stored, boolean onOverlay, int rankCore, int rankRim, Layer layer, int oddLeft, int oddRight) {
+        return paint(face, hat, map, stored, onOverlay, rankCore, rankRim, layer, oddLeft, oddRight, NO_RANK);
+    }
+
+    /** The same with the player's sclera colour (owner 2026-12-13): {@code scleraRgb} an RGB paints every sclera pixel, the style's too where it leaves the skin; negative keeps the style's. */
+    public static int[] paint(int[] face, int[] hat, FaceMap map, int stored, boolean onOverlay, int rankCore, int rankRim, Layer layer, int oddLeft, int oddRight, int scleraRgb) {
         int[] out = new int[SIZE * SIZE];
         if (face == null || face.length != 64) {
             return out;
@@ -108,7 +116,8 @@ public final class VampireEyes {
                 // the colour of a coloured sclera: a rank's rim (a True Alpha's ring), otherwise the main colour itself
                 int ring = rank && rankRim >= 0 ? 0xFF000000 | rankRim : main;
                 for (int x : sclera) {
-                    put(out, face, hat, map, onOverlay, x, y, EyePixel.decide(style, EyePixel.Role.SCLERA, true, main, ring), layer);
+                    EyePixel.Paint paint = scleraRgb >= 0 ? new EyePixel.Paint(0xFF000000 | scleraRgb, false) : EyePixel.decide(style, EyePixel.Role.SCLERA, true, main, ring);
+                    put(out, face, hat, map, onOverlay, x, y, paint, layer);
                 }
                 int pupil = style == EyeStyle.SLIT ? pupilColumn(e, left, iris) : -1;
                 for (int x : iris) {
@@ -129,13 +138,13 @@ public final class VampireEyes {
     }
 
     private static void put(int[] out, int[] face, int[] hat, FaceMap map, boolean onOverlay, int x, int y, EyePixel.Paint paint, Layer layer) {
-        if (paint.argb() == 0 || layer == Layer.BRIGHT && !paint.bright() || layer == Layer.FLAT && paint.bright()) {
+        if (paint.argb() == 0 || (layer == Layer.BRIGHT || layer == Layer.VAMPIRE_BRIGHT) && !paint.bright() || layer == Layer.FLAT && paint.bright()) {
             return;
         }
         if (x < 0 || x > 7 || y < 0 || y > 7 || !opaque(face, hat, map, x, y)) {
             return;
         }
-        out[(8 + y) * SIZE + 8 + (onOverlay ? OVERLAY_DX : 0) + x] = layer == Layer.VAMPIRE_GLOW && paint.bright() ? glowColour(paint.argb()) : paint.argb();
+        out[(8 + y) * SIZE + 8 + (onOverlay ? OVERLAY_DX : 0) + x] = (layer == Layer.VAMPIRE_GLOW || layer == Layer.VAMPIRE_BRIGHT) && paint.bright() ? glowColour(paint.argb()) : paint.argb();
     }
 
     private static int pixel(int[] face, int[] hat, FaceMap map, int x, int y) {

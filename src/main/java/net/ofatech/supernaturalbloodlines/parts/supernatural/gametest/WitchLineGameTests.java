@@ -123,6 +123,25 @@ public final class WitchLineGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-13: a tribrid's witch spell is a supernatural action: its eyes flare (the dark sclera, the rank iris and the glow on the client). */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aTribridsSpellFlaresItsEyes(GameTestHelper helper) {
+        ServerPlayer tribrid = player(helper, Species.TRIBRID, line(""), "S-SPL-1", "S-SPL-3");
+        try {
+            tribrid.setData(ModAttachments.WITCH_MAGIC, WitchMagic.NONE.begun(100));
+            BloodlineAccess.set(tribrid, BloodlineAccess.get(tribrid).toBuilder().thirst(20).build());
+            boolean before = net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.flaring(tribrid);
+            helper.assertTrue(WitchCasting.cast(tribrid, SpellCatalogue.byKey("scutum"), null) == null, "Scutum was refused");
+            // a tribrid's eyes are a vampire kind's only with Vampirism; without it nothing flares
+            if (net.neoforged.fml.ModList.get().isLoaded("vampirism")) {
+                helper.assertTrue(!before && net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.flaring(tribrid), "the spell did not flare the tribrid's eyes");
+            }
+        } finally {
+            clean(tribrid);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aFamilysSchoolCostsLessAndOtherSpellsCostTheSame(GameTestHelper helper) {
         ServerPlayer mikaelson = player(helper, Species.WITCH, line(Genes.FAMILY_MIKAELSON), "S-SPL-1", "S-SPL-3");

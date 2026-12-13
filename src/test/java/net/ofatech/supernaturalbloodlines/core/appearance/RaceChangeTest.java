@@ -36,6 +36,22 @@ class RaceChangeTest {
         assertFalse(RaceChange.wipes("tensura:human", null, List.of()));
     }
 
+    /**
+     * Owner 2026-12-13: a werewolf-like colours its own eyes (no eye piece, a Custom iris and sclera). Those colours belong to no race, so a race change keeps them,
+     * as it keeps a hair colour; the dev shot of a werewolf entering Werewolves' human form (human, then beastfolk) lost them here.
+     */
+    @Test
+    void aWipeKeepsTheColoursOfTheOwnEyes() {
+        SlotChoice own = new SlotChoice(Optional.empty(), SlotChoice.custom(0x2FA8A0), 0, 0, 100, false, SlotChoice.custom(0xF0A0C0));
+        LookChoices kept = RaceChange.kept(LookChoices.EMPTY.with(Form.HUMAN, Slot.EYES, own), List.of("horns_large"));
+        assertEquals(own, kept.of(Form.HUMAN).of(Slot.EYES));
+        SlotChoice palette = new SlotChoice(Optional.empty(), 2, 0, 0, 100, false);
+        assertTrue(RaceChange.kept(LookChoices.EMPTY.with(Form.HUMAN, Slot.EYES, palette), List.of()).of(Form.HUMAN).slots().isEmpty(),
+                "a palette index colours a race's own piece: it goes with the race");
+        SlotChoice none = new SlotChoice(Optional.of(List.of()), SlotChoice.custom(0x2FA8A0), 0, 0, 100, false);
+        assertTrue(RaceChange.kept(LookChoices.EMPTY.with(Form.HUMAN, Slot.EYES, none), List.of()).of(Form.HUMAN).slots().isEmpty(), "None still goes with the old race");
+    }
+
     @Test
     void aWipeKeepsOnlyWhatTheNewTreeOffers() {
         LookChoices now = LookChoices.EMPTY.with(Form.HUMAN, Slot.HORNS, wear("horns_large")).with(Form.HUMAN, Slot.WINGS, wear("wings_leather"))

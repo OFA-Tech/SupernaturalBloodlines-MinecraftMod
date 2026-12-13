@@ -274,6 +274,7 @@ public final class BiteService {
         RipperFeedHook.bite(p, target);
         HybridFeed.feed(p, target, HybridBiteSkills.blood(p, target, taken)); // R613: Keen Fangs and Predator's Thirst, as on Vampirism's own feed
         sipLook(p, target);
+        net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.used(p); // each sip of the hold keeps the eyes lit
         return null;
     }
 
@@ -367,6 +368,7 @@ public final class BiteService {
         int taken = VampirismBite.drain(target, HYBRID_BITE_BLOOD);
         VampirismBite.drinkInto(p, target, taken, VAMPIRE_BLOOD_SATURATION);
         sipLook(p, target);
+        net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.used(p); // each sip of the hold keeps the eyes lit
         return null;
     }
 }
