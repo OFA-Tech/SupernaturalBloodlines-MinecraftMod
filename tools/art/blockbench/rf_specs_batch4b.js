@@ -24,7 +24,14 @@
       else if (r() < 0.05) i = Math.max(0, i - 1);
       return i;
     }],
-    wmuzzle: [[0x6d6299, 0x514878, 0x3a3258, 0x252040], (x, y, w, h) => (rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.25 ? 0 : lit(x, y, w, h) < 0.55 ? 1 : 2)],
+    wmuzzle: [[0x8f86bf, 0x6d6299, 0x514878, 0x3a3258], (x, y, w, h) => (rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.25 ? 0 : lit(x, y, w, h) < 0.55 ? 1 : 2)],
+    wbridge: [[0xb3aadb, 0x948bc4, 0x7369a3, 0x514878], (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 2 : 1)],
+    // the cheek planes catch the purplish sheen of the coat
+    wcheek: [[0x5d4f94, 0x463a72, 0x2e2650, 0x1a1626], (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.45 ? 1 : 2)],
+    wbrow: [[0x1b1432, 0x120d24, 0x0a0716, 0x05040c], (x, y) => (x + y === 0 ? 0 : 1)],
+    // the horn: bright gold on the faces that face forward and up, a warm mid gold on the sides, the darkest only on the lower edge
+    whorn: [[0xfff3c0, 0xf5d670, 0xd9a93c, 0xa47a22], (x, y, w, h) => (y >= h - 1 && h > 1 ? 2 : x + y === 0 ? 0 : x === w - 1 && w > 1 ? 2 : 1)],
+    whorntip: [[0xfffbe6, 0xfff3c0, 0xf5d670, 0xd9a93c], (x, y) => (x + y === 0 ? 0 : 1)],
     wnose: [[0x2e2a40, 0x1a1726, 0x0f0d17, 0x07060c], (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.4 ? 1 : 2)],
     wruff: [[0xffffff, 0xe6ebf4, 0xbfc7d8, 0x8a93aa], (x, y, w, h, r) => {
       const u = lit(x, y, w, h);
@@ -39,7 +46,7 @@
     wgold: [[0xfff0b0, 0xebc85a, 0xb98f28, 0x76551a], (x, y, w, h) => (y >= h - 1 ? 2 : x === 0 ? 1 : 0)],
     wstarrim: [[0x7a65b8, 0x5f4f98, 0x44377a, 0x2e2456], (x, y) => (x + y === 0 ? 0 : 1)],
     wstarcore: [[0x2a2048, 0x1b1432, 0x120d24, 0x0a0716], (x, y) => (x + y === 0 ? 0 : 2)],
-    weye: [[0xffffff, 0xcfe6ff, 0x9cc4f0, 0x5f8cc4], (x, y, w, h) => (y === h - 1 ? 1 : 0)],
+    weye: [[0xffffff, 0xbfe6ff, 0x8cc8f5, 0x5f8cc4], (x) => (x === 0 ? 0 : 1)],
     // the neutral grey ramp of every tinted piece
     gdark: [[0xf0f0f0, 0xcdcdcd, 0x9b9b9b, 0x696969], (x, y, w, h) => (x + y === 0 ? 2 : 3)],
     gmid: [[0xf0f0f0, 0xcdcdcd, 0x9b9b9b, 0x696969], (x, y, w, h) => (x + y === 0 ? 1 : y === h - 1 && h > 1 ? 3 : 2)],
@@ -72,19 +79,19 @@
   };
   const wolf = (name, horns) => {
     const clawLen = horns === 1 ? 1 : 3;
-    // the dark star mark on the forehead: a diamond of a violet rim round a near-black core, five wide at its middle
-    const widths = [1, 3, 5, 3, 1];
+    // the dark star mark on the forehead, between and above the eyes: a small diamond, a violet rim round a near-black core
+    const widths = [1, 3, 1];
     const star = widths.flatMap((w, j) => Array.from({ length: w }, (_, i) => i - (w - 1) / 2).map((x) => {
-      const core = (j === 1 || j === 3) ? x === 0 : j === 2 ? Math.abs(x) <= 1 : false;
-      return C(x - 0.5, 20 + j, -17.5, 1, 1, 1, core ? 'wstarcore' : 'wstarrim');
+      const core = j === 1 && x === 0;
+      return C(x - 0.5, 22.5 + j, -17.4, 1, 1, 1, core ? 'wstarcore' : 'wstarrim');
     }));
-    // the horn(s) grow out of the star as one swept shape: 3-wide base tapering to 2 then 1 px, leaning back 25° so the front shows a tip not a column
-    const horn = (cx, spread) => B(horns === 1 ? 'horn' : cx < 0 ? 'horn_r' : 'horn_l', [cx, 24, -16.5], [
-      C(cx - 1.5, 23, -17.8, 3, 2, 2, 'wgold'),
-      C(cx - 1, 25, -17.5, 2, 2, 1, 'wgold'),
-      C(cx - 0.5, 27, -17.2, 1, 3, 1, 'wgold')
-    ], [], [-25, 0, spread]);
-    const hornBones = horns === 1 ? [horn(0, 0)] : [horn(-1.2, 8), horn(1.2, -8)];
+    // each horn is one tapered shape rooted in the star, sweeping up and back (3 → 2 → 1 → 1 wide); the star wolf's two lean apart in a V with a gap between their roots
+    const horn = (cx, lean) => {
+      const segs = [[3, 2, 2, 0, 25.3, -17.4], [2, 2, 2, lean * 0.7, 26.9, -16.5], [1, 2, 2, lean * 1.3, 28.4, -15.3], [1, 1, 2, lean * 1.7, 29.8, -13.9]];
+      return B(horns === 1 ? 'horn' : cx < 0 ? 'horn_r' : 'horn_l', [cx, 25.5, -16.5],
+        segs.map(([w, h, d, dx, y, z], i) => C(cx + dx - (horns === 1 ? w : Math.min(w, 2)) / 2, y, z, horns === 1 ? w : Math.min(w, 2), h, d, i === 3 ? 'whorntip' : 'whorn')));
+    };
+    const hornBones = horns === 1 ? [horn(0, 0)] : [horn(-1.6, -1), horn(1.6, 1)];
     const frontLeg = (s) => {
       const x = s * 3.1;
       const id = 'leg_f' + (s < 0 ? 'r' : 'l');
@@ -116,20 +123,16 @@
             B('howl', [0, 16, -9], [], [
               B('neck', [0, 18, -10.5], [C(-3, 14.6, -11.6, 6, 5, 5, 'wfur'), C(-2.5, 17.6, -13.2, 5, 4, 4, 'wfur'), ...neckRow], [
                 B('head', [0, 20, -12], [
-                  // narrower skull with cheek fur planes; lighter muzzle bridge down the centre so the face is not a flat dark block
-                  C(-2.5, 17.5, -17, 5, 8, 6, 'wfur'),
-                  C(-3.5, 19, -16.9, 7, 5, 6, 'wfur'),
-                  ...sides((s) => [M(s, 2.6, 18.3, -16.6, 2, 2, 4, 'wfur'),
-                    M(s, 3.5, 17.5, -15.8, 2, 2, 3, 'wruff2'), M(s, 4.8, 17, -15.3, 2, 1, 2, 'wruff')]),
-                  // lighter muzzle bridge: one shade up from wmuzzle so the nose bridge reads as a plane
-                  C(-0.5, 18, -20, 1, 3, 3, 'wruff2'),
+                  // a narrow skull (6 wide), the sheen-lit cheek planes turned out from it, a pale violet muzzle with a lighter bridge
+                  C(-3, 17.5, -17, 6, 8, 6, 'wfur'),
+                  ...sides((s) => [M(s, 3.5, 17.5, -15.8, 2, 2, 3, 'wruff2'), M(s, 4.8, 17, -15.3, 2, 1, 2, 'wruff')]),
                   C(-2, 17.5, -20, 4, 3, 3, 'wmuzzle'), C(-1.5, 17.8, -22, 3, 2, 2, 'wmuzzle'), C(-1, 18.8, -23, 2, 1, 1, 'wnose'),
-                  // bright almond eyes: 2×1 pale gold under a 1-px brow shadow, lifted one pixel above the ruff
-                  ...sides((s) => [M(s, 1.5, 20.2, -17.6, 2, 1, 1, 'weye'), M(s, 1.5, 20.8, -17.6, 2, 1, 1, 'wfur')]),
+                  C(-0.5, 19.6, -21.6, 1, 1, 2, 'wbridge'), C(-1, 20.5, -19.8, 2, 1, 3, 'wbridge'),
+                  // bright almond eyes in a dark brow band, as the stage 6 wolves: 2x1 with the inner end lit and one more pixel at the outer top, proud of the face
+                  ...sides((s) => [M(s, 1, 20.8, -17.4, 2, 1, 1, 'weye'), M(s, 1, 21.8, -17.3, 2, 1, 1, 'wbrow')]),
                   ...star, ...cheek, ...nape], [
                   ...hornBones,
-                  ...sides(s => [B('brow_' + (s < 0 ? 'r' : 'l'), [s * 2, 21.2, -17.9],
-                    [M(s, 1.5, 21.7, -18, 3, 1, 2, 'wfur')], [], [0, 0, -s * 12])]),
+                  ...sides((s) => [B('cheek_' + (s < 0 ? 'r' : 'l'), [s * 3, 18.5, -15], [M(s, 3, 17.5, -16.6, 2, 2, 3, 'wcheek')], [], [0, -s * 18, 0])]),
                   B('howl_jaw', [0, 17.5, -16.4], [C(-1.5, 16.5, -21.5, 3, 1, 5, 'wmuzzle'),
                     ...sides((s) => [M(s, 1.0, 17.0, -21.2, 1, 1, 1, 'wivory'), M(s, 1.0, 17.0, -19.2, 1, 1, 1, 'wivory')])], [
                     B('held', [0, 16.6, -20.6], [], [], [0, 55, 0])]),
