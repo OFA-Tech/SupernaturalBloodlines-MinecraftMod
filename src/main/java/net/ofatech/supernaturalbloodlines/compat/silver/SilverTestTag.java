@@ -23,10 +23,18 @@ public final class SilverTestTag implements AutoCloseable {
 
     /** @return a handle whose {@link #close()} restores the tags; {@code item} is in {@code tag} until then. */
     public static SilverTestTag add(TagKey<Item> tag, Item item) {
+        return add(item, List.of(tag));
+    }
+
+    /**
+     * {@code item} in every one of {@code tags} until {@link #close()}. A pack that adds an item to a tag does so before tags are flattened, so it is also in every tag
+     * that includes that one (silver_ingots inside jewellery_metals); binding tags at runtime does not flatten, so a test names each enclosing tag itself.
+     */
+    public static SilverTestTag add(Item item, List<TagKey<Item>> tags) {
         SilverTestTag handle = new SilverTestTag();
         Map<TagKey<Item>, List<Holder<Item>>> after = new HashMap<>();
         handle.before.forEach((k, v) -> after.put(k, new ArrayList<>(v)));
-        after.computeIfAbsent(tag, k -> new ArrayList<>()).add(BuiltInRegistries.ITEM.wrapAsHolder(item));
+        tags.forEach(tag -> after.computeIfAbsent(tag, k -> new ArrayList<>()).add(BuiltInRegistries.ITEM.wrapAsHolder(item)));
         ((MappedRegistry<Item>) BuiltInRegistries.ITEM).bindTags(after);
         return handle;
     }
