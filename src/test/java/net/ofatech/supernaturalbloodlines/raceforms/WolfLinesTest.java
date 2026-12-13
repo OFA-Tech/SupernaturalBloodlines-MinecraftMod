@@ -169,7 +169,6 @@ class WolfLinesTest {
         assertEquals(tinted.hide(), drawn.hide());
         assertEquals(tinted.model(), drawn.model());
         assertEquals(0xff8800, tinted.tint(), "the race's look keeps its tint for the creature copy");
-        assertEquals(0xff8800, tinted.tint(), "the race's look keeps its tint for the creature copy");
         assertEquals(net.ofatech.supernaturalbloodlines.core.raceform.Tint.NONE, drawn.onChosenBody().tint(), "and doing it twice changes nothing");
     }
 
@@ -205,7 +204,7 @@ class WolfLinesTest {
         var with = Geometry.parse("{\"texture\":[16,16],\"accent\":{\"tint\":\"#ff8a2a\",\"glow\":true},\"mounts\":[{\"attach\":\"root\",\"bones\":[{\"name\":\"a\",\"pivot\":[0,0,0],\"cubes\":[{\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":[0,0]}]}]}]}");
         assertEquals(0xff8a2a, with.accent().orElseThrow().tint());
         assertTrue(with.accent().orElseThrow().glow());
-        assertTrue(Files.readString(SourceTree.root().resolve("src/main/java/net/ofatech/supernaturalbloodlines/parts/raceforms/client/pieces/ModelBodies.java"), StandardCharsets.UTF_8).contains("RenderType.eyes(at)"), "the draw uses the glow render type for the accent");
+        assertTrue(Files.readString(SourceTree.root().resolve("src/main/java/net/ofatech/supernaturalbloodlines/parts/raceforms/client/pieces/ModelBodies.java"), StandardCharsets.UTF_8).contains("RenderType.entityTranslucentEmissive(at)"), "the draw uses the full-bright alpha-blended render type for the accent");
     }
 
     @Test

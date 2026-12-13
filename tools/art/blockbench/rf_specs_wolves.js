@@ -131,6 +131,7 @@
     if (L.ma) accentMats.add(k('mark'));
     M[k('mist')] = bright(L.light, 105);
     M[k('dark')] = solid(dark);
+    M[k('mouth')] = solid([dark[0], dark[1], dark[2], dark[3]].map((c, i) => mix(c, L.fur[Math.min(3, i + 1)], 0.35)));
     M[k('stone')] = solid([L.light[1], L.light[2], L.light[3], L.fur[3]]);
     M[k('under')] = solid([L.fur[1], L.fur[2], L.fur[3], dark[1]]);
     // the eyes: small bright almonds in the accent colour, a highlight at the inner end
@@ -406,7 +407,7 @@
             C(-4, 17.5, -17, 8, 8, 6, fur),
             ...sides((s) => [sideOf(s, 0.5, 23.4, -17.3, 3, 1, 1, darkM), sideOf(s, 1, 21.4, -17.3, 2, 1, 1, eye), sideOf(s, 2, 22.4, -17.3, 1, 1, 1, eye)]),
             C(-1, 20.5, -19.5, 2, 1, 2, fur),
-            C(-2, 17.5, -20, 4, 3, 3, light), C(-1.5, 17.8, -22, 3, 2, 2, light), C(-1, 18.8, -22.3, 2, 1, 1, nose), C(-1.5, 17.8, -22.2, 3, 1, 1, darkM),
+            C(-2, 17.5, -20, 4, 3, 3, light), C(-1.5, 17.8, -22, 3, 2, 2, light), C(-1, 18.8, -22.3, 2, 1, 1, nose), C(-1.5, 17.8, -22.2, 3, 1, 1, k('mouth')),
             ...sides((s) => [sideOf(s, 1.5, 17.5 - (tier === 1 ? 2 : 3), -19.5, 1, tier === 1 ? 2 : 3, 1, ivory)]),
             ...cheek, ...ruffExtra, ...nape, ...add.head], [
             B('howl_jaw', [0, 17.5, -16.4], [C(-1.5, 16.5, -21.5, 3, 1, 5, light),

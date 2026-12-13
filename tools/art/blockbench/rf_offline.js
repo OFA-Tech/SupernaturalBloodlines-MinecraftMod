@@ -1,7 +1,10 @@
-// Builds pieces and bodies from rf_specs_*.js without the Blockbench app (which is one shared window, so two builders at once can overwrite each other's project):
+// Builds pieces from rf_specs_*.js without the Blockbench app (which is one shared window, so two builders at once can overwrite each other's project):
 //   node tools/art/blockbench/rf_offline.js [--out <dir>] <piece> [<piece> ...]
+// A body with an `accent` (a second grey texture, textures/entity/race_forms/accents/<name>.png, of the cubes marked `acc`) writes and checks that texture too.
+//   node tools/art/blockbench/rf_offline.js --check [<piece> ...]   (no piece: all) compares with the committed geometry and texture, exits 1 on a difference
+// Verified against Blockbench's own export (see --check on the committed pieces): geometry and texture of pieces; the .bbmodel is only a close copy (uuids, colour indices).
 // It paints each cube with rf_lib.js's own materials and writes what RF.save writes: the geometry JSON and the texture under src/main/resources/assets/supernaturalbloodlines
-// (or <dir>/assets when --out is given) and the .bbmodel under tools/art/blockbench/pieces or models (or <dir>/sources). Pieces (kind 'piece') and bodies (kind 'model').
+// (or <dir>/assets when --out is given) and the .bbmodel under tools/art/blockbench/pieces (or <dir>/sources). Pieces (kind 'piece') and bodies (kind 'model', under race_forms/geo/models and tools/art/blockbench/models).
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -17,7 +20,8 @@ const win = {};
 const load = (f) => new Function('window', 'require', fs.readFileSync(f, 'utf8'))(win, require);
 load(path.join(__dirname, 'rf_lib.js'));
 const RF = win.RF;
-for (const f of fs.readdirSync(__dirname).filter((n) => /^rf_specs_.*\.js$/.test(n)).sort()) load(path.join(__dirname, f));
+// helper files (rf_specs_*common*.js) first: the body specs use them whatever their names sort as
+for (const f of fs.readdirSync(__dirname).filter((n) => /^rf_specs_.*\.js$/.test(n)).sort((a, b) => (/common/.test(b) - /common/.test(a)) || (a < b ? -1 : 1))) load(path.join(__dirname, f));
 
 function rng(seed) {
   let a = 0;
@@ -33,7 +37,7 @@ const clamp = (v, lo = 0, hi = 255) => Math.max(lo, Math.min(hi, v));
 const FACE_LIGHT = { top: 1.0, front: 0.9, left: 0.76, right: 0.76, back: 0.7, bottom: 0.55 };
 // the same painting as rf_lib's paintCube
 function paintCube(buf, W, c, name, accent) {
-  // the accent layer holds only the cubes with cc (painted with that material, full bright); the coat leaves them empty
+  // the accent layer holds only the cubes with `acc` (painted with that material, full bright); the coat leaves them empty
   if (!!c.acc !== !!accent) return;
   const [w, h, d] = c.s.map((n) => Math.max(1, Math.ceil(n)));
   const [u, v] = c.uv;
@@ -70,8 +74,7 @@ const round = (n) => Math.round(n * 1000) / 1000;
 function bbmodel(spec, pngBytes) {
   const groups = [];
   const elements = [];
-  const isModel = spec.kind === 'model';
-  const group = (name, origin, rotation, key) => ({ name, uuid: uuid(key), export: true, locked: false, scope: 0, selected: false, visibility: true, _static: { properties: {}, temp_data: {} }, origin, rotation, ...(isModel ? { bedrock_binding: '' } : {}), color: 0, children: [], reset: false, shade: true, mirror_uv: false, autouv: 0, isOpen: false, primary_selected: false });
+  const group = (name, origin, rotation, key) => ({ name, uuid: uuid(key), export: true, locked: false, scope: 0, selected: false, visibility: true, _static: { properties: {}, temp_data: {} }, origin, rotation, color: 0, children: [], reset: false, shade: true, mirror_uv: false, autouv: 0, isOpen: false, primary_selected: false });
   function cubeElement(c, bone, key) {
     const [w, h, d] = c.s;
     const [u, v] = c.uv;
@@ -97,37 +100,96 @@ function bbmodel(spec, pngBytes) {
   }
   const outliner = [];
   for (const [attach, bones] of Object.entries(spec.mounts)) {
-    if (isModel) { bones.forEach((b) => outliner.push(build(b, spec.name))); continue; }
+    if (spec.kind === 'model') { bones.forEach((b) => outliner.push(build(b, spec.name))); continue; }
     const m = group('@' + attach, RF.ORIGINS[attach], [0, 0, 0], spec.name + '/@' + attach);
     groups.push(m);
     outliner.push({ uuid: m.uuid, isOpen: false, children: bones.map((b) => build(b, spec.name + '/@' + attach)) });
   }
   const [W, H] = spec.tex;
   const texture = { name: spec.name + '.png', path: '', folder: '', namespace: '', id: '0', group: '', scope: 0, width: 0, height: 0, uv_width: W, uv_height: H, particle: false, use_as_default: false, layers_enabled: false, sync_to_project: '', file_format: 'png', render_mode: 'default', render_sides: 'auto', wrap_mode: 'limited', pbr_channel: 'color', fps: 7, force_translucent: false, frame_time: 1, frame_order_type: 'loop', frame_order: '', frame_interpolate: false, visible: true, internal: true, saved: false, uuid: uuid(spec.name + '/texture'), source: 'data:image/png;base64,' + pngBytes.toString('base64') };
-  const head = isModel
-    ? { meta: { format_version: '5.0', model_format: 'bedrock', box_uv: true }, name: spec.name, model_identifier: '', visible_box: [1, 1, 0], variable_placeholders: '', multi_file_ruleset: '', variable_placeholder_buttons: [], bedrock_animation_mode: 'entity', timeline_setups: [], unhandled_root_fields: {}, ai_used: true, ai_agents: 'opencode', resolution: { width: W, height: H } }
-    : { meta: { format_version: '5.0', model_format: 'modded_entity', box_uv: true }, name: spec.name, model_identifier: '', modded_entity_entity_class: '', modded_entity_version: '1.17', modded_entity_flip_y: true, visible_box: [1, 1, 0], variable_placeholders: '', multi_file_ruleset: '', variable_placeholder_buttons: [], timeline_setups: [], unhandled_root_fields: {}, ai_used: true, ai_agents: 'opencode', resolution: { width: W, height: H } };
-  return { ...head, elements, groups, outliner, textures: [texture] };
+  return { meta: { format_version: '5.0', model_format: 'modded_entity', box_uv: true }, name: spec.name, model_identifier: '', modded_entity_entity_class: '', modded_entity_version: '1.17', modded_entity_flip_y: true, visible_box: [1, 1, 0], variable_placeholders: '', multi_file_ruleset: '', variable_placeholder_buttons: [], timeline_setups: [], unhandled_root_fields: {}, ai_used: true, ai_agents: 'opencode', resolution: { width: W, height: H }, elements, groups, outliner, textures: [texture] };
 }
 
 function eachCube(bones, fn) { for (const b of bones) { for (const c of b.cubes || []) fn(c, b); eachCube(b.kids || [], fn); } }
 const mkdir = (d) => { fs.mkdirSync(d, { recursive: true }); return d; };
-for (const name of args) {
+
+// reads an 8-bit RGBA png (what Blockbench and this tool write) into a Uint8Array of W*H*4
+function decodePng(bytes) {
+  let pos = 8, W = 0, H = 0;
+  const idat = [];
+  while (pos < bytes.length) {
+    const len = bytes.readUInt32BE(pos), type = bytes.toString('latin1', pos + 4, pos + 8), data = bytes.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') { W = data.readUInt32BE(0); H = data.readUInt32BE(4); if (data[8] !== 8 || data[9] !== 6) throw new Error('not 8-bit RGBA'); }
+    if (type === 'IDAT') idat.push(data);
+    pos += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat)), stride = W * 4, out = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) {
+    const ft = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const cur = raw[y * (stride + 1) + 1 + x];
+      const a = x >= 4 ? out[y * stride + x - 4] : 0, b = y > 0 ? out[(y - 1) * stride + x] : 0, c = x >= 4 && y > 0 ? out[(y - 1) * stride + x - 4] : 0;
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      out[y * stride + x] = (cur + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][ft]) & 255;
+    }
+  }
+  return { W, H, px: out };
+}
+
+// --check: re-exports each piece in memory and compares it with what is committed (geometry JSON byte for byte, texture pixel for pixel, the colour of fully
+// transparent pixels ignored, translucent ones within the rounding of premultiplied alpha), so a change in rf_lib.js that this tool does not follow, or art that was edited by hand, shows up as a difference. Exits 1 on any.
+const check = args[0] === '--check';
+if (check) args.shift();
+const names = args.length ? args : check ? Object.keys(RF.specs).filter((n) => ['piece', 'model'].includes(RF.specs[n].kind)).sort() : [];
+let bad = 0;
+for (const name of names) {
   const spec = RF.specs[name];
-  if (!spec || (spec.kind !== 'piece' && spec.kind !== 'model')) throw new Error(name + ' is not a piece or body spec');
-  const sub = spec.kind === 'model' ? 'models' : 'pieces';
+  if (!spec || !['piece', 'model'].includes(spec.kind)) throw new Error(name + ' is not a piece or body spec');
+  const sub = spec.kind === 'piece' ? 'pieces' : 'models';
   RF.pack(spec);
   const [W, H] = spec.tex;
   const buf = new Uint8ClampedArray(W * H * 4);
   for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(buf, W, c, spec.name + b.n));
   const pngBytes = png(buf, W, H);
+  let accBuf = null;
   if (spec.accent) {
-    const acc = new Uint8ClampedArray(W * H * 4);
-    for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(acc, W, c, spec.name + b.n, true));
-    fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms/accents')), name + '.png'), png(acc, W, H));
+    accBuf = new Uint8ClampedArray(W * H * 4);
+    for (const bones of Object.values(spec.mounts)) eachCube(bones, (c, b) => paintCube(accBuf, W, c, spec.name + b.n, true));
   }
-  fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'race_forms/geo/' + sub)), name + '.json'), JSON.stringify(RF.geometry(spec), null, 1) + '\n');
-  fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms/' + sub)), name + '.png'), pngBytes);
+  const geo = JSON.stringify(RF.geometry(spec), null, 1) + '\n';
+  if (check) {
+    const geoFile = path.join(dirs.assets, 'race_forms/geo', sub, name + '.json'), texFile = path.join(dirs.assets, 'textures/entity/race_forms', sub, name + '.png');
+    const problems = [];
+    if (!fs.existsSync(geoFile) || !fs.existsSync(texFile)) problems.push('not committed');
+    else {
+      if (fs.readFileSync(geoFile, 'utf8') !== geo) problems.push('geometry differs');
+      const have = decodePng(fs.readFileSync(texFile));
+      let diff = 0;
+      if (have.W !== W || have.H !== H) diff = -1;
+      else for (let i = 0; i < W * H * 4; i += 4) {
+        const tol = buf[i + 3] < 255 ? Math.max(1, Math.ceil(128 / buf[i + 3])) : 0;   // the app's canvas keeps colours premultiplied by alpha, which costs translucent pixels a few levels
+        const same = have.px[i + 3] === buf[i + 3] && (buf[i + 3] === 0 || [0, 1, 2].every((k) => Math.abs(have.px[i + k] - buf[i + k]) <= tol));
+        if (!same) diff++;
+      }
+      if (diff) problems.push(diff < 0 ? 'texture size differs' : diff + ' texture pixels differ');
+      if (accBuf) {
+        const accFile = path.join(dirs.assets, 'textures/entity/race_forms/accents', name + '.png');
+        if (!fs.existsSync(accFile)) problems.push('accent texture not committed');
+        else {
+          const ha = decodePng(fs.readFileSync(accFile));
+          let d2 = 0;
+          for (let i = 0; i < W * H * 4; i += 4) if (ha.px[i + 3] !== accBuf[i + 3] || (accBuf[i + 3] !== 0 && [0, 1, 2].some((k) => ha.px[i + k] !== accBuf[i + k]))) d2++;
+          if (d2) problems.push(d2 + ' accent texture pixels differ');
+        }
+      }
+    }
+    if (problems.length) { bad++; console.log('DIFF ' + name + ': ' + problems.join(', ')); } else console.log('ok   ' + name);
+    continue;
+  }
+  fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'race_forms/geo', sub)), name + '.json'), geo);
+  fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms', sub)), name + '.png'), pngBytes);
+  if (accBuf) fs.writeFileSync(path.join(mkdir(path.join(dirs.assets, 'textures/entity/race_forms/accents')), name + '.png'), png(accBuf, W, H));
   fs.writeFileSync(path.join(mkdir(path.join(dirs.sources, sub)), name + '.bbmodel'), JSON.stringify(bbmodel(spec, pngBytes)));
   console.log(name, W + 'x' + H);
 }
+if (bad) process.exit(1);

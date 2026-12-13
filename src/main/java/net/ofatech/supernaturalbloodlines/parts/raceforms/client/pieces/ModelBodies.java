@@ -280,9 +280,9 @@ public final class ModelBodies {
             VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));
             b.root().render(pose, buffer, light2, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
             b.geometry().accent().ifPresent(a -> {
-                // the accent layer: the same bones again with the accent texture at its own tint, in the eyes' glow render type when it glows
+                // the accent layer: the same bones again with the accent texture at its own tint, full bright and alpha-blended (not additive, so it keeps its colour against the sky) when it glows
                 ResourceLocation at = accentTexture(name);
-                RenderType type = a.glow() ? RenderType.eyes(at) : RenderType.entityTranslucent(at);
+                RenderType type = a.glow() ? RenderType.entityTranslucentEmissive(at) : RenderType.entityTranslucent(at);
                 b.root().render(pose, buffers.getBuffer(type), a.glow() ? 0xF000F0 : light2, OverlayTexture.NO_OVERLAY, 0xFF000000 | a.tint());
             });
             if (drake) {
