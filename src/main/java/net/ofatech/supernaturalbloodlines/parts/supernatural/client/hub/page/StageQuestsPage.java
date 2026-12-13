@@ -27,6 +27,11 @@ public final class StageQuestsPage implements HubPageView {
     private static final String BOOK = PageKit.HUB + "book.quests.";
     private final QuestFilter quests = new QuestFilter();
 
+    /** Development only (the dev screenshots): sets the quest filter for the next render. Index matches QuestFilter.FILTERS (0=All, 1=SB, 2=VMP, 3=WW, 4=ENC, 5=TEN). */
+    public static void devSetQuestFilter(int index) {
+        QuestFilter.devSetFilter(index);
+    }
+
     @Override
     public void render(HubScreen.Frame f) {
         HubTheme t = f.theme();

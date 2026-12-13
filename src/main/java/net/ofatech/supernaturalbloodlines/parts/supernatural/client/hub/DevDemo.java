@@ -561,16 +561,29 @@ final class DevDemo {
                         new HubSocial.Kin("Di", 0)), HubSocial.Origin.NONE);
         List<HubSocial.Person> people = new ArrayList<>(List.of(new HubSocial.Person("Klaus", id("Klaus"))));
         family.sired().forEach(n -> people.add(new HubSocial.Person(n, id(n))));
+        List<net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution> tensuraDemo = List.of(
+                new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution("Dragonewt", 0.62f, List.of(
+                        new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine("EP 11,199/40,000", 0.28f),
+                        new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine("Kill 5 monsters", 0.6f))),
+                new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution("True Dragonewt", 0.15f, List.of(
+                        new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine("EP 40,000/100,000", 0.4f))));
         HubSnapshotPayload snap = new HubSnapshotPayload(family, pack, 2, Map.of(Genes.WEREWOLF, Genes.Knowledge.TRUE, Genes.DOPPELGANGER, Genes.Knowledge.UNKNOWN, Genes.RIPPER, Genes.Knowledge.UNKNOWN),
                 people, new net.ofatech.supernaturalbloodlines.shared.supernatural.WorldNowHook.Flags(true, true, "running".equals(System.getProperty("supernaturalbloodlines.devshots.demo.trial")) ? 2 : 1).withBossNear(new net.ofatech.supernaturalbloodlines.shared.supernatural.WorldNowHook.BossNear("fallen".equals(System.getProperty("supernaturalbloodlines.devshots.demo.boss")) ? 2 : 1, "mikael")), npcs(),
-                "true".equals(System.getProperty("supernaturalbloodlines.devshots.demo.moongift"))); // demo.moongift=true: the pack's moon gift line
+                "true".equals(System.getProperty("supernaturalbloodlines.devshots.demo.moongift")), true, tensuraDemo); // demo.moongift=true: the pack's moon gift line
         // one person, everywhere: Dev is the hybrid werewolf who leads the demo pack as an Alpha with a bitten-then-born line
+        String demoRank = System.getProperty("supernaturalbloodlines.devshots.demo.rank", "alpha");
+        var wolfRank = switch (demoRank) {
+            case "beta" -> net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.BETA;
+            case "omega" -> net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.OMEGA;
+            case "true_alpha" -> net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.TRUE_ALPHA;
+            default -> net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.ALPHA;
+        };
+        boolean innocent = "innocent".equals(demoRank);
         var wolf = v.bloodline().wolf().toBuilder().lineage(net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Lineage.BORN)
-                .rank("beta".equals(System.getProperty("supernaturalbloodlines.devshots.demo.rank")) ? net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.BETA
-                        : net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.ALPHA).heldSpark(!"beta".equals(System.getProperty("supernaturalbloodlines.devshots.demo.rank"))).sparks(1).weak("true".equals(System.getProperty("supernaturalbloodlines.devshots.demo.weak")) ? new net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Weak(1, 30000, 6) : net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Weak.NONE).build(); // demo.weak=true: a weaker spark is growing. An Alpha has held a spark (so no protect switch); demo.rank=beta: a Beta whose path is open
+                .rank(wolfRank).killedInnocent(innocent).heldSpark(wolfRank.ordinal() >= net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.ALPHA.ordinal()).sparks(wolfRank == net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Rank.TRUE_ALPHA ? 3 : 1).weak("true".equals(System.getProperty("supernaturalbloodlines.devshots.demo.weak")) ? new net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Weak(1, 30000, 6) : net.ofatech.supernaturalbloodlines.core.bloodline.WolfState.Weak.NONE).build(); // demo.rank=beta|omega|alpha|true_alpha|innocent
         var dev = v.bloodline().toBuilder().species(net.ofatech.supernaturalbloodlines.core.bloodline.Species.HYBRID).wolf(wolf).build();
         // the Beta of the Alpha Trial shots is a werewolf (the Home notice of the trial is for werewolves)
-        List<SupernaturalRace> races = "beta".equals(System.getProperty("supernaturalbloodlines.devshots.demo.rank")) ? List.of(SupernaturalRace.WEREWOLF) : v.races();
+        List<SupernaturalRace> races = "beta".equals(demoRank) || "omega".equals(demoRank) ? List.of(SupernaturalRace.WEREWOLF) : v.races();
         return new HubView(v.player(), dev, s, races, HubModel.ladders(LadderTable.clientCopy(), s, races, HubView.levels(v.player())), v.skills(), snap,
                 v.context().withOp(true).withPack(true));
     }

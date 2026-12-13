@@ -17,9 +17,23 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag;
 final class QuestFilter {
     static final List<SourceTag> FILTERS = List.of(SourceTag.SB, SourceTag.VMP, SourceTag.WW, SourceTag.ENC, SourceTag.TEN);
     private static final String BOOK = PageKit.HUB + "book.quests.";
+    /** Development only: the filter index set by devshots before the Quests page renders. -1 when unset. */
+    static volatile int devFilterIndex = -1;
+
+    /** Development only (the dev screenshots): sets the quest filter for the next render. Index matches FILTERS (0=All, 1=SB, 2=VMP, 3=WW, 4=ENC, 5=TEN). */
+    public static void devSetFilter(int index) {
+        devFilterIndex = index;
+    }
 
     private int filter;
     private boolean hideDone;
+
+    QuestFilter() {
+        if (devFilterIndex >= 0) {
+            filter = devFilterIndex;
+            devFilterIndex = -1; // consume once
+        }
+    }
 
     int filter() {
         return filter;
