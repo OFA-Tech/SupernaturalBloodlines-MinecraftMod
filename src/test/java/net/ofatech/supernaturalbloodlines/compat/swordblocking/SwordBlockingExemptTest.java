@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +40,13 @@ class SwordBlockingExemptTest {
     }
 
     @Test
+    void anOverrideHigherUpTheModsOwnClassesCountsButMinecraftsOwnDoNot() {
+        assertTrue(SwordBlockingExempt.declaresOverride(UnderUses.class), "Ice Blade's case: the use() is on a class above the item's own");
+        assertFalse(SwordBlockingExempt.declaresOverride(net.minecraft.world.item.SwordItem.class), "SwordItem and TieredItem are Minecraft's: a plain sword blocks");
+        assertFalse(SwordBlockingExempt.declaresOverride(PlainSword.class), "the Phoenix Sword's and the pike's case");
+    }
+
+    @Test
     void emptyStackIsNeverExempt() {
         assertFalse(SwordBlockingExempt.hasOwnUse(ItemStack.EMPTY), "an empty stack cannot have a right-click");
     }
@@ -51,8 +58,30 @@ class SwordBlockingExemptTest {
         }
 
         @SuppressWarnings("unused")
-        public InteractionResult use(Level level, Player player, InteractionHand hand) {
-            return InteractionResult.PASS;
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            return InteractionResultHolder.pass(ItemStack.EMPTY);
+        }
+    }
+
+    /** A subclass of an item with its own use(), declaring nothing itself. */
+    static class UnderUses extends UsesItemBase {
+    }
+
+    static class UsesItemBase extends Item {
+        UsesItemBase() {
+            super(new Properties());
+        }
+
+        @SuppressWarnings("unused")
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            return InteractionResultHolder.pass(ItemStack.EMPTY);
+        }
+    }
+
+    /** A sword of ours that adds only a tooltip, as the pike does. */
+    static final class PlainSword extends net.minecraft.world.item.SwordItem {
+        PlainSword() {
+            super(net.minecraft.world.item.Tiers.IRON, new Properties());
         }
     }
 

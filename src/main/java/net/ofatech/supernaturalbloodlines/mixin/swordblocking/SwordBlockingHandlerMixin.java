@@ -1,32 +1,29 @@
 package net.ofatech.supernaturalbloodlines.mixin.swordblocking;
 
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.ofatech.supernaturalbloodlines.compat.swordblocking.SwordBlockingExempt;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Sword Blocking Mechanics intercepts right-click before the item's own {@code use()} runs and turns every tagged sword into a block, even when the sword has
- * its own ability (Tensura spears, Ice Blade, Meat Crusher, etc.). This cancels SBM's interception at HEAD when the held item has its own right-click behaviour
- * ({@link SwordBlockingExempt#hasOwnUse}), so the item's ability runs instead. Plain vanilla swords are not exempt and keep blocking. {@code @Pseudo}, string
- * target, {@code require = 0}: without SBM nothing happens; {@code SwordBlockingMixinPlugin#postApply} logs when the hook did not land.
+ * Sword Blocking Mechanics turns every item of its {@code can_perform_sword_blocking} tag into a block on right-click, before the item's own {@code use()} runs, even
+ * when the sword has its own ability (Tensura's Ice Blade, Meat Crusher, Spatial Blade). Its handler asks that tag in four places: starting the block
+ * ({@code onUseItem}), the block's use duration ({@code onUseItemStart}), the parry on release ({@code onUseItemStop}) and "is blocking now"
+ * ({@code isActiveItemStackBlocking}, which its damage, knockback, pose and slowdown read). Here each of those tag checks answers no for an item with its own right-click
+ * ({@link SwordBlockingExempt#keepsTag}), so SBM itself goes down its own "not a blocking sword" path and returns its own pass result: no type of SBM or
+ * puzzleslib is named here and nothing is returned in its place. {@code @Pseudo}, string target, {@code require = 0}: without SBM nothing happens;
+ * {@code SwordBlockingMixinPlugin#postApply} logs when the hook did not land.
  */
 @Pseudo
 @Mixin(targets = "fuzs.swordblockingmechanics.handler.SwordBlockingHandler", remap = false)
 public abstract class SwordBlockingHandlerMixin {
-    @Inject(method = "onUseItem(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/InteractionHand;)L" +
-            "fuzs/puzzleslib/api/event/v1/core/EventResultHolder;",
-            at = @At("HEAD"), cancellable = true, require = 0)
-    private static void supernaturalbloodlines$swordAbilityWins(Player player, Level level, InteractionHand hand, CallbackInfoReturnable<?> cir) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (SwordBlockingExempt.hasOwnUse(stack)) {
-            cir.setReturnValue(null);
-        }
+    @Redirect(method = {"onUseItem", "onUseItemStart", "onUseItemStop", "isActiveItemStackBlocking"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z"), require = 0)
+    private static boolean supernaturalbloodlines$swordAbilityWins(ItemStack stack, TagKey<Item> tag) {
+        return SwordBlockingExempt.keepsTag(stack, tag);
     }
 }
