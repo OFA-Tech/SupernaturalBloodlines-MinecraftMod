@@ -84,8 +84,9 @@ final class GalleryParts {
 
     /** A tile's name: the type's (a colour group's own name, owner 2026-12-13: tiles are types), else the piece's. */
     static Component typeName(String piece) {
-        String key = net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.of(piece).map(g -> "supernaturalbloodlines.raceform.type." + g.members().getFirst()).orElse("");
-        return !key.isEmpty() && Language.getInstance().has(key) ? Component.translatable(key) : pieceName(piece);
+        // a type of one piece may have a type name too, when its piece is named for its colour (the draconic "Yellow-green eyes" is the solid eye type)
+        String key = "supernaturalbloodlines.raceform.type." + net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.of(piece).map(g -> g.members().getFirst()).orElse(piece);
+        return Language.getInstance().has(key) ? Component.translatable(key) : pieceName(piece);
     }
 
     /** The race tile's name: its one piece, or every piece it draws together ("Crown + Halo"), so it never reads as a copy of one piece's own tile. */
@@ -929,8 +930,9 @@ final class GalleryParts {
     static int typeColours(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
         SlotChoice cur = st.choice(c.p());
         String worn = cur.pieces().orElse(List.of()).stream().findFirst().orElse(st.star(c));
-        if (worn.isEmpty() && st.slot == Slot.EYES && st.bodyOn(c).isPresent()) {
-            worn = st.star(c);
+        if (worn.isEmpty() && st.slot == Slot.HAIR) {
+            // the hair colours are the slot's palette even before one is picked: the player's own hair has no tile of its own
+            worn = st.variants(c).stream().filter(p -> net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.of(p).isPresent()).findFirst().orElse("");
         }
         var group = net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.of(worn);
         if (group.isEmpty()) {
