@@ -103,7 +103,11 @@ final class DevScene {
             return;
         }
         String[] hz = HORIZONS.get(name);
+        if (name.equals("dwarf") && "beards".equals(System.getProperty("supernaturalbloodlines.devshots.skin"))) {
+            DevSkin.beard(flags.contains("blond") ? 0xF6D776 : flags.contains("red") ? 0xBF4822 : 0x39261D);
+        }
         String race = hz != null ? hz[0] : switch (name.replace("_human", "")) {
+            case "dwarf" -> "tensura:divine_dwarf";
             case "storm" -> "tensurahorizons:storm_dragon";
             case "ogre" -> "tensura:ogre";
             case "kijin" -> "tensura:kijin";
@@ -366,7 +370,7 @@ final class DevScene {
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad",
-                "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", "")) || ADDON_SPIRITS.contains(name)
+                "dwarf", "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", "")) || ADDON_SPIRITS.contains(name)
                 || WolfScenes.is(name);
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 38 : 0;
         bodyFront = name.startsWith("slime");

@@ -23,6 +23,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.HairRecolour;
+import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
@@ -33,6 +34,7 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
  */
 public final class HairPaint {
     private static final int LIMIT = 48;
+    private static final Map<Key, Integer> NATURAL = new LinkedHashMap<>();
 
     private record Key(ResourceLocation skin, int rgb, FaceFit fit) {
     }
@@ -106,22 +108,53 @@ public final class HairPaint {
     }
 
     public static void clear() {
+        NATURAL.clear();
         CACHE.values().forEach(rl -> rl.ifPresent(r -> Minecraft.getInstance().getTextureManager().release(r)));
         CACHE.clear();
     }
 
-    private static Optional<ResourceLocation> make(Key key) {
-        NativeImage skin = null;
+    public static int natural(ResourceLocation skin, FaceFit fit) {
+        Key key = new Key(skin, Tint.NONE, fit);
+        Integer cached = NATURAL.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        int rgb = Tint.NONE;
         try {
-            skin = SkinImages.read(key.skin());
+            int[] pixels = pixels(skin);
+            if (pixels != null) {
+                rgb = HairRecolour.average(pixels, FaceMaps.of(skin).fitted(fit));
+            }
+        } catch (RuntimeException | LinkageError e) {
+            SupernaturalBloodlines.LOGGER.warn("Cannot sample hair for {}: {}", skin, e.toString());
+        }
+        if (NATURAL.size() >= LIMIT) {
+            NATURAL.remove(NATURAL.keySet().iterator().next());
+        }
+        NATURAL.put(key, rgb);
+        return rgb;
+    }
+
+    private static int[] pixels(ResourceLocation texture) {
+        try (NativeImage skin = SkinImages.read(texture)) {
             if (skin == null || skin.getWidth() < 64 || skin.getHeight() < 32) {
-                return Optional.empty();
+                return null;
             }
             int[] argb = new int[64 * 64];
             for (int y = 0; y < Math.min(64, skin.getHeight()); y++) {
                 for (int x = 0; x < 64; x++) {
                     argb[y * 64 + x] = SkinImages.argb(skin.getPixelRGBA(x, y));
                 }
+            }
+            return argb;
+        }
+    }
+
+    private static Optional<ResourceLocation> make(Key key) {
+        try {
+            int[] argb = pixels(key.skin());
+            if (argb == null) {
+                return Optional.empty();
             }
             int[] out = HairRecolour.mask(argb, FaceMaps.of(key.skin()).fitted(key.fit()), key.rgb());
             NativeImage image = new NativeImage(64, 64, false);
@@ -137,10 +170,6 @@ public final class HairPaint {
         } catch (RuntimeException | LinkageError e) {
             SupernaturalBloodlines.LOGGER.warn("Race forms: the hair mask of the skin {} could not be made ({}); the hair is left as it is", key.skin(), e.toString());
             return Optional.empty();
-        } finally {
-            if (skin != null) {
-                skin.close();
-            }
         }
     }
 }

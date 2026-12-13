@@ -78,6 +78,9 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 at++;
                 PieceRef ref = PieceNames.SKIN_TONED.contains(listed.name()) && listed.tint() == Tint.NONE
                         ? new PieceRef(listed.name(), FaceMaps.of(skin).skin() & 0xFFFFFF) : listed;
+                if (ref.tint() == Tint.NONE && ref.name().startsWith("dwarf_beard_")) {
+                    ref = new PieceRef(ref.name(), HairPaint.colourOf(player).orElseGet(() -> HairPaint.natural(skin, fit)));
+                }
                 if (PieceNames.FACE.contains(ref.name())) {
                     drawFace(pose, buffers, light, ref, skin, fit, player);
                     continue;
