@@ -1061,6 +1061,11 @@ final class GalleryParts {
                 row.add(new Swatch(rgb, !custom, false, Component.translatable(KEY + (irisRow ? "eyes.rank" : "eyes.default_sclera")), picked));
             } else if (group.isPresent()) {
                 var g = group.get();
+                if (irisRow && c.rankEyes()) {
+                    // a werewolf-like's Iris row always starts with Rank (owner 2026-12-13): back to its own eyes in the rank's colour, the race's look
+                    SlotChoice rank = new SlotChoice(java.util.Optional.empty(), -1, cur.up(), cur.forward(), cur.size(), cur.hideArmour(), cur.sclera());
+                    row.add(new Swatch(rankRgb(c), !custom && cur.pieces().isEmpty(), false, Component.translatable(KEY + "eyes.rank"), rank));
+                }
                 int at = g.members().indexOf(worn);
                 for (String m : offered) {
                     int rgb = (irisRow ? g.iris() : g.sclera()).get(g.members().indexOf(m));
@@ -1070,7 +1075,7 @@ final class GalleryParts {
                     String member = ColourGroups.pick(g, irisRow ? rgb : (at >= 0 ? g.iris().get(at) : -2), irisRow ? (at >= 0 ? g.sclera().get(at) : -2) : rgb, offered);
                     SlotChoice base = SlotLooks.choiceFor(new SlotLooks.Tile(SlotLooks.Kind.PIECE, member.isEmpty() ? m : member), cur);
                     SlotChoice picked = irisRow ? base.withTint(-1) : base.withSclera(-1);
-                    boolean on = !custom && at >= 0 && (irisRow ? g.iris() : g.sclera()).get(at) == rgb;
+                    boolean on = !custom && at >= 0 && (!(irisRow && c.rankEyes()) || cur.pieces().isPresent()) && (irisRow ? g.iris() : g.sclera()).get(at) == rgb;
                     row.add(new Swatch(rgb, on, false, Component.literal(pieceName(member.isEmpty() ? m : member).getString() + String.format(" #%06X", rgb)), picked));
                 }
             } else if (own[irisRow ? 0 : 1] >= 0) {
