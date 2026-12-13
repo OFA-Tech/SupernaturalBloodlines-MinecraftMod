@@ -29,6 +29,7 @@ public final class AccessoriesSlotsGameTests {
     private static SlotReference equip(GameTestHelper helper, ServerPlayer p, int charges) {
         ItemStack ring = new ItemStack(ArtifactItems.RESURRECTION_RING.get());
         ring.set(ArtifactItems.CHARGES.get(), charges);
+        ring.set(ArtifactItems.BOUND_TO.get(), p.getUUID());
         AccessoriesCapability cap = AccessoriesCapability.get(p);
         helper.assertTrue(cap != null, "the player has no Accessories capability");
         SlotReference ref = cap.attemptToEquipAccessory(ring);
@@ -42,8 +43,8 @@ public final class AccessoriesSlotsGameTests {
         helper.assertTrue(!SunRing.wornBy(p), "control: a Sun Ring is worn with none");
         AccessoriesCapability cap = AccessoriesCapability.get(p);
         helper.assertTrue(cap != null, "the player has no Accessories capability");
-        helper.assertTrue(cap.attemptToEquipAccessory(new ItemStack(ArtifactItems.SUN_RING.get())) != null, "the Sun Ring could not be put in an Accessories slot");
-        helper.assertTrue(SunRing.wornBy(p), "an unbound Sun Ring in an Accessories slot is not seen");
+        helper.assertTrue(cap.attemptToEquipAccessory(RingGameTests.ring(ArtifactItems.SUN_RING.get(), p.getUUID())) != null, "the Sun Ring could not be put in an Accessories slot");
+        helper.assertTrue(SunRing.wornBy(p), "the wearer's own Sun Ring in an Accessories slot is not seen");
         helper.succeed();
     }
 

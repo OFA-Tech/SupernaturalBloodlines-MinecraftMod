@@ -107,18 +107,20 @@ public final class RingGameTests {
         helper.succeed();
     }
 
-    /** The client's sun vignette goes by this: a Sun Ring worn, bound to the wearer, to someone else or to no one. */
+    /** Owner rule: the client's sun vignette goes by the same check as the protection, a Sun Ring bound to the wearer. */
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void sunRingWornIsSeenWhoeverItIsBoundTo(GameTestHelper helper) {
+    public static void sunRingWorksOnlyBoundToTheWearer(GameTestHelper helper) {
         ServerPlayer p = vampire(helper);
         helper.assertTrue(!SunRing.wornBy(p), "control: a Sun Ring is worn with none");
-        p.getInventory().items.set(5, new ItemStack(ArtifactItems.RESURRECTION_RING.get()));
+        p.getInventory().items.set(5, ring(ArtifactItems.RESURRECTION_RING.get(), p.getUUID()));
         helper.assertTrue(!SunRing.wornBy(p), "another ring counted as a Sun Ring");
 
         p.getInventory().items.set(5, ring(ArtifactItems.SUN_RING.get(), null));
-        helper.assertTrue(SunRing.wornBy(p), "an unbound Sun Ring in the inventory is not seen");
+        helper.assertTrue(!SunRing.wornBy(p) && sunHurts(helper, p), "an unbound Sun Ring worked");
         p.getInventory().items.set(5, ring(ArtifactItems.SUN_RING.get(), UUID.randomUUID()));
-        helper.assertTrue(SunRing.wornBy(p), "a Sun Ring bound to someone else is not seen");
+        helper.assertTrue(!SunRing.wornBy(p) && sunHurts(helper, p), "a Sun Ring bound to someone else worked");
+        p.getInventory().items.set(5, ring(ArtifactItems.SUN_RING.get(), p.getUUID()));
+        helper.assertTrue(SunRing.wornBy(p) && !sunHurts(helper, p), "the wearer's own Sun Ring did not work");
         p.getInventory().items.set(5, ItemStack.EMPTY);
         p.getInventory().offhand.set(0, ring(ArtifactItems.SUN_RING.get(), p.getUUID()));
         helper.assertTrue(SunRing.wornBy(p), "a Sun Ring in the offhand is not seen");

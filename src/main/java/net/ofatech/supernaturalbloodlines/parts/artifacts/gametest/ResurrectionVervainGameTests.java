@@ -66,9 +66,11 @@ public final class ResurrectionVervainGameTests {
         return helper.spawnWithNoFreeWill((EntityType<Mob>) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(entityId)), new BlockPos(1, 1, 1));
     }
 
-    private static ItemStack ring(int charges) {
+    /** A ring bound to {@code owner}: only a ring bound to its wearer works. */
+    static ItemStack ring(ServerPlayer owner, int charges) {
         ItemStack s = new ItemStack(ArtifactItems.RESURRECTION_RING.get());
         s.set(ArtifactItems.CHARGES.get(), charges);
+        s.set(ArtifactItems.BOUND_TO.get(), owner.getUUID());
         return s;
     }
 
@@ -164,7 +166,7 @@ public final class ResurrectionVervainGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void resurrectionRingRevivesHumanFromVampire(GameTestHelper helper) {
         ServerPlayer victim = TestPlayers.createMortal(helper);
-        victim.getInventory().items.set(5, ring(3));
+        victim.getInventory().items.set(5, ring(victim, 3));
         kill(victim, mob(helper, "vampirism:vampire"));
         helper.assertTrue(victim.getHealth() == victim.getMaxHealth(), "not back at full health: " + victim.getHealth());
         helper.assertTrue(charges(victim.getInventory().items.get(5)) == 2, "expected 2 charges left, got " + charges(victim.getInventory().items.get(5)));
@@ -177,7 +179,7 @@ public final class ResurrectionVervainGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void resurrectionRingDoesNotTakeBackAChosenDeath(GameTestHelper helper) {
         ServerPlayer guarded = TestPlayers.createMortal(helper);
-        guarded.getInventory().items.set(5, ring(3));
+        guarded.getInventory().items.set(5, ring(guarded, 3));
         net.ofatech.supernaturalbloodlines.core.death.FinalDeath.run(guarded, () -> kill(guarded, mob(helper, "vampirism:vampire")));
         helper.assertTrue(guarded.isDeadOrDying() && charges(guarded.getInventory().items.get(5)) == 3, "the Ring took back a chosen death: dead " + guarded.isDeadOrDying());
         if (!net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("species")) {
@@ -185,7 +187,7 @@ public final class ResurrectionVervainGameTests {
             return;
         }
         ServerPlayer victim = TestPlayers.createMortal(helper);
-        victim.getInventory().items.set(5, ring(3));
+        victim.getInventory().items.set(5, ring(victim, 3));
         try {
             net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(victim, net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState.NONE.toBuilder()
                     .vampireBloodUntil(helper.getLevel().getGameTime() + 1000).build());
@@ -205,7 +207,7 @@ public final class ResurrectionVervainGameTests {
     public static void resurrectionRingFollowsTheVictimsFaction(GameTestHelper helper) {
         ServerPlayer hunter = TestPlayers.createMortal(helper);
         helper.assertTrue(VampirismAPI.factionPlayerHandler(hunter).setFactionAndLevel(VReference.HUNTER_FACTION, 1), "could not make a hunter");
-        hunter.getInventory().items.set(5, ring(3));
+        hunter.getInventory().items.set(5, ring(hunter, 3));
         kill(hunter, mob(helper, "vampirism:vampire"));
         helper.assertTrue(hunter.getHealth() == hunter.getMaxHealth(), "a hunter was not revived: " + hunter.getHealth());
         helper.assertTrue(charges(hunter.getInventory().items.get(5)) == 2, "the hunter's ring was not used");
@@ -213,16 +215,42 @@ public final class ResurrectionVervainGameTests {
         // species NONE (the default) but in the vampire faction
         ServerPlayer vamp = TestPlayers.createMortal(helper);
         helper.assertTrue(VampirismAPI.factionPlayerHandler(vamp).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
-        vamp.getInventory().items.set(5, ring(3));
+        vamp.getInventory().items.set(5, ring(vamp, 3));
         kill(vamp, mob(helper, "vampirism:vampire"));
         helper.assertTrue(charges(vamp.getInventory().items.get(5)) == 3, "a vampire used a charge of the ring");
+        helper.succeed();
+    }
+
+    /** Owner rule: a ring works only bound to its wearer. Unbound or another player's, it does nothing and keeps its charges. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void resurrectionRingWorksOnlyBoundToTheWearer(GameTestHelper helper) {
+        ServerPlayer unbound = TestPlayers.createMortal(helper);
+        ItemStack loose = ring(unbound, 3);
+        loose.remove(ArtifactItems.BOUND_TO.get());
+        unbound.getInventory().items.set(5, loose);
+        kill(unbound, mob(helper, "vampirism:vampire"));
+        helper.assertTrue(unbound.getHealth() <= 0, "an unbound ring stopped the death");
+        helper.assertTrue(charges(unbound.getInventory().items.get(5)) == 3, "an unbound ring lost a charge");
+
+        ServerPlayer other = TestPlayers.createMortal(helper);
+        ServerPlayer thief = TestPlayers.createMortal(helper);
+        thief.getInventory().items.set(5, ring(other, 3));
+        kill(thief, mob(helper, "vampirism:vampire"));
+        helper.assertTrue(thief.getHealth() <= 0, "a ring bound to someone else stopped the death");
+        helper.assertTrue(charges(thief.getInventory().items.get(5)) == 3, "another player's ring lost a charge");
+
+        ServerPlayer owner = TestPlayers.createMortal(helper);
+        owner.getInventory().items.set(5, ring(owner, 3));
+        kill(owner, mob(helper, "vampirism:vampire"));
+        helper.assertTrue(owner.getHealth() == owner.getMaxHealth(), "the wearer's own ring did not save them: " + owner.getHealth());
+        helper.assertTrue(charges(owner.getInventory().items.get(5)) == 2, "the wearer's own ring did not use a charge");
         helper.succeed();
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
     public static void resurrectionRingIgnoresZombieKill(GameTestHelper helper) {
         ServerPlayer victim = TestPlayers.createMortal(helper);
-        victim.getInventory().items.set(5, ring(3));
+        victim.getInventory().items.set(5, ring(victim, 3));
         kill(victim, mob(helper, "minecraft:zombie"));
         helper.assertTrue(victim.getHealth() <= 0, "a zombie kill was undone: " + victim.getHealth());
         helper.assertTrue(charges(victim.getInventory().items.get(5)) == 3, "a charge was used");
@@ -232,14 +260,14 @@ public final class ResurrectionVervainGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void emptyResurrectionRingDoesNothing(GameTestHelper helper) {
         ServerPlayer victim = TestPlayers.createMortal(helper);
-        victim.getInventory().items.set(5, ring(0));
+        victim.getInventory().items.set(5, ring(victim, 0));
         kill(victim, mob(helper, "vampirism:vampire"));
         helper.assertTrue(victim.getHealth() <= 0, "an empty ring stopped the death");
         helper.assertTrue(charges(victim.getInventory().items.get(5)) == 0, "an empty ring went below zero");
 
         // the ring leaves the inventory in the middle of the death (an earlier listener, a death drop): no crash, no revival
         ServerPlayer second = TestPlayers.createMortal(helper);
-        second.getInventory().items.set(5, ring(3));
+        second.getInventory().items.set(5, ring(second, 3));
         Consumer<LivingDeathEvent> thief = e -> second.getInventory().items.set(5, ItemStack.EMPTY);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, LivingDeathEvent.class, thief);
         try {
@@ -261,7 +289,7 @@ public final class ResurrectionVervainGameTests {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, false, LivingDeathEvent.class, low);
         try {
             ServerPlayer victim = TestPlayers.createMortal(helper);
-            victim.getInventory().items.set(5, ring(3));
+            victim.getInventory().items.set(5, ring(victim, 3));
             kill(victim, mob(helper, "vampirism:vampire"));
             helper.assertTrue(seen.equals(List.of("high:false")), "the ring did not run between HIGH and LOW: " + seen);
             helper.assertTrue(victim.getHealth() == victim.getMaxHealth(), "setup: not revived");
@@ -269,7 +297,7 @@ public final class ResurrectionVervainGameTests {
             // a death something earlier already prevented uses no charge
             seen.clear();
             ServerPlayer saved = TestPlayers.createMortal(helper);
-            saved.getInventory().items.set(5, ring(3));
+            saved.getInventory().items.set(5, ring(saved, 3));
             Consumer<LivingDeathEvent> savior = e -> e.setCanceled(true);
             NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, LivingDeathEvent.class, savior);
             try {
@@ -299,6 +327,7 @@ public final class ResurrectionVervainGameTests {
                     .filter(s -> s.is(ArtifactItems.RESURRECTION_RING.get())).findFirst().orElse(ItemStack.EMPTY);
             helper.assertTrue(!made.isEmpty(), "the rite made no ring");
             helper.assertTrue(charges(made) == 3, "a new ring does not start with 3 charges: " + charges(made));
+            helper.assertTrue(ArtifactItems.isBoundTo(made, caster.getUUID()), "the new ring is not bound to the one on the circle");
         } finally {
             RiteTestSupport.clearDropped(helper);
         }

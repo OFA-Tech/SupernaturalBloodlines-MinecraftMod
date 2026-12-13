@@ -78,6 +78,23 @@ public final class MoonRingGameTests {
         helper.succeed();
     }
 
+    /** Owner rule: a ring works only bound to its wearer. Unbound or another player's, the moon still forces the shift. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void moonRingWorksOnlyBoundToTheWearer(GameTestHelper helper) {
+        ServerPlayer unbound = werewolf(helper, 1);
+        wear(unbound, null);
+        helper.assertTrue(MoonControl.of(unbound) == Control.NONE && !shiftCancelled(unbound, true), "an unbound Moon Ring worked");
+
+        ServerPlayer owner = werewolf(helper, 1);
+        ServerPlayer foreign = werewolf(helper, 1);
+        wear(foreign, owner.getUUID());
+        helper.assertTrue(MoonControl.of(foreign) == Control.NONE && !shiftCancelled(foreign, true), "a Moon Ring bound to someone else worked");
+
+        wear(owner, owner.getUUID());
+        helper.assertTrue(MoonControl.of(owner) == Control.HALF && shiftCancelled(owner, true), "the wearer's own Moon Ring did not work");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void moonRingAllowsHalfFormsAtWill(GameTestHelper helper) {
         ServerPlayer p = werewolf(helper, 1);

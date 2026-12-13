@@ -54,7 +54,7 @@ public final class ResurrectionRing {
         p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REGENERATION_TICKS, 1));
     }
 
-    /** The worn ring that would save {@code p} from this damage: a human killed by something supernatural, with a charge left. */
+    /** The worn ring that would save {@code p} from this damage: a human killed by something supernatural, bound to them, with a charge left. */
     static Optional<ItemStack> ring(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source) {
         Entity attacker = source.getEntity();
         if (attacker == null || !Supernatural.is(attacker)) {
@@ -63,7 +63,7 @@ public final class ResurrectionRing {
         if (!speciesAllowed(BloodlineAccess.get(p).species()) || VampirismSupernatural.isVampire(p) || VampirismSupernatural.isWerewolf(p)) {
             return Optional.empty();
         }
-        return ArtifactSlots.findWorn(p, ArtifactItems.RESURRECTION_RING.get(), s -> charges(s) > 0);
+        return ArtifactItems.findBoundWorn(p, ArtifactItems.RESURRECTION_RING.get(), s -> charges(s) > 0);
     }
 
     private static int charges(ItemStack ring) {

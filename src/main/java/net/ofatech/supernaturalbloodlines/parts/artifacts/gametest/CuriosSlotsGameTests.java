@@ -62,8 +62,8 @@ public final class CuriosSlotsGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void sunRingInACuriosSlotIsSeenForTheVignette(GameTestHelper helper) {
         ServerPlayer p = TestPlayers.create(helper);
-        equipInRingSlot(helper, p, new ItemStack(ArtifactItems.SUN_RING.get()));
-        helper.assertTrue(SunRing.wornBy(p), "an unbound Sun Ring in a Curios ring slot is not seen");
+        equipInRingSlot(helper, p, RingGameTests.ring(ArtifactItems.SUN_RING.get(), p.getUUID()));
+        helper.assertTrue(SunRing.wornBy(p), "the wearer's own Sun Ring in a Curios ring slot is not seen");
         helper.succeed();
     }
 

@@ -185,7 +185,12 @@ public final class ArtifactItems {
 
     /** Is a copy of {@code item} bound to this player worn (Curios slot or inventory)? Another player's ring does not hide their own. */
     public static boolean isBoundWorn(Player p, Item item) {
-        return ArtifactSlots.findWorn(p, item, s -> isBoundTo(s, p.getUUID())).isPresent();
+        return findBoundWorn(p, item, s -> true).isPresent();
+    }
+
+    /** The one rule every ring goes by: only a copy bound to its wearer works; an unbound ring or another player's does nothing. */
+    public static java.util.Optional<ItemStack> findBoundWorn(Player p, Item item, java.util.function.Predicate<ItemStack> filter) {
+        return ArtifactSlots.findWorn(p, item, s -> isBoundTo(s, p.getUUID()) && filter.test(s));
     }
 
     public static boolean isBoundTo(ItemStack stack, UUID id) {

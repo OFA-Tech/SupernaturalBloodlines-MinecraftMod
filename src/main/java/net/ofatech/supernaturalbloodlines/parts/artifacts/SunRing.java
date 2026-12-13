@@ -45,11 +45,11 @@ public final class SunRing {
     }
 
     /**
-     * Is a Sun Ring worn, bound to anyone or to no one (Accessories, Curios, inventory)? The client's sun vignette asks this; the protection
-     * itself asks {@link ArtifactItems#isBoundWorn}. False when the artifacts part is off.
+     * Is a Sun Ring bound to this player worn (Accessories, Curios, inventory)? The client's sun vignette asks this, by the same rule as the
+     * protection: an unbound ring or another player's hides nothing. False when the artifacts part is off.
      */
     public static boolean wornBy(Player p) {
-        return ArtifactItems.SUN_RING.isBound() && ArtifactSlots.isWorn(p, ArtifactItems.SUN_RING.get());
+        return ArtifactItems.SUN_RING.isBound() && ArtifactItems.isBoundWorn(p, ArtifactItems.SUN_RING.get());
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent e) {

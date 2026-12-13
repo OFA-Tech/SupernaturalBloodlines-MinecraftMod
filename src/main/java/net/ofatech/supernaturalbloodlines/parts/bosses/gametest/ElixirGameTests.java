@@ -234,6 +234,7 @@ public final class ElixirGameTests {
                         net.minecraft.resources.ResourceLocation.parse("vampirism:vampire")), new net.minecraft.core.BlockPos(1, 1, 1));
         ItemStack ring = new ItemStack(net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems.RESURRECTION_RING.get());
         ring.set(net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems.CHARGES.get(), 1);
+        ring.set(net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems.BOUND_TO.get(), victim.getUUID());
         victim.getInventory().items.set(5, ring);
         victim.getInventory().items.set(6, new ItemStack(BossItems.THE_ELIXIR.get()));
         victim.invulnerableTime = 0;

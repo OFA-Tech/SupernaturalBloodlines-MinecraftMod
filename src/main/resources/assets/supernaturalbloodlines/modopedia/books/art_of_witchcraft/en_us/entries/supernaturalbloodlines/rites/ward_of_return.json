@@ -20,7 +20,7 @@
       "components": [
         {
           "template": "modopedia:page/headered_text",
-          "text": "Anyone can perform it. The ring is not bound: whoever wears it is protected.",
+          "text": "Anyone can perform it. The ring is bound to the one on the centre (the caster if nobody does) and protects only them; an unbound ring or another player's does nothing.",
           "header": "Ward of Return"
         }
       ]

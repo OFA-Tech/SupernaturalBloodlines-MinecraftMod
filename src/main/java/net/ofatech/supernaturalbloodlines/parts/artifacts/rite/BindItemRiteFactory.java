@@ -29,14 +29,15 @@ import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.RiteTarg
  * Takes the {@code input} item among the rite's consumed items and drops {@code output} bound to the player on the
  * circle (else the caster). {@code faction} is the faction that player has to be in (default: any). When the rite
  * cannot work the caster is told and Enchanted gives every ingredient back. An input that is already bound is refused,
- * so a stolen ring cannot be turned into one's own.
+ * so a stolen ring cannot be turned into one's own. With no {@code input} the rite makes a new {@code output} (the
+ * Ward of Return's Resurrection Ring), bound the same way.
  */
-public record BindItemRiteFactory(Item input, Item output, Faction faction) implements RiteFactory {
+public record BindItemRiteFactory(Optional<Item> input, Item output, Faction faction) implements RiteFactory {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "bind_item");
     public static final String NO_ITEM = "supernaturalbloodlines.rite.bind_no_item";
     public static final String ALREADY_BOUND = "supernaturalbloodlines.rite.bind_already_bound";
     public static final MapCodec<BindItemRiteFactory> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            BuiltInRegistries.ITEM.byNameCodec().fieldOf("input").forGetter(BindItemRiteFactory::input),
+            BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("input").forGetter(BindItemRiteFactory::input),
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("output").forGetter(BindItemRiteFactory::output),
             FactionRiteFactory.enumCodec(Faction.class).optionalFieldOf("faction", Faction.NONE).forGetter(BindItemRiteFactory::faction)
     ).apply(i, BindItemRiteFactory::new));
@@ -76,14 +77,17 @@ public record BindItemRiteFactory(Item input, Item output, Faction faction) impl
                 return cancel(); // silent: the performer left: only the performer may stand for themselves, so nobody is asked and nobody is changed
             }
 
-            Optional<ItemStack> source = params.consumedItems.stream().filter(s -> s.is(factory.input)).findFirst();
-            if (source.isEmpty()) {
-                RiteTell.refuse(caster, NO_ITEM, factory.input.getDescription());
-                return cancel();
-            }
-            if (source.get().get(ArtifactItems.BOUND_TO.get()) != null) {
-                RiteTell.refuse(caster, ALREADY_BOUND);
-                return cancel();
+            if (factory.input.isPresent()) {
+                Item input = factory.input.get();
+                Optional<ItemStack> source = params.consumedItems.stream().filter(s -> s.is(input)).findFirst();
+                if (source.isEmpty()) {
+                    RiteTell.refuse(caster, NO_ITEM, input.getDescription());
+                    return cancel();
+                }
+                if (source.get().get(ArtifactItems.BOUND_TO.get()) != null) {
+                    RiteTell.refuse(caster, ALREADY_BOUND);
+                    return cancel();
+                }
             }
             if (!factory.faction.accepts(FactionHelpers.baseFaction(VampirismAPI.factionPlayerHandler(target)))) {
                 RiteTargets.refuseAbout(caster, target, FactionRiteFactory.WRONG_FACTION); // the faction of the one on the centre is theirs to hear

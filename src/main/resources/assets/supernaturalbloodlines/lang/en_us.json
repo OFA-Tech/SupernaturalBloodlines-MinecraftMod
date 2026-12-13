@@ -2268,7 +2268,7 @@
   "supernaturalbloodlines.hub.rites.desc.ward_of_daylight.2": "The target stands on the centre (the caster if nobody does) and must be on the vampire side. An unbound Sun Ring must be among the items: a ring that is already bound is refused.",
   "supernaturalbloodlines.hub.rites.desc.ward_of_daylight.3": "The Sun Ring does not stop the Weakness the sun gives.",
   "supernaturalbloodlines.hub.rites.desc.ward_of_return.1": "Makes a Resurrection Ring with 3 charges. Worn, it cancels the death of a human killed by something supernatural: full health, Regeneration II for 10 seconds, one charge.",
-  "supernaturalbloodlines.hub.rites.desc.ward_of_return.2": "Anyone can perform it. The ring is not bound: whoever wears it is protected.",
+  "supernaturalbloodlines.hub.rites.desc.ward_of_return.2": "Anyone can perform it. The ring is bound to the one on the centre (the caster if nobody does) and protects only them; an unbound ring or another player's does nothing.",
   "supernaturalbloodlines.hub.rites.desc.ward_of_return.3": "It saves only a human: no vampire or werewolf faction, and no species but Potential or Hunter of the Five. A witch or a siphoner is not saved. Only from supernatural killers, and only while it has charges.",
   "supernaturalbloodlines.hub.rites.desc.ward_of_the_moon.1": "Binds a Moon Ring to the one on the centre. While a werewolf wears it, they shift at will and are spared the forced full-moon shift.",
   "supernaturalbloodlines.hub.rites.desc.ward_of_the_moon.2": "The target stands on the centre (the caster if nobody does) and must be a werewolf. An unbound Moon Ring must be among the items: a ring that is already bound is refused.",

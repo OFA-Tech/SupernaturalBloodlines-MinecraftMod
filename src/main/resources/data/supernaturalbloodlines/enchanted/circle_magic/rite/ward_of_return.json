@@ -12,7 +12,7 @@
     },
     "power": 8000,
     "factory": {
-        "type": "enchanted:create_item",
-        "items": [ { "id": "supernaturalbloodlines:resurrection_ring", "count": 1 } ]
+        "type": "supernaturalbloodlines:bind_item",
+        "output": "supernaturalbloodlines:resurrection_ring"
     }
 }

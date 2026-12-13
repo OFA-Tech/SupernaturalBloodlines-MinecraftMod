@@ -19,6 +19,11 @@ public class BoundRingItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        ownerLine(stack, lines);
+    }
+
+    /** "Bound to X" or "Not bound to anyone": every ring that works only for its owner shows this. */
+    public static void ownerLine(ItemStack stack, List<Component> lines) {
         UUID owner = stack.get(ArtifactItems.BOUND_TO.get());
         if (owner == null) {
             lines.add(Component.translatable("tooltip.supernaturalbloodlines.unbound").withStyle(ChatFormatting.GRAY));
