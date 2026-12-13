@@ -246,6 +246,7 @@ final class DevScene {
     /**
      * {@code eyes-<kind>-e<N>[-glow]}: the owner's case, a True Dragonewt in its human form seen up close, with eye number N (style * 2 + dark) and the Glowing choice.
      * Kinds: {@code vampire} (a Vampirism vampire), {@code hybrid} (an Original hybrid in Werewolves' human form), {@code werewolf} (a plain werewolf in it).
+     * {@code draconic}: the True Dragonewt wears its draconic body.
      */
     private static void eyes(Minecraft mc, net.minecraft.client.server.IntegratedServer server, List<String> flags) {
         if (server == null) {
@@ -337,6 +338,11 @@ final class DevScene {
                         .ifPresent(i -> sp.getInventory().items.set(8, new ItemStack(i)));
             }
             net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.write(sp, look);
+            if (flags.contains("draconic") && !wolfForm) {
+                // the owner's screenshots: the True Dragonewt in its draconic body (its Body slot's first pick fills in the body's own parts)
+                sp.setData(AppearanceSaved.LOOKS, net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.pickBody(LookChoices.EMPTY, "tensura:true_dragonewt",
+                        net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.choice("dnewt_draconic")));
+            }
             net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
             net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes kind={} eye={} glow={} read={} wolfForm={}", kind, eye, glow,
                     net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.read(sp), net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(sp));

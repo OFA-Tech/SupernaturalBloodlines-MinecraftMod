@@ -97,7 +97,9 @@ final class DevDemo {
      * {@code appearance_real_<slot>_<true|human>}: the gallery of the dev player as they really are (the race the scene before it gave them on the server, after a Reset),
      * with the real race hook, no stand-in tree, no preview override.
      */
-    static void real(String arg) {
+    static void real(String shot) {
+        // "eyes_human@hybrid": a tag after "@" only names the file, so one run can shoot the same slot for several kinds
+        String arg = shot.contains("@") ? shot.substring(0, shot.indexOf('@')) : shot;
         net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.installRaceHook();
         net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.clearAll();
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = false;
