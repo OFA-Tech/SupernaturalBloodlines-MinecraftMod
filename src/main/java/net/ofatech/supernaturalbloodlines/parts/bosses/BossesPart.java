@@ -86,7 +86,7 @@ public final class BossesPart {
             net.ofatech.supernaturalbloodlines.parts.bosses.deal.DealClientHook.install(net.ofatech.supernaturalbloodlines.parts.bosses.client.ElijahDealScreen::open);
             modBus.addListener((FMLClientSetupEvent e) -> BossShots.registerIfRequested());
             net.ofatech.supernaturalbloodlines.parts.bosses.client.BossBarClient.register();
-            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryClawsItem.viewer(() -> net.minecraft.client.Minecraft.getInstance().player);
+            net.ofatech.supernaturalbloodlines.parts.bosses.client.ClawsTooltipClient.install();
             if (net.neoforged.fml.ModList.get().isLoaded("werewolves")) {
                 modBus.addListener(net.ofatech.supernaturalbloodlines.parts.bosses.client.MemoryClawsLayer::addLayers);
             }
