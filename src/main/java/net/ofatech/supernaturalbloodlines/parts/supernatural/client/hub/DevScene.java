@@ -252,7 +252,8 @@ final class DevScene {
         String kind = flags.contains("hybrid") ? "hybrid" : flags.contains("werewolf") ? "werewolf" : "vampire";
         showing = true;
         bodyOffset = 0;
-        mc.options.fov().set(30);
+        // "claws": the Memory Claws worn, seen whole with the hands in the frame
+        mc.options.fov().set(flags.contains("claws") ? 60 : 30);
         DevSkin.install();
         PreviewOverride.clearAll();
         var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, eye, glow);
@@ -326,6 +327,10 @@ final class DevScene {
                         }
                     }));
                 }
+            }
+            if (flags.contains("claws")) {
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.MODID, "memory_claws"))
+                        .ifPresent(i -> sp.getInventory().items.set(8, new ItemStack(i)));
             }
             net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.write(sp, look);
             net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);

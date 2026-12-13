@@ -63,6 +63,10 @@ public final class DevWheel {
         out.add(power(PowerSource.BLOODLINE, "bite", PowerGroup.MAIN, PowerKind.HELD, "Bite", "fang", ready));
         out.add(power(PowerSource.VAMPIRISM, "rage", PowerGroup.MAIN, PowerKind.TOGGLE, "Rage", "claw", ready));
         out.add(power(PowerSource.WEREWOLVES, "howl", PowerGroup.MAIN, PowerKind.INSTANT, "Howl", "wolf_spirits", ready));
+        // the Memory Claws' skill as OursProvider lists it for a werewolf-like in human form wearing them (its own name and picture)
+        out.add(new WheelEntry(new PowerRef(PowerSource.BLOODLINE, ResourceLocation.fromNamespaceAndPath(PowerSource.BLOODLINE.modId(), "memory_reading")), PowerGroup.MAIN, PowerKind.AIMED,
+                Component.translatable("supernaturalbloodlines.hud.action.memory_reading"), Component.empty(), List.of(),
+                ResourceLocation.fromNamespaceAndPath(PowerSource.BLOODLINE.modId(), "textures/gui/hud/memory_reading.png"), ready, true, -1f));
         // the stones' entries as the Infinity compat builds them: one per stone, its unlocked powers are its modes, then the soul control entry while possessing
         out.add(power(PowerSource.INFINITY, "mind_stone", PowerGroup.MAIN, PowerKind.AIMED, "Mind Stone", "spark", ready, "Mind Read", "Puppet Strings", "Flight 3/10"));
         out.add(power(PowerSource.INFINITY, "soul_stone", PowerGroup.MAIN, PowerKind.TOGGLE, "Soul Stone", "heart", st(true, 0, 0, LockReason.NONE, 0), "Regeneration", "Soul Sight"));
@@ -119,7 +123,7 @@ public final class DevWheel {
         }
         if ("aim".equals(state)) {
             DevHud.on = true;
-            WheelEntry bolt = demo(now).get(9 + 5);
+            WheelEntry bolt = demo(now).get(9 + 6);
             WheelActions.aim().start(bolt.ref(), 0);
             WheelActions.devAimEntry(bolt);
             mc.setScreen(null);
@@ -135,6 +139,11 @@ public final class DevWheel {
             case "stone" -> {
                 screen.devOpen(new WheelModel.Open(4, 0, 0));
                 screen.devHover(Ring.OUTER, 0);
+            }
+            case "memory" -> {
+                // the Bloodline category, the Memory Claws' skill pointed at
+                screen.devOpen(new WheelModel.Open(0, 0, 0));
+                screen.devHover(Ring.OUTER, 1);
             }
             case "page" -> {
                 screen.devOpen(new WheelModel.Open(3, 1, 1));

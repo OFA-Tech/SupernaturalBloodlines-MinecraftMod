@@ -310,7 +310,7 @@ final class GalleryParts {
         int cw = f.font().width(count) + 4;
         Rect box = new Rect(area.x(), area.y(), Math.max(30, area.w() - cw), area.h());
         String text = st.filter().query();
-        PageWidgets.field(f, "gallery:filter:search", box, text.isEmpty() && !st.searching ? LabelFit.cut(hint.getString(), box.w() - 6, f.font()::width) : text, text.length(), st.searching,
+        PageWidgets.field(f, "gallery:filter:search", box, text.isEmpty() && !st.searching ? LabelFit.cut(hint.getString(), box.w() - 9, f.font()::width) : text, text.length(), st.searching,
                 false, hint, () -> st.searching = true);
         if (f.whole(area.y(), area.h())) {
             f.g.drawString(f.font(), count, area.right() - f.font().width(count), area.y() + (area.h() - 8) / 2, kept < entries.size() ? t.accent() : t.muted(), false);
