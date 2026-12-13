@@ -111,6 +111,29 @@ public final class MoonRingGameTests {
         helper.succeed();
     }
 
+    /** Jewellery task 2: the Moon Bracelet and the Moon Locket give the same control as the ring, through the moonlight master tag; unbound or foreign, none. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void moonBraceletAndLocketGiveMoonControl(GameTestHelper helper) {
+        for (net.minecraft.world.item.Item piece : List.of(ArtifactItems.MOON_BRACELET.get(), ArtifactItems.MOON_NECKLACE.get())) {
+            ServerPlayer owner = werewolf(helper, 8);
+            helper.assertTrue(MoonControl.of(owner) == Control.NONE, "control: level 8 without a piece has control");
+            ItemStack own = new ItemStack(piece);
+            own.set(ArtifactItems.BOUND_TO.get(), owner.getUUID());
+            owner.getInventory().items.set(5, own);
+            helper.assertTrue(MoonControl.of(owner) == Control.FULL, piece + " bound to a level 8 wearer should give full control, got " + MoonControl.of(owner));
+
+            ServerPlayer unbound = werewolf(helper, 8);
+            unbound.getInventory().items.set(5, new ItemStack(piece));
+            helper.assertTrue(MoonControl.of(unbound) == Control.NONE, "an unbound " + piece + " gave control");
+
+            ServerPlayer foreign = werewolf(helper, 8);
+            ItemStack theirs = new ItemStack(piece);
+            theirs.set(ArtifactItems.BOUND_TO.get(), owner.getUUID());
+            foreign.getInventory().items.set(5, theirs);
+            helper.assertTrue(MoonControl.of(foreign) == Control.NONE, "a " + piece + " bound to someone else gave control");
+        }
+        helper.succeed();
+    }
     @GameTest(template = "empty", templateNamespace = NS)
     public static void moonRingAllowsFullFormsAtLevel8(GameTestHelper helper) {
         ServerPlayer low = werewolf(helper, 7);

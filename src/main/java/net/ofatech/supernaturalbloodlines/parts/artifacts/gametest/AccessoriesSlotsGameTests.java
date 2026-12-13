@@ -64,4 +64,20 @@ public final class AccessoriesSlotsGameTests {
         helper.assertTrue(left == 2, "expected 2 charges left on the ring in the slot, got " + left);
         helper.succeed();
     }
-}
+
+    /** Review Focus 2: a bound Vervain Locket in an Accessories necklace slot is seen exactly once and gives compulsion immunity. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void piecesInAccessoriesSlotsSeenOnce(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        helper.assertTrue(!net.ofatech.supernaturalbloodlines.parts.artifacts.VervainRules.compulsionImmune(p), "control: immune with nothing worn");
+        ItemStack locket = new ItemStack(ArtifactItems.VERVAIN_NECKLACE.get());
+        locket.set(ArtifactItems.BOUND_TO.get(), p.getUUID());
+        AccessoriesCapability cap = AccessoriesCapability.get(p);
+        helper.assertTrue(cap != null, "the player has no Accessories capability");
+        SlotReference ref = cap.attemptToEquipAccessory(locket);
+        helper.assertTrue(ref != null && ref.slotName().equals("necklace"), "the Vervain Locket did not go in the Accessories necklace slot: " + (ref == null ? null : ref.slotName()));
+        long seen = ArtifactSlots.slotted(p).stream().filter(s -> s.is(ArtifactItems.VERVAIN_NECKLACE.get())).count();
+        helper.assertTrue(seen == 1, "the locket is seen " + seen + " times in the slots");
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.VervainRules.compulsionImmune(p), "a bound Vervain Locket in an Accessories slot gave no compulsion immunity");
+        helper.succeed();
+    }}

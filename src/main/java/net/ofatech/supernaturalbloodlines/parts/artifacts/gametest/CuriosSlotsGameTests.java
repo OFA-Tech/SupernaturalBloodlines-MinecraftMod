@@ -78,4 +78,21 @@ public final class CuriosSlotsGameTests {
                 "the inventory copy won over the Curios one");
         helper.succeed();
     }
-}
+
+    /** Jewellery task 2: a bound Sun Bracelet in the Curios bracelet slot (added for players by our curios/entities/player.json) keeps the sun off. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void sunBraceletInCuriosBraceletSlot(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        var inv = CuriosApi.getCuriosInventory(p);
+        helper.assertTrue(inv.isPresent() && inv.get().getStacksHandler("bracelet").isPresent(),
+                "the player has no Curios bracelet slot (slots: " + inv.map(i -> i.getCurios().keySet().toString()).orElse("none") + ")");
+        ItemStack bracelet = new ItemStack(ArtifactItems.SUN_BRACELET.get());
+        bracelet.set(ArtifactItems.BOUND_TO.get(), p.getUUID());
+        helper.assertTrue(bracelet.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.parse("curios:bracelet"))),
+                "the Sun Bracelet is not in #curios:bracelet");
+        inv.get().getStacksHandler("bracelet").get().getStacks().setStackInSlot(0, bracelet);
+        helper.assertTrue(SunRing.wornBy(p), "a bound Sun Bracelet in the Curios bracelet slot is not seen");
+        boolean inInventory = p.getInventory().items.stream().anyMatch(s -> s.is(ArtifactItems.SUN_BRACELET.get()));
+        helper.assertTrue(!inInventory, "setup: the bracelet ended up in the inventory, not the slot");
+        helper.succeed();
+    }}
