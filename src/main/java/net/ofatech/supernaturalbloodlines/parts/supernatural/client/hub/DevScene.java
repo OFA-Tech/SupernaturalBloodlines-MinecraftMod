@@ -466,6 +466,8 @@ final class DevScene {
                 case "real_elemental" -> "mysticism:greater_elemental";
                 case "real_seraph" -> "mysticism:seraph";
                 case "real_saint" -> "tensura:human_saint";
+                case "real_divine_dwarf" -> "tensura:divine_dwarf";
+                case "real_runeforged_dwarf" -> "tensurahorizons:runeforged_dwarf";
                 default -> WolfScenes.raceOf(base.substring(5)).orElse(ADDON_RACES.getOrDefault(base.substring(5), "mysticism:true_dragonoid"));
             };
             PreviewOverride.clearAll();
@@ -490,6 +492,15 @@ final class DevScene {
                         sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(Form.HUMAN, 0L));
                     }
                     net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
+                    // a show scene before this one set the view and looks on the client only; the server re-sends them only when its own value changes, so copy them back
+                    var view = sp.getData(RaceFormSaved.VIEW);
+                    var looks = sp.getData(AppearanceSaved.LOOKS);
+                    mc.execute(() -> {
+                        if (mc.player != null) {
+                            mc.player.setData(RaceFormSaved.VIEW, view);
+                            mc.player.setData(AppearanceSaved.LOOKS, looks);
+                        }
+                    });
                 });
             }
             return;
