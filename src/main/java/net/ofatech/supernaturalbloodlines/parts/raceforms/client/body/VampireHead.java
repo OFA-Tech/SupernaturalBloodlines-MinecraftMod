@@ -170,8 +170,8 @@ public final class VampireHead {
         int oddRight = odd == null ? VampireEyes.NO_RANK : odd[1];
         // a tile or hover of the gallery shows the style it stands for; in the world a hybrid kind in Werewolves' human form has the dark sclera round its rank iris
         int eye = PreviewOverride.vampireFor(player.getUUID()).isPresent() ? look.eye() : EyeLight.style(look.eye(), VampireLook.isHybrid(player), wolfHuman);
-        // a werewolf-like's glow is its rank colour full bright; a pure vampire's is its own colour made more vivid, lit like the skin (a step below the rank glow:
-        // its dark own colour added almost nothing as a full-bright overlay)
+        // a werewolf-like's glow is its rank colour added full bright; a pure vampire's is its own colour made more vivid and drawn full bright (a step below the rank glow:
+        // its dark own colour added almost nothing as an additive overlay)
         boolean rankGlow = how.fullBright() && rank.isPresent();
         VampireEyes.Layer layer = rankGlow ? VampireEyes.Layer.FLAT : how.fullBright() ? VampireEyes.Layer.VAMPIRE_GLOW : VampireEyes.Layer.ALL;
         // a calm hybrid kind that picked an eye type (owner 2026-12-13: it picks its eyes freely) wears that type, drawn by the pieces; its own eyes are not drawn over it.
@@ -186,6 +186,10 @@ public final class VampireHead {
             if (rankGlow) {
                 VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.BRIGHT, oddLeft, oddRight)
                         .ifPresent(bright -> eyePart.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, overlayCoords));
+            } else if (layer == VampireEyes.Layer.VAMPIRE_GLOW) {
+                // a pure vampire's flare (owner 2026-12-13: it read too faint): the vivid iris full bright over it, not added on top as the rank glow is, a step below that
+                VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.VAMPIRE_BRIGHT, oddLeft, oddRight)
+                        .ifPresent(bright -> eyePart.render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(bright)), 0xF000F0, overlayCoords));
             }
         } else {
             ResourceLocation original = VampireMasks.original(true, look.eye());
