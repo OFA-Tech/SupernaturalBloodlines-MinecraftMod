@@ -2,7 +2,7 @@
  "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" } ],
  "type": "minecraft:crafting_shaped",
  "category": "misc",
- "pattern": [ "AOA", "ALA", "AOA" ],
- "key": { "A": { "tag": "c:gems/amethyst" }, "O": { "tag": "c:obsidian" }, "L": { "tag": "c:gems/lapis" } },
+ "pattern": [ "AOA", "OLO", "AOA" ],
+ "key": { "A": { "tag": "c:gems/amethyst" }, "O": { "tag": "c:obsidians/normal" }, "L": { "tag": "c:gems/lapis" } },
  "result": { "id": "supernaturalbloodlines:black_kyanite", "count": 1 }
 }
