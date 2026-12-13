@@ -1,0 +1,41 @@
+{
+ "texture": [
+  64,
+  32
+ ],
+ "tint": "#c8a0ff",
+ "mounts": [
+  {
+   "attach": "body",
+   "bones": [
+    {
+     "name": "aura_wrap",
+     "pivot": [
+      0,
+      6,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -5,
+        -6,
+        -3
+       ],
+       "size": [
+        10,
+        14,
+        6
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "glow": true
+}

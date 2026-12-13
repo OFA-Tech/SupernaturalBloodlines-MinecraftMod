@@ -79,7 +79,13 @@
     "salamander_broad",
     "war_gnome",
     "war_gnome_crowned",
-    "war_gnome_bulwark"
+    "war_gnome_bulwark",
+    "gale_wisp",
+    "zephyr_wisp",
+    "divine_wisp",
+    "pixie",
+    "high_pixie",
+    "wispfolk"
    ],
    "offer": "tree",
    "starred": [
@@ -560,6 +566,93 @@
    "face": true,
    "catch": true,
    "starred": true
+  },
+  "phantom_lower": {
+   "slot": "LOWER",
+   "palette": [
+    10524876
+   ]
+  },
+  "djinn_aura": {
+   "slot": "AURA",
+   "palette": [
+    13148415
+   ],
+   "glow": true
+  },
+  "djinn_aura_dense": {
+   "slot": "AURA",
+   "palette": [
+    14729471
+   ],
+   "glow": true
+  },
+  "djinn_crown_royal": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    16767072
+   ]
+  },
+  "djinn_crown_sovereign": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    16769152
+   ]
+  },
+  "djinn_crown_primordial": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    11577480
+   ],
+   "glow": true
+  },
+  "djinn_crown_trickster": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    13152488
+   ]
+  },
+  "djinn_crown_wishbound": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    15788224
+   ],
+   "glow": true
+  },
+  "elemental_lord_crest": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    16775376
+   ],
+   "glow": true
+  },
+  "majin_lord_crest": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    12617896
+   ],
+   "glow": true
+  },
+  "divine_elemental_aura": {
+   "slot": "AURA",
+   "palette": [
+    16775376
+   ],
+   "glow": true
+  },
+  "divine_majin_aura": {
+   "slot": "AURA",
+   "palette": [
+    13668528
+   ],
+   "glow": true
   }
  },
  "shows": {
@@ -698,6 +791,25 @@
    "hinata_eyes",
    "hinata_eyes_sharp",
    "hinata_eyes_calm"
+  ],
+  "spirit": [
+   "motes",
+   "motes_violet",
+   "motes_cyan",
+   "motes_ring",
+   "motes_veil",
+   "salamander",
+   "salamander_lean",
+   "salamander_broad",
+   "war_gnome",
+   "war_gnome_crowned",
+   "war_gnome_bulwark",
+   "gale_wisp",
+   "zephyr_wisp",
+   "divine_wisp",
+   "pixie",
+   "high_pixie",
+   "wispfolk"
   ]
  },
  "races": {
@@ -1319,6 +1431,214 @@
      ]
     }
    }
+  },
+  "mysticism:phantom": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "phantom_lower",
+      "djinn_aura"
+     ],
+     "clear": [
+      "LOWER"
+     ]
+    }
+   }
+  },
+  "mysticism:elemental_lord": {
+   "show": "greater_elemental",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "elemental_lord_crest",
+      "elemental_body",
+      "elemental_trail",
+      "divine_elemental_aura"
+     ],
+     "clear": [
+      "AURA"
+     ]
+    }
+   }
+  },
+  "mysticism:majin_lord": {
+   "show": "greater_elemental",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "majin_lord_crest",
+      "elemental_body",
+      "elemental_trail",
+      "djinn_aura_dense"
+     ],
+     "clear": [
+      "AURA"
+     ]
+    }
+   }
+  },
+  "mysticism:divine_elemental": {
+   "show": "greater_elemental",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "elemental_lord_crest",
+      "elemental_body",
+      "elemental_trail",
+      "divine_elemental_aura"
+     ],
+     "clear": [
+      "AURA"
+     ]
+    }
+   }
+  },
+  "mysticism:divine_majin_elemental": {
+   "show": "greater_elemental",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "majin_lord_crest",
+      "elemental_body",
+      "elemental_trail",
+      "divine_majin_aura"
+     ],
+     "clear": [
+      "AURA"
+     ]
+    }
+   }
+  },
+  "ascension:whisper_djinn": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "djinn_aura"
+     ]
+    }
+   }
+  },
+  "ascension:royal_djinn": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "djinn_crown_royal",
+      "djinn_aura"
+     ]
+    }
+   }
+  },
+  "ascension:sovereign_djinn": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "djinn_crown_sovereign",
+      "djinn_aura_dense"
+     ]
+    }
+   }
+  },
+  "ascension:ascended_djinn": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "djinn_crown_sovereign",
+      "djinn_aura_dense"
+     ]
+    }
+   }
+  },
+  "ascension:infinite_djinn": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "djinn_crown_sovereign",
+      "djinn_aura_dense"
+     ]
+    }
+   }
+  },
+  "ascension:omniversal_djinn": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "djinn_crown_sovereign",
+      "djinn_aura_dense"
+     ]
+    }
+   }
+  },
+  "ascension:phantom_djinn": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "phantom_lower",
+      "djinn_aura"
+     ],
+     "clear": [
+      "LOWER"
+     ]
+    }
+   }
+  },
+  "ascension:primordial_djinn": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "djinn_crown_primordial",
+      "djinn_aura_dense"
+     ]
+    }
+   }
+  },
+  "ascension:trickster_djinn": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "djinn_crown_trickster",
+      "djinn_aura"
+     ]
+    }
+   }
+  },
+  "ascension:wishbound_djinn": {
+   "show": "spirit",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "djinn_crown_wishbound",
+      "djinn_aura_dense"
+     ]
+    }
+   }
+  },
+  "stextras:pixie": {
+   "show": "spirit"
+  },
+  "stextras:high_pixie": {
+   "show": "spirit"
+  },
+  "stextras:divine_wisp": {
+   "show": "spirit"
+  },
+  "stextras:gale_wisp": {
+   "show": "spirit"
+  },
+  "stextras:wispfolk": {
+   "show": "spirit"
+  },
+  "stextras:zephyr_wisp": {
+   "show": "spirit"
   }
  }
 }

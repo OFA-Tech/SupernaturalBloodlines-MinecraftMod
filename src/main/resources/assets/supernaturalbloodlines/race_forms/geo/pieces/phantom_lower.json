@@ -1,0 +1,57 @@
+{
+ "texture": [
+  64,
+  32
+ ],
+ "tint": "#a0b8cc",
+ "mounts": [
+  {
+   "attach": "body",
+   "bones": [
+    {
+     "name": "phantom_skirt",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -4,
+        0,
+        -2
+       ],
+       "size": [
+        8,
+        12,
+        4
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -3.5,
+        11,
+        -1.5
+       ],
+       "size": [
+        7,
+        3,
+        3
+       ],
+       "uv": [
+        24,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "glow": true
+}

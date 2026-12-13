@@ -59,8 +59,7 @@ class ElementalLooksTest {
 
     @Test
     void ranksWithNoConfirmedFeatureGetNothingOfTheirOwn() {
-        for (String race : List.of("mysticism:elemental_lord", "mysticism:majin_lord", "mysticism:divine_elemental", "mysticism:divine_majin_elemental", "mysticism:phantom",
-                "mysticism:scorchtail_salamander")) {
+        for (String race : List.of("mysticism:scorchtail_salamander")) {
             assertTrue(ShowLooks.pieces(race).isEmpty(), race);
             assertTrue(ShowLooks.defaults(race, Form.TRUE).isEmpty(), race);
         }
