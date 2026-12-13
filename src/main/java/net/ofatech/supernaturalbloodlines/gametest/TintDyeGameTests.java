@@ -16,6 +16,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.parts.species.item.SiresBloodItem;
 
 @GameTestHolder(SupernaturalBloodlines.MODID)
 @PrefixGameTestTemplate(false)
@@ -59,6 +60,33 @@ public final class TintDyeGameTests {
             helper.assertTrue(level.getRecipeManager().getRecipesFor(RecipeType.CRAFTING, input, level).stream()
                     .noneMatch(holder -> holder.id().equals(id("tint_dye"))), "invalid tint inputs accepted");
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void sireBloodComponentsSurviveDye(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var siresBlood = BuiltInRegistries.ITEM.getOptional(id("sires_blood"));
+        if (siresBlood.isEmpty()) { helper.succeed(); return; }
+        var tint = BuiltInRegistries.DATA_COMPONENT_TYPE.get(id("tint"));
+        helper.assertTrue(tint != null, "tint component missing");
+        // Build a drinkable Sire's Blood with a source name (sealed by default via BloodStamp.write)
+        var source = new net.ofatech.supernaturalbloodlines.core.blood.BloodSource(java.util.UUID.randomUUID(), "Klaus", true, net.ofatech.supernaturalbloodlines.core.blood.BloodKind.COMMON_VAMPIRE);
+        var before = SiresBloodItem.of(source, true);
+        before.set(DataComponents.CUSTOM_NAME, Component.literal("Kept Name"));
+        var dye = new ItemStack(DyeItem.byColor(DyeColor.BLUE));
+        var input = CraftingInput.of(2, 1, List.of(dye, before.copy()));
+        var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow();
+        var after = recipe.value().assemble(input, level.registryAccess());
+        // Custom name preserved
+        helper.assertTrue(after.get(DataComponents.CUSTOM_NAME) != null && after.get(DataComponents.CUSTOM_NAME).getString().equals("Kept Name"), "custom name lost");
+        // Source name preserved
+        var sourceName = after.get(net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries.BLOOD_SOURCE_NAME_COMPONENT);
+        helper.assertTrue(sourceName != null && sourceName.equals("Klaus"), "source name lost");
+        // Drinkability preserved
+        helper.assertTrue(SiresBloodItem.isDrinkable(after), "drinkability lost");
+        // Tint was set
+        helper.assertTrue(after.get(tint) == DyeColor.BLUE, "tint not set");
         helper.succeed();
     }
 }

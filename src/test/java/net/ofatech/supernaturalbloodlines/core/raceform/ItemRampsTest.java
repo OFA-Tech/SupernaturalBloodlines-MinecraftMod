@@ -56,6 +56,18 @@ class ItemRampsTest {
         }
     }
 
+    @Test void ourModPackDecodesButOthersDoNot() throws IOException {
+        var data = ramps();
+        int[] table = data.textures().get("item/sun_ring");
+        // Our mod jar pack id starts with "mod/" and contains the mod id
+        assertNotNull(ItemRamps.forPack("mod/supernaturalbloodlines", table));
+        assertNotNull(ItemRamps.forPack("mod/anothermod,supernaturalbloodlines", table));
+        // Other packs must not decode
+        assertNull(ItemRamps.forPack("file/resourcepack.zip", table));
+        assertNull(ItemRamps.forPack("mod/othermod", table));
+        assertNull(ItemRamps.forPack(null, table));
+    }
+
     @Test void everyEncodedPixelIsKnown() throws IOException {
         var data = ramps();
         for (var entry : data.textures().entrySet()) {

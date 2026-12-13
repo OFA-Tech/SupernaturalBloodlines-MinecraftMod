@@ -3,11 +3,15 @@ package net.ofatech.supernaturalbloodlines.core.raceform;
 import com.google.gson.JsonObject;
 import java.util.HashMap;
 import java.util.Map;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 
 /** Sprite ids relative to textures/, with one optional swappable material per sprite. */
 public record ItemRamps(Map<String, int[]> textures, Map<String, Map<String, int[]>> variants) {
+    private static final String OUR_PACK_PREFIX = "mod/";
+
     public static int[] forPack(String sourcePack, int[] lookup) {
-        return sourcePack.equals("mod/supernaturalbloodlines") ? lookup : null;
+        // Decode only when the resource comes from our own mod jar (NeoForge names mod-file packs "mod/<modids>").
+        return sourcePack != null && sourcePack.startsWith(OUR_PACK_PREFIX) && sourcePack.contains(SupernaturalBloodlines.MODID) ? lookup : null;
     }
 
     public static ItemRamps parse(JsonObject json) {
