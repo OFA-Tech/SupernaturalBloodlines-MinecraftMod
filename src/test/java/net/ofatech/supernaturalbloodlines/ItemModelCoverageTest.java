@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -38,9 +39,16 @@ class ItemModelCoverageTest {
     }
 
     static List<String> modelIds() throws Exception {
+        var variants = new HashSet<String>();
+        var json = com.google.gson.JsonParser.parseString(Files.readString(MODELS.resolve("../../item_ramps.json")));
+        var ramps = net.ofatech.supernaturalbloodlines.core.raceform.ItemRamps.parse(json.getAsJsonObject());
+        ramps.variants().forEach((key, tables) -> {
+            String name = Path.of(key).getFileName().toString() + (key.startsWith("item/3d/") ? "_3d" : "");
+            tables.keySet().forEach(suffix -> variants.add(name + "_" + suffix));
+        });
         try (Stream<Path> files = Files.list(MODELS)) {
             return files.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".json")).map(n -> n.substring(0, n.length() - 5))
-                    .filter(ItemModelCoverageTest::isItemModel).sorted().toList();
+                    .filter(ItemModelCoverageTest::isItemModel).filter(id -> !variants.contains(id)).sorted().toList();
         }
     }
 

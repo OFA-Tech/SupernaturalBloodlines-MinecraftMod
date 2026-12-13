@@ -3,8 +3,8 @@ package net.ofatech.supernaturalbloodlines.core.raceform;
 import com.google.gson.JsonParser;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import javax.imageio.ImageIO;
@@ -12,19 +12,25 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ItemRampsTest {
-    private static final Path ASSETS = Path.of("src/main/resources/assets/supernaturalbloodlines");
+    private static final String ASSETS = "/assets/supernaturalbloodlines/";
+
+    private static com.google.gson.JsonObject json(String path) throws IOException {
+        try (var reader = new InputStreamReader(ItemRampsTest.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        }
+    }
 
     private static ItemRamps ramps() throws IOException {
-        return ItemRamps.parse(JsonParser.parseString(Files.readString(ASSETS.resolve("item_ramps.json"))).getAsJsonObject());
+        return ItemRamps.parse(json(ASSETS + "item_ramps.json"));
     }
 
     private static int[] pixels(String key) throws IOException {
-        BufferedImage image = ImageIO.read(ASSETS.resolve("textures/" + key + ".png").toFile());
+        BufferedImage image = ImageIO.read(ItemRampsTest.class.getResource(ASSETS + "textures/" + key + ".png"));
         return image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
     }
 
     @Test void encodedTexturesDecodeToOriginals() throws Exception {
-        var originals = JsonParser.parseString(Files.readString(Path.of("src/test/resources/item_ramps/originals.json"))).getAsJsonObject();
+        var originals = json("/item_ramps/originals.json");
         assertEquals(143, originals.size());
         for (var entry : ramps().textures().entrySet()) {
             String key = entry.getKey();

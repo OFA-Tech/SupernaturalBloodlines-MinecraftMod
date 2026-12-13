@@ -11,5 +11,31 @@
         "layer0": "supernaturalbloodlines:item/moon_ring"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "supernaturalbloodlines:tint": 0.2
+      },
+      "model": "supernaturalbloodlines:item/moon_ring_silver"
+    },
+    {
+      "predicate": {
+        "supernaturalbloodlines:tint": 0.4
+      },
+      "model": "supernaturalbloodlines:item/moon_ring_iron"
+    },
+    {
+      "predicate": {
+        "supernaturalbloodlines:tint": 0.6
+      },
+      "model": "supernaturalbloodlines:item/moon_ring_gold"
+    },
+    {
+      "predicate": {
+        "supernaturalbloodlines:tint": 0.8
+      },
+      "model": "supernaturalbloodlines:item/moon_ring_netherite"
+    }
+  ]
 }
