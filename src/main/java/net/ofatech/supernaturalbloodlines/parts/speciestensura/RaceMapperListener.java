@@ -32,15 +32,24 @@ final class RaceMapperListener {
         if (ReentrancyGuard.anyActive(p.getUUID())) {
             return EventResult.pass();
         }
+        // SET_RACE fires before the change; a later listener (race merge redirect) may rewrite the race.
+        // Queue with the original id so RaceSettled can verify the race hasn't changed again, but map using whatever
+        // race the player actually has when the tick runs (the mapper reads the live race via RaceKindTable).
         String raceId = newRace.getRaceId().toString();
-        if (RaceKindTable.kindOf(raceId).isPresent()) {
+        if (RaceKindTable.kindOf(raceId).isPresent() || RaceKindTable.hasMergeTarget(raceId)) {
             SupernaturalBloodlines.LOGGER.debug("race_mapper: pick {} by {}", raceId, p.getName().getString());
             net.ofatech.supernaturalbloodlines.core.race.MapRules.Holds atPick = RaceMapper.heldNow(p);
             if (net.ofatech.supernaturalbloodlines.shared.tensura.HunterLeftOnPick.consume(p.getUUID(), p.level().getGameTime())) {
                 atPick = net.ofatech.supernaturalbloodlines.core.race.MapRules.Holds.HUNTER;
             }
             final var held = atPick;
-            RaceSettled.after(p, raceId, sp -> RaceMapper.map(sp, raceId, held));
+            RaceSettled.after(p, raceId, sp -> {
+                String actual = io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).getRace()
+                        .map(r -> r.getRaceId().toString()).orElse(null);
+                if (actual != null) {
+                    RaceMapper.map(sp, actual, held);
+                }
+            });
         }
         return EventResult.pass();
     }

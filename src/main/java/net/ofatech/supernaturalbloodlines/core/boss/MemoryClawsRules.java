@@ -1,7 +1,7 @@
 package net.ofatech.supernaturalbloodlines.core.boss;
 
 /**
- * R183: the Memory Claws (Peter's reward). Used on another <b>player</b> they give the user a <b>snapshot</b> of that player's sire and genes as that player knew
+ * R183: the Memory Claws (Peter's reward), read through their Memory Reading skill. Used on another <b>player</b> they give the user a <b>snapshot</b> of that player's sire and genes as that player knew
  * them at that moment (written to the user's own record, never the pack's; a later discovery of the target never reaches them, a second use takes a new snapshot). What the
  * user reads on that player's Profile page is what the discovery rules already show: the sire as the Bloodline page shows it (a name, "none", or "?" for an NPC
  * Original or a creature, so no line is named), and the genes the player had discovered themselves. Nothing is revealed to the target, to the user's own genes, or to
@@ -11,10 +11,9 @@ package net.ofatech.supernaturalbloodlines.core.boss;
  * degrees of the user's eyes, and a clear line to them), where PvP is on, and the user must be allowed to hurt them (no team that forbids it). Consent is asked before
  * anything hidden is read, so a refusal tells nothing about the target and costs nothing, and every refusal says the same words. A target that is no player is refused with
  * its own line (what it is is plain to see), the claws never work on the user themselves, and where PvP is off they say so (that is the server's, not the target's).
- * A use spends one of {@link #USES} and starts a cooldown of {@link #COOLDOWN_TICKS}, which the item keeps itself.
+ * A read starts a cooldown of {@link #COOLDOWN_TICKS}; nothing is spent (since 2026-12-13 the claws are an accessory that gives the Memory Reading skill).
  */
 public final class MemoryClawsRules {
-    public static final int USES = 12;
     public static final int COOLDOWN_TICKS = 20 * 30;
     /** The target's look and the direction to the user's eyes must agree to this much (the cosine, about 25 degrees). */
     public static final double FACING_DOT = 0.9;
@@ -66,7 +65,7 @@ public final class MemoryClawsRules {
         };
     }
 
-    /** Whether a use is paid for: only the one that worked. */
+    /** Whether a read starts the wait: only the one that worked. */
     public static boolean spends(Verdict verdict) {
         return verdict == Verdict.OK;
     }

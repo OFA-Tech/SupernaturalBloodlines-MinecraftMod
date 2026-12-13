@@ -143,6 +143,33 @@ public final class BoneMotion {
         return new Delta(walk + swing, 0, (right ? -1f : 1f) * breath, 0);
     }
 
+    /**
+     * The guard of a two-legged body while its player blocks (a sword under Sword Blocking Mechanics, a shield), added to the arm's other motion: the guarding arm comes
+     * up and across the chest as the vanilla block pose has it (forward 54 degrees, turned in 30), its forearm bent as a raised arm's is; the other arm a little forward.
+     * {@code rightGuards}: the body's right arm holds the block. Every other bone: nothing.
+     */
+    public static Delta guard(String bone, boolean rightGuards) {
+        if (!bone.startsWith("arm_")) {
+            return Delta.NONE;
+        }
+        String id = bone.substring(4);
+        boolean low = id.endsWith("_low");
+        String side = low ? id.substring(0, id.length() - 4) : id;
+        if (!side.equals("r") && !side.equals("l")) {
+            return Delta.NONE;
+        }
+        boolean right = side.equals("r");
+        boolean guarding = right == rightGuards;
+        if (low) {
+            return guarding ? new Delta(0.6f * GUARD_RAISE, 0, 0, 0) : Delta.NONE;
+        }
+        return guarding ? new Delta(-GUARD_RAISE, (right ? -1f : 1f) * GUARD_TURN, 0, 0) : new Delta(-0.25f, 0, 0, 0);
+    }
+
+    /** The vanilla block pose's arm: raised 54 degrees forward and turned 30 degrees in. */
+    static final float GUARD_RAISE = 0.9424779f;
+    static final float GUARD_TURN = 0.5235988f;
+
     private static Delta leg(String id, Inputs in) {
         if (id.endsWith("_low")) {
             // the lower leg bends back while the leg swings forward

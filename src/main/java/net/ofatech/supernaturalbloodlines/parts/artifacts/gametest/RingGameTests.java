@@ -267,6 +267,61 @@ public final class RingGameTests {
         helper.succeed();
     }
 
+    private static ItemStack stack(net.minecraft.world.level.ItemLike item, int count) {
+        return new ItemStack(item, count);
+    }
+
+    /** Owner 2026-12-13: the Ward of Daylight's materials and the Sun Ring's own make the ring and bind it in one rite, to the one on the circle. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void forgedSunRingIsMadeAndBoundToTheOneOnTheCircle(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
+        List<ItemStack> materials = List.of(stack(net.minecraft.world.item.Items.SUNFLOWER, 2), stack(net.minecraft.world.item.Items.GLOWSTONE_DUST, 4),
+                stack(net.minecraft.world.item.Items.GOLD_INGOT, 4), stack(net.minecraft.world.item.Items.GLOWSTONE, 1));
+        helper.assertTrue(RiteTestSupport.firstMatching(helper, materials).filter("bind_forge_sun_ring"::equals).isPresent(),
+                "the materials start " + RiteTestSupport.firstMatching(helper, materials) + ", not the forged Sun Ring");
+        ServerPlayer target = vampire(helper);
+        RiteTestSupport.place(helper, target);
+        try {
+            RiteTestSupport.start(helper, "bind_forge_sun_ring", target, materials);
+            List<ItemStack> rings = droppedRings(helper, ArtifactItems.SUN_RING.get());
+            helper.assertTrue(rings.size() == 1, "expected one ring, got " + rings.size());
+            helper.assertTrue(target.getUUID().equals(rings.get(0).get(ArtifactItems.BOUND_TO.get())), "the forged ring is not bound to the player on the circle");
+        } finally {
+            RiteTestSupport.remove(helper, target);
+        }
+        helper.succeed();
+    }
+
+    /** Owner 2026-12-13: a found Resurrection Ring is bound by its own rite (the Ward of Return's gold and diamond with the ring) and keeps its charges. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void bindingOfReturnBindsAFoundRingAndKeepsItsCharges(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
+        ItemStack found = ring(ArtifactItems.RESURRECTION_RING.get(), null);
+        found.set(ArtifactItems.CHARGES.get(), 1);
+        List<ItemStack> materials = List.of(found, stack(net.minecraft.world.item.Items.GOLD_INGOT, 4), stack(net.minecraft.world.item.Items.DIAMOND, 1));
+        helper.assertTrue(RiteTestSupport.firstMatching(helper, materials).filter("bind_resurrection_ring"::equals).isPresent(),
+                "the ring and its materials start " + RiteTestSupport.firstMatching(helper, materials));
+        List<ItemStack> forge = List.of(stack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING, 1), stack(net.minecraft.world.item.Items.GOLD_INGOT, 4), stack(net.minecraft.world.item.Items.DIAMOND, 1));
+        helper.assertTrue(RiteTestSupport.firstMatching(helper, forge).filter("ward_of_return"::equals).isPresent(), "the totem no longer starts the Ward of Return");
+        // the caster stands on the circle: the one bound
+        ServerPlayer caster = TestPlayers.createMortal(helper);
+        RiteTestSupport.place(helper, caster);
+        try {
+            RiteTestSupport.start(helper, "bind_resurrection_ring", caster, List.of(found.copy()));
+            List<ItemStack> rings = droppedRings(helper, ArtifactItems.RESURRECTION_RING.get());
+            helper.assertTrue(rings.size() == 1, "expected one ring, got " + rings.size());
+            helper.assertTrue(caster.getUUID().equals(rings.get(0).get(ArtifactItems.BOUND_TO.get())), "the ring is not bound to the caster");
+            helper.assertTrue(rings.get(0).getOrDefault(ArtifactItems.CHARGES.get(), 0) == 1, "the ring lost its charges: " + rings.get(0).get(ArtifactItems.CHARGES.get()));
+        } finally {
+            RiteTestSupport.remove(helper, caster);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void bindRiteNeedsItsInput(GameTestHelper helper) {
         if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {

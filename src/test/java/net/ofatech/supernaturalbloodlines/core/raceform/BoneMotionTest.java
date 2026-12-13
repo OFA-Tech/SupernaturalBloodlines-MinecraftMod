@@ -14,6 +14,20 @@ class BoneMotionTest {
     }
 
     @Test
+    void aBlockRaisesTheGuardingArmAcrossTheChestAndLeavesOtherBonesAlone() {
+        Delta right = BoneMotion.guard("arm_r", true);
+        assertEquals(-0.9424779f, right.rx(), 1e-6, "raised forward as the vanilla block pose");
+        assertEquals(-0.5235988f, right.ry(), 1e-6, "turned in");
+        assertTrue(BoneMotion.guard("arm_r_low", true).rx() > 0f, "the forearm bends as a raised arm's does");
+        Delta left = BoneMotion.guard("arm_l", true);
+        assertTrue(left.rx() < 0f && left.rx() > right.rx() && left.ry() == 0f, "the other arm only comes a little forward: " + left);
+        assertEquals(0.5235988f, BoneMotion.guard("arm_l", false).ry(), 1e-6, "a left-hand block turns the left arm in, the other way");
+        for (String other : new String[] {"head", "leg_l", "tail1", "arm_x", "wing_big_l"}) {
+            assertEquals(new Delta(0, 0, 0, 0), BoneMotion.guard(other, true), other);
+        }
+    }
+
+    @Test
     void aSlimeHopsWhileItWalksAndRestsStill() {
         assertEquals(0f, BoneMotion.of("hop", new Inputs(1.0f, 0f, 20f, 0f, 0f, true)).dy(), 1e-6);
         float up = BoneMotion.of("hop", walking(1.0f)).dy();

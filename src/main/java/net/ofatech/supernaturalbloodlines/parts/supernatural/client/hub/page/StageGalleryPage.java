@@ -12,7 +12,6 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubPageV
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
-import net.ofatech.supernaturalbloodlines.shared.hub.kit.Detail;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.KitSprites.Part;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitDraw;
@@ -21,12 +20,13 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiKit;
 /**
  * The Appearance gallery in the Blood Moon, as its Figma frame draws it: the forms as pills over the stage, a left card with the list of what can be changed
  * (slots, Vampirism, Werewolves) and Your Fit, the player standing in front of the moon in the middle, a right card with the slot's tiles (two to a row, a
- * thumbnail each) and the colour row, and the floating bar along the bottom that says what the variant is and holds "Save as a new look" and "Apply".
+ * thumbnail each) and the colour row, with one compact row at its foot holding "Apply", "Save as a new look" and the saved count (no floating bar: the cards and
+ * the stage reach the foot of the screen).
  */
 public final class StageGalleryPage implements HubPageView {
     /** The name of the left card column, {@code BloodMoonLayout.LEFT}. */
     private static final String LEFT = "left";
-    private static final String RIGHT = "right";
+    private static final String RIGHT = "rightTall";
     private static final String MOON = "moon";
     private static final String HEAD = "head";
     private final GalleryState st = GalleryState.get();
@@ -57,7 +57,6 @@ public final class StageGalleryPage implements HubPageView {
         middle(f, c, new Rect(midX, below, midW, stage.bottom() - below));
         leftCard(f, c);
         rightCard(f, c);
-        bar(f, c);
         st.syncHover(c.p());
     }
 
@@ -171,6 +170,7 @@ public final class StageGalleryPage implements HubPageView {
         int x = r.x();
         int w = r.w();
         boolean tiles = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot != null;
+        f.reserve(RIGHT, PageWidgets.H + 4);
         int top = r.y();
         if (st.section == GalleryState.Section.FACE) {
             top = title(f, Component.translatable(GalleryState.STUDIO + "tab.face"), Component.empty(), x, top, w);
@@ -180,7 +180,9 @@ public final class StageGalleryPage implements HubPageView {
             top = title(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, top, w);
             top = GalleryParts.wolfHeader(f, st, c, x, top, w);
         } else if (tiles) {
-            top = title(f, GalleryParts.slotName(st.slot), GalleryParts.variantCount(GalleryParts.tileTotal(st, c)), x, top, w);
+            // the slot's name is in its icon's tooltip and the search's hint; the count is beside the search
+            GalleryParts.search(f, st, c, new Rect(x, top, w, PageWidgets.H));
+            top += PageWidgets.H + 3;
         }
         f.reserveTop(RIGHT, top - r.y());
         int y = f.begin(RIGHT);
@@ -198,6 +200,7 @@ public final class StageGalleryPage implements HubPageView {
             y = GalleryParts.glow(f, st, c, x, y + 2, w);
         }
         f.end(y);
+        GalleryParts.footer(f, st, c, x, r.bottom() - PageWidgets.H, w);
     }
     private int title(HubScreen.Frame f, Component title, Component right, int x, int y, int w) {
         HubTheme t = f.theme();
@@ -206,18 +209,6 @@ public final class StageGalleryPage implements HubPageView {
             f.g.drawString(f.font(), right, x + w - f.font().width(right), y + 4, t.muted(), false);
         }
         return next + 2;
-    }
-
-    /** The bar along the bottom: what the pointed-at variant is, "Save as a new look" and the primary "Apply". */
-    private void bar(HubScreen.Frame f, GalleryState.Ctx c) {
-        boolean race = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot != null;
-        Component name = race ? GalleryParts.describeName(st, c) : Component.translatable(KEY + "title");
-        Component text = race ? GalleryParts.describeText(st, c) : Component.empty();
-        Detail.Builder d = Detail.of(name).body(text.getString().isEmpty() ? Component.translatable(KEY + "seen") : text);
-        boolean ready = !st.savedLook(c.p()).isEmpty();
-        d.action("save", Component.translatable(KEY + "save"), false, true, () -> st.saveNew(c.p()));
-        d.action("apply", Component.translatable(KEY + "apply"), true, ready, () -> st.applyLook(c.p()));
-        f.detail(d.build());
     }
 
     @Override

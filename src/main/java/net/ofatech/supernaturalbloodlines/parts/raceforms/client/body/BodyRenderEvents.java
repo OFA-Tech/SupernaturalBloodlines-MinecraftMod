@@ -102,11 +102,15 @@ public final class BodyRenderEvents {
             CopyHands.Held hands = CopyHands.prepare(player, copy, spot);
             PoseMirror.copy(player, copy, e.getPartialTick());
             PoseStack own = uncrouched(e, player);
-            bendIfHumanoid(copy, player);
+            net.minecraft.client.model.HumanoidModel<?> humanoid = bendIfHumanoid(copy, player);
             MultiBufferSource buffers = e.getMultiBufferSource();
             float rollScale = entry != null && entry.look() != null && !held.active() ? entry.look().scale() : 1.0F;
             if (player instanceof AbstractClientPlayer client) {
                 RollFollow.applyAround(own, client, copy, e.getPartialTick(), rollScale);
+                if (humanoid == null) {
+                    // a GeckoLib creature plays its own clips: it braces as one piece while blocking
+                    BlockFollow.braceAround(own, client, copy, e.getPartialTick(), rollScale);
+                }
             }
             if (entry != null && entry.look() != null && !held.active()) {
                 float s = entry.look().scale();
@@ -118,9 +122,14 @@ public final class BodyRenderEvents {
                 }
             }
             CopyHands.begin(player, copy, hands, spot, e.getMultiBufferSource());
+            // a vanilla humanoid copy holds its guarding arm in the block pose while blocking
+            net.minecraft.client.model.HumanoidModel.ArmPose[] arms = humanoid == null ? null : BlockFollow.pose(humanoid, player);
             try {
                 Minecraft.getInstance().getEntityRenderDispatcher().render(copy, 0, 0, 0, copy.getYRot(), e.getPartialTick(), own, buffers, e.getPackedLight());
             } finally {
+                if (arms != null) {
+                    BlockFollow.restore(humanoid, arms);
+                }
                 CopyHands.end();
             }
             e.setCanceled(true);
@@ -262,11 +271,16 @@ public final class BodyRenderEvents {
         return own;
     }
 
-    /** A creature copy that is a vanilla humanoid model (a zombie, a skeleton, a piglin) bends as a crouching player does; a GeckoLib creature plays its own clips. */
-    private static void bendIfHumanoid(LivingEntity copy, Player player) {
+    /**
+     * A creature copy that is a vanilla humanoid model (a zombie, a skeleton, a piglin) bends as a crouching player does; a GeckoLib creature plays its own clips. The
+     * humanoid model, or null for any other copy.
+     */
+    private static net.minecraft.client.model.HumanoidModel<?> bendIfHumanoid(LivingEntity copy, Player player) {
         if (Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(copy) instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> living
                 && living.getModel() instanceof net.minecraft.client.model.HumanoidModel<?> humanoid) {
             humanoid.crouching = player.isCrouching();
+            return humanoid;
         }
+        return null;
     }
 }

@@ -43,7 +43,7 @@ class BloodMoonLayoutTest {
             for (Rect r : fixed(l)) {
                 assertTrue(r.inside(screen), at + " off screen: " + r);
             }
-            for (String region : List.of(BloodMoonLayout.MOON, BloodMoonLayout.RIGHT, HubLayout.MAIN, HubLayout.SIDE)) {
+            for (String region : List.of(BloodMoonLayout.MOON, BloodMoonLayout.RIGHT, BloodMoonLayout.RIGHT_TALL, BloodMoonLayout.LEFT, HubLayout.MAIN, HubLayout.SIDE)) {
                 assertTrue(l.region(region).inside(screen), at + " " + region);
             }
             assertTrue(l.chrome().detail().inside(screen), at + " bar");

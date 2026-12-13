@@ -80,7 +80,7 @@ class MemoryClawsRulesTest {
 
     @Test
     void theClawsTeachTheSireAndTheGenesAndNothingElseSoNoLineIsEverNamed() {
-        assertEquals(java.util.EnumSet.of(Fact.SIRE, Fact.GENES), Knowledge.learnedBy(Knowledge.Ability.MEMORY_CLAWS));
-        assertFalse(Knowledge.learnedBy(Knowledge.Ability.MEMORY_CLAWS).contains(Fact.LINE));
+        assertEquals(java.util.EnumSet.of(Fact.SIRE, Fact.GENES), Knowledge.learnedBy(Knowledge.Ability.MEMORY_READING));
+        assertFalse(Knowledge.learnedBy(Knowledge.Ability.MEMORY_READING).contains(Fact.LINE));
     }
 }

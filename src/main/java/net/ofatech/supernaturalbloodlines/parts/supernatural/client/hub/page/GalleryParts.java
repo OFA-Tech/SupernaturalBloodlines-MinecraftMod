@@ -82,6 +82,16 @@ final class GalleryParts {
         return Component.translatableWithFallback("supernaturalbloodlines.raceform.piece." + piece, piece.replace('_', ' '));
     }
 
+    /** The race tile's name: its one piece, or every piece it draws together ("Crown + Halo"), so it never reads as a copy of one piece's own tile. */
+    static Component raceName(List<String> raceIn) {
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        List<String> own = raceIn.stream().distinct().toList();
+        for (int i = 0; i < own.size(); i++) {
+            out.append(i == 0 ? Component.empty() : Component.literal(" + ")).append(pieceName(own.get(i)));
+        }
+        return out;
+    }
+
     static int cardInk(HubTheme t) {
         return UiKit.label(t, KitSprites.CARD);
     }
@@ -229,12 +239,113 @@ final class GalleryParts {
         return out;
     }
 
-    static List<Tab> slotTabs(GalleryState st, GalleryState.Ctx c) {
-        List<Tab> out = new ArrayList<>();
+    /** A slot icon's box: the 12 px icon and a pixel of room round it for the chip it sits on when chosen or pointed at. */
+    static final int ICON_BOX = SlotIcons.SIZE + 4;
+
+    /**
+     * The race's slots as a row of pixel icons (owner 2026-12-13: the compact gallery), wrapping when full: the chosen one on a lit chip, a locked one greyed; the
+     * slot's name, what is worn there (or why it is locked) and its tile count are the tooltip. Returns the y under them.
+     */
+    static int iconTabs(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
+        HubTheme t = f.theme();
+        int cx = x;
         for (Slot s : c.slots()) {
-            out.add(new Tab("gallery:slot:" + s.key(), slotName(s), s == st.slot, c.open().contains(s), Component.translatable(KEY + "slot.locked", slotName(s)), () -> st.slot = s));
+            if (cx > x && cx + ICON_BOX > x + w) {
+                cx = x;
+                y += ICON_BOX + 2;
+            }
+            Rect box = new Rect(cx, y, ICON_BOX, ICON_BOX);
+            boolean locked = !c.open().contains(s);
+            boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot == s;
+            boolean hot = !locked && f.hovered(box);
+            int tint = locked ? (t.muted() & 0xFFFFFF) | 0x66000000 : t.ink();
+            if (f.whole(y, ICON_BOX)) {
+                if (on || hot) {
+                    tint = BookKit.chip(f, box, on, hot);
+                }
+                SlotIcons.draw(f.g, s, box.x() + 2, box.y() + 2, tint);
+            }
+            String id = "gallery:slot:" + s.key();
+            f.target(id, box, iconTip(st, c, s, locked), locked ? null : () -> {
+                st.section = GalleryState.Section.GALLERY;
+                st.group = GalleryModel.Group.RACE;
+                st.slot = s;
+            });
+            if (f.focused(id)) {
+                t.drawFocus(f.g, box);
+            }
+            cx += ICON_BOX + 2;
         }
-        return out;
+        return y + ICON_BOX + 2;
+    }
+
+    private static List<Component> iconTip(GalleryState st, GalleryState.Ctx c, Slot s, boolean locked) {
+        if (locked) {
+            return List.of(slotName(s), Component.translatable(KEY + "slot.locked", slotName(s)));
+        }
+        SlotChoice cur = c.p().getData(AppearanceSaved.LOOKS).of(st.choiceForm(s)).of(s).cleaned(s);
+        Component value = !raceOpen(st, c, s) && c.vampire() && GalleryModel.vampireTiles(s).isPresent()
+                ? vampireValue(GalleryModel.vampireTiles(s).get(), vampireNow(c.p())) : valueText(cur, s, c, st.form);
+        List<Component> tip = new ArrayList<>(List.of(slotName(s), value));
+        if (s == st.slot) {
+            tip.add(variantCount(tileTotal(st, c)));
+        }
+        return tip;
+    }
+
+    /**
+     * The search of the chosen slot's tiles, for the header row: the box (its hint names the slot) and "n of m" beside it. Typing is the page's (searchKey, searchChar).
+     * Draws nothing outside the race gallery or with no slot open.
+     */
+    static void search(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, Rect area) {
+        if (st.section != GalleryState.Section.GALLERY || st.group != GalleryModel.Group.RACE || st.slot == null) {
+            return;
+        }
+        HubTheme t = f.theme();
+        Optional<GalleryModel.VampireTab> vampire = c.vampire() ? GalleryModel.vampireTiles(st.slot) : Optional.empty();
+        List<TileFilter.Entry> entries = filterEntries(st, c, raceOpen(st, c, st.slot) ? st.tiles(c) : List.of(), vampire);
+        int kept = TileFilter.kept(entries, st.filter()).size();
+        Component hint = Component.translatable(KEY + "filter.search.slot", slotName(st.slot));
+        Component count = Component.translatable(KEY + "filter.count", kept, entries.size());
+        int cw = f.font().width(count) + 4;
+        Rect box = new Rect(area.x(), area.y(), Math.max(30, area.w() - cw), area.h());
+        String text = st.filter().query();
+        PageWidgets.field(f, "gallery:filter:search", box, text.isEmpty() && !st.searching ? LabelFit.cut(hint.getString(), box.w() - 9, f.font()::width) : text, text.length(), st.searching,
+                false, hint, () -> st.searching = true);
+        if (f.whole(area.y(), area.h())) {
+            f.g.drawString(f.font(), count, area.right() - f.font().width(count), area.y() + (area.h() - 8) / 2, kept < entries.size() ? t.accent() : t.muted(), false);
+        }
+    }
+
+    /** The one compact row at the foot: "Apply" (the saved look), "Save as a new look" and how many of the ten are used, cut to the width. Returns the y under it. */
+    static int footer(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
+        HubTheme t = f.theme();
+        boolean ready = !st.savedLook(c.p()).isEmpty();
+        Component apply = Component.translatable(KEY + "apply");
+        Component save = Component.translatable(KEY + "save");
+        Component count = Component.translatable(KEY + "saved_short", st.savedCount(c.p()));
+        int aw = PageWidgets.widthOf(f.font(), apply);
+        int full = PageWidgets.widthOf(f.font(), save);
+        // a narrow card keeps "Save as a new look" whole: the count then moves into its tooltip
+        boolean countShown = aw + 4 + full + 8 + f.font().width(count) <= w;
+        int cw = countShown ? f.font().width(count) : 0;
+        int sw = Math.max(30, Math.min(full, w - aw - 4 - (countShown ? cw + 8 : 0)));
+        if (sw < full) {
+            save = Component.translatable(KEY + "save.short"); // the whole name stays in the tooltip
+        }
+        Rect applyBox = new Rect(x, y, aw, PageWidgets.H);
+        Rect saveBox = new Rect(applyBox.right() + 4, y, sw, PageWidgets.H);
+        Component savedCount = Component.translatable(KEY + "saved_count", st.savedCount(c.p()));
+        PageWidgets.button(f, "gallery:apply", applyBox, apply, ready, true, ready ? null : Component.translatable(KEY + "apply.empty"), () -> st.applyLook(c.p()));
+        Component saveTip = countShown ? null : sw < full ? Component.translatable(KEY + "save").append(" \u00b7 ").append(savedCount) : savedCount;
+        PageWidgets.described(f, "gallery:save", saveBox, save, true, false, saveTip, () -> st.saveNew(c.p()));
+        if (countShown) {
+            if (f.whole(y, PageWidgets.H)) {
+                f.g.drawString(f.font(), count, x + w - cw, y + (PageWidgets.H - 8) / 2, t.muted(), false);
+            }
+            f.target("gallery:saved", new Rect(x + w - cw, y, cw, PageWidgets.H), List.of(savedCount), null);
+        }
+        return y + PageWidgets.H;
     }
 
     // ---- the forms list and the slot list ------------------------------------------------------------------------------------------------------
@@ -311,7 +422,7 @@ final class GalleryParts {
     }
 
     /**
-     * The list of what can be changed, in sections: Your race (a row per slot, the value on the right), Vampirism and Werewolves (their options, greyed when the
+     * The list of what can be changed, in sections: Your race (the slots as pixel icons, {@link #iconTabs}), Vampirism and Werewolves (their options, greyed when the
      * player has no part in them). A row is a chip when it is chosen or pointed at.
      */
     static int optionList(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int ink, int muted) {
@@ -323,20 +434,7 @@ final class GalleryParts {
             }
             y = caps(f, heading, x, y, t.muted());
             switch (g.group()) {
-                case RACE -> {
-                    for (Slot s : c.slots()) {
-                        SlotChoice cur = c.p().getData(AppearanceSaved.LOOKS).of(st.choiceForm(s)).of(s).cleaned(s);
-                        boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot == s;
-                        boolean locked = !c.open().contains(s);
-                        Component value = locked ? Component.translatable(KEY + "slot.locked.short") : !raceOpen(st, c, s) && c.vampire() && GalleryModel.vampireTiles(s).isPresent()
-                                ? vampireValue(GalleryModel.vampireTiles(s).get(), vampireNow(c.p())) : valueText(cur, s, c, st.form);
-                        y = optionRow(f, "gallery:opt:" + s.key(), slotName(s), value, x, y, w, on, ink, (c.greyed() && s != Slot.BODY) || locked, () -> {
-                            st.section = GalleryState.Section.GALLERY;
-                            st.group = GalleryModel.Group.RACE;
-                            st.slot = s;
-                        });
-                    }
-                }
+                case RACE -> y = iconTabs(f, st, c, x, y + 1, w);
                 case WEREWOLVES -> {
                     LookPreset.Wolf wv = GalleryState.wolfNow(c.p(), st.wolf);
                     for (GalleryModel.WolfTab tab : GalleryModel.wolfTabs(st.wolf)) {
@@ -465,7 +563,9 @@ final class GalleryParts {
      */
     private static boolean worn(SlotLooks.Tile tile, SlotChoice c, boolean noneIsLook, List<String> raceIn) {
         boolean wearingOld = noneIsLook && c.pieces().isEmpty() && tile.kind() == SlotLooks.Kind.PIECE && raceIn.contains(tile.piece());
-        return wearingOld || chosen(tile, c, noneIsLook && raceIn.isEmpty());
+        // the race tile stands for its one piece's own tile too (no copy is listed), so a pick of just that piece shows on it
+        boolean ownPiece = tile.kind() == SlotLooks.Kind.RACE && raceIn.stream().distinct().count() == 1 && c.pieces().filter(l -> l.size() == 1 && l.get(0).equals(raceIn.get(0))).isPresent();
+        return wearingOld || ownPiece || chosen(tile, c, noneIsLook && raceIn.isEmpty());
     }
 
     /** How many columns a width holds: four, three when narrow, two when more narrow. */
@@ -515,7 +615,7 @@ final class GalleryParts {
         for (SlotLooks.Tile tile : race) {
             boolean worn = worn(tile, cur, noneIsLook, raceIn);
             TileFilter.Entry e = switch (tile.kind()) {
-                case RACE -> new TileFilter.Entry(raceIn.isEmpty() ? "" : pieceName(raceIn.get(0)).getString(),
+                case RACE -> new TileFilter.Entry(raceName(raceIn).getString(),
                         TileFilter.flags(true, false, star.isEmpty(), worn, raceIn.stream().anyMatch(PieceNames.FACE_GLOW::contains)));
                 case NONE -> new TileFilter.Entry(Component.translatable(KEY + "value.none").getString(), TileFilter.flags(false, false, noneIsLook, worn, false));
                 case PIECE -> {
@@ -537,21 +637,12 @@ final class GalleryParts {
         return out;
     }
 
-    /** The search box with "n of m" beside it, then a chip per kind of tile the slot has; a chip that is on is drawn pressed. Returns the y under them. */
+    /** A chip per kind of tile the slot has (the search box is in the page's header row, {@link #search}); a chip that is on is drawn pressed. Returns the y under them. */
     private static int filterBar(HubScreen.Frame f, GalleryState st, List<TileFilter.Entry> entries, int kept, int x, int y, int w) {
-        HubTheme t = f.theme();
         TileFilter.State filter = st.filter();
-        Component hint = Component.translatable(KEY + "filter.search");
-        Component count = Component.translatable(KEY + "filter.count", kept, entries.size());
-        int cw = f.font().width(count) + 6;
-        Rect box = new Rect(x, y, Math.max(40, w - cw), PageWidgets.H);
-        String text = filter.query();
-        PageWidgets.field(f, "gallery:filter:search", box, text.isEmpty() && !st.searching ? hint.getString() : text, text.length(), st.searching, false, hint,
-                () -> st.searching = true);
-        if (f.whole(y, PageWidgets.H)) {
-            f.g.drawString(f.font(), count, x + w - f.font().width(count), y + (PageWidgets.H - 8) / 2, kept < entries.size() ? t.accent() : t.muted(), false);
+        if (TileFilter.shown(entries, filter).isEmpty()) {
+            return y;
         }
-        y = box.bottom() + 3;
         int cx = x;
         for (TileFilter.Chip chip : TileFilter.shown(entries, filter)) {
             Component label = Component.translatable(KEY + "filter.chip." + chip.key());
@@ -606,7 +697,7 @@ final class GalleryParts {
         boolean hasRace = tiles.stream().anyMatch(k -> k.kind() == SlotLooks.Kind.RACE);
         int nameLines = 1;
         for (SlotLooks.Tile k : tiles) {
-            String nm = k.kind() == SlotLooks.Kind.RACE ? "\u2605 " + pieceName(raceIn.get(0)).getString() : k.kind() == SlotLooks.Kind.NONE ? "" : pieceName(k.piece()).getString();
+            String nm = k.kind() == SlotLooks.Kind.RACE ? "\u2605 " + raceName(raceIn).getString() : k.kind() == SlotLooks.Kind.NONE ? "" : pieceName(k.piece()).getString();
             nameLines = Math.max(nameLines, LabelFit.wrap(nm, tw - 4, 2, f.font()::width).size());
         }
         int th = thumbH + 8 + 10 * nameLines + (hasRace || noneIsLook ? 10 : 0);
@@ -614,7 +705,7 @@ final class GalleryParts {
         for (SlotLooks.Tile tile : tiles) {
             Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
             Component label = switch (tile.kind()) {
-                case RACE -> Component.literal(star.isEmpty() && shown.isEmpty() ? "\u2605 " : "").append(pieceName(raceIn.get(0)));
+                case RACE -> Component.literal(star.isEmpty() && shown.isEmpty() ? "\u2605 " : "").append(raceName(raceIn));
                 case NONE -> Component.literal(noneIsLook ? "\u2605 " : "").append(Component.translatable(KEY + "value.none"));
                 case PIECE -> Component.literal(tile.piece().equals(star) || st.starredHere(c, tile.piece()) ? "\u2605 " : "").append(pieceName(tile.piece()));
             };
@@ -692,7 +783,7 @@ final class GalleryParts {
         Component name = switch (tile.kind()) {
             case RACE -> {
                 List<String> raceIn = st.raceIn(c);
-                yield raceIn.isEmpty() ? Component.translatable(KEY + "value.race") : pieceName(raceIn.get(0));
+                yield raceIn.isEmpty() ? Component.translatable(KEY + "value.race") : raceName(raceIn);
             }
             case NONE -> Component.translatable(KEY + "value.none");
             case PIECE -> pieceName(tile.piece());

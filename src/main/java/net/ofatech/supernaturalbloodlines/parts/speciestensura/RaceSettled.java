@@ -50,7 +50,12 @@ public final class RaceSettled {
             return;
         }
         String now = RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse(null);
-        if (q.raceId().equals(now)) {
+        // Accept exact match or a known merge redirect: the queued id was the pre-redirect race,
+        // and the action reads the live race itself, so running on the redirected target is correct.
+        boolean match = q.raceId().equals(now)
+                || (now != null && net.ofatech.supernaturalbloodlines.core.race.RaceKindTable.hasMergeTarget(q.raceId())
+                        && net.ofatech.supernaturalbloodlines.core.race.RaceKindTable.kindOf(now).isPresent());
+        if (match) {
             q.action().accept(p);
         }
     }

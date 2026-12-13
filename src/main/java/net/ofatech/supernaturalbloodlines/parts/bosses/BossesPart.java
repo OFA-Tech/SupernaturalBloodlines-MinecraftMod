@@ -58,6 +58,7 @@ public final class BossesPart {
         net.ofatech.supernaturalbloodlines.parts.bosses.entity.BeastEvents.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.entity.BossFactions.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.item.MantleEvents.register();
+        net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.deal.BossEvents17d.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.RiteLoreBackfill.register();
         modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent e) -> {
@@ -85,6 +86,10 @@ public final class BossesPart {
             net.ofatech.supernaturalbloodlines.parts.bosses.deal.DealClientHook.install(net.ofatech.supernaturalbloodlines.parts.bosses.client.ElijahDealScreen::open);
             modBus.addListener((FMLClientSetupEvent e) -> BossShots.registerIfRequested());
             net.ofatech.supernaturalbloodlines.parts.bosses.client.BossBarClient.register();
+            net.ofatech.supernaturalbloodlines.parts.bosses.client.ClawsTooltipClient.install();
+            if (net.neoforged.fml.ModList.get().isLoaded("werewolves")) {
+                modBus.addListener(net.ofatech.supernaturalbloodlines.parts.bosses.client.MemoryClawsLayer::addLayers);
+            }
         }
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(BossServerGameTests.class);
@@ -107,6 +112,9 @@ public final class BossesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.CovenLinkingGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.MorphGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.BossFactionGameTests.class);
+            if (net.neoforged.fml.ModList.get().isLoaded("werewolves")) {
+                e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.MemoryReadingGameTests.class);
+            }
         });
         SupernaturalBloodlines.LOGGER.info("BossesPart enabled");
     }

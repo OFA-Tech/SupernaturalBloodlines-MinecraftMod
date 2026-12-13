@@ -89,6 +89,8 @@ parts/bosses/gametest/BeastGameTests.java | werewolves | parts/bosses/gametest/B
 parts/bosses/gametest/DeucalionGameTests.java | werewolves | parts/bosses/gametest/DeucalionGameTests.java#werewolves | as BeastGameTests
 parts/bosses/gametest/KlausGameTests.java | werewolves | parts/bosses/gametest/KlausGameTests.java#werewolves | as BeastGameTests
 parts/bosses/gametest/PeterGameTests.java | werewolves | parts/bosses/gametest/PeterGameTests.java#werewolves | as BeastGameTests
+parts/bosses/client/MemoryClawsLayer.java | werewolves | parts/bosses/BossesPart.java#init | its layer is added only inside isLoaded("werewolves") in BossesPart
+parts/bosses/gametest/MemoryReadingGameTests.java | werewolves | parts/bosses/BossesPart.java#init | registered only inside isLoaded("werewolves") in BossesPart
 parts/bosses/item/MantleEvents.java | werewolves | parts/bosses/item/MantleEvents.java#shifted | the one Werewolves use is the Wolves inner class, called by shifted() only after isLoaded("werewolves")
 # celestials (part needs Enhanced Celestials only)
 parts/celestials/BloodMoonBite.java | vampirism | parts/celestials/CelestialsPart.java#init | registered only after isLoaded("vampirism")

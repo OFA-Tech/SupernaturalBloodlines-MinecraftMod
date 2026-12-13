@@ -424,6 +424,10 @@ public final class DevShots {
         String name = "devshots/" + (s.hud() != null ? "hud-" : "") + s.theme() + "-" + (s.hud() != null ? s.hud() : s.menu() ? "menu" : s.variant() != null ? s.variant() : s.page().name().toLowerCase(Locale.ROOT)) + tag + "-s" + mc.options.guiScale().get() + ".png";
         Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), c -> { });
         SupernaturalBloodlines.LOGGER.warn("DEVSHOTS {}", name);
+        if (mc.player != null && mc.player.isUsingItem()) {
+            SupernaturalBloodlines.LOGGER.warn("DEVSHOTS using {} ({}), blocking for the bodies: {}", mc.player.getUseItem().getItem(), mc.player.getUseItem().getUseAnimation(),
+                    net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.BlockFollow.blocking(mc.player));
+        }
         index++;
         wait = 0;
     }

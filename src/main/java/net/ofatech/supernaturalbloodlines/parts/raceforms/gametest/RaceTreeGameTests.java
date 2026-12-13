@@ -45,6 +45,20 @@ public final class RaceTreeGameTests {
         helper.succeed();
     }
 
+    /** Owner rule 2026-12-13: a True Dragonewt is on the Dragonewt = Dragonoid line, so the races above it and Milim's line are its tree too. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aTrueDragonewtTreeHoldsTheWholeMergedLine(GameTestHelper helper) {
+        if (!EnabledParts.isEnabled("raceForms") || !net.ofatech.supernaturalbloodlines.core.race.MergedRaces.merged().containsKey("mysticism:dragonoid")) {
+            helper.succeed();
+            return;
+        }
+        List<String> races = RaceTreeSync.entries("tensura:true_dragonewt").stream().map(SlotOffer::raceOf).toList();
+        helper.assertTrue(races.containsAll(List.of("tensura:lizardman", "tensura:dragonewt", "mysticism:dragonoid", "mysticism:true_dragonoid")), "the merged line is missing: " + races);
+        List<String> pieces = RaceTreeSync.pieces("tensura:true_dragonewt");
+        helper.assertTrue(pieces.contains("milim_claws") && pieces.contains("gabiru_horns"), "Milim's and Gabiru's pieces are not offered: " + pieces);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aRaceChangeBringsTheNewTree(GameTestHelper helper) {
         if (!EnabledParts.isEnabled("raceForms")) {

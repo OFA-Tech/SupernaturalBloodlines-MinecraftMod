@@ -19,10 +19,11 @@ class RiteUnlockTableTest {
         // plus the three grand rites and the two coven ring rites of plan 20b (kind only)
         // plus the four rites that give a gene (kind only, R513, R515)
         // plus the two hunter rites (R827, R828; kind only)
-        assertEquals(61, RiteUnlockTable.GATED.size());
-        assertEquals(39, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
+        // plus the three ring rites of 2026-12-13 (two forged rings, kind only; the Binding of Return, kind or lore as the Ward of Return)
+        assertEquals(64, RiteUnlockTable.GATED.size());
+        assertEquals(41, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
         assertEquals(8, RiteUnlockTable.GATED.values().stream().filter(g -> g.kinds().isEmpty()).count(), "lore only (the four line and Ultimate rites of Finn's eclipse, the four curses; R610 gave the rest a kind)");
-        assertEquals(14, RiteUnlockTable.GATED.values().stream().filter(g -> !g.kinds().isEmpty() && !g.lore().isEmpty()).count(), "kind or lore");
+        assertEquals(15, RiteUnlockTable.GATED.values().stream().filter(g -> !g.kinds().isEmpty() && !g.lore().isEmpty()).count(), "kind or lore");
     }
 
     @Test
@@ -94,7 +95,7 @@ class RiteUnlockTableTest {
                 "rite_of_elemental_communion_water", "rite_of_elemental_communion_wind", "rite_of_elemental_communion_earth", "rite_of_elemental_communion_light",
                 "rite_of_elemental_communion_dark", "rite_of_the_hero_egg"), RiteUnlockTable.taughtBy(RiteUnlockTable.FINN));
         assertEquals(List.of("rite_of_the_cure"), RiteUnlockTable.taughtBy(RiteUnlockTable.ELIJAH));
-        assertEquals(List.of("evolve_blood_sovereign", "evolve_raphael", "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "immortality", "ward_of_return"),
+        assertEquals(List.of("evolve_blood_sovereign", "evolve_raphael", "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "immortality", "ward_of_return", "bind_resurrection_ring"),
                 RiteUnlockTable.taughtBy(RiteUnlockTable.OLD_RITES));
         assertEquals(List.of("curse_magicule_drain", "curse_skill_seal", "curse_insanity", "curse_susceptibility"), RiteUnlockTable.taughtBy(RiteUnlockTable.CURSES));
         assertEquals(List.of("rite_of_the_valet_pike"), RiteUnlockTable.taughtBy(RiteUnlockTable.BEAST));

@@ -1,0 +1,13 @@
+{
+ "replace": false,
+ "values": [
+ {
+ "id": "supernaturalbloodlines:phoenix_sword",
+ "required": false
+ },
+ {
+ "id": "supernaturalbloodlines:valet_pike",
+ "required": false
+ }
+ ]
+}

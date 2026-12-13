@@ -59,8 +59,16 @@ class RaceLinksTest {
                 assertEquals(bloodfiend ? Set.of(RiteKind.VAMPIRE) : Set.of(), RaceLinks.kindsOfRace(id), id);
             }
         }
-        for (String own : List.of("ascension:kitsune", "ascension:lich", "tensura:vampire_lord", "tensura:spirit_beast", "tensura:direwolf", "tensura:human")) {
+        // tensura:vampire_lord is now in the Tensura vampire line (race merge redirects bloodfiends onto it)
+        for (String own : List.of("ascension:kitsune", "ascension:lich", "tensura:spirit_beast", "tensura:direwolf", "tensura:human")) {
             assertEquals(Set.of(), RaceLinks.kindsOfRace(own), own);
+        }
+    }
+
+    @Test
+    void tensuraVampireLineRacesAreVampiresForRites() {
+        for (String id : List.of("tensura:ghoul", "tensura:vampire", "tensura:vampire_overcomer", "tensura:vampire_lord", "tensura:divine_vampire")) {
+            assertEquals(Set.of(RiteKind.VAMPIRE), RaceLinks.kindsOfRace(id), id);
         }
     }
     @Test
