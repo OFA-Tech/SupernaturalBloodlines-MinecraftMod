@@ -80,7 +80,7 @@
     plates.forEach(([x, y, z, w, h, d, m]) => { cubes.push(C(x, y, z, w, h, d, m)); cubes.push(C(-x - w, y, z, w, h, d, m)); });
     RF.specs[name] = { name, kind: 'piece', tex: [64, 64], tint, mounts: { body: [B('collar', [0, 24, 0], cubes)] } };
   };
-  collar('elder_collar', '#6a5a8a', [[0, 24, 2.2, 4, 7, 1, 'apMid'], [3, 24, 1, 2, 6, 2, 'apDark'], [4, 24, -2, 1, 5, 3, 'apMid'], [1, 30, 2.4, 2, 1, 1, 'apLight'], [3, 29, 1.2, 1, 1, 1, 'apLight'], [4.2, 28, -2.2, 1, 1, 1, 'apTip'], [1, 18, -2.6, 2, 6, 1, 'apLight'], [2.5, 16, -2.6, 1, 2, 1, 'apMid']]);
+  collar('elder_collar', '#6a5a8a', [[0, 24, 2.2, 4, 10, 1, 'apMid'], [0, 25, 1.6, 3, 8, 1, 'apLight'], [3, 33, 2.2, 1, 1, 1, 'apTip'], [3, 24, 1, 2, 6, 2, 'apDark'], [4, 24, -2, 1, 5, 3, 'apMid'], [1, 30, 2.4, 2, 1, 1, 'apLight'], [3, 29, 1.2, 1, 1, 1, 'apLight'], [4.2, 28, -2.2, 1, 1, 1, 'apTip'], [1, 18, -2.6, 2, 6, 1, 'apLight'], [2.5, 16, -2.6, 1, 2, 1, 'apMid']]);
   collar('elder_spires', '#4a3a66', [[1, 24, 2, 3, 3, 1, 'apMid'], [3, 24, 1, 2, 7, 1, 'apLight'], [3.5, 31, 1.2, 1, 3, 1, 'apTip'], [4, 24, -1, 1, 5, 2, 'apDark'], [2, 27, 2.2, 1, 2, 1, 'apLight']]);
   RF.specs.elder_mantle = { name: 'elder_mantle', kind: 'piece', tex: [64, 64], tint: '#4a3a66', mounts: { body: [B('mantle', [0, 24, 0], [
     C(-6, 22, -3, 12, 2, 6, 'apMid'), C(-7, 20, -3.4, 14, 2, 6.8, 'apDark'), C(-6, 24, -2.6, 12, 1, 5.2, 'apLight'), C(-4, 24, 2.4, 8, 5, 1, 'apMid'),
@@ -235,7 +235,7 @@
   // ---- the elder vampire's daylight ring (TVD): a silver band round the hand with a lapis stone on the front; on the left hand; a signet on both ----
   const daylight = (s, big) => {
     const x0 = s < 0 ? -8 : 4;
-    const cubes = [{ f: [x0, 12.5, -2], s: [4, 1, 4], mat: 'apMid', inf: 0.2 }, C(x0 + (s < 0 ? 0.5 : 1.5), 12.2, -2.6, big ? 2 : 1, big ? 2 : 1, 1, 'apLight')];
+    const cubes = [{ f: [x0, 12.5, -2], s: [4, 1, 4], mat: 'apMid', inf: 0.2 }, C(x0 + (s < 0 ? 0.5 : 1.5), 12, -2.6, 2, 2, 1, 'apLight'), C(x0 + (s < 0 ? 0.5 : 1.5), 13, -2.7, 1, 1, 1, 'apTip')];
     return B(s < 0 ? 'ring_r' : 'ring_l', [5 * s, 22, 0], cubes);
   };
   const ringSpec = (name, sides, big) => {

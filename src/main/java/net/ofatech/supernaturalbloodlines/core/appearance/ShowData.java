@@ -55,14 +55,17 @@ public final class ShowData {
     private final Map<String, Piece> pieces;
     private final Map<String, List<String>> shows;
     private final Map<String, Race> races;
+    private final Map<String, Map<Slot, String>> labels;
 
-    private ShowData(Set<String> dragons, Map<Slot, List<String>> drake, Map<String, Bodies> bodies, Map<String, Piece> pieces, Map<String, List<String>> shows, Map<String, Race> races) {
+    private ShowData(Set<String> dragons, Map<Slot, List<String>> drake, Map<String, Bodies> bodies, Map<String, Piece> pieces, Map<String, List<String>> shows, Map<String, Race> races,
+                     Map<String, Map<Slot, String>> labels) {
         this.dragons = dragons;
         this.drake = drake;
         this.bodies = bodies;
         this.pieces = pieces;
         this.shows = shows;
         this.races = races;
+        this.labels = labels;
     }
 
     private static volatile ShowData loaded;
@@ -129,8 +132,20 @@ public final class ShowData {
             }
             races.put(e.getKey(), new Race(show, Collections.unmodifiableMap(defaults), Collections.unmodifiableMap(tints)));
         });
+        // a show's own names for slots, by show: the lang key suffix (studio.gallery.slot.<name>) a slot is called by on that show's races; optional
+        Map<String, Map<Slot, String>> labels = new LinkedHashMap<>();
+        if (root.has("labels")) {
+            root.getAsJsonObject("labels").entrySet().forEach(e -> {
+                if (!shows.containsKey(e.getKey())) {
+                    throw new IllegalArgumentException("labels name the unknown show " + e.getKey());
+                }
+                Map<Slot, String> one = new EnumMap<>(Slot.class);
+                e.getValue().getAsJsonObject().entrySet().forEach(l -> one.put(Slot.valueOf(l.getKey()), l.getValue().getAsString()));
+                labels.put(e.getKey(), Collections.unmodifiableMap(one));
+            });
+        }
         return new ShowData(Set.copyOf(dragons), Collections.unmodifiableMap(drake), Collections.unmodifiableMap(bodies), Collections.unmodifiableMap(pieces),
-                Collections.unmodifiableMap(shows), Collections.unmodifiableMap(races));
+                Collections.unmodifiableMap(shows), Collections.unmodifiableMap(races), Collections.unmodifiableMap(labels));
     }
 
     private static boolean flag(JsonObject o, String key) {
@@ -172,6 +187,11 @@ public final class ShowData {
 
     public Map<String, Race> races() {
         return races;
+    }
+
+    /** A show's own slot names (lang key suffixes), none for a show that keeps the usual ones. */
+    public Map<Slot, String> labels(String show) {
+        return labels.getOrDefault(show, Map.of());
     }
 
     public java.util.Optional<Race> race(String id) {

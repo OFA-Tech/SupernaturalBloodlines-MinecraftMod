@@ -72,6 +72,11 @@ public final class ShowLooks {
         return DATA.race(race).map(ShowData.Race::tints).orElse(Map.of());
     }
 
+    /** The lang key suffix a slot is named by for this race: its show's own label ({@code labels} in the data) when it gives one, else the slot's key. */
+    public static String slotLabel(String race, Slot slot) {
+        return DATA.race(race).map(r -> DATA.labels(r.show()).get(slot)).orElse(slot.key());
+    }
+
     public static List<String> defaults(String race, Form form) {
         return DATA.race(race).map(r -> r.of(form).set()).orElse(List.of());
     }

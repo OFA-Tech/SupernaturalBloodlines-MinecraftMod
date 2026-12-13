@@ -165,3 +165,49 @@ Against the 4A bar: the pieces are simple, mostly one bone with a few cubes, but
    - The `DevScene` `quarter` line is identical to the s6-bodies one.
    - The base predates the 4E gallery changes, so re-shoot one apex gallery after merging.
    - `rf_offline.js` is shared with the dolls and bodies branches; take the dolls version, which has `--check`.
+
+## Round 2
+
+I reviewed only 456cce54. What I read:
+- The report's "Opus check fixes" section and its merge notes.
+- The `show_looks.json`, `ShowData` and `ShowLooksTest` diff.
+- The palette and tint of the new and changed textures (daylight rings, collar, hunter mark, tendrils, moon disc), read with a script. All are grey four-shade ramps with a coloured tint.
+- At full size: the rebuilt `s6a_sheet_apex.png`.
+- 3× crops of the elder vampire (front, three-quarter, close, back), the hunter (front, close) and the void siphon (side, three-quarter).
+
+The test XML is from 23:21, after the commit at 23:20. I did not re-run gradle.
+
+### Verdict: FIXES NEEDED
+
+0 must, 1 should and 3 nice.
+
+| # | Result |
+|---|---|
+| 1 should (elder vampire) | **Fixed for lore.** Wings, tendrils and claws are gone from its defaults and its offer, and a test pins "no Wings piece". It now has a tall flared collar with lapels, red eyes with dark veins under them (the TVD vampire face), an ashen pallor and a lapis daylight ring. This is a TVD elder. The cost is that the whole-body read is now quiet (nice R2-2). |
+| 2 should (hunter) | **Fixed.** The mark is near-black ink line work up the arm and along the collarbone, no longer a patterned sleeve. The brow brand is a glowing orange diamond with a cheek mark, and it shows under an iron helmet. The bandolier I suggested was not added; it was an owner question (nice R2-3). |
+| 3 should (void tendrils) | **Fixed.** Four chained, tapering tendrils with a glowing core curl from the shoulder blades and read as tendrils from the side and three-quarter. The crosses floating above the head are the `void_rift` shards, which is intended. |
+| 4-8 nice | **Fixed.** A test checks the `tints` keys, and the Javadoc notes the family-less scope. The moon disc is now filled and reads as a moon from the back. The primordial vampire defaults to `crimson_eyes`. The ruff moved back. The merge notes are written. |
+
+### The daylight ring in the Claws slot: yes, confusing enough to fix (R2-1)
+
+On an elder vampire the gallery tab reads "Claws", and its tiles are "Daylight ring", "Left-hand ring" and "Signet". A player looking for the ring will not open "Claws", and a player who opens "Claws" finds jewellery.
+
+The slot itself is the right technical home: it draws at the hands, has no armour hide, and no other slot fits. So the fix is the label, not a move.
+
+### Remaining fixes
+
+R2-1. **should**: slot label for the elder vampire's ring.
+
+**Wrong:** the tab and the slot header read "Claws" for rings.
+
+**Do:** add an optional per-show slot label in `show_looks.json`, for example `"labels": {"CLAWS": "Hands"}` on `apex_elder_vampire`, read by `ShowData` and used by the gallery's slot list, tab and header. It is a small data-driven change, and other shows (the hunter, later jewellery) can reuse it. Do not rename the global Claws label, because the harpy's talons and the daemon's claws use it. Add a test that the elder vampire's Claws slot shows as "Hands".
+
+R2-2. **nice**: elder vampire's whole-body read; shots `real_elder_vampire`, `-back`.
+
+**Wrong:** from the front the collar is dark purple lapels over the player's own shirt, and from the back only a dark collar edge behind the head shows. At normal distance the race reads mostly from its face. The owner's apex rule is "read at a glance from the whole body".
+
+**Do:** give the collar a lighter inner lining and let it rise higher behind the head (a stand-up Victorian collar), or offer `elder_mantle` as a short shoulder cape. The ring could also be 1 px bigger, so the lapis shows at distance.
+
+R2-3. **nice**: the hunter's body piece (owner question). With a chestplate on, only the brow brand is left. A stake bandolier (Skin or Aura slot, with a None option) would carry the race under armour. Ask the owner; it is not a blocker.
+
+R2-4. **nice**: report. The shots of the alpha, witch and tribrid were not re-taken, because those races did not change. Note that their gallery shots predate the new defaults' neighbours, and re-shoot one gallery after the 4E merge, as the merge notes already say.

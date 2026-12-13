@@ -281,6 +281,7 @@ public final class GalleryState {
             group = GalleryModel.Group.RACE;
         }
         StudioHooks.RacePieces race = StudioHooks.racePieces();
+        GalleryParts.labelRace = race.raceId();
         List<Slot> slots = SlotOffer.tabs().stream().filter(s -> s != Slot.BODY || form == Form.TRUE).toList();
         var saved = p.getData(AppearanceSaved.LOOKS).of(form);
         boolean dragon = form == Form.TRUE && ShowLooks.dragonTree(race.raceId(), race.tree());

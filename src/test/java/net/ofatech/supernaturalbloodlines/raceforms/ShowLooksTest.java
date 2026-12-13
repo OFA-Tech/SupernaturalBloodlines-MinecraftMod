@@ -38,6 +38,26 @@ class ShowLooksTest {
         assertTrue(ShowLooks.tints("tensura:elf").isEmpty(), "a race that gives no colours has none");
     }
 
+    /** A show may name a slot its own way: the elder vampire's Claws slot holds its rings, so it reads "Hands"; everyone else keeps "Claws". */
+    @Test
+    void aShowCanNameASlotItsOwnWay() {
+        assertEquals("hands", ShowLooks.slotLabel("supernaturalbloodlines:elder_vampire", Slot.CLAWS));
+        assertEquals("eyes", ShowLooks.slotLabel("supernaturalbloodlines:elder_vampire", Slot.EYES));
+        for (String race : List.of("tensura:harpy", "tensura:arch_daemon", "supernaturalbloodlines:primordial_hybrid", "", "nobody:unknown")) {
+            assertEquals("claws", ShowLooks.slotLabel(race, Slot.CLAWS), race);
+        }
+        String lang;
+        try (var in = ShowLooksTest.class.getResourceAsStream("/assets/supernaturalbloodlines/lang/en_us.json")) {
+            lang = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        ShowData.get().shows().keySet().forEach(show -> ShowData.get().labels(show).values().forEach(l ->
+                assertTrue(lang.contains("\"supernaturalbloodlines.studio.gallery.slot." + l + "\""), show + " names a slot " + l + " that has no lang name")));
+        String bad = "{\"dragons\":[],\"drake\":{},\"bodies\":{},\"pieces\":{},\"shows\":{},\"races\":{},\"labels\":{\"nobody\":{\"CLAWS\":\"hands\"}}}";
+        assertThrows(IllegalArgumentException.class, () -> ShowData.parse(bad), "labels for a show that does not exist are refused");
+    }
+
     @Test
     void mergedOniShareAllShapesButDefaultToASingleHorn() {
         for (String race : List.of("tensura:wicked_oni", "tensura_kumodesu:wrath_oni")) {

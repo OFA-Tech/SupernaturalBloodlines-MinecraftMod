@@ -18,6 +18,9 @@ SLOTS = {
 ON_TOP = {"tri_crown"}
 
 # face masks (apex_masks.json) whose slot, tint or glow this file sets; the builder's other masks keep their entries
+# a show's own names for slots (lang key suffix studio.gallery.slot.<name>): the elder vampire's Claws slot holds its rings
+LABELS = {"apex_elder_vampire": {"CLAWS": "hands"}}
+
 FACE = {
     "vampire_eyes": {"slot": "EYES", "face": True, "tint": "#a01428"},
     "ashen_pallor": {"slot": "MARKS", "face": True, "tint": "#e8e4f0"},
@@ -97,6 +100,7 @@ def main():
         if tints:
             entry["tints"] = tints
         data["races"]["supernaturalbloodlines:" + race] = entry
+    data.setdefault("labels", {}).update(LABELS)
     with open(PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
 

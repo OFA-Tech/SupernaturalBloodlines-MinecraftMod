@@ -58,3 +58,10 @@ Lead fixer's report. Branch `feature/cg-s6-apex` (work done on `feature/cg-s6-ap
 - The `DevScene` `quarter` line is identical to the s6-bodies one.
 - This branch predates the 4E gallery changes (`resetsToNone`, race tile first, `givesLook`): re-shoot one apex gallery after merging.
 - `rf_offline.js` is shared with the dolls and bodies branches: take the dolls version (it has `--check`).
+
+## Round 2 fixes
+
+- R2-1: a show can name a slot its own way: `"labels": {"apex_elder_vampire": {"CLAWS": "hands"}}` in show_looks.json (a lang key suffix, `studio.gallery.slot.hands` = "Hands"), read by `ShowData.labels` and `ShowLooks.slotLabel`; every gallery theme names slots through `GalleryParts.slotName`, so the tab, the slot list and the header read "Hands" for the elder vampire and "Claws" for everyone else. Test `ShowLooksTest.aShowCanNameASlotItsOwnWay` (label, others keep Claws, every label has a lang name, labels for an unknown show are refused). Shots: `s6a_<theme>-appearance_real_claws_human-elder_vampire-s2.png` in all three themes.
+- R2-2: the elder collar stands up higher behind the head with a pale lining, and the daylight ring's lapis is 2x2 on every variant.
+- R2-3 (stake bandolier for the hunter): left for the owner, as asked.
+- R2-4: the alpha, witch and tribrid shots were not re-taken (those races did not change); re-shoot one apex gallery after the 4E merge.

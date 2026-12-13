@@ -1944,5 +1944,10 @@
     "witch_orbs": "#7a3aff"
    }
   }
+ },
+ "labels": {
+  "apex_elder_vampire": {
+   "CLAWS": "hands"
+  }
  }
 }
