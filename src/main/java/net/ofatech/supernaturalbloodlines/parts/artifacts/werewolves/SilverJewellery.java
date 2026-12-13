@@ -18,7 +18,7 @@ import net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.Metal;
  * Silver jewellery burns werewolves the way Werewolves' own silver armour and tools do (spec 3.5), through Werewolves' {@link SilverEffect} and its balance config:
  * a werewolf who wears or carries it has the Silver effect (20 ticks, amplifier 1, renewed every 10 ticks, as holding silver); a werewolf that hits a wearer in melee
  * gets it for {@code silverArmorAttackEffectDuration}; a wearer's barehanded hit on a werewolf gives it for {@code silverItemEffectDuration}. Binding is not needed:
- * silver burns whoever wears it. "Werewolf" is every werewolf-like kind ({@link WolfsbaneStrains#isWerewolfType}: werewolves, hybrids, tribrids). Registered only when
+ * silver burns whoever wears it, except its own bound wearer when its stone serves their kind ({@link #shields}). "Werewolf" is every werewolf-like kind ({@link WolfsbaneStrains#isWerewolfType}: werewolves, hybrids, tribrids). Registered only when
  * Werewolves is loaded (ArtifactsPart).
  */
 public final class SilverJewellery {
@@ -32,7 +32,7 @@ public final class SilverJewellery {
     public static void register() {
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post e) -> {
             Player p = e.getEntity();
-            if (!p.level().isClientSide && p.tickCount % TICK_INTERVAL == 0 && WolfsbaneStrains.isWerewolfType(p) && wearsSilver(p)) {
+            if (!p.level().isClientSide && p.tickCount % TICK_INTERVAL == 0 && WolfsbaneStrains.isWerewolfType(p) && burnsWearer(p)) {
                 p.addEffect(SilverEffect.createSilverEffect(p, WORN_TICKS, AMPLIFIER, true));
             }
         });
@@ -62,22 +62,42 @@ public final class SilverJewellery {
         return silverPieces(p) > 0;
     }
 
-    /** How many silver pieces the player wears or carries, as Werewolves counts silver armour pieces. */
-    static int silverPieces(Player p) {
-        int n = 0;
-        for (ItemStack s : ArtifactSlots.slotted(p)) {
-            n += silver(s) ? 1 : 0;
-        }
-        var inv = p.getInventory();
-        for (var list : java.util.List.of(inv.items, inv.armor, inv.offhand)) {
-            for (ItemStack s : list) {
-                n += silver(s) ? 1 : 0;
-            }
-        }
-        return n;
+    /** Does a silver piece this werewolf-like player wears or carries burn them: any silver piece but their own whose stone serves their kind ({@link #shields}). */
+    public static boolean burnsWearer(Player p) {
+        return pieces(p).stream().anyMatch(s -> silver(s) && !shields(p, s));
     }
 
+    /**
+     * Owner ruling 2026-12-13 (the controller's pick, to be confirmed): a piece never burns the player it is bound to when its stone serves that player's kind. A Moon
+     * piece serves every werewolf-like (werewolves, hybrids, tribrids, the Original hybrid); a Sun piece serves the hybrid types, the werewolf-likes that walk in daylight
+     * by it. Anyone else's piece, an unbound one, and every other stone still burn.
+     */
+    static boolean shields(Player wearer, ItemStack s) {
+        if (!wearer.getUUID().equals(s.get(ArtifactItems.BOUND_TO.get()))) {
+            return false;
+        }
+        if (s.is(JewelleryTags.MOONLIGHT)) {
+            return WolfsbaneStrains.isWerewolfType(wearer);
+        }
+        return s.is(JewelleryTags.SUNLIGHT) && net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(wearer).species().hybridType();
+    }
+
+    /** How many silver pieces the player wears or carries, as Werewolves counts silver armour pieces. */
+    static int silverPieces(Player p) {
+        return (int) pieces(p).stream().filter(SilverJewellery::silver).count();
+    }
+
+    private static java.util.List<ItemStack> pieces(Player p) {
+        java.util.List<ItemStack> out = new java.util.ArrayList<>(ArtifactSlots.slotted(p));
+        var inv = p.getInventory();
+        for (var list : java.util.List.of(inv.items, inv.armor, inv.offhand)) {
+            out.addAll(list);
+        }
+        return out;
+    }
+
+    /** Silver jewellery; the Gilbert signet (netherite or black) is never silver for this rule. */
     private static boolean silver(ItemStack s) {
-        return !s.isEmpty() && s.is(JewelleryTags.ALL) && ArtifactItems.metal(s) == Metal.SILVER;
+        return !s.isEmpty() && s.is(JewelleryTags.ALL) && !s.is(JewelleryTags.RESURRECTION) && ArtifactItems.metal(s) == Metal.SILVER;
     }
 }

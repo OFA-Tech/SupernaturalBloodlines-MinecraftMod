@@ -97,6 +97,107 @@ public final class JewellerySilverGameTests {
         helper.succeed();
     }
 
+    private static ItemStack bound(net.minecraft.world.item.Item item, Metal metal, ServerPlayer owner) {
+        ItemStack s = piece(item, metal);
+        s.set(ArtifactItems.BOUND_TO.get(), owner.getUUID());
+        return s;
+    }
+
+    /**
+     * Owner ruling 2026-12-13: a piece never burns the player it is bound to when its stone serves that player's kind. A werewolf's own silver Moon Ring and Locket
+     * keep the moon and do not burn; someone else's silver ring and an unbound silver locket still do.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWerewolfsOwnSilverMoonPiecesDoNotBurnThem(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("werewolves")) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer wolf = werewolf(helper);
+        wolf.getInventory().items.set(5, bound(ArtifactItems.MOON_RING.get(), Metal.SILVER, wolf));
+        wolf.getInventory().items.set(6, bound(ArtifactItems.MOON_NECKLACE.get(), Metal.SILVER, wolf));
+        tick(wolf, 20);
+        helper.assertFalse(wolf.hasEffect(silverEffect()), "a werewolf is burned by their own bound silver Moon Ring and Locket");
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.werewolves.MoonControl.of(wolf) != net.ofatech.supernaturalbloodlines.shared.werewolves.MoonControl.Control.NONE,
+                "the bound Moon Ring no longer gives control");
+
+        ServerPlayer owner = werewolf(helper);
+        ServerPlayer other = werewolf(helper);
+        other.getInventory().items.set(5, bound(ArtifactItems.MOON_RING.get(), Metal.SILVER, owner));
+        tick(other, 20);
+        helper.assertTrue(other.hasEffect(silverEffect()), "someone else's silver Moon Ring does not burn a werewolf");
+
+        ServerPlayer loose = werewolf(helper);
+        loose.getInventory().items.set(5, piece(ArtifactItems.MOON_NECKLACE.get(), Metal.SILVER));
+        tick(loose, 20);
+        helper.assertTrue(loose.hasEffect(silverEffect()), "an unbound silver Moon Locket does not burn a werewolf");
+
+        // the shield is the stone's, not the binding's: a werewolf's own bound silver Sun Ring still burns them (the sun serves no pure werewolf)
+        ServerPlayer sunWolf = werewolf(helper);
+        sunWolf.getInventory().items.set(5, bound(ArtifactItems.SUN_RING.get(), Metal.SILVER, sunWolf));
+        tick(sunWolf, 20);
+        helper.assertTrue(sunWolf.hasEffect(silverEffect()), "a werewolf's own silver Sun Ring does not burn them");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aHybridsOwnSilverSunRingDoesNotBurnThem(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("werewolves")) {
+            helper.succeed();
+            return;
+        }
+        for (var species : new net.ofatech.supernaturalbloodlines.core.bloodline.Species[] {
+                net.ofatech.supernaturalbloodlines.core.bloodline.Species.HYBRID, net.ofatech.supernaturalbloodlines.core.bloodline.Species.TRIBRID,
+                net.ofatech.supernaturalbloodlines.core.bloodline.Species.ORIGINAL_HYBRID}) {
+            ServerPlayer hybrid = TestPlayers.createVulnerable(helper);
+            net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(hybrid,
+                    net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState.NONE.toBuilder().species(species).build());
+            helper.assertTrue(WolfsbaneStrains.isWerewolfType(hybrid), "setup: a " + species + " is not a werewolf type");
+            hybrid.getInventory().items.set(5, bound(ArtifactItems.SUN_RING.get(), Metal.SILVER, hybrid));
+            hybrid.getInventory().items.set(6, bound(ArtifactItems.MOON_BRACELET.get(), Metal.SILVER, hybrid));
+            tick(hybrid, 20);
+            helper.assertFalse(hybrid.hasEffect(silverEffect()), "a " + species + " is burned by their own bound silver Sun Ring or Moon Bracelet");
+            // a silver Vervain piece serves nobody's wolf side: it still burns
+            hybrid.getInventory().items.set(7, bound(ArtifactItems.VERVAIN_RING.get(), Metal.SILVER, hybrid));
+            tick(hybrid, 20);
+            helper.assertTrue(hybrid.hasEffect(silverEffect()), "a " + species + "'s own silver Vervain Ring does not burn them");
+        }
+        helper.succeed();
+    }
+
+    /** Old rings: a werewolf's Moon Ring carried at login is bound and given silver by the two one-time migrations, and must not start burning them. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void anOldMoonRingConvertedAtLoginDoesNotBurnItsWerewolf(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("werewolves")) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer wolf = werewolf(helper);
+        wolf.getInventory().items.set(5, new ItemStack(ArtifactItems.MOON_RING.get()));
+        net.ofatech.supernaturalbloodlines.parts.artifacts.RingMigration.run(wolf);
+        net.ofatech.supernaturalbloodlines.parts.artifacts.RingMigration.runMetal(wolf);
+        ItemStack ring = wolf.getInventory().items.get(5);
+        helper.assertTrue(wolf.getUUID().equals(ring.get(ArtifactItems.BOUND_TO.get())) && ring.get(ArtifactItems.METAL.get()) == Metal.SILVER,
+                "setup: the migrations did not bind the ring and make it silver");
+        tick(wolf, 20);
+        helper.assertFalse(wolf.hasEffect(silverEffect()), "an old Moon Ring converted at login burns its werewolf");
+        helper.succeed();
+    }
+
+    /** The Gilbert signet is netherite or black: even with a silver metal set by hand it burns nobody. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theGilbertSignetBurnsNobody(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("werewolves")) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer wolf = werewolf(helper);
+        wolf.getInventory().items.set(5, piece(ArtifactItems.RESURRECTION_RING.get(), Metal.SILVER));
+        tick(wolf, 20);
+        helper.assertFalse(wolf.hasEffect(silverEffect()), "the Gilbert signet burns a werewolf");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void werewolfHittingSilverWearerGetsSilver(GameTestHelper helper) {
         if (!ModList.get().isLoaded("werewolves")) {
