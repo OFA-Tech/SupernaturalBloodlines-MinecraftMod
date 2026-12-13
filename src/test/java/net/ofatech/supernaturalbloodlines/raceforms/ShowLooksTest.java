@@ -58,6 +58,21 @@ class ShowLooksTest {
         assertThrows(IllegalArgumentException.class, () -> ShowData.parse(bad), "labels for a show that does not exist are refused");
     }
 
+    /** The hunter's stake bandolier is starred and first in its slot, never a default; the slot reads "Gear" for the hunter. */
+    @Test
+    void theHuntersStakeBandolierIsAStarredOptionNotADefault() {
+        String hunter = "supernaturalbloodlines:eternal_hunter";
+        assertTrue(ShowLooks.starred("stake_bandolier"));
+        assertFalse(ShowLooks.defaults(hunter, Form.HUMAN).contains("stake_bandolier"));
+        var line = SlotOffer.treePieces(List.of(hunter + "|apex"), (r, f) -> List.of(), List.of());
+        var tiles = ShowLooks.starredFirst(SlotLooks.tiles(List.of(), SlotOffer.variants(Slot.AURA, line, List.of())));
+        assertEquals(List.of("stake_bandolier", "stake_belt", "stake_holster", ""), tiles.stream().map(SlotLooks.Tile::piece).toList());
+        assertEquals("gear", ShowLooks.slotLabel(hunter, Slot.AURA));
+        String bad = "{\"dragons\":[],\"drake\":{},\"bodies\":{},\"pieces\":{\"x\":{\"slot\":\"AURA\",\"starred\":true}},\"shows\":{\"s\":[\"x\"]},"
+                + "\"races\":{\"r\":{\"show\":\"s\",\"defaults\":{\"HUMAN\":{\"set\":[\"x\"]}}}}}";
+        assertThrows(IllegalArgumentException.class, () -> ShowData.parse(bad), "a starred piece is never a default");
+    }
+
     @Test
     void mergedOniShareAllShapesButDefaultToASingleHorn() {
         for (String race : List.of("tensura:wicked_oni", "tensura_kumodesu:wrath_oni")) {

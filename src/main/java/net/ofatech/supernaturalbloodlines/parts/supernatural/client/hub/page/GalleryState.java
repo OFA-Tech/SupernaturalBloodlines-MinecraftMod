@@ -461,7 +461,7 @@ public final class GalleryState {
         }
         String star = star(c);
         if (star.isEmpty()) {
-            return SlotLooks.tiles(raceIn(c), variants(c));
+            return ShowLooks.starredFirst(SlotLooks.tiles(raceIn(c), variants(c)));
         }
         var tiles = new java.util.ArrayList<SlotLooks.Tile>();
         tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, star));

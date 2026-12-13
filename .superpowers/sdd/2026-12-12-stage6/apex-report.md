@@ -65,3 +65,12 @@ Lead fixer's report. Branch `feature/cg-s6-apex` (work done on `feature/cg-s6-ap
 - R2-2: the elder collar stands up higher behind the head with a pale lining, and the daylight ring's lapis is 2x2 on every variant.
 - R2-3 (stake bandolier for the hunter): left for the owner, as asked.
 - R2-4: the alpha, witch and tribrid shots were not re-taken (those races did not change); re-shoot one apex gallery after the 4E merge.
+
+## Eternal Hunter stake bandolier (owner-approved R2-3)
+
+- `stake_bandolier` (a leather strap from the right shoulder to the left hip, front and back, with three wooden stakes standing a pixel proud of it, so they still show over a chestplate), alternatives `stake_belt` (a waist belt with four stakes hanging point down) and `stake_holster` (two straps round the right thigh and a sheath with two stakes). One grey ramp each, tint `#b08654` (dark shades leather, light shades wood).
+- Slot: AURA (it draws over clothes and has no armour hide; Skin holds the Hunter's mark), named "Gear" for the hunter through the per-show label (`"apex_hunter": {"AURA": "gear"}`).
+- Starred, not a default: a piece flag `"starred": true` in show_looks.json, read as `ShowData.Piece.starred` / `ShowLooks.starred` / `ShowLooks.starredFirst`; the gallery stars and sorts it first in every theme; `ShowData.parse` refuses a starred piece as a race default. Named and shaped as on the 4E branch (`starred`, `starredFirst`), so the merge is a union, but the `Piece` record differs (this branch also has `glow` and `tint`): resolve by keeping all components.
+- DevScene `wear_<piece>` flag on real scenes (picks an option after the Reset). Test `ShowLooksTest.theHuntersStakeBandolierIsAStarredOptionNotADefault`.
+- Shots: `s6a_grimoire-scene_real_eternal_hunter-wear_stake_bandolier{,-side,-back,-quarter,-armour-sword}`, belt and holster front and quarter, the Gear gallery in three themes; `s6a_sheet_hunter_stakes.png`.
+- Note: the Tensura theme's tip reads "the starred variant is the look your race gives this slot", which is not true of a starred option; the 4E branch rewrites that tip, so it is left for the merge.

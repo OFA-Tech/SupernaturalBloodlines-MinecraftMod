@@ -11,7 +11,7 @@ import java.util.Set;
 public final class PieceNames {
     private static final net.ofatech.supernaturalbloodlines.core.appearance.ShowData SHOW = net.ofatech.supernaturalbloodlines.core.appearance.ShowData.get();
 
-    private static final net.ofatech.supernaturalbloodlines.core.appearance.ShowData.Piece NO_PIECE = new net.ofatech.supernaturalbloodlines.core.appearance.ShowData.Piece(net.ofatech.supernaturalbloodlines.core.appearance.Slot.MARKS, false, false, false, false, List.of(), -1);
+    private static final net.ofatech.supernaturalbloodlines.core.appearance.ShowData.Piece NO_PIECE = new net.ofatech.supernaturalbloodlines.core.appearance.ShowData.Piece(net.ofatech.supernaturalbloodlines.core.appearance.Slot.MARKS, false, false, false, false, List.of(), -1, false);
 
     private static final List<String> BASE = List.of(
             // head

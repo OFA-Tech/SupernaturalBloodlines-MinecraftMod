@@ -247,4 +247,23 @@
   ringSpec('daylight_ring', [-1], false);
   ringSpec('daylight_ring_left', [1], false);
   ringSpec('daylight_ring_signet', [-1, 1], true);
+  // ---- the eternal hunter's stakes (owner-approved, a starred option): a leather strap across the chest from the right shoulder to the left hip holding wooden
+  // stakes, a belt of stakes, a holster on the thigh. One grey ramp, tinted brown: the dark shades read as leather, the light ones as pale wood. The stakes stand
+  // a pixel proud of the strap, so they still show over a chestplate ----
+  const stake = (x, y, z, h, down) => down
+    ? [C(x, y - h + 1, z, 1, h - 1, 1, 'apLight'), C(x, y - h, z, 1, 1, 1, 'apTip')]
+    : [C(x, y, z, 1, h - 1, 1, 'apLight'), C(x, y + h - 1, z, 1, 1, 1, 'apTip')];
+  const strap = [];
+  for (let k = 0; k <= 10; k++) {
+    const x = -4.5 + k * 0.75;
+    strap.push(C(x, 23 - k, -3, 2, 2, 1, k % 5 === 0 ? 'apMid' : 'apDark'), C(x, 23 - k, 2, 2, 2, 1, 'apDark'));
+    if (k % 3 === 2) strap.push(...stake(x + 0.5, 22 - k, -3.6, 4, false));
+  }
+  strap.push(C(-4.5, 24, -3, 2, 1, 6, 'apDark'), C(-1, 18, -3.6, 2, 2, 1, 'apLight'));
+  RF.specs.stake_bandolier = { name: 'stake_bandolier', kind: 'piece', tex: [64, 64], tint: '#b08654', mounts: { body: [B('bandolier', [0, 24, 0], strap)] } };
+  const belt = [C(-4.5, 12, -3, 9, 1, 1, 'apDark'), C(-4.5, 12, 2, 9, 1, 1, 'apDark'), C(-5, 12, -3, 1, 1, 6, 'apMid'), C(4, 12, -3, 1, 1, 6, 'apMid'), C(-1, 11.6, -3.4, 2, 2, 1, 'apLight')];
+  [-3.5, -2.5, 1.5, 2.5].forEach((x) => belt.push(...stake(x, 12, -4, 5, true)));
+  RF.specs.stake_belt = { name: 'stake_belt', kind: 'piece', tex: [64, 64], tint: '#b08654', mounts: { body: [B('belt', [0, 24, 0], belt)] } };
+  RF.specs.stake_holster = { name: 'stake_holster', kind: 'piece', tex: [64, 32], tint: '#b08654', mounts: { right_leg: [B('holster', [-2, 12, 0], [
+    C(-4.5, 9, -2.5, 5, 1, 5, 'apDark'), C(-4.5, 5, -2.5, 5, 1, 5, 'apDark'), C(-5.5, 3, -1.5, 1, 7, 3, 'apMid'), ...stake(-5.5, 10, -1, 4, false), ...stake(-5.5, 10, 0.5, 3, false)])] } };
 })();

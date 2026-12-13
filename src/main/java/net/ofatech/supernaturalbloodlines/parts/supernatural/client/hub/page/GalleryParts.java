@@ -501,7 +501,7 @@ final class GalleryParts {
             Component label = switch (tile.kind()) {
                 case RACE -> Component.literal(star.isEmpty() ? "\u2605 " : "").append(pieceName(raceIn.get(0)));
                 case NONE -> Component.literal(noneIsLook ? "\u2605 " : "").append(Component.translatable(KEY + "value.none"));
-                case PIECE -> Component.literal(tile.piece().equals(star) ? "\u2605 " : "").append(pieceName(tile.piece()));
+                case PIECE -> Component.literal(tile.piece().equals(star) || net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.starred(tile.piece()) ? "\u2605 " : "").append(pieceName(tile.piece()));
             };
             Component sub = hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star)) ? Component.translatable(KEY + "value.race") : Component.empty();
             SlotChoice picked = tile.piece().equals(star) && !star.isEmpty() && st.slot.colourOnly() ? ShowLooks.choice(star) : SlotLooks.choiceFor(tile, cur);

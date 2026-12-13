@@ -72,6 +72,18 @@ public final class ShowLooks {
         return DATA.race(race).map(ShowData.Race::tints).orElse(Map.of());
     }
 
+    /** Whether the piece is starred in the gallery and sorted first without being a default ({@code starred} in the data). */
+    public static boolean starred(String piece) {
+        ShowData.Piece p = DATA.pieces().get(piece);
+        return p != null && p.starred();
+    }
+
+    /** The tiles with the starred pieces moved to the front, each group in its own order. */
+    public static List<SlotLooks.Tile> starredFirst(List<SlotLooks.Tile> tiles) {
+        java.util.function.Predicate<SlotLooks.Tile> star = t -> t.kind() == SlotLooks.Kind.PIECE && starred(t.piece());
+        return java.util.stream.Stream.concat(tiles.stream().filter(star), tiles.stream().filter(star.negate())).toList();
+    }
+
     /** The lang key suffix a slot is named by for this race: its show's own label ({@code labels} in the data) when it gives one, else the slot's key. */
     public static String slotLabel(String race, Slot slot) {
         return DATA.race(race).map(r -> DATA.labels(r.show()).get(slot)).orElse(slot.key());

@@ -25,7 +25,8 @@ public final class ShowData {
     public static final String RESOURCE = "/assets/supernaturalbloodlines/race_forms/show_looks.json";
 
     /** What a piece is: its slot, whether it is a mask on the face, sits on the top of the head, is drawn in the human form too, and the colours of its swatch row (empty: the slot's). */
-    public record Piece(Slot slot, boolean face, boolean onTop, boolean catches, boolean glow, List<Integer> palette, int tint) {
+    /** {@code starred}: a feature the gallery stars and sorts first without it being a race's default (owner 2026-12-12); never in a race's defaults. */
+    public record Piece(Slot slot, boolean face, boolean onTop, boolean catches, boolean glow, List<Integer> palette, int tint, boolean starred) {
         /** A grey piece is drawn through this colour (0xrrggbb) unless the player picks another; -1 for a piece painted in its own colours. */
         public boolean tinted() {
             return tint >= 0;
@@ -104,7 +105,7 @@ public final class ShowData {
             if (o.has("palette")) {
                 o.getAsJsonArray("palette").forEach(c -> palette.add(c.getAsInt()));
             }
-            pieces.put(e.getKey(), new Piece(Slot.valueOf(o.get("slot").getAsString()), flag(o, "face"), flag(o, "onTop"), flag(o, "catch"), flag(o, "glow"), List.copyOf(palette), o.has("tint") ? Integer.parseInt(o.get("tint").getAsString().replace("#", ""), 16) : -1));
+            pieces.put(e.getKey(), new Piece(Slot.valueOf(o.get("slot").getAsString()), flag(o, "face"), flag(o, "onTop"), flag(o, "catch"), flag(o, "glow"), List.copyOf(palette), o.has("tint") ? Integer.parseInt(o.get("tint").getAsString().replace("#", ""), 16) : -1, flag(o, "starred")));
         });
         Map<String, List<String>> shows = new LinkedHashMap<>();
         root.getAsJsonObject("shows").entrySet().forEach(e -> shows.put(e.getKey(), strings(e.getValue().getAsJsonArray())));
@@ -123,7 +124,11 @@ public final class ShowData {
                     if (d.has("clear")) {
                         d.getAsJsonArray("clear").forEach(s -> clear.add(Slot.valueOf(s.getAsString())));
                     }
-                    defaults.put(Form.valueOf(f.getKey()), new Defaults(strings(d.getAsJsonArray("set")), List.copyOf(clear)));
+                    List<String> set = strings(d.getAsJsonArray("set"));
+                    set.stream().filter(p -> pieces.containsKey(p) && pieces.get(p).starred()).findFirst().ifPresent(p -> {
+                        throw new IllegalArgumentException(e.getKey() + " has the starred piece " + p + " as a default");
+                    });
+                    defaults.put(Form.valueOf(f.getKey()), new Defaults(set, List.copyOf(clear)));
                 });
             }
             Map<String, Integer> tints = new LinkedHashMap<>();

@@ -8,7 +8,7 @@ import json
 PATH = "src/main/resources/assets/supernaturalbloodlines/race_forms/show_looks.json"
 
 SLOTS = {
-    "AURA": ["blood_motes", "blood_mist", "blood_drops", "witch_runes", "witch_orbs", "witch_circle", "void_rift", "void_tears"],
+    "AURA": ["stake_bandolier", "stake_belt", "stake_holster", "blood_motes", "blood_mist", "blood_drops", "witch_runes", "witch_orbs", "witch_circle", "void_rift", "void_tears"],
     "SKIN": ["alpha_mane", "alpha_mane_ruff", "alpha_mane_pelt", "elder_collar", "elder_spires", "elder_mantle", "hunter_mark_full", "hunter_mark", "hunter_mark_spread"],
     "CLAWS": ["wolf_claws", "wolf_claws_long", "wolf_claws_rough", "hybrid_claws", "hybrid_claws_long", "hybrid_claws_hooked", "daylight_ring", "daylight_ring_left",
               "daylight_ring_signet"],
@@ -16,10 +16,12 @@ SLOTS = {
     "WINGS": ["void_tendrils"],
 }
 ON_TOP = {"tri_crown"}
+# starred in the gallery and sorted first, never a default (owner 2026-12-12): the hunter's stake bandolier
+STARRED = {"stake_bandolier"}
 
 # face masks (apex_masks.json) whose slot, tint or glow this file sets; the builder's other masks keep their entries
 # a show's own names for slots (lang key suffix studio.gallery.slot.<name>): the elder vampire's Claws slot holds its rings
-LABELS = {"apex_elder_vampire": {"CLAWS": "hands"}}
+LABELS = {"apex_elder_vampire": {"CLAWS": "hands"}, "apex_hunter": {"AURA": "gear"}}
 
 FACE = {
     "vampire_eyes": {"slot": "EYES", "face": True, "tint": "#a01428"},
@@ -51,7 +53,8 @@ RACES = {
                       ["elder_collar", "vampire_eyes", "ashen_pallor", "daylight_ring"],
                       {}),
     "eternal_hunter": ("apex_hunter",
-                       ["hunter_mark_full", "hunter_mark", "hunter_mark_spread", "hunter_brand", "hunter_brand_line", "hunter_brand_scar"],
+                       ["hunter_mark_full", "hunter_mark", "hunter_mark_spread", "hunter_brand", "hunter_brand_line", "hunter_brand_scar", "stake_bandolier", "stake_belt",
+                        "stake_holster"],
                        ["hunter_mark_full", "hunter_brand"],
                        {}),
     "moonblood_hybrid": ("apex_moonblood",
@@ -91,6 +94,8 @@ def main():
             entry = {"slot": slot}
             if n in ON_TOP:
                 entry["onTop"] = True
+            if n in STARRED:
+                entry["starred"] = True
             pieces[n] = entry
     for n, entry in FACE.items():
         pieces[n] = entry

@@ -233,6 +233,9 @@ final class DevScene {
                     net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.reset(sp, Form.TRUE);
                     net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.reset(sp, Form.HUMAN);
                     net.ofatech.supernaturalbloodlines.parts.raceforms.RaceTreeSync.sync(sp);
+                    // "wear_<piece>": the player also picks that piece in its human-form slot, as the gallery's Apply does (an option that is not a default)
+                    flags.stream().filter(fl -> fl.startsWith("wear_")).map(fl -> fl.substring(5)).forEach(piece -> SlotCatalog.slotOf(piece).ifPresent(s ->
+                            net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(sp, Form.HUMAN, s, ShowLooks.choice(piece))));
                     if (humanNow) {
                         net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.familyOf(sp).map(r -> r.family().route())
                                 .filter(r -> r instanceof net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite)

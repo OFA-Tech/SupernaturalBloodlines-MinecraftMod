@@ -705,6 +705,16 @@
    "slot": "MARKS",
    "face": true,
    "tint": "#e8e4f0"
+  },
+  "stake_bandolier": {
+   "slot": "AURA",
+   "starred": true
+  },
+  "stake_belt": {
+   "slot": "AURA"
+  },
+  "stake_holster": {
+   "slot": "AURA"
   }
  },
  "shows": {
@@ -763,7 +773,10 @@
    "hunter_mark_spread",
    "hunter_brand",
    "hunter_brand_line",
-   "hunter_brand_scar"
+   "hunter_brand_scar",
+   "stake_bandolier",
+   "stake_belt",
+   "stake_holster"
   ],
   "apex_moonblood": [
    "moon_disc",
@@ -1948,6 +1961,9 @@
  "labels": {
   "apex_elder_vampire": {
    "CLAWS": "hands"
+  },
+  "apex_hunter": {
+   "AURA": "gear"
   }
  }
 }
