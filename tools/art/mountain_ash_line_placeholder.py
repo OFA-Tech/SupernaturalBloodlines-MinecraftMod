@@ -2,7 +2,7 @@
 mountain_ash_coat.png for wall and ceiling faces) and the dust item (textures/item/mountain_ash_dust.png). Mountain ash is a dark
 grey-black powder (Teen Wolf, The Vampire Diaries): three dark greys with a few lighter specks and a rare cool sheen.
 
-Run from the repository root: python tools/art/mountain_ash_line_placeholder.py. Placeholder art for the owner's approval; standard library only.
+Run from the repository root: python tools/art/mountain_ash_line_placeholder.py [--force]. Placeholder art for the owner's approval; standard library only.
 """
 import sys
 from pathlib import Path
@@ -85,4 +85,9 @@ def item(x, y):
 write_png(OUT / "mountain_ash_dot.png", 16, 16, dot)
 write_png(OUT / "mountain_ash_line.png", 16, 16, line)
 write_png(OUT / "mountain_ash_coat.png", 16, 16, coat)
-write_png(ASSETS / "item" / "mountain_ash_dust.png", 16, 16, item)
+# The item ships grey-encoded (item_ramps.json): writing colour over it needs --force, then `py tools/art/item_ramps.py <the png>` to encode it again.
+RAMPS = Path("src/main/resources/assets/supernaturalbloodlines/item_ramps.json")
+if "--force" in sys.argv or "item/mountain_ash_dust" not in RAMPS.read_text():
+    write_png(ASSETS / "item" / "mountain_ash_dust.png", 16, 16, item)
+else:
+    print("skip textures/item/mountain_ash_dust.png: grey-encoded; --force writes colour, then run tools/art/item_ramps.py on it")

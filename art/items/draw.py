@@ -16,11 +16,19 @@ def encoded_keys():
 
 
 def guard(key):
-    """True when `key` may be written. A grey-encoded texture is skipped unless --force is given; then run tools/art/item_ramps.py on it to encode it again."""
-    if "--force" in sys.argv or key not in encoded_keys():
+    """
+    True when `key` may be written. Without --force a generator writes nothing new: a grey-encoded texture is skipped (--force writes colour; then run
+    tools/art/item_ramps.py on it), and so is one that does not ship (a retired item, such as the old Original's and Hybrid's Blood, whose drawings stay).
+    """
+    if "--force" in sys.argv:
         return True
-    print(f"skip {key}: grey-encoded (item_ramps.json); --force writes colour, then run tools/art/item_ramps.py on it")
-    return False
+    if key in encoded_keys():
+        print(f"skip {key}: grey-encoded (item_ramps.json); --force writes colour, then run tools/art/item_ramps.py on it")
+        return False
+    if not (RAMPS.parent / "textures" / f"{key}.png").exists():
+        print(f"skip {key}: not shipped; --force draws it")
+        return False
+    return True
 
 
 def hexc(h):

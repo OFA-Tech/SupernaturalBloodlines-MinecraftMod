@@ -594,9 +594,7 @@ def white_oak_ash():
     return pile("#ecebe6", "#c2c2bc", "#8e9094", [(6, 10), (9, 9)], "#d8c8a0")
 
 
-@icon
-def mountain_ash_dust():
-    return pile("#4a4a52", "#2c2c34", "#16161c", [(6, 10), (9, 9), (8, 12)], "#6a6a74")
+# mountain_ash_dust is drawn by tools/art/mountain_ash_line_placeholder.py with the ash line blocks (R482, the dark ash); it is not drawn here.
 
 
 @icon
