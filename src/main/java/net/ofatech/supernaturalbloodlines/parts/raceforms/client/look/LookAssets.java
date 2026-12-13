@@ -53,11 +53,18 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
      * @param variant NBT loaded into the creature copy (its colour or type)
      * @param tint multiplies the colours of the creature or the body
      * @param grey 0 to 1: how far the player's own skin is drawn toward grey (the tint then darkens it), for a look that is {@code plain}
+     * @param choiceTints colours for explicit gallery choices, including the legacy pieces, never drawn on their own
      * @param plain the player's own body, whatever the family drew
      * @param hide bones of a body left out
      */
     public record RaceLook(List<ResourceLocation> creatures, Optional<String> model, CompoundTag variant, int tint, float scale, float grey, List<PieceRef> pieces,
-                           boolean plain, Set<String> hide, Optional<HeldSpot> held) {
+                           List<PieceRef> choiceTints, boolean plain, Set<String> hide, Optional<HeldSpot> held) {
+        /** The shape before {@code choiceTints}: its choices are coloured by the pieces alone. */
+        public RaceLook(List<ResourceLocation> creatures, Optional<String> model, CompoundTag variant, int tint, float scale, float grey, List<PieceRef> pieces,
+                        boolean plain, Set<String> hide, Optional<HeldSpot> held) {
+            this(creatures, model, variant, tint, scale, grey, pieces, pieces, plain, hide, held);
+        }
+
         /** The true form is a human body with pieces (no creature, no model): its Human Form may wear any of them (owner 2026-12-09). */
         public boolean humanBodied() {
             return creatures.isEmpty() && model.isEmpty();
@@ -147,7 +154,7 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
         return new Looks(Map.copyOf(families), Map.copyOf(worn));
     }
 
-    private static final RaceLook BLANK = new RaceLook(List.of(), Optional.empty(), new CompoundTag(), Tint.NONE, 1.0f, 0f, List.of(), false, Set.of(), Optional.empty());
+    private static final RaceLook BLANK = new RaceLook(List.of(), Optional.empty(), new CompoundTag(), Tint.NONE, 1.0f, 0f, List.of(), List.of(), false, Set.of(), Optional.empty());
 
     private static LookSpec family(JsonObject o) {
         RaceLook base = merge(BLANK, o);
@@ -191,6 +198,9 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
             plain = true;
         }
         List<PieceRef> pieces = o.has("pieces") ? pieces(o.get("pieces")) : base.pieces();
+        List<PieceRef> choiceTints = o.has("choiceTints")
+                ? java.util.stream.Stream.concat(pieces(o.get("choiceTints")).stream(), pieces.stream()).toList()
+                : o.has("pieces") ? pieces : base.choiceTints();
         CompoundTag variant = o.has("variant") ? variant(o.getAsJsonObject("variant")) : base.variant();
         int tint = o.has("tint") ? Tint.parse(o.get("tint").getAsString()) : base.tint();
         float scale = o.has("scale") ? o.get("scale").getAsFloat() : base.scale();
@@ -205,7 +215,7 @@ public final class LookAssets extends SimplePreparableReloadListener<LookAssets.
         if (o.has("held")) {
             held = Optional.of(heldSpot(o.getAsJsonObject("held")));
         }
-        return new RaceLook(List.copyOf(creatures), model, variant, tint, scale, grey, pieces, plain, hide, held);
+        return new RaceLook(List.copyOf(creatures), model, variant, tint, scale, grey, pieces, choiceTints, plain, hide, held);
     }
 
     private static HeldSpot heldSpot(JsonObject h) {

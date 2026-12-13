@@ -8,6 +8,15 @@ import org.junit.jupiter.api.Test;
 
 class ThumbFramingTest {
     @Test
+    void insectTilesShowTheThoraxAndTheFullReachOfTheFeelers() {
+        var seams = ThumbFraming.of(Slot.MARKS, "insect_marks");
+        var feelers = ThumbFraming.of(Slot.EARS, "antennae_mantis");
+        assertTrue(seams.focus() - seams.span() / 2 <= .4 && seams.focus() + seams.span() / 2 >= .8);
+        assertTrue(feelers.focus() + feelers.span() / 2 >= 42 / 29f);
+        assertEquals(ThumbFraming.MARKS_FRAME, ThumbFraming.of(Slot.MARKS, "tear_lines"));
+    }
+
+    @Test
     void everySlotHasAFraming() {
         for (Slot slot : Slot.values()) {
             assertTrue(ThumbFraming.of(slot) != null, slot.name());
