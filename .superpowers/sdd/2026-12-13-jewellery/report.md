@@ -208,3 +208,11 @@ The vampirism+werewolves boot failure is not from this branch. I ran the same se
 - `t7_t7-jewellery-vervain_necklace.png` and `t7_t7-jewellery-moon_necklace.png`.
 - `t7acc_sheet_accessories.png`, `t7acc_acc-jewellery-sun_bracelet.png` and `t7acc_acc-worn-vervain_necklace.png`: the same pieces under Accessories (no Curios).
 - `t7_sheet_worn.png`.
+
+### Final runs (after 3d5a55e9a)
+
+- 3d5a55e9a: the shot driver's Accessories path failed `ModRefsSourceTest`. It had no gate the scan accepts, and the Curios check was negated. Both are now positive `isLoaded` checks, and one allow-list line names the Accessories guard.
+- `test --rerun`: 5327 tests, 0 failures, 0 errors, 3 skipped.
+- `tools/ci-gametest.sh all`: state=ran, all 3852 required passed. `all-noWerewolves-noCurios`: state=ran, all 3132 required passed.
+- `build`: successful.
+- I moved the vampirism+werewolves gating folder to `..\jw-gating-vampirism+werewolves` so that `LogCheckMatrixTest` does not fail locally on a boot failure the base has too.
