@@ -32,6 +32,11 @@ public final class FirstPersonRings {
     /** Which ring item is drawn on a hand of this wearer, with the player's own show/hide toggles already applied. */
     public interface Source {
         Optional<ItemStack> shown(LivingEntity wearer, boolean left);
+
+        /** The bracelet drawn on this wrist (the bracelet or wrist slot), toggles applied. */
+        default Optional<ItemStack> bracelet(LivingEntity wearer, boolean left) {
+            return Optional.empty();
+        }
     }
 
     private static boolean failed;
@@ -53,13 +58,25 @@ public final class FirstPersonRings {
         }
     }
 
-    /** The worn-model name of the ring any source shows on this hand of the wearer, or null. */
+    /** The ring any source shows on this hand of the wearer, or null. */
     @Nullable
-    private static String shown(LivingEntity wearer, boolean left) {
+    private static ItemStack shown(LivingEntity wearer, boolean left) {
         for (Source source : SOURCES) {
-            String ring = source.shown(wearer, left).map(RingDraw::ringOf).orElse(null);
-            if (ring != null) {
-                return ring;
+            Optional<ItemStack> ring = source.shown(wearer, left).filter(s -> RingDraw.ringOf(s) != null);
+            if (ring.isPresent()) {
+                return ring.get();
+            }
+        }
+        return null;
+    }
+
+    /** The bracelet any source shows on this wrist of the wearer, or null. */
+    @Nullable
+    private static ItemStack bracelet(LivingEntity wearer, boolean left) {
+        for (Source source : SOURCES) {
+            Optional<ItemStack> bracelet = source.bracelet(wearer, left).filter(s -> RingDraw.braceletOf(s) != null);
+            if (bracelet.isPresent()) {
+                return bracelet.get();
             }
         }
         return null;
@@ -74,7 +91,7 @@ public final class FirstPersonRings {
             return;
         }
         try {
-            String ring = shown(wearer, left);
+            ItemStack ring = shown(wearer, left);
             if (ring != null) {
                 RingDraw.drawAt(poses, buffers, light, ring, false, left, RingPose.onCreature(arm.width(), arm.depth()));
             }
@@ -91,8 +108,9 @@ public final class FirstPersonRings {
         }
         boolean left = e.getArm() == HumanoidArm.LEFT;
         try {
-            String ring = shown(player, left);
-            if (ring == null || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
+            ItemStack ring = shown(player, left);
+            ItemStack bracelet = bracelet(player, left);
+            if ((ring == null && bracelet == null) || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
                 return;
             }
             PlayerModel<AbstractClientPlayer> model = renderer.getModel();
@@ -102,7 +120,13 @@ public final class FirstPersonRings {
             model.setupAnim(player, 0f, 0f, 0f, 0f, 0f);
             ModelPart arm = left ? model.leftArm : model.rightArm;
             arm.xRot = 0f;
-            RingDraw.draw(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), ring, player.getSkin().model() == PlayerSkin.Model.SLIM, left, arm);
+            boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
+            if (ring != null) {
+                RingDraw.draw(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), ring, slim, left, arm);
+            }
+            if (bracelet != null) {
+                RingDraw.drawBracelet(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), bracelet, slim, left, arm);
+            }
         } catch (RuntimeException | LinkageError ex) {
             failed = true;
             SupernaturalBloodlines.LOGGER.warn("Worn rings: drawing the ring on the first person arm failed ({}); it is not drawn there any more this session", ex.toString());

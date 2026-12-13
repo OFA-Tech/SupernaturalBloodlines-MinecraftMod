@@ -103,6 +103,10 @@ def augustine_syringe():
 
 
 # ---------------------------------------------------------------- rings
+# The witch jewellery's metal (plan task 6): one 3-shade ramp the item_ramps metal palette swaps (silver, iron, gold, netherite); stones and crests are untinted.
+METAL = ("#d4dae4", "#aab3c4", "#6a7388")
+
+
 def ring(light, mid, dark, out, stone, cx=7.5, cy=11.0, orx=5.6, ory=4.6, irx=2.6, iry=2.0):
     """Small shank (hole shrunk) with a stone that dominates the top of the icon."""
     c = Canvas()
@@ -150,15 +154,155 @@ def moon_ring():
 
 @icon
 def resurrection_ring():
+    """The Gilbert ring: a flat black signet face with a silver eagle crest (untinted), on a band the metal palette recolours."""
     def stone(c, l, m, d):
-        c.r(3, 1, 12, 8, "#b9c0cc")
-        c.r(3, 8, 12, 8, "#6a7388")
+        c.r(3, 1, 12, 8, m)
+        c.r(3, 1, 12, 1, l)
+        c.r(3, 8, 12, 8, d)
         c.r(4, 2, 11, 7, "#0e0e14")
-        c.r(4, 2, 7, 3, "#2a2a38")
-        c.pts("#4a4a5e", (4, 2), (5, 2), (4, 3), (11, 6), (10, 7))
-        c.pts("#e8ecf2", (3, 1), (12, 1), (3, 8), (12, 8))
-        c.pts("#4a5164", (2, 9), (13, 9), (3, 10), (12, 10))
-    return ring("#c8d0dc", "#8a93a6", "#4e566a", "#171b28", stone, cx=7.5, cy=11.5, orx=6.4, ory=4.6, irx=2.4, iry=1.7)
+        c.r(4, 2, 11, 2, "#1c1c26")
+        # the eagle in profile, facing left: head and hooked beak, the wing raised over its back, talons
+        c.pts("#e8ecf2", (6, 2), (7, 2), (6, 3), (7, 3), (8, 3), (9, 3))
+        c.pts("#b9c0cc", (5, 3))
+        c.r(7, 4, 11, 4, "#e8ecf2")
+        c.r(7, 5, 10, 5, "#b9c0cc")
+        c.pts("#b9c0cc", (8, 6), (9, 6))
+        c.pts("#8a93a6", (7, 7), (10, 7))
+    return ring(*METAL, "#171b28", stone, cx=7.5, cy=11.5, orx=6.4, ory=4.6, irx=2.4, iry=1.7)
+
+
+# ---------------------------------------------------------------- witch jewellery (plan task 6)
+STONES = {  # base, light, dark, highlight, fleck
+    "sun": ("#1f3a9a", "#3d5fc0", "#152a78", "#a8c0f0", "#e8c850"),
+    "moon": ("#16264a", "#3f6fb0", "#0c1530", "#e8f4ff", "#6fa6dc"),
+    "vervain": ("#2f6a2a", "#4f9a44", "#1e4a1c", "#e4f4dc", "#b48ad8"),
+    # Elena's locket: an antique silver locket with a red stone
+    "vervain_locket": ("#9a1020", "#c8283a", "#5c0810", "#ffd0d4", "#e85060"),
+}
+
+
+@icon
+def vervain_ring():
+    base, hi, lo, glint, bud = STONES["vervain"]
+
+    def stone(c, l, m, d):
+        c.ell(7.5, 4.5, 4.4, 3.9, l)
+        c.ell(7.5, 4.5, 3.4, 2.9, base)
+        c.ell(7.0, 4.0, 2.2, 1.8, hi)
+        c.pts(lo, (10, 6), (9, 7), (10, 5))
+        c.pts(bud, (7, 4), (8, 4), (8, 3), (7, 5))
+        c.pts("#7a4aa8", (8, 5))
+        c.pts(glint, (5, 3))
+        c.pts(m, (3, 5), (12, 5))
+    return ring(*METAL, "#232a3c", stone)
+
+
+def locket(kind, ornate=False):
+    base, hi, lo, glint, fleck = STONES[kind]
+    l, m, d = METAL
+    c = Canvas()
+    for i, (x, y) in enumerate(((3, 1), (3, 2), (4, 3), (4, 4), (5, 5), (5, 6), (6, 7))):   # the chain, links in two shades
+        c.d(x, y, m if i % 2 == 0 else d)
+        c.d(15 - x, y, m if i % 2 else d)
+    c.r(7, 7, 8, 8, l)                                                                       # bail
+    c.ell(7.5, 11.5, 3.6, 3.7, d)
+    c.ell(7.3, 11.3, 3.2, 3.3, m)
+    c.ell(7.0, 11.0, 2.4, 2.4, l)
+    c.ell(7.5, 11.5, 2.2, 2.3, base)
+    c.ell(7.1, 11.1, 1.3, 1.3, hi)
+    c.pts(lo, (9, 13), (8, 13), (9, 12))
+    c.pts(glint, (6, 10))
+    if kind == "sun":
+        c.pts(fleck, (8, 11), (7, 12))
+    elif kind == "moon":
+        c.pts(fleck, (6, 12), (7, 11), (8, 10))
+    if ornate:  # filigree beads round the frame
+        c.pts(l, (4, 11), (11, 11), (7, 15), (8, 15))
+    c.outline("#232a3c")
+    return c
+
+
+@icon
+def sun_necklace():
+    return locket("sun")
+
+
+@icon
+def moon_necklace():
+    return locket("moon")
+
+
+@icon
+def vervain_necklace():
+    return locket("vervain_locket", ornate=True)
+
+
+def bracelet(kind):
+    base, hi, lo, glint, fleck = STONES[kind]
+    l, m, d = METAL
+    c = Canvas()
+    for y in range(16):
+        for x in range(16):
+            v = ((x - 7.5) / 6.8) ** 2 + ((y - 8.5) / 4.2) ** 2
+            h = ((x - 7.5) / 5.2) ** 2 + ((y - 8.0) / 2.6) ** 2
+            if v <= 1 and h > 1:
+                c.d(x, y, l if y < 8 else (m if y < 11 else d))
+    for x in range(2, 14, 3):  # link joints
+        c.d(x, 5 if 4 < x < 11 else 6, m)
+    c.ell(7.5, 12.0, 3.0, 2.6, l)
+    c.ell(7.5, 12.2, 2.2, 1.9, base)
+    c.pts(hi, (6, 11), (7, 11), (6, 12))
+    c.pts(lo, (9, 13), (8, 13), (9, 12))
+    c.pts(glint, (6, 11))
+    c.pts(fleck, (8, 12))
+    c.outline("#232a3c")
+    return c
+
+
+@icon
+def sun_bracelet():
+    return bracelet("sun")
+
+
+@icon
+def moon_bracelet():
+    return bracelet("moon")
+
+
+@icon
+def vervain_bracelet():
+    return bracelet("vervain")
+
+
+@icon
+def black_kyanite():
+    """Bladed kyanite crystals, near black with the blue streaks of the stone."""
+    c = Canvas()
+    for x0, y0, length, col in ((4, 13, 9, "#16264a"), (7, 14, 11, "#0c1530"), (10, 13, 8, "#1c2c50")):
+        for i in range(length):
+            c.d(x0 + i // 3, y0 - i, col)
+            c.d(x0 + 1 + i // 3, y0 - i, "#0a0f1e")
+    c.pts("#6fa6dc", (7, 11), (8, 8), (8, 7), (5, 9))
+    c.pts("#3f6fb0", (7, 12), (8, 9), (5, 10), (11, 9))
+    c.pts("#cfe4f8", (9, 4), (5, 6))
+    c.outline("#05070d")
+    return c
+
+
+@icon
+def black_resurrection_stone():
+    """Fused from lapis, black kyanite and netherite: a polished black stone with deep blue veins."""
+    c = Canvas()
+    c.ell(7.5, 8.5, 5.6, 4.9, "#16141e")
+    c.ell(7.0, 8.0, 4.2, 3.6, "#22202c")
+    c.ell(6.4, 7.2, 2.0, 1.5, "#34303f")
+    c.pts("#1f3a9a", (9, 9), (10, 10), (8, 10), (4, 9))
+    c.pts("#3d5fc0", (9, 10), (5, 10))
+    c.pts("#493c43", (11, 7), (10, 6), (6, 12))
+    c.pts("#c8d0e8", (5, 6), (6, 6))
+    c.pts("#7a8098", (7, 6))
+    c.outline("#06060a")
+    return c
 
 
 # ---------------------------------------------------------------- poppets

@@ -1,0 +1,1019 @@
+{
+  "textures": {
+    "0": "supernaturalbloodlines:item/3d/sun_bracelet",
+    "particle": "supernaturalbloodlines:item/3d/sun_bracelet"
+  },
+  "elements": [
+    {
+      "name": "sun_bracelet_0",
+      "from": [
+        5.8,
+        3.7,
+        7.4
+      ],
+      "to": [
+        10.2,
+        4.7,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            0.2,
+            2.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_1",
+      "from": [
+        5.8,
+        12.7,
+        7.4
+      ],
+      "to": [
+        10.2,
+        13.7,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            0.2,
+            2.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_2",
+      "from": [
+        3.0,
+        6.5,
+        7.4
+      ],
+      "to": [
+        4.0,
+        10.9,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            0.2,
+            2.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_3",
+      "from": [
+        12.0,
+        6.5,
+        7.4
+      ],
+      "to": [
+        13.0,
+        10.9,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            0.2,
+            2.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_4",
+      "from": [
+        3.0,
+        4.8,
+        7.4
+      ],
+      "to": [
+        6.2,
+        5.8,
+        8.6
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          4.6,
+          5.3,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            0.2,
+            2.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_5",
+      "from": [
+        9.8,
+        4.8,
+        7.4
+      ],
+      "to": [
+        13.0,
+        5.8,
+        8.6
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          11.4,
+          5.3,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            0.2,
+            2.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_6",
+      "from": [
+        3.0,
+        11.6,
+        7.4
+      ],
+      "to": [
+        6.2,
+        12.6,
+        8.6
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          4.6,
+          12.1,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            0.2,
+            2.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_7",
+      "from": [
+        9.8,
+        11.6,
+        7.4
+      ],
+      "to": [
+        13.0,
+        12.6,
+        8.6
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          11.4,
+          12.1,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            0.2,
+            2.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_8",
+      "from": [
+        6.8,
+        3.1,
+        7.1
+      ],
+      "to": [
+        9.2,
+        4.1,
+        8.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.2,
+            0.2,
+            1.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            0.2,
+            2.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_9",
+      "from": [
+        7.1,
+        2.3,
+        7.3
+      ],
+      "to": [
+        8.9,
+        3.1,
+        8.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.2,
+            0.2,
+            3.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.2,
+            0.2,
+            3.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            3.2,
+            0.2,
+            3.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            3.2,
+            0.2,
+            3.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.2,
+            0.2,
+            4.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            5.2,
+            0.2,
+            5.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_10",
+      "from": [
+        7.3,
+        2.6,
+        7.2
+      ],
+      "to": [
+        7.8,
+        3.0,
+        7.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.2,
+            0.2,
+            6.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6.2,
+            0.2,
+            6.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6.2,
+            0.2,
+            6.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.2,
+            0.2,
+            6.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.2,
+            0.2,
+            6.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            6.2,
+            0.2,
+            6.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sun_bracelet_11",
+      "from": [
+        8.3,
+        2.4,
+        7.2
+      ],
+      "to": [
+        8.7,
+        2.7,
+        7.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.2,
+            0.2,
+            7.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7.2,
+            0.2,
+            7.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            7.2,
+            0.2,
+            7.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.2,
+            0.2,
+            7.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7.2,
+            0.2,
+            7.8,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.2,
+            0.2,
+            7.8,
+            0.8
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        45
+      ],
+      "translation": [
+        0,
+        1.0,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        -90,
+        -45
+      ],
+      "translation": [
+        0,
+        1.0,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0.8500000000000001,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        13.0,
+        7
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0.0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "supernaturalbloodlines:metal": 0.2
+      },
+      "model": "supernaturalbloodlines:item/sun_bracelet_3d_silver"
+    },
+    {
+      "predicate": {
+        "supernaturalbloodlines:metal": 0.4
+      },
+      "model": "supernaturalbloodlines:item/sun_bracelet_3d_iron"
+    },
+    {
+      "predicate": {
+        "supernaturalbloodlines:metal": 0.6
+      },
+      "model": "supernaturalbloodlines:item/sun_bracelet_3d_gold"
+    },
+    {
+      "predicate": {
+        "supernaturalbloodlines:metal": 0.8
+      },
+      "model": "supernaturalbloodlines:item/sun_bracelet_3d_netherite"
+    }
+  ]
+}

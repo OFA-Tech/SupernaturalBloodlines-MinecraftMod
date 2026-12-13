@@ -1,0 +1,7 @@
+{
+  "parent": "supernaturalbloodlines:curio/resurrection_ring",
+  "textures": {
+    "0": "supernaturalbloodlines:item/3d/curio_resurrection_ring_silver",
+    "particle": "supernaturalbloodlines:item/3d/curio_resurrection_ring_silver"
+  }
+}

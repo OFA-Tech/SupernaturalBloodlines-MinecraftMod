@@ -14,6 +14,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -40,25 +42,20 @@ public final class AccessoriesRingRenderer {
             Method add = Class.forName("io.wispforest.accessories.api.client.AccessoriesRendererRegistry")
                     .getMethod("registerRenderer", Item.class, Supplier.class);
             Handles handles = Handles.resolve();
-            for (String ring : RingPose.RINGS) {
-                Item item = itemOf(ring);
-                if (item != null) {
-                    Object proxy = Proxy.newProxyInstance(renderer.getClassLoader(), new Class<?>[] {renderer}, new RingRenderHandler(ring, handles));
-                    add.invoke(null, item, (Supplier<Object>) () -> proxy);
+            for (var list : List.of(RingPose.RINGS, RingPose.BRACELETS, RingPose.NECKLACES)) {
+                for (String piece : list) {
+                    // the Moon pieces are not registered without Werewolves
+                    Optional<Item> item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, piece));
+                    if (item.isPresent()) {
+                        Object proxy = Proxy.newProxyInstance(renderer.getClassLoader(), new Class<?>[] {renderer}, new RingRenderHandler(piece, handles));
+                        add.invoke(null, item.get(), (Supplier<Object>) () -> proxy);
+                    }
                 }
             }
             FirstPersonRings.register(new Rings(handles));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             SupernaturalBloodlines.LOGGER.error("Failed to register Accessories ring renderers", e);
         }
-    }
-
-    private static Item itemOf(String ring) {
-        return switch (ring) {
-            case "sun_ring" -> ArtifactItems.SUN_RING.get();
-            case "moon_ring" -> ArtifactItems.MOON_RING == null ? null : ArtifactItems.MOON_RING.get();
-            default -> ArtifactItems.RESURRECTION_RING.get();
-        };
     }
 
     /** The Accessories methods this renderer calls, found once. */
@@ -73,16 +70,25 @@ public final class AccessoriesRingRenderer {
         }
     }
 
-    /** First person: the ring slot of the wearer, each slot's toggle and cosmetic stack read the way Accessories' own layer reads them. */
+    /** First person: the ring and wrist slots of the wearer, each slot's toggle and cosmetic stack read the way Accessories' own layer reads them. */
     private record Rings(Handles h) implements FirstPersonRings.Source {
         @Override
         public Optional<ItemStack> shown(LivingEntity wearer, boolean left) {
+            return shownIn(wearer, left, "ring", RingDraw::ringOf);
+        }
+
+        @Override
+        public Optional<ItemStack> bracelet(LivingEntity wearer, boolean left) {
+            return shownIn(wearer, left, "wrist", RingDraw::braceletOf);
+        }
+
+        private Optional<ItemStack> shownIn(LivingEntity wearer, boolean left, String slotName, java.util.function.Function<ItemStack, String> kind) {
             try {
                 Object cap = h.capability().invoke(null, wearer);
                 if (cap == null) {
                     return Optional.empty();
                 }
-                Object container = ((Map<?, ?>) h.containers().invoke(cap)).get("ring");
+                Object container = ((Map<?, ?>) h.containers().invoke(cap)).get(slotName);
                 if (container == null) {
                     return Optional.empty();
                 }
@@ -97,7 +103,7 @@ public final class AccessoriesRingRenderer {
                         case REAL -> real.getItem(i);
                         case COSMETIC -> dressed;
                     };
-                    if (RingDraw.ringOf(stack) != null) {
+                    if (kind.apply(stack) != null) {
                         drawn.put(i, stack);
                     }
                 }
@@ -139,6 +145,7 @@ public final class AccessoriesRingRenderer {
 
         private void renderRing(Object[] args) {
             // render(ItemStack, SlotReference, PoseStack, EntityModel, MultiBufferSource, light, six floats)
+            ItemStack stack = (ItemStack) args[0];
             Object slotRef = args[1];
             PoseStack poses = (PoseStack) args[2];
             MultiBufferSource buffers = (MultiBufferSource) args[4];
@@ -148,10 +155,18 @@ public final class AccessoriesRingRenderer {
                         || !(args[3] instanceof PlayerModel<?> model)) {
                     return;
                 }
+                if (RingDraw.necklaceOf(stack) != null) {
+                    if (model.body.visible) {
+                        RingDraw.drawNecklace(poses, buffers, light, stack, model.body);
+                    }
+                    return;
+                }
                 boolean left = RingPose.left((int) h.slot().invoke(slotRef));
                 ModelPart arm = left ? model.leftArm : model.rightArm;
                 if (arm.visible) {
-                    RingDraw.draw(poses, buffers, light, ring, player.getSkin().model() == PlayerSkin.Model.SLIM, left, arm);
+                    boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
+                    RingDraw.draw(poses, buffers, light, stack, slim, left, arm);
+                    RingDraw.drawBracelet(poses, buffers, light, stack, slim, left, arm);
                 }
             } catch (ReflectiveOperationException | RuntimeException e) {
                 throw new IllegalStateException("ring render failed", e);

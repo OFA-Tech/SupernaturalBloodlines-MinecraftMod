@@ -1,0 +1,7 @@
+{
+  "parent": "supernaturalbloodlines:item/vervain_ring_3d",
+  "textures": {
+    "0": "supernaturalbloodlines:item/3d/vervain_ring_silver",
+    "particle": "supernaturalbloodlines:item/3d/vervain_ring_silver"
+  }
+}

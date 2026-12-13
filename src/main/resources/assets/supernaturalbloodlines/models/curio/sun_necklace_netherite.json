@@ -1,0 +1,7 @@
+{
+  "parent": "supernaturalbloodlines:curio/sun_necklace",
+  "textures": {
+    "0": "supernaturalbloodlines:item/3d/curio_sun_necklace_netherite",
+    "particle": "supernaturalbloodlines:item/3d/curio_sun_necklace_netherite"
+  }
+}

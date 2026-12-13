@@ -100,6 +100,24 @@ public final class ItemShots {
         return cells;
     }
 
+    /** Every worn piece registered here (the Moon pieces only with Werewolves). */
+    private static List<String> wornPieces() {
+        List<String> out = new ArrayList<>();
+        for (var list : List.of(RingPose.RINGS, RingPose.BRACELETS, RingPose.NECKLACES)) {
+            for (String piece : list) {
+                if (BuiltInRegistries.ITEM.containsKey(id(piece))) {
+                    out.add(piece);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The Curios slot a piece is worn in. */
+    private static String slotOf(String piece) {
+        return RingPose.BRACELETS.contains(piece) ? "bracelet" : RingPose.NECKLACES.contains(piece) ? "necklace" : "ring";
+    }
+
     private static List<Cell> compassCells(Minecraft mc) {
         List<Cell> cells = new ArrayList<>();
         // the needle is drawn from the player's yaw to the target, so eight targets around the player give eight frames
@@ -133,13 +151,28 @@ public final class ItemShots {
                     names.add("bosses");
                 }
                 case "worn" -> {
-                    for (String ring : RingPose.RINGS) {
-                        if (ring.equals("moon_ring") && ArtifactItems.MOON_RING == null) {
-                            continue;
-                        }
+                    for (String ring : wornPieces()) {
                         screens.add(new WornScreen(ring));
                         names.add("worn-" + ring);
                     }
+                }
+                case "firstperson" -> {
+                    // no screen: the world in the first person, the empty right hand wearing a gold Sun Ring and a silver Vervain Bracelet
+                    screens.add(null);
+                    names.add("firstperson");
+                }
+                case "jewellery" -> {
+                    // each piece in the four metals: icon and held, then worn from the front, the side and three-quarter; then the two gems
+                    for (String piece : wornPieces()) {
+                        screens.add(new MetalScreen(piece));
+                        names.add("jewellery-" + piece);
+                    }
+                    List<Cell> gems = new ArrayList<>();
+                    for (String gem : List.of("black_kyanite", "black_resurrection_stone")) {
+                        BuiltInRegistries.ITEM.getOptional(id(gem)).ifPresent(i -> gems.add(new Cell(gem, new ItemStack(i))));
+                    }
+                    screens.add(new SheetScreen(gems, 72f, false));
+                    names.add("jewellery-gems");
                 }
                 case "rings" -> {
                     // Sun, Moon and Resurrection rings in GUI, ground and held contexts
@@ -213,6 +246,19 @@ public final class ItemShots {
             return;
         }
         if (wait == 0) {
+            if (screens.get(index) == null && ModList.get().isLoaded("curios")) {
+                ItemStack ring = new ItemStack(ArtifactItems.SUN_RING.get());
+                ring.set(ArtifactItems.METAL.get(), net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.Metal.GOLD);
+                WornCurios.equip(mc.player, "ring", ring);
+                WornCurios.equip(mc.player, "bracelet", new ItemStack(ArtifactItems.VERVAIN_BRACELET.get()));
+                for (int slot = 0; slot < 9; slot++) {
+                    if (mc.player.getInventory().getItem(slot).isEmpty()) {
+                        mc.player.getInventory().selected = slot; // the arm is drawn only for an empty hand
+                        break;
+                    }
+                }
+                mc.player.setXRot(20f);
+            }
             mc.setScreen(screens.get(index));
         }
         if (++wait < SETTLE_TICKS) {
@@ -383,7 +429,7 @@ public final class ItemShots {
             for (int i = 0; i < players.length; i++) {
                 players[i] = new RemotePlayer(mc.level, new GameProfile(uuidFor(slim[i]), ""));
                 if (ModList.get().isLoaded("curios")) {
-                    WornCurios.equip(players[i], new ItemStack(item));
+                    WornCurios.equip(players[i], slotOf(ring), new ItemStack(item));
                 }
             }
             equipped = true;
@@ -420,6 +466,9 @@ public final class ItemShots {
                     g.enableScissor(col * w, row * h, (col + 1) * w, (row + 1) * h);
                     if (row == 0) {
                         InventoryScreen.renderEntityInInventory(g, cx, cy, h / 2.2f, new Vector3f(0f, p.getBbHeight() / 2f, 0f), pose, null, p);
+                    } else if (RingPose.NECKLACES.contains(ring)) {
+                        // a locket: the chest, close
+                        InventoryScreen.renderEntityInInventory(g, cx, cy, row == 1 ? 260f : 150f, new Vector3f(0f, 1.2f, 0f), pose, null, p);
                     } else {
                         // standing: the hand is 12/16 of a block above the feet; sneaking it swings forward, so the frame is wider
                         InventoryScreen.renderEntityInInventory(g, cx, cy, row == 1 ? 330f : 150f, new Vector3f(0f, row == 1 ? 0.75f : 0.5f, 0f), pose, null, p);
@@ -436,10 +485,80 @@ public final class ItemShots {
         }
     }
 
+    /**
+     * One piece in the four metals, a column each: its icon and held model, then worn on a classic player seen from the front, the side (its right) and
+     * three-quarter, close on the hand or the chest.
+     */
+    private static final class MetalScreen extends Screen {
+        private static final float[] YAWS = {180f, 90f, 135f};
+        private static final String[] VIEWS = {"front", "side", "quarter"};
+        private final String piece;
+        private final RemotePlayer[] players = new RemotePlayer[4];
+        private final ItemStack[] stacks = new ItemStack[4];
+
+        MetalScreen(String piece) {
+            super(Component.empty());
+            this.piece = piece;
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mx, int my, float pt) {
+            g.fill(0, 0, width, height, 0xFF2B2B33);
+            Minecraft mc = Minecraft.getInstance();
+            if (players[0] == null) {
+                Item item = BuiltInRegistries.ITEM.get(id(piece));
+                var metals = net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.Metal.values();
+                for (int i = 0; i < 4; i++) {
+                    stacks[i] = new ItemStack(item);
+                    stacks[i].set(ArtifactItems.METAL.get(), metals[i]);
+                    players[i] = new RemotePlayer(mc.level, new GameProfile(WornScreen.uuidFor(false), ""));
+                    if (ModList.get().isLoaded("curios")) {
+                        WornCurios.equip(players[i], slotOf(piece), stacks[i]);
+                    }
+                }
+            }
+            boolean chest = RingPose.NECKLACES.contains(piece);
+            int w = width / 4;
+            int h = height / 4;
+            for (int col = 0; col < 4; col++) {
+                int x = col * w;
+                g.drawString(font, piece + " " + RingPose.METALS.get(col), x + 4, 2, 0xFFFFFF, false);
+                drawModel(g, stacks[col], ItemDisplayContext.GUI, x + w * 0.3f, h * 0.55f, 40f);
+                drawModel(g, stacks[col], ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, x + w * 0.72f, h * 0.55f, 60f);
+                RemotePlayer p = players[col];
+                for (int row = 1; row < 4; row++) {
+                    float yaw = YAWS[row - 1];
+                    p.setYRot(yaw);
+                    p.yRotO = yaw;
+                    p.yBodyRot = yaw;
+                    p.yBodyRotO = yaw;
+                    p.yHeadRot = yaw;
+                    p.yHeadRotO = yaw;
+                    p.setXRot(0f);
+                    p.xRotO = 0f;
+                    g.enableScissor(x, row * h, x + w, (row + 1) * h);
+                    // a ring lies on the end of the fist: sneaking swings the arm forward, so the end face turns toward the camera
+                    boolean ring = RingPose.RINGS.contains(piece);
+                    p.setPose(ring ? Pose.CROUCHING : Pose.STANDING);
+                    p.setShiftKeyDown(ring);
+                    InventoryScreen.renderEntityInInventory(g, x + w / 2f, row * h + h / 2f, chest ? 240f : ring ? 260f : 200f,
+                            new Vector3f(0f, chest ? 1.2f : ring ? 0.55f : 0.75f, 0f), new Quaternionf().rotateZ((float) Math.PI), null, p);
+                    g.disableScissor();
+                    g.drawString(font, VIEWS[row - 1], x + 4, row * h + 2, 0xFFFFFF, false);
+                }
+            }
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+    }
+
     /** Links Curios: loaded only when Curios is. Local to the client player object, nothing is sent. */
     private static final class WornCurios {
-        static void equip(LivingEntity e, ItemStack ring) {
-            top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(e).ifPresent(inv -> inv.getStacksHandler("ring").ifPresent(h -> {
+        static void equip(LivingEntity e, String slot, ItemStack ring) {
+            top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(e).ifPresent(inv -> inv.getStacksHandler(slot).ifPresent(h -> {
                 if (h.getSlots() < 2) {
                     h.grow(2 - h.getSlots());
                 }

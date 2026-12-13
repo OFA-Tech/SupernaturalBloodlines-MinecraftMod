@@ -1,0 +1,7 @@
+{
+  "parent": "supernaturalbloodlines:item/moon_necklace_3d",
+  "textures": {
+    "0": "supernaturalbloodlines:item/3d/moon_necklace_silver",
+    "particle": "supernaturalbloodlines:item/3d/moon_necklace_silver"
+  }
+}

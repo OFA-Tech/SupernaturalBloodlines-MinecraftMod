@@ -7,31 +7,35 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
+import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.RingPose;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 import top.theillusivec4.curios.api.client.ICurioRenderer;
 
 /**
- * Draws the three rings on the arm in the third person (Curios). Client only; load it only when Curios is loaded. Curios' own layer skips a ring whose
- * "show" toggle is off and calls this once per ring slot, so the slot index says which hand.
+ * Draws the worn jewellery in the third person (Curios): rings on the hand, bracelets on the wrist, lockets on the chest. Client only; load it only when
+ * Curios is loaded. Curios' own layer skips a piece whose "show" toggle is off and calls this once per slot, so the slot index says which hand.
  */
 public final class RingRenderers implements ICurioRenderer {
-    private final String ring;
+    private static final RingRenderers INSTANCE = new RingRenderers();
 
-    private RingRenderers(String ring) {
-        this.ring = ring;
+    private RingRenderers() {
     }
 
     public static void register() {
-        CuriosRendererRegistry.register(ArtifactItems.SUN_RING.get(), () -> new RingRenderers("sun_ring"));
-        if (ArtifactItems.MOON_RING != null) {
-            CuriosRendererRegistry.register(ArtifactItems.MOON_RING.get(), () -> new RingRenderers("moon_ring"));
+        for (var list : java.util.List.of(RingPose.RINGS, RingPose.BRACELETS, RingPose.NECKLACES)) {
+            for (String piece : list) {
+                // the Moon pieces are not registered without Werewolves
+                BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, piece))
+                        .ifPresent((Item item) -> CuriosRendererRegistry.register(item, () -> INSTANCE));
+            }
         }
-        CuriosRendererRegistry.register(ArtifactItems.RESURRECTION_RING.get(), () -> new RingRenderers("resurrection_ring"));
     }
 
     @Override
@@ -42,12 +46,19 @@ public final class RingRenderers implements ICurioRenderer {
         if (!(parent.getModel() instanceof PlayerModel<?> player) || wearer.isInvisible() || wearer.isSpectator()) {
             return;
         }
+        if (RingDraw.necklaceOf(stack) != null) {
+            if (player.body.visible) {
+                RingDraw.drawNecklace(poses, buffers, light, stack, player.body);
+            }
+            return;
+        }
         boolean left = RingPose.left(slot.index());
         ModelPart arm = left ? player.leftArm : player.rightArm;
         if (!arm.visible) {
             return;
         }
         boolean slim = wearer instanceof AbstractClientPlayer p && p.getSkin().model() == PlayerSkin.Model.SLIM;
-        RingDraw.draw(poses, buffers, light, ring, slim, left, arm);
+        RingDraw.draw(poses, buffers, light, stack, slim, left, arm);
+        RingDraw.drawBracelet(poses, buffers, light, stack, slim, left, arm);
     }
 }

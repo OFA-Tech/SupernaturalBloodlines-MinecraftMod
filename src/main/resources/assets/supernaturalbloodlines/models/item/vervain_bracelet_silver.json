@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "supernaturalbloodlines:item/vervain_bracelet_3d_silver"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "supernaturalbloodlines:item/vervain_bracelet_silver"
+      }
+    }
+  }
+}

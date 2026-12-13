@@ -8,7 +8,8 @@
     ],
     "item/3d/curio_resurrection_ring": [
       "d4dae4 aab3c4 6a7388",
-      "8a8aa0 2a2a38 0e0e14"
+      "16161e 0e0e14",
+      "e8ecf2 b9c0cc"
     ],
     "item/3d/curio_sun_ring": [
       "d4dae4 aab3c4 6a7388",
@@ -23,8 +24,9 @@
     ],
     "item/3d/resurrection_ring": [
       "d4dae4 aab3c4 6a7388",
-      "54546a 14141c",
-      "4a5164"
+      "16161e 0e0e14",
+      "9aa3b4",
+      "e8ecf2"
     ],
     "item/3d/sun_ring": [
       "d4dae4 aab3c4 6a7388",
@@ -39,10 +41,9 @@
       "e8f4ff"
     ],
     "item/resurrection_ring": [
-      "c8d0dc 8a93a6 4e566a",
-      "4a4a5e 2a2a38 0e0e14",
-      "171b28",
-      "6a7388 4a5164",
+      "d4dae4 aab3c4 6a7388",
+      "171b28 1c1c26 0e0e14",
+      "8a93a6",
       "e8ecf2 b9c0cc"
     ],
     "item/sun_ring": [
@@ -132,6 +133,150 @@
       "2c1a1e",
       "e8c060 c9a24a",
       "ffffff d8e0e6 cfdde4"
+    ],
+    "item/3d/black_kyanite": [
+      "0c1530",
+      "6fa6dc 3f6fb0 1c2c50 16264a"
+    ],
+    "item/3d/black_resurrection_stone": [
+      "c8d0e8 1f3a9a 2c2838 22202c",
+      "16141e 0c0a12",
+      "34303f",
+      "3d5fc0"
+    ],
+    "item/3d/curio_moon_bracelet": [
+      "d4dae4 aab3c4 6a7388",
+      "0c1530",
+      "6fa6dc 2a4580 16264a",
+      "e8f4ff"
+    ],
+    "item/3d/curio_moon_necklace": [
+      "d4dae4 aab3c4 6a7388",
+      "0c1530",
+      "6fa6dc 2a4580 16264a",
+      "e8f4ff"
+    ],
+    "item/3d/curio_sun_bracelet": [
+      "d4dae4 aab3c4 6a7388",
+      "1f3a9a 152a78",
+      "c6d6f6 3d5fc0",
+      "e8c850"
+    ],
+    "item/3d/curio_sun_necklace": [
+      "d4dae4 aab3c4 6a7388",
+      "1f3a9a 152a78",
+      "c6d6f6 3d5fc0",
+      "e8c850"
+    ],
+    "item/3d/curio_vervain_bracelet": [
+      "d4dae4 aab3c4 6a7388",
+      "4f9a44 2f6a2a 1e4a1c",
+      "b48ad8",
+      "e4f4dc"
+    ],
+    "item/3d/curio_vervain_necklace": [
+      "d4dae4 aab3c4 6a7388",
+      "ffd0d4 c8283a 9a1020 5c0810"
+    ],
+    "item/3d/curio_vervain_ring": [
+      "d4dae4 aab3c4 6a7388",
+      "4f9a44 2f6a2a 1e4a1c",
+      "b48ad8",
+      "e4f4dc"
+    ],
+    "item/3d/moon_bracelet": [
+      "d4dae4 aab3c4 6a7388",
+      "0c1530",
+      "6fa6dc 3f6fb0 16264a",
+      "e8f4ff"
+    ],
+    "item/3d/moon_necklace": [
+      "d4dae4 aab3c4 6a7388",
+      "6fa6dc 3f6fb0 16264a",
+      "e8f4ff"
+    ],
+    "item/3d/sun_bracelet": [
+      "d4dae4 aab3c4 6a7388",
+      "1f3a9a 152a78",
+      "a8c0f0 3d5fc0",
+      "e8c850"
+    ],
+    "item/3d/sun_necklace": [
+      "d4dae4 aab3c4 6a7388",
+      "1f3a9a",
+      "a8c0f0 3d5fc0",
+      "e8c850"
+    ],
+    "item/3d/vervain_bracelet": [
+      "d4dae4 aab3c4 6a7388",
+      "4f9a44 2f6a2a 1e4a1c",
+      "b48ad8",
+      "e4f4dc"
+    ],
+    "item/3d/vervain_necklace": [
+      "d4dae4 aab3c4 6a7388",
+      "ffd0d4 c8283a 9a1020"
+    ],
+    "item/3d/vervain_ring": [
+      "d4dae4 aab3c4 6a7388",
+      "4f9a44 2f6a2a 1e4a1c",
+      "b48ad8",
+      "e4f4dc"
+    ],
+    "item/black_kyanite": [
+      "0c1530 0a0f1e 05070d",
+      "cfe4f8 6fa6dc 3f6fb0 1c2c50",
+      "16264a"
+    ],
+    "item/black_resurrection_stone": [
+      "c8d0e8 1f3a9a 7a8098 22202c",
+      "16141e 06060a",
+      "34303f",
+      "3d5fc0",
+      "493c43"
+    ],
+    "item/moon_bracelet": [
+      "d4dae4 aab3c4 6a7388",
+      "0c1530",
+      "6fa6dc 3f6fb0 16264a 232a3c",
+      "e8f4ff"
+    ],
+    "item/moon_necklace": [
+      "d4dae4 aab3c4 6a7388",
+      "0c1530",
+      "6fa6dc 3f6fb0 16264a 232a3c",
+      "e8f4ff"
+    ],
+    "item/sun_bracelet": [
+      "d4dae4 aab3c4 6a7388",
+      "1f3a9a 152a78",
+      "a8c0f0 3d5fc0 232a3c",
+      "e8c850"
+    ],
+    "item/sun_necklace": [
+      "d4dae4 aab3c4 6a7388",
+      "1f3a9a 152a78",
+      "a8c0f0 3d5fc0 232a3c",
+      "e8c850"
+    ],
+    "item/vervain_bracelet": [
+      "d4dae4 aab3c4 6a7388",
+      "4f9a44 2f6a2a 1e4a1c",
+      "232a3c",
+      "b48ad8",
+      "e4f4dc"
+    ],
+    "item/vervain_necklace": [
+      "d4dae4 aab3c4 6a7388",
+      "232a3c",
+      "ffd0d4 c8283a 9a1020 5c0810"
+    ],
+    "item/vervain_ring": [
+      "d4dae4 aab3c4 6a7388",
+      "4f9a44 2f6a2a 1e4a1c",
+      "232a3c",
+      "b48ad8 7a4aa8",
+      "e4f4dc"
     ]
   },
   "choices": {
@@ -230,6 +375,90 @@
     "item/vampire_blood": {
       "part": 0,
       "palette": "dye"
+    },
+    "item/3d/curio_moon_bracelet": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/curio_moon_necklace": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/curio_sun_bracelet": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/curio_sun_necklace": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/curio_vervain_bracelet": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/curio_vervain_necklace": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/curio_vervain_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/moon_bracelet": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/moon_necklace": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/sun_bracelet": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/sun_necklace": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/vervain_bracelet": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/vervain_necklace": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/3d/vervain_ring": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/moon_bracelet": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/moon_necklace": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/sun_bracelet": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/sun_necklace": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/vervain_bracelet": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/vervain_necklace": {
+      "part": 0,
+      "palette": "metal"
+    },
+    "item/vervain_ring": {
+      "part": 0,
+      "palette": "metal"
     }
   },
   "palettes": {

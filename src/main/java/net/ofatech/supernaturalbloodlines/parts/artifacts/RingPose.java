@@ -4,10 +4,21 @@ import java.util.List;
 
 /** Where a worn ring sits on the arm and which baked model draws it (art/items/RING_RENDER.md). No game classes, so a test can read every row. */
 public final class RingPose {
-    /** The three rings that have worn models; the Moon Ring's exists only when Werewolves is loaded, its models ship anyway. */
-    public static final List<String> RINGS = List.of("sun_ring", "moon_ring", "resurrection_ring");
+    /** The rings that have worn models; the Moon pieces exist only when Werewolves is loaded, their models ship anyway. */
+    public static final List<String> RINGS = List.of("sun_ring", "moon_ring", "vervain_ring", "resurrection_ring");
+    /** Worn on the wrist, one pixel up the arm from the ring (art/items/curio.py {@code build_bracelet}). */
+    public static final List<String> BRACELETS = List.of("sun_bracelet", "moon_bracelet", "vervain_bracelet");
+    /** Worn on the chest, from the body part (curio.py {@code build_necklace}); one model, no arm variants. */
+    public static final List<String> NECKLACES = List.of("sun_necklace", "moon_necklace", "vervain_necklace");
+    /** The metal suffixes of the worn models' children, in the order of the {@code metal} item property (item_ramps.json palette {@code metal}). */
+    public static final List<String> METALS = List.of("silver", "iron", "gold", "netherite");
+    /** The bracelet band's height and the width of its stone on the outer face, in pixels (curio.py: Y0..Y1 and the stone's z span). */
+    public static final float BRACELET_HEIGHT = 1f;
+    public static final float BRACELET_STONE = 1.2f;
     /** Arm-local y of the end (fist) face of the arm cube in 1/16 blocks, in the frame of a vanilla arm part (y down the arm): the cube runs from y -2 to y 10. */
     public static final float END_Y = 10f;
+    /** Arm-local y of the bracelet band's centre: its pixel row is the one above the arm's last row, so the band sits one pixel up the arm from the ring. */
+    public static final float BRACELET_Y = END_Y - 1.5f;
     /** The shipped models (curio.py), in model pixels: front-to-back span of the band, its inner span (the hole), its height, the stone's height over the arm axis minus the arm half width. */
     public static final float MODEL_SPAN = 5.4f;
     public static final float MODEL_HOLE = 4.6f;
@@ -39,6 +50,11 @@ public final class RingPose {
     /** Model path under {@code models/}, without {@code .json}. */
     public static String modelFile(String ring, boolean slim, boolean left) {
         return "curio/" + ring + (slim ? "_slim" : "") + (left ? "_left" : "");
+    }
+
+    /** The child of {@link #modelFile} whose palette is one metal's ({@code curio/<piece>[_slim][_left]_<metal>}); a necklace has no arm variants. */
+    public static String modelFile(String piece, boolean slim, boolean left, String metal) {
+        return (NECKLACES.contains(piece) ? "curio/" + piece : modelFile(piece, slim, left)) + "_" + metal;
     }
 
     /** Ring slot index 0 is the right arm, 1 the left, 2 the right again and so on; a single ring goes on the right. */

@@ -1,0 +1,425 @@
+{
+ "name": "vervain_bracelet",
+ "palette": [
+  "#aab3c4",
+  "#d4dae4",
+  "#6a7388",
+  "#2f6a2a",
+  "#4f9a44",
+  "#1e4a1c",
+  "#e4f4dc",
+  "#b48ad8"
+ ],
+ "cubes": [
+  {
+   "n": "vervain_bracelet_0",
+   "f": [
+    5.8,
+    3.7,
+    7.4
+   ],
+   "t": [
+    10.2,
+    4.7,
+    8.6
+   ],
+   "c": {
+    "north": 0,
+    "east": 0,
+    "south": 1,
+    "west": 0,
+    "up": 1,
+    "down": 2
+   }
+  },
+  {
+   "n": "vervain_bracelet_1",
+   "f": [
+    5.8,
+    12.7,
+    7.4
+   ],
+   "t": [
+    10.2,
+    13.7,
+    8.6
+   ],
+   "c": {
+    "north": 0,
+    "east": 0,
+    "south": 1,
+    "west": 0,
+    "up": 1,
+    "down": 2
+   }
+  },
+  {
+   "n": "vervain_bracelet_2",
+   "f": [
+    3.0,
+    6.5,
+    7.4
+   ],
+   "t": [
+    4.0,
+    10.9,
+    8.6
+   ],
+   "c": {
+    "north": 0,
+    "east": 0,
+    "south": 1,
+    "west": 0,
+    "up": 1,
+    "down": 2
+   }
+  },
+  {
+   "n": "vervain_bracelet_3",
+   "f": [
+    12.0,
+    6.5,
+    7.4
+   ],
+   "t": [
+    13.0,
+    10.9,
+    8.6
+   ],
+   "c": {
+    "north": 0,
+    "east": 0,
+    "south": 1,
+    "west": 0,
+    "up": 1,
+    "down": 2
+   }
+  },
+  {
+   "n": "vervain_bracelet_4",
+   "f": [
+    3.0,
+    4.8,
+    7.4
+   ],
+   "t": [
+    6.2,
+    5.8,
+    8.6
+   ],
+   "c": {
+    "north": 0,
+    "east": 0,
+    "south": 1,
+    "west": 0,
+    "up": 1,
+    "down": 2
+   },
+   "r": [
+    "z",
+    45
+   ],
+   "o": [
+    4.6,
+    5.3,
+    8.0
+   ]
+  },
+  {
+   "n": "vervain_bracelet_5",
+   "f": [
+    9.8,
+    4.8,
+    7.4
+   ],
+   "t": [
+    13.0,
+    5.8,
+    8.6
+   ],
+   "c": {
+    "north": 0,
+    "east": 0,
+    "south": 1,
+    "west": 0,
+    "up": 1,
+    "down": 2
+   },
+   "r": [
+    "z",
+    -45
+   ],
+   "o": [
+    11.4,
+    5.3,
+    8.0
+   ]
+  },
+  {
+   "n": "vervain_bracelet_6",
+   "f": [
+    3.0,
+    11.6,
+    7.4
+   ],
+   "t": [
+    6.2,
+    12.6,
+    8.6
+   ],
+   "c": {
+    "north": 0,
+    "east": 0,
+    "south": 1,
+    "west": 0,
+    "up": 1,
+    "down": 2
+   },
+   "r": [
+    "z",
+    -45
+   ],
+   "o": [
+    4.6,
+    12.1,
+    8.0
+   ]
+  },
+  {
+   "n": "vervain_bracelet_7",
+   "f": [
+    9.8,
+    11.6,
+    7.4
+   ],
+   "t": [
+    13.0,
+    12.6,
+    8.6
+   ],
+   "c": {
+    "north": 0,
+    "east": 0,
+    "south": 1,
+    "west": 0,
+    "up": 1,
+    "down": 2
+   },
+   "r": [
+    "z",
+    45
+   ],
+   "o": [
+    11.4,
+    12.1,
+    8.0
+   ]
+  },
+  {
+   "n": "vervain_bracelet_8",
+   "f": [
+    6.8,
+    3.1,
+    7.1
+   ],
+   "t": [
+    9.2,
+    4.1,
+    8.9
+   ],
+   "c": {
+    "north": 0,
+    "east": 0,
+    "south": 1,
+    "west": 0,
+    "up": 1,
+    "down": 2
+   }
+  },
+  {
+   "n": "vervain_bracelet_9",
+   "f": [
+    7.1,
+    2.3,
+    7.3
+   ],
+   "t": [
+    8.9,
+    3.1,
+    8.7
+   ],
+   "c": {
+    "north": 3,
+    "east": 3,
+    "south": 3,
+    "west": 3,
+    "up": 4,
+    "down": 5
+   }
+  },
+  {
+   "n": "vervain_bracelet_10",
+   "f": [
+    7.3,
+    2.6,
+    7.2
+   ],
+   "t": [
+    7.8,
+    3.0,
+    7.3
+   ],
+   "c": {
+    "north": 6,
+    "east": 6,
+    "south": 6,
+    "west": 6,
+    "up": 6,
+    "down": 6
+   }
+  },
+  {
+   "n": "vervain_bracelet_11",
+   "f": [
+    8.3,
+    2.4,
+    7.2
+   ],
+   "t": [
+    8.7,
+    2.7,
+    7.3
+   ],
+   "c": {
+    "north": 7,
+    "east": 7,
+    "south": 7,
+    "west": 7,
+    "up": 7,
+    "down": 7
+   }
+  }
+ ],
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    90,
+    45
+   ],
+   "translation": [
+    0,
+    1.0,
+    0
+   ],
+   "scale": [
+    0.65,
+    0.65,
+    0.65
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    0,
+    -90,
+    -45
+   ],
+   "translation": [
+    0,
+    1.0,
+    0
+   ],
+   "scale": [
+    0.65,
+    0.65,
+    0.65
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    -90,
+    25
+   ],
+   "translation": [
+    1.13,
+    3.2,
+    1.13
+   ],
+   "scale": [
+    0.68,
+    0.68,
+    0.68
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    90,
+    -25
+   ],
+   "translation": [
+    1.13,
+    3.2,
+    1.13
+   ],
+   "scale": [
+    0.68,
+    0.68,
+    0.68
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0.8500000000000001,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    13.0,
+    7
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    0.0,
+    0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "extra_tex": {}
+}

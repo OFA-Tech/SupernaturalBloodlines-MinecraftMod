@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.RingPose;
@@ -11,11 +12,20 @@ import net.ofatech.supernaturalbloodlines.parts.artifacts.client.FirstPersonRing
 import net.ofatech.supernaturalbloodlines.parts.artifacts.client.RingDraw;
 import top.theillusivec4.curios.api.CuriosApi;
 
-/** Which ring a wearer shows on a hand, from the Curios ring slot and its eye toggles. Links Curios: call it only behind {@code isLoaded("curios")}. */
+/** Which ring and bracelet a wearer shows on a hand, from the Curios ring and bracelet slots and their eye toggles. Links Curios: call it only behind {@code isLoaded("curios")}. */
 public final class CuriosRingSource implements FirstPersonRings.Source {
     @Override
     public Optional<ItemStack> shown(LivingEntity wearer, boolean left) {
-        return CuriosApi.getCuriosInventory(wearer).flatMap(h -> h.getStacksHandler("ring")).flatMap(slots -> {
+        return shownIn(wearer, left, "ring", RingDraw::ringOf);
+    }
+
+    @Override
+    public Optional<ItemStack> bracelet(LivingEntity wearer, boolean left) {
+        return shownIn(wearer, left, "bracelet", RingDraw::braceletOf);
+    }
+
+    private static Optional<ItemStack> shownIn(LivingEntity wearer, boolean left, String slotName, Function<ItemStack, String> kind) {
+        return CuriosApi.getCuriosInventory(wearer).flatMap(h -> h.getStacksHandler(slotName)).flatMap(slots -> {
             var real = slots.getStacks();
             var cosmetic = slots.getCosmeticStacks();
             var renders = slots.getRenders();
@@ -28,7 +38,7 @@ public final class CuriosRingSource implements FirstPersonRings.Source {
                     case REAL -> real.getStackInSlot(i);
                     case COSMETIC -> dressed;
                 };
-                if (RingDraw.ringOf(stack) != null) {
+                if (kind.apply(stack) != null) {
                     drawn.put(i, stack);
                 }
             }

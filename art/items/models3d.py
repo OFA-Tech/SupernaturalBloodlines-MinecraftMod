@@ -266,13 +266,129 @@ def moon_ring():
 
 @model
 def resurrection_ring():
+    """The Gilbert signet: a flat black face on the band with a silver eagle crest standing on it (untinted; the band takes the metal)."""
     def stone(m):
-        m.box(5.5, 12.4, 6.4, 10.5, 13.0, 9.6, "#d4dae4")
-        m.box(6.0, 13.0, 6.8, 10.0, 14.4, 9.2, {"side": "#14141c", "u": "#54546a", "d": "#14141c"})
-        m.box(6.0, 13.0, 6.5, 6.5, 14.4, 6.8, "#aab3c4")
-        m.box(9.5, 13.0, 6.5, 10.0, 14.4, 6.8, "#aab3c4")
-        m.box(5.0, 8.0, 7.9, 5.4, 8.4, 8.1, "#4a5164")
+        m.box(5.4, 12.4, 6.4, 10.6, 13.0, 9.6, {"side": "#aab3c4", "u": "#d4dae4", "d": "#6a7388"})
+        m.box(5.6, 13.0, 6.6, 10.4, 13.8, 9.4, {"side": "#0e0e14", "u": "#16161e", "d": "#0e0e14"})
+        crest = {"side": "#9aa3b4", "u": "#e8ecf2", "d": "#9aa3b4"}
+        m.box(6.0, 13.8, 7.75, 10.0, 14.0, 8.25, crest)       # spread wings
+        m.box(6.0, 13.8, 7.4, 6.4, 14.0, 7.75, crest)          # wing tips raised
+        m.box(9.6, 13.8, 7.4, 10.0, 14.0, 7.75, crest)
+        m.box(7.75, 13.8, 7.0, 8.25, 14.0, 9.0, crest)         # body and tail
+        m.box(7.7, 13.8, 6.7, 8.3, 14.05, 7.1, crest)          # head
     return ring("resurrection_ring", "#aab3c4", "#d4dae4", "#6a7388", stone, thick=2.4)
+
+
+# ---------------------------------------------------------------- witch jewellery (plan task 6)
+JMETAL = {"side": "#aab3c4", "u": "#d4dae4", "d": "#6a7388", "n": "#aab3c4", "s": "#d4dae4"}
+JSTONE = {  # side, top, under, highlight, fleck
+    "sun": ("#1f3a9a", "#3d5fc0", "#152a78", "#a8c0f0", "#e8c850"),
+    "moon": ("#16264a", "#3f6fb0", "#0c1530", "#e8f4ff", "#6fa6dc"),
+    "vervain": ("#2f6a2a", "#4f9a44", "#1e4a1c", "#e4f4dc", "#b48ad8"),
+    "vervain_locket": ("#9a1020", "#c8283a", "#5c0810", "#ffd0d4", "#e85060"),
+}
+
+
+@model
+def vervain_ring():
+    side, top, under, hi, bud = JSTONE["vervain"]
+
+    def stone(m):
+        m.box(6.0, 12.4, 6.6, 10.0, 13.0, 9.4, "#d4dae4")
+        m.cyl(8, 8, 1.7, 13.0, 14.6, {"side": side, "u": top, "d": under})
+        m.box(7.4, 14.6, 7.4, 8.6, 14.8, 8.6, bud)
+        m.box(6.6, 13.6, 6.25, 7.2, 14.2, 6.35, hi)
+    return ring("vervain_ring", "#aab3c4", "#d4dae4", "#6a7388", stone)
+
+
+def locket3d(name, kind, ornate=False):
+    side, top, under, hi, fleck = JSTONE[kind]
+    m = M(name, scale=1.1)
+    m.disc(8, 4.5, 3.0, 7.2, 8.8, JMETAL)                                     # the locket case
+    m.disc(8, 4.5, 2.0, 6.9, 7.2, {"all": side, "n": top})                    # its stone, on the front
+    m.box(7.0, 4.8, 6.8, 7.8, 5.6, 6.9, hi)
+    if kind in ("sun", "moon"):
+        m.box(8.4, 3.4, 6.8, 9.0, 4.0, 6.9, fleck)
+    if ornate:
+        for x, y in ((4.6, 4.2), (11.0, 4.2), (7.6, 1.2), (7.6, 7.2)):
+            m.box(x, y, 7.0, x + 0.6, y + 0.6, 9.0, "#d4dae4")
+    m.box(7.4, 7.5, 7.6, 8.6, 8.6, 8.4, JMETAL)                               # bail
+    for i in range(7):                                                         # the chain rising in a loop, links in two shades
+        link = "#aab3c4" if i % 2 == 0 else "#6a7388"
+        y = 8.6 + i * 1.0
+        dx = 0.55 * i
+        m.box(7.6 - dx, y, 7.8, 8.2 - dx, y + 1.0, 8.2, link)
+        m.box(7.8 + dx, y, 7.8, 8.4 + dx, y + 1.0, 8.2, link)
+    return m
+
+
+@model
+def sun_necklace():
+    return locket3d("sun_necklace", "sun")
+
+
+@model
+def moon_necklace():
+    return locket3d("moon_necklace", "moon")
+
+
+@model
+def vervain_necklace():
+    return locket3d("vervain_necklace", "vervain_locket", ornate=True)
+
+
+def bracelet3d(name, kind):
+    side, top, under, hi, fleck = JSTONE[kind]
+    m = M(name, scale=1.0)
+    r, t = 5.0, 1.0
+    z0, z1 = 7.4, 8.6
+    m.box(8 - 2.2, 8 - r, z0, 8 + 2.2, 8 - r + t, z1, JMETAL)
+    m.box(8 - 2.2, 8 + r - t, z0, 8 + 2.2, 8 + r, z1, JMETAL)
+    m.box(8 - r, 8 - 2.2, z0, 8 - r + t, 8 + 2.2, z1, JMETAL)
+    m.box(8 + r - t, 8 - 2.2, z0, 8 + r, 8 + 2.2, z1, JMETAL)
+    for (cx, cy, a) in ((4.6, 4.6, 45), (11.4, 4.6, -45), (4.6, 11.4, -45), (11.4, 11.4, 45)):
+        m.box(cx - 1.6, cy - t / 2, z0, cx + 1.6, cy + t / 2, z1, JMETAL, rot=("z", a))
+    m.box(6.8, 2.4, 7.1, 9.2, 3.4, 8.9, JMETAL)                               # the setting at the bottom of the band
+    m.box(7.1, 1.6, 7.3, 8.9, 2.4, 8.7, {"side": side, "u": top, "d": under})  # the stone hangs under it
+    m.box(7.3, 1.9, 7.2, 7.8, 2.3, 7.3, hi)
+    m.box(8.3, 1.7, 7.2, 8.7, 2.0, 7.3, fleck)
+    return m
+
+
+@model
+def sun_bracelet():
+    return bracelet3d("sun_bracelet", "sun")
+
+
+@model
+def moon_bracelet():
+    return bracelet3d("moon_bracelet", "moon")
+
+
+@model
+def vervain_bracelet():
+    return bracelet3d("vervain_bracelet", "vervain")
+
+
+@model
+def black_kyanite():
+    m = M("black_kyanite", scale=1.0)
+    for x, h, a, col in ((6.0, 8.0, 22.5, "#16264a"), (8.0, 10.0, 0, "#0c1530"), (10.0, 7.0, -22.5, "#1c2c50")):
+        m.box(x - 0.8, 0, 7.4, x + 0.8, h, 8.6, {"side": col, "u": "#6fa6dc", "d": col, "n": col}, rot=("z", a), org=[x, 0, 8])
+    m.box(7.6, 3.0, 7.35, 8.0, 7.0, 7.4, "#6fa6dc")
+    m.box(8.2, 5.0, 7.35, 8.5, 8.0, 7.4, "#3f6fb0")
+    return m
+
+
+@model
+def black_resurrection_stone():
+    m = M("black_resurrection_stone", scale=1.0)
+    m.disc(8, 4.0, 3.6, 6.6, 9.4, {"side": "#16141e", "n": "#22202c", "s": "#16141e", "u": "#34303f", "d": "#0c0a12"})
+    m.disc(8, 4.0, 2.6, 6.3, 6.6, {"all": "#22202c", "n": "#2c2838"})
+    m.box(6.6, 5.0, 6.2, 7.6, 5.6, 6.3, "#c8d0e8")
+    m.box(8.6, 2.6, 6.2, 9.8, 3.0, 6.3, "#3d5fc0")
+    m.box(7.2, 2.0, 6.2, 8.0, 2.4, 6.3, "#1f3a9a")
+    return m
 
 
 # ---------------------------------------------------------------- poppets

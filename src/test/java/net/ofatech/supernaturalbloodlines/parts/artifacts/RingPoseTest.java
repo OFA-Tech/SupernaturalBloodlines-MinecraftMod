@@ -257,6 +257,96 @@ class RingPoseTest {
         }
     }
 
+    /** Plan task 6: each worn model has one child per metal, pointing at that metal's sprite of its palette (decoded by ItemRampsSource). */
+    @Test
+    void everyWornPieceHasAChildPerMetalThatUsesThatMetalsSprite() throws Exception {
+        assertEquals(java.util.List.of("silver", "iron", "gold", "netherite"), RingPose.METALS, "the order of the metal item property and the item_ramps palette");
+        java.util.List<String> arms = new java.util.ArrayList<>(RingPose.RINGS);
+        arms.addAll(RingPose.BRACELETS);
+        for (String metal : RingPose.METALS) {
+            for (String piece : arms) {
+                for (int v = 0; v < 4; v++) {
+                    assertChild(RingPose.modelFile(piece, (v & 1) != 0, (v & 2) != 0, metal), piece, metal);
+                }
+            }
+            for (String piece : RingPose.NECKLACES) {
+                assertEquals("curio/" + piece + "_" + metal, RingPose.modelFile(piece, true, true, metal), "a locket has no arm variants");
+                assertChild(RingPose.modelFile(piece, false, false, metal), piece, metal);
+            }
+        }
+    }
+
+    private static void assertChild(String file, String piece, String metal) throws Exception {
+        String path = "/assets/supernaturalbloodlines/models/" + file + ".json";
+        try (var in = RingPoseTest.class.getResourceAsStream(path)) {
+            assertNotNull(in, "missing worn model " + path);
+            String json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(json.contains("supernaturalbloodlines:item/3d/curio_" + piece + "_" + metal + "\""), path + " does not use the " + metal + " sprite");
+        }
+    }
+
+    @Test
+    void theBraceletSitsOnePixelUpTheArmFromTheRingAndItsStoneFitsTheFace() {
+        assertTrue(RingPose.BRACELET_Y + RingPose.BRACELET_HEIGHT / 2f <= RingPose.END_Y - 1f, "a free pixel row between the band and the end face the ring lies on");
+        assertTrue(RingPose.BRACELET_Y - RingPose.BRACELET_HEIGHT / 2f >= RingPose.END_Y - 3f, "still at the wrist, not up the forearm");
+        for (float face : new float[] {3f, 4f}) {
+            assertTrue(RingPose.BRACELET_STONE <= RingPose.MAX_FACE_SHARE * face, "the stone takes at most 3/4 of a " + face + " px face");
+        }
+    }
+
+    @Test
+    void theBraceletHugsTheArmJustOutsideTheSleeveLayer() throws Exception {
+        for (String piece : RingPose.BRACELETS) {
+            for (int v = 0; v < 4; v++) {
+                boolean slim = (v & 1) != 0;
+                boolean left = (v & 2) != 0;
+                float hx = slim ? 1.5f : 2f;
+                float[] e = extents(RingPose.modelFile(piece, slim, left));
+                assertTrue(e[0] >= hx + 0.5f && e[0] <= hx + 1.5f, piece + " slim=" + slim + " left=" + left + ": the stone stands just off the outer face (" + e[0] + ")");
+                assertEquals(4f + 2 * 0.47f, e[1], 1e-3f, piece + ": the band goes round the 4 px deep arm, just outside the 0.25 px sleeve layer");
+                assertTrue(e[2] <= RingPose.BRACELET_HEIGHT + 0.41f, piece + ": a band, not a cuff (" + e[2] + ")");
+            }
+        }
+    }
+
+    @Test
+    void theLocketHangsOnTheUpperChestJustOutsideTheJacketLayer() throws Exception {
+        for (String piece : RingPose.NECKLACES) {
+            String json = json("curio/" + piece);
+            float[] b = bounds(json);
+            assertTrue(b[5] > 10.25f && b[5] < 11.5f, piece + ": the locket's front (" + b[5] + ") lies on the chest, outside the 0.25 px jacket layer");
+            assertTrue(b[1] >= 9f, piece + ": the locket hangs on the upper chest, not at the belt (" + b[1] + ")");
+            assertTrue(b[4] <= 16.5f, piece + ": the chain lies on the shoulders, not over the head");
+        }
+    }
+
+    private static String json(String file) throws Exception {
+        try (var in = RingPoseTest.class.getResourceAsStream("/assets/supernaturalbloodlines/models/" + file + ".json")) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    /** {minX, minY, minZ, maxX, maxY, maxZ} of a model's elements. */
+    private static float[] bounds(String json) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+                "\"from\":\\s*\\[\\s*([-\\d.]+),\\s*([-\\d.]+),\\s*([-\\d.]+)\\s*\\],\\s*\"to\":\\s*\\[\\s*([-\\d.]+),\\s*([-\\d.]+),\\s*([-\\d.]+)\\s*\\]").matcher(json);
+        float[] b = {99, 99, 99, -99, -99, -99};
+        while (m.find()) {
+            for (int i = 0; i < 3; i++) {
+                b[i] = Math.min(b[i], Float.parseFloat(m.group(i + 1)));
+                b[i + 3] = Math.max(b[i + 3], Float.parseFloat(m.group(i + 4)));
+            }
+        }
+        return b;
+    }
+
+    /** As {@link #extents(String, boolean, boolean)} for any worn model file. */
+    private static float[] extents(String file) throws Exception {
+        float[] b = bounds(json(file));
+        boolean left = file.endsWith("_left");
+        return new float[] {left ? b[3] - 8f : 8f - b[0], b[5] - b[2], b[4] - b[1]};
+    }
+
     @Test
     void theBoxOfTheClassicArmGivesTheSameSpotAsThePlayerConstants() {
         net.ofatech.supernaturalbloodlines.core.raceform.ArmBox right = new net.ofatech.supernaturalbloodlines.core.raceform.ArmBox(-3, 1, -2, 10, -2, 2, true);
