@@ -172,6 +172,8 @@ public final class MoonRingGameTests {
     /**
      * Owner 2026-12-13: the Ward of the Moon's materials and the Moon Ring's own make the ring and bind it in one rite. They hold the coven's Moon Ring materials too,
      * so the forged ring's rite must be the one Enchanted picks: its black kyanite gives it three item entries to the coven's two, so it wins on specificity, not on its id.
+     * The order (more circle shapes, then more item entries, then registry order) was read from Enchanted 4.2.7's {@code RiteType.compareTo} and {@code getFirstMatching};
+     * re-check it on an Enchanted update ({@code RiteTestSupport.firstMatching} copies it).
      */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void forgedMoonRingIsMadeAndBoundAndBeatsTheCovenRite(GameTestHelper helper) {
