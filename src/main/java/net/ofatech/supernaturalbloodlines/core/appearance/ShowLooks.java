@@ -120,6 +120,13 @@ public final class ShowLooks {
         return DATA.race(race).map(r -> DATA.show(r.show())).orElse(List.of());
     }
 
+    /** The starred piece of a slot: the race's default there, else the first canon piece of its show there (empty: none). */
+    public static String star(String race, Form form, Slot slot) {
+        java.util.function.Predicate<String> in = n -> SlotCatalog.slotOf(n).filter(slot::equals).isPresent();
+        return defaults(race, form).stream().filter(in).findFirst()
+                .or(() -> pieces(race).stream().filter(in).filter(n -> DATA.pieces().get(n).canon()).findFirst()).orElse("");
+    }
+
     public static List<String> defaults(String race, Form form) {
         return DATA.race(race).map(r -> r.of(form).set()).orElse(List.of());
     }

@@ -50,6 +50,28 @@ class PiecesAssetsTest {
         return files;
     }
 
+    /** The slimes are see-through like Tensura's (its jelly is alpha 133): the jelly between 90 and 160, only the eyes and the shine opaque. */
+    @Test
+    void theSlimeBodiesAreSeeThroughWithOpaqueEyes() throws Exception {
+        for (String name : PieceNames.BODY_VARIANTS.get("slime")) {
+            java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(ASSETS.resolve("textures/entity/race_forms/models/" + name + ".png").toFile());
+            int jelly = 0;
+            int opaque = 0;
+            for (int y = 0; y < img.getHeight(); y++) {
+                for (int x = 0; x < img.getWidth(); x++) {
+                    int a = img.getRGB(x, y) >>> 24;
+                    if (a == 255) {
+                        opaque++;
+                    } else if (a > 0) {
+                        assertTrue(a >= 90 && a <= 160, name + " jelly alpha " + a);
+                        jelly++;
+                    }
+                }
+            }
+            assertTrue(opaque > 0 && opaque < jelly / 20, name + ": " + opaque + " opaque pixels (eyes and shine) against " + jelly + " of jelly");
+        }
+    }
+
     @Test
     void allPartRampMasksAreGreyAndResolveToTheirMaterialColours() throws Exception {
         for (String name : java.util.stream.Stream.concat(PieceNames.ALL.stream(), PieceNames.MODELS.stream()).toList()) {

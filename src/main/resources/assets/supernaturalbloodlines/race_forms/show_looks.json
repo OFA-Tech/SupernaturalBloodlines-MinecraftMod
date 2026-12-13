@@ -618,6 +618,41 @@
   "milim_gem_pair": {
    "slot": "AURA",
    "painted": true
+  },
+  "carrion_wings": {
+   "slot": "WINGS",
+   "canon": true
+  },
+  "carrion_wings_folded": {
+   "slot": "WINGS"
+  },
+  "carrion_wings_raised": {
+   "slot": "WINGS"
+  },
+  "carrion_ruff": {
+   "slot": "AURA",
+   "canon": true
+  },
+  "carrion_ruff_small": {
+   "slot": "AURA"
+  },
+  "carrion_circlet": {
+   "slot": "HEAD",
+   "onTop": true,
+   "canon": true
+  },
+  "carrion_band": {
+   "slot": "HEAD",
+   "onTop": true
+  },
+  "carrion_stripes": {
+   "slot": "MARKS",
+   "face": true,
+   "canon": true
+  },
+  "carrion_stripes_thin": {
+   "slot": "MARKS",
+   "face": true
   }
  },
  "shows": {
@@ -778,6 +813,17 @@
    "treyni_vines",
    "treyni_vines_arms",
    "treyni_motes"
+  ],
+  "carrion": [
+   "carrion_wings",
+   "carrion_wings_folded",
+   "carrion_wings_raised",
+   "carrion_ruff",
+   "carrion_ruff_small",
+   "carrion_circlet",
+   "carrion_band",
+   "carrion_stripes",
+   "carrion_stripes_thin"
   ]
  },
  "races": {
@@ -1698,6 +1744,18 @@
      ]
     }
    }
+  },
+  "tensura:beastfolk": {
+   "show": "carrion"
+  },
+  "tensura:beast_lord": {
+   "show": "carrion"
+  },
+  "tensura:divine_beast": {
+   "show": "carrion"
+  },
+  "tensura:spirit_beast": {
+   "show": "carrion"
   }
  }
 }

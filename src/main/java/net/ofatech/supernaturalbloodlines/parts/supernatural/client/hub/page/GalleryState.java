@@ -16,10 +16,10 @@ import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
-import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
@@ -533,7 +533,7 @@ public final class GalleryState {
         if (slot != null && worn.isPresent() && slot != Slot.BODY && !ShowLooks.oneFormParts(worn.get(), slot).isEmpty()) {
             return ShowLooks.oneFormParts(worn.get(), slot).getFirst();
         }
-        return ShowLooks.defaults(c.race().raceId(), form).stream().filter(n -> SlotCatalog.slotOf(n).orElse(null) == slot).findFirst().orElse("");
+        return slot == null ? "" : ShowLooks.star(c.race().raceId(), form, slot);
     }
 
     /** With no default in the chosen slot: the first piece the race's show offers there (the character's own look), starred and sorted first; empty otherwise. */

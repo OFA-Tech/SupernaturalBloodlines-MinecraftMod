@@ -115,7 +115,7 @@ public final class ModelBodies {
         if (b.bones().containsKey("held")) {
             pose.pushPose();
             try {
-                bodyFrame(look, p, partial, pose);
+                bodyFrame(look, b.geometry().scale(), p, partial, pose);
                 boolean left = HeldItemSpot.side(p) < 0;
                 for (String part : path(b.geometry().mounts().getFirst().bones(), "held")) {
                     if (left && part.equals("held")) {
@@ -123,8 +123,10 @@ public final class ModelBodies {
                     }
                     b.bones().get(part).translateAndRotate(pose);
                 }
-                pose.scale(left ? 1f : -1f, -1f, 1f);
-                HeldItemSpot.item(p, p.getMainHandItem(), left, spot, spot.scale(), pose, buffers, light);
+                // the grip moves with the body's own scale, the item does not: it is sized to the body as drawn, at most MAX_SHARE of its height
+                float g = b.geometry().scale();
+                pose.scale((left ? 1f : -1f) / g, -1f / g, 1f / g);
+                HeldItemSpot.item(p, p.getMainHandItem(), left, spot, net.ofatech.supernaturalbloodlines.core.raceform.HeldSpots.itemScale(spot.scale(), height(name)), pose, buffers, light);
             } finally {
                 pose.popPose();
             }
@@ -155,7 +157,7 @@ public final class ModelBodies {
         }
         pose.pushPose();
         try {
-            bodyFrame(look, p, partial, pose);
+            bodyFrame(look, b.geometry().scale(), p, partial, pose);
             for (String part : chain) {
                 b.bones().get(part).translateAndRotate(pose);
             }
@@ -170,8 +172,8 @@ public final class ModelBodies {
         return true;
     }
 
-    private static void bodyFrame(RaceLook look, AbstractClientPlayer p, float partial, PoseStack pose) {
-        float s = look.scale();
+    private static void bodyFrame(RaceLook look, float bodyScale, AbstractClientPlayer p, float partial, PoseStack pose) {
+        float s = look.scale() * bodyScale;
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot)));
         RollFollow.apply(pose, p, partial, p.getBbHeight() * 0.5F);
         pose.scale(-s, -s, s);
@@ -182,7 +184,7 @@ public final class ModelBodies {
         return BAKED.containsKey(name);
     }
 
-    /** How high the body stands, at its pose, in blocks (before the look's scale): the top of its highest cube. */
+    /** How high the body stands, at its pose, in blocks (its own scale included, before the look's): the top of its highest cube. */
     public static float height(String name) {
         Baked b = BAKED.get(name);
         if (b == null) {
@@ -194,7 +196,7 @@ public final class ModelBodies {
                 top = Math.max(top, topOf(bone, 24f));
             }
         }
-        return top / 16f;
+        return top / 16f * b.geometry().scale();
     }
 
     /** The longest side of the body, height or length front to back, in blocks (before the look's scale): what a preview pane has to fit. */
@@ -207,7 +209,7 @@ public final class ModelBodies {
         for (Geometry.Mount m : b.geometry().mounts()) {
             m.bones().forEach(bone -> zRange(bone, z));
         }
-        return Math.max(height(name), Math.max(0f, z[1] - z[0]) / 16f);
+        return Math.max(height(name), Math.max(0f, z[1] - z[0]) / 16f * b.geometry().scale());
     }
 
     private static void zRange(Geometry.Bone bone, float[] z) {
@@ -274,7 +276,7 @@ public final class ModelBodies {
         }
         pose.pushPose();
         try {
-            bodyFrame(look, p, partial, pose);
+            bodyFrame(look, b.geometry().scale(), p, partial, pose);
             int rgb = look.tint() == Tint.NONE ? b.geometry().tint() : look.tint();
             int light2 = b.geometry().glow() ? 0xF000F0 : light;
             VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));

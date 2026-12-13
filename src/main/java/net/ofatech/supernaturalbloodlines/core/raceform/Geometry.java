@@ -12,9 +12,10 @@ import java.util.Set;
 /**
  * The shape of a piece or a body, read from the JSON that tools/art/blockbench/export_geometry.js writes from a Blockbench project. Bones are in the
  * convention of a Java entity model (y down, pivots relative to the parent's), so they go straight into a {@code LayerDefinition}. A piece has a mount on
- * the part of the player it is worn on ({@code head}, {@code body}, an arm or a leg); a body has one mount, {@code root}. Pure: Gson only.
+ * the part of the player it is worn on ({@code head}, {@code body}, an arm or a leg); a body has one mount, {@code root}. A body may carry a {@code scale} it is drawn at
+ * (a small creature modelled in fine pixels, as the slimes are). Pure: Gson only.
  */
-public record Geometry(int texWidth, int texHeight, int tint, boolean glow, List<Mount> mounts) {
+public record Geometry(int texWidth, int texHeight, int tint, boolean glow, float scale, List<Mount> mounts) {
     public static final Set<String> ATTACHES = Set.of("head", "body", "right_arm", "left_arm", "right_leg", "left_leg", "root");
 
     public record Vec(float x, float y, float z) {
@@ -38,13 +39,13 @@ public record Geometry(int texWidth, int texHeight, int tint, boolean glow, List
         return out;
     }
 
-    /** How high the body stands in blocks: from the ground (y 24 of a Java entity model) to the top of its highest cube. */
+    /** How high the body stands in blocks as drawn (its scale included): from the ground (y 24 of a Java entity model) to the top of its highest cube. */
     public float heightBlocks() {
         float top = 24f;
         for (Mount m : mounts) {
             top = Math.min(top, topOf(m.bones(), 0f));
         }
-        return (24f - top) / 16f;
+        return (24f - top) / 16f * scale;
     }
 
     private static float topOf(List<Bone> bones, float parentY) {
@@ -99,7 +100,11 @@ public record Geometry(int texWidth, int texHeight, int tint, boolean glow, List
         if (mounts.isEmpty()) {
             throw new IllegalArgumentException("no mounts");
         }
-        return new Geometry(w, h, tint, o.has("glow") && o.get("glow").getAsBoolean(), List.copyOf(mounts));
+        float scale = o.has("scale") ? o.get("scale").getAsFloat() : 1f;
+        if (!(scale > 0f && scale <= 4f)) {
+            throw new IllegalArgumentException("scale " + scale);
+        }
+        return new Geometry(w, h, tint, o.has("glow") && o.get("glow").getAsBoolean(), scale, List.copyOf(mounts));
     }
 
     private static List<Bone> bones(JsonArray array, int w, int h, Set<String> names) {
