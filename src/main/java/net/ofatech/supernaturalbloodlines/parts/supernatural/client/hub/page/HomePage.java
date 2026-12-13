@@ -16,7 +16,6 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubPageV
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.RiteLinks;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubLayout;
-import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.Flow;
@@ -27,8 +26,8 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.HubSocial;
 
 /**
  * Home: who you are, what waits for an answer (each request with its own buttons and a countdown), what to do next, what the moon is doing,
- * who your people are and what you can do now. Every block is a door to the page that owns the thing; the controls here send the same
- * commands as there.
+ * and who your people are. No action list: the powers are on the skill wheel and their keys. Every block is a door to the page that owns the thing; the controls
+ * here send the same commands as there.
  */
 public final class HomePage implements HubPageView {
     static final String KEY = PageKit.HUB + "home.";
@@ -62,7 +61,6 @@ public final class HomePage implements HubPageView {
         y = you(f, r, y + 6);
         y = next(f, r, y + 6);
         y = world(f, r, y + 6);
-        y = doNow(f, r, y + 6);
         f.end(y);
         PageWidgets.info(f, Component.translatable(KEY + "title"), Component.translatable(KEY + "info"));
 
@@ -102,6 +100,25 @@ public final class HomePage implements HubPageView {
         return b.bottom() + 2;
     }
 
+    /** A one pixel circle (midpoint): the ring round a True Alpha's symbol. */
+    private static void ring(HubScreen.Frame f, int cx, int cy, int radius, int color) {
+        int x = radius;
+        int y = 0;
+        int err = 1 - radius;
+        while (x >= y) {
+            for (int[] p : new int[][] {{x, y}, {y, x}, {-y, x}, {-x, y}, {-x, -y}, {-y, -x}, {y, -x}, {x, -y}}) {
+                f.g.fill(cx + p[0], cy + p[1], cx + p[0] + 1, cy + p[1] + 1, color);
+            }
+            y++;
+            if (err < 0) {
+                err += 2 * y + 1;
+            } else {
+                x--;
+                err += 2 * (y - x) + 1;
+            }
+        }
+    }
+
     /** The viewer as a card: portrait, name, chips for pack rank and species, and the numbers that matter. */
     private int you(HubScreen.Frame f, Rect r, int y) {
         HubTheme t = f.theme();
@@ -112,25 +129,39 @@ public final class HomePage implements HubPageView {
         int tx = PortraitGeometry.besideX(r.x(), face);
         int ty = PageKit.title(f, Component.literal(name), tx, y + 2, r.right() - tx, t.ink());
         WolfState wolf = f.view.bloodline().wolf();
-        List<Component> chips = new ArrayList<>();
-        if (BookPackPage.shownRank(f, wolf) != WolfState.Rank.NONE) {
-            chips.add(BookPackPage.rankLabel(f, wolf));
+        int cx = tx;
+        int cy = ty + 1;
+        WolfState.Rank rank = BookPackPage.shownRank(f, wolf);
+        if (rank != WolfState.Rank.NONE) {
+            // the rank as a symbol only, in its Teen Wolf colour; the full name is the tooltip
+            String glyph = BookPackPage.rankGlyph(rank);
+            int ring = BookPackPage.rankRing(rank);
+            int gw = f.font().width(glyph);
+            // a ringed symbol takes a chip a pixel taller each way, so the ring clears the letter
+            // the Grimoire's small page: a pixel more each way, so the symbol reads at normal size
+            int grow = f.theme() instanceof net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.theme.GrimoireTheme ? 1 : 0;
+            Rect chipRect = ring != 0 ? new Rect(cx, cy - 1 - grow, 17 + 2 * grow, 14 + 2 * grow) : new Rect(cx, cy - grow, gw + 8 + 2 * grow, 11 + 2 * grow);
+            BookKit.chip(f, chipRect, false);
+            // a dark face inside the chip, so the eye colours (gold above all) glow as they do on a wolf, on every theme's paper
+            f.g.fill(chipRect.x() + 2, chipRect.y() + 2, chipRect.right() - 2, chipRect.bottom() - 2, 0xFF17110D);
+            int gx = chipRect.x() + (chipRect.w() - gw + 1) / 2;
+            if (ring != 0) {
+                ring(f, gx + (gw - 1) / 2, cy + 6, 5, ring);
+            }
+            f.g.drawString(f.font(), glyph, gx, cy + 2, BookPackPage.rankInk(rank, wolf.killedInnocent()), false);
+            f.target("home:rank", chipRect, List.of(BookPackPage.rankLabel(f, wolf)), null);
+            cx += chipRect.w() + 4;
         }
         List<Component> races = new ArrayList<>();
         f.view.races().forEach(race -> races.add(PageKit.race(f.view, race)));
-        chips.add(races.size() > 1 ? Component.empty().append(races.get(0)).append(" + ").append(races.get(1)) : races.get(0));
-        int cx = tx;
-        int cy = ty + 1;
-        for (Component chip : chips) {
-            int w = f.font().width(chip) + 8;
-            if (cx + w > r.right() && cx > tx) {
-                cx = tx;
-                cy += 12;
-            }
-            int text = BookKit.chip(f, new Rect(cx, cy, w, 11), false);
-            f.g.drawString(f.font(), chip, cx + 4, cy + 2, text, false);
-            cx += w + 4;
+        Component chip = races.size() > 1 ? Component.empty().append(races.get(0)).append(" + ").append(races.get(1)) : races.get(0);
+        int w = f.font().width(chip) + 8;
+        if (cx + w > r.right() && cx > tx) {
+            cx = tx;
+            cy += 12;
         }
+        int text = BookKit.chip(f, new Rect(cx, cy, w, 11), false);
+        f.g.drawString(f.font(), chip, cx + 4, cy + 2, text, false);
         y = Math.max(PortraitGeometry.below(y, face), cy + 14);
         y = PageKit.wrapped(f, Component.translatable(KEY + "sp", f.view.state().sp()), r.x(), y, r.w(), t.ink());
         if (f.view.ghoul()) {
@@ -398,35 +429,4 @@ public final class HomePage implements HubPageView {
         return PageKit.wrapped(f, line, s.x() + 12, y, s.w() - 12, color);
     }
 
-    /** What the viewer can do now, each with a button; one that does not apply is off and says why. */
-    private int doNow(HubScreen.Frame f, Rect s, int y) {
-        HubTheme t = f.theme();
-        y = section(f, s, y, "do");
-        SupernaturalRace race = f.view.races().get(0);
-        boolean line = race == SupernaturalRace.ORIGINAL || race == SupernaturalRace.HYBRID || race == SupernaturalRace.ORIGINAL_HYBRID || race == SupernaturalRace.TRIBRID;
-        boolean alpha = f.view.bloodline().wolf().rank().ordinal() >= WolfState.Rank.ALPHA.ordinal();
-        record Do(String id, Component label, boolean on, String why, Runnable run) {
-        }
-        List<Do> all = new ArrayList<>();
-        all.add(new Do("call", Component.translatable(KEY + "call"), line && !f.view.snapshot().sired().isEmpty(), line ? "no_sired" : "not_line", () -> HubClient.runCommand("B3", List.of())));
-        all.add(new Do("roar", Component.translatable(KEY + "roar"), alpha, "not_alpha", () -> HubClient.runCommand("P14", List.of())));
-        boolean wolf = f.view.bloodline().wolf().lineage() != WolfState.Lineage.NONE;
-        all.add(new Do("surge", Component.translatable(KEY + "surge"), wolf && net.ofatech.supernaturalbloodlines.shared.supernatural.HubSocial.surgeMates(f.view.snapshot().pack(), f.view.player().getUUID()) > 0, wolf ? "no_pack" : "not_werewolf", () -> HubClient.runCommand("P19", List.of())));
-        all.add(new Do("spirits", Component.translatable(KEY + "spirits"), alpha, "not_alpha_spirits", () -> HubClient.runCommand("P20", List.of())));
-        all.add(new Do("quests", Component.translatable(KEY + "open_quests"), true, "", () -> f.screen().setPage(HubPage.QUESTS)));
-        if (f.view.context().enchanted()) {
-            // the book is a Modopedia book: without Modopedia the button stays, off, and says so (hasBook is false then, so openEnchantedBook never runs)
-            all.add(new Do("rites", Component.translatable(KEY + "rites_line"), RiteLinks.hasBook(), RiteLinks.available() ? "no_book" : "no_modopedia", HubClient::openEnchantedBook));
-        }
-        for (Do d : all) {
-            Rect b = new Rect(s.x(), y + 2, Math.min(s.w(), PageWidgets.widthOf(f.font(), d.label())), PageWidgets.H);
-            Component why = d.on() ? null : Component.translatable(KEY + "why." + d.why());
-            PageWidgets.button(f, "stage:do:" + d.id(), b, d.label(), d.on(), false, why, d.run());
-            y = b.bottom();
-            if (why != null) {
-                y = PageKit.wrapped(f, why, s.x() + 2, y + 1, s.w() - 2, t.muted());
-            }
-        }
-        return y;
     }
-}

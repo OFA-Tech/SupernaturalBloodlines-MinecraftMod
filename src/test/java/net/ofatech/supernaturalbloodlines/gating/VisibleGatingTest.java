@@ -170,8 +170,8 @@ class VisibleGatingTest {
     private static final Pattern LAUNCHER = Pattern.compile("(?:OtherMods\\.Entry|\\botherModsEntry)\\(\\s*\"(\\w+)\"");
     private static final Pattern KEY = Pattern.compile("new\\s+KeyMapping\\(\\s*\"([\\w.]+)\"");
     private static final Pattern INSTALL = Pattern.compile("WheelCatalogue\\.install\\(\\s*new\\s+(?:[\\w.]+\\.)?(\\w+)\\(");
-    /** {@code RiteLinks.open} refuses without the book by itself (see {@link #riteLinksRefuseWithoutTheBook}); {@code openEnchantedBook} throws without Modopedia. */
-    private static final Pattern BOOK_LINK = Pattern.compile("\\bopenEnchantedBook\\b");
+    /** {@code RiteLinks.open} refuses without the book by itself (see {@link #riteLinksRefuseWithoutTheBook}); {@code openEnchantedBook} and the raw {@code EnchantedBook.openRite/openEntry} throw without Modopedia, so any other caller must be guarded. */
+    private static final Pattern BOOK_LINK = Pattern.compile("\\b(?:openEnchantedBook|EnchantedBook\\.open(?:Rite|Entry))\\b");
 
     static Set<String> uiOffenders() {
         Set<String> out = new TreeSet<>();
@@ -746,6 +746,6 @@ class VisibleGatingTest {
         assertEquals(10, launchers, "Other mods entries seen (8 menus and 2 debug toggles): an entry moved or the pattern broke");
         assertEquals(3, keys, "KeyMapping literals seen");
         assertEquals(3, installs, "wheel providers installed");
-        assertTrue(bookLinks > 0, "no caller of openEnchantedBook outside HubClient: the scan looks in the wrong place");
+        assertTrue(bookLinks > 0, "no book opener seen outside HubClient (RiteLinks has two): the scan looks in the wrong place");
     }
 }

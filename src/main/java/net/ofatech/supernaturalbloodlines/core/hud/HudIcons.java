@@ -7,7 +7,7 @@ public final class HudIcons {
     private static final String PREFIX = "textures/gui/hud/";
     private static final String SUFFIX = ".png";
     /** The kit has icons of these. */
-    public static final Set<String> OURS = Set.of("bite", "alpha_roar", "unknown", "rip_heart", "neck_snap", "bottle_blood", "give_blood", "hybrid_leap", "vision",
+    public static final Set<String> OURS = Set.of("bite", "alpha_roar", "moonblood_surge", "wolf_spirits", "unknown", "rip_heart", "neck_snap", "bottle_blood", "give_blood", "hybrid_leap", "vision",
             "copied_fire_bolt", "copied_spit", "copied_web_shot", "copied_venom_sting", "copied_acid_touch", "copied_coercion", "copied_flap", "copied_leap", "copied_blink",
             "copied_flame_aura", "race_ability",
             "spell_incendia", "spell_motus", "spell_scutum", "spell_healing", "spell_ah_sha_lana", "spell_phasmatos_somnus", "spell_fluctus_inpulsa", "spell_bulla",

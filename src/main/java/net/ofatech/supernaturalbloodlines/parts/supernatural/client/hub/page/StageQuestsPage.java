@@ -27,6 +27,11 @@ public final class StageQuestsPage implements HubPageView {
     private static final String BOOK = PageKit.HUB + "book.quests.";
     private final QuestFilter quests = new QuestFilter();
 
+    /** Development only (the dev screenshots): the tab of the next Quests page drawn in any theme, "all" or a source tag name (sb, vmp, ww, enc, ten). */
+    public static void devSetQuestFilter(String tab) {
+        QuestFilter.devSetFilter(tab);
+    }
+
     @Override
     public void render(HubScreen.Frame f) {
         HubTheme t = f.theme();
@@ -59,10 +64,14 @@ public final class StageQuestsPage implements HubPageView {
                 y = card(f, row, x, y, w, chosen);
             }
         }
+        List<net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution> tensura = quests.showsTensura() ? f.view.snapshot().tensuraProgress() : List.of();
+        if (!tensura.isEmpty()) {
+            y = TensuraRows.render(f, tensura, x, y, w);
+        }
         List<HubModel.QuestView> skillQuests = HubModel.quests(f.view.skills(), f.view.state(), f.view.races());
-        if (all.isEmpty() && skillQuests.isEmpty() && quests.filter() == 0) {
+        if (all.isEmpty() && skillQuests.isEmpty() && tensura.isEmpty() && quests.filter() == 0) {
             y = EmptyState.render(f, new Rect(x, y, w, 0), y + 14, "quests", HubPage.PATH);
-        } else if (all.isEmpty()) {
+        } else if (all.isEmpty() && tensura.isEmpty()) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "none"), x, y, w, t.muted()) + 4;
         }
         if (!skillQuests.isEmpty() && quests.filter() == 0) {
@@ -76,7 +85,7 @@ public final class StageQuestsPage implements HubPageView {
             }
         }
         f.end(y);
-        chosen.ifPresent(row -> detail(f, row));
+        chosen.ifPresent(row -> detail(f, QuestFilter.whole(f.view.ladders(), row)));
     }
 
     /** The source filters as coloured pills, the chosen one outlined in white. */
@@ -125,6 +134,8 @@ public final class StageQuestsPage implements HubPageView {
         if (row.counted() && row.target() > 1 && row.target() <= 8) {
             d.pips((int) row.progress(), (int) row.target());
         }
+        // a "One of" step lists every part, whichever tab it was picked under
+        row.members().forEach(m -> d.row(PageKit.text(m.text()), SourceTag.of(m.source()), (long) m.progress(), (long) m.target()));
         d.action("hide", quests.hideLabel(), false, true, quests::toggleHideDone);
         d.action(TrackHud.action(row.task().id(), row.state() == TaskState.CLAIMED));
         String rite = net.ofatech.supernaturalbloodlines.shared.hub.RiteLinkRule.riteOf(row.task());

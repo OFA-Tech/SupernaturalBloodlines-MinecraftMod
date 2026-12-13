@@ -56,6 +56,20 @@ public final class PackSkills {
         SPIRITS.clear();
     }
 
+    /** Ticks of the Surge's cooldown left (0 when ready): a slot's sweep after a login. */
+    public static int surgeLeft(ServerPlayer p) {
+        return left(SURGE, p, PackSkillRules.SURGE_COOLDOWN_TICKS);
+    }
+
+    public static int spiritsLeft(ServerPlayer p) {
+        return left(SPIRITS, p, PackSkillRules.SPIRITS_COOLDOWN_TICKS);
+    }
+
+    private static int left(Map<UUID, Long> used, ServerPlayer p, int cooldown) {
+        long last = used.getOrDefault(p.getUUID(), -1L);
+        return last < 0 ? 0 : (int) Math.max(0, last + cooldown - p.server.getTickCount());
+    }
+
     private static boolean available(ServerPlayer p) {
         return p.isAlive() && !p.isSpectator();
     }
@@ -76,6 +90,7 @@ public final class PackSkills {
             return refusal("surge", r, now, last, PackSkillRules.SURGE_COOLDOWN_TICKS);
         }
         SURGE.put(p.getUUID(), now);
+        net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions.cooldownStarted(p, PackSkillAction.SURGE_ID, PackSkillRules.SURGE_COOLDOWN_TICKS);
         for (UUID id : index.pack(p.getUUID())) {
             ServerPlayer member = id.equals(p.getUUID()) ? p : SireCall.player(p.server, id);
             if (member != null && member.isAlive() && member.level() == p.level() && member.distanceToSqr(p) <= PackSkillRules.SURGE_RANGE * PackSkillRules.SURGE_RANGE) {
@@ -112,6 +127,7 @@ public final class PackSkills {
             return refusal("spirits", r, now, last, PackSkillRules.SPIRITS_COOLDOWN_TICKS);
         }
         SPIRITS.put(p.getUUID(), now);
+        net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions.cooldownStarted(p, PackSkillAction.SPIRITS_ID, PackSkillRules.SPIRITS_COOLDOWN_TICKS);
         ServerLevel level = p.serverLevel();
         long expires = level.getGameTime() + PackSkillRules.SPIRITS_LIFE_TICKS;
         for (int i = 0; i < PackSkillRules.SPIRITS_COUNT; i++) {

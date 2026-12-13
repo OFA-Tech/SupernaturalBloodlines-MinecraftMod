@@ -65,7 +65,11 @@ public final class BookQuestsPage implements HubPageView {
             }
             y += 3;
         }
-        if (all.isEmpty()) {
+        List<net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution> tensura = quests.showsTensura() ? f.view.snapshot().tensuraProgress() : List.of();
+        if (!tensura.isEmpty()) {
+            y = TensuraRows.render(f, tensura, r.x(), y, r.w()) + 3;
+        }
+        if (all.isEmpty() && tensura.isEmpty()) {
             y = EmptyState.render(f, r, y + 10, "quests", HubPage.PATH);
         }
         List<HubModel.QuestView> skillQuests = HubModel.quests(f.view.skills(), f.view.state(), f.view.races());
@@ -96,7 +100,7 @@ public final class BookQuestsPage implements HubPageView {
             f.end(PageKit.wrapped(f, Component.translatable(KEY + "choose"), s.x(), y, s.w(), t.muted()));
             return;
         }
-        HubModel.TaskRow row = chosen.get();
+        HubModel.TaskRow row = QuestFilter.whole(f.view.ladders(), chosen.get());
         y = PageKit.title(f, PageKit.text(row.text()), s.x(), y, s.w(), t.accent());
         SourceTag tag = SourceTag.of(row.source());
         int tw = KitDraw.sourceTag(f.g, f.font(), t, tag, s.x(), y);

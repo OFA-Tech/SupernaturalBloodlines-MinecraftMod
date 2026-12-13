@@ -55,8 +55,9 @@ class SnapshotIdsWireTest {
      */
     // 28: the skill map (R526): SkillMapUnlockPayload and the previews flag in TweakSync.Payload; the hub snapshot's own bytes did not change
     // 29: show_accurate_skills (R560) rides in TweakSync.Payload; the hub snapshot's own bytes did not change
-    private static final String GOLDEN_PROTOCOL = "32";
-    private static final String GOLDEN_HEX = "00000000000b4e4f545f56414d504952450000044e4f4e4500000000000101000000000001";
+    // 33: hub snapshot carries Tensura evolution progress (tensuraProgress list appended to wire format)
+    private static final String GOLDEN_PROTOCOL = "33";
+    private static final String GOLDEN_HEX = "00000000000b4e4f545f56414d504952450000044e4f4e450000000000010100000000000100";
 
     @Test
     void theSnapshotWireFormatAndTheProtocolNumberChangeTogether() {

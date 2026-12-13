@@ -26,21 +26,21 @@ import net.ofatech.supernaturalbloodlines.shared.supernatural.WorldNowHook;
  */
 public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int fiveCount, Map<String, Genes.Knowledge> genes,
                                  List<HubSocial.Person> people, WorldNowHook.Flags world, List<HubSocial.Npc> npcs,
-                                 boolean moonGift, boolean humanLike) implements CustomPacketPayload {
+                                 boolean moonGift, boolean humanLike, List<net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution> tensuraProgress) implements CustomPacketPayload {
     /** {@code humanLike}: the player's Tensura race may take a bloodline (R361); true without Tensura. */
     public HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int fiveCount, Map<String, Genes.Knowledge> genes,
                               List<HubSocial.Person> people, WorldNowHook.Flags world, List<HubSocial.Npc> npcs, boolean moonGift) {
-        this(family, pack, fiveCount, genes, people, world, npcs, moonGift, true);
+        this(family, pack, fiveCount, genes, people, world, npcs, moonGift, true, List.of());
     }
 
     public HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int fiveCount, Map<String, Genes.Knowledge> genes,
                               List<HubSocial.Person> people, WorldNowHook.Flags world, List<HubSocial.Npc> npcs) {
-        this(family, pack, fiveCount, genes, people, world, npcs, false);
+        this(family, pack, fiveCount, genes, people, world, npcs, false, true, List.of());
     }
 
     public HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int fiveCount, Map<String, Genes.Knowledge> genes,
                               List<HubSocial.Person> people, WorldNowHook.Flags world) {
-        this(family, pack, fiveCount, genes, people, world, List.of());
+        this(family, pack, fiveCount, genes, people, world, List.of(), false, true, List.of());
     }
 
     public HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int fiveCount, Map<String, Genes.Knowledge> genes) {
@@ -168,7 +168,18 @@ public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int
     private static final StreamCodec<ByteBuf, Map<String, Genes.Knowledge>> GENES = ByteBufCodecs.map(LinkedHashMap::new, ByteBufCodecs.stringUtf8(32), KNOWLEDGE, 8);
     private static final StreamCodec<ByteBuf, List<HubSocial.Person>> PEOPLE = PERSON.apply(ByteBufCodecs.list(MAX_NAMES));
 
-    /** Eight fields: more than {@code StreamCodec.composite} takes, so written out, in this order. */
+    private static final StreamCodec<ByteBuf, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine> TEN_REQ_LINE = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine::text,
+            ByteBufCodecs.FLOAT, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine::progress,
+            net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine::new);
+    private static final StreamCodec<ByteBuf, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution> TEN_EVO = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::targetName,
+            ByteBufCodecs.FLOAT, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::progress,
+            TEN_REQ_LINE.apply(ByteBufCodecs.list(net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.MAX_REQUIREMENTS)), net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::requirements,
+            net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::new);
+    private static final StreamCodec<ByteBuf, List<net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution>> TEN_PROGRESS = TEN_EVO.apply(ByteBufCodecs.list(net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.MAX_TARGETS));
+
+    /** Nine fields: more than {@code StreamCodec.composite} takes, so written out, in this order. */
     public static final StreamCodec<ByteBuf, HubSnapshotPayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {
                 FAMILY.encode(buf, p.family());
@@ -180,9 +191,11 @@ public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int
                 NPCS.encode(buf, p.npcs());
                 ByteBufCodecs.BOOL.encode(buf, p.moonGift());
                 ByteBufCodecs.BOOL.encode(buf, p.humanLike());
+                TEN_PROGRESS.encode(buf, p.tensuraProgress());
             },
             buf -> new HubSnapshotPayload(FAMILY.decode(buf), MEMBERS.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), GENES.decode(buf),
-                    PEOPLE.decode(buf), WORLD.decode(buf), NPCS.decode(buf), ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.BOOL.decode(buf)));
+                    PEOPLE.decode(buf), WORLD.decode(buf), NPCS.decode(buf), ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.BOOL.decode(buf),
+                    TEN_PROGRESS.decode(buf)));
 
     public HubSnapshotPayload {
         // the codec caps a list: a sire of hundreds is cut, not a crash on the client
@@ -190,6 +203,7 @@ public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int
         genes = Map.copyOf(genes);
         people = cap(people);
         npcs = List.copyOf(npcs.subList(0, Math.min(npcs.size(), HubSocial.MAX_NPCS)));
+        tensuraProgress = net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.cap(tensuraProgress); // and each target's requirements, in its own constructor
     }
 
     /** The name index of the snapshot asked last: a client holds one snapshot at a time and the pages ask per frame, so it is built once per snapshot and is no part of the record (nor of its equality or its wire format). */
@@ -251,7 +265,8 @@ public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int
         HubSocial.Social social = HubSocial.of(p);
         return new HubSnapshotPayload(new Family(social.sire(), own.bondBroken(), social.sired(), social.ancestors(), social.line(), social.origin()),
                 social.pack(), social.fiveCount(), genes, social.people(), WorldNowHook.of(p), HubSocial.npcsOf(p), HubSocial.moonGiftOf(p),
-                net.ofatech.supernaturalbloodlines.shared.species.TensuraRaceId.humanLike(p));
+                net.ofatech.supernaturalbloodlines.shared.species.TensuraRaceId.humanLike(p),
+                net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolutionBridge.of(p));
     }
 
     @Override

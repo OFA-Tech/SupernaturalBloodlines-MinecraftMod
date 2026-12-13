@@ -537,7 +537,10 @@ public final class HubScreen extends Screen {
                         Component.translatable("supernaturalbloodlines.hub.confirm.stay"), Component.translatable("supernaturalbloodlines.hub.profile.action.heal"), () -> { });
             }
             default -> {
-                if (variant.startsWith("guide_")) {
+                if (variant.startsWith("quests_")) {
+                    // quests_all, quests_sb, quests_vmp, quests_ww, quests_enc, quests_ten: the tab the Quests page is drawn on
+                    net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.StageQuestsPage.devSetQuestFilter(variant.substring(7));
+                } else if (variant.startsWith("guide_")) {
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GuideLinks.devChapter(variant.substring(6));
                 }
                 if (variant.startsWith("admin_")) {

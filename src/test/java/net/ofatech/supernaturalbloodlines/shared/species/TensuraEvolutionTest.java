@@ -1,0 +1,69 @@
+package net.ofatech.supernaturalbloodlines.shared.species;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TensuraEvolutionTest {
+
+    @Test
+    void recordCopiesRequirementsDefensively() {
+        TensuraEvolution evo = new TensuraEvolution("Dragonewt", 0.62f, List.of(new TensuraEvolution.RequirementLine("Requires 40000.0 EP", 0.28f)));
+        assertThrows(UnsupportedOperationException.class, () -> evo.requirements().add(new TensuraEvolution.RequirementLine("extra", 0f)));
+    }
+
+    @Test
+    void overallIsWeightTimesCappedProgressOverOneHundredAsTensuraCountsIt() {
+        // TensuraRace.getEvolutionProgress: min(100, sum(weight * min(1, progress))); the weights are shares summing to 100
+        assertEquals(0.28f, TensuraEvolution.overall(List.of(100f), List.of(0.28f)), 1e-6f);
+        assertEquals(1f, TensuraEvolution.overall(List.of(100f), List.of(3.5f)), 1e-6f, "a requirement over its target counts as done, no more");
+        assertEquals(0.65f, TensuraEvolution.overall(List.of(50f, 50f), List.of(1f, 0.3f)), 1e-6f);
+        assertEquals(0f, TensuraEvolution.overall(List.of(), List.of()), 1e-6f);
+    }
+
+    @Test
+    void longListsAreCutToTheWireCapsWithAMoreRow() {
+        List<TensuraEvolution.RequirementLine> reqs = new java.util.ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            reqs.add(new TensuraEvolution.RequirementLine("r" + i, 0.5f));
+        }
+        TensuraEvolution one = new TensuraEvolution("t", 0.5f, reqs);
+        assertEquals(TensuraEvolution.MAX_REQUIREMENTS, one.requirements().size());
+        assertEquals("r14", one.requirements().get(14).text());
+        assertEquals(TensuraEvolution.key("more", 5), one.requirements().get(15).text(), "20 lines: 15 kept and +5 more");
+        List<TensuraEvolution> rows = new java.util.ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            rows.add(new TensuraEvolution("t" + i, 0.1f, List.of()));
+        }
+        List<TensuraEvolution> capped = TensuraEvolution.cap(rows);
+        assertEquals(TensuraEvolution.MAX_TARGETS, capped.size());
+        assertTrue(capped.get(7).isMore());
+        assertEquals(TensuraEvolution.key("more", 5), capped.get(7).targetName(), "12 targets: 7 kept and +5 more");
+        assertEquals("tensura.more", TensuraEvolution.labelKey(capped.get(7)));
+        assertEquals(rows.subList(0, 3), TensuraEvolution.cap(rows.subList(0, 3)), "a short list is untouched");
+    }
+
+    @Test
+    void anUnreadRowTakesTheCouldNotReadLabel() {
+        assertEquals("tensura_unread", TensuraEvolution.labelKey(new TensuraEvolution(TensuraEvolution.key("unread.harvest"), TensuraEvolution.UNREAD, List.of())));
+        assertEquals("tensura_row", TensuraEvolution.labelKey(new TensuraEvolution("Dragonewt", 0.6f, List.of())));
+    }
+
+    @Test
+    void rawDoublesReadAsNumbers() {
+        assertEquals("Reach Existence Points of 800,000:", TensuraEvolution.prettyNumbers("Reach Existence Points of 800000.0:"));
+        assertEquals("Requires 40,000 EP", TensuraEvolution.prettyNumbers("Requires 40000.0 EP"));
+        assertEquals("Consume 10 of [Dragon Essence]", TensuraEvolution.prettyNumbers("Consume 10 of [Dragon Essence]"));
+        assertEquals("1234.5 stays", TensuraEvolution.prettyNumbers("1234.5 stays"), "a real fraction is not rounded");
+        assertEquals("1,200,000", TensuraEvolution.prettyNumbers("1200000"));
+    }
+
+    @Test
+    void whatCouldNotBeReadIsMarkedNotGuessed() {
+        TensuraEvolution unread = new TensuraEvolution("next evolutions", TensuraEvolution.UNREAD, List.of());
+        assertFalse(unread.readable());
+        assertFalse(new TensuraEvolution.RequirementLine("requirements", TensuraEvolution.UNREAD).readable());
+        assertTrue(new TensuraEvolution.RequirementLine("Requires 40000.0 EP", 0f).readable());
+    }
+}

@@ -171,6 +171,26 @@ public final class BookPackPage implements HubPageView {
                 ? Component.empty().append(name).append(" \u00d7" + sparks) : name;
     }
 
+    /** The Home chip's symbol of a rank: Omega, Beta, Alpha; a True Alpha's alpha is drawn ringed (see {@link #rankRing}). */
+    static String rankGlyph(WolfState.Rank rank) {
+        return switch (rank) {
+            case OMEGA -> "\u03A9";
+            case BETA -> "\u03B2";
+            case ALPHA, TRUE_ALPHA -> "\u03B1";
+            case NONE -> "";
+        };
+    }
+
+    /** The symbol's colour: the rank's Teen Wolf eye colour (Omega and Beta gold, a wolf that killed an innocent blue, an Alpha and a True Alpha red). */
+    static int rankInk(WolfState.Rank rank, boolean killedInnocent) {
+        return 0xFF000000 | net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour.of(rank, killedInnocent).core();
+    }
+
+    /** The ring round a True Alpha's symbol (its eyes' gold ring), or 0 for no ring. */
+    static int rankRing(WolfState.Rank rank) {
+        return rank == WolfState.Rank.TRUE_ALPHA ? 0xFF000000 | net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour.of(rank, false).rim() : 0;
+    }
+
     /** The viewer's own rank as the page may say it: a rank held dormant (a True Alpha who is no werewolf now) is not drawn. */
     static WolfState.Rank shownRank(HubScreen.Frame f, WolfState wolf) {
         return net.ofatech.supernaturalbloodlines.core.bloodline.WolfRankRules.shown(wolf, f.view.races().get(0));
@@ -269,6 +289,23 @@ public final class BookPackPage implements HubPageView {
         }
     }
 
+    /** A werewolf's pack powers (the buttons the Home list had): Moonblood Surge needs packmates, Wolf Spirits an Alpha; one that is off says why. */
+    private static int powers(HubScreen.Frame f, Rect r, int y, WolfState wolf) {
+        boolean surge = net.ofatech.supernaturalbloodlines.shared.supernatural.HubSocial.surgeMates(f.view.snapshot().pack(), f.view.player().getUUID()) > 0;
+        boolean spirits = wolf.rank().ordinal() >= WolfState.Rank.ALPHA.ordinal();
+        y = power(f, r, y, "surge", surge, "no_pack", () -> net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClient.runCommand("P19", List.of()));
+        return power(f, r, y, "spirits", spirits, "not_alpha_spirits", () -> net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClient.runCommand("P20", List.of()));
+    }
+
+    private static int power(HubScreen.Frame f, Rect r, int y, String id, boolean on, String why, Runnable run) {
+        Component label = Component.translatable(HomePage.KEY + id);
+        Component off = on ? null : Component.translatable(HomePage.KEY + "why." + why);
+        Rect b = new Rect(r.x(), y, Math.min(r.w(), PageWidgets.widthOf(f.font(), label)), PageWidgets.H);
+        PageWidgets.button(f, "pack:power:" + id, b, label, on, false, off, run);
+        y = b.bottom() + 1;
+        return off == null ? y + 1 : PageKit.wrapped(f, off, r.x() + 2, y, r.w() - 2, f.theme().muted()) + 2;
+    }
+
     private void ledger(HubScreen.Frame f, WolfState wolf, List<HubSocial.Member> pack, @Nullable HubSocial.Member chosen) {
         HubTheme t = f.theme();
         Rect r = f.region(ledgerRegion);
@@ -337,6 +374,10 @@ public final class BookPackPage implements HubPageView {
             y = wolves.render(f, r, y + 2, wolf.lineage() != WolfState.Lineage.NONE, false);
         } else {
             y += 2;
+        }
+        if (wolf.lineage() != WolfState.Lineage.NONE) {
+            // every werewolf sees them, in a pack or not: one that is off says why (no pack, not an Alpha)
+            y = powers(f, r, y + 2, wolf);
         }
         if (GroupLabels.neutral(gv)) {
             y = GroupsIntro.render(f, r, y, GroupLabels.rawView());

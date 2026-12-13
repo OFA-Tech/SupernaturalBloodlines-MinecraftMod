@@ -144,10 +144,10 @@ public final class DevShots {
             HubClientConfig.ThemeId.valueOf(theme.toUpperCase(Locale.ROOT)); // a look that does not exist is a bad flag now, not a crash in the middle of the run
             List<HubPage> pages = new ArrayList<>();
             String variant = null;
-            if (parts.length > 1 && (parts[1].toLowerCase(Locale.ROOT).startsWith("profile") || parts[1].equalsIgnoreCase("true_alpha_dialog") || parts[1].equalsIgnoreCase("trial_warn") || parts[1].equalsIgnoreCase("pack_invite") || parts[1].toLowerCase(Locale.ROOT).startsWith("pack_wolf") || parts[1].equalsIgnoreCase("moon") || parts[1].toLowerCase(Locale.ROOT).startsWith("appearance") || parts[1].toLowerCase(Locale.ROOT).startsWith("admin_") || parts[1].toLowerCase(Locale.ROOT).startsWith("guide_"))) {
-                // a route or a section of a page: profile, profile_beta, profile_stranger, profile_op, admin_debug, admin_speciesTensura, admin_search_max ...
+            if (parts.length > 1 && (parts[1].toLowerCase(Locale.ROOT).startsWith("profile") || parts[1].equalsIgnoreCase("true_alpha_dialog") || parts[1].equalsIgnoreCase("trial_warn") || parts[1].equalsIgnoreCase("pack_invite") || parts[1].toLowerCase(Locale.ROOT).startsWith("pack_wolf") || parts[1].equalsIgnoreCase("moon") || parts[1].toLowerCase(Locale.ROOT).startsWith("appearance") || parts[1].toLowerCase(Locale.ROOT).startsWith("admin_") || parts[1].toLowerCase(Locale.ROOT).startsWith("guide_") || parts[1].toLowerCase(Locale.ROOT).startsWith("quests_"))) {
+                // a route or a section of a page: profile, profile_beta, profile_stranger, profile_op, admin_debug, admin_speciesTensura, admin_search_max, quests_vmp, quests_ww, quests_ten ...
                 variant = parts[1].toLowerCase(Locale.ROOT).equals(parts[1]) ? parts[1] : parts[1];
-                pages.add(variant.startsWith("guide_") ? HubPage.GUIDE : variant.startsWith("admin_") ? HubPage.ADMIN : variant.equals("moon") || variant.startsWith("appearance") ? HubPage.PATH : variant.equals("trial_warn") ? HubPage.HOME : HubPage.PACK);
+                pages.add(variant.startsWith("guide_") ? HubPage.GUIDE : variant.startsWith("admin_") ? HubPage.ADMIN : variant.startsWith("quests_") ? HubPage.QUESTS : variant.equals("moon") || variant.startsWith("appearance") ? HubPage.PATH : variant.equals("trial_warn") ? HubPage.HOME : HubPage.PACK);
             } else if (parts.length > 1 && parts[1].toLowerCase(Locale.ROOT).startsWith("line_")) {
                 // the Bloodline page in one line state: line_original, line_none, line_unknown, line_inline, line_inline_unknown, line_free, line_free_unknown
                 variant = parts[1].toLowerCase(Locale.ROOT);
@@ -286,6 +286,24 @@ public final class DevShots {
         if (worldTicks == 1 && System.getProperty(PROPERTY + ".species") != null) {
             asSpecies(mc, System.getProperty(PROPERTY + ".species"));
         }
+        if (worldTicks == 1 && System.getProperty(PROPERTY + ".tensuraRace") != null && ModList.get().isLoaded("tensura") && mc.getSingleplayerServer() != null) {
+            // {@code .tensuraRace=tensura:lizardman}: the player's real Tensura race on the integrated server, so the TEN tab shows Tensura's own rows for it
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayers().get(0);
+                io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).setRace(net.minecraft.resources.ResourceLocation.parse(System.getProperty(PROPERTY + ".tensuraRace")), false);
+                // {@code .tensuraEp=300000}: EP paid the way a rung pays it; {@code .itemUsed=tensura:dragon_essence=6}: the "used" count Tensura's consume requirement reads
+                long ep = Long.getLong(PROPERTY + ".tensuraEp", 0L);
+                if (ep > 0) {
+                    net.ofatech.supernaturalbloodlines.shared.supernatural.EpReward.pay(sp, ep);
+                }
+                String used = System.getProperty(PROPERTY + ".itemUsed");
+                if (used != null && used.lastIndexOf('=') > 0) {
+                    var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(used.substring(0, used.lastIndexOf('='))));
+                    sp.getStats().setValue(sp, net.minecraft.stats.Stats.ITEM_USED.get(item), Integer.parseInt(used.substring(used.lastIndexOf('=') + 1)));
+                }
+            });
+        }
         if (worldTicks == 2 && System.getProperty(PROPERTY + ".command") != null) {
             asCommands(mc, System.getProperty(PROPERTY + ".command"));
         }
@@ -354,6 +372,8 @@ public final class DevShots {
                 return;
             }
             parkCursor(mc, 1, 1); // a hover tooltip would cover the page
+            mc.getToasts().clear(); // the advancements a state set at the start earns (EP, a race) would sit over the page
+            mc.gui.getChat().clearMessages(false);
             if (s.variant() != null && s.variant().startsWith("book_")) {
                 DevBook.open(s.variant().substring(5));
                 wait = 1;
