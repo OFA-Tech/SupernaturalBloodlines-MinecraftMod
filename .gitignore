@@ -53,3 +53,6 @@ run-safeshots/
 
 graphify-out/
 test-output.log
+
+# Reference art (show stills, other mods' textures) is never committed
+docs/art/reference/

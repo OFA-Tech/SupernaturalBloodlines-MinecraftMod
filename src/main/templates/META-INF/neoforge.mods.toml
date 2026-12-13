@@ -195,6 +195,31 @@ config="${mod_id}.devshots.mixins.json"
     versionRange="[4.7,)"
     ordering="AFTER"
     side="BOTH"
+# Optional, with the oldest version tested: an older one is refused at load instead of running with our hooks missing.
+[[dependencies.${mod_id}]]
+    modId="accessories"
+    type="optional"
+    versionRange="[1.1.0-beta.53,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="swordblockingmechanics"
+    type="optional"
+    versionRange="[21.1.1,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="puzzleslib"
+    type="optional"
+    versionRange="[21.1.66,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="bettercombat"
+    type="optional"
+    versionRange="[2.4.0,)"
+    ordering="NONE"
+    side="BOTH"
 
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
