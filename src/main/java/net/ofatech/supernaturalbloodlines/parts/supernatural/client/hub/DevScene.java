@@ -301,7 +301,9 @@ final class DevScene {
                     .ifPresent(r -> net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.unlock(sp, ((net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite) r).routeId()));
             sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(Form.HUMAN, 0L));
             var species = kind.equals("hybrid") ? net.ofatech.supernaturalbloodlines.core.bloodline.Species.ORIGINAL_HYBRID : net.ofatech.supernaturalbloodlines.core.bloodline.Species.NONE;
-            net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(sp, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(sp).toBuilder().species(species).build());
+            // fed, so a calm shot is calm (a hybrid at 6 blood or less flares from hunger); "hungry" for the hungry shot
+            net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(sp, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(sp).toBuilder().species(species)
+                    .thirst(flags.contains("hungry") ? 4 : 20).build());
             if (kind.equals("vampire")) {
                 handler.setFactionAndLevel(de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION, 1);
             } else {
@@ -344,11 +346,20 @@ final class DevScene {
                         net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.choice("dnewt_draconic")));
             }
             if (flags.contains("pick")) {
-                // the player's own picks (owner 2026-12-13): a teal Custom iris and a pink Custom sclera, shown when calm
-                var looks = sp.getData(AppearanceSaved.LOOKS);
-                var eyesNow = looks.of(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN).of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES);
-                sp.setData(AppearanceSaved.LOOKS, looks.with(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES,
-                        eyesNow.withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0))));
+                // the player's own picks (owner 2026-12-13): a teal Custom iris and a pink Custom sclera, shown when calm; set again after the race change has settled
+                Runnable pick = () -> {
+                    var looks = sp.getData(AppearanceSaved.LOOKS);
+                    var eyesNow = looks.of(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN).of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES);
+                    sp.setData(AppearanceSaved.LOOKS, looks.with(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES,
+                            eyesNow.withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0))));
+                };
+                pick.run();
+                for (int later : new int[] {40, 80, 120}) {
+                    server.tell(new net.minecraft.server.TickTask(server.getTickCount() + later, () -> {
+                        pick.run();
+                        net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE pick eyes={}", sp.getData(AppearanceSaved.LOOKS).of(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN).of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES));
+                    }));
+                }
             }
             // "flare": the eyes flare (vamping out, a power used) for the whole shot; without it, calm
             net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.devFlare(sp, flags.contains("flare"));
