@@ -82,7 +82,9 @@ public final class RaceFormsClient {
         return LookAssets.of(view.family()).map(spec -> {
             var look = spec.of(race);
             List<String> own = names(look.pieces());
-            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(own, look.humanBodied(), bodyName(look), tree(player, race, own), race);
+            boolean body = net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks.drawnAsBody(look, view.family(),
+                    player.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.LOOKS).of(net.ofatech.supernaturalbloodlines.core.raceform.Form.TRUE));
+            return new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(own, look.humanBodied(), bodyName(look), tree(player, race, own), race, body);
         }).orElse(none);
     }
 

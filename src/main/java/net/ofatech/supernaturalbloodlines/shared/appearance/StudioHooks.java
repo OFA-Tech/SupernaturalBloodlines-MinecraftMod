@@ -21,9 +21,15 @@ public final class StudioHooks {
      *
      * @param bodyName what the true form is drawn as when it is a creature or one of our bodies (the true-form note names it); empty otherwise
      * @param tree every catalog piece worn anywhere in the race's whole evolution tree (every branch, the races merged into them): what the gallery offers
+     * @param drawnAsBody the true form is drawn now as a body (a creature copy, the look's body of ours, or one picked in its Body slot): the race forms' own test, the one
+     *                    its draw uses
      */
-    public record RacePieces(List<String> names, boolean humanBodied, Component bodyName, List<String> tree, String raceId) {
+    public record RacePieces(List<String> names, boolean humanBodied, Component bodyName, List<String> tree, String raceId, boolean drawnAsBody) {
         public static final RacePieces NONE = new RacePieces(List.of(), false, Component.empty(), List.of());
+
+        public RacePieces(List<String> names, boolean humanBodied, Component bodyName, List<String> tree, String raceId) {
+            this(names, humanBodied, bodyName, tree, raceId, !humanBodied);
+        }
 
         public RacePieces(List<String> names, boolean humanBodied, Component bodyName, List<String> tree) {
             this(names, humanBodied, bodyName, tree, "");
@@ -39,7 +45,7 @@ public final class StudioHooks {
 
         /** The true form is drawn on the player's own body, so its pieces can be picked there; false when a creature or a body of ours is drawn instead. */
         public boolean trueOnPlayer() {
-            return humanBodied;
+            return !drawnAsBody;
         }
     }
 

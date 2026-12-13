@@ -138,9 +138,10 @@ public final class FormLooks {
             return Optional.of(new Entry(drake, List.of(), drake.model(), 0f, choices));
         }
         // a body of ours the player picked in the Body slot stands in for the race's own creature or body
-        Optional<String> chosenBody = ShowLooks.drawnBody(view.family(), SlotOffer.chosenIn(choices, Slot.BODY).stream().filter(ModelBodies::has).toList());
+        Optional<String> chosenBody = chosenBody(view.family(), choices);
         Optional<String> model = chosenBody.or(() -> look.model().filter(ModelBodies::has));
-        boolean bodied = model.isPresent() || BodyRender.has(id);
+        // the copy check only catches a creature copy that is not made yet or failed to draw: the pieces stand in for it then
+        boolean bodied = drawnAsBody(look, view.family(), choices) && (model.isPresent() || BodyRender.has(id));
         if (bodied) {
             // a body of ours picked in the gallery keeps its own default tint (the 4E spirit bodies' white, a wolf line's hue), not the race's
             RaceLook drawn = chosenBody.isPresent() ? look.onChosenBody() : look;
@@ -149,6 +150,19 @@ public final class FormLooks {
         Set<Slot> offered = SlotOffer.drawn();
         List<PieceRef> pieces = resolve(look.pieces(), look.choiceTints(), choices, offered);
         return Optional.of(new Entry(look, pieces, model, look.grey(), drawn(choices, pieces, offered)));
+    }
+
+    private static Optional<String> chosenBody(String family, FormChoices trueForm) {
+        return ShowLooks.drawnBody(family, SlotOffer.chosenIn(trueForm, Slot.BODY).stream().filter(ModelBodies::has).toList());
+    }
+
+    /**
+     * Whether this true form is drawn as a body rather than as pieces on the player: a body of ours picked in its Body slot (the 4E spirit bodies), the look's own body,
+     * or a creature copy (the creature's mod is installed). The draw and the gallery's slot lock both use this, so a slot is locked exactly when its pieces cannot show.
+     */
+    public static boolean drawnAsBody(RaceLook look, String family, FormChoices trueForm) {
+        return chosenBody(family, trueForm).isPresent() || look.model().filter(ModelBodies::has).isPresent()
+                || look.pick(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE::containsKey).isPresent();
     }
 
     private record Thumb(UUID player, Form form, Slot slot, SlotChoice choice) {
