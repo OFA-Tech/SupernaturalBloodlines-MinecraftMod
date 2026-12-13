@@ -110,6 +110,28 @@ class ShowLooksTest {
         assertTrue(BoneMotion.of("strike", new BoneMotion.Inputs(0, 0, 0, 0, 0, true), .5f).rx() > .5f);
     }
 
+    /** Owner 2026-12-13: the drake attacks with the claw of the swinging hand; its neck and head hold still (a wolf's neck still lunges, above). */
+    @Test
+    void theDrakeSlashesWithTheSwingingClawAndItsHeadHoldsStill() {
+        var in = new BoneMotion.Inputs(0, 0, 0, 10, -5, true);
+        for (String bone : List.of("strike", "head")) {
+            assertEquals(BoneMotion.drake(bone, in, 0f, true), BoneMotion.drake(bone, in, .5f, true), bone + " moves on the swing");
+        }
+        // the main hand (leg_fl holds the main-hand item) swings forward, the other forelimb only walks
+        var main = BoneMotion.drake("leg_fl", in, .5f, true);
+        assertTrue(main.rx() < -1f && main.ry() != 0f, "the main-hand claw does not slash: " + main);
+        assertEquals(BoneMotion.drake("leg_fr", in, 0f, true), BoneMotion.drake("leg_fr", in, .5f, true), "the off hand moves on a main-hand swing");
+        // an off-hand swing is the other claw's, mirrored
+        var off = BoneMotion.drake("leg_fr", in, .5f, false);
+        assertEquals(main.rx(), off.rx(), 1e-6f);
+        assertEquals(-main.ry(), off.ry(), 1e-6f);
+        assertEquals(BoneMotion.drake("leg_fl", in, 0f, false), BoneMotion.drake("leg_fl", in, .5f, false));
+        // the walk and the guard are as before: the hind legs walk, and the drake has no arm_ bones, so a block still braces it as a whole
+        assertEquals(BoneMotion.of("leg_bl", new BoneMotion.Inputs(1, 1, 0, 0, 0, true)), BoneMotion.drake("leg_bl", new BoneMotion.Inputs(1, 1, 0, 0, 0, true), .5f, true));
+        Geometry body = GeometryModels.load("models", "storm_drake");
+        assertTrue(body.boneNames().stream().noneMatch(b -> b.startsWith("arm_")), "the drake would raise an arm instead of bracing on a block");
+    }
+
     /** Owner ruling 2026-12-12: what you see is what you hit. The drake's true-form box is its drawn wingspan, the top of its great wings and the height of its eyes. */
     @Test
     void theDrakesBoxIsWhatIsDrawn() {

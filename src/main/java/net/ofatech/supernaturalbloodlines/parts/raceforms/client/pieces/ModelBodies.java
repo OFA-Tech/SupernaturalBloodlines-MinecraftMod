@@ -266,7 +266,8 @@ public final class ModelBodies {
         for (Map.Entry<String, ModelPart> e : b.bones().entrySet()) {
             ModelPart part = e.getValue();
             part.resetPose();
-            BoneMotion.Delta d = BoneMotion.of(e.getKey(), in, p.getAttackAnim(partial));
+            BoneMotion.Delta d = drake ? BoneMotion.drake(e.getKey(), in, p.getAttackAnim(partial), p.swingingArm != net.minecraft.world.InteractionHand.OFF_HAND)
+                    : BoneMotion.of(e.getKey(), in, p.getAttackAnim(partial));
             BoneMotion.Delta g = guard ? BoneMotion.guard(e.getKey(), rightGuards) : null;
             part.xRot += d.rx() + (g == null ? 0f : g.rx());
             part.yRot += d.ry() + (g == null ? 0f : g.ry());

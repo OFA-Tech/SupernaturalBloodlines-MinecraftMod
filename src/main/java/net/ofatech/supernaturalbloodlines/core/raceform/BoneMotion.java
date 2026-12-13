@@ -95,6 +95,26 @@ public final class BoneMotion {
     }
 
     /**
+     * The storm drake (owner 2026-12-13): it attacks with a claw, not with its neck. The neck ({@code strike}) only breathes and the head keeps following the view; the
+     * forelimb of the swinging hand ({@code leg_fl} holds the main-hand item, {@code leg_fr} is the off hand) slashes, raised forward and turned in across the chest at the
+     * height of the swing. Every other bone moves as {@link #of(String, Inputs, float)} has it.
+     */
+    public static Delta drake(String bone, Inputs in, float attack, boolean mainHand) {
+        if (bone.equals("strike")) {
+            return of(bone, in, 0f);
+        }
+        if (bone.equals(mainHand ? "leg_fl" : "leg_fr")) {
+            Delta walk = of(bone, in, 0f);
+            float s = (float) Math.sin(attack * Math.PI);
+            return new Delta(walk.rx() - SLASH_RAISE * s, (bone.equals("leg_fl") ? -1f : 1f) * SLASH_TURN * s, walk.rz(), walk.dy());
+        }
+        return of(bone, in, attack);
+    }
+
+    static final float SLASH_RAISE = 1.5f;
+    static final float SLASH_TURN = 0.45f;
+
+    /**
      * The scale of a bone ({@code x, y, z}, 1 for most): {@code squash} breathes at rest and stretches while the body is in the air of its hop and squashes as it lands, about
      * the pivot of the bone (the floor). Volume is kept roughly.
      */

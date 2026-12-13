@@ -65,6 +65,8 @@ final class DevScene {
     private static boolean realScene;
     private static boolean restNow;
     private static boolean strikeNow;
+    private static boolean strikeOff;
+    private static Float pitchNow;
     private static boolean airNow;
     private static boolean listening;
     private static boolean showing;
@@ -382,7 +384,10 @@ final class DevScene {
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
         restNow = (name.equals("ranga") || WolfScenes.is(name)) && !howlNow;
-        strikeNow = flags.contains("strike");
+        strikeNow = flags.contains("strike") || flags.contains("strike_off");
+        strikeOff = flags.contains("strike_off");
+        // "pitch_<n>" / "pitch_m<n>": the player's pitch, so the third-person camera frames a tall body (its eyes high) from above or below
+        pitchNow = flags.stream().filter(fl -> fl.startsWith("pitch_")).findFirst().map(fl -> Float.parseFloat(fl.substring(6).replace('m', '-'))).orElse(null);
         showing |= DollScenes.is(name);
         airNow = flags.contains("air");
         if (!listening) {
@@ -390,7 +395,7 @@ final class DevScene {
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
                 var p = Minecraft.getInstance().player;
                 if (p != null && Minecraft.getInstance().options.hideGui) {
-                    p.setXRot(showing || realScene ? -5f : p.isCrouching() ? 14f : 16f);
+                    p.setXRot(pitchNow != null ? pitchNow : showing || realScene ? -5f : p.isCrouching() ? 14f : 16f);
                     p.xRotO = p.getXRot();
                 }
                 if (p != null && howlNow) {
@@ -404,6 +409,7 @@ final class DevScene {
                 if (p != null && strikeNow) {
                     p.attackAnim = 0.5f; // the middle of a swing: the strike
                     p.oAttackAnim = 0.5f;
+                    p.swingingArm = strikeOff ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND; // "strike_off": the off hand's swing
                 }
                 if (p != null && (bodyOffset != 0 || showing || bodyFront)) {
                     p.yBodyRot = p.getYRot() + bodyOffset;
@@ -446,7 +452,8 @@ final class DevScene {
             // "real_<race>_human": the player also takes the human form (its rite unlocked), the form the human-form defaults are drawn in
             boolean humanNow = name.endsWith("_human");
             String base = humanNow ? name.substring(0, name.length() - "_human".length()) : name;
-            mc.options.fov().set(flags.contains("close") ? 30 : base.equals("real_ranga") ? 90 : WolfScenes.is(base.substring(5)) ? WolfScenes.FOV : 70);
+            mc.options.fov().set(flags.stream().filter(fl -> fl.startsWith("fov_")).findFirst().map(fl -> Integer.parseInt(fl.substring(4)))
+                    .orElse(flags.contains("close") ? 30 : base.equals("real_ranga") ? 90 : WolfScenes.is(base.substring(5)) ? WolfScenes.FOV : 70)); // "fov_<n>": a field of view of its own
             // the dev player really becomes this race, then Resets both forms as the gallery's Reset does; the shot after it is the gallery of that real player
             String race = APEX.contains(base.substring(5)) ? "supernaturalbloodlines:" + base.substring(5) : switch (base) {
                 case "real_storm" -> "tensurahorizons:storm_dragon";
