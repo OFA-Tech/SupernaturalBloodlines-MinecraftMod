@@ -1,0 +1,38 @@
+{
+  "title": "Binding of Return",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:diamond"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/bind_resurrection_ring",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nBinds an unbound Resurrection Ring, such as one found in a chest, to the one on the centre. The ring keeps the charges it has.",
+          "header": "Binding of Return"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Anyone can perform it. The target stands on the centre (the caster if nobody does). A ring that is already bound is refused.",
+          "header": "Binding of Return"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:bind_resurrection_ring",
+          "header": "Binding of Return"
+        }
+      ]
+    }
+  ]
+}

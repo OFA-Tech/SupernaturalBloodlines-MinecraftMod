@@ -69,6 +69,30 @@ public final class RiteTestSupport {
         return n;
     }
 
+    /**
+     * The rite Enchanted would start for {@code items} thrown in a medium chalk circle, read the way {@code RiteType.getFirstMatching} reads it: the registry's rites
+     * sorted (more shapes, then more item entries, first; ties keep the registry's order), the first whose items are all among those thrown.
+     */
+    public static java.util.Optional<String> firstMatching(GameTestHelper helper, List<ItemStack> items) {
+        var registry = helper.getLevel().registryAccess().registryOrThrow(EData.RITE_TYPES_REGISTRY);
+        ResourceLocation medium = ResourceLocation.parse("enchanted:medium_circle");
+        return registry.stream().sorted().filter(rt -> rt.getShapes().size() == 1 && rt.getShapes().keySet().stream().allMatch(h -> h.is(medium)) && covers(rt.getItems(), items)).findFirst()
+                .map(rt -> registry.getKey(rt).getPath());
+    }
+
+    private static boolean covers(List<ItemStack> required, List<ItemStack> thrown) {
+        List<ItemStack> left = new java.util.ArrayList<>(required.stream().map(ItemStack::copy).toList());
+        for (ItemStack t : thrown) {
+            for (ItemStack r : left) {
+                if (ItemStack.isSameItem(t, r)) {
+                    r.shrink(t.getCount());
+                }
+            }
+        }
+        left.removeIf(ItemStack::isEmpty);
+        return left.isEmpty();
+    }
+
     public static void clearDropped(GameTestHelper helper) {
         helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(centre(helper)).inflate(1.5)).forEach(Entity::discard);
     }

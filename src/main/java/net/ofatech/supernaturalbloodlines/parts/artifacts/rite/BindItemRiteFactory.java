@@ -29,8 +29,8 @@ import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.RiteTarg
  * Takes the {@code input} item among the rite's consumed items and drops {@code output} bound to the player on the
  * circle (else the caster). {@code faction} is the faction that player has to be in (default: any). When the rite
  * cannot work the caster is told and Enchanted gives every ingredient back. An input that is already bound is refused,
- * so a stolen ring cannot be turned into one's own. With no {@code input} the rite makes a new {@code output} (the
- * Ward of Return's Resurrection Ring), bound the same way.
+ * so a stolen ring cannot be turned into one's own, and a ring that is bound keeps its components (a Resurrection Ring its charges). With no {@code input}
+ * the rite makes a new {@code output} from its materials (the Ward of Return's Resurrection Ring, the forged Sun and Moon Rings), bound the same way.
  */
 public record BindItemRiteFactory(Optional<Item> input, Item output, Faction faction) implements RiteFactory {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "bind_item");
@@ -77,9 +77,10 @@ public record BindItemRiteFactory(Optional<Item> input, Item output, Faction fac
                 return cancel(); // silent: the performer left: only the performer may stand for themselves, so nobody is asked and nobody is changed
             }
 
+            Optional<ItemStack> source = Optional.empty();
             if (factory.input.isPresent()) {
                 Item input = factory.input.get();
-                Optional<ItemStack> source = params.consumedItems.stream().filter(s -> s.is(input)).findFirst();
+                source = params.consumedItems.stream().filter(s -> s.is(input)).findFirst();
                 if (source.isEmpty()) {
                     RiteTell.refuse(caster, NO_ITEM, input.getDescription());
                     return cancel();
@@ -93,7 +94,8 @@ public record BindItemRiteFactory(Optional<Item> input, Item output, Faction fac
                 RiteTargets.refuseAbout(caster, target, FactionRiteFactory.WRONG_FACTION); // the faction of the one on the centre is theirs to hear
                 return cancel();
             }
-            ItemStack bound = new ItemStack(factory.output);
+            // a ring that is bound keeps what it had (a Resurrection Ring its charges); a ring the rite makes is new
+            ItemStack bound = source.map(s -> s.transmuteCopy(factory.output, 1)).orElseGet(() -> new ItemStack(factory.output));
             bound.set(ArtifactItems.BOUND_TO.get(), target.getUUID());
             level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, bound));
             if (BuiltInRegistries.ITEM.getKey(factory.output).getPath().equals("sun_ring")) {

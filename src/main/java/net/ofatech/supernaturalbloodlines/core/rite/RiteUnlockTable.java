@@ -54,6 +54,8 @@ public final class RiteUnlockTable {
         put(m, "cleansing_blood", witchesAnd(RiteKind.VAMPIRE, RiteKind.HYBRID));
         kind(m, "augustine", RiteKind.VAMPIRE);
         put(m, "ward_of_daylight", witchesAnd(RiteKind.VAMPIRE));
+        // owner 2026-12-13: each ring's rite also crafts and binds in one step (or, for the Resurrection Ring, binds a found one); the same gate as its ward
+        put(m, "bind_forge_sun_ring", witchesAnd(RiteKind.VAMPIRE));
         kind(m, "rite_of_the_five", RiteKind.HUNTER);
         // R827, R828: a hunter forges the Phoenix Sword; the shamans' rite of Eight Lives is worked by a witch type on a hunter, or by the hunter
         kind(m, "rite_of_the_phoenix_sword", RiteKind.HUNTER);
@@ -66,6 +68,7 @@ public final class RiteUnlockTable {
         put(m, "rite_of_lineage_reveal", witchesAnd(RiteKind.WEREWOLF));
         put(m, "rite_of_lineage_awaken", witchesAnd(RiteKind.WEREWOLF));
         put(m, "ward_of_the_moon", witchesAnd(RiteKind.WEREWOLF));
+        put(m, "bind_forge_moon_ring", witchesAnd(RiteKind.WEREWOLF));
         put(m, "hybrid_blood", witchesAnd(RiteKind.HYBRID, RiteKind.VAMPIRE));
         put(m, "original_blood", witchesAnd(RiteKind.ORIGINAL));
         // the curse that binds a hybrid is lifted by the Moon: every hybrid kind (a kill-awakened one starts bound, R24) learns it, with the Originals
@@ -100,6 +103,7 @@ public final class RiteUnlockTable {
         // the rite that starts the Original path: a witch learns it (Esther cast it), and the old page still turns up in chests
         both(m, "immortality", witchesAnd(), OLD_RITES);
         both(m, "ward_of_return", witchesAnd(), OLD_RITES);
+        both(m, "bind_resurrection_ring", witchesAnd(), OLD_RITES);
         kind(m, "rite_of_the_ward", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         kind(m, "rite_of_the_door_ward", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         // plan 20b: the three grand rites of a coven

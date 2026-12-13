@@ -1,0 +1,38 @@
+{
+  "title": "Forged Moon Ring",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:amethyst_shard"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/bind_forge_moon_ring",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nCrafts a Moon Ring and binds it to the one on the centre in one step: the Ward of the Moon's materials and the ring's own, four silver ingots and an amethyst shard.",
+          "header": "Forged Moon Ring"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "The target stands on the centre (the caster if nobody does) and must be a werewolf. A Moon Ring made at a crafting table is unbound and does nothing until a rite binds it.\n\nThis rite needs the Werewolves mod.",
+          "header": "Forged Moon Ring"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:bind_forge_moon_ring",
+          "header": "Forged Moon Ring"
+        }
+      ]
+    }
+  ]
+}

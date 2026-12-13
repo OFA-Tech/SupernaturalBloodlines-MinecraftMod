@@ -146,6 +146,33 @@ public final class MoonRingGameTests {
         helper.succeed();
     }
 
+    /**
+     * Owner 2026-12-13: the Ward of the Moon's materials and the Moon Ring's own make the ring and bind it in one rite. They hold the coven's Moon Ring materials too,
+     * so the forged ring's rite must be the one Enchanted picks (its id sorts first on the tie).
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void forgedMoonRingIsMadeAndBoundAndBeatsTheCovenRite(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
+        List<ItemStack> materials = List.of(new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD, 3), new ItemStack(RiteTestSupport.item("werewolves:silver_ingot"), 6));
+        helper.assertTrue(RiteTestSupport.firstMatching(helper, materials).filter("bind_forge_moon_ring"::equals).isPresent(),
+                "the materials start " + RiteTestSupport.firstMatching(helper, materials) + ", not the forged Moon Ring");
+        ServerPlayer target = werewolf(helper, 1);
+        RiteTestSupport.place(helper, target);
+        try {
+            RiteTestSupport.start(helper, "bind_forge_moon_ring", target, materials);
+            List<ItemStack> rings = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(RiteTestSupport.centre(helper)).inflate(1.5)).stream()
+                    .map(net.minecraft.world.entity.item.ItemEntity::getItem).filter(s -> s.is(ArtifactItems.MOON_RING.get())).toList();
+            helper.assertTrue(rings.size() == 1, "expected one ring, got " + rings.size());
+            helper.assertTrue(target.getUUID().equals(rings.get(0).get(ArtifactItems.BOUND_TO.get())), "the forged ring is not bound to the player on the circle");
+        } finally {
+            RiteTestSupport.remove(helper, target);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void wardOfTheMoonRefusesAVampire(GameTestHelper helper) {
         if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
