@@ -30,7 +30,8 @@ final class WolfScenes {
 
     /** The race whose new-player default is this body, if the name is one of the line bodies. */
     static Optional<String> raceOf(String body) {
-        if (body.equals("wolf_tempest") || body.equals("wolf_star")) {
+        // only the wolf line bodies: another race's body default (a pixie's) is its own scene's
+        if (!body.startsWith("wolf_") || body.equals("wolf_tempest") || body.equals("wolf_star")) {
             return Optional.empty();
         }
         return ShowData.get().races().entrySet().stream()

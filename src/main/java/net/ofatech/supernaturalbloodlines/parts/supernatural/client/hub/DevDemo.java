@@ -151,7 +151,8 @@ final class DevDemo {
         net.ofatech.supernaturalbloodlines.shared.raceform.FormClientView.set(new net.ofatech.supernaturalbloodlines.shared.raceform.FormStatePayload(true, lizard ? "lizardman" : slimeBody ? "slime" : "dragon",
                 slimeBody ? net.ofatech.supernaturalbloodlines.core.raceform.Form.TRUE : net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, true, "none", "", 0, ""));
         net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.installRace(() -> slimeBody
-                ? new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), false, net.minecraft.network.chat.Component.literal("Slime"), net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_NAMES)
+                ? new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), false, net.minecraft.network.chat.Component.literal("Slime"),
+                        net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_VARIANTS.getOrDefault("slime", List.of()))
                 : lizard
                 ? new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(List.of(), false, net.minecraft.network.chat.Component.literal("Lizardman"), LIZARDMAN_TREE)
                 : new net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.RacePieces(
