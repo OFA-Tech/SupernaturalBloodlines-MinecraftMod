@@ -581,17 +581,20 @@
   "hunter_brand": {
    "slot": "MARKS",
    "face": true,
-   "tint": "#8a1e1e"
+   "tint": "#ff7a3a",
+   "glow": true
   },
   "hunter_brand_line": {
    "slot": "MARKS",
    "face": true,
-   "tint": "#8a1e1e"
+   "tint": "#ff7a3a",
+   "glow": true
   },
   "hunter_brand_scar": {
    "slot": "MARKS",
    "face": true,
-   "tint": "#8a1e1e"
+   "tint": "#ff7a3a",
+   "glow": true
   },
   "blood_motes": {
    "slot": "AURA"
@@ -683,6 +686,25 @@
   },
   "void_tendrils": {
    "slot": "WINGS"
+  },
+  "daylight_ring": {
+   "slot": "CLAWS"
+  },
+  "daylight_ring_left": {
+   "slot": "CLAWS"
+  },
+  "daylight_ring_signet": {
+   "slot": "CLAWS"
+  },
+  "vampire_eyes": {
+   "slot": "EYES",
+   "face": true,
+   "tint": "#a01428"
+  },
+  "ashen_pallor": {
+   "slot": "MARKS",
+   "face": true,
+   "tint": "#e8e4f0"
   }
  },
  "shows": {
@@ -724,18 +746,16 @@
    "elder_collar",
    "elder_spires",
    "elder_mantle",
-   "wings_leather",
-   "void_tendrils",
-   "wings_feathered",
+   "vampire_eyes",
    "crimson_eyes",
    "luminous_eyes_crimson",
-   "violet_eyes",
+   "ashen_pallor",
    "elder_lines",
    "elder_lines_deep",
    "elder_lines_crow",
-   "hybrid_claws",
-   "hybrid_claws_long",
-   "hybrid_claws_hooked"
+   "daylight_ring",
+   "daylight_ring_left",
+   "daylight_ring_signet"
   ],
   "apex_hunter": [
    "hunter_mark_full",
@@ -792,8 +812,8 @@
    "crown",
    "halo",
    "moon_ring",
-   "luminous_eyes_crimson",
    "crimson_eyes",
+   "luminous_eyes_crimson",
    "violet_eyes",
    "blood_veins",
    "blood_veins_fine",
@@ -1811,19 +1831,11 @@
     "HUMAN": {
      "set": [
       "elder_collar",
-      "wings_leather",
-      "crimson_eyes",
-      "elder_lines"
+      "vampire_eyes",
+      "ashen_pallor",
+      "daylight_ring"
      ]
     }
-   },
-   "tints": {
-    "wings_leather": "#3a2030",
-    "void_tendrils": "#3a2030",
-    "wings_feathered": "#3a2030",
-    "hybrid_claws": "#3a2030",
-    "hybrid_claws_long": "#3a2030",
-    "hybrid_claws_hooked": "#3a2030"
    }
   },
   "supernaturalbloodlines:eternal_hunter": {
@@ -1882,7 +1894,7 @@
      "set": [
       "blood_motes",
       "crown",
-      "luminous_eyes_crimson",
+      "crimson_eyes",
       "blood_veins"
      ]
     }

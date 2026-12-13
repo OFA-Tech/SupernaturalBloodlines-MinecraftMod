@@ -31,6 +31,10 @@ class ShowLooksTest {
             }
         }
         assertEquals(0x6b4a2e, ShowLooks.tints("supernaturalbloodlines:alpha_primeval").get("beast_ears"), "the alpha's ears are its own brown");
+        assertTrue(ShowLooks.pieces("supernaturalbloodlines:elder_vampire").stream().noneMatch(p -> SlotCatalog.slotOf(p).filter(Slot.WINGS::equals).isPresent()),
+                "TVD vampires have no wings");
+        ShowData.get().races().forEach((race, r) -> r.tints().keySet().forEach(piece ->
+                assertTrue(ShowData.get().show(r.show()).contains(piece), race + " colours " + piece + ", which its show does not offer")));
         assertTrue(ShowLooks.tints("tensura:elf").isEmpty(), "a race that gives no colours has none");
     }
 

@@ -37,7 +37,8 @@ public final class ShowData {
         public static final Defaults NONE = new Defaults(List.of(), List.of());
     }
 
-    /** {@code tints}: the race's own colour (0xrrggbb) of a shared grey piece, used unless the player picks a colour (an alpha's brown ears, an elder's dark wings). */
+    /** {@code tints}: the race's own colour (0xrrggbb) of a shared grey piece, used unless the player picks a colour (an alpha's brown ears, a void siphon's purple wings).
+     * Read only on the family-less human-form draw (the apex races); a race with a family takes its colours from looks.json. */
     public record Race(String show, Map<Form, Defaults> defaults, Map<String, Integer> tints) {
         public Defaults of(Form form) {
             return defaults.getOrDefault(form, Defaults.NONE);

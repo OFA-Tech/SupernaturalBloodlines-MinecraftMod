@@ -1,7 +1,7 @@
 """Writes the apex races' block of show_looks.json: the slots of the apex pieces (rf_specs_apex.js), each race's offer, its defaults and its colours.
 
 The apex family keeps the player's body in one form (ours.json: "human": "unchanged"), so a race's defaults are its HUMAN form. A grey piece takes its colour from its
-geometry's tint; "tints" gives a race its own colour for a shared grey piece (an alpha's brown ears, an elder's dark wings). Run from the repository root; rerunning it is safe.
+geometry's tint; "tints" gives a race its own colour for a shared grey piece (an alpha's brown ears, a void siphon's purple wings). Run from the repository root; rerunning it is safe.
 """
 import json
 
@@ -10,11 +10,21 @@ PATH = "src/main/resources/assets/supernaturalbloodlines/race_forms/show_looks.j
 SLOTS = {
     "AURA": ["blood_motes", "blood_mist", "blood_drops", "witch_runes", "witch_orbs", "witch_circle", "void_rift", "void_tears"],
     "SKIN": ["alpha_mane", "alpha_mane_ruff", "alpha_mane_pelt", "elder_collar", "elder_spires", "elder_mantle", "hunter_mark_full", "hunter_mark", "hunter_mark_spread"],
-    "CLAWS": ["wolf_claws", "wolf_claws_long", "wolf_claws_rough", "hybrid_claws", "hybrid_claws_long", "hybrid_claws_hooked"],
+    "CLAWS": ["wolf_claws", "wolf_claws_long", "wolf_claws_rough", "hybrid_claws", "hybrid_claws_long", "hybrid_claws_hooked", "daylight_ring", "daylight_ring_left",
+              "daylight_ring_signet"],
     "HEAD": ["moon_disc", "moon_ring", "moon_crescent", "tri_rings", "tri_crown", "tri_orbit"],
     "WINGS": ["void_tendrils"],
 }
 ON_TOP = {"tri_crown"}
+
+# face masks (apex_masks.json) whose slot, tint or glow this file sets; the builder's other masks keep their entries
+FACE = {
+    "vampire_eyes": {"slot": "EYES", "face": True, "tint": "#a01428"},
+    "ashen_pallor": {"slot": "MARKS", "face": True, "tint": "#e8e4f0"},
+    "hunter_brand": {"slot": "MARKS", "face": True, "tint": "#ff7a3a", "glow": True},
+    "hunter_brand_line": {"slot": "MARKS", "face": True, "tint": "#ff7a3a", "glow": True},
+    "hunter_brand_scar": {"slot": "MARKS", "face": True, "tint": "#ff7a3a", "glow": True},
+}
 
 BLOOD_EYES = ["crimson_eyes", "luminous_eyes_crimson", "violet_eyes"]
 WOLF_EYES = ["gold_eyes", "wolf_eyes", "crimson_eyes"]
@@ -33,11 +43,10 @@ RACES = {
                         ["witch_runes", "moon_ring", "witch_eyes", "sigil"],
                         {"halo": "#9a6aff", "crown": "#9a6aff", "moon_ring": "#9a6aff"}),
     "elder_vampire": ("apex_elder_vampire",
-                      ["elder_collar", "elder_spires", "elder_mantle", "wings_leather", "void_tendrils", "wings_feathered", *BLOOD_EYES, "elder_lines", "elder_lines_deep",
-                       "elder_lines_crow", *CLAWS_HYBRID],
-                      ["elder_collar", "wings_leather", "crimson_eyes", "elder_lines"],
-                      {"wings_leather": "#3a2030", "void_tendrils": "#3a2030", "wings_feathered": "#3a2030", "hybrid_claws": "#3a2030", "hybrid_claws_long": "#3a2030",
-                       "hybrid_claws_hooked": "#3a2030"}),
+                      ["elder_collar", "elder_spires", "elder_mantle", "vampire_eyes", "crimson_eyes", "luminous_eyes_crimson", "ashen_pallor", "elder_lines",
+                       "elder_lines_deep", "elder_lines_crow", "daylight_ring", "daylight_ring_left", "daylight_ring_signet"],
+                      ["elder_collar", "vampire_eyes", "ashen_pallor", "daylight_ring"],
+                      {}),
     "eternal_hunter": ("apex_hunter",
                        ["hunter_mark_full", "hunter_mark", "hunter_mark_spread", "hunter_brand", "hunter_brand_line", "hunter_brand_scar"],
                        ["hunter_mark_full", "hunter_brand"],
@@ -53,9 +62,9 @@ RACES = {
                           ["alpha_mane_ruff", "blood_mist", "hybrid_claws_long", "gold_eyes", "hybrid_veins"],
                           {"alpha_mane_ruff": "#7a6660", "alpha_mane": "#7a6660", "elder_mantle": "#5a1424"}),
     "primordial_vampire": ("apex_primordial_vampire",
-                           ["blood_motes", "blood_mist", "blood_drops", "crown", "halo", "moon_ring", "luminous_eyes_crimson", "crimson_eyes", "violet_eyes", "blood_veins",
+                           ["blood_motes", "blood_mist", "blood_drops", "crown", "halo", "moon_ring", "crimson_eyes", "luminous_eyes_crimson", "violet_eyes", "blood_veins",
                             "blood_veins_fine", "blood_veins_wide", "elder_mantle", "elder_collar", "elder_spires"],
-                           ["blood_motes", "crown", "luminous_eyes_crimson", "blood_veins"],
+                           ["blood_motes", "crown", "crimson_eyes", "blood_veins"],
                            {"halo": "#c02040", "moon_ring": "#c02040", "elder_mantle": "#5a1424", "elder_collar": "#5a1424", "elder_spires": "#5a1424"}),
     "tribrid_ascendant": ("apex_tribrid",
                           ["tri_rings", "tri_crown", "tri_orbit", "witch_orbs", "witch_runes", "blood_motes", "gold_eyes", "witch_eyes", "crimson_eyes", "tri_sigil",
@@ -80,6 +89,8 @@ def main():
             if n in ON_TOP:
                 entry["onTop"] = True
             pieces[n] = entry
+    for n, entry in FACE.items():
+        pieces[n] = entry
     for race, (show, offer, defaults, tints) in RACES.items():
         data["shows"][show] = offer
         entry = {"show": show, "defaults": {"HUMAN": {"set": defaults}}}

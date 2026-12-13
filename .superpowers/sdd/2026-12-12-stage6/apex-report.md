@@ -40,3 +40,21 @@ Lead fixer's report. Branch `feature/cg-s6-apex` (work done on `feature/cg-s6-ap
 - The Eternal Hunter is the quietest look (a red sleeve mark and a brow brand): canon gives a Hunter nothing more than the mark.
 - The primordial hybrid's ruff side tufts touch the lower corners of the face at close range.
 - Shared files: `show_looks.json` (pieces appended, apex shows/races replaced), `ShowData.Race` gained a `tints` field (any other branch constructing `Race` must add it; only ShowData does today), `FormLooks`, `DevScene` (additive; the `quarter` flag line is the same as s6-bodies'), `en_us.json` (block at the end), `CHANGELOG`, `PiecesAssetsTest`, `ShowLooksTest`, `rf_offline.js` (same file as s6-bodies / s6-dolls).
+
+## Opus check fixes (apex-check-opus.md: 3 should, nice 4-8)
+
+1. Elder Vampire, lore-true (no wings in TVD, Originals or Legacies): the wings, void tendrils and claws are gone from its defaults and its offer (nothing else in its tree has wings). It now starts with the high collar (taller, flared, with lapels down the chest, lighter purple), the vampire face (`vampire_eyes`: red eyes with dark veins under them), an ashen pallor (`ashen_pallor`: pale marks at the temples and under the eyes) and a lapis daylight ring (`daylight_ring`; also left hand and lapis signets on both). Each is first and starred in its slot. Test: no Wings piece in its offer.
+2. Eternal Hunter: the Hunter's mark is redrawn as near-black ink line work (`#1c1a2a`): a continuous line up the arm with short strokes off it, along the collarbone to the neck (full), on both arms and both sides of the chest (spread). The brow brand is a 4x3 glowing diamond (`#ff7a3a`) with a mark climbing the cheek; it shows under an iron helmet (armour + sword shot).
+3. Void Siphon: `void_tendrils` is four tendrils rooted at the shoulder blades and lower back, each a chain of 4-5 bones (3, 3, 2, 2, 1 px thick) that curls up and out, with a glowing core material (bright centre, dark rim; the piece glows).
+- Nice 4: `ShowLooksTest` checks every race's `tints` key is offered by its show; the `ShowData.Race` Javadoc notes tints work on the family-less human-form draw only.
+- Nice 5: the moon disc is a full, filled disc (no notch), so from the back it reads as a moon, not a second ring.
+- Nice 6: the Primordial Vampire defaults to `crimson_eyes`; the Luminous variant is an alternative.
+- Nice 7: the primordial hybrid ruff's side tufts moved 1 px back and down.
+- Re-shot: elder vampire, eternal hunter, void siphon, moonblood hybrid, primordial hybrid, primordial vampire (all seven views and their gallery slot in three themes); sheet rebuilt and read.
+
+## Merge notes
+
+- `ShowData.Race` gains `tints`; the 4E branch also edits `ShowData` (`starred`): keep both.
+- The `DevScene` `quarter` line is identical to the s6-bodies one.
+- This branch predates the 4E gallery changes (`resetsToNone`, race tile first, `givesLook`): re-shoot one apex gallery after merging.
+- `rf_offline.js` is shared with the dolls and bodies branches: take the dolls version (it has `--check`).

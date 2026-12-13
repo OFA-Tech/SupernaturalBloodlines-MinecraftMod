@@ -80,7 +80,7 @@
     plates.forEach(([x, y, z, w, h, d, m]) => { cubes.push(C(x, y, z, w, h, d, m)); cubes.push(C(-x - w, y, z, w, h, d, m)); });
     RF.specs[name] = { name, kind: 'piece', tex: [64, 64], tint, mounts: { body: [B('collar', [0, 24, 0], cubes)] } };
   };
-  collar('elder_collar', '#4a3a66', [[0, 24, 2.2, 4, 6, 1, 'apMid'], [3, 24, 2, 2, 5, 2, 'apDark'], [4, 24, 0, 1, 4, 3, 'apDark'], [1, 29, 2.4, 2, 1, 1, 'apLight'], [3, 28, 2.2, 1, 1, 1, 'apLight'], [0, 23, -2.6, 2, 1, 1, 'apTip']]);
+  collar('elder_collar', '#6a5a8a', [[0, 24, 2.2, 4, 7, 1, 'apMid'], [3, 24, 1, 2, 6, 2, 'apDark'], [4, 24, -2, 1, 5, 3, 'apMid'], [1, 30, 2.4, 2, 1, 1, 'apLight'], [3, 29, 1.2, 1, 1, 1, 'apLight'], [4.2, 28, -2.2, 1, 1, 1, 'apTip'], [1, 18, -2.6, 2, 6, 1, 'apLight'], [2.5, 16, -2.6, 1, 2, 1, 'apMid']]);
   collar('elder_spires', '#4a3a66', [[1, 24, 2, 3, 3, 1, 'apMid'], [3, 24, 1, 2, 7, 1, 'apLight'], [3.5, 31, 1.2, 1, 3, 1, 'apTip'], [4, 24, -1, 1, 5, 2, 'apDark'], [2, 27, 2.2, 1, 2, 1, 'apLight']]);
   RF.specs.elder_mantle = { name: 'elder_mantle', kind: 'piece', tex: [64, 64], tint: '#4a3a66', mounts: { body: [B('mantle', [0, 24, 0], [
     C(-6, 22, -3, 12, 2, 6, 'apMid'), C(-7, 20, -3.4, 14, 2, 6.8, 'apDark'), C(-6, 24, -2.6, 12, 1, 5.2, 'apLight'), C(-4, 24, 2.4, 8, 5, 1, 'apMid'),
@@ -112,7 +112,7 @@
   const moon = (name, rows, y0) => {
     RF.specs[name] = { name, kind: 'piece', tex: [64, 64], tint: '#bfd4ff', glow: true, mounts: { head: [B('moon', [0, 28, 5], picture(rows, -7, y0, 5.5, 'xy'))] } };
   };
-  moon('moon_disc', disc(0, 0, 6, 0, [3, 2, 4]), 22);
+  moon('moon_disc', disc(0, 0, 6, 0), 22);
   moon('moon_ring', disc(0, 0, 7, 5), 21);
   moon('moon_crescent', disc(0, 0, 6, 0, [3, 1, 5.2]), 22);
 
@@ -122,7 +122,7 @@
     ...[-5, -2, 1, 4].flatMap((x) => furTuft(x, 22, -3.4, Math.sign(x), 4)), ...[-6, 5].flatMap((x) => furTuft(x, 23, -1, Math.sign(x) * 1.5, 4)),
     ...[-5, -2, 1, 4].flatMap((x) => furTuft(x, 23, 2.2, Math.sign(x), 4)), C(-6, 24, -3, 12, 1, 6, 'apFur')])] } };
   RF.specs.alpha_mane_ruff = { name: 'alpha_mane_ruff', kind: 'piece', tex: [64, 64], tint: '#8a6a48', mounts: { body: [B('ruff', [0, 24, 0], [
-    ...[-5.5, 3.5].flatMap((x) => furTuft(x, 25, -3.2, Math.sign(x + 0.1), 3)), ...[-3.5, -1, 1.5].flatMap((x) => furTuft(x, 26, 2.4, Math.sign(x + 0.1), 3)),
+    ...[-5.5, 3.5].flatMap((x) => furTuft(x, 24, -2.2, Math.sign(x + 0.1), 3)), ...[-3.5, -1, 1.5].flatMap((x) => furTuft(x, 26, 2.4, Math.sign(x + 0.1), 3)),
     C(-4, 24, -3, 8, 3, 1, 'apFur'), C(-4, 24, 2, 8, 3, 1, 'apFur'), C(-5, 24, -2, 1, 3, 4, 'apDark'), C(4, 24, -2, 1, 3, 4, 'apDark')])] } };
   RF.specs.alpha_mane_pelt = { name: 'alpha_mane_pelt', kind: 'piece', tex: [64, 64], tint: '#8a6a48', mounts: { body: [B('pelt', [0, 24, 0], [
     C(-7, 22.5, -3, 4, 2, 6, 'apFur'), C(-8, 21, -3.4, 4, 2, 6.8, 'apDark'), ...[-8, -6, -4].map((x, i) => C(x, 11 + i * 1.5, -3.4, 2, 8 - i * 1, 1, i === 1 ? 'apFur' : 'apMid')),
@@ -154,9 +154,18 @@
   rune('witch_circle', ground);
 
   // ---- the void siphon: a hunger that pulls at the world: tendrils of void from the back, floating rift shards (glow), a ring of tears ----
-  const tendril = (x, y, z, dx, dy, n, w) => Array.from({ length: n }, (_, i) => C(x + dx * i, y + dy * i + (i > 1 ? 0.5 * i : 0), z + 1.4 * i, Math.max(1, w - (i > n - 3 ? 1 : 0)), Math.max(1, w - (i > n - 3 ? 1 : 0)), 2, i === n - 1 ? 'apTip' : i < 2 ? 'apDark' : i % 2 ? 'apMid' : 'apLight'));
-  RF.specs.void_tendrils = { name: 'void_tendrils', kind: 'piece', tex: [64, 64], tint: '#4a2a7a', mounts: { body: [B('tendrils', [0, 24, 0], [
-    ...tendril(-3, 20, 2.4, -1, 1.2, 8, 2), ...tendril(1, 21, 2.4, 1, 1.4, 8, 2), ...tendril(-1, 17, 2.4, 0, 1.8, 7, 2), ...tendril(-5, 14, 2.4, -1.4, 0.6, 6, 1), ...tendril(3, 15, 2.4, 1.4, 0.8, 6, 1)])] } };
+  // a tendril segment: a bright core down the middle of each face, dark at the rim (the piece glows, so the core reads as light inside the void)
+  RF.materials.apCore = ramp((x, y, w, h) => { const d = Math.min(x, w - 1 - x, y, h - 1 - y); const m = Math.min(w, h); return m <= 1 ? 0 : m === 2 ? 1 : d >= 1 ? 0 : (x + y) % 3 === 0 ? 2 : 3; });
+  // one tendril: a chain of bones, each a segment [length, width, pitch, yaw] turned from the one before, so it curves like a tail; thick at the root, thin at the tip
+  const chain = (name, p, segs, i = 0) => {
+    if (i >= segs.length) return [];
+    const [len, w, rx, ry] = segs[i];
+    return [B(name + '_' + (i + 1), p, [C(p[0] - w / 2, p[1] - w / 2, p[2], w, w, len, 'apCore')], chain(name, [p[0], p[1], p[2] + len], segs, i + 1), [rx, ry, 0])];
+  };
+  RF.specs.void_tendrils = { name: 'void_tendrils', kind: 'piece', tex: [64, 64], tint: '#9a5ae8', glow: true, mounts: { body: [B('tendrils', [0, 24, 0], [], [-1, 1].flatMap((s) => [
+    ...chain(s < 0 ? 'tendril_ur' : 'tendril_ul', [s * 2, 21, 2], [[3, 3, -20, s * 40], [3, 3, -22, s * 10], [3, 2, -24, s * 6], [3, 2, -26, 0], [3, 1, -28, 0]]),
+    ...chain(s < 0 ? 'tendril_lr' : 'tendril_ll', [s * 2.5, 16, 2], [[3, 3, -6, s * 60], [3, 2, -12, s * 12], [3, 2, -16, s * 6], [2, 1, -20, 0]]),
+  ]))] } };
   const shard = (x, y, z, h) => [C(x, y, z, 1, h, 1, 'apLight'), C(x + 1, y + 1, z, 1, h - 2, 1, 'apDark'), C(x, y + h, z, 1, 1, 1, 'apTip'), C(x - 1, y + 1, z, 1, Math.max(1, h - 3), 1, 'apMid')];
   RF.specs.void_rift = { name: 'void_rift', kind: 'piece', tex: [64, 64], tint: '#7a3aff', glow: true, mounts: { body: [B('rift', [0, 24, 0], [[-8, 26, -3, 4], [7, 21, 2, 5], [-6, 12, 4, 3], [5, 30, -4, 3], [0, 35, 3, 4], [-9, 18, -1, 5], [9, 14, -3, 3], [2, 9, 6, 4]].flatMap(([x, y, z, h]) => shard(x, y, z, h)))] } };
   const tears = [];
@@ -180,37 +189,62 @@
     ...orb(-8, 28, -1), ...orb(6, 33, -3), ...orb(1, 24, 7),
     ...Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return C(Math.round(Math.cos(a) * 7) - 0.5, 34, Math.round(Math.sin(a) * 7) - 0.5, 1, 1, 1, i % 4 === 0 ? 'apLight' : 'apDark'); })])] } };
 
-  // ---- the eternal hunter: the Hunter's mark made permanent. A branded pattern across the right forearm that grows up the arm (as the mark of a Hunter of the Five does) ----
-  const markPaint = (extent, both) => (x, y, w, h, r, face) => {
-    // the sleeve is 4 wide and 12 tall; y counts from the top of the arm; the mark is a central spine with branches that fork towards the shoulder
-    const row = y;
-    const t = extent;
-    if (row < 12 - t) return [0, 0, [0, 0, 0]];
-    const mid = w === 4 && (x === 1 || x === 2);
-    let on = false;
-    let g = 2;
+  // ---- the eternal hunter: the Hunter's mark, a dark ink tattoo that climbs from the wrist up the arm and over the chest to the neck (TVD); line work, never a filled sleeve ----
+  const ink = (g) => { const c = grey[g]; return [0, 255, [c >> 16, (c >> 8) & 255, c & 255]]; };
+  const bare = [0, 0, [0, 0, 0]];
+  const armInk = (extent) => (x, y, w, h, r, face) => {
+    const t = 11 - y; // rows up from the wrist
+    if (h !== 12 || t >= extent) return bare;
     if (face === 'front' || face === 'back') {
-      const local = row - (12 - t);
-      on = x === 1 || x === 2 ? local % 3 !== 2 : (local % 4 === 0 && (x === 0 || x === 3)) || (local % 5 === 2 && (x === 0 || x === 3));
-      if (on) g = x === 1 || x === 2 ? (local % 3 === 0 ? 0 : 1) : 2;
-    } else if (face === 'right' || face === 'left') {
-      on = (row - (12 - t)) % 4 === 1 && x >= 1 && x <= 2;
-      g = 3;
-    } else on = false;
-    if (!on) return [0, 0, [0, 0, 0]];
-    const c = grey[g];
-    return [0, 255, [c >> 16, (c >> 8) & 255, c & 255]];
+      const out = face === 'front' ? 3 : 0;
+      const spine = 3 - out === 0 ? 1 : 2;
+      if (x === spine) return ink(t % 4 === 0 ? 0 : 1);
+      if (t % 4 === 1 && x === (spine === 1 ? 2 : 1)) return ink(2);
+      if (t % 4 === 2 && x === out) return ink(3);
+      return bare;
+    }
+    return bare;
   };
-  const sleeve = (name, tint, extentR, extentL, neck) => {
-    RF.materials[name + '_r'] = markPaint(extentR);
-    RF.materials[name + '_l'] = markPaint(extentL);
+  // over the chest: from the shoulder along the collarbone, rising to the neck, with a short stroke down the side
+  const chestInk = (one, other) => (x, y, w, h, r, face) => {
+    if (face !== 'front' && face !== 'back') return bare;
+    const at = (xx) => {
+      const rows = [[3], [0, 1, 2], [0], [1]];
+      const shade = [[0], [1, 1, 2], [2], [3]];
+      const k = y < rows.length ? rows[y].indexOf(xx) : -1;
+      return k < 0 ? null : ink(shade[y][k]);
+    };
+    return (one ? at(x) : null) || (other ? at(w - 1 - x) : null) || bare;
+  };
+  const sleeve = (name, tint, extentR, extentL, chestA, chestB) => {
+    RF.materials[name + '_r'] = armInk(extentR);
+    RF.materials[name + '_l'] = armInk(extentL);
     const mounts = {};
     if (extentR) mounts.right_arm = [B('mark_r', [-5, 22, 0], [{ f: [-8, 12, -2], s: [4, 12, 4], mat: name + '_r', inf: 0.3 }])];
     if (extentL) mounts.left_arm = [B('mark_l', [5, 22, 0], [{ f: [4, 12, -2], s: [4, 12, 4], mat: name + '_l', inf: 0.3 }])];
-    if (neck) mounts.body = [B('mark_n', [0, 24, 0], [C(-1, 22, -2.3, 2, 2, 1, 'apDark'), C(-2, 21, -2.3, 1, 1, 1, 'apMid'), C(1, 21, -2.3, 1, 1, 1, 'apMid'), C(-0.5, 20, -2.3, 1, 1, 1, 'apLight')])];
+    if (chestA || chestB) {
+      RF.materials[name + '_c'] = chestInk(chestA, chestB);
+      mounts.body = [B('mark_c', [0, 24, 0], [{ f: [-4, 12, -2], s: [8, 12, 4], mat: name + '_c', inf: 0.3 }])];
+    }
     RF.specs[name] = { name, kind: 'piece', tex: [64, 64], tint, mounts };
   };
-  sleeve('hunter_mark', '#8a1e1e', 7, 0, false);
-  sleeve('hunter_mark_full', '#8a1e1e', 12, 5, false);
-  sleeve('hunter_mark_spread', '#8a1e1e', 12, 12, true);
+  sleeve('hunter_mark_full', '#1c1a2a', 12, 0, true, false);
+  sleeve('hunter_mark', '#1c1a2a', 8, 0, false, false);
+  sleeve('hunter_mark_spread', '#1c1a2a', 12, 12, true, true);
+
+  // ---- the elder vampire's daylight ring (TVD): a silver band round the hand with a lapis stone on the front; on the left hand; a signet on both ----
+  const daylight = (s, big) => {
+    const x0 = s < 0 ? -8 : 4;
+    const cubes = [{ f: [x0, 12.5, -2], s: [4, 1, 4], mat: 'apMid', inf: 0.2 }, C(x0 + (s < 0 ? 0.5 : 1.5), 12.2, -2.6, big ? 2 : 1, big ? 2 : 1, 1, 'apLight')];
+    return B(s < 0 ? 'ring_r' : 'ring_l', [5 * s, 22, 0], cubes);
+  };
+  const ringSpec = (name, sides, big) => {
+    const mounts = {};
+    if (sides.includes(-1)) mounts.right_arm = [daylight(-1, big)];
+    if (sides.includes(1)) mounts.left_arm = [daylight(1, big)];
+    RF.specs[name] = { name, kind: 'piece', tex: [64, 32], tint: '#3a64d8', mounts };
+  };
+  ringSpec('daylight_ring', [-1], false);
+  ringSpec('daylight_ring_left', [1], false);
+  ringSpec('daylight_ring_signet', [-1, 1], true);
 })();
