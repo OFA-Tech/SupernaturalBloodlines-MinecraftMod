@@ -121,6 +121,62 @@ final class DevScene {
     private DevScene() {
     }
 
+    /**
+     * {@code eyes-<kind>-e<N>[-glow]}: the owner's case, a True Dragonewt in its human form seen up close, with eye number N (style * 2 + dark) and the Glowing choice.
+     * Kinds: {@code vampire} (a Vampirism vampire), {@code hybrid} (an Original hybrid in Werewolves' human form), {@code werewolf} (a plain werewolf in it).
+     */
+    private static void eyes(Minecraft mc, net.minecraft.client.server.IntegratedServer server, List<String> flags) {
+        if (server == null) {
+            return;
+        }
+        int eye = flags.stream().filter(f -> f.matches("e\\d+")).map(f -> Integer.parseInt(f.substring(1))).findFirst().orElse(4);
+        boolean glow = flags.contains("glow");
+        String kind = flags.contains("hybrid") ? "hybrid" : flags.contains("werewolf") ? "werewolf" : "vampire";
+        showing = true;
+        bodyOffset = 0;
+        mc.options.fov().set(30);
+        DevSkin.install();
+        PreviewOverride.clearAll();
+        var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, eye, glow);
+        // the owner's own Face fit: eyes two rows tall, the mouth two rows down and two left
+        var fit = new net.ofatech.supernaturalbloodlines.core.appearance.FaceFit(0, 0, 0, 0, 0, 2, -2, 0, 2, 0, 0);
+        mc.player.setData(AppearanceSaved.FACE_FIT, fit);
+        server.execute(() -> {
+            var sp = server.getPlayerList().getPlayers().get(0);
+            sp.setData(AppearanceSaved.FACE_FIT, fit);
+            var handler = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(sp);
+            sp.setData(AppearanceSaved.LOOKS, LookChoices.EMPTY);
+            io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).setRace(net.minecraft.resources.ResourceLocation.parse("tensura:true_dragonewt"), false);
+            net.ofatech.supernaturalbloodlines.parts.raceforms.RaceChangeReset.settle(sp);
+            net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.familyOf(sp).map(r -> r.family().route())
+                    .filter(r -> r instanceof net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite)
+                    .ifPresent(r -> net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.unlock(sp, ((net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite) r).routeId()));
+            sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(Form.HUMAN, 0L));
+            var species = kind.equals("hybrid") ? net.ofatech.supernaturalbloodlines.core.bloodline.Species.ORIGINAL_HYBRID : net.ofatech.supernaturalbloodlines.core.bloodline.Species.NONE;
+            net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(sp, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(sp).toBuilder().species(species).build());
+            if (kind.equals("vampire")) {
+                handler.setFactionAndLevel(de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION, 1);
+            } else {
+                for (var f : de.teamlapen.vampirism.api.VampirismAPI.factionRegistry().getPlayableFactions()) {
+                    if (f.getID().toString().equals("werewolves:werewolf")) {
+                        handler.setFactionAndLevel(f, 1);
+                    }
+                }
+                try {
+                    Class<?> forms = Class.forName("de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm");
+                    Object wolf = handler.getCurrentFactionPlayer().orElseThrow();
+                    wolf.getClass().getMethod("switchForm", forms).invoke(wolf, forms.getField("HUMAN").get(null));
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes: no Werewolves human form ({})", e.toString());
+                }
+            }
+            net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.write(sp, look);
+            net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
+            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes kind={} eye={} glow={} read={}", kind, eye, glow,
+                    net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.read(sp));
+        });
+    }
+
     static void apply(String spec) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
@@ -188,6 +244,10 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.LEGS, flags.contains("armour") ? new ItemStack(Items.IRON_LEGGINGS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
+        if (name.equals("eyes")) {
+            eyes(mc, server, flags);
+            return;
+        }
         if (showing) {
             mc.options.fov().set(flags.contains("close") ? 26 : name.equals("ranga") ? 70 : 57);
             show(name, flags, false);

@@ -167,20 +167,21 @@ public final class VampireHead {
         int oddRight = odd == null ? VampireEyes.NO_RANK : odd[1];
         ResourceLocation eyes = VampireMasks.of(skin, look.eye(), fit, eyesOnHat, rankCore, rankRim, how.fullBright() ? VampireEyes.Layer.FLAT : VampireEyes.Layer.ALL, oddLeft, oddRight).orElse(null);
         if (eyes != null) {
-            // only the iris glows: the sclera, the pupil and a coloured sclera are drawn lit like the skin, the iris pixels full bright on top
-            eyePart.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(eyes)), light, overlayCoords);
+            // only the iris glows: the sclera, the pupil and a coloured sclera are drawn lit like the skin, the iris pixels full bright on top. Translucent, not cut-out:
+            // the mask lies on the skin's own faces, and Iris with a shader pack draws opaque types in any order, so the skin would cover a cut-out mask
+            eyePart.render(pose, buffers.getBuffer(RenderType.entityTranslucent(eyes)), light, overlayCoords);
             if (how.fullBright()) {
                 VampireMasks.of(skin, look.eye(), fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.BRIGHT, oddLeft, oddRight)
                         .ifPresent(bright -> eyePart.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, overlayCoords));
             }
         } else {
             ResourceLocation original = VampireMasks.original(true, look.eye());
-            model.head.render(pose, buffers.getBuffer(look.glowing() ? RenderType.eyes(original) : RenderType.entityCutoutNoCull(original)), light, overlayCoords);
+            model.head.render(pose, buffers.getBuffer(look.glowing() ? RenderType.eyes(original) : RenderType.entityTranslucent(original)), light, overlayCoords);
         }
         boolean fangsOnHat = model.hat.visible && VampireFace.mouthOnOverlay(map);
         ResourceLocation fangs = VampireMasks.of(skin, false, look.fang(), fit, fangsOnHat).orElse(null);
         ModelPart fangPart = fangs != null && fangsOnHat ? model.hat : model.head;
         ResourceLocation fangTexture = fangs != null ? fangs : VampireMasks.original(false, look.fang());
-        fangPart.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(fangTexture)), light, overlayCoords);
+        fangPart.render(pose, buffers.getBuffer(RenderType.entityTranslucent(fangTexture)), light, overlayCoords);
     }
 }

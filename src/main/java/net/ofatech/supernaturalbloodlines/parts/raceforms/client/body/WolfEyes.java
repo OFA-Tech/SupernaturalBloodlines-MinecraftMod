@@ -60,8 +60,8 @@ public final class WolfEyes {
             if (core.isEmpty()) {
                 return false;
             }
-            // only the lit centre glows; the darker pixels round it are drawn lit like the fur
-            WolfTextures.eyes(type, colour.get(), WolfEyePaint.Part.RIM).ifPresent(rim -> model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(rim)), light,
+            // only the lit centre glows; the darker pixels round it are drawn lit like the fur (translucent: a cut-out on the fur's own faces is lost under Iris shaders)
+            WolfTextures.eyes(type, colour.get(), WolfEyePaint.Part.RIM).ifPresent(rim -> model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(rim)), light,
                     OverlayTexture.NO_OVERLAY, -1));
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(core.get())), 0xF000F0, OverlayTexture.NO_OVERLAY, -1);
             return true;

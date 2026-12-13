@@ -32,15 +32,24 @@ public final class DevSkin {
 
     public static boolean wanted() {
         String skin = System.getProperty("supernaturalbloodlines.devshots.skin");
-        return "low_eyes".equals(skin) || "low_eyes_amber".equals(skin);
+        return "low_eyes".equals(skin) || "low_eyes_amber".equals(skin) || skin != null && skin.startsWith("file:");
     }
 
-    /** Makes the skin once, when asked for. */
+    /** Makes the skin once, when asked for. {@code skin=file:<png>} draws the local player with that skin file as it is (a real player's skin). */
     public static void install() {
         if (!wanted() || texture != null) {
             return;
         }
+        String skin = System.getProperty("supernaturalbloodlines.devshots.skin");
         try {
+            if (skin.startsWith("file:")) {
+                try (var in = new java.io.FileInputStream(skin.substring(5))) {
+                    ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "dev/file_skin");
+                    Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(NativeImage.read(in)));
+                    texture = id;
+                }
+                return;
+            }
             NativeImage image;
             try (var in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png")).open()) {
                 image = NativeImage.read(in);
