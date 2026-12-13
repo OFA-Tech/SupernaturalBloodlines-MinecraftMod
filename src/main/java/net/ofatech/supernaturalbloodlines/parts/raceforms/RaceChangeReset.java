@@ -7,6 +7,7 @@ import io.github.manasmods.manascore.race.api.RaceAPI;
 import io.github.manasmods.manascore.race.api.RaceEvents;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.network.chat.MutableComponent;
@@ -21,9 +22,10 @@ import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService;
 
 /**
- * A player who changes Tensura race starts from the new race's own look: the gallery's choices and the hidden and shown pieces are cleared (the Face fit and the
- * saved looks stay). SET_RACE fires before the change and a later listener may refuse it, so the clearing waits a tick and happens only if the player really has the
- * new race by then. Server thread only.
+ * Owner rule: an evolution inside the race's whole evolution tree (every branch, and the races merged into them) keeps every gallery choice. A change to a race outside
+ * the tree starts from the new race's own look but keeps each choice, hidden and shown piece the new tree still offers (the Face fit and the saved looks always stay).
+ * SET_RACE fires before the change and a later listener may refuse it, so the clearing waits a tick and happens only if the player really has the new race by then.
+ * Server thread only.
  */
 public final class RaceChangeReset {
     private static final Map<UUID, String> PENDING = new HashMap<>();
@@ -44,7 +46,7 @@ public final class RaceChangeReset {
             Changeable<MutableComponent> message) {
         if (entity instanceof ServerPlayer p && !p.level().isClientSide && after != null
                 && (before == null ? p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG).getBoolean("sblShowLooks")
-                        : RaceChange.wipes(before.getRaceId().toString(), after.getRaceId().toString()))) {
+                        : RaceChange.wipes(before.getRaceId().toString(), after.getRaceId().toString(), RaceLine.tree(before.getRaceId().toString())))) {
             PENDING.put(p.getUUID(), after.getRaceId().toString());
         }
         return EventResult.pass();
@@ -61,9 +63,23 @@ public final class RaceChangeReset {
             return;
         }
         if (raceId.equals(RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse(null))) {
+            List<String> offered = RaceTreeSync.pieces(raceId);
+            var kept = RaceChange.kept(p.getData(AppearanceSaved.LOOKS), offered);
+            var hidden = RaceChange.kept(p.getData(AppearanceSaved.HIDDEN), offered);
+            var shown = RaceChange.kept(p.getData(AppearanceSaved.SHOWN), offered);
             AppearanceService.clearForNewRace(p);
             if (p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG).getBoolean("sblShowLooks")) {
                 defaults(p, raceId);
+            }
+            var next = RaceChange.over(p.getData(AppearanceSaved.LOOKS), kept);
+            if (!next.equals(p.getData(AppearanceSaved.LOOKS))) {
+                p.setData(AppearanceSaved.LOOKS, next);
+            }
+            if (!hidden.names().isEmpty()) {
+                p.setData(AppearanceSaved.HIDDEN, hidden);
+            }
+            if (!shown.names().isEmpty()) {
+                p.setData(AppearanceSaved.SHOWN, shown);
             }
         }
     }

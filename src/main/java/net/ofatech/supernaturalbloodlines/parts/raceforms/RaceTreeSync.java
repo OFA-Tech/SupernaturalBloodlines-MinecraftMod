@@ -37,6 +37,31 @@ public final class RaceTreeSync {
         });
     }
 
+    private static volatile net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.Looks looks;
+
+    /**
+     * Every piece the gallery offers a race, read the way the client's slot offer reads it: the pieces of each race of its whole tree in its family, the show pieces,
+     * and the bodies of a family that offers them all. shortcut: looks.json is read from the mod jar, not through resource packs (a server has none); upgrade if packs
+     * ever change which pieces a family wears.
+     */
+    public static List<String> pieces(String raceId) {
+        if (looks == null) {
+            try (var in = RaceTreeSync.class.getResourceAsStream("/assets/supernaturalbloodlines/race_forms/looks.json")) {
+                looks = net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.parse(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            } catch (java.io.IOException | RuntimeException e) {
+                net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("Race forms: looks.json could not be read on the server ({})", e.toString());
+                return List.of();
+            }
+        }
+        List<String> entries = entries(raceId);
+        List<String> bodies = entries.stream().map(net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer::familyOf)
+                .filter(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_FAMILIES_OFFERED::contains)
+                .flatMap(f -> net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_VARIANTS.getOrDefault(f, List.of()).stream()).toList();
+        var parsed = looks;
+        return net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer.treePieces(entries,
+                (r, f) -> net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.piecesOf(parsed, r, f), bodies);
+    }
+
     public static void sync(ServerPlayer p) {
         List<String> now;
         try {
