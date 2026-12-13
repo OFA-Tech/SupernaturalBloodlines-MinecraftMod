@@ -23,9 +23,16 @@ import net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.Metal;
  */
 public final class SilverJewellery {
     private static final int TICK_INTERVAL = 10;
-    private static final Holder<MobEffect> SILVER = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse("werewolves:silver")).orElseThrow();
+    private static volatile Holder<MobEffect> silver;
 
     private SilverJewellery() {
+    }
+
+    private static Holder<MobEffect> silver() {
+        if (silver == null) {
+            silver = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse("werewolves:silver")).orElseThrow();
+        }
+        return silver;
     }
 
     public static void register() {
@@ -40,7 +47,7 @@ public final class SilverJewellery {
                     && WolfsbaneStrains.isWerewolfType(target)
                     && attacker.getMainHandItem().isEmpty()
                     && wearsSilver(attacker)) {
-                target.addEffect(new MobEffectInstance(SILVER, 400, 1));
+                target.addEffect(new MobEffectInstance(silver(), 400, 1));
             }
         });
     }
@@ -62,7 +69,7 @@ public final class SilverJewellery {
 
     private static void applyIfWearingSilver(Player p) {
         if (wearsSilver(p)) {
-            p.addEffect(new MobEffectInstance(SILVER, 400, 1));
+            p.addEffect(new MobEffectInstance(silver(), 400, 1));
         }
     }
 }
