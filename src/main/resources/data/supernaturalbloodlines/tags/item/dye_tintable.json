@@ -1,11 +1,11 @@
 {
   "values": [
-    "supernaturalbloodlines:spirit_contract_fire",
-    "supernaturalbloodlines:spirit_contract_water",
-    "supernaturalbloodlines:spirit_contract_wind",
-    "supernaturalbloodlines:spirit_contract_earth",
-    "supernaturalbloodlines:spirit_contract_light",
-    "supernaturalbloodlines:spirit_contract_dark",
+    {"id": "supernaturalbloodlines:spirit_contract_fire", "required": false},
+    {"id": "supernaturalbloodlines:spirit_contract_water", "required": false},
+    {"id": "supernaturalbloodlines:spirit_contract_wind", "required": false},
+    {"id": "supernaturalbloodlines:spirit_contract_earth", "required": false},
+    {"id": "supernaturalbloodlines:spirit_contract_light", "required": false},
+    {"id": "supernaturalbloodlines:spirit_contract_dark", "required": false},
     {"id": "supernaturalbloodlines:vampire_blood", "required": false},
     {"id": "supernaturalbloodlines:klaus_blood", "required": false},
     {"id": "supernaturalbloodlines:sires_blood", "required": false},
