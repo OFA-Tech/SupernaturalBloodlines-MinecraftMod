@@ -130,14 +130,19 @@ class SilverRecipesDataTest {
 
     @Test
     void theMoonRingAndTheMoonstoneTakeTheTag() throws IOException {
-        for (String name : List.of("moon_ring", "moonstone")) {
-            JsonObject recipe = JsonParser.parseString(Files.readString(data().resolve("recipe/" + name + ".json"))).getAsJsonObject();
-            List<String> tags = new ArrayList<>();
-            collectTags(recipe, tags);
-            // the amethyst is a tag too since the owner rule of 2026-12-07 (c:gems/amethyst); the silver must still be ours
-            assertEquals(1, tags.stream().filter("supernaturalbloodlines:silver_ingots"::equals).count(), name + ": " + tags);
-            assertEquals(List.of("c:gems/amethyst"), tags.stream().filter(t -> !t.equals("supernaturalbloodlines:silver_ingots")).toList(), name);
-        }
+        // moon_ring now uses the jewellery recipe type with jewellery_metals (which includes silver_ingots) and black_kyanite
+        JsonObject recipe = JsonParser.parseString(Files.readString(data().resolve("recipe/moon_ring.json"))).getAsJsonObject();
+        assertEquals("supernaturalbloodlines:jewellery", recipe.get("type").getAsString(), "moon_ring should use the jewellery recipe type");
+        List<String> tags = new ArrayList<>();
+        collectTags(recipe, tags);
+        assertTrue(tags.contains("supernaturalbloodlines:jewellery_metals"), "moon_ring should reference jewellery_metals tag: " + tags);
+        assertTrue(tags.contains("supernaturalbloodlines:black_kyanite"), "moon_ring should reference black_kyanite tag: " + tags);
+        // moonstone keeps its original format
+        JsonObject moonstone = JsonParser.parseString(Files.readString(data().resolve("recipe/moonstone.json"))).getAsJsonObject();
+        List<String> msTags = new ArrayList<>();
+        collectTags(moonstone, msTags);
+        assertEquals(1, msTags.stream().filter("supernaturalbloodlines:silver_ingots"::equals).count(), "moonstone: " + msTags);
+        assertEquals(List.of("c:gems/amethyst"), msTags.stream().filter(t -> !t.equals("supernaturalbloodlines:silver_ingots")).toList(), "moonstone");
     }
 
     private static void collectTags(JsonElement e, List<String> out) {

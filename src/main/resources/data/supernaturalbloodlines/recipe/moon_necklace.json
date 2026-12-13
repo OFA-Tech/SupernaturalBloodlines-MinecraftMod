@@ -1,11 +1,11 @@
 {
-  "neoforge:conditions": [
-    { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" },
-    { "type": "neoforge:mod_loaded", "modid": "werewolves" }
-  ],
-  "type": "supernaturalbloodlines:jewellery",
-  "category": "equipment",
-  "pattern": [ "SCS", "M M", " J " ],
-  "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "item": "minecraft:string" }, "C": { "item": "minecraft:chain" }, "J": { "tag": "supernaturalbloodlines:black_kyanite" } },
-  "result": { "id": "supernaturalbloodlines:moon_necklace", "count": 1 }
+ "neoforge:conditions": [
+ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" },
+ { "type": "neoforge:mod_loaded", "modid": "werewolves" }
+ ],
+ "type": "supernaturalbloodlines:jewellery",
+ "category": "equipment",
+ "pattern": [ "SCS", "M M", " J " ],
+ "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "tag": "supernaturalbloodlines:jewellery_string" }, "C": { "item": "minecraft:chain" }, "J": { "tag": "supernaturalbloodlines:black_kyanite" } },
+ "result": { "id": "supernaturalbloodlines:moon_necklace", "count": 1 }
 }

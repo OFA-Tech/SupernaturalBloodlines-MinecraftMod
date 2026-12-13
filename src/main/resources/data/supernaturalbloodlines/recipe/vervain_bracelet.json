@@ -3,6 +3,6 @@
  "type": "supernaturalbloodlines:jewellery",
  "category": "equipment",
  "pattern": [ "MJM", "S S" ],
- "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "item": "minecraft:string" }, "J": { "tag": "supernaturalbloodlines:vervain" } },
+ "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "tag": "supernaturalbloodlines:jewellery_string" }, "J": { "tag": "supernaturalbloodlines:vervain" } },
  "result": { "id": "supernaturalbloodlines:vervain_bracelet", "count": 1 }
 }
