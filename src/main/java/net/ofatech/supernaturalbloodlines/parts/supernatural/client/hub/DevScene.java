@@ -138,6 +138,28 @@ final class DevScene {
         DevSkin.install();
         PreviewOverride.clearAll();
         var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, eye, glow);
+        if (kind.equals("werewolf") || flags.contains("wolfhuman")) {
+            // Werewolves' client reads a synced "form" into the form it already has (deserializeUpdateNBT calls switchForm(form) with its own field), so the
+            // client learns a form only from the form action; the scene sets the client's copy itself once the new faction has reached it
+            Thread later = new Thread(() -> {
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException e) {
+                    return;
+                }
+                mc.execute(() -> {
+                    try {
+                        Class<?> forms = Class.forName("de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm");
+                        Object wolf = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(mc.player).getCurrentFactionPlayer().orElseThrow();
+                        wolf.getClass().getMethod("switchForm", forms).invoke(wolf, forms.getField("HUMAN").get(null));
+                    } catch (ReflectiveOperationException | RuntimeException e) {
+                        net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes: no client human form ({})", e.toString());
+                    }
+                });
+            }, "devscene-wolf-form");
+            later.setDaemon(true);
+            later.start();
+        }
         // the owner's own Face fit: eyes two rows tall, the mouth two rows down and two left
         var fit = new net.ofatech.supernaturalbloodlines.core.appearance.FaceFit(0, 0, 0, 0, 0, 2, -2, 0, 2, 0, 0);
         mc.player.setData(AppearanceSaved.FACE_FIT, fit);
@@ -146,7 +168,9 @@ final class DevScene {
             sp.setData(AppearanceSaved.FACE_FIT, fit);
             var handler = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(sp);
             sp.setData(AppearanceSaved.LOOKS, LookChoices.EMPTY);
-            io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).setRace(net.minecraft.resources.ResourceLocation.parse("tensura:true_dragonewt"), false);
+            // Werewolves' human form is refused to a race with forms whose human form is not open (WolfHumanGate): those scenes use a plain Tensura human
+            boolean wolfForm = kind.equals("werewolf") || flags.contains("wolfhuman");
+            io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).setRace(net.minecraft.resources.ResourceLocation.parse(wolfForm ? "tensura:human" : "tensura:true_dragonewt"), false);
             net.ofatech.supernaturalbloodlines.parts.raceforms.RaceChangeReset.settle(sp);
             net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.familyOf(sp).map(r -> r.family().route())
                     .filter(r -> r instanceof net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite)
@@ -162,18 +186,33 @@ final class DevScene {
                         handler.setFactionAndLevel(f, 1);
                     }
                 }
-                try {
-                    Class<?> forms = Class.forName("de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm");
-                    Object wolf = handler.getCurrentFactionPlayer().orElseThrow();
-                    wolf.getClass().getMethod("switchForm", forms).invoke(wolf, forms.getField("HUMAN").get(null));
-                } catch (ReflectiveOperationException | RuntimeException e) {
-                    net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes: no Werewolves human form ({})", e.toString());
+                if (wolfForm) {
+                    // a second later: the client takes the new faction after this tick and would drop a form synced with it
+                    server.tell(new net.minecraft.server.TickTask(server.getTickCount() + 20, () -> {
+                        try {
+                            Class<?> forms = Class.forName("de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm");
+                            Object wolf = handler.getCurrentFactionPlayer().orElseThrow();
+                            // setForm(action, form) is the form action's own call: it switches and syncs the form to the client (switchForm alone does not)
+                            for (var m : wolf.getClass().getMethods()) {
+                                if (m.getName().equals("setForm") && m.getParameterCount() == 2) {
+                                    m.invoke(wolf, null, forms.getField("HUMAN").get(null));
+                                }
+                            }
+                            if (kind.equals("werewolf")) {
+                                // the rank glow of the human form, the Eyes slot's checkbox
+                                net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.read(sp, "HUMAN").ifPresent(w -> net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.write(sp, "HUMAN",
+                                        new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Wolf(w.skin(), w.eye(), glow)));
+                            }
+                        } catch (ReflectiveOperationException | RuntimeException e) {
+                            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes: no Werewolves human form ({})", e.toString());
+                        }
+                    }));
                 }
             }
             net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.write(sp, look);
             net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
-            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes kind={} eye={} glow={} read={}", kind, eye, glow,
-                    net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.read(sp));
+            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes kind={} eye={} glow={} read={} wolfForm={}", kind, eye, glow,
+                    net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.read(sp), net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(sp));
         });
     }
 

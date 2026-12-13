@@ -266,6 +266,12 @@ final class DevDemo {
         gallery.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN, ""));
         gallery.devSelect(tab);
         gallery.devLook(2);
+        if (variant.contains("fangs") && (variant.startsWith("appearance_vampire") || variant.startsWith("appearance_hybrid"))) {
+            gallery.devVampireTab(net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryModel.VampireTab.FANGS); // Your race's Mouth
+        }
+        if (variant.equals("appearance_wolf_rank")) {
+            gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES); // Your race's Eyes with the rank glow box
+        }
         if (variant.equals("appearance_tail")) {
             gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.TAIL);
         }
