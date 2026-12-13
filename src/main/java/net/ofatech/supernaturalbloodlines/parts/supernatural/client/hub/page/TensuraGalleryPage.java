@@ -211,10 +211,10 @@ public final class TensuraGalleryPage implements HubPageView {
             y += 2;
             if (y + 42 <= limit) {
                 t.drawRule(f.g, x, y, w);
-                y = GalleryParts.colour(f, st, c, x, y + 5, w);
-            }
-            if (y + 26 <= limit) {
-                y = GalleryParts.glow(f, st, c, x, y + 2, w);
+                // the colour rows, the bars and the glow line can be taller than what is left at a large GUI scale: cut at the footer, never over its buttons
+                int top = y;
+                y = f.within(new Rect(x - 2, top, w + 4, limit - 12 - top), () -> GalleryParts.glow(f, st, c, x, GalleryParts.colour(f, st, c, x, top + 5, w) + 2, w));
+                y = Math.min(y, limit - 12);
             }
             if (y + 12 <= limit) {
                 Component reset = Component.translatable(KEY + "reset");
