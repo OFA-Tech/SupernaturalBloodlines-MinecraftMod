@@ -1,0 +1,8 @@
+{
+  "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" } ],
+  "type": "supernaturalbloodlines:jewellery",
+  "category": "equipment",
+  "pattern": [ "MJM", "S S" ],
+  "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "item": "minecraft:string" }, "J": { "tag": "c:gems/lapis" } },
+  "result": { "id": "supernaturalbloodlines:sun_bracelet", "count": 1 }
+}

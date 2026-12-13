@@ -27,6 +27,7 @@ import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.ResurrectionV
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.JewelleryFoundationGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.JewelleryEffectGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.JewellerySilverGameTests;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.JewelleryRecipeGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.RingGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.WolfsbaneGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.item.CompassPrivacy;
@@ -99,6 +100,7 @@ public final class ArtifactsPart {
             e.register(JewelleryFoundationGameTests.class);
             e.register(JewelleryEffectGameTests.class);
  e.register(JewellerySilverGameTests.class);
+ e.register(JewelleryRecipeGameTests.class);
             e.register(RingGameTests.class);
             e.register(ResurrectionVervainGameTests.class);
             e.register(CompassHearingGameTests.class);

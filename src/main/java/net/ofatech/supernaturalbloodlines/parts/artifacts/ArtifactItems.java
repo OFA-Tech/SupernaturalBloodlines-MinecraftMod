@@ -25,6 +25,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -56,6 +57,11 @@ public final class ArtifactItems {
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, SupernaturalBloodlines.MODID);
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SupernaturalBloodlines.MODID);
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, SupernaturalBloodlines.MODID);
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> JEWELLERY_RECIPE =
+            RECIPE_SERIALIZERS.register("jewellery", () -> net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.JewelleryRecipe.SERIALIZER);
 
     /** The player a ring belongs to. A ring without it is unbound and does nothing. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> BOUND_TO =
@@ -183,6 +189,7 @@ public final class ArtifactItems {
         EFFECTS.register(modBus);
         COMPONENTS.register(modBus);
         ATTACHMENTS.register(modBus);
+        RECIPE_SERIALIZERS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == SbTabs.RELICS) {
                 e.accept(SUN_RING);

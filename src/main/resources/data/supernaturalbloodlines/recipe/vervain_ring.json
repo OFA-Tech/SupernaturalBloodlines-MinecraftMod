@@ -1,0 +1,8 @@
+{
+  "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" } ],
+  "type": "supernaturalbloodlines:jewellery",
+  "category": "equipment",
+  "pattern": [ " M ", "MSM", " M " ],
+  "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "tag": "supernaturalbloodlines:vervain" } },
+  "result": { "id": "supernaturalbloodlines:vervain_ring", "count": 1 }
+}

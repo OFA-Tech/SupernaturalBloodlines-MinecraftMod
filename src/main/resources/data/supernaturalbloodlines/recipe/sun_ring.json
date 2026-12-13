@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" } ],
-  "type": "minecraft:crafting_shaped",
+  "type": "supernaturalbloodlines:jewellery",
   "category": "equipment",
-  "pattern": [ " G ", "GSG", " G " ],
-  "key": { "G": { "tag": "c:ingots/gold" }, "S": { "item": "minecraft:glowstone" } },
+  "pattern": [ " M ", "MSM", " M " ],
+  "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "tag": "c:gems/lapis" } },
   "result": { "id": "supernaturalbloodlines:sun_ring", "count": 1 }
 }

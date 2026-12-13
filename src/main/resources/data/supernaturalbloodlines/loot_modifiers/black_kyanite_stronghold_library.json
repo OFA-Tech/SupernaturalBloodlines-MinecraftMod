@@ -1,0 +1,8 @@
+{
+    "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" } ],
+    "type": "neoforge:add_table",
+    "conditions": [
+        { "condition": "neoforge:loot_table_id", "loot_table_id": "minecraft:chests/stronghold_library" }
+    ],
+    "table": "supernaturalbloodlines:chests/black_kyanite"
+}
