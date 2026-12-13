@@ -22,6 +22,7 @@ public final class SlotCatalog {
     private static Map<String, Slot> build() {
         Map<String, Slot> m = new HashMap<>();
         ShowLooks.DRAKE.forEach((slot, pieces) -> pieces.forEach(p -> m.put(p, slot)));
+        ShowLooks.ONE_FORM.values().forEach(b -> b.parts().forEach((slot, pieces) -> pieces.forEach(p -> m.put(p, slot))));
         ShowData.get().pieces().forEach((name, piece) -> m.put(name, piece.slot()));
         put(m, Slot.HORNS, "horns_small", "horns_large", "horns_curved", "horn_single");
         put(m, Slot.HEAD, "crown", "halo", "leaf_crown", "skull_mask", "void_head");
@@ -50,18 +51,31 @@ public final class SlotCatalog {
 
     public static List<Integer> palette(String piece) {
         var show = ShowData.get().pieces().get(piece);
+        Slot drake = SLOT_OF.get(piece);
+        for (ShowData.OneFormBody b : ShowLooks.ONE_FORM.values()) {
+            if (drake != null && b.parts().getOrDefault(drake, List.of()).contains(piece) && b.swatches().containsKey(drake)) {
+                // a one-form body's colour slot: its own presets first (the Dragonewt's scale colours), then the slot's colours
+                return java.util.stream.Stream.concat(b.swatches().get(drake).stream(), PALETTE.stream()).distinct().toList();
+            }
+        }
+        if (show == null && drake != null && drake.colourOnly() && ShowLooks.DRAKE.getOrDefault(drake, List.of()).contains(piece)) {
+            // the drake's colour slots: the canon palette of the reference art first, then the slot's colours
+            return java.util.stream.Stream.concat(ShowData.get().drakeSwatches(drake).stream(), PALETTE.stream()).distinct().toList();
+        }
         return show == null || show.palette().isEmpty() ? PALETTE : show.palette();
     }
 
     /** The pieces of a slot, in {@link PieceNames#ALL} order. */
     public static List<String> pieces(Slot slot) {
         if (slot == Slot.BODY) {
-            return java.util.stream.Stream.concat(PieceNames.BODY_NAMES.stream(), ShowLooks.DRAKE.get(slot).stream()).toList();
+            return java.util.stream.Stream.of(PieceNames.BODY_NAMES.stream(), ShowLooks.DRAKE.get(slot).stream(),
+                    ShowLooks.ONE_FORM.values().stream().flatMap(b -> b.parts().getOrDefault(slot, List.of()).stream())).flatMap(s -> s).distinct().toList();
         }
         if (slot == Slot.HAIR) {
             return PieceNames.HAIR_NAMES;
         }
-        return java.util.stream.Stream.concat(PieceNames.ALL.stream().filter(p -> SLOT_OF.get(p) == slot), ShowLooks.DRAKE.getOrDefault(slot, List.of()).stream()).toList();
+        return java.util.stream.Stream.of(PieceNames.ALL.stream().filter(p -> SLOT_OF.get(p) == slot), ShowLooks.DRAKE.getOrDefault(slot, List.of()).stream(),
+                ShowLooks.ONE_FORM.values().stream().flatMap(b -> b.parts().getOrDefault(slot, List.of()).stream())).flatMap(s -> s).distinct().toList();
     }
 
     /** The slot palette colour a Hair choice stands for, or empty for any other piece name. */

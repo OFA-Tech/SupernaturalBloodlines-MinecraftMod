@@ -16,6 +16,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeShapes;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMap;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMask;
 import net.ofatech.supernaturalbloodlines.core.raceform.FurTint;
+import net.ofatech.supernaturalbloodlines.core.raceform.PartRamps;
 import net.ofatech.supernaturalbloodlines.core.raceform.WolfEyePaint;
 
 /**
@@ -43,26 +44,52 @@ public final class WolfTextures {
     private WolfTextures() {
     }
 
-    public static ResourceLocation drake(ResourceLocation source, int scales, int plate, int sail) {
-        if (scales < 0 && plate < 0 && sail < 0) {
-            return source;
-        }
-        Key key = new Key("drake", source.toString(), scales, plate, sail);
+    public static ResourceLocation piece(String name, ResourceLocation source) {
+        return PartRamps.has(name) ? tinted(name, source, -1, -1, -1, "", false) : source;
+    }
+
+    /** Tint each material once per palette, then apply a body’s custom colours and eye style. */
+    public static ResourceLocation tinted(String name, ResourceLocation source, int scales, int plate, int sail, String eyes, boolean spots) {
+        return tinted(name, source, scales, plate, sail, eyes, spots ? "spot_rows" : "midnight");
+    }
+
+    /** As above for the drake, whose Scales choice ({@code scalesPart}) also decides its armour, head and spike colours. */
+    public static ResourceLocation tinted(String name, ResourceLocation source, int scales, int plate, int sail, String eyes, String scalesPart) {
+        Key key = new Key("tinted", source + "|" + eyes + "|" + scalesPart, scales, plate, sail);
         return cached(key, () -> {
             try (NativeImage image = read(source)) {
                 int w = image.getWidth(), h = image.getHeight();
                 int[] pixels = new int[w * h];
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
-                        pixels[y * w + x] = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.paint(argb(image.getPixelRGBA(x, y)), scales, plate, sail);
+                        int pixel = PartRamps.tint(name, argb(image.getPixelRGBA(x, y)));
+                        pixels[y * w + x] = eyes.isEmpty() ? pixel : net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.paint(pixel, scales, plate, sail, eyes, scalesPart);
                     }
                 }
-                return Optional.of(register("drake", key.toString(), w, h, pixels));
+                return Optional.of(register("tinted", key.toString(), w, h, pixels));
             } catch (IOException | RuntimeException e) {
-                SupernaturalBloodlines.LOGGER.warn("Storm drake: cannot tint {}", source, e);
+                SupernaturalBloodlines.LOGGER.warn("Race forms: cannot tint {}", source, e);
                 return Optional.empty();
             }
         }).orElse(source);
+    }
+
+    /** The full-bright glow layer of the drake's wing veins in the membrane colour ({@link net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks#veinGlow}). */
+    public static Optional<ResourceLocation> veinGlow(String name, ResourceLocation source, int sail) {
+        Key key = new Key("veins", source.toString(), sail, 0, 0);
+        return cached(key, () -> {
+            try (NativeImage image = read(source)) {
+                int w = image.getWidth(), h = image.getHeight();
+                int[] pixels = new int[w * h];
+                for (int i = 0; i < pixels.length; i++) {
+                    pixels[i] = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.veinGlow(PartRamps.tint(name, argb(image.getPixelRGBA(i % w, i / w))), sail);
+                }
+                return Optional.of(register("veins", key.toString(), w, h, pixels));
+            } catch (IOException | RuntimeException e) {
+                SupernaturalBloodlines.LOGGER.warn("Race forms: cannot make the vein glow of {}", source, e);
+                return Optional.empty();
+            }
+        });
     }
 
     public static void clear() {

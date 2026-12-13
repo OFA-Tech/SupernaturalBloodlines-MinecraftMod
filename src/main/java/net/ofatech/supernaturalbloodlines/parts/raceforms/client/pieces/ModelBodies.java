@@ -244,6 +244,7 @@ public final class ModelBodies {
         float pitch = Mth.lerp(partial, p.xRotO, p.getXRot());
         BoneMotion.Inputs in = new BoneMotion.Inputs(p.walkAnimation.position(partial), Math.min(1f, p.walkAnimation.speed(partial)), p.tickCount + partial, headYaw, pitch, p.onGround());
         boolean drake = name.equals("storm_drake");
+        boolean oneForm = ShowLooks.ONE_FORM.containsKey(name);
         for (Map.Entry<String, ModelPart> e : b.bones().entrySet()) {
             ModelPart part = e.getValue();
             part.resetPose();
@@ -256,16 +257,20 @@ public final class ModelBodies {
             part.xScale = scale[0];
             part.yScale = scale[1];
             part.zScale = scale[2];
-            part.visible = !look.hide().contains(e.getKey()) && (!drake || ShowLooks.visible(e.getKey(), choices));
+            part.visible = !look.hide().contains(e.getKey()) && (drake ? ShowLooks.visible(e.getKey(), choices) : !oneForm || ShowLooks.oneFormVisible(name, e.getKey(), choices));
         }
         ResourceLocation texture = b.texture();
+        if (oneForm) {
+            texture = WolfTextures.tinted(name, texture, choices.of(Slot.SCALES).tint(), -1, -1, ShowLooks.oneFormPart(name, choices, Slot.EYES), false);
+        }
         if (drake) {
             ModelPart torso = b.bones().get("torso");
             switch (ShowLooks.part(choices, Slot.BODY)) {
                 case "drake_broad" -> { torso.xScale = 1.08f; torso.zScale = 1.1f; b.bones().get("strike").xRot += .24f; }
                 case "drake_lean" -> { torso.xScale = .78f; b.bones().get("strike").yScale = 1.1f; }
             }
-            texture = WolfTextures.drake(texture, choices.of(Slot.SCALES).tint(), choices.of(Slot.UNDERSIDE).tint(), choices.of(Slot.MEMBRANE).tint());
+            texture = WolfTextures.tinted(name, texture, ShowLooks.drakeTint(choices, Slot.SCALES), ShowLooks.drakeTint(choices, Slot.UNDERSIDE), ShowLooks.drakeTint(choices, Slot.MEMBRANE),
+                    ShowLooks.part(choices, Slot.EYES), ShowLooks.part(choices, Slot.SCALES));
         }
         pose.pushPose();
         try {
@@ -275,12 +280,17 @@ public final class ModelBodies {
             VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));
             b.root().render(pose, buffer, light2, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
             if (drake) {
+                // the wing veins glow: drawn once more, full-bright and added on top (the eyes render type, as glowing face marks)
+                WolfTextures.veinGlow(name, b.texture(), ShowLooks.drakeTint(choices, Slot.MEMBRANE))
+                        .ifPresent(veins -> b.root().render(pose, buffers.getBuffer(RenderType.eyes(veins)), 0xF000F0, OverlayTexture.NO_OVERLAY));
                 pose.pushPose();
                 try {
                     for (String parent : java.util.List.of("torso", "strike", "head")) {
                         b.bones().get(parent).translateAndRotate(pose);
                     }
-                    b.bones().get(ShowLooks.part(choices, Slot.EYES)).render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), 0xF000F0, OverlayTexture.NO_OVERLAY);
+                    // white-hot is drawn once more added on top (the eyes render type, unshaded), or the face shading leaves it grey
+                    boolean whiteHot = ShowLooks.part(choices, Slot.EYES).equals("ember_white");
+                    b.bones().get(ShowLooks.EYES_BONE).render(pose, buffers.getBuffer(whiteHot ? RenderType.eyes(texture) : RenderType.entityTranslucentEmissive(texture)), 0xF000F0, OverlayTexture.NO_OVERLAY);
                 } finally {
                     pose.popPose();
                 }

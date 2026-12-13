@@ -4,7 +4,8 @@
   "tensurahorizons:storm_dragon",
   "tensurahorizons:star_king_dragon",
   "tensurahorizons:scorch_dragon",
-  "tensurahorizons:frost_dragon"
+  "tensurahorizons:frost_dragon",
+  "tensura:divine_dragon"
  ],
  "drake": {
   "BODY": [
@@ -20,7 +21,8 @@
   "WINGS": [
    "wing_bat",
    "wing_falcon",
-   "wing_mantle"
+   "wing_mantle",
+   "wing_great"
   ],
   "TAIL": [
    "tail_spined",
@@ -30,16 +32,21 @@
   "SPINES": [
    "drake_jagged",
    "drake_ridge",
-   "drake_saw"
+   "drake_saw",
+   "drake_tall"
   ],
   "EYES": [
    "ember_full",
    "ember_slit",
    "ember_iris_dark",
-   "ember_white_iris"
+   "ember_white_iris",
+   "ember_white"
   ],
   "SCALES": [
-   "midnight"
+   "midnight",
+   "veldora_blue",
+   "spot_rows",
+   "teal_true"
   ],
   "UNDERSIDE": [
    "ice_plate"
@@ -47,6 +54,59 @@
   "MEMBRANE": [
    "blue_sail"
   ]
+ },
+ "drakeSwatches": {
+  "_comment": "The drake's colour presets, first in each colour row, in the order of ShowLooks.DRAKE_PRESETS: the owner's reference look (blue scales, pale blue chest, blue wings; owner decision 2026-12-12), then the teal true dragon of the owner's colour art (teal scales, tan-pink belly plates, teal wings).",
+  "SCALES": [
+   3823800,
+   2914687
+  ],
+  "UNDERSIDE": [
+   10269414,
+   14529434
+  ],
+  "MEMBRANE": [
+   4878300,
+   3384754
+  ]
+ },
+ "oneFormBodies": {
+  "_comment": "Bodies of ours worn on the one form of a race with no forms, picked in that form's Body slot (the Dragonewt's two true forms: draconic, or humanoid on the player's own skin). parts: the choices of each slot while the body is worn, the canon one first. swatches: the colours a colour slot offers first.",
+  "dnewt_draconic": {
+   "parts": {
+    "BODY": [
+     "dnewt_draconic",
+     "dnewt_humanoid"
+    ],
+    "HORNS": [
+     "dnewt_horns_swept",
+     "dnewt_horns_short",
+     "dnewt_horns_curled"
+    ],
+    "WINGS": [
+     "wing_dnewt_bat",
+     "wing_dnewt_small",
+     "wing_dnewt_folded"
+    ],
+    "EYES": [
+     "dnewt_slit",
+     "dnewt_full",
+     "dnewt_green",
+     "dnewt_amber"
+    ],
+    "SCALES": [
+     "dnewt_scales"
+    ]
+   },
+   "swatches": {
+    "SCALES": [
+     5585536,
+     4160058,
+     9075262,
+     3429775
+    ]
+   }
+  }
  },
  "bodies": {
   "slime": {
@@ -249,6 +309,14 @@
    "face": true,
    "catch": true
   },
+  "diablo_wings": {"slot": "WINGS", "painted": true},
+  "diablo_wings_violet": {"slot": "WINGS", "painted": true},
+  "diablo_wings_swept": {"slot": "WINGS", "painted": true},
+  "diablo_claws": {"slot": "CLAWS"},
+  "diablo_gauntlet": {"slot": "CLAWS"},
+  "diablo_eyes": {"slot": "EYES", "face": true, "catch": true},
+  "diablo_slit": {"slot": "EYES", "face": true, "catch": true},
+  "diablo_glow": {"slot": "EYES", "face": true, "catch": true},
   "daemon_claws": {
    "slot": "CLAWS"
   },
@@ -278,6 +346,45 @@
   },
   "gabiru_wings_swept": {
    "slot": "WINGS"
+  },
+  "souka_horns": {
+   "slot": "HORNS",
+   "onTop": true
+  },
+  "souka_horns_short": {
+   "slot": "HORNS",
+   "onTop": true
+  },
+  "souka_horns_swept": {
+   "slot": "HORNS",
+   "onTop": true
+  },
+  "souka_wings": {
+   "slot": "WINGS",
+   "painted": true
+  },
+  "souka_wings_small": {
+   "slot": "WINGS",
+   "painted": true
+  },
+  "souka_wings_swept": {
+   "slot": "WINGS",
+   "painted": true
+  },
+  "souka_eyes": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true
+  },
+  "souka_eyes_slit": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true
+  },
+  "souka_eyes_gold": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true
   },
   "goblin_ears": {
    "slot": "EARS"
@@ -445,6 +552,72 @@
   },
   "treyni_motes": {
    "slot": "AURA"
+  },
+  "milim_horn_pale": {
+   "slot": "HORNS",
+   "onTop": true,
+   "painted": true
+  },
+  "milim_wing_dusk": {
+   "slot": "WINGS",
+   "painted": true
+  },
+  "milim_tail": {
+   "slot": "TAIL",
+   "painted": true
+  },
+  "milim_tail_curl": {
+   "slot": "TAIL",
+   "painted": true
+  },
+  "milim_tail_short": {
+   "slot": "TAIL",
+   "painted": true
+  },
+  "milim_claws": {
+   "slot": "CLAWS"
+  },
+  "milim_claws_hooked": {
+   "slot": "CLAWS"
+  },
+  "milim_claws_short": {
+   "slot": "CLAWS"
+  },
+  "milim_hide": {
+   "slot": "SKIN",
+   "painted": true
+  },
+  "milim_hide_bare": {
+   "slot": "SKIN",
+   "painted": true
+  },
+  "milim_hide_dark": {
+   "slot": "SKIN",
+   "painted": true
+  },
+  "milim_streak": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "milim_streak_long": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "milim_streak_inner": {
+   "slot": "MARKS",
+   "face": true
+  },
+  "milim_gem": {
+   "slot": "AURA",
+   "painted": true
+  },
+  "milim_gem_large": {
+   "slot": "AURA",
+   "painted": true
+  },
+  "milim_gem_pair": {
+   "slot": "AURA",
+   "painted": true
   }
  },
  "shows": {
@@ -482,7 +655,24 @@
    "milim_horn_blade",
    "milim_wing_violet_bat",
    "milim_wing_violet_arch",
-   "milim_wing_violet_fold"
+   "milim_wing_violet_fold",
+   "milim_horn_pale",
+   "milim_wing_dusk",
+   "milim_tail",
+   "milim_tail_curl",
+   "milim_tail_short",
+   "milim_claws",
+   "milim_claws_hooked",
+   "milim_claws_short",
+   "milim_hide",
+   "milim_hide_bare",
+   "milim_hide_dark",
+   "milim_streak",
+   "milim_streak_long",
+   "milim_streak_inner",
+   "milim_gem",
+   "milim_gem_large",
+   "milim_gem_pair"
   ],
   "luminous": [
    "luminous_eyes",
@@ -490,6 +680,14 @@
    "luminous_eyes_crimson"
   ],
   "daemon": [
+   "diablo_wings",
+   "diablo_wings_violet",
+   "diablo_wings_swept",
+   "diablo_claws",
+   "diablo_gauntlet",
+   "diablo_eyes",
+   "diablo_slit",
+   "diablo_glow",
    "daemon_claws",
    "daemon_claws_long",
    "daemon_claws_hooked"
@@ -504,7 +702,18 @@
    "gabiru_horns_curved",
    "gabiru_wings",
    "gabiru_wings_small",
-   "gabiru_wings_swept"
+   "gabiru_wings_swept",
+   "dnewt_draconic",
+   "dnewt_humanoid",
+   "souka_horns",
+   "souka_horns_short",
+   "souka_horns_swept",
+   "souka_wings",
+   "souka_wings_small",
+   "souka_wings_swept",
+   "souka_eyes",
+   "souka_eyes_slit",
+   "souka_eyes_gold"
   ],
   "goblin": [
    "goblin_ears",
@@ -866,8 +1075,8 @@
       "milim_eyes_slit"
      ],
      "clear": [
-      "TAIL",
       "SKIN",
+      "TAIL",
       "AURA",
       "HEAD"
      ]
@@ -886,11 +1095,11 @@
      "set": [
       "milim_horn_facet",
       "milim_wing_violet_bat",
-      "milim_eyes_slit"
+      "milim_eyes_slit",
+      "milim_hide"
      ],
      "clear": [
       "TAIL",
-      "SKIN",
       "AURA",
       "HEAD"
      ]
@@ -909,19 +1118,18 @@
      "set": [
       "storm_drake",
       "drake_swept",
-      "wing_bat",
+      "wing_great",
       "tail_spined",
-      "drake_jagged",
+      "drake_tall",
       "ember_full",
-      "midnight",
+      "veldora_blue",
       "ice_plate",
       "blue_sail"
      ]
     },
     "HUMAN": {
      "set": [
-      "gold_eyes",
-      "storm_lines"
+      "gold_eyes"
      ]
     }
    }
@@ -933,19 +1141,18 @@
      "set": [
       "storm_drake",
       "drake_swept",
-      "wing_bat",
+      "wing_great",
       "tail_spined",
-      "drake_jagged",
+      "drake_tall",
       "ember_full",
-      "midnight",
+      "veldora_blue",
       "ice_plate",
       "blue_sail"
      ]
     },
     "HUMAN": {
      "set": [
-      "gold_eyes",
-      "storm_lines"
+      "gold_eyes"
      ]
     }
    }
@@ -957,19 +1164,18 @@
      "set": [
       "storm_drake",
       "drake_swept",
-      "wing_bat",
+      "wing_great",
       "tail_spined",
-      "drake_jagged",
+      "drake_tall",
       "ember_full",
-      "midnight",
+      "veldora_blue",
       "ice_plate",
       "blue_sail"
      ]
     },
     "HUMAN": {
      "set": [
-      "gold_eyes",
-      "storm_lines"
+      "gold_eyes"
      ]
     }
    }
@@ -981,19 +1187,41 @@
      "set": [
       "storm_drake",
       "drake_swept",
-      "wing_bat",
+      "wing_great",
       "tail_spined",
-      "drake_jagged",
+      "drake_tall",
       "ember_full",
-      "midnight",
+      "veldora_blue",
       "ice_plate",
       "blue_sail"
      ]
     },
     "HUMAN": {
      "set": [
-      "gold_eyes",
-      "storm_lines"
+      "gold_eyes"
+     ]
+    }
+   }
+  },
+  "tensura:divine_dragon": {
+   "show": "true_dragon",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "storm_drake",
+      "drake_swept",
+      "wing_great",
+      "tail_spined",
+      "drake_tall",
+      "ember_full",
+      "veldora_blue",
+      "ice_plate",
+      "blue_sail"
+     ]
+    },
+    "HUMAN": {
+     "set": [
+      "gold_eyes"
      ]
     }
    }
@@ -1066,10 +1294,18 @@
   "tensura:dragonewt": {
    "show": "gabiru",
    "defaults": {
+    "TRUE": {
+     "set": ["dnewt_scales", "dnewt_horns_swept", "wing_dnewt_bat", "dnewt_slit"]
+    },
     "HUMAN": {
      "set": [
-      "gabiru_horns_long",
-      "gabiru_wings"
+      "dnewt_draconic",
+      "souka_horns",
+      "souka_wings",
+      "souka_eyes"
+     ],
+     "clear": [
+      "SKIN", "TAIL", "HEAD"
      ]
     }
    }
@@ -1077,10 +1313,18 @@
   "tensura:true_dragonewt": {
    "show": "gabiru",
    "defaults": {
+    "TRUE": {
+     "set": ["dnewt_scales", "dnewt_horns_swept", "wing_dnewt_bat", "dnewt_slit"]
+    },
     "HUMAN": {
      "set": [
-      "gabiru_horns_long",
-      "gabiru_wings"
+      "dnewt_draconic",
+      "souka_horns",
+      "souka_wings",
+      "souka_eyes"
+     ],
+     "clear": [
+      "SKIN", "TAIL", "HEAD"
      ]
     }
    }

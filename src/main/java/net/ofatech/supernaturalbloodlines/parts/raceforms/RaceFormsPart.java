@@ -35,6 +35,7 @@ public final class RaceFormsPart {
         };
         net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.treeOf = p -> net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.raceOf.apply(p)
                 .map(RaceTreeSync::entries).orElseGet(() -> p.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.TREE));
+        net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.looksChanged = FormService::refresh;
         FormSizing.register();
         PassAsHumanEvents.register();
         WolfHumanForm.register();

@@ -91,6 +91,14 @@ public final class AppearanceService {
      */
     public static volatile java.util.function.Function<ServerPlayer, Optional<String>> raceOf = p -> Optional.empty();
 
+    /** Told when a player's gallery choices change (race forms installs it): a picked body can change the true form's box. */
+    public static volatile java.util.function.Consumer<ServerPlayer> looksChanged = p -> { };
+
+    private static void setLooks(ServerPlayer p, LookChoices looks) {
+        p.setData(AppearanceSaved.LOOKS, looks);
+        looksChanged.accept(p);
+    }
+
     /** The player's whole evolution tree as the server works it out from their race now (race forms installs it); empty until installed. */
     public static volatile java.util.function.Function<ServerPlayer, List<String>> treeOf = p -> p.getData(AppearanceSaved.TREE);
 
@@ -111,9 +119,10 @@ public final class AppearanceService {
             return false;
         }
         LookChoices now = p.getData(AppearanceSaved.LOOKS);
-        LookChoices next = now.with(form, slot, choice.cleaned(slot));
+        LookChoices next = form == Form.HUMAN && slot == Slot.BODY
+                ? ShowLooks.pickBody(now, raceOf.apply(p).orElse(""), choice.cleaned(slot)) : now.with(form, slot, choice.cleaned(slot));
         if (!next.equals(now)) {
-            p.setData(AppearanceSaved.LOOKS, next);
+            setLooks(p, next);
         }
         return true;
     }
@@ -128,7 +137,7 @@ public final class AppearanceService {
         String race = raceOf.apply(p).orElseGet(() -> tree.isEmpty() ? "" : SlotOffer.raceOf(tree.getFirst()));
         LookChoices next = ShowLooks.reset(now, race, form);
         if (!next.equals(now)) {
-            p.setData(AppearanceSaved.LOOKS, next);
+            setLooks(p, next);
         }
         if (form == Form.HUMAN) {
             if (!p.getData(AppearanceSaved.HIDDEN).names().isEmpty()) {
@@ -144,7 +153,7 @@ public final class AppearanceService {
     /** A new race starts from its own look: the gallery's choices and the hidden and shown pieces go; the Face fit and the saved looks stay. */
     public static void clearForNewRace(ServerPlayer p) {
         if (!p.getData(AppearanceSaved.LOOKS).isEmpty()) {
-            p.setData(AppearanceSaved.LOOKS, LookChoices.EMPTY);
+            setLooks(p, LookChoices.EMPTY);
         }
         if (!p.getData(AppearanceSaved.HIDDEN).names().isEmpty()) {
             p.setData(AppearanceSaved.HIDDEN, HiddenPieces.NONE);
@@ -220,7 +229,7 @@ public final class AppearanceService {
         if (piecesOn()) {
             p.setData(AppearanceSaved.HIDDEN, new HiddenPieces(use.hidden()));
             setFace(p, use.face());
-            p.setData(AppearanceSaved.LOOKS, use.looks().withBodiesAllowedBy(n -> bodyAllowed(p, n)));
+            setLooks(p, use.looks().withBodiesAllowedBy(n -> bodyAllowed(p, n)));
         }
         use.vampire().ifPresent(v -> VampireLook.write(p, v));
         use.wolf().forEach((form, w) -> WolfLook.write(p, form, w));

@@ -27,7 +27,7 @@ public final class PieceNames {
     /** The bodies of our own, drawn in place of the player. */
     public static final List<String> MODELS = java.util.stream.Stream.concat(
             java.util.stream.Stream.of("dragon", "beetle", "mantis", "scorpion", "phoenix", "chimera", "treant", "beholder", "wisp", "storm_drake", "golem", "automaton", "spider"),
-            SHOW.bodies().values().stream().flatMap(b -> b.names().stream())).distinct().toList();
+            java.util.stream.Stream.concat(SHOW.bodies().values().stream().flatMap(b -> b.names().stream()), SHOW.oneFormBodies().keySet().stream())).distinct().toList();
 
     /**
      * The bodies of ours a family offers as variants of its true form, by family id (the Body slot of the gallery). The family's own look (a creature of Tensura's, a
@@ -51,7 +51,9 @@ public final class PieceNames {
 
     /** Choices of a slot that are not pieces with geometry: bodies and hair colours. */
     public static final List<String> DRAKE = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.DRAKE.values().stream().flatMap(List::stream).toList();
-    public static final java.util.Set<String> VIRTUAL = java.util.stream.Stream.of(BODY_NAMES, HAIR_NAMES, DRAKE).flatMap(List::stream).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    /** The parts of the bodies worn on a formless race's one form (eye styles, colour slots): painted on the body, never drawn as pieces. */
+    public static final List<String> ONE_FORM_PARTS = SHOW.oneFormBodies().values().stream().flatMap(b -> b.parts().values().stream()).flatMap(List::stream).toList();
+    public static final java.util.Set<String> VIRTUAL = java.util.stream.Stream.of(BODY_NAMES, HAIR_NAMES, DRAKE, ONE_FORM_PARTS).flatMap(List::stream).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** Drawn in human form too. */
     public static final Set<String> CATCH = with(Set.of("wolf_eyes", "tusks", "gold_eyes"), p -> p.catches());
@@ -66,7 +68,7 @@ public final class PieceNames {
     public static final Set<String> FACE_PAINTED = FACE.stream().filter(n -> !n.equals("wolf_eyes")).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** Face marks that glow: drawn once more with the additive eyes render type. */
-    public static final Set<String> FACE_GLOW = with(Set.of("wolf_eyes", "kakugan"), p -> p.glow());
+    public static final Set<String> FACE_GLOW = with(Set.of("wolf_eyes", "kakugan", "diablo_glow"), p -> p.glow());
 
     /** The glowing face pieces whose mask carries its own colours (a socket light is cyan): they glow in those, not in the gold tint of the older glowing marks. */
     public static final Set<String> FACE_GLOW_OWN_COLOUR = with(Set.of(), p -> p.glow());
@@ -82,7 +84,7 @@ public final class PieceNames {
     public static final Set<String> SKIN_TONED = Set.of("goblin_ears", "goblin_ears_long", "goblin_ears_short", "elf_ears", "elf_ears_swept", "elf_ears_long");
 
     /** Pieces painted in several real colours (a harpy's white and pink feathers with gold tips): a Colour swatch would multiply over all of them, so the row is not offered. */
-    public static final Set<String> PAINTED_PIECES = Set.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised");
+    public static final Set<String> PAINTED_PIECES = with(Set.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised"), p -> p.painted());
 
     public static final Set<String> AT_MOUTH = Set.of("tusks", "mandibles", "tentacles_face", "orc_tusks", "orc_tusks_long", "orc_tusks_boar");
 

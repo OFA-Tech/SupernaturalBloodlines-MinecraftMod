@@ -15,6 +15,51 @@ public final class ShowLooks {
     /** The dragon's slot lists: the body, then each slot's variants, the first of each being the canon look. */
     public static final Map<Slot, List<String>> DRAKE = DATA.drake();
 
+    /** The bodies of ours worn on the one form of a race with no forms (the Dragonewt's draconic body), with their parts. */
+    public static final Map<String, ShowData.OneFormBody> ONE_FORM = DATA.oneFormBodies();
+
+    /** The one-form body this race is drawn as: the first chosen one its own show lists. Read from the race and the synced look only, so every client draws the same. */
+    public static Optional<String> oneFormBody(String race, java.util.Collection<String> chosenBodies) {
+        List<String> own = pieces(race);
+        return chosenBodies.stream().filter(ONE_FORM::containsKey).filter(own::contains).findFirst();
+    }
+
+    /** Whether this race's one form has a Body slot: its show lists a one-form body. */
+    public static boolean hasOneFormBody(String race) {
+        return pieces(race).stream().anyMatch(ONE_FORM::containsKey);
+    }
+
+    /** A one-form body's choices in a slot, the canon first; empty for a slot it has none in. */
+    public static List<String> oneFormParts(String body, Slot slot) {
+        ShowData.OneFormBody b = ONE_FORM.get(body);
+        return b == null ? List.of() : b.parts().getOrDefault(slot, List.of());
+    }
+
+    /** The part of a one-form body drawn for a slot: the chosen one if it is one of the body's, else the canon first. */
+    public static String oneFormPart(String body, FormChoices choices, Slot slot) {
+        List<String> options = oneFormParts(body, slot);
+        return choices.of(slot).pieces().orElse(List.of()).stream().filter(options::contains).findFirst().orElse(options.isEmpty() ? "" : options.getFirst());
+    }
+
+    /** Whether a bone of a one-form body is drawn: a bone of a part variant (its name, or its name then "_") only when that variant is the chosen part. */
+    public static boolean oneFormVisible(String body, String bone, FormChoices choices) {
+        ShowData.OneFormBody b = ONE_FORM.get(body);
+        if (b == null) {
+            return true;
+        }
+        for (Map.Entry<Slot, List<String>> e : b.parts().entrySet()) {
+            if (e.getKey() == Slot.BODY || e.getKey() == Slot.EYES || e.getKey().colourOnly()) {
+                continue;
+            }
+            for (String variant : e.getValue()) {
+                if (bone.equals(variant) || bone.startsWith(variant + "_")) {
+                    return oneFormPart(body, choices, e.getKey()).equals(variant);
+                }
+            }
+        }
+        return true;
+    }
+
     /** The pieces of one show (a character's set), in file order. */
     public static List<String> show(String id) {
         return DATA.show(id);
@@ -47,6 +92,14 @@ public final class ShowLooks {
      * (Ranga's wolves). {@code entries} are the tree's {@code race|family}; none means just the race.
      */
     public static boolean bodyReached(String family, String race, java.util.Collection<String> entries, String body) {
+        if (ONE_FORM.values().stream().anyMatch(b -> b.parts().get(Slot.BODY).contains(body))) {
+            // a body of a race with no forms is worn on its one form, and only by a race whose own show lists it (the draw has the same rule)
+            return pieces(race).contains(body);
+        }
+        if (DRAKE.get(Slot.BODY).contains(body) && !drakeFamily(family)) {
+            // the drake is drawn only for the dragon family: a Lizardman whose tree reaches Divine Dragon is not let save one
+            return false;
+        }
         if (net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_FAMILIES_OFFERED.contains(family)) {
             return net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_VARIANTS.getOrDefault(family, List.of()).contains(body);
         }
@@ -71,8 +124,26 @@ public final class ShowLooks {
         return DATA.race(race).map(r -> r.of(form).set()).orElse(List.of());
     }
 
+    /** Old Dragonewts have no body selector. Only an explicit first pick opts them into the two sets of parts. */
+    public static LookChoices pickBody(LookChoices saved, String race, SlotChoice choice) {
+        if (hasOneFormBody(race) && saved.of(Form.HUMAN).of(Slot.BODY).isDefault()
+                && choice.pieces().orElse(List.of()).stream().anyMatch(pieces(race)::contains)) {
+            var start = reset(LookChoices.EMPTY, race, Form.HUMAN);
+            for (Form form : Form.values()) {
+                for (var entry : start.of(form).slots().entrySet()) {
+                    saved = saved.with(form, entry.getKey(), entry.getValue());
+                }
+            }
+        }
+        return saved.with(Form.HUMAN, Slot.BODY, choice);
+    }
+
     public static LookChoices reset(LookChoices saved, String race, Form form) {
         LookChoices out = saved.reset(form);
+        // The Body selector lives on the only available tab. Keep the draconic rig's parts in the otherwise unused true-form bank.
+        if (form == Form.HUMAN && hasOneFormBody(race)) {
+            out = reset(out, race, Form.TRUE);
+        }
         ShowData.Defaults d = DATA.race(race).map(r -> r.of(form)).orElse(ShowData.Defaults.NONE);
         if (!d.set().isEmpty() && !d.clear().isEmpty()) {
             out = without(out, form, d.clear().toArray(Slot[]::new));
@@ -107,11 +178,158 @@ public final class ShowLooks {
             return bone.startsWith(part(choices, Slot.WINGS) + "_");
         }
         for (Slot slot : List.of(Slot.HORNS, Slot.TAIL, Slot.SPINES, Slot.EYES)) {
-            if (DRAKE.get(slot).contains(bone)) {
-                return part(choices, slot).equals(bone);
+            // a variant may be several bones that follow different parents (the tall spines on the head, the neck and the back): its name, then "_"
+            for (String variant : DRAKE.get(slot)) {
+                if (bone.equals(variant) || bone.startsWith(variant + "_")) {
+                    return part(choices, slot).equals(variant);
+                }
             }
         }
         return true;
+    }
+
+    /** The bone of the drake's eyes: one bone, painted in the colours of the chosen style ({@link #paint}). */
+    public static final String EYES_BONE = "eyes";
+
+    /** Whether the drake wears the rows of pale spots (the reference art's pattern) rather than plain scales. */
+    public static boolean spots(FormChoices choices) {
+        return !part(choices, Slot.SCALES).equals("midnight");
+    }
+
+    /** The Scales choices that are colour presets, in the order of the first swatches of each drake colour row: the owner's reference look, then the teal true dragon. */
+    public static final List<String> DRAKE_PRESETS = List.of("veldora_blue", "teal_true");
+
+    public static int drakeTint(FormChoices choices, Slot slot) {
+        int tint = choices.of(slot).tint();
+        int preset = DRAKE_PRESETS.indexOf(part(choices, Slot.SCALES));
+        return tint < 0 && preset >= 0 ? DATA.drakeSwatches(slot).get(preset) : tint;
+    }
+
+    /**
+     * The true-form box of a body drawn as the drake (owner ruling 2026-12-12: what you see is what you hit): its wingspan, the top of its great wings and the height
+     * of its eyes, in blocks at a scale of 1. ShowLooksTest checks it against the drawn geometry.
+     */
+    public static final net.ofatech.supernaturalbloodlines.core.raceform.Dims DRAKE_DIMS = new net.ofatech.supernaturalbloodlines.core.raceform.Dims(2.8f, 2.6f, 1.25f);
+
+    /** Whether a true form with these choices is drawn as the drake: the dragon family with a drake body picked. Old looks with no Body choice keep the family's own look and box. */
+    public static boolean drawsDrake(String family, FormChoices trueForm) {
+        return drakeFamily(family) && SlotOffer.chosenIn(trueForm, Slot.BODY).stream().anyMatch(DRAKE.get(Slot.BODY)::contains);
+    }
+
+    /** The two marker shades the spots are painted in (light, then the darker lower edge of each spot). */
+    private static final int SPOT_LIGHT = 0xdfe7f1;
+    private static final int SPOT_DARK = 0xb4c3d6;
+    /** The marker ramps of the inner and the outer cube of each eye, light to dark. */
+    private static final int[] EYE_IN = {0xfe01a1, 0xfe02a2, 0xfe03a3, 0xfe04a4};
+    private static final int[] EYE_OUT = {0xfe11b1, 0xfe12b2, 0xfe13b3, 0xfe14b4};
+    private static final int[] EMBER = {0xff641e, 0xff932c, 0xff5218, 0xf33312};
+    private static final int[] COAL = {0x364665, 0x222c44, 0x12192c, 0x0a1020};
+    private static final int[] IVORY = {0xfffaeb, 0xeaddbd, 0xbfae94, 0x877971};
+    /** White-hot: a white core with a pale gold edge, as in the manga panel's glowing eye. */
+    private static final int[] WHITE_HOT = {0xffffff, 0xfffbea, 0xfff1c4, 0xffdc8e};
+    private static final int[] PUPIL = {0x2a2418, 0x1c1810, 0x14110b, 0x0c0a06};
+    private static final int[] YELLOW_GREEN = {0xe8f27a, 0xc6dc4a, 0xa6c032, 0x7e9420};
+    private static final int[] GREEN = {0x9ee07a, 0x6cc44c, 0x4ea236, 0x347a24};
+    private static final int[] AMBER = {0xffd27a, 0xf0a83c, 0xcc8424, 0x9a5e14};
+
+    /** The ramp of an eye cube in a style: {inner, outer}. */
+    private static int[][] eyeRamps(String style) {
+        return switch (style) {
+            case "ember_slit" -> new int[][] {COAL, EMBER};
+            case "ember_iris_dark" -> new int[][] {EMBER, COAL};
+            case "ember_white_iris" -> new int[][] {IVORY, EMBER};
+            case "ember_white" -> new int[][] {WHITE_HOT, WHITE_HOT};
+            // the Dragonewt's draconic eyes: yellow-green (Gabiru) with a slit or whole, green or amber (his followers)
+            case "dnewt_slit" -> new int[][] {PUPIL, YELLOW_GREEN};
+            case "dnewt_full" -> new int[][] {YELLOW_GREEN, YELLOW_GREEN};
+            case "dnewt_green" -> new int[][] {PUPIL, GREEN};
+            case "dnewt_amber" -> new int[][] {PUPIL, AMBER};
+            default -> new int[][] {EMBER, EMBER};
+        };
+    }
+
+    private static int indexOf(int[] ramp, int rgb) {
+        for (int i = 0; i < ramp.length; i++) {
+            if (ramp[i] == rgb) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * A pixel of the drake's texture as drawn: the eye cubes in the colours of the eye style, the spots pale or painted as the scales under them, then the three painted
+     * ramps recoloured ({@link #paint(int, int, int, int)}).
+     */
+    public static int paint(int pixel, int scales, int plate, int sail, String eyes, boolean spots) {
+        return paint(pixel, scales, plate, sail, eyes, spots ? "spot_rows" : "midnight");
+    }
+
+    /** The drake's own marker ramps, light to dark: white spikes, black leg and forearm armour, the black head, its blue speckle, and the wing veins. */
+    private static final int[] SPIKE = {0xffffff, 0xdfe9f6, 0xb3c3da, 0x7787a3};
+    private static final int[] ARMOUR = {0x33435f, 0x202a41, 0x111829, 0x091020};
+    private static final int[] HEAD = {0x34445f, 0x212b43, 0x11182b, 0x0a0f1f};
+    private static final int[] SPECK = {0x6aaad5, 0x4a7db1};
+    private static final int[] VEIN = {0xc8e9fb, 0xa9d6f0};
+    private static final int[] MIDNIGHT = {0x485c80, 0x293955, 0x19243b, 0x10162a};
+    private static final int[] SAIL = {0x97cfea, 0x67a9d6, 0x467bb2, 0x2c5088};
+
+    /**
+     * As {@link #paint(int, int, int, int, String, boolean)}, for the Scales choice {@code scalesPart}: the reference look (Storm blue) wears black armour and a black
+     * blue-speckled head; Black steel and Teal wear them in the scale colour; Black steel's spikes are dark as in canon, the others' white. The veins are the membrane's.
+     */
+    public static int paint(int pixel, int scales, int plate, int sail, String eyes, String scalesPart) {
+        boolean storm = scalesPart.equals("veldora_blue");
+        boolean steel = scalesPart.equals("midnight") || scalesPart.equals("spot_rows");
+        int rgb = pixel & 0xffffff;
+        int at;
+        if ((at = indexOf(SPIKE, rgb)) >= 0) {
+            return steel ? pixel & 0xff000000 | COAL[at] : pixel;
+        }
+        if ((at = indexOf(ARMOUR, rgb)) >= 0 || (at = indexOf(HEAD, rgb)) >= 0) {
+            return storm ? pixel & 0xff000000 | COAL[at] : paint(pixel & 0xff000000 | MIDNIGHT[at], scales, plate, sail);
+        }
+        if ((at = indexOf(SPECK, rgb)) >= 0) {
+            return storm ? paint(pixel & 0xff000000 | SAIL[at + 1], scales, plate, sail) : paint(pixel & 0xff000000 | MIDNIGHT[at + 1], scales, plate, sail);
+        }
+        if ((at = indexOf(VEIN, rgb)) >= 0) {
+            return paint(pixel & 0xff000000 | SAIL[at + 1], scales, plate, sail);
+        }
+        return paintEyesAndSpots(pixel, scales, plate, sail, eyes, !scalesPart.equals("midnight"));
+    }
+
+    /** The glow layer of the drake's wing veins, drawn full-bright and added on top: a vein pixel in the membrane's light shade, everything else nothing. */
+    public static int veinGlow(int pixel, int sail) {
+        int at = indexOf(VEIN, pixel & 0xffffff);
+        if (at < 0 || pixel >>> 24 == 0) {
+            return 0;
+        }
+        int lit = paint(0xff000000 | SAIL[0], -1, -1, sail);
+        int keep = at == 0 ? 70 : 45;
+        int out = 0xff000000;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            out |= ((lit >> shift & 255) * keep / 100) << shift;
+        }
+        return out;
+    }
+
+    private static int paintEyesAndSpots(int pixel, int scales, int plate, int sail, String eyes, boolean spots) {
+        int rgb = pixel & 0xffffff;
+        int at = indexOf(EYE_IN, rgb);
+        if (at >= 0) {
+            return pixel & 0xff000000 | eyeRamps(eyes)[0][at];
+        }
+        at = indexOf(EYE_OUT, rgb);
+        if (at >= 0) {
+            return pixel & 0xff000000 | eyeRamps(eyes)[1][at];
+        }
+        if (rgb == SPOT_LIGHT || rgb == SPOT_DARK) {
+            if (spots) {
+                return pixel;
+            }
+            pixel = pixel & 0xff000000 | (rgb == SPOT_LIGHT ? 0x293955 : 0x19243b);
+        }
+        return paint(pixel, scales, plate, sail);
     }
 
     public static int base(Slot slot) {
@@ -128,6 +346,8 @@ public final class ShowLooks {
         int rgb = pixel & 0xffffff;
         int target = switch (rgb) {
             case 0x485c80, 0x293955, 0x19243b, 0x10162a -> scales;
+            // the Dragonewt's draconic body: its purple scales and its wing membrane both follow the Scales colour (the followers' wings match their scales)
+            case 0x9a7cc4, 0x7556a3, 0x553a80, 0x36235a, 0xb593e0, 0x8f6cc0, 0x6b4c9c, 0x4a3172 -> scales;
             case 0xe6f7ff, 0xb1cee1, 0x86a8c7, 0x5978a1 -> plate;
             case 0x97cfea, 0x67a9d6, 0x467bb2, 0x2c5088 -> sail;
             default -> -1;
@@ -136,9 +356,13 @@ public final class ShowLooks {
             return pixel;
         }
         int lift = switch (rgb) {
-            case 0x485c80, 0xe6f7ff, 0x97cfea -> 36;
-            case 0x293955, 0xb1cee1, 0x67a9d6 -> 16;
-            case 0x10162a, 0x5978a1, 0x2c5088 -> -30;
+            case 0x485c80, 0xe6f7ff, 0x97cfea, 0x9a7cc4 -> 36;
+            case 0x293955, 0xb1cee1, 0x67a9d6, 0x7556a3 -> 16;
+            case 0x10162a, 0x5978a1, 0x2c5088, 0x36235a -> -30;
+            case 0xb593e0 -> 52;
+            case 0x8f6cc0 -> 30;
+            case 0x6b4c9c -> 12;
+            case 0x4a3172 -> -18;
             default -> 0;
         };
         int out = pixel & 0xff000000;

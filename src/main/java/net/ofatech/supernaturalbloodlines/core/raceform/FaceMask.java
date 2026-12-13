@@ -117,6 +117,53 @@ public final class FaceMask {
                     put(out, dx, y, e.rightX() + e.width() - 1 + shift, 0xffd2182c);
                 }
             }
+            case "diablo_eyes", "diablo_slit", "diablo_glow" -> {
+                boolean slit = piece.equals("diablo_slit");
+                eyeColumns(out, dx, e, boxColumns(e), slit ? 0xffffcc54 : 0xffb71932);
+                int[] iris = e.irisFillsEye() ? new int[] {e.leftX() + 1, e.rightX()} : e.irisColumns();
+                eyeColumns(out, dx, e, iris, slit ? 0xff40122a : 0xffffcc54);
+                if (piece.equals("diablo_glow")) {
+                    for (int x : boxColumns(e)) {
+                        put(out, dx, e.row() - 1, x, 0xb0f02330);
+                    }
+                    put(out, dx, e.row(), e.leftX() - 1, 0xcc911127);
+                    put(out, dx, e.row(), e.rightX() + e.width(), 0xcc911127);
+                }
+            }
+            case "souka_eyes" -> {
+                // Souka's green irises on a white sclera
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f2ec);
+                eyeColumns(out, dx, e, e.irisColumns(), 0xff3fae4c);
+            }
+            case "souka_eyes_gold" -> {
+                // a Dragonewt's yellow-green (Gabiru's) on a human face
+                eyeColumns(out, dx, e, e.scleraColumns(), 0xfff7f2ec);
+                eyeColumns(out, dx, e, e.irisColumns(), 0xffb6d03a);
+            }
+            case "souka_eyes_slit" -> {
+                // green with a dark slit, drawn like Milim's slit eyes
+                if (e.irisFillsEye()) {
+                    eyeColumns(out, dx, e, e.irisColumns(), 0xff3fae4c);
+                    eyeColumns(out, dx, e, new int[] {e.leftX() + 1, e.rightX()}, 0xff142a16);
+                } else if (e.scleraColumns().length > 0) {
+                    eyeColumns(out, dx, e, e.scleraColumns(), 0xff3fae4c);
+                    eyeColumns(out, dx, e, e.irisColumns(), 0xff142a16);
+                } else {
+                    eyeColumns(out, dx, e, e.irisColumns(), 0xff3fae4c);
+                }
+            }
+            case "milim_streak", "milim_streak_long", "milim_streak_inner" -> {
+                // Milim's thin black streak running down the cheek from the lower eyelid, under the outer pixel of each eye; long: a row more, stepping out; inner: under
+                // the inner pixel instead
+                int rows = piece.equals("milim_streak_long") ? 3 : 2;
+                boolean inner = piece.equals("milim_streak_inner");
+                for (int i = 0; i < rows; i++) {
+                    int step = i == 2 ? 1 : 0;
+                    int y = e.row() + e.height() + i;
+                    put(out, dx, y, inner ? e.leftX() + e.width() - 1 : e.leftX() - step, 0xff17151c);
+                    put(out, dx, y, inner ? e.rightX() : e.rightX() + e.width() - 1 + step, 0xff17151c);
+                }
+            }
             case "storm_lines", "storm_short", "storm_wide" -> zigzags(out, dx, map, piece);
             case "frey_gem", "frey_gem_small", "frey_gem_wide" -> gem(out, dx, e, piece);
             case "skeleton_sockets", "wight_lights", "adalmann_flames" -> sockets(out, dx, e, piece);

@@ -31,7 +31,7 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
  * <li>bases: {@code stand_lizard}, {@code crouch_lizard} (a creature copy of Tensura's lizardman), {@code stand_dragon}, {@code crouch_dragon} (one of our bodies),
  * {@code hybrid_human}, {@code hybrid_human_glow} (an Original hybrid in Werewolves' human form), {@code slime} (the slime family's true form as it is today),
  * {@code slime_droplet} and the other bodies of {@code PieceNames.BODY_VARIANTS} (that body picked in the Body slot), {@code slime_human} (its human form);</li>
- * <li>flags: {@code crouch} (hold sneak), {@code side} and {@code back} (the body turned 90 and 180 degrees from the view), {@code armour} (iron armour),
+ * <li>flags: {@code crouch} (hold sneak), {@code side}, {@code back} and {@code quarter} (the body turned 90, 145 and 40 degrees from the view), {@code armour} (iron armour),
  * {@code sword} (an iron sword in hand).</li>
  * </ul>
  */
@@ -77,7 +77,7 @@ final class DevScene {
             case "luminous" -> "tensura:vampire";
             case "daemon" -> "tensura:arch_daemon";
             case "ranga" -> "mysticism:tempest_star_wolf";
-            case "gabiru" -> "tensura:dragonewt";
+            case "gabiru", "souka" -> "tensura:dragonewt";
             case "goblin" -> "tensura:goblin";
             case "hobgoblin" -> "tensura:hobgoblin";
             case "orc" -> "tensura:orc";
@@ -99,10 +99,23 @@ final class DevScene {
         String family = hz != null ? hz[1] : name.startsWith("bug_") ? insectFamily(race) : name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : "";
         Form form = family.isEmpty() || name.endsWith("_human") || name.equals("daemon") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
+        if (name.equals("souka")) {
+            looks = looks.with(Form.HUMAN, Slot.BODY, ShowLooks.choice("dnewt_humanoid"));
+        }
         for (String flag : flags) {
             var slot = SlotCatalog.slotOf(flag);
             if (slot.isPresent()) {
-                looks = looks.with(form, slot.get(), ShowLooks.choice(flag));
+                boolean rig = slot.get() != Slot.BODY && ShowLooks.oneFormParts("dnewt_draconic", slot.get()).contains(flag);
+                looks = looks.with(rig ? Form.TRUE : form, slot.get(), ShowLooks.choice(flag));
+            }
+        }
+        if (name.equals("gabiru")) {
+            var palette = SlotCatalog.palette("dnewt_scales");
+            for (String flag : flags) {
+                int i = List.of("purple", "green", "olive", "blue", "custom").indexOf(flag);
+                if (i >= 0) {
+                    looks = looks.with(Form.TRUE, Slot.SCALES, new SlotChoice(Optional.of(List.of("dnewt_scales")), i == 4 ? 0xad3462 : palette.get(i), 0, 0, 100, false));
+                }
             }
         }
         if (flags.contains("custom")) {
@@ -110,6 +123,9 @@ final class DevScene {
                 int rgb = s == Slot.SCALES ? 0x682043 : s == Slot.UNDERSIDE ? 0xfad77e : 0x36b6bc;
                 looks = looks.with(form, s, new SlotChoice(Optional.empty(), rgb, 0, 0, 100, false));
             }
+        }
+        if (flags.contains("teal")) {
+            looks = looks.with(form, Slot.SCALES, ShowLooks.choice("teal_true"));
         }
         if (flags.contains("white") || flags.contains("black")) {
             looks = looks.with(form, Slot.HORNS, new SlotChoice(looks.of(form).of(Slot.HORNS).pieces(), flags.contains("black") ? 0 : 1, 0, 0, 100, false));
@@ -277,7 +293,7 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "goblin", "hobgoblin", "orc", "orclord", "harpy", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad").contains(name.replace("_human", ""));
+        showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad").contains(name.replace("_human", ""));
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 38 : 0;
         howlNow = flags.contains("howl");
         realScene = name.startsWith("real_");
@@ -340,6 +356,7 @@ final class DevScene {
             // the dev player really becomes this race, then Resets both forms as the gallery's Reset does; the shot after it is the gallery of that real player
             String race = switch (base) {
                 case "real_storm" -> "tensurahorizons:storm_dragon";
+                case "real_divine" -> "tensura:divine_dragon";
                 case "real_ogre" -> "tensura:ogre";
                 case "real_kijin" -> "tensura:kijin";
                 case "real_luminous" -> "tensura:vampire";

@@ -51,6 +51,22 @@ class PiecesAssetsTest {
     }
 
     @Test
+    void allPartRampMasksAreGreyAndResolveToTheirMaterialColours() throws Exception {
+        for (String name : java.util.stream.Stream.concat(PieceNames.ALL.stream(), PieceNames.MODELS.stream()).toList()) {
+            if (!net.ofatech.supernaturalbloodlines.core.raceform.PartRamps.has(name)) {
+                continue;
+            }
+            var img = javax.imageio.ImageIO.read(TEXTURES.resolve(PieceNames.MODELS.contains(name) ? "../models" : ".").resolve(name + ".png").toFile());
+            for (int pixel : img.getRGB(0, 0, img.getWidth(), img.getHeight(), null, 0, img.getWidth())) {
+                if (pixel >>> 24 != 0) {
+                    assertEquals((pixel & 255) * 0x010101, pixel & 0xffffff, name);
+                    assertTrue(net.ofatech.supernaturalbloodlines.core.raceform.PartRamps.tint(name, pixel) != pixel, name);
+                }
+            }
+        }
+    }
+
+    @Test
     void everyPieceHasATextureAndNoTextureIsLeftOver() throws Exception {
         for (String name : PieceNames.ALL) {
             assertTrue(Files.isRegularFile(TEXTURES.resolve(name + ".png")), name + ".png is missing");
@@ -94,7 +110,7 @@ class PiecesAssetsTest {
         Set<String> painted = new HashSet<>(PieceNames.FACE);
         painted.remove("wolf_eyes");
         assertEquals(painted, PieceNames.FACE_PAINTED);
-        assertTrue(PieceNames.FACE_GLOW.containsAll(Set.of("wolf_eyes", "kakugan")), "the older glowing marks still glow");
+        assertTrue(PieceNames.FACE_GLOW.containsAll(Set.of("wolf_eyes", "kakugan", "diablo_glow")), "the older glowing marks still glow");
         assertTrue(PieceNames.FACE.containsAll(PieceNames.FACE_PAINTED) && PieceNames.FACE.containsAll(PieceNames.FACE_GLOW));
         assertTrue(!PieceNames.CATCH.contains("kakugan") && !PieceNames.CATCH.contains("ghoul_veins"), "the kakugan is a true-form mark only");
     }
@@ -173,7 +189,7 @@ class PiecesAssetsTest {
     @Test
     void aWingPlatesEdgeFacesAreTransparent() throws Exception {
         for (String name : PieceNames.GEOMETRY) {
-            if (!name.startsWith("gabiru_wings") && !name.startsWith("milim_wing_violet")) {
+            if (!name.startsWith("gabiru_wings") && !name.startsWith("milim_wing_violet") && !name.startsWith("diablo_wings") && !name.startsWith("souka_wings")) {
                 continue;
             }
             var json = com.google.gson.JsonParser.parseString(Files.readString(GEO.resolve(name + ".json"), StandardCharsets.UTF_8)).getAsJsonObject();

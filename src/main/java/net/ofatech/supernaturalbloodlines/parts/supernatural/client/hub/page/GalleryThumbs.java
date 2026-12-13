@@ -31,8 +31,28 @@ public final class GalleryThumbs {
                 default -> new ThumbFraming(-30f, .46f, 1.15f);
             };
         }
+        boolean newt = choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> !n.equals("dnewt_humanoid")
+                && net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.ONE_FORM_PARTS.contains(n));
+        if (newt) {
+            frame = switch (slot) {
+                case HORNS -> new ThumbFraming(-60f, .86f, .45f);
+                case EYES -> new ThumbFraming(-10f, .8f, .28f);
+                default -> new ThumbFraming(-35f, .49f, 1.1f);
+            };
+        }
+        if (slot == Slot.BODY && choice.pieces().orElse(java.util.List.of()).contains("dnewt_humanoid")) {
+            frame = ThumbFraming.BODY;
+        }
         if (slot == Slot.HORNS && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("milim_horn") || n.startsWith("gabiru_horn"))) {
             frame = ThumbFraming.TALL_HORN;
+        }
+        // Milim's shoulder gem is a few pixels on the outside of the upper arm: the shoulder, close and turned to it
+        if (slot == Slot.AURA && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("milim_gem"))) {
+            frame = new ThumbFraming(-70f, .68f, .38f);
+        }
+        // Milim's tails hang behind the wings from the back: from the side, where the bands show
+        if (slot == Slot.TAIL && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("milim_tail"))) {
+            frame = new ThumbFraming(100f, .42f, .9f);
         }
         // a wolf of ours is a long body over two blocks high: all of it in the tile, from the side and a little in front
         boolean wolf = slot == Slot.BODY && choice.pieces().orElse(java.util.List.of()).stream().anyMatch(n -> n.startsWith("wolf_"));
@@ -40,7 +60,7 @@ public final class GalleryThumbs {
             frame = new ThumbFraming(-55f, .5f, 1.25f);
         }
         LivingEntity shown = StudioHooks.bodyOf(p.getUUID()).orElse(p);
-        float height = drake || wolf ? 2.2f : shown.getBbHeight();
+        float height = drake || wolf || newt ? 2.2f : shown.getBbHeight();
         int scale = frame.scale(y1 - y0, height);
         int footY = frame.footY((y0 + y1) / 2, scale, height);
         float yaw = frame.yaw();

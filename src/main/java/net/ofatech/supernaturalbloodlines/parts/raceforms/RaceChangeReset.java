@@ -102,6 +102,7 @@ public final class RaceChangeReset {
         var next = ShowLooks.reset(ShowLooks.reset(now, race, Form.TRUE), race, Form.HUMAN);
         if (!next.equals(now)) {
             p.setData(AppearanceSaved.LOOKS, next);
+            FormService.refresh(p); // a drake body by default changes the true form's box
         }
     }
 
