@@ -4,13 +4,36 @@
     {
       "members": [
         "motes",
+        "motes_cyan",
         "motes_violet"
       ],
       "iris": [
         16171596,
+        4641518,
         13660394
       ],
       "sclera": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "members": [
+        "slime_demon",
+        "slime_droplet",
+        "slime_god",
+        "slime_metal"
+      ],
+      "iris": [
+        9605778,
+        16777215,
+        14408667,
+        10658466
+      ],
+      "sclera": [
+        -1,
+        -1,
         -1,
         -1
       ]
@@ -49,9 +72,29 @@
     },
     {
       "members": [
+        "gold_bright",
+        "milim_eyes_pale"
+      ],
+      "iris": [
+        15119394,
+        13625855
+      ],
+      "sclera": [
+        15119394,
+        13625855
+      ]
+    },
+    {
+      "members": [
         "crimson_eyes",
         "violet_eyes",
         "rose_eyes",
+        "milim_eyes_blue",
+        "luminous_eyes_crimson",
+        "diablo_eyes",
+        "diablo_slit",
+        "souka_eyes",
+        "souka_eyes_gold",
         "treyni_eyes",
         "treyni_eyes_teal",
         "treyni_eyes_deep"
@@ -60,6 +103,12 @@
         13506615,
         10709982,
         15691412,
+        3963096,
+        11538992,
+        16763988,
+        4198954,
+        4173388,
+        11980858,
         9424870,
         6734512,
         5218240
@@ -68,29 +117,15 @@
         16249069,
         16249069,
         16249069,
+        16250096,
+        16249069,
+        11999538,
+        16763988,
+        16249580,
+        16249580,
         15856882,
         15856882,
         15856882
-      ]
-    },
-    {
-      "members": [
-        "milim_eyes_blue",
-        "luminous_eyes_crimson",
-        "souka_eyes",
-        "souka_eyes_gold"
-      ],
-      "iris": [
-        3963096,
-        11538992,
-        4173388,
-        11980858
-      ],
-      "sclera": [
-        16250096,
-        16249069,
-        16249580,
-        16249580
       ]
     },
     {
@@ -119,20 +154,6 @@
       "sclera": [
         16249069,
         16249069
-      ]
-    },
-    {
-      "members": [
-        "diablo_eyes",
-        "diablo_slit"
-      ],
-      "iris": [
-        16763988,
-        4198954
-      ],
-      "sclera": [
-        11999538,
-        16763988
       ]
     },
     {
@@ -215,6 +236,40 @@
         13032522,
         7128140,
         15771708
+      ]
+    },
+    {
+      "members": [
+        "milim_wing_violet_bat",
+        "gabiru_wings",
+        "souka_wings",
+        "milim_wing_dusk"
+      ],
+      "iris": [
+        7753885,
+        5072737,
+        5115924,
+        2500142
+      ],
+      "sclera": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "members": [
+        "gabiru_wings_swept",
+        "souka_wings_swept"
+      ],
+      "iris": [
+        5072737,
+        5115924
+      ],
+      "sclera": [
+        -1,
+        -1
       ]
     },
     {

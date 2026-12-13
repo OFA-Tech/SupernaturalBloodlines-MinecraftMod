@@ -37,7 +37,10 @@ final class ColourVariantScan {
             face(new FaceMap.Eyes(true, 1, 0, 6, 2, 0, 1, 6, 7, 2)));
 
     /** A piece as the scan sees it: what is not colour ({@code shape}) and its pixels in order ({@code pixels}, ARGB). */
-    record Art(String shape, int[] pixels) {
+    record Art(String shape, int[] pixels, double[] pose) {
+        Art(String shape, int[] pixels) {
+            this(shape, pixels, new double[0]);
+        }
     }
 
     private ColourVariantScan() {
@@ -59,13 +62,17 @@ final class ColourVariantScan {
     /** The lists a slot's choices come from, each scanned on its own: the slot's shared pieces, the drake's and each one-form body's parts are separate rigs. */
     static List<List<String>> sources(Slot slot) {
         List<List<String>> out = new ArrayList<>();
+        if (slot.colourOnly()) {
+            return out; // a colour slot of the drake: its choices are colours already
+        }
         List<String> drake = ShowLooks.DRAKE.getOrDefault(slot, List.of());
         List<String> oneForm = ShowLooks.ONE_FORM.values().stream().flatMap(b -> b.parts().getOrDefault(slot, List.of()).stream()).toList();
-        out.add(SlotCatalog.pieces(slot).stream().filter(p -> !drake.contains(p) && !oneForm.contains(p)).toList());
+        // the bodies come from a set (no fixed order): by name, so the types found never change from run to run
+        out.add(SlotCatalog.pieces(slot).stream().filter(p -> !drake.contains(p) && !oneForm.contains(p)).sorted(slot == Slot.BODY ? java.util.Comparator.naturalOrder() : (a, b) -> 0).toList());
         if (!drake.isEmpty()) {
             out.add(drake);
         }
-        ShowLooks.ONE_FORM.values().forEach(b -> {
+        ShowLooks.ONE_FORM.entrySet().stream().sorted(Map.Entry.comparingByKey()).map(Map.Entry::getValue).forEach(b -> {
             if (!b.parts().getOrDefault(slot, List.of()).isEmpty()) {
                 out.add(b.parts().get(slot));
             }
@@ -81,37 +88,58 @@ final class ColourVariantScan {
         return out;
     }
 
+    /** The most a pose may move (degrees of rotation, pixels of pivot and origin) and still be the same pose family: a raised or swept wing is a type of its own. */
+    static final double POSE_FAMILY = 5;
+    /** The share of texels opaque in one but not the other that two pieces may differ by. */
+    static final double ALPHA_AGREE = 0.95;
+    /** The share of texels that may break the colour map (a few touched-up texels, a pupil one shade darker). */
+    static final double MISFIT = 0.06;
+    /** The luminance-rank correlation two painted textures need: the same light and shade, in other colours. */
+    static final double LUMA_RANK = 0.85;
+
+    /**
+     * Whether {@code b} is a colour of {@code a}'s type: the same shape and flags, the same alpha mask, the same colour layout (a flat mask: at most {@link #MISFIT} of its
+     * texels off a palette swap; a painted texture: that, or its luminance in the same rank order) and another colour (a repattern in the same colours is a type of its own).
+     */
+    static boolean sameKind(Art a, Art b, int[] swatchA, int[] swatchB) {
+        if (!a.shape().equals(b.shape()) || a.pixels().length != b.pixels().length || alphaAgree(a, b) < ALPHA_AGREE || java.util.Arrays.equals(swatchA, swatchB)) {
+            return false;
+        }
+        boolean painted = a.shape().startsWith("geo") || a.shape().startsWith("body");
+        return misfit(a, b) <= MISFIT || painted && lumaRank(a, b) >= LUMA_RANK;
+    }
+
+    /**
+     * Types and their colours (the design note): each piece joins the first earlier type whose head it is a colour of ({@link #sameKind}, the pose aside), so the
+     * colours of a texture are found once for all its poses; then each type splits into pose families ({@link #POSE_FAMILY}). In slot order.
+     */
     static List<List<String>> group(List<String> pieces) {
         Map<String, Art> arts = new LinkedHashMap<>();
+        Map<String, int[]> swatches = new HashMap<>();
         for (String p : pieces) {
             arts.put(p, art(p));
+            swatches.put(p, swatch(p));
         }
-        // heads first: the finest split of pixels, in slot order among equals
-        List<String> byFineness = new ArrayList<>(pieces);
-        byFineness.sort((a, b) -> Integer.compare(classes(arts.get(b).pixels()), classes(arts.get(a).pixels())));
-        Map<String, List<String>> heads = new LinkedHashMap<>();
-        Map<String, String> headOf = new HashMap<>();
-        for (String p : byFineness) {
-            String head = heads.keySet().stream().filter(h -> refines(arts.get(h), arts.get(p))).findFirst().orElse(null);
-            if (head == null) {
-                heads.put(p, new ArrayList<>(List.of(p)));
-                headOf.put(p, p);
-            } else {
-                heads.get(head).add(p);
-                headOf.put(p, head);
-            }
-        }
-        // back in slot order: a group sits where its first piece does, its pieces in slot order
-        List<List<String>> out = new ArrayList<>();
-        java.util.Set<String> done = new java.util.HashSet<>();
+        List<List<String>> textures = new ArrayList<>();
         for (String p : pieces) {
-            String head = headOf.get(p);
-            if (done.add(head)) {
-                List<String> members = new ArrayList<>(heads.get(head));
-                members.sort(java.util.Comparator.comparingInt(pieces::indexOf));
-                out.add(List.copyOf(members));
+            List<String> home = textures.stream().filter(t -> sameKind(arts.get(t.getFirst()), arts.get(p), swatches.get(t.getFirst()), swatches.get(p))
+                    && t.stream().noneMatch(m -> java.util.Arrays.equals(swatches.get(m), swatches.get(p)) && poseDelta(arts.get(m), arts.get(p)) <= POSE_FAMILY)).findFirst().orElse(null);
+            if (home == null) {
+                textures.add(new ArrayList<>(List.of(p)));
+            } else {
+                home.add(p);
             }
         }
+        List<List<String>> out = new ArrayList<>();
+        for (List<String> t : textures) {
+            List<List<String>> families = new ArrayList<>();
+            for (String p : t) {
+                families.stream().filter(f -> poseDelta(arts.get(f.getFirst()), arts.get(p)) <= POSE_FAMILY).findFirst()
+                        .ifPresentOrElse(f -> f.add(p), () -> families.add(new ArrayList<>(List.of(p))));
+            }
+            families.forEach(f -> out.add(List.copyOf(f)));
+        }
+        out.sort(java.util.Comparator.comparingInt(g -> pieces.indexOf(g.getFirst())));
         return out;
     }
 
@@ -173,6 +201,137 @@ final class ColourVariantScan {
         return out;
     }
 
+    /** The largest difference between two poses (degrees of rotation, pixels of pivot and origin); infinite when they place different numbers of things. */
+    static double poseDelta(Art a, Art b) {
+        if (a.pose().length != b.pose().length) {
+            return Double.POSITIVE_INFINITY;
+        }
+        double max = 0;
+        for (int i = 0; i < a.pose().length; i++) {
+            max = Math.max(max, Math.abs(a.pose()[i] - b.pose()[i]));
+        }
+        return max;
+    }
+
+    /** Of the texels opaque in either, the share opaque in both. */
+    static double alphaAgree(Art a, Art b) {
+        int either = 0;
+        int both = 0;
+        for (int i = 0; i < Math.min(a.pixels().length, b.pixels().length); i++) {
+            boolean pa = a.pixels()[i] >>> 24 != 0;
+            boolean pb = b.pixels()[i] >>> 24 != 0;
+            either += pa || pb ? 1 : 0;
+            both += pa && pb ? 1 : 0;
+        }
+        return a.pixels().length != b.pixels().length ? 0 : either == 0 ? 1 : (double) both / either;
+    }
+
+    /**
+     * How far {@code b} is from a recolour of {@code a}: each colour of one is sent to the colour the other mostly has there, and this is the share of the texels opaque in
+     * both that do not follow it, the worse of the two ways. 0: a palette swap; a few per cent: the same painting with a few texels touched up.
+     */
+    static double misfit(Art a, Art b) {
+        return Math.max(oneWay(a.pixels(), b.pixels()), oneWay(b.pixels(), a.pixels()));
+    }
+
+    private static double oneWay(int[] a, int[] b) {
+        Map<Integer, Map<Integer, Integer>> votes = new HashMap<>();
+        int both = 0;
+        for (int i = 0; i < Math.min(a.length, b.length); i++) {
+            if (a[i] >>> 24 != 0 && b[i] >>> 24 != 0) {
+                both++;
+                votes.computeIfAbsent(a[i], k -> new HashMap<>()).merge(b[i], 1, Integer::sum);
+            }
+        }
+        int bad = 0;
+        for (Map<Integer, Integer> v : votes.values()) {
+            bad += v.values().stream().mapToInt(Integer::intValue).sum() - java.util.Collections.max(v.values());
+        }
+        return both == 0 ? 0 : (double) bad / both;
+    }
+
+    /** Spearman's rank correlation of the luminance of the texels opaque in both: 1 when light and shade fall in the same order, whatever the colours. */
+    static double lumaRank(Art a, Art b) {
+        List<int[]> both = new ArrayList<>();
+        for (int i = 0; i < Math.min(a.pixels().length, b.pixels().length); i++) {
+            if (a.pixels()[i] >>> 24 != 0 && b.pixels()[i] >>> 24 != 0) {
+                both.add(new int[] {luma(a.pixels()[i]), luma(b.pixels()[i])});
+            }
+        }
+        if (both.size() < 2) {
+            return 1;
+        }
+        double[] ra = ranks(both.stream().mapToInt(p -> p[0]).toArray());
+        double[] rb = ranks(both.stream().mapToInt(p -> p[1]).toArray());
+        double ma = java.util.Arrays.stream(ra).average().orElse(0);
+        double mb = java.util.Arrays.stream(rb).average().orElse(0);
+        double num = 0;
+        double da = 0;
+        double db = 0;
+        for (int i = 0; i < ra.length; i++) {
+            num += (ra[i] - ma) * (rb[i] - mb);
+            da += (ra[i] - ma) * (ra[i] - ma);
+            db += (rb[i] - mb) * (rb[i] - mb);
+        }
+        // a flat piece (one shade) against another flat one has the same layout
+        return da == 0 || db == 0 ? (da == db ? 1 : 0) : num / Math.sqrt(da * db);
+    }
+
+    /** Average ranks (ties share their mean rank). */
+    private static double[] ranks(int[] v) {
+        Integer[] idx = new Integer[v.length];
+        for (int i = 0; i < v.length; i++) {
+            idx[i] = i;
+        }
+        java.util.Arrays.sort(idx, java.util.Comparator.comparingInt(i -> v[i]));
+        double[] out = new double[v.length];
+        for (int i = 0; i < v.length;) {
+            int j = i;
+            while (j + 1 < v.length && v[idx[j + 1]] == v[idx[i]]) {
+                j++;
+            }
+            for (int k = i; k <= j; k++) {
+                out[idx[k]] = (i + j) / 2.0;
+            }
+            i = j + 1;
+        }
+        return out;
+    }
+
+    static int luma(int argb) {
+        return ((argb >> 16 & 0xFF) * 299 + (argb >> 8 & 0xFF) * 587 + (argb & 0xFF) * 114) / 1000;
+    }
+
+    /** Each opaque texel's luminance band, 0 (darkest) to 3, by its rank among the piece's own luminances; -1 for a clear one. */
+    static int[] bands(int[] pixels) {
+        int[] distinct = java.util.Arrays.stream(pixels).filter(p -> p >>> 24 != 0).map(ColourVariantScan::luma).distinct().sorted().toArray();
+        int[] out = new int[pixels.length];
+        for (int i = 0; i < pixels.length; i++) {
+            if (pixels[i] >>> 24 == 0) {
+                out[i] = -1;
+                continue;
+            }
+            int rank = java.util.Arrays.binarySearch(distinct, luma(pixels[i]));
+            out[i] = distinct.length < 2 ? 0 : Math.min(3, rank * 4 / distinct.length);
+        }
+        return out;
+    }
+
+    /** Of the texels opaque in both, the share in the same luminance band: the same light and shade painted in other colours. */
+    static double bandAgree(Art a, Art b) {
+        int[] ba = bands(a.pixels());
+        int[] bb = bands(b.pixels());
+        int both = 0;
+        int same = 0;
+        for (int i = 0; i < Math.min(ba.length, bb.length); i++) {
+            if (ba[i] >= 0 && bb[i] >= 0) {
+                both++;
+                same += ba[i] == bb[i] ? 1 : 0;
+            }
+        }
+        return both == 0 ? 1 : (double) same / both;
+    }
+
     private static int classes(int[] pixels) {
         return (int) java.util.Arrays.stream(pixels).distinct().count();
     }
@@ -205,7 +364,8 @@ final class ColourVariantScan {
     /** The art of one choice: a face mask, a geometry piece, a body, a hair colour, or a part painted on a body. */
     static Art art(String piece) {
         var show = ShowData.get().pieces().get(piece);
-        String flags = show == null ? "" : "|" + show.slot() + show.face() + show.onTop() + show.catches() + show.glow();
+        // when a piece is drawn (catches: in the human form too) is the member's own, not its look: not compared
+        String flags = "|" + (show != null && show.onTop()) + (show != null && show.glow());
         Optional<Integer> hair = SlotCatalog.hairColour(piece);
         if (hair.isPresent()) {
             return new Art("hair", new int[] {0xFF000000 | hair.get()});
@@ -227,7 +387,7 @@ final class ColourVariantScan {
                     px.add(v);
                 }
             }
-            return new Art("face" + flags + PieceNames.FACE_GLOW.contains(piece), px.stream().mapToInt(Integer::intValue).toArray());
+            return new Art("face|" + (PieceNames.FACE_GLOW.contains(piece) || show != null && show.glow()), px.stream().mapToInt(Integer::intValue).toArray());
         }
         boolean body = PieceNames.MODELS.contains(piece);
         String geo = text(ASSETS + "race_forms/geo/" + (body ? "models/" : "pieces/") + piece + ".json");
@@ -236,6 +396,7 @@ final class ColourVariantScan {
         }
         JsonObject g = JsonParser.parseString(geo).getAsJsonObject();
         g.remove("tint");
+        List<Double> pose = new ArrayList<>();
         String dir = body ? "models/" : "pieces/";
         BufferedImage tex = image(ASSETS + "textures/entity/race_forms/" + dir + piece + ".png");
         BufferedImage accent = body ? image(ASSETS + "textures/entity/race_forms/accents/" + piece + ".png") : null;
@@ -244,6 +405,7 @@ final class ColourVariantScan {
         List<int[]> cubes = new ArrayList<>();
         g.remove("texture");
         collectCubes(g, cubes);
+        collectPose(g, pose);
         for (BufferedImage img : new BufferedImage[] {tex, accent}) {
             if (img == null) {
                 continue;
@@ -257,7 +419,24 @@ final class ColourVariantScan {
             }
         }
         return new Art((body ? "body" : "geo") + flags + "|" + canonical(g) + "|" + (tex != null) + (accent != null) + "|" + PieceNames.GLOW_PASS.contains(piece),
-                px.stream().mapToInt(Integer::intValue).toArray());
+                px.stream().mapToInt(Integer::intValue).toArray(), pose.stream().mapToDouble(Double::doubleValue).toArray());
+    }
+
+    /** The numbers that place the cubes (every rotation, pivot and origin, in file order), taken out of the json: the pose, compared apart from the shape. */
+    private static void collectPose(JsonElement e, List<Double> out) {
+        if (e.isJsonArray()) {
+            e.getAsJsonArray().forEach(c -> collectPose(c, out));
+        } else if (e.isJsonObject()) {
+            JsonObject o = e.getAsJsonObject();
+            o.remove("name");
+            for (String key : new String[] {"rotation", "pivot", "origin"}) {
+                if (o.has(key) && o.get(key).isJsonArray()) {
+                    o.getAsJsonArray(key).forEach(n -> out.add(key.equals("rotation") ? Math.toDegrees(n.getAsDouble()) : n.getAsDouble()));
+                    o.remove(key);
+                }
+            }
+            o.entrySet().forEach(en -> collectPose(en.getValue(), out));
+        }
     }
 
     /** Each cube's box-UV area ({u, v, width, height} in texels), in file order; the uv is removed from the json so only the shape is compared. */

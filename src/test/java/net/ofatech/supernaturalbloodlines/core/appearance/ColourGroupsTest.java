@@ -79,6 +79,29 @@ class ColourGroupsTest {
         assertEquals(2, ColourGroups.collapse(ShowLooks.ONE_FORM.get("dnewt_draconic").parts().get(Slot.EYES), List.of()).size(), "slit and solid draconic eyes");
     }
 
+    /** Owner 2026-12-13 ("Gold eyes", "Bright gold", "Pale eyes" are colours): no eye or wing tile is named after a colour; a type whose piece name is a colour has a type name. */
+    @Test
+    void noEyeOrWingTileIsNamedAfterAColour() throws Exception {
+        com.google.gson.JsonObject lang;
+        try (var in = ColourGroupsTest.class.getResourceAsStream("/assets/supernaturalbloodlines/lang/en_us.json")) {
+            lang = com.google.gson.JsonParser.parseString(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+        java.util.regex.Pattern colour = java.util.regex.Pattern.compile("(?i)\\b(gold|golden|crimson|violet|blue|red|green|pale|amber|cyan|azure|rose|yellow|teal|dusk|white|black|silver)\\b");
+        List<String> bad = new ArrayList<>();
+        for (Slot slot : List.of(Slot.EYES, Slot.WINGS)) {
+            for (List<String> g : ColourVariantScan.groups().get(slot)) {
+                String head = g.getFirst();
+                var type = lang.get("supernaturalbloodlines.raceform.type." + head);
+                var piece = lang.get("supernaturalbloodlines.raceform.piece." + head);
+                String shown = type != null ? type.getAsString() : piece == null ? head : piece.getAsString();
+                if (colour.matcher(shown).find()) {
+                    bad.add(head + " = " + shown);
+                }
+            }
+        }
+        assertEquals(List.of(), bad, "tiles named after a colour");
+    }
+
     /** The two pickers: an iris colour keeps the sclera when the type has that pair, else takes the first member with that iris. */
     @Test
     void theIrisAndScleraPickersChooseAMember() {
