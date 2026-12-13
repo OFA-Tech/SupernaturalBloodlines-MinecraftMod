@@ -136,8 +136,8 @@
         const length = cfg.covLen + i % 3;
         const z = 2.4 + (i % 2) * 0.3;
         coverts.push(B('covert_' + side + i, [s * x, y, 3], [
-          C(s * x - 1, y - length, z, 2, length, 2, 'c4light'),
-          C(s * x - 0.5, y - length - 1, z + 0.1, 1, 2, 2, 'c4mid')
+          C(s * x - 1, y - length, z, 2, length, 2, 'hw_' + name + (s > 0 ? '_l' : '_r')),
+          C(s * x - 0.5, y - length - 1, z + 0.1, 1, 2, 2, 'hw_' + name + (s > 0 ? '_l' : '_r'))
         ], [], [0, 0, -s * (10 + t * 24)]));
       }
       return B('wing_' + side, [2 * s, cfg.y0, 3], cubes, coverts, [0, s * cfg.turn, s * cfg.lift]);
