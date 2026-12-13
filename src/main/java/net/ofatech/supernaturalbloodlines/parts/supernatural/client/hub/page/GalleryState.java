@@ -334,6 +334,7 @@ public final class GalleryState {
         List<Slot> slots = SlotOffer.tabs().stream().filter(s -> s != Slot.BODY || form == Form.TRUE || oneForm).toList();
         var saved = p.getData(AppearanceSaved.LOOKS).of(form);
         java.util.Optional<String> worn = bodyOn(form, race, saved);
+        humanBody = oneForm(Form.HUMAN, race) ? java.util.Optional.empty() : bodyOn(Form.HUMAN, race, p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN));
         draconic = worn.isPresent();
         oneFormBody = GalleryModel.oneFormBody(oneForm(Form.HUMAN, race), bodyOn(Form.HUMAN, race, p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN)));
         boolean dragon = drakeTree(form, race);
@@ -415,8 +416,15 @@ public final class GalleryState {
             return oneFormBody.get().isEmpty() ? Component.translatable(KEY + "form.one")
                     : Component.translatable(KEY + "form.body", GalleryParts.pieceName(oneFormBody.get()));
         }
+        if (f == Form.HUMAN && humanBody.isPresent()) {
+            // the human form wears a body of ours (a True Dragonewt's draconic body): say so, the picture is that body, not the true form
+            return Component.translatable(KEY + "form.human_body", Component.translatable(HUB + "form.human"), GalleryParts.pieceName(humanBody.get()));
+        }
         return Component.translatable(HUB + (f == Form.HUMAN ? "form.human" : "form.true"));
     }
+
+    /** The body of ours the human form wears, set each frame (empty: the player's own body). */
+    private java.util.Optional<String> humanBody = java.util.Optional.empty();
 
     Component formLabel(GalleryModel.FormRow row) {
         return switch (row.kind()) {
