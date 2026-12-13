@@ -63,6 +63,23 @@ class ItemRampsTest {
         }
     }
 
+    @Test void dyeVariantsChangeOnlyTheSealOrLiquid() throws IOException {
+        var data = ramps();
+        for (String key : json("/item_ramps/originals.json").keySet()) {
+            if (!key.matches("item/(3d/)?(spirit_contract_.*|(vampire|klaus|sires|doppelganger|dragon)_blood)")) continue;
+            var dyes = data.variants().get(key);
+            assertNotNull(dyes, key);
+            assertEquals(16, dyes.size(), key);
+            assertEquals(16, dyes.values().stream().map(t -> t[204]).distinct().count(), key);
+            for (int pixel : pixels(key)) {
+                int grey = pixel & 255;
+                if ((252 - grey) % 48 != 0) {
+                    for (var table : dyes.values()) assertEquals(data.textures().get(key)[grey], table[grey], key);
+                }
+            }
+        }
+    }
+
     @Test void metalSilverIsTheDefault() throws IOException {
         var data = ramps();
         var metals = data.variants().get("item/sun_ring");
