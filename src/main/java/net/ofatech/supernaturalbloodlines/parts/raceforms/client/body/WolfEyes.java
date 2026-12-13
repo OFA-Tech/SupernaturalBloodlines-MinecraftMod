@@ -89,8 +89,11 @@ public final class WolfEyes {
             return;
         }
         net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Eyes mood = EyeMood.eyes(player, glowsInHuman(player));
-        int lit = mood.glow() ? 0xF000F0 : light;
-        if (mood.iris() < 0 && mood.sclera() < 0) {
+        // angry, transformed or flaring (#1883): the rank iris glows at the rank's brightness, as a hybrid kind's: the eyes lit like the skin, the rank colour added full
+        // bright over the iris (an emissive draw alone is still shaded by the face's light, a dull ochre)
+        boolean rankGlow = net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.rankGlow(net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WOLF, mood);
+        int lit = mood.glow() && !rankGlow ? 0xF000F0 : light;
+        if (mood.iris() < 0 && mood.sclera() < 0 && !rankGlow) {
             // the Rank swatch, the default: the rank's colour on the iris, as before
             paintOn(model, pose, buffers, player.getSkin().texture(), player.getData(AppearanceSaved.FACE_FIT), colour.get(), lit);
             return;
@@ -101,12 +104,18 @@ public final class WolfEyes {
         FaceMap map = FaceMaps.of(skin).fitted(fit);
         boolean onHat = model.hat.visible && map.eyesOnOverlay();
         int core = mood.iris() >= 0 ? mood.iris() : colour.get().core();
-        VampireMasks.of(skin, net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle.IRIS.store(false), fit, onHat, core, net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.NO_RANK, net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.ALL,
-                net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.NO_RANK, net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.NO_RANK, mood.sclera()).ifPresent(mask -> {
-                    ModelPart part = onHat ? model.hat : model.head;
+        var none = net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.NO_RANK;
+        int iris = net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle.IRIS.store(false);
+        ModelPart part = onHat ? model.hat : model.head;
+        VampireMasks.of(skin, iris, fit, onHat, core, none, rankGlow ? net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.FLAT : net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.ALL,
+                none, none, mood.sclera()).ifPresent(mask -> {
                     RenderType type = lit == 0xF000F0 ? RenderType.entityTranslucentEmissive(mask) : RenderType.entityTranslucent(mask);
                     part.render(pose, buffers.getBuffer(type), lit, OverlayTexture.NO_OVERLAY);
                 });
+        if (rankGlow) {
+            VampireMasks.of(skin, iris, fit, onHat, core, none, net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.BRIGHT, none, none)
+                    .ifPresent(bright -> part.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, OverlayTexture.NO_OVERLAY));
+        }
     }
 
     /** The colour on the eyes of this skin, on the head or on the hat when it covers them, lit at {@code light} (full bright is 0xF000F0). */

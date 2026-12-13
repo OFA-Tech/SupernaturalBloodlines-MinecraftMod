@@ -69,6 +69,14 @@ public final class EyeLight {
         return new Eyes(iris, sclera, glowChosen || out);
     }
 
+    /**
+     * Whether the eyes get the rank glow: a werewolf-like whose iris is the rank's ({@code iris} -1) and glows (angry, transformed, flaring, or its Rank glow box) has its
+     * rank colour added full bright over the eyes, the brighter step over a vampire's glow (#1821, #1883). A picked iris that glows is not the rank's.
+     */
+    public static boolean rankGlow(Kind kind, Eyes eyes) {
+        return (kind == Kind.WOLF || kind == Kind.HYBRID) && eyes.glow() && eyes.iris() < 0;
+    }
+
     /** A face mark of the Eyes slot: it paints the eyes' colour, so a werewolf-like is neither offered it nor has it drawn over its rank eyes. */
     public static boolean colourMark(String piece) {
         return PieceNames.FACE.contains(piece) && net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog.slotOf(piece)

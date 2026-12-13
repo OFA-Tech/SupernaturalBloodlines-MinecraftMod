@@ -34,6 +34,21 @@ class EyeLightTest {
         assertEquals(new EyeLight.Decision(DARK, false), EyeLight.decide(false, false, true, true), "a pure vampire is never a wolf");
     }
 
+    /**
+     * Owner #1883: a pure werewolf's flare or anger lights its rank iris added full bright, as a hybrid kind's does (the brighter step over a vampire's glow); calm, or a
+     * vampire, it is not added. The round-3 sheet showed a pure werewolf's flared iris dull ochre: only the hybrid's draw added it.
+     */
+    @Test
+    void aWerewolfLikesFlareAddsTheRankGlowAVampiresDoesNot() {
+        for (EyeLight.Kind kind : new EyeLight.Kind[] {EyeLight.Kind.WOLF, EyeLight.Kind.HYBRID}) {
+            assertEquals(true, EyeLight.rankGlow(kind, EyeLight.now(kind, 0x2FA8A0, 0xF0A0C0, false, false, false, true)), kind + " flaring");
+            assertEquals(true, EyeLight.rankGlow(kind, EyeLight.now(kind, -1, -1, false, true, false, false)), kind + " angry");
+            assertEquals(false, EyeLight.rankGlow(kind, EyeLight.now(kind, 0x2FA8A0, 0xF0A0C0, false, false, false, false)), kind + " calm");
+        }
+        assertEquals(false, EyeLight.rankGlow(EyeLight.Kind.VAMPIRE, EyeLight.now(EyeLight.Kind.VAMPIRE, 0x2FA8A0, -1, false, false, false, true)), "a vampire glows a step below");
+        assertEquals(false, EyeLight.rankGlow(EyeLight.Kind.WOLF, new EyeLight.Eyes(0x2FA8A0, -1, true)), "a picked iris that glows (the Glow box) is not the rank's");
+    }
+
     /** The face marks that colour the eyes (iris, sclera or both): a werewolf-like neither gets them offered nor drawn, its rank eyes would be painted over. */
     @Test
     void eyeColourMarksAreTheFaceMarksOfTheEyesSlot() {
