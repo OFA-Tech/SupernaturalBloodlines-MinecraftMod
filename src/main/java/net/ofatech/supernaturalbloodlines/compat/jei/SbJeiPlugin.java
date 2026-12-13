@@ -7,22 +7,32 @@ import java.util.Set;
 import java.util.TreeSet;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.ItemMods;
+import net.ofatech.supernaturalbloodlines.core.tint.CoreTint;
 import net.ofatech.supernaturalbloodlines.shared.compat.JeiPages;
 
 /**
@@ -47,6 +57,10 @@ public class SbJeiPlugin implements IModPlugin {
         if (!ModList.get().isLoaded("jei")) {
             return;
         }
+        var level = Minecraft.getInstance().level;
+        if (level != null && level.getRecipeManager().byKey(UID.withPath("tint_dye")).isPresent()) {
+            registration.addRecipes(RecipeTypes.CRAFTING, tintExamples());
+        }
         for (JeiPages.Page page : JeiPages.PAGES) {
             List<ItemStack> stacks = new ArrayList<>();
             for (String path : page.items()) {
@@ -58,6 +72,23 @@ public class SbJeiPlugin implements IModPlugin {
                 registration.addIngredientInfo(stacks, VanillaTypes.ITEM_STACK, Component.translatable(page.key()));
             }
         }
+    }
+
+    // The special recipe copies components at craft time; JEI needs concrete inputs and outputs.
+    private static List<RecipeHolder<CraftingRecipe>> tintExamples() {
+        List<RecipeHolder<CraftingRecipe>> examples = new ArrayList<>();
+        for (var holder : BuiltInRegistries.ITEM.getTagOrEmpty(CoreTint.TINTABLE)) {
+            Item item = holder.value();
+            var key = BuiltInRegistries.ITEM.getKey(item);
+            for (DyeColor dye : DyeColor.values()) {
+                var result = new ItemStack(item);
+                result.set(CoreTint.TINT.get(), dye);
+                var ingredients = NonNullList.of(Ingredient.EMPTY, Ingredient.of(item), Ingredient.of(DyeItem.byColor(dye)));
+                var id = UID.withPath("tint_dye/" + key.getNamespace() + "/" + key.getPath() + "/" + dye.getName());
+                examples.add(new RecipeHolder<>(id, new ShapelessRecipe("", CraftingBookCategory.MISC, result, ingredients)));
+            }
+        }
+        return examples;
     }
 
     @Override
