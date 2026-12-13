@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "supernaturalbloodlines:sun_ring",
+    { "id": "supernaturalbloodlines:sun_necklace", "required": false },
+    { "id": "supernaturalbloodlines:sun_bracelet", "required": false }
+  ]
+}

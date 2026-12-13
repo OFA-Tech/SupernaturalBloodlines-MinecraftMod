@@ -37,4 +37,16 @@ final class InventorySlots {
         }
         return Optional.empty();
     }
+
+    static Optional<ItemStack> find(Player p, TagKey<Item> tag, Predicate<ItemStack> filter) {
+        Inventory inv = p.getInventory();
+        for (NonNullList<ItemStack> list : java.util.List.of(inv.items, inv.armor, inv.offhand)) {
+            for (ItemStack s : list) {
+                if (!s.isEmpty() && s.is(tag) && filter.test(s)) {
+                    return Optional.of(s);
+                }
+            }
+        }
+        return Optional.empty();
+    }
 }

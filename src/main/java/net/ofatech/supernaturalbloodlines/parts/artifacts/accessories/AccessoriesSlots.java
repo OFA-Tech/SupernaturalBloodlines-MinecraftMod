@@ -123,6 +123,11 @@ public final class AccessoriesSlots {
         return first(p, s -> s.is(item) && filter.test(s));
     }
 
+    /** Tag form: the first worn stack of the tag that passes the filter. */
+    public static Optional<ItemStack> find(Player p, TagKey<Item> tag, Predicate<ItemStack> filter) {
+        return first(p, s -> s.is(tag) && filter.test(s));
+    }
+
     private static Optional<ItemStack> first(Player p, Predicate<ItemStack> match) {
         return first(API, p, match);
     }

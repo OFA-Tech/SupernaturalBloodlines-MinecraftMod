@@ -40,6 +40,8 @@ import net.ofatech.supernaturalbloodlines.parts.artifacts.item.CompassMode;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.item.VampireCompassItem;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.item.VervainBlock;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.item.VervainTeaItem;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.JewelleryTags;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.Metal;
 
 /** Everything the artifacts part registers. */
 public final class ArtifactItems {
@@ -75,6 +77,10 @@ public final class ArtifactItems {
         return ASH_USES_TYPE;
     }
 
+    /** The metal a jewellery piece was made from: decided by the ingot at craft time. Absent reads as the item's default via {@link #metal(ItemStack)}. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Metal>> METAL =
+            COMPONENTS.registerComponentType("metal", b -> b.persistent(Metal.CODEC).networkSynchronized(Metal.STREAM_CODEC));
+
     /** What a Vampire Compass looks for; absent means vampires. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompassMode>> COMPASS_MODE =
             COMPONENTS.registerComponentType("compass_mode", b -> b.persistent(CompassMode.CODEC).networkSynchronized(CompassMode.STREAM_CODEC));
@@ -100,6 +106,26 @@ public final class ArtifactItems {
 
     public static final DeferredItem<ResurrectionRingItem> RESURRECTION_RING =
             ITEMS.register("resurrection_ring", () -> new ResurrectionRingItem(CHARGES_TYPE, RING_CHARGES));
+
+    // ---- witch jewellery (Task 1) ----
+
+    public static final DeferredItem<BoundRingItem> VERVAIN_RING = ITEMS.register("vervain_ring", BoundRingItem::new);
+    public static final DeferredItem<BoundRingItem> SUN_NECKLACE = ITEMS.register("sun_necklace", BoundRingItem::new);
+    public static final DeferredItem<BoundRingItem> VERVAIN_NECKLACE = ITEMS.register("vervain_necklace", BoundRingItem::new);
+    public static final DeferredItem<BoundRingItem> SUN_BRACELET = ITEMS.register("sun_bracelet", BoundRingItem::new);
+    public static final DeferredItem<BoundRingItem> VERVAIN_BRACELET = ITEMS.register("vervain_bracelet", BoundRingItem::new);
+
+    /** Null without Werewolves: moon pieces exist only when that mod is loaded. */
+    public static final DeferredItem<BoundRingItem> MOON_NECKLACE = ModList.get().isLoaded("werewolves")
+            ? ITEMS.register("moon_necklace", BoundRingItem::new)
+            : null;
+    public static final DeferredItem<BoundRingItem> MOON_BRACELET = ModList.get().isLoaded("werewolves")
+            ? ITEMS.register("moon_bracelet", BoundRingItem::new)
+            : null;
+
+    public static final DeferredItem<Item> BLACK_KYANITE = ITEMS.register("black_kyanite", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> BLACK_RESURRECTION_STONE = ITEMS.register("black_resurrection_stone",
+            () -> new Item(new Item.Properties().stacksTo(16)));
 
     // ---- vervain ----
 
@@ -164,6 +190,17 @@ public final class ArtifactItems {
                     e.accept(MOON_RING);
                 }
                 e.accept(RESURRECTION_RING);
+                e.accept(VERVAIN_RING);
+                e.accept(SUN_NECKLACE);
+                if (MOON_NECKLACE != null) {
+                    e.accept(MOON_NECKLACE);
+                }
+                e.accept(VERVAIN_NECKLACE);
+                e.accept(SUN_BRACELET);
+                if (MOON_BRACELET != null) {
+                    e.accept(MOON_BRACELET);
+                }
+                e.accept(VERVAIN_BRACELET);
                 e.accept(VAMPIRE_COMPASS);
                 e.accept(HEARING_DEVICE);
             } else if (e.getTabKey() == SbTabs.WEAPONS) {
@@ -174,6 +211,8 @@ public final class ArtifactItems {
                 e.accept(VERVAIN);
                 e.accept(VERVAIN_POUCH);
                 e.accept(WHITE_OAK_ASH);
+                e.accept(BLACK_KYANITE);
+                e.accept(BLACK_RESURRECTION_STONE);
             } else if (e.getTabKey() == SbTabs.BLOOD_AND_CURES) {
                 e.accept(VERVAIN_TEA);
                 if (TheCureItem.usable()) {
@@ -181,6 +220,12 @@ public final class ArtifactItems {
                 }
             }
         });
+    }
+
+    /** The metal a jewellery stack has: the component when set, else the item's default (netherite for the resurrection ring, silver otherwise). */
+    public static Metal metal(ItemStack stack) {
+        Metal m = stack.get(METAL.get());
+        return m != null ? m : Metal.defaultFor(stack.getItem());
     }
 
     /** Is a copy of {@code item} bound to this player worn (Curios slot or inventory)? Another player's ring does not hide their own. */
@@ -191,6 +236,16 @@ public final class ArtifactItems {
     /** The one rule every ring goes by: only a copy bound to its wearer works; an unbound ring or another player's does nothing. */
     public static java.util.Optional<ItemStack> findBoundWorn(Player p, Item item, java.util.function.Predicate<ItemStack> filter) {
         return ArtifactSlots.findWorn(p, item, s -> isBoundTo(s, p.getUUID()) && filter.test(s));
+    }
+
+    /** Tag form of {@link #isBoundWorn}: any piece of the tag bound to the player counts. */
+    public static boolean isBoundWorn(Player p, net.minecraft.tags.TagKey<Item> tag) {
+        return findBoundWorn(p, tag, s -> true).isPresent();
+    }
+
+    /** Tag form of {@link #findBoundWorn}: the first worn stack of the tag that is bound to the player and passes the filter. */
+    public static java.util.Optional<ItemStack> findBoundWorn(Player p, net.minecraft.tags.TagKey<Item> tag, java.util.function.Predicate<ItemStack> filter) {
+        return ArtifactSlots.findWorn(p, tag, s -> isBoundTo(s, p.getUUID()) && filter.test(s));
     }
 
     public static boolean isBoundTo(ItemStack stack, UUID id) {

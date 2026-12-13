@@ -34,4 +34,9 @@ public final class CuriosSlots {
     public static Optional<ItemStack> find(Player p, Item item, Predicate<ItemStack> filter) {
         return CuriosApi.getCuriosInventory(p).flatMap(h -> h.findFirstCurio(s -> s.is(item) && filter.test(s))).map(SlotResult::stack);
     }
+
+    /** Tag form: the first worn stack of the tag that passes the filter. */
+    public static Optional<ItemStack> find(Player p, TagKey<Item> tag, Predicate<ItemStack> filter) {
+        return CuriosApi.getCuriosInventory(p).flatMap(h -> h.findFirstCurio(s -> s.is(tag) && filter.test(s))).map(SlotResult::stack);
+    }
 }

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#supernaturalbloodlines:jewellery/rings" },
+    { "id": "#supernaturalbloodlines:jewellery/necklaces" },
+    { "id": "#supernaturalbloodlines:jewellery/bracelets" }
+  ]
+}

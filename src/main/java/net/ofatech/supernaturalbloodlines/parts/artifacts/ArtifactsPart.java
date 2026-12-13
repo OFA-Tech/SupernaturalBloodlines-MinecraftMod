@@ -24,6 +24,7 @@ import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.MoonRingGameT
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.MountainAshGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.MountainAshWerewolfGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.ResurrectionVervainGameTests;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.JewelleryFoundationGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.RingGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.WolfsbaneGameTests;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.item.CompassPrivacy;
@@ -91,6 +92,7 @@ public final class ArtifactsPart {
             e.register(ArtifactsPresentGameTests.class);
             e.register(ArtifactSlotsGameTests.class);
             e.register(AshDaggerGameTests.class);
+            e.register(JewelleryFoundationGameTests.class);
             e.register(RingGameTests.class);
             e.register(ResurrectionVervainGameTests.class);
             e.register(CompassHearingGameTests.class);

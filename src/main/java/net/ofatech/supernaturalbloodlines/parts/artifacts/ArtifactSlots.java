@@ -71,4 +71,22 @@ public final class ArtifactSlots {
         }
         return InventorySlots.find(p, item, filter);
     }
+
+    /** Tag form: the first worn stack of the tag that passes the filter. Accessories first, then Curios, then inventory. */
+    public static Optional<ItemStack> findWorn(Player p, TagKey<Item> tag, Predicate<ItemStack> filter) {
+        SlotViews views = SlotViews.current();
+        if (views.readAccessories()) {
+            Optional<ItemStack> acc = AccessoriesSlots.find(p, tag, filter);
+            if (acc.isPresent()) {
+                return acc;
+            }
+        }
+        if (views.readCurios() && ModList.get().isLoaded("curios")) {
+            Optional<ItemStack> curio = CuriosSlots.find(p, tag, filter);
+            if (curio.isPresent()) {
+                return curio;
+            }
+        }
+        return InventorySlots.find(p, tag, filter);
+    }
 }

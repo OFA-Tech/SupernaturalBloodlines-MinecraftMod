@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.Metal;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
@@ -18,6 +19,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public final class RingMigration {
     /** Kept in the player's persisted data (it survives death): set once the rings have been bound. */
     public static final String FLAG = "sblRingsBound";
+    /** Set once every carried legacy ring has its metal component filled. */
+    public static final String METAL_FLAG = "sblJewelleryMetal";
     public static final String MESSAGE = "supernaturalbloodlines.ring.migrated";
 
     private RingMigration() {
@@ -27,6 +30,7 @@ public final class RingMigration {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
                 run(p);
+                runMetal(p);
             }
         });
     }
@@ -54,9 +58,42 @@ public final class RingMigration {
         return bound;
     }
 
+    /** Fills the metal component on every carried legacy ring that lacks it; returns how many were filled (0 when already done). */
+    public static int runMetal(ServerPlayer p) {
+        var data = p.getPersistentData();
+        var persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
+        if (persisted.getBoolean(METAL_FLAG)) {
+            return 0;
+        }
+        int filled = 0;
+        for (ItemStack s : carried(p)) {
+            if (isJewellery(s.getItem()) && s.get(ArtifactItems.METAL.get()) == null) {
+                s.set(ArtifactItems.METAL.get(), Metal.defaultFor(s.getItem()));
+                filled++;
+            }
+        }
+        persisted.putBoolean(METAL_FLAG, true);
+        data.put(Player.PERSISTED_NBT_TAG, persisted);
+        if (filled > 0) {
+            p.inventoryMenu.broadcastChanges();
+        }
+        return filled;
+    }
+
     private static boolean isRing(Item item) {
         return item == ArtifactItems.SUN_RING.get() || item == ArtifactItems.RESURRECTION_RING.get()
                 || ArtifactItems.MOON_RING != null && item == ArtifactItems.MOON_RING.get();
+    }
+
+    private static boolean isJewellery(Item item) {
+        return isRing(item)
+                || item == ArtifactItems.VERVAIN_RING.get()
+                || item == ArtifactItems.SUN_NECKLACE.get()
+                || item == ArtifactItems.VERVAIN_NECKLACE.get()
+                || item == ArtifactItems.SUN_BRACELET.get()
+                || item == ArtifactItems.VERVAIN_BRACELET.get()
+                || ArtifactItems.MOON_NECKLACE != null && item == ArtifactItems.MOON_NECKLACE.get()
+                || ArtifactItems.MOON_BRACELET != null && item == ArtifactItems.MOON_BRACELET.get();
     }
 
     /** The live stacks a player carries: inventory (with armour and offhand), the Curios or Accessories slots, the ender chest. */

@@ -19,6 +19,7 @@ public class ResurrectionRingItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("tooltip.supernaturalbloodlines.charges", stack.getOrDefault(ArtifactItems.CHARGES.get(), 0))
                 .withStyle(ChatFormatting.GRAY));
+        BoundRingItem.metalLine(stack, lines);
         BoundRingItem.ownerLine(stack, lines);
     }
 }

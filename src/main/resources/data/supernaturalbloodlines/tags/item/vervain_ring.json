@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "supernaturalbloodlines:vervain_ring", "required": false },
+    { "id": "supernaturalbloodlines:vervain_necklace", "required": false },
+    { "id": "supernaturalbloodlines:vervain_bracelet", "required": false }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "supernaturalbloodlines:sun_ring",
+    { "id": "supernaturalbloodlines:moon_ring", "required": false },
+    "supernaturalbloodlines:resurrection_ring",
+    { "id": "supernaturalbloodlines:vervain_ring", "required": false }
+  ]
+}

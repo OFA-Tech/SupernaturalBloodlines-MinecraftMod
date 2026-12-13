@@ -10,6 +10,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.Metal;
 
 /** The Sun Ring and the Moon Ring: worn items that belong to one player (data component {@code bound_to}). */
 public class BoundRingItem extends Item {
@@ -19,7 +20,15 @@ public class BoundRingItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        metalLine(stack, lines);
         ownerLine(stack, lines);
+    }
+
+    /** "Metal: Silver" (or whichever metal the piece was made from). */
+    public static void metalLine(ItemStack stack, List<Component> lines) {
+        Metal m = ArtifactItems.metal(stack);
+        lines.add(Component.translatable("supernaturalbloodlines.metal." + m.name().toLowerCase(java.util.Locale.ROOT))
+                .withStyle(ChatFormatting.GRAY));
     }
 
     /** "Bound to X" or "Not bound to anyone": every ring that works only for its owner shows this. */
