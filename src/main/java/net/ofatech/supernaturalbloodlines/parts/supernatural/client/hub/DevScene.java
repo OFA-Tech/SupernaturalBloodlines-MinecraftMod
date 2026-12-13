@@ -262,7 +262,10 @@ final class DevScene {
         DevSkin.install();
         PreviewOverride.clearAll();
         var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, eye, glow);
-        if (kind.equals("werewolf") || flags.contains("wolfhuman")) {
+        // the Werewolves form the scene shows: beast ("beast"), the human form (a werewolf, "wolfhuman"), or none, so a beast form a shot before left in the world
+        // save is gone (a hybrid's draconic body came out as the wolf's head)
+        String wolfFormName = kind.equals("werewolf") || flags.contains("wolfhuman") ? flags.contains("beast") ? "BEAST" : "HUMAN" : "NONE";
+        if (!kind.equals("vampire")) {
             // Werewolves' client reads a synced "form" into the form it already has (deserializeUpdateNBT calls switchForm(form) with its own field), so the
             // client learns a form only from the form action; the scene sets the client's copy itself once the new faction has reached it
             Thread later = new Thread(() -> {
@@ -276,7 +279,7 @@ final class DevScene {
                         Class<?> forms = Class.forName("de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm");
                         Object wolf = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(mc.player).getCurrentFactionPlayer().orElseThrow();
                         // "beast": Werewolves' beast form, a transformed werewolf
-                        wolf.getClass().getMethod("switchForm", forms).invoke(wolf, forms.getField(flags.contains("beast") ? "BEAST" : "HUMAN").get(null));
+                        wolf.getClass().getMethod("switchForm", forms).invoke(wolf, forms.getField(wolfFormName).get(null));
                         if (flags.contains("angry")) {
                             // "angry": the roar's anger on the client for the whole shot (what an Alpha's roar or a rage sets)
                             net.ofatech.supernaturalbloodlines.client.RoarClient.show(mc.player.getId(), 1_000_000);
@@ -321,21 +324,7 @@ final class DevScene {
                         handler.setFactionAndLevel(f, 1);
                     }
                 }
-                if (!wolfForm) {
-                    // a shot before may have left the dev player in a Werewolves beast form, which the world save keeps: back to no form
-                    try {
-                        Class<?> forms = Class.forName("de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm");
-                        Object wolf = handler.getCurrentFactionPlayer().orElseThrow();
-                        for (var m : wolf.getClass().getMethods()) {
-                            if (m.getName().equals("setForm") && m.getParameterCount() == 2) {
-                                m.invoke(wolf, null, forms.getField("NONE").get(null));
-                            }
-                        }
-                    } catch (ReflectiveOperationException | RuntimeException e) {
-                        net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes: could not leave the Werewolves form ({})", e.toString());
-                    }
-                }
-                if (wolfForm) {
+                {
                     // a second later: the client takes the new faction after this tick and would drop a form synced with it
                     server.tell(new net.minecraft.server.TickTask(server.getTickCount() + 20, () -> {
                         try {
@@ -344,7 +333,7 @@ final class DevScene {
                             // setForm(action, form) is the form action's own call: it switches and syncs the form to the client (switchForm alone does not)
                             for (var m : wolf.getClass().getMethods()) {
                                 if (m.getName().equals("setForm") && m.getParameterCount() == 2) {
-                                    m.invoke(wolf, null, forms.getField(flags.contains("beast") ? "BEAST" : "HUMAN").get(null));
+                                    m.invoke(wolf, null, forms.getField(wolfFormName).get(null));
                                 }
                             }
                             if (kind.equals("werewolf")) {
