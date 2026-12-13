@@ -48,6 +48,11 @@ public final class RaceRedirect {
         });
     }
 
+    /** Whether a kept stage is waiting for the next tick for this player. */
+    public static boolean waiting(UUID id) {
+        return LATER.containsKey(id);
+    }
+
     /** Sets what is waiting for this player now (a test player is not in the player list, so the tick does not find them). */
     public static void flush(ServerPlayer p) {
         flush(p, p.getUUID());

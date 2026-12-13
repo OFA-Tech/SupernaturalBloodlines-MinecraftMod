@@ -16,27 +16,43 @@ public final class HairRecolour {
     /** The head's faces in the skin: {x0, y0, x1, y1, front}; the underside is never seen, and the hat layer is the same faces 32 pixels on. */
     private static final int[][] FACES = {{8, 0, 16, 8, 0}, {0, 8, 8, 16, 0}, {8, 8, 16, 16, 1}, {16, 8, 24, 16, 0}, {24, 8, 32, 16, 0}};
 
-    /** The mask for a skin ({@code skin}: 64x64 ARGB, row by row) and a colour (0xrrggbb): ARGB, transparent where no hair is painted. */
-    public static int[] mask(int[] skin, FaceMap map, int rgb) {
-        int[] out = new int[64 * 64];
-        double sum = 0;
+    private record Sample(int red, int green, int blue, int count) {
+    }
+
+    public static int average(int[] skin, FaceMap map) {
+        Sample s = sample(skin, map);
+        return s.count == 0 ? Tint.NONE : (s.red / s.count << 16) | (s.green / s.count << 8) | s.blue / s.count;
+    }
+
+    private static Sample sample(int[] skin, FaceMap map) {
+        int red = 0, green = 0, blue = 0;
         int count = 0;
         for (int layer = 0; layer < 2; layer++) {
             for (int[] f : FACES) {
                 for (int y = f[1]; y < f[3]; y++) {
                     for (int x = f[0]; x < f[2]; x++) {
-                        if (isHair(skin[y * 64 + x + layer * 32], map, belowLine(f, x, y, map))) {
-                            sum += luma(skin[y * 64 + x + layer * 32]);
+                        int c = skin[y * 64 + x + layer * 32];
+                        if (isHair(c, map, belowLine(f, x, y, map))) {
+                            red += c >> 16 & 255;
+                            green += c >> 8 & 255;
+                            blue += c & 255;
                             count++;
                         }
                     }
                 }
             }
         }
-        if (count == 0) {
+        return new Sample(red, green, blue, count);
+    }
+
+    /** The mask for a skin ({@code skin}: 64x64 ARGB, row by row) and a colour (0xrrggbb): ARGB, transparent where no hair is painted. */
+    public static int[] mask(int[] skin, FaceMap map, int rgb) {
+        int[] out = new int[64 * 64];
+        Sample s = sample(skin, map);
+        if (s.count == 0) {
             return out;
         }
-        float mean = Math.max(1f, (float) (sum / count));
+        float mean = Math.max(1f, (0.299f * s.red + 0.587f * s.green + 0.114f * s.blue) / s.count);
         for (int layer = 0; layer < 2; layer++) {
             for (int[] f : FACES) {
                 for (int y = f[1]; y < f[3]; y++) {

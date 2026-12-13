@@ -202,8 +202,7 @@ public final class FaceMask {
                 }
             }
             case "carrion_stripes", "carrion_stripes_thin" -> {
-                // Tiger stripes (canon: dark marks on the cheeks and around the eyes), kept inside the eyes' own columns so a skin's side hair never hides them:
-                // a line over each eye, one under it, and a cheek stripe a row lower; the thin variant leaves out the line under the eye and keeps one pixel of the others.
+                // Sweep inward from the temples, tapering the middle stripe to one pixel on the cheek.
                 int stripe = 0xff140c08;
                 boolean thin = piece.equals("carrion_stripes_thin");
                 FaceMap.Mouth m = map.mouth();
@@ -212,7 +211,8 @@ public final class FaceMask {
                     int inward = left ? 1 : -1;
                     // {columns inward from the eye's outer pixel, row}
                     int[][] marks = thin ? new int[][] {{0, e.row() - 1}, {0, e.row() + e.height() + 1}}
-                            : new int[][] {{0, e.row() - 1}, {1, e.row() - 1}, {0, e.row() + e.height()}, {1, e.row() + e.height()}, {0, e.row() + e.height() + 2}, {1, e.row() + e.height() + 2}};
+                            : new int[][] {{-1, e.row() - 1}, {0, e.row() - 1}, {-1, e.row() + e.height()}, {0, e.row() + e.height()},
+                                    {1, e.row() + e.height() + 1}, {-1, e.row() + e.height() + 2}, {0, e.row() + e.height() + 2}};
                     for (int[] mark : marks) {
                         int x = outer + inward * mark[0];
                         int y = mark[1];

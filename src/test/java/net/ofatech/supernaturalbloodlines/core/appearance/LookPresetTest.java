@@ -122,6 +122,29 @@ class LookPresetTest {
     }
 
     @Test
+    void furRoundTripsAndOldPresetsWithoutItParseAsEmpty() {
+        WolfFur fur = new WolfFur(0x8B4513, 0xA0522D, 0xD2691E);
+        LookPreset withFur = new LookPreset("Furry", Set.of(), Optional.empty(), Map.of("BEAST", new LookPreset.Wolf(1, 2, false)),
+                Optional.empty(), FaceFit.AUTO, LookChoices.EMPTY, Optional.of(fur));
+        var json = LookPreset.CODEC.encodeStart(JsonOps.INSTANCE, withFur).getOrThrow();
+        assertEquals(withFur, LookPreset.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
+        assertEquals(fur, LookPreset.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().fur().orElseThrow());
+        var old = new com.google.gson.JsonObject();
+        old.addProperty("name", "NoFur");
+        old.add("hidden", new com.google.gson.JsonArray());
+        assertTrue(LookPreset.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().fur().isEmpty(),
+                "a look saved before fur existed has no fur");
+    }
+
+    @Test
+    void furIsDroppedWhenWerewolvesIsOff() {
+        WolfFur fur = new WolfFur(0x8B4513, 0xA0522D, 0xD2691E);
+        LookPreset p = new LookPreset("x", Set.of(), Optional.empty(), Map.of(), Optional.empty(), FaceFit.AUTO, LookChoices.EMPTY, Optional.of(fur));
+        assertTrue(p.allowing(true, true, true, true).fur().isPresent());
+        assertTrue(p.allowing(true, true, false, true).fur().isEmpty(), "werewolves off: fur is dropped");
+    }
+
+    @Test
     void aClientCannotSmuggleUnknownPiecesOrCrazyNumbers() {
         LookPreset p = new LookPreset("x", Set.of("tail_fox", "evil"), Optional.of(new LookPreset.Vampire(-4, 9999, true)),
                 Map.of("NONE", new LookPreset.Wolf(1, 1, true), "BEAST", new LookPreset.Wolf(-1, 99999, true)), Optional.empty());

@@ -62,6 +62,27 @@ class RaceLookTileTest {
         assertTrue(ShowLooks.defaults("tensura:harpy_queen", Form.HUMAN).stream().noneMatch(n -> SlotCatalog.slotOf(n).orElse(null) == Slot.HAIR));
     }
 
+    /** Owner 2026-12-13: the dwarf beards are generic options, not a race default nor a character's feature: no star, no "Race look", and a Reset gives no beard. */
+    @Test
+    void aDwarfsBeardSlotHasNoStarAndResetGivesNoBeard() {
+        List<String> beards = List.of("dwarf_beard_full", "dwarf_beard_braided", "dwarf_beard_short");
+        for (String race : List.of("tensura:dwarf", "tensura:divine_dwarf", "tensurahorizons:runeforged_dwarf")) {
+            for (Form form : Form.values()) {
+                String star = ShowLooks.star(race, form, Slot.MOUTH);
+                assertEquals("", star, race + " has a beard default");
+                assertEquals("", ShowLooks.showStar(race, Slot.MOUTH, star, beards), race + " stars a beard");
+                assertFalse(ShowLooks.resetsToNone(race, form, Slot.MOUTH), race + " clears the Mouth slot");
+                assertTrue(ShowLooks.reset(LookChoices.EMPTY, race, form).of(form).of(Slot.MOUTH).pieces().orElse(List.of()).isEmpty(), race + " resets to a beard");
+                var tiles = SlotLooks.raceTiles(Slot.MOUTH, false, star, false, List.of(), beards);
+                assertTrue(tiles.stream().noneMatch(t -> t.kind() == Kind.RACE), "no Race look tile");
+                assertFalse(SlotLooks.givesLook(tiles, star, false), "the tip must not claim a race look");
+            }
+        }
+        beards.forEach(b -> assertFalse(ShowLooks.starred(b), b + " is starred"));
+        // a show character's slot keeps its star: the first show piece of a slot with no default
+        assertEquals("hinata_eyes", ShowLooks.showStar("tensura:human_saint", Slot.EYES, "", List.of("hinata_eyes", "hinata_eyes_sharp")));
+    }
+
     @Test
     void theTipMayClaimARaceLookOnlyWhereTheRaceSetsClearsOrWearsOne() {
         assertTrue(SlotLooks.givesLook(SlotLooks.raceTiles(Slot.HEAD, false, "", true, List.of("halo"), List.of("halo", "crown")), "", true), "cleared: None is the race look");

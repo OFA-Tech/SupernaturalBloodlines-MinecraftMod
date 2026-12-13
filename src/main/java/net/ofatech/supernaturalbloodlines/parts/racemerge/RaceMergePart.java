@@ -28,6 +28,7 @@ public final class RaceMergePart {
         net.ofatech.supernaturalbloodlines.core.race.MergedRaces.install(() -> RaceMergeData.table().merged());
         net.ofatech.supernaturalbloodlines.core.race.MergedRaces.installGroups(() -> RaceMergeData.table().mergeGroups());
         net.ofatech.supernaturalbloodlines.core.race.MergedRaces.installStartRemoved(() -> RaceMergeData.table().startRemoved().keySet());
+        net.ofatech.supernaturalbloodlines.core.race.MergedRaces.installRedirectWaiting(RaceRedirect::waiting);
         container.registerConfig(ModConfig.Type.COMMON, RaceMergeConfig.SPEC, RaceMergeConfig.FILE);
         AdminSpecs.register(RaceMergeConfig.FILE, RaceMergeConfig.SPEC);
         RaceRedirect.register();

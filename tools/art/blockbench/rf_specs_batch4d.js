@@ -39,19 +39,23 @@
 
   // ---- merfolk head fin: a high triangular dorsal fin at the crown (a thin plate, tallest in the middle), and small pointed sections down the back of the head ----
   const fin = (name, heights, startZ, nape) => {
-    // each column of the fin is a root 3 px wide in its lowest third, 2 px wide above it and a 1 px tip, so from the front it reads as a fin root rising into a thin blade
+    // A folded sail: the leading rays flare out, then fold back into the centre at the nape.
     const cubes = [];
     heights.forEach((h, i) => {
       const z = startZ + i;
-      const root = Math.max(1, Math.round(h / 3));
+      const root = Math.max(1, Math.round(h / 4));
       const tip = h > 3 ? 1 : 0;
       const mat = i === Math.floor(heights.length / 2) ? 'd4light' : 'd4mid';
-      cubes.push(C(-1.5, 32, z, 3, root, 1, 'd4dark'));
-      if (h - root - tip > 0) cubes.push(C(-1, 32 + root, z, 2, h - root - tip, 1, mat));
-      if (tip) cubes.push(C(-0.5, 32 + h - tip, z, 1, tip, 1, 'd4tip'));
+      // a thin plate seen edge-on from the front: a 2-wide root on the scalp, a 1-wide blade and tip, so the front shows a blade and the side the whole sail
+      cubes.push(C(-1, 32, z + 0.5, 2, root, 1, 'd4dark'));
+      if (h - root - tip > 0) cubes.push(C(-0.5, 32 + root, z + 0.5, 1, h - root - tip, 1, mat));
+      if (tip) cubes.push(C(-0.5, 32 + h - tip, z + 0.5, 1, tip, 1, 'd4tip'));
     });
     nape.forEach(([y, h]) => cubes.push(C(-1, y, 4, 2, h, 2, 'd4dark')));
-    RF.specs[name] = { name, kind: 'piece', tex: [64, 32], tint: '#5fa3b8', mounts: { head: [B('fin', [0, 32, 0], cubes)] } };
+    const rays = side(s => B(s > 0 ? 'ray_l' : 'ray_r', [s, 32, -2], [
+      C(s - 0.5, 32, -2.3, 1, heights[2], 1, 'd4light')
+    ], [], [12, 0, -s * 22]));
+    RF.specs[name] = { name, kind: 'piece', tex: [64, 32], tint: '#5fa3b8', mounts: { head: [B('fin', [0, 32, 0], cubes, rays)] } };
   };
   fin('merfolk_fin', [2, 4, 6, 8, 6, 4, 2], -3, [[29, 3], [26, 2]]);
   fin('merfolk_fin_swept', [2, 3, 4, 5, 6, 7, 8], -3, [[29, 3], [26, 2]]);

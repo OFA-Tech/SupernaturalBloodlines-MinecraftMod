@@ -192,33 +192,30 @@
   // ---- the eternal hunter: the Hunter's mark, a dark ink tattoo that climbs from the wrist up the arm and over the chest to the neck (TVD); line work, never a filled sleeve ----
   const ink = (g) => { const c = grey[g]; return [0, 255, [c >> 16, (c >> 8) & 255, c & 255]]; };
   const bare = [0, 0, [0, 0, 0]];
-  const armInk = (extent) => (x, y, w, h, r, face) => {
+  // A split stem curls around the outer arm into an open diamond at the shoulder.
+  const stem = ['..#.', '.#.#', '#..#', '.##.', '..#.', '.###', '.#..', '#.#.', '.#..', '.##.', '..#.', '.#..'];
+  const curl = ['....', '.##.', '#..#', '#..#', '.##.', '..#.', '.#..', '#...', '##..', '..#.', '.#..', '....'];
+  const armInk = (extent, left) => (x, y, w, h, r, face) => {
     const t = 11 - y; // rows up from the wrist
     if (h !== 12 || t >= extent) return bare;
-    if (face === 'front' || face === 'back') {
-      const out = face === 'front' ? 3 : 0;
-      const spine = 3 - out === 0 ? 1 : 2;
-      if (x === spine) return ink(t % 4 === 0 ? 0 : 1);
-      if (t % 4 === 1 && x === (spine === 1 ? 2 : 1)) return ink(2);
-      if (t % 4 === 2 && x === out) return ink(3);
-      return bare;
-    }
-    return bare;
+    const pattern = face === 'front' || face === 'back' ? stem : curl;
+    const col = (face === 'back') !== left ? 3 - x : x;
+    return pattern[y][col] === '#' ? ink((t + col) % 4) : bare;
   };
   // over the chest: from the shoulder along the collarbone, rising to the neck, with a short stroke down the side
   const chestInk = (one, other) => (x, y, w, h, r, face) => {
     if (face !== 'front' && face !== 'back') return bare;
     const at = (xx) => {
-      const rows = [[3], [0, 1, 2], [0], [1]];
-      const shade = [[0], [1, 1, 2], [2], [3]];
+      const rows = [[3], [0, 1, 2], [1, 3], [0, 2], [1], [1, 2]];
+      const shade = [[0], [1, 1, 2], [2, 1], [3, 0], [2], [3, 2]];
       const k = y < rows.length ? rows[y].indexOf(xx) : -1;
       return k < 0 ? null : ink(shade[y][k]);
     };
     return (one ? at(x) : null) || (other ? at(w - 1 - x) : null) || bare;
   };
   const sleeve = (name, tint, extentR, extentL, chestA, chestB) => {
-    RF.materials[name + '_r'] = armInk(extentR);
-    RF.materials[name + '_l'] = armInk(extentL);
+    RF.materials[name + '_r'] = armInk(extentR, false);
+    RF.materials[name + '_l'] = armInk(extentL, true);
     const mounts = {};
     if (extentR) mounts.right_arm = [B('mark_r', [-5, 22, 0], [{ f: [-8, 12, -2], s: [4, 12, 4], mat: name + '_r', inf: 0.3 }])];
     if (extentL) mounts.left_arm = [B('mark_l', [5, 22, 0], [{ f: [4, 12, -2], s: [4, 12, 4], mat: name + '_l', inf: 0.3 }])];

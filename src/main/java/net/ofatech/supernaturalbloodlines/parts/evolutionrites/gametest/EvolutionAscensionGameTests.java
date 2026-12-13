@@ -71,7 +71,7 @@ public final class EvolutionAscensionGameTests {
         return stacks(CATALYST, 1, EP, 1, "enchanted:spirit_of_otherwhere", 1);
     }
 
-    /** Plan 19d: Ascension's liches and undead skeleton follow our undead rules through our own tag; a Bloodfiend is not undead. With race merge on, Ascension races redirect to their Tensura kept stage, so the test checks the actual race after setRace and verifies undead/vampire reading still holds. */
+    /** Plan 19d: Ascension's liches and undead skeleton follow our undead rules through our own tag; a Bloodfiend is not undead. Only blood_noble is merged (into its kept Tensura vampire stage); the race after each set is checked exactly. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void ascensionLichesAreUndeadForOurRules(GameTestHelper helper) {
         if (skipped(helper)) {
@@ -82,10 +82,12 @@ public final class EvolutionAscensionGameTests {
             var race = io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(target);
             for (String id : List.of("ascension:lich", "ascension:elder_lich", "ascension:lich_king", "ascension:undead_skeleton", "ascension:blood_noble", "tensura:human")) {
                 race.setRace(ResourceLocation.parse(id), false);
+                // the liches and the undead skeleton are in no merge group and stay themselves; blood_noble is merged (a04) into its kept Tensura vampire stage
+                String expected = net.ofatech.supernaturalbloodlines.core.race.MergedRaces.merged().getOrDefault(id, id);
                 String actual = race.getRace().orElseThrow().getRaceId().toString();
+                helper.assertTrue(actual.equals(expected), "the race set for " + id + " is " + actual + ", expected " + expected);
                 boolean undead = net.ofatech.supernaturalbloodlines.shared.tensura.RaceTags.isUndeadOrDaemon(race.getRace().orElse(null));
-                boolean shouldBeUndead = id.contains("lich") || id.contains("undead");
-                helper.assertTrue(undead == shouldBeUndead, "incorrect undead reading for " + id + " (actual race: " + actual + ")");
+                helper.assertTrue(undead == (id.contains("lich") || id.contains("undead")), "incorrect undead reading for " + id + " (race " + actual + ")");
             }
         } finally {
             clean(helper, target);
@@ -93,25 +95,43 @@ public final class EvolutionAscensionGameTests {
         helper.succeed();
     }
 
+    /**
+     * Plan 19d and plan 23 Task 16 through the real path: a race given to a player (a pick, or Tensura's command), the faction that pick gives, then the rite kind.
+     * With the race merge live a Bloodfiend becomes its kept Tensura vampire stage, which adds no rite kind by itself (RaceLinks lists only Ascension's ids): it is a
+     * vampire for rites because the pick gives the vampire faction (RaceMapper, at the floor of the Bloodfiend picked). Without the merge the Ascension race itself
+     * links the kind (owner answer 4). The race after the set must be exactly the merge data's kept stage, or the id when it is not merged: a race change that
+     * silently failed fails here.
+     */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void bloodfiendRacesQualifyAsVampiresForRites(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
         }
-        var target = onTheCircle(helper, true, RICH);
-        try {
-            var race = io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(target);
-            for (String id : List.of("tensura:human", "ascension:fledgling_bloodfiend", "ascension:kindred_bloodfiend",
-                    "ascension:elder_bloodfiend", "ascension:progenitor_bloodfiend", "ascension:blood_noble")) {
-                race.setRace(ResourceLocation.parse(id), false);
-                String actual = race.getRace().orElseThrow().getRaceId().toString();
-                boolean vampire = net.ofatech.supernaturalbloodlines.parts.species.unlock.RiteUnlocks.kindsOf(target)
-                        .contains(net.ofatech.supernaturalbloodlines.core.rite.RiteKind.VAMPIRE);
-                boolean shouldBeVampire = id.startsWith("ascension:") || actual.startsWith("tensura:vampire") || actual.equals("tensura:ghoul");
-                helper.assertTrue(vampire == shouldBeVampire, "incorrect vampire rite kind for " + id + " (actual race: " + actual + ")");
+        java.util.Map<String, String> merged = net.ofatech.supernaturalbloodlines.core.race.MergedRaces.merged();
+        boolean mapper = net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("speciesTensura");
+        for (String id : List.of("tensura:human", "ascension:fledgling_bloodfiend", "ascension:kindred_bloodfiend",
+                "ascension:elder_bloodfiend", "ascension:progenitor_bloodfiend", "ascension:blood_noble")) {
+            var p = net.ofatech.supernaturalbloodlines.gametest.TestPlayers.create(helper);
+            var race = io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(p);
+            race.setRace(ResourceLocation.parse(id), false);
+            String expected = merged.getOrDefault(id, id);
+            String actual = race.getRace().orElseThrow().getRaceId().toString();
+            helper.assertTrue(actual.equals(expected), "the race set for " + id + " is " + actual + ", expected " + expected);
+            boolean bloodfiend = id.startsWith("ascension:");
+            boolean redirected = !expected.equals(id);
+            if (redirected && !mapper) {
+                continue; // no pick mapping without species_tensura: whether the merged race still unlocks the rites is the owner's open question (no, for now)
             }
-        } finally {
-            clean(helper, target);
+            if (mapper) {
+                net.ofatech.supernaturalbloodlines.parts.speciestensura.RaceSettled.settle(p);
+            }
+            boolean faction = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION;
+            if (redirected) {
+                helper.assertTrue(faction, "the pick of " + id + " (now " + actual + ") did not give the vampire faction");
+            }
+            boolean vampire = net.ofatech.supernaturalbloodlines.parts.species.unlock.RiteUnlocks.kindsOf(p)
+                    .contains(net.ofatech.supernaturalbloodlines.core.rite.RiteKind.VAMPIRE);
+            helper.assertTrue(vampire == bloodfiend, "incorrect vampire rite kind for " + id + " (race " + actual + ", vampire faction " + faction + ")");
         }
         helper.succeed();
     }

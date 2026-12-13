@@ -41,6 +41,17 @@ class HairRecolourTest {
     }
 
     @Test
+    void beardAveragesOnlyTheHairIncludingTheHat() {
+        int[] skin = new int[64 * 64];
+        skin[8] = DARK;
+        skin[9 * 64 + 41] = LIGHT;
+        skin[12 * 64 + 9] = 0xFF101010;
+        skin[10 * 64 + 8] = SKIN;
+        assertEquals(0x4A3220, HairRecolour.average(skin, map()));
+        assertEquals(Tint.NONE, HairRecolour.average(new int[64 * 64], map()));
+    }
+
+    @Test
     void hairTakesTheColourAndKeepsItsLightAndDark() {
         int[] m = HairRecolour.mask(head(), map(), 0x808080);
         int dark = m[0 * 64 + 8];

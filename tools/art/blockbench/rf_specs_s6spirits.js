@@ -70,19 +70,23 @@
   gale();
 
   // Zephyr wisp (sky): a small cumulus with a cyan spark inside it, two bead eyes, and rain-streaks of wind hanging under it
-  const ZEPH = [0xffffff, 0xe0f0ff, 0xa8d0f0, 0x6aa0d8];
-  M.zw_cloud = lit(ZEPH, 245);
-  M.zw_puff = lit([0xffffff, 0xf4faff, 0xd0e6f8, 0x98c0e8], 235);
-  M.zw_spark = core([0xffffff, 0xc8f4ff, 0x58d0f0, 0x2890d0]);
+  const ZEPH = [0xffffff, 0xededed, 0xbdbdbd, 0x838383];
+  M.zw_cloud = lit(ZEPH, 255);
+  M.zw_puff = lit([0xffffff, 0xf8f8f8, 0xdddddd, 0xbdbdbd], 255);
+  M.zw_spark = core(ZEPH);
   M.zw_streak = (x, y, w, h) => [0, clamp(Math.round(220 - (y / Math.max(1, h)) * 140)), rgb(y === 0 ? ZEPH[0] : ZEPH[2])];
-  M.zw_eye = (x, y) => [0, 255, rgb(0x2c5a98)];
+  M.zw_eye = (x, y) => [0, 255, rgb(0x383838)];
   M.zw_halo = halo(ZEPH, 110);
   const zephyr = () => {
-    const puffs = [[0, 16, 0, 9, 6, 7], [-5, 17, 0, 5, 5, 5], [5, 16.5, 1, 6, 5, 5], [-2, 21, 1, 6, 4, 5], [3, 21, -1, 5, 4, 4], [0, 13, 0, 7, 2, 6], [-7, 14, 1, 3, 3, 3], [8, 19, 0, 3, 3, 3]]
-      .map(([x, y, z, w, h, d], i) => B('stalk_puff_' + i, [x, y, z], [C(x - w / 2, y - h / 2, z - d / 2, w, h, d, i < 6 ? 'zw_cloud' : 'zw_puff')]));
+    const puffs = [[0, 16, 0, 9, 6, 7], [-5, 16, 0, 6, 5, 5], [5, 16, 0, 7, 5, 6], [-2, 19.5, 0, 7, 6, 6], [3, 19, 1, 5, 4, 5], [0, 14, 0, 8, 3, 6], [-8, 15, 1, 4, 3, 4], [8, 15, 0, 4, 3, 4]]
+      .map(([x, y, z, w, h, d], i) => B('stalk_puff_' + i, [x, y, z], [
+        C(x - w / 2, y - h / 2 + 0.5, z - d / 2, w, h - 1, d, 'zw_cloud'),
+        C(x - w / 2 + 1, y - h / 2, z - d / 2 + 0.4, w - 2, h + 1, d - 1, 'zw_puff'),
+        C(x - w / 2 + 1, y - h / 2 + 1, z - d / 2 - 0.4, w - 2, h - 2, d + 1, 'zw_puff')
+      ]));
     const face = [C(-2.5, 17, -4.2, 1, 1, 1, 'zw_eye'), C(1.5, 17, -4.2, 1, 1, 1, 'zw_eye'), C(-0.5, 15.5, -4.2, 1, 1, 1, 'zw_eye')];
     const rain = [-3.5, 0, 3.5].map((x, i) => B('stalk_rain_' + i, [x, 12, 0], [C(x - 0.5, 9 - (i % 2), -0.5, 1, 1, 1, 'zw_spark'), C(x - 0.5, 6.5 - (i % 2) * 1.5, -0.5, 1, 1, 1, 'zw_streak')]));
-    RF.specs.zephyr_wisp = { name: 'zephyr_wisp', kind: 'model', tex: [128, 128], tint: '#ffffff', glow: true,
+    RF.specs.zephyr_wisp = { name: 'zephyr_wisp', kind: 'model', tex: [128, 128], tint: '#bdeaff', glow: true,
       mounts: { root: [B('hover', [0, 16, 0], [C(-4, 13, -4, 8, 8, 8, 'zw_halo'), C(-1.5, 15.5, -1.5, 3, 3, 3, 'zw_spark'), ...face], [...puffs, ...rain, B('held', [6, 12, -4], [], [], [0, 70, 0])])] } };
   };
   zephyr();
@@ -146,13 +150,13 @@
     const wingPaint = (leafy) => (u, v, W, H) => {
       const mid = (H - 1) / 2;
       const t = u / Math.max(1, W - 1);
-      const hw = leafy ? Math.sin(Math.PI * Math.pow(t, 0.7)) * (H / 2) : Math.sin(Math.PI * Math.min(1, t * 0.95 + 0.04)) * (H / 2) * (1 - t * 0.25);
-      const d = v - mid - (leafy ? 0 : (t - 0.5) * 0.9);
+      const hw = 0.65 + Math.sin(Math.PI * Math.pow(t, leafy ? 0.8 : 1.28)) * (H / 2 - 0.7);
+      const d = v - mid - (t - 0.5) * 1.5;
       if (Math.abs(d) > hw) return null;
       const rim = Math.abs(d) > hw - 0.9 || u >= W - 1;
-      const vein = leafy ? (Math.abs(d) < 0.6 || (u % 3 === 1 && Math.abs(d) > 0.8)) : (Math.abs(d) < 0.5 || (u % 4 === 2));
+      const vein = Math.abs(d) < 0.5 || (u - Math.round(Math.abs(d))) % 4 === 1;
       const ramp = leafy ? pal.leaf : pal.petal;
-      return rim ? [235, ramp[2]] : vein ? [215, ramp[leafy ? 1 : 2]] : [leafy ? 200 : 130, ramp[leafy ? 0 : 0]];
+      return rim ? [255, ramp[d > 0 ? 1 : 3]] : vein ? [230, ramp[2]] : [185, ramp[0]];
     };
     plate(id('wing_up'), wingPaint(p.leafy));
     plate(id('wing_low'), wingPaint(p.leafy));
@@ -160,7 +164,10 @@
       const L = upper ? p.wl : Math.round(p.wl * 0.72), H = upper ? p.wh : Math.round(p.wh * 0.7);
       const y0 = upper ? 18.5 : 16.5;
       const mat = id(upper ? 'wing_up' : 'wing_low') + (s > 0 ? '_l' : '_r');
-      return B('wing_' + (s < 0 ? 'r' : 'l') + (upper ? '_up' : '_low'), [s * 1, y0, 1.6], [{ f: [s > 0 ? 1 : -1 - L, y0 - H / 2, 1.6], s: [L, H, 1], mat }], [], [0, s * (upper ? 32 : 40), -s * (upper ? 26 : -8)]);
+      return B('wing_' + (s < 0 ? 'r' : 'l') + (upper ? '_up' : '_low'), [s * 1, y0, 1.6], [
+        C(s > 0 ? 1 : -1 - L, y0 - H / 2, 1.6, L, H, 1, mat),
+        C(s > 0 ? 1 : -1 - Math.floor(L / 2), y0 - 0.5, 1.25, Math.floor(L / 2), 1, 1, id('petal'))
+      ], [], [0, s * (upper ? 22 : 36), -s * (upper ? 34 : -21)]);
     };
     const fig = [];
     // hips and a petal skirt that flares, the hem a ring of petals
@@ -195,8 +202,8 @@
     RF.specs[name] = { name, kind: 'model', tex: [128, 128], tint: '#ffffff', glow: false,
       mounts: { root: [scaled(B('hover', [0, 8, 0], [], bodyBones), k)] } };
   };
-  fey('pixie', { wl: 9, wh: 6, leafy: false, leafCrown: false, vines: false, leafSkirt: false, longHair: false }, PIX, 0.8);
-  fey('high_pixie', { wl: 12, wh: 8, leafy: true, leafCrown: true, vines: true, leafSkirt: true, longHair: true }, HIP, 1.05);
+  fey('pixie', { wl: 14, wh: 8, leafy: false, leafCrown: false, vines: false, leafSkirt: false, longHair: false }, PIX, 0.8);
+  fey('high_pixie', { wl: 16, wh: 9, leafy: true, leafCrown: true, vines: true, leafSkirt: true, longHair: true }, HIP, 1.05);
 
   // Wispfolk: a hooded lantern-spirit of pale azure light, a bright core in its chest, no legs (its robe thins into a tail), small hands of light
   const WF = [0xf4fcff, 0xc4e4f8, 0x84b8e0, 0x4c84b8];

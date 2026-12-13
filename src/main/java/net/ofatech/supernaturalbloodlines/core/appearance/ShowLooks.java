@@ -136,6 +136,18 @@ public final class ShowLooks {
         return p != null && p.starred() || DATA.bodies().values().stream().anyMatch(b -> b.starred().contains(piece));
     }
 
+    /**
+     * With no default in the slot ({@code star} empty): the first piece the race's show offers there (the character's own look), starred in the gallery; empty otherwise,
+     * and never a generic option (a piece flagged {@code option}), so a slot of only options has no star and no "Race look" claim.
+     */
+    public static String showStar(String race, Slot slot, String star, java.util.Collection<String> offered) {
+        if (slot == null || !star.isEmpty()) {
+            return "";
+        }
+        return pieces(race).stream().filter(n -> SlotCatalog.slotOf(n).orElse(null) == slot && offered.contains(n))
+                .filter(n -> DATA.pieces().get(n) == null || !DATA.pieces().get(n).option()).findFirst().orElse("");
+    }
+
     /** The tiles with the starred pieces moved to the front, each group in its own order. */
     public static List<SlotLooks.Tile> starredFirst(List<SlotLooks.Tile> tiles) {
         return starredFirst(tiles, ShowLooks::starred);

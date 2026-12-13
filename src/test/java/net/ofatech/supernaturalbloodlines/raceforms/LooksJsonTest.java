@@ -227,4 +227,16 @@ class LooksJsonTest {
         assertEquals("b:two", look.pick(id -> !id.toString().equals("a:one")).orElseThrow().toString());
         assertTrue(look.pick(id -> false).isEmpty());
     }
+
+    /** The beard is an option only; existing Divine and Runeforged Dwarf looks must not grow one (owner rule: nobody's current look changes). */
+    @Test
+    void existingDwarfLooksDoNotGrowABeard() throws Exception {
+        Looks parsed = LookAssets.parse(looks());
+        for (String id : List.of("tensura:divine_dwarf", "tensurahorizons:runeforged_dwarf")) {
+            List<String> names = parsed.worn().getOrDefault(ResourceLocation.parse(id), List.of())
+                    .stream().map(LookAssets.PieceRef::name).toList();
+            assertFalse(names.stream().anyMatch(n -> n.startsWith("dwarf_beard")),
+                    id + " wears a beard: " + names);
+        }
+    }
 }

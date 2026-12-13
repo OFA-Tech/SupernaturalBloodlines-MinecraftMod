@@ -26,7 +26,6 @@ public final class RaceKindTable {
 
     static {
         add(Kind.GHOUL, "tensura:ghoul");
-        // Base wolf/fang forms that race merge redirects to (a06_wolves.json): mystical_X_fang -> X_fang, nivalis/blazing/amped -> frost/scorch/guitar
         List<String> wolves = new ArrayList<>(List.of("mysticism:direwolf", "mysticism:divine_wolf", "mysticism:star_wolf", "mysticism:tempest_star_wolf",
                 "mysticism:frost_wolf", "mysticism:nivalis_frost_wolf", "mysticism:scorch_wolf", "mysticism:blazing_scorch_wolf",
                 "mysticism:guitar_wolf", "mysticism:amped_guitar_wolf"));
@@ -69,21 +68,5 @@ public final class RaceKindTable {
     /** The Tensura vampire line, the Ghoul and the Bloodfiends: a race whose bearer is of the vampires. */
     public static boolean isVampireLine(@Nullable String raceId) {
         return raceId != null && (VAMPIRE_LINE.contains(raceId) || kindOf(raceId).filter(k -> k == Kind.GHOUL || k == Kind.BLOODFIEND).isPresent());
-    }
-
-    /** True when {@code raceId} is in the table OR is a known merge source that redirects to a race in the table. Used by the mapper listener to queue mapping for races that will be rewritten before SET_RACE settles. */
-    public static boolean hasMergeTarget(@Nullable String raceId) {
-        if (raceId == null) {
-            return false;
-        }
-        if (BY_ID.containsKey(raceId)) {
-            return true;
-        }
-        // Known merge sources from a06_wolves.json and a04_bloodfiend.json that redirect to races already in the table
-        return raceId.startsWith("mysticism:mystical_") && BY_ID.containsKey(raceId.replace(":mystical_", ":"))
-                || raceId.equals("mysticism:nivalis_frost_wolf")
-                || raceId.equals("mysticism:blazing_scorch_wolf")
-                || raceId.equals("mysticism:amped_guitar_wolf")
-                || raceId.startsWith("ascension:") && (raceId.contains("bloodfiend") || raceId.equals("ascension:blood_noble"));
     }
 }
