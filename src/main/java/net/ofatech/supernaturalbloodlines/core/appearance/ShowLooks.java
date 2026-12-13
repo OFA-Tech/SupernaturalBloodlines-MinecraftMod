@@ -67,6 +67,11 @@ public final class ShowLooks {
         return DATA.race(race).map(r -> DATA.show(r.show())).orElse(List.of());
     }
 
+    /** The race's own colours of shared grey pieces ({@code tints} in the data), none for a race that gives none. */
+    public static Map<String, Integer> tints(String race) {
+        return DATA.race(race).map(ShowData.Race::tints).orElse(Map.of());
+    }
+
     public static List<String> defaults(String race, Form form) {
         return DATA.race(race).map(r -> r.of(form).set()).orElse(List.of());
     }

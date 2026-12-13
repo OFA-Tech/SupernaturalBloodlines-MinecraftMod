@@ -37,7 +37,8 @@ public final class ShowData {
         public static final Defaults NONE = new Defaults(List.of(), List.of());
     }
 
-    public record Race(String show, Map<Form, Defaults> defaults) {
+    /** {@code tints}: the race's own colour (0xrrggbb) of a shared grey piece, used unless the player picks a colour (an alpha's brown ears, an elder's dark wings). */
+    public record Race(String show, Map<Form, Defaults> defaults, Map<String, Integer> tints) {
         public Defaults of(Form form) {
             return defaults.getOrDefault(form, Defaults.NONE);
         }
@@ -121,7 +122,11 @@ public final class ShowData {
                     defaults.put(Form.valueOf(f.getKey()), new Defaults(strings(d.getAsJsonArray("set")), List.copyOf(clear)));
                 });
             }
-            races.put(e.getKey(), new Race(show, Collections.unmodifiableMap(defaults)));
+            Map<String, Integer> tints = new LinkedHashMap<>();
+            if (o.has("tints")) {
+                o.getAsJsonObject("tints").entrySet().forEach(t -> tints.put(t.getKey(), Integer.parseInt(t.getValue().getAsString().replace("#", ""), 16)));
+            }
+            races.put(e.getKey(), new Race(show, Collections.unmodifiableMap(defaults), Collections.unmodifiableMap(tints)));
         });
         return new ShowData(Set.copyOf(dragons), Collections.unmodifiableMap(drake), Collections.unmodifiableMap(bodies), Collections.unmodifiableMap(pieces),
                 Collections.unmodifiableMap(shows), Collections.unmodifiableMap(races));

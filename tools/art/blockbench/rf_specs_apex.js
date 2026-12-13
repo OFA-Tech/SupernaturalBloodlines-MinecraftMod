@@ -63,7 +63,7 @@
   // ---- the primordial vampire: crimson blood that does not stay in the body (glow). motes drift round the body, a mist hangs low, drops fall off the arms ----
   const motePos = [[-7, 26, -2], [7, 22, 1], [-6, 14, 4], [6, 29, -4], [-3, 33, 6], [4, 11, -6], [0, 36, -2], [-8, 19, -5], [8, 16, 5], [2, 27, 8], [-5, 31, 5], [6, 8, 3]];
   RF.specs.blood_motes = { name: 'blood_motes', kind: 'piece', tex: [64, 32], tint: '#b01830', glow: true,
-    mounts: { body: [B('motes', [0, 24, 0], motePos.map(([x, y, z], i) => (i % 3 === 0 ? C(x, y, z, 2, 2, 2, 'apLight') : i % 3 === 1 ? C(x, y, z, 1, 1, 1, 'apTip') : C(x, y, z, 1, 2, 1, 'apMid'))))] } };
+    mounts: { body: [B('motes', [0, 24, 0], motePos.map(([x, y, z], i) => (i % 3 === 0 ? C(x, y, z, 2, 2, 2, 'apLight') : i % 3 === 1 ? C(x, y, z, 1, 1, 1, 'apTip') : C(x, y, z, 1, 2, 1, 'apDark'))))] } };
   const mistRing = (y, rx, rz, n, big) => Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2;
     return C(Math.cos(a) * rx - 1, y, Math.sin(a) * rz - 1, big && i % 2 ? 3 : 2, 1, big && i % 2 ? 3 : 2, i % 3 === 0 ? 'apLight' : i % 3 === 1 ? 'apMid' : 'apDark');
@@ -71,7 +71,7 @@
   RF.specs.blood_mist = { name: 'blood_mist', kind: 'piece', tex: [64, 64], tint: '#a0142c', glow: true,
     mounts: { body: [B('mist', [0, 24, 0], [...mistRing(4, 7, 5, 12, true), ...mistRing(7, 6, 4.5, 10, false), ...mistRing(1, 8, 6, 14, true)])] } };
   const drops = [];
-  [-1, 1].forEach((s) => [[8, 20, 3], [9, 15, -1], [8, 11, 2], [7, 7, -2]].forEach(([x, y, z], i) => { drops.push(C(s * x - 0.5, y, z, 1, 3 - (i % 2), 1, i % 2 ? 'apMid' : 'apLight'), C(s * x - 0.5, y - 1, z, 1, 1, 1, 'apTip')); }));
+  [-1, 1].forEach((s) => [[8, 20, 3], [9, 15, -1], [8, 11, 2], [7, 7, -2]].forEach(([x, y, z], i) => { drops.push(C(s * x - 0.5, y, z, 1, 3 - (i % 2), 1, i % 2 ? 'apDark' : 'apMid'), C(s * x - 0.5, y - 1, z, 1, 1, 1, 'apTip')); }));
   RF.specs.blood_drops = { name: 'blood_drops', kind: 'piece', tex: [64, 32], tint: '#8a0e24', glow: true, mounts: { body: [B('drops', [0, 24, 0], drops)] } };
 
   // ---- the elder vampire: centuries of dress: a stiff high collar behind the neck, a short mantle over the shoulders, or two collar spires ----
@@ -92,9 +92,9 @@
       const x0 = s < 0 ? -8 : 4;
       const cubes = [0, 1, 2, 3].flatMap((i) => {
         const x = x0 + i * (4 / 4) * 1;
-        const out = [C(x, 12 - len, -1.5 + (i % 2) * 0, thick, len, 1, 'apLight'), C(x, 12 - len - 1, -1.5 - (hook ? 1 : 0), thick, 1, hook ? 2 : 1, 'apTip')];
+        const out = [C(x, 12 - len, -1.5 + (i % 2) * 0, thick, len, 1, 'apMid'), C(x, 12 - len - 1, -1.5 - (hook ? 1 : 0), thick, 1, hook ? 2 : 1, 'apTip')];
         if (hook) out.push(C(x, 12 - len - 2, -2.5, thick, 1, 1, 'apTip'));
-        if (knuckles) out.push(C(x, 12.4, -2.1, thick, 1, 1, 'apDark'));
+        if (knuckles) out.push(C(x, 12.4, -2.1, thick, 1, 2, 'apDark'));
         return out;
       });
       return B(s < 0 ? 'claws_r' : 'claws_l', [5 * s, 22, 0], cubes);
@@ -143,7 +143,7 @@
   const ground = [];
   for (let i = 0; i < 32; i++) {
     const a = (i / 32) * Math.PI * 2;
-    ground.push(C(Math.round(Math.cos(a) * 10) - 0.5, 0.2, Math.round(Math.sin(a) * 10) - 0.5, 1, 1, 1, i % 4 === 0 ? 'apTip' : 'apMid'));
+    ground.push(C(Math.round(Math.cos(a) * 10) - 0.5, 0.2, Math.round(Math.sin(a) * 10) - 0.5, i % 4 === 2 ? 2 : 1, 1, 1, i % 4 === 0 ? 'apTip' : i % 4 === 2 ? 'apDark' : 'apMid'));
     if (i % 4 === 0) ground.push(C(Math.round(Math.cos(a) * 7) - 0.5, 0.2, Math.round(Math.sin(a) * 7) - 0.5, 1, 1, 1, 'apLight'));
   }
   for (let i = 0; i < 5; i++) {
@@ -192,7 +192,7 @@
     if (face === 'front' || face === 'back') {
       const local = row - (12 - t);
       on = x === 1 || x === 2 ? local % 3 !== 2 : (local % 4 === 0 && (x === 0 || x === 3)) || (local % 5 === 2 && (x === 0 || x === 3));
-      if (on) g = x === 1 || x === 2 ? 1 : 2;
+      if (on) g = x === 1 || x === 2 ? (local % 3 === 0 ? 0 : 1) : 2;
     } else if (face === 'right' || face === 'left') {
       on = (row - (12 - t)) % 4 === 1 && x >= 1 && x <= 2;
       g = 3;

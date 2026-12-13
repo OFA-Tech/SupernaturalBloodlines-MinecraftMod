@@ -107,7 +107,7 @@ public final class FormLooks {
             List<PieceRef> all = LookAssets.worn(race);
             FormChoices choices = choicesOf.apply(Form.HUMAN, saved);
             Set<Slot> offered = SlotOffer.drawn();
-            List<PieceRef> worn = resolve(PieceHide.visible(all, PieceRef::name, hide, Form.HUMAN), all, choices, offered);
+            List<PieceRef> worn = resolve(PieceHide.visible(all, PieceRef::name, hide, Form.HUMAN), coloured(all, race), choices, offered);
             return worn.isEmpty() ? Optional.empty() : Optional.of(new Entry(null, worn, Optional.empty(), 0f, drawn(choices, worn, offered)));
         }
         if (spec.isEmpty()) {
@@ -172,6 +172,17 @@ public final class FormLooks {
         } finally {
             drawing = null;
         }
+    }
+
+    /** The race's worn pieces, then one for each colour the show data gives a shared grey piece ({@link ShowLooks#tints}): where a chosen piece takes its colour from. */
+    private static List<PieceRef> coloured(List<PieceRef> worn, String race) {
+        List<PieceRef> out = new java.util.ArrayList<>(worn);
+        ShowLooks.tints(race).forEach((name, rgb) -> {
+            if (worn.stream().noneMatch(p -> p.name().equals(name))) {
+                out.add(new PieceRef(name, rgb));
+            }
+        });
+        return out;
     }
 
     private static List<PieceRef> resolve(List<PieceRef> today, List<PieceRef> raceAll, FormChoices choices, Set<Slot> offered) {

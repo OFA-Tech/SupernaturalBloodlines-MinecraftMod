@@ -9,6 +9,31 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.Geometry
 import org.junit.jupiter.api.Test;
 
 class ShowLooksTest {
+    private static final List<String> APEX = List.of("alpha_primeval", "ancestral_witch", "elder_vampire", "eternal_hunter", "moonblood_hybrid", "primordial_hybrid",
+            "primordial_vampire", "tribrid_ascendant", "void_siphon");
+
+    /** The apex family keeps the player's body in one form (human: unchanged), so its looks are HUMAN defaults: TRUE ones would never be drawn. */
+    @Test
+    void everyApexRaceStartsFromItsOwnHumanFormLookWithAShapeBeyondTheFace() {
+        java.util.Set<List<String>> seen = new java.util.HashSet<>();
+        for (String id : APEX) {
+            String race = "supernaturalbloodlines:" + id;
+            List<String> set = ShowLooks.defaults(race, Form.HUMAN);
+            assertFalse(set.isEmpty(), race);
+            assertEquals(List.of(), ShowLooks.defaults(race, Form.TRUE), race);
+            assertTrue(ShowLooks.pieces(race).containsAll(set), race + " offers its own defaults");
+            assertTrue(set.stream().anyMatch(p -> !PieceNames.FACE.contains(p)), race + " has more than face marks");
+            assertTrue(seen.add(set), race + " shares its look with another apex race");
+            var line = SlotOffer.treePieces(List.of(race + "|apex"), (r, f) -> List.of(), List.of());
+            for (String p : set) {
+                Slot slot = SlotCatalog.slotOf(p).orElseThrow();
+                assertTrue(SlotOffer.variants(slot, line, List.of()).size() >= 3, race + " offers a choice of three in " + slot);
+            }
+        }
+        assertEquals(0x6b4a2e, ShowLooks.tints("supernaturalbloodlines:alpha_primeval").get("beast_ears"), "the alpha's ears are its own brown");
+        assertTrue(ShowLooks.tints("tensura:elf").isEmpty(), "a race that gives no colours has none");
+    }
+
     @Test
     void mergedOniShareAllShapesButDefaultToASingleHorn() {
         for (String race : List.of("tensura:wicked_oni", "tensura_kumodesu:wrath_oni")) {

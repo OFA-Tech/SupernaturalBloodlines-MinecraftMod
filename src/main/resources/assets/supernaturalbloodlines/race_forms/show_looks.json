@@ -592,41 +592,192 @@
    "slot": "MARKS",
    "face": true,
    "tint": "#8a1e1e"
+  },
+  "blood_motes": {
+   "slot": "AURA"
+  },
+  "blood_mist": {
+   "slot": "AURA"
+  },
+  "blood_drops": {
+   "slot": "AURA"
+  },
+  "witch_runes": {
+   "slot": "AURA"
+  },
+  "witch_orbs": {
+   "slot": "AURA"
+  },
+  "witch_circle": {
+   "slot": "AURA"
+  },
+  "void_rift": {
+   "slot": "AURA"
+  },
+  "void_tears": {
+   "slot": "AURA"
+  },
+  "alpha_mane": {
+   "slot": "SKIN"
+  },
+  "alpha_mane_ruff": {
+   "slot": "SKIN"
+  },
+  "alpha_mane_pelt": {
+   "slot": "SKIN"
+  },
+  "elder_collar": {
+   "slot": "SKIN"
+  },
+  "elder_spires": {
+   "slot": "SKIN"
+  },
+  "elder_mantle": {
+   "slot": "SKIN"
+  },
+  "hunter_mark_full": {
+   "slot": "SKIN"
+  },
+  "hunter_mark": {
+   "slot": "SKIN"
+  },
+  "hunter_mark_spread": {
+   "slot": "SKIN"
+  },
+  "wolf_claws": {
+   "slot": "CLAWS"
+  },
+  "wolf_claws_long": {
+   "slot": "CLAWS"
+  },
+  "wolf_claws_rough": {
+   "slot": "CLAWS"
+  },
+  "hybrid_claws": {
+   "slot": "CLAWS"
+  },
+  "hybrid_claws_long": {
+   "slot": "CLAWS"
+  },
+  "hybrid_claws_hooked": {
+   "slot": "CLAWS"
+  },
+  "moon_disc": {
+   "slot": "HEAD"
+  },
+  "moon_ring": {
+   "slot": "HEAD"
+  },
+  "moon_crescent": {
+   "slot": "HEAD"
+  },
+  "tri_rings": {
+   "slot": "HEAD"
+  },
+  "tri_crown": {
+   "slot": "HEAD",
+   "onTop": true
+  },
+  "tri_orbit": {
+   "slot": "HEAD"
+  },
+  "void_tendrils": {
+   "slot": "WINGS"
   }
  },
  "shows": {
   "apex_alpha": [
+   "alpha_mane",
+   "alpha_mane_ruff",
+   "alpha_mane_pelt",
+   "wolf_claws",
+   "wolf_claws_long",
+   "wolf_claws_rough",
+   "beast_ears",
+   "fox_ears",
+   "ears_pointed",
+   "tail_wolf",
+   "tail_fox",
+   "tail_lizard",
+   "wolf_eyes",
+   "gold_eyes",
+   "crimson_eyes",
    "claw_scars",
    "claw_scars_two",
    "claw_scars_brow"
   ],
   "apex_witch": [
-   "sigil",
-   "sigil_ring",
-   "sigil_crown",
+   "witch_runes",
+   "witch_orbs",
+   "witch_circle",
+   "halo",
+   "crown",
+   "moon_ring",
    "witch_eyes",
    "witch_eyes_ring",
-   "witch_eyes_pupil"
+   "witch_eyes_pupil",
+   "sigil",
+   "sigil_ring",
+   "sigil_crown"
   ],
   "apex_elder_vampire": [
+   "elder_collar",
+   "elder_spires",
+   "elder_mantle",
+   "wings_leather",
+   "void_tendrils",
+   "wings_feathered",
+   "crimson_eyes",
+   "luminous_eyes_crimson",
+   "violet_eyes",
    "elder_lines",
    "elder_lines_deep",
-   "elder_lines_crow"
+   "elder_lines_crow",
+   "hybrid_claws",
+   "hybrid_claws_long",
+   "hybrid_claws_hooked"
   ],
   "apex_hunter": [
+   "hunter_mark_full",
+   "hunter_mark",
+   "hunter_mark_spread",
    "hunter_brand",
    "hunter_brand_line",
    "hunter_brand_scar"
   ],
   "apex_moonblood": [
+   "moon_disc",
+   "moon_ring",
+   "moon_crescent",
+   "hybrid_claws",
+   "hybrid_claws_long",
+   "hybrid_claws_hooked",
+   "gold_eyes",
+   "wolf_eyes",
+   "crimson_eyes",
    "crescent_mark",
    "crescent_small",
    "crescent_double",
    "hybrid_veins",
    "hybrid_veins_fork",
-   "hybrid_veins_brow"
+   "hybrid_veins_brow",
+   "beast_ears",
+   "fox_ears",
+   "ears_pointed"
   ],
   "apex_primordial_hybrid": [
+   "alpha_mane_ruff",
+   "alpha_mane",
+   "elder_mantle",
+   "blood_mist",
+   "blood_motes",
+   "blood_drops",
+   "hybrid_claws_long",
+   "hybrid_claws",
+   "hybrid_claws_hooked",
+   "gold_eyes",
+   "wolf_eyes",
+   "crimson_eyes",
    "hybrid_veins",
    "hybrid_veins_fork",
    "hybrid_veins_brow",
@@ -635,22 +786,52 @@
    "blood_veins_wide"
   ],
   "apex_primordial_vampire": [
+   "blood_motes",
+   "blood_mist",
+   "blood_drops",
+   "crown",
+   "halo",
+   "moon_ring",
+   "luminous_eyes_crimson",
+   "crimson_eyes",
+   "violet_eyes",
    "blood_veins",
    "blood_veins_fine",
-   "blood_veins_wide"
+   "blood_veins_wide",
+   "elder_mantle",
+   "elder_collar",
+   "elder_spires"
   ],
   "apex_tribrid": [
+   "tri_rings",
+   "tri_crown",
+   "tri_orbit",
+   "witch_orbs",
+   "witch_runes",
+   "blood_motes",
+   "gold_eyes",
+   "witch_eyes",
+   "crimson_eyes",
    "tri_sigil",
    "tri_sigil_open",
-   "tri_sigil_brow"
+   "tri_sigil_brow",
+   "hybrid_claws",
+   "hybrid_claws_long",
+   "hybrid_claws_hooked"
   ],
   "apex_void": [
-   "void_veins",
-   "void_veins_spread",
-   "void_veins_cheek",
+   "void_tendrils",
+   "wings_leather",
+   "wings_feathered",
+   "void_rift",
+   "void_tears",
+   "witch_orbs",
    "void_eyes",
    "void_eyes_hollow",
-   "void_eyes_slit"
+   "void_eyes_slit",
+   "void_veins",
+   "void_veins_spread",
+   "void_veins_cheek"
   ],
   "true_dragon": [
    "gold_eyes",
@@ -1585,39 +1766,71 @@
   "supernaturalbloodlines:alpha_primeval": {
    "show": "apex_alpha",
    "defaults": {
-    "TRUE": {
+    "HUMAN": {
      "set": [
+      "alpha_mane",
+      "wolf_claws",
+      "beast_ears",
+      "tail_wolf",
+      "wolf_eyes",
       "claw_scars"
      ]
     }
+   },
+   "tints": {
+    "beast_ears": "#6b4a2e",
+    "fox_ears": "#6b4a2e",
+    "ears_pointed": "#6b4a2e",
+    "tail_wolf": "#6b4a2e",
+    "tail_fox": "#6b4a2e",
+    "tail_lizard": "#6b4a2e",
+    "wolf_eyes": "#ffb030"
    }
   },
   "supernaturalbloodlines:ancestral_witch": {
    "show": "apex_witch",
    "defaults": {
-    "TRUE": {
+    "HUMAN": {
      "set": [
-      "sigil",
-      "witch_eyes"
+      "witch_runes",
+      "witch_eyes",
+      "sigil"
      ]
     }
+   },
+   "tints": {
+    "halo": "#9a6aff",
+    "crown": "#9a6aff",
+    "moon_ring": "#9a6aff"
    }
   },
   "supernaturalbloodlines:elder_vampire": {
    "show": "apex_elder_vampire",
    "defaults": {
-    "TRUE": {
+    "HUMAN": {
      "set": [
+      "elder_collar",
+      "wings_leather",
+      "crimson_eyes",
       "elder_lines"
      ]
     }
+   },
+   "tints": {
+    "wings_leather": "#3a2030",
+    "void_tendrils": "#3a2030",
+    "wings_feathered": "#3a2030",
+    "hybrid_claws": "#3a2030",
+    "hybrid_claws_long": "#3a2030",
+    "hybrid_claws_hooked": "#3a2030"
    }
   },
   "supernaturalbloodlines:eternal_hunter": {
    "show": "apex_hunter",
    "defaults": {
-    "TRUE": {
+    "HUMAN": {
      "set": [
+      "hunter_mark_full",
       "hunter_brand"
      ]
     }
@@ -1626,54 +1839,96 @@
   "supernaturalbloodlines:moonblood_hybrid": {
    "show": "apex_moonblood",
    "defaults": {
-    "TRUE": {
+    "HUMAN": {
      "set": [
-      "crescent_mark",
-      "hybrid_veins"
+      "moon_disc",
+      "hybrid_claws",
+      "gold_eyes",
+      "crescent_mark"
      ]
     }
+   },
+   "tints": {
+    "beast_ears": "#c8ccd8",
+    "fox_ears": "#c8ccd8",
+    "ears_pointed": "#c8ccd8",
+    "wolf_eyes": "#bfd4ff"
    }
   },
   "supernaturalbloodlines:primordial_hybrid": {
    "show": "apex_primordial_hybrid",
    "defaults": {
-    "TRUE": {
+    "HUMAN": {
      "set": [
-      "blood_veins",
+      "alpha_mane_ruff",
+      "blood_mist",
+      "hybrid_claws_long",
+      "gold_eyes",
       "hybrid_veins"
      ]
     }
+   },
+   "tints": {
+    "alpha_mane_ruff": "#3a3034",
+    "alpha_mane": "#3a3034",
+    "elder_mantle": "#5a1424"
    }
   },
   "supernaturalbloodlines:primordial_vampire": {
    "show": "apex_primordial_vampire",
    "defaults": {
-    "TRUE": {
+    "HUMAN": {
      "set": [
+      "blood_motes",
+      "crown",
+      "luminous_eyes_crimson",
       "blood_veins"
      ]
     }
+   },
+   "tints": {
+    "halo": "#c02040",
+    "moon_ring": "#c02040",
+    "elder_mantle": "#5a1424",
+    "elder_collar": "#5a1424",
+    "elder_spires": "#5a1424"
    }
   },
   "supernaturalbloodlines:tribrid_ascendant": {
    "show": "apex_tribrid",
    "defaults": {
-    "TRUE": {
+    "HUMAN": {
      "set": [
+      "tri_rings",
+      "witch_orbs",
+      "gold_eyes",
       "tri_sigil"
      ]
     }
+   },
+   "tints": {
+    "witch_orbs": "#e8d49a",
+    "witch_runes": "#e8d49a",
+    "blood_motes": "#e8d49a",
+    "witch_eyes": "#e8d49a"
    }
   },
   "supernaturalbloodlines:void_siphon": {
    "show": "apex_void",
    "defaults": {
-    "TRUE": {
+    "HUMAN": {
      "set": [
-      "void_veins",
-      "void_eyes"
+      "void_tendrils",
+      "void_rift",
+      "void_eyes",
+      "void_veins"
      ]
     }
+   },
+   "tints": {
+    "wings_leather": "#2a1a4a",
+    "wings_feathered": "#2a1a4a",
+    "witch_orbs": "#7a3aff"
    }
   }
  }
