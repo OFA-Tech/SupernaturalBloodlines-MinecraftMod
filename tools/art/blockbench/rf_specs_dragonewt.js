@@ -45,7 +45,7 @@
   const C = (x, y, z, w, h, d, mat = 'dscale') => ({ f: [x, y, z], s: [w, h, d], mat });
   const sides = (fn) => [-1, 1].flatMap((s) => fn((x, y, z, w, h, d, m) => C(s < 0 ? -x - w : x, y, z, w, h, d, m), s));
 
-  // ---- the head: a scaled skull, a heavy brow, a long snout with a cream jaw and throat, nostrils and teeth; eyes under the brow ----
+  // ---- the head: a scaled skull, a heavy brow, a long snout with a cream jaw and throat, nostrils and teeth; eyes under the brow, on the snout's top and a little ahead of the brow so they show from the front ----
   const skull = [C(-4, 24, -4, 8, 6, 7), C(-4.5, 29, -5, 9, 2, 3), C(-3, 25, -9, 6, 3.5, 5), C(-2.5, 25.5, -13, 5, 3, 4), C(-2, 28, -12.5, 4, 1, 3), C(-2.5, 23.5, -12.5, 5, 1.5, 8.5, 'dbelly'), C(-3, 23.5, -4, 6, 1, 5, 'dbelly'),
     C(-2.6, 25, -13.1, 5.2, 0.6, 9, 'dmouth'), ...sides((c) => [c(0.8, 27.6, -13.2, 1, 1, 1, 'dmouth'), c(1.6, 24.4, -12.4, 1, 1, 1, 'dclaw'), c(1.6, 24.4, -9.6, 1, 1, 1, 'dclaw'), c(1.6, 24.4, -6.8, 1, 1, 1, 'dclaw')])];
   // horn variants: two long horns sweeping back from the top of the head (canon), short stubs, horns that curl down behind the head
@@ -57,7 +57,7 @@
   const horns = [horn('dnewt_horns_swept', [[2, 1.4, 1.6], [2, 1.2, 1.8], [1, 0.8, 1.8], [1, 0.5, 1.6], [1, 0.2, 1.4]]),
     horn('dnewt_horns_short', [[2, 1.2, 1.2], [1, 0.8, 1.2]]),
     horn('dnewt_horns_curled', [[2, 1.4, 1.4], [2, 0.4, 1.8], [1, -0.8, 1.4], [1, -1.4, 0.6], [1, -1, -0.6]])];
-  const eyes = B('eyes', [0, 27, -4], sides((c) => [c(2, 27.8, -5.2, 1, 1, 2, 'eye_in'), c(3, 27.8, -5.2, 1.1, 1, 2, 'eye_out')]));
+  const eyes = B('eyes', [0, 27, -4], sides((c) => [c(2, 28.5, -5.4, 1, 1, 2, 'eye_in'), c(3, 28.5, -5.4, 1.1, 1, 2, 'eye_out')]));
   const head = B('head', [0, 24, 0], skull, [...horns, eyes]);
   // a short thick neck with a cream throat; named strike so the head lunges on an attack
   const neck = B('strike', [0, 23, 0], [C(-2.5, 22, -2, 5, 2.5, 4), C(-2, 22, -2.3, 4, 2, 1, 'dbelly')], [head]);
