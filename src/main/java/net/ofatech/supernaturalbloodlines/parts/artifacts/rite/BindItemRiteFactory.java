@@ -17,10 +17,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.JewelleryTags;
+import net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.MetalTable;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionRiteFactory.Faction;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.RiteTargets;
@@ -80,7 +83,12 @@ public record BindItemRiteFactory(Optional<Item> input, Item output, Faction fac
             Optional<ItemStack> source = Optional.empty();
             if (factory.input.isPresent()) {
                 Item input = factory.input.get();
-                source = params.consumedItems.stream().filter(s -> s.is(input)).findFirst();
+                // master-tag-aware: a sun_necklace fills ward_of_daylight (which names sun_ring) because both share #sunlight_ring;
+                // fall back to exact match so existing rites still work
+                TagKey<Item> masterTag = masterTagOf(input);
+                source = params.consumedItems.stream()
+                        .filter(s -> s.is(input) || (masterTag != null && s.is(masterTag)))
+                        .findFirst();
                 if (source.isEmpty()) {
                     RiteTell.refuse(caster, NO_ITEM, input.getDescription());
                     return cancel();
@@ -94,8 +102,14 @@ public record BindItemRiteFactory(Optional<Item> input, Item output, Faction fac
                 RiteTargets.refuseAbout(caster, target, FactionRiteFactory.WRONG_FACTION); // the faction of the one on the centre is theirs to hear
                 return cancel();
             }
-            // a ring that is bound keeps what it had (a Resurrection Ring its charges); a ring the rite makes is new
-            ItemStack bound = source.map(s -> s.transmuteCopy(factory.output, 1)).orElseGet(() -> new ItemStack(factory.output));
+            // a ring that is bound keeps what it had (a Resurrection Ring its charges); a ring the rite makes is new;
+            // when a bind-only ward matches via tag substitution (sun_necklace for sun_ring), keep the input item's identity
+            ItemStack bound = source.map(s -> s.is(factory.output) ? s.transmuteCopy(factory.output, 1) : s.copyWithCount(1))
+                    .orElseGet(() -> new ItemStack(factory.output));
+            // craft-and-bind rites set metal from the first ingot among the consumed items
+            if (source.isEmpty()) {
+                MetalTable.first(params.consumedItems).ifPresent(m -> bound.set(ArtifactItems.METAL.get(), m));
+            }
             bound.set(ArtifactItems.BOUND_TO.get(), target.getUUID());
             level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, bound));
             if (BuiltInRegistries.ITEM.getKey(factory.output).getPath().equals("sun_ring")) {
@@ -103,5 +117,13 @@ public record BindItemRiteFactory(Optional<Item> input, Item output, Faction fac
             }
             return false;
         }
+    }
+
+    private static TagKey<Item> masterTagOf(Item item) {
+        if (item == ArtifactItems.SUN_RING.get()) return JewelleryTags.SUNLIGHT;
+        if (ArtifactItems.MOON_RING != null && item == ArtifactItems.MOON_RING.get()) return JewelleryTags.MOONLIGHT;
+        if (item == ArtifactItems.VERVAIN_RING.get()) return JewelleryTags.VERVAIN;
+        if (item == ArtifactItems.RESURRECTION_RING.get()) return JewelleryTags.RESURRECTION;
+        return null;
     }
 }

@@ -305,8 +305,8 @@ public final class RingGameTests {
         List<ItemStack> materials = List.of(found, stack(net.minecraft.world.item.Items.GOLD_INGOT, 4), stack(net.minecraft.world.item.Items.DIAMOND, 1));
         helper.assertTrue(RiteTestSupport.firstMatching(helper, materials).filter("bind_resurrection_ring"::equals).isPresent(),
                 "the ring and its materials start " + RiteTestSupport.firstMatching(helper, materials));
-        List<ItemStack> forge = List.of(stack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING, 1), stack(net.minecraft.world.item.Items.GOLD_INGOT, 4), stack(net.minecraft.world.item.Items.DIAMOND, 1));
-        helper.assertTrue(RiteTestSupport.firstMatching(helper, forge).filter("ward_of_return"::equals).isPresent(), "the totem no longer starts the Ward of Return");
+        List<ItemStack> forge = List.of(stack(ArtifactItems.BLACK_RESURRECTION_STONE.get(), 1), stack(net.minecraft.world.item.Items.NETHERITE_INGOT, 1), stack(net.minecraft.world.item.Items.DIAMOND, 1));
+        helper.assertTrue(RiteTestSupport.firstMatching(helper, forge).filter("ward_of_return"::equals).isPresent(), "the black resurrection stone no longer starts the Ward of Return");
         // the caster stands on the circle: the one bound
         ServerPlayer caster = TestPlayers.createMortal(helper);
         RiteTestSupport.place(helper, caster);

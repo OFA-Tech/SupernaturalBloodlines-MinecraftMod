@@ -1,0 +1,18 @@
+{
+    "neoforge:conditions": [
+        { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" }
+    ],
+    "items": [
+        { "id": "minecraft:lapis_lazuli", "count": 4 },
+        { "id": "supernaturalbloodlines:black_kyanite", "count": 1 },
+        { "id": "minecraft:netherite_ingot", "count": 1 }
+    ],
+    "shapes": {
+        "enchanted:large_circle": "enchanted:ritual_chalk"
+    },
+    "power": 12000,
+    "factory": {
+        "type": "supernaturalbloodlines:bind_item",
+        "output": "supernaturalbloodlines:black_resurrection_stone"
+    }
+}

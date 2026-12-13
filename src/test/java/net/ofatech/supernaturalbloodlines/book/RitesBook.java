@@ -73,7 +73,7 @@ final class RitesBook {
                     List.of("rite_of_the_broken_line", "rite_of_the_imprisoned_original", "rite_of_the_cure")),
             new Cat("artifacts", "Wards and Tools", "minecraft:compass",
                     "Rites that make rings and tools.",
-                    List.of("ward_of_daylight", "bind_forge_sun_ring", "ward_of_the_moon", "bind_forge_moon_ring", "ward_of_return", "bind_resurrection_ring", "vampire_compass", "hearing_device", "cursed_dagger")),
+                    List.of("ward_of_daylight", "bind_forge_sun_ring", "ward_of_the_moon", "bind_forge_moon_ring", "bind_forge_vervain_ring", "fuse_resurrection_stone", "ward_of_return", "bind_resurrection_ring", "vampire_compass", "hearing_device", "cursed_dagger")),
             new Cat("tensura", "Tensura", "minecraft:soul_sand",
                     "Rites that need Tensura.",
                     List.of("curse_magicule_drain", "curse_skill_seal", "magicule_offering", "purification", "purification_holy_water",

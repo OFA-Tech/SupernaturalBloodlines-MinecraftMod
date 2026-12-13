@@ -321,7 +321,10 @@ public final class ResurrectionVervainGameTests {
         ServerPlayer caster = vampire(helper);
         RiteTestSupport.place(helper, caster); // the ring is bound to the one on the circle: without a player there the rite gives everything back
         try {
-            RiteTestSupport.start(helper, "ward_of_return", caster, List.of(new ItemStack(Items.TOTEM_OF_UNDYING)));
+            RiteTestSupport.start(helper, "ward_of_return", caster, List.of(
+ new ItemStack(ArtifactItems.BLACK_RESURRECTION_STONE.get()),
+ new ItemStack(Items.NETHERITE_INGOT),
+ new ItemStack(Items.DIAMOND)));
             var items = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
                     new net.minecraft.world.phys.AABB(RiteTestSupport.centre(helper)).inflate(1.5));
             ItemStack made = items.stream().map(net.minecraft.world.entity.item.ItemEntity::getItem)

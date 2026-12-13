@@ -3,8 +3,8 @@
         { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" }
     ],
     "items": [
-        { "id": "minecraft:totem_of_undying", "count": 1 },
-        { "id": "minecraft:gold_ingot", "count": 4 },
+        { "id": "supernaturalbloodlines:black_resurrection_stone", "count": 1 },
+        { "id": "minecraft:netherite_ingot", "count": 1 },
         { "id": "minecraft:diamond", "count": 1 }
     ],
     "shapes": {

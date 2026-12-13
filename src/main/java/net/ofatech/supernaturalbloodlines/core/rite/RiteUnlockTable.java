@@ -69,6 +69,8 @@ public final class RiteUnlockTable {
         put(m, "rite_of_lineage_awaken", witchesAnd(RiteKind.WEREWOLF));
         put(m, "ward_of_the_moon", witchesAnd(RiteKind.WEREWOLF));
         put(m, "bind_forge_moon_ring", witchesAnd(RiteKind.WEREWOLF));
+        put(m, "bind_forge_vervain_ring", witchesAnd());
+        both(m, "fuse_resurrection_stone", witchesAnd(), OLD_RITES);
         put(m, "hybrid_blood", witchesAnd(RiteKind.HYBRID, RiteKind.VAMPIRE));
         put(m, "original_blood", witchesAnd(RiteKind.ORIGINAL));
         // the curse that binds a hybrid is lifted by the Moon: every hybrid kind (a kill-awakened one starts bound, R24) learns it, with the Originals

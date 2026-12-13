@@ -20,10 +20,12 @@ class RiteUnlockTableTest {
         // plus the four rites that give a gene (kind only, R513, R515)
         // plus the two hunter rites (R827, R828; kind only)
         // plus the three ring rites of 2026-12-13 (two forged rings, kind only; the Binding of Return, kind or lore as the Ward of Return)
-        assertEquals(64, RiteUnlockTable.GATED.size());
-        assertEquals(41, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
+        // plus the three new jewellery rites: bind_forge_vervain_ring (kind only), fuse_resurrection_stone (kind or lore),
+        // and the two existing forged rings already counted above; total +3 gated, +2 kind-only, +1 kind-or-lore
+        assertEquals(67, RiteUnlockTable.GATED.size());
+        assertEquals(43, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
         assertEquals(8, RiteUnlockTable.GATED.values().stream().filter(g -> g.kinds().isEmpty()).count(), "lore only (the four line and Ultimate rites of Finn's eclipse, the four curses; R610 gave the rest a kind)");
-        assertEquals(15, RiteUnlockTable.GATED.values().stream().filter(g -> !g.kinds().isEmpty() && !g.lore().isEmpty()).count(), "kind or lore");
+        assertEquals(16, RiteUnlockTable.GATED.values().stream().filter(g -> !g.kinds().isEmpty() && !g.lore().isEmpty()).count(), "kind or lore");
     }
 
     @Test
