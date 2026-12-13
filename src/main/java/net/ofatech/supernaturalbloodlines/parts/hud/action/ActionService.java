@@ -90,7 +90,16 @@ public final class ActionService {
         if (id.isEmpty()) {
             return release ? null : refuse(p, KEY + "empty_slot");
         }
-        return run(p, id.get(), slot, targetEntityId, release);
+        return flared(p, run(p, id.get(), slot, targetEntityId, release), release);
+    }
+
+    /** One place for every action of ours, the wheel's and the slots' (faction actions, pack powers, witch spells, the bite): a power used lights the eyes ({@link FlareService}). */
+    @Nullable
+    private static String flared(ServerPlayer p, @Nullable String refusal, boolean release) {
+        if (refusal == null && !release) {
+            net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.used(p);
+        }
+        return refusal;
     }
 
     /**
@@ -106,7 +115,7 @@ public final class ActionService {
         } else if (cannotAct(p)) {
             return refuse(p, KEY + "cannot_act");
         }
-        return run(p, id, -1, targetEntityId, release);
+        return flared(p, run(p, id, -1, targetEntityId, release), release);
     }
 
     /** The body after the action is known; {@code slot} is -1 for the wheel. */
