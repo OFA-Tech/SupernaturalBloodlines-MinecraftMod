@@ -1,16 +1,18 @@
 {
- "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" } ],
- "type": "minecraft:chest",
- "pools": [
- {
- "rolls": { "type": "minecraft:uniform", "min": 1, "max": 2 },
- "entries": [
- {
- "type": "minecraft:item",
- "name": "supernaturalbloodlines:black_kyanite",
- "weight": 1
- }
- ]
- }
- ]
+    "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" } ],
+    "type": "minecraft:chest",
+    "pools": [
+        {
+            "rolls": 1.0,
+            "bonus_rolls": 0.0,
+            "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.15 } ],
+            "entries": [
+                {
+                    "type": "minecraft:item",
+                    "name": "supernaturalbloodlines:black_kyanite",
+                    "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 } } ]
+                }
+            ]
+        }
+    ]
 }
