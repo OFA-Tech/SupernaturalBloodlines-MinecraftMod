@@ -68,7 +68,7 @@ class KnowledgeTest {
         assertEquals(EnumSet.of(Fact.LINE, Fact.GENES), Knowledge.learnedBy(Knowledge.Ability.REVELATION));
         assertEquals(EnumSet.of(Fact.GENES), Knowledge.learnedBy(Knowledge.Ability.LINEAGE_REVEAL));
         assertEquals(EnumSet.of(Fact.GENES), Knowledge.learnedBy(Knowledge.Ability.DOPPELGANGER_TAGLOCK));
-        assertEquals(EnumSet.of(Fact.SIRE, Fact.GENES), Knowledge.learnedBy(Knowledge.Ability.MEMORY_CLAWS));
+        assertEquals(EnumSet.of(Fact.SIRE, Fact.GENES), Knowledge.learnedBy(Knowledge.Ability.MEMORY_READING));
         for (Knowledge.Ability a : Knowledge.Ability.values()) {
             assertTrue(!Knowledge.learnedBy(a).contains(Fact.SPECIES) && !Knowledge.learnedBy(a).contains(Fact.NAME), a + " must not teach identity");
         }

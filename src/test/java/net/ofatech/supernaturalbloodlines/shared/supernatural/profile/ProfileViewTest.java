@@ -70,7 +70,7 @@ class ProfileViewTest {
 
     @Test
     void anAbilityCanTeachAStrangerOneFactAndNothingElse() {
-        Map<Fact, List<String>> seen = ProfileView.build(Relation.STRANGER, Knowledge.learnedBy(Knowledge.Ability.MEMORY_CLAWS), new Reader());
+        Map<Fact, List<String>> seen = ProfileView.build(Relation.STRANGER, Knowledge.learnedBy(Knowledge.Ability.MEMORY_READING), new Reader());
         assertEquals(EnumSet.of(Fact.SIRE, Fact.GENES), seen.keySet());
     }
 

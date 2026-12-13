@@ -31,7 +31,7 @@ public final class Knowledge {
     }
 
     /** Things that make an observer learn a fact about a subject, and for good. */
-    public enum Ability { REVELATION, LINEAGE_REVEAL, DOPPELGANGER_TAGLOCK, MEMORY_CLAWS }
+    public enum Ability { REVELATION, LINEAGE_REVEAL, DOPPELGANGER_TAGLOCK, MEMORY_READING }
 
     private Knowledge() {}
 
@@ -48,7 +48,7 @@ public final class Knowledge {
         return switch (ability) {
             case REVELATION -> EnumSet.of(Fact.LINE, Fact.GENES);
             case LINEAGE_REVEAL, DOPPELGANGER_TAGLOCK -> EnumSet.of(Fact.GENES);
-            case MEMORY_CLAWS -> EnumSet.of(Fact.SIRE, Fact.GENES);
+            case MEMORY_READING -> EnumSet.of(Fact.SIRE, Fact.GENES);
         };
     }
 }

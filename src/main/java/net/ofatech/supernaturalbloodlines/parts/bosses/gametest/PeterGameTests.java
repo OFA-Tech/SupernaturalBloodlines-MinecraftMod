@@ -720,8 +720,9 @@ public final class PeterGameTests {
         return new ItemStack(BossItems.MEMORY_CLAWS.get());
     }
 
-    private static net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryClawsItem clawsItem(ItemStack stack) {
-        return (net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryClawsItem) stack.getItem();
+    /** How many reads worked for this user: each one tells them what they learned. Nothing is spent since the claws became an accessory (2026-12-13). */
+    private static int reads(LineTestPlayer user) {
+        return user.count(net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.LEARNED);
     }
 
     private static final String CL = "item.supernaturalbloodlines.memory_claws.";
@@ -782,20 +783,19 @@ public final class PeterGameTests {
         try {
             LineTestPlayer.useRealHarm(true);
             ItemStack stack = claws();
-            var item = clawsItem(stack);
-            helper.assertTrue(stack.getMaxDamage() == net.ofatech.supernaturalbloodlines.core.boss.MemoryClawsRules.USES, "the claws do not have 12 uses: " + stack.getMaxDamage());
+            helper.assertTrue(!stack.isDamageableItem() && stack.getMaxStackSize() == 1, "the claws still have uses or durability");
             // no consent: refused, nothing read, nothing spent, the target is not told
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(user.received(CL + "refused") && stack.getDamageValue() == 0, "a refusal was not said, or cost a use: " + user.heard());
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(user.received(CL + "refused") && reads(user) == 0, "a refusal was not said, or read: " + user.heard());
             helper.assertTrue(!ProfileService.of(user, target.getUUID()).facts().containsKey(Fact.GENES), "the claws read a player who did not agree");
             helper.assertTrue(target.received() == 0, "the target was told of a refused use");
             // consent
             agree(target);
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(user.received(net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryClawsItem.LEARNED) && stack.getDamageValue() == 1, "the user was not told, or no use was spent: damage " + stack.getDamageValue() + ", heard " + user.heard() + why(target, user));
-            helper.assertTrue(target.received(net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryClawsItem.USED_ON), "the target was not told it was used on them");
-            helper.assertTrue(target.chat() == 1 && target.count(net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryClawsItem.USED_ON) == 2, "the target was not told on the action bar and in chat, where it stays: " + target.chat() + " " + target.heard());
-            helper.assertTrue(user.getCooldowns().isOnCooldown(item), "no cooldown after a use");
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(user.received(net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.LEARNED) && reads(user) == 1, "the user was not told: reads " + reads(user) + ", heard " + user.heard() + why(target, user));
+            helper.assertTrue(target.received(net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.USED_ON), "the target was not told it was used on them");
+            helper.assertTrue(target.chat() == 1 && target.count(net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.USED_ON) == 2, "the target was not told on the action bar and in chat, where it stays: " + target.chat() + " " + target.heard());
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.INSTANCE.cooldownLeft(user) > 0, "no cooldown after a use");
             var facts = ProfileService.of(user, target.getUUID()).facts();
             helper.assertTrue(facts.containsKey(Fact.GENES) && facts.containsKey(Fact.SIRE), "the claws did not teach the sire and the genes: " + facts.keySet());
             helper.assertTrue(!facts.containsKey(Fact.LINE), "the claws named a line");
@@ -822,9 +822,7 @@ public final class PeterGameTests {
         try {
             LineTestPlayer.useRealHarm(true);
             agree(target);
-            ItemStack stack = claws();
-            var item = clawsItem(stack);
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
             var before = ProfileService.of(user, target.getUUID()).facts().get(Fact.GENES);
             helper.assertTrue(before != null && before.stream().allMatch(s -> s.endsWith(":unknown")), "the first read was not all unknown: " + before);
             // the target discovers the gene afterwards: the user's page does not follow
@@ -832,11 +830,11 @@ public final class PeterGameTests {
             var later = ProfileService.of(user, target.getUUID()).facts().get(Fact.GENES);
             helper.assertTrue(before.equals(later), "the user's page followed the target's later discovery: " + later);
             // a second use, after the wait, takes a new snapshot
-            user.getCooldowns().removeCooldown(item);
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.clearCooldown(user);
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
             var again = ProfileService.of(user, target.getUUID()).facts().get(Fact.GENES);
             helper.assertTrue(again != null && !again.equals(before) && again.stream().anyMatch(s -> !s.endsWith(":unknown")), "a second use did not take a new snapshot: " + again);
-            helper.assertTrue(stack.getDamageValue() == 2, "two uses did not cost two: " + stack.getDamageValue());
+            helper.assertTrue(reads(user) == 2, "two reads did not both work: " + reads(user));
         } finally {
             restore(helper);
             BloodlineAccess.set(target, BloodlineState.NONE);
@@ -877,8 +875,7 @@ public final class PeterGameTests {
         try {
             LineTestPlayer.useRealHarm(true);
             agree(target);
-            ItemStack stack = claws();
-            clawsItem(stack).interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
             var snapshot = ProfileService.of(user, target.getUUID()).facts().get(Fact.GENES);
             helper.assertTrue(snapshot != null && snapshot.stream().allMatch(s -> s.endsWith(":unknown")), "the claws did not give an all-unknown snapshot: " + snapshot);
             // they join the same pack afterwards, and the target finds the gene: the pack's pool gives it to the user, live
@@ -905,26 +902,24 @@ public final class PeterGameTests {
         try {
             LineTestPlayer.useRealHarm(true);
             agree(target);
-            ItemStack stack = claws();
-            var item = clawsItem(stack);
             // looking away
             target.setYRot(180F);
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(user.count(CL + "refused") == 1 && stack.getDamageValue() == 0 && target.received() == 0, "a target looking away was read: " + user.heard());
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(user.count(CL + "refused") == 1 && reads(user) == 0 && target.received() == 0, "a target looking away was read: " + user.heard());
             // looking at them, with a wall between
             target.setYRot(0F);
             helper.setBlock(new BlockPos(3, 2, 3), net.minecraft.world.level.block.Blocks.STONE);
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(user.count(CL + "refused") == 2 && stack.getDamageValue() == 0, "a target behind a wall was read: " + user.heard());
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(user.count(CL + "refused") == 2 && reads(user) == 0, "a target behind a wall was read: " + user.heard());
             // a look 30 degrees off: not facing
             helper.setBlock(new BlockPos(3, 2, 3), net.minecraft.world.level.block.Blocks.AIR);
             target.setYRot(30F);
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(user.count(CL + "refused") == 3 && stack.getDamageValue() == 0, "a target looking 30 degrees off was read: " + user.heard());
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(user.count(CL + "refused") == 3 && reads(user) == 0, "a target looking 30 degrees off was read: " + user.heard());
             // facing, sneaking, a lead, and a clear line
             target.setYRot(0F);
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(stack.getDamageValue() == 1 && user.count(CL + "refused") == 3, "a target who did everything was not read: " + user.heard());
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(reads(user) == 1 && user.count(CL + "refused") == 3, "a target who did everything was not read: " + user.heard());
         } finally {
             helper.setBlock(new BlockPos(3, 2, 3), net.minecraft.world.level.block.Blocks.AIR);
             restore(helper);
@@ -942,9 +937,8 @@ public final class PeterGameTests {
             LineTestPlayer.useRealHarm(true);
             agree(target);
             helper.getLevel().getServer().setPvpAllowed(false);
-            ItemStack stack = claws();
-            clawsItem(stack).interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(user.received(CL + "pvp_off") && !user.received(CL + "refused") && stack.getDamageValue() == 0 && !ProfileService.of(user, target.getUUID()).facts().containsKey(Fact.GENES),
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(user.received(CL + "pvp_off") && !user.received(CL + "refused") && reads(user) == 0 && !ProfileService.of(user, target.getUUID()).facts().containsKey(Fact.GENES),
                     "the claws did not say PvP is off, or read where it is: " + user.heard());
         } finally {
             restore(helper);
@@ -962,10 +956,9 @@ public final class PeterGameTests {
             LineTestPlayer.useRealHarm(true);
             net.ofatech.supernaturalbloodlines.parts.species.sireline.SireRecorder.record(net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.KLAUS.uuid(), "Klaus", target);
             agree(target);
-            ItemStack stack = claws();
-            clawsItem(stack).interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
             var facts = ProfileService.of(user, target.getUUID()).facts();
-            helper.assertTrue(stack.getDamageValue() == 1 && facts.containsKey(Fact.GENES), "the claws did not work on a player sired by an NPC Original: damage " + stack.getDamageValue() + ", facts " + facts + ", user heard " + user.heard());
+            helper.assertTrue(reads(user) == 1 && facts.containsKey(Fact.GENES), "the claws did not work on a player sired by an NPC Original: damage " + reads(user) + ", facts " + facts + ", user heard " + user.heard());
             helper.assertTrue(!facts.containsKey(Fact.SIRE) && !facts.containsKey(Fact.LINE), "the claws named an NPC Original as the sire or a line: " + facts);
             helper.assertTrue(facts.values().stream().flatMap(List::stream).noneMatch(s -> s.toLowerCase(java.util.Locale.ROOT).contains("klaus")), "the name of an NPC Original is in what the claws taught: " + facts);
         } finally {
@@ -984,15 +977,13 @@ public final class PeterGameTests {
         try {
             LineTestPlayer.useRealHarm(true);
             agree(target);
-            ItemStack stack = claws();
-            var item = clawsItem(stack);
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(stack.getDamageValue() == 1 && user.getCooldowns().isOnCooldown(item), "the first use did not work or started no cooldown");
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(stack.getDamageValue() == 1 && user.received(CL + "wait"), "a second use at once was not refused with the wait message: " + user.heard());
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(reads(user) == 1 && net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.INSTANCE.cooldownLeft(user) > 0, "the first use did not work or started no cooldown");
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(reads(user) == 1 && user.received(CL + "wait"), "a second use at once was not refused with the wait message: " + user.heard());
             // the wait is the same for a target who would be refused anyway: it tells nothing about them
             LineTestPlayer other = LineTestPlayer.create(helper);
-            item.interactLivingEntity(stack, user, other, InteractionHand.MAIN_HAND);
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, other);
             helper.assertTrue(user.count(CL + "wait") == 2 && !user.received(CL + "refused"), "the wait did not come first: " + user.heard());
         } finally {
             restore(helper);
@@ -1001,24 +992,21 @@ public final class PeterGameTests {
     }
 
     @GameTest(template = "tall", templateNamespace = NS)
-    public static void theClawsWorkOnNothingButAnotherPlayerAndNeverOnTheUserAndRightClickingTheAirSaysHowToUseThem(GameTestHelper helper) {
+    public static void theClawsWorkOnNothingButAnotherPlayerAndNeverOnTheUserAndAimingAtNothingSaysHowToUseThem(GameTestHelper helper) {
         LineTestPlayer user = LineTestPlayer.create(helper);
         known(helper, user);
         try {
             LineTestPlayer.useRealHarm(true);
-            ItemStack stack = claws();
-            var item = clawsItem(stack);
             Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(3, 1, 3));
-            item.interactLivingEntity(stack, user, villager, InteractionHand.MAIN_HAND);
-            helper.assertTrue(user.received(net.ofatech.supernaturalbloodlines.core.boss.MemoryClawsRules.NOT_THIS) && stack.getDamageValue() == 0, "a villager was read, or it cost a use: " + user.heard());
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, villager);
+            helper.assertTrue(user.received(net.ofatech.supernaturalbloodlines.core.boss.MemoryClawsRules.NOT_THIS) && reads(user) == 0, "a villager was read, or it cost a use: " + user.heard());
             agree(user);
-            item.interactLivingEntity(stack, user, user, InteractionHand.MAIN_HAND);
-            helper.assertTrue(user.received(net.ofatech.supernaturalbloodlines.core.boss.MemoryClawsRules.SELF) && stack.getDamageValue() == 0, "the user was read, or it cost a use");
-            // the air: a usage hint, not the line about themselves
-            user.setItemInHand(InteractionHand.MAIN_HAND, stack);
-            item.use(helper.getLevel(), user, InteractionHand.MAIN_HAND);
-            helper.assertTrue(user.received(net.ofatech.supernaturalbloodlines.core.boss.MemoryClawsRules.USAGE) && user.count(net.ofatech.supernaturalbloodlines.core.boss.MemoryClawsRules.SELF) == 1 && stack.getDamageValue() == 0,
-                    "right-clicking the air did not give the usage hint, or cost a use: " + user.heard());
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, user);
+            helper.assertTrue(user.received(net.ofatech.supernaturalbloodlines.core.boss.MemoryClawsRules.SELF) && reads(user) == 0, "the user was read");
+            // aimed at nothing: a usage hint, not the line about themselves
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, null);
+            helper.assertTrue(user.received(net.ofatech.supernaturalbloodlines.core.boss.MemoryClawsRules.USAGE) && user.count(net.ofatech.supernaturalbloodlines.core.boss.MemoryClawsRules.SELF) == 1 && reads(user) == 0,
+                    "aiming at nothing did not give the usage hint, or read: " + user.heard());
             villager.discard();
         } finally {
             restore(helper);
@@ -1034,22 +1022,20 @@ public final class PeterGameTests {
         meet(helper, user, target);
         try {
             agree(target);
-            ItemStack stack = claws();
-            var item = clawsItem(stack);
             // a fake player never harms a player (the test's own default): the right to harm is missing, so a player who agrees is still refused
             LineTestPlayer.useRealHarm(false);
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(user.received(CL + "refused") && stack.getDamageValue() == 0 && !ProfileService.of(user, target.getUUID()).facts().containsKey(Fact.GENES),
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(user.received(CL + "refused") && reads(user) == 0 && !ProfileService.of(user, target.getUUID()).facts().containsKey(Fact.GENES),
                     "the claws read a player the user may not hurt");
             LineTestPlayer.useRealHarm(true);
             // sneaking without a lead, and a lead without sneaking, are not consent
             target.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(stack.getDamageValue() == 0, "sneaking alone was consent");
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(reads(user) == 0, "sneaking alone was consent");
             target.setShiftKeyDown(false);
             target.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LEAD));
-            item.interactLivingEntity(stack, user, target, InteractionHand.MAIN_HAND);
-            helper.assertTrue(stack.getDamageValue() == 0, "a lead alone was consent");
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, target);
+            helper.assertTrue(reads(user) == 0, "a lead alone was consent");
         } finally {
             restore(helper);
         }
@@ -1065,10 +1051,8 @@ public final class PeterGameTests {
         known(helper, user, plain, rich);
         try {
             LineTestPlayer.useRealHarm(true);
-            ItemStack stack = claws();
-            var item = clawsItem(stack);
-            item.interactLivingEntity(stack, user, plain, InteractionHand.MAIN_HAND);
-            item.interactLivingEntity(stack, user, rich, InteractionHand.MAIN_HAND);
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, plain);
+            net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.read(user, rich);
             helper.assertTrue(user.count(CL + "refused") == 2 && user.received() == 2, "a refusal says different things for different players: " + user.heard());
         } finally {
             restore(helper);

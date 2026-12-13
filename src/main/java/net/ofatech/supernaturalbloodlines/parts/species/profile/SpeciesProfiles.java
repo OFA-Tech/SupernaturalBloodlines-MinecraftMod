@@ -122,7 +122,7 @@ public final class SpeciesProfiles implements ProfileService.Source {
         Set<Fact> out = EnumSet.copyOf(ProfileKnowledge.get(observer.serverLevel()).known(packs(observer), observer.getUUID(), subject));
         // what the Memory Claws taught: their own snapshot, theirs alone
         if (MemorySnapshots.get(observer.serverLevel()).of(observer.getUUID(), subject).isPresent()) {
-            out.addAll(Knowledge.learnedBy(Knowledge.Ability.MEMORY_CLAWS));
+            out.addAll(Knowledge.learnedBy(Knowledge.Ability.MEMORY_READING));
         }
         if (relation == Relation.SELF) {
             // what the rules already show a player of themselves: genes they know, a root they have discovered
