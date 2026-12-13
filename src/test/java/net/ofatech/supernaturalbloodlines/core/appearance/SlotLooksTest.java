@@ -83,7 +83,9 @@ class SlotLooksTest {
         var t = SlotLooks.tiles(List.of("horns_large"), List.of("horns_small", "horns_large"));
         assertEquals(SlotLooks.Kind.RACE, t.get(0).kind());
         assertEquals(SlotLooks.Kind.NONE, t.get(t.size() - 1).kind());
-        assertEquals(4, t.size());
+        assertEquals(List.of(new SlotLooks.Tile(SlotLooks.Kind.RACE, ""), new SlotLooks.Tile(SlotLooks.Kind.PIECE, "horns_small"), new SlotLooks.Tile(SlotLooks.Kind.NONE, "")), t,
+                "the race's one piece is its race tile, not listed twice");
+        assertEquals(4, SlotLooks.tiles(List.of("horns_large", "tail_lizard"), List.of("horns_small", "horns_large")).size(), "a look of two pieces keeps each piece's own tile");
         assertEquals(SlotLooks.Kind.PIECE, SlotLooks.tiles(List.of(), List.of("horns_small")).get(0).kind());
     }
 

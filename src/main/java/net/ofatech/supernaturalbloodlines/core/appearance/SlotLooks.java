@@ -53,13 +53,17 @@ public final class SlotLooks {
         return out;
     }
 
-    /** The tiles of a slot: the race's own look (when it has pieces there), each offered piece ({@link SlotOffer#variants}), then nothing. */
+    /**
+     * The tiles of a slot: the race's own look (when it has pieces there), each offered piece ({@link SlotOffer#variants}), then nothing. When the race's look is one
+     * piece, the race tile is that piece's tile: it is not listed a second time (owner 2026-12-13).
+     */
     public static List<Tile> tiles(List<String> raceInSlot, List<String> variants) {
         List<Tile> out = new ArrayList<>();
         if (!raceInSlot.isEmpty()) {
             out.add(new Tile(Kind.RACE, ""));
         }
-        variants.forEach(p -> out.add(new Tile(Kind.PIECE, p)));
+        List<String> own = raceInSlot.stream().distinct().toList();
+        variants.stream().filter(p -> !(own.size() == 1 && own.getFirst().equals(p))).forEach(p -> out.add(new Tile(Kind.PIECE, p)));
         out.add(new Tile(Kind.NONE, ""));
         return out;
     }

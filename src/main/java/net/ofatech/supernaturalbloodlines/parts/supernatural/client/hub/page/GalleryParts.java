@@ -82,6 +82,16 @@ final class GalleryParts {
         return Component.translatableWithFallback("supernaturalbloodlines.raceform.piece." + piece, piece.replace('_', ' '));
     }
 
+    /** The race tile's name: its one piece, or every piece it draws together ("Crown + Halo"), so it never reads as a copy of one piece's own tile. */
+    static Component raceName(List<String> raceIn) {
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        List<String> own = raceIn.stream().distinct().toList();
+        for (int i = 0; i < own.size(); i++) {
+            out.append(i == 0 ? Component.empty() : Component.literal(" + ")).append(pieceName(own.get(i)));
+        }
+        return out;
+    }
+
     static int cardInk(HubTheme t) {
         return UiKit.label(t, KitSprites.CARD);
     }
@@ -465,7 +475,9 @@ final class GalleryParts {
      */
     private static boolean worn(SlotLooks.Tile tile, SlotChoice c, boolean noneIsLook, List<String> raceIn) {
         boolean wearingOld = noneIsLook && c.pieces().isEmpty() && tile.kind() == SlotLooks.Kind.PIECE && raceIn.contains(tile.piece());
-        return wearingOld || chosen(tile, c, noneIsLook && raceIn.isEmpty());
+        // the race tile stands for its one piece's own tile too (no copy is listed), so a pick of just that piece shows on it
+        boolean ownPiece = tile.kind() == SlotLooks.Kind.RACE && raceIn.stream().distinct().count() == 1 && c.pieces().filter(l -> l.size() == 1 && l.get(0).equals(raceIn.get(0))).isPresent();
+        return wearingOld || ownPiece || chosen(tile, c, noneIsLook && raceIn.isEmpty());
     }
 
     /** How many columns a width holds: four, three when narrow, two when more narrow. */
@@ -515,7 +527,7 @@ final class GalleryParts {
         for (SlotLooks.Tile tile : race) {
             boolean worn = worn(tile, cur, noneIsLook, raceIn);
             TileFilter.Entry e = switch (tile.kind()) {
-                case RACE -> new TileFilter.Entry(raceIn.isEmpty() ? "" : pieceName(raceIn.get(0)).getString(),
+                case RACE -> new TileFilter.Entry(raceName(raceIn).getString(),
                         TileFilter.flags(true, false, star.isEmpty(), worn, raceIn.stream().anyMatch(PieceNames.FACE_GLOW::contains)));
                 case NONE -> new TileFilter.Entry(Component.translatable(KEY + "value.none").getString(), TileFilter.flags(false, false, noneIsLook, worn, false));
                 case PIECE -> {
@@ -606,7 +618,7 @@ final class GalleryParts {
         boolean hasRace = tiles.stream().anyMatch(k -> k.kind() == SlotLooks.Kind.RACE);
         int nameLines = 1;
         for (SlotLooks.Tile k : tiles) {
-            String nm = k.kind() == SlotLooks.Kind.RACE ? "\u2605 " + pieceName(raceIn.get(0)).getString() : k.kind() == SlotLooks.Kind.NONE ? "" : pieceName(k.piece()).getString();
+            String nm = k.kind() == SlotLooks.Kind.RACE ? "\u2605 " + raceName(raceIn).getString() : k.kind() == SlotLooks.Kind.NONE ? "" : pieceName(k.piece()).getString();
             nameLines = Math.max(nameLines, LabelFit.wrap(nm, tw - 4, 2, f.font()::width).size());
         }
         int th = thumbH + 8 + 10 * nameLines + (hasRace || noneIsLook ? 10 : 0);
@@ -614,7 +626,7 @@ final class GalleryParts {
         for (SlotLooks.Tile tile : tiles) {
             Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
             Component label = switch (tile.kind()) {
-                case RACE -> Component.literal(star.isEmpty() && shown.isEmpty() ? "\u2605 " : "").append(pieceName(raceIn.get(0)));
+                case RACE -> Component.literal(star.isEmpty() && shown.isEmpty() ? "\u2605 " : "").append(raceName(raceIn));
                 case NONE -> Component.literal(noneIsLook ? "\u2605 " : "").append(Component.translatable(KEY + "value.none"));
                 case PIECE -> Component.literal(tile.piece().equals(star) || st.starredHere(c, tile.piece()) ? "\u2605 " : "").append(pieceName(tile.piece()));
             };
@@ -692,7 +704,7 @@ final class GalleryParts {
         Component name = switch (tile.kind()) {
             case RACE -> {
                 List<String> raceIn = st.raceIn(c);
-                yield raceIn.isEmpty() ? Component.translatable(KEY + "value.race") : pieceName(raceIn.get(0));
+                yield raceIn.isEmpty() ? Component.translatable(KEY + "value.race") : raceName(raceIn);
             }
             case NONE -> Component.translatable(KEY + "value.none");
             case PIECE -> pieceName(tile.piece());
