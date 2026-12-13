@@ -103,11 +103,19 @@ public final class ShowLooksGameTests {
         p.setData(AppearanceSaved.LOOKS, LookChoices.EMPTY);
         setRace(p, "tensura:ogre");
         RaceChangeReset.firstLogin(p);
+        var ogre = p.getData(AppearanceSaved.LOOKS);
+        // owner rule: Ogre to Kijin is an evolution inside the tree, so the look stays as it is
         setRace(p, "tensura:kijin");
         RaceChangeReset.settle(p);
+        helper.assertTrue(p.getData(AppearanceSaved.LOOKS).equals(ogre), "an evolution changed the look: " + p.getData(AppearanceSaved.LOOKS));
+        // a race outside the tree starts from its own show defaults
+        setRace(p, "tensura:vampire");
+        RaceChangeReset.settle(p);
+        var want = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.reset(LookChoices.EMPTY, "tensura:vampire", Form.HUMAN).of(Form.HUMAN);
         var human = p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN);
-        helper.assertTrue(SlotOffer.chosenIn(human, Slot.HORNS).equals(java.util.List.of("oni_pair")), "the Kijin's horns were not written: " + p.getData(AppearanceSaved.LOOKS));
-        helper.assertTrue(SlotOffer.chosenIn(p.getData(AppearanceSaved.LOOKS).of(Form.TRUE), Slot.HORNS).isEmpty(), "the Ogre's true form choices stayed");
+        helper.assertTrue(!want.slots().isEmpty() && want.slots().entrySet().stream().allMatch(e -> e.getValue().equals(human.of(e.getKey()))),
+                "the vampire's defaults were not written: " + p.getData(AppearanceSaved.LOOKS));
+        helper.assertTrue(SlotOffer.chosenIn(p.getData(AppearanceSaved.LOOKS).of(Form.TRUE), Slot.HORNS).stream().noneMatch(n -> n.startsWith("ogre_")), "the Ogre's true form horns stayed");
         helper.succeed();
     }
 }
