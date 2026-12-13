@@ -156,6 +156,7 @@ Default = exact. A unit test decodes every texture and compares the SHA-256 of i
 
 - `tools/art/item_ramps.py`: encodes each coloured PNG to grey plus a ramps entry. It is idempotent, skipping a texture that is already encoded, like `part_ramps.py`. It groups colours by hue cluster, then cuts each cluster into ramps of up to 4 shades by brightness. `art/items/ramp_parts.json` pins the named parts (metal, stone, seal, liquid) of choice items. `--check` decodes everything and compares against `originals.json`. `--hashes` writes `originals.json` from the current coloured PNGs and must run before the first encode.
 - The art generators (`art/items/gen_textures.py`, `curio.py`) still draw colour, and `item_ramps.py` runs after them, the same way `part_ramps.py` runs after the race-form export.
+- (2026-12-13) The generators skip every texture `item_ramps.json` lists unless run with `--force`, so a whole run never overwrites the grey textures; after `--force`, run `item_ramps.py` on what was written. `art/items/jewellery.py` does both for the jewellery.
 
 ## 6. Open questions (with picks)
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from draw import hexc
+from draw import guard, hexc
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "art/items/spec3d"
@@ -860,7 +860,8 @@ def write_all():
         im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
         for h, i in m.pal.items():
             im.putpixel((i % 16, i // 16), hexc(h))
-        im.save(TEX3D / f"{n}.png")
+        if guard(f"item/3d/{n}"):
+            im.save(TEX3D / f"{n}.png")
         (SPEC / f"{n}.json").write_text(json.dumps(m.spec(), indent=1))
     print(len(MODELS), "3d specs")
 

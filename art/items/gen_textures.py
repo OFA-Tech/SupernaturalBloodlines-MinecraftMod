@@ -10,6 +10,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 from icons import ICONS  # noqa: E402
+from draw import guard  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "art/items/src"
@@ -63,10 +64,13 @@ if __name__ == "__main__":
     for name, cv in ICONS.items():
         imgs[name] = cv.img()
     for n, im in imgs.items():
-        im.save(OUT / f"{n}.png")
+        if guard(f"item/{n}"):
+            im.save(OUT / f"{n}.png")
     for name, pal, rows in parse(SRC / "models.txt"):
-        render(pal, rows).save(OUT3D / f"{name}.png")
-    recolor_compass()
+        if guard(f"item/3d/{name}"):
+            render(pal, rows).save(OUT3D / f"{name}.png")
+    if guard("item/vampire_compass_00"):
+        recolor_compass()
     print(len(imgs), "icons written")
     if "--sheet" in sys.argv:
         from PIL import ImageDraw

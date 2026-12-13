@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image
 
 import models3d as m3
-from draw import hexc
+from draw import guard, hexc
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src/main/resources/assets/supernaturalbloodlines"
@@ -180,7 +180,8 @@ def write_all():
                 im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
                 for h, i in m.pal.items():
                     im.putpixel((i % 16, i // 16), hexc(h))
-                im.save(m3.TEX3D / f"{m.name}.png")
+                if guard(f"item/3d/{m.name}"):
+                    im.save(m3.TEX3D / f"{m.name}.png")
                 (m3.SPEC / f"{m.name}.json").write_text(json.dumps(m.spec(), indent=1))
     print(len(RINGS) * 4, "curio models")
 

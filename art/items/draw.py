@@ -1,5 +1,26 @@
 """Tiny 16x16 pixel canvas used by icons.py and models3d.py."""
+import json
+import sys
+from pathlib import Path
+
 from PIL import Image
+
+RAMPS = Path(__file__).resolve().parents[2] / "src/main/resources/assets/supernaturalbloodlines/item_ramps.json"
+
+
+def encoded_keys():
+    """Texture keys (item/<id>, item/3d/<id>) shipped grey-encoded by tools/art/item_ramps.py: a generator writes colour, so it must not overwrite them."""
+    if not RAMPS.exists():
+        return set()
+    return {k for names in json.loads(RAMPS.read_text())["textures"] for k in names.split()}
+
+
+def guard(key):
+    """True when `key` may be written. A grey-encoded texture is skipped unless --force is given; then run tools/art/item_ramps.py on it to encode it again."""
+    if "--force" in sys.argv or key not in encoded_keys():
+        return True
+    print(f"skip {key}: grey-encoded (item_ramps.json); --force writes colour, then run tools/art/item_ramps.py on it")
+    return False
 
 
 def hexc(h):
