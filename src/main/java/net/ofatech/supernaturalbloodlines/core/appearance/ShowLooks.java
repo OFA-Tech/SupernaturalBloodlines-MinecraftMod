@@ -260,7 +260,7 @@ public final class ShowLooks {
      * The true-form box of a body drawn as the drake (owner ruling 2026-12-12: what you see is what you hit): its wingspan, the top of its great wings and the height
      * of its eyes, in blocks at a scale of 1. ShowLooksTest checks it against the drawn geometry.
      */
-    public static final net.ofatech.supernaturalbloodlines.core.raceform.Dims DRAKE_DIMS = new net.ofatech.supernaturalbloodlines.core.raceform.Dims(2.8f, 2.6f, 1.25f);
+    public static final net.ofatech.supernaturalbloodlines.core.raceform.Dims DRAKE_DIMS = new net.ofatech.supernaturalbloodlines.core.raceform.Dims(2.8f, 2.6f, 2.03f);
 
     /** Whether a true form with these choices is drawn as the drake: the dragon family with a drake body picked. Old looks with no Body choice keep the family's own look and box. */
     public static boolean drawsDrake(String family, FormChoices trueForm) {

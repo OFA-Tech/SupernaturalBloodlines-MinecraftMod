@@ -182,12 +182,13 @@
   // the crest: jagged white teeth along the top of the skull, behind the brow
   const headSpines = B('drake_tall_head', [0, 22, -15], [0, 1, 2, 3].flatMap((j) => [C(-0.5, 22, -17 + 1.4 * j, 1, 1 + (j % 2), 1, 'spike'),
     C(-1.6, 22, -16.3 + 1.4 * j, 1, 0.8, 1, 'spike'), C(0.6, 22, -16.3 + 1.4 * j, 1, 0.8, 1, 'spike')]));
-  // the head hangs low and well in front of the chest, at the end of the long neck, as the reference's does: drawn at the shoulder line above, moved there
+  // the head is held level at about shoulder height, well in front of the chest, at the end of the long neck (owner 2026-12-13: the reference's deep S, rising then
+  // hanging the head low beside the chest, read as broken in game): drawn at the shoulder line above, moved up and forward
   const shift = (b, dy, dz) => { b.o = [b.o[0], b.o[1] + dy, b.o[2] + dz]; b.cubes.forEach((c) => (c.f = [c.f[0], c.f[1] + dy, c.f[2] + dz])); b.kids.forEach((k) => shift(k, dy, dz)); return b; };
-  const head = shift(B('head', [0, 21, -12.5], face, [...crown, eyes, headSpines], [-12, 0, 0]), -3.5, -4);
-  // ---- the neck: long and arcing, up out of the shoulders, over, then down to the low head; pale throat plates under it, tall spines along its crest ----
-  const NECK = [[1.95, 20.5, -6, 3.8, 4.5], [1.75, 22.6, -9.5, 3.4, 4], [1.6, 22.1, -13, 3.2, 4], [1.5, 19.4, -16, 3, 3.5], [1.5, 16.8, -18, 2.9, 2.5]];
-  const neckSpines = B('drake_tall_neck', [0, 25, -6], [[-3.5, 24.3, 2], [-7.5, 26, 2.5], [-11, 25.3, 2.5], [-14.3, 22.4, 2], [-16.8, 19.7, 1.5]]
+  const head = shift(B('head', [0, 21, -12.5], face, [...crown, eyes, headSpines], [0, 0, 0]), 5.5, -4.5);
+  // ---- the neck: long and nearly straight, rising gently forward out of the shoulders to the head; pale throat plates under it, tall spines along its crest ----
+  const NECK = [[1.95, 19.6, -6, 3.8, 4.5], [1.8, 20.5, -9.5, 3.6, 4], [1.65, 21.4, -12.5, 3.4, 3.8], [1.55, 22.2, -15.5, 3.2, 3.8], [1.5, 22.9, -18, 3, 3.2]];
+  const neckSpines = B('drake_tall_neck', [0, 25, -6], [[-4, 23.4, 2], [-7.7, 24.1, 2.5], [-10.8, 24.8, 2.5], [-13.8, 25.4, 2], [-16.6, 25.9, 1.5]]
     .map(([z, y, h]) => C(-0.5, y, z, 1, h, 1.2, 'spike')));
   const neck = B('strike', [0, 21, -2], [...NECK.map(([hw, y, z, h, d]) => C(-hw, y, z, 2 * hw, h, d, 'spotted', { bottom: 'flesh' })),
     ...NECK.slice(0, 4).map(([hw, y, z, h, d]) => C(-hw + 0.4, y - 0.6, z + 0.3, 2 * hw - 0.8, 0.8, d - 0.6, 'ab'))], [head, neckSpines]);

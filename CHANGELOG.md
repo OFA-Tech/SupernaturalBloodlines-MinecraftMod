@@ -178,6 +178,7 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
 ### Fixed
 
 - **Eye styles and fangs disappeared in the world with a shader pack on.** They are now drawn so the shader keeps them on top.
+- **The True Dragon drake's head hung low beside its chest.** Its long neck now rises gently and almost straight from the shoulders, and the head is held level, a little above the shoulders, looking forward. The eyes (and the camera in true form) are at 2.03 blocks instead of 1.25; the 2.8 by 2.6 hitbox is unchanged.
 - **A crouching body sank into the floor.**
 - **The Grimoire page header overlapped at narrow widths or GUI scale 4.**
 - **Floating slime items:** a slime now carries its item.

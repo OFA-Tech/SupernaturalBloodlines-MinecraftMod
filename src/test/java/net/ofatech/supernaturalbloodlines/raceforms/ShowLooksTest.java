@@ -121,6 +121,12 @@ class ShowLooksTest {
         assertEquals(dims.width(), (b[1] - b[0]) / 16f, margin, "the wingspan");
         assertEquals(dims.height(), (24f - b[2]) / 16f, margin, "the top of the great wings");
         float[] eyes = bounds(body, n -> ShowLooks.visible(n, reference), ShowLooks.EYES_BONE::equals);
+        // owner 2026-12-13: the head is held level at about shoulder height (the top of the torso), not hung low beside the chest
+        float[] torso = bounds(body, n -> ShowLooks.visible(n, reference), "torso"::equals);
+        float[] head = bounds(body, n -> ShowLooks.visible(n, reference), "head"::equals);
+        assertTrue((24f - (head[2] + head[3]) / 2f) >= (24f - torso[2]) - 2f, "the head hangs below the shoulders");
+        // the torso's top is the tips of the shoulder spike tufts, a quarter block over the shoulders themselves
+        assertTrue(dims.eye() >= (24f - torso[2]) / 16f - 0.25f, "the eyes are under the shoulders");
         assertEquals(dims.eye(), (24f - (eyes[2] + eyes[3]) / 2f) / 16f, margin, "the eyes");
         float[] core = bounds(body, n -> ShowLooks.visible(n, reference), n -> n.equals("torso") || n.startsWith("leg_"));
         assertTrue(core[5] - core[4] <= dims.width() * 16f && core[1] - core[0] <= dims.width() * 16f, "the body and legs stand inside the box (the neck, head and tail reach past it)");
