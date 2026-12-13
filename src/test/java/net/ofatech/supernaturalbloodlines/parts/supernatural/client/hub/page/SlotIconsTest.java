@@ -20,11 +20,67 @@ class SlotIconsTest {
             assertEquals(SlotIcons.SIZE, rows.size(), s + " rows");
             for (String row : rows) {
                 assertEquals(SlotIcons.SIZE, row.length(), s + " row " + row);
-                assertTrue(row.chars().allMatch(ch -> ".#o+".indexOf(ch) >= 0), s + " has a pixel that is no grey: " + row);
+                assertTrue(row.chars().allMatch(ch -> ".#o+*".indexOf(ch) >= 0), s + " has a pixel that is no grey: " + row);
             }
             assertTrue(String.join("", rows).contains("#"), s + " has no outline");
             assertTrue(seen.add(rows), s + " looks like another slot's icon");
         }
+    }
+
+    /** Owner 2026-12-13: the icons have real colours (ivory horns, red wings, a coloured iris, brown hair), not one brown silhouette. */
+    @Test
+    void iconsHaveRealColours() {
+        assertTrue(hue(SlotIcons.colour(Slot.HORNS)) == 'w', "horns are ivory");
+        assertEquals('r', hue(SlotIcons.colour(Slot.WINGS)), "wings are red");
+        assertEquals('o', hue(SlotIcons.colour(Slot.HAIR)), "hair is brown");
+        int iris = SlotIcons.accent(Slot.EYES);
+        assertTrue(String.join("", SlotIcons.rows(Slot.EYES)).contains("*"), "the eye has an iris");
+        assertEquals('b', hue(iris), "the iris is blue");
+        assertEquals('w', hue(SlotIcons.colour(Slot.EYES)), "the white of the eye");
+        Set<Integer> colours = new HashSet<>();
+        for (Slot s : Slot.values()) {
+            colours.add(SlotIcons.colour(s));
+        }
+        assertTrue(colours.size() >= 12, "most slots have a colour of their own: " + colours.size());
+    }
+
+    /** Readable in the light Grimoire and the dark Blood Moon and Tensura: a dark outline round a body light enough to see on a dark page. */
+    @Test
+    void everyIconReadsOnALightAndADarkPage() {
+        for (Slot s : Slot.values()) {
+            int[] px = SlotIcons.palette(s, false);
+            assertTrue(luma(px[0]) < 80, s + " outline too light for parchment: " + Integer.toHexString(px[0]));
+            assertTrue(luma(px[1]) > 70, s + " body too dark for a dark page: " + Integer.toHexString(px[1]));
+            assertTrue(luma(px[2]) > luma(px[1]), s + " highlight not lighter");
+        }
+    }
+
+    /** A locked slot stays greyed: no colour at all, faded. */
+    @Test
+    void aLockedIconIsGreyAndFaded() {
+        for (Slot s : Slot.values()) {
+            for (int c : SlotIcons.palette(s, true)) {
+                int r = c >> 16 & 0xFF;
+                int g = c >> 8 & 0xFF;
+                int b = c & 0xFF;
+                assertTrue(r == g && g == b, s + " locked pixel has colour: " + Integer.toHexString(c));
+                assertTrue(c >>> 24 < 0xFF, s + " locked pixel is not faded");
+            }
+        }
+    }
+
+    private static int luma(int argb) {
+        return ((argb >> 16 & 0xFF) * 299 + (argb >> 8 & 0xFF) * 587 + (argb & 0xFF) * 114) / 1000;
+    }
+
+    /** A rough colour name: w(hite/ivory), r(ed), o(range/brown), b(lue), g(reen), v(iolet), n(eutral). */
+    private static char hue(int rgb) {
+        float[] hsb = java.awt.Color.RGBtoHSB(rgb >> 16 & 0xFF, rgb >> 8 & 0xFF, rgb & 0xFF, null);
+        if (hsb[1] < 0.25f) {
+            return hsb[2] > 0.75f ? 'w' : 'n';
+        }
+        float h = hsb[0] * 360;
+        return h < 15 || h >= 330 ? 'r' : h < 50 ? 'o' : h < 160 ? 'g' : h < 250 ? 'b' : 'v';
     }
 
     @Test

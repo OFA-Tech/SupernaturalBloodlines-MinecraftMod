@@ -258,12 +258,15 @@ final class GalleryParts {
             boolean locked = !c.open().contains(s);
             boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot == s;
             boolean hot = !locked && f.hovered(box);
-            int tint = locked ? (t.muted() & 0xFFFFFF) | 0x66000000 : t.ink();
             if (f.whole(y, ICON_BOX)) {
                 if (on || hot) {
-                    tint = BookKit.chip(f, box, on, hot);
+                    BookKit.chip(f, box, on, hot);
                 }
-                SlotIcons.draw(f.g, s, box.x() + 2, box.y() + 2, tint);
+                SlotIcons.draw(f.g, s, box.x() + 2, box.y() + 2, locked);
+                if (on) {
+                    // the chosen slot also gets a bar under its chip, so it reads as chosen whatever the chip's colour is in the theme
+                    f.g.fill(box.x() + 2, box.bottom() - 1, box.right() - 2, box.bottom(), t.accent());
+                }
             }
             String id = "gallery:slot:" + s.key();
             f.target(id, box, iconTip(st, c, s, locked), locked ? null : () -> {
