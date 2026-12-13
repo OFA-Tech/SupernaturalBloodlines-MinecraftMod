@@ -539,11 +539,7 @@ public final class GalleryState {
 
     /** With no default in the chosen slot: the first piece the race's show offers there (the character's own look), starred; empty otherwise. */
     String showStar(Ctx c) {
-        if (slot == null || !star(c).isEmpty()) {
-            return "";
-        }
-        List<String> offered = variants(c);
-        return ShowLooks.pieces(c.race().raceId()).stream().filter(n -> SlotCatalog.slotOf(n).orElse(null) == slot && offered.contains(n)).findFirst().orElse("");
+        return slot == null ? "" : ShowLooks.showStar(c.race().raceId(), slot, star(c), variants(c));
     }
 
     /** Whether the gallery stars this piece: a show character's own feature ({@link ShowLooks#starred}) or the show's first piece in a slot with no default. */

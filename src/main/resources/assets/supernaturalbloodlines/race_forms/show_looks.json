@@ -1487,13 +1487,15 @@
   },
   "dwarf_beard_full": {
    "slot": "MOUTH",
-   "starred": true
+   "option": true
   },
   "dwarf_beard_braided": {
-   "slot": "MOUTH"
+   "slot": "MOUTH",
+   "option": true
   },
   "dwarf_beard_short": {
-   "slot": "MOUTH"
+   "slot": "MOUTH",
+   "option": true
   }
  },
  "shows": {
