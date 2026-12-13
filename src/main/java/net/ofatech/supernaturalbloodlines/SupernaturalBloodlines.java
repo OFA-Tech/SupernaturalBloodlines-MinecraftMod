@@ -86,6 +86,8 @@ public final class SupernaturalBloodlines {
         EnabledParts.set(parts);
         AlwaysRegistered.register(modBus, parts, () -> PartLoader.initAll(parts, modBus, container));
         if (FMLEnvironment.dist == Dist.CLIENT) {
+            // The atlas loads even when the artifacts part is disabled.
+            modBus.addListener(net.ofatech.supernaturalbloodlines.parts.artifacts.client.ItemRampsSource::register);
             net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitClient.register(modBus);
             net.ofatech.supernaturalbloodlines.shared.hub.kit.client.ConfigScreenClient.register(container);
         }
