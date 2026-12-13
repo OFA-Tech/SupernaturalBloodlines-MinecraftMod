@@ -10,6 +10,7 @@
 - Ranga's Tempest and Star wolf forms have stepped temples, swept cheeks, brow ridges and higher-rooted gold horns.
 - Harpy wings have wider tapered flight feathers and overlapping solid coverts across all three poses.
 - Merfolk dorsal fin has a flared sail with angled leading rays while keeping the nape fins.
+- Carrion tiger stripes sweep inward from the temples with a tapered middle stripe on the cheek.
 
 - **Added: gallery search and filters.** Every slot's tiles have a search box (it matches the tile names as you type; Escape clears it, and typing never triggers the hub's hotkeys) and filter chips shown only when the slot has such tiles: Race, Style (Vampirism's eye styles and fangs), Starred (show characters' options), Worn and Glows. Chips combine; none shows everything. An "n of m" count and a "Clear filters" link when nothing matches. Each slot keeps its search and chips while the hub is open.
 - **Added: old rings are bound once.** On a player's first login with this version, every unbound Sun, Moon or Resurrection Ring they carry (inventory, ring slots, ender chest) is bound to them, keeping its charges, and they are told how many. It never runs again; rings in chests or on the ground are not touched, and a bound ring handed on stays bound to its first owner.
