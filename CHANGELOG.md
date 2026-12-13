@@ -5,6 +5,7 @@
 **Server and every player must run the same jar.** Network versions: the optional `appearance` channel is at 11 (from 3 in 0.6.0-beta: wolf fur colour and ears, Face fit with eye height, iris side and width, the race's evolution tree, the drake's colour slots), and the hub's ladder protocol is at 33 (the TEN tab's Tensura evolution). Nobody's current look changes until they pick something in the gallery or press "Reset to race default"; new defaults are for new players and Reset only.
 
 ### Added
+- Craft a spirit contract or blood bottle with one dye to recolour its seal or liquid. JEI shows the 16 dye choices.
 
 - **Added: gallery search and filters.** Every slot's tiles have a search box (it matches the tile names as you type; Escape clears it, and typing never triggers the hub's hotkeys) and filter chips shown only when the slot has such tiles: Race, Style (Vampirism's eye styles and fangs), Starred (show characters' options), Worn and Glows. Chips combine; none shows everything. An "n of m" count and a "Clear filters" link when nothing matches. Each slot keeps its search and chips while the hub is open.
 - **Added: old rings are bound once.** On a player's first login with this version, every unbound Sun, Moon or Resurrection Ring they carry (inventory, ring slots, ender chest) is bound to them, keeping its charges, and they are told how many. It never runs again; rings in chests or on the ground are not touched, and a bound ring handed on stays bound to its first owner.

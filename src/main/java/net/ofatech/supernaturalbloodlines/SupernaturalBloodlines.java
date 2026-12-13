@@ -89,6 +89,7 @@ public final class SupernaturalBloodlines {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             // The atlas loads even when the artifacts part is disabled.
             modBus.addListener(net.ofatech.supernaturalbloodlines.parts.artifacts.client.ItemRampsSource::register);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.ofatech.supernaturalbloodlines.shared.client.TintProperties::register);
             net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitClient.register(modBus);
             net.ofatech.supernaturalbloodlines.shared.hub.kit.client.ConfigScreenClient.register(container);
         }

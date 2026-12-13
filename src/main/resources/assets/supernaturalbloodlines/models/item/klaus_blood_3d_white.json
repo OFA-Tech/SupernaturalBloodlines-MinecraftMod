@@ -1,0 +1,7 @@
+{
+  "parent": "supernaturalbloodlines:item/klaus_blood_3d",
+  "textures": {
+    "0": "supernaturalbloodlines:item/3d/klaus_blood_white",
+    "particle": "supernaturalbloodlines:item/3d/klaus_blood_white"
+  }
+}

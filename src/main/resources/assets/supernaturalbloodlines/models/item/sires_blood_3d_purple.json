@@ -1,0 +1,7 @@
+{
+  "parent": "supernaturalbloodlines:item/sires_blood_3d",
+  "textures": {
+    "0": "supernaturalbloodlines:item/3d/sires_blood_purple",
+    "particle": "supernaturalbloodlines:item/3d/sires_blood_purple"
+  }
+}

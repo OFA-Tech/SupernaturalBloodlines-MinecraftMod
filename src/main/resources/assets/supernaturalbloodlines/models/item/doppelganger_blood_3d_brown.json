@@ -1,0 +1,7 @@
+{
+  "parent": "supernaturalbloodlines:item/doppelganger_blood_3d",
+  "textures": {
+    "0": "supernaturalbloodlines:item/3d/doppelganger_blood_brown",
+    "particle": "supernaturalbloodlines:item/3d/doppelganger_blood_brown"
+  }
+}
