@@ -115,10 +115,6 @@ public final class TensuraGalleryPage implements HubPageView {
         if (st.section == GalleryState.Section.MIMICRY) {
             return headLine(f, Component.translatable(HUB + "mimicry.title"), Component.empty(), ix, y, iw);
         }
-        if (st.group == GalleryModel.Group.VAMPIRISM) {
-            y = headLine(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), ix, y, iw);
-            return GalleryParts.textTabs(f, GalleryParts.vampireTabs(st), ix, y, iw, 10) + 2;
-        }
         if (st.group == GalleryModel.Group.WEREWOLVES) {
             y = headLine(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), ix, y, iw);
             return GalleryParts.wolfHeader(f, st, c, ix, y, iw) + 2;
@@ -143,8 +139,6 @@ public final class TensuraGalleryPage implements HubPageView {
             y = GalleryParts.face(f, c, ix, y, iw, t.ink(), t.muted(), false);
         } else if (st.section == GalleryState.Section.MIMICRY) {
             y = GalleryParts.mimicry(f, st, c, ix, y, iw, t.ink(), t.muted());
-        } else if (st.group == GalleryModel.Group.VAMPIRISM) {
-            y = GalleryParts.vampire(f, st, c, ix, y + 1, iw, GalleryParts.columns(iw));
         } else if (st.group == GalleryModel.Group.WEREWOLVES) {
             y = GalleryParts.wolf(f, st, c, ix, y + 1, iw, GalleryParts.columns(iw));
         } else if (st.slot == null) {
@@ -221,6 +215,9 @@ public final class TensuraGalleryPage implements HubPageView {
                 t.drawRule(f.g, x, y, w);
                 y = GalleryParts.colour(f, st, c, x, y + 5, w);
             }
+            if (y + 26 <= limit) {
+                y = GalleryParts.glow(f, st, c, x, y + 2, w);
+            }
             if (y + 12 <= limit) {
                 Component reset = Component.translatable(KEY + "reset");
                 BookKit.link(f, "gallery:reset", reset, x, y + 1, List.of(reset), GalleryParts.reset(st));
@@ -239,8 +236,7 @@ public final class TensuraGalleryPage implements HubPageView {
         if (st.section == GalleryState.Section.MIMICRY) {
             return Component.translatable(HUB + "mimicry.title");
         }
-        return st.group == GalleryModel.Group.VAMPIRISM ? Component.translatable(KEY + "group.vampirism")
-                : st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf));
+        return st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf));
     }
 
     @Override

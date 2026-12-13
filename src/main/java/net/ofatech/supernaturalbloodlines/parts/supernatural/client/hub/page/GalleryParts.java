@@ -29,6 +29,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
 import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicVariants;
@@ -322,25 +323,12 @@ final class GalleryParts {
                         SlotChoice cur = c.p().getData(AppearanceSaved.LOOKS).of(st.form).of(s).cleaned(s);
                         boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot == s;
                         boolean locked = !c.open().contains(s);
-                        y = optionRow(f, "gallery:opt:" + s.key(), slotName(s), locked ? Component.translatable(KEY + "slot.locked.short") : valueText(cur, s, c, st.form), x, y, w, on, ink, (c.greyed() && s != Slot.BODY) || locked, () -> {
+                        Component value = locked ? Component.translatable(KEY + "slot.locked.short") : !raceOpen(st, c, s) && c.vampire() && GalleryModel.vampireTiles(s).isPresent()
+                                ? vampireValue(GalleryModel.vampireTiles(s).get(), vampireNow(c.p())) : valueText(cur, s, c, st.form);
+                        y = optionRow(f, "gallery:opt:" + s.key(), slotName(s), value, x, y, w, on, ink, (c.greyed() && s != Slot.BODY) || locked, () -> {
                             st.section = GalleryState.Section.GALLERY;
                             st.group = GalleryModel.Group.RACE;
                             st.slot = s;
-                        });
-                    }
-                }
-                case VAMPIRISM -> {
-                    LookPreset.Vampire v = vampireNow(c.p());
-                    for (GalleryModel.VampireTab tab : GalleryModel.VampireTab.values()) {
-                        Component value = switch (tab) {
-                            case FANGS -> v.fang() == GalleryModel.BLANK_FANGS ? Component.translatable(KEY + "value.none") : Component.literal(Integer.toString(v.fang() + 1));
-                            case EYES -> vampireTileName(tab, EyeStyle.of(v.eye()).ordinal());
-                            case GLOW -> Component.translatable(KEY + (v.glowing() ? "yes" : "no"));
-                        };
-                        boolean on = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.VAMPIRISM && st.vtab == tab;
-                        y = optionRow(f, "gallery:opt:v" + tab.key(), vampireTabName(tab), value, x, y, w, on, ink, false, () -> {
-                            st.pickGroup(GalleryModel.Group.VAMPIRISM, c);
-                            st.vtab = tab;
                         });
                     }
                 }
@@ -476,6 +464,21 @@ final class GalleryParts {
         if (st.slot == null) {
             return PageKit.wrapped(f, Component.translatable(KEY + "nothing"), x, y, w, f.theme().muted());
         }
+        Optional<GalleryModel.VampireTab> vampire = c.vampire() ? GalleryModel.vampireTiles(st.slot) : Optional.empty();
+        if (!raceOpen(st, c, st.slot)) {
+            // a slot opened only for the player's kind: Vampirism's tiles (or, for a werewolf's Eyes, only the rank glow under them)
+            return vampire.isPresent() ? vampireTiles(f, st, c, vampire.get(), false, x, y, w, cols) : y;
+        }
+        int end = raceTiles(f, st, c, x, y, w, cols);
+        return vampire.isPresent() ? vampireTiles(f, st, c, vampire.get(), true, x, end + 2, w, cols) : end;
+    }
+
+    /** Whether the race's own tree offers this slot (or the player still wears a piece there): its tiles are drawn. */
+    static boolean raceOpen(GalleryState st, GalleryState.Ctx c, Slot s) {
+        return SlotOffer.open(s, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(st.form), s));
+    }
+
+    private static int raceTiles(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int cols) {
         HubTheme t = f.theme();
         int ink = cardInk(t);
         SlotChoice cur = st.choice(c.p());
@@ -601,7 +604,7 @@ final class GalleryParts {
 
     /** The eight colours and "own colour" (a crossed swatch), on one line with their label when they fit and under it when not. */
     static int colour(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
-        if (st.slot == null || st.slot == Slot.BODY || st.form == Form.TRUE && ShowLooks.dragonTree(c.race().raceId(), c.race().tree()) && !st.slot.colourOnly()) {
+        if (st.slot == null || st.slot == Slot.BODY || !raceOpen(st, c, st.slot) || st.form == Form.TRUE && ShowLooks.dragonTree(c.race().raceId(), c.race().tree()) && !st.slot.colourOnly()) {
             // a body is picked whole (its colours are its own): a swatch would do nothing
             return y;
         }
@@ -839,24 +842,23 @@ final class GalleryParts {
         };
     }
 
-    static List<Tab> vampireTabs(GalleryState st) {
-        List<Tab> out = new ArrayList<>();
-        for (GalleryModel.VampireTab tab : GalleryModel.VampireTab.values()) {
-            out.add(new Tab("gallery:vtab:" + tab.key(), vampireTabName(tab), st.vtab == tab, true, null, () -> st.vtab = tab));
-        }
-        return out;
+    /** What the slot row of Eyes or Mouth reads for a vampire kind whose race has nothing there: the eye style, or the fangs. */
+    static Component vampireValue(GalleryModel.VampireTab tab, LookPreset.Vampire v) {
+        return tab == GalleryModel.VampireTab.FANGS ? vampireTileName(tab, v.fang()) : vampireTileName(tab, EyeStyle.of(v.eye()).ordinal());
     }
 
     /**
-     * Vampirism's fangs, eyes and glow as items, like a slot of the race: the tabs Fangs, Eyes and Glow, and under them one tile per type (7 fangs, 17 eyes,
-     * On and Off), each showing the player's own face wearing it, fitted to their skin, the one they wear starred. Choosing sends what Vampirism keeps; hovering a
-     * tile shows it on the preview.
+     * Vampirism's tiles in a race slot of a vampire kind: the eye styles under Eyes (then their colour, own or dark) or the fangs under Mouth, one tile each, showing
+     * the player's own face wearing it, fitted to their skin, the one they wear starred. {@code heading}: the race's own tiles are above, so these get a heading.
+     * Choosing sends what Vampirism (or a hybrid's own record) keeps; hovering a tile shows it on the preview.
      */
-    static int vampire(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int cols) {
+    static int vampireTiles(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, GalleryModel.VampireTab tab, boolean heading, int x, int y, int w, int cols) {
         HubTheme t = f.theme();
         int ink = cardInk(t);
         LookPreset.Vampire now = vampireNow(c.p());
-        GalleryModel.VampireTab tab = st.vtab;
+        if (heading) {
+            y = caps(f, Component.translatable(KEY + "vampire.heading." + tab.key()), x, y, t.accent());
+        }
         int count = tab.tiles();
         // the eye styles have long names ("Iris colour, white sclera"): wider tiles, up to three lines
         int maxLines = tab == GalleryModel.VampireTab.EYES ? 3 : 2;
@@ -900,7 +902,51 @@ final class GalleryParts {
         if (tab == GalleryModel.VampireTab.EYES) {
             y = vampireColour(f, st, now, x, y + 2, w);
         }
-        return PageKit.wrapped(f, Component.translatable(KEY + "vampire.about"), x, y + 1, w, t.muted());
+        return y;
+    }
+
+    /**
+     * The Glow checkbox at the bottom of the Eyes slot, laid out like the Colour row (the label in the accent, the box after it): a vampire kind's glow (a werewolf-like
+     * that glows shows its rank's colour), or a werewolf's rank glow in its human form. Nothing for anyone else or another slot.
+     */
+    static int glow(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
+        if (st.slot != Slot.EYES || !(c.vampire() || c.werewolf())) {
+            return y;
+        }
+        HubTheme t = f.theme();
+        boolean on;
+        Runnable flip;
+        if (c.vampire()) {
+            LookPreset.Vampire now = vampireNow(c.p());
+            on = now.glowing();
+            LookPreset.Vampire picked = GalleryModel.vampireWith(GalleryModel.VampireTab.GLOW, on ? 1 : 0, now);
+            flip = () -> GalleryState.send(new AppearanceNet.Vampire(picked.fang(), picked.eye(), picked.glowing()));
+            if (f.hovered(new Rect(x, y - 2, w, ROW + 2))) {
+                st.hoverVamp = picked;
+            }
+        } else {
+            LookPreset.Wolf now = GalleryState.wolfNow(c.p(), "HUMAN");
+            on = now.glowing();
+            LookPreset.Wolf picked = GalleryModel.wolfWith(GalleryModel.WolfTab.GLOW, on ? 1 : 0, GalleryState.wolfSkins("HUMAN"), now);
+            flip = () -> GalleryState.send(new AppearanceNet.Wolf("HUMAN", picked.skin(), picked.eye(), picked.glowing()));
+        }
+        Component label = Component.translatable(KEY + (c.vampire() ? "vampire.glow" : "wolf.rank_glow"));
+        int lw = f.font().width(label) + 6;
+        Rect box = new Rect(x + lw, y, SWATCH, SWATCH);
+        if (f.whole(y, 10)) {
+            f.g.drawString(f.font(), label, x, y + 1, t.accent(), false);
+            BookKit.inset(f, box);
+            f.g.renderOutline(box.x(), box.y(), box.w(), box.h(), on || f.hovered(box) ? t.accent() : t.muted());
+            if (on) {
+                f.g.fill(box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 2, t.accent());
+            }
+        }
+        Rect hit = new Rect(x, y - 2, lw + SWATCH + 2, ROW + 2);
+        f.target("gallery:glow", hit, List.of(PageWidgets.toggleName(label, on)), flip);
+        if (f.focused("gallery:glow")) {
+            t.drawFocus(f.g, hit);
+        }
+        return y + SWATCH + 4;
     }
 
     /** The colour of the eyes under the style tiles: the skin's own, or a darker version of it. Pointing at one shows it on the big picture. Returns the y under it. */

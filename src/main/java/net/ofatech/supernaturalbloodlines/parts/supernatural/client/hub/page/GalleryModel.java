@@ -16,8 +16,8 @@ import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 
 /** What the gallery decides before it draws: the forms list, the group tabs, the slots of a group and how a slot's choice reads. Pure. */
 public final class GalleryModel {
-    /** The three groups of options: the race's own pieces, Vampirism's and Werewolves'. */
-    public enum Group { RACE, VAMPIRISM, WEREWOLVES }
+    /** The groups of options: the race's own pieces (with Vampirism's eyes, fangs and glow in its Eyes and Mouth slots) and Werewolves' wolf forms. */
+    public enum Group { RACE, WEREWOLVES }
 
     /** One row of the Forms list: Human form, True form, a Werewolf form, Mimicry or Face fit. */
     public record FormRow(String key, StudioTabs.Kind kind, String arg) {
@@ -39,13 +39,10 @@ public final class GalleryModel {
                 .map(t -> new FormRow(t.kind().name().toLowerCase(Locale.ROOT) + (t.arg().isEmpty() ? "" : "_" + t.arg().toLowerCase(Locale.ROOT)), t.kind(), t.arg())).toList();
     }
 
-    /** Your race always; Vampirism and Werewolves where the mod is there, greyed when the player is neither a vampire nor owns a wolf form. */
-    public static List<GroupTab> groups(List<StudioTabs.Tab> studio, boolean vampirismThere, boolean werewolvesThere) {
+    /** Your race always; Werewolves where the mod is there, greyed when the player owns no wolf form. Vampirism has no group: its tiles are in the race's Eyes and Mouth. */
+    public static List<GroupTab> groups(List<StudioTabs.Tab> studio, boolean werewolvesThere) {
         List<GroupTab> out = new java.util.ArrayList<>();
         out.add(new GroupTab(Group.RACE, true));
-        if (vampirismThere) {
-            out.add(new GroupTab(Group.VAMPIRISM, studio.stream().anyMatch(t -> t.kind() == StudioTabs.Kind.VAMPIRE)));
-        }
         if (werewolvesThere) {
             out.add(new GroupTab(Group.WEREWOLVES, studio.stream().anyMatch(t -> t.kind() == StudioTabs.Kind.WEREWOLF)));
         }
@@ -57,14 +54,27 @@ public final class GalleryModel {
         return group == Group.RACE ? slots(offered) : List.of();
     }
 
+    /**
+     * The race's slots that open for the player's kind even when the race's tree has nothing for them: a vampire kind (a Vampirism vampire, a hybrid, an Original hybrid,
+     * a tribrid) gets Eyes (the eye styles, their colour and the glow) and Mouth (the fangs); a werewolf gets Eyes for its rank glow. A plain human gets neither.
+     */
+    public static Set<Slot> kindSlots(boolean vampire, boolean werewolf) {
+        return vampire ? Set.of(Slot.EYES, Slot.MOUTH) : werewolf ? Set.of(Slot.EYES) : Set.of();
+    }
+
+    /** The Vampirism tiles a race slot shows a vampire kind: the eye styles in Eyes, the fangs in Mouth, none elsewhere. */
+    public static java.util.Optional<VampireTab> vampireTiles(Slot slot) {
+        return slot == Slot.EYES ? java.util.Optional.of(VampireTab.EYES) : slot == Slot.MOUTH ? java.util.Optional.of(VampireTab.FANGS) : java.util.Optional.empty();
+    }
+
     /** The slots the player can change, in the gallery's (enum) order. */
     public static List<Slot> slots(Set<Slot> offered) {
         return Arrays.stream(Slot.values()).filter(offered::contains).toList();
     }
 
     /**
-     * The form the big preview and the thumbnails are drawn in: the chosen form for the race's slots; the human form for Vampirism (its fangs and eyes only show there)
-     * and the Face fit (a face is the player's own); nothing (the player's real look) for Werewolves, whose wolf form is the real one when worn, and for Mimicry.
+     * The form the big preview and the thumbnails are drawn in: the chosen form for the race's slots; the human form for the Face fit (a face is the player's own);
+     * nothing (the player's real look) for Werewolves, whose wolf form is the real one when worn, and for Mimicry.
      */
     public static java.util.Optional<Form> previewForm(boolean face, boolean gallery, Group group, Form chosen) {
         if (face) {
@@ -75,7 +85,6 @@ public final class GalleryModel {
         }
         return switch (group) {
             case RACE -> java.util.Optional.of(chosen);
-            case VAMPIRISM -> java.util.Optional.of(Form.HUMAN);
             case WEREWOLVES -> java.util.Optional.empty();
         };
     }

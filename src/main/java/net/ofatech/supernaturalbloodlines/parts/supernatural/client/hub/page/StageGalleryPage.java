@@ -176,9 +176,6 @@ public final class StageGalleryPage implements HubPageView {
             top = title(f, Component.translatable(GalleryState.STUDIO + "tab.face"), Component.empty(), x, top, w);
         } else if (st.section == GalleryState.Section.MIMICRY) {
             top = title(f, Component.translatable(HUB + "mimicry.title"), Component.empty(), x, top, w);
-        } else if (st.group == GalleryModel.Group.VAMPIRISM) {
-            top = title(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), x, top, w);
-            top = GalleryParts.textTabs(f, GalleryParts.vampireTabs(st), x, top, w, 10);
         } else if (st.group == GalleryModel.Group.WEREWOLVES) {
             top = title(f, st.formLabel(new GalleryModel.FormRow("", StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, top, w);
             top = GalleryParts.wolfHeader(f, st, c, x, top, w);
@@ -191,8 +188,6 @@ public final class StageGalleryPage implements HubPageView {
             y = GalleryParts.face(f, c, x, y, w, t.ink(), t.muted(), false);
         } else if (st.section == GalleryState.Section.MIMICRY) {
             y = GalleryParts.mimicry(f, st, c, x, y, w, t.ink(), t.muted());
-        } else if (st.group == GalleryModel.Group.VAMPIRISM) {
-            y = GalleryParts.vampire(f, st, c, x, y + 1, w, w >= 100 ? 2 : 1);
         } else if (st.group == GalleryModel.Group.WEREWOLVES) {
             y = GalleryParts.wolf(f, st, c, x, y + 1, w, w >= 100 ? 2 : 1);
         } else if (st.slot == null) {
@@ -200,6 +195,7 @@ public final class StageGalleryPage implements HubPageView {
         } else {
             y = GalleryParts.tiles(f, st, c, x, y + 1, w, w >= 100 ? 2 : 1);
             y = GalleryParts.colour(f, st, c, x, y + 2, w);
+            y = GalleryParts.glow(f, st, c, x, y + 2, w);
         }
         f.end(y);
     }

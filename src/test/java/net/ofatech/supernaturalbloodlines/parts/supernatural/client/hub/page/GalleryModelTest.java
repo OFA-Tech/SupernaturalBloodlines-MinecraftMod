@@ -32,20 +32,28 @@ class GalleryModelTest {
     }
 
     @Test
-    void groupTabsAreYourRaceAlwaysAndTheModsWhenTheyAreThere() {
-        assertEquals(List.of(new GalleryModel.GroupTab(GalleryModel.Group.RACE, true), new GalleryModel.GroupTab(GalleryModel.Group.VAMPIRISM, true),
-                new GalleryModel.GroupTab(GalleryModel.Group.WEREWOLVES, true)), GalleryModel.groups(ALL, true, true));
+    void groupTabsAreYourRaceAlwaysAndWerewolvesWhenThere() {
+        assertEquals(List.of(new GalleryModel.GroupTab(GalleryModel.Group.RACE, true), new GalleryModel.GroupTab(GalleryModel.Group.WEREWOLVES, true)), GalleryModel.groups(ALL, true));
         var plain = List.of(new StudioTabs.Tab(Kind.HUMAN, ""), new StudioTabs.Tab(Kind.TRUE, ""), new StudioTabs.Tab(Kind.FACE, ""));
-        assertEquals(List.of(new GalleryModel.GroupTab(GalleryModel.Group.RACE, true), new GalleryModel.GroupTab(GalleryModel.Group.VAMPIRISM, false),
-                new GalleryModel.GroupTab(GalleryModel.Group.WEREWOLVES, false)), GalleryModel.groups(plain, true, true));
-        assertEquals(List.of(new GalleryModel.GroupTab(GalleryModel.Group.RACE, true)), GalleryModel.groups(plain, false, false));
+        assertEquals(List.of(new GalleryModel.GroupTab(GalleryModel.Group.RACE, true), new GalleryModel.GroupTab(GalleryModel.Group.WEREWOLVES, false)), GalleryModel.groups(plain, true));
+        assertEquals(List.of(new GalleryModel.GroupTab(GalleryModel.Group.RACE, true)), GalleryModel.groups(plain, false));
     }
 
     @Test
     void onlyTheRaceGroupHasSlotTabs() {
         assertEquals(List.of(Slot.HORNS, Slot.TAIL), GalleryModel.slotTabs(GalleryModel.Group.RACE, Set.of(Slot.TAIL, Slot.HORNS)));
-        assertEquals(List.of(), GalleryModel.slotTabs(GalleryModel.Group.VAMPIRISM, Set.of(Slot.TAIL, Slot.HORNS)));
         assertEquals(List.of(), GalleryModel.slotTabs(GalleryModel.Group.WEREWOLVES, Set.of(Slot.TAIL)));
+    }
+
+    /** Owner rule: Vampirism's eye styles, glow and fangs live in Your race's Eyes and Mouth, only for a vampire kind; a werewolf gets Eyes for its rank glow. */
+    @Test
+    void theEyesAndMouthSlotsOpenOnlyForTheKindsThatHaveThem() {
+        assertEquals(Set.of(Slot.EYES, Slot.MOUTH), GalleryModel.kindSlots(true, false));
+        assertEquals(Set.of(Slot.EYES), GalleryModel.kindSlots(false, true));
+        assertEquals(Set.of(), GalleryModel.kindSlots(false, false), "a plain human sees no Vampirism tiles");
+        assertEquals(Optional.of(GalleryModel.VampireTab.EYES), GalleryModel.vampireTiles(Slot.EYES));
+        assertEquals(Optional.of(GalleryModel.VampireTab.FANGS), GalleryModel.vampireTiles(Slot.MOUTH));
+        assertEquals(Optional.empty(), GalleryModel.vampireTiles(Slot.HORNS));
     }
 
     @Test
@@ -142,7 +150,6 @@ class GalleryModelTest {
     void vampirismAndFaceFitPreviewTheHumanForm() {
         var human = net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN;
         var truth = net.ofatech.supernaturalbloodlines.core.raceform.Form.TRUE;
-        assertEquals(Optional.of(human), GalleryModel.previewForm(false, true, GalleryModel.Group.VAMPIRISM, truth));
         assertEquals(Optional.of(human), GalleryModel.previewForm(true, false, GalleryModel.Group.RACE, truth));
         assertEquals(Optional.of(truth), GalleryModel.previewForm(false, true, GalleryModel.Group.RACE, truth));
         assertEquals(Optional.empty(), GalleryModel.previewForm(false, true, GalleryModel.Group.WEREWOLVES, truth));

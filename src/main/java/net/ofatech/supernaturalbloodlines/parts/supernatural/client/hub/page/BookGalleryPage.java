@@ -162,9 +162,7 @@ public final class BookGalleryPage implements HubPageView {
             }
         } else {
             top = otherTitle(f, x, top + 3, w);
-            if (st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.VAMPIRISM) {
-                top = GalleryParts.textTabs(f, GalleryParts.vampireTabs(st), x, top, w, 10);
-            } else if (GalleryParts.wolfOpen(st)) {
+            if (GalleryParts.wolfOpen(st)) {
                 top = GalleryParts.wolfHeader(f, st, c, x, top, w);
             }
         }
@@ -174,6 +172,7 @@ public final class BookGalleryPage implements HubPageView {
             if (st.slot != null) {
                 y = GalleryParts.tiles(f, st, c, x, y + 1, w, GalleryParts.columns(w));
                 y = GalleryParts.colour(f, st, c, x, y + 2, w);
+                y = GalleryParts.glow(f, st, c, x, y + 2, w);
                 y = BookKit.small(f, Component.literal(LabelFit.cut(describe(c).getString(), w, f.font()::width)), x, y + 2, w, t.ink());
             } else {
                 y = PageKit.wrapped(f, Component.translatable(KEY + "nothing"), x, y + 3, w, t.muted());
@@ -212,9 +211,6 @@ public final class BookGalleryPage implements HubPageView {
         if (st.section == GalleryState.Section.MIMICRY) {
             return sectionTitle(f, Component.translatable(HUB + "mimicry.title"), Component.empty(), x, y, w);
         }
-        if (st.group == GalleryModel.Group.VAMPIRISM) {
-            return sectionTitle(f, Component.translatable(KEY + "group.vampirism"), Component.empty(), x, y, w);
-        }
         return sectionTitle(f, st.formLabel(new GalleryModel.FormRow("", net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, st.wolf)), Component.empty(), x, y, w);
     }
 
@@ -225,9 +221,6 @@ public final class BookGalleryPage implements HubPageView {
         }
         if (st.section == GalleryState.Section.MIMICRY) {
             return GalleryParts.mimicry(f, st, c, x, y, w, t.ink(), t.muted());
-        }
-        if (st.group == GalleryModel.Group.VAMPIRISM) {
-            return GalleryParts.vampire(f, st, c, x, y + 1, w, GalleryParts.columns(w));
         }
         return GalleryParts.wolf(f, st, c, x, y + 1, w, GalleryParts.columns(w));
     }

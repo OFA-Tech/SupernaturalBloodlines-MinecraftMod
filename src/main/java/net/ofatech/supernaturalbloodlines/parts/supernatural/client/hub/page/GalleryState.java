@@ -58,8 +58,9 @@ public final class GalleryState {
     public enum Section { GALLERY, FACE, MIMICRY }
 
     /** Everything the views need from the player this frame. */
+    /** {@code vampire}: a vampire kind (Vampirism's eye styles, glow and fangs in Eyes and Mouth); {@code werewolf}: a werewolf with a human form (its rank glow in Eyes). */
     public record Ctx(LocalPlayer p, FormStatePayload state, List<StudioTabs.Tab> tabs, List<GalleryModel.FormRow> forms, List<GalleryModel.GroupTab> groups,
-            StudioHooks.RacePieces race, List<Slot> slots, List<Slot> open, boolean greyed) {
+            StudioHooks.RacePieces race, List<Slot> slots, List<Slot> open, boolean greyed, boolean vampire, boolean werewolf) {
     }
 
     Form form = Form.HUMAN;
@@ -78,7 +79,6 @@ public final class GalleryState {
     @Nullable
     SlotLooks.Tile hoverTile;
     int wolfCount;
-    GalleryModel.VampireTab vtab = GalleryModel.VampireTab.EYES;
     /** The Vampirism tile under the pointer this frame, and the one the preview was last told about. */
     @Nullable
     LookPreset.Vampire hoverVamp;
@@ -166,9 +166,9 @@ public final class GalleryState {
         wtab = tab;
     }
 
-    /** Development only: the Vampirism tab (fangs, eyes or glow) the gallery opens on. */
+    /** Development only: the race slot holding the Vampirism tiles the gallery opens on (Mouth for the fangs, Eyes for the eye styles and the glow). */
     public void devVampireTab(GalleryModel.VampireTab tab) {
-        vtab = tab;
+        slot = tab == GalleryModel.VampireTab.FANGS ? Slot.MOUTH : Slot.EYES;
     }
 
     /** Development only: the slot the gallery opens on. */
@@ -205,7 +205,9 @@ public final class GalleryState {
             wolves.remove("HUMAN");
         }
         StudioTabs.Owned owned = new StudioTabs.Owned(FormClientView.get().hasForms(), wolves, MimicClientView.get().available(), devVampire || VampireLook.wearsFace(p));
-        return StudioTabs.withHumanIfFormless(StudioTabs.of(owned, gates), owned.raceForms(), !StudioHooks.racePieces().tree().isEmpty());
+        // a vampire or werewolf kind always has something in Your race (Vampirism's eyes and fangs, the rank glow), so a formless race still gets its Human tab
+        boolean kindPieces = owned.vampire() || wolves.contains("HUMAN");
+        return StudioTabs.withHumanIfFormless(StudioTabs.of(owned, gates), owned.raceForms(), kindPieces || !StudioHooks.racePieces().tree().isEmpty());
     }
 
     private void apply(StudioTabs.Tab tab) {
@@ -224,8 +226,11 @@ public final class GalleryState {
                 group = GalleryModel.Group.WEREWOLVES;
             }
             case VAMPIRE -> {
+                // Vampirism's own screen sends its players here: the eye styles are in the human form's Eyes slot
+                form = Form.HUMAN;
                 section = Section.GALLERY;
-                group = GalleryModel.Group.VAMPIRISM;
+                group = GalleryModel.Group.RACE;
+                slot = Slot.EYES;
             }
             case MIMICRY -> section = Section.MIMICRY;
             case FACE -> section = Section.FACE;
@@ -270,8 +275,8 @@ public final class GalleryState {
         }
         List<GalleryModel.FormRow> forms = GalleryModel.formRows(tabs);
         wolfCount = (int) tabs.stream().filter(t -> t.kind() == StudioTabs.Kind.WEREWOLF).count();
-        List<GalleryModel.GroupTab> groups = GalleryModel.groups(tabs, vampirismThere(), werewolvesThere());
-        if (!forms.isEmpty() && forms.stream().noneMatch(this::selected) && group != GalleryModel.Group.VAMPIRISM) {
+        List<GalleryModel.GroupTab> groups = GalleryModel.groups(tabs, werewolvesThere());
+        if (!forms.isEmpty() && forms.stream().noneMatch(this::selected)) {
             FormStatePayload state = FormClientView.get();
             GalleryModel.FormRow first = forms.stream().filter(r -> r.kind() == StudioTabs.Kind.HUMAN || r.kind() == StudioTabs.Kind.TRUE)
                     .filter(r -> (r.kind() == StudioTabs.Kind.HUMAN ? Form.HUMAN : Form.TRUE) == state.current()).findFirst().orElse(forms.get(0));
@@ -285,8 +290,11 @@ public final class GalleryState {
         var saved = p.getData(AppearanceSaved.LOOKS).of(form);
         boolean dragon = form == Form.TRUE && ShowLooks.dragonTree(race.raceId(), race.tree());
         boolean drake = dragon && SlotOffer.chosenIn(saved, Slot.BODY).stream().anyMatch(ShowLooks.DRAKE.get(Slot.BODY)::contains);
+        boolean vampire = vampirismThere() && (devVampire || VampireLook.wearsFace(p));
+        boolean werewolf = !vampire && tabs.stream().anyMatch(t -> t.kind() == StudioTabs.Kind.WEREWOLF && t.arg().equals("HUMAN"));
+        Set<Slot> kind = GalleryModel.kindSlots(vampire, werewolf);
         List<Slot> open = dragon ? slots.stream().filter(s -> s == Slot.BODY || drake && ShowLooks.DRAKE.containsKey(s)).toList()
-                : SlotOffer.openTabs(race.tree(), saved).stream().filter(slots::contains).toList();
+                : slots.stream().filter(s -> kind.contains(s) || SlotOffer.openTabs(race.tree(), saved).contains(s)).toList();
         if (slot == null || !open.contains(slot)) {
             slot = open.isEmpty() ? null : open.get(0);
         }
@@ -301,7 +309,7 @@ public final class GalleryState {
         hoverVamp = null;
         hoverWolf = null;
         previewBox = null;
-        return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed);
+        return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed, vampire, werewolf);
     }
 
     private static Form previewForm(Section section, GalleryModel.Group group, Form form) {
