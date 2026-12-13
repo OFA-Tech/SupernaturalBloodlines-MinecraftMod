@@ -160,6 +160,9 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
 
 ### Other changes
 
+- **Skin Layers 3D and SkinRestorer.**
+  - With Skin Layers 3D, our face marks, eyes and fangs show on its 3D hat where it covers them, and Scales and the other skin paints take the 3D shape of the jacket, sleeves and trousers. Horns and ears sit on its 3D layer instead of inside it.
+  - With SkinRestorer, `/skin` is refused while you are drawn as your race's body or true form, including a Dragonewt's draconic body picked in the gallery. Take your human form (or the humanoid look) first. An operator setting another player's skin is told which players are in their race's body.
 - **Sword Blocking Mechanics and Better Combat play together.**
   - Tensura swords with their own right-click ability keep it, instead of blocking. Pack makers can extend the `supernaturalbloodlines:sword_blocking_exempt` tag.
   - The Phoenix Sword and the Valet Pike can block.

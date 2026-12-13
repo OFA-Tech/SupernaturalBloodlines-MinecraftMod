@@ -46,6 +46,7 @@ public final class RaceFormsPart {
         }
         net.ofatech.supernaturalbloodlines.parts.raceforms.routes.SkillRoutes.register();
         net.ofatech.supernaturalbloodlines.parts.raceforms.routes.HumanificationHook.register();
+        net.ofatech.supernaturalbloodlines.compat.skinrestorer.SkinRestorerGuard.register();
         modBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(FamilyLoaderGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FormServiceGameTests.class);
@@ -66,6 +67,9 @@ public final class RaceFormsPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.WolfHumanFormGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.ShowLooksGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.WolfBodyGameTests.class);
+            if (net.neoforged.fml.ModList.get().isLoaded("skinrestorer")) {
+                e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.SkinRestorerGameTests.class);
+            }
         });
         SupernaturalBloodlines.LOGGER.info("RaceFormsPart enabled");
     }

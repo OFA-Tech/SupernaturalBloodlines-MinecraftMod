@@ -161,7 +161,8 @@ public final class VampireHead {
         Optional<WolfEyeColour.Colour> rank = how.source() == EyeLight.Source.RANK ? WolfEyes.colourOf(player) : Optional.empty();
         int rankCore = rank.map(WolfEyeColour.Colour::core).orElse(VampireEyes.NO_RANK);
         int rankRim = rank.map(WolfEyeColour.Colour::rim).orElse(VampireEyes.NO_RANK);
-        ModelPart eyePart = eyesOnHat ? model.hat : model.head;
+        // the head, or the hat when it covers the eyes; both when Skin Layers 3D's voxels are on the hat (the masks carry their paint on both)
+        java.util.List<ModelPart> eyeParts = net.ofatech.supernaturalbloodlines.compat.skinlayers.SkinLayers3D.faceParts(model, eyesOnHat);
         int[] odd = oddEyes(player);
         int oddLeft = odd == null ? VampireEyes.NO_RANK : odd[0];
         int oddRight = odd == null ? VampireEyes.NO_RANK : odd[1];
@@ -175,10 +176,10 @@ public final class VampireHead {
         if (eyes != null) {
             // only the iris glows: the sclera, the pupil and a coloured sclera are drawn lit like the skin, the iris pixels full bright on top. Translucent, not cut-out:
             // the mask lies on the skin's own faces, and Iris with a shader pack draws opaque types in any order, so the skin would cover a cut-out mask
-            eyePart.render(pose, buffers.getBuffer(RenderType.entityTranslucent(eyes)), light, overlayCoords);
+            eyeParts.forEach(part -> part.render(pose, buffers.getBuffer(RenderType.entityTranslucent(eyes)), light, overlayCoords));
             if (rankGlow) {
                 VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.BRIGHT, oddLeft, oddRight)
-                        .ifPresent(bright -> eyePart.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, overlayCoords));
+                        .ifPresent(bright -> eyeParts.forEach(part -> part.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, overlayCoords)));
             }
         } else {
             ResourceLocation original = VampireMasks.original(true, look.eye());
@@ -186,8 +187,9 @@ public final class VampireHead {
         }
         boolean fangsOnHat = model.hat.visible && VampireFace.mouthOnOverlay(map);
         ResourceLocation fangs = VampireMasks.of(skin, false, look.fang(), fit, fangsOnHat).orElse(null);
-        ModelPart fangPart = fangs != null && fangsOnHat ? model.hat : model.head;
         ResourceLocation fangTexture = fangs != null ? fangs : VampireMasks.original(false, look.fang());
-        fangPart.render(pose, buffers.getBuffer(RenderType.entityTranslucent(fangTexture)), light, overlayCoords);
+        // Vampirism's own fang texture (no mask) has nothing on the hat: it stays on the head
+        java.util.List<ModelPart> fangParts = fangs != null ? net.ofatech.supernaturalbloodlines.compat.skinlayers.SkinLayers3D.faceParts(model, fangsOnHat) : java.util.List.of(model.head);
+        fangParts.forEach(part -> part.render(pose, buffers.getBuffer(RenderType.entityTranslucent(fangTexture)), light, overlayCoords));
     }
 }

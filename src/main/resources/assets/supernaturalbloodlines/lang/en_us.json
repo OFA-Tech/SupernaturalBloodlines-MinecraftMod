@@ -4519,6 +4519,8 @@
   ,"supernaturalbloodlines.configuration.potency_falloff": "Circle potency: how fast each member adds less"
   ,"supernaturalbloodlines.configuration.potency_max_bonus": "Circle potency: most a big circle adds (1.0 = up to double)"
   ,"supernaturalbloodlines.configuration.race_forms.enabled": "Race forms on"
+  ,"supernaturalbloodlines.skinrestorer.refused_self": "You can't change your skin while you're in your race's body. Take your human form first."
+  ,"supernaturalbloodlines.skinrestorer.refused_targets": "Not changed: %s is in their race's body. They need to take their human form first."
   ,"supernaturalbloodlines.configuration.race_level_floor": "Race Level Floor"
   ,"supernaturalbloodlines.configuration.race_map_beastfolk": "Race Map Beastfolk"
   ,"supernaturalbloodlines.configuration.race_map_enabled": "Race Map Enabled"

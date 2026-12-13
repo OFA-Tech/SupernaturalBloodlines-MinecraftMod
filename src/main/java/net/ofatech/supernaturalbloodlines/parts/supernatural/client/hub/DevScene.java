@@ -374,7 +374,7 @@ final class DevScene {
             });
         }
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-        mc.options.hideGui = true;
+        mc.options.hideGui = !flags.contains("skin_cmd");
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad",
                 "dwarf", "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", "")) || ADDON_SPIRITS.contains(name)
@@ -518,6 +518,9 @@ final class DevScene {
                                 .filter(r -> r instanceof net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite)
                                 .ifPresent(r -> net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.unlock(sp, ((net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite) r).routeId()));
                         sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(Form.HUMAN, 0L));
+                    } else if (flags.contains("skin_cmd")) {
+                        // the true form, even when the scene before left the player in the human one
+                        sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(Form.TRUE, 0L));
                     }
                     net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
                     // a show scene before this one set the view and looks on the client only; the server re-sends them only when its own value changes, so copy them back
@@ -530,6 +533,11 @@ final class DevScene {
                         }
                     });
                 });
+            }
+            if (flags.contains("skin_cmd")) {
+                // "skin_cmd": the player types SkinRestorer's /skin clear, as from the chat (handled after the scene's set-up above), and the chat, shown for this
+                // scene, has the answer
+                mc.player.connection.sendCommand("skin clear");
             }
             return;
         }

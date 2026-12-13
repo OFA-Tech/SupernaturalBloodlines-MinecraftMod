@@ -57,7 +57,8 @@ public final class FaceMasks {
     private static Optional<ResourceLocation> make(Key key) {
         try {
             FaceMap map = FaceMaps.of(key.skin()).fitted(key.fit());
-            int[] argb = FaceMask.paint(key.piece(), map, key.overlay());
+            // the paint on the hat too, on Skin Layers 3D's voxels (unused without it: the head's cube never reads the hat's pixels)
+            int[] argb = net.ofatech.supernaturalbloodlines.core.raceform.SkinShell.withOuterCopy(FaceMask.paint(key.piece(), map, key.overlay()), SkinPixels.forShell(key.skin()));
             NativeImage image = new NativeImage(64, 64, false);
             for (int y = 0; y < 64; y++) {
                 for (int x = 0; x < 64; x++) {
