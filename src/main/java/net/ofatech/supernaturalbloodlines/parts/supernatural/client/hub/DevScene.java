@@ -275,7 +275,12 @@ final class DevScene {
                     try {
                         Class<?> forms = Class.forName("de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm");
                         Object wolf = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(mc.player).getCurrentFactionPlayer().orElseThrow();
-                        wolf.getClass().getMethod("switchForm", forms).invoke(wolf, forms.getField("HUMAN").get(null));
+                        // "beast": Werewolves' beast form, a transformed werewolf
+                        wolf.getClass().getMethod("switchForm", forms).invoke(wolf, forms.getField(flags.contains("beast") ? "BEAST" : "HUMAN").get(null));
+                        if (flags.contains("angry")) {
+                            // "angry": the roar's anger on the client for the whole shot (what an Alpha's roar or a rage sets)
+                            net.ofatech.supernaturalbloodlines.client.RoarClient.show(mc.player.getId(), 1_000_000);
+                        }
                     } catch (ReflectiveOperationException | RuntimeException e) {
                         net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes: no client human form ({})", e.toString());
                     }
@@ -321,7 +326,7 @@ final class DevScene {
                             // setForm(action, form) is the form action's own call: it switches and syncs the form to the client (switchForm alone does not)
                             for (var m : wolf.getClass().getMethods()) {
                                 if (m.getName().equals("setForm") && m.getParameterCount() == 2) {
-                                    m.invoke(wolf, null, forms.getField("HUMAN").get(null));
+                                    m.invoke(wolf, null, forms.getField(flags.contains("beast") ? "BEAST" : "HUMAN").get(null));
                                 }
                             }
                             if (kind.equals("werewolf")) {
