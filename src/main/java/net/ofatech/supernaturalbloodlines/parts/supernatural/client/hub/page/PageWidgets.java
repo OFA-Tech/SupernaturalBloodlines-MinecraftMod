@@ -106,7 +106,8 @@ final class PageWidgets {
         UiKit.draw(f.g, t, Part.INSET, r);
         // a refused value is outlined in the warning red, a box being typed in in the accent: a 1 px line over the inset
         String line = text.contains("\n") ? text.substring(0, text.indexOf('\n')) + " \u2026" : text;
-        String shown = f.font().plainSubstrByWidth(line, r.w() - 8, true);
+        // while typing, the end (the caret's side) stays in view; a value or a hint at rest shows its start, cut with an ellipsis (a tail cut lost "S" of "Search Claws")
+        String shown = editing ? f.font().plainSubstrByWidth(line, r.w() - 8, true) : LabelFit.cut(line, r.w() - 8, f.font()::width);
         f.g.drawString(f.font(), shown, r.x() + 4, r.y() + (r.h() - 8) / 2, t.ink(), false);
         if (editing && caret <= shown.length() && (System.currentTimeMillis() / 500) % 2 == 0) {
             int cx = r.x() + 4 + f.font().width(shown.substring(0, Math.min(caret, shown.length())));
