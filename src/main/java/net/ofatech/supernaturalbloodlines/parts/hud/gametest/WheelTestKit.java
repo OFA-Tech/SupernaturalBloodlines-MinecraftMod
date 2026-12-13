@@ -24,6 +24,7 @@ final class WheelTestKit {
         ManasSkillInstance inst = skill.createDefaultInstance();
         CompoundTag tag = inst.getOrCreateTag();
         tag.putBoolean("NoMagiculeCost", true);
+        tag.putBoolean("NoSoulEnergyCost", true);
         inst.setTag(tag);
         SkillAPI.getSkillsFrom(p).learnSkill(inst);
         return SkillAPI.getSkillsFrom(p).getSkill(skill).orElseThrow(() -> new IllegalStateException(id + " was not learned"));
