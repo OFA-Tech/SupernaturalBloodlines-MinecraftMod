@@ -170,3 +170,41 @@ The unit tests, the full GameTests (3846/3846), the GameTests with `-PnoWerewolv
 - The vervain ward materials (2 vervain and a candle) are my pick: the spec names no materials.
 - No JEI screenshot. The rites are in `RiteUnlockTable`, so JEI shows them once they are known.
 - Shots were taken with Curios; Accessories was not shot.
+
+## Lead fix of the Opus check (jewellery-check.md), 2026-12-13
+
+| # | Item | Result | Commit |
+|---|---|---|---|
+| 7 | Merge feature/cosmetic-gallery at 0a448a7c0 (a07646b3e vampire rite revert, polish and leftovers, owo 0.12.15.6, NeoForge 21.1.267) | Merged. The only conflict was the CHANGELOG (both sides kept). No owo swap needed any more. | 86bc3ff65 |
+| 1 (must) | Werewolves burned by their own Moon Ring | Root cause: `SilverJewellery` burned every werewolf-like carrying any silver piece, and every Moon Ring reads SILVER. Controller's ruling implemented: a piece bound to its wearer never burns them when its stone serves their kind. Moon serves every werewolf-like (werewolves, hybrids, tribrids, the Original hybrid). Sun serves the hybrid types. Unbound or foreign pieces and other stones still burn, the strike rules are unchanged, and the signet is never silver for this rule. 4 new GameTests failed before the fix and pass after. | 5fe7b0b8a |
+| 5 | Unknown metal name in saved data | It used to throw out of the codec, and a failed component fails the whole stack, so the item would be lost. Now an unknown name or stream index decodes to `UNKNOWN`, with one log line, and `ArtifactItems.metal` reads it as the item's default. MetalTest covers copper, upper case and an out-of-range index. A GameTest checks that a saved Sun Ring and a saved Gilbert ring with metal "copper" load and read silver and netherite. | 315115d97 |
+| 4 | gen_textures.py and models3d.py whole runs | Both generators, and `curio.py`, now skip every texture `item_ramps.json` lists unless `--force` is given. The README and spec 5.4 say so. I ran all three whole: no listed PNG changed. One pre-existing drift showed up: `mountain_ash_dust.png` differs from its generator. | 659d8742a |
+| 2 | Vervain Locket | Elena's locket is now a closed oval with raised filigree scrolls and beads in the metal ramp and a small red gem at the centre, in the icon, held and worn views, in four metals. | fa7a5dfed |
+| 3 | Moon stone | The Moon Locket and Bracelet now use black kyanite: blue-black, with a thin blue streak and a pale glint. They read clearly apart from the Sun pieces' lapis. The Moon Ring's textures are untouched; `item_ramps --check` matched all 143 hashes. | fa7a5dfed |
+| nice 10 | Signet base texture | The base icon and held texture are drawn and pinned in netherite, its default metal. | fa7a5dfed |
+| nice 9 | Forged vs coven Moon Ring ordering | The test now names Enchanted 4.2.7's `RiteType` ordering, to re-check on an update. JSON has no comments, so the note is in the test. | a1df1d10d |
+| 6 | Accessories and test evidence | ItemShots now equips through Accessories (ring, necklace, wrist) when Curios is absent. The shots are `t7acc_*`; the bracelet and locket draw under Accessories. The plan's sets were run through `tools/ci-gametest.sh` and their results are in `build/gating/` (table below). | ca1d67c1b |
+| nice 8 | The signet is not visible worn | Not done. Turning the face or enlarging the ring changes the ring pose the owner chose. Owner's call. | - |
+| nice 11 | bind_resurrection_ring materials | Not changed. It is an owner question (lore polish). | - |
+
+### GameTest sets (tools/ci-gametest.sh, build/gating/<set>/result.txt, code at ca1d67c1b)
+
+| Set | state | Result | Time |
+|---|---|---|---|
+| all | ran | All 3852 required passed | 10:41 |
+| all-noWerewolves-noCurios | ran | All 3132 required passed | 10:42 |
+| vampirism+enchanted+curios | ran | All 2371 required passed | 10:42 |
+| vampirism+enchanted+accessories | ran | All 2369 required passed | 10:43 |
+| vampirism+enchanted | ran | All 2363 required passed | 10:44 |
+| partsOff-artifacts | ran | All 3570 required passed | 10:45 |
+| vampirism+werewolves | boot-failed | `NoClassDefFoundError: software/bernie/geckolib/animatable/GeoEntity` at `HudPart.java:118` while registering GameTests | 10:44 |
+
+The vampirism+werewolves boot failure is not from this branch. I ran the same set at feature/cosmetic-gallery 0a448a7c0 in a scratch worktree with the same addon jars, and it fails identically at the same line. The worktree was removed afterwards. It needs a GeckoLib guard on that GameTest registration on cosmetic-gallery.
+
+### Shots
+
+- `t7_sheet_jewellery.png`: every piece in four metals: icon, held, and worn front, side and quarter.
+- `t7_icons_metals.png`: the decoded icons in every metal, at 8x.
+- `t7_t7-jewellery-vervain_necklace.png` and `t7_t7-jewellery-moon_necklace.png`.
+- `t7acc_sheet_accessories.png`, `t7acc_acc-jewellery-sun_bracelet.png` and `t7acc_acc-worn-vervain_necklace.png`: the same pieces under Accessories (no Curios).
+- `t7_sheet_worn.png`.
