@@ -246,7 +246,7 @@ public final class ItemShots {
             return;
         }
         if (wait == 0) {
-            if (screens.get(index) == null && ModList.get().isLoaded("curios")) {
+            if (screens.get(index) == null && (ModList.get().isLoaded("curios") || ModList.get().isLoaded("accessories"))) {
                 ItemStack ring = new ItemStack(ArtifactItems.SUN_RING.get());
                 ring.set(ArtifactItems.METAL.get(), net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.Metal.GOLD);
                 WornCurios.equip(mc.player, "ring", ring);
@@ -428,7 +428,7 @@ public final class ItemShots {
             Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, ring));
             for (int i = 0; i < players.length; i++) {
                 players[i] = new RemotePlayer(mc.level, new GameProfile(uuidFor(slim[i]), ""));
-                if (ModList.get().isLoaded("curios")) {
+                if (ModList.get().isLoaded("curios") || ModList.get().isLoaded("accessories")) {
                     WornCurios.equip(players[i], slotOf(ring), new ItemStack(item));
                 }
             }
@@ -512,7 +512,7 @@ public final class ItemShots {
                     stacks[i] = new ItemStack(item);
                     stacks[i].set(ArtifactItems.METAL.get(), metals[i]);
                     players[i] = new RemotePlayer(mc.level, new GameProfile(WornScreen.uuidFor(false), ""));
-                    if (ModList.get().isLoaded("curios")) {
+                    if (ModList.get().isLoaded("curios") || ModList.get().isLoaded("accessories")) {
                         WornCurios.equip(players[i], slotOf(piece), stacks[i]);
                     }
                 }
@@ -555,9 +555,30 @@ public final class ItemShots {
         }
     }
 
-    /** Links Curios: loaded only when Curios is. Local to the client player object, nothing is sent. */
+    /** Links Accessories: loaded only when Accessories is and Curios is not. Its slots are ring, necklace and wrist (the bracelet). Local to the client player object. */
+    private static final class WornAccessories {
+        static void equip(LivingEntity e, String slot, ItemStack piece) {
+            var cap = io.wispforest.accessories.api.AccessoriesCapability.get(e);
+            var container = cap == null ? null : cap.getContainers().get(slot.equals("bracelet") ? "wrist" : slot);
+            if (container == null) {
+                SupernaturalBloodlines.LOGGER.error("ITEMSHOTS: no Accessories {} slot", slot);
+                return;
+            }
+            for (int i = 0; i < Math.min(2, container.getAccessories().getContainerSize()); i++) {
+                container.getAccessories().setItem(i, piece.copy());
+            }
+        }
+    }
+
+    /** Links Curios: loaded only when Curios is; without it, Accessories (the same slots). Local to the client player object, nothing is sent. */
     private static final class WornCurios {
         static void equip(LivingEntity e, String slot, ItemStack ring) {
+            if (!ModList.get().isLoaded("curios")) {
+                if (ModList.get().isLoaded("accessories")) {
+                    WornAccessories.equip(e, slot, ring);
+                }
+                return;
+            }
             top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(e).ifPresent(inv -> inv.getStacksHandler(slot).ifPresent(h -> {
                 if (h.getSlots() < 2) {
                     h.grow(2 - h.getSlots());
