@@ -57,6 +57,7 @@ parts/artifacts/curios/CuriosSlots.java | curios | parts/artifacts/ArtifactSlots
 parts/hud/wheel/VampirismGate.java | vampirism | parts/hud/wheel/VampirismGate.java#loaded | gate helper: every method returns early unless loaded()
 client/DyingShots.java | vampirism | client/DyingShots.java#tick | development only (the devshots.dying property); the one Vampirism call sits behind isLoaded("vampirism")
 parts/supernatural/client/hub/DevShots.java | vampirism | parts/supernatural/client/hub/DevShots.java#asSpecies | development only (the devshots property); both Vampirism uses (logKind, asSpecies) sit behind isLoaded("vampirism")
+parts/supernatural/client/hub/DevShots.java | tensura | parts/supernatural/client/hub/DevShots.java#tick | development only (the devshots.tensuraRace property); the RaceAPI call sits behind isLoaded("tensura")
 parts/hud/client/vampirism/VampirismScreens.java | vampirism | parts/hud/client/OtherModsOpeners.java#install | the only callers are the two Vampirism badges install adds inside isLoaded("vampirism"); their method references run only from those badges
 parts/hud/client/tensura/RaceSlot.java | tensura | parts/hud/client/vampirism/ActionSlots.java#view | ActionSlots calls it only after isLoaded("tensura"); TensuraSlots and HudInput reach it only in Tensura mode, which HudModeState offers only with Tensura
 parts/hud/gametest/RaceSlotGameTests.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura")
@@ -249,6 +250,7 @@ parts/supernatural/gametest/PredatorsThirstGameTests.java | vampirism | parts/su
 parts/supernatural/gametest/SkillGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")
 parts/supernatural/gametest/SkillGameTests.java | werewolves | parts/supernatural/gametest/SkillGameTests.java#witchWerewolfBuysOnce | the one Werewolves use is the Wolves inner class, reached only after witchWerewolfBuysOnce's early return without Werewolves
 parts/supernatural/gametest/TensuraEpGameTests.java | tensura | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("tensura") with supernaturalTensura on
+parts/supernatural/gametest/TensuraEvolutionGameTests.java | tensura | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("tensura")
 parts/supernatural/gametest/TweaksGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism"); TweaksWerewolfGameTests names it and is Werewolves-only
 parts/supernatural/gametest/TweaksWerewolfGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("werewolves") inside the Vampirism check
 parts/supernatural/gametest/TweaksWerewolfGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("werewolves")

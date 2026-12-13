@@ -160,6 +160,9 @@ public final class SupernaturalPart {
             if (ModList.get().isLoaded("tensura") && EnabledParts.isEnabled("supernaturalTensura")) {
                 e.register(TensuraEpGameTests.class);
             }
+            if (ModList.get().isLoaded("tensura")) {
+                e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.TensuraEvolutionGameTests.class);
+            }
             if (ModList.get().isLoaded("enchanted")) {
                 e.register(RiteSignalGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchSpellGameTests.class);

@@ -229,8 +229,11 @@ public final class BloodMoonTheme implements HubTheme, HubThemeViews {
             }
         }
         // a line about the selection needs room to be read: the text keeps at least 45% of the bar and the buttons that do not fit go behind "..."
-        String bodyLine = d.body().stream().map(Component::getString).collect(java.util.stream.Collectors.joining(" \u00b7 "));
-        int want = Math.max(font.width(d.title()) + (d.pips() > 0 ? d.pips() * 6 + 6 : 0), d.body().isEmpty() ? 0 : BarPlan.bodyWant(font.width(bodyLine), r, widths));
+        // the rows (the parts of a "One of" step) ride on the same line, each with its count
+        String bodyLine = java.util.stream.Stream.concat(d.body().stream().map(Component::getString),
+                d.rows().stream().map(row -> row.label().getString() + (row.total() > 0 ? " " + row.done() + "/" + row.total() : "")))
+                .collect(java.util.stream.Collectors.joining(" \u00b7 "));
+        int want = Math.max(font.width(d.title()) + (d.pips() > 0 ? d.pips() * 6 + 6 : 0), bodyLine.isEmpty() ? 0 : BarPlan.bodyWant(font.width(bodyLine), r, widths));
         BarPlan plan = BarPlan.of(r, widths, primary, want);
         List<Detail.Action> shown = new ArrayList<>();
         List<Rect> rects = new ArrayList<>();
@@ -273,7 +276,7 @@ public final class BloodMoonTheme implements HubTheme, HubThemeViews {
             KitDraw.pips(g, x + font.width(title) + 6, r.y() + 8, d.pips(), d.pipsFilled(), RED, 0xFF4a2430);
         }
         int by = r.y() + 17;
-        String bodyText = d.body().stream().map(Component::getString).collect(java.util.stream.Collectors.joining(" \u00b7 "));
+        String bodyText = bodyLine;
         if (d.body().size() > 1) {
             // a bar of several lines of text shows them on one line, cut to fit: the whole of them are in the tooltip, one to a line
             ctx.target("detail:body", new Rect(x, r.y() + 16, textW, Math.max(10, r.h() - 18)), d.body(), null);

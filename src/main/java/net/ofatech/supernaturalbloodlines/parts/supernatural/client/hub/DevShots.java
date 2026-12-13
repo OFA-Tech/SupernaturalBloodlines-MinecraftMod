@@ -286,6 +286,12 @@ public final class DevShots {
         if (worldTicks == 1 && System.getProperty(PROPERTY + ".species") != null) {
             asSpecies(mc, System.getProperty(PROPERTY + ".species"));
         }
+        if (worldTicks == 1 && System.getProperty(PROPERTY + ".tensuraRace") != null && ModList.get().isLoaded("tensura") && mc.getSingleplayerServer() != null) {
+            // {@code .tensuraRace=tensura:lizardman}: the player's real Tensura race on the integrated server, so the TEN tab shows Tensura's own rows for it
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(server.getPlayerList().getPlayers().get(0))
+                    .setRace(net.minecraft.resources.ResourceLocation.parse(System.getProperty(PROPERTY + ".tensuraRace")), false));
+        }
         if (worldTicks == 2 && System.getProperty(PROPERTY + ".command") != null) {
             asCommands(mc, System.getProperty(PROPERTY + ".command"));
         }

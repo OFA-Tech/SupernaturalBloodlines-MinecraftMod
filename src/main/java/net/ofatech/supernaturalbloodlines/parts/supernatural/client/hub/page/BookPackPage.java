@@ -171,32 +171,24 @@ public final class BookPackPage implements HubPageView {
                 ? Component.empty().append(name).append(" \u00d7" + sparks) : name;
     }
 
-    /** Teen Wolf rank colours: Beta/Omega gold, Alpha red, killed-innocent blue, True Alpha red with gold ring. */
-    static int rankColor(WolfState wolf) {
-        WolfState.Rank rank = wolf.rank();
-        if (wolf.killedInnocent()) {
-            return 0xFF3A6FA8; // steel blue
-        }
+    /** The Home chip's symbol of a rank: Omega, Beta, Alpha; a True Alpha's alpha is drawn ringed (see {@link #rankRing}). */
+    static String rankGlyph(WolfState.Rank rank) {
         return switch (rank) {
-            case OMEGA, BETA -> 0xFFD9A93C; // gold
-            case ALPHA -> 0xFFB3261E; // red
-            case TRUE_ALPHA -> 0xFFB3261E; // red (ring drawn separately in gold)
-            default -> 0xFF9A8566;
+            case OMEGA -> "\u03A9";
+            case BETA -> "\u03B2";
+            case ALPHA, TRUE_ALPHA -> "\u03B1";
+            case NONE -> "";
         };
     }
 
-    /** A small symbol for the Home card chip: Greek letter, coloured by rank. Tooltip carries the full name. */
-    static Component rankSymbol(HubScreen.Frame f, WolfState wolf) {
-        WolfState.Rank rank = shownRank(f, wolf);
-        String glyph = switch (rank) {
-            case OMEGA -> "\u03A9"; // Ω
-            case BETA -> "\u03B2"; // β
-            case ALPHA -> "\u03B1"; // α
-            case TRUE_ALPHA -> "\u2605\u03B1"; // ★α
-            default -> "";
-        };
-        int color = rankColor(wolf);
-        return Component.literal(glyph).withColor(color);
+    /** The symbol's colour: the rank's Teen Wolf eye colour (Omega and Beta gold, a wolf that killed an innocent blue, an Alpha and a True Alpha red). */
+    static int rankInk(WolfState.Rank rank, boolean killedInnocent) {
+        return 0xFF000000 | net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour.of(rank, killedInnocent).core();
+    }
+
+    /** The ring round a True Alpha's symbol (its eyes' gold ring), or 0 for no ring. */
+    static int rankRing(WolfState.Rank rank) {
+        return rank == WolfState.Rank.TRUE_ALPHA ? 0xFF000000 | net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour.of(rank, false).rim() : 0;
     }
 
     /** The viewer's own rank as the page may say it: a rank held dormant (a True Alpha who is no werewolf now) is not drawn. */

@@ -27,9 +27,9 @@ public final class StageQuestsPage implements HubPageView {
     private static final String BOOK = PageKit.HUB + "book.quests.";
     private final QuestFilter quests = new QuestFilter();
 
-    /** Development only (the dev screenshots): sets the quest filter for the next render. Index matches QuestFilter.FILTERS (0=All, 1=SB, 2=VMP, 3=WW, 4=ENC, 5=TEN). */
-    public static void devSetQuestFilter(int index) {
-        QuestFilter.devSetFilter(index);
+    /** Development only (the dev screenshots): the tab of the next Quests page drawn in any theme, "all" or a source tag name (sb, vmp, ww, enc, ten). */
+    public static void devSetQuestFilter(String tab) {
+        QuestFilter.devSetFilter(tab);
     }
 
     @Override
@@ -64,33 +64,14 @@ public final class StageQuestsPage implements HubPageView {
                 y = card(f, row, x, y, w, chosen);
             }
         }
-        // Tensura evolution progress: read-only rows from the snapshot, shown under TEN filter or All
-        List<net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution> tensura = f.view.snapshot().tensuraProgress();
-        if (!tensura.isEmpty() && (quests.filter() == 0 || quests.filter() == QuestFilter.FILTERS.indexOf(net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.TEN) + 1)) {
-            y = BookKit.caps(f, Component.translatable(KEY + "tensura"), x, y + 2, t.muted());
-            for (net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution evo : tensura) {
-                String pct = Math.round(evo.progress() * 100) + "%";
-                Component label = Component.translatable(KEY + "tensura_row", evo.targetName(), pct);
-                Rect box = new Rect(x, y, w, 24);
-                BookKit.card(f, box, t.accent());
-                int tw = KitDraw.sourceTag(f.g, f.font(), t, net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag.TEN, box.x() + 5, box.y() + 7);
-                int barW = Math.max(30, Math.min(w / 3, 110));
-                int textW = w - tw - barW - 20;
-                f.g.drawString(f.font(), net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(label.getString(), textW, f.font()::width), box.x() + tw + 10, box.y() + 8, t.ink(), false);
-                t.drawBar(f.g, new Rect(box.right() - barW - 6, box.y() + 10, barW, 5), evo.progress());
-                y = box.bottom() + 4;
-                for (net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine req : evo.requirements()) {
-                    String rpct = Math.round(req.progress() * 100) + "%";
-                    Component rlabel = Component.literal(req.text() + " " + rpct);
-                    y = PageKit.wrapped(f, rlabel, x + tw + 10, y, w - tw - 16, t.muted()) + 1;
-                }
-                y += 2;
-            }
+        List<net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution> tensura = quests.showsTensura() ? f.view.snapshot().tensuraProgress() : List.of();
+        if (!tensura.isEmpty()) {
+            y = TensuraRows.render(f, tensura, x, y, w);
         }
         List<HubModel.QuestView> skillQuests = HubModel.quests(f.view.skills(), f.view.state(), f.view.races());
-        if (all.isEmpty() && skillQuests.isEmpty() && quests.filter() == 0) {
+        if (all.isEmpty() && skillQuests.isEmpty() && tensura.isEmpty() && quests.filter() == 0) {
             y = EmptyState.render(f, new Rect(x, y, w, 0), y + 14, "quests", HubPage.PATH);
-        } else if (all.isEmpty()) {
+        } else if (all.isEmpty() && tensura.isEmpty()) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "none"), x, y, w, t.muted()) + 4;
         }
         if (!skillQuests.isEmpty() && quests.filter() == 0) {
@@ -104,7 +85,7 @@ public final class StageQuestsPage implements HubPageView {
             }
         }
         f.end(y);
-        chosen.ifPresent(row -> detail(f, row));
+        chosen.ifPresent(row -> detail(f, QuestFilter.whole(f.view.ladders(), row)));
     }
 
     /** The source filters as coloured pills, the chosen one outlined in white. */
@@ -153,6 +134,8 @@ public final class StageQuestsPage implements HubPageView {
         if (row.counted() && row.target() > 1 && row.target() <= 8) {
             d.pips((int) row.progress(), (int) row.target());
         }
+        // a "One of" step lists every part, whichever tab it was picked under
+        row.members().forEach(m -> d.row(PageKit.text(m.text()), SourceTag.of(m.source()), (long) m.progress(), (long) m.target()));
         d.action("hide", quests.hideLabel(), false, true, quests::toggleHideDone);
         d.action(TrackHud.action(row.task().id(), row.state() == TaskState.CLAIMED));
         String rite = net.ofatech.supernaturalbloodlines.shared.hub.RiteLinkRule.riteOf(row.task());

@@ -2,18 +2,20 @@ package net.ofatech.supernaturalbloodlines.shared.species;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.ModList;
 
 /**
- * Server-side reflection bridge to read Tensura evolution requirements for the hub TEN tab.
- * Returns an empty list when Tensura is absent or any reflection call fails.
- * Reflection path: RaceAPI.getRaceFrom(player) → Races.getRace() → ManasRaceInstance,
- * then TensuraRace.getEvolutionRequirements(instance, entity) and getAwakeningEvolution(instance, entity).
+ * Server-side bridge to Tensura's own evolution progress for the hub TEN tab, by reflection (Tensura is optional).
+ * RaceAPI.getRaceFrom(player).getRace() gives the instance; its race's getNextEvolutions, plus TensuraRace's awakening and harvest festival targets, are the
+ * targets. The requirements of a target are the target's own getEvolutionRequirements (requirement to weight, the weights summing to 100), each with its
+ * getProgress and getRequirementComponent. Whatever cannot be read is listed with {@link TensuraEvolution#UNREAD}, never guessed. Empty without Tensura or a race.
  */
 public final class TensuraEvolutionBridge {
 
@@ -21,88 +23,129 @@ public final class TensuraEvolutionBridge {
     private static volatile boolean available;
     private static volatile Method getRaceFrom;
     private static volatile Method racesGetRace;
+    private static volatile Method instanceGetRace;
     private static volatile Method getNextEvolutions;
-    private static volatile Method getEvolutionProgress;
     private static volatile Method getRaceName;
+    private static volatile Method getRegistryName;
+    private static volatile Class<?> tensuraRace;
     private static volatile Method getEvolutionRequirements;
     private static volatile Method getRequirementComponent;
     private static volatile Method getRequirementProgress;
     private static volatile Method getAwakeningEvolution;
+    private static volatile Method getHarvestFestivalEvolution;
 
     private TensuraEvolutionBridge() {}
 
-    /** Reads the player's current Tensura evolution targets with requirement breakdowns. Empty when Tensura is absent or the player has no race. */
+    /** The player's Tensura evolution targets with their requirements. Empty when Tensura is absent or the player has no race. */
     public static List<TensuraEvolution> of(ServerPlayer p) {
+        if (!ModList.get().isLoaded("tensura")) {
+            return List.of();
+        }
         if (!ensureInitialized()) {
-            return List.of();
+            return List.of(unread("Tensura evolution API"));
         }
+        Object instance;
+        Object current;
         try {
-            Object races = getRaceFrom.invoke(null, p);
-            if (races == null) {
+            Optional<?> race = (Optional<?>) racesGetRace.invoke(getRaceFrom.invoke(null, p));
+            if (race.isEmpty()) {
                 return List.of();
             }
-            Optional<?> raceOpt = (Optional<?>) racesGetRace.invoke(races);
-            if (raceOpt.isEmpty()) {
-                return List.of();
-            }
-            Object instance = raceOpt.get();
-            Object currentRace = instance.getClass().getMethod("getRace").invoke(instance);
-            if (currentRace == null) {
-                return List.of();
-            }
-            // Check if current race is a TensuraRace (has getEvolutionRequirements)
-            if (!getEvolutionRequirements.getDeclaringClass().isAssignableFrom(currentRace.getClass())) {
-                return List.of();
-            }
-            List<TensuraEvolution> out = new ArrayList<>();
-            // Next evolutions
-            @SuppressWarnings("unchecked")
-            List<Object> nextEvos = (List<Object>) getNextEvolutions.invoke(currentRace, instance, p);
-            for (Object target : nextEvos) {
-                out.add(buildEvolution(currentRace, instance, target, p));
-            }
-            // Awakening evolution (if distinct from next evolutions)
-            Object awakening = getAwakeningEvolution.invoke(currentRace, instance, p);
-            if (awakening != null && !containsTarget(nextEvos, awakening)) {
-                out.add(buildEvolution(currentRace, instance, awakening, p));
-            }
-            return List.copyOf(out);
-        } catch (Exception e) {
+            instance = race.get();
+            current = instanceGetRace.invoke(instance);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return List.of(unread("current race"));
+        }
+        if (current == null) {
             return List.of();
         }
+        // the targets by id, so the awakening or festival target that is also a next evolution is listed once
+        Map<Object, Object> targets = new LinkedHashMap<>();
+        List<TensuraEvolution> out = new ArrayList<>();
+        try {
+            for (Object t : (List<?>) getNextEvolutions.invoke(current, instance, p)) {
+                targets.putIfAbsent(idOf(t), t);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            out.add(unread("next evolutions"));
+        }
+        if (tensuraRace.isInstance(current)) {
+            extra(getAwakeningEvolution, "awakening evolution", current, instance, p, targets, out);
+            extra(getHarvestFestivalEvolution, "harvest festival evolution", current, instance, p, targets, out);
+        }
+        List<TensuraEvolution> rows = new ArrayList<>();
+        for (Object target : targets.values()) {
+            rows.add(row(target, instance, p));
+        }
+        rows.addAll(out);
+        return List.copyOf(rows);
     }
 
-    private static TensuraEvolution buildEvolution(Object currentRace, Object instance, Object target, ServerPlayer p) throws Exception {
-        String name = ((net.minecraft.network.chat.Component) getRaceName.invoke(target)).getString();
-        float progress = (float) getEvolutionProgress.invoke(currentRace, instance, p, target);
-        @SuppressWarnings("unchecked")
-        Map<Object, Float> reqs = (Map<Object, Float>) getEvolutionRequirements.invoke(currentRace, instance, p);
+    private static void extra(Method m, String what, Object current, Object instance, LivingEntity p, Map<Object, Object> targets, List<TensuraEvolution> out) {
+        try {
+            Object t = m.invoke(current, instance, p);
+            if (t != null) {
+                targets.putIfAbsent(idOf(t), t);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            out.add(unread(what));
+        }
+    }
+
+    private static TensuraEvolution row(Object target, Object instance, LivingEntity p) {
+        String name;
+        try {
+            name = ((Component) getRaceName.invoke(target)).getString();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            name = String.valueOf(idOf(target));
+        }
+        if (!tensuraRace.isInstance(target)) {
+            return new TensuraEvolution(name, TensuraEvolution.UNREAD, List.of(new TensuraEvolution.RequirementLine("not a Tensura race: " + target.getClass().getSimpleName(), TensuraEvolution.UNREAD)));
+        }
+        Map<?, ?> reqs;
+        try {
+            reqs = (Map<?, ?>) getEvolutionRequirements.invoke(target, instance, p);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return new TensuraEvolution(name, TensuraEvolution.UNREAD, List.of(new TensuraEvolution.RequirementLine("requirements", TensuraEvolution.UNREAD)));
+        }
         List<TensuraEvolution.RequirementLine> lines = new ArrayList<>();
-        for (Map.Entry<Object, Float> entry : reqs.entrySet()) {
-            Object req = entry.getKey();
-            float reqProgress = entry.getValue();
-            String text = ((net.minecraft.network.chat.Component) getRequirementComponent.invoke(req, instance, p)).getString();
-            lines.add(new TensuraEvolution.RequirementLine(text, reqProgress));
+        List<Float> weights = new ArrayList<>();
+        List<Float> progress = new ArrayList<>();
+        boolean allRead = true;
+        for (Map.Entry<?, ?> e : reqs.entrySet()) {
+            Object req = e.getKey();
+            String text;
+            try {
+                text = ((Component) getRequirementComponent.invoke(req, instance, p)).getString();
+            } catch (ReflectiveOperationException | RuntimeException ex) {
+                text = req.getClass().getSimpleName();
+            }
+            float done;
+            try {
+                done = (float) getRequirementProgress.invoke(req, instance, p);
+            } catch (ReflectiveOperationException | RuntimeException ex) {
+                lines.add(new TensuraEvolution.RequirementLine(text, TensuraEvolution.UNREAD));
+                allRead = false;
+                continue;
+            }
+            lines.add(new TensuraEvolution.RequirementLine(text, Math.min(1f, Math.max(0f, done))));
+            weights.add(e.getValue() instanceof Number n ? n.floatValue() : 0f);
+            progress.add(done);
         }
-        return new TensuraEvolution(name, progress, lines);
+        return new TensuraEvolution(name, allRead ? TensuraEvolution.overall(weights, progress) : TensuraEvolution.UNREAD, lines);
     }
 
-    private static boolean containsTarget(List<Object> evos, Object target) {
-        for (Object e : evos) {
-            try {
-                Object eid = e.getClass().getMethod("getRegistryName").invoke(e);
-                Object tid = target.getClass().getMethod("getRegistryName").invoke(target);
-                if (eid != null && eid.equals(tid)) {
-                    return true;
-                }
-            } catch (Exception ignored) {
-                // fall through to identity check
-            }
-            if (e == target) {
-                return true;
-            }
+    private static TensuraEvolution unread(String what) {
+        return new TensuraEvolution(what, TensuraEvolution.UNREAD, List.of());
+    }
+
+    private static Object idOf(Object race) {
+        try {
+            Object id = getRegistryName.invoke(race);
+            return id != null ? id : race;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return race;
         }
-        return false;
     }
 
     private static boolean ensureInitialized() {
@@ -113,33 +156,30 @@ public final class TensuraEvolutionBridge {
             if (initialized) {
                 return available;
             }
-            initialized = true;
-            if (!ModList.get().isLoaded("tensura")) {
-                available = false;
-                return false;
-            }
             try {
                 Class<?> raceApi = Class.forName("io.github.manasmods.manascore.race.api.RaceAPI");
                 Class<?> racesClass = Class.forName("io.github.manasmods.manascore.race.api.Races");
                 Class<?> instanceClass = Class.forName("io.github.manasmods.manascore.race.api.ManasRaceInstance");
                 Class<?> manasRace = Class.forName("io.github.manasmods.manascore.race.api.ManasRace");
-                Class<?> tensuraRace = Class.forName("io.github.manasmods.tensura.race.TensuraRace");
+                Class<?> tensura = Class.forName("io.github.manasmods.tensura.race.TensuraRace");
                 Class<?> evoReq = Class.forName("io.github.manasmods.tensura.race.template.EvolutionRequirement");
-
-                getRaceFrom = raceApi.getMethod("getRaceFrom", net.minecraft.world.entity.LivingEntity.class);
+                getRaceFrom = raceApi.getMethod("getRaceFrom", LivingEntity.class);
                 racesGetRace = racesClass.getMethod("getRace");
-                getNextEvolutions = manasRace.getMethod("getNextEvolutions", instanceClass, net.minecraft.world.entity.LivingEntity.class);
-                getEvolutionProgress = manasRace.getMethod("getEvolutionProgress", instanceClass, net.minecraft.world.entity.LivingEntity.class, manasRace);
+                instanceGetRace = instanceClass.getMethod("getRace");
+                getNextEvolutions = manasRace.getMethod("getNextEvolutions", instanceClass, LivingEntity.class);
                 getRaceName = manasRace.getMethod("getName");
-                getEvolutionRequirements = tensuraRace.getMethod("getEvolutionRequirements", instanceClass, net.minecraft.world.entity.LivingEntity.class);
-                getRequirementComponent = evoReq.getMethod("getRequirementComponent", instanceClass, net.minecraft.world.entity.LivingEntity.class);
-                getRequirementProgress = evoReq.getMethod("getProgress", instanceClass, net.minecraft.world.entity.LivingEntity.class);
-                getAwakeningEvolution = tensuraRace.getMethod("getAwakeningEvolution", instanceClass, net.minecraft.world.entity.LivingEntity.class);
-
+                getRegistryName = manasRace.getMethod("getRegistryName");
+                getEvolutionRequirements = tensura.getMethod("getEvolutionRequirements", instanceClass, LivingEntity.class);
+                getAwakeningEvolution = tensura.getMethod("getAwakeningEvolution", instanceClass, LivingEntity.class);
+                getHarvestFestivalEvolution = tensura.getMethod("getHarvestFestivalEvolution", instanceClass, LivingEntity.class);
+                getRequirementComponent = evoReq.getMethod("getRequirementComponent", instanceClass, LivingEntity.class);
+                getRequirementProgress = evoReq.getMethod("getProgress", instanceClass, LivingEntity.class);
+                tensuraRace = tensura;
                 available = true;
-            } catch (Exception e) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 available = false;
             }
+            initialized = true;
             return available;
         }
     }

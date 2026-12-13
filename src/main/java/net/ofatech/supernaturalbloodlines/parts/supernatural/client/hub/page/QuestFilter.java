@@ -17,23 +17,16 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag;
 final class QuestFilter {
     static final List<SourceTag> FILTERS = List.of(SourceTag.SB, SourceTag.VMP, SourceTag.WW, SourceTag.ENC, SourceTag.TEN);
     private static final String BOOK = PageKit.HUB + "book.quests.";
-    /** Development only: the filter index set by devshots before the Quests page renders. -1 when unset. */
-    static volatile int devFilterIndex = -1;
+    /** Development only: the tab the dev screenshots ask for, taken by the next Quests page drawn (the pages live as long as the game). -1 when unset. */
+    private static volatile int devFilterIndex = -1;
 
-    /** Development only (the dev screenshots): sets the quest filter for the next render. Index matches FILTERS (0=All, 1=SB, 2=VMP, 3=WW, 4=ENC, 5=TEN). */
-    public static void devSetFilter(int index) {
-        devFilterIndex = index;
+    /** Development only (the dev screenshots): the tab of the next Quests page drawn, "all" or a source tag name (sb, vmp, ww, enc, ten). */
+    static void devSetFilter(String tab) {
+        devFilterIndex = tab.equalsIgnoreCase("all") ? 0 : FILTERS.indexOf(SourceTag.valueOf(tab.toUpperCase(java.util.Locale.ROOT))) + 1;
     }
 
     private int filter;
     private boolean hideDone;
-
-    QuestFilter() {
-        if (devFilterIndex >= 0) {
-            filter = devFilterIndex;
-            devFilterIndex = -1; // consume once
-        }
-    }
 
     int filter() {
         return filter;
@@ -70,28 +63,24 @@ final class QuestFilter {
         return filter == 0 || matches(row, FILTERS.get(filter - 1));
     }
 
-    /**
-     * A row is under a tab when its source is that mod's. For a group ("One of"), the group itself lists only under All/SB;
-     * each member lists under its own mod's tab so VMP shows only vampire children and WW only werewolf children.
-     */
+    /** A row is under a tab when its own source is that mod's: a "One of" step is whole under its own tab (SB) and All. */
     static boolean matches(HubModel.TaskRow row, SourceTag tag) {
-        if (!row.members().isEmpty()) {
-            return false; // group headers stay on All/SB only; members are listed individually below
-        }
         return SourceTag.of(row.source()) == tag;
     }
 
-    /** The rows of {@code ladder} that pass the filter. Under a mod tab, group members are listed individually; under All/SB the group header stays. */
+    /**
+     * The rows of {@code ladder} that pass the filter. Under another mod's tab a "One of" step is split: only its members of that mod are listed (the Vampire tab
+     * shows the vampire parts of a hybrid step, the Werewolf tab the werewolf parts). All and the step's own tab keep it whole.
+     */
     List<HubModel.TaskRow> rows(HubModel.LadderView ladder) {
+        return rows(ladder.tasks());
+    }
+
+    List<HubModel.TaskRow> rows(List<HubModel.TaskRow> tasks) {
         List<HubModel.TaskRow> out = new ArrayList<>();
-        for (HubModel.TaskRow row : ladder.tasks()) {
-            if (!row.members().isEmpty() && filter > 0) {
-                SourceTag tag = FILTERS.get(filter - 1);
-                for (HubModel.TaskRow m : row.members()) {
-                    if (SourceTag.of(m.source()) == tag && !(hideDone && m.state() == TaskState.CLAIMED)) {
-                        out.add(m);
-                    }
-                }
+        for (HubModel.TaskRow row : tasks) {
+            if (filter > 0 && !row.members().isEmpty() && !matches(row, FILTERS.get(filter - 1))) {
+                row.members().stream().filter(this::shown).forEach(out::add);
             } else if (shown(row)) {
                 out.add(row);
             }
@@ -99,8 +88,29 @@ final class QuestFilter {
         return out;
     }
 
+    /** The whole step a split member belongs to, else the row itself: the detail always shows the whole "One of" step. */
+    static HubModel.TaskRow whole(List<HubModel.LadderView> ladders, HubModel.TaskRow row) {
+        for (HubModel.LadderView l : ladders) {
+            for (HubModel.TaskRow t : l.tasks()) {
+                if (t.members().stream().anyMatch(m -> m.task().id().equals(row.task().id()))) {
+                    return t;
+                }
+            }
+        }
+        return row;
+    }
+
+    /** The Tensura evolution rows are under All and the TEN tab. */
+    boolean showsTensura() {
+        return filter == 0 || filter == FILTERS.indexOf(SourceTag.TEN) + 1;
+    }
+
     /** Every task of every ladder, then the real tasks of the mods (R609), that passes the filter. */
     List<HubModel.TaskRow> all(HubScreen.Frame f) {
+        if (devFilterIndex >= 0) {
+            filter = devFilterIndex;
+            devFilterIndex = -1;
+        }
         List<HubModel.TaskRow> all = new ArrayList<>();
         f.view.ladders().forEach(l -> all.addAll(rows(l)));
         all.addAll(real(f));

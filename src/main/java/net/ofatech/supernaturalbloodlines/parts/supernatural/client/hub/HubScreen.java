@@ -536,11 +536,11 @@ public final class HubScreen extends Screen {
                 confirm(Component.translatable("supernaturalbloodlines.hub.profile.action.heal"), Component.translatable("supernaturalbloodlines.hub.profile.confirm.heal", "Derek"),
                         Component.translatable("supernaturalbloodlines.hub.confirm.stay"), Component.translatable("supernaturalbloodlines.hub.profile.action.heal"), () -> { });
             }
-            case "quests_vmp" -> net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.StageQuestsPage.devSetQuestFilter(2); // FILTERS: SB=1, VMP=2
-            case "quests_ww" -> net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.StageQuestsPage.devSetQuestFilter(3); // WW=3
-            case "quests_ten" -> net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.StageQuestsPage.devSetQuestFilter(5); // TEN=5
             default -> {
-                if (variant.startsWith("guide_")) {
+                if (variant.startsWith("quests_")) {
+                    // quests_all, quests_sb, quests_vmp, quests_ww, quests_enc, quests_ten: the tab the Quests page is drawn on
+                    net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.StageQuestsPage.devSetQuestFilter(variant.substring(7));
+                } else if (variant.startsWith("guide_")) {
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GuideLinks.devChapter(variant.substring(6));
                 }
                 if (variant.startsWith("admin_")) {
