@@ -440,6 +440,8 @@ final class DevScene {
                 case "real_daemon" -> "tensura:arch_daemon";
                 case "real_ranga" -> "mysticism:tempest_star_wolf";
                 case "real_gabiru" -> "tensura:dragonewt";
+                case "real_true_dragonewt" -> "tensura:true_dragonewt";
+                case "real_lizardman" -> "tensura:lizardman";
                 case "real_goblin" -> "tensura:hobgoblin";
                 case "real_orc" -> "tensura:orc_lord";
                 case "real_harpy" -> "tensura:harpy_queen";

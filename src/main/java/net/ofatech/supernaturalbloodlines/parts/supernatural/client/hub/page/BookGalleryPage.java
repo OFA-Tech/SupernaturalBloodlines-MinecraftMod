@@ -15,8 +15,8 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit;
 
 /**
  * The Appearance gallery in the Grimoire, as its Figma frame draws it: the left page holds the title, the saved look, the player in a large card beside the
- * Forms list and "Preview with", and under a rule Your Fit with dotted leaders; the right page holds the group tabs, the slot tabs, the slot's tiles with a
- * thumbnail each, the colour row and, pinned at the foot, the wax seal that applies the saved look beside "Save as a new look".
+ * Forms list and "Preview with", and under a rule Your Fit with dotted leaders; the right page holds the group tabs with the slot's search beside them, the
+ * slots as pixel icons, the slot's tiles with a thumbnail each, the colour row and, pinned at the foot, one row with "Apply", "Save as a new look" and the count.
  */
 public final class BookGalleryPage implements HubPageView {
     private final GalleryState st = GalleryState.get();
@@ -135,13 +135,13 @@ public final class BookGalleryPage implements HubPageView {
     }
 
     /**
-     * The right page: the group tabs, the slot tabs and the slot's title stay at the top, the wax seal and "Save as a new look" at the foot; only what is between them
+     * The right page: the group tabs, the search and the slot icons stay at the top, the Apply row at the foot; only what is between them
      * (the tiles, the colour row and the description) scrolls, and the scroll bar covers just that.
      */
     private void right(HubScreen.Frame f, GalleryState.Ctx c) {
         HubTheme t = f.theme();
         Rect r = f.region(HubLayout.SIDE);
-        f.reserve(HubLayout.SIDE, BookKit.SEAL + 4);
+        f.reserve(HubLayout.SIDE, PageWidgets.H + 4);
         int x = r.x();
         int w = r.w();
         if (c.forms().isEmpty()) {
@@ -153,13 +153,22 @@ public final class BookGalleryPage implements HubPageView {
             return;
         }
         int top = r.y();
-        top = GalleryParts.textTabs(f, GalleryParts.groupTabs(st, c), x, top, w, 16);
+        // the header row: the group tabs, and the slot's search beside them when there is room for it
+        List<GalleryParts.Tab> groups = GalleryParts.groupTabs(st, c);
+        int groupsW = groups.stream().mapToInt(g -> f.font().width(g.label()) + 16).sum();
+        boolean searchBeside = w - groupsW >= 130;
+        top = GalleryParts.textTabs(f, groups, x, top + 2, searchBeside ? groupsW : w, 16) - 2;
         if (raceGallery()) {
-            top = GalleryParts.textTabs(f, GalleryParts.slotTabs(st, c), x, top, w, 10);
-            top = GalleryParts.greyNote(f, c, x, top, w, t.muted());
-            if (st.slot != null) {
-                top = sectionTitle(f, GalleryParts.slotName(st.slot), GalleryParts.variantCount(variants(c)), x, top + 1, w);
+            if (searchBeside) {
+                GalleryParts.search(f, st, c, new Rect(x + groupsW, r.y(), w - groupsW, PageWidgets.H));
+                top = Math.max(top, r.y() + PageWidgets.H) + 2;
             }
+            top = GalleryParts.iconTabs(f, st, c, x, top, w);
+            if (!searchBeside && st.slot != null) {
+                GalleryParts.search(f, st, c, new Rect(x, top, w, PageWidgets.H));
+                top += PageWidgets.H + 2;
+            }
+            top = GalleryParts.greyNote(f, c, x, top, w, t.muted());
         } else {
             top = otherTitle(f, x, top + 3, w);
             if (GalleryParts.wolfOpen(st)) {
@@ -182,9 +191,6 @@ public final class BookGalleryPage implements HubPageView {
         }
         f.end(y);
         seal(f, r, c);
-    }
-    private int variants(GalleryState.Ctx c) {
-        return GalleryParts.tileTotal(st, c);
     }
 
     private Component describe(GalleryState.Ctx c) {
@@ -224,18 +230,9 @@ public final class BookGalleryPage implements HubPageView {
         }
         return GalleryParts.wolf(f, st, c, x, y + 1, w, GalleryParts.columns(w));
     }
-    /** The wax seal that applies the saved look, pinned at the foot, with "Save as a new look" and how many of the ten are used beside it. */
+    /** The one compact row pinned at the foot: "Apply" (the saved look), "Save as a new look" and how many of the ten are used. */
     private void seal(HubScreen.Frame f, Rect r, GalleryState.Ctx c) {
-        HubTheme t = f.theme();
-        int sy = r.bottom() - BookKit.SEAL;
-        boolean ready = !st.savedLook(c.p()).isEmpty();
-        Component apply = Component.translatable(KEY + "apply");
-        Rect seal = BookKit.seal(f, "gallery:apply", apply, ready, r.x(), sy, () -> st.applyLook(c.p()),
-                List.of(apply, ready ? Component.translatable(KEY + "apply.tip", st.lookName(c.p())) : Component.translatable(KEY + "apply.empty")));
-        int tx = seal.right() + 10;
-        Component save = Component.translatable(KEY + "save");
-        BookKit.link(f, "gallery:save", save, tx, sy + 12, List.of(save, Component.translatable(KEY + "save.tip")), () -> st.saveNew(c.p()));
-        f.g.drawString(f.font(), Component.translatable(KEY + "saved_count", st.savedCount(c.p())), tx, sy + 26, t.muted(), false);
+        GalleryParts.footer(f, st, c, r.x(), r.bottom() - PageWidgets.H, r.w());
     }
 
     @Override

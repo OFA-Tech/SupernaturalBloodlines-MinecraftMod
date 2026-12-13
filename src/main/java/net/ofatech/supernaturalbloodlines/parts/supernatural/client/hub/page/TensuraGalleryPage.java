@@ -17,7 +17,7 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit;
 /**
  * The Appearance gallery in the Tensura status window, as its Figma frame draws it: the forms as tabs across the stage, the player in a framed card at the left with
  * the list of what can be changed under it, the slot's tiles (a thumbnail each) filling the middle, and the info pane at the right with the slot, where it
- * comes from, Your Fit, the colour and the two buttons at the foot. The window's title bar says "Status · Appearance" (the theme draws it from the title this
+ * comes from, Your Fit, the colour and one row with Apply, Save as a new look and the count at the foot. The window's title bar says "Status · Appearance" (the theme draws it from the title this
  * page gives).
  */
 public final class TensuraGalleryPage implements HubPageView {
@@ -122,7 +122,9 @@ public final class TensuraGalleryPage implements HubPageView {
         if (st.slot == null) {
             return y;
         }
-        return headLine(f, GalleryParts.slotName(st.slot), GalleryParts.variantCount(GalleryParts.tileTotal(st, c)), ix, y, iw);
+        // the slot's name is in its icon's tooltip and the search's hint, its count beside the search
+        GalleryParts.search(f, st, c, new Rect(ix, y - 2, iw, PageWidgets.H));
+        return y + PageWidgets.H;
     }
 
     /** The middle of the stage: the tiles of the slot (or the section that is open) in a card, and a line of tip under them. */
@@ -158,7 +160,7 @@ public final class TensuraGalleryPage implements HubPageView {
         f.g.drawString(f.font(), right, x + w - f.font().width(right), y, t.muted(), false);
         return y + 13;
     }
-    /** The info pane: the slot, what the variant is, where it comes from, the saved look, Your Fit and the colour, and the two buttons at the foot. */
+    /** The info pane: the slot, what the variant is, where it comes from, the saved look, Your Fit and the colour, and the Apply row at the foot. */
     private void pane(HubScreen.Frame f, GalleryState.Ctx c) {
         Rect d = f.layout().chrome().detail();
         if (d == null) {
@@ -168,13 +170,9 @@ public final class TensuraGalleryPage implements HubPageView {
         int x = d.x() + 8;
         int w = d.w() - 16;
         boolean race = st.section == GalleryState.Section.GALLERY && st.group == GalleryModel.Group.RACE && st.slot != null;
-        boolean ready = !st.savedLook(c.p()).isEmpty();
-        Component apply = Component.translatable(KEY + "apply");
-        Rect applyBox = new Rect(x, d.bottom() - 8 - 16, w, 16);
-        Rect saveBox = new Rect(x, applyBox.y() - 4 - 16, w, 16);
-        PageWidgets.button(f, "gallery:apply", applyBox, apply, ready, true, ready ? null : Component.translatable(KEY + "apply.empty"), () -> st.applyLook(c.p()));
-        PageWidgets.button(f, "gallery:save", saveBox, Component.translatable(KEY + "save"), true, false, null, () -> st.saveNew(c.p()));
-        int limit = saveBox.y() - 5;
+        int footY = d.bottom() - 8 - PageWidgets.H;
+        GalleryParts.footer(f, st, c, x, footY, w);
+        int limit = footY - 5;
         int y = d.y() + 7;
         y = GalleryParts.caps(f, Component.translatable(race ? KEY + "pane.slot" : KEY + "title"), x, y, t.muted());
         Component name = race ? GalleryParts.slotName(st.slot) : sectionName(c);
