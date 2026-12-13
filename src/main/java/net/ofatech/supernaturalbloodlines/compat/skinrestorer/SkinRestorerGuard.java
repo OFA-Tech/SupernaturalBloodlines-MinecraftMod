@@ -30,6 +30,8 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
  * SkinRestorer class is touched, so a SkinRestorer that builds {@code /skin} otherwise is wrapped the same way, and one without it is left alone with a warning.
  */
 public final class SkinRestorerGuard {
+    private static boolean warned;
+
     private SkinRestorerGuard() {
     }
 
@@ -59,8 +61,15 @@ public final class SkinRestorerGuard {
                         out.add(p.getGameProfile().getName());
                     }
                 }
-            } catch (CommandSyntaxException | RuntimeException ignored) {
+            } catch (CommandSyntaxException ignored) {
                 // a target that does not resolve here is SkinRestorer's to report (an offline name, a typo): it runs and answers
+            } catch (IllegalArgumentException e) {
+                // targets is no longer a game profile argument (another SkinRestorer): refuse, as the guard cannot tell who would change
+                if (!warned) {
+                    warned = true;
+                    SupernaturalBloodlines.LOGGER.warn("SkinRestorer compat: /skin targets could not be read ({}); /skin with targets is refused", e.toString());
+                }
+                ctx.getNodes().stream().filter(n -> n.getNode().getName().equals("targets")).findFirst().ifPresent(n -> out.add(n.getRange().get(ctx.getInput())));
             }
             return out;
         }
