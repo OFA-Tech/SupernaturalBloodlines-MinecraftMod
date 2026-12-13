@@ -149,7 +149,16 @@ public final class RaceFormsClient {
             FormLooks.clearAll();
             net.ofatech.supernaturalbloodlines.compat.skinrestorer.SkinCacheWatcher.clearTracking();
             net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.SkinPixels.clear();
+            net.ofatech.supernaturalbloodlines.shared.appearance.FlareState.clear();
         });
+        // the flare set holds entity ids: a player out of range or gone is dropped, and a world change (dimension, respawn) starts it empty; the server re-sends a flare
+        // still on when it tracks the player again, or to the player itself after the change (FlareService)
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
+            if (e.getLevel().isClientSide() && e.getEntity() instanceof net.minecraft.world.entity.player.Player) {
+                net.ofatech.supernaturalbloodlines.shared.appearance.FlareState.left(e.getEntity().getId());
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.Clone e) -> net.ofatech.supernaturalbloodlines.shared.appearance.FlareState.clear());
         net.ofatech.supernaturalbloodlines.compat.skinrestorer.SkinCacheWatcher.register();
     }
 }

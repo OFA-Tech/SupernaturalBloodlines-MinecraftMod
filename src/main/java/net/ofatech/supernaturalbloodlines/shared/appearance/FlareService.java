@@ -53,6 +53,9 @@ public final class FlareService {
                 watcher.connection.send(new AppearanceNet.FlareSync(seen.getId(), true));
             }
         });
+        // the client starts its flare set empty in a new world: forget what was sent, so the next update sends a flare still on to the player and those near
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> SENT.remove(e.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e) -> SENT.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             LAST.remove(e.getEntity().getUUID());
             SENT.remove(e.getEntity().getUUID());

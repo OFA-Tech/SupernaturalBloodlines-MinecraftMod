@@ -22,7 +22,17 @@ public final class FlareState {
         return ON.contains(entityId);
     }
 
+    /** A player that left this client's world (out of range, logged out, another dimension): the server says again when it is tracked anew (FlareService). */
+    public static void left(int entityId) {
+        ON.remove(entityId);
+    }
+
+    /** Logout, or this client's own player moved to another world: every id is stale. */
     public static void clear() {
         ON.clear();
+    }
+
+    public static int size() {
+        return ON.size();
     }
 }
