@@ -88,7 +88,6 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     ref = new PieceRef(ref.name(), HairPaint.colourOf(player).orElseGet(() -> HairPaint.natural(skin, fit)));
                 }
                 if (PieceNames.FACE.contains(ref.name())) {
-                    // a werewolf-like's eyes are its rank's colour (owner #1821): an eye colour mark, an old choice or the race's own, would paint over them
                     // a werewolf-like whose eyes take the rank's colour now (angry, transformed, flaring): an eye colour mark would paint over them
                     if (!(EyeLight.colourMark(ref.name()) && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.ranked(player))) {
                         drawFace(pose, buffers, light, ref, skin, fit, player, entry.choices());
