@@ -705,6 +705,27 @@
     16777215
    ]
   },
+  "djinn_crown_ascended": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    16777215
+   ]
+  },
+  "djinn_crown_infinite": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    16777215
+   ]
+  },
+  "djinn_crown_omniversal": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    16777215
+   ]
+  },
   "djinn_crown_primordial": {
    "slot": "HEAD",
    "onTop": true,
@@ -906,6 +927,9 @@
   "djinn": [
    "djinn_crown_royal",
    "djinn_crown_sovereign",
+   "djinn_crown_ascended",
+   "djinn_crown_infinite",
+   "djinn_crown_omniversal",
    "djinn_crown_primordial",
    "djinn_crown_trickster",
    "djinn_crown_wishbound",
@@ -1600,7 +1624,9 @@
      ],
      "clear": [
       "LOWER",
-      "AURA"
+      "AURA",
+      "WINGS",
+      "HEAD"
      ]
     }
    }
@@ -1731,7 +1757,7 @@
     "TRUE": {
      "set": [
       "djinn_tail_ascended",
-      "djinn_crown_sovereign",
+      "djinn_crown_ascended",
       "djinn_aura"
      ],
      "clear": [
@@ -1750,7 +1776,7 @@
     "TRUE": {
      "set": [
       "djinn_tail_infinite",
-      "djinn_crown_sovereign",
+      "djinn_crown_infinite",
       "djinn_aura_dense"
      ],
      "clear": [
@@ -1769,7 +1795,7 @@
     "TRUE": {
      "set": [
       "djinn_tail_omniversal",
-      "djinn_crown_sovereign",
+      "djinn_crown_omniversal",
       "djinn_aura_dense"
      ],
      "clear": [

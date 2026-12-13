@@ -87,6 +87,29 @@ class ElementalLooksTest {
     }
 
     @Test
+    void everyDjinnRankAboveRoyalHasACrownOfItsOwn() {
+        List<String> crowns = new java.util.ArrayList<>();
+        for (String rank : List.of("royal", "sovereign", "ascended", "infinite", "omniversal", "primordial", "trickster", "wishbound")) {
+            List<String> own = ShowLooks.defaults("ascension:" + rank + "_djinn", Form.TRUE).stream().filter(p -> p.startsWith("djinn_crown_")).toList();
+            assertEquals(1, own.size(), rank);
+            crowns.add(own.getFirst());
+        }
+        assertEquals(crowns.size(), new java.util.HashSet<>(crowns).size(), "two ranks share a crown: " + crowns);
+        assertTrue(ShowLooks.defaults("ascension:whisper_djinn", Form.TRUE).stream().noneMatch(p -> p.startsWith("djinn_crown_")), "a Whisper wears no crown");
+    }
+
+    @Test
+    void theMysticismPhantomStartsWithoutTheOldLeatherWingsOrCrown() {
+        for (String race : List.of("mysticism:phantom", "ascension:phantom_djinn")) {
+            var look = ShowLooks.reset(LookChoices.EMPTY, race, Form.TRUE).of(Form.TRUE);
+            assertTrue(SlotOffer.chosenIn(look, Slot.WINGS).isEmpty(), race + " still wears wings");
+            assertTrue(look.of(Slot.WINGS).pieces().isPresent(), race + ": the wings slot must be cleared, not left to the old look");
+            assertTrue(look.of(Slot.HEAD).pieces().isPresent() && SlotOffer.chosenIn(look, Slot.HEAD).isEmpty(), race);
+            assertEquals(List.of("phantom_lower"), SlotOffer.chosenIn(look, Slot.LOWER));
+        }
+    }
+
+    @Test
     void everyNewGreyPieceStartsInItsOwnColourAndNothingRendersGreyByDefault() {
         // grey ramps with a default tint wired (style guide rule 2); the crowns are painted in real colours, so they stay white and have no Colour row
         for (String piece : List.of("phantom_lower", "djinn_aura", "djinn_aura_dense", "elemental_lord_crest", "majin_lord_crest", "divine_elemental_aura", "divine_majin_aura",
@@ -98,7 +121,7 @@ class ElementalLooksTest {
             assertEquals(tint & 0xFFFFFF, ShowData.get().pieces().get(piece).palette().getFirst() & 0xFFFFFF, piece + ": the first swatch is not its default tint");
             assertFalse(PieceNames.PAINTED_PIECES.contains(piece), piece);
         }
-        for (String crown : List.of("djinn_crown_royal", "djinn_crown_sovereign", "djinn_crown_primordial", "djinn_crown_trickster", "djinn_crown_wishbound")) {
+        for (String crown : List.of("djinn_crown_royal", "djinn_crown_sovereign", "djinn_crown_ascended", "djinn_crown_infinite", "djinn_crown_omniversal", "djinn_crown_primordial", "djinn_crown_trickster", "djinn_crown_wishbound")) {
             assertTrue(PieceNames.PAINTED_PIECES.contains(crown), crown);
             assertEquals(0xFFFFFF, net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PieceModels.defaultTint(crown) & 0xFFFFFF, crown);
         }

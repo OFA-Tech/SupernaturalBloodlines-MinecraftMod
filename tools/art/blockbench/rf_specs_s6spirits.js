@@ -119,9 +119,9 @@
   // Pixie and High Pixie: small hovering figures. The Pixie is a petal-skirted sprite with a sprout on her head and dragonfly wings; the High Pixie has grown a leaf
   // crown, vines round her arms and legs, a leaf skirt and veined leaf wings, the step before the Dryad (green vines and leaves on a slender woman).
   const PIX = { skin: [0xfff0e8, 0xf8d8d0, 0xe4b4b0, 0xb88890], hair: [0xffd8f4, 0xf0a0d8, 0xc860b0, 0x883880], petal: [0xffe4f8, 0xf8b0e4, 0xd870c0, 0xa84898],
-    leaf: [0xe8ffc8, 0x98e070, 0x4eb048, 0x2c7c34], gold: [0xfff0a8, 0xf0c850, 0xc89828, 0x886010] };
-  const HIP = { skin: [0xf4ecd8, 0xe4d0a8, 0xc4a880, 0x8c7458], hair: [0xe8ffb0, 0xa8e068, 0x5cb040, 0x347c2c], petal: [0xd8f8a8, 0x88d060, 0x48a040, 0x2c7030],
-    leaf: [0xe0ffb8, 0x84d458, 0x44a03c, 0x246830], gold: [0xfff0a8, 0xf0c850, 0xc89828, 0x886010] };
+    leaf: [0xcdeeb0, 0x7cc46e, 0x4f9a4a, 0x2f6a30], gold: [0xfff0a8, 0xf0c850, 0xc89828, 0x886010] };
+  const HIP = { skin: [0xf4ecd8, 0xe4d0a8, 0xc4a880, 0x8c7458], hair: [0xe8ffb0, 0xa8e068, 0x5cb040, 0x347c2c], petal: [0xc4e8a0, 0x7cc46e, 0x4f9a4a, 0x2f6a30],
+    leaf: [0xcdeeb0, 0x7cc46e, 0x4f9a4a, 0x2f6a30], gold: [0xfff0a8, 0xf0c850, 0xc89828, 0x886010] };
   const fey = (name, p, pal, k) => {
     const id = (s) => name + '_' + s;
     M[id('skin')] = lit(pal.skin);
@@ -195,8 +195,8 @@
     RF.specs[name] = { name, kind: 'model', tex: [128, 128], tint: '#ffffff', glow: false,
       mounts: { root: [scaled(B('hover', [0, 8, 0], [], bodyBones), k)] } };
   };
-  fey('pixie', { wl: 9, wh: 6, leafy: false, leafCrown: false, vines: false, leafSkirt: false, longHair: false }, PIX, 1.25);
-  fey('high_pixie', { wl: 12, wh: 8, leafy: true, leafCrown: true, vines: true, leafSkirt: true, longHair: true }, HIP, 1.6);
+  fey('pixie', { wl: 9, wh: 6, leafy: false, leafCrown: false, vines: false, leafSkirt: false, longHair: false }, PIX, 0.8);
+  fey('high_pixie', { wl: 12, wh: 8, leafy: true, leafCrown: true, vines: true, leafSkirt: true, longHair: true }, HIP, 1.05);
 
   // Wispfolk: a hooded lantern-spirit of pale azure light, a bright core in its chest, no legs (its robe thins into a tail), small hands of light
   const WF = [0xf4fcff, 0xc4e4f8, 0x84b8e0, 0x4c84b8];
@@ -331,14 +331,37 @@
   const crown = (name, mount, glow) => { RF.specs[name] = { name, kind: 'piece', tex: [64, 64], tint: '#ffffff', glow: !!glow, mounts: { head: [mount] } }; };
   // Royal: a plain gold band, a taller front plate with a cyan gem
   crown('djinn_crown_royal', B('crown_royal', [0, 32, 0], [C(-4.5, 32, -4.5, 9, 2, 9, 'cr_gold'), C(-2, 34, -4.7, 4, 2, 1, 'cr_gold'), C(-1, 33, -5.3, 2, 2, 1, 'cr_gem_cyan'), C(-0.5, 36, -4.5, 1, 1, 1, 'cr_pearl')]));
-  // Sovereign: a tall circlet of seven spires, a great red gem at the front, pearls on the tips, a band of lesser gems
-  {
-    const spires = [[0, -4.5, 5], [-3.2, -4.5, 3], [3.2, -4.5, 3], [-4.5, -1.5, 3], [4.5, -1.5, 3], [-4.5, 2, 3], [4.5, 2, 3], [-2, 4.5, 3], [2, 4.5, 3], [0, 4.5, 4]];
+  // Sovereign and the three ranks above it: the same jewelled circlet of spires grows with the rank. Ascended adds a floating halo ring, Infinite a figure-eight of violet
+  // gems over it, Omniversal a second, higher ring, orbiting stars and a taller central spire with a white gem.
+  M.cr_gem_violet = (x, y, w, h) => [0, 255, rgb(x + y === 0 ? 0xf0e0ff : edge(x, y, w, h) ? 0x4a2a98 : 0x9060e8)];
+  M.cr_gem_white = (x, y, w, h) => [0, 255, rgb(x + y === 0 ? 0xffffff : edge(x, y, w, h) ? 0xb8c8e8 : 0xf0f4ff)];
+  M.cr_star = (x, y) => [0, 255, rgb(0xfffce0)];
+  const sovereign = (name, o) => {
+    const spires = [[0, -4.5, 5 + (o.tall || 0)], [-3.2, -4.5, 3], [3.2, -4.5, 3], [-4.5, -1.5, 3], [4.5, -1.5, 3], [-4.5, 2, 3], [4.5, 2, 3], [-2, 4.5, 3], [2, 4.5, 3], [0, 4.5, 4]];
     const cubes = [C(-4.5, 32, -4.5, 9, 2, 9, 'cr_gold'), C(-5, 34, -5, 10, 1, 10, 'cr_gold')];
     spires.forEach(([x, z, h]) => cubes.push(C(x - 0.5, 35, z - 0.5, 1, h, 1, 'cr_gold'), C(x - 0.5, 35 + h, z - 0.5, 1, 1, 1, 'cr_pearl')));
-    cubes.push(C(-1, 34, -5.4, 2, 3, 1, 'cr_gem_red'), C(-3.5, 32.5, -5, 1, 1, 1, 'cr_gem_red'), C(2.5, 32.5, -5, 1, 1, 1, 'cr_gem_red'), C(-4.9, 32.5, -0.5, 1, 1, 1, 'cr_gem_red'), C(3.9, 32.5, -0.5, 1, 1, 1, 'cr_gem_red'));
-    crown('djinn_crown_sovereign', B('crown_sovereign', [0, 32, 0], cubes));
-  }
+    const front = o.gem || 'cr_gem_red';
+    cubes.push(C(-1, 34, -5.4, 2, 3, 1, front), C(-3.5, 32.5, -5, 1, 1, 1, front), C(2.5, 32.5, -5, 1, 1, 1, front), C(-4.9, 32.5, -0.5, 1, 1, 1, front), C(3.9, 32.5, -0.5, 1, 1, 1, front));
+    if (o.sideGems) cubes.push(C(-0.5, 32.5, 4.4, 1, 1, 1, front), C(-4.9, 35.5, 2, 1, 1, 1, front), C(3.9, 35.5, 2, 1, 1, 1, front), C(-4.9, 35.5, -2.5, 1, 1, 1, front), C(3.9, 35.5, -2.5, 1, 1, 1, front));
+    const ring = (y, r, mat, n) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; cubes.push(C(Math.cos(a) * r - 1, y, Math.sin(a) * r - 1, 2, 1, 2, i % 4 === 0 ? 'cr_bell' : mat)); } };
+    if (o.halo) ring(o.halo, 5.4, 'cr_gold', 16);
+    if (o.halo2) ring(o.halo2, 4, 'cr_gold', 12);
+    if (o.eight) {
+      for (let i = 0; i < 20; i++) {
+        const t = (i / 20) * Math.PI * 2;
+        const d = 1 + Math.sin(t) * Math.sin(t);
+        cubes.push(C(Math.cos(t) / d * 6.5 - 0.5, o.eight + Math.sin(t) * Math.cos(t) / d * 5, -0.5, 1, 1, 1, i % 5 === 0 ? 'cr_gem_violet' : 'cr_gold'));
+      }
+    }
+    if (o.stars) {
+      [[-6.5, 44, -1], [6.5, 44, 1], [0, 47, 5.5], [0, 46, -5.5], [-4, 49, 3], [4, 49, -3]].forEach(([x, y, z]) => cubes.push(C(x - 1, y - 0.5, z - 0.5, 3, 1, 1, 'cr_star'), C(x - 0.5, y - 1, z - 0.5, 1, 3, 1, 'cr_star'), C(x - 0.5, y - 0.5, z - 1, 1, 1, 3, 'cr_star')));
+    }
+    crown(name, B('crown_' + name.slice(12), [0, 32, 0], cubes), !!o.glow);
+  };
+  sovereign('djinn_crown_sovereign', { sideGems: false });
+  sovereign('djinn_crown_ascended', { halo: 42, gem: 'cr_gem_red', sideGems: true });
+  sovereign('djinn_crown_infinite', { halo: 42, eight: 47, gem: 'cr_gem_violet', sideGems: true, glow: true });
+  sovereign('djinn_crown_omniversal', { halo: 42, halo2: 45, stars: true, tall: 3, gem: 'cr_gem_white', sideGems: true, glow: true });
   // Primordial: a rough stone circlet of uneven blocks and three stone shards, glowing runes cut in the front
   crown('djinn_crown_primordial', B('crown_primordial', [0, 32, 0], [C(-4.5, 32, -4.5, 9, 3, 9, 'cr_stone'), C(-4.5, 35, -4.5, 3, 2, 2, 'cr_stone'), C(1.5, 35, -4.5, 3, 3, 2, 'cr_stone'), C(-1, 35, -4.5, 2, 4, 2, 'cr_stone'),
     C(-4.5, 35, 0, 2, 3, 3, 'cr_stone'), C(2.5, 35, 1, 2, 2, 3, 'cr_stone'), C(-2, 35, 3, 4, 3, 2, 'cr_stone'), C(-3.4, 32.6, -5, 1, 1, 1, 'cr_rune'), C(-0.5, 33.4, -5, 1, 1, 1, 'cr_rune'), C(2.4, 32.6, -5, 1, 1, 1, 'cr_rune'),
