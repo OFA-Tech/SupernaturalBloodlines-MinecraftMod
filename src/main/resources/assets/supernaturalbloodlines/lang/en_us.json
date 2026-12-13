@@ -130,6 +130,7 @@
   "rite.supernaturalbloodlines.ward_of_the_moon": "Ward of the Moon",
   "supernaturalbloodlines.rite.bind_no_item": "The rite needs %s among its ingredients.",
   "supernaturalbloodlines.rite.bind_already_bound": "That is already bound to someone.",
+  "supernaturalbloodlines.ring.migrated": "Rings now work only for the one they are bound to: %s unbound ring(s) you carried are now bound to you.",
   "item.supernaturalbloodlines.resurrection_ring": "Resurrection Ring",
   "tooltip.supernaturalbloodlines.charges": "Charges: %s",
   "rite.supernaturalbloodlines.ward_of_return": "Ward of Return",

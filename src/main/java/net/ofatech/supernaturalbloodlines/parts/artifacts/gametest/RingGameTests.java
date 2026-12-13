@@ -49,6 +49,36 @@ public final class RingGameTests {
         return s;
     }
 
+    /**
+     * The one-time migration: on the first login after rings needed binding, an unbound ring carried (inventory, ender chest) is bound to the player with its charges
+     * kept, a ring bound to another player is left alone, and a second login changes nothing.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void unboundRingsAreBoundOnceOnFirstLogin(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createMortal(helper);
+        UUID other = UUID.randomUUID();
+        ItemStack sun = ring(ArtifactItems.SUN_RING.get(), null);
+        ItemStack life = ring(ArtifactItems.RESURRECTION_RING.get(), null);
+        life.set(ArtifactItems.CHARGES.get(), 2);
+        ItemStack foreign = ring(ArtifactItems.SUN_RING.get(), other);
+        p.getInventory().items.set(5, sun);
+        p.getInventory().items.set(6, foreign);
+        p.getEnderChestInventory().setItem(0, life);
+        int bound = net.ofatech.supernaturalbloodlines.parts.artifacts.RingMigration.run(p);
+        helper.assertTrue(bound == 2, "expected 2 rings bound, got " + bound);
+        helper.assertTrue(ArtifactItems.isBoundTo(p.getInventory().items.get(5), p.getUUID()), "the unbound Sun Ring in the inventory was not bound");
+        ItemStack chest = p.getEnderChestInventory().getItem(0);
+        helper.assertTrue(ArtifactItems.isBoundTo(chest, p.getUUID()), "the ring in the ender chest was not bound");
+        helper.assertTrue(chest.getOrDefault(ArtifactItems.CHARGES.get(), 0) == 2, "the Resurrection Ring lost its charges");
+        helper.assertTrue(ArtifactItems.isBoundTo(p.getInventory().items.get(6), other), "a ring bound to another player was rebound");
+
+        ItemStack later = ring(ArtifactItems.SUN_RING.get(), null);
+        p.getInventory().items.set(7, later);
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.artifacts.RingMigration.run(p) == 0, "the migration ran twice");
+        helper.assertTrue(p.getInventory().items.get(7).get(ArtifactItems.BOUND_TO.get()) == null, "a second login bound a ring");
+        helper.succeed();
+    }
+
     /** Hurts with sun damage from a clean slate; true when the health went down. */
     private static boolean sunHurts(GameTestHelper helper, ServerPlayer p) {
         p.setHealth(20f);

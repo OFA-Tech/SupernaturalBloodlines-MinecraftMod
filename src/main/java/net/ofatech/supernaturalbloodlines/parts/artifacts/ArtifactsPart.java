@@ -71,6 +71,7 @@ public final class ArtifactsPart {
         AshDagger.register();
         SunRing.register();
         ResurrectionRing.register();
+        RingMigration.register();
         VervainRules.register();
         net.ofatech.supernaturalbloodlines.parts.artifacts.touch.Touch.register();
         net.ofatech.supernaturalbloodlines.shared.teleport.TeleportGuard.setAshSource(AshBarrier::crossesToLevel);
