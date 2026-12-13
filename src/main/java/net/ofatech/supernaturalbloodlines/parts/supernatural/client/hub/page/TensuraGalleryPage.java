@@ -211,16 +211,44 @@ public final class TensuraGalleryPage implements HubPageView {
             y += 2;
             if (y + 42 <= limit) {
                 t.drawRule(f.g, x, y, w);
-                // the colour rows, the bars and the glow line can be taller than what is left at a large GUI scale: cut at the footer, never over its buttons
-                int top = y;
-                y = f.within(new Rect(x - 2, top, w + 4, limit - 12 - top), () -> GalleryParts.glow(f, st, c, x, GalleryParts.colour(f, st, c, x, top + 5, w) + 2, w));
-                y = Math.min(y, limit - 12);
+                // the colour rows, the bars and the glow line can be taller than what is left at a large GUI scale: they scroll in their own box (the mouse wheel over
+                // it), cut at the footer, never over its buttons (owner 2026-12-13: the Sclera row and the Custom bars must stay reachable)
+                Rect box = new Rect(x - 2, y, w + 4, Math.max(12, limit - 12 - y));
+                paneBox = box;
+                int start = y - paneScroll;
+                int end = f.within(box, () -> GalleryParts.glow(f, st, c, x, GalleryParts.colour(f, st, c, x, start + 5, w) + 2, w));
+                paneMax = Math.max(0, end + paneScroll - box.bottom());
+                // dev screenshots with .scroll=true (or .scrollAt=<percent>) show the box scrolled too
+                int devAt = Integer.getInteger("supernaturalbloodlines.devshots.scrollAt", Boolean.getBoolean("supernaturalbloodlines.devshots.scroll") ? 100 : -1);
+                paneScroll = devAt >= 0 ? paneMax * Math.min(100, devAt) / 100 : Math.min(paneScroll, paneMax);
+                if (paneMax > 0) {
+                    // a thin bar at the box's right edge: how much is above and below
+                    int thumb = Math.max(6, box.h() * box.h() / (box.h() + paneMax));
+                    int at = box.y() + (box.h() - thumb) * paneScroll / paneMax;
+                    f.g.fill(box.right() - 2, box.y(), box.right(), box.bottom(), t.muted() & 0x40FFFFFF);
+                    f.g.fill(box.right() - 2, at, box.right(), at + thumb, t.accent());
+                }
+                y = Math.min(end, box.bottom());
             }
             if (y + 12 <= limit) {
                 Component reset = Component.translatable(KEY + "reset");
                 BookKit.link(f, "gallery:reset", reset, x, y + 1, List.of(reset), GalleryParts.reset(st));
             }
         }
+    }
+
+    /** The pane's colour box (where the wheel scrolls it), how far it is scrolled and how far it can be. */
+    private Rect paneBox;
+    private int paneScroll;
+    private int paneMax;
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
+        if (paneBox != null && paneMax > 0 && paneBox.contains(mouseX, mouseY)) {
+            paneScroll = Math.max(0, Math.min(paneMax, paneScroll - (int) Math.signum(scrollY) * 12));
+            return true;
+        }
+        return false;
     }
 
     private static Component upper(String key) {
