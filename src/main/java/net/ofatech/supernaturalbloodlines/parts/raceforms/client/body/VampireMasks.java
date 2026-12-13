@@ -99,10 +99,12 @@ public final class VampireMasks {
             // the eyes are the skin's own eye colour (or a dark version of it), the fangs Vampirism's texture moved onto the skin's mouth
             int[] argb = key.eyes() ? VampireEyes.paint(skin.face(), skin.hat(), map, key.type(), key.overlay(), key.rankCore(), key.rankRim(), key.layer(), key.oddLeft(), key.oddRight())
                     : VampireFace.fangs(read(original(false, key.type())), map, key.overlay());
+            // the texture also carries the paint on the hat, for Skin Layers 3D's voxels in front of the face (Made keeps the mask as painted)
+            int[] drawn = net.ofatech.supernaturalbloodlines.core.raceform.SkinShell.withOuterCopy(argb, SkinPixels.forShell(key.skin()));
             NativeImage image = new NativeImage(64, 64, false);
             for (int y = 0; y < 64; y++) {
                 for (int x = 0; x < 64; x++) {
-                    image.setPixelRGBA(x, y, SkinImages.argb(argb[y * 64 + x]));
+                    image.setPixelRGBA(x, y, SkinImages.argb(drawn[y * 64 + x]));
                 }
             }
             String text = key.skin() + "|" + key.eyes() + "|" + key.type() + "|" + key.fit() + "|" + key.overlay() + "|" + key.rankCore() + "|" + key.rankRim() + "|" + key.layer() + "|" + key.oddLeft() + "|" + key.oddRight();

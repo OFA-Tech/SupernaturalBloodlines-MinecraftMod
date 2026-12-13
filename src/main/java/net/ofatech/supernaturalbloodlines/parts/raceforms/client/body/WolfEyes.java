@@ -95,11 +95,13 @@ public final class WolfEyes {
     public static void paintOn(PlayerModel<?> model, PoseStack pose, MultiBufferSource buffers, ResourceLocation skin, FaceFit fit, WolfEyeColour.Colour colour, int light) {
         FaceMap map = FaceMaps.of(skin).fitted(fit);
         boolean onHat = model.hat.visible && map.eyesOnOverlay();
-        Optional<ResourceLocation> mask = WolfTextures.skinEyes(skin, map, onHat, colour);
+        Optional<ResourceLocation> mask = WolfTextures.skinEyes(skin, map, onHat, colour, SkinPixels.forShell(skin));
         if (mask.isPresent()) {
-            ModelPart part = onHat ? model.hat : model.head;
             RenderType type = light == 0xF000F0 ? RenderType.entityTranslucentEmissive(mask.get()) : RenderType.entityTranslucent(mask.get());
-            part.render(pose, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
+            // both the head and the hat when Skin Layers 3D's voxels are on the hat (the mask carries the eyes on both)
+            for (ModelPart part : net.ofatech.supernaturalbloodlines.compat.skinlayers.SkinLayers3D.faceParts(model, onHat)) {
+                part.render(pose, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
+            }
         }
     }
 }

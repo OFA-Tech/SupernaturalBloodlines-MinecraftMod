@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.compat.skinlayers.SkinLayers3D;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
@@ -23,12 +24,15 @@ import net.ofatech.supernaturalbloodlines.core.raceform.ArmFit;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceMask;
 import net.ofatech.supernaturalbloodlines.core.raceform.FaceOffsets;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
+import net.ofatech.supernaturalbloodlines.core.raceform.Geometry;
 import net.ofatech.supernaturalbloodlines.core.raceform.SkinBase;
+import net.ofatech.supernaturalbloodlines.core.raceform.SkinShell;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMaps;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMasks;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.HairPaint;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.SkinPixels;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.VampireHead;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfEyes;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.PieceRef;
@@ -88,9 +92,9 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 List<PieceModels.Mounted> mounts = models.get(ref.name());
                 if (mounts != null) {
                     if (bases[at]) {
-                        draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), SKIN_BASE, true);
+                        draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), SKIN_BASE, true, skin);
                     }
-                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())), false);
+                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())), false, skin);
                 }
             }
         });
@@ -112,18 +116,22 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         boolean overlay = model.hat.visible && FaceMaps.of(skin).eyesOnOverlay();
         var made = FaceMasks.of(skin, ref.name(), fit, overlay);
         ResourceLocation mask = made.orElseGet(() -> WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())));
-        ModelPart face = overlay && made.isPresent() ? model.hat : model.head;
-        if (PieceNames.FACE_PAINTED.contains(ref.name())) {
-            face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-        }
-        if (PieceNames.FACE_TINTED.contains(ref.name())) {
-            // a grey mark: the tint (the player's, else the piece's own) is its colour
-            int tint = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.faceTint(ref.name());
-            face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFF000000 | tint);
-        }
-        if (PieceNames.FACE_GLOW.contains(ref.name())) {
-            int rgb = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.FACE_GLOW_OWN_COLOUR.contains(ref.name()) ? 0xFFFFFF : PieceNames.faceTint(ref.name());
-            face.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+        // the head, or the hat when the hat covers the eyes; both when Skin Layers 3D's voxels are on the hat (the mask carries its paint on both). A default mask
+        // (no skin-made one) is Steve's placeholder, on the head only
+        List<ModelPart> faces = made.isPresent() ? SkinLayers3D.faceParts(model, overlay) : List.of(model.head);
+        for (ModelPart face : faces) {
+            if (PieceNames.FACE_PAINTED.contains(ref.name())) {
+                face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            }
+            if (PieceNames.FACE_TINTED.contains(ref.name())) {
+                // a grey mark: the tint (the player's, else the piece's own) is its colour
+                int tint = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.faceTint(ref.name());
+                face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFF000000 | tint);
+            }
+            if (PieceNames.FACE_GLOW.contains(ref.name())) {
+                int rgb = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.FACE_GLOW_OWN_COLOUR.contains(ref.name()) ? 0xFFFFFF : PieceNames.faceTint(ref.name());
+                face.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+            }
         }
     }
 
@@ -134,7 +142,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     private static final float BASE_DARKNESS = 0.55f;
 
     private void draw(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, List<PieceModels.Mounted> mounts, boolean legless, Supplier<FaceOffsets> where,
-                      FormChoices choices, ResourceLocation texture, boolean solid) {
+                      FormChoices choices, ResourceLocation texture, boolean solid, ResourceLocation skin) {
         String name = ref.name();
         SlotChoice slotFit = SlotCatalog.slotOf(name).map(choices::of).orElse(SlotChoice.DEFAULT);
         int rgb = ref.tint() == Tint.NONE ? PieceModels.defaultTint(name) : ref.tint();
@@ -143,10 +151,19 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         }
         int lit = PieceModels.geometry(name).glow() ? 0xF000F0 : light;
         VertexConsumer buffer = null;
-        for (PieceModels.Mounted m : mounts) {
+        // Skin Layers 3D: a skin piece over a part whose outer layer has voxels is drawn just over the skin and onto the voxels, so they stand out of it as the skin's
+        // own do; any other piece standing on voxels is moved out by the shell, so it is not buried in it
+        Geometry geometry = PieceModels.geometry(name);
+        boolean skinPiece = SlotCatalog.slotOf(name).filter(net.ofatech.supernaturalbloodlines.core.appearance.Slot.SKIN::equals).isPresent();
+        boolean voxelsDrawn = false;
+        List<Object[]> moved = new java.util.ArrayList<>();
+        for (int i = 0; i < mounts.size(); i++) {
+            PieceModels.Mounted m = mounts.get(i);
             if (legless && m.attach().endsWith("_leg")) {
                 continue;
             }
+            Geometry.Mount gm = i < geometry.mounts().size() ? geometry.mounts().get(i) : null;
+            boolean shell = gm != null && SkinLayers3D.hasShell(SkinLayers3D.outerPart(getParentModel(), m.attach()));
             ModelPart part = m.part();
             float x = part.x;
             float xScale = part.xScale;
@@ -157,8 +174,10 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             pose.pushPose();
             try {
                 m.on(getParentModel()).translateAndRotate(pose);
+                float lifted = 0f;
                 if (m.attach().equals("head")) {
                     float dy = headShift(name, where);
+                    lifted = -dy;
                     if (dy != 0f) {
                         pose.translate(0f, dy / 16f, 0f);
                     }
@@ -187,6 +206,37 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     float s = slotFit.size() / 100f;
                     pose.scale(s, s, s);
                 }
+                if (shell) {
+                    SkinShell.Box whole = skinPiece ? SkinPixels.whole(gm) : null;
+                    if (whole != null) {
+                        Geometry.Cube c = gm.bones().getFirst().cubes().getFirst();
+                        SkinShell.Thin t = SkinShell.thin(c.origin().x(), c.origin().y(), c.origin().z(), c.size().x(), c.size().y(), c.size().z(), c.inflate());
+                        pose.translate(t.cx() / 16f, t.cy() / 16f, t.cz() / 16f);
+                        pose.scale(t.sx(), t.sy(), t.sz());
+                        pose.translate(-t.cx() / 16f, -t.cy() / 16f, -t.cz() / 16f);
+                        voxelsDrawn = true;
+                    } else if (!skinPiece && !m.attach().equals("body")) {
+                        // each bone where it is rooted (its pivot: a horn on the side of the head, an ear) moves out by the shell over that spot. Not on the body: the
+                        // jacket stands 0.3 off it, a wing or tail sunk that far does not show, and a wing moved out flickered against the sleeves' voxels (shots)
+                        int[] pixels = SkinPixels.skin(skin);
+                        float liftedNow = lifted; // a head piece already moved up to sit on this skin (FaceOffsets) stands that much further off the top
+                        for (Geometry.Bone bone : gm.bones()) {
+                            if (!part.hasChild(bone.name())) {
+                                continue;
+                            }
+                            ModelPart child = part.getChild(bone.name());
+                            float[] box = bounds(bone, 0f, 0f, 0f, new float[] {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE});
+                            var out = SkinShell.push(m.attach(), bone.pivot().x(), bone.pivot().y(), bone.pivot().z(), pixels, slim, SkinLayers3D.sizes(),
+                                    face -> box[0] > box[3] ? 0f : SkinShell.outside(m.attach(), face, box) + (face == SkinShell.Face.TOP ? liftedNow : 0f));
+                            if (out.isPresent()) {
+                                moved.add(new Object[] {child, child.x, child.y, child.z});
+                                child.x += out.get()[0];
+                                child.y += out.get()[1];
+                                child.z += out.get()[2];
+                            }
+                        }
+                    }
+                }
                 if (buffer == null) {
                     buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));
                 }
@@ -199,12 +249,58 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 pose.popPose();
                 part.x = x;
                 part.xScale = xScale;
+                for (Object[] was : moved) {
+                    ModelPart child = (ModelPart) was[0];
+                    child.x = (float) was[1];
+                    child.y = (float) was[2];
+                    child.z = (float) was[3];
+                }
+                moved.clear();
                 if (right != null) {
                     right.x = rightX;
                     left.x = leftX;
                 }
             }
         }
+        if (voxelsDrawn && !solid) {
+            // the piece once more through the outer-layer parts that carry voxels, laid onto their nets: the voxels take its pattern
+            int colour = 0xFF000000 | rgb;
+            SkinPixels.outer(name, geometry, texture, slim, skin).ifPresent(outer -> {
+                VertexConsumer through = buffers.getBuffer(RenderType.entityTranslucent(outer));
+                for (int i = 0; i < mounts.size() && i < geometry.mounts().size(); i++) {
+                    ModelPart part = SkinLayers3D.outerPart(getParentModel(), mounts.get(i).attach());
+                    if (SkinPixels.whole(geometry.mounts().get(i)) != null && SkinLayers3D.hasShell(part) && !(legless && mounts.get(i).attach().endsWith("_leg"))) {
+                        // the same voxels Skin Layers has just drawn, a hair larger about the part's joint, so ours win the depth test instead of flickering against them
+                        pose.pushPose();
+                        pose.translate(part.x / 16f, part.y / 16f, part.z / 16f);
+                        pose.scale(VOXEL_OVER, VOXEL_OVER, VOXEL_OVER);
+                        pose.translate(-part.x / 16f, -part.y / 16f, -part.z / 16f);
+                        part.render(pose, through, lit, OverlayTexture.NO_OVERLAY, colour);
+                        pose.popPose();
+                    }
+                }
+            });
+        }
+    }
+
+    /** How much larger the voxels are drawn again with a piece on them. */
+    private static final float VOXEL_OVER = 1.01f;
+
+    /** The box round a bone's cubes and its children's, in its part's pixels (min x, y, z, max x, y, z): a cube sits at its bone's pivot, a bone at its parent's; rotations left out. */
+    private static float[] bounds(Geometry.Bone bone, float px, float py, float pz, float[] box) {
+        float x = px + bone.pivot().x();
+        float y = py + bone.pivot().y();
+        float z = pz + bone.pivot().z();
+        for (Geometry.Cube c : bone.cubes()) {
+            box[0] = Math.min(box[0], x + c.origin().x());
+            box[1] = Math.min(box[1], y + c.origin().y());
+            box[2] = Math.min(box[2], z + c.origin().z());
+            box[3] = Math.max(box[3], x + c.origin().x() + c.size().x());
+            box[4] = Math.max(box[4], y + c.origin().y() + c.size().y());
+            box[5] = Math.max(box[5], z + c.origin().z() + c.size().z());
+        }
+        bone.children().forEach(k -> bounds(k, x, y, z, box));
+        return box;
     }
 
     /** Pixels down (negative: up) a head piece moves from where it was made, to sit on this skin. */

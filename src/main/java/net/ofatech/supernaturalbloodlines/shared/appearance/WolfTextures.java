@@ -188,9 +188,15 @@ public final class WolfTextures {
 
     /** The colour on the eyes of this skin (found as {@code map}): a 64x64 mask for the head's front or, when the hat covers the eyes, the hat's. */
     public static Optional<ResourceLocation> skinEyes(ResourceLocation skin, FaceMap map, boolean onOverlay, WolfEyeColour.Colour colour) {
-        return cached(new Key("skin_eyes", skin + "|" + map.eyes() + "|" + onOverlay, colour.core(), colour.rim(), 0), () -> {
+        return skinEyes(skin, map, onOverlay, colour, null);
+    }
+
+    /** The same, with the skin's pixels when Skin Layers 3D is loaded: the eyes also go on the hat's voxels in front of them. */
+    public static Optional<ResourceLocation> skinEyes(ResourceLocation skin, FaceMap map, boolean onOverlay, WolfEyeColour.Colour colour, int[] skinPixels) {
+        String shell = skinPixels == null ? "" : "|shell";
+        return cached(new Key("skin_eyes", skin + "|" + map.eyes() + "|" + onOverlay + shell, colour.core(), colour.rim(), 0), () -> {
             try {
-                return Optional.of(register("wolf_skin_eyes", skin + "|" + map.eyes() + "|" + onOverlay + "|" + colour, 64, 64, FaceMask.glowEyes(map, onOverlay, colour.core())));
+                return Optional.of(register("wolf_skin_eyes", skin + "|" + map.eyes() + "|" + onOverlay + "|" + colour + shell, 64, 64, net.ofatech.supernaturalbloodlines.core.raceform.SkinShell.withOuterCopy(FaceMask.glowEyes(map, onOverlay, colour.core()), skinPixels)));
             } catch (RuntimeException | LinkageError e) {
                 SupernaturalBloodlines.LOGGER.warn("Werewolves: the eyes of the skin {} could not be painted ({}); none are drawn", skin, e.toString());
                 return Optional.empty();
