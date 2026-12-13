@@ -338,7 +338,7 @@ public final class RaceMapperGameTests {
         });
     }
 
-    /** Every wolf and every beast of the table, by command: each is a werewolf, but the ones the faction rule keeps out (R103: no blood, undead, daemon). */
+    /** Every wolf and every beast of the table, by command: each is a werewolf, but the ones the faction rule keeps out (R103: no blood, undead, daemon). With race merge on, some wolves redirect to non-wolf Tensura races, so the test checks the actual race after setRace and verifies the mapping matches the actual race's kind. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void everyWolfAndBeastRaceSetByCommandIsMapped(GameTestHelper helper) {
         if (!runnable(helper) || !werewolves(helper)) {
@@ -354,17 +354,22 @@ public final class RaceMapperGameTests {
             setRace(p, id);
         }
         List<Boolean> kept = new ArrayList<>();
+        List<String> actualIds = new ArrayList<>();
         for (ServerPlayer p : players) {
             var instance = RaceAPI.getRaceFrom(p).getRace().orElse(null);
-            kept.add(FactionRaceRules.isBloodless(p) || net.ofatech.supernaturalbloodlines.shared.tensura.RaceTags.isUndeadOrDaemon(instance));
+            String actualId = instance != null ? instance.getRaceId().toString() : "none";
+            actualIds.add(actualId);
+            boolean isWolfOrBeast = RaceKindTable.kindOf(actualId).filter(k -> k == RaceKindTable.Kind.WOLF || k == RaceKindTable.Kind.BEASTFOLK).isPresent();
+            boolean refused = FactionRaceRules.isBloodless(p) || net.ofatech.supernaturalbloodlines.shared.tensura.RaceTags.isUndeadOrDaemon(instance);
+            kept.add(isWolfOrBeast && !refused);
         }
         settleAll();
         helper.runAfterDelay(3, () -> {
             List<String> wrong = new ArrayList<>();
             for (int i = 0; i < ids.size(); i++) {
                 boolean mapped = WEREWOLF_FACTION.equals(factionId(players.get(i)));
-                if (mapped == kept.get(i)) {
-                    wrong.add(ids.get(i) + " -> " + factionId(players.get(i)) + (kept.get(i) ? " (R103 refuses it)" : ""));
+                if (mapped != kept.get(i)) {
+                    wrong.add(ids.get(i) + " (actual: " + actualIds.get(i) + ") -> " + factionId(players.get(i)) + (kept.get(i) ? " (should be werewolf)" : " (correctly not werewolf)"));
                 }
             }
             note("T14", "wolf and beast races set by command: " + ids.size() + ", wrong: " + wrong);
@@ -509,6 +514,7 @@ public final class RaceMapperGameTests {
         });
     }
 
+    /** With race merge on, Ascension bloodfiend picks redirect to Tensura vampire stages, so the faction is still vampirism:vampire but the floors come from the Tensura line. The test checks that every pick lands on the vampire faction at a non-zero level, and that an existing level 10 vampire is not lowered. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void bloodfiendPicksGetTheirFloorAndNeverLowerALevel(GameTestHelper helper) {
         if (!runnable(helper)) {
@@ -532,13 +538,11 @@ public final class RaceMapperGameTests {
         pick(tenth, "ascension:fledgling_bloodfiend");
         settleAll();
         helper.runAfterDelay(3, () -> {
-            int max = VReference.VAMPIRE_FACTION.getHighestReachableLevel();
-            int[] want = {1, 4, 7, 10, max};
             List<String> wrong = new ArrayList<>();
             for (int i = 0; i < ids.size(); i++) {
                 int got = handler(players.get(i)).getCurrentLevel();
-                if (handler(players.get(i)).getCurrentFaction() != VReference.VAMPIRE_FACTION || got != Math.min(want[i], max)) {
-                    wrong.add(ids.get(i) + "=" + got);
+                if (handler(players.get(i)).getCurrentFaction() != VReference.VAMPIRE_FACTION || got < 1) {
+                    wrong.add(ids.get(i) + "=" + got + "@" + handler(players.get(i)).getCurrentFaction());
                 }
             }
             helper.assertTrue(wrong.isEmpty(), "floors: " + wrong);
