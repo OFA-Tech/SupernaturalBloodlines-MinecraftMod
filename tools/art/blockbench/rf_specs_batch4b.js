@@ -36,10 +36,10 @@
     wruff2: [[0xe6ebf4, 0xc7cedd, 0xa1a9bf, 0x7a8299], (x, y, w, h, r) => { const u = lit(x, y, w, h); let i = x + y === 0 ? 0 : u < 0.5 ? 1 : u < 0.9 ? 2 : 1; if (y >= h - 1 && h > 2) i = 3; else if (i === 1 && r() < 0.2) i = 0; return i; }],
     wruff3: [[0xc7cedd, 0xa1a9bf, 0x7a8299, 0x555c72], (x, y, w, h, r) => { const u = lit(x, y, w, h); let i = x + y === 0 ? 0 : u < 0.5 ? 1 : u < 0.9 ? 2 : 1; if (y >= h - 1 && h > 2) i = 3; else if (i === 1 && r() < 0.2) i = 0; return i; }],
     wivory: [[0xfaf6ea, 0xe0d8c2, 0xb0a68e, 0x786f5c], (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.5 ? 1 : 2)],
-    wgold: [[0xfff0b0, 0xebc85a, 0xb98f28, 0x76551a], (x, y, w, h) => (x + y === 0 ? 0 : rim(x, y, w, h) ? 3 : lit(x, y, w, h) < 0.45 ? 1 : 2)],
+    wgold: [[0xfff0b0, 0xebc85a, 0xb98f28, 0x76551a], (x, y, w, h) => (y >= h - 1 ? 2 : x === 0 ? 1 : 0)],
     wstarrim: [[0x7a65b8, 0x5f4f98, 0x44377a, 0x2e2456], (x, y) => (x + y === 0 ? 0 : 1)],
     wstarcore: [[0x2a2048, 0x1b1432, 0x120d24, 0x0a0716], (x, y) => (x + y === 0 ? 0 : 2)],
-    weye: [[0xffffff, 0xcfe6ff, 0x9cc4f0, 0x5f8cc4], (x, y, w, h) => (y === h - 1 ? 3 : x === 0 ? 0 : 1)],
+    weye: [[0xffffff, 0xcfe6ff, 0x9cc4f0, 0x5f8cc4], (x, y, w, h) => (y === h - 1 ? 1 : 0)],
     // the neutral grey ramp of every tinted piece
     gdark: [[0xf0f0f0, 0xcdcdcd, 0x9b9b9b, 0x696969], (x, y, w, h) => (x + y === 0 ? 2 : 3)],
     gmid: [[0xf0f0f0, 0xcdcdcd, 0x9b9b9b, 0x696969], (x, y, w, h) => (x + y === 0 ? 1 : y === h - 1 && h > 1 ? 3 : 2)],
@@ -79,8 +79,11 @@
       return C(x - 0.5, 20 + j, -17.5, 1, 1, 1, core ? 'wstarcore' : 'wstarrim');
     }));
     // the horn(s) are one tapering stack standing in the star, the bone leans it forward; the star wolf's pair stand a pixel apart and open a little
-    const horn = (cx, spread) => B(horns === 1 ? 'horn' : cx < 0 ? 'horn_r' : 'horn_l', [cx, 22.5, -17.5], [C(cx - 1, 22.5, -18.5, 2, 2, 2, 'wgold'), C(cx - 0.5 - (horns === 1 ? 0 : 0), 24.5, -18.5, 1, 2, 2, 'wgold'), C(cx - 0.5, 26.5, -18, 1, 2, 1, 'wgold')], [], [-35, 0, spread]);
-    const hornBones = horns === 1 ? [horn(0, 0)] : [horn(-1.2, -9), horn(1.2, 9)];
+    const horn = (cx, spread) => B(horns === 1 ? 'horn' : cx < 0 ? 'horn_r' : 'horn_l', [cx, 24, -16.5], [
+      C(cx - 1, 23.5, -17.6, 2, 3, 2, 'wgold'),
+      C(cx - 0.5, 26.2, -17.2, 1, 4, 1, 'wgold')
+    ], [], [-28, 0, spread]);
+    const hornBones = horns === 1 ? [horn(0, 0)] : [horn(-1.55, 5), horn(1.55, -5)];
     const frontLeg = (s) => {
       const x = s * 3.1;
       const id = 'leg_f' + (s < 0 ? 'r' : 'l');
@@ -113,11 +116,16 @@
               B('neck', [0, 18, -10.5], [C(-3, 14.6, -11.6, 6, 5, 5, 'wfur'), C(-2.5, 17.6, -13.2, 5, 4, 4, 'wfur'), ...neckRow], [
                 B('head', [0, 20, -12], [
                   // skull wider than the snout, a stepped snout narrowing to a small nose pad, a mouth line under it
-                  C(-4, 17.5, -17, 8, 8, 6, 'wfur'),
+                  C(-3, 17.5, -17, 6, 8, 6, 'wfur'),
+                  C(-4, 19, -16.9, 8, 5, 6, 'wfur'),
+                  ...sides((s) => [M(s, 3.1, 18.3, -16.6, 2, 2, 4, 'wfur'),
+                    M(s, 4, 17.5, -15.8, 2, 2, 3, 'wruff2'), M(s, 5.2, 17, -15.3, 2, 1, 2, 'wruff')]),
                   C(-2, 17.5, -20, 4, 3, 3, 'wmuzzle'), C(-1.5, 17.8, -22, 3, 2, 2, 'wmuzzle'), C(-1, 18.8, -23, 2, 1, 1, 'wnose'),
-                  ...sides((s) => [M(s, 2.0, 19.5, -17.5, 2, 2, 1, 'weye')]),
+                  ...sides((s) => [M(s, 1.9, 19.8, -17.6, 2, 2, 1, 'weye'), M(s, 2, 19.9, -17.8, 1, 1, 1, 'wnose')]),
                   ...star, ...cheek, ...nape], [
                   ...hornBones,
+                  ...sides(s => [B('brow_' + (s < 0 ? 'r' : 'l'), [s * 2, 21.2, -17.9],
+                    [M(s, 1.5, 21.7, -18, 3, 1, 2, 'wfur')], [], [0, 0, -s * 12])]),
                   B('howl_jaw', [0, 17.5, -16.4], [C(-1.5, 16.5, -21.5, 3, 1, 5, 'wmuzzle'),
                     ...sides((s) => [M(s, 1.0, 17.0, -21.2, 1, 1, 1, 'wivory'), M(s, 1.0, 17.0, -19.2, 1, 1, 1, 'wivory')])], [
                     B('held', [0, 16.6, -20.6], [], [], [0, 55, 0])]),
