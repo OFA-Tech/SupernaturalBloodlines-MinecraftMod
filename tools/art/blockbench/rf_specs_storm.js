@@ -19,14 +19,20 @@
     eye_in: [0xfe01a1, 0xfe02a2, 0xfe03a3, 0xfe04a4],
     eye_out: [0xfe11b1, 0xfe12b2, 0xfe13b3, 0xfe14b4],
     // the white spikes of the reference look (never recoloured)
-    spike: [0xffffff, 0xdfe9f6, 0xb3c3da, 0x7787a3]
+    spike: [0xffffff, 0xdfe9f6, 0xb3c3da, 0x7787a3],
+    // channels of their own, so a Scales preset can recolour them (ShowLooks.paint): the leg and forearm armour, the head, its blue speckle, the wing veins (glow)
+    armour: [0x33435f, 0x202a41, 0x111829, 0x091020],
+    head: [0x34445f, 0x212b43, 0x11182b, 0x0a0f1f],
+    speck: [0x6aaad5, 0x4a7db1],
+    vein: [0xc8e9fb, 0xa9d6f0]
   };
   // Grey ramp values per part: PartRamps maps grey 252-part to ramp index 0, 252-48-part to index 1, etc.
-  // storm_drake has 9 parts: midnight(0), plate(1), sail(2), ivory(3), coal(4), spot(5), eye_in(6), eye_out(7), spike(8)
+  // storm_drake has 13 parts: midnight(0), plate(1), sail(2), ivory(3), coal(4), spot(5), eye_in(6), eye_out(7), spike(8), armour(9), head(10), speck(11), vein(12)
   const GREY = {
     midnight: [252, 204, 156, 108], plate: [251, 203, 155, 107], sail: [250, 202, 154, 106],
     ivory: [249, 201, 153, 105], coal: [248, 200, 152, 104], spot: [247, 199],
-    eye_in: [246], eye_out: [245], spike: [244, 196, 148, 100]
+    eye_in: [246], eye_out: [245], spike: [244, 196, 148, 100],
+    armour: [243, 195, 147, 99], head: [242, 194, 146, 98], speck: [241, 193], vein: [240, 192]
   };
   // Returns [0, 255, [g,g,g]] so rf_offline.js paints the exact grey without FACE_LIGHT scaling
  const g = (part, idx) => { const v = GREY[part][idx] ?? GREY[part][0]; return [0, 255, [v, v, v]]; };
@@ -42,7 +48,7 @@
     return n === 0 ? Math.max(0, i - 1) : n === 1 || n === 2 ? Math.min(3, i + 1) : i;
   };
   // Base materials: map ramp name to grey part
-  const PART_MAP = { midnight: 'midnight', plate: 'plate', sail: 'sail', ivory: 'ivory', coal: 'coal', eye_in: 'eye_in', eye_out: 'eye_out', spike: 'spike' };
+  const PART_MAP = { midnight: 'midnight', plate: 'plate', sail: 'sail', ivory: 'ivory', coal: 'coal', eye_in: 'eye_in', eye_out: 'eye_out', spike: 'spike', armour: 'armour', head: 'head', speck: 'speck', vein: 'vein' };
   for (const key of Object.keys(ramps)) {
     const part = PART_MAP[key] || key;
     RF.materials[key] = (x, y, w, h, r, face) => g(part, key.startsWith('eye') ? shade(x, y, w, h, 'front') : noisy(shade(x, y, w, h, face), x, y, w, h, face, r));
@@ -71,12 +77,12 @@
   };
   // the reference's black armour plates on the legs and forearms: a lit top edge, a darker body, the far edge darkest, and a blue seam (the membrane's blue) between plates
   RF.materials.banded = (x, y, w, h, r, face) => {
-    if (face === 'top' || face === 'bottom') return g('coal', noisy(1, x, y, w, h, face, r));
+    if (face === 'top' || face === 'bottom') return g('armour', noisy(1, x, y, w, h, face, r));
     const row = y % 4;
     if (row === 3 && h > 3) return g('sail', x === 0 || x === w - 1 ? 2 : 1);
     let i = x === w - 1 && w > 2 ? 3 : row === 0 ? 0 : row === 1 ? 1 : 2;
     if (SIDE[face]) i = Math.min(3, i + 1);
-    return g('coal', noisy(i, x, y, w, h, face, r));
+    return g('armour', noisy(i, x, y, w, h, face, r));
   };
   // the ab plates: sculpted rounded plates with dark seams, highlight ridges and noise
   RF.materials.abs = (x, y, w, h, r, face) => {
@@ -131,12 +137,24 @@
     }
     return g('plate', Math.min(2, i));
   };
+  // the flesh between the muscle plates: the underside's darker shades with fibre grooves, so the pecs and abs (lit) stand out from it
+  RF.materials.flesh = (x, y, w, h, r, face) => {
+    let i = Math.max(1, noisy(shade(x, y, w, h, face), x, y, w, h, face, r));
+    if (face !== 'top' && face !== 'bottom' && (x % 3 === 1 || y % 3 === 2)) i = Math.min(3, i + 1);
+    return g('plate', i);
+  };
+  // a small muscle plate (an ab, a serratus ridge, a throat plate): lit top edge, mid body, a dark lower and outer edge
+  RF.materials.ab = (x, y, w, h, r, face) => {
+    if (face === 'top') return g('plate', 0);
+    if (face !== 'front' && face !== 'bottom') return g('plate', 2);
+    return g('plate', face === 'bottom' || y === h - 1 && h > 1 || x === w - 1 && w > 2 ? 2 : y === 0 ? 0 : noisy(1, x, y, w, h, face, r) > 1 ? 1 : 0);
+  };
   // the head: black, speckled with the membrane's blue
   RF.materials.speckle = (x, y, w, h, r, face) => {
     const i = noisy(shade(x, y, w, h, face), x, y, w, h, face, r);
     const n = r ? Math.floor(r() * 19) : hash(x, y, w, h, face + 'speck');
-    if (n < 4) return g('sail', n < 2 ? 1 : 2);
-    return g('coal', n >= 17 ? Math.max(0, i - 1) : i);
+    if (n < 4) return g('speck', n < 2 ? 0 : 1);
+    return g('head', n >= 17 ? Math.max(0, i - 1) : i);
   };
   const B = (n, o, cubes = [], kids = [], r) => ({ n, o, cubes, kids, r });
   const C = (x, y, z, w, h, d, mat = 'midnight', faces) => ({ f: [x, y, z], s: [w, h, d], mat, ...(faces ? { faces } : {}) });
@@ -148,10 +166,10 @@
   // and tall wings whose wrist stands over the head and whose outer finger runs back down almost to the ground.
 
   // ---- the head: black with blue speckle, a long snout angled down, a spiky crest, four ivory horns swept back ----
-  const face = [C(-3, 17.5, -17.5, 6, 4.5, 5.5, 'speckle'), C(-2.2, 17.5, -21.5, 4.4, 2.5, 4, 'speckle'), C(-3.2, 21, -17.8, 6.4, 1.2, 2.5, 'coal'),
-    C(-2, 16.5, -21, 4, 1, 8, 'coal'),
-    ...sides((c) => [c(0.5, 19.8, -21.6, 0.8, 0.5, 0.8, 'coal'), c(1.3, 16.9, -20.8, 0.6, 0.8, 0.6, 'ivory'), c(1.3, 16.9, -18.4, 0.6, 0.8, 0.6, 'ivory'),
-      c(3, 18, -15, 1, 1, 2.5, 'coal')])];
+  const face = [C(-3, 17.5, -17.5, 6, 4.5, 5.5, 'speckle'), C(-2.2, 17.5, -21.5, 4.4, 2.5, 4, 'speckle'), C(-3.2, 21, -17.8, 6.4, 1.2, 2.5, 'head'),
+    C(-2, 16.5, -21, 4, 1, 8, 'head'),
+    ...sides((c) => [c(0.5, 19.8, -21.6, 0.8, 0.5, 0.8, 'head'), c(1.3, 16.9, -20.8, 0.6, 0.8, 0.6, 'ivory'), c(1.3, 16.9, -18.4, 0.6, 0.8, 0.6, 'ivory'),
+      c(3, 18, -15, 1, 1, 2.5, 'head')])];
   // horn styles: swept (long and low), lyre (the tips curve up), lance (straight and long); two horns a side, all ivory, three tapering segments each
   const crown = ['swept', 'lyre', 'lance'].map((style, i) => {
     const rise = [[0, 0.6, 1.1], [0, 1.2, 2.6], [0, 0.4, 0.8]][i], len = [3, 3, 4][i];
@@ -161,31 +179,41 @@
   });
   // one eye bone: the inner and the outer cube of each eye, in the two marker ramps the eye style paints
   const eyes = B('eyes', [0, 20.5, -17.5], sides((c) => [c(1.4, 20, -17.65, 1, 1, 1, 'eye_in'), c(2.4, 20, -17.65, 1, 1, 1, 'eye_out')]));
-  // the crest: jagged coal teeth along the top of the skull, behind the brow
+  // the crest: jagged white teeth along the top of the skull, behind the brow
   const headSpines = B('drake_tall_head', [0, 22, -15], [0, 1, 2, 3].flatMap((j) => [C(-0.5, 22, -17 + 1.4 * j, 1, 1 + (j % 2), 1, 'spike'),
     C(-1.6, 22, -16.3 + 1.4 * j, 1, 0.8, 1, 'spike'), C(0.6, 22, -16.3 + 1.4 * j, 1, 0.8, 1, 'spike')]));
-  // the head hangs low in front of the chest, as the reference's does: everything above was drawn at the shoulder line, drop it
-  const drop = (b, dy) => { b.o = [b.o[0], b.o[1] + dy, b.o[2]]; b.cubes.forEach((c) => (c.f = [c.f[0], c.f[1] + dy, c.f[2]])); b.kids.forEach((k) => drop(k, dy)); return b; };
-  const head = drop(B('head', [0, 21, -12.5], face, [...crown, eyes, headSpines], [-10, 0, 0]), -2.5);
-  // ---- the neck: up out of the shoulders, over and down to the head; pale throat plates under it, tall spines along it ----
-  const neckSpines = B('drake_tall_neck', [0, 25, -6], [[-3.5, 24.5, 2], [-6, 25.5, 2.5], [-8.5, 25.5, 2], [-11, 22.5, 1.5]].map(([z, y, h]) => C(-0.5, y, z, 1, h, 1.2, 'spike')));
-  const neck = B('strike', [0, 21, -2], [C(-2.25, 20.5, -6, 4.5, 4, 4.5, 'spotted'), C(-2, 22, -9.5, 4, 3.5, 4, 'spotted'), C(-1.75, 19, -12.5, 3.5, 3.5, 3.5, 'spotted'),
-    C(-1.75, 19.8, -5.5, 3.5, 1, 4, 'pec'), C(-1.5, 21.3, -9, 3, 1, 3.5, 'pec'), C(-1.25, 18.3, -12, 2.5, 1, 3, 'pec')], [head, neckSpines]);
-  // ---- the torso: hips, a narrower belly with ab plates, a broad chest with two pec plates leaning forward, big shoulders with pale spike tufts ----
-  const body = [C(-4, 10, -1.5, 8, 4, 5, 'spotted'), C(-3.5, 13.5, -2.5, 7, 4, 5, 'muscle', PALE), C(-6, 17, -4, 12, 5, 6, 'muscle', PALE),
-    C(-4.5, 21, -2.5, 9, 2.5, 5, 'spotted'), C(-3, 13.7, -3.3, 6, 3.8, 1, 'abs'), C(-5.5, 18, -4.6, 5, 4, 1, 'pec'), C(0.5, 18, -4.6, 5, 4, 1, 'pec'),
-    ...sides((c) => [c(5.5, 18.5, -3.5, 3.5, 4, 5, 'muscle', { top: 'muscle', back: 'spotted' }), c(6, 22.5, -2.5, 1, 2, 1, 'ivory'), c(7.5, 22.5, -1, 1, 3, 1, 'ivory'),
-      c(6.5, 22.5, 0.5, 1, 1.5, 1, 'ivory'), c(8.2, 21.5, -3, 1, 2, 1, 'ivory'), c(4, 11.5, 1, 1, 1, 2, 'coal')])];
-  // ---- the limbs: thick banded legs on big clawed feet; pale arms hanging forward, banded forearms, dark clawed hands, the held item in one ----
+  // the head hangs low and well in front of the chest, at the end of the long neck, as the reference's does: drawn at the shoulder line above, moved there
+  const shift = (b, dy, dz) => { b.o = [b.o[0], b.o[1] + dy, b.o[2] + dz]; b.cubes.forEach((c) => (c.f = [c.f[0], c.f[1] + dy, c.f[2] + dz])); b.kids.forEach((k) => shift(k, dy, dz)); return b; };
+  const head = shift(B('head', [0, 21, -12.5], face, [...crown, eyes, headSpines], [-12, 0, 0]), -3.5, -4);
+  // ---- the neck: long and arcing, up out of the shoulders, over, then down to the low head; pale throat plates under it, tall spines along its crest ----
+  const NECK = [[1.95, 20.5, -6, 3.8, 4.5], [1.75, 22.6, -9.5, 3.4, 4], [1.6, 22.1, -13, 3.2, 4], [1.5, 19.4, -16, 3, 3.5], [1.5, 16.8, -18, 2.9, 2.5]];
+  const neckSpines = B('drake_tall_neck', [0, 25, -6], [[-3.5, 24.3, 2], [-7.5, 26, 2.5], [-11, 25.3, 2.5], [-14.3, 22.4, 2], [-16.8, 19.7, 1.5]]
+    .map(([z, y, h]) => C(-0.5, y, z, 1, h, 1.2, 'spike')));
+  const neck = B('strike', [0, 21, -2], [...NECK.map(([hw, y, z, h, d]) => C(-hw, y, z, 2 * hw, h, d, 'spotted', { bottom: 'flesh' })),
+    ...NECK.slice(0, 4).map(([hw, y, z, h, d]) => C(-hw + 0.4, y - 0.6, z + 0.3, 2 * hw - 0.8, 0.8, d - 0.6, 'ab'))], [head, neckSpines]);
+  // ---- the torso: a V from broad shoulders to a narrow waist; the ribcage is darker flesh so the sculpted pecs, the six ab plates and the serratus ridges stand out ----
+  const body = [C(-4, 10, -1.5, 8, 4, 5, 'spotted'), C(-3, 13.5, -2, 6, 4, 4.5, 'flesh', PALE), C(-4, 17, -3, 8, 3, 5.5, 'flesh', PALE),
+    C(-4.75, 20, -3.2, 9.5, 3, 5.7, 'flesh', PALE), C(-4, 22.5, -2.5, 8, 1.5, 5, 'spotted'),
+    ...sides((c) => [
+      // a pec: the main slab, fuller at the top inner corner, with a lip along the bottom
+      c(0.3, 19, -4.2, 4, 3.6, 1.2, 'pec'), c(0.3, 19.8, -4.6, 2.6, 2.6, 0.5, 'pec'), c(0.7, 18.6, -3.9, 3.2, 0.6, 0.9, 'pec'),
+      // three rows of ab plates either side of the midline, and the serratus ridges on the flank
+      ...[15.5, 14.1, 12.7].map((y) => c(0.25, y, -2.8, 1.9, 1.2, 0.8, 'ab')),
+      ...[14.5, 15.8, 17.1].map((y) => c(3, y, -2.4, 0.6, 0.8, 2, 'ab')),
+      // the deltoid with its cap, and the pale spike tufts over it
+      c(4.5, 18.5, -2.8, 2.8, 4, 4.2, 'muscle', { top: 'muscle', back: 'spotted' }), c(4.7, 22.5, -2.4, 2.3, 0.8, 3.4, 'muscle'),
+      c(5.5, 23.3, -2, 1, 2, 1, 'spike'), c(7, 23.3, -0.6, 1, 3, 1, 'spike'), c(6, 23.3, 0.8, 1, 1.5, 1, 'spike'), c(7.6, 22.3, -2.6, 1, 2, 1, 'spike'),
+      c(4, 11.5, 1, 1, 1, 2, 'armour')])];
+  // ---- the limbs: thick armoured legs on big clawed feet; muscled arms hanging forward, armoured forearms, black clawed hands, the held item in one ----
   const limbs = sides((c, s) => {
     const end = s < 0 ? 'r' : 'l';
     const toes = [0, 1.6, 3.2].map((i) => c(2.3 + i, 0, -5, 1, 1, 1.2, 'ivory'));
-    const claws = [0, 1.1, 2.2].map((i) => c(6.8 + i, 7, -4.6, 0.8, 1.6, 0.8, 'ivory'));
-    return [B('leg_b' + end, [s * 3.5, 12, 1], [c(2, 6.5, -2, 4.5, 5.5, 5, 'banded'), c(2.5, 2, -1, 3.5, 5, 3.5, 'banded'), c(2, 0, -4, 4.5, 2, 5.5, 'coal'), c(6.5, 9, 0, 1, 1, 1.5, 'spike'),
+    const claws = [0, 1, 2].map((i) => c(6.1 + i, 7, -4.4, 0.8, 1.6, 0.8, 'ivory'));
+    return [B('leg_b' + end, [s * 3.5, 12, 1], [c(2, 6.5, -2, 4.5, 5.5, 5, 'banded'), c(2.5, 2, -1, 3.5, 5, 3.5, 'banded'), c(2, 0, -4, 4.5, 2, 5.5, 'armour'), c(6.5, 9, 0, 1, 1, 1.5, 'spike'),
       c(6.2, 4, 0, 0.8, 0.8, 1.2, 'spike'), ...toes]),
-      B('leg_f' + end, [s * 7, 21.5, -1], [c(6.5, 15, -2.5, 3.5, 5.5, 3.5, 'muscle'), c(6.8, 10.5, -3.5, 3, 5, 3, 'banded'), c(6.6, 8.5, -4, 3.2, 2, 3.2, 'coal'), ...claws],
+      B('leg_f' + end, [s * 6.5, 21.5, -1], [c(5.8, 15, -2.5, 3.2, 5.5, 3.2, 'muscle'), c(6, 10.5, -3.4, 2.8, 5, 2.8, 'banded'), c(5.9, 8.5, -3.8, 3, 2, 3, 'armour'), ...claws],
         // the grip of a held item, in this hand: it follows the arm through the walk
-        s > 0 ? [B('held', [8.4, 9, -2.5], [], [], [0, 70, 0])] : [])];
+        s > 0 ? [B('held', [7.5, 9, -2.5], [], [], [0, 70, 0])] : [])];
   });
   // ---- back spines down the hunched back: jagged, ridge, saw, and the tall hooked teeth of the reference art, falling in size towards the hips ----
   const backSpines = (kind, depth, hook) => B('drake_' + kind, [0, 18, 3], [0, 1, 2, 3, 4].flatMap((k) => {
@@ -249,8 +277,9 @@
       if (!edge && dist > 0.12) {
         const streak = Math.abs(Math.sin(ang * 8 + Math.sin(dist * 5) * 0.35)) < 0.16 + 0.1 * dist;
         const fine = Math.abs(Math.sin(ang * 19 + 0.9)) < 0.07;
-        if (streak) i = nearEdge ? 1 : 0;
-        else if (fine && !nearEdge) i = 1;
+        // the veins are their own channel: drawn in the membrane colour and again through the full-bright glow layer
+        if (streak) return g('vein', nearEdge ? 1 : 0);
+        if (fine && !nearEdge) return g('vein', 1);
       }
       return g('sail', i);
     };

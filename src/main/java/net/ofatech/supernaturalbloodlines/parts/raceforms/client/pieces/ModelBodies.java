@@ -270,7 +270,7 @@ public final class ModelBodies {
                 case "drake_lean" -> { torso.xScale = .78f; b.bones().get("strike").yScale = 1.1f; }
             }
             texture = WolfTextures.tinted(name, texture, ShowLooks.drakeTint(choices, Slot.SCALES), ShowLooks.drakeTint(choices, Slot.UNDERSIDE), ShowLooks.drakeTint(choices, Slot.MEMBRANE),
-                    ShowLooks.part(choices, Slot.EYES), ShowLooks.spots(choices));
+                    ShowLooks.part(choices, Slot.EYES), ShowLooks.part(choices, Slot.SCALES));
         }
         pose.pushPose();
         try {
@@ -280,6 +280,9 @@ public final class ModelBodies {
             VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));
             b.root().render(pose, buffer, light2, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
             if (drake) {
+                // the wing veins glow: drawn once more, full-bright and added on top (the eyes render type, as glowing face marks)
+                WolfTextures.veinGlow(name, b.texture(), ShowLooks.drakeTint(choices, Slot.MEMBRANE))
+                        .ifPresent(veins -> b.root().render(pose, buffers.getBuffer(RenderType.eyes(veins)), 0xF000F0, OverlayTexture.NO_OVERLAY));
                 pose.pushPose();
                 try {
                     for (String parent : java.util.List.of("torso", "strike", "head")) {

@@ -26,6 +26,27 @@ PAINTED = {0x485c80: (0, 36), 0x293955: (0, 16), 0x19243b: (0, 0), 0x10162a: (0,
            0x97cfea: (2, 36), 0x67a9d6: (2, 16), 0x467bb2: (2, 0), 0x2c5088: (2, -30)}
 
 
+COAL = [0x364665, 0x222c44, 0x12192c, 0x0a1020]
+MIDNIGHT = [0x485c80, 0x293955, 0x19243b, 0x10162a]
+SAIL = [0x97cfea, 0x67a9d6, 0x467bb2, 0x2c5088]
+ARMOUR = [0x33435f, 0x202a41, 0x111829, 0x091020]
+HEAD = [0x34445f, 0x212b43, 0x11182b, 0x0a0f1f]
+SPECK = [0x6aaad5, 0x4a7db1]
+VEIN = [0xc8e9fb, 0xa9d6f0]
+
+
+def channels(rgb, storm):
+    """The drake's own channels as ShowLooks.paint maps them: the Storm blue preset (storm) or the others (black steel and teal: in the scale colour)."""
+    for ramp, out in ((ARMOUR, COAL if storm else MIDNIGHT), (HEAD, COAL if storm else MIDNIGHT)):
+        if rgb in ramp:
+            return out[ramp.index(rgb)]
+    if rgb in SPECK:
+        return (SAIL if storm else MIDNIGHT)[SPECK.index(rgb) + 1]
+    if rgb in VEIN:
+        return SAIL[VEIN.index(rgb) + 1]
+    return rgb
+
+
 def paint(rgb, tints):
     if not tints or rgb not in PAINTED or tints[PAINTED[rgb][0]] < 0:
         return rgb
@@ -121,7 +142,12 @@ def quads(geo, tex, colours, visible, tints=None):
                     rgb = (r << 16) | (g << 8) | bb
                     if r == g == bb and r in colours:
                         rgb = colours[r]
-                    rgb = paint(EYE_MARKERS.get(rgb, rgb), tints)
+                    vein = rgb in VEIN
+                    k = (0.7 if VEIN.index(rgb) == 0 else 0.45) if vein else 0
+                    rgb = paint(channels(EYE_MARKERS.get(rgb, rgb), bool(tints)), tints)
+                    if vein:  # the glow layer: added on top, full-bright
+                        glow = paint(SAIL[0], tints)
+                        rgb = sum(min(255, ((rgb >> s) & 255) + int(((glow >> s) & 255) * k)) << s for s in (0, 8, 16)) | 0x1000000
                     s0, s1, w0, w1 = i / nu, (i + 1) / nu, j / nv, (j + 1) / nv
                     out.append(([at(s0, w0), at(s1, w0), at(s1, w1), at(s0, w1)], rgb, n))
 
@@ -155,6 +181,8 @@ def render(qs, az, el, size, bg=(154, 164, 184)):
         n = norm((qs[i][2][0], -qs[i][2][1], -qs[i][2][2]))
         light = 0.4 + 0.6 * min(1.0, max(abs(dot(n, L1)), abs(dot(n, L2))))
         rgb = qs[i][1]
+        if rgb & 0x1000000:  # full-bright
+            light = 1.0
         col = tuple(int(((rgb >> s) & 255) * light) for s in (16, 8, 0))
         d.polygon([(size / 2 + c[0] * k, size / 2 - c[1] * k) for c in f], fill=col)
     return img

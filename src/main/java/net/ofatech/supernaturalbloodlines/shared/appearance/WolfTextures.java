@@ -50,7 +50,12 @@ public final class WolfTextures {
 
     /** Tint each material once per palette, then apply a body’s custom colours and eye style. */
     public static ResourceLocation tinted(String name, ResourceLocation source, int scales, int plate, int sail, String eyes, boolean spots) {
-        Key key = new Key("tinted", source + "|" + eyes + "|" + spots, scales, plate, sail);
+        return tinted(name, source, scales, plate, sail, eyes, spots ? "spot_rows" : "midnight");
+    }
+
+    /** As above for the drake, whose Scales choice ({@code scalesPart}) also decides its armour, head and spike colours. */
+    public static ResourceLocation tinted(String name, ResourceLocation source, int scales, int plate, int sail, String eyes, String scalesPart) {
+        Key key = new Key("tinted", source + "|" + eyes + "|" + scalesPart, scales, plate, sail);
         return cached(key, () -> {
             try (NativeImage image = read(source)) {
                 int w = image.getWidth(), h = image.getHeight();
@@ -58,7 +63,7 @@ public final class WolfTextures {
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
                         int pixel = PartRamps.tint(name, argb(image.getPixelRGBA(x, y)));
-                        pixels[y * w + x] = eyes.isEmpty() ? pixel : net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.paint(pixel, scales, plate, sail, eyes, spots);
+                        pixels[y * w + x] = eyes.isEmpty() ? pixel : net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.paint(pixel, scales, plate, sail, eyes, scalesPart);
                     }
                 }
                 return Optional.of(register("tinted", key.toString(), w, h, pixels));
@@ -67,6 +72,24 @@ public final class WolfTextures {
                 return Optional.empty();
             }
         }).orElse(source);
+    }
+
+    /** The full-bright glow layer of the drake's wing veins in the membrane colour ({@link net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks#veinGlow}). */
+    public static Optional<ResourceLocation> veinGlow(String name, ResourceLocation source, int sail) {
+        Key key = new Key("veins", source.toString(), sail, 0, 0);
+        return cached(key, () -> {
+            try (NativeImage image = read(source)) {
+                int w = image.getWidth(), h = image.getHeight();
+                int[] pixels = new int[w * h];
+                for (int i = 0; i < pixels.length; i++) {
+                    pixels[i] = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.veinGlow(PartRamps.tint(name, argb(image.getPixelRGBA(i % w, i / w))), sail);
+                }
+                return Optional.of(register("veins", key.toString(), w, h, pixels));
+            } catch (IOException | RuntimeException e) {
+                SupernaturalBloodlines.LOGGER.warn("Race forms: cannot make the vein glow of {}", source, e);
+                return Optional.empty();
+            }
+        });
     }
 
     public static void clear() {

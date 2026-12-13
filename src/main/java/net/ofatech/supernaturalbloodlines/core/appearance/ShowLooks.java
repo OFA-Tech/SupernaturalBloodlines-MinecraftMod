@@ -209,7 +209,7 @@ public final class ShowLooks {
      * The true-form box of a body drawn as the drake (owner ruling 2026-12-12: what you see is what you hit): its wingspan, the top of its great wings and the height
      * of its eyes, in blocks at a scale of 1. ShowLooksTest checks it against the drawn geometry.
      */
-    public static final net.ofatech.supernaturalbloodlines.core.raceform.Dims DRAKE_DIMS = new net.ofatech.supernaturalbloodlines.core.raceform.Dims(2.8f, 2.6f, 1.35f);
+    public static final net.ofatech.supernaturalbloodlines.core.raceform.Dims DRAKE_DIMS = new net.ofatech.supernaturalbloodlines.core.raceform.Dims(2.8f, 2.6f, 1.25f);
 
     /** Whether a true form with these choices is drawn as the drake: the dragon family with a drake body picked. Old looks with no Body choice keep the family's own look and box. */
     public static boolean drawsDrake(String family, FormChoices trueForm) {
@@ -262,6 +262,58 @@ public final class ShowLooks {
      * ramps recoloured ({@link #paint(int, int, int, int)}).
      */
     public static int paint(int pixel, int scales, int plate, int sail, String eyes, boolean spots) {
+        return paint(pixel, scales, plate, sail, eyes, spots ? "spot_rows" : "midnight");
+    }
+
+    /** The drake's own marker ramps, light to dark: white spikes, black leg and forearm armour, the black head, its blue speckle, and the wing veins. */
+    private static final int[] SPIKE = {0xffffff, 0xdfe9f6, 0xb3c3da, 0x7787a3};
+    private static final int[] ARMOUR = {0x33435f, 0x202a41, 0x111829, 0x091020};
+    private static final int[] HEAD = {0x34445f, 0x212b43, 0x11182b, 0x0a0f1f};
+    private static final int[] SPECK = {0x6aaad5, 0x4a7db1};
+    private static final int[] VEIN = {0xc8e9fb, 0xa9d6f0};
+    private static final int[] MIDNIGHT = {0x485c80, 0x293955, 0x19243b, 0x10162a};
+    private static final int[] SAIL = {0x97cfea, 0x67a9d6, 0x467bb2, 0x2c5088};
+
+    /**
+     * As {@link #paint(int, int, int, int, String, boolean)}, for the Scales choice {@code scalesPart}: the reference look (Storm blue) wears black armour and a black
+     * blue-speckled head; Black steel and Teal wear them in the scale colour; Black steel's spikes are dark as in canon, the others' white. The veins are the membrane's.
+     */
+    public static int paint(int pixel, int scales, int plate, int sail, String eyes, String scalesPart) {
+        boolean storm = scalesPart.equals("veldora_blue");
+        boolean steel = scalesPart.equals("midnight") || scalesPart.equals("spot_rows");
+        int rgb = pixel & 0xffffff;
+        int at;
+        if ((at = indexOf(SPIKE, rgb)) >= 0) {
+            return steel ? pixel & 0xff000000 | COAL[at] : pixel;
+        }
+        if ((at = indexOf(ARMOUR, rgb)) >= 0 || (at = indexOf(HEAD, rgb)) >= 0) {
+            return storm ? pixel & 0xff000000 | COAL[at] : paint(pixel & 0xff000000 | MIDNIGHT[at], scales, plate, sail);
+        }
+        if ((at = indexOf(SPECK, rgb)) >= 0) {
+            return storm ? paint(pixel & 0xff000000 | SAIL[at + 1], scales, plate, sail) : paint(pixel & 0xff000000 | MIDNIGHT[at + 1], scales, plate, sail);
+        }
+        if ((at = indexOf(VEIN, rgb)) >= 0) {
+            return paint(pixel & 0xff000000 | SAIL[at + 1], scales, plate, sail);
+        }
+        return paintEyesAndSpots(pixel, scales, plate, sail, eyes, !scalesPart.equals("midnight"));
+    }
+
+    /** The glow layer of the drake's wing veins, drawn full-bright and added on top: a vein pixel in the membrane's light shade, everything else nothing. */
+    public static int veinGlow(int pixel, int sail) {
+        int at = indexOf(VEIN, pixel & 0xffffff);
+        if (at < 0 || pixel >>> 24 == 0) {
+            return 0;
+        }
+        int lit = paint(0xff000000 | SAIL[0], -1, -1, sail);
+        int keep = at == 0 ? 70 : 45;
+        int out = 0xff000000;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            out |= ((lit >> shift & 255) * keep / 100) << shift;
+        }
+        return out;
+    }
+
+    private static int paintEyesAndSpots(int pixel, int scales, int plate, int sail, String eyes, boolean spots) {
         int rgb = pixel & 0xffffff;
         int at = indexOf(EYE_IN, rgb);
         if (at >= 0) {

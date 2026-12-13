@@ -68,6 +68,27 @@ class ShowLooksTest {
         assertTrue(dims.height() > 2.5f && dims.height() < 2.7f, "the reference proportions: about 2.6 blocks");
     }
 
+    @Test
+    void theArmourHeadSpikesAndVeinsAreTheirOwnChannelsAndTheVeinsGlow() {
+        int armour = 0xff202a41, head = 0xff212b43, speck = 0xff6aaad5, spike = 0xffffffff, vein = 0xffc8e9fb;
+        // Storm blue: black armour and head, blue speckle, white spikes
+        assertEquals(0xff222c44, ShowLooks.paint(armour, 0x3a58b8, 0x9cb2e6, 0x4a6fdc, "ember_full", "veldora_blue"));
+        assertEquals(0xff222c44, ShowLooks.paint(head, 0x3a58b8, 0x9cb2e6, 0x4a6fdc, "ember_full", "veldora_blue"));
+        assertEquals(spike, ShowLooks.paint(spike, 0x3a58b8, 0x9cb2e6, 0x4a6fdc, "ember_full", "veldora_blue"));
+        assertEquals(ShowLooks.paint(0xff67a9d6, -1, -1, 0x4a6fdc), ShowLooks.paint(speck, 0x3a58b8, 0x9cb2e6, 0x4a6fdc, "ember_full", "veldora_blue"));
+        // Black steel and teal: the armour and head are scales, so a scale colour recolours them; black steel's spikes are dark
+        assertEquals(ShowLooks.paint(0xff293955, 0x2c797f, -1, -1), ShowLooks.paint(armour, 0x2c797f, -1, -1, "ember_full", "teal_true"));
+        assertEquals(ShowLooks.paint(0xff293955, 0x123456, -1, -1), ShowLooks.paint(head, 0x123456, -1, -1, "ember_full", "midnight"));
+        assertEquals(0xff364665, ShowLooks.paint(spike, -1, -1, -1, "ember_full", "midnight"));
+        assertEquals(spike, ShowLooks.paint(spike, -1, -1, -1, "ember_full", "teal_true"));
+        // the veins: the membrane's light shade in the base layer, and only they are lit in the glow layer, in the membrane colour
+        assertEquals(ShowLooks.paint(0xff67a9d6, -1, -1, 0x33a5b2), ShowLooks.paint(vein, -1, -1, 0x33a5b2, "ember_full", "teal_true"));
+        assertEquals(0, ShowLooks.veinGlow(0xff467bb2, 0x4a6fdc), "the membrane itself does not glow");
+        assertEquals(0, ShowLooks.veinGlow(0x00c8e9fb, 0x4a6fdc), "a see-through pixel does not glow");
+        int glow = ShowLooks.veinGlow(vein, 0x33a5b2);
+        assertTrue(glow != 0 && (glow & 0xff) > (glow >> 16 & 0xff), "a teal membrane glows teal: " + Integer.toHexString(glow));
+    }
+
     /** {minX, maxX, minY, maxY, minZ, maxZ} of the drawn cubes of the counted bones in model units (y down, the feet at 24), through every bone's pivot and rotation as ModelPart draws them. */
     private static float[] bounds(Geometry g, java.util.function.Predicate<String> visible, java.util.function.Predicate<String> counted) {
         float[] out = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
