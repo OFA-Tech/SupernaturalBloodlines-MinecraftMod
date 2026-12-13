@@ -90,6 +90,29 @@ class GalleryModelTest {
         assertEquals(2, GalleryModel.VampireTab.GLOW.tiles());
     }
 
+    /** Owner 2026-12-13: the eye styles encode colour, so Vampirism's eyes are one tile with an iris picker and a sclera picker. */
+    @Test
+    void vampireEyesAreOneTileWithAnIrisAndAScleraPicker() {
+        assertEquals(1, GalleryModel.vampireTileCount(GalleryModel.VampireTab.EYES));
+        assertEquals(7, GalleryModel.vampireTileCount(GalleryModel.VampireTab.FANGS));
+        for (int stored = 0; stored < 12; stored++) {
+            GalleryModel.EyeShade[] s = GalleryModel.vampireShades(stored);
+            assertEquals(stored, GalleryModel.vampireStore(s[0], s[1]), "eye " + stored + " survives the pickers: " + s[0] + "/" + s[1]);
+        }
+        assertEquals(EyeStyleNumbers.IRIS_DARK_OWN, GalleryModel.vampireStore(GalleryModel.EyeShade.COLOUR, GalleryModel.EyeShade.BLACK));
+        int whiteIris = GalleryModel.vampirePick(0, true, GalleryModel.EyeShade.WHITE);
+        assertEquals(6, whiteIris, "a white iris puts the eye colour in the sclera");
+        assertEquals(0, GalleryModel.vampirePick(whiteIris, false, GalleryModel.EyeShade.SKIN), "a skin sclera puts the colour back in the iris");
+        assertEquals(8, GalleryModel.vampirePick(0, false, GalleryModel.EyeShade.COLOUR), "colour in both: full");
+        assertEquals(9, GalleryModel.vampirePick(8, true, GalleryModel.EyeShade.DARK), "full stays full in the dark colour");
+        assertEquals(11, GalleryModel.vampirePick(9, true, GalleryModel.EyeShade.BLACK), "a black iris on the dark colour: the slit");
+        assertEquals(0, GalleryModel.vampirePick(0, true, GalleryModel.EyeShade.SKIN), "skin is no iris: nothing changes");
+    }
+
+    private static final class EyeStyleNumbers {
+        static final int IRIS_DARK_OWN = 4;
+    }
+
     @Test
     void choosingATileChangesOnlyItsOwnPartOfTheLook() {
         var now = new LookPreset.Vampire(2, 0, false);

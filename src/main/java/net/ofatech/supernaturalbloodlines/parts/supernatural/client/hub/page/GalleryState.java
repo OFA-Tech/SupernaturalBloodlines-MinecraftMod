@@ -521,8 +521,27 @@ public final class GalleryState {
     }
 
     /** The pieces the chosen slot offers: those the race's whole evolution tree wears, and any the player still has chosen there. */
+    /**
+     * One tile per type (owner 2026-12-13): the offered pieces with each colour group ({@link net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups}) shown
+     * once, as the member worn, else the race's own, else the first offered; the other members are swatches of the palette ({@link #members}).
+     */
     List<String> variants(Ctx c) {
+        if (slot == null) {
+            return List.of();
+        }
+        List<String> prefer = new java.util.ArrayList<>(p(c).of(choiceForm(slot)).of(slot).pieces().orElse(List.of()));
+        prefer.add(ShowLooks.star(c.race().raceId(), form, slot));
+        bodyOn(c).map(b -> ShowLooks.oneFormParts(b, slot)).filter(l -> !l.isEmpty()).ifPresent(l -> prefer.add(l.getFirst()));
+        return net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.collapse(members(c), prefer);
+    }
+
+    /** Every piece the chosen slot offers, the colours of one type included: what a swatch may pick. */
+    List<String> members(Ctx c) {
         return slot == null ? List.of() : c.eyesKept(slot, offered(c));
+    }
+
+    private static net.ofatech.supernaturalbloodlines.core.appearance.LookChoices p(Ctx c) {
+        return c.p().getData(AppearanceSaved.LOOKS);
     }
 
     private List<String> offered(Ctx c) {
@@ -545,10 +564,11 @@ public final class GalleryState {
 
     String star(Ctx c) {
         java.util.Optional<String> worn = bodyOn(c);
-        if (slot != null && worn.isPresent() && slot != Slot.BODY && !ShowLooks.oneFormParts(worn.get(), slot).isEmpty()) {
-            return ShowLooks.oneFormParts(worn.get(), slot).getFirst();
-        }
-        return slot == null ? "" : c.eyesKept(slot, List.of(ShowLooks.star(c.race().raceId(), form, slot))).stream().findFirst().orElse("");
+        String own = slot != null && worn.isPresent() && slot != Slot.BODY && !ShowLooks.oneFormParts(worn.get(), slot).isEmpty() ? ShowLooks.oneFormParts(worn.get(), slot).getFirst()
+                : slot == null ? "" : c.eyesKept(slot, List.of(ShowLooks.star(c.race().raceId(), form, slot))).stream().findFirst().orElse("");
+        // the race's piece stands for its type: the tile of that type (in the colour worn) is the starred one, so no type has two tiles
+        return net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.of(own)
+                .flatMap(g -> variants(c).stream().filter(g.members()::contains).findFirst()).orElse(own);
     }
 
     /** With no default in the chosen slot: the first piece the race's show offers there (the character's own look), starred; empty otherwise. */

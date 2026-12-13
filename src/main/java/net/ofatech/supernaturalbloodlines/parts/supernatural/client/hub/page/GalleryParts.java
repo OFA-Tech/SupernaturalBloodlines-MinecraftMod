@@ -82,6 +82,12 @@ final class GalleryParts {
         return Component.translatableWithFallback("supernaturalbloodlines.raceform.piece." + piece, piece.replace('_', ' '));
     }
 
+    /** A tile's name: the type's (a colour group's own name, owner 2026-12-13: tiles are types), else the piece's. */
+    static Component typeName(String piece) {
+        String key = net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.of(piece).map(g -> "supernaturalbloodlines.raceform.type." + g.members().getFirst()).orElse("");
+        return !key.isEmpty() && Language.getInstance().has(key) ? Component.translatable(key) : pieceName(piece);
+    }
+
     /** The race tile's name: its one piece, or every piece it draws together ("Crown + Halo"), so it never reads as a copy of one piece's own tile. */
     static Component raceName(List<String> raceIn) {
         net.minecraft.network.chat.MutableComponent out = Component.empty();
@@ -584,7 +590,7 @@ final class GalleryParts {
         Optional<GalleryModel.VampireTab> vampire = c.vampireTab(st.slot);
         // a slot opened only for the player's kind has no race tiles: only Vampirism's (or, for a werewolf's Eyes, only the rank glow under them)
         List<SlotLooks.Tile> race = raceOpen(st, c, st.slot) ? st.tiles(c) : List.of();
-        int vampireCount = vampire.map(GalleryModel.VampireTab::tiles).orElse(0);
+        int vampireCount = vampire.map(GalleryModel::vampireTileCount).orElse(0);
         List<TileFilter.Entry> entries = filterEntries(st, c, race, vampire);
         if (entries.isEmpty()) {
             return y;
@@ -624,7 +630,7 @@ final class GalleryParts {
                 case PIECE -> {
                     String p = tile.piece();
                     boolean showPiece = show.containsKey(p) || PieceNames.BODY_NAMES.contains(p) || PieceNames.DRAKE.contains(p);
-                    yield new TileFilter.Entry(pieceName(p).getString(), TileFilter.flags(!showPiece && st.slot != Slot.HAIR, false, showPiece || p.equals(star), worn,
+                    yield new TileFilter.Entry(typeName(p).getString(), TileFilter.flags(!showPiece && st.slot != Slot.HAIR, false, showPiece || p.equals(star), worn,
                             PieceNames.FACE_GLOW.contains(p)));
                 }
             };
@@ -633,7 +639,7 @@ final class GalleryParts {
         if (vampire.isPresent()) {
             LookPreset.Vampire now = vampireNow(c.p());
             GalleryModel.VampireTab tab = vampire.get();
-            for (int i = 0; i < tab.tiles(); i++) {
+            for (int i = 0; i < GalleryModel.vampireTileCount(tab); i++) {
                 out.add(new TileFilter.Entry(vampireTileName(tab, i).getString(), TileFilter.flags(false, true, false, GalleryModel.vampireChosen(tab, i, now), false)));
             }
         }
@@ -678,7 +684,7 @@ final class GalleryParts {
         if (st.slot == null) {
             return 0;
         }
-        int vampire = c.vampireTab(st.slot).map(GalleryModel.VampireTab::tiles).orElse(0);
+        int vampire = c.vampireTab(st.slot).map(GalleryModel::vampireTileCount).orElse(0);
         return (raceOpen(st, c, st.slot) ? st.tiles(c).size() : 0) + vampire;
     }
 
@@ -692,7 +698,7 @@ final class GalleryParts {
         return switch (tile.kind()) {
             case RACE -> raceName(raceIn);
             case NONE -> Component.translatable(KEY + "value.none");
-            case PIECE -> pieceName(tile.piece());
+            case PIECE -> typeName(tile.piece());
         };
     }
 
@@ -854,6 +860,11 @@ final class GalleryParts {
             // a werewolf-like's eyes are always its rank's colour (owner #1821): nothing to colour
             return y;
         }
+        y = typeColours(f, st, c, x, y, w);
+        if (st.slot == Slot.HAIR) {
+            // the hair colours are the type's swatches above
+            return y;
+        }
         HubTheme t = f.theme();
         SlotChoice cur = st.choice(c.p());
         if (cur.pieces().orElse(List.of()).stream().anyMatch(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.FACE_PAINTED::contains)) {
@@ -909,6 +920,72 @@ final class GalleryParts {
             return colourBars(f, st, x, below + 14, w, rgb, value -> st.choose(with(cur, value, 0, 0, 100, false)));
         }
         return below;
+    }
+
+    /**
+     * The colours of the chosen type (owner 2026-12-13: the palette is colour): one swatch per colour the type comes in, its members, picking which wears that member.
+     * An eye whose members differ in the sclera too has two rows, Iris and Sclera. Nothing for a piece that is a type of its own. Returns the y under them.
+     */
+    static int typeColours(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
+        SlotChoice cur = st.choice(c.p());
+        String worn = cur.pieces().orElse(List.of()).stream().findFirst().orElse(st.star(c));
+        if (worn.isEmpty() && st.slot == Slot.EYES && st.bodyOn(c).isPresent()) {
+            worn = st.star(c);
+        }
+        var group = net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.of(worn);
+        if (group.isEmpty()) {
+            return y;
+        }
+        var g = group.get();
+        List<String> offered = st.members(c).stream().filter(g.members()::contains).toList();
+        if (offered.size() < 2) {
+            return y;
+        }
+        HubTheme t = f.theme();
+        int at = g.members().indexOf(worn);
+        boolean two = g.twoRows() && st.slot == Slot.EYES;
+        boolean live = !c.greyed();
+        for (int row = 0; row < (two ? 2 : 1); row++) {
+            boolean irisRow = row == 0;
+            List<Integer> values = offered.stream().map(m -> (irisRow ? g.iris() : g.sclera()).get(g.members().indexOf(m))).filter(v -> v >= 0).distinct().toList();
+            if (values.size() < 2 && two) {
+                continue; // a row of one colour offers no choice (a draconic slit's pupil)
+            }
+            Component label = Component.translatable(two ? KEY + "type." + (irisRow ? "iris" : "sclera") : KEY + "colour");
+            int lw = f.font().width(label) + 6;
+            if (f.whole(y, 10)) {
+                f.g.drawString(f.font(), label, x, y + 1, t.accent(), false);
+            }
+            int step = SWATCH + 3;
+            int perRow = Math.max(1, (w - lw + 3) / step);
+            for (int i = 0; i < values.size(); i++) {
+                int rgb = values.get(i);
+                Rect sw = new Rect(x + lw + (i % perRow) * step, y + (i / perRow) * step, SWATCH, SWATCH);
+                String member = net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.pick(g, irisRow ? rgb : (at >= 0 ? g.iris().get(at) : -2),
+                        irisRow ? (at >= 0 ? g.sclera().get(at) : -2) : rgb, offered);
+                boolean on = at >= 0 && (irisRow ? g.iris() : g.sclera()).get(at) == rgb;
+                if (f.whole(sw.y(), sw.h())) {
+                    f.g.fill(sw.x(), sw.y(), sw.right(), sw.bottom(), 0xFF000000 | rgb);
+                    f.g.renderOutline(sw.x(), sw.y(), sw.w(), sw.h(), on || f.hovered(sw) ? t.accent() : t.muted());
+                    if (on) {
+                        f.g.renderOutline(sw.x() - 1, sw.y() - 1, sw.w() + 2, sw.h() + 2, t.accent());
+                    }
+                }
+                SlotChoice picked = st.slot.colourOnly() ? ShowLooks.choice(member) : SlotLooks.choiceFor(new SlotLooks.Tile(SlotLooks.Kind.PIECE, member), cur);
+                String id = "gallery:type:" + row + ":" + i;
+                f.target(id, sw, List.of(label, pieceName(member), Component.literal(String.format("#%06X", rgb))), live && !member.isEmpty() ? () -> st.choose(picked) : null);
+                if (f.focused(id)) {
+                    t.drawFocus(f.g, sw);
+                }
+                if (live && !member.isEmpty() && (f.hovered(sw) || f.focused(id))) {
+                    st.hoverNow = st.form.key() + ":" + st.slot.key() + ":type:" + member;
+                    st.hoverChoice = picked;
+                    st.hoverTile = new SlotLooks.Tile(SlotLooks.Kind.PIECE, member);
+                }
+            }
+            y += ((values.size() + perRow - 1) / perRow) * step + 2;
+        }
+        return y;
     }
 
     /** The note over a greyed list: the true form is a body of ours, its own variants come later. */
@@ -1084,7 +1161,7 @@ final class GalleryParts {
     static Component vampireTileName(GalleryModel.VampireTab tab, int index) {
         return switch (tab) {
             case FANGS -> index == GalleryModel.BLANK_FANGS ? Component.translatable(KEY + "value.none") : Component.translatable(KEY + "vampire.fangs_n", index + 1);
-            case EYES -> Component.translatable(KEY + "vampire.style." + EyeStyle.values()[Math.max(0, Math.min(EyeStyle.COUNT - 1, index))].name().toLowerCase(java.util.Locale.ROOT));
+            case EYES -> Component.translatable(KEY + "vampire.style.one");
             case GLOW -> Component.translatable(KEY + (index == 0 ? "vampire.glow_on" : "vampire.glow_off"));
         };
     }
@@ -1121,8 +1198,9 @@ final class GalleryParts {
         for (int k = 0; k < count; k++) {
             int n = shown.get(k);
             Rect tr = new Rect(x + (k % cols) * (tw + TILE_GAP), y + (k / cols) * (th + TILE_GAP), tw, th);
-            boolean on = GalleryModel.vampireChosen(tab, n, now);
-            LookPreset.Vampire picked = GalleryModel.vampireWith(tab, n, now);
+            // the eyes are one tile, the look worn now; its colours are the pickers under it
+            boolean on = tab == GalleryModel.VampireTab.EYES || GalleryModel.vampireChosen(tab, n, now);
+            LookPreset.Vampire picked = tab == GalleryModel.VampireTab.EYES ? now : GalleryModel.vampireWith(tab, n, now);
             Component name = vampireTileName(tab, n);
             Component label = name;
             boolean drawn = f.visible(tr);
@@ -1148,7 +1226,7 @@ final class GalleryParts {
         }
         y += ((count + cols - 1) / cols) * (th + TILE_GAP);
         if (tab == GalleryModel.VampireTab.EYES) {
-            y = vampireColour(f, st, now, x, y + 2, w);
+            y = vampireShades(f, st, now, x, y + 2, w);
         }
         return y;
     }
@@ -1200,24 +1278,36 @@ final class GalleryParts {
         return y + SWATCH + 4;
     }
 
-    /** The colour of the eyes under the style tiles: the skin's own, or a darker version of it. Pointing at one shows it on the big picture. Returns the y under it. */
-    private static int vampireColour(HubScreen.Frame f, GalleryState st, LookPreset.Vampire now, int x, int y, int w) {
+    /**
+     * The iris and the sclera pickers under the one vampire eye tile (owner 2026-12-13): eye colour, dark, white or black for the iris; skin, white, black, eye colour or
+     * dark for the sclera. Each pair is one of Vampirism's eye numbers. Pointing at one shows it on the big picture. Returns the y under them.
+     */
+    private static int vampireShades(HubScreen.Frame f, GalleryState st, LookPreset.Vampire now, int x, int y, int w) {
         HubTheme t = f.theme();
-        y = caps(f, Component.translatable(KEY + "vampire.colour"), x, y, t.accent());
-        boolean dark = EyeStyle.dark(now.eye());
-        int cx = x;
-        for (int d = 0; d < 2; d++) {
-            Component label = Component.translatable(KEY + (d == 0 ? "vampire.eyes_own" : "vampire.eyes_dark"));
-            LookPreset.Vampire picked = GalleryModel.vampireColour(d == 1, now);
-            Rect chip = new Rect(cx, y, PageWidgets.widthOf(f.font(), label), PageWidgets.H);
-            String id = "gallery:vcolour:" + d;
-            PageWidgets.button(f, id, chip, label, true, dark == (d == 1), null, () -> GalleryState.send(new AppearanceNet.Vampire(picked.fang(), picked.eye(), picked.glowing())));
-            if (f.hovered(chip) || f.focused(id)) {
-                st.hoverVamp = picked;
+        GalleryModel.EyeShade[] worn = GalleryModel.vampireShades(now.eye());
+        for (boolean iris : new boolean[] {true, false}) {
+            y = caps(f, Component.translatable(KEY + (iris ? "vampire.iris" : "vampire.sclera")), x, y, t.accent());
+            int cx = x;
+            for (GalleryModel.EyeShade shade : iris ? GalleryModel.IRIS_SHADES : GalleryModel.SCLERA_SHADES) {
+                Component label = Component.translatable(KEY + "vampire.shade." + shade.key());
+                int cw = PageWidgets.widthOf(f.font(), label);
+                if (cx > x && cx + cw > x + w) {
+                    cx = x;
+                    y += PageWidgets.H + 3;
+                }
+                int eye = GalleryModel.vampirePick(now.eye(), iris, shade);
+                LookPreset.Vampire picked = new LookPreset.Vampire(now.fang(), eye, now.glowing());
+                Rect chip = new Rect(cx, y, cw, PageWidgets.H);
+                String id = "gallery:v" + (iris ? "iris:" : "sclera:") + shade.key();
+                PageWidgets.button(f, id, chip, label, true, worn[iris ? 0 : 1] == shade, null, () -> GalleryState.send(new AppearanceNet.Vampire(picked.fang(), picked.eye(), picked.glowing())));
+                if (f.hovered(chip) || f.focused(id)) {
+                    st.hoverVamp = picked;
+                }
+                cx += cw + 3;
             }
-            cx += chip.w() + 4;
+            y += PageWidgets.H + 4;
         }
-        return y + PageWidgets.H + 4;
+        return y;
     }
 
     /** The form tabs of the Werewolves group (one per wolf form the player owns; none when there is only one). */

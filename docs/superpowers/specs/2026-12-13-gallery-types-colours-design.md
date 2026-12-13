@@ -39,8 +39,9 @@ Found from the art, never listed by hand. `ColourVariantScan` (test code) builds
 | Eyes (Vampirism) | the six eye styles (iris colour / white sclera / dark sclera / white iris / full / slit) are one eye with an iris colour and a sclera colour | 6 → 1 |
 | Lower | djinn_tail_royal, djinn_tail_wishbound · djinn_tail_sovereign, djinn_tail_ascended · djinn_tail_infinite, djinn_tail_omniversal | 17 → 14 |
 | Marks | tear_lines, milim_streak_long · tear_short, milim_streak | 57 → 55 |
-| Scales (drake) | midnight, veldora_blue, spot_rows, teal_true (the current drake texture has no spot texels, so all four are recolours) | 5 → 2 |
-| Horns, Head, Ears, Mouth, Skin, Wings, Tail, Aura, Claws, Spines, Underside, Membrane | none | unchanged (29, 29, 20, 12, 43, 43, 19, 25, 25, 4, 1, 1) |
+| Horns, Head, Ears, Mouth, Skin, Wings, Tail, Aura, Claws, Spines, Scales, Underside, Membrane | none | unchanged (29, 29, 20, 12, 43, 43, 19, 25, 25, 4, 5, 1, 1) |
+
+The drake's four Scales choices first looked like one group. Decoded through `part_ramps.json`, as the game draws them, they differ in pattern (spots, armour and head paint), so they stay separate.
 
 **Wings.** No wing pair is a palette swap. These were the closest:
 
@@ -56,15 +57,15 @@ By the rule, every wing stays its own tile. Merging these pairs would need a han
 ## 3. The eye model
 
 - **Types.** One tile per Eyes group above, plus every eye piece that is alone: Hinata's lined eyes, the sockets, extra_eyes, eye_stalk, wolf_eyes, kakugan and so on.
-- **Which tile shows.** A group's tile shows the member the player wears. Otherwise it shows the race's default member, otherwise the first member the tree offers. Picking the tile keeps the current colours.
-- **Iris and sclera** for a face eye painted in its own colours (FACE_PAINTED):
-  - Two colour pickers. Their swatches are the iris colours and the sclera colours of the group's members, then the slot palette.
-  - The iris is the colour the mask paints in the iris columns, and the sclera the colour in the sclera columns, read on Steve's layout. (On a slit eye the "sclera" pixels are the coloured ring and the iris pixel is the slit.)
-  - The mask is painted as the member's own, then those two colours are swapped for the chosen ones.
-  - If the two colours chosen are exactly some member's own, the stored choice is that member with no colour. So picking "green" on Souka's eyes stores `souka_eyes`, as before.
-- **Stored.** `SlotChoice.tint` holds the iris, and a new `SlotChoice.sclera` holds the sclera. An explicit colour is `0x1000000 | rgb`, and -1 means the type's own colour. A tint below the palette size keeps its old meaning, a palette index for the tinted face eyes, so no old value changes.
-- **Tinted face eyes.** The witch and void eyes, gold_eyes and wolf_eyes keep their one Colour row, which is the iris. The member swatches come first.
-- **Drake and draconic eyes.** These are painted with four-shade ramps on the body. The iris picker (the inner cube) and the sclera picker (the outer cube) offer only the members' own ramps. Only a pair that is a member can be picked, so the body's paint code is unchanged.
+- **Which tile shows.** A group's tile shows the member the player wears. Otherwise it shows the race's default member, otherwise the first member the tree offers. The tile is named after its type ("Round eyes", "Slit eyes", "Dyed hair"); groups with no type name use their first piece's name.
+- **Iris and sclera.** These are two swatch rows under the tiles:
+  - The iris row holds the distinct iris colours of the type's offered members, and the sclera row their distinct sclera colours.
+  - The iris is the colour the mask paints in the iris columns, and the sclera the colour in the sclera columns, read on Steve's layout. (On a slit eye the "sclera" pixel is the coloured ring and the iris pixel is the slit.)
+  - A row with one colour is not drawn. Types whose members differ only in one colour get a single "Colour" row.
+  - A swatch picks the member with that iris and the current sclera, else the first member with that iris. So picking green on Souka's eyes stores `souka_eyes`, as before.
+- **Stored.** The member's id, as today. The palette is the colours the art really comes in, and no free colour is stored, so nothing new goes on the wire.
+- **Tinted face eyes.** The witch and void eyes, gold_eyes and wolf_eyes keep their old Colour row (the tint) below the member swatches.
+- **Drake and draconic eyes.** The iris row (the inner cube) and the sclera row (the outer cube) offer the members' own ramps, so the body's paint code is unchanged.
 - **Vampirism eyes.** One "Vampire eyes" tile.
   - Iris picker: eye colour, dark eye colour, white, black.
   - Sclera picker: skin, white, black, eye colour, dark eye colour.
@@ -81,27 +82,31 @@ By the rule, every wing stays its own tile. Merging these pairs would need a han
 
     "Eye colour" is the own or the dark colour.
   - Picking white or black for the iris sets the sclera to the eye colour. Picking skin, white or black for the sclera sets the iris back to the eye colour.
-  - The old "Own colour / Dark" row is now the two eye-colour swatches.
+  - The old "Own colour / Dark" row is now the eye colour and dark chips of the two pickers.
 - **Glow.** Unchanged: the vampire Glow box, the werewolf Rank glow box, and the glow layer of the glowing types.
 
 ## 4. Werewolf-likes
 
 Werewolves, hybrids, Original hybrids and tribrids (the werewolf-like test the eye draw already uses) always show their rank colour (#1821). In their Eyes slot:
 
-- **Removed.** The iris and sclera pickers, the Colour row, the member swatches, the Vampirism eye tile with its pickers (EyeLight already draws IRIS_DARK in the rank colour for hybrid kinds in the human form, so a style changed nothing), and every race tile whose type paints the eye colour (FACE_PAINTED and FACE_TINTED eye marks).
+- **Removed.**
+  - The iris and sclera rows, the Colour row and the member swatches.
+  - The Vampirism eye tile with its pickers. EyeLight now always draws IRIS_DARK in the rank colour for hybrid kinds, in every form, and always uses the rank colour for every werewolf-like, so a style or an Own/Dark choice changed nothing.
+  - Every race tile whose type paints the eye colour: every face mark of the Eyes slot.
 - **What stays.**
   - Eye pieces with geometry of their own, which add eyes rather than colour them: extra_eyes and eye_stalk.
   - The draconic and drake eye types (slit and solid), whose tiles keep the member's own colour.
   - The Rank glow or Glow box, which only lights the rank colour.
   - A one-line note: "Your eyes show your rank's colour."
-- **The draw.** The world draw skips a FACE_PAINTED eye mark on a werewolf-like, so an old saved choice cannot paint over the rank eyes.
+- **The draw.** The world draw skips an eye face mark on a werewolf-like, so an old saved choice cannot paint over the rank eyes.
 
 ## 5. Migration
 
-- **Stored data.** No stored id changes. Every old colour variant id is that type plus a preset colour: the group's head plus the member's own colours. A member id with no colour override is the canonical way to store that pair, so old saves and current choices draw exactly as before.
-- **The table.** `colour_groups.json`: member → group, and each member's swatch colours. The Vampirism eye number maps to (iris, sclera) and back by the table in section 3.
+- **Stored data.** No stored id changes. Every old colour variant id is that type plus a swatch: the group plus the member's own colours. Old saves and current choices draw exactly as before.
+- **The table.** `colour_groups.json`: each group's members, with each member's iris and sclera swatch. `ColourGroupsTest` writes it from the art and fails when it is stale. The Vampirism eye number maps to (iris, sclera) and back by the table in section 3.
 - **Tests.**
   - Every old id maps to a group and a swatch. Picking that swatch on that type stores the same id. Its drawn colours, the face-mask pixels and the eye ramps, equal the colours the swatch shows.
   - All twelve Vampirism eye numbers survive the round trip.
-- **Wire.** The protocol rises from `11` to `12`, because `SlotChoice` gains `sclera` (one more VarInt). In saves, `sclera` is optional with a default of -1, so old saves load unchanged.
+- **Wire.** Unchanged. The protocol stays at `11`, because a swatch stores a member id and the eye pickers store Vampirism's own eye number. This replaces the first draft of this note, which had a `sclera` field and protocol 12.
+- **Not done: free colours.** There is no custom RGB colour on hair or eyes yet. It would need a new stored field and a mask recolour, which means protocol 12.
 - **Unchanged.** The filters (Race, Style, Starred, Worn, Glows), one tile per piece, the starred race-look rule (#1789, #1827, #1830: the starred tile is what Reset gives, now shown as its type's tile) and merged-line sharing.
