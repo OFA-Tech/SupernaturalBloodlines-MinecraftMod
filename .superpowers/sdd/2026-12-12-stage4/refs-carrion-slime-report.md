@@ -52,6 +52,27 @@ The grey ramp and tint, the eyes, the shine, and the squash and hop bones are un
 
 The side-by-side sheet (front, side, quarter, and armour plus sword, for Tensura's slime and every stage) is `s4r_sheet_slime_vs_tensura.png`. DevScene gained a `quarter` flag (40 degrees).
 
+## See-through slimes (owner request)
+
+I studied Tensura's slime in a temp folder and copied nothing. Its texture has only two alpha values: 133 for the jelly and 255 for the inner core and eyes. Its model draws with `RenderType.entityTranslucent`, which has no culling, so the back faces show through the front ones.
+
+What our bodies do now:
+- They already draw with `entityTranslucent`; I didn't change the render code.
+- The jelly ramp is alpha 98 to 124. That is a little below Tensura's 133 because our tinted ramp is darker than its pale texture. The ground shows through about as much as it does through Tensura's slime.
+- Only the outer ring of each layer's top and bottom is painted, so the stacked one-pixel layers don't pile up into an opaque block.
+- The eyes and the three shine pixels are opaque, at alpha 255.
+- The grey ramp with its tint, the animations, armour and the held item are unchanged.
+- `PiecesAssetsTest` checks that the jelly alpha stays between 90 and 160 and that only the eyes and shine are opaque.
+
+From the shots:
+- There is no z-fighting or sorting glitch in the front, side, quarter or back views.
+- The hilt of the held sword shows through the jelly where it sits half inside the body. That is intended.
+- The shadow is unchanged.
+- In the gallery tiles and the preview the jelly blends with the dark tile background, so the slimes read darker there than in the world. That is correct alpha blending, not a fault.
+- Our bodies draw no first-person arm. The vanilla arm is unchanged.
+
+Sheets: `s4r_sheet_slime_vs_tensura.png` (every stage, front, side, quarter, armour and sword, and the Droplet from the back), `s4r_sheet_slime_seethrough_closeup.png` (Tensura's slime next to ours) and `s4r_sheet_slime_gallery.png` (all three themes).
+
 ## Shots (`docs/superpowers/specs/2026-12-12-refs-carrion-slime-shots/`, prefix `s4r_`)
 
 These were taken in the s6-bodies world with the owo_version swap, which was reverted afterwards. All 38 files were read.
