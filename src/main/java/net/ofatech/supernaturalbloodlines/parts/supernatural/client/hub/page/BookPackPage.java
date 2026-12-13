@@ -289,6 +289,23 @@ public final class BookPackPage implements HubPageView {
         }
     }
 
+    /** A werewolf's pack powers (the buttons the Home list had): Moonblood Surge needs packmates, Wolf Spirits an Alpha; one that is off says why. */
+    private static int powers(HubScreen.Frame f, Rect r, int y, WolfState wolf) {
+        boolean surge = net.ofatech.supernaturalbloodlines.shared.supernatural.HubSocial.surgeMates(f.view.snapshot().pack(), f.view.player().getUUID()) > 0;
+        boolean spirits = wolf.rank().ordinal() >= WolfState.Rank.ALPHA.ordinal();
+        y = power(f, r, y, "surge", surge, "no_pack", () -> net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClient.runCommand("P19", List.of()));
+        return power(f, r, y, "spirits", spirits, "not_alpha_spirits", () -> net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClient.runCommand("P20", List.of()));
+    }
+
+    private static int power(HubScreen.Frame f, Rect r, int y, String id, boolean on, String why, Runnable run) {
+        Component label = Component.translatable(HomePage.KEY + id);
+        Component off = on ? null : Component.translatable(HomePage.KEY + "why." + why);
+        Rect b = new Rect(r.x(), y, Math.min(r.w(), PageWidgets.widthOf(f.font(), label)), PageWidgets.H);
+        PageWidgets.button(f, "pack:power:" + id, b, label, on, false, off, run);
+        y = b.bottom() + 1;
+        return off == null ? y + 1 : PageKit.wrapped(f, off, r.x() + 2, y, r.w() - 2, f.theme().muted()) + 2;
+    }
+
     private void ledger(HubScreen.Frame f, WolfState wolf, List<HubSocial.Member> pack, @Nullable HubSocial.Member chosen) {
         HubTheme t = f.theme();
         Rect r = f.region(ledgerRegion);
@@ -357,6 +374,10 @@ public final class BookPackPage implements HubPageView {
             y = wolves.render(f, r, y + 2, wolf.lineage() != WolfState.Lineage.NONE, false);
         } else {
             y += 2;
+        }
+        if (wolf.lineage() != WolfState.Lineage.NONE) {
+            // every werewolf sees them, in a pack or not: one that is off says why (no pack, not an Alpha)
+            y = powers(f, r, y + 2, wolf);
         }
         if (GroupLabels.neutral(gv)) {
             y = GroupsIntro.render(f, r, y, GroupLabels.rawView());

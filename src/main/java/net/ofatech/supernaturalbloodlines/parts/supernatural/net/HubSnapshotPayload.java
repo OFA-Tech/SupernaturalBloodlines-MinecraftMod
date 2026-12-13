@@ -175,9 +175,9 @@ public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int
     private static final StreamCodec<ByteBuf, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution> TEN_EVO = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::targetName,
             ByteBufCodecs.FLOAT, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::progress,
-            TEN_REQ_LINE.apply(ByteBufCodecs.list(16)), net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::requirements,
+            TEN_REQ_LINE.apply(ByteBufCodecs.list(net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.MAX_REQUIREMENTS)), net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::requirements,
             net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::new);
-    private static final StreamCodec<ByteBuf, List<net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution>> TEN_PROGRESS = TEN_EVO.apply(ByteBufCodecs.list(8));
+    private static final StreamCodec<ByteBuf, List<net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution>> TEN_PROGRESS = TEN_EVO.apply(ByteBufCodecs.list(net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.MAX_TARGETS));
 
     /** Nine fields: more than {@code StreamCodec.composite} takes, so written out, in this order. */
     public static final StreamCodec<ByteBuf, HubSnapshotPayload> STREAM_CODEC = StreamCodec.of(
@@ -203,7 +203,7 @@ public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int
         genes = Map.copyOf(genes);
         people = cap(people);
         npcs = List.copyOf(npcs.subList(0, Math.min(npcs.size(), HubSocial.MAX_NPCS)));
-        tensuraProgress = List.copyOf(tensuraProgress);
+        tensuraProgress = net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.cap(tensuraProgress); // and each target's requirements, in its own constructor
     }
 
     /** The name index of the snapshot asked last: a client holds one snapshot at a time and the pages ask per frame, so it is built once per snapshot and is no part of the record (nor of its equality or its wire format). */

@@ -289,8 +289,20 @@ public final class DevShots {
         if (worldTicks == 1 && System.getProperty(PROPERTY + ".tensuraRace") != null && ModList.get().isLoaded("tensura") && mc.getSingleplayerServer() != null) {
             // {@code .tensuraRace=tensura:lizardman}: the player's real Tensura race on the integrated server, so the TEN tab shows Tensura's own rows for it
             var server = mc.getSingleplayerServer();
-            server.execute(() -> io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(server.getPlayerList().getPlayers().get(0))
-                    .setRace(net.minecraft.resources.ResourceLocation.parse(System.getProperty(PROPERTY + ".tensuraRace")), false));
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayers().get(0);
+                io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(sp).setRace(net.minecraft.resources.ResourceLocation.parse(System.getProperty(PROPERTY + ".tensuraRace")), false);
+                // {@code .tensuraEp=300000}: EP paid the way a rung pays it; {@code .itemUsed=tensura:dragon_essence=6}: the "used" count Tensura's consume requirement reads
+                long ep = Long.getLong(PROPERTY + ".tensuraEp", 0L);
+                if (ep > 0) {
+                    net.ofatech.supernaturalbloodlines.shared.supernatural.EpReward.pay(sp, ep);
+                }
+                String used = System.getProperty(PROPERTY + ".itemUsed");
+                if (used != null && used.lastIndexOf('=') > 0) {
+                    var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(used.substring(0, used.lastIndexOf('='))));
+                    sp.getStats().setValue(sp, net.minecraft.stats.Stats.ITEM_USED.get(item), Integer.parseInt(used.substring(used.lastIndexOf('=') + 1)));
+                }
+            });
         }
         if (worldTicks == 2 && System.getProperty(PROPERTY + ".command") != null) {
             asCommands(mc, System.getProperty(PROPERTY + ".command"));
@@ -360,6 +372,8 @@ public final class DevShots {
                 return;
             }
             parkCursor(mc, 1, 1); // a hover tooltip would cover the page
+            mc.getToasts().clear(); // the advancements a state set at the start earns (EP, a race) would sit over the page
+            mc.gui.getChat().clearMessages(false);
             if (s.variant() != null && s.variant().startsWith("book_")) {
                 DevBook.open(s.variant().substring(5));
                 wait = 1;

@@ -59,6 +59,11 @@ public final class ExtraActions {
             return trigger(p);
         }
 
+        /** False for an action that is only listed (wheel, Slots tab) and never put in an empty slot for the player on its own. */
+        default boolean placedByDefault() {
+            return true;
+        }
+
         /** True when the action waits for the player to aim at a creature and confirm (the wheel shows an aim hint); the default is an action that fires at once. */
         default boolean aimed() {
             return false;

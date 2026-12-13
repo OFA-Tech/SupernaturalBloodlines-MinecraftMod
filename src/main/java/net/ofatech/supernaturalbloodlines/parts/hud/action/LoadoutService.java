@@ -62,7 +62,7 @@ public final class LoadoutService {
         }
         java.util.List<Component> told = new java.util.ArrayList<>();
         for (ExtraActions.Action a : ExtraActions.all()) {
-            if (!next.offered().contains(a.id()) && a.available(p)) {
+            if (a.placedByDefault() && !next.offered().contains(a.id()) && a.available(p)) {
                 Loadout after = next.withActionOffered(a.id());
                 OfferNotice notice = OfferNotice.of(next, after, a.id());
                 if (notice.kind() == OfferNotice.Kind.PLACED) {

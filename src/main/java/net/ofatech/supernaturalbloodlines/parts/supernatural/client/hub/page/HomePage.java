@@ -138,7 +138,9 @@ public final class HomePage implements HubPageView {
             int ring = BookPackPage.rankRing(rank);
             int gw = f.font().width(glyph);
             // a ringed symbol takes a chip a pixel taller each way, so the ring clears the letter
-            Rect chipRect = ring != 0 ? new Rect(cx, cy - 1, 17, 14) : new Rect(cx, cy, gw + 8, 11);
+            // the Grimoire's small page: a pixel more each way, so the symbol reads at normal size
+            int grow = f.theme() instanceof net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.theme.GrimoireTheme ? 1 : 0;
+            Rect chipRect = ring != 0 ? new Rect(cx, cy - 1 - grow, 17 + 2 * grow, 14 + 2 * grow) : new Rect(cx, cy - grow, gw + 8 + 2 * grow, 11 + 2 * grow);
             BookKit.chip(f, chipRect, false);
             // a dark face inside the chip, so the eye colours (gold above all) glow as they do on a wolf, on every theme's paper
             f.g.fill(chipRect.x() + 2, chipRect.y() + 2, chipRect.right() - 2, chipRect.bottom() - 2, 0xFF17110D);

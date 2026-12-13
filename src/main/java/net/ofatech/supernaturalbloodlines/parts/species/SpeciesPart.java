@@ -235,6 +235,8 @@ public final class SpeciesPart {
             net.ofatech.supernaturalbloodlines.parts.species.npc.NpcPackBrain.register();
             net.ofatech.supernaturalbloodlines.parts.species.npc.WeakSpark.register();
             net.ofatech.supernaturalbloodlines.parts.species.npc.PackSkills.register();
+            net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions.install(net.ofatech.supernaturalbloodlines.parts.species.npc.PackSkillAction.SURGE);
+            net.ofatech.supernaturalbloodlines.shared.hud.ExtraActions.install(net.ofatech.supernaturalbloodlines.parts.species.npc.PackSkillAction.SPIRITS);
             net.ofatech.supernaturalbloodlines.parts.species.pack.AlphaTrialBoss.register();
             // plan 15d: the pack's NPC members: their orders, hunting trips and chest sorting
             net.ofatech.supernaturalbloodlines.parts.species.npc.NpcOrders.register();

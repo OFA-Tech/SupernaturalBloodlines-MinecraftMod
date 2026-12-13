@@ -56,6 +56,22 @@ public final class ActionRoarGameTests {
         helper.succeed();
     }
 
+    /** Moonblood Surge and Wolf Spirits are wheel actions too: a werewolf may pick the Surge, only an Alpha the Spirits, and neither is put in a slot on its own. */
+    @GameTest(template = "empty", templateNamespace = NS, batch = "hud_roar")
+    public static void surgeAndSpiritsAreListedNotPlaced(GameTestHelper helper) {
+        var surge = ExtraActions.get(net.ofatech.supernaturalbloodlines.parts.species.npc.PackSkillAction.SURGE_ID).orElseThrow(() -> new AssertionError("no Surge action"));
+        var spirits = ExtraActions.get(net.ofatech.supernaturalbloodlines.parts.species.npc.PackSkillAction.SPIRITS_ID).orElseThrow(() -> new AssertionError("no Spirits action"));
+        ServerPlayer alpha = wolf(helper, Rank.ALPHA);
+        helper.assertTrue(surge.available(alpha) && spirits.available(alpha), "an Alpha cannot pick the Surge or the Spirits");
+        helper.assertTrue(!surge.placedByDefault() && !spirits.placedByDefault(), "a pack power is put in a slot on its own");
+        clean(alpha);
+        ServerPlayer beta = wolf(helper, Rank.BETA);
+        helper.assertTrue(surge.available(beta) && !spirits.available(beta), "a Beta: the Surge yes, the Spirits no");
+        clean(beta);
+        helper.assertTrue(!surge.available(TestPlayers.createMortal(helper)), "a human can pick the Surge");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS, batch = "hud_roar")
     public static void anAlphaGetsBiteInSlotOneAndTheRoarInTheNextEmptySlot(GameTestHelper helper) {
         ServerPlayer p = wolf(helper, Rank.ALPHA);

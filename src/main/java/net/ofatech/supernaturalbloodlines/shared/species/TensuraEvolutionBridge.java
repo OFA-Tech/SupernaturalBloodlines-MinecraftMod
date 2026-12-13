@@ -42,7 +42,7 @@ public final class TensuraEvolutionBridge {
             return List.of();
         }
         if (!ensureInitialized()) {
-            return List.of(unread("Tensura evolution API"));
+            return List.of(unread("api"));
         }
         Object instance;
         Object current;
@@ -54,7 +54,7 @@ public final class TensuraEvolutionBridge {
             instance = race.get();
             current = instanceGetRace.invoke(instance);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            return List.of(unread("current race"));
+            return List.of(unread("current_race"));
         }
         if (current == null) {
             return List.of();
@@ -67,11 +67,11 @@ public final class TensuraEvolutionBridge {
                 targets.putIfAbsent(idOf(t), t);
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
-            out.add(unread("next evolutions"));
+            out.add(unread("next"));
         }
         if (tensuraRace.isInstance(current)) {
-            extra(getAwakeningEvolution, "awakening evolution", current, instance, p, targets, out);
-            extra(getHarvestFestivalEvolution, "harvest festival evolution", current, instance, p, targets, out);
+            extra(getAwakeningEvolution, "awakening", current, instance, p, targets, out);
+            extra(getHarvestFestivalEvolution, "harvest", current, instance, p, targets, out);
         }
         List<TensuraEvolution> rows = new ArrayList<>();
         for (Object target : targets.values()) {
@@ -82,6 +82,10 @@ public final class TensuraEvolutionBridge {
     }
 
     private static void extra(Method m, String what, Object current, Object instance, LivingEntity p, Map<Object, Object> targets, List<TensuraEvolution> out) {
+        if (m == null) {
+            out.add(unread(what)); // this Tensura has no such method: only that target is unread
+            return;
+        }
         try {
             Object t = m.invoke(current, instance, p);
             if (t != null) {
@@ -100,13 +104,13 @@ public final class TensuraEvolutionBridge {
             name = String.valueOf(idOf(target));
         }
         if (!tensuraRace.isInstance(target)) {
-            return new TensuraEvolution(name, TensuraEvolution.UNREAD, List.of(new TensuraEvolution.RequirementLine("not a Tensura race: " + target.getClass().getSimpleName(), TensuraEvolution.UNREAD)));
+            return new TensuraEvolution(name, TensuraEvolution.UNREAD, List.of(new TensuraEvolution.RequirementLine(TensuraEvolution.key("not_tensura", target.getClass().getSimpleName()), TensuraEvolution.UNREAD)));
         }
         Map<?, ?> reqs;
         try {
             reqs = (Map<?, ?>) getEvolutionRequirements.invoke(target, instance, p);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            return new TensuraEvolution(name, TensuraEvolution.UNREAD, List.of(new TensuraEvolution.RequirementLine("requirements", TensuraEvolution.UNREAD)));
+            return new TensuraEvolution(name, TensuraEvolution.UNREAD, List.of(new TensuraEvolution.RequirementLine(TensuraEvolution.key("requirements"), TensuraEvolution.UNREAD)));
         }
         List<TensuraEvolution.RequirementLine> lines = new ArrayList<>();
         List<Float> weights = new ArrayList<>();
@@ -136,7 +140,7 @@ public final class TensuraEvolutionBridge {
     }
 
     private static TensuraEvolution unread(String what) {
-        return new TensuraEvolution(what, TensuraEvolution.UNREAD, List.of());
+        return new TensuraEvolution(TensuraEvolution.key("unread." + what), TensuraEvolution.UNREAD, List.of());
     }
 
     private static Object idOf(Object race) {
@@ -145,6 +149,16 @@ public final class TensuraEvolutionBridge {
             return id != null ? id : race;
         } catch (ReflectiveOperationException | RuntimeException e) {
             return race;
+        }
+    }
+
+    /** A method only some Tensura versions have: null without it, so its target alone is listed as unread. */
+    @org.jetbrains.annotations.Nullable
+    private static Method optional(Class<?> owner, String name, Class<?> instanceClass) {
+        try {
+            return owner.getMethod(name, instanceClass, LivingEntity.class);
+        } catch (NoSuchMethodException | RuntimeException e) {
+            return null;
         }
     }
 
@@ -170,8 +184,8 @@ public final class TensuraEvolutionBridge {
                 getRaceName = manasRace.getMethod("getName");
                 getRegistryName = manasRace.getMethod("getRegistryName");
                 getEvolutionRequirements = tensura.getMethod("getEvolutionRequirements", instanceClass, LivingEntity.class);
-                getAwakeningEvolution = tensura.getMethod("getAwakeningEvolution", instanceClass, LivingEntity.class);
-                getHarvestFestivalEvolution = tensura.getMethod("getHarvestFestivalEvolution", instanceClass, LivingEntity.class);
+                getAwakeningEvolution = optional(tensura, "getAwakeningEvolution", instanceClass);
+                getHarvestFestivalEvolution = optional(tensura, "getHarvestFestivalEvolution", instanceClass);
                 getRequirementComponent = evoReq.getMethod("getRequirementComponent", instanceClass, LivingEntity.class);
                 getRequirementProgress = evoReq.getMethod("getProgress", instanceClass, LivingEntity.class);
                 tensuraRace = tensura;

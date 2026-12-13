@@ -1,14 +1,24 @@
 package net.ofatech.supernaturalbloodlines.shared.species;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * A Tensura evolution target for the hub TEN tab: the race name, overall progress (0 to 1), and each requirement line with its own text and progress (0 to 1).
  * Built on the server from Tensura's own API (Tensura is optional) and sent in the hub snapshot. Empty list when Tensura is absent or the player has no race.
- * A progress of {@link #UNREAD} marks what could not be read: the row or line is listed with what it is, never a guessed number.
+ * A progress of {@link #UNREAD} marks what could not be read: the row or line is listed with what it is, never a guessed number. A text that starts with
+ * {@link #KEY} is a language key of ours ({@code #key:arg:arg}), translated on the client.
  */
 public record TensuraEvolution(String targetName, float progress, List<RequirementLine> requirements) {
     public static final float UNREAD = -1f;
+    /** The wire caps: more targets or requirements than this are cut, the last kept place saying how many more there are. */
+    public static final int MAX_TARGETS = 8;
+    public static final int MAX_REQUIREMENTS = 16;
+    public static final String KEY = "#";
+    private static final Pattern RAW_NUMBER = Pattern.compile("(?<![\\d.,])(\\d{4,})(?:\\.0+)?(?![\\d.,])");
 
     public record RequirementLine(String text, float progress) {
         public boolean readable() {
@@ -17,11 +27,53 @@ public record TensuraEvolution(String targetName, float progress, List<Requireme
     }
 
     public TensuraEvolution {
-        requirements = List.copyOf(requirements);
+        requirements = capRequirements(requirements);
     }
 
     public boolean readable() {
         return progress >= 0;
+    }
+
+    /** A "+N more" row or line: listed, so nothing is dropped silently. */
+    public boolean isMore() {
+        return isMore(targetName);
+    }
+
+    public static boolean isMore(String text) {
+        return text.startsWith(KEY + "more:");
+    }
+
+    /** A text that is one of our language keys with its arguments. */
+    public static String key(String key, Object... args) {
+        StringBuilder s = new StringBuilder(KEY).append(key);
+        for (Object a : args) {
+            s.append(':').append(a);
+        }
+        return s.toString();
+    }
+
+    /** Which row label the client draws: a readable target, a "+N more" row, or a "could not read" row. */
+    public static String labelKey(TensuraEvolution e) {
+        return e.isMore() ? "tensura.more" : e.readable() ? "tensura_row" : "tensura_unread";
+    }
+
+    /** At most {@link #MAX_TARGETS}: past it the last place is a "+N more" row. */
+    public static List<TensuraEvolution> cap(List<TensuraEvolution> rows) {
+        if (rows.size() <= MAX_TARGETS) {
+            return List.copyOf(rows);
+        }
+        List<TensuraEvolution> out = new ArrayList<>(rows.subList(0, MAX_TARGETS - 1));
+        out.add(new TensuraEvolution(key("more", rows.size() - out.size()), UNREAD, List.of()));
+        return List.copyOf(out);
+    }
+
+    private static List<RequirementLine> capRequirements(List<RequirementLine> lines) {
+        if (lines.size() <= MAX_REQUIREMENTS) {
+            return List.copyOf(lines);
+        }
+        List<RequirementLine> out = new ArrayList<>(lines.subList(0, MAX_REQUIREMENTS - 1));
+        out.add(new RequirementLine(key("more", lines.size() - out.size()), UNREAD));
+        return List.copyOf(out);
     }
 
     /** Overall progress as Tensura counts it: each requirement's weight (its share, the weights summing to 100) times its progress capped at 1. */
@@ -31,5 +83,16 @@ public record TensuraEvolution(String targetName, float progress, List<Requireme
             sum += weights.get(i) * Math.min(1f, Math.max(0f, progress.get(i)));
         }
         return Math.min(100f, sum) / 100f;
+    }
+
+    /** Tensura's text prints its numbers as raw doubles ("800000.0"): shown as 800,000. Only the display text changes. */
+    public static String prettyNumbers(String text) {
+        Matcher m = RAW_NUMBER.matcher(text);
+        StringBuilder out = new StringBuilder();
+        while (m.find()) {
+            String digits = m.group(1);
+            m.appendReplacement(out, digits.length() > 18 ? digits : String.format(Locale.ROOT, "%,d", Long.parseLong(digits)));
+        }
+        return m.appendTail(out).toString();
     }
 }
