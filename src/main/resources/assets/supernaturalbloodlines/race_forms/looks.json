@@ -1980,22 +1980,27 @@
     "races": {
       "mysticism:arch_doll": {
         "pieces": [
-          "metal_overlay:#8a9ab0",
-          "doll_joints",
+          "metal_overlay:#d6e2f2",
+          "doll_joints:#9aa8bc",
+          "doll_veins:#8ad8ff",
           "horns_small:#4a4a58"
         ]
       },
       "mysticism:chaos_doll": {
         "pieces": [
-          "metal_overlay:#5a3a4a",
-          "doll_joints",
+          "metal_overlay:#6a5880",
+          "doll_joints:#3a2e48",
+          "doll_veins:#ff3a5a",
+          "doll_spikes:#3a3046",
           "horns_curved:#2a1a22"
         ]
       },
       "mysticism:chaos_metalloid": {
         "pieces": [
-          "metal_overlay:#3a2a40",
-          "doll_joints",
+          "metal_overlay:#46385a",
+          "doll_joints:#241c32",
+          "doll_veins:#b868ff",
+          "doll_spikes:#2a2036",
           "horns_curved:#1a1220",
           "wings_leather:#2a1a30",
           "flame_aura:#a050d0"
@@ -2003,16 +2008,18 @@
       },
       "mysticism:daemon_doll": {
         "pieces": [
-          "metal_overlay:#8a5a5a",
-          "doll_joints",
+          "metal_overlay:#b88a78",
+          "doll_joints:#6a4038",
+          "doll_veins:#ff7a50",
           "horns_curved:#4a2a2a"
         ]
       },
       "mysticism:devil_doll": {
         "pieces": [
-          "metal_overlay:#a07a5a",
-          "doll_joints",
-          "horns_curved",
+          "metal_overlay:#d8b46c",
+          "doll_joints:#8a6234",
+          "doll_veins:#e0fff8",
+          "horns_curved:#c8a050",
           "wings_leather:#3a2a2a"
         ]
       },
@@ -2375,7 +2382,7 @@
       "tensurahorizons:divine_automaton": {
         "pieces": [
           "metal_overlay:#d8c880",
-          "doll_joints",
+          "doll_joints:#8a7a40",
           "crystal_shards:#fff0a0",
           "halo:#fff0a0"
         ]

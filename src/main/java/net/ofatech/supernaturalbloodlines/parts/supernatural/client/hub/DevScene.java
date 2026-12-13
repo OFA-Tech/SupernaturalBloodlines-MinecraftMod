@@ -50,6 +50,10 @@ final class DevScene {
         if (p == null) {
             return;
         }
+        if (DollScenes.is(name)) {
+            DollScenes.show(name, flags);
+            return;
+        }
         String race = switch (name.replace("_human", "")) {
             case "storm" -> "tensurahorizons:storm_dragon";
             case "ogre" -> "tensura:ogre";
@@ -253,6 +257,7 @@ final class DevScene {
         realScene = name.startsWith("real_");
         restNow = name.equals("ranga") && !howlNow;
         strikeNow = flags.contains("strike");
+        showing |= DollScenes.is(name);
         if (!listening) {
             listening = true;
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
@@ -288,8 +293,13 @@ final class DevScene {
             return;
         }
         if (showing) {
-            mc.options.fov().set(flags.contains("close") ? 26 : name.equals("ranga") ? 70 : 57);
+            mc.options.fov().set(flags.contains("close") ? 40 : name.equals("ranga") ? 70 : 57);
             show(name, flags, false);
+            return;
+        }
+        if (DollScenes.isReal(name)) {
+            mc.options.fov().set(70);
+            DollScenes.real(name, server);
             return;
         }
         if (name.startsWith("real_")) {

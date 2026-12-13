@@ -2,6 +2,7 @@ package net.ofatech.supernaturalbloodlines.core.appearance;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
@@ -15,6 +16,9 @@ public final class SlotLooks {
     /** One gallery tile; {@code piece} is only set for {@link Kind#PIECE}. */
     public record Tile(Kind kind, String piece) {
     }
+
+    /** Pieces that are drawn over another and mean nothing without it: choosing one of them draws the one it sits on too (the doll's seams, spurs and joints need its plating). */
+    public static final Map<String, String> UNDER = Map.of("doll_veins", "metal_overlay", "doll_spikes", "metal_overlay", "doll_joints", "metal_overlay");
 
     private SlotLooks() {
     }
@@ -36,7 +40,9 @@ public final class SlotLooks {
         }
         for (Slot slot : Slot.values()) {
             SlotChoice choice = offered.contains(slot) ? choices.of(slot).cleaned(slot) : SlotChoice.DEFAULT;
-            List<String> chosen = choice.pieces().orElse(List.of());
+            List<String> picked = choice.pieces().orElse(List.of());
+            Set<String> chosen = new java.util.HashSet<>(picked);
+            picked.forEach(n -> chosen.add(UNDER.getOrDefault(n, n)));
             for (String n : SlotCatalog.pieces(slot).stream().filter(chosen::contains).filter(p -> !net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.VIRTUAL.contains(p)).toList()) {
                 var palette = SlotCatalog.palette(n);
                 int colour = choice.tint() >= 0 && choice.tint() < palette.size() ? palette.get(choice.tint())

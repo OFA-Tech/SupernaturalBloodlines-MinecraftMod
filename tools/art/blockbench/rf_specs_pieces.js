@@ -145,14 +145,7 @@
     body: [B('thorax', [0, 12, 0], [C([-5, 5.5, -4.5], [10, 7, 9.5], 'chitin')]), B('abdomen', [0, 12, 4.5], [C([-4.5, 4.5, 4.5], [9, 8.5, 9.5], 'chitin'), C([-2.6, 5.5, 13.5], [5.2, 5.5, 4], 'chitin')]),
       ...[0, 1, 2, 3].map((i) => spiderLeg(-1, i)), ...[0, 1, 2, 3].map((i) => spiderLeg(1, i))],
   });
-  add('doll_joints', [64, 32], '#8a9ab0', {
-    head: [B('neck', [0, 24, 0], [C([-2.4, 23.4, -2.4], [4.8, 1.2, 4.8], 'metal')])],
-    body: [B('waist', [0, 24, 0], [C([-4.4, 12, -2.4], [8.8, 1.2, 4.8], 'metal')])],
-    right_arm: [B('joint_arm_r', [-5, 22, 0], [C([-8.3, 17.2, -2.3], [4.6, 1.2, 4.6], 'metal'), C([-8.3, 22.2, -2.3], [4.6, 1.8, 4.6], 'metal')])],
-    left_arm: [B('joint_arm_l', [5, 22, 0], [C([3.7, 17.2, -2.3], [4.6, 1.2, 4.6], 'metal'), C([3.7, 22.2, -2.3], [4.6, 1.8, 4.6], 'metal')])],
-    right_leg: [B('joint_leg_r', [-1.9, 12, 0], [C([-4.2, 5.4, -2.3], [4.6, 1.2, 4.6], 'metal'), C([-4.2, 10.4, -2.3], [4.6, 1.6, 4.6], 'metal')])],
-    left_leg: [B('joint_leg_l', [1.9, 12, 0], [C([-0.4, 5.4, -2.3], [4.6, 1.2, 4.6], 'metal'), C([-0.4, 10.4, -2.3], [4.6, 1.6, 4.6], 'metal')])],
-  });
+  // doll_joints and metal_overlay (the dolls' magisteel) are in rf_specs_dolls.js
 
   // ---- over the whole body ----
   overlay('fur_overlay', 'fur', '#b08a5a', 0.35);
@@ -162,5 +155,4 @@
   overlay('stone_overlay', 'stone', '#8a8a8a', 0.4);
   overlay('bark', 'plates', '#6a4a30', 0.4);
   overlay('oni_skin', 'oni', '#c85a4a', 0.4);
-  overlay('metal_overlay', 'metal', '#8a9ab0', 0.45);
 })();
