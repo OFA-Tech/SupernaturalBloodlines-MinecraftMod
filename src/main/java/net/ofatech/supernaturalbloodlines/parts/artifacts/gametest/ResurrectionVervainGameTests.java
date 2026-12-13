@@ -319,6 +319,7 @@ public final class ResurrectionVervainGameTests {
             return;
         }
         ServerPlayer caster = vampire(helper);
+        RiteTestSupport.place(helper, caster); // the ring is bound to the one on the circle: without a player there the rite gives everything back
         try {
             RiteTestSupport.start(helper, "ward_of_return", caster, List.of(new ItemStack(Items.TOTEM_OF_UNDYING)));
             var items = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
@@ -330,6 +331,7 @@ public final class ResurrectionVervainGameTests {
             helper.assertTrue(ArtifactItems.isBoundTo(made, caster.getUUID()), "the new ring is not bound to the one on the circle");
         } finally {
             RiteTestSupport.clearDropped(helper);
+            RiteTestSupport.remove(helper, caster);
         }
         helper.succeed();
     }
