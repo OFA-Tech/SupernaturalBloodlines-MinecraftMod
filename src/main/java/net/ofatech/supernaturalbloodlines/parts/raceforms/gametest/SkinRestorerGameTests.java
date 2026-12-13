@@ -12,9 +12,13 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
+import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
+import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /**
@@ -83,5 +87,28 @@ public class SkinRestorerGameTests {
         List<String> inHuman = skinClear(helper, p);
         helper.assertFalse(inHuman.contains("supernaturalbloodlines.skinrestorer.refused_self"), "/skin clear in the human form was refused");
         helper.succeedWhen(() -> helper.assertTrue(ran(inHuman), "/skin clear in the human form did not run: " + inHuman));
+    }
+
+    /** The owner's case: a True Dragonewt (a race with no forms) drawn as the draconic body picked in its Body slot is refused; humanoid or plain, /skin runs. */
+    @GameTest(template = "empty", templateNamespace = SupernaturalBloodlines.MODID)
+    public static void aDraconicTrueDragonewtIsRefusedAndAHumanoidOneIsNot(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.create(helper);
+        io.github.manasmods.manascore.race.api.RaceAPI.getRaceFrom(p).setRace(net.minecraft.resources.ResourceLocation.parse("tensura:true_dragonewt"), false);
+        p.setData(RaceFormSaved.VIEW, FormView.NONE);
+        p.setData(AppearanceSaved.LOOKS, LookChoices.EMPTY.with(Form.HUMAN, Slot.BODY, ShowLooks.choice("dnewt_draconic")));
+        List<String> draconic = skinClear(helper, p);
+        helper.assertTrue(draconic.contains("supernaturalbloodlines.skinrestorer.refused_self"), "/skin clear on the draconic body was not refused: " + draconic);
+        helper.assertFalse(ran(draconic), "SkinRestorer ran on the draconic body: " + draconic);
+
+        p.setData(AppearanceSaved.LOOKS, LookChoices.EMPTY.with(Form.HUMAN, Slot.BODY, ShowLooks.choice("dnewt_humanoid")));
+        List<String> humanoid = skinClear(helper, p);
+        helper.assertFalse(humanoid.contains("supernaturalbloodlines.skinrestorer.refused_self"), "/skin clear on the humanoid look was refused");
+        p.setData(AppearanceSaved.LOOKS, LookChoices.EMPTY);
+        List<String> plain = skinClear(helper, p);
+        helper.assertFalse(plain.contains("supernaturalbloodlines.skinrestorer.refused_self"), "/skin clear on the player's own skin was refused");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(ran(humanoid), "/skin clear on the humanoid look did not run: " + humanoid);
+            helper.assertTrue(ran(plain), "/skin clear on the own skin did not run: " + plain);
+        });
     }
 }

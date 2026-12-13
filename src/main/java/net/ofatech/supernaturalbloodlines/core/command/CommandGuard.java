@@ -11,8 +11,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import net.ofatech.supernaturalbloodlines.core.raceform.Form;
-import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 
 /**
  * Puts a check in front of every executable node under another mod's command, through Brigadier's own API: a node built from the old one's builder
@@ -64,10 +62,5 @@ public final class CommandGuard {
             }
         }
         return false;
-    }
-
-    /** A skin change is refused while the player is drawn as their race: a race body or true form (a family's TRUE form), or Werewolves' beast form. */
-    public static boolean formBlocksSkin(FormView view, boolean wolfTransformed) {
-        return wolfTransformed || !view.family().isEmpty() && view.form() == Form.TRUE;
     }
 }

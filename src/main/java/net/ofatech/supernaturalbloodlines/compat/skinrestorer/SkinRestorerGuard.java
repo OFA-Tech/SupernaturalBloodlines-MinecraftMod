@@ -15,12 +15,16 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.appearance.SkinShown;
 import net.ofatech.supernaturalbloodlines.core.command.CommandGuard;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
+import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.WerewolfAside;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /**
- * SkinRestorer's {@code /skin} is refused for a player drawn as their race (a race body or true form, or Werewolves' beast form): their skin is not what shows, and a
+ * SkinRestorer's {@code /skin} is refused for a player drawn as anything but their own skin ({@link SkinShown}: a race body or true form, a body picked in the gallery
+ * such as the draconic Dragonewt, Werewolves' beast form): their skin is not what shows, and a
  * new one would only surprise them on the way back. Every executable node under {@code /skin} but {@code config} is wrapped after SkinRestorer has built it
  * ({@link CommandGuard}); a node with {@code targets} checks those players (and refuses, naming the ones in a race body), any other the player running it. No
  * SkinRestorer class is touched, so a SkinRestorer that builds {@code /skin} otherwise is wrapped the same way, and one without it is left alone with a warning.
@@ -67,8 +71,9 @@ public final class SkinRestorerGuard {
         return out;
     }
 
+    /** Drawn now as anything but their own skin: a true form or race body, a one-form body picked in the gallery (the draconic Dragonewt), Werewolves' beast form. */
     public static boolean inRaceBody(ServerPlayer p) {
-        return CommandGuard.formBlocksSkin(p.getData(RaceFormSaved.VIEW), WerewolfAside.transformed(p));
+        return SkinShown.replaced(AppearanceService.raceOf.apply(p).orElse(""), p.getData(RaceFormSaved.VIEW), p.getData(AppearanceSaved.LOOKS), WerewolfAside.transformed(p));
     }
 
     private static int refuse(CommandContext<CommandSourceStack> ctx, List<String> who) {

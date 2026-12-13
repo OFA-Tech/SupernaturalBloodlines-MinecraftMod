@@ -1,7 +1,6 @@
 package net.ofatech.supernaturalbloodlines.core.command;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -14,8 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
-import net.ofatech.supernaturalbloodlines.core.raceform.Form;
-import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -109,13 +106,5 @@ class CommandGuardTest {
         CommandDispatcher<String> d = new CommandDispatcher<>();
         assertEquals(-1, guard(d));
         assertTrue(d.getRoot().getChildren().isEmpty());
-    }
-
-    @Test
-    void onlyARaceBodyOrTheTrueFormBlocks() {
-        assertFalse(CommandGuard.formBlocksSkin(FormView.NONE, false), "a plain player (no race family) was blocked");
-        assertFalse(CommandGuard.formBlocksSkin(new FormView("dragon", Form.HUMAN, java.util.Optional.empty()), false), "the human form was blocked");
-        assertTrue(CommandGuard.formBlocksSkin(new FormView("dragon", Form.TRUE, java.util.Optional.empty()), false));
-        assertTrue(CommandGuard.formBlocksSkin(FormView.NONE, true), "Werewolves' beast form was not blocked");
     }
 }

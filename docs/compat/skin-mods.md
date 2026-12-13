@@ -32,8 +32,12 @@ under the shell. The shell is read from the skin `player.getSkin()` returns, whi
 
 ## SkinRestorer
 
-`/skin` is refused for a player drawn as their race: a race body or true form (a family's TRUE form), or Werewolves' beast form. Their skin is not what
-shows, and a new one would only surprise them on the way back. In the human form, or with no race body at all, `/skin` works as before.
+`/skin` is refused for a player drawn as anything but their own skin (`core/appearance/SkinShown`, read from what the server stores and every client is
+sent): a family's true form (its creature copy, body of ours, a body picked in its Body slot, the drake, or its pieces), a race with no forms drawn as a
+one-form body picked in the gallery (the draconic True Dragonewt, which is also its reset look), or Werewolves' beast form. Their skin is not what shows,
+and a new one would only surprise them on the way back. In the human form, the Dragonewt's humanoid look, or with no race body at all, `/skin` works as
+before. The client draw asks `SkinShown` for the one-form body too; `SkinShownTest` checks the two cannot disagree (every one-form body ships its model, and
+no race offering one has a family with a human form of its own).
 
 How (`compat/skinrestorer/SkinRestorerGuard`, `core/command/CommandGuard`): on `RegisterCommandsEvent` at `EventPriority.LOWEST`, after SkinRestorer has
 built `/skin`, every executable node under it but `config` is rebuilt from its own builder with a checking command and added to the same parent, which
@@ -46,5 +50,6 @@ masks, hair paint, grey skins, eye masks and Skin Layers' pixels. Those caches a
 this frees the old one's textures at once.
 
 Tests: `CommandGuardTest` (the guard on SkinRestorer's tree shape: self and targets, refusal and pass-through, `config` left alone),
-`SkinRestorerGameTests` (registered only with SkinRestorer: the real `/skin clear` refused in the true form, run in the human form), `SkinChangesTest`
+`SkinRestorerGameTests` (registered only with SkinRestorer: the real `/skin clear` refused in the true form and on a draconic True Dragonewt, run in the human
+form and on a humanoid or plain one), `SkinShownTest`, `SkinChangesTest`
 (the watcher's change detection), `SkinShellTest` (masks, nets, voxel-only paint, the shell's thickness and the push).

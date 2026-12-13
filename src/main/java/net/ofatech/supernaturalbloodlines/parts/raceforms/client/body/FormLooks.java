@@ -111,7 +111,8 @@ public final class FormLooks {
                 choices = saved.of(Form.HUMAN);
             }
             // a race with no forms whose one form has a body of ours chosen (the Dragonewt's draconic body): drawn from the race and the synced look only
-            Optional<String> oneForm = ShowLooks.oneFormBody(race, SlotOffer.chosenIn(choices, Slot.BODY)).filter(ModelBodies::has);
+            // the same decision as the server's (SkinShown), the model's presence aside (every one-form body ships one: SkinShownTest)
+            Optional<String> oneForm = net.ofatech.supernaturalbloodlines.core.appearance.SkinShown.oneFormBody(race, choices).filter(ModelBodies::has);
             if (oneForm.isPresent()) {
                 RaceLook body = new RaceLook(List.of(), oneForm, new net.minecraft.nbt.CompoundTag(), 0xffffff, 1f, 0f, List.of(), false, Set.of(),
                         Optional.of(new LookAssets.HeldSpot(net.ofatech.supernaturalbloodlines.core.raceform.HeldSpots.Anchor.BODY, 0f, 0f, 0f, 0f, 0f, 1f, 0f, true)));
