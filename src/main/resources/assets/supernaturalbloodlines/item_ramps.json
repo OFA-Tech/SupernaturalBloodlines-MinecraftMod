@@ -278,6 +278,445 @@
       "232a3c",
       "b48ad8 7a4aa8",
       "e4f4dc"
+    ],
+    "item/3d/alpha_spark": [
+      "d01c2c b01828 1a0508",
+      "ffa060"
+    ],
+    "item/3d/cursed_white_oak_ash_dagger": [
+      "9236e5 8531d0 802fc8 7d2ec4",
+      "732ab3 541e82 3b155b"
+    ],
+    "item/3d/esther_grimoire": [
+      "efe3c0 e0b040 c8b48a 8f5530",
+      "6b3a1e 3f2010",
+      "a31622"
+    ],
+    "item/3d/hearing_device": [
+      "6a6e7a 4a4d58 34363e 1c1d24",
+      "8a94a4",
+      "e0e8f0 b8c0cc",
+      "e02030"
+    ],
+    "item/3d/herb_paste": [
+      "9acc70 5c8a3c",
+      "e8dcc0 a08050 8a6a3a 6b4f2a",
+      "9fb8c4",
+      "cfe3ea"
+    ],
+    "item/3d/kol_grimoire": [
+      "6a3f8c 4a2a66 2c1640",
+      "d8fff8 6fe0d0",
+      "b8c0cc",
+      "efe3c0 c8b48a"
+    ],
+    "item/3d/mantle_of_the_beast": [
+      "0c0912",
+      "5f5785 433c5f 2b2640",
+      "c8a040",
+      "e02030"
+    ],
+    "item/3d/memory_claws": [
+      "7a3a40 7a1020 5a2a30 3a1a20",
+      "c8fbff 6fe0e8 3a9aa8",
+      "d8d0bc b8ae96",
+      "ece4d2"
+    ],
+    "item/3d/mikaels_stake": [
+      "e0d4ba e0b040 d4c8ae c9bd9f",
+      "b8aa8c a67c20 6a4528 4a2e1a",
+      "a31622",
+      "fff4c8"
+    ],
+    "item/3d/moonstone": [
+      "ffffff f8faf8 f4f6f4 eceeea",
+      "cdd3d4 b4c2cc",
+      "cfe0f2"
+    ],
+    "item/3d/mountain_ash_dust": [
+      "2c2c34 16161c",
+      "6a6a74 4a4a52"
+    ],
+    "item/3d/northern_blue_wolfsbane": [
+      "7a8ae8 3a4ac0 222a88",
+      "3e8a34 2a6a26"
+    ],
+    "item/3d/northern_blue_wolfsbane_ash": [
+      "4a5ae0",
+      "d4d2cc a8a8a2 74767a"
+    ],
+    "item/3d/northern_blue_wolfsbane_seeds": [
+      "7a8ae8 3a4ac0 222a88",
+      "d8b888 c8a878 b89868 a88858",
+      "8a6a3a"
+    ],
+    "item/3d/npc_alpha_spark_0": [
+      "a07818 3a2a08",
+      "ffe070"
+    ],
+    "item/3d/npc_alpha_spark_1": [
+      "ffd060 c06a14 3a1a08"
+    ],
+    "item/3d/npc_alpha_spark_2": [
+      "c83418 3a1008",
+      "ffa850"
+    ],
+    "item/3d/phoenix_soul": [
+      "d6e0ff 2a2a50",
+      "f4f8ff"
+    ],
+    "item/3d/phoenix_stone": [
+      "d63424 7a1410",
+      "ffd6a8 ff9a70"
+    ],
+    "item/3d/phoenix_sword": [
+      "ff9a70 c8a03c 4a2e1a",
+      "8a94a4",
+      "d63424 8c1814",
+      "e4eaf2 b8c0cc"
+    ],
+    "item/3d/silver_dagger": [
+      "2a2a34",
+      "aab6c4 8a93a4",
+      "f4f8fc d4dce6 b8c0cc"
+    ],
+    "item/3d/silver_poppet": [
+      "1e1410",
+      "8f98a8 6a7488",
+      "ffffff eef1f6 cfd5de"
+    ],
+    "item/3d/spirit_poppet": [
+      "1e1410",
+      "d0eefc a8d8f0 6aa4d0 4a82b0",
+      "ffffff"
+    ],
+    "item/3d/sun_poppet": [
+      "f0c040 c08a1c 8a5a14 1e1410",
+      "fff3b0 f8dc78"
+    ],
+    "item/3d/taser": [
+      "4a4a58 34363e 1c1c24",
+      "6fe0ff",
+      "8a94a4",
+      "ffffff b8c0cc"
+    ],
+    "item/3d/the_cure": [
+      "d03040 a0101c 8a0c14",
+      "9fb8c4",
+      "e8eef4 cfe3ea"
+    ],
+    "item/3d/the_elixir": [
+      "c8323e a31622",
+      "f2c84b e0a830 b07a20",
+      "cfe3ea",
+      "fff6c0"
+    ],
+    "item/3d/the_true_cure": [
+      "9fb8c4",
+      "ffffff eaf6ff e8eef4 cfe3ea",
+      "b8c0cc",
+      "f0c84a"
+    ],
+    "item/3d/true_alpha_spark": [
+      "ff3a30 d01818 1a0508",
+      "ffe090 ffd45a"
+    ],
+    "item/3d/valet_pike": [
+      "6e5640 5a4430 4a3426 3f2e20",
+      "2e2018",
+      "9aa4b4 8a94a4 7a8494 6a7280",
+      "4b6b78",
+      "8a7ae0",
+      "e0e8f0 b8c0cc"
+    ],
+    "item/3d/vampire_compass": [
+      "d8b460 b8903c 7a5a20",
+      "ffffff"
+    ],
+    "item/3d/vervain": [
+      "3e8a34 2a6a26",
+      "d4b4f0 b48ad8"
+    ],
+    "item/3d/vervain_seeds": [
+      "d8b888 c8a878 b89868 a88858",
+      "8a6a3a 6a4a2a 3e2a16",
+      "b48ad8"
+    ],
+    "item/3d/vervain_tea": [
+      "9aaa4a",
+      "b48ad8",
+      "e8f0e8 ecece6 d4d4cc b8b8b0",
+      "c9a24a"
+    ],
+    "item/3d/white_oak_ash": [
+      "ecebe6 c2c2bc 8e9094",
+      "d8c8a0"
+    ],
+    "item/3d/white_oak_ash_dagger": [
+      "4a3a2c",
+      "aab6c4 6a7388",
+      "f4f8fc d4dce6 c8d2de cdcbc2"
+    ],
+    "item/3d/white_oak_stake": [
+      "f0e6cc e2d6bc b8aa8c 968a70",
+      "6a4528 4a2e1a"
+    ],
+    "item/3d/wolf_lichen": [
+      "7a4a20 6a4a30 4a3220",
+      "d8e450 b4c82c 8aa020"
+    ],
+    "item/3d/wolf_lichen_ash": [
+      "d4d2cc a8a8a2 74767a",
+      "b4c82c"
+    ],
+    "item/3d/yellow_wolfsbane": [
+      "3e8a34 2a6a26",
+      "f4e878 e8cc30 b89a14"
+    ],
+    "item/3d/yellow_wolfsbane_ash": [
+      "d4d2cc a8a8a2 74767a",
+      "e8cc30"
+    ],
+    "item/3d/yellow_wolfsbane_seeds": [
+      "d8b888 c8a878 b89868 a88858",
+      "8a6a3a",
+      "f4e878 f4e068 d8b830 9a7a14"
+    ],
+    "item/alpha_spark": [
+      "ff3a3a d01c2c 7a0e1c 2a0a10",
+      "ffa060"
+    ],
+    "item/augustine_syringe": [
+      "9aa4b4 7a8694 3a4450 20242e",
+      "d03040 a0101c 5c0810",
+      "ffffff e4eaf2 cfdde4 c8d0d8"
+    ],
+    "item/clan_charter": [
+      "dec896 785a32",
+      "96141e"
+    ],
+    "item/cursed_white_oak_ash_dagger": [
+      "9236e5 8230cc 802fc8 6c27a8",
+      "66259e 63249a 3b155b 2f1048"
+    ],
+    "item/esther_grimoire": [
+      "efe3c0 e0b040 c8b48a 8f5530",
+      "6b3a1e 3f2010 1f0f08",
+      "a31622"
+    ],
+    "item/hearing_device": [
+      "6a6e7a 4a4d58 34363e 1c1d24",
+      "101018",
+      "8a94a4",
+      "e0e8f0 b8c0cc",
+      "e02030"
+    ],
+    "item/herb_paste": [
+      "78b450 548c38",
+      "c49460 96683c"
+    ],
+    "item/kol_grimoire": [
+      "6a3f8c 4a2a66 2c1640 1a0c26",
+      "d8fff8 6fe0d0",
+      "e8dcc0 b8a888",
+      "b8c0cc"
+    ],
+    "item/mantle_of_the_beast": [
+      "15111f 0c0912",
+      "7f7aa0 5f5785 433c5f 2b2640",
+      "c8a040",
+      "e02030"
+    ],
+    "item/memory_claws": [
+      "c8fbff 6fe0e8 3a9aa8",
+      "5a2a30",
+      "b8ae96 6e6450",
+      "ece4d2"
+    ],
+    "item/mikaels_stake": [
+      "e2d6bc e0b040 d4c8ae bcae90",
+      "968a70 4a3f2a 4a2e1a",
+      "a31622"
+    ],
+    "item/moonstone": [
+      "cfe0f2 6f7e8a",
+      "ffffff f8faf8 eceeea d3d9da",
+      "b4c2cc"
+    ],
+    "item/mountain_ash_dust": [
+      "3a3a42 28282f 1e1f24 18181e",
+      "5c5d68",
+      "8a90a0"
+    ],
+    "item/mountain_ash_jar": [
+      "1a1a1f",
+      "3e3e46",
+      "c4dcec 8cacc4 8a90a0",
+      "8c643c"
+    ],
+    "item/northern_blue_wolfsbane": [
+      "3e8a34 2a6a26 1e2e1e",
+      "7a8ae8 3a4ac0 222a88"
+    ],
+    "item/northern_blue_wolfsbane_ash": [
+      "d4d2cc a8a8a2 74767a 303236",
+      "4a5ae0"
+    ],
+    "item/northern_blue_wolfsbane_seeds": [
+      "7a8ae8 3a4ac0 222a88",
+      "2a2218"
+    ],
+    "item/npc_alpha_spark_0": [
+      "c89a20 7a5a10 3a2a08",
+      "ffe070"
+    ],
+    "item/npc_alpha_spark_1": [
+      "ffd060 f09a20 d07018 7a3a10",
+      "3a1a08"
+    ],
+    "item/npc_alpha_spark_2": [
+      "d03a1a 8a2410 3a1008",
+      "ffa850 f05a20"
+    ],
+    "item/phoenix_soul": [
+      "d6e0ff 282850"
+    ],
+    "item/phoenix_stone": [
+      "f24e24 e24724 d84324 d13f24",
+      "ca3c24 bf3724 ba3524 b13124",
+      "ad2f24 a92e24 a52c24 a22a24",
+      "ffdcbe ffbe96"
+    ],
+    "item/phoenix_sword": [
+      "585e6c",
+      "c8a03c 784c2c",
+      "d63424 8c1814",
+      "dee4ee b0b8c4"
+    ],
+    "item/rite_page": [
+      "e8d6a8 d4be8c 6e4628 362418",
+      "961e1e"
+    ],
+    "item/sealed_vervain_pouch": [
+      "5c963c",
+      "d6c28e 96693c 5f4126"
+    ],
+    "item/sealed_wolfsbane_pouch": [
+      "d6c28e 96693c 5f4126",
+      "7e4a9c"
+    ],
+    "item/sebastien_tricorn": [
+      "b6a572 3f3f2c 2b2c21 22221c",
+      "1c1d17 171813",
+      "c09c42 bba05a"
+    ],
+    "item/silver_dagger": [
+      "8e9aab 6a7388 20242e",
+      "2a2a34",
+      "f4f8fc c8d2de b8c0cc"
+    ],
+    "item/silver_poppet": [
+      "1e1410",
+      "3a4054",
+      "8f98a8 6a7488",
+      "ffffff eef1f6 cfd5de"
+    ],
+    "item/spirit_poppet": [
+      "1e1410",
+      "d0eefc a8d8f0 6aa4d0 4a82b0",
+      "24476e",
+      "ffffff"
+    ],
+    "item/sun_poppet": [
+      "f0c040 c08a1c 8a5a14 5a3c0a",
+      "1e1410",
+      "fff3b0 f8dc78"
+    ],
+    "item/taser": [
+      "2a2a32 14141a 101018",
+      "ffffff b8c0cc 6a6a78",
+      "6fe0ff",
+      "8a94a4"
+    ],
+    "item/the_cure": [
+      "d03040 a0101c 8a0c14 5c0810",
+      "2c1a1e",
+      "ffffff e8eef4 cfdde4 b8c0cc"
+    ],
+    "item/the_elixir": [
+      "c8323e a31622",
+      "f2c84b e0a830 b07a20",
+      "d9e6ee",
+      "fff6c0"
+    ],
+    "item/the_true_cure": [
+      "a9d4ea 6aa8cf",
+      "ffffff f4fbff dfeef5 e8eef4",
+      "b8c0cc",
+      "f0c84a"
+    ],
+    "item/true_alpha_spark": [
+      "ff5a30 e01818 8a0c10 3a0608",
+      "ffe090 ffd45a"
+    ],
+    "item/valet_pike": [
+      "8a94a4 7a8494 20242e",
+      "5a4430 4a3426 3f2e20 2e2018",
+      "8a7ae0",
+      "e0e8f0 b8c0cc"
+    ],
+    "item/vampire_compass_00 item/vampire_compass_01 item/vampire_compass_02 item/vampire_compass_03 item/vampire_compass_04 item/vampire_compass_05 item/vampire_compass_06 item/vampire_compass_07 item/vampire_compass_08 item/vampire_compass_09 item/vampire_compass_10 item/vampire_compass_11 item/vampire_compass_12 item/vampire_compass_13 item/vampire_compass_14 item/vampire_compass_15 item/vampire_compass_16 item/vampire_compass_17 item/vampire_compass_18 item/vampire_compass_19 item/vampire_compass_20 item/vampire_compass_21 item/vampire_compass_22 item/vampire_compass_23 item/vampire_compass_24 item/vampire_compass_25 item/vampire_compass_26 item/vampire_compass_27 item/vampire_compass_28 item/vampire_compass_29 item/vampire_compass_30 item/vampire_compass_31": [
+      "e6dcc2 b8903c 3a2a1c",
+      "b01c24"
+    ],
+    "item/vervain": [
+      "3e8a34 2a6a26 1e2e1e",
+      "d4b4f0 b48ad8 8a5cb8"
+    ],
+    "item/vervain_seeds": [
+      "8a6a3a 6a4a2a 3e2a16 2a2218"
+    ],
+    "item/vervain_tea": [
+      "ecece6 d8e8e0 d8d8d0 d4d4cc",
+      "d0d0c8 3a3a36",
+      "3e8a34",
+      "9aaa4a",
+      "b48ad8",
+      "c9a24a"
+    ],
+    "item/white_oak_ash": [
+      "ecebe6 c2c2bc 8e9094 303236",
+      "d8c8a0"
+    ],
+    "item/white_oak_ash_dagger": [
+      "8e9aab 8a93a4 20242e",
+      "4a3a2c",
+      "f4f8fc c8d2de d8d6cc a8a69c"
+    ],
+    "item/white_oak_stake": [
+      "e2d6bc d4c8ae bcae90 968a70",
+      "4a3f2a"
+    ],
+    "item/wolf_lichen": [
+      "2e3a14",
+      "7a4a20 6a4a30 4a3220",
+      "d8e450 b4c82c 8aa020"
+    ],
+    "item/wolf_lichen_ash": [
+      "d4d2cc a8a8a2 74767a 303236",
+      "b4c82c"
+    ],
+    "item/yellow_wolfsbane": [
+      "3e8a34 2a6a26 1e2e1e",
+      "f4e878 e8cc30 b89a14"
+    ],
+    "item/yellow_wolfsbane_ash": [
+      "d4d2cc a8a8a2 74767a 303236",
+      "e8cc30"
+    ],
+    "item/yellow_wolfsbane_seeds": [
+      "2a2218",
+      "f4e068 d8b830 9a7a14"
     ]
   },
   "choices": {
