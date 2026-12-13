@@ -40,9 +40,27 @@ public final class VampireEyes {
         return paint(face, hat, map, EyeStyle.IRIS.store(dark), onOverlay, NO_RANK, NO_RANK);
     }
 
-    /** Which pixels of the eyes a mask holds: all of them, the ones that glow (iris pixels, drawn full bright), or the rest (drawn lit like the skin). */
+    /**
+     * Which pixels of the eyes a mask holds: all of them, the ones that glow (iris pixels, drawn full bright), the rest (drawn lit like the skin), or all of them with the
+     * iris in its glowing colour ({@link #glowColour}), the whole mask lit like the skin: a pure vampire's glow, a step below a werewolf's full-bright rank glow.
+     */
     public enum Layer {
-        ALL, BRIGHT, FLAT
+        ALL, BRIGHT, FLAT, VAMPIRE_GLOW
+    }
+
+    /** How far a vampire's glowing iris moves its saturation and its brightness towards full, in percent. */
+    public static final int GLOW_PERCENT = 60;
+
+    /**
+     * A pure vampire's glowing iris: the same hue with its saturation and brightness each moved {@link #GLOW_PERCENT} of the way to full, so a dark iris (the owner's
+     * dark brown) turns a clear amber-brown instead of adding almost nothing as a full-bright overlay did. Alpha unchanged.
+     */
+    public static int glowColour(int argb) {
+        float[] hsb = net.ofatech.supernaturalbloodlines.core.appearance.FurColours.toHsb(argb & 0xFFFFFF);
+        // a grey iris has no hue of its own to saturate (it would turn red): only its brightness goes up
+        float s = hsb[1] < 0.05f ? hsb[1] : hsb[1] + (1f - hsb[1]) * GLOW_PERCENT / 100f;
+        float b = hsb[2] + (1f - hsb[2]) * GLOW_PERCENT / 100f;
+        return argb & 0xFF000000 | net.ofatech.supernaturalbloodlines.core.appearance.FurColours.fromHsb(hsb[0], s, b) & 0xFFFFFF;
     }
 
     public static int[] paint(int[] face, int[] hat, FaceMap map, int stored, boolean onOverlay, int rankCore, int rankRim) {
@@ -117,7 +135,7 @@ public final class VampireEyes {
         if (x < 0 || x > 7 || y < 0 || y > 7 || !opaque(face, hat, map, x, y)) {
             return;
         }
-        out[(8 + y) * SIZE + 8 + (onOverlay ? OVERLAY_DX : 0) + x] = paint.argb();
+        out[(8 + y) * SIZE + 8 + (onOverlay ? OVERLAY_DX : 0) + x] = layer == Layer.VAMPIRE_GLOW && paint.bright() ? glowColour(paint.argb()) : paint.argb();
     }
 
     private static int pixel(int[] face, int[] hat, FaceMap map, int x, int y) {

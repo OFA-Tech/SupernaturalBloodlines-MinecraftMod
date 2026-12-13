@@ -3,7 +3,8 @@ package net.ofatech.supernaturalbloodlines.core.raceform;
 /**
  * What colour a vampire-side eye is painted in and whether it is lit, from the player's kind and their Glow choice. A werewolf-like (a werewolf, a hybrid, an Original
  * hybrid, a tribrid) that chooses Glowing has the eyes of its rank (gold, red, blue, a True Alpha's ring); not glowing, and a pure vampire either way, it is the colour
- * the Eyes tab chose (the skin's own, or a darker version). Glowing is full bright and drawn with the eyes render type; not glowing is lit like the skin. Pure.
+ * the Eyes tab chose (the skin's own, or a darker version). A rank glow is full bright and drawn with the eyes render type; a pure vampire's glow is its colour made
+ * more vivid but lit like the skin ({@link VampireEyes#glowColour}); not glowing is lit like the skin. Pure.
  */
 public final class EyeLight {
     public enum Source {

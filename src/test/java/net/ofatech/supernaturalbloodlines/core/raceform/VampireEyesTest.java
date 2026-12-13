@@ -43,6 +43,40 @@ class VampireEyesTest {
         assertEquals(0xA0 * 45 / 100, got[2]);
     }
 
+    /** Owner rule: a pure vampire's glow is clearly visible on a dark iris (the owner's dark brown): more saturation and brightness, the same hue, the iris pixels only. */
+    @Test
+    void aVampiresGlowMakesTheIrisMoreVividInItsOwnHue() {
+        int owner = 0xFF47352B;
+        int glow = VampireEyes.glowColour(owner);
+        float[] before = net.ofatech.supernaturalbloodlines.core.appearance.FurColours.toHsb(owner & 0xFFFFFF);
+        float[] after = net.ofatech.supernaturalbloodlines.core.appearance.FurColours.toHsb(glow & 0xFFFFFF);
+        assertEquals(before[0], after[0], 0.02f, "the hue changed");
+        assertTrue(after[1] >= before[1] + 0.3f && after[2] >= before[2] + 0.35f, "not clearly brighter and more saturated: " + Integer.toHexString(glow));
+        assertEquals(0xFF, glow >>> 24);
+        int grey = VampireEyes.glowColour(0xFF808080);
+        assertTrue((grey >> 16 & 0xFF) == (grey & 0xFF) && (grey >> 8 & 0xFF) == (grey & 0xFF) && (grey & 0xFF) > 0x80, "a grey iris took a hue: " + Integer.toHexString(grey));
+
+        // on the owner's own face (dark brown irises inside grey and white scleras) the glow layer changes the iris pixels and nothing else
+        int[] face = {
+                0xFF090403, 0xFF090403, 0xFF27110c, 0xFF321a14, 0xFF391f1a, 0xFF2c1611, 0xFF160605, 0xFF080302,
+                0xFF050202, 0xFF160605, 0xFF29130f, 0xFF40241d, 0xFF5f3930, 0xFF482922, 0xFF321a14, 0xFF160605,
+                0xFF100504, 0xFF29130f, 0xFF0c0403, 0xFF200e09, 0xFF391f1a, 0xFF58342b, 0xFF482922, 0xFF321a14,
+                0xFF2e1612, 0xFF5a352d, 0xFFd4795a, 0xFFb75d43, 0xFF130504, 0xFF29130f, 0xFF3f231c, 0xFF482922,
+                0xFF472821, 0xFF848687, 0xFF47352b, 0xFFdf886b, 0xFFc8694e, 0xFF47352b, 0xFF848687, 0xFF371c16,
+                0xFF5a352d, 0xFFeeede9, 0xFF574034, 0xFFffcca5, 0xFFfea98b, 0xFF574034, 0xFFeeede9, 0xFF5a352d,
+                0xFFf29c80, 0xFFffc09e, 0xFFffcda7, 0xFFffd9b4, 0xFFffc9a3, 0xFFffc5a1, 0xFFffae8d, 0xFFcf7456,
+                0xFFffbd9b, 0xFFffd3ad, 0xFFffdcb8, 0xFFffe7c3, 0xFFffdeb9, 0xFFffd7b1, 0xFFffcda7, 0xFFfdb08e};
+        FaceMap map = FaceMap.of(face, new int[64]);
+        int stored = EyeStyle.IRIS_DARK.store(false);
+        int[] plain = VampireEyes.paint(face, new int[64], map, stored, false, VampireEyes.NO_RANK, VampireEyes.NO_RANK, VampireEyes.Layer.ALL);
+        int[] lit = VampireEyes.paint(face, new int[64], map, stored, false, VampireEyes.NO_RANK, VampireEyes.NO_RANK, VampireEyes.Layer.VAMPIRE_GLOW);
+        assertEquals(owner, at(plain, 10, 12));
+        assertEquals(glow, at(lit, 10, 12));
+        assertEquals(glow, at(lit, 13, 12));
+        assertEquals(at(plain, 9, 12), at(lit, 9, 12), "the sclera changed");
+        assertEquals(lit(plain), lit(lit));
+    }
+
     @Test
     void darkKeepsTheHueOfEveryColour() {
         for (int rgb : new int[] {0xFF8C2A1E, 0xFF2EA03C, 0xFFC8C8C8, 0xFF1020F0}) {

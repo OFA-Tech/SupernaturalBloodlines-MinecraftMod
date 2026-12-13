@@ -167,12 +167,16 @@ public final class VampireHead {
         int oddRight = odd == null ? VampireEyes.NO_RANK : odd[1];
         // a tile or hover of the gallery shows the style it stands for; in the world a hybrid kind in Werewolves' human form has the dark sclera round its rank iris
         int eye = PreviewOverride.vampireFor(player.getUUID()).isPresent() ? look.eye() : EyeLight.style(look.eye(), VampireLook.isHybrid(player), wolfHuman);
-        ResourceLocation eyes = VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, how.fullBright() ? VampireEyes.Layer.FLAT : VampireEyes.Layer.ALL, oddLeft, oddRight).orElse(null);
+        // a werewolf-like's glow is its rank colour full bright; a pure vampire's is its own colour made more vivid, lit like the skin (a step below the rank glow:
+        // its dark own colour added almost nothing as a full-bright overlay)
+        boolean rankGlow = how.fullBright() && how.source() == EyeLight.Source.RANK;
+        VampireEyes.Layer layer = rankGlow ? VampireEyes.Layer.FLAT : how.fullBright() ? VampireEyes.Layer.VAMPIRE_GLOW : VampireEyes.Layer.ALL;
+        ResourceLocation eyes = VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, layer, oddLeft, oddRight).orElse(null);
         if (eyes != null) {
             // only the iris glows: the sclera, the pupil and a coloured sclera are drawn lit like the skin, the iris pixels full bright on top. Translucent, not cut-out:
             // the mask lies on the skin's own faces, and Iris with a shader pack draws opaque types in any order, so the skin would cover a cut-out mask
             eyePart.render(pose, buffers.getBuffer(RenderType.entityTranslucent(eyes)), light, overlayCoords);
-            if (how.fullBright()) {
+            if (rankGlow) {
                 VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.BRIGHT, oddLeft, oddRight)
                         .ifPresent(bright -> eyePart.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, overlayCoords));
             }
