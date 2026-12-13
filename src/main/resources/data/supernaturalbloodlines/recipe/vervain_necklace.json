@@ -3,6 +3,6 @@
  "type": "supernaturalbloodlines:jewellery",
  "category": "equipment",
  "pattern": [ "SCS", "M M", " J " ],
- "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "tag": "supernaturalbloodlines:jewellery_string" }, "C": { "item": "minecraft:chain" }, "J": { "tag": "supernaturalbloodlines:vervain" } },
+ "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "tag": "supernaturalbloodlines:jewellery_string" }, "C": { "tag": "c:chains" }, "J": { "tag": "supernaturalbloodlines:vervain" } },
  "result": { "id": "supernaturalbloodlines:vervain_necklace", "count": 1 }
 }

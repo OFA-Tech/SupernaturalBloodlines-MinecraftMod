@@ -11,7 +11,7 @@
       "components": [
         {
           "template": "modopedia:page/headered_text",
-          "text": "Circle: medium circle, ritual chalk.\n\nBinds a Moon Ring to the one on the centre. While a werewolf wears it, they shift at will and are spared the forced full-moon shift.",
+          "text": "Circle: medium circle, ritual chalk.\n\nBinds a Moon Ring, Locket or Bracelet to the one on the centre. While a werewolf wears it, they shift at will and are spared the forced full-moon shift.",
           "header": "Ward of the Moon"
         }
       ]
@@ -20,7 +20,7 @@
       "components": [
         {
           "template": "modopedia:page/headered_text",
-          "text": "The target stands on the centre (the caster if nobody does) and must be a werewolf. An unbound Moon Ring must be among the items: a ring that is already bound is refused.",
+          "text": "The target stands on the centre (the caster if nobody does) and must be a werewolf. An unbound Moon Ring, Locket or Bracelet must be among the items: one that is already bound is refused.",
           "header": "Ward of the Moon"
         }
       ]

@@ -3,6 +3,6 @@
  "type": "supernaturalbloodlines:jewellery",
  "category": "equipment",
  "pattern": [ "SCS", "M M", " J " ],
- "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "tag": "supernaturalbloodlines:jewellery_string" }, "C": { "item": "minecraft:chain" }, "J": { "tag": "c:gems/lapis" } },
+ "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "tag": "supernaturalbloodlines:jewellery_string" }, "C": { "tag": "c:chains" }, "J": { "tag": "c:gems/lapis" } },
  "result": { "id": "supernaturalbloodlines:sun_necklace", "count": 1 }
 }

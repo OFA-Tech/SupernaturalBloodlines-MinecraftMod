@@ -1,0 +1,38 @@
+{
+  "title": "Forged Moon Locket",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:chain"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/bind_forge_moon_necklace",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nCrafts a Moon Locket and binds it to the one on the centre in one step: the Ward of the Moon's materials and the locket's own, two silver ingots, a black kyanite, two string and a chain.",
+          "header": "Moon Locket"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "The target stands on the centre (the caster if nobody does) and must be a werewolf. A Moon Locket made at a crafting table is unbound and does nothing until a rite binds it.\n\nThis rite needs the Werewolves mod.",
+          "header": "Moon Locket"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:bind_forge_moon_necklace",
+          "header": "Moon Locket"
+        }
+      ]
+    }
+  ]
+}

@@ -69,8 +69,15 @@ public final class RiteUnlockTable {
         put(m, "rite_of_lineage_awaken", witchesAnd(RiteKind.WEREWOLF));
         put(m, "ward_of_the_moon", witchesAnd(RiteKind.WEREWOLF));
         put(m, "bind_forge_moon_ring", witchesAnd(RiteKind.WEREWOLF));
+        // jewellery (2026-12-13): each form of a stone is forged and bound by the gate of that stone's ward; vervain is anyone's
+        put(m, "bind_forge_sun_necklace", witchesAnd(RiteKind.VAMPIRE));
+        put(m, "bind_forge_sun_bracelet", witchesAnd(RiteKind.VAMPIRE));
+        put(m, "bind_forge_moon_necklace", witchesAnd(RiteKind.WEREWOLF));
+        put(m, "bind_forge_moon_bracelet", witchesAnd(RiteKind.WEREWOLF));
+        put(m, "ward_of_vervain", witchesAnd());
         put(m, "bind_forge_vervain_ring", witchesAnd());
-        both(m, "fuse_resurrection_stone", witchesAnd(), OLD_RITES);
+        put(m, "bind_forge_vervain_necklace", witchesAnd());
+        put(m, "bind_forge_vervain_bracelet", witchesAnd());
         put(m, "hybrid_blood", witchesAnd(RiteKind.HYBRID, RiteKind.VAMPIRE));
         put(m, "original_blood", witchesAnd(RiteKind.ORIGINAL));
         // the curse that binds a hybrid is lifted by the Moon: every hybrid kind (a kill-awakened one starts bound, R24) learns it, with the Originals
@@ -106,6 +113,8 @@ public final class RiteUnlockTable {
         both(m, "immortality", witchesAnd(), OLD_RITES);
         both(m, "ward_of_return", witchesAnd(), OLD_RITES);
         both(m, "bind_resurrection_ring", witchesAnd(), OLD_RITES);
+        // the Black Resurrection Stone the Ward of Return takes: Esther's era, as the ward (spec 3.6)
+        both(m, "fuse_resurrection_stone", witchesAnd(), OLD_RITES);
         kind(m, "rite_of_the_ward", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         kind(m, "rite_of_the_door_ward", RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
         // plan 20b: the three grand rites of a coven

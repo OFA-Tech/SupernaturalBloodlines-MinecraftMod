@@ -17,12 +17,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.compat.riteitems.RiteItems;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.ArtifactItems;
-import net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.JewelleryTags;
 import net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.MetalTable;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionRiteFactory;
 import net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.rite.FactionRiteFactory.Faction;
@@ -83,12 +82,9 @@ public record BindItemRiteFactory(Optional<Item> input, Item output, Faction fac
             Optional<ItemStack> source = Optional.empty();
             if (factory.input.isPresent()) {
                 Item input = factory.input.get();
-                // master-tag-aware: a sun_necklace fills ward_of_daylight (which names sun_ring) because both share #sunlight_ring;
-                // fall back to exact match so existing rites still work
-                TagKey<Item> masterTag = masterTagOf(input);
-                source = params.consumedItems.stream()
-                        .filter(s -> s.is(input) || (masterTag != null && s.is(masterTag)))
-                        .findFirst();
+                // the ring slot takes any form of the stone through rite_item_tags (sun_ring -> #sunlight_ring), the same answer Enchanted's matching got
+                ItemStack need = new ItemStack(input);
+                source = params.consumedItems.stream().filter(s -> s.is(input) || RiteItems.takes(s, need)).findFirst();
                 if (source.isEmpty()) {
                     RiteTell.refuse(caster, NO_ITEM, input.getDescription());
                     return cancel();
@@ -117,13 +113,5 @@ public record BindItemRiteFactory(Optional<Item> input, Item output, Faction fac
             }
             return false;
         }
-    }
-
-    private static TagKey<Item> masterTagOf(Item item) {
-        if (item == ArtifactItems.SUN_RING.get()) return JewelleryTags.SUNLIGHT;
-        if (ArtifactItems.MOON_RING != null && item == ArtifactItems.MOON_RING.get()) return JewelleryTags.MOONLIGHT;
-        if (item == ArtifactItems.VERVAIN_RING.get()) return JewelleryTags.VERVAIN;
-        if (item == ArtifactItems.RESURRECTION_RING.get()) return JewelleryTags.RESURRECTION;
-        return null;
     }
 }

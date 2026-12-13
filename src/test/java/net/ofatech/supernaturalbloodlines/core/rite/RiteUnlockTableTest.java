@@ -20,10 +20,9 @@ class RiteUnlockTableTest {
         // plus the four rites that give a gene (kind only, R513, R515)
         // plus the two hunter rites (R827, R828; kind only)
         // plus the three ring rites of 2026-12-13 (two forged rings, kind only; the Binding of Return, kind or lore as the Ward of Return)
-        // plus the three new jewellery rites: bind_forge_vervain_ring (kind only), fuse_resurrection_stone (kind or lore),
-        // and the two existing forged rings already counted above; total +3 gated, +2 kind-only, +1 kind-or-lore
-        assertEquals(67, RiteUnlockTable.GATED.size());
-        assertEquals(43, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
+        // plus the nine jewellery rites (plan task 4): the vervain ward and seven forged pieces (kind only), the black stone's fusion (kind or lore)
+        assertEquals(73, RiteUnlockTable.GATED.size());
+        assertEquals(49, RiteUnlockTable.GATED.values().stream().filter(g -> g.lore().isEmpty()).count(), "kind only");
         assertEquals(8, RiteUnlockTable.GATED.values().stream().filter(g -> g.kinds().isEmpty()).count(), "lore only (the four line and Ultimate rites of Finn's eclipse, the four curses; R610 gave the rest a kind)");
         assertEquals(16, RiteUnlockTable.GATED.values().stream().filter(g -> !g.kinds().isEmpty() && !g.lore().isEmpty()).count(), "kind or lore");
     }
@@ -97,7 +96,7 @@ class RiteUnlockTableTest {
                 "rite_of_elemental_communion_water", "rite_of_elemental_communion_wind", "rite_of_elemental_communion_earth", "rite_of_elemental_communion_light",
                 "rite_of_elemental_communion_dark", "rite_of_the_hero_egg"), RiteUnlockTable.taughtBy(RiteUnlockTable.FINN));
         assertEquals(List.of("rite_of_the_cure"), RiteUnlockTable.taughtBy(RiteUnlockTable.ELIJAH));
-        assertEquals(List.of("evolve_blood_sovereign", "evolve_raphael", "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "immortality", "ward_of_return", "bind_resurrection_ring"),
+        assertEquals(List.of("evolve_blood_sovereign", "evolve_raphael", "rite_of_the_broken_line", "rite_of_the_imprisoned_original", "immortality", "ward_of_return", "bind_resurrection_ring", "fuse_resurrection_stone"),
                 RiteUnlockTable.taughtBy(RiteUnlockTable.OLD_RITES));
         assertEquals(List.of("curse_magicule_drain", "curse_skill_seal", "curse_insanity", "curse_susceptibility"), RiteUnlockTable.taughtBy(RiteUnlockTable.CURSES));
         assertEquals(List.of("rite_of_the_valet_pike"), RiteUnlockTable.taughtBy(RiteUnlockTable.BEAST));
@@ -148,6 +147,21 @@ class RiteUnlockTableTest {
         }
         assertFalse(RiteUnlockTable.knows("cursed_dagger", Set.of(RiteKind.VAMPIRE, RiteKind.WEREWOLF, RiteKind.HUNTER, RiteKind.ORIGINAL, RiteKind.HYBRID), Set.of()));
         assertTrue(RiteUnlockTable.GATED.get("cursed_dagger").lore().isEmpty(), "no lore teaches it: a sealed entry says only the kinds");
+    }
+
+    /** Plan task 4: each form is forged under its stone's ward gate; vervain is any witch type's, the black stone Esther's era as the Ward of Return. */
+    @Test
+    void theJewelleryRitesFollowTheirStonesWard() {
+        Set<RiteKind> witches = Set.of(RiteKind.WITCH, RiteKind.SIPHONER, RiteKind.TRIBRID);
+        for (String form : List.of("necklace", "bracelet")) {
+            assertEquals(RiteUnlockTable.GATED.get("ward_of_daylight"), RiteUnlockTable.GATED.get("bind_forge_sun_" + form), form);
+            assertEquals(RiteUnlockTable.GATED.get("ward_of_the_moon"), RiteUnlockTable.GATED.get("bind_forge_moon_" + form), form);
+        }
+        for (String rite : List.of("ward_of_vervain", "bind_forge_vervain_ring", "bind_forge_vervain_necklace", "bind_forge_vervain_bracelet")) {
+            assertEquals(witches, RiteUnlockTable.GATED.get(rite).kinds(), rite);
+            assertTrue(RiteUnlockTable.GATED.get(rite).lore().isEmpty(), rite);
+        }
+        assertEquals(RiteUnlockTable.GATED.get("ward_of_return"), RiteUnlockTable.GATED.get("fuse_resurrection_stone"));
     }
 
     @Test

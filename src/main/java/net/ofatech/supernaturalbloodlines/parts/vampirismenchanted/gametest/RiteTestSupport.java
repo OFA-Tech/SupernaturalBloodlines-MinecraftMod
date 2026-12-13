@@ -84,7 +84,8 @@ public final class RiteTestSupport {
         List<ItemStack> left = new java.util.ArrayList<>(required.stream().map(ItemStack::copy).toList());
         for (ItemStack t : thrown) {
             for (ItemStack r : left) {
-                if (ItemStack.isSameItem(t, r)) {
+                // Enchanted's own comparison (thrown, required), so the rite_item_tags table counts as it does in a real circle
+                if (net.favouriteless.enchanted.common.util.ItemUtils.isSameItemPartial(t, r)) {
                     r.shrink(t.getCount());
                 }
             }

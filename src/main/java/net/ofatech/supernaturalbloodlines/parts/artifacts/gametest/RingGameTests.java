@@ -278,7 +278,7 @@ public final class RingGameTests {
             return;
         }
         List<ItemStack> materials = List.of(stack(net.minecraft.world.item.Items.SUNFLOWER, 2), stack(net.minecraft.world.item.Items.GLOWSTONE_DUST, 4),
-                stack(net.minecraft.world.item.Items.GOLD_INGOT, 4), stack(net.minecraft.world.item.Items.GLOWSTONE, 1));
+                stack(net.minecraft.world.item.Items.GOLD_INGOT, 4), stack(net.minecraft.world.item.Items.GLOWSTONE, 1), stack(net.minecraft.world.item.Items.LAPIS_LAZULI, 1));
         helper.assertTrue(RiteTestSupport.firstMatching(helper, materials).filter("bind_forge_sun_ring"::equals).isPresent(),
                 "the materials start " + RiteTestSupport.firstMatching(helper, materials) + ", not the forged Sun Ring");
         ServerPlayer target = vampire(helper);

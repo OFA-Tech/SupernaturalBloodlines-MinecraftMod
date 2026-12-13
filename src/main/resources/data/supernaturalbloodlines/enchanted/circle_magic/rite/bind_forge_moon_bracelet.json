@@ -1,0 +1,21 @@
+{
+    "neoforge:conditions": [
+        { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" },
+        { "type": "neoforge:mod_loaded", "modid": "werewolves" }
+    ],
+    "items": [
+        { "id": "minecraft:amethyst_shard", "count": 2 },
+        { "id": "werewolves:silver_ingot", "count": 4 },
+        { "id": "supernaturalbloodlines:black_kyanite", "count": 1 },
+        { "id": "minecraft:string", "count": 2 }
+    ],
+    "shapes": {
+        "enchanted:medium_circle": "enchanted:ritual_chalk"
+    },
+    "power": 6000,
+    "factory": {
+        "type": "supernaturalbloodlines:bind_item",
+        "output": "supernaturalbloodlines:moon_bracelet",
+        "faction": "werewolf"
+    }
+}

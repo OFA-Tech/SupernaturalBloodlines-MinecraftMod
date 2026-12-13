@@ -1,0 +1,38 @@
+{
+  "title": "Forged Vervain Bracelet",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:string"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/bind_forge_vervain_bracelet",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nCrafts a Vervain Bracelet and binds it to the one on the centre in one step: the Ward of Vervain's materials and the bracelet's own, two iron ingots, a vervain and two string.",
+          "header": "Vervain Bracelet"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "The target stands on the centre (the caster if nobody does). Anyone can perform this rite. A Vervain Bracelet made at a crafting table is unbound and does nothing until a rite binds it.",
+          "header": "Vervain Bracelet"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:bind_forge_vervain_bracelet",
+          "header": "Vervain Bracelet"
+        }
+      ]
+    }
+  ]
+}

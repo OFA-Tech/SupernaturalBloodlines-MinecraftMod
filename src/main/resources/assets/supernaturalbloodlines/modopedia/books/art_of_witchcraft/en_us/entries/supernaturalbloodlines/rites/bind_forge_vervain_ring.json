@@ -1,7 +1,8 @@
 {
   "title": "Forged Vervain Ring",
   "icon": {
-    "count": 1
+    "count": 1,
+    "id": "minecraft:iron_ingot"
   },
   "assigned_items": [],
   "advancement": "supernaturalbloodlines:rites/known/bind_forge_vervain_ring",
@@ -10,8 +11,8 @@
       "components": [
         {
           "template": "modopedia:page/headered_text",
-          "text": "Circle: medium circle, ritual chalk.\n\nCrafts a Vervain Ring and binds it to the one on the centre in one step: two string, one vervain and four iron ingots.",
-          "header": "Forged Vervain Ring"
+          "text": "Circle: medium circle, ritual chalk.\n\nCrafts a Vervain Ring and binds it to the one on the centre in one step: the Ward of Vervain's materials and the ring's own, four iron ingots and a vervain.",
+          "header": "Vervain Ring"
         }
       ]
     },
@@ -20,7 +21,7 @@
         {
           "template": "modopedia:page/headered_text",
           "text": "The target stands on the centre (the caster if nobody does). Anyone can perform this rite. A Vervain Ring made at a crafting table is unbound and does nothing until a rite binds it.",
-          "header": "Forged Vervain Ring"
+          "header": "Vervain Ring"
         }
       ]
     },
@@ -29,7 +30,7 @@
         {
           "template": "supernaturalbloodlines:page/rite",
           "rite": "supernaturalbloodlines:bind_forge_vervain_ring",
-          "header": "Forged Vervain Ring"
+          "header": "Vervain Ring"
         }
       ]
     }

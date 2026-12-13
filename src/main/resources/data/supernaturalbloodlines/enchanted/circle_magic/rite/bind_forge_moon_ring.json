@@ -5,7 +5,8 @@
     ],
     "items": [
         { "id": "minecraft:amethyst_shard", "count": 3 },
-        { "id": "werewolves:silver_ingot", "count": 6 }
+        { "id": "werewolves:silver_ingot", "count": 6 },
+        { "id": "supernaturalbloodlines:black_kyanite", "count": 1 }
     ],
     "shapes": {
         "enchanted:medium_circle": "enchanted:ritual_chalk"

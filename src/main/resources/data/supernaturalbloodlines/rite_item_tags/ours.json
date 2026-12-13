@@ -1,5 +1,9 @@
 {
   "items": {
-    "supernaturalbloodlines:vervain": "supernaturalbloodlines:vervain"
+    "supernaturalbloodlines:vervain": "supernaturalbloodlines:vervain",
+    "supernaturalbloodlines:sun_ring": "supernaturalbloodlines:sunlight_ring",
+    "supernaturalbloodlines:moon_ring": "supernaturalbloodlines:moonlight_ring",
+    "supernaturalbloodlines:vervain_ring": "supernaturalbloodlines:vervain_ring",
+    "supernaturalbloodlines:resurrection_ring": "supernaturalbloodlines:resurrection_ring"
   }
 }

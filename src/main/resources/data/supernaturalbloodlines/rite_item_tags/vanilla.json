@@ -22,6 +22,7 @@
     "minecraft:feather": "c:feathers",
     "minecraft:slime_ball": "c:slimeballs",
     "minecraft:string": "c:strings",
+    "minecraft:chain": "c:chains",
     "minecraft:blaze_rod": "c:rods/blaze",
     "minecraft:obsidian": "c:obsidians/normal",
     "minecraft:crying_obsidian": "c:obsidians/crying",

@@ -171,14 +171,17 @@ public final class MoonRingGameTests {
 
     /**
      * Owner 2026-12-13: the Ward of the Moon's materials and the Moon Ring's own make the ring and bind it in one rite. They hold the coven's Moon Ring materials too,
-     * so the forged ring's rite must be the one Enchanted picks (its id sorts first on the tie).
+     * so the forged ring's rite must be the one Enchanted picks: its black kyanite gives it three item entries to the coven's two, so it wins on specificity, not on its id.
      */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void forgedMoonRingIsMadeAndBoundAndBeatsTheCovenRite(GameTestHelper helper) {
         if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
             return;
         }
-        List<ItemStack> materials = List.of(new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD, 3), new ItemStack(RiteTestSupport.item("werewolves:silver_ingot"), 6));
+        List<ItemStack> materials = List.of(new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD, 3), new ItemStack(RiteTestSupport.item("werewolves:silver_ingot"), 6),
+                new ItemStack(ArtifactItems.BLACK_KYANITE.get()));
+        helper.assertTrue(RiteTestSupport.type(helper, "bind_forge_moon_ring").getItems().size() > RiteTestSupport.type(helper, "coven_moon_ring").getItems().size(),
+                "the forged Moon Ring must win on item entries, not on its id");
         helper.assertTrue(RiteTestSupport.firstMatching(helper, materials).filter("bind_forge_moon_ring"::equals).isPresent(),
                 "the materials start " + RiteTestSupport.firstMatching(helper, materials) + ", not the forged Moon Ring");
         ServerPlayer target = werewolf(helper, 1);
@@ -190,6 +193,23 @@ public final class MoonRingGameTests {
                     .map(net.minecraft.world.entity.item.ItemEntity::getItem).filter(s -> s.is(ArtifactItems.MOON_RING.get())).toList();
             helper.assertTrue(rings.size() == 1, "expected one ring, got " + rings.size());
             helper.assertTrue(target.getUUID().equals(rings.get(0).get(ArtifactItems.BOUND_TO.get())), "the forged ring is not bound to the player on the circle");
+        } finally {
+            RiteTestSupport.remove(helper, target);
+        }
+        helper.succeed();
+    }
+
+    /** Plan task 4: the Moon Locket and Bracelet are forged and bound like the ring, in silver from the rite's ingots. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void forgedMoonLocketAndBraceletAreMadeBoundAndSilver(GameTestHelper helper) {
+        if (ArtifactsPresentGameTests.withoutEnchanted(helper)) {
+            return;
+        }
+        ServerPlayer target = werewolf(helper, 1);
+        RiteTestSupport.place(helper, target);
+        try {
+            JewelleryRiteGameTests.forges(helper, target, "bind_forge_moon_necklace", ArtifactItems.MOON_NECKLACE.get(), net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.Metal.SILVER);
+            JewelleryRiteGameTests.forges(helper, target, "bind_forge_moon_bracelet", ArtifactItems.MOON_BRACELET.get(), net.ofatech.supernaturalbloodlines.parts.artifacts.jewellery.Metal.SILVER);
         } finally {
             RiteTestSupport.remove(helper, target);
         }

@@ -1,0 +1,38 @@
+{
+  "title": "Ward of Vervain",
+  "icon": {
+    "count": 1,
+    "id": "minecraft:candle"
+  },
+  "assigned_items": [],
+  "advancement": "supernaturalbloodlines:rites/known/ward_of_vervain",
+  "pages": [
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "Circle: medium circle, ritual chalk.\n\nBinds a Vervain Ring, Locket or Bracelet to the one on the centre. Worn, it keeps their mind from compulsion; a vampire who wears it is weakened, never burned.",
+          "header": "Ward of Vervain"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "modopedia:page/headered_text",
+          "text": "The target stands on the centre (the caster if nobody does). Anyone can perform this rite. An unbound piece must be among the items: one that is already bound is refused.",
+          "header": "Ward of Vervain"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "template": "supernaturalbloodlines:page/rite",
+          "rite": "supernaturalbloodlines:ward_of_vervain",
+          "header": "Ward of Vervain"
+        }
+      ]
+    }
+  ]
+}

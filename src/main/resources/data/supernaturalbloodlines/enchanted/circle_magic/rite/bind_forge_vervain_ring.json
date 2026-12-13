@@ -3,8 +3,8 @@
         { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" }
     ],
     "items": [
-        { "id": "minecraft:string", "count": 2 },
-        { "id": "supernaturalbloodlines:vervain", "count": 1 },
+        { "id": "supernaturalbloodlines:vervain", "count": 3 },
+        { "id": "minecraft:candle", "count": 1 },
         { "id": "minecraft:iron_ingot", "count": 4 }
     ],
     "shapes": {

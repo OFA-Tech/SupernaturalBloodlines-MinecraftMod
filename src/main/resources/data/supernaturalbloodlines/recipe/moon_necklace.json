@@ -6,6 +6,6 @@
  "type": "supernaturalbloodlines:jewellery",
  "category": "equipment",
  "pattern": [ "SCS", "M M", " J " ],
- "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "tag": "supernaturalbloodlines:jewellery_string" }, "C": { "item": "minecraft:chain" }, "J": { "tag": "supernaturalbloodlines:black_kyanite" } },
+ "key": { "M": { "tag": "supernaturalbloodlines:jewellery_metals" }, "S": { "tag": "supernaturalbloodlines:jewellery_string" }, "C": { "tag": "c:chains" }, "J": { "tag": "supernaturalbloodlines:black_kyanite" } },
  "result": { "id": "supernaturalbloodlines:moon_necklace", "count": 1 }
 }
