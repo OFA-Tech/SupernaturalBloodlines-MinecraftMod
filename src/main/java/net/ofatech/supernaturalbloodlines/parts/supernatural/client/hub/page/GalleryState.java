@@ -340,6 +340,7 @@ public final class GalleryState {
         var saved = p.getData(AppearanceSaved.LOOKS).of(form);
         java.util.Optional<String> worn = bodyOn(form, race, saved);
         draconic = worn.isPresent();
+        oneFormBody = GalleryModel.oneFormBody(oneForm(Form.HUMAN, race), bodyOn(Form.HUMAN, race, p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN)));
         boolean dragon = drakeTree(form, race);
         boolean drake = dragon && SlotOffer.chosenIn(saved, Slot.BODY).stream().anyMatch(ShowLooks.DRAKE.get(Slot.BODY)::contains);
         boolean vampire = vampirismThere() && (devVampire || VampireLook.wearsFace(p));
@@ -410,9 +411,21 @@ public final class GalleryState {
 
     // ---- what a row says -----------------------------------------------------------------------------------------------------------------------
 
+    /** The human-form bank's body when the race has no forms ({@link GalleryModel#oneFormBody}), set each frame. */
+    private java.util.Optional<String> oneFormBody = java.util.Optional.empty();
+
+    /** A form's name: "Human form" and "True form", but a race with no forms has one form, named after its body ("Draconic form") or "Race form". */
+    Component formName(Form f) {
+        if (f == Form.HUMAN && oneFormBody.isPresent()) {
+            return oneFormBody.get().isEmpty() ? Component.translatable(KEY + "form.one")
+                    : Component.translatable(KEY + "form.body", GalleryParts.pieceName(oneFormBody.get()));
+        }
+        return Component.translatable(HUB + (f == Form.HUMAN ? "form.human" : "form.true"));
+    }
+
     Component formLabel(GalleryModel.FormRow row) {
         return switch (row.kind()) {
-            case HUMAN -> Component.translatable(HUB + "form.human");
+            case HUMAN -> formName(Form.HUMAN);
             case TRUE -> Component.translatable(HUB + "form.true");
             case WEREWOLF -> wolfCount > 1 ? Component.translatable(KEY + "wolf." + row.arg().toLowerCase(Locale.ROOT)) : Component.translatable(KEY + "wolf.one");
             case MIMICRY -> Component.translatable(HUB + "mimicry.title");

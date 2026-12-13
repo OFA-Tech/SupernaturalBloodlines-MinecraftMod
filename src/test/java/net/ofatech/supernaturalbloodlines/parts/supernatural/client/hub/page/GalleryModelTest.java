@@ -269,6 +269,14 @@ class GalleryModelTest {
                 "what stays: eyes of their own geometry and the draconic eye shapes");
     }
 
+    /** Owner 2026-12-13: a True Dragonewt wearing its draconic body was headed "Human form". A race with no forms has one form, named after the body it wears. */
+    @Test
+    void theOneFormOfARaceWithNoFormsIsNamedAfterItsBody() {
+        assertEquals(Optional.empty(), GalleryModel.oneFormBody(false, Optional.of("dnewt_draconic")), "a race with forms keeps Human form");
+        assertEquals(Optional.of("dnewt_draconic"), GalleryModel.oneFormBody(true, Optional.of("dnewt_draconic")));
+        assertEquals(Optional.of(""), GalleryModel.oneFormBody(true, Optional.empty()), "no body picked: the race's own form");
+    }
+
     @Test
     void everyWolfTabAndFormHasAName() throws Exception {
         String lang;

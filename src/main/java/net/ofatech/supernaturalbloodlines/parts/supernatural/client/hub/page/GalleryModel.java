@@ -313,6 +313,14 @@ public final class GalleryModel {
         return tab == WolfTab.SKIN && presetShown ? -1 : stored;
     }
 
+    /**
+     * What the human-form row of a race with no forms stands for (the True Dragonewt): its one form, worn as the body picked there ({@code "dnewt_draconic"}), or the race's
+     * own look ({@code ""}); empty for a race with forms, whose row is its human form.
+     */
+    public static java.util.Optional<String> oneFormBody(boolean oneForm, java.util.Optional<String> worn) {
+        return oneForm ? java.util.Optional.of(worn.orElse("")) : java.util.Optional.empty();
+    }
+
     /** A tile's name as drawn: at most two lines inside the tile, cut with an ellipsis when it does not fit ({@code cut}: the tooltip has it whole), and the star badge. */
     public record TileText(List<String> lines, boolean cut, boolean badge) {
     }
