@@ -25,7 +25,6 @@ import net.ofatech.supernaturalbloodlines.core.raceform.FaceOffsets;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 import net.ofatech.supernaturalbloodlines.core.raceform.SkinBase;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
-import net.ofatech.supernaturalbloodlines.compat.skinlayers.SkinLayersCompat;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMaps;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FaceMasks;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks;
@@ -114,29 +113,17 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         var made = FaceMasks.of(skin, ref.name(), fit, overlay);
         ResourceLocation mask = made.orElseGet(() -> WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())));
         ModelPart face = overlay && made.isPresent() ? model.hat : model.head;
-        
-        // Skin Layers 3D compat: apply polygon offset to prevent z-fighting with voxel mesh
-        SkinLayersCompat.applyOffset(pose);
-        
-        try {
-            if (PieceNames.FACE_PAINTED.contains(ref.name())) {
-                face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-            }
-            if (PieceNames.FACE_TINTED.contains(ref.name())) {
-                // a grey mark: the tint (the player's, else the piece's own) is its colour
-                int tint = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.faceTint(ref.name());
-                face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFF000000 | tint);
-            }
-            if (PieceNames.FACE_GLOW.contains(ref.name())) {
-                int rgb = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.FACE_GLOW_OWN_COLOUR.contains(ref.name()) ? 0xFFFFFF : PieceNames.faceTint(ref.name());
-                // For emissive eyes, strip the mesh if the render type can't take it
-                if (PieceNames.FACE_GLOW_STRIPS_MESH.contains(ref.name())) {
-                    SkinLayersCompat.stripMesh(face);
-                }
-                face.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
-            }
-        } finally {
-            SkinLayersCompat.restoreOffset(pose);
+        if (PieceNames.FACE_PAINTED.contains(ref.name())) {
+            face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        }
+        if (PieceNames.FACE_TINTED.contains(ref.name())) {
+            // a grey mark: the tint (the player's, else the piece's own) is its colour
+            int tint = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.faceTint(ref.name());
+            face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFF000000 | tint);
+        }
+        if (PieceNames.FACE_GLOW.contains(ref.name())) {
+            int rgb = ref.tint() != Tint.NONE ? ref.tint() : PieceNames.FACE_GLOW_OWN_COLOUR.contains(ref.name()) ? 0xFFFFFF : PieceNames.faceTint(ref.name());
+            face.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
         }
     }
 

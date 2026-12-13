@@ -84,9 +84,6 @@ public final class PieceNames {
     /** The glowing face pieces whose mask carries its own colours (a socket light is cyan): they glow in those, not in the gold tint of the older glowing marks. */
     public static final Set<String> FACE_GLOW_OWN_COLOUR = with(Set.of(), p -> p.glow() && !p.tinted());
 
- /** Face marks whose emissive render type requires stripping the Skin Layers 3D mesh to avoid visual artifacts. */
- public static final Set<String> FACE_GLOW_STRIPS_MESH = Set.of("wolf_eyes", "diablo_glow");
-
     /** Worn on the top of the head: raised when the skin's hat layer carries hair over the head ({@link FaceOffsets#lift()}). */
     public static final Set<String> ON_TOP = with(Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae", "carrion_circlet", "carrion_band"), p -> p.onTop());
 
