@@ -81,11 +81,18 @@ public final class PieceNames {
 
     /** Worn at the mouth: moved to the row the skin's mouth is on. */
     /** Pieces drawn in the colour of the player's own skin unless the player picks a colour: a goblin's ears on a skin that is not green. */
-    public static final Set<String> SKIN_TONED = Set.of("goblin_ears", "goblin_ears_long", "goblin_ears_short", "elf_ears", "elf_ears_swept", "elf_ears_long");
+    public static final Set<String> SKIN_TONED = Set.of("goblin_ears", "goblin_ears_long", "goblin_ears_short", "elf_ears", "elf_ears_swept", "elf_ears_long",
+            "ifrit_ears", "ifrit_ears_long", "ifrit_ears_small");
 
     /** Pieces painted in several real colours (a harpy's white and pink feathers with gold tips): a Colour swatch would multiply over all of them, so the row is not offered. */
     public static final Set<String> PAINTED_PIECES = with(Set.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised", "carrion_wings", "carrion_wings_folded", "carrion_wings_raised",
             "carrion_circlet"), p -> p.painted());
+
+    /** Pieces drawn once more with the additive eyes render type, full bright (what the eyes of a spider use): the dark of the texture adds nothing, so only its bright lines glow. */
+    public static final Set<String> GLOW_PASS = Set.of("ifrit_embers", "ifrit_embers_bright", "ifrit_embers_few");
+
+    /** Bodies of ours painted in their own colours (an elemental's lights, the Salamander, the War Gnome): the race's tint, a spirit's pale glow, is not laid over them. */
+    public static final Set<String> OWN_COLOUR_BODIES = Set.copyOf(BODY_VARIANTS.getOrDefault("spirit", List.of()));
 
     public static final Set<String> AT_MOUTH = Set.of("tusks", "mandibles", "tentacles_face", "orc_tusks", "orc_tusks_long", "orc_tusks_boar");
 
@@ -97,7 +104,8 @@ public final class PieceNames {
     public static final List<String> GEOMETRY = ALL.stream().filter(n -> !FACE.contains(n)).toList();
 
     /** A body from the hips down that stands in for the player's legs. */
-    public static final Set<String> LOWER = Set.of("ghost_lower", "serpent_lower", "spider_lower");
+    public static final Set<String> LOWER = Set.of("ghost_lower", "serpent_lower", "spider_lower",
+            "elemental_trail", "elemental_trail_coil", "undine_trails", "undine_trails_spray");
 
     /** The colour of a face piece unless a race asks for another. */
     public static final int FACE_TINT = 0xFFD060;

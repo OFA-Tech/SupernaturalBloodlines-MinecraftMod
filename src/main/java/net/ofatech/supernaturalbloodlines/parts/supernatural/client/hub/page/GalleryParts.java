@@ -456,6 +456,15 @@ final class GalleryParts {
         };
     }
 
+    /**
+     * Whether the tile is what the player wears now. An unset choice draws the old look's piece when the race has one there, so None is only "chosen" by default when there
+     * is none; a player who never pressed Reset has the choice unset and still wears the old look's piece, and that tile shows as chosen.
+     */
+    private static boolean worn(SlotLooks.Tile tile, SlotChoice c, boolean noneIsLook, List<String> raceIn) {
+        boolean wearingOld = noneIsLook && c.pieces().isEmpty() && tile.kind() == SlotLooks.Kind.PIECE && raceIn.contains(tile.piece());
+        return wearingOld || chosen(tile, c, noneIsLook && raceIn.isEmpty());
+    }
+
     /** How many columns a width holds: four, three when narrow, two when more narrow. */
     static int columns(int w) {
         return w >= 170 ? 4 : w >= 120 ? 3 : 2;
@@ -501,7 +510,7 @@ final class GalleryParts {
         boolean noneIsLook = st.noneIsLook(c);
         var show = net.ofatech.supernaturalbloodlines.core.appearance.ShowData.get().pieces();
         for (SlotLooks.Tile tile : race) {
-            boolean worn = chosen(tile, cur, noneIsLook);
+            boolean worn = worn(tile, cur, noneIsLook, raceIn);
             TileFilter.Entry e = switch (tile.kind()) {
                 case RACE -> new TileFilter.Entry(raceIn.isEmpty() ? "" : pieceName(raceIn.get(0)).getString(),
                         TileFilter.flags(true, false, star.isEmpty(), worn, raceIn.stream().anyMatch(PieceNames.FACE_GLOW::contains)));
@@ -597,19 +606,20 @@ final class GalleryParts {
             String nm = k.kind() == SlotLooks.Kind.RACE ? "\u2605 " + pieceName(raceIn.get(0)).getString() : k.kind() == SlotLooks.Kind.NONE ? "" : pieceName(k.piece()).getString();
             nameLines = Math.max(nameLines, LabelFit.wrap(nm, tw - 4, 2, f.font()::width).size());
         }
-        int th = thumbH + 8 + 10 * nameLines + (hasRace ? 10 : 0);
+        int th = thumbH + 8 + 10 * nameLines + (hasRace || noneIsLook ? 10 : 0);
         int n = 0;
         for (SlotLooks.Tile tile : tiles) {
             Rect tr = new Rect(x + (n % cols) * (tw + TILE_GAP), y + (n / cols) * (th + TILE_GAP), tw, th);
             Component label = switch (tile.kind()) {
                 case RACE -> Component.literal(star.isEmpty() && shown.isEmpty() ? "\u2605 " : "").append(pieceName(raceIn.get(0)));
                 case NONE -> Component.literal(noneIsLook ? "\u2605 " : "").append(Component.translatable(KEY + "value.none"));
-                case PIECE -> Component.literal(tile.piece().equals(star) || tile.piece().equals(shown) ? "\u2605 " : "").append(pieceName(tile.piece()));
+                case PIECE -> Component.literal(tile.piece().equals(star) || st.starredHere(c, tile.piece()) ? "\u2605 " : "").append(pieceName(tile.piece()));
             };
-            Component sub = hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star)) ? Component.translatable(KEY + "value.race") : Component.empty();
+            boolean raceTile = noneIsLook ? tile.kind() == SlotLooks.Kind.NONE : hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star));
+            Component sub = raceTile ? Component.translatable(KEY + "value.race") : Component.empty();
             SlotChoice picked = st.slot.colourOnly() && (tile.piece().equals("teal_true") || !star.isEmpty() && tile.piece().equals(star))
                     ? ShowLooks.choice(tile.piece()) : SlotLooks.choiceFor(tile, cur);
-            boolean on = chosen(tile, cur, noneIsLook);
+            boolean on = worn(tile, cur, noneIsLook, raceIn);
             boolean drawn = f.visible(tr);
             if (drawn) {
                 BookKit.card(f, tr, on ? t.accent() : 0);

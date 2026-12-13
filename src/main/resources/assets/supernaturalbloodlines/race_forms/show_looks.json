@@ -126,6 +126,30 @@
     "wolf_star"
    ],
    "offer": "tree"
+  },
+  "spirit": {
+   "names": [
+    "motes",
+    "motes_violet",
+    "motes_cyan",
+    "motes_ring",
+    "motes_veil",
+    "salamander",
+    "salamander_lean",
+    "salamander_broad",
+    "war_gnome",
+    "war_gnome_crowned",
+    "war_gnome_bulwark"
+   ],
+   "offer": "tree",
+   "starred": [
+    "salamander",
+    "salamander_lean",
+    "salamander_broad",
+    "war_gnome",
+    "war_gnome_crowned",
+    "war_gnome_bulwark"
+   ]
   }
  },
  "pieces": {
@@ -434,6 +458,249 @@
    "slot": "MARKS",
    "face": true
   },
+  "elemental_crest": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    7334143,
+    8188042,
+    16743072,
+    16760906,
+    16054527
+   ]
+  },
+  "elemental_crest_tall": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    7334143,
+    8188042,
+    16743072,
+    16760906,
+    16054527
+   ]
+  },
+  "elemental_crest_swept": {
+   "slot": "HEAD",
+   "onTop": true,
+   "palette": [
+    7334143,
+    8188042,
+    16743072,
+    16760906,
+    16054527
+   ]
+  },
+  "elemental_body": {
+   "slot": "SKIN",
+   "palette": [
+    7334143,
+    8188042,
+    16743072,
+    16760906,
+    16054527
+   ]
+  },
+  "elemental_body_v": {
+   "slot": "SKIN",
+   "palette": [
+    7334143,
+    8188042,
+    16743072,
+    16760906,
+    16054527
+   ]
+  },
+  "elemental_body_band": {
+   "slot": "SKIN",
+   "palette": [
+    7334143,
+    8188042,
+    16743072,
+    16760906,
+    16054527
+   ]
+  },
+  "elemental_trail": {
+   "slot": "LOWER",
+   "palette": [
+    7334143,
+    8188042,
+    16743072,
+    16760906,
+    16054527
+   ]
+  },
+  "elemental_trail_coil": {
+   "slot": "LOWER",
+   "palette": [
+    7334143,
+    8188042,
+    16743072,
+    16760906,
+    16054527
+   ]
+  },
+  "undine_trails": {
+   "slot": "LOWER",
+   "palette": [
+    7334143,
+    8188042,
+    16743072,
+    16760906,
+    16054527
+   ],
+   "starred": true
+  },
+  "undine_trails_spray": {
+   "slot": "LOWER",
+   "palette": [
+    7334143,
+    8188042,
+    16743072,
+    16760906,
+    16054527
+   ],
+   "starred": true
+  },
+  "ifrit_horns": {
+   "slot": "HORNS",
+   "onTop": true,
+   "starred": true
+  },
+  "ifrit_horns_swept": {
+   "slot": "HORNS",
+   "onTop": true,
+   "starred": true
+  },
+  "ifrit_horns_short": {
+   "slot": "HORNS",
+   "onTop": true,
+   "starred": true
+  },
+  "ifrit_ears": {
+   "slot": "EARS",
+   "starred": true
+  },
+  "ifrit_ears_long": {
+   "slot": "EARS",
+   "starred": true
+  },
+  "ifrit_ears_small": {
+   "slot": "EARS",
+   "starred": true
+  },
+  "ifrit_marks": {
+   "slot": "MARKS",
+   "face": true,
+   "starred": true
+  },
+  "ifrit_marks_long": {
+   "slot": "MARKS",
+   "face": true,
+   "starred": true
+  },
+  "ifrit_marks_thin": {
+   "slot": "MARKS",
+   "face": true,
+   "starred": true
+  },
+  "ifrit_embers": {
+   "slot": "SKIN",
+   "palette": [
+    14712880,
+    16765770,
+    16730654,
+    16758904,
+    16773320
+   ],
+   "starred": true
+  },
+  "ifrit_embers_bright": {
+   "slot": "SKIN",
+   "palette": [
+    14712880,
+    16765770,
+    16730654,
+    16758904,
+    16773320
+   ],
+   "starred": true
+  },
+  "ifrit_embers_few": {
+   "slot": "SKIN",
+   "palette": [
+    14712880,
+    16765770,
+    16730654,
+    16758904,
+    16773320
+   ],
+   "starred": true
+  },
+  "ifrit_tail": {
+   "slot": "TAIL",
+   "starred": true
+  },
+  "ifrit_tail_curl": {
+   "slot": "TAIL",
+   "starred": true
+  },
+  "ifrit_tail_short": {
+   "slot": "TAIL",
+   "starred": true
+  },
+  "ifrit_claws": {
+   "slot": "CLAWS",
+   "starred": true
+  },
+  "ifrit_claws_long": {
+   "slot": "CLAWS",
+   "starred": true
+  },
+  "ifrit_claws_short": {
+   "slot": "CLAWS",
+   "starred": true
+  },
+  "sylphide_wings": {
+   "slot": "WINGS",
+   "starred": true
+  },
+  "sylphide_wings_long": {
+   "slot": "WINGS",
+   "starred": true
+  },
+  "sylphide_wings_round": {
+   "slot": "WINGS",
+   "starred": true
+  },
+  "seraph_wings": {
+   "slot": "WINGS"
+  },
+  "seraph_wings_raised": {
+   "slot": "WINGS"
+  },
+  "seraph_wings_folded": {
+   "slot": "WINGS"
+  },
+  "hinata_eyes": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true,
+   "starred": true
+  },
+  "hinata_eyes_sharp": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true,
+   "starred": true
+  },
+  "hinata_eyes_calm": {
+   "slot": "EYES",
+   "face": true,
+   "catch": true,
+   "starred": true
+  },
   "elf_ears": {
    "slot": "EARS"
   },
@@ -621,7 +888,7 @@
   },
   "carrion_wings": {
    "slot": "WINGS",
-   "canon": true
+   "starred": true
   },
   "carrion_wings_folded": {
    "slot": "WINGS"
@@ -631,7 +898,7 @@
   },
   "carrion_ruff": {
    "slot": "AURA",
-   "canon": true
+   "starred": true
   },
   "carrion_ruff_small": {
    "slot": "AURA"
@@ -639,7 +906,7 @@
   "carrion_circlet": {
    "slot": "HEAD",
    "onTop": true,
-   "canon": true
+   "starred": true
   },
   "carrion_band": {
    "slot": "HEAD",
@@ -648,7 +915,7 @@
   "carrion_stripes": {
    "slot": "MARKS",
    "face": true,
-   "canon": true
+   "starred": true
   },
   "carrion_stripes_thin": {
    "slot": "MARKS",
@@ -770,6 +1037,64 @@
    "frey_gem",
    "frey_gem_small",
    "frey_gem_wide"
+  ],
+  "lesser_elemental": [
+   "motes",
+   "motes_violet",
+   "motes_cyan",
+   "motes_ring",
+   "motes_veil"
+  ],
+  "salamander": [
+   "salamander",
+   "salamander_lean",
+   "salamander_broad"
+  ],
+  "greater_elemental": [
+   "elemental_crest",
+   "elemental_crest_tall",
+   "elemental_crest_swept",
+   "elemental_body",
+   "elemental_body_v",
+   "elemental_body_band",
+   "elemental_trail",
+   "elemental_trail_coil",
+   "undine_trails",
+   "undine_trails_spray",
+   "ifrit_horns",
+   "ifrit_horns_swept",
+   "ifrit_horns_short",
+   "ifrit_ears",
+   "ifrit_ears_long",
+   "ifrit_ears_small",
+   "ifrit_marks",
+   "ifrit_marks_long",
+   "ifrit_marks_thin",
+   "ifrit_embers",
+   "ifrit_embers_bright",
+   "ifrit_embers_few",
+   "ifrit_tail",
+   "ifrit_tail_curl",
+   "ifrit_tail_short",
+   "ifrit_claws",
+   "ifrit_claws_long",
+   "ifrit_claws_short",
+   "sylphide_wings",
+   "sylphide_wings_long",
+   "sylphide_wings_round",
+   "war_gnome",
+   "war_gnome_crowned",
+   "war_gnome_bulwark"
+  ],
+  "seraph": [
+   "seraph_wings",
+   "seraph_wings_raised",
+   "seraph_wings_folded"
+  ],
+  "human_line": [
+   "hinata_eyes",
+   "hinata_eyes_sharp",
+   "hinata_eyes_calm"
   ],
   "elf": [
    "elf_ears",
@@ -1528,6 +1853,73 @@
      ],
      "clear": [
       "TAIL"
+     ]
+    }
+   }
+  },
+  "mysticism:lesser_elemental": {
+   "show": "lesser_elemental",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "motes"
+     ]
+    }
+   }
+  },
+  "mysticism:medium_elemental": {
+   "show": "salamander"
+  },
+  "mysticism:greater_elemental": {
+   "show": "greater_elemental",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "elemental_crest",
+      "elemental_body",
+      "elemental_trail"
+     ],
+     "clear": [
+      "AURA"
+     ]
+    }
+   }
+  },
+  "mysticism:seraph": {
+   "show": "seraph",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "seraph_wings"
+     ],
+     "clear": [
+      "HEAD",
+      "AURA"
+     ]
+    }
+   }
+  },
+  "ascension:seraphim": {
+   "show": "seraph",
+   "defaults": {
+    "TRUE": {
+     "set": [
+      "seraph_wings"
+     ],
+     "clear": [
+      "HEAD",
+      "AURA"
+     ]
+    }
+   }
+  },
+  "tensura:human_saint": {
+   "show": "human_line",
+   "defaults": {
+    "HUMAN": {
+     "set": [],
+     "clear": [
+      "HEAD"
      ]
     }
    }

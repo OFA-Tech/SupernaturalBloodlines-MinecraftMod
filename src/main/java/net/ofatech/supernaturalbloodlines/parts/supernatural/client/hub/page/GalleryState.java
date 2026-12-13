@@ -536,7 +536,7 @@ public final class GalleryState {
         return slot == null ? "" : ShowLooks.star(c.race().raceId(), form, slot);
     }
 
-    /** With no default in the chosen slot: the first piece the race's show offers there (the character's own look), starred and sorted first; empty otherwise. */
+    /** With no default in the chosen slot: the first piece the race's show offers there (the character's own look), starred; empty otherwise. */
     String showStar(Ctx c) {
         if (slot == null || !star(c).isEmpty()) {
             return "";
@@ -545,43 +545,46 @@ public final class GalleryState {
         return ShowLooks.pieces(c.race().raceId()).stream().filter(n -> SlotCatalog.slotOf(n).orElse(null) == slot && offered.contains(n)).findFirst().orElse("");
     }
 
-    /** A character option takes priority over the old starred None tile. */
-    boolean noneIsLook(Ctx c) {
-        return slot == Slot.CLAWS && star(c).isEmpty() && showStar(c).isEmpty() && !variants(c).isEmpty();
+    /** Whether the gallery stars this piece: a show character's own feature ({@link ShowLooks#starred}) or the show's first piece in a slot with no default. */
+    boolean starredHere(Ctx c, String piece) {
+        return ShowLooks.starred(piece) || !piece.isEmpty() && piece.equals(showStar(c));
     }
 
-    /** The tiles of the chosen slot: the race's own look, each piece it offers, then None. */
+    /**
+     * Whether the race's look in the chosen slot is nothing: the daemons' claws are usually hidden (unless a show character's option is there), and a slot the race's
+     * defaults clear is empty after a Reset. None is then the starred, first tile, and no tile claims the old look's piece is the race's.
+     */
+    boolean noneIsLook(Ctx c) {
+        return slot != null && star(c).isEmpty() && !variants(c).isEmpty()
+                && (slot == Slot.CLAWS && showStar(c).isEmpty() || ShowLooks.resetsToNone(c.race().raceId(), form, slot));
+    }
+
+    /** The tiles of the chosen slot: the race's own look first, then the starred pieces (a show character's own features), each piece it offers, then None. */
     List<SlotLooks.Tile> tiles(Ctx c) {
+        var tiles = raceTiles(c);
+        java.util.function.Predicate<String> starred = n -> starredHere(c, n);
+        if (tiles.isEmpty() || tiles.getFirst().kind() == SlotLooks.Kind.PIECE && starred.test(tiles.getFirst().piece())) {
+            return ShowLooks.starredFirst(tiles, starred);
+        }
+        // the race's own look stays first: the characters' features come after it
+        var out = new java.util.ArrayList<SlotLooks.Tile>(List.of(tiles.getFirst()));
+        out.addAll(ShowLooks.starredFirst(tiles.subList(1, tiles.size()), starred));
+        return out;
+    }
+
+    /** Whether the race gives the chosen slot a look (so the tip may call the first tile the race's): not for a slot it neither wears nor resets. */
+    boolean givesLook(Ctx c) {
+        return slot != null && SlotLooks.givesLook(raceTiles(c), star(c), noneIsLook(c));
+    }
+
+    private List<SlotLooks.Tile> raceTiles(Ctx c) {
         if (slot == null) {
             return List.of();
         }
-        if (noneIsLook(c)) {
-            var tiles = new java.util.ArrayList<SlotLooks.Tile>();
-            tiles.add(new SlotLooks.Tile(SlotLooks.Kind.NONE, ""));
-            variants(c).forEach(n -> tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, n)));
-            return tiles;
-        }
-        String star = star(c);
-        if (star.isEmpty()) {
-            List<SlotLooks.Tile> plain = new java.util.ArrayList<>(SlotLooks.tiles(raceIn(c), variants(c)));
-            String shown = showStar(c);
-            // owner ruling: a show character's own piece is a starred option, sorted first, but not the race's default
-            plain.stream().filter(t -> t.kind() == SlotLooks.Kind.PIECE && t.piece().equals(shown)).findFirst().ifPresent(t -> {
-                plain.remove(t);
-                plain.add(0, t);
-            });
-            return plain;
-        }
-        var tiles = new java.util.ArrayList<SlotLooks.Tile>();
-        tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, star));
-        variants(c).stream().filter(n -> !n.equals(star)).forEach(n -> tiles.add(new SlotLooks.Tile(SlotLooks.Kind.PIECE, n)));
-        if (slot == Slot.BODY) {
-            if (form == Form.TRUE) {
-                tiles.add(new SlotLooks.Tile(SlotLooks.Kind.RACE, ""));
-            }
-        } else if (bodyOn(c).isEmpty() && (!drakeTree(form, c.race()) || slot == Slot.SPINES)) {
-            tiles.add(new SlotLooks.Tile(SlotLooks.Kind.NONE, ""));
-        }
+        boolean worn = bodyOn(c).isPresent();
+        var tiles = new java.util.ArrayList<>(SlotLooks.raceTiles(slot, drakeTree(form, c.race()) || worn, star(c), noneIsLook(c), raceIn(c), variants(c)));
+        // the one form's Body slot has no race tile (the race's look is the humanoid), and a worn body of ours has no None in any slot
+        tiles.removeIf(t -> !star(c).isEmpty() && (slot == Slot.BODY && form != Form.TRUE && t.kind() == SlotLooks.Kind.RACE || worn && t.kind() == SlotLooks.Kind.NONE));
         return tiles;
     }
 

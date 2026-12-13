@@ -64,6 +64,37 @@ public final class SlotLooks {
         return out;
     }
 
+    /**
+     * The tiles of a slot of a show race, whose first tile is exactly what "Reset to race default" gives: the default's piece ({@code star}), or None when the defaults leave
+     * the slot empty ({@code noneIsLook}), otherwise the race's own look.
+     *
+     * @param drakeTrue the dragon tree's true form, whose slots keep no None tile (except the spines)
+     */
+    public static List<Tile> raceTiles(Slot slot, boolean drakeTrue, String star, boolean noneIsLook, List<String> raceInSlot, List<String> variants) {
+        List<Tile> out = new ArrayList<>();
+        if (noneIsLook) {
+            out.add(new Tile(Kind.NONE, ""));
+            variants.forEach(n -> out.add(new Tile(Kind.PIECE, n)));
+            return out;
+        }
+        if (star.isEmpty()) {
+            return tiles(raceInSlot, variants);
+        }
+        out.add(new Tile(Kind.PIECE, star));
+        variants.stream().filter(n -> !n.equals(star)).forEach(n -> out.add(new Tile(Kind.PIECE, n)));
+        if (slot == Slot.BODY) {
+            out.add(new Tile(Kind.RACE, ""));
+        } else if (!drakeTrue || slot == Slot.SPINES) {
+            out.add(new Tile(Kind.NONE, ""));
+        }
+        return out;
+    }
+
+    /** Whether the slot's tiles hold a look the race gives (the race's own tile, a default's piece, or None after a clear): only then may the gallery say its first tile is the race's. */
+    public static boolean givesLook(List<Tile> tiles, String star, boolean noneIsLook) {
+        return noneIsLook || !star.isEmpty() || tiles.stream().anyMatch(t -> t.kind() == Kind.RACE);
+    }
+
     /** What picking a tile does to the current choice: the pieces change, the fit, colour and armour setting stay. */
     public static SlotChoice choiceFor(Tile tile, SlotChoice current) {
         Optional<List<String>> pieces = switch (tile.kind()) {

@@ -183,6 +183,10 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));
                 }
                 part.render(pose, buffer, lit, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+                if (PieceNames.GLOW_PASS.contains(name)) {
+                    part.render(pose, buffers.getBuffer(RenderType.eyes(texture)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
+                    buffer = null; // getting another render type's buffer ended this one: the next mount asks again
+                }
             } finally {
                 pose.popPose();
                 part.x = x;

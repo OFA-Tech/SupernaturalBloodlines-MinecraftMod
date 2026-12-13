@@ -92,6 +92,11 @@ final class DevScene {
             case "skeleton" -> "tensura:wight_king";
             case "adalmann" -> "tensura:wight";
             case "dryad" -> "stextras:dryad";
+            case "motes" -> "mysticism:lesser_elemental";
+            case "salamander" -> "mysticism:medium_elemental";
+            case "elemental", "ifrit", "sylphide", "undine", "war_gnome" -> "mysticism:greater_elemental";
+            case "seraph" -> "mysticism:seraph";
+            case "saint", "hinata" -> "tensura:human_saint";
             default -> {
                 if (!name.startsWith("bug_")) {
                     throw new IllegalArgumentException(name);
@@ -99,17 +104,40 @@ final class DevScene {
                 yield "mysticism:" + name.substring(4).replace("_human", "");
             }
         };
-        String family = hz != null ? hz[1] : name.startsWith("bug_") ? insectFamily(race) : name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : "";
+        String family = hz != null ? hz[1] : name.startsWith("bug_") ? insectFamily(race) : name.startsWith("storm") ? "dragon" : name.equals("ogre") ? "ogre" : name.startsWith("milim") ? "dragonkin" : name.equals("daemon") ? "daemon" : name.equals("ranga") ? "wolf" : name.startsWith("goblin") || name.startsWith("hobgoblin") ? "goblin" : name.startsWith("orc") ? "orc" : List.of("motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome").contains(name) ? "spirit" : name.equals("seraph") ? "angel" : "";
         Form form = family.isEmpty() || name.endsWith("_human") || name.equals("daemon") ? Form.HUMAN : Form.TRUE;
         var looks = ShowLooks.reset(LookChoices.EMPTY, race, form);
         if (name.equals("souka")) {
             looks = looks.with(Form.HUMAN, Slot.BODY, ShowLooks.choice("dnewt_humanoid"));
+        }
+        // these scenes show a character's starred pieces, which no race starts with (owner 2026-12-12): set here, a flag can still swap one. The greater elemental's race row
+        // (crest, pale body, curling lower form) is its default, so a summon of its own clears those slots first
+        List<String> base = switch (name) {
+            case "salamander" -> List.of("salamander");
+            case "ifrit" -> List.of("ifrit_horns", "ifrit_ears", "ifrit_marks", "ifrit_embers", "ifrit_tail", "ifrit_claws");
+            case "sylphide" -> List.of("sylphide_wings");
+            case "undine" -> List.of("undine_trails");
+            case "war_gnome" -> List.of("war_gnome");
+            case "hinata" -> List.of("hinata_eyes");
+            default -> List.of();
+        };
+        if (List.of("ifrit", "sylphide", "undine", "war_gnome").contains(name)) {
+            for (Slot s : List.of(Slot.HEAD, Slot.SKIN, Slot.LOWER, Slot.AURA)) {
+                looks = looks.with(form, s, new SlotChoice(Optional.of(List.of()), -1, 0, 0, 100, false));
+            }
+        }
+        for (String piece : base) {
+            looks = looks.with(form, SlotCatalog.slotOf(piece).orElseThrow(), ShowLooks.choice(piece));
         }
         for (String flag : flags) {
             var slot = SlotCatalog.slotOf(flag);
             if (slot.isPresent()) {
                 boolean rig = slot.get() != Slot.BODY && ShowLooks.oneFormParts("dnewt_draconic", slot.get()).contains(flag);
                 looks = looks.with(rig ? Form.TRUE : form, slot.get(), ShowLooks.choice(flag));
+            }
+            if (flag.startsWith("no_")) {
+                // "no_head": that slot set to None, to see a set of pieces without the race default's piece there
+                looks = looks.with(form, Slot.valueOf(flag.substring(3).toUpperCase(Locale.ROOT)), new SlotChoice(Optional.of(List.of()), -1, 0, 0, 100, false));
             }
         }
         if (name.equals("gabiru")) {
@@ -300,7 +328,8 @@ final class DevScene {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         mc.options.hideGui = true;
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
-        showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad").contains(name.replace("_human", ""));
+        showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad",
+                "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", ""));
         bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 38 : 0;
         bodyFront = name.startsWith("slime");
         howlNow = flags.contains("howl");
@@ -349,7 +378,7 @@ final class DevScene {
             return;
         }
         if (showing) {
-            mc.options.fov().set(flags.contains("close") ? 40 : HORIZONS.containsKey(name) ? 80 : name.equals("ranga") ? 70 : 57);
+            mc.options.fov().set(flags.contains("close") ? 40 : name.equals("war_gnome") ? 88 : HORIZONS.containsKey(name) ? 80 : name.equals("ranga") || name.equals("salamander") ? 70 : 57);
             show(name, flags, false);
             return;
         }
@@ -390,6 +419,11 @@ final class DevScene {
                 case "real_spider" -> "tensurahorizons:fate_weaver";
                 case "real_insect" -> "mysticism:wind_soul_insect";
                 case "real_carrion" -> "tensura:beastfolk";
+                case "real_motes" -> "mysticism:lesser_elemental";
+                case "real_salamander" -> "mysticism:medium_elemental";
+                case "real_elemental" -> "mysticism:greater_elemental";
+                case "real_seraph" -> "mysticism:seraph";
+                case "real_saint" -> "tensura:human_saint";
                 default -> "mysticism:true_dragonoid";
             };
             PreviewOverride.clearAll();

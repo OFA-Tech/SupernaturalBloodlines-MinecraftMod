@@ -175,6 +175,8 @@ public final class FaceMask {
                 eyeColumns(out, dx, e, e.irisColumns(), piece.equals("treyni_eyes") ? 0xFF8FCFE6 : piece.equals("treyni_eyes_teal") ? 0xFF66C2B0 : 0xFF4F9FC0);
             }
             case "treyni_leaf", "treyni_leaf_long", "treyni_leaf_broad" -> leaves(out, dx, e, piece);
+            case "ifrit_marks", "ifrit_marks_long", "ifrit_marks_thin" -> ifrit(out, dx, map, piece);
+            case "hinata_eyes", "hinata_eyes_sharp", "hinata_eyes_calm" -> hinata(out, dx, map, piece);
             case "wolf_eyes" -> {
                 eyeColumns(out, dx, e, e.scleraColumns(), 0xFFC8C8C8);
                 eyeColumns(out, dx, e, e.irisColumns(), 0xFFFFFFFF);
@@ -415,6 +417,90 @@ public final class FaceMask {
             }
         }
     }
+
+    private static final int SOOT = 0xff1c1416;
+    private static final int EMBER_EYE = 0xffe0281c;
+
+    /**
+     * Ifrit's face (canon): black surrounds round the eyes that run on into sharp dark streaks down the cheeks, the eye centres red. {@code ifrit_marks}: the lid above,
+     * the outer corner and the row below each eye, a streak two rows down and out from the outer corner, red irises; {@code ifrit_marks_long}: the streak runs four rows,
+     * to the jaw; {@code ifrit_marks_thin}: only the lid line and the streaks, the eyes left as the skin has them. Never over the mouth or the hair.
+     */
+    private static void ifrit(int[] out, int dx, FaceMap map, String piece) {
+        FaceMap.Eyes e = map.eyes();
+        FaceMap.Mouth m = map.mouth();
+        boolean thin = piece.equals("ifrit_marks_thin");
+        int streak = piece.equals("ifrit_marks_long") ? 4 : thin ? 3 : 2;
+        java.util.function.BiConsumer<Integer, Integer> soot = (x, y) -> {
+            boolean inMouth = y >= m.row() && x >= m.x0() && x <= m.x1();
+            if (!inMouth && y > map.hairLine()) {
+                put(out, dx, y, x, SOOT);
+            }
+        };
+        for (boolean left : new boolean[] {true, false}) {
+            int outward = left ? -1 : 1;
+            int inner = left ? e.leftX() + e.width() - 1 : e.rightX();
+            int outer = left ? e.leftX() : e.rightX() + e.width() - 1;
+            for (int x = Math.min(inner, outer); x <= Math.max(inner, outer); x++) {
+                soot.accept(x, e.row() - 1);
+                if (!thin) {
+                    soot.accept(x, e.row() + e.height());
+                }
+            }
+            soot.accept(outer + outward, e.row() - 1);
+            if (!thin) {
+                for (int y = e.row(); y < e.row() + e.height(); y++) {
+                    soot.accept(outer + outward, y);
+                }
+            }
+            // the streak: from under the outer corner, down, stepping outward every other row
+            for (int i = 0; i < streak; i++) {
+                soot.accept(outer + outward * ((i + 1) / 2), e.row() + e.height() + (thin ? i : i + 1));
+            }
+        }
+        if (!thin) {
+            eyeColumns(out, dx, e, e.irisColumns(), EMBER_EYE);
+        }
+    }
+
+    /**
+     * Hinata Sakaguchi's eyes (canon: narrow, angular, pale violet-blue irises with darker centres and upper rims, white sclera, no glow). {@code hinata_eyes}: the iris
+     * with its darker upper row on a two-row eye, and a thin dark lid line over each eye; {@code hinata_eyes_sharp}: the lid runs one pixel past the outer corner and lifts,
+     * the angular look; {@code hinata_eyes_calm}: the irises a shade bluer (the wiki calls them blue), no lid line.
+     */
+    private static void hinata(int[] out, int dx, FaceMap map, String piece) {
+        FaceMap.Eyes e = map.eyes();
+        boolean calm = piece.equals("hinata_eyes_calm");
+        int pale = calm ? 0xff94a8ec : 0xffa29ce8;
+        int rim = calm ? 0xff4c62b0 : 0xff5a4ea8;
+        eyeColumns(out, dx, e, e.scleraColumns(), 0xfff8f6f4);
+        for (int x : e.irisColumns()) {
+            for (int y = e.row(); y < e.row() + e.height(); y++) {
+                put(out, dx, y, x, e.height() > 1 && y == e.row() ? rim : e.height() > 1 ? pale : 0xff8a82d8);
+            }
+        }
+        if (calm) {
+            return;
+        }
+        int lid = 0xff2a2236;
+        for (boolean left : new boolean[] {true, false}) {
+            int outward = left ? -1 : 1;
+            int outer = left ? e.leftX() : e.rightX() + e.width() - 1;
+            int inner = left ? e.leftX() + e.width() - 1 : e.rightX();
+            for (int x = Math.min(inner, outer); x <= Math.max(inner, outer); x++) {
+                if (e.row() - 1 > map.hairLine()) {
+                    put(out, dx, e.row() - 1, x, lid);
+                }
+            }
+            if (piece.equals("hinata_eyes_sharp") && e.row() - 1 > map.hairLine()) {
+                put(out, dx, e.row() - 1, outer + outward, lid);
+                if (e.row() - 2 > map.hairLine()) {
+                    put(out, dx, e.row() - 2, outer + 2 * outward, lid);
+                }
+            }
+        }
+    }
+
     /** Every face column an eye covers, in order. */
     private static int[] boxColumns(FaceMap.Eyes e) {
         return e.width() == 2 ? new int[] {e.leftX(), e.leftX() + 1, e.rightX(), e.rightX() + 1} : new int[] {e.leftX(), e.rightX()};

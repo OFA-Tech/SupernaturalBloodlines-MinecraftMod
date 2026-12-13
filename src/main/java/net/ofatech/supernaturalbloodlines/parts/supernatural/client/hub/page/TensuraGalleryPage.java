@@ -145,7 +145,7 @@ public final class TensuraGalleryPage implements HubPageView {
             y = PageKit.wrapped(f, Component.translatable(KEY + "nothing"), ix, y, iw, t.muted());
         } else {
             y = GalleryParts.tiles(f, st, c, ix, y, iw, GalleryParts.columns(iw));
-            y = PageKit.wrapped(f, Component.translatable(KEY + "tip"), ix, y + 2, iw, t.muted());
+            y = PageKit.wrapped(f, Component.translatable(KEY + (st.givesLook(c) ? "tip" : "tip.free")), ix, y + 2, iw, t.muted());
         }
         y = Math.max(y + 6, minBottom);
         gridH = y - top;
