@@ -23,7 +23,7 @@
       "e8f4ff"
     ],
     "item/3d/resurrection_ring": [
-      "d4dae4 aab3c4 6a7388",
+      "786673 493c43 241e27",
       "16161e 0e0e14",
       "9aa3b4",
       "e8ecf2"
@@ -41,7 +41,7 @@
       "e8f4ff"
     ],
     "item/resurrection_ring": [
-      "d4dae4 aab3c4 6a7388",
+      "786673 493c43 241e27",
       "171b28 1c1c26 0e0e14",
       "8a93a6",
       "e8ecf2 b9c0cc"
@@ -146,14 +146,14 @@
     ],
     "item/3d/curio_moon_bracelet": [
       "d4dae4 aab3c4 6a7388",
-      "0c1530",
-      "6fa6dc 2a4580 16264a",
+      "1c2238 07090f",
+      "4a6aa8 10141f",
       "e8f4ff"
     ],
     "item/3d/curio_moon_necklace": [
       "d4dae4 aab3c4 6a7388",
-      "0c1530",
-      "6fa6dc 2a4580 16264a",
+      "1c2238 07090f",
+      "4a6aa8 10141f",
       "e8f4ff"
     ],
     "item/3d/curio_sun_bracelet": [
@@ -186,13 +186,14 @@
     ],
     "item/3d/moon_bracelet": [
       "d4dae4 aab3c4 6a7388",
-      "0c1530",
-      "6fa6dc 3f6fb0 16264a",
+      "1c2238 07090f",
+      "4a6aa8 10141f",
       "e8f4ff"
     ],
     "item/3d/moon_necklace": [
       "d4dae4 aab3c4 6a7388",
-      "6fa6dc 3f6fb0 16264a",
+      "4a6aa8 10141f",
+      "1c2238",
       "e8f4ff"
     ],
     "item/3d/sun_bracelet": [
@@ -215,7 +216,7 @@
     ],
     "item/3d/vervain_necklace": [
       "d4dae4 aab3c4 6a7388",
-      "ffd0d4 c8283a 9a1020"
+      "ffd0d4 c8283a 9a1020 5c0810"
     ],
     "item/3d/vervain_ring": [
       "d4dae4 aab3c4 6a7388",
@@ -237,14 +238,14 @@
     ],
     "item/moon_bracelet": [
       "d4dae4 aab3c4 6a7388",
-      "0c1530",
-      "6fa6dc 3f6fb0 16264a 232a3c",
+      "1c2238 07090f",
+      "4a6aa8 232a3c 10141f",
       "e8f4ff"
     ],
     "item/moon_necklace": [
       "d4dae4 aab3c4 6a7388",
-      "0c1530",
-      "6fa6dc 3f6fb0 16264a 232a3c",
+      "1c2238 07090f",
+      "4a6aa8 232a3c 10141f",
       "e8f4ff"
     ],
     "item/sun_bracelet": [
@@ -269,7 +270,7 @@
     "item/vervain_necklace": [
       "d4dae4 aab3c4 6a7388",
       "232a3c",
-      "ffd0d4 c8283a 9a1020 5c0810"
+      "ffd0d4 c8283a 5c0810"
     ],
     "item/vervain_ring": [
       "d4dae4 aab3c4 6a7388",

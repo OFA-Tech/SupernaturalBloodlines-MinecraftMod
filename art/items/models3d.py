@@ -268,7 +268,7 @@ def moon_ring():
 def resurrection_ring():
     """The Gilbert signet: a flat black face on the band with a silver eagle crest standing on it (untinted; the band takes the metal)."""
     def stone(m):
-        m.box(5.4, 12.4, 6.4, 10.6, 13.0, 9.6, {"side": "#aab3c4", "u": "#d4dae4", "d": "#6a7388"})
+        m.box(5.4, 12.4, 6.4, 10.6, 13.0, 9.6, {"side": "#493c43", "u": "#786673", "d": "#241e27"})
         m.box(5.6, 13.0, 6.6, 10.4, 13.8, 9.4, {"side": "#0e0e14", "u": "#16161e", "d": "#0e0e14"})
         crest = {"side": "#9aa3b4", "u": "#e8ecf2", "d": "#9aa3b4"}
         m.box(6.0, 13.8, 7.75, 10.0, 14.0, 8.25, crest)       # spread wings
@@ -276,14 +276,14 @@ def resurrection_ring():
         m.box(9.6, 13.8, 7.4, 10.0, 14.0, 7.75, crest)
         m.box(7.75, 13.8, 7.0, 8.25, 14.0, 9.0, crest)         # body and tail
         m.box(7.7, 13.8, 6.7, 8.3, 14.05, 7.1, crest)          # head
-    return ring("resurrection_ring", "#aab3c4", "#d4dae4", "#6a7388", stone, thick=2.4)
+    return ring("resurrection_ring", "#493c43", "#786673", "#241e27", stone, thick=2.4)   # netherite, its default metal
 
 
 # ---------------------------------------------------------------- witch jewellery (plan task 6)
 JMETAL = {"side": "#aab3c4", "u": "#d4dae4", "d": "#6a7388", "n": "#aab3c4", "s": "#d4dae4"}
 JSTONE = {  # side, top, under, highlight, fleck
     "sun": ("#1f3a9a", "#3d5fc0", "#152a78", "#a8c0f0", "#e8c850"),
-    "moon": ("#16264a", "#3f6fb0", "#0c1530", "#e8f4ff", "#6fa6dc"),
+    "moon": ("#10141f", "#1c2238", "#07090f", "#e8f4ff", "#4a6aa8"),   # black kyanite: blue-black, a pale glint, a thin blue streak
     "vervain": ("#2f6a2a", "#4f9a44", "#1e4a1c", "#e4f4dc", "#b48ad8"),
     "vervain_locket": ("#9a1020", "#c8283a", "#5c0810", "#ffd0d4", "#e85060"),
 }
@@ -334,7 +334,27 @@ def moon_necklace():
 
 @model
 def vervain_necklace():
-    return locket3d("vervain_necklace", "vervain_locket", ornate=True)
+    """Elena's locket: a closed oval case with raised filigree scrolls on its face and a small red gem at the centre."""
+    side, top, under, hi, _ = JSTONE["vervain_locket"]
+    m = M("vervain_necklace", scale=1.1)
+    m.box(5.6, 0.6, 7.2, 10.4, 8.4, 8.8, JMETAL)                              # the oval case: a tall box and a wide one
+    m.box(5.0, 1.8, 7.25, 11.0, 7.2, 8.75, JMETAL)
+    lit = {"all": "#d4dae4", "d": "#aab3c4"}
+    for x0, y0, x1, y1 in ((6.0, 6.4, 7.2, 7.0), (8.8, 6.4, 10.0, 7.0), (5.6, 5.2, 6.2, 6.4), (9.8, 5.2, 10.4, 6.4),   # top scrolls
+                           (6.0, 2.0, 7.2, 2.6), (8.8, 2.0, 10.0, 2.6), (5.6, 2.6, 6.2, 3.8), (9.8, 2.6, 10.4, 3.8),   # bottom scrolls
+                           (7.4, 7.4, 8.6, 7.9), (7.4, 1.1, 8.6, 1.6), (5.4, 4.2, 5.9, 4.8), (10.1, 4.2, 10.6, 4.8)):  # beads
+        m.box(x0, y0, 7.0, x1, y1, 7.2, lit)
+    m.box(7.0, 3.7, 7.0, 9.0, 5.3, 7.2, lit)                                  # the gem's setting
+    m.box(7.4, 4.0, 6.8, 8.6, 5.0, 7.0, {"all": side, "n": top, "d": under})  # the small red gem
+    m.box(7.5, 4.6, 6.75, 7.9, 4.9, 6.8, hi)
+    m.box(7.4, 8.4, 7.6, 8.6, 9.4, 8.4, JMETAL)                               # bail
+    for i in range(6):                                                         # the chain rising in a loop, links in two shades
+        link = "#aab3c4" if i % 2 == 0 else "#6a7388"
+        y = 9.4 + i * 1.0
+        dx = 0.55 * i
+        m.box(7.6 - dx, y, 7.8, 8.2 - dx, y + 1.0, 8.2, link)
+        m.box(7.8 + dx, y, 7.8, 8.4 + dx, y + 1.0, 8.2, link)
+    return m
 
 
 def bracelet3d(name, kind):

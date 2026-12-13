@@ -105,6 +105,8 @@ def augustine_syringe():
 # ---------------------------------------------------------------- rings
 # The witch jewellery's metal (plan task 6): one 3-shade ramp the item_ramps metal palette swaps (silver, iron, gold, netherite); stones and crests are untinted.
 METAL = ("#d4dae4", "#aab3c4", "#6a7388")
+# the Gilbert signet's default band, so its base texture (shown only if the metal property fails) is the netherite it reads
+NETHERITE = ("#786673", "#493c43", "#241e27")
 
 
 def ring(light, mid, dark, out, stone, cx=7.5, cy=11.0, orx=5.6, ory=4.6, irx=2.6, iry=2.0):
@@ -168,15 +170,16 @@ def resurrection_ring():
         c.r(7, 5, 10, 5, "#b9c0cc")
         c.pts("#b9c0cc", (8, 6), (9, 6))
         c.pts("#8a93a6", (7, 7), (10, 7))
-    return ring(*METAL, "#171b28", stone, cx=7.5, cy=11.5, orx=6.4, ory=4.6, irx=2.4, iry=1.7)
+    return ring(*NETHERITE, "#171b28", stone, cx=7.5, cy=11.5, orx=6.4, ory=4.6, irx=2.4, iry=1.7)
 
 
 # ---------------------------------------------------------------- witch jewellery (plan task 6)
 STONES = {  # base, light, dark, highlight, fleck
     "sun": ("#1f3a9a", "#3d5fc0", "#152a78", "#a8c0f0", "#e8c850"),
-    "moon": ("#16264a", "#3f6fb0", "#0c1530", "#e8f4ff", "#6fa6dc"),
+    # black kyanite: a blue-black stone with a pale moonlight glint and one thin blue streak, unlike the Sun pieces' bright lapis (the Moon Ring keeps its own art)
+    "moon": ("#10141f", "#1c2238", "#07090f", "#e8f4ff", "#4a6aa8"),
     "vervain": ("#2f6a2a", "#4f9a44", "#1e4a1c", "#e4f4dc", "#b48ad8"),
-    # Elena's locket: an antique silver locket with a red stone
+    # the small red gem on the face of Elena's filigree locket
     "vervain_locket": ("#9a1020", "#c8283a", "#5c0810", "#ffd0d4", "#e85060"),
 }
 
@@ -234,7 +237,28 @@ def moon_necklace():
 
 @icon
 def vervain_necklace():
-    return locket("vervain_locket", ornate=True)
+    """Elena's vervain locket: a closed oval locket, its face worked in raised silver filigree scrolls, a small red gem at the centre (the vervain is sealed inside)."""
+    gem, gem_hi, gem_lo, glint, _ = STONES["vervain_locket"]
+    l, m, d = METAL
+    c = Canvas()
+    for i, (x, y) in enumerate(((3, 0), (3, 1), (4, 2), (4, 3), (5, 4), (6, 5))):          # the chain, links in two shades
+        c.d(x, y, m if i % 2 == 0 else d)
+        c.d(15 - x, y, m if i % 2 else d)
+    c.r(7, 5, 8, 5, l)                                                                       # bail
+    c.ell(7.5, 10.5, 4.4, 4.9, d)                                                            # the oval case, its rim
+    c.ell(7.5, 10.5, 3.5, 4.0, m)                                                            # the face
+    c.pts(l, (7, 6), (8, 6))                                                                 # rim catch-light
+    # filigree: two scrolls curling from the top, two from the bottom, beads at the sides
+    c.pts(l, (5, 8), (6, 7), (9, 7), (10, 8), (5, 12), (6, 13), (9, 13), (10, 12))
+    c.pts(d, (6, 8), (9, 8), (6, 12), (9, 12))
+    c.pts(l, (4, 10), (11, 10), (7, 14), (8, 14))
+    c.r(7, 10, 8, 11, gem)                                                                   # the gem, in a setting
+    c.pts(l, (7, 9), (8, 9), (6, 10), (9, 11), (7, 12), (8, 12), (6, 11), (9, 10))
+    c.pts(gem_hi, (8, 10), (7, 11))
+    c.pts(gem_lo, (8, 11))
+    c.pts(glint, (7, 10))
+    c.outline("#232a3c")
+    return c
 
 
 def bracelet(kind):

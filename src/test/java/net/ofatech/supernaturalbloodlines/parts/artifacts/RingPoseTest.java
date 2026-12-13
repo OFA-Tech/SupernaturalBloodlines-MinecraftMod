@@ -315,7 +315,7 @@ class RingPoseTest {
             String json = json("curio/" + piece);
             float[] b = bounds(json);
             assertTrue(b[5] > 10.25f && b[5] < 11.5f, piece + ": the locket's front (" + b[5] + ") lies on the chest, outside the 0.25 px jacket layer");
-            assertTrue(b[1] >= 9f, piece + ": the locket hangs on the upper chest, not at the belt (" + b[1] + ")");
+            assertTrue(b[1] >= 8.5f, piece + ": the locket hangs in the upper half of the chest (body y 4 to 16), not at the belt (" + b[1] + ")");
             assertTrue(b[4] <= 16.5f, piece + ": the chain lies on the shoulders, not over the head");
         }
     }

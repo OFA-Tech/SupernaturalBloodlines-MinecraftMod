@@ -28,6 +28,7 @@ NS = "supernaturalbloodlines:item/"
 PIECES = ["vervain_ring", "sun_necklace", "moon_necklace", "vervain_necklace", "sun_bracelet", "moon_bracelet", "vervain_bracelet", "resurrection_ring"]
 GEMS = ["black_kyanite", "black_resurrection_stone"]
 METAL = "d4dae4 aab3c4 6a7388"
+NETHERITE = "786673 493c43 241e27"
 
 
 def palette_png(m, path):
@@ -103,7 +104,8 @@ def main():
     parts = json.loads(parts_file.read_text())
     for name in PIECES:
         for key in (f"item/{name}", f"item/3d/{name}", f"item/3d/curio_{name}"):
-            parts["parts"][key] = {"metal": METAL}
+            # the signet's icon and held model are drawn in netherite, its default; the worn palette is never shown without a metal child
+            parts["parts"][key] = {"metal": NETHERITE if name == "resurrection_ring" and "curio_" not in key else METAL}
     # the file's own layout: palettes indented, one part per line
     pal = json.dumps({"palettes": parts["palettes"]}, indent=2)[1:-2]
     rows = ",\n".join(f"    {json.dumps(k)}: {json.dumps(v)}" for k, v in parts["parts"].items())

@@ -76,7 +76,7 @@ RINGS = {"sun_ring": stone_sun, "moon_ring": stone_moon, "vervain_ring": stone_v
 # pixels with the model's (8, 8, 8) at the band's centre (RingDraw.drawBracelet), so the band hugs the arm like the sleeve layer, just outside it.
 STONE = {  # side, top, under, highlight, fleck
     "sun": ("#1f3a9a", "#3d5fc0", "#152a78", "#c6d6f6", "#e8c850"),
-    "moon": ("#16264a", "#2a4580", "#0c1530", "#e8f4ff", "#6fa6dc"),
+    "moon": ("#10141f", "#1c2238", "#07090f", "#e8f4ff", "#4a6aa8"),   # black kyanite (the Moon Ring keeps its own stone_moon)
     "vervain": ("#2f6a2a", "#4f9a44", "#1e4a1c", "#e4f4dc", "#b48ad8"),
     "vervain_locket": ("#9a1020", "#c8283a", "#5c0810", "#ffd0d4", "#e85060"),
 }
@@ -121,14 +121,24 @@ def build_necklace(piece):
         m.box(x - 0.2, 16.0, 6.0, x + 0.2, 16.3, zc1, {"all": "#6a7388", "u": "#aab3c4"})
     m.box(8 - 2.8, 15.6, 5.7, 8 + 2.8, 16.0, 6.0, {"all": "#6a7388", "s": "#aab3c4"})
     m.box(7.7, 11.9, zc0, 8.3, 12.5, zc1 + 0.1, SILVER)        # bail
-    m.disc(8, 10.6, 1.3, zc0, 10.95, {"side": "#aab3c4", "u": "#d4dae4", "d": "#6a7388", "n": "#6a7388", "s": "#d4dae4"})   # the locket case
-    m.disc(8, 10.6, 0.8, 10.95, 11.1, {"all": side, "s": top, "d": under})                                                 # its stone
+    case = {"side": "#aab3c4", "u": "#d4dae4", "d": "#6a7388", "n": "#6a7388", "s": "#aab3c4"}
+    if NECKLACES[piece] == "vervain_locket":
+        # Elena's locket: a closed oval case, raised silver filigree on its face, a small red gem at the centre
+        m.box(7.0, 8.7, zc0, 9.0, 11.9, 10.95, case)
+        m.box(6.6, 9.2, zc0 + 0.02, 9.4, 11.4, 10.93, case)
+        lit = {"all": "#d4dae4", "d": "#aab3c4"}
+        for x0, y0, x1, y1 in ((7.0, 11.2, 7.6, 11.5), (8.4, 11.2, 9.0, 11.5), (6.7, 10.6, 7.0, 11.1), (9.0, 10.6, 9.3, 11.1),   # top scrolls
+                               (7.0, 9.1, 7.6, 9.4), (8.4, 9.1, 9.0, 9.4), (6.7, 9.5, 7.0, 10.0), (9.0, 9.5, 9.3, 10.0),     # bottom scrolls
+                               (7.85, 11.55, 8.15, 11.8), (7.85, 8.8, 8.15, 9.05)):                                          # beads
+            m.box(x0, y0, 10.95, x1, y1, 11.02, lit)
+        m.box(7.5, 9.95, 10.95, 8.5, 10.85, 11.02, lit)                                       # the gem's setting
+        m.box(7.7, 10.1, 11.02, 8.3, 10.7, 11.12, {"all": side, "s": top, "d": under})        # the small red gem
+        m.box(7.75, 10.45, 11.12, 7.95, 10.65, 11.14, hi)
+        return m
+    m.disc(8, 10.6, 1.3, zc0, 10.95, {**case, "s": "#d4dae4"})                                # the locket case
+    m.disc(8, 10.6, 0.8, 10.95, 11.1, {"all": side, "s": top, "d": under})                    # its stone
     m.box(7.5, 10.9, 11.1, 7.8, 11.2, 11.13, hi)
-    if NECKLACES[piece] != "vervain_locket":
-        m.box(8.2, 10.1, 11.1, 8.45, 10.35, 11.13, fleck)
-    else:
-        for x, y in ((6.55, 10.45), (9.15, 10.45), (7.85, 9.15)):   # filigree beads round Elena's locket
-            m.box(x, y, 10.9, x + 0.3, y + 0.3, 11.0, {"all": "#d4dae4"})
+    m.box(8.2, 10.1, 11.1, 8.45, 10.35, 11.13, fleck)
     return m
 
 
