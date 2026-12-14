@@ -388,8 +388,8 @@
   "diablo_wings_swept": {"slot": "WINGS", "painted": true},
   "diablo_claws": {"slot": "CLAWS"},
   "diablo_gauntlet": {"slot": "CLAWS"},
-  "diablo_eyes": {"slot": "EYES", "face": true, "catch": true},
-  "diablo_slit": {"slot": "EYES", "face": true, "catch": true},
+  "diablo_eyes": {"slot": "EYES", "face": true, "catch": true, "starred": true},
+  "diablo_slit": {"slot": "EYES", "face": true, "catch": true, "starred": true},
   "diablo_glow": {"slot": "EYES", "face": true, "catch": true},
   "daemon_claws": {
    "slot": "CLAWS"

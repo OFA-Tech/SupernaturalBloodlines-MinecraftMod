@@ -85,7 +85,8 @@ final class GalleryParts {
     /** A tile's name: the type's (a colour group's own name, owner 2026-12-13: tiles are types), else the piece's. */
     static Component typeName(String piece) {
         // a type of one piece may have a type name too, when its piece is named for its colour (the draconic "Yellow-green eyes" is the solid eye type)
-        String key = "supernaturalbloodlines.raceform.type." + ColourGroups.of(piece).map(g -> g.members().getFirst()).orElse(piece);
+        // a group whose head Natural replaced (#1925) names its kept members by the first of them (Diablo's eyes, not "Round eyes")
+        String key = "supernaturalbloodlines.raceform.type." + ColourGroups.of(piece).map(g -> g.members().stream().filter(m -> !net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.replaced(m)).findFirst().orElse(piece)).orElse(piece);
         return Language.getInstance().has(key) ? Component.translatable(key) : pieceName(piece);
     }
 

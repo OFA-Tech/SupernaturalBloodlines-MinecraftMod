@@ -28,13 +28,14 @@ class NaturalEyesTest {
         return argb & 0xFFFFFF;
     }
 
+    /** Owner 2026-12-14: Lined eyes and Diablo's eyes stay their own pieces, so their looks stay exact (#1869). */
     @Test
-    void theThreeOldTypesAreReplaced() {
+    void theOldColourTypesAreReplacedButLinedAndDiabloStay() {
         for (String old : ColourGroups.of("crimson_eyes").orElseThrow().members()) {
-            assertTrue(NaturalEyes.replaced(old), old);
+            assertEquals(!old.startsWith("diablo_"), NaturalEyes.replaced(old), old);
         }
-        assertTrue(NaturalEyes.replaced("gold_eyes") && NaturalEyes.replaced("gold_rim"));
-        for (String kept : List.of("gold_bright", "milim_eyes_slit", "extra_eyes", "wolf_eyes", "kakugan", NaturalEyes.NATURAL, NaturalEyes.SUPERNATURAL)) {
+        assertTrue(NaturalEyes.replaced("gold_eyes"));
+        for (String kept : List.of("gold_rim", "diablo_eyes", "diablo_slit", "gold_bright", "milim_eyes_slit", "extra_eyes", "wolf_eyes", "kakugan", NaturalEyes.NATURAL, NaturalEyes.SUPERNATURAL)) {
             assertFalse(NaturalEyes.replaced(kept), kept);
         }
     }
@@ -49,9 +50,8 @@ class NaturalEyesTest {
         SlotChoice gold = NaturalEyes.migrate(eyes("gold_eyes"));
         assertEquals(SlotChoice.custom(0xE6B422), gold.tint());
         assertEquals(SlotChoice.SKIN_COLOUR, gold.sclera());
-        SlotChoice rim = NaturalEyes.migrate(eyes("gold_rim"));
-        assertEquals(SlotChoice.custom(0xE6B422), rim.tint());
-        assertEquals(SlotChoice.custom(0xf8f2e2), rim.sclera());
+        assertEquals(eyes("gold_rim"), NaturalEyes.migrate(eyes("gold_rim")));
+        assertEquals(eyes("diablo_slit"), NaturalEyes.migrate(eyes("diablo_slit")));
         // the player's own colours are kept; a palette index (which an eye piece never drew) becomes the piece's colour
         SlotChoice own = NaturalEyes.migrate(eyes("souka_eyes").withTint(SlotChoice.custom(0x123456)).withSclera(SlotChoice.SKIN_COLOUR));
         assertEquals(SlotChoice.custom(0x123456), own.tint());
@@ -80,12 +80,13 @@ class NaturalEyesTest {
         return new FaceMap(eyes, new FaceMap.Mouth(true, 6, 3, 4), Optional.empty(), 1, 0xFFC69679, false, false, 0L);
     }
 
-    /** #1869: Natural in an old type's colours paints the pixels that type painted, on every face, except the few the report names (a drawn lid, a slit in a full iris). */
+    /** #1869: Natural in a migrated type's colours paints the pixels that type painted, on every face. */
     @Test
     void naturalInTheOldColoursPaintsWhatTheOldTypePainted() {
         List<String> differ = new ArrayList<>();
         List<String> old = new ArrayList<>(ColourGroups.of("crimson_eyes").orElseThrow().members());
-        old.addAll(List.of("gold_eyes", "gold_rim"));
+        old.removeIf(p -> !NaturalEyes.replaced(p));
+        old.add("gold_eyes");
         for (String piece : old) {
             SlotChoice moved = NaturalEyes.migrate(eyes(piece));
             for (FaceMap map : FACES) {
@@ -97,7 +98,7 @@ class NaturalEyesTest {
                 }
             }
         }
-        assertEquals(NaturalEyes.NOT_EXACT, differ, "old types Natural does not redraw pixel for pixel");
+        assertEquals(List.of(), differ, "old types Natural does not redraw pixel for pixel");
     }
 
     private static int colour(int value) {
@@ -146,6 +147,10 @@ class NaturalEyesTest {
         assertEquals(List.of(NaturalEyes.NATURAL, NaturalEyes.SUPERNATURAL, "milim_eyes_slit", "extra_eyes"), NaturalEyes.offer(line, true));
         assertEquals(List.of(NaturalEyes.NATURAL, "milim_eyes_slit", "extra_eyes"), NaturalEyes.offer(line, false));
         assertEquals(List.of(NaturalEyes.NATURAL), NaturalEyes.offer(List.of(), false));
+        // Lined eyes and Diablo's eyes stay tiles where the tree offers them; Diablo's carry the show character's star
+        assertEquals(List.of(NaturalEyes.NATURAL, "diablo_eyes", "gold_rim"), NaturalEyes.offer(List.of("crimson_eyes", "diablo_eyes", "gold_rim"), false));
+        assertTrue(ShowLooks.starred("diablo_eyes") && ShowLooks.starred("diablo_slit"));
+        assertFalse(ShowLooks.starred("gold_rim") || ShowLooks.starred(NaturalEyes.NATURAL));
     }
 
     /** The Supernatural tile is the flare's look worn always (#1925); the flare overrides every tile (#1883), and calm gives the tile back. */
