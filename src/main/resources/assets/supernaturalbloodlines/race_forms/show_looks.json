@@ -1485,6 +1485,22 @@
    "slot": "MARKS",
    "face": true
   },
+  "dnewt_fins_swept": {
+   "slot": "EARS",
+   "option": true
+  },
+  "dnewt_fins_frilled": {
+   "slot": "EARS",
+   "option": true
+  },
+  "dnewt_fins_short": {
+   "slot": "EARS",
+   "option": true
+  },
+  "dnewt_skirt": {
+   "slot": "LOWER",
+   "option": true
+  },
   "dwarf_beard_full": {
    "slot": "MOUTH",
    "option": true
@@ -1744,7 +1760,11 @@
    "souka_wings_swept",
    "souka_eyes",
    "souka_eyes_slit",
-   "souka_eyes_gold"
+   "souka_eyes_gold",
+   "dnewt_fins_swept",
+   "dnewt_fins_frilled",
+   "dnewt_fins_short",
+   "dnewt_skirt"
   ],
   "goblin": [
    "goblin_ears",

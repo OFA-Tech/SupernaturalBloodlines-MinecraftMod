@@ -92,6 +92,9 @@ public final class PieceNames {
 
     /** Worn at the mouth: moved to the row the skin's mouth is on. */
     /** Pieces drawn in the colour of the player's own skin unless the player picks a colour: a goblin's ears on a skin that is not green. */
+    /** Human-form pieces drawn in the Scales colour chosen for the race's draconic body (the Dragonewt's ear fins and scale skirt), their own tint without one. */
+    public static final Set<String> SCALED_BY_CHOICE = Set.of("dnewt_fins_swept", "dnewt_fins_frilled", "dnewt_fins_short", "dnewt_skirt");
+
     public static final Set<String> SKIN_TONED = Set.of("goblin_ears", "goblin_ears_long", "goblin_ears_short", "elf_ears", "elf_ears_swept", "elf_ears_long",
             "ifrit_ears", "ifrit_ears_long", "ifrit_ears_small");
 

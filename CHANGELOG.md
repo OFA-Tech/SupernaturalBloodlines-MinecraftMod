@@ -138,6 +138,7 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
     - A drake's true-form hitbox is 2.8 wide by 2.6 tall, so it no longer fits through 2-block gaps: switch to human form.
     - The storm drake carries a sword, and has four eye styles and a human form with gold eyes and lightning marks.
   - **Dragonewt line:** Draconic and Humanoid bodies, Gabiru's horns and dragon wings.
+    - In human form, new Ears and Lower body options: scaled ear fins (swept, frilled or short) and a skirt of scale plates over the hips. They take your Scales colour. They are options only, so no existing look changes.
     - Milim's True Dragonoid features (pearl horn, dusk wings, banded tail, long red claws, under-eye streak, shoulder gem) and her horn, wings and eyes for the Dragonoid line.
   - **Ranga's wolf** for the Tempest and Star wolves: black fur, a silver-white mane, a dark star mark with gold horns above it, ears that flick, and a jaw that opens on the attack.
   - **Slime:** six bodies after Rimuru (Droplet, Round, Puddle, and Metal, Demon and God slime), each in its own colour, plus gold eyes for the human form.

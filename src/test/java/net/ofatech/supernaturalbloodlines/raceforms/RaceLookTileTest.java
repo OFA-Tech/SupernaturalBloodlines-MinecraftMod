@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.raceforms;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
+import java.util.Map;
 import net.ofatech.supernaturalbloodlines.core.appearance.*;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks.Kind;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks.Tile;
@@ -60,6 +61,23 @@ class RaceLookTileTest {
         assertFalse(SlotLooks.givesLook(hair, "", false), "the tip must not claim a race look here");
         assertFalse(ShowLooks.resetsToNone("tensura:harpy_queen", Form.HUMAN, Slot.HAIR));
         assertTrue(ShowLooks.defaults("tensura:harpy_queen", Form.HUMAN).stream().noneMatch(n -> SlotCatalog.slotOf(n).orElse(null) == Slot.HAIR));
+    }
+
+    /** Owner 2026-12-14: the Dragonewt's ear fins and scale skirt are options for its human form: no star, no default, a Reset gives neither, so no look changes. */
+    @Test
+    void aDragonewtsFinsAndSkirtAreOptionsAndNoDefault() {
+        Map<Slot, List<String>> pieces = Map.of(Slot.EARS, List.of("dnewt_fins_swept", "dnewt_fins_frilled", "dnewt_fins_short"), Slot.LOWER, List.of("dnewt_skirt"));
+        for (String race : List.of("tensura:dragonewt", "tensura:true_dragonewt")) {
+            for (Form form : Form.values()) {
+                pieces.forEach((slot, names) -> {
+                    String star = ShowLooks.star(race, form, slot);
+                    assertEquals("", star, race + " has a " + slot + " default");
+                    assertEquals("", ShowLooks.showStar(race, slot, star, names), race + " stars a " + slot + " piece");
+                    assertTrue(ShowLooks.reset(LookChoices.EMPTY, race, form).of(form).of(slot).pieces().orElse(List.of()).isEmpty(), race + " resets to a " + slot + " piece");
+                });
+            }
+            assertTrue(ShowLooks.pieces(race).containsAll(pieces.values().stream().flatMap(List::stream).toList()), race + " is not offered them");
+        }
     }
 
     /** Owner 2026-12-13: the dwarf beards are generic options, not a race default nor a character's feature: no star, no "Race look", and a Reset gives no beard. */

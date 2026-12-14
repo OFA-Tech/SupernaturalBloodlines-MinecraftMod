@@ -87,6 +87,13 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 if (ref.tint() == Tint.NONE && ref.name().startsWith("dwarf_beard_")) {
                     ref = new PieceRef(ref.name(), HairPaint.colourOf(player).orElseGet(() -> HairPaint.natural(skin, fit)));
                 }
+                // the Dragonewt's human-form fins and skirt are its scales: the Scales colour the player chose for the draconic body, else the piece's own purple
+                if (ref.tint() == Tint.NONE && PieceNames.SCALED_BY_CHOICE.contains(ref.name())) {
+                    int scales = player.getData(AppearanceSaved.LOOKS).of(net.ofatech.supernaturalbloodlines.core.raceform.Form.TRUE).of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.SCALES).tint();
+                    if (scales >= 0) {
+                        ref = new PieceRef(ref.name(), scales & 0xFFFFFF);
+                    }
+                }
                 if (PieceNames.FACE.contains(ref.name())) {
                     // a werewolf-like whose eyes take the rank's colour now (angry, transformed, flaring): an eye colour mark would paint over them
                     if (!(EyeLight.colourMark(ref.name()) && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.ranked(player))) {

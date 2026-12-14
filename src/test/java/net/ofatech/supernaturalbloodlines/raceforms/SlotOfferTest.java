@@ -45,18 +45,22 @@ class SlotOfferTest {
     void whatNoRaceOfTheTreeWearsIsLocked() throws IOException {
         List<Slot> open = SlotOffer.openTabs(lizardmanPieces(looks()), FormChoices.EMPTY);
         // Divine Dragon is a True Dragon (owner ruling): its human-form eyes and marks are offered too, so Eyes and Marks are open for the whole tree
-        for (Slot locked : List.of(Slot.EARS, Slot.MOUTH, Slot.AURA, Slot.LOWER)) {
+        for (Slot locked : List.of(Slot.MOUTH, Slot.AURA)) {
             assertFalse(open.contains(locked), locked + " should be locked: " + open);
         }
+        // the Dragonewt's human-form ear fins and scale skirt (owner 2026-12-14) open Ears and Lower body for its line
+        List<String> tree = lizardmanPieces(looks());
+        assertEquals(List.of("dnewt_fins_swept", "dnewt_fins_frilled", "dnewt_fins_short"), SlotOffer.variants(Slot.EARS, tree, List.of()));
+        assertEquals(List.of("dnewt_skirt"), SlotOffer.variants(Slot.LOWER, tree, List.of()));
     }
 
     @Test
     void aLockedSlotStaysOpenForAPieceThePlayerStillWears() throws IOException {
         List<String> tree = lizardmanPieces(looks());
-        FormChoices wolfEyes = FormChoices.EMPTY.with(Slot.EARS, new SlotChoice(Optional.of(List.of("beast_ears")), -1, 0, 0, 100, false));
-        assertTrue(SlotOffer.openTabs(tree, wolfEyes).contains(Slot.EARS));
-        assertEquals(List.of("beast_ears"), SlotOffer.variants(Slot.EARS, tree, SlotOffer.chosenIn(wolfEyes, Slot.EARS)));
-        assertEquals(SlotLooks.Kind.NONE, SlotLooks.tiles(List.of(), SlotOffer.variants(Slot.EARS, tree, List.of("beast_ears"))).get(1).kind(), "None is there to take it off");
+        FormChoices tusks = FormChoices.EMPTY.with(Slot.MOUTH, new SlotChoice(Optional.of(List.of("tusks")), -1, 0, 0, 100, false));
+        assertTrue(SlotOffer.openTabs(tree, tusks).contains(Slot.MOUTH));
+        assertEquals(List.of("tusks"), SlotOffer.variants(Slot.MOUTH, tree, SlotOffer.chosenIn(tusks, Slot.MOUTH)));
+        assertEquals(SlotLooks.Kind.NONE, SlotLooks.tiles(List.of(), SlotOffer.variants(Slot.MOUTH, tree, List.of("tusks"))).get(1).kind(), "None is there to take it off");
     }
 
     @Test
