@@ -40,6 +40,19 @@ class RaceChangeTest {
      * Owner 2026-12-13: a werewolf-like colours its own eyes (no eye piece, a Custom iris and sclera). Those colours belong to no race, so a race change keeps them,
      * as it keeps a hair colour; the dev shot of a werewolf entering Werewolves' human form (human, then beastfolk) lost them here.
      */
+    /**
+     * Natural (#1925) and Supernatural belong to no race: offered to everyone with Eyes (Supernatural to a kind, not a race), so a race change keeps them with their
+     * colours and Rank. The werewolf's calm Natural+Rank shot lost it entering Werewolves' human form (a race change).
+     */
+    @Test
+    void aWipeKeepsNaturalAndSupernatural() {
+        for (SlotChoice eyes : List.of(wear(NaturalEyes.NATURAL).withTint(SlotChoice.RANK).withSclera(SlotChoice.custom(0xF0A0C0)), wear(NaturalEyes.SUPERNATURAL))) {
+            LookChoices kept = RaceChange.kept(LookChoices.EMPTY.with(Form.HUMAN, Slot.EYES, eyes).with(Form.HUMAN, Slot.HORNS, wear("horns_large")), List.of());
+            assertEquals(eyes, kept.of(Form.HUMAN).of(Slot.EYES));
+            assertTrue(kept.of(Form.HUMAN).of(Slot.HORNS).isDefault(), "a piece the new tree lacks still goes");
+        }
+    }
+
     @Test
     void aWipeKeepsTheColoursOfTheOwnEyes() {
         SlotChoice own = new SlotChoice(Optional.empty(), SlotChoice.custom(0x2FA8A0), 0, 0, 100, false, SlotChoice.custom(0xF0A0C0));

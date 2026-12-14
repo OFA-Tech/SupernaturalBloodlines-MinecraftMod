@@ -31,7 +31,9 @@ public final class RaceChange {
             Map<Slot, SlotChoice> slots = new HashMap<>();
             choices.slots().forEach((slot, choice) -> {
                 List<String> pieces = choice.pieces().orElse(List.of());
-                if (!pieces.isEmpty() && SlotOffer.variants(slot, offered, List.of()).containsAll(pieces)) {
+                // Natural and Supernatural (#1925) belong to no race: every tree offers them
+                List<String> tree = slot == Slot.EYES ? NaturalEyes.offer(SlotOffer.variants(slot, offered, List.of()), true) : SlotOffer.variants(slot, offered, List.of());
+                if (!pieces.isEmpty() && tree.containsAll(pieces)) {
                     slots.put(slot, choice);
                 } else if (ownEyeColours(slot, choice)) {
                     // the colours of the player's own eyes (a Custom iris or sclera, no piece) belong to no race: kept like a hair colour
