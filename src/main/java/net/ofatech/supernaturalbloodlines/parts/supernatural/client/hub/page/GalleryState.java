@@ -575,6 +575,11 @@ public final class GalleryState {
             return SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot)).stream()
                     .filter(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_NAMES::contains).toList();
         }
+        if (slot == Slot.EYES) {
+            // #1925: Natural for everyone, Supernatural for a supernatural kind (never a plain human or a hunter), in place of the old colour-only types
+            return net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.offer(SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot)),
+                    net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(c.p()) != net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.NONE);
+        }
         return slot == null ? List.of() : SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot));
     }
 

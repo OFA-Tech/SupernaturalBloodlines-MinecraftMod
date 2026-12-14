@@ -1062,6 +1062,11 @@ final class GalleryParts {
             // no eye piece: a pure vampire's eyes are the Vampire eyes pickers'; anyone else has nothing to colour
             return y;
         }
+        if (worn.equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.SUPERNATURAL) && c.rankEyes()) {
+            // Supernatural on a werewolf-like is the rank's iris always (#1925): nothing to colour
+            return PageKit.wrapped(f, Component.translatable(KEY + "eyes.supernatural_rank"), x, y + 1, w, t.muted()) + 3;
+        }
+        boolean natural = worn.equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL);
         boolean drake = GalleryState.drakeTree(st.form, c.race());
         var group = ColourGroups.of(worn);
         List<String> offered = group.map(g -> st.members(c).stream().filter(g.members()::contains).toList()).orElse(List.of());
@@ -1104,7 +1109,8 @@ final class GalleryParts {
                 SlotChoice picked = irisRow ? cur.withTint(skin) : cur.withSclera(skin);
                 // None on a hybrid already shows the bare skin, so its skin swatch reads as chosen
                 boolean bare = ownEyes && VampireLook.isHybrid(c.p()) && !custom && cur.pieces().isPresent();
-                row.addFirst(new Swatch(-1, value == skin || bare, false, Component.translatable(KEY + "colour.skin"), picked));
+                // Natural with no colour of its own (-1) is the skin's too
+                row.addFirst(new Swatch(-1, value == skin || bare || natural && value == -1, false, Component.translatable(KEY + "colour.skin"), picked));
             }
             if (!drake) {
                 // the slot's palette and Custom: any colour, as a Custom value (drawn by the eye's mask, the body's ramps or the skin's own eyes)
