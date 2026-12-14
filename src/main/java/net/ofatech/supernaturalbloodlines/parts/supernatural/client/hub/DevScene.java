@@ -374,6 +374,10 @@ final class DevScene {
                     if (flags.contains("pick")) {
                         eyesNow = eyesNow.withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0));
                     }
+                    if (flags.contains("rank")) {
+                        // "rank": Natural's Rank swatch (owner 2026-12-14)
+                        eyesNow = eyesNow.withTint(SlotChoice.RANK);
+                    }
                     sp.setData(AppearanceSaved.LOOKS, looks.with(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES, eyesNow));
                 };
                 pick.run();
