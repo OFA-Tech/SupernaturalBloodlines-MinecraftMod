@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.resources.PlayerSkin;
@@ -161,8 +160,9 @@ public final class RacePreview {
         g.drawCenteredString(Minecraft.getInstance().font, Component.translatable(RacePreviewPlan.labelKey(d.shot())), x + w / 2, y, 0xFFFFFF);
         LivingEntity shown = BodyRender.copyOf(d.player().getUUID()).orElse(d.player());
         SceneCardLayout.Fit fit = SceneCardLayout.fit(w, h - LABEL_H, shown.getBbWidth(), shown.getBbHeight(), d.player().getBbHeight());
+        // past a pack's entity culling, which hid a model left at 0,0,0 (GuiEntities); its creature copy follows it when drawn
         g.enableScissor(x, y, x + w, y + h);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y + LABEL_H, x + w, y + h, fit.scale(), fit.yOffset(), mouseX, mouseY, d.player());
+        net.ofatech.supernaturalbloodlines.shared.hub.kit.client.GuiEntities.drawFollowingMouse(g, x, y + LABEL_H, x + w, y + h, fit.scale(), fit.yOffset(), mouseX, mouseY, d.player());
         g.disableScissor();
     }
 

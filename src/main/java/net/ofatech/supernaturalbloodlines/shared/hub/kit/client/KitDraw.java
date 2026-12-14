@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -249,7 +248,7 @@ public final class KitDraw {
      */
     public static void model(GuiGraphics g, Rect r, LivingEntity entity, ModelDrag drag) {
         int scale = Math.max(8, Math.round(r.h() * 0.43f));
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g, r.x(), r.y(), r.right(), r.bottom(), scale, 0.0625f,
+        GuiEntities.drawFollowingMouse(g, r.x(), r.y(), r.right(), r.bottom(), scale, 0.0625f,
                 drag.lookX(r.x() + r.w() / 2f), r.y() + r.h() * 0.4f, entity);
     }
 

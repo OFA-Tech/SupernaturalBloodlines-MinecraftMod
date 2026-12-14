@@ -191,6 +191,8 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
 
 ### Fixed
 
+- **The race picker showed empty boxes far from the world's spawn.** With Astran Optimisation (in the OFA pack), the race preview's True form and Human form, and the gallery's and hub's models, drew nothing once you were more than 32 blocks from the world's origin, as after a restart in an old world. Its entity culling also hides models drawn in screens. They are now drawn past it.
+
 - **Eye styles and fangs disappeared in the world with a shader pack on.** They are now drawn so the shader keeps them on top.
 - **The True Dragon drake's head hung low beside its chest.** Its long neck now rises gently and almost straight from the shoulders, and the head is held level, a little above the shoulders, looking forward. The eyes (and the camera in true form) are at 2.03 blocks instead of 1.25, so a drake player sees from 0.78 blocks higher than before; the 2.8 by 2.6 hitbox is unchanged.
 - **The True Dragon drake attacked with its head.** A swing now slashes forward with the claw of the swinging hand (the right forelimb for the main hand, the left for the off hand), and the neck and head stay steady. Dodge rolls and blocking are unchanged.

@@ -125,7 +125,12 @@ public final class BodyRenderEvents {
             // a vanilla humanoid copy holds its guarding arm in the block pose while blocking
             net.minecraft.client.model.HumanoidModel.ArmPose[] arms = humanoid == null ? null : BlockFollow.pose(humanoid, player);
             try {
-                Minecraft.getInstance().getEntityRenderDispatcher().render(copy, 0, 0, 0, copy.getYRot(), e.getPartialTick(), own, buffers, e.getPackedLight());
+                if (net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.dummyIds().contains(player.getUUID())) {
+                    // a screen model's copy: past the dispatcher's hooks, as the model itself (a pack's entity culling hid it)
+                    net.ofatech.supernaturalbloodlines.shared.hub.kit.client.GuiEntities.render(copy, copy.getYRot(), e.getPartialTick(), own, buffers, e.getPackedLight());
+                } else {
+                    Minecraft.getInstance().getEntityRenderDispatcher().render(copy, 0, 0, 0, copy.getYRot(), e.getPartialTick(), own, buffers, e.getPackedLight());
+                }
             } finally {
                 if (arms != null) {
                     BlockFollow.restore(humanoid, arms);

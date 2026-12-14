@@ -12,7 +12,6 @@ import java.util.Optional;
 import java.util.function.IntConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
@@ -1812,7 +1811,7 @@ final class GalleryParts {
                 if (entity != null) {
                     float size = Math.max(0.3f, Math.max(entity.getBbHeight(), entity.getBbWidth()));
                     f.g.enableScissor(r.x() + 1, r.y() + 1, r.right() - 1, r.y() + 48);
-                    InventoryScreen.renderEntityInInventoryFollowsMouse(f.g, r.x(), r.y() + 2, r.right(), r.y() + 48, (int) (35 / size), 0.0625F, f.mouseX, f.mouseY, entity);
+                    net.ofatech.supernaturalbloodlines.shared.hub.kit.client.GuiEntities.drawFollowingMouse(f.g, r.x(), r.y() + 2, r.right(), r.y() + 48, (int) (35 / size), 0.0625F, f.mouseX, f.mouseY, entity);
                     f.g.disableScissor();
                 }
                 f.g.drawString(f.font(), LabelFit.cut(row.label(), tw - 4, f.font()::width), r.x() + 3, r.y() + 52, cardInk, false);
