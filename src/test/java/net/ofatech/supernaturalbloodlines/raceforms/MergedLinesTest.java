@@ -26,8 +26,9 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets
 import org.junit.jupiter.api.Test;
 
 /**
- * Owner rule 2026-12-13: every race of a merged evolution line, on any path and with the merged races' own trees, is offered every piece of every race of that line. A
- * line is each merged race's ancestors up to a first stage and every branch below it; never an ancestor's other branches.
+ * Owner rules 2026-12-13 and 2026-12-14: every race at or below a merge group, on any path and with the merged races' own trees, is offered every piece of every race
+ * of that line; a race above the group keeps its own tree. A line is each merged race's ancestors up to a first stage and every branch below it; never an ancestor's
+ * other branches.
  * Read from the real merge files, looks.json, show_looks.json and the family files, over the audit's race graph (fixtures/race_evolutions.json).
  */
 class MergedLinesTest {
@@ -40,7 +41,7 @@ class MergedLinesTest {
             "mysticism:forgotten", "mysticism:lesser_elemental", "mysticism:lesser_angel", "mysticism:phantom", "mysticism:dragonoid", "mysticism:sculk_worm", "mysticism:direwolf",
             "mysticism:attuned_wyrm", "mysticism:restricted_human", "tensura_kumodesu:small_lesser_taratect", "stextras:kobold", "stextras:mystic_fox", "stextras:wispfolk",
             "traddon:shardling");
-    private static final List<Set<String>> LINES = EvolutionLine.mergedLines(GRAPH.keySet(), NEXT, TABLE.mergeGroups(),
+    private static final List<EvolutionLine.Line> LINES = EvolutionLine.mergedLines(GRAPH.keySet(), NEXT, TABLE.mergeGroups(),
             r -> STARTS.contains(r) && !TABLE.startRemoved().containsKey(r));
 
     private static Map<String, List<String>> graph() {
@@ -84,10 +85,11 @@ class MergedLinesTest {
         assertEquals(TABLE.mergeGroups().size(), LINES.size());
         assertTrue(LINES.size() >= 16, "every merge group has a line: " + LINES.size());
         for (int i = 0; i < LINES.size(); i++) {
-            Set<String> line = LINES.get(i);
-            assertTrue(line.containsAll(TABLE.mergeGroups().get(i)), "a line holds its own merge: " + TABLE.mergeGroups().get(i));
+            Set<String> line = LINES.get(i).all();
+            assertTrue(LINES.get(i).below().containsAll(TABLE.mergeGroups().get(i)), "a line holds its own merge: " + TABLE.mergeGroups().get(i));
             List<String> union = offered(List.copyOf(line), table, looks);
-            for (String race : line) {
+            // every race at or below the group; one above it keeps its own tree (owner 2026-12-14)
+            for (String race : LINES.get(i).below()) {
                 List<String> own = offered(tree(race), table, looks);
                 List<String> missing = union.stream().filter(p -> !own.contains(p)).toList();
                 assertTrue(missing.isEmpty(), race + " (line of " + TABLE.mergeGroups().get(i) + ") is not offered " + missing);
@@ -130,10 +132,10 @@ class MergedLinesTest {
             assertTrue(undead.stream().noneMatch(pieces::contains), race + " is offered undead pieces: " + pieces);
         }
         // the bloodfiend line (A4) climbs to Human but never down Human's other branches (a vampire still meets them on Human's own merged line, A13, which holds Human's whole tree)
-        Set<String> a4 = LINES.stream().filter(l -> l.contains("ascension:fledgling_bloodfiend")).findFirst().orElseThrow();
+        Set<String> a4 = LINES.stream().map(EvolutionLine.Line::all).filter(l -> l.contains("ascension:fledgling_bloodfiend")).findFirst().orElseThrow();
         assertTrue(a4.contains("tensura:human") && !a4.contains("tensura:enlightened_human"), "the bloodfiend line: " + a4);
         // and the other way: a Wight keeps every branch below it (Human and the vampire line included) and nothing of the lines it is not on
-        assertTrue(tree("tensura:wight").contains("tensura:human") && LINES.stream().noneMatch(l -> l.contains("tensura:wight")));
+        assertTrue(tree("tensura:wight").contains("tensura:human") && LINES.stream().noneMatch(l -> l.all().contains("tensura:wight")));
     }
 
     /** The race-change reset reads the same tree: leaving the line resets the look, moving along the merged line does not. */
@@ -147,6 +149,21 @@ class MergedLinesTest {
                 new String[] {"tensura:vampire", "ascension:blood_noble"}, new String[] {"tensura:human", "tensura:vampire"})) {
             assertTrue(!RaceChange.wipes(change[0], change[1], tree(change[0])), change[0] + " -> " + change[1] + " stays in the line");
         }
+    }
+
+    /** Owner 2026-12-14: a merge group's pieces go down its line only. A plain Human (above the bloodfiend group) is not offered the ghoul's; a ghoul and a vampire are. */
+    @Test
+    void aMergeGroupsPiecesGoOnlyDownItsLine() throws Exception {
+        var table = CosmeticsDataTest.table();
+        var looks = CosmeticsDataTest.looks();
+        List<String> ghoulOnly = List.of("ghoul_veins", "kakugan");
+        List<String> human = offered(tree("tensura:human"), table, looks);
+        assertTrue(ghoulOnly.stream().noneMatch(human::contains), "a plain Human is offered the ghoul's pieces: " + human);
+        assertTrue(offered(tree("tensura:ghoul"), table, looks).containsAll(ghoulOnly), "a ghoul lost its own pieces");
+        List<String> vampire = offered(tree("tensura:vampire"), table, looks);
+        assertTrue(vampire.containsAll(ghoulOnly), "a vampire (in the bloodfiend group) lost the ghoul's pieces: " + vampire);
+        // a vampire stays below Human's own merged line (Restricted Human), so it keeps the Saint's halo and Hinata's eyes
+        assertTrue(vampire.contains("halo") && vampire.contains("hinata_eyes"), "a vampire lost the Saint's or Hinata's pieces: " + vampire);
     }
 
     @Test

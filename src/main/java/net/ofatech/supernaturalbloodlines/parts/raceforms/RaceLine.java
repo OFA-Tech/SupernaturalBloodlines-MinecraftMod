@@ -45,20 +45,21 @@ public final class RaceLine {
     }
 
     /**
-     * The race itself, every race on every branch below it, every race merged into any of them, and the whole merged line it is on (owner rule 2026-12-13). The gallery
+     * The race itself, every race on every branch below it, the races merged into it or into a race above it, and the whole merged line it is at or below (owner rules
+     * 2026-12-13 and 2026-12-14). The gallery
      * offers from it and a race change outside it resets the look (RaceChangeReset).
      */
     public static List<String> tree(String raceId) {
         return EvolutionLine.tree(raceId, RaceLine::evolutions, MergedRaces.merged(), lines());
     }
 
-    private record Lines(long epoch, List<Set<String>> groups, Set<String> starts, List<Set<String>> lines) {
+    private record Lines(long epoch, List<Set<String>> groups, Set<String> starts, List<EvolutionLine.Line> lines) {
     }
 
     private static volatile Lines lines = new Lines(-1, List.of(), Set.of(), List.of());
 
     /** The merged lines, read once per race graph, merge table and start pool: every race's evolutions are asked for to find the stages above each merge. */
-    private static List<Set<String>> lines() {
+    private static List<EvolutionLine.Line> lines() {
         Lines l = lines;
         List<Set<String>> groups = MergedRaces.groups();
         Set<String> starts = groups.isEmpty() ? Set.of() : firstStages();
