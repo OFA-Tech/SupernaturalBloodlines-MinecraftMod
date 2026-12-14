@@ -101,7 +101,7 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
   - Filter chips appear when the slot has such tiles: Race, Style, Starred, Worn and Glows.
   - An "n of m" count and a "Clear filters" link show when nothing matches.
 - **The gallery offers what fits your race.** A slot offers the pieces worn anywhere in your race's evolution tree: every branch through to its end, plus the races merged into it.
-  - Races of one merged line (such as Dragonewt, Dragonoid and their true stages) share every piece of the line. A merged line's pieces go down it only: a race above the merged races (a plain Human above the Ghoul and Vampire) keeps its own tree's pieces, not the merged races'. Pieces you already wear stay.
+  - Races of one merged line (such as Lizardman, Dragonewt, Dragonoid and their true stages) share every piece of the line.
   - Unrelated lines that only share a distant root do not share pieces: a plain Human is not offered the undead line's skull.
   - A slot nothing in your tree fits is greyed and locked. A piece you still wear always has a working "None" tile.
 - **Show characters' own features are starred and listed first**, and never become a race's default.
