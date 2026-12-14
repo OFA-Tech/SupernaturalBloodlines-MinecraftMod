@@ -361,13 +361,20 @@ final class DevScene {
                 sp.setData(AppearanceSaved.LOOKS, net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.pickBody(LookChoices.EMPTY, "tensura:true_dragonewt",
                         net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.choice("dnewt_draconic")));
             }
-            if (flags.contains("pick")) {
-                // the player's own picks (owner 2026-12-13): a teal Custom iris and a pink Custom sclera, shown when calm; set again after the race change has settled
+            if (flags.contains("pick") || flags.contains("natural") || flags.contains("supernatural")) {
+                // the player's own picks (owner 2026-12-13): a teal Custom iris and a pink Custom sclera, shown when calm; set again after the race change has settled.
+                // "natural" / "supernatural": the Natural or Supernatural eye tile worn (#1925), with those picks when "pick" is there too
                 Runnable pick = () -> {
                     var looks = sp.getData(AppearanceSaved.LOOKS);
                     var eyesNow = looks.of(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN).of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES);
-                    sp.setData(AppearanceSaved.LOOKS, looks.with(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES,
-                            eyesNow.withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0))));
+                    if (flags.contains("natural") || flags.contains("supernatural")) {
+                        eyesNow = new SlotChoice(java.util.Optional.of(java.util.List.of(flags.contains("natural") ? net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL
+                                : net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.SUPERNATURAL)), -1, 0, 0, 100, false, -1);
+                    }
+                    if (flags.contains("pick")) {
+                        eyesNow = eyesNow.withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0));
+                    }
+                    sp.setData(AppearanceSaved.LOOKS, looks.with(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES, eyesNow));
                 };
                 pick.run();
                 for (int later : new int[] {40, 80, 120}) {
