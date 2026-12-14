@@ -11,7 +11,8 @@ import net.minecraft.network.codec.StreamCodec;
 /**
  * What a player chose for one slot. {@code pieces} empty means the race's own look, an empty list means nothing, a list means exactly those pieces. {@code tint} is a
  * {@link SlotCatalog#PALETTE} index, a Custom colour ({@link #CUSTOM} plus RGB, owner 2026-12-13), raw RGB for colour-only slots, or -1 for the race's own colour (the
- * iris colour in Eyes, where -1 is the rank's colour for a werewolf-like); {@code sclera} (Eyes only) is a Custom colour or -1 for the type's own; {@code up} and
+ * iris colour in Eyes, where -1 is the rank's colour for a werewolf-like); {@code sclera} (Eyes only) is a Custom colour or -1 for the type's own. Either eye channel
+ * can also reveal the skin with {@link #SKIN_COLOUR}. {@code up} and
  * {@code forward} are pixels, {@code size} a percent. Pure.
  */
 public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int forward, int size, boolean hideArmour, int sclera) {
@@ -20,6 +21,7 @@ public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int fo
     public static final int MAX_SIZE = 150;
     /** The mark of a Custom colour: {@code CUSTOM | 0xrrggbb}. */
     public static final int CUSTOM = 0x1000000;
+    public static final int SKIN_COLOUR = -2;
     public static final SlotChoice DEFAULT = new SlotChoice(Optional.empty(), -1, 0, 0, 100, false, -1);
 
     public static final Codec<SlotChoice> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -89,10 +91,12 @@ public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int fo
      */
     public SlotChoice cleaned(Slot slot) {
         List<String> allowed = SlotCatalog.pieces(slot);
-        boolean tintOk = tint >= 0 && tint < (slot.colourOnly() ? 0x1000000 : SlotCatalog.PALETTE.size()) || !slot.colourOnly() && isCustom(tint);
+        boolean eyes = slot == Slot.EYES;
+        boolean tintOk = tint >= 0 && tint < (slot.colourOnly() ? 0x1000000 : SlotCatalog.PALETTE.size())
+                || !slot.colourOnly() && isCustom(tint) || eyes && tint == SKIN_COLOUR;
         return new SlotChoice(pieces.map(l -> l.stream().filter(allowed::contains).distinct().limit(SlotCatalog.MAX_PIECES).toList()),
                 tintOk ? tint : -1, clamp(up, -MAX_SHIFT, MAX_SHIFT), clamp(forward, -MAX_SHIFT, MAX_SHIFT),
-                clamp(size, MIN_SIZE, MAX_SIZE), hideArmour && slot.armour().isPresent(), slot == Slot.EYES && isCustom(sclera) ? sclera : -1);
+                clamp(size, MIN_SIZE, MAX_SIZE), hideArmour && slot.armour().isPresent(), eyes && (isCustom(sclera) || sclera == SKIN_COLOUR) ? sclera : -1);
     }
 
     private static int clamp(int v, int min, int max) {

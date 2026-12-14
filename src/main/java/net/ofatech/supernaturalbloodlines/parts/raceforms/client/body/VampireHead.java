@@ -129,7 +129,12 @@ public final class VampireHead {
 
     /** Whether the eyes of this player are drawn here, in the style they chose: a piece that paints eyes of its own (Luminous' odd eyes) leaves them to this draw. */
     public static boolean drawsEyes(Player player) {
-        return takesOver(player) && current(player).isPresent();
+        return takesOver(player) && current(player).isPresent() && !pickedType(player);
+    }
+
+    private static boolean pickedType(Player player) {
+        return FormLooks.eyeThumbnail(player.getUUID()).isPresent()
+                || VampireLook.isHybrid(player) && EyeLight.hybridUsesGalleryEyes(EyeMood.picks(player), EyeMood.ranked(player));
     }
 
     /** The two iris colours of the odd-eyed piece this player wears (RGB, image-left eye first), or null when they wear none. */
@@ -177,10 +182,10 @@ public final class VampireHead {
         VampireEyes.Layer layer = rankGlow ? VampireEyes.Layer.FLAT : how.fullBright() ? VampireEyes.Layer.VAMPIRE_GLOW : VampireEyes.Layer.ALL;
         // a calm hybrid kind that picked an eye type (owner 2026-12-13: it picks its eyes freely) wears that type, drawn by the pieces; its own eyes are not drawn over it.
         // The race's own eye piece stays under these eyes, as before (#1869)
-        boolean pickedType = VampireLook.isHybrid(player) && !EyeMood.ranked(player)
-                && EyeMood.picks(player).pieces().filter(l -> !l.isEmpty() && net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.colourMark(l.getFirst())).isPresent();
+        boolean pickedType = pickedType(player);
         ResourceLocation eyes = pickedType ? null : VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, layer, oddLeft, oddRight, mood.sclera()).orElse(null);
-        if (eyes != null) {
+        EyeLight.VampirePaint paint = EyeLight.vampirePaint(VampireLook.isHybrid(player), pickedType, eyes != null);
+        if (paint == EyeLight.VampirePaint.FITTED) {
             // only the iris glows: the sclera, the pupil and a coloured sclera are drawn lit like the skin, the iris pixels full bright on top. Translucent, not cut-out:
             // the mask lies on the skin's own faces, and Iris with a shader pack draws opaque types in any order, so the skin would cover a cut-out mask
             eyeParts.forEach(part -> part.render(pose, buffers.getBuffer(RenderType.entityTranslucent(eyes)), light, overlayCoords));
@@ -192,7 +197,7 @@ public final class VampireHead {
                 VampireMasks.of(skin, eye, fit, eyesOnHat, rankCore, rankRim, VampireEyes.Layer.VAMPIRE_BRIGHT, oddLeft, oddRight)
                         .ifPresent(bright -> eyeParts.forEach(part -> part.render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(bright)), 0xF000F0, overlayCoords)));
             }
-        } else {
+        } else if (paint == EyeLight.VampirePaint.ORIGINAL) {
             ResourceLocation original = VampireMasks.original(true, look.eye());
             model.head.render(pose, buffers.getBuffer(look.glowing() ? RenderType.eyes(original) : RenderType.entityTranslucent(original)), light, overlayCoords);
         }

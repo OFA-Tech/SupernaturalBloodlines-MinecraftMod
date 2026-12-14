@@ -1,5 +1,7 @@
 package net.ofatech.supernaturalbloodlines.core.raceform;
 
+import static net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.SKIN_COLOUR;
+
 /**
  * The face marks drawn on a skin's own eyes: a 64x64 mask in the skin's layout (ARGB), made from where the eyes were found ({@link FaceMap}) instead of at
  * Steve's pixels. The mask goes on the head's front face (x 8 to 15, y 8 to 15), or on the hat overlay's (x 40 to 47) when the overlay covers the eyes. Eyes one or
@@ -76,9 +78,9 @@ public final class FaceMask {
                 out[i] = Tint.multiply(p, keepTint);
             }
         }
+        int dx = 8 + (onOverlay ? OVERLAY_DX : 0);
+        FaceMap.Eyes e = map.eyes();
         if (sclera >= 0 && own[1] == 0) {
-            int dx = 8 + (onOverlay ? OVERLAY_DX : 0);
-            FaceMap.Eyes e = map.eyes();
             for (int y = e.row(); y < e.row() + e.height(); y++) {
                 for (int x : e.scleraColumns()) {
                     if (y >= 0 && y < 8 && x >= 0 && x < 8 && out[(8 + y) * SIZE + dx + x] >>> 24 == 0) {
@@ -86,6 +88,12 @@ public final class FaceMask {
                     }
                 }
             }
+        }
+        if (iris == SKIN_COLOUR) {
+            eyeColumns(out, dx, e, e.irisColumns(), 0);
+        }
+        if (sclera == SKIN_COLOUR) {
+            eyeColumns(out, dx, e, e.scleraColumns(), 0);
         }
         return out;
     }

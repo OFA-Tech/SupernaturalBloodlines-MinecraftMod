@@ -63,7 +63,7 @@ public final class FaceMasks {
         try {
             FaceMap map = FaceMaps.of(key.skin()).fitted(key.fit());
             // a recoloured mark (custom iris, sclera or tint) as the plain one; both also carry their paint on Skin Layers 3D's hat voxels
-            int[] painted = key.iris() < 0 && key.sclera() < 0 && key.tint() < 0 ? FaceMask.paint(key.piece(), map, key.overlay())
+            int[] painted = key.iris() == -1 && key.sclera() == -1 && key.tint() < 0 ? FaceMask.paint(key.piece(), map, key.overlay())
                     : FaceMask.recolour(key.piece(), map, key.overlay(), key.iris(), key.sclera(), key.tint());
             int[] argb = net.ofatech.supernaturalbloodlines.core.raceform.SkinShell.withOuterCopy(painted, SkinPixels.forShell(key.skin()));
             NativeImage image = new NativeImage(64, 64, false);

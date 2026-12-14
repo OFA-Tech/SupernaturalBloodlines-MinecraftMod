@@ -37,7 +37,7 @@ import net.minecraft.world.item.ItemStack;
  * A body that cannot be baked is simply absent: {@link #has} says so and the race's pieces stand in.
  */
 public final class ModelBodies {
-    private record Baked(Geometry geometry, ModelPart root, Map<String, ModelPart> bones, ResourceLocation texture) {
+    private record Baked(Geometry geometry, ModelPart root, Map<String, ModelPart> bones, ResourceLocation texture, boolean clawSwing) {
     }
 
     private static final Map<String, Baked> BAKED = new LinkedHashMap<>();
@@ -51,6 +51,11 @@ public final class ModelBodies {
 
     public static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "textures/entity/race_forms/models/" + name + ".png");
+    }
+
+    /** A front-claw grip swings its limb. Mouth grips keep the head lunge. */
+    static boolean usesClawSwing(Geometry geometry) {
+        return path(geometry.mounts().getFirst().bones(), "held").contains("leg_fl");
     }
 
     /** The accent layer of a body that has one: a grey texture on the same uv layout, drawn again over it (see {@link Geometry.Accent}). */
@@ -71,7 +76,7 @@ public final class ModelBodies {
             try {
                 Geometry g = GeometryModels.load("models", name);
                 ModelPart root = models.bakeLayer(layer(name));
-                BAKED.put(name, new Baked(g, root, GeometryModels.bones(root, g), texture(name)));
+                BAKED.put(name, new Baked(g, root, GeometryModels.bones(root, g), texture(name), usesClawSwing(g)));
             } catch (RuntimeException e) {
                 SupernaturalBloodlines.LOGGER.warn("Race forms: the body {} could not be baked ({}); its races wear pieces", name, e.toString());
             }
@@ -263,11 +268,12 @@ public final class ModelBodies {
         // a block: a body with arms raises its guarding arm, one without braces as a whole ({@link #bodyFrame})
         boolean guard = net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.BlockFollow.blocking(p);
         boolean rightGuards = guard && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.BlockFollow.guardArm(p) == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        float attack = p.getAttackAnim(partial);
+        boolean mainHand = p.swingingArm != net.minecraft.world.InteractionHand.OFF_HAND;
         for (Map.Entry<String, ModelPart> e : b.bones().entrySet()) {
             ModelPart part = e.getValue();
             part.resetPose();
-            BoneMotion.Delta d = drake ? BoneMotion.drake(e.getKey(), in, p.getAttackAnim(partial), p.swingingArm != net.minecraft.world.InteractionHand.OFF_HAND)
-                    : BoneMotion.of(e.getKey(), in, p.getAttackAnim(partial));
+            BoneMotion.Delta d = b.clawSwing() ? BoneMotion.drake(e.getKey(), in, attack, mainHand) : BoneMotion.of(e.getKey(), in, attack);
             BoneMotion.Delta g = guard ? BoneMotion.guard(e.getKey(), rightGuards) : null;
             part.xRot += d.rx() + (g == null ? 0f : g.rx());
             part.yRot += d.ry() + (g == null ? 0f : g.ry());

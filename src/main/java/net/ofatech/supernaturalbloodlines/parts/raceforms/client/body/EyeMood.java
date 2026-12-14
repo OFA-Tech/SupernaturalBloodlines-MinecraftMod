@@ -33,7 +33,11 @@ public final class EyeMood {
 
     /** The Eyes slot choice the player shows now: the form they are in, a gallery tile or hover first. */
     public static SlotChoice picks(Player p) {
-        var view = p.getData(RaceFormSaved.VIEW);
+        var thumb = FormLooks.eyeThumbnail(p.getUUID());
+        if (thumb.isPresent()) {
+            return thumb.get();
+        }
+        var view = PreviewOverride.view(p.getUUID(), p.getData(RaceFormSaved.VIEW));
         Form form = view.form() == Form.TRUE && !view.family().isEmpty() ? Form.TRUE : Form.HUMAN;
         FormChoices choices = PreviewOverride.choices(p.getUUID(), form, p.getData(AppearanceSaved.LOOKS));
         return choices.of(Slot.EYES);
@@ -43,11 +47,17 @@ public final class EyeMood {
         SlotChoice eyes = picks(p);
         int iris = SlotChoice.isCustom(eyes.tint()) ? eyes.tint() & 0xFFFFFF : -1;
         int sclera = SlotChoice.isCustom(eyes.sclera()) ? eyes.sclera() & 0xFFFFFF : -1;
+        if (FormLooks.eyeThumbnail(p.getUUID()).isPresent()) {
+            return new EyeLight.Eyes(iris, sclera, false);
+        }
         return EyeLight.now(kind(p), iris, sclera, glowChosen, EyeColorClient.angry(p), EyeColorClient.inWerewolfForm(p), FlareState.on(p.getId()));
     }
 
     /** A werewolf-like whose iris takes the rank's colour now: angry, in a Werewolves form or flaring. */
     public static boolean ranked(Player p) {
+        if (FormLooks.eyeThumbnail(p.getUUID()).isPresent()) {
+            return false;
+        }
         EyeLight.Kind k = kind(p);
         return (k == EyeLight.Kind.WOLF || k == EyeLight.Kind.HYBRID) && (EyeColorClient.angry(p) || EyeColorClient.inWerewolfForm(p) || FlareState.on(p.getId()));
     }

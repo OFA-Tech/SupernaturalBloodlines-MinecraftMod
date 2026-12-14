@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.core.raceform;
 
+import static net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.SKIN_COLOUR;
 import static net.ofatech.supernaturalbloodlines.core.raceform.Faces.NO_OVERLAY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -38,6 +39,17 @@ class FaceMaskTest {
         assertEquals(IRIS, at(mask, 10, 12));
         assertEquals(IRIS, at(mask, 13, 12));
         assertEquals(BLACK, at(mask, 14, 12));
+    }
+
+    @Test
+    void skinColourRevealsOnlyTheSelectedEyeChannel() {
+        int[] ownIris = FaceMask.recolour("kakugan", steve(), false, SKIN_COLOUR, 0xCCAABB, -1);
+        assertEquals(0, at(ownIris, 10, 12));
+        assertEquals(0xFFCCAABB, at(ownIris, 9, 12));
+
+        int[] ownSclera = FaceMask.recolour("kakugan", steve(), false, 0x336699, SKIN_COLOUR, -1);
+        assertEquals(0xFF336699, at(ownSclera, 10, 12));
+        assertEquals(0, at(ownSclera, 9, 12));
     }
 
     @Test

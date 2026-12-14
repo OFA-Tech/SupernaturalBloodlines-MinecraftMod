@@ -27,6 +27,14 @@ class SlotChoiceCustomTest {
     }
 
     @Test
+    void skinColourIsKeptOnlyForEyeChannels() {
+        var skin = EYES.withTint(SlotChoice.SKIN_COLOUR).withSclera(SlotChoice.SKIN_COLOUR);
+        assertEquals(skin, skin.cleaned(Slot.EYES));
+        assertEquals(-1, skin.cleaned(Slot.HORNS).tint());
+        assertEquals(-1, skin.cleaned(Slot.HORNS).sclera());
+    }
+
+    @Test
     void theWireAndTheSaveCarryTheSclera() {
         var buf = Unpooled.buffer();
         SlotChoice.STREAM.encode(buf, EYES);

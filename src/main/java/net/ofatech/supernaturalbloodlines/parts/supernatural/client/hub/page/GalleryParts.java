@@ -749,8 +749,9 @@ final class GalleryParts {
             GalleryModel.TileText text = GalleryModel.tileText(label.getString(), starred, tr.w() - 4, f.font()::width);
             boolean raceTile = noneIsLook ? tile.kind() == SlotLooks.Kind.NONE : hasRace && (star.isEmpty() ? tile.kind() == SlotLooks.Kind.RACE : tile.piece().equals(star));
             Component sub = raceTile ? Component.translatable(KEY + "value.race") : Component.empty();
-            SlotChoice picked = st.slot.colourOnly() && (tile.piece().equals("teal_true") || !star.isEmpty() && tile.piece().equals(star))
+            SlotChoice baseChoice = st.slot.colourOnly() && (tile.piece().equals("teal_true") || !star.isEmpty() && tile.piece().equals(star))
                     ? ShowLooks.choice(tile.piece()) : SlotLooks.choiceFor(tile, cur);
+            SlotChoice picked = st.slot == Slot.EYES && tile.kind() == SlotLooks.Kind.NONE ? baseChoice.withTint(-1).withSclera(-1) : baseChoice;
             boolean on = worn(tile, cur, noneIsLook, raceIn);
             boolean drawn = f.visible(tr);
             if (drawn) {
@@ -1055,7 +1056,7 @@ final class GalleryParts {
     static int eyeColours(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
         HubTheme t = f.theme();
         SlotChoice cur = st.choice(c.p());
-        String worn = cur.pieces().orElse(List.of()).stream().findFirst().orElse(st.star(c));
+        String worn = cur.pieces().map(pieces -> pieces.stream().findFirst().orElse("")).orElseGet(() -> st.star(c));
         boolean ownEyes = worn.isEmpty();
         if (ownEyes && !c.rankEyes()) {
             // no eye piece: a pure vampire's eyes are the Vampire eyes pickers'; anyone else has nothing to colour
@@ -1072,8 +1073,9 @@ final class GalleryParts {
             if (ownEyes) {
                 // the default: the Rank swatch (the rank's colour now) for the iris, the kind's own sclera (a hybrid kind's dark one)
                 int rgb = irisRow ? rankRgb(c) : VampireLook.isHybrid(c.p()) ? 0x0A0A0A : 0xEBEBEB;
-                SlotChoice picked = irisRow ? cur.withTint(-1) : cur.withSclera(-1);
-                row.add(new Swatch(rgb, !custom, false, Component.translatable(KEY + (irisRow ? "eyes.rank" : "eyes.default_sclera")), picked));
+                boolean bareHybrid = VampireLook.isHybrid(c.p()) && net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.hybridUsesGalleryEyes(cur, false);
+                SlotChoice picked = irisRow ? SlotLooks.choiceFor(new SlotLooks.Tile(SlotLooks.Kind.RACE, ""), cur).withTint(-1) : cur.withSclera(-1);
+                row.add(new Swatch(rgb, !custom && !bareHybrid, false, Component.translatable(KEY + (irisRow ? "eyes.rank" : "eyes.default_sclera")), picked));
             } else if (group.isPresent()) {
                 var g = group.get();
                 if (irisRow && c.rankEyes()) {
@@ -1090,12 +1092,19 @@ final class GalleryParts {
                     String member = ColourGroups.pick(g, irisRow ? rgb : (at >= 0 ? g.iris().get(at) : -2), irisRow ? (at >= 0 ? g.sclera().get(at) : -2) : rgb, offered);
                     SlotChoice base = SlotLooks.choiceFor(new SlotLooks.Tile(SlotLooks.Kind.PIECE, member.isEmpty() ? m : member), cur);
                     SlotChoice picked = irisRow ? base.withTint(-1) : base.withSclera(-1);
-                    boolean on = !custom && at >= 0 && (!(irisRow && c.rankEyes()) || cur.pieces().isPresent()) && (irisRow ? g.iris() : g.sclera()).get(at) == rgb;
+                    boolean on = value == -1 && at >= 0 && (!(irisRow && c.rankEyes()) || cur.pieces().isPresent()) && (irisRow ? g.iris() : g.sclera()).get(at) == rgb;
                     row.add(new Swatch(rgb, on, false, Component.literal(pieceName(member.isEmpty() ? m : member).getString() + String.format(" #%06X", rgb)), picked));
                 }
             } else if (own[irisRow ? 0 : 1] >= 0) {
                 SlotChoice picked = irisRow ? cur.withTint(-1) : cur.withSclera(-1);
-                row.add(new Swatch(own[irisRow ? 0 : 1], !custom, false, Component.translatable(KEY + "colour.own"), picked));
+                row.add(new Swatch(own[irisRow ? 0 : 1], value == -1, false, Component.translatable(KEY + "colour.own"), picked));
+            }
+            if (ownEyes || net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.colourMark(worn)) {
+                int skin = SlotChoice.SKIN_COLOUR;
+                SlotChoice picked = irisRow ? cur.withTint(skin) : cur.withSclera(skin);
+                // None on a hybrid already shows the bare skin, so its skin swatch reads as chosen
+                boolean bare = ownEyes && VampireLook.isHybrid(c.p()) && !custom && cur.pieces().isPresent();
+                row.addFirst(new Swatch(-1, value == skin || bare, false, Component.translatable(KEY + "colour.skin"), picked));
             }
             if (!drake) {
                 // the slot's palette and Custom: any colour, as a Custom value (drawn by the eye's mask, the body's ramps or the skin's own eyes)
@@ -1105,7 +1114,7 @@ final class GalleryParts {
                         row.add(new Swatch(rgb, custom && (value & 0xFFFFFF) == rgb, false, Component.literal(String.format("#%06X", rgb)), picked));
                     }
                 }
-                int start = custom ? value & 0xFFFFFF : row.isEmpty() ? 0x808080 : row.getFirst().rgb();
+                int start = custom ? value & 0xFFFFFF : row.stream().mapToInt(Swatch::rgb).filter(rgb -> rgb >= 0).findFirst().orElse(0x808080);
                 boolean customOn = custom && SlotCatalog.PALETTE.stream().noneMatch(p -> p == (value & 0xFFFFFF));
                 row.add(new Swatch(start, customOn, true, Component.translatable(KEY + "colour.custom"),
                         irisRow ? cur.withTint(SlotChoice.custom(start)) : cur.withSclera(SlotChoice.custom(start))));

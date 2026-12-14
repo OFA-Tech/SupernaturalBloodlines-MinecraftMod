@@ -71,6 +71,11 @@ public final class FormLooks {
         return Optional.ofNullable(ENTRIES.get(player));
     }
 
+    static Optional<SlotChoice> eyeThumbnail(UUID player) {
+        Drawing d = drawing;
+        return d != null && d.player().equals(player) && d.slot() == Slot.EYES ? Optional.of(d.choice()) : Optional.empty();
+    }
+
     public static void clear(UUID player) {
         ENTRIES.remove(player);
     }
@@ -169,7 +174,7 @@ public final class FormLooks {
     private record Thumb(UUID player, Form form, Slot slot, SlotChoice choice) {
     }
 
-    private record Drawing(UUID player, Optional<Entry> entry) {
+    private record Drawing(UUID player, Slot slot, SlotChoice choice, Optional<Entry> entry) {
     }
 
     private static final Map<Thumb, Optional<Entry>> THUMBS = new ConcurrentHashMap<>();
@@ -189,7 +194,8 @@ public final class FormLooks {
         }
         Optional<Entry> entry = THUMBS.computeIfAbsent(new Thumb(p.getUUID(), form, slot, choice),
                 k -> compute(p, (f, saved) -> f == form ? saved.of(f).with(slot, choice.cleaned(slot)) : saved.of(f)));
-        drawing = new Drawing(p.getUUID(), entry);
+        Drawing previous = drawing;
+        drawing = new Drawing(p.getUUID(), slot, choice, entry);
         try {
             if (slot == Slot.HAIR) {
                 HairPaint.preview(p.getUUID(), HairPaint.colourOf(choice), draw);
@@ -197,7 +203,7 @@ public final class FormLooks {
                 draw.run();
             }
         } finally {
-            drawing = null;
+            drawing = previous;
         }
     }
 

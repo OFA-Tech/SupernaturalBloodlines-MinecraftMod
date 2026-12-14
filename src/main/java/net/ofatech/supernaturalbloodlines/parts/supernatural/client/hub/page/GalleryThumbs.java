@@ -73,7 +73,8 @@ public final class GalleryThumbs {
             p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
         }
         try {
-            PreviewOverride.thumb(p, form, slot, choice, () -> PreviewPane.drawAt(g, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, yaw, p, false));
+            SlotChoice shownChoice = slot == Slot.EYES ? choice.withTint(-1).withSclera(-1) : choice;
+            PreviewOverride.thumb(p, form, slot, shownChoice, () -> PreviewPane.drawAt(g, x0, y0, x1, y1, (x0 + x1) / 2, footY, scale, yaw, p, false));
         } finally {
             if (handsFree) {
                 p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, main);

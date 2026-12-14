@@ -1,5 +1,7 @@
 package net.ofatech.supernaturalbloodlines.core.raceform;
 
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
+
 /**
  * What colour a vampire-side eye is painted in and whether it is lit, from the player's kind and their Glow choice. A werewolf-like (a werewolf, a hybrid, an Original
  * hybrid, a tribrid) that chooses Glowing has the eyes of its rank (gold, red, blue, a True Alpha's ring); not glowing, and a pure vampire either way, it is the colour
@@ -45,6 +47,32 @@ public final class EyeLight {
 
     /** Whose eyes: no supernatural eyes, a pure vampire, a pure werewolf, or a hybrid kind (a hybrid, an Original hybrid, a tribrid). */
     public enum Kind { NONE, VAMPIRE, WOLF, HYBRID }
+
+    public enum VampirePaint { FITTED, ORIGINAL, NONE }
+
+    /** In calm human form a hybrid can use bare skin, or a tile which paints its own eyes. */
+    public static boolean hybridUsesGalleryEyes(SlotChoice pick, boolean ranked) {
+        if (ranked || pick.pieces().isEmpty()) {
+            return false;
+        }
+        var pieces = pick.pieces().orElseThrow();
+        if (pieces.isEmpty()) {
+            return !SlotChoice.isCustom(pick.tint()) && !SlotChoice.isCustom(pick.sclera());
+        }
+        return pieces.stream().noneMatch(piece -> FaceMask.oddEyes(piece) != null)
+                || pick.tint() == SlotChoice.SKIN_COLOUR || pick.sclera() == SlotChoice.SKIN_COLOUR;
+    }
+
+    /** A painted tile owns the eyes when selected; stock vampire red is only a fallback for pure vampires. */
+    public static VampirePaint vampirePaint(boolean hybrid, boolean pickedType, boolean fitted) {
+        if (pickedType) {
+            return VampirePaint.NONE;
+        }
+        if (fitted) {
+            return VampirePaint.FITTED;
+        }
+        return hybrid ? VampirePaint.NONE : VampirePaint.ORIGINAL;
+    }
 
     /**
      * What the eyes show now. {@code iris} and {@code sclera} are the colours to paint (0xrrggbb), or -1 for the kind's default: the rank's colour as the iris of a

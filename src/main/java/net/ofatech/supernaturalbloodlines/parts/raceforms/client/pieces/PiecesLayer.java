@@ -132,8 +132,11 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         // the Eyes slot's iris and sclera colours (owner 2026-12-13): the piece's mask with its iris and sclera pixels in them
         net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice eyes = choices.of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES);
         boolean eyePiece = EyeLight.colourMark(ref.name());
-        int iris = eyePiece && net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.isCustom(eyes.tint()) ? eyes.tint() & 0xFFFFFF : Tint.NONE;
-        int sclera = eyePiece && net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.isCustom(eyes.sclera()) ? eyes.sclera() & 0xFFFFFF : Tint.NONE;
+        int iris = eyePiece ? faceEyeColour(eyes.tint()) : Tint.NONE;
+        int sclera = eyePiece ? faceEyeColour(eyes.sclera()) : Tint.NONE;
+        boolean glow = PieceNames.FACE_GLOW.contains(ref.name())
+                && (!eyePiece || !net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.isHybrid(player)
+                        || VampireHead.look(player).map(VampireHead.Look::glowing).orElse(false));
         if (iris != Tint.NONE || sclera != Tint.NONE) {
             int keep = PieceNames.FACE_TINTED.contains(ref.name()) ? ref.tint() != Tint.NONE && !Tint.custom(ref.tint()) ? ref.tint() : PieceNames.faceTint(ref.name()) : Tint.NONE;
             var coloured = FaceMasks.of(skin, ref.name(), fit, overlay, iris, sclera, keep);
@@ -141,7 +144,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 // the head, or the hat when it covers the eyes; both when Skin Layers 3D's voxels are on the hat (the mask carries its paint on both)
                 for (ModelPart on : SkinLayers3D.faceParts(model, overlay)) {
                     on.render(pose, buffers.getBuffer(RenderType.entityTranslucent(coloured.get())), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-                    if (PieceNames.FACE_GLOW.contains(ref.name())) {
+                    if (iris != net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.SKIN_COLOUR && glow) {
                         on.render(pose, buffers.getBuffer(RenderType.eyes(coloured.get())), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
                     }
                 }
@@ -160,11 +163,16 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 int tint = ref.tint() != Tint.NONE ? Tint.rgb(ref.tint()) : PieceNames.faceTint(ref.name());
                 face.render(pose, buffers.getBuffer(RenderType.entityTranslucent(mask)), light, OverlayTexture.NO_OVERLAY, 0xFF000000 | tint);
             }
-            if (PieceNames.FACE_GLOW.contains(ref.name())) {
+            if (glow) {
                 int rgb = ref.tint() != Tint.NONE ? Tint.rgb(ref.tint()) : PieceNames.FACE_GLOW_OWN_COLOUR.contains(ref.name()) ? 0xFFFFFF : PieceNames.faceTint(ref.name());
                 face.render(pose, buffers.getBuffer(RenderType.eyes(mask)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | rgb);
             }
         }
+    }
+
+    private static int faceEyeColour(int value) {
+        return net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.isCustom(value) ? value & 0xFFFFFF
+                : value == net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.SKIN_COLOUR ? value : Tint.NONE;
     }
 
     /** A plain white texture: the solid layer under a see-through skin piece ({@link SkinBase}). */

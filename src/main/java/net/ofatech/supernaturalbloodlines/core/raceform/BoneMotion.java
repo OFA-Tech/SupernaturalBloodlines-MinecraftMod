@@ -95,7 +95,7 @@ public final class BoneMotion {
     }
 
     /**
-     * The storm drake (owner 2026-12-13): it attacks with a claw, not with its neck. The neck ({@code strike}) only breathes and the head keeps following the view; the
+     * The claw swing shared by the storm drake and other bodies that hold an item in a front claw. The neck ({@code strike}) only breathes and the head keeps following the view; the
      * forelimb of the swinging hand ({@code leg_fl} holds the main-hand item, {@code leg_fr} is the off hand) slashes, raised forward and turned in across the chest at the
      * height of the swing. Every other bone moves as {@link #of(String, Inputs, float)} has it.
      */

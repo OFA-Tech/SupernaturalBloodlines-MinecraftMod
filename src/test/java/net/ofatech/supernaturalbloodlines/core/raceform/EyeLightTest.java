@@ -10,6 +10,34 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import org.junit.jupiter.api.Test;
 
 class EyeLightTest {
+    @Test
+    void calmHybridUsesBareSkinOrTheChosenTileButFlareUsesRank() {
+        var defaults = net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.DEFAULT;
+        var none = new net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice(java.util.Optional.of(java.util.List.of()), -1, 0, 0, 100, false);
+        var extra = new net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice(java.util.Optional.of(java.util.List.of("extra_eyes")), -1, 0, 0, 100, false);
+        assertEquals(true, EyeLight.hybridUsesGalleryEyes(none, false));
+        assertEquals(true, EyeLight.hybridUsesGalleryEyes(extra, false));
+        assertEquals(false, EyeLight.hybridUsesGalleryEyes(none, true));
+        assertEquals(false, EyeLight.hybridUsesGalleryEyes(extra, true));
+        assertEquals(false, EyeLight.hybridUsesGalleryEyes(defaults, false));
+    }
+    @Test
+    void skippedHybridEyesNeverFallBackToStockVampireRed() {
+        assertEquals(EyeLight.VampirePaint.NONE, EyeLight.vampirePaint(true, true, true));
+        assertEquals(EyeLight.VampirePaint.NONE, EyeLight.vampirePaint(true, true, false));
+        assertEquals(EyeLight.VampirePaint.NONE, EyeLight.vampirePaint(true, false, false));
+        assertEquals(EyeLight.VampirePaint.FITTED, EyeLight.vampirePaint(true, false, true));
+        assertEquals(EyeLight.VampirePaint.ORIGINAL, EyeLight.vampirePaint(false, false, false));
+    }
+
+    @Test
+    void hybridFlareOverridesTheSkinSwatchesUntilCalm() {
+        int skin = net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.SKIN_COLOUR;
+        assertEquals(new EyeLight.Eyes(skin, skin, false), EyeLight.now(EyeLight.Kind.HYBRID, skin, skin, false, false, false, false));
+        var flare = EyeLight.now(EyeLight.Kind.HYBRID, skin, skin, false, false, false, true);
+        assertEquals(new EyeLight.Eyes(-1, -1, true), flare);
+        assertEquals(true, EyeLight.rankGlow(EyeLight.Kind.HYBRID, flare));
+    }
     /** Owner rule (#1821): a hybrid kind's default eyes are a dark sclera round the rank iris, whatever style is stored; calm, its own picks go on top (EyeMoodTest). */
     @Test
     void aHybridKindsDefaultIsADarkScleraWhateverStyleIsStored() {
