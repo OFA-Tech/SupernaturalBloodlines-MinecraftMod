@@ -25,7 +25,7 @@ public final class RaceTreeGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void lizardmanTreeReachesTheWholeDragonewtBranch(GameTestHelper helper) {
+    public static void lizardmanTreeReachesTheDragonewtBranchButNotTheMergedDragonoid(GameTestHelper helper) {
         if (!EnabledParts.isEnabled("raceForms")) {
             helper.succeed();
             return;
@@ -40,7 +40,10 @@ public final class RaceTreeGameTests {
         helper.assertTrue(races.get(0).equals("tensura:lizardman"), "the race itself is not first: " + races);
         helper.assertTrue(races.contains("tensura:dragonewt") && races.contains("tensura:true_dragonewt"), "the Dragonewt branch is missing: " + races);
         if (ModList.get().isLoaded("mysticism") && net.ofatech.supernaturalbloodlines.core.race.MergedRaces.merged().containsKey("mysticism:dragonoid")) {
-            helper.assertTrue(races.contains("mysticism:dragonoid"), "the race merged into Dragonewt is missing: " + races);
+            // owner 2026-12-14: a merge's races go down its line only. Lizardman is above the Dragonewt = Dragonoid group, so it keeps its own branch (True Dragonoid
+            // through the merge's redirect, and Milim's pieces with it) but not Dragonoid, merged in beside it
+            helper.assertFalse(races.contains("mysticism:dragonoid"), "the race merged into Dragonewt reached the Lizardman above it: " + races);
+            helper.assertTrue(races.contains("mysticism:true_dragonoid") && RaceTreeSync.pieces("tensura:lizardman").contains("milim_claws"), "the Dragonewt branch lost Milim's line: " + races);
         }
         helper.succeed();
     }
