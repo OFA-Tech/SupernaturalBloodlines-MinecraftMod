@@ -66,6 +66,8 @@ final class DevScene {
     private static boolean restNow;
     private static boolean strikeNow;
     private static boolean strikeOff;
+    private static boolean skipToRaces;
+    private static String pickRace;
     private static Float pitchNow;
     private static boolean airNow;
     private static boolean listening;
@@ -412,7 +414,7 @@ final class DevScene {
             });
         }
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-        mc.options.hideGui = !flags.contains("skin_cmd");
+        mc.options.hideGui = !flags.contains("skin_cmd") && !flags.contains("restart_cmd") && !flags.contains("reset_cmd");
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad",
                 "dwarf", "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", "")) || ADDON_SPIRITS.contains(name)
@@ -424,6 +426,8 @@ final class DevScene {
         restNow = (name.equals("ranga") || WolfScenes.is(name)) && !howlNow;
         strikeNow = flags.contains("strike") || flags.contains("strike_off");
         strikeOff = flags.contains("strike_off");
+        skipToRaces = flags.contains("restart_cmd");
+        pickRace = flags.stream().filter(fl -> fl.startsWith("pick_")).findFirst().map(fl -> fl.substring(5)).orElse(null);
         // "pitch_<n>" / "pitch_m<n>": the player's pitch, so the third-person camera frames a tall body (its eyes high) from above or below
         pitchNow = flags.stream().filter(fl -> fl.startsWith("pitch_")).findFirst().map(fl -> Float.parseFloat(fl.substring(6).replace('m', '-'))).orElse(null);
         showing |= DollScenes.is(name);
@@ -440,6 +444,35 @@ final class DevScene {
                     p.tickCount = 640 * 100 + 45; // the middle of a howl
                 } else if (p != null && restNow) {
                     p.tickCount = 640 * 100 + 300; // between howls
+                }
+                if (skipToRaces && Minecraft.getInstance().screen != null && Minecraft.getInstance().screen.getClass().getName().equals("dev.dedek.greatsage.client.ReincarnationScene")) {
+                    // Great Sage's picker asks for a drawn sigil before its race carousel; a restart shot skips to the carousel (its private races())
+                    skipToRaces = false;
+                    try {
+                        var races = Minecraft.getInstance().screen.getClass().getDeclaredMethod("races");
+                        races.setAccessible(true);
+                        races.invoke(Minecraft.getInstance().screen);
+                        // "pick_<race path>": the carousel turned to that race (its open card), as the player's arrows would
+                        String pick = pickRace;
+                        if (pick != null && Minecraft.getInstance().player.containerMenu instanceof io.github.manasmods.tensura.menu.ReincarnationMenu menu) {
+                            var pool = menu.getRacePool();
+                            for (int i = 0; i < pool.size(); i++) {
+                                if (String.valueOf(pool.get(i).getRegistryName()).endsWith(":" + pick)) {
+                                    var carouselField = Minecraft.getInstance().screen.getClass().getDeclaredField("carousel");
+                                    carouselField.setAccessible(true);
+                                    Object carousel = carouselField.get(Minecraft.getInstance().screen);
+                                    var target = carousel.getClass().getDeclaredField("target");
+                                    var position = carousel.getClass().getDeclaredField("position");
+                                    target.setAccessible(true);
+                                    position.setAccessible(true);
+                                    target.setInt(carousel, i);
+                                    position.setFloat(carousel, i);
+                                }
+                            }
+                        }
+                    } catch (ReflectiveOperationException | RuntimeException ex) {
+                        net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE Great Sage's carousel could not be opened: {}", ex.toString());
+                    }
                 }
                 if (p != null && airNow) {
                     p.setOnGround(false); // off the ground: the winged bodies fly
@@ -570,6 +603,23 @@ final class DevScene {
                             mc.player.setData(AppearanceSaved.LOOKS, looks);
                         }
                     });
+                });
+            }
+            if (server != null && (flags.contains("restart_cmd") || flags.contains("reset_cmd"))) {
+                // "restart_cmd": an operator runs our restart on the player (Tensura's race picker opens), "everyone" too with "everyone"; "reset_cmd": Tensura's own
+                // reset instead, the same picker without our restart around it. Queued after the scene's set-up above, and the screen it opens is the shot
+                String cmd = flags.contains("reset_cmd") ? "tensura edit @s reset all" : "supernaturalbloodlines edit @s restart all" + (flags.contains("everyone") ? " everyone" : "");
+                server.execute(() -> {
+                    var sp = server.getPlayerList().getPlayers().get(0);
+                    if (flags.contains("far")) {
+                        // "far": the player first walks 800 blocks from the world's origin, where a pack's entity culling (Astran Optimisation) hides GUI models left at 0,0,0
+                        sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                        sp.getAbilities().flying = true;
+                        sp.onUpdateAbilities();
+                        // "spin": and has turned round a few times (a client's yaw is never wrapped; Astran's "in front" sum then fails for every entity)
+                        sp.teleportTo(sp.serverLevel(), sp.getX() + 800, sp.getY() + 30, sp.getZ() + 300, flags.contains("spin") ? 1000f : sp.getYRot(), sp.getXRot());
+                    }
+                    server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4), cmd);
                 });
             }
             if (flags.contains("skin_cmd")) {
