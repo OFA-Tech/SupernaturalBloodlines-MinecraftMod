@@ -87,9 +87,13 @@ public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int fo
 
     /**
      * The same choice limited to what the slot offers: its pieces only (no repeats, at most {@link SlotCatalog#MAX_PIECES}), numbers in range, a tint that is a palette
-     * index, raw RGB in a colour slot or a Custom colour, and a sclera only in Eyes. This is the server's check of what a client sends.
+     * index, raw RGB in a colour slot or a Custom colour, and a sclera only in Eyes. This is the server's check of what a client sends, and what every look read from
+     * disk or the wire goes through: an old eye type there is Natural in its colours ({@link NaturalEyes#migrate}, #1925).
      */
     public SlotChoice cleaned(Slot slot) {
+        if (slot == Slot.EYES && pieces.isPresent() && pieces.get().stream().anyMatch(NaturalEyes::replaced)) {
+            return NaturalEyes.migrate(this).cleaned(slot);
+        }
         List<String> allowed = SlotCatalog.pieces(slot);
         boolean eyes = slot == Slot.EYES;
         boolean tintOk = tint >= 0 && tint < (slot.colourOnly() ? 0x1000000 : SlotCatalog.PALETTE.size())

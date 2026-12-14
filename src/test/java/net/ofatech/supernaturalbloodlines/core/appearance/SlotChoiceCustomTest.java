@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test;
 
 /** Owner 2026-12-13: a Custom colour for the iris, the sclera, hair and every piece's colour row (appearance protocol 12), checked by the server. */
 class SlotChoiceCustomTest {
-    private static final SlotChoice EYES = new SlotChoice(Optional.of(List.of("souka_eyes")), SlotChoice.custom(0x2FA8A0), 0, 0, 100, false, SlotChoice.custom(0x101010));
+    // a type kept by #1925 (Souka's Round eyes now read as Natural, NaturalEyesTest)
+    private static final SlotChoice EYES = new SlotChoice(Optional.of(List.of("milim_eyes_slit")), SlotChoice.custom(0x2FA8A0), 0, 0, 100, false, SlotChoice.custom(0x101010));
 
     @Test
     void theServerKeepsACustomColourAndDropsAnythingElse() {

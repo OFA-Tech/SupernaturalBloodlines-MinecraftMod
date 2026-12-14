@@ -1,0 +1,90 @@
+package net.ofatech.supernaturalbloodlines.core.appearance;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.ofatech.supernaturalbloodlines.core.raceform.FaceMask;
+
+/**
+ * The Natural and Supernatural eye tiles (owner rule #1925, 2026-12-14). Natural is the skin's own eyes with the iris and sclera of the palette rows; it replaces the
+ * types that were only colours on those eyes: Round eyes (the group led by {@code crimson_eyes}), Coloured iris ({@code gold_eyes}) and Lined eyes ({@code gold_rim}).
+ * Supernatural is the flare's look (#1883) worn always: the rank's glowing iris on a werewolf-like (a hybrid kind's dark sclera round it), a pure vampire's own colour
+ * glowing. A look that wears an old type reads as Natural in that type's colours ({@link #migrate}, run wherever a look is read), so nobody's look changes (#1869). Pure.
+ */
+public final class NaturalEyes {
+    public static final String NATURAL = "natural_eyes";
+    public static final String SUPERNATURAL = "supernatural_eyes";
+
+    private static final Set<String> REPLACED = Stream.concat(ColourGroups.of("crimson_eyes").map(ColourGroups.Group::members).orElse(List.of()).stream(),
+            Stream.of("gold_eyes", "gold_rim")).collect(Collectors.toUnmodifiableSet());
+
+    /**
+     * The old types Natural does not redraw pixel for pixel on every face: Lined eyes' lid line is gone; Diablo's eyes and slit paint the whole eye on a face whose iris
+     * fills it, where Natural paints the iris columns.
+     */
+    public static final List<String> NOT_EXACT = List.of("diablo_eyes", "diablo_slit", "gold_rim");
+
+    private NaturalEyes() {
+    }
+
+    /** Whether the piece is one of the old types Natural replaces. */
+    public static boolean replaced(String piece) {
+        return REPLACED.contains(piece);
+    }
+
+    /**
+     * The Eyes choice with its first old type made Natural (any other old type dropped, the other pieces kept in their places), the type's iris and sclera as Custom
+     * colours unless the player chose a Custom or the skin's colour: a palette index never coloured an eye piece. A sclera the type does not paint is the skin's.
+     */
+    public static SlotChoice migrate(SlotChoice c) {
+        List<String> pieces = c.pieces().orElse(List.of());
+        String old = pieces.stream().filter(NaturalEyes::replaced).findFirst().orElse(null);
+        if (old == null) {
+            return c;
+        }
+        List<String> now = new ArrayList<>();
+        for (String p : pieces) {
+            String q = replaced(p) ? NATURAL : p;
+            if (!now.contains(q)) {
+                now.add(q);
+            }
+        }
+        int[] own = FaceMask.eyeColours(old);
+        return new SlotChoice(Optional.of(now), kept(c.tint(), own[0]), c.up(), c.forward(), c.size(), c.hideArmour(), kept(c.sclera(), own[1]));
+    }
+
+    private static int kept(int chosen, int ownArgb) {
+        if (SlotChoice.isCustom(chosen) || chosen == SlotChoice.SKIN_COLOUR) {
+            return chosen;
+        }
+        return ownArgb >>> 24 == 0 ? SlotChoice.SKIN_COLOUR : SlotChoice.custom(ownArgb);
+    }
+
+    /** The tile a piece shows as: Natural for an old type, else itself. */
+    public static String tile(String piece) {
+        return replaced(piece) ? NATURAL : piece;
+    }
+
+    /** The Eyes tiles: Natural first (offered to everyone with the slot), then Supernatural for a supernatural kind, then the other pieces without the old types. */
+    public static List<String> offer(List<String> offered, boolean supernaturalKind) {
+        List<String> out = new ArrayList<>(List.of(NATURAL));
+        if (supernaturalKind) {
+            out.add(SUPERNATURAL);
+        }
+        offered.stream().filter(p -> !replaced(p) && !out.contains(p)).forEach(out::add);
+        return out;
+    }
+
+    /** Whether the choice wears the Supernatural tile. */
+    public static boolean supernatural(SlotChoice c) {
+        return c.pieces().map(l -> l.contains(SUPERNATURAL)).orElse(false);
+    }
+
+    /** Whether the eyes show the flare's look: flaring, or wearing Supernatural. */
+    public static boolean out(SlotChoice c, boolean flare) {
+        return flare || supernatural(c);
+    }
+}

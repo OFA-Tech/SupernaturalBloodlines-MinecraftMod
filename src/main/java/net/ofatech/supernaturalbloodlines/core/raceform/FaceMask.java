@@ -89,6 +89,10 @@ public final class FaceMask {
                 }
             }
         }
+        if (iris >= 0 && piece.equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL)) {
+            // Natural paints nothing of its own: the chosen iris goes on the skin's own iris
+            eyeColumns(out, dx, e, e.irisColumns(), 0xFF000000 | iris);
+        }
         if (iris == SKIN_COLOUR) {
             eyeColumns(out, dx, e, e.irisColumns(), 0);
         }

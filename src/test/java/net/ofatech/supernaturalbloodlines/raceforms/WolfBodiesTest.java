@@ -116,7 +116,9 @@ class WolfBodiesTest {
             }
             assertEquals(List.of("souka_horns"), SlotOffer.chosenIn(human.of(Form.HUMAN), Slot.HORNS));
             assertEquals(List.of("souka_wings"), SlotOffer.chosenIn(human.of(Form.HUMAN), Slot.WINGS));
-            assertEquals(List.of("souka_eyes"), SlotOffer.chosenIn(human.of(Form.HUMAN), Slot.EYES));
+            // #1925: Souka's green eyes are the Natural tile in her green
+            assertEquals(List.of(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL), SlotOffer.chosenIn(human.of(Form.HUMAN), Slot.EYES));
+            assertEquals(net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.custom(0x3fae4c), human.of(Form.HUMAN).of(Slot.EYES).tint());
             assertTrue(ShowLooks.oneFormVisible("dnewt_draconic", "wing_dnewt_small_l", human.of(Form.TRUE)));
             for (String body : List.of("dnewt_draconic", "dnewt_humanoid")) {
                 assertTrue(ShowLooks.bodyReached("evolved", race, List.of(), body));

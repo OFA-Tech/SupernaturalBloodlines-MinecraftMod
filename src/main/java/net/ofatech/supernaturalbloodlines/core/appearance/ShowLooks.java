@@ -127,7 +127,7 @@ public final class ShowLooks {
 
     /** The race's piece of a slot: its default there (empty: none). A show character's own features are {@link #starred} options, never this. */
     public static String star(String race, Form form, Slot slot) {
-        return defaults(race, form).stream().filter(n -> SlotCatalog.slotOf(n).filter(slot::equals).isPresent()).findFirst().orElse("");
+        return defaults(race, form).stream().filter(n -> SlotCatalog.slotOf(n).filter(slot::equals).isPresent()).findFirst().map(NaturalEyes::tile).orElse("");
     }
 
     /** Whether the piece is a show character's own feature: starred in the gallery and sorted first, never a race's default (owner 2026-12-12). */
@@ -211,8 +211,9 @@ public final class ShowLooks {
         return choices;
     }
 
+    /** The choice of one piece; an old eye type is Natural in its colours (#1925). */
     public static SlotChoice choice(String piece) {
-        return new SlotChoice(Optional.of(List.of(piece)), -1, 0, 0, 100, false);
+        return NaturalEyes.migrate(new SlotChoice(Optional.of(List.of(piece)), -1, 0, 0, 100, false));
     }
 
     public static String part(FormChoices choices, Slot slot) {

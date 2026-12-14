@@ -47,7 +47,9 @@ public final class ShowLooksGameTests {
         RaceChangeReset.firstLogin(p);
         var true_ = p.getData(AppearanceSaved.LOOKS).of(Form.TRUE);
         helper.assertTrue(SlotOffer.chosenIn(true_, Slot.HORNS).equals(java.util.List.of("ogre_pair")), "no Ogre horns: " + p.getData(AppearanceSaved.LOOKS));
-        helper.assertTrue(SlotOffer.chosenIn(true_, Slot.EYES).equals(java.util.List.of("crimson_eyes")), "no Ogre eyes");
+        // #1925: the Ogre's crimson eyes are the Natural tile in its crimson
+        helper.assertTrue(SlotOffer.chosenIn(true_, Slot.EYES).equals(java.util.List.of(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL))
+                && true_.of(Slot.EYES).tint() == net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.custom(0xce1837), "no Ogre eyes: " + true_.of(Slot.EYES));
         helper.assertTrue(SlotOffer.chosenIn(true_, Slot.MARKS).equals(java.util.List.of("tear_lines")), "no tear lines");
         helper.assertTrue(p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG).getBoolean("sblShowLooks"), "the player was not flagged");
         helper.succeed();

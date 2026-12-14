@@ -87,7 +87,9 @@ class ShowLooksTest {
         var old = LookChoices.EMPTY.with(Form.TRUE, Slot.HORNS, ShowLooks.choice("horn_single"));
         var next = ShowLooks.reset(old, "tensurahorizons:storm_dragon", Form.HUMAN);
         assertEquals(old.of(Form.TRUE), next.of(Form.TRUE));
-        assertEquals(List.of("gold_eyes"), SlotOffer.chosenIn(next.of(Form.HUMAN), Slot.EYES));
+        // #1925: Veldora's gold iris is the Natural tile in gold
+        assertEquals(List.of(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL), SlotOffer.chosenIn(next.of(Form.HUMAN), Slot.EYES));
+        assertEquals(net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.custom(0xE6B422), next.of(Form.HUMAN).of(Slot.EYES).tint());
         assertEquals(List.of(), SlotOffer.chosenIn(next.of(Form.HUMAN), Slot.MARKS), "owner ruling: Veldora's zigzags are a starred option, not a race default");
         assertTrue(ShowLooks.show("true_dragon").contains("storm_lines"), "still offered");
         assertEquals(List.of("storm_drake"), SlotOffer.chosenIn(ShowLooks.reset(old, "tensura:divine_dragon", Form.TRUE).of(Form.TRUE), Slot.BODY), "the owner counts Divine Dragon as a True Dragon");
@@ -342,7 +344,11 @@ class ShowLooksTest {
         assertEquals(List.of("milim_wing_violet_bat"), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.WINGS));
         assertEquals(java.util.Optional.of(List.of()), next.of(Form.TRUE).of(Slot.TAIL).pieces());
         assertEquals(List.of(), SlotOffer.chosenIn(next.of(Form.TRUE), Slot.SKIN));
-        assertEquals(List.of("milim_eyes_blue"), SlotOffer.chosenIn(ShowLooks.reset(old, "mysticism:dragonoid", Form.HUMAN).of(Form.HUMAN), Slot.EYES));
+        // #1925: Milim's blue eyes are the Natural tile in her blue on a white sclera
+        var eyes = ShowLooks.reset(old, "mysticism:dragonoid", Form.HUMAN).of(Form.HUMAN).of(Slot.EYES);
+        assertEquals(java.util.Optional.of(List.of(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL)), eyes.pieces());
+        assertEquals(net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.custom(0x3c78d8), eyes.tint());
+        assertEquals(net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.custom(0xf7f4f0), eyes.sclera());
     }
 
     @Test

@@ -308,6 +308,14 @@
    "slot": "MARKS",
    "face": true
   },
+  "natural_eyes": {
+   "slot": "EYES",
+   "face": true
+  },
+  "supernatural_eyes": {
+   "slot": "EYES",
+   "face": true
+  },
   "crimson_eyes": {
    "slot": "EYES",
    "face": true

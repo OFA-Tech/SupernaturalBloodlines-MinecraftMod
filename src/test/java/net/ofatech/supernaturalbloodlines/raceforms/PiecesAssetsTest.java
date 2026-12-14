@@ -122,7 +122,9 @@ class PiecesAssetsTest {
                     }
                 }
             }
-            assertTrue(lit >= 4, name + " marks nothing");
+            // the Natural and Supernatural tiles paint nothing of their own (#1925): the skin's eyes, recoloured or lit by the eye draws
+            assertTrue(lit >= 4 || java.util.Set.of(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL, net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.SUPERNATURAL).contains(name) && lit == 0,
+                    name + " marks nothing");
         }
     }
 
