@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0-beta (unreleased)
+## 0.7.0-beta (2026-12-14)
 
 Fourth beta: the Appearance gallery, witch jewellery and new race looks.
 
