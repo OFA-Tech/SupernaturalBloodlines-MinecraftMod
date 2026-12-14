@@ -13,7 +13,6 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
 
 ### Known issues
 
-- **Silver jewellery and its own wearer.** The rule that a piece never burns the player it is bound to, when its stone serves their kind, is **pending owner confirmation** and may change before the final release.
 - **Not yet confirmed in a full modpack:**
   - the skill wheel and the hub with a shader pack on NeoForge 21.1.267 (the fix for the washed-out world behind them was seen only on 21.1.265);
   - creating a world with Infinity Stones Tensura 1.2.
@@ -66,7 +65,7 @@ Fourth beta: the Appearance gallery, witch jewellery and new race looks.
   - This runs once.
   - Rings in chests or on the ground stay unbound until a binding rite binds them.
   - A bound ring you give away stays bound to its first owner.
-- **Silver jewellery burns werewolves** (pending owner confirmation, see Known issues).
+- **Silver jewellery burns werewolves.**
   - A silver piece burns a werewolf, hybrid or tribrid who wears it or is struck by its wearer, as Werewolves' silver armour does.
   - A piece bound to its wearer does not burn them when its stone serves their kind: a Moon piece for every werewolf-like, a Sun piece for hybrids and tribrids. So a werewolf's own Moon Ring keeps working without burning them.
   - Anyone else's piece, or an unbound one, still burns. The Gilbert signet burns nobody.

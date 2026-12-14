@@ -68,7 +68,7 @@ public final class SilverJewellery {
     }
 
     /**
-     * Owner ruling 2026-12-13 (the controller's pick, to be confirmed): a piece never burns the player it is bound to when its stone serves that player's kind. A Moon
+     * Owner ruling 2026-12-13, confirmed 2026-12-14: a piece never burns the player it is bound to when its stone serves that player's kind. A Moon
      * piece serves every werewolf-like (werewolves, hybrids, tribrids, the Original hybrid); a Sun piece serves the hybrid types, the werewolf-likes that walk in daylight
      * by it. Anyone else's piece, an unbound one, and every other stone still burn.
      */
