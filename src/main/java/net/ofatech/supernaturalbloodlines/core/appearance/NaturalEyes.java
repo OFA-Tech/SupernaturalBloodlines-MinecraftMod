@@ -28,6 +28,21 @@ public final class NaturalEyes {
     private NaturalEyes() {
     }
 
+    /** Natural with the Rank swatch (owner 2026-12-14): the skin's own eyes with the rank's colour as the iris while calm. */
+    public static boolean rank(SlotChoice c) {
+        return c.tint() == SlotChoice.RANK && c.pieces().map(l -> l.contains(NATURAL)).orElse(false);
+    }
+
+    /** The calm iris for {@code EyeLight.now}: a Custom colour's RGB, else -1 (the kind's default: the rank's colour on a werewolf-like). */
+    public static int calmIris(SlotChoice c) {
+        return SlotChoice.isCustom(c.tint()) ? c.tint() & 0xFFFFFF : -1;
+    }
+
+    /** Whether Natural's Iris row offers Rank: a werewolf-like only (a werewolf, a hybrid, a tribrid, an Original kind), never a pure vampire or anyone else. */
+    public static boolean rankSwatch(net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind kind) {
+        return kind == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WOLF || kind == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.HYBRID;
+    }
+
     /** Whether the piece is one of the old types Natural replaces. */
     public static boolean replaced(String piece) {
         return REPLACED.contains(piece);

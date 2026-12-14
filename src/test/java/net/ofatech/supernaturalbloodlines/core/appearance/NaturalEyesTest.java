@@ -141,6 +141,24 @@ class NaturalEyesTest {
         assertEquals(NaturalEyes.NATURAL, ShowLooks.star("tensura:ogre", Form.TRUE, Slot.EYES));
     }
 
+    /** Owner 2026-12-14: a werewolf-like's Natural has a Rank swatch: Natural stays, the iris is the rank's colour while calm; the flare is as before. */
+    @Test
+    void naturalWithTheRankSwatch() {
+        SlotChoice rank = eyes(NaturalEyes.NATURAL).withTint(SlotChoice.RANK).withSclera(SlotChoice.custom(0xF0A0C0));
+        assertEquals(rank, rank.cleaned(Slot.EYES), "the server keeps Rank in Eyes");
+        assertEquals(-1, new SlotChoice(Optional.empty(), SlotChoice.RANK, 0, 0, 100, false).cleaned(Slot.HORNS).tint(), "Rank is an Eyes value only");
+        assertTrue(NaturalEyes.rank(rank));
+        assertFalse(NaturalEyes.rank(eyes(NaturalEyes.NATURAL)) || NaturalEyes.rank(eyes("milim_eyes_slit").withTint(SlotChoice.RANK)));
+        // calm: the hybrid's own eye draw paints the rank iris (not the tile's bare skin), the sclera as picked
+        assertFalse(EyeLight.hybridUsesGalleryEyes(rank, false));
+        assertTrue(EyeLight.hybridUsesGalleryEyes(eyes(NaturalEyes.NATURAL), false));
+        assertEquals(new EyeLight.Eyes(-1, 0xF0A0C0, false), EyeLight.now(EyeLight.Kind.HYBRID, NaturalEyes.calmIris(rank), 0xF0A0C0, false, false, false, NaturalEyes.out(rank, false)));
+        assertEquals(new EyeLight.Eyes(-1, -1, true), EyeLight.now(EyeLight.Kind.HYBRID, NaturalEyes.calmIris(rank), 0xF0A0C0, false, false, false, NaturalEyes.out(rank, true)), "the flare as before");
+        // only a werewolf-like is offered Rank: a werewolf, a hybrid kind; not a pure vampire
+        assertTrue(NaturalEyes.rankSwatch(EyeLight.Kind.WOLF) && NaturalEyes.rankSwatch(EyeLight.Kind.HYBRID));
+        assertFalse(NaturalEyes.rankSwatch(EyeLight.Kind.VAMPIRE) || NaturalEyes.rankSwatch(EyeLight.Kind.NONE));
+    }
+
     @Test
     void theEyesTilesOfferNaturalToAllAndSupernaturalOnlyToASupernaturalKind() {
         List<String> line = List.of("crimson_eyes", "souka_eyes", "milim_eyes_slit", "gold_eyes", "extra_eyes");

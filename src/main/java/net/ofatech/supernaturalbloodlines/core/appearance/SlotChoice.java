@@ -22,6 +22,8 @@ public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int fo
     /** The mark of a Custom colour: {@code CUSTOM | 0xrrggbb}. */
     public static final int CUSTOM = 0x1000000;
     public static final int SKIN_COLOUR = -2;
+    /** The Eyes iris value of the Rank swatch on Natural: the rank's colour while calm (owner 2026-12-14). */
+    public static final int RANK = -3;
     public static final SlotChoice DEFAULT = new SlotChoice(Optional.empty(), -1, 0, 0, 100, false, -1);
 
     public static final Codec<SlotChoice> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -97,7 +99,7 @@ public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int fo
         List<String> allowed = SlotCatalog.pieces(slot);
         boolean eyes = slot == Slot.EYES;
         boolean tintOk = tint >= 0 && tint < (slot.colourOnly() ? 0x1000000 : SlotCatalog.PALETTE.size())
-                || !slot.colourOnly() && isCustom(tint) || eyes && tint == SKIN_COLOUR;
+                || !slot.colourOnly() && isCustom(tint) || eyes && (tint == SKIN_COLOUR || tint == RANK);
         return new SlotChoice(pieces.map(l -> l.stream().filter(allowed::contains).distinct().limit(SlotCatalog.MAX_PIECES).toList()),
                 tintOk ? tint : -1, clamp(up, -MAX_SHIFT, MAX_SHIFT), clamp(forward, -MAX_SHIFT, MAX_SHIFT),
                 clamp(size, MIN_SIZE, MAX_SIZE), hideArmour && slot.armour().isPresent(), eyes && (isCustom(sclera) || sclera == SKIN_COLOUR) ? sclera : -1);

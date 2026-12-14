@@ -52,7 +52,8 @@ public final class EyeLight {
 
     /** In calm human form a hybrid can use bare skin, or a tile which paints its own eyes. */
     public static boolean hybridUsesGalleryEyes(SlotChoice pick, boolean ranked) {
-        if (ranked || pick.pieces().isEmpty()) {
+        if (ranked || pick.pieces().isEmpty() || net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.rank(pick)) {
+            // Natural on Rank: the hybrid's own eye draw paints the rank iris
             return false;
         }
         var pieces = pick.pieces().orElseThrow();

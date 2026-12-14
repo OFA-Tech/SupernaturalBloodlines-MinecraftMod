@@ -1105,6 +1105,10 @@ final class GalleryParts {
                 SlotChoice picked = irisRow ? cur.withTint(-1) : cur.withSclera(-1);
                 row.add(new Swatch(own[irisRow ? 0 : 1], value == -1, false, Component.translatable(KEY + "colour.own"), picked));
             }
+            if (natural && irisRow && net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.rankSwatch(net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(c.p()))) {
+                // a werewolf-like's Natural (owner 2026-12-14): Rank keeps Natural, the iris in the rank's colour while calm
+                row.add(new Swatch(rankRgb(c), value == SlotChoice.RANK, false, Component.translatable(KEY + "eyes.rank"), cur.withTint(SlotChoice.RANK)));
+            }
             if (ownEyes || net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.colourMark(worn)) {
                 int skin = SlotChoice.SKIN_COLOUR;
                 SlotChoice picked = irisRow ? cur.withTint(skin) : cur.withSclera(skin);

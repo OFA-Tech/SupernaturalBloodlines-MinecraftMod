@@ -177,6 +177,10 @@ public final class VampireHead {
         int oddRight = odd == null ? VampireEyes.NO_RANK : odd[1];
         // a tile or hover of the gallery shows the style it stands for; in the world a hybrid kind in Werewolves' human form has the dark sclera round its rank iris
         int eye = PreviewOverride.vampireFor(player.getUUID()).isPresent() ? look.eye() : EyeLight.style(look.eye(), VampireLook.isHybrid(player), wolfHuman);
+        if (net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.rank(EyeMood.picks(player)) && !EyeMood.ranked(player)) {
+            // calm on Natural with the Rank swatch (owner 2026-12-14): the skin's own eyes, only the iris in the rank's colour
+            eye = net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle.IRIS.store(false);
+        }
         // a werewolf-like's glow is its rank colour added full bright; a pure vampire's is its own colour made more vivid and drawn full bright (a step below the rank glow:
         // its dark own colour added almost nothing as an additive overlay)
         boolean rankGlow = how.fullBright() && rank.isPresent();

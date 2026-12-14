@@ -89,8 +89,9 @@ public final class WolfEyes {
                 || WolfLook.current(player).filter("HUMAN"::equals).isEmpty()) {
             return;
         }
-        if (!EyeMood.ranked(player) && EyeMood.picks(player).pieces().map(l -> l.contains(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL)).orElse(false)) {
-            // calm on the Natural tile (#1925): the skin's own eyes in the picked colours, drawn by the piece
+        if (!EyeMood.ranked(player) && EyeMood.picks(player).pieces().map(l -> l.contains(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL)).orElse(false)
+                && !net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.rank(EyeMood.picks(player))) {
+            // calm on the Natural tile (#1925): the skin's own eyes in the picked colours, drawn by the piece; on the Rank swatch the rank iris is drawn below
             return;
         }
         net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Eyes mood = EyeMood.eyes(player, glowsInHuman(player));
