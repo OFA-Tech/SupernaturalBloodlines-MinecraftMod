@@ -133,7 +133,8 @@ public final class VampireHead {
     }
 
     private static boolean pickedType(Player player) {
-        return FormLooks.eyeThumbnail(player.getUUID()).isPresent()
+        // a tile's picture owns the eyes, but Supernatural's is this draw's flare look (#1925)
+        return FormLooks.eyeThumbnail(player.getUUID()).filter(c -> !net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.supernatural(c)).isPresent()
                 || VampireLook.isHybrid(player) && EyeLight.hybridUsesGalleryEyes(EyeMood.picks(player), EyeMood.ranked(player));
     }
 

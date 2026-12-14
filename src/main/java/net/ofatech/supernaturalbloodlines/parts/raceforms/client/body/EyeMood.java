@@ -4,6 +4,7 @@ import net.minecraft.world.entity.player.Player;
 import net.ofatech.supernaturalbloodlines.client.EyeColorClient;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
+import net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes;
 import net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
@@ -48,17 +49,19 @@ public final class EyeMood {
         int iris = SlotChoice.isCustom(eyes.tint()) ? eyes.tint() & 0xFFFFFF : -1;
         int sclera = SlotChoice.isCustom(eyes.sclera()) ? eyes.sclera() & 0xFFFFFF : -1;
         if (FormLooks.eyeThumbnail(p.getUUID()).isPresent()) {
-            return new EyeLight.Eyes(iris, sclera, false);
+            // a tile's picture: its own design only (Supernatural is the flare's look, never the live one)
+            return NaturalEyes.supernatural(eyes) ? EyeLight.now(kind(p), iris, sclera, false, false, false, true) : new EyeLight.Eyes(iris, sclera, false);
         }
-        return EyeLight.now(kind(p), iris, sclera, glowChosen, EyeColorClient.angry(p), EyeColorClient.inWerewolfForm(p), FlareState.on(p.getId()));
+        return EyeLight.now(kind(p), iris, sclera, glowChosen, EyeColorClient.angry(p), EyeColorClient.inWerewolfForm(p), NaturalEyes.out(eyes, FlareState.on(p.getId())));
     }
 
-    /** A werewolf-like whose iris takes the rank's colour now: angry, in a Werewolves form or flaring. */
+    /** A werewolf-like whose iris takes the rank's colour now: angry, in a Werewolves form, flaring or wearing Supernatural (#1925). */
     public static boolean ranked(Player p) {
-        if (FormLooks.eyeThumbnail(p.getUUID()).isPresent()) {
-            return false;
-        }
         EyeLight.Kind k = kind(p);
-        return (k == EyeLight.Kind.WOLF || k == EyeLight.Kind.HYBRID) && (EyeColorClient.angry(p) || EyeColorClient.inWerewolfForm(p) || FlareState.on(p.getId()));
+        boolean wolfSide = k == EyeLight.Kind.WOLF || k == EyeLight.Kind.HYBRID;
+        if (FormLooks.eyeThumbnail(p.getUUID()).isPresent()) {
+            return wolfSide && NaturalEyes.supernatural(picks(p));
+        }
+        return wolfSide && (EyeColorClient.angry(p) || EyeColorClient.inWerewolfForm(p) || NaturalEyes.out(picks(p), FlareState.on(p.getId())));
     }
 }

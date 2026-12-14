@@ -85,8 +85,12 @@ public final class WolfEyes {
      */
     public static void drawHuman(PlayerModel<AbstractClientPlayer> model, PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player) {
         Optional<WolfEyeColour.Colour> colour = colourOf(player);
-        if (colour.isEmpty() || VampireLook.isHybrid(player) || FormLooks.eyeThumbnail(player.getUUID()).isPresent()
+        if (colour.isEmpty() || VampireLook.isHybrid(player) || FormLooks.eyeThumbnail(player.getUUID()).filter(c -> !net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.supernatural(c)).isPresent()
                 || WolfLook.current(player).filter("HUMAN"::equals).isEmpty()) {
+            return;
+        }
+        if (!EyeMood.ranked(player) && EyeMood.picks(player).pieces().map(l -> l.contains(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL)).orElse(false)) {
+            // calm on the Natural tile (#1925): the skin's own eyes in the picked colours, drawn by the piece
             return;
         }
         net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Eyes mood = EyeMood.eyes(player, glowsInHuman(player));
