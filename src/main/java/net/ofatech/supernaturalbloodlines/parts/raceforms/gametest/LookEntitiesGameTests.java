@@ -112,4 +112,43 @@ public final class LookEntitiesGameTests {
         helper.assertTrue(bad.isEmpty(), "races with no look: " + bad);
         helper.succeed();
     }
+
+    /**
+     * Owner 2026-12-14: a friend was invisible as a Greater Slime. Every registered race's true form draws something real: its body of ours is one of the bodies, and
+     * its creature copy, built with its variant the way the client builds it (BodyRender), has a box (Tensura's slime is drawn at its Size, which a bare variant tag
+     * set to 0).
+     */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 400)
+    public static void everyRacesTrueFormDrawsABodyOfSomeSize(GameTestHelper helper) {
+        Looks looks = looks();
+        List<String> bad = new ArrayList<>();
+        int checked = 0;
+        for (ManasRace race : RaceAPI.getRaceRegistry()) {
+            ResourceLocation id = RaceAPI.getRaceRegistry().getId(race);
+            var found = id == null ? java.util.Optional.<net.ofatech.supernaturalbloodlines.core.raceform.FamilyTable.Resolved>empty() : FamilyTables.current().resolve(id.toString());
+            if (found.isEmpty() || found.get().family().rendersItself() || found.get().family().unchanged() || !looks.families().containsKey(found.get().family().id())) {
+                continue;
+            }
+            RaceLook look = looks.families().get(found.get().family().id()).of(id.toString());
+            if (look.model().isPresent() && !net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.MODELS.contains(look.model().get())) {
+                bad.add(id + ": no body called " + look.model().get());
+            }
+            var creature = look.pick(BuiltInRegistries.ENTITY_TYPE::containsKey);
+            if (look.model().isEmpty() && creature.isPresent()) {
+                checked++;
+                if (!(BuiltInRegistries.ENTITY_TYPE.get(creature.get()).create(helper.getLevel()) instanceof net.minecraft.world.entity.LivingEntity copy)) {
+                    bad.add(id + ": " + creature.get() + " is no living entity");
+                    continue;
+                }
+                net.ofatech.supernaturalbloodlines.parts.raceforms.LookVariant.apply(copy, look.variant());
+                copy.refreshDimensions();
+                if (!(copy.getBbWidth() > 0.05f && copy.getBbHeight() > 0.05f)) {
+                    bad.add(id + ": " + creature.get() + " " + look.variant() + " is " + copy.getBbWidth() + " x " + copy.getBbHeight());
+                }
+            }
+        }
+        helper.assertTrue(checked > 0, "setup: no creature copy checked");
+        helper.assertTrue(bad.isEmpty(), bad.size() + " true forms draw nothing: " + bad);
+        helper.succeed();
+    }
 }

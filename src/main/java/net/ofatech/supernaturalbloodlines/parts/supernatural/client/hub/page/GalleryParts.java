@@ -1805,10 +1805,7 @@ final class GalleryParts {
             try {
                 Entity e = BuiltInRegistries.ENTITY_TYPE.getOptional(parsed.get().type()).map(t -> t.create(level)).orElse(null);
                 if (e instanceof LivingEntity living) {
-                    CompoundTag tag = MimicVariants.tag(parsed.get().variant());
-                    if (!tag.isEmpty()) {
-                        living.load(tag);
-                    }
+                    net.ofatech.supernaturalbloodlines.parts.raceforms.LookVariant.apply(living, MimicVariants.tag(parsed.get().variant()));
                     return living;
                 }
             } catch (RuntimeException | LinkageError ignored) {

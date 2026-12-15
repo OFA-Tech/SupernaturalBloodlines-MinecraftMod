@@ -65,9 +65,7 @@ public final class BodyRender {
             if (!(entity instanceof LivingEntity living)) {
                 return fail(id, "is not a living entity");
             }
-            if (!variant.isEmpty()) {
-                living.load(variant);
-            }
+            net.ofatech.supernaturalbloodlines.parts.raceforms.LookVariant.apply(living, variant);
             return living;
         } catch (RuntimeException | LinkageError e) {
             return fail(id, "could not be built (" + e + ")");
