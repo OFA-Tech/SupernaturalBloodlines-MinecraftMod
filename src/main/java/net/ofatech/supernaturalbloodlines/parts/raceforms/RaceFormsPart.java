@@ -55,6 +55,7 @@ public final class RaceFormsPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.HumanificationGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.HumanFormBonusGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FormSizingGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FormHitboxAuditGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FormNetGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.PassAsHumanGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.FormsWithoutEnchantedGameTests.class);

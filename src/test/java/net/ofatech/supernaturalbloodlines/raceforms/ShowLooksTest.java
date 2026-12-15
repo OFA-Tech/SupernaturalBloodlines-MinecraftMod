@@ -185,57 +185,7 @@ class ShowLooksTest {
 
     /** {minX, maxX, minY, maxY, minZ, maxZ} of the drawn cubes of the counted bones in model units (y down, the feet at 24), through every bone's pivot and rotation as ModelPart draws them. */
     private static float[] bounds(Geometry g, java.util.function.Predicate<String> visible, java.util.function.Predicate<String> counted) {
-        float[] out = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
-        for (Geometry.Mount m : g.mounts()) {
-            for (Geometry.Bone bone : m.bones()) {
-                walk(bone, new float[] {1, 0, 0, 0, 1, 0, 0, 0, 1}, new float[3], visible, counted, out);
-            }
-        }
-        return out;
-    }
-
-    private static void walk(Geometry.Bone bone, float[] m, float[] t, java.util.function.Predicate<String> visible, java.util.function.Predicate<String> counted, float[] out) {
-        if (!visible.test(bone.name())) {
-            return;
-        }
-        float[] at = apply(m, t, bone.pivot().x(), bone.pivot().y(), bone.pivot().z());
-        // ModelPart: rotationZYX(z, y, x), so the matrix is M * Rz * Ry * Rx
-        float[] r = times(times(times(m, rot(2, bone.rotation().z())), rot(1, bone.rotation().y())), rot(0, bone.rotation().x()));
-        for (Geometry.Cube c : counted.test(bone.name()) ? bone.cubes() : List.<Geometry.Cube>of()) {
-            for (int k = 0; k < 8; k++) {
-                float[] p = apply(r, at, c.origin().x() + ((k & 1) == 0 ? 0 : c.size().x()), c.origin().y() + ((k & 2) == 0 ? 0 : c.size().y()), c.origin().z() + ((k & 4) == 0 ? 0 : c.size().z()));
-                for (int i = 0; i < 3; i++) {
-                    out[2 * i] = Math.min(out[2 * i], p[i]);
-                    out[2 * i + 1] = Math.max(out[2 * i + 1], p[i]);
-                }
-            }
-        }
-        for (Geometry.Bone kid : bone.children()) {
-            walk(kid, r, at, visible, counted, out);
-        }
-    }
-
-    private static float[] apply(float[] m, float[] t, float x, float y, float z) {
-        return new float[] {t[0] + m[0] * x + m[1] * y + m[2] * z, t[1] + m[3] * x + m[4] * y + m[5] * z, t[2] + m[6] * x + m[7] * y + m[8] * z};
-    }
-
-    private static float[] rot(int axis, float a) {
-        float c = (float) Math.cos(a), s = (float) Math.sin(a);
-        return switch (axis) {
-            case 0 -> new float[] {1, 0, 0, 0, c, -s, 0, s, c};
-            case 1 -> new float[] {c, 0, s, 0, 1, 0, -s, 0, c};
-            default -> new float[] {c, -s, 0, s, c, 0, 0, 0, 1};
-        };
-    }
-
-    private static float[] times(float[] a, float[] b) {
-        float[] o = new float[9];
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                o[3 * i + j] = a[3 * i] * b[j] + a[3 * i + 1] * b[3 + j] + a[3 * i + 2] * b[6 + j];
-            }
-        }
-        return o;
+        return g.bounds(visible, counted);
     }
 
     /** The tree the server reads for a Lizardman with the race merge on: Dragonoid is merged into the Dragonewt and True Dragonoid is added as its evolution. */

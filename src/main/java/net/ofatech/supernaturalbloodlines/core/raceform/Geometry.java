@@ -65,6 +65,66 @@ public record Geometry(int texWidth, int texHeight, int tint, boolean glow, floa
         return top;
     }
 
+    /** {minX, maxX, minY, maxY, minZ, maxZ} of every cube in model units (y down, the feet at 24, before {@link #scale}), through each bone's pivot and rotation. */
+    public float[] bounds() {
+        return bounds(n -> true, n -> true);
+    }
+
+    /** As {@link #bounds()}, of the cubes of the {@code counted} bones under {@code visible} ones (a hidden bone hides its children), as ModelPart draws them. */
+    public float[] bounds(java.util.function.Predicate<String> visible, java.util.function.Predicate<String> counted) {
+        float[] out = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
+        for (Mount m : mounts) {
+            for (Bone bone : m.bones()) {
+                walk(bone, new float[] {1, 0, 0, 0, 1, 0, 0, 0, 1}, new float[3], visible, counted, out);
+            }
+        }
+        return out;
+    }
+
+    private static void walk(Bone bone, float[] m, float[] t, java.util.function.Predicate<String> visible, java.util.function.Predicate<String> counted, float[] out) {
+        if (!visible.test(bone.name())) {
+            return;
+        }
+        float[] at = apply(m, t, bone.pivot().x(), bone.pivot().y(), bone.pivot().z());
+        // ModelPart: rotationZYX(z, y, x), so the matrix is M * Rz * Ry * Rx
+        float[] r = times(times(times(m, rot(2, bone.rotation().z())), rot(1, bone.rotation().y())), rot(0, bone.rotation().x()));
+        for (Cube c : counted.test(bone.name()) ? bone.cubes() : List.<Cube>of()) {
+            for (int k = 0; k < 8; k++) {
+                float[] p = apply(r, at, c.origin().x() + ((k & 1) == 0 ? 0 : c.size().x()), c.origin().y() + ((k & 2) == 0 ? 0 : c.size().y()), c.origin().z() + ((k & 4) == 0 ? 0 : c.size().z()));
+                for (int i = 0; i < 3; i++) {
+                    out[2 * i] = Math.min(out[2 * i], p[i]);
+                    out[2 * i + 1] = Math.max(out[2 * i + 1], p[i]);
+                }
+            }
+        }
+        for (Bone kid : bone.children()) {
+            walk(kid, r, at, visible, counted, out);
+        }
+    }
+
+    private static float[] apply(float[] m, float[] t, float x, float y, float z) {
+        return new float[] {t[0] + m[0] * x + m[1] * y + m[2] * z, t[1] + m[3] * x + m[4] * y + m[5] * z, t[2] + m[6] * x + m[7] * y + m[8] * z};
+    }
+
+    private static float[] rot(int axis, float a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        return switch (axis) {
+            case 0 -> new float[] {1, 0, 0, 0, c, -s, 0, s, c};
+            case 1 -> new float[] {c, 0, s, 0, 1, 0, -s, 0, c};
+            default -> new float[] {c, -s, 0, s, c, 0, 0, 0, 1};
+        };
+    }
+
+    private static float[] times(float[] a, float[] b) {
+        float[] o = new float[9];
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                o[3 * i + j] = a[3 * i] * b[j] + a[3 * i + 1] * b[3 + j] + a[3 * i + 2] * b[6 + j];
+            }
+        }
+        return o;
+    }
+
     private static void collect(List<Bone> bones, List<String> out) {
         for (Bone b : bones) {
             out.add(b.name());
