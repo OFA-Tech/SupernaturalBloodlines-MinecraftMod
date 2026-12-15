@@ -1065,6 +1065,7 @@
   "supernaturalbloodlines.hub.other_mods.voicechat_offline": "You are not connected to voice chat.",
   "supernaturalbloodlines.hub.other_mods.voicechat_no_groups": "This server has voice chat groups turned off.",
   "supernaturalbloodlines.hub.other_mods.codex_asleep": "The Codex has not awakened yet, so Ascension has nothing to open.",
+  "supernaturalbloodlines.hub.tensura.empty.other_mods": "Point at a badge to read what it opens.",
   "supernaturalbloodlines.hub.other_mods.jes_command_only": "This server keeps Just Enough Structures to its commands, so the browser does not open.",
   "supernaturalbloodlines.hub.other_mods.chunkloaders_off": "This server has the chunk loader map turned off for players.",
   "supernaturalbloodlines.hub.other_mods.mod.infinity": "Infinity Stones",

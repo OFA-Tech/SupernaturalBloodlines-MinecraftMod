@@ -75,3 +75,7 @@ Infinity wheel and Fear Dimension panel (skill wheel), Tensura reload and magicu
 
 Every class, constructor, field and method above is checked against the real jars by `PackScreensRealJarTest`, and every hidden key id is found
 in its jar. Whether each screen draws correctly when opened from the hub (rather than from the world) was not checked in a client.
+
+## Shots
+
+The Other mods page in the three themes, GUI scale 2, with the pack's Jade, JES, Ping Wheel, Voice Chat, Voice Physics, Configured, Better Mod List, Chunk Loaders, Xaero's two maps, Parties and Claims and OreExcavation loaded (-PaddonJars): docs/compat/other-mods-shots/. Infinity Stones, Iris and ModernFix were not in that run (Infinity needs sable and simulated; Iris and ModernFix change rendering and loading), so their badges are not pictured.
