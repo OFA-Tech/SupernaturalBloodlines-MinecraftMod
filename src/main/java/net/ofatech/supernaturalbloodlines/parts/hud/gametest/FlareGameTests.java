@@ -89,6 +89,30 @@ public final class FlareGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-14: a pure witch (no vampire or wolf side) flares on her witch powers (WitchCasting and the action dispatch call {@link FlareService#used}), then calms. */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = Flare.HOLD_TICKS + 80)
+    public static void aPureWitchsSpellFlaresHerEyesThenTheyCalm(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createDuelist(helper);
+        BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().species(Species.WITCH).build());
+        helper.assertFalse(FlareService.flaring(p), "a calm witch flares");
+        FlareService.used(p);
+        helper.assertTrue(FlareService.flaring(p), "a pure witch's spell did not flare her eyes");
+        helper.runAfterDelay(Flare.HOLD_TICKS + 20, () -> {
+            helper.assertFalse(FlareService.flaring(p), "still flaring after the hold");
+            helper.succeed();
+        });
+    }
+
+    /** Hunters: no change, a hunter's action never flares. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aHunterNeverFlares(GameTestHelper helper) {
+        ServerPlayer p = TestPlayers.createDuelist(helper);
+        BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().species(Species.HUNTER_OF_THE_FIVE).build());
+        FlareService.used(p);
+        helper.assertFalse(FlareService.flaring(p), "a hunter flares");
+        helper.succeed();
+    }
+
     /** No supernatural kind: nothing flares, whatever happens. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aHumanNeverFlares(GameTestHelper helper) {

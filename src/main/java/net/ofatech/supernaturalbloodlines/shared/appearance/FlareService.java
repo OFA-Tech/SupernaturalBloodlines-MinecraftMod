@@ -62,9 +62,10 @@ public final class FlareService {
         });
     }
 
-    /** Whose eyes flare: a vampire, a hybrid kind, a werewolf-like. */
+    /** Whose eyes flare: a vampire, a hybrid kind, a werewolf-like, a pure witch (owner 2026-12-14; a witch has no blood bar, so only her powers and fights light them). */
     static boolean flares(ServerPlayer p) {
-        return VampireLook.wearsFace(p) || werewolfFaction.test(p) || net.ofatech.supernaturalbloodlines.shared.raceform.PackKin.werewolfLike(p);
+        return VampireLook.wearsFace(p) || werewolfFaction.test(p) || net.ofatech.supernaturalbloodlines.shared.raceform.PackKin.werewolfLike(p)
+                || net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.kind(false, false, false, BloodlineAccess.get(p).species()) == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WITCH;
     }
 
     /** A supernatural action, a feed or a bite sip, a hit: the flare holds {@link Flare#HOLD_TICKS} from now. */

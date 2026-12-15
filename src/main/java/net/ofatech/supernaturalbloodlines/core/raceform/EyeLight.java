@@ -45,8 +45,26 @@ public final class EyeLight {
         return hybridKind ? EyeStyle.IRIS_DARK.store(false) : stored;
     }
 
-    /** Whose eyes: no supernatural eyes, a pure vampire, a pure werewolf, or a hybrid kind (a hybrid, an Original hybrid, a tribrid). */
-    public enum Kind { NONE, VAMPIRE, WOLF, HYBRID }
+    /** Whose eyes: no supernatural eyes, a pure vampire, a pure werewolf, a hybrid kind (a hybrid, an Original hybrid, a tribrid), or a pure witch (owner 2026-12-14). */
+    public enum Kind { NONE, VAMPIRE, WOLF, HYBRID, WITCH }
+
+    /**
+     * The kind from the player's sides: a hybrid kind first, then a wolf side, then a vampire; with none of them a witch or a siphoner is a pure witch. A tribrid or a
+     * heretic is never one (their flare is their hybrid's or vampire's), nor is a hunter.
+     */
+    public static Kind kind(boolean hybrid, boolean wolf, boolean vampire, net.ofatech.supernaturalbloodlines.core.bloodline.Species species) {
+        if (hybrid) {
+            return Kind.HYBRID;
+        }
+        if (wolf) {
+            return Kind.WOLF;
+        }
+        if (vampire) {
+            return Kind.VAMPIRE;
+        }
+        return species == net.ofatech.supernaturalbloodlines.core.bloodline.Species.WITCH || species == net.ofatech.supernaturalbloodlines.core.bloodline.Species.SIPHONER
+                ? Kind.WITCH : Kind.NONE;
+    }
 
     public enum VampirePaint { FITTED, ORIGINAL, NONE }
 
