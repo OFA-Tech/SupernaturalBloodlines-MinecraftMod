@@ -19,14 +19,13 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.Dims;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
-import net.ofatech.supernaturalbloodlines.core.raceform.FormDims;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /**
- * Hitbox and eye height. Tensura sizes races through {@code Attributes.SCALE}; that stays for a family with no shape of its own. Where a family has its own
+ * Hitbox and eye height. Tensura sizes races through {@code Attributes.SCALE}; that stays for a form with no body of its own. Where a form has its own
  * shape (a wolf, a slime) the synced view carries the box of the body drawn for it and NeoForge's {@code EntityEvent.Size} (fired by {@code refreshDimensions},
  * no mixin) swaps it in. In human form every family is exactly a vanilla player: the box of the pose (whatever Tensura's
  * scale and width and height multipliers say) and, by a last-step modifier, a scale of 1 (race and bonuses stay).
@@ -70,7 +69,7 @@ public final class FormSizing {
         if (!upright) {
             return Optional.empty();
         }
-        // the box of what is drawn (DrawnBox), in blocks: the drawn body never follows Tensura's scale or its width and height multipliers, so neither does the box
+        // The final box already includes any race growth; do not apply the incoming vanilla/Tensura scale again.
         Dims d = view.dims().get();
         return Optional.of(EntityDimensions.scalable(d.width(), d.height()).withEyeHeight(d.eye()));
     }
@@ -113,13 +112,22 @@ public final class FormSizing {
      * so a scale Tensura changes later is followed. Returns whether the modifier changed.
      */
     static boolean syncScale(ServerPlayer p, FormView view) {
-        boolean changed = syncOne(p, view, p.getAttribute(Attributes.SCALE));
+        boolean changed = syncOne(view, p.getAttribute(Attributes.SCALE));
         // Kumodesu multiplies a taratect's eye height by this attribute after the box is sized (a mixin in refreshDimensions); found by id, never loaded as a class
         AttributeInstance eye = BuiltInRegistries.ATTRIBUTE.getHolder(KUMODESU_EYE_HEIGHT).map(p::getAttribute).orElse(null);
-        return syncOne(p, view, eye) | changed;
+        return syncOne(view, eye) | changed;
     }
 
-    private static boolean syncOne(ServerPlayer p, FormView view, AttributeInstance scale) {
+    static double raceScale(ServerPlayer p) {
+        AttributeInstance scale = p.getAttribute(Attributes.SCALE);
+        return rawScale(scale, scale.getModifier(SHRINK));
+    }
+
+    private static double rawScale(AttributeInstance scale, AttributeModifier held) {
+        return held == null ? scale.getValue() : scale.getValue() / (1 + held.amount());
+    }
+
+    private static boolean syncOne(FormView view, AttributeInstance scale) {
         if (scale == null) {
             return false;
         }
@@ -132,7 +140,7 @@ public final class FormSizing {
             }
             return false;
         }
-        double raw = held == null ? scale.getValue() : scale.getValue() / (1 + held.amount());
+        double raw = rawScale(scale, held);
         double amount = 1.0 / raw - 1.0;
         if (held != null && held.amount() == amount) {
             return false;

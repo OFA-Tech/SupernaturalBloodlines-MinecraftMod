@@ -50,6 +50,7 @@ class FormStateTest {
     @Test
     void viewRoundTripsOverTheStream() {
         for (FormView v : new FormView[] {new FormView("wolf", Form.HUMAN, Optional.of(new Dims(0.6f, 0.85f, 0.7f))),
+                new FormView("slime", Form.TRUE, Optional.of(new Dims(0.35f, 0.294f, 0.2499f)), 1.4f),
                 new FormView("orc", Form.TRUE, Optional.empty())}) {
             ByteBuf buf = Unpooled.buffer();
             FormView.STREAM.encode(buf, v);
@@ -60,10 +61,12 @@ class FormStateTest {
 
     @Test
     void viewRoundTripsThroughTheCodec() {
-        FormView v = new FormView("wolf", Form.HUMAN, Optional.of(new Dims(0.6f, 0.85f, 0.7f)));
+        FormView v = new FormView("slime", Form.TRUE, Optional.of(new Dims(0.35f, 0.294f, 0.2499f)), 1.4f);
         var json = FormView.CODEC.encodeStart(JsonOps.INSTANCE, v).getOrThrow();
         assertEquals(v, FormView.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
         assertEquals(FormView.NONE, FormView.CODEC.parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow());
+        json.getAsJsonObject().remove("bodyScale");
+        assertEquals(new FormView(v.family(), v.form(), v.dims()), FormView.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
     }
 
     @Test

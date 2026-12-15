@@ -27,6 +27,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.HeldSpot;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.FormLooks;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.HeldItemSpot;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.RollFollow;
 import net.minecraft.world.item.ItemStack;
@@ -125,7 +126,7 @@ public final class ModelBodies {
         if (b.bones().containsKey("held")) {
             pose.pushPose();
             try {
-                bodyFrame(look, b.geometry().scale(), p, partial, pose, !armed(b));
+                bodyFrame(name, look, b.geometry().scale(), p, partial, pose, !armed(b));
                 boolean left = HeldItemSpot.side(p) < 0;
                 for (String part : path(b.geometry().mounts().getFirst().bones(), "held")) {
                     if (left && part.equals("held")) {
@@ -167,7 +168,7 @@ public final class ModelBodies {
         }
         pose.pushPose();
         try {
-            bodyFrame(look, b.geometry().scale(), p, partial, pose, !armed(b));
+            bodyFrame(name, look, b.geometry().scale(), p, partial, pose, !armed(b));
             for (String part : chain) {
                 b.bones().get(part).translateAndRotate(pose);
             }
@@ -187,8 +188,9 @@ public final class ModelBodies {
         return b.bones().containsKey("arm_r") || b.bones().containsKey("arm_l");
     }
 
-    private static void bodyFrame(RaceLook look, float bodyScale, AbstractClientPlayer p, float partial, PoseStack pose, boolean brace) {
-        float s = look.scale() * bodyScale;
+    private static void bodyFrame(String name, RaceLook look, float bodyScale, AbstractClientPlayer p, float partial, PoseStack pose, boolean brace) {
+        float growth = "storm_drake".equals(name) ? 1f : FormLooks.bodyScale(p);
+        float s = look.scale() * bodyScale * growth;
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot)));
         RollFollow.apply(pose, p, partial, p.getBbHeight() * 0.5F);
         if (brace) {
@@ -300,7 +302,7 @@ public final class ModelBodies {
         }
         pose.pushPose();
         try {
-            bodyFrame(look, b.geometry().scale(), p, partial, pose, !armed(b));
+            bodyFrame(name, look, b.geometry().scale(), p, partial, pose, !armed(b));
             int rgb = look.tint() == Tint.NONE ? b.geometry().tint() : look.tint();
             int light2 = b.geometry().glow() ? 0xF000F0 : light;
             VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));

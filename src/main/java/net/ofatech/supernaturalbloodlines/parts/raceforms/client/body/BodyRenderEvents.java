@@ -104,18 +104,17 @@ public final class BodyRenderEvents {
             PoseStack own = uncrouched(e, player);
             net.minecraft.client.model.HumanoidModel<?> humanoid = bendIfHumanoid(copy, player);
             MultiBufferSource buffers = e.getMultiBufferSource();
-            float rollScale = entry != null && entry.look() != null && !held.active() ? entry.look().scale() : 1.0F;
+            float scale = entry != null && entry.look() != null && !held.active() ? entry.look().scale() * FormLooks.bodyScale(player) : 1f;
             if (player instanceof AbstractClientPlayer client) {
-                RollFollow.applyAround(own, client, copy, e.getPartialTick(), rollScale);
+                RollFollow.applyAround(own, client, copy, e.getPartialTick(), scale);
                 if (humanoid == null) {
                     // a GeckoLib creature plays its own clips: it braces as one piece while blocking
-                    BlockFollow.braceAround(own, client, copy, e.getPartialTick(), rollScale);
+                    BlockFollow.braceAround(own, client, copy, e.getPartialTick(), scale);
                 }
             }
             if (entry != null && entry.look() != null && !held.active()) {
-                float s = entry.look().scale();
-                if (s != 1.0f) {
-                    own.scale(s, s, s);
+                if (scale != 1f) {
+                    own.scale(scale, scale, scale);
                 }
                 if (entry.look().tint() != Tint.NONE) {
                     buffers = new TintedBuffers(buffers, entry.look().tint());

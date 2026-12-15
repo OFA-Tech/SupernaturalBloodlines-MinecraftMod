@@ -2,16 +2,23 @@ package net.ofatech.supernaturalbloodlines.parts.raceforms.gametest;
 
 import io.github.manasmods.manascore.race.api.ManasRace;
 import io.github.manasmods.manascore.race.api.RaceAPI;
+import io.github.manasmods.tensura.ability.skill.intrinsic.AbsorbDissolveSkill;
+import io.github.manasmods.tensura.registry.item.TensuraMobDropItems;
+import io.github.manasmods.tensura.registry.skill.IntrinsicSkills;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.FamilyTable;
@@ -22,7 +29,6 @@ import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.FamilyTables;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.FormService;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.FormSizing;
-import net.ofatech.supernaturalbloodlines.parts.raceforms.RaceFormsConfig;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /** Hitbox, eye height and scale: a family's own shape in true form, the player's in human form, Tensura's scale kept, Shrink's cancelled. */
@@ -40,18 +46,6 @@ public final class FormSizingGameTests {
         RaceAPI.getRaceFrom(p).setRace(ResourceLocation.parse(race), false);
         FormService.refresh(p);
         return p;
-    }
-
-    /** The box of a player of this race that the form service leaves alone (it is off), sized the way vanilla sizes it. */
-    private static float[] plainBox(GameTestHelper helper, String race) {
-        RaceFormsConfig.override("enabled", false);
-        try {
-            ServerPlayer p = playerOf(helper, race);
-            p.refreshDimensions();
-            return new float[] {p.getBbWidth(), p.getBbHeight()};
-        } finally {
-            RaceFormsConfig.override("enabled", null);
-        }
     }
 
     private static boolean near(float a, double b) {
@@ -114,7 +108,10 @@ public final class FormSizingGameTests {
             var d = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.DRAKE_DIMS;
             helper.assertTrue(p.getData(RaceFormSaved.VIEW).dims().equals(Optional.of(d)), race + ": picking the drake did not give its box: " + p.getData(RaceFormSaved.VIEW));
             // the drake is drawn at its own size whatever the race's scale, so its box is too
-            helper.assertTrue(near(p.getBbWidth(), d.width()) && near(p.getBbHeight(), d.height()) && near(p.getEyeHeight(), d.eye()),
+            p.getAttribute(Attributes.SCALE).setBaseValue(1.5);
+            FormService.refresh(p);
+            helper.assertTrue(near(p.getBbWidth(), d.width()) && near(p.getBbHeight(), d.height()) && near(p.getEyeHeight(), d.eye())
+                    && near(FormService.view(p).bodyScale(), 1),
                     race + ": the box is " + p.getBbWidth() + " x " + p.getBbHeight() + ", eyes " + p.getEyeHeight());
         }
         helper.assertTrue(checked > 0, "setup: Tensura's Divine Dragon is a dragon-family race");
@@ -138,6 +135,47 @@ public final class FormSizingGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void absorbingASlimeCoreResizesTheCopyAndSurvivesReload(GameTestHelper helper) {
+        ServerPlayer p = playerOf(helper, "tensura:slime");
+        var before = FormService.view(p).dims().orElseThrow();
+        float originalScale = p.getScale();
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TensuraMobDropItems.SLIME_CORE.get()));
+        var absorb = IntrinsicSkills.ABSORB_DISSOLVE.get();
+        absorb.onPressed(absorb.createDefaultInstance(), p, 0, 0);
+        helper.assertTrue(p.getMainHandItem().isEmpty(), "Absorb/Dissolve did not consume the Slime Core");
+        float growth = p.getScale() / originalScale;
+        helper.assertTrue(growth > 1f, "Tensura did not increase scale: " + originalScale + " -> " + p.getScale());
+        FormService.refresh(p);
+        helper.assertTrue(near(p.getBbWidth(), before.width() * growth) && near(p.getBbHeight(), before.height() * growth)
+                && near(p.getEyeHeight(), before.eye() * growth) && near(FormService.view(p).bodyScale(), growth),
+                "Slime Core scale " + growth + " did not resize the copied body, box and eyes: " + FormService.view(p));
+
+        ServerPlayer loaded = TestPlayers.create(helper);
+        loaded.load(p.saveWithoutId(new CompoundTag()));
+        loaded.removeData(RaceFormSaved.VIEW);
+        FormService.refresh(loaded);
+        helper.assertTrue(FormService.view(loaded).equals(FormService.view(p)) && near(loaded.getScale(), p.getScale()),
+                "The grown race did not rebuild the same view from the saved player");
+
+        chooseSlimeBody(helper, p);
+        var grownBody = FormService.view(p).dims().orElseThrow();
+        chooseSlimeBody(helper, loaded);
+        AbsorbDissolveSkill.resetSlimeCoreBoost(loaded);
+        FormService.refresh(loaded);
+        helper.assertTrue(near(loaded.getBbWidth() * growth, grownBody.width()) && near(loaded.getBbHeight() * growth, grownBody.height())
+                && near(loaded.getEyeHeight() * growth, grownBody.eye()) && near(FormService.view(loaded).bodyScale(), 1),
+                "Resetting Tensura's growth did not undo the scaling of the custom body, box and eyes");
+        helper.succeed();
+    }
+
+    private static void chooseSlimeBody(GameTestHelper helper, ServerPlayer p) {
+        String body = net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_VARIANTS.get("slime").getFirst();
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(p, Form.TRUE,
+                net.ofatech.supernaturalbloodlines.core.appearance.Slot.BODY, net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.choice(body)),
+                "setup: could not choose a custom slime body");
+    }
+
     private static String resource(String path) {
         try (var in = FormSizingGameTests.class.getResourceAsStream(path)) {
             return in == null ? null : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
@@ -147,7 +185,7 @@ public final class FormSizingGameTests {
     }
 
     /** {side-to-side span, front-to-back length, top} of what a client draws for this race with no body picked, in blocks; null when it draws pieces on the player. */
-    private static float[] drawn(net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook look, Optional<String> body, boolean creatures) {
+    private static float[] drawn(net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook look, Optional<String> body) {
         Optional<String> model = body.or(look::model);
         if (model.isPresent()) {
             var g = net.ofatech.supernaturalbloodlines.core.raceform.Geometry.parse(resource("/assets/supernaturalbloodlines/race_forms/geo/models/" + model.get() + ".json"));
@@ -155,7 +193,7 @@ public final class FormSizingGameTests {
             float k = g.scale() * look.scale() / 16f;
             return new float[] {(b[1] - b[0]) * k, (b[5] - b[4]) * k, (24f - b[2]) * k};
         }
-        return !creatures ? null : look.pick(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE::containsKey).map(id -> {
+        return look.pick(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE::containsKey).map(id -> {
             var d = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id).getDimensions();
             return new float[] {d.width() * look.scale(), d.width() * look.scale(), d.height() * look.scale()};
         }).orElse(null);
@@ -169,9 +207,10 @@ public final class FormSizingGameTests {
         if (FormService.view(p).form() != Form.TRUE) {
             FormService.forceTrue(p, "test");
         }
-        float w = p.getBbWidth(), h = p.getBbHeight();
+        float w = p.getBbWidth(), h = p.getBbHeight(), scale = FormService.view(p).bodyScale();
         // the width holds the drawn span; a long body's head and tail may reach past it front and back (#1831), so its length only bounds it from above
-        boolean ok = w >= d[0] - 0.01f && w <= TOLERANCE * Math.max(d[0], d[1]) + 0.01f && h >= d[2] - 0.01f && h <= TOLERANCE * d[2] + 0.01f && p.getEyeHeight() > 0f && p.getEyeHeight() <= h;
+        boolean ok = w >= d[0] * scale - 0.01f && w <= TOLERANCE * Math.max(d[0], d[1]) * scale + 0.01f
+                && h >= d[2] * scale - 0.01f && h <= TOLERANCE * d[2] * scale + 0.01f && p.getEyeHeight() > 0f && p.getEyeHeight() <= h;
         if (!ok) {
             bad.add(String.format(java.util.Locale.ROOT, "%s (%s, %s): box %.2f x %.2f eyes %.2f, drawn %.2f wide %.2f long %.2f high", what, RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse("-"),
                     FormService.view(p), w, h, p.getEyeHeight(), d[0], d[1], d[2]));
@@ -196,7 +235,7 @@ public final class FormSizingGameTests {
             }
             String family = found.get().family().id();
             var look = looks.families().get(family).of(id.toString());
-            float[] d = drawn(look, Optional.empty(), found.get().family().dims().isPresent());
+            float[] d = drawn(look, Optional.empty());
             ServerPlayer own = d == null ? null : playerOf(helper, id.toString());
             if (own != null && keeps(own, id)) {
                 check(bad, id.toString(), own, d);
@@ -210,7 +249,7 @@ public final class FormSizingGameTests {
                 // a race the setup cannot keep (another mod turns it into one of its own at once) is measured by its own row
                 if (keeps(p, id) && net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(p, Form.TRUE, net.ofatech.supernaturalbloodlines.core.appearance.Slot.BODY,
                         net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.choice(body))) {
-                    check(bad, id + " as " + body, p, drawn(look, Optional.of(body), true));
+                    check(bad, id + " as " + body, p, drawn(look, Optional.of(body)));
                     bodiesDone.add(family + "/" + body);
                     checked++;
                 }
@@ -263,12 +302,24 @@ public final class FormSizingGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void noDimsFamilyKeepsTensurasScale(GameTestHelper helper) {
-        ServerPlayer p = playerOf(helper, "tensura:orc");
-        float[] plain = plainBox(helper, "tensura:orc");
-        helper.assertTrue(plain[1] > 1.9f, "setup: a plain orc is " + plain[1] + " high");
+    public static void aPieceOnlyFamilyKeepsTensurasScale(GameTestHelper helper) {
+        ServerPlayer p = playerOf(helper, "tensura:giant");
         p.refreshDimensions();
-        helper.assertTrue(near(p.getBbHeight(), plain[1]) && near(p.getBbWidth(), plain[0]), "an orc's box is " + p.getBbWidth() + " x " + p.getBbHeight() + ", a plain orc's is " + plain[0] + " x " + plain[1]);
+        helper.assertTrue(FormService.view(p).dims().isEmpty() && near(p.getBbHeight(), Player.STANDING_DIMENSIONS.height() * p.getScale()),
+                "A giant wears pieces on a Tensura-sized player body");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void insectBodiesFollowEachRaceStageHeight(GameTestHelper helper) {
+        for (String race : List.of("ant", "fire_ant", "divine_fire_ant", "wasp", "army_wasp", "centipede")) {
+            ResourceLocation id = ResourceLocation.parse("mysticism:" + race);
+            if (RaceAPI.getRaceRegistry().get(id) != null) {
+                ServerPlayer p = playerOf(helper, id.toString());
+                float expected = Player.STANDING_DIMENSIONS.height() * p.getScale();
+                helper.assertTrue(near(p.getBbHeight(), expected), id + ": height " + p.getBbHeight() + " instead of " + expected);
+            }
+        }
         helper.succeed();
     }
 

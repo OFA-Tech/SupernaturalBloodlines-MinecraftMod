@@ -71,6 +71,12 @@ public final class FormLooks {
         return Optional.ofNullable(ENTRIES.get(player));
     }
 
+    /** Read the same synced view as collision and eyes, even between look-cache updates. */
+    public static float bodyScale(Player player) {
+        FormView view = PreviewOverride.view(player.getUUID(), player.getData(RaceFormSaved.VIEW));
+        return view.form() == Form.TRUE ? view.bodyScale() : 1f;
+    }
+
     static Optional<SlotChoice> eyeThumbnail(UUID player) {
         Drawing d = drawing;
         return d != null && d.player().equals(player) && d.slot() == Slot.EYES ? Optional.of(d.choice()) : Optional.empty();

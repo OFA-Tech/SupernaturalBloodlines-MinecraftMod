@@ -2,6 +2,32 @@
 
 Owner report: "a slime (initially small) should not need 2 blocks width/height to walk past stuff; hitboxes are not following their model/size/race." Rule #1815: what you see is what you hit.
 
+## Follow-up: insect stages, creature copies and growth (2026-12-15)
+
+Ants, wasps and centipedes now use the race's live standing height. The copy keeps its proportions, so its width and eye height shrink with its model instead of inheriting the narrow player shape. Other authored models (including the wide Phoenix and custom beetle/mantis) keep their starting proportions and size. Any true-form creature copy now uses its creature's native dimensions, including unshaped families; cases found in the audit include Orc Disaster, Lesser Daemon and Lizardman as well as Orc Lord and Greater Daemon. Forms made of pieces on the player keep Tensura's sizing.
+
+The addon audit also found box changes for other Orc and Daemon stages and some undead copies. Divine Boar, the tallest of these audited copies, stands 6.05 blocks high. The Goblin copy already matched the old box.
+
+| Race | True form width × height / eye (blocks) |
+|---|---|
+| Ant → Fire Ant → Divine Fire Ant | 0.375 × 0.45 / 0.383 → 0.75 × 0.90 / 0.765 → 1.50 × 1.80 / 1.53 |
+| Wasp → Army Wasp | 0.30 × 0.45 / 0.383 → 1.50 × 2.25 / 1.91 |
+| Centipede | 0.375 × 0.45 / 0.383 |
+| Orc Lord | 1.50 × 4.00 / 3.40 |
+| Orc Disaster | 1.50 × 5.50 / 4.68 |
+| Greater / Lesser Daemon | 1.20 × 4.80 / 4.08 |
+| Lizardman | 0.60 × 1.95 / 1.66 |
+| Phoenix | 3.81 × 2.56 / 1.61 |
+| Storm drake (owner ruling) | 2.80 × 2.60 / 2.03 |
+
+Tensura 2.0.1.5 (CurseForge file `9476869`): `AbsorbDissolveSkill.onPressed` looks up the held Slime Core in the dissolving registry, calls `applySlimeCore`, and consumes it. `applySlimeCore` checks the slime race tag and stores a permanent `tensura:slime_core` modifier on `Attributes.SCALE` alongside the other core bonuses. The default first core takes a regular slime from 0.25 to 0.35 scale. A normal slime copy's box goes from 0.25 × 0.21 / 0.1785 to 0.35 × 0.294 / 0.2499.
+
+The server compares live scale to the race's own baseline for authored bodies and the other creature copies. The form view carries the final box and the single multiplier that both render paths use. `FormService` rebuilds this view from Tensura's attributes on login and on its regular refresh (up to one second after growth). The race-form attachment syncs changes to the player and trackers; the client refreshes dimensions on its next player tick. Older saves without the multiplier load with `1` and recompute it from the player. Both sides need the new network protocol. The drake's ruled box stays fixed, and human form and Mimicry keep their existing sizing.
+
+The server tests exercise a real Slime Core, player NBT reload with the cached view removed, the custom slime body, and growth reset. The `FormView` tests check wire and save round trips. The boxes for creature copies are their native standing collision envelopes: posed legs, arms, tails and wings can still extend past them. Wide forms and large evolutions can need wider/taller passages. A live client and remote observer playtest remain to be done.
+
+## December 14 baseline
+
 Measured by the GameTest `FormHitboxAuditGameTests.writeTheHitboxAudit` (writes `form-hitbox-audit.tsv` in the game dir, one row per registered race of a family with a look; run with `-PaddonJars` for the addon races). Bodies of ours also measured offline from their geometry (`Geometry.bounds`, through every bone's pivot and rotation).
 
 Columns: Tensura's box (form system off: Tensura's `Attributes.SCALE` and width/height multipliers), old true-form box (release 0.7.1-beta), what is drawn (creature copy: the entity type's own box at the look's scale; body of ours: span x length x top at the look's scale), new true-form box. Boxes are width x height / eye, in blocks.

@@ -1,10 +1,12 @@
 package net.ofatech.supernaturalbloodlines.parts.raceforms;
 
 import io.github.manasmods.manascore.race.api.RaceAPI;
+import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.raceform.Dims;
@@ -123,12 +125,37 @@ public final class FormService {
         if (!next.equals(s)) {
             p.setData(RaceFormSaved.STATE, next);
         }
-        // a shaped family's true form gets the box of what is drawn (owner ruling #1815: what you see is what you hit); the drake's box is its own ruling
+        String familyId = family.family().id();
+        if (current == Form.HUMAN) {
+            return new FormView(familyId, current, Optional.of(FormDims.PLAYER));
+        }
         var trueLooks = p.getData(AppearanceSaved.LOOKS).of(Form.TRUE);
-        boolean shaped = family.family().dims().isPresent();
-        Optional<Dims> shape = ShowLooks.drawsDrake(family.family().id(), trueLooks) ? Optional.of(ShowLooks.DRAKE_DIMS)
-                : RaceAPI.getRaceFrom(p).getRace().flatMap(r -> DrawnBox.of(family.family().id(), r.getRaceId().toString(), trueLooks, shaped)).or(() -> family.family().dims());
-        return new FormView(family.family().id(), current, FormDims.of(current, shape));
+        if (ShowLooks.drawsDrake(familyId, trueLooks)) {
+            return new FormView(familyId, current, Optional.of(ShowLooks.DRAKE_DIMS));
+        }
+        var race = RaceAPI.getRaceFrom(p).getRace().orElseThrow();
+        Optional<Dims> drawn = DrawnBox.of(familyId, race.getRaceId().toString(), trueLooks);
+        if (drawn.isEmpty()) {
+            return new FormView(familyId, current, family.family().dims());
+        }
+        Dims body = drawn.get();
+        double liveScale = FormSizing.raceScale(p);
+        float scale = switch (familyId) {
+            // Use the race's standing height at each insect stage while keeping the body's proportions.
+            case "ant", "wasp", "centipede" ->
+                    (float) (FormDims.PLAYER.height() * liveScale * p.getAttributeValue(TensuraAttributes.HEIGHT_MULTIPLIER) / body.height());
+            default -> {
+                // The authored look already reflects the race stage; apply only changes beyond its baseline.
+                var baseline = race.getRace().getAttributeModifiers().get(Attributes.SCALE);
+                double base = Attributes.SCALE.value().getDefaultValue();
+                double nominal = baseline == null ? base : switch (baseline.operation()) {
+                    case ADD_VALUE -> base + baseline.amount();
+                    case ADD_MULTIPLIED_BASE, ADD_MULTIPLIED_TOTAL -> base * (1 + baseline.amount());
+                };
+                yield (float) (liveScale / Attributes.SCALE.value().sanitizeValue(nominal));
+            }
+        };
+        return new FormView(familyId, current, Optional.of(new Dims(body.width() * scale, body.height() * scale, body.eye() * scale)), scale);
     }
 
     /** What the player's Appearance page needs to know, read now. {@code reason} answers "switch to the other form now". */

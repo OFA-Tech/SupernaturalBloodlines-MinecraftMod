@@ -84,6 +84,7 @@ public final class FormHitboxAuditGameTests {
             FormService.refresh(p);
             FormService.forceTrue(p, "audit");
             p.refreshDimensions();
+            float bodyScale = look.scale() * FormService.view(p).bodyScale();
             String by = "pieces";
             float[] drawn = {0, 0, 0};
             Optional<ResourceLocation> creature = look.pick(BuiltInRegistries.ENTITY_TYPE::containsKey);
@@ -92,14 +93,14 @@ public final class FormHitboxAuditGameTests {
                 if (json != null) {
                     Geometry g = Geometry.parse(json);
                     float[] b = g.bounds();
-                    float k = g.scale() * look.scale() / 16f;
+                    float k = g.scale() * bodyScale / 16f;
                     drawn = new float[] {(b[1] - b[0]) * k, (b[5] - b[4]) * k, (24f - b[2]) * k};
                     by = "model:" + look.model().get();
                 }
             } else if (creature.isPresent()) {
                 var e = BuiltInRegistries.ENTITY_TYPE.get(creature.get()).getDimensions();
-                drawn = new float[] {e.width() * look.scale(), e.width() * look.scale(), e.height() * look.scale()};
-                by = "creature:" + creature.get() + (look.scale() != 1f ? "*" + look.scale() : "");
+                drawn = new float[] {e.width() * bodyScale, e.width() * bodyScale, e.height() * bodyScale};
+                by = "creature:" + creature.get() + (bodyScale != 1f ? "*" + f(bodyScale) : "");
             }
             String dims = found.get().family().dims().map(d -> d.width() + "x" + d.height() + "/" + d.eye()).orElse("-");
             rows.add(String.join("\t", race, row.getValue(), dims, f(scale), f(plain[0]), f(plain[1]), f(plain[2]), f(p.getBbWidth()), f(p.getBbHeight()), f(p.getEyeHeight()),

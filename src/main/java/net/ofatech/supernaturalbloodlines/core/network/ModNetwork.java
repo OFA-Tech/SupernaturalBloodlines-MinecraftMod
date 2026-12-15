@@ -23,9 +23,10 @@ public final class ModNetwork {
      * new id reads past the end of its table and is kicked with an obscure error instead.
      * <ul>
      *   <li>"2": the Beast of Gevaudan synced two more entity data entries (form and shift ticks) for the morph (UI overhaul phase 7).</li>
+     *   <li>"3": the race-form attachment also syncs the drawn body's scale.</li>
      * </ul>
      */
-    public static final String PROTOCOL = "2";
+    public static final String PROTOCOL = "3";
 
     private ModNetwork() {
     }

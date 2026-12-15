@@ -20,7 +20,7 @@ import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets
 
 /**
  * The true-form box of what a client draws for a race (#1815): the body picked in the Body slot, else the look's body of ours, else the look's creature, each at the
- * look's scale. The drawn body never follows the player's scale, so neither does this box. Read the way the client reads it, from the mod jar's looks and geometry.
+ * look's authored scale, before any player-specific sizing. Read from the mod jar's looks and geometry.
  * shortcut: not through resource packs (a server has none); upgrade if a pack ever resizes a body.
  */
 public final class DrawnBox {
@@ -32,10 +32,9 @@ public final class DrawnBox {
     }
 
     /**
-     * The box of this race of this family drawn with these true-form choices; empty when the server cannot tell what is drawn. A creature copy counts only when
-     * {@code creatures} (a shaped family): the other families' creatures keep Tensura's box until the owner rules on them (docs/compat/form-hitbox-audit.md).
+     * The base box of this race with these true-form choices; empty when no body is drawn or the server cannot measure it.
      */
-    public static Optional<Dims> of(String family, String race, FormChoices trueForm, boolean creatures) {
+    static Optional<Dims> of(String family, String race, FormChoices trueForm) {
         LookAssets.Looks all = looks();
         LookAssets.LookSpec spec = all == null ? null : all.families().get(family);
         if (spec == null) {
@@ -48,7 +47,7 @@ public final class DrawnBox {
         if (body.isPresent()) {
             return Optional.of(DrawnDims.of(geometry(body.get()).orElseThrow(), look.scale()));
         }
-        return !creatures ? Optional.empty() : look.pick(BuiltInRegistries.ENTITY_TYPE::containsKey).map(id -> {
+        return look.pick(BuiltInRegistries.ENTITY_TYPE::containsKey).map(id -> {
             EntityDimensions d = BuiltInRegistries.ENTITY_TYPE.get(id).getDimensions();
             return new Dims(d.width() * look.scale(), d.height() * look.scale(), d.eyeHeight() * look.scale());
         });
