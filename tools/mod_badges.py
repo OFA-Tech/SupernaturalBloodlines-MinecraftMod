@@ -256,6 +256,196 @@ def voicechat_settings():
     return compose(0x2f8f5b, [s])
 
 
+def gear(fill, cog, hole=None):
+    """A cog on a plate: the settings badges, each in its mod's colour."""
+    s = Layer()
+    c = rgb(cog)
+    s.disc(12, 12, 5.6, c)
+    for i in range(8):
+        a = math.pi * i / 4
+        s.disc(12 + 6.6 * math.cos(a), 12 + 6.6 * math.sin(a), 1.7, c)
+    s.disc(12, 12, 2.4, rgb(hole if hole is not None else fill))
+    return [s]
+
+
+def gem(cx, cy, r, c):
+    g = Layer()
+    g.poly([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], rgb(c))
+    g.put(int(cx) - 1, int(cy) - 1, WHITE)
+    return g
+
+
+def infinity_codex():
+    g = Layer()
+    cover, spine = rgb(0x3a2a6e), rgb(0x22184a)
+    g.rect(6, 5, 18, 20, cover)
+    g.rect(6, 5, 7, 20, spine)
+    p = Layer()
+    for i, c in enumerate((0xffd23a, 0xe0402f, 0x3a7ff0, 0x9a4af0, 0xf08a2a, 0x3ac06a)):
+        x, y = 9.5 + (i % 3) * 3, 10 + (i // 3) * 4.5
+        p.disc(x, y, 1.3, rgb(c))
+    return compose(0xc9a43a, [g, p.plain()])
+
+
+def infinity_panel():
+    g = Layer()
+    frame, screen = rgb(0x1f2433), rgb(0x8fe3ff)
+    g.rect(4, 6, 19, 17, frame)
+    g.rect(5, 7, 18, 13, screen)
+    k = Layer()
+    for i, c in enumerate((0xffd23a, 0xe0402f, 0x3a7ff0, 0x9a4af0, 0xf08a2a, 0x3ac06a)):
+        k.rect(5 + i * 2 + i // 3, 15, 5 + i * 2 + i // 3, 16, rgb(c))
+    return compose(0x7a4fd0, [g, k.plain()])
+
+
+def jade_config():
+    tip = Layer()
+    tip.rect(3, 3, 13, 8, rgb(0x14202a))
+    tip.rect(4, 4, 12, 4, rgb(0x7ff0b0))
+    tip.rect(4, 6, 9, 6, rgb(0xd8f7e6))
+    return compose(0x1f5a4a, gear(0x1f5a4a, 0xf0c84a) + [gem(12, 12, 2.4, 0x7ff0b0), tip])
+
+
+def jes_browser():
+    g = Layer()
+    stone, dark = rgb(0xd9cfb8), rgb(0x7a6a52)
+    g.rect(5, 11, 18, 19, stone)
+    g.poly([(4, 11), (11.5, 4), (19, 11)], stone)
+    g.rect(10, 14, 13, 19, dark)
+    m = Layer()
+    m.ring(17, 16, 3.4, 1.3, rgb(0x1d3a5a))
+    m.line(19, 18.5, 21, 20.5, rgb(0x1d3a5a), 2)
+    return compose(0x4f7f3a, [g, m])
+
+
+def pingwheel_settings():
+    g = Layer()
+    g.ring(12, 12, 8, 1.4, rgb(0xfff0c0))
+    p = Layer()
+    p.poly([(12, 5), (15.5, 11), (12, 19), (8.5, 11)], rgb(0xffd23a))
+    p.disc(12, 10.5, 1.4, rgb(0xb04010))
+    return compose(0xd0602a, [g.plain(), p])
+
+
+def voicephysics_settings():
+    w = Layer()
+    c = rgb(0xe6f2ff)
+    for i, r in enumerate((4, 7, 10)):
+        w.ring(6, 12, r, 1.3, mix(c, rgb(0x3a6fb0), i * .25))
+    w.rect(0, 0, 5, 23, None)
+    s = Layer()
+    s.disc(6, 12, 2.4, c)
+    return compose(0x3a6fb0, [w.plain(), s])
+
+
+def iris_shaders():
+    g = Layer()
+    for i, c in enumerate((0xff5a5a, 0xffb43a, 0xfff05a, 0x5ae07a, 0x5ab4ff, 0xb45aff)):
+        g.ring(12, 15, 10 - i * 1.2, 1.2, rgb(c))
+    g.rect(0, 15, 23, 23, None)
+    s = Layer()
+    s.disc(12, 15, 2.6, rgb(0xfff6d8))
+    return compose(0x23305a, [g.plain(), s])
+
+
+def modernfix_config():
+    w = Layer()
+    c = rgb(0xffe1a8)
+    w.poly([(6, 17), (14, 9), (16, 11), (8, 19)], c)
+    w.disc(16.5, 7.5, 3.6, c)
+    w.disc(18, 6, 1.7, rgb(0xc4512a))
+    return compose(0xc4512a, [w])
+
+
+def mod_list(fill, accent):
+    g = Layer()
+    page, ink = rgb(0xf4f1e8), rgb(accent)
+    g.rect(6, 5, 18, 19, page)
+    for i in range(4):
+        g.rect(8, 7 + 3 * i, 9, 8 + 3 * i, ink)
+        g.rect(11, 7 + 3 * i, 16, 8 + 3 * i, mix(ink, page, .45))
+    return compose(fill, [g])
+
+
+def configured_mods():
+    return mod_list(0x5a6470, 0x2a8fd0)
+
+
+def modmenu_mods():
+    return mod_list(0x8a3a9a, 0xd05ab0)
+
+
+def chunkloaders_map():
+    g = Layer()
+    for y in range(3):
+        for x in range(3):
+            g.rect(5 + x * 5, 5 + y * 5, 8 + x * 5, 8 + y * 5, rgb(0x8fd07a if (x + y) % 2 else 0x6ab05a))
+    c = Layer()
+    c.rect(10, 10, 13, 13, rgb(0x7ad8ff))
+    c.put(11, 11, WHITE)
+    return compose(0x3a5a2a, [g, c])
+
+
+def xaero_minimap_settings():
+    g = Layer()
+    g.disc(12, 12, 7.5, rgb(0x6aa84f))
+    g.rect(8, 8, 11, 10, rgb(0x3a78c0))
+    g.rect(13, 13, 16, 16, rgb(0x9a7a4a))
+    a = Layer()
+    a.poly([(12, 9), (14.4, 15), (12, 13.6), (9.6, 15)], WHITE)
+    return compose(0x1f3a5a, [g, a])
+
+
+def xaero_waypoints():
+    g = Layer()
+    g.poly([(12, 4), (17, 12), (7, 12)], rgb(0xff4a4a))
+    g.disc(12, 10, 4.6, rgb(0xff4a4a))
+    g.poly([(8.4, 12.5), (15.6, 12.5), (12, 20)], rgb(0xff4a4a))
+    d = Layer()
+    d.disc(12, 10, 1.8, WHITE)
+    return compose(0x1f3a5a, [g, d])
+
+
+def xaero_worldmap_settings():
+    g = Layer()
+    paper, fold = rgb(0xe8d9a8), rgb(0xb8a070)
+    g.poly([(4, 7), (9, 5), (15, 7), (20, 5), (20, 17), (15, 19), (9, 17), (4, 19)], paper)
+    g.line(9, 5, 9, 17, fold)
+    g.line(15, 7, 15, 19, fold)
+    r = Layer()
+    r.line(6, 15, 11, 10, rgb(0xd04a3a))
+    r.line(11, 10, 17, 12, rgb(0xd04a3a))
+    return compose(0x1f3a5a, [g, r.plain()])
+
+
+def opac_menu():
+    g = Layer()
+    g.rect(7, 4, 8, 20, rgb(0x5a3a1a))
+    g.poly([(8, 4), (18, 7), (8, 11)], rgb(0x4ad0c0))
+    b = Layer()
+    b.rect(4, 18, 19, 20, rgb(0x6a8a3a))
+    return compose(0x2a6a7a, [g, b])
+
+
+def opac_party():
+    g = Layer()
+    for cx, c in ((7.5, 0xb8f0e8), (16.5, 0xb8f0e8), (12, WHITE)):
+        col = rgb(c) if isinstance(c, int) else c
+        g.disc(cx, 9 if cx != 12 else 8, 2.6 if cx != 12 else 3, col)
+        g.disc(cx, 16 if cx != 12 else 16.5, 4 if cx != 12 else 4.6, col)
+    return compose(0x2a6a7a, [g])
+
+
+def oreexcavation_shapes():
+    g = Layer()
+    g.line(6, 18, 15, 9, rgb(0x8a5a2a), 2)
+    g.poly([(11, 5), (19, 8), (21, 14), (18, 11), (14, 8)], rgb(0xc8d4e0))
+    o = Layer()
+    for x, y in ((5, 6), (8, 5), (5, 9)):
+        o.rect(x, y, x + 1, y + 1, rgb(0x5ad0ff))
+    return compose(0x5a4a7a, [g, o])
+
+
 BADGES = {
     "voicechat_menu": voicechat_menu,
     "voicechat_groups": voicechat_groups,
@@ -265,6 +455,23 @@ BADGES = {
     "vampirism_skills": vampirism_skills,
     "ascension_codex": ascension_codex,
     "horizons_journal": horizons_journal,
+    "infinity_codex": infinity_codex,
+    "infinity_panel": infinity_panel,
+    "jade_config": jade_config,
+    "jes_browser": jes_browser,
+    "pingwheel_settings": pingwheel_settings,
+    "voicephysics_settings": voicephysics_settings,
+    "iris_shaders": iris_shaders,
+    "modernfix_config": modernfix_config,
+    "configured_mods": configured_mods,
+    "modmenu_mods": modmenu_mods,
+    "chunkloaders_map": chunkloaders_map,
+    "xaero_minimap_settings": xaero_minimap_settings,
+    "xaero_waypoints": xaero_waypoints,
+    "xaero_worldmap_settings": xaero_worldmap_settings,
+    "opac_menu": opac_menu,
+    "opac_party": opac_party,
+    "oreexcavation_shapes": oreexcavation_shapes,
 }
 
 

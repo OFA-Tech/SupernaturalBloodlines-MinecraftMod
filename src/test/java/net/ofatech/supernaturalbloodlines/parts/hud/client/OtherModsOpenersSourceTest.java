@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.ofatech.supernaturalbloodlines.SourceTree;
+import net.ofatech.supernaturalbloodlines.core.hud.KeyPlan;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -34,14 +35,24 @@ class OtherModsOpenersSourceTest {
         assertFalse(withoutToggles.contains("KeyPress."), "a menu entry presses a key; open the screen or send the mod's own packet");
         assertFalse(src.contains("ClientTickEvent"), "a menu is opened on a later tick again");
         assertEquals(2, count(install(), "toggle("), "only the two debug toggles press a key");
-        assertEquals(7, count(install(), "menu("), "the menus of Tensura, Vampirism, Ascension, Horizons and Simple Voice Chat's three (the skill tree badge is gone: the hub's Skills page is the map)");
+        assertEquals(7 + AUDITED.length, count(install(), "menu("),
+                "the menus of Tensura, Vampirism, Ascension, Horizons, Simple Voice Chat's three (the skill tree badge is gone: the hub's Skills page is the map) and the audited ones");
     }
+
+    /** The menus the 2026-12-14 audit brought in (docs/compat/other-mods-audit.md), with the mod each is guarded by. */
+    static final String[][] AUDITED = {{"infinity_codex", "infinity"}, {"infinity_panel", "infinity"}, {"jade_config", "jade"},
+            {"jes_browser", "justenoughstructures"}, {"pingwheel_settings", "pingwheel"}, {"voicephysics_settings", "vc_audio_distance"}, {"iris_shaders", "iris"},
+            {"modernfix_config", "modernfix"}, {"configured_mods", "configured"}, {"modmenu_mods", "mod_menu"}, {"chunkloaders_map", "chunkloaders"},
+            {"xaero_minimap_settings", "xaerominimap"}, {"xaero_waypoints", "xaerominimap"}, {"xaero_worldmap_settings", "xaeroworldmap"},
+            {"opac_menu", "openpartiesandclaims"}, {"opac_party", "openpartiesandclaims"}, {"oreexcavation_shapes", "oreexcavation"}};
 
     @Test
     void everyEntryIsBehindItsModsIsLoadedGuard() {
         String body = install();
-        for (String[] e : new String[][] {{"tensura_status", "tensura"}, {"vampirism_skills", "vampirism"}, {"ascension_codex", "ascension"},
-                {"horizons_journal", "tensurahorizons"}, {"voicechat_menu", "voicechat"}, {"voicechat_groups", "voicechat"}, {"voicechat_settings", "voicechat"}, {"tensura_reload", "tensura"}, {"magic_growth_hud", "tensura_magic_growth"}}) {
+        List<String[]> all = new ArrayList<>(List.of(new String[][] {{"tensura_status", "tensura"}, {"vampirism_skills", "vampirism"}, {"ascension_codex", "ascension"},
+                {"horizons_journal", "tensurahorizons"}, {"voicechat_menu", "voicechat"}, {"voicechat_groups", "voicechat"}, {"voicechat_settings", "voicechat"}, {"tensura_reload", "tensura"}, {"magic_growth_hud", "tensura_magic_growth"}}));
+        all.addAll(List.of(AUDITED));
+        for (String[] e : all) {
             int at = body.indexOf("\"" + e[0] + "\"");
             assertTrue(at > 0, e[0] + " is not installed");
             int guard = body.lastIndexOf("isLoaded(\"" + e[1] + "\")", at);
@@ -61,7 +72,7 @@ class OtherModsOpenersSourceTest {
             }
         }
         ids.add("enchanted_book");
-        assertEquals(8, ids.size());
+        assertEquals(8 + AUDITED.length, ids.size());
         for (String id : ids) {
             assertTrue(net.ofatech.supernaturalbloodlines.shared.hub.OtherMods.iconPath(id) != null, id + " has no badge art");
             for (String suffix : List.of("", ".short", ".tip")) {
@@ -69,9 +80,34 @@ class OtherModsOpenersSourceTest {
             }
         }
         assertTrue(lang.has("supernaturalbloodlines.hub.other_mods.mod.enchanted"));
-        for (String why : List.of("no_faction", "codex_asleep")) {
+        for (String why : List.of("no_faction", "codex_asleep", "jes_command_only", "chunkloaders_off")) {
             assertTrue(lang.has("supernaturalbloodlines.hub.other_mods." + why), why);
         }
+    }
+
+    /** A menu's key is hidden only through {@link KeyPlan#MENU}: a key an entry names but the plan does not list would stay in Controls for nothing. */
+    @Test
+    void everyKeyAMenuEntryReplacesIsAMenuKeyOfThePlan() {
+        String body = install();
+        int seen = 0;
+        for (int at = body.indexOf("otherModsEntry("); at >= 0; at = body.indexOf("otherModsEntry(", at + 1)) {
+            int depth = 0;
+            int end = body.indexOf('(', at);
+            do {
+                char c = body.charAt(end++);
+                depth += c == '(' ? 1 : c == ')' ? -1 : 0;
+            } while (depth > 0);
+            Matcher lit = Pattern.compile("\"([^\"]*)\"").matcher(body.substring(at, end));
+            lit.find();
+            lit.find(); // the id and the mod
+            while (lit.find()) {
+                for (String key : lit.group(1).split(" ")) {
+                    seen++;
+                    assertTrue(KeyPlan.MENU.contains(key), key + " is replaced by a badge but is not in KeyPlan.MENU");
+                }
+            }
+        }
+        assertTrue(seen >= 7 + AUDITED.length, "the scan read too few keys: " + seen);
     }
 
     @Test

@@ -1,5 +1,6 @@
 # Key binding ids of the owner's pack (plan 23 Task 0), read from each jar's en_us lang file.
-# Source: the investigators' dump bug-ui\keylang.txt; one id per line, then the jar it came from.
+# Source: the investigators' dump bug-ui\keylang.txt; one id per line, then the jar it came from. Ids a mod names outside its lang file
+# (Xaero, Open Parties and Claims, Better Mod List) were read from the jar's KeyMapping constructors (docs/compat/other-mods-audit.md).
 key.ascension.codex ascension-3.1.0.jar
 key.curios.open.desc curios-neoforge-9.6.1-1.21.1.jar
 key.greatsage.assess greatsage-0.0.7.1.jar
@@ -62,3 +63,22 @@ tensura.keybinding.next_mode tensura-neoforge-2.0.1.5.jar
 tensura.keybinding.previous_mode tensura-neoforge-2.0.1.5.jar
 tensura.keybinding.race_ability tensura-neoforge-2.0.1.5.jar
 tensura.keybinding.reload_configs tensura-neoforge-2.0.1.5.jar
+key.jade.config Jade-1.21.1-NeoForge-15.10.6.jar
+key.justenoughstructures.open JustEnoughStructures-neoforge-1.21.1-1.3.1.jar
+key.pingwheel.open_settings Ping-Wheel-1.12.2-neoforge-1.21.1.jar
+key.vc-audio-distance.open_settings voice-physics-forge-neoforge-2.13.0-mc1.16.5-26.x.jar
+iris.keybind.shaderPackSelection iris-neoforge-1.8.14-beta.1+mc1.21.1.jar
+key.modernfix.config modernfix-neoforge-5.28.0-mc1.21.1.jar
+key.configured.open_mod_list configured-neoforge-1.21.1-2.6.3.jar
+key.better_modlist.open_menu better_modlist-21.1.5.jar
+chunkloaders.keys.open_screen chunkloaders-1.2.9-neoforge-mc1.21.jar
+gui.xaero_minimap_settings xaerominimap-neoforge-1.21.1-26.6.0.jar
+gui.xaero_waypoints_key xaerominimap-neoforge-1.21.1-26.6.0.jar
+gui.xaero_open_settings xaeroworldmap-neoforge-1.21.1-1.47.0.jar
+gui.xaero_pac_key_open_menu open-parties-and-claims-neoforge-1.21.1-0.34.1.jar
+gui.xaero_pac_key_open_party_screen open-parties-and-claims-neoforge-1.21.1-0.34.1.jar
+gui.xaero_pac_key_open_hub_menu opac-team-claims-neoforge-1.21.1-v1.7.2.jar
+oreexcavation.key.shape_edit OreExcavation-NeoForge-1.21.1-1.16.43.jar
+key.voice_chat voicechat-neoforge-1.21.1-2.6.22.jar
+key.voice_chat_group voicechat-neoforge-1.21.1-2.6.22.jar
+key.voice_chat_settings voicechat-neoforge-1.21.1-2.6.22.jar

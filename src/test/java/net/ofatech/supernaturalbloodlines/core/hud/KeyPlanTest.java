@@ -43,6 +43,28 @@ class KeyPlanTest {
         }
     }
 
+    /** The 2026-12-14 audit (docs/compat/other-mods-audit.md): each key of a menu brought onto the Other mods page is a menu key, hidden only while its badge works. */
+    @Test
+    void theAuditedMenuKeysAreMenuKeys() {
+        for (String id : List.of("key.infinity.codex", "key.infinity.control_panel", "key.jade.config", "key.justenoughstructures.open", "key.pingwheel.open_settings",
+                "key.vc-audio-distance.open_settings", "iris.keybind.shaderPackSelection", "key.modernfix.config", "key.configured.open_mod_list",
+                "key.better_modlist.open_menu", "chunkloaders.keys.open_screen", "gui.xaero_minimap_settings", "gui.xaero_waypoints_key", "gui.xaero_open_settings",
+                "gui.xaero_pac_key_open_menu", "gui.xaero_pac_key_open_party_screen", "gui.xaero_pac_key_open_hub_menu", "oreexcavation.key.shape_edit",
+                "key.voice_chat", "key.voice_chat_group", "key.voice_chat_settings")) {
+            assertTrue(KeyPlan.MENU.contains(id), id);
+            assertFalse(KeyPlan.covered(Set.of()).contains(id), id + " is hidden with no badge");
+            assertTrue(KeyPlan.covered(Set.of(id)).contains(id), id);
+        }
+    }
+
+    @Test
+    void theMapAndTheQuickTogglesStayVisible() {
+        for (String id : List.of("gui.xaero_open_map", "iris.keybind.toggleShaders", "iris.keybind.reload", "key.jade.show_overlay", "key.pingwheel.ping_location",
+                "key.liberanimalium.fauna_panel", "key.sophisticatedbackpacks.open_backpack", "accessories.key.open_accessories_screen", "key.curios.open.desc")) {
+            assertFalse(KeyPlan.covered(EVERYTHING).contains(id), id);
+        }
+    }
+
     @Test
     void theNoReplacementKeysAreAlwaysCoveredAndTheModeKeysNever() {
         List<String> none = KeyPlan.covered(Set.of());
@@ -133,9 +155,10 @@ class KeyPlanTest {
     }
 
     @Test
-    void everyCoveredIdIsInTheKeyLangList() {
+    void everyCoveredIdLooksLikeAKeyId() {
+        // the ids are checked against the pack's key list in NoRawKeyIdsTest; some mods name keys outside key.* (Xaero's gui.xaero_*, Iris' iris.keybind.*)
         for (String id : KeyPlan.covered(EVERYTHING)) {
-            assertTrue(id.matches("(keys?\\.|[a-z0-9_]+\\.keybinding\\.)[a-z0-9_.]+"), id);
+            assertTrue(id.matches("[a-z][a-z0-9_-]*(\\.[A-Za-z0-9_-]+)+"), id);
         }
     }
 
