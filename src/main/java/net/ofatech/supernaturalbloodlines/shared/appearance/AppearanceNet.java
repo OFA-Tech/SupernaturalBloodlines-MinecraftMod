@@ -22,8 +22,8 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Form;
  * themselves ({@link AppearanceSaved}) and the mods' own syncs. A client without the channel never sends. Always registered; the sections gate themselves.
  */
 public final class AppearanceNet {
-    /** 12: the sclera and Custom colours of a slot choice, and the flare (owner 2026-12-13). */
-    public static final String PROTOCOL = "12";
+    /** 12: the sclera and Custom colours of a slot choice, and the flare (owner 2026-12-13). 13: a pure witch's flare choice ({@link WitchFlareChoice}, owner 2026-12-14). */
+    public static final String PROTOCOL = "13";
     public static final int OP_SAVE = 0;
     public static final int OP_APPLY = 1;
     public static final int OP_CLEAR = 2;
@@ -142,6 +142,17 @@ public final class AppearanceNet {
         }
     }
 
+    /** Protocol 13: a pure witch's flare, violet iris or white eyes ({@link net.ofatech.supernaturalbloodlines.core.appearance.WitchFlare} by number). */
+    public record WitchFlareChoice(int choice) implements CustomPacketPayload {
+        public static final Type<WitchFlareChoice> TYPE = new Type<>(id("appearance_witch_flare"));
+        public static final StreamCodec<ByteBuf, WitchFlareChoice> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, WitchFlareChoice::choice, WitchFlareChoice::new);
+
+        @Override
+        public Type<WitchFlareChoice> type() {
+            return TYPE;
+        }
+    }
+
     private AppearanceNet() {
     }
 
@@ -191,6 +202,11 @@ public final class AppearanceNet {
             registrar.playToServer(Fur.TYPE, Fur.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
                 if (net.neoforged.fml.ModList.get().isLoaded("werewolves") && ctx.player() instanceof ServerPlayer sp) {
                     AppearanceService.setFur(sp, p.form(), p.rgb());
+                }
+            }));
+            registrar.playToServer(WitchFlareChoice.TYPE, WitchFlareChoice.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    AppearanceService.setWitchFlare(sp, p.choice());
                 }
             }));
             registrar.playToClient(FlareSync.TYPE, FlareSync.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> FlareState.set(p.entity(), p.on())));

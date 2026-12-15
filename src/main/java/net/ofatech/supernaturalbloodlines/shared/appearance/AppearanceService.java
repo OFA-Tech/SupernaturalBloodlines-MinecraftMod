@@ -19,6 +19,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs;
+import net.ofatech.supernaturalbloodlines.core.appearance.WitchFlare;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfFur;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
@@ -185,6 +186,14 @@ public final class AppearanceService {
             p.setData(AppearanceSaved.FUR, next);
         }
         return true;
+    }
+
+    /** A pure witch's flare choice; an unknown number reads as the default ({@link WitchFlare#of}). Only a pure witch's eyes draw it. */
+    public static void setWitchFlare(ServerPlayer p, int choice) {
+        WitchFlare next = WitchFlare.of(choice);
+        if (next != p.getData(AppearanceSaved.WITCH_FLARE)) {
+            p.setData(AppearanceSaved.WITCH_FLARE, next);
+        }
     }
 
     /** The look the player has now, as a preset with this name. */

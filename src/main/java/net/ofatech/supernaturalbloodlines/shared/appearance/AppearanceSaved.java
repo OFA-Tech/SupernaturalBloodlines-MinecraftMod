@@ -14,6 +14,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.HybridFace;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.PresetBook;
+import net.ofatech.supernaturalbloodlines.core.appearance.WitchFlare;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfFur;
 
 /**
@@ -52,6 +53,10 @@ public final class AppearanceSaved {
     /** Everyone who can see the holder gets it (and the holder): the fur colour of each wolf form (beast, survivalist); unset is not saved. Saved and kept through death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<WolfFur>> FUR = ATTACHMENTS.register("appearance_fur",
             () -> AttachmentType.builder(() -> WolfFur.NONE).serialize(WolfFur.CODEC, f -> !f.equals(WolfFur.NONE)).copyOnDeath().sync(WolfFur.STREAM).build());
+
+    /** Everyone who can see the holder gets it (and the holder): a pure witch's flare, violet iris or white eyes (owner 2026-12-14). Saved and kept through death; the default is not saved. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<WitchFlare>> WITCH_FLARE = ATTACHMENTS.register("appearance_witch_flare",
+            () -> AttachmentType.builder(() -> WitchFlare.DEFAULT).serialize(WitchFlare.CODEC, f -> f != WitchFlare.DEFAULT).copyOnDeath().sync(WitchFlare.STREAM).build());
 
     /**
      * The player's evolution tree as the server reads it, each race as {@code race|family} (family empty when it has none): the gallery offers the pieces these races wear. Not saved
