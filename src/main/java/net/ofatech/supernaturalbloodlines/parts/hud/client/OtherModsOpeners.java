@@ -2,7 +2,9 @@ package net.ofatech.supernaturalbloodlines.parts.hud.client;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.gui.ModListScreen;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.TensuraScreens;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampirismScreens;
@@ -45,6 +47,12 @@ public final class OtherModsOpeners {
     private static OtherMods.Opener menu(String id, BooleanSupplier works, Supplier<String> blocked, Runnable open) {
         return new Direct(works, blocked, id, open);
     }
+
+    private static OtherMods.Opener menu(String id, PackScreens.Made made, Supplier<String> blocked) {
+        return new Direct(made.works(), blocked, id, made.show());
+    }
+
+    private static final Supplier<String> NEVER = () -> null;
 
     /** A debug toggle presses its key at once, with the hub still open: it changes only this client. */
     private static OtherMods.Opener toggle(String keyId) {
@@ -91,6 +99,7 @@ public final class OtherModsOpeners {
             OtherMods.install(otherModsEntry("voicechat_settings", "voicechat", "key.voice_chat_settings"),
                     menu("voicechat_settings", VoiceChatScreens::reachable, () -> null, VoiceChatScreens::openSettings));
         }
+        installAudited();
         if (ModList.get().isLoaded("tensura")) {
             OtherMods.install(new OtherMods.Entry("tensura_reload", "tensura", "tensura.keybinding.reload_configs", "supernaturalbloodlines.hub.admin.debug.tensura_reload", true),
                     toggle("tensura.keybinding.reload_configs"));
@@ -98,6 +107,71 @@ public final class OtherModsOpeners {
         if (ModList.get().isLoaded("tensura_magic_growth")) {
             OtherMods.install(new OtherMods.Entry("magic_growth_hud", "tensura_magic_growth", "key.tensura_magic_growth.toggle_magicule_debug_hud",
                     "supernaturalbloodlines.hub.admin.debug.magic_growth_hud", true), toggle("key.tensura_magic_growth.toggle_magicule_debug_hud"));
+        }
+    }
+
+    /** The menus and settings screens the 2026-12-14 audit brought in (docs/compat/other-mods-audit.md), each opened as its own key opens it. */
+    private static void installAudited() {
+        ModList mods = ModList.get();
+        if (mods.isLoaded("infinity")) {
+            OtherMods.install(otherModsEntry("infinity_codex", "infinity", "key.infinity.codex"), menu("infinity_codex", PackScreens.noArgs(PackScreens.INFINITY_CODEX), NEVER));
+            OtherMods.install(otherModsEntry("infinity_panel", "infinity", "key.infinity.control_panel"),
+                    menu("infinity_panel", PackScreens.noArgs(PackScreens.INFINITY_PANEL), NEVER));
+        }
+        if (mods.isLoaded("jade")) {
+            OtherMods.install(otherModsEntry("jade_config", "jade", "key.jade.config"), menu("jade_config", PackScreens.config("jade"), NEVER));
+        }
+        if (mods.isLoaded("justenoughstructures")) {
+            OtherMods.install(otherModsEntry("jes_browser", "justenoughstructures", "key.justenoughstructures.open"),
+                    menu("jes_browser", PackScreens.noArgs(PackScreens.JES_SCREEN), PackScreens::jesBlocked));
+        }
+        if (mods.isLoaded("pingwheel")) {
+            OtherMods.install(otherModsEntry("pingwheel_settings", "pingwheel", "key.pingwheel.open_settings"),
+                    menu("pingwheel_settings", PackScreens.config("pingwheel"), NEVER));
+        }
+        if (mods.isLoaded("vc_audio_distance")) {
+            OtherMods.install(otherModsEntry("voicephysics_settings", "vc_audio_distance", "key.vc-audio-distance.open_settings"),
+                    menu("voicephysics_settings", PackScreens.config("vc_audio_distance"), NEVER));
+        }
+        if (mods.isLoaded("iris")) {
+            OtherMods.install(otherModsEntry("iris_shaders", "iris", "iris.keybind.shaderPackSelection"), menu("iris_shaders", PackScreens.config("iris"), NEVER));
+        }
+        if (mods.isLoaded("modernfix")) {
+            OtherMods.install(otherModsEntry("modernfix_config", "modernfix", "key.modernfix.config"), menu("modernfix_config", PackScreens.config("modernfix"), NEVER));
+        }
+        if (mods.isLoaded("configured")) {
+            // Configured's key opens NeoForge's own mod list, which Configured fills with config buttons
+            OtherMods.install(otherModsEntry("configured_mods", "configured", "key.configured.open_mod_list"),
+                    menu("configured_mods", () -> true, NEVER, () -> Minecraft.getInstance().setScreen(new ModListScreen(null))));
+        }
+        if (mods.isLoaded("mod_menu")) {
+            OtherMods.install(otherModsEntry("modmenu_mods", "mod_menu", "key.better_modlist.open_menu"), menu("modmenu_mods", PackScreens.withParent(PackScreens.MOD_MENU), NEVER));
+        }
+        if (mods.isLoaded("chunkloaders")) {
+            OtherMods.install(otherModsEntry("chunkloaders_map", "chunkloaders", "chunkloaders.keys.open_screen"),
+                    menu("chunkloaders_map", PackScreens.CHUNK_LOADERS, PackScreens::chunkMapBlocked));
+        }
+        if (mods.isLoaded("xaerominimap")) {
+            OtherMods.install(otherModsEntry("xaero_minimap_settings", "xaerominimap", "gui.xaero_minimap_settings"),
+                    menu("xaero_minimap_settings", PackScreens.config("xaerominimap"), NEVER));
+            OtherMods.install(otherModsEntry("xaero_waypoints", "xaerominimap", "gui.xaero_waypoints_key"), menu("xaero_waypoints", PackScreens.WAYPOINTS, NEVER));
+        }
+        if (mods.isLoaded("xaeroworldmap")) {
+            OtherMods.install(otherModsEntry("xaero_worldmap_settings", "xaeroworldmap", "gui.xaero_open_settings"),
+                    menu("xaero_worldmap_settings", PackScreens.config("xaeroworldmap"), NEVER));
+        }
+        if (mods.isLoaded("openpartiesandclaims")) {
+            boolean team = PackScreens.opacTeam();
+            PackScreens.Made party = PackScreens.withTwoParents(PackScreens.OPAC_PARTY);
+            OtherMods.install(otherModsEntry("opac_menu", "openpartiesandclaims", team ? "gui.xaero_pac_key_open_menu gui.xaero_pac_key_open_hub_menu" : "gui.xaero_pac_key_open_menu"),
+                    menu("opac_menu", team ? PackScreens.OPAC_TEAM_HUB : PackScreens.withTwoParents(PackScreens.OPAC_MAIN), NEVER));
+            // Team Claims has no party key: its hub holds the party tab
+            OtherMods.install(otherModsEntry("opac_party", "openpartiesandclaims", "gui.xaero_pac_key_open_party_screen"),
+                    menu("opac_party", () -> !team && party.works().getAsBoolean(), NEVER, party.show()));
+        }
+        if (mods.isLoaded("oreexcavation")) {
+            OtherMods.install(otherModsEntry("oreexcavation_shapes", "oreexcavation", "oreexcavation.key.shape_edit"),
+                    menu("oreexcavation_shapes", PackScreens.noArgs(PackScreens.ORE_SHAPES), NEVER));
         }
     }
 }

@@ -9,9 +9,17 @@ import java.util.Set;
  * can work (a key must never be left with nothing); the others are covered always. Ids as in each mod's lang file. Pure.
  */
 public final class KeyPlan {
-    /** Replaced by a button on the Other mods page. */
+    /**
+     * Replaced by a button on the Other mods page. After the first five, the menus of the 2026-12-14 audit (docs/compat/other-mods-audit.md): the menus and
+     * settings screens of the pack's other mods that open with no item in hand. Some mods name their keys outside {@code key.*} (Xaero, Iris, Chunk Loaders).
+     */
     public static final List<String> MENU = List.of("tensura.keybinding.main_gui", "keys.vampirism.select_skills", "keys.vampirism.skill_screen",
-            "key.ascension.codex", "key.tensurahorizons.journal");
+            "key.ascension.codex", "key.tensurahorizons.journal",
+            "key.voice_chat", "key.voice_chat_group", "key.voice_chat_settings",
+            "key.infinity.codex", "key.infinity.control_panel", "key.jade.config", "key.justenoughstructures.open", "key.pingwheel.open_settings",
+            "key.vc-audio-distance.open_settings", "iris.keybind.shaderPackSelection", "key.modernfix.config", "key.configured.open_mod_list",
+            "key.better_modlist.open_menu", "chunkloaders.keys.open_screen", "gui.xaero_minimap_settings", "gui.xaero_waypoints_key", "gui.xaero_open_settings",
+            "gui.xaero_pac_key_open_menu", "gui.xaero_pac_key_open_party_screen", "gui.xaero_pac_key_open_hub_menu", "oreexcavation.key.shape_edit");
     /** Replaced by an entry on the wheel, in its Context group. */
     public static final List<String> CONTEXT = List.of("keys.vampirism.select_ammo", "keys.vampirism.minion_task", "tensura.keybinding.name",
             "tensura.keybinding.dodge", "key.greatsage.voice", "key.greatsage.panic", "key.infinity.soul_release", CoveredKeyIds.FEAR_PANEL_KEY);

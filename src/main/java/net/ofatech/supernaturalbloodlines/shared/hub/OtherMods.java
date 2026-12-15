@@ -15,12 +15,16 @@ import java.util.stream.Stream;
  */
 public final class OtherMods {
     /**
-     * {@code keyId} is the key this entry replaces, or empty when it replaces none; {@code labelKey} is the lang key of its full name,
-     * {@code <labelKey>.short} its name on the badge and {@code <labelKey>.tip} its tip.
+     * {@code keyId} is the key this entry replaces (several separated by spaces, when the mod has two keys for the same menu), or empty when it replaces
+     * none; {@code labelKey} is the lang key of its full name, {@code <labelKey>.short} its name on the badge and {@code <labelKey>.tip} its tip.
      */
     public record Entry(String id, String mod, String keyId, String labelKey, boolean debug) {
         public Entry(String id, String mod, String keyId, String labelKey) {
             this(id, mod, keyId, labelKey, false);
+        }
+
+        public List<String> keys() {
+            return keyId.isEmpty() ? List.of() : List.of(keyId.split(" "));
         }
     }
 
@@ -41,7 +45,9 @@ public final class OtherMods {
      * have no item or GUI texture for most of these menus (no codex, journal or status item), so every badge uses ours and they look alike.
      */
     private static final Set<String> ART = Set.of("enchanted_book", "tensura_status", "vampirism_skills", "ascension_codex", "horizons_journal",
-            "voicechat_menu", "voicechat_groups", "voicechat_settings");
+            "voicechat_menu", "voicechat_groups", "voicechat_settings", "infinity_codex", "infinity_panel", "jade_config", "jes_browser", "pingwheel_settings",
+            "voicephysics_settings", "iris_shaders", "modernfix_config", "configured_mods", "modmenu_mods", "chunkloaders_map", "xaero_minimap_settings",
+            "xaero_waypoints", "xaero_worldmap_settings", "opac_menu", "opac_party", "oreexcavation_shapes");
 
     public static final String ICON_DIR = "textures/gui/other_mods/";
 
@@ -84,7 +90,7 @@ public final class OtherMods {
 
     /** The ids of the keys these entries, menu and debug, replace. */
     public static synchronized Set<String> replacedKeys() {
-        return Stream.concat(working(false).stream(), working(true).stream()).map(Entry::keyId).filter(k -> !k.isEmpty()).collect(Collectors.toUnmodifiableSet());
+        return Stream.concat(working(false).stream(), working(true).stream()).flatMap(e -> e.keys().stream()).collect(Collectors.toUnmodifiableSet());
     }
 
     /** Opens the menu of {@code id}; false when there is no such working entry or the mod cannot open it right now. */

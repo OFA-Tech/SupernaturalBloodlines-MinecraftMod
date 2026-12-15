@@ -91,6 +91,15 @@ class OtherModsTest {
     }
 
     @Test
+    void anEntryThatReplacesTwoKeysHidesBothOnlyWhileItWorks() {
+        OtherMods.install(new OtherMods.Entry("a", "mod_a", "k1 k2", "label.a"), opener(true, new AtomicInteger()));
+        OtherMods.install(new OtherMods.Entry("b", "mod_b", "k3 k4", "label.b"), opener(false, new AtomicInteger()));
+        assertEquals(Set.of("k1", "k2"), OtherMods.replacedKeys());
+        assertEquals(List.of("k1", "k2"), new OtherMods.Entry("a", "mod_a", "k1 k2", "l").keys());
+        assertEquals(List.of(), new OtherMods.Entry("a", "mod_a", "", "l").keys());
+    }
+
+    @Test
     void theEntriesAreGroupedByTheirModInInstallOrder() {
         OtherMods.install(new OtherMods.Entry("a1", "mod_a", "k1", "l"), opener(true, new AtomicInteger()));
         OtherMods.install(new OtherMods.Entry("b1", "mod_b", "k2", "l"), opener(true, new AtomicInteger()));
@@ -103,7 +112,9 @@ class OtherModsTest {
     @Test
     void everyMenuHasItsOwnArtAndAnUnknownOneHasNone() {
         List<String> menus = List.of("enchanted_book", "tensura_status", "vampirism_skills", "ascension_codex", "horizons_journal", "voicechat_menu", "voicechat_groups",
-                "voicechat_settings");
+                "voicechat_settings", "infinity_codex", "infinity_panel", "jade_config", "jes_browser", "pingwheel_settings", "voicephysics_settings", "iris_shaders",
+                "modernfix_config", "configured_mods", "modmenu_mods", "chunkloaders_map", "xaero_minimap_settings", "xaero_waypoints", "xaero_worldmap_settings",
+                "opac_menu", "opac_party", "oreexcavation_shapes");
         Set<String> paths = new java.util.HashSet<>();
         for (String id : menus) {
             assertEquals("textures/gui/other_mods/" + id + ".png", OtherMods.iconPath(id));

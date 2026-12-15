@@ -516,6 +516,11 @@ tasks.named('test') {
         systemProperty 'infinity.jar', project.property('infinityJar').toString()
         systemProperty 'infinity.jar.required', 'true'
     }
+    // -PpackMods=<the pack's mods folder>: PackScreensRealJarTest checks the other mods' menus there, and fails (not skips) when a jar is missing.
+    if (project.hasProperty('packMods')) {
+        systemProperty 'pack.mods', project.property('packMods').toString()
+        systemProperty 'pack.mods.required', 'true'
+    }
 }
 
 // perfCheck: the cost gate. It runs the tests that pin the optimizations of plan 24 against the real classes: the ledger's bounded prune,
