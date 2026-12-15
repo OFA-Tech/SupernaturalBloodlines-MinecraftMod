@@ -41,6 +41,11 @@ public final class FearPanel {
         return probed;
     }
 
+    /** His mod has the panel (1.1.2 and later), whether or not the player may use it yet. */
+    public static boolean present() {
+        return probe();
+    }
+
     /** Whether his rule lets the player use the panel now. */
     public static boolean usable() {
         if (!probe()) {

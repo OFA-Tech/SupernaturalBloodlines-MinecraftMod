@@ -112,7 +112,7 @@ class OtherModsTest {
     @Test
     void everyMenuHasItsOwnArtAndAnUnknownOneHasNone() {
         List<String> menus = List.of("enchanted_book", "tensura_status", "vampirism_skills", "ascension_codex", "horizons_journal", "voicechat_menu", "voicechat_groups",
-                "voicechat_settings", "infinity_codex", "infinity_panel", "jade_config", "jes_browser", "pingwheel_settings", "voicephysics_settings", "iris_shaders",
+                "voicechat_settings", "infinity_codex", "infinity_panel", "infinity_fear", "jade_config", "jes_browser", "pingwheel_settings", "voicephysics_settings", "iris_shaders",
                 "modernfix_config", "configured_mods", "modmenu_mods", "chunkloaders_map", "xaero_minimap_settings", "xaero_waypoints", "xaero_worldmap_settings",
                 "opac_menu", "opac_party", "oreexcavation_shapes");
         Set<String> paths = new java.util.HashSet<>();

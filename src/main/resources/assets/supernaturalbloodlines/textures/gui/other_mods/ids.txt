@@ -8,6 +8,7 @@ ascension_codex
 horizons_journal
 infinity_codex
 infinity_panel
+infinity_fear
 jade_config
 jes_browser
 pingwheel_settings

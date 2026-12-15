@@ -298,6 +298,18 @@ def infinity_panel():
     return compose(0x7a4fd0, [g, k.plain()])
 
 
+def infinity_fear():
+    """The Mind stone's Fear Dimension: a yellow eye over a dark rift."""
+    g = Layer()
+    g.disc(12, 12, 7, rgb(0x14101f))
+    g.ring(12, 12, 7, 1.2, rgb(0x5a2a8a))
+    e = Layer()
+    e.poly([(5, 12), (12, 7.5), (19, 12), (12, 16.5)], rgb(0xffd23a))
+    e.disc(12, 12, 2.2, rgb(0x14101f))
+    e.put(11, 11, WHITE)
+    return compose(0xd8b23a, [g, e])
+
+
 def jade_config():
     tip = Layer()
     tip.rect(3, 3, 13, 8, rgb(0x14202a))
@@ -457,6 +469,7 @@ BADGES = {
     "horizons_journal": horizons_journal,
     "infinity_codex": infinity_codex,
     "infinity_panel": infinity_panel,
+    "infinity_fear": infinity_fear,
     "jade_config": jade_config,
     "jes_browser": jes_browser,
     "pingwheel_settings": pingwheel_settings,

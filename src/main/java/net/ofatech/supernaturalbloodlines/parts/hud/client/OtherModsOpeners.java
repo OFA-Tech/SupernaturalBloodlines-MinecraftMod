@@ -6,7 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.hud.CoveredKeyIds;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.tensura.TensuraScreens;
+import net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.FearPanel;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampirismScreens;
 import net.ofatech.supernaturalbloodlines.shared.hub.OtherMods;
 
@@ -117,6 +119,9 @@ public final class OtherModsOpeners {
             OtherMods.install(otherModsEntry("infinity_codex", "infinity", "key.infinity.codex"), menu("infinity_codex", PackScreens.noArgs(PackScreens.INFINITY_CODEX), NEVER));
             OtherMods.install(otherModsEntry("infinity_panel", "infinity", "key.infinity.control_panel"),
                     menu("infinity_panel", PackScreens.noArgs(PackScreens.INFINITY_PANEL), NEVER));
+            // greyed until his Mind stone rule allows the panel; his unbound key does nothing before then either
+            OtherMods.install(otherModsEntry("infinity_fear", "infinity", CoveredKeyIds.FEAR_PANEL_KEY), menu("infinity_fear", FearPanel::present,
+                    () -> FearPanel.usable() ? null : LABEL + "infinity_fear.locked", FearPanel::open));
         }
         if (mods.isLoaded("jade")) {
             OtherMods.install(otherModsEntry("jade_config", "jade", "key.jade.config"), menu("jade_config", PackScreens.config("jade"), NEVER));

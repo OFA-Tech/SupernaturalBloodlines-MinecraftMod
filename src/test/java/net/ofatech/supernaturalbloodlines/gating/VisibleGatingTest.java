@@ -156,7 +156,7 @@ class VisibleGatingTest {
             Map.entry("tensura_reload", List.of("tensura")), Map.entry("magic_growth_hud", List.of("tensura_magic_growth")),
             Map.entry("voicechat_menu", List.of("voicechat")), Map.entry("voicechat_groups", List.of("voicechat")), Map.entry("voicechat_settings", List.of("voicechat")),
             // the 2026-12-14 audit (docs/compat/other-mods-audit.md)
-            Map.entry("infinity_codex", List.of("infinity")), Map.entry("infinity_panel", List.of("infinity")), Map.entry("jade_config", List.of("jade")),
+            Map.entry("infinity_codex", List.of("infinity")), Map.entry("infinity_panel", List.of("infinity")), Map.entry("infinity_fear", List.of("infinity")), Map.entry("jade_config", List.of("jade")),
             Map.entry("jes_browser", List.of("justenoughstructures")), Map.entry("pingwheel_settings", List.of("pingwheel")),
             Map.entry("voicephysics_settings", List.of("vc_audio_distance")), Map.entry("iris_shaders", List.of("iris")), Map.entry("modernfix_config", List.of("modernfix")),
             Map.entry("configured_mods", List.of("configured")), Map.entry("modmenu_mods", List.of("mod_menu")), Map.entry("chunkloaders_map", List.of("chunkloaders")),
@@ -752,7 +752,7 @@ class VisibleGatingTest {
             installs += (int) INSTALL.matcher(src.text()).results().count();
             bookLinks += file.endsWith("/HubClient.java") || file.endsWith("/DevBook.java") ? 0 : (int) BOOK_LINK.matcher(src.code()).results().count();
         }
-        assertEquals(27, launchers, "Other mods entries seen (25 menus and 2 debug toggles): an entry moved or the pattern broke");
+        assertEquals(28, launchers, "Other mods entries seen (26 menus and 2 debug toggles): an entry moved or the pattern broke");
         assertEquals(3, keys, "KeyMapping literals seen");
         assertEquals(3, installs, "wheel providers installed");
         assertTrue(bookLinks > 0, "no book opener seen outside HubClient (RiteLinks has two): the scan looks in the wrong place");

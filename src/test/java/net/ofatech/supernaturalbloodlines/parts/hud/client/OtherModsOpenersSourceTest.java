@@ -40,7 +40,7 @@ class OtherModsOpenersSourceTest {
     }
 
     /** The menus the 2026-12-14 audit brought in (docs/compat/other-mods-audit.md), with the mod each is guarded by. */
-    static final String[][] AUDITED = {{"infinity_codex", "infinity"}, {"infinity_panel", "infinity"}, {"jade_config", "jade"},
+    static final String[][] AUDITED = {{"infinity_codex", "infinity"}, {"infinity_panel", "infinity"}, {"infinity_fear", "infinity"}, {"jade_config", "jade"},
             {"jes_browser", "justenoughstructures"}, {"pingwheel_settings", "pingwheel"}, {"voicephysics_settings", "vc_audio_distance"}, {"iris_shaders", "iris"},
             {"modernfix_config", "modernfix"}, {"configured_mods", "configured"}, {"modmenu_mods", "mod_menu"}, {"chunkloaders_map", "chunkloaders"},
             {"xaero_minimap_settings", "xaerominimap"}, {"xaero_waypoints", "xaerominimap"}, {"xaero_worldmap_settings", "xaeroworldmap"},
