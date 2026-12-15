@@ -111,6 +111,9 @@ So "Gold eyes" is now "Coloured iris" in gold, "Lined gold" is "Lined eyes" in g
 | Pure werewolf | rank colour | keeps its pick | yes |
 | Hybrid kind | rank colour | dark | yes |
 | Pure vampire | its own | its own | yes |
+| Pure witch (2026-12-14) | violet, or white | her own, or white | yes, the pure vampire's strength |
+
+A pure witch (`EyeLight.kind`: Witch or Siphoner species, no vampire or wolf side; never a tribrid, heretic or hunter) picks her flare in the Eyes slot's "Witch flare" row: Violet iris (default) or White eyes. It is saved in `AppearanceSaved.WITCH_FLARE` (`WitchFlare`, synced, kept through death), sent with `AppearanceNet.WitchFlareChoice` (appearance protocol 13), drawn by `WitchEyes`, and her Supernatural tile wears it always. She has no blood bar, so hunger never lights it.
 
 When the state ends, the picks come back. The pure rule is `EyeLight.now`.
 

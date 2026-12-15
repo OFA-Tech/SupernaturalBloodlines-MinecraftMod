@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **New: pure witches flare too.** A witch or siphoner with no vampire or werewolf side gets the eye flare while casting or using witch powers (or in a fight), at the pure vampire's glow strength. Her choice, in the gallery's Eyes slot ("Witch flare"): Violet iris (the default, her own sclera) or White eyes (iris and sclera). Her Supernatural eye tile wears the same choice always. Tribrids keep their hybrid flare; hunters are unchanged. **Not played in a client yet.**
+- Server owners: the appearance protocol is now 13 (the witch flare choice). The server and every player need the same jar.
+
 ## 0.7.0-beta (2026-12-14)
 
 Fourth beta: the Appearance gallery, witch jewellery and new race looks.
