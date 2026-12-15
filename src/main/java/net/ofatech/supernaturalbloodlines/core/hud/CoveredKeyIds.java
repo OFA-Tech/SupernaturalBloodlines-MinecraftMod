@@ -20,12 +20,14 @@ public final class CoveredKeyIds {
     public static final List<String> WHEEL_IDS = List.of(
             "keys.vampirism.action", "keys.vampirism.vision",
             "key.greatsage.menu", "key.greatsage.assess", "key.greatsage.scan", "key.greatsage.magic_sense", "key.greatsage.thought_acceleration",
-            "key.infinity.wheel", "key.infinity.soul_control",
+            "key.infinity.wheel", "key.infinity.open_wheel", "key.infinity.soul_control",
             "tensura.keybinding.race_ability");
 
     /** Infinity's possession key; never covered by the HUD ({@link #forHud}): a possessed player releases with his own keys. */
     public static final String SOUL_CONTROL_KEY = "key.infinity.soul_control";
     public static final String INFINITY_WHEEL_KEY = "key.infinity.wheel";
+    /** Infinity 1.3's default open key (H); its wheel key became an unbound tap-to-repeat key. Covered and restored with {@link #INFINITY_WHEEL_KEY}. */
+    public static final String INFINITY_OPEN_KEY = "key.infinity.open_wheel";
     /** Infinity's Fear Dimension panel key (unbound by default): covered only while its entry is on our wheel ({@link KeyPlan#CONTEXT}). */
     public static final String FEAR_PANEL_KEY = "key.infinity.fear_panel";
 
@@ -74,6 +76,7 @@ public final class CoveredKeyIds {
         List<String> ids = new ArrayList<>(infinityOwnsWheel ? all(sprintLeap, false, false, false) : all(sprintLeap, wheelReady, hisWheelKey, soulControl));
         if (infinityOwnsWheel) {
             ids.add(INFINITY_WHEEL_KEY);
+            ids.add(INFINITY_OPEN_KEY);
         }
         ids.addAll(KeyPlan.covered(replaced));
         return List.copyOf(ids);
@@ -100,6 +103,7 @@ public final class CoveredKeyIds {
             ids.addAll(WHEEL_IDS);
             if (!hisWheelKey) {
                 ids.remove(INFINITY_WHEEL_KEY);
+                ids.remove(INFINITY_OPEN_KEY);
             }
             if (!soulControl) {
                 ids.remove(SOUL_CONTROL_KEY);

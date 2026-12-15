@@ -15,7 +15,7 @@ class CoveredKeyIdsTest {
     private static final Set<String> SPEC_WHEEL_IDS = Set.of(
             "keys.vampirism.action", "keys.vampirism.vision",
             "key.greatsage.menu", "key.greatsage.assess", "key.greatsage.scan", "key.greatsage.magic_sense", "key.greatsage.thought_acceleration",
-            "key.infinity.wheel", "key.infinity.soul_control",
+            "key.infinity.wheel", "key.infinity.open_wheel", "key.infinity.soul_control",
             "tensura.keybinding.race_ability");
 
     /** Keys that are not skill keys: never covered, whatever the flags. */
@@ -72,7 +72,7 @@ class CoveredKeyIdsTest {
         // no wheel screen at all: none of the wheel keys, whatever the compat says
         assertFalse(CoveredKeyIds.all(true, false, true, true).contains("key.infinity.wheel"));
         // everything else is the same in every case
-        assertEquals(on.size() - 2, compatOff.size());
+        assertEquals(on.size() - 3, compatOff.size(), "his wheel, open and soul-control keys");
     }
 
     @Test
@@ -80,10 +80,20 @@ class CoveredKeyIdsTest {
         List<String> list = CoveredKeyIds.all(true, true, true, true, true, Set.of());
         assertTrue(list.contains("key.infinity.wheel"), "our key opens his wheel: his own key stays hidden");
         for (String id : SPEC_WHEEL_IDS) {
-            assertEquals("key.infinity.wheel".equals(id), list.contains(id), id);
+            assertEquals(id.equals("key.infinity.wheel") || id.equals("key.infinity.open_wheel"), list.contains(id), id);
         }
-        assertEquals(CoveredKeyIds.all(true, false, false, false, Set.of()).size() + 1, list.size(), "the slot keys stay covered; only the wheel keys differ");
+        assertEquals(CoveredKeyIds.all(true, false, false, false, Set.of()).size() + 2, list.size(), "the slot keys stay covered; only the wheel keys differ");
         assertEquals(CoveredKeyIds.all(true, true, true, true, Set.of()), CoveredKeyIds.all(true, true, true, true, false, Set.of()));
+    }
+
+    /** Infinity 1.3 moved the default H to a second open key ("key.infinity.open_wheel"); "key.infinity.wheel" became an unbound tap-to-repeat key. */
+    @Test
+    void infinitysOpenKeyFollowsItsWheelKey() {
+        String open = "key.infinity.open_wheel";
+        assertTrue(CoveredKeyIds.all(true, true, true, true).contains(open));
+        assertTrue(CoveredKeyIds.all(true, true, true, true, true, Set.of()).contains(open), "our key opens his wheel");
+        assertFalse(CoveredKeyIds.all(true, true, false, false).contains(open), "our wheel has no Infinity button: his key is the way in");
+        assertFalse(CoveredKeyIds.all(true).contains(open));
     }
 
     @Test

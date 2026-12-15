@@ -156,6 +156,13 @@ class InfinityRealJarTest {
             assertEquals(boolean.class, held.getType(), "the flag we clear when our key is already up, so the screen is not taken for a tap");
             Field key = Class.forName(ROOT + "client.wheel.WheelKeys", false, loader).getField("WHEEL");
             assertEquals(net.minecraft.client.KeyMapping.class, key.getType());
+            assertEquals(net.ofatech.supernaturalbloodlines.core.hud.CoveredKeyIds.INFINITY_WHEEL_KEY, ((net.minecraft.client.KeyMapping) key.get(null)).getName());
+            // 1.3 added a second key that opens the wheel (default H): it must be one we hide with the wheel key
+            for (Field f : key.getDeclaringClass().getFields()) {
+                if (f.getType() == net.minecraft.client.KeyMapping.class && !f.equals(key)) {
+                    assertEquals(net.ofatech.supernaturalbloodlines.core.hud.CoveredKeyIds.INFINITY_OPEN_KEY, ((net.minecraft.client.KeyMapping) f.get(null)).getName(), f.getName());
+                }
+            }
             String toml = new String(zip.getInputStream(zip.getEntry("META-INF/neoforge.mods.toml")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             org.junit.jupiter.api.Assumptions.assumeTrue(java.util.regex.Pattern.compile("version = \"1\\.([1-9]|\\d\\d)").matcher(toml).find(), "the carry helpers are 1.1.0's and later 1.x; an older jar (or the 8.0.0 alphas) is read through the state list only");
             StoneCarry carry = StoneCarry.create(name -> Class.forName(name, false, loader));
@@ -168,7 +175,7 @@ class InfinityRealJarTest {
         try (URLClassLoader loader = new URLClassLoader(new URL[] {jar().toURI().toURL()}, getClass().getClassLoader());
              java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar())) {
             String toml = new String(zip.getInputStream(zip.getEntry("META-INF/neoforge.mods.toml")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            org.junit.jupiter.api.Assumptions.assumeTrue(toml.contains("version = \"1.1.2") || toml.contains("version = \"1.2"), "the Fear Dimension panel is 1.1.x's; an older jar has no entry");
+            org.junit.jupiter.api.Assumptions.assumeTrue(toml.contains("version = \"1.1.2") || toml.contains("version = \"1.2") || toml.contains("version = \"1.3"), "the Fear Dimension panel is 1.1.2's and later; an older jar has no entry");
             Class<?> fear = Class.forName(ROOT + "skill.ability.extra.fear.client.FearClient", false, loader);
             assertEquals(boolean.class, fear.getMethod("available").getReturnType());
             assertTrue(java.lang.reflect.Modifier.isStatic(fear.getMethod("available").getModifiers()));
