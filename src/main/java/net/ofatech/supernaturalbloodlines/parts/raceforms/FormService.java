@@ -123,9 +123,11 @@ public final class FormService {
         if (!next.equals(s)) {
             p.setData(RaceFormSaved.STATE, next);
         }
-        // the drake is drawn far larger than the dragon family's shared box, so its true form gets the box of what is drawn (owner ruling: what you see is what you hit)
-        Optional<Dims> shape = ShowLooks.drawsDrake(family.family().id(), p.getData(AppearanceSaved.LOOKS).of(Form.TRUE)) ? Optional.of(ShowLooks.DRAKE_DIMS)
-                : family.family().dims();
+        // a shaped family's true form gets the box of what is drawn (owner ruling #1815: what you see is what you hit); the drake's box is its own ruling
+        var trueLooks = p.getData(AppearanceSaved.LOOKS).of(Form.TRUE);
+        boolean shaped = family.family().dims().isPresent();
+        Optional<Dims> shape = ShowLooks.drawsDrake(family.family().id(), trueLooks) ? Optional.of(ShowLooks.DRAKE_DIMS)
+                : RaceAPI.getRaceFrom(p).getRace().flatMap(r -> DrawnBox.of(family.family().id(), r.getRaceId().toString(), trueLooks, shaped)).or(() -> family.family().dims());
         return new FormView(family.family().id(), current, FormDims.of(current, shape));
     }
 

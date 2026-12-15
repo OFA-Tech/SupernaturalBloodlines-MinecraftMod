@@ -58,16 +58,15 @@ public final class FormSizingGameTests {
         return Math.abs(a - b) < 1e-3;
     }
 
+    /** A shaped family with no look the server can measure (the test family has none) falls back on its data dims, in blocks. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void familyDimsApplyInTrueForm(GameTestHelper helper) {
         FamilyTable saved = FamilyTables.current();
         FamilyTables.set(FamilyTable.parse(List.of(new FamilyTable.Source("test", SHAPED)), "{}"));
         try {
             ServerPlayer p = playerOf(helper, "tensura:slime");
-            float[] plain = plainBox(helper, "tensura:slime");
-            helper.assertTrue(near(p.getBbWidth(), plain[0] * 0.8 / 0.6) && near(p.getBbHeight(), plain[1] * 0.9 / 1.8),
-                    "the box is " + p.getBbWidth() + " x " + p.getBbHeight() + " but a plain slime is " + plain[0] + " x " + plain[1] + ": the shape must rescale it");
-            helper.assertTrue(near(p.getEyeHeight(), p.getBbHeight() * 0.75 / 0.9), "the eye is at " + p.getEyeHeight() + " in a box " + p.getBbHeight() + " high");
+            helper.assertTrue(near(p.getBbWidth(), 0.8) && near(p.getBbHeight(), 0.9) && near(p.getEyeHeight(), 0.75),
+                    "the box is " + p.getBbWidth() + " x " + p.getBbHeight() + ", eyes " + p.getEyeHeight() + ": the data dims are the box");
         } finally {
             FamilyTables.set(saved);
         }
@@ -108,16 +107,117 @@ public final class FormSizingGameTests {
             }
             checked++;
             ServerPlayer p = playerOf(helper, race);
-            float[] plain = plainBox(helper, race);
             FormView before = p.getData(RaceFormSaved.VIEW);
-            helper.assertTrue(before.form() == Form.TRUE && before.dims().equals(family.get().family().dims()), race + ": with no drake body the box is the family's, got " + before);
+            helper.assertTrue(before.form() == Form.TRUE && before.dims().isPresent() && !before.dims().equals(Optional.of(net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.DRAKE_DIMS)),
+                    race + ": with no drake body the box is the dragon body's, got " + before);
             net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.reset(p, Form.TRUE); // a True Dragon's defaults pick the drake body
             var d = net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.DRAKE_DIMS;
             helper.assertTrue(p.getData(RaceFormSaved.VIEW).dims().equals(Optional.of(d)), race + ": picking the drake did not give its box: " + p.getData(RaceFormSaved.VIEW));
-            helper.assertTrue(near(p.getBbWidth(), plain[0] * d.width() / 0.6) && near(p.getBbHeight(), plain[1] * d.height() / 1.8)
-                    && near(p.getEyeHeight(), p.getBbHeight() * d.eye() / d.height()), race + ": the box is " + p.getBbWidth() + " x " + p.getBbHeight() + ", eyes " + p.getEyeHeight());
+            // the drake is drawn at its own size whatever the race's scale, so its box is too
+            helper.assertTrue(near(p.getBbWidth(), d.width()) && near(p.getBbHeight(), d.height()) && near(p.getEyeHeight(), d.eye()),
+                    race + ": the box is " + p.getBbWidth() + " x " + p.getBbHeight() + ", eyes " + p.getEyeHeight());
         }
         helper.assertTrue(checked > 0, "setup: Tensura's Divine Dragon is a dragon-family race");
+        helper.succeed();
+    }
+
+    /** How much bigger than what is drawn a true-form box may be, in width and in height. */
+    private static final float TOLERANCE = 1.2f;
+
+    /**
+     * Owner 2026-12-14: a slime needed two blocks to walk past things. Its box was Tensura's player box for the race (already four times the slime's scale wide) times
+     * the family's shape ratio: 1.6 x 0.3 around a slime drawn 0.25 wide. Now it is the slime drawn: Tensura's slime creature, the copy a Slime is drawn as.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aSlimesBoxIsTheSlimeThatIsDrawn(GameTestHelper helper) {
+        ServerPlayer p = playerOf(helper, "tensura:slime");
+        net.minecraft.world.entity.EntityDimensions slime = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("tensura:slime")).getDimensions();
+        helper.assertTrue(p.getBbWidth() >= slime.width() - 1e-3 && p.getBbWidth() <= slime.width() * TOLERANCE && p.getBbHeight() >= slime.height() - 1e-3
+                && p.getBbHeight() <= slime.height() * TOLERANCE && p.getEyeHeight() <= p.getBbHeight(),
+                "a slime's box is " + p.getBbWidth() + " x " + p.getBbHeight() + " (eyes " + p.getEyeHeight() + "), the slime drawn is " + slime.width() + " x " + slime.height());
+        helper.succeed();
+    }
+
+    private static String resource(String path) {
+        try (var in = FormSizingGameTests.class.getResourceAsStream(path)) {
+            return in == null ? null : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
+    /** {side-to-side span, front-to-back length, top} of what a client draws for this race with no body picked, in blocks; null when it draws pieces on the player. */
+    private static float[] drawn(net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook look, Optional<String> body, boolean creatures) {
+        Optional<String> model = body.or(look::model);
+        if (model.isPresent()) {
+            var g = net.ofatech.supernaturalbloodlines.core.raceform.Geometry.parse(resource("/assets/supernaturalbloodlines/race_forms/geo/models/" + model.get() + ".json"));
+            float[] b = g.bounds();
+            float k = g.scale() * look.scale() / 16f;
+            return new float[] {(b[1] - b[0]) * k, (b[5] - b[4]) * k, (24f - b[2]) * k};
+        }
+        return !creatures ? null : look.pick(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE::containsKey).map(id -> {
+            var d = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id).getDimensions();
+            return new float[] {d.width() * look.scale(), d.width() * look.scale(), d.height() * look.scale()};
+        }).orElse(null);
+    }
+
+    private static boolean keeps(ServerPlayer p, ResourceLocation race) {
+        return RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().equals(race)).orElse(false);
+    }
+
+    private static void check(List<String> bad, String what, ServerPlayer p, float[] d) {
+        if (FormService.view(p).form() != Form.TRUE) {
+            FormService.forceTrue(p, "test");
+        }
+        float w = p.getBbWidth(), h = p.getBbHeight();
+        // the width holds the drawn span; a long body's head and tail may reach past it front and back (#1831), so its length only bounds it from above
+        boolean ok = w >= d[0] - 0.01f && w <= TOLERANCE * Math.max(d[0], d[1]) + 0.01f && h >= d[2] - 0.01f && h <= TOLERANCE * d[2] + 0.01f && p.getEyeHeight() > 0f && p.getEyeHeight() <= h;
+        if (!ok) {
+            bad.add(String.format(java.util.Locale.ROOT, "%s (%s, %s): box %.2f x %.2f eyes %.2f, drawn %.2f wide %.2f long %.2f high", what, RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse("-"),
+                    FormService.view(p), w, h, p.getEyeHeight(), d[0], d[1], d[2]));
+        }
+    }
+
+    /**
+     * Rule #1815, what you see is what you hit: for every race of a shaped family (and every body of ours its family offers in the Body slot), the true-form box holds
+     * the drawn body's span and height and is at most a fifth bigger, and the eyes are inside it. The drake has its own ruling and test.
+     */
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = 1200)
+    public static void everyShapedTrueFormBoxIsWhatIsDrawn(GameTestHelper helper) {
+        var looks = net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.parse(resource("/assets/supernaturalbloodlines/race_forms/looks.json"));
+        List<String> bad = new ArrayList<>();
+        java.util.Set<String> bodiesDone = new java.util.HashSet<>();
+        int checked = 0;
+        for (ManasRace race : RaceAPI.getRaceRegistry()) {
+            ResourceLocation id = RaceAPI.getRaceRegistry().getId(race);
+            Optional<FamilyTable.Resolved> found = id == null ? Optional.empty() : FamilyTables.current().resolve(id.toString());
+            if (found.isEmpty() || found.get().family().unchanged() || !looks.families().containsKey(found.get().family().id())) {
+                continue;
+            }
+            String family = found.get().family().id();
+            var look = looks.families().get(family).of(id.toString());
+            float[] d = drawn(look, Optional.empty(), found.get().family().dims().isPresent());
+            ServerPlayer own = d == null ? null : playerOf(helper, id.toString());
+            if (own != null && keeps(own, id)) {
+                check(bad, id.toString(), own, d);
+                checked++;
+            }
+            for (String body : net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_VARIANTS.getOrDefault(family, List.of())) {
+                if (bodiesDone.contains(family + "/" + body)) {
+                    continue;
+                }
+                ServerPlayer p = playerOf(helper, id.toString());
+                // a race the setup cannot keep (another mod turns it into one of its own at once) is measured by its own row
+                if (keeps(p, id) && net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(p, Form.TRUE, net.ofatech.supernaturalbloodlines.core.appearance.Slot.BODY,
+                        net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.choice(body))) {
+                    check(bad, id + " as " + body, p, drawn(look, Optional.of(body), true));
+                    bodiesDone.add(family + "/" + body);
+                    checked++;
+                }
+            }
+        }
+        helper.assertTrue(checked > 0, "setup: no race of a shaped family");
+        helper.assertTrue(bad.isEmpty(), bad.size() + " of " + checked + " true-form boxes are not what is drawn: " + bad.subList(0, Math.min(8, bad.size())));
         helper.succeed();
     }
 

@@ -26,9 +26,9 @@ import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
 /**
- * Hitbox and eye height. Tensura already sizes races through {@code Attributes.SCALE}; that stays the base. Where a family has its own
- * shape (a wolf, a slime) the synced view carries it and NeoForge's {@code EntityEvent.Size} (fired by {@code refreshDimensions}, no mixin) swaps the
- * unscaled dimensions in, scaled by the player's own scale. In human form every family is exactly a vanilla player: the box of the pose (whatever Tensura's
+ * Hitbox and eye height. Tensura sizes races through {@code Attributes.SCALE}; that stays for a family with no shape of its own. Where a family has its own
+ * shape (a wolf, a slime) the synced view carries the box of the body drawn for it and NeoForge's {@code EntityEvent.Size} (fired by {@code refreshDimensions},
+ * no mixin) swaps it in. In human form every family is exactly a vanilla player: the box of the pose (whatever Tensura's
  * scale and width and height multipliers say) and, by a last-step modifier, a scale of 1 (race and bonuses stay).
  */
 public final class FormSizing {
@@ -51,8 +51,7 @@ public final class FormSizing {
 
     /**
      * The dimensions the form gives in this pose, if it gives any. In human form: the vanilla player's box for the pose, whatever the pose and the race's scale
-     * and multipliers. In true form (standing or crouching only) the view's dims are a shape: they rescale {@code incoming} (the box Tensura has already sized,
-     * with its scale and width and height multipliers) by their ratio to a player's box, so the race's size is kept.
+     * and multipliers. In true form (standing or crouching only) the view's dims are the box of the drawn body in blocks ({@link DrawnBox}), whatever {@code incoming} is.
      */
     public static Optional<EntityDimensions> dimsFor(Player p, Pose pose, EntityDimensions incoming) {
         boolean upright = pose == Pose.STANDING || pose == Pose.CROUCHING;
@@ -71,10 +70,9 @@ public final class FormSizing {
         if (!upright) {
             return Optional.empty();
         }
+        // the box of what is drawn (DrawnBox), in blocks: the drawn body never follows Tensura's scale or its width and height multipliers, so neither does the box
         Dims d = view.dims().get();
-        Dims player = FormDims.PLAYER;
-        return Optional.of(EntityDimensions.scalable(incoming.width() * d.width() / player.width(), incoming.height() * d.height() / player.height())
-                .withEyeHeight(incoming.eyeHeight() * d.eye() / player.eye()));
+        return Optional.of(EntityDimensions.scalable(d.width(), d.height()).withEyeHeight(d.eye()));
     }
 
     private static void onSize(EntityEvent.Size e) {
