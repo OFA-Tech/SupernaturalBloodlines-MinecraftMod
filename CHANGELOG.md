@@ -1,9 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.7.1-beta (2026-12-14)
 
-- **New: pure witches flare too.** A witch or siphoner with no vampire or werewolf side gets the eye flare while casting or using witch powers (or in a fight), at the pure vampire's glow strength. Her choice, in the gallery's Eyes slot ("Witch flare"): Violet iris (the default, her own sclera) or White eyes (iris and sclera). Her Supernatural eye tile wears the same choice always. Tribrids keep their hybrid flare; hunters are unchanged. **Not played in a client yet.**
-- Server owners: the appearance protocol is now 13 (the witch flare choice). The server and every player need the same jar.
+**For server owners:** the appearance channel is now version 13, so the server and every player need this jar. Back up your worlds before updating.
+
+### Eyes
+- **Eye tiles are types, colours are in the palette.** The Eyes slot offers **Natural** (your skin's own eyes, coloured from the Iris and Sclera rows), **Supernatural** (the flared look all the time: a glowing iris in your rank's colour, or a pure vampire's own colour, with your kind's sclera), plus Extra, Lined, Solid and Slit eyes and None. Round eyes and Coloured iris became Natural in the same colours, so saved looks do not change. Lined eyes and Diablo's eyes stay their own pieces.
+- **"Use skin colour"** swatch on the Iris and Sclera rows shows your skin's own iris or sclera.
+- **Werewolves, hybrids, tribrids and Original kinds** get a **Rank** swatch on Natural's iris: your rank's colour on your own eyes while calm.
+- **Pure witches flare too.** While casting or using witch powers (or in a fight) a pure witch's eyes glow: Violet iris (default) or White eyes, chosen in the Eyes slot. Tribrids keep their hybrid flare; hunters get no eye change.
+- Fixed: a calm hybrid showed Vampirism's stock red eyes after picking an eye tile; None showed the gold rank eyes instead of the skin; tile pictures copied the live flare and colours so different tiles looked the same; entering Werewolves' human form erased a werewolf's Natural eye picks.
+
+### Other mods page
+- **18 more menus as badges**, each with its own icon: Infinity Stones Codex, Control panel and Fear Dimension panel; Jade, Ping Wheel, Voice Physics, Iris shader packs and ModernFix settings; Just Enough Structures; Configured and Better Mod List; Chunk Loaders map; Xaero's minimap, world map and waypoints; Open Parties and Claims (claims and party); OreExcavation shapes. Each mod's key is hidden from Controls while its badge works. Simple Voice Chat's three keys are hidden with their badges.
+- **Infinity Stones 1.3:** its new "Open the Infinity wheel" key (H) is hidden with the old wheel key, so H no longer opens a second wheel.
+
+### Races and turning
+- **Sanguinare no longer infects races that cannot take a bloodline** (slimes and other monster races, the same rule as every other bloodline). An infection a player already carries is refused when it ends: no Ghoul, no vampire faction, and the player is told why.
+- **The draconic Dragonewt and the Salamanders attack with the claw**, like the True Dragon drake; the head stays steady.
+
+### Known issues
+- The new Other mods badges, the witch flare and the Natural/Supernatural eyes have not been played in the full pack yet.
+- A player who was already turned into a Ghoul by Sanguinare as a non-human-like race keeps that state: leaving the vampire faction (a cure) ends it.
 
 ## 0.7.0-beta (2026-12-14)
 

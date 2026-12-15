@@ -75,6 +75,36 @@ public final class GhoulTensuraGameTests {
         helper.succeed();
     }
 
+    /** Owner 2026-12-14: a slime (no human-like race on its line) is never infected and never turned by Sanguinare. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void slimeIsNeverTurnedBySanguinare(GameTestHelper helper) {
+        RecordingPlayer p = RecordingPlayer.create(helper);
+        var sanguinare = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse("vampirism:sanguinare")).orElseThrow();
+        try {
+            setRace(p, "tensura:slime");
+            helper.assertTrue(!p.addEffect(new MobEffectInstance(sanguinare, 100)) && !p.hasEffect(sanguinare), "a slime caught Sanguinare");
+            // an infection caught before this rule still finishes: its join is refused and nothing is left
+            // (forceAddEffect asks the same Applicable event, so the old infection is put straight in)
+            p.getActiveEffectsMap().put(sanguinare, new MobEffectInstance(sanguinare, 100));
+            sanguinare.value().applyEffectTick(p, 0);
+            helper.assertTrue(!BloodlineAccess.get(p).ghoul(), "a slime became a Ghoul");
+            helper.assertTrue(VampirismAPI.factionPlayerHandler(p).getCurrentFaction() == null, "a slime joined the vampires");
+            helper.assertTrue("tensura:slime".equals(race(p)), "race is " + race(p));
+            helper.assertTrue(p.received("supernaturalbloodlines.turning.sanguinare_not_human_like"), "the slime was not told");
+        } catch (RuntimeException e) {
+            reset(p);
+            throw e;
+        }
+        helper.runAfterDelay(2, () -> {
+            try {
+                helper.assertTrue(!p.hasEffect(sanguinare), "the refused Sanguinare stayed on");
+            } finally {
+                reset(p);
+            }
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void elfGhoulKeepsRace(GameTestHelper helper) {
         RecordingPlayer p = RecordingPlayer.create(helper);

@@ -477,6 +477,7 @@
   "supernaturalbloodlines.turning.completed": "The turning is complete. You are a vampire.",
   "supernaturalbloodlines.turning.failed": "You did not drink human blood in time. The turning failed.",
   "supernaturalbloodlines.turning.join_refused": "You drank, but you could not join the vampires. The turning is over.",
+  "supernaturalbloodlines.turning.sanguinare_not_human_like": "The Sanguinare fades: your race cannot become a vampire. Only human-like races can.",
   "supernaturalbloodlines.turning.ghoul_no_level": "You are a Ghoul. Finish your turning before you can level up: die with vampire blood in you, then drink human blood.",
   "supernaturalbloodlines.turning.ghoul_no_altar": "You are a Ghoul. The altar will not answer until you finish your turning.",
   "supernaturalbloodlines.vampire_line.no_evolve": "Only a vampire can evolve along the vampire line. Become a vampire first.",

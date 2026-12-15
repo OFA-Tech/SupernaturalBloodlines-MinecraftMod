@@ -61,6 +61,8 @@ public final class GhoulGates {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, GhoulGates::refuseLevelUp);
+        NeoForge.EVENT_BUS.addListener(GhoulGates::refuseInfection);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, GhoulGates::refuseSanguinareJoin);
         // last, and not for a cancelled join: only a join that is going to happen makes a Ghoul
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, GhoulGates::markSanguinareJoin);
         NeoForge.EVENT_BUS.addListener(GhoulGates::endOnLeaving);
@@ -90,6 +92,29 @@ public final class GhoulGates {
                 && e.getNewLevel() > 1 && isGhoul(p)) {
             e.setCanceled(true);
             p.sendSystemMessage(Component.translatable("supernaturalbloodlines.turning.ghoul_no_level"));
+        }
+    }
+
+    /** Owner 2026-12-14: Sanguinare only takes on a race that can take a bloodline (#1627); a slime or another monster race is never infected. */
+    private static void refuseInfection(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable e) {
+        if (e.getEntity() instanceof ServerPlayer p && e.getEffectInstance() != null && e.getEffectInstance().getEffect().is(SANGUINARE)
+                && !net.ofatech.supernaturalbloodlines.parts.species.SpeciesEligibility.isHumanLikeForBloodline(p)) {
+            e.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
+    }
+
+    /** An infection caught before that rule still finishes: its join is refused, so no Ghoul and no faction, and the effect goes. */
+    private static void refuseSanguinareJoin(PlayerFactionEvent.FactionLevelChangePre e) {
+        if (!(e.getPlayer().getPlayer() instanceof ServerPlayer p) || e.getNewFaction() != VReference.VAMPIRE_FACTION
+                || e.getCurrentFaction() != null || COMPLETING.contains(p.getUUID())) {
+            return;
+        }
+        Holder<MobEffect> sanguinare = BuiltInRegistries.MOB_EFFECT.getHolder(SANGUINARE).orElse(null);
+        if (sanguinare != null && p.hasEffect(sanguinare) && !net.ofatech.supernaturalbloodlines.parts.species.SpeciesEligibility.isHumanLikeForBloodline(p)) {
+            e.setCanceled(true);
+            // removed after the effect's own tick: removing it while the effect list is being walked would break that walk
+            p.server.execute(() -> p.removeEffect(sanguinare));
+            p.sendSystemMessage(Component.translatable("supernaturalbloodlines.turning.sanguinare_not_human_like"));
         }
     }
 
