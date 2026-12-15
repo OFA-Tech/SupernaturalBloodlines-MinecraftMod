@@ -32,7 +32,7 @@ import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
  * {@code hybrid_human}, {@code hybrid_human_glow} (an Original hybrid in Werewolves' human form), {@code slime} (the slime family's true form as it is today),
  * {@code slime_droplet} and the other bodies of {@code PieceNames.BODY_VARIANTS} (that body picked in the Body slot), {@code slime_human} (its human form);</li>
  * <li>flags: {@code crouch} (hold sneak), {@code side}, {@code back} and {@code quarter} (the body turned 90, 145 and 40 degrees from the view), {@code armour} (iron armour),
- * {@code sword} (an iron sword in hand).</li>
+ * {@code sword} (an iron sword in hand), {@code hitbox} (the F3+B boxes).</li>
  * </ul>
  */
 final class DevScene {
@@ -431,6 +431,8 @@ final class DevScene {
             });
         }
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        // "hitbox": the boxes F3+B draws (the hitbox and the eye line), to check what you see is what you hit
+        mc.getEntityRenderDispatcher().setRenderHitBoxes(flags.contains("hitbox"));
         mc.options.hideGui = !flags.contains("skin_cmd") && !flags.contains("restart_cmd") && !flags.contains("reset_cmd");
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad",
@@ -580,6 +582,12 @@ final class DevScene {
                 case "real_human_race" -> "tensura:human";
                 case "real_bloodfiend" -> "ascension:kindred_bloodfiend";
                 case "real_divine_dwarf" -> "tensura:divine_dwarf";
+                case "real_slime" -> "tensura:slime";
+                case "real_god_slime" -> "tensura:god_slime";
+                case "real_wolf" -> "mysticism:direwolf";
+                case "real_ant" -> "mysticism:ant";
+                case "real_beetle" -> "mysticism:beetle";
+                case "real_mantis" -> "mysticism:mantis";
                 case "real_runeforged_dwarf" -> "tensurahorizons:runeforged_dwarf";
                 default -> WolfScenes.raceOf(base.substring(5)).orElse(ADDON_RACES.getOrDefault(base.substring(5), "mysticism:true_dragonoid"));
             };
