@@ -23,13 +23,21 @@ public final class EyeMood {
     }
 
     public static EyeLight.Kind kind(Player p) {
-        if (VampireLook.isHybrid(p)) {
-            return EyeLight.Kind.HYBRID;
+        return EyeLight.kind(VampireLook.isHybrid(p), WolfEyes.colourOf(p).isPresent(), VampireLook.isVampire(p),
+                net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(p).species());
+    }
+
+    /**
+     * A pure witch's eyes show her flare now (owner 2026-12-14): flaring, or wearing Supernatural; in a gallery tile's picture only on Supernatural's own tile. Empty for
+     * anyone else, or a calm witch.
+     */
+    public static java.util.Optional<net.ofatech.supernaturalbloodlines.core.appearance.WitchFlare> witchFlare(Player p) {
+        if (kind(p) != EyeLight.Kind.WITCH) {
+            return java.util.Optional.empty();
         }
-        if (WolfEyes.colourOf(p).isPresent()) {
-            return EyeLight.Kind.WOLF;
-        }
-        return VampireLook.isVampire(p) ? EyeLight.Kind.VAMPIRE : EyeLight.Kind.NONE;
+        boolean thumb = FormLooks.eyeThumbnail(p.getUUID()).isPresent();
+        boolean out = thumb ? NaturalEyes.supernatural(picks(p)) : NaturalEyes.out(picks(p), FlareState.on(p.getId()));
+        return out ? java.util.Optional.of(p.getData(AppearanceSaved.WITCH_FLARE)) : java.util.Optional.empty();
     }
 
     /** The Eyes slot choice the player shows now: the form they are in, a gallery tile or hover first. */

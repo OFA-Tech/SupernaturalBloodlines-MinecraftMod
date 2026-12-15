@@ -1067,6 +1067,11 @@ final class GalleryParts {
             // Supernatural on a werewolf-like is the rank's iris always (#1925): nothing to colour
             return PageKit.wrapped(f, Component.translatable(KEY + "eyes.supernatural_rank"), x, y + 1, w, t.muted()) + 3;
         }
+        if (worn.equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.SUPERNATURAL)
+                && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(c.p()) == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WITCH) {
+            // a witch's Supernatural is her flare always: its colours are the Witch flare row's (glow)
+            return y;
+        }
         boolean natural = worn.equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL);
         boolean drake = GalleryState.drakeTree(st.form, c.race());
         var group = ColourGroups.of(worn);
@@ -1406,6 +1411,9 @@ final class GalleryParts {
      * that glows shows its rank's colour), or a werewolf's rank glow in its human form. Nothing for anyone else or another slot.
      */
     static int glow(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
+        if (st.slot == Slot.EYES && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(c.p()) == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WITCH) {
+            return witchFlare(f, c, x, y, w);
+        }
         if (st.slot != Slot.EYES || !(c.vampire() || c.werewolf())) {
             return y;
         }
@@ -1444,6 +1452,42 @@ final class GalleryParts {
         f.target("gallery:glow", hit, List.of(PageWidgets.toggleName(label, on)), flip);
         if (f.focused("gallery:glow")) {
             t.drawFocus(f.g, hit);
+        }
+        return y + SWATCH + 4;
+    }
+
+    /**
+     * A pure witch's flare (owner 2026-12-14), at the bottom of the Eyes slot: "Witch flare" and two swatches, Violet iris (the default) and White eyes; the note says when
+     * it shows. Her Supernatural tile wears the same choice. Returns the y under it.
+     */
+    private static int witchFlare(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w) {
+        HubTheme t = f.theme();
+        y = PageKit.wrapped(f, Component.translatable(KEY + "eyes.flare_witch"), x, y, w, t.muted()) + 3;
+        var now = c.p().getData(AppearanceSaved.WITCH_FLARE);
+        Component label = Component.translatable(KEY + "witch_flare");
+        int lw = f.font().width(label) + 6;
+        if (f.whole(y, 10)) {
+            f.g.drawString(f.font(), label, x, y + 1, t.accent(), false);
+        }
+        int step = SWATCH + 3;
+        boolean live = !c.greyed();
+        for (var choice : net.ofatech.supernaturalbloodlines.core.appearance.WitchFlare.values()) {
+            Rect sw = new Rect(x + lw + choice.ordinal() * step, y, SWATCH, SWATCH);
+            boolean on = choice == now;
+            if (f.whole(sw.y(), sw.h())) {
+                // the iris colour as it glows
+                f.g.fill(sw.x(), sw.y(), sw.right(), sw.bottom(), net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.glowColour(0xFF000000 | choice.iris()));
+                f.g.renderOutline(sw.x(), sw.y(), sw.w(), sw.h(), on || f.hovered(sw) ? t.accent() : t.muted());
+                if (on) {
+                    f.g.renderOutline(sw.x() - 1, sw.y() - 1, sw.w() + 2, sw.h() + 2, t.accent());
+                }
+            }
+            String id = "gallery:witch_flare:" + choice.ordinal();
+            f.target(id, sw, List.of(label, Component.translatable(KEY + "witch_flare." + choice.name().toLowerCase(java.util.Locale.ROOT))),
+                    live ? () -> GalleryState.send(new AppearanceNet.WitchFlareChoice(choice.ordinal())) : null);
+            if (f.focused(id)) {
+                t.drawFocus(f.g, sw);
+            }
         }
         return y + SWATCH + 4;
     }

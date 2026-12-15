@@ -258,7 +258,7 @@ final class DevScene {
         }
         int eye = flags.stream().filter(f -> f.matches("e\\d+")).map(f -> Integer.parseInt(f.substring(1))).findFirst().orElse(4);
         boolean glow = flags.contains("glow");
-        String kind = flags.contains("hybrid") ? "hybrid" : flags.contains("werewolf") ? "werewolf" : "vampire";
+        String kind = flags.contains("witch") ? "witch" : flags.contains("hybrid") ? "hybrid" : flags.contains("werewolf") ? "werewolf" : "vampire";
         showing = true;
         bodyOffset = 0;
         // "claws": the Memory Claws worn, seen whole with the hands in the frame
@@ -269,7 +269,7 @@ final class DevScene {
         // the Werewolves form the scene shows: beast ("beast"), the human form (a werewolf, "wolfhuman"), or none, so a beast form a shot before left in the world
         // save is gone (a hybrid's draconic body came out as the wolf's head)
         String wolfFormName = kind.equals("werewolf") || flags.contains("wolfhuman") ? flags.contains("beast") ? "BEAST" : "HUMAN" : "NONE";
-        if (!kind.equals("vampire")) {
+        if (!kind.equals("vampire") && !kind.equals("witch")) {
             // Werewolves' client reads a synced "form" into the form it already has (deserializeUpdateNBT calls switchForm(form) with its own field), so the
             // client learns a form only from the form action; the scene sets the client's copy itself once the new faction has reached it
             Thread later = new Thread(() -> {
@@ -312,11 +312,17 @@ final class DevScene {
                     .filter(r -> r instanceof net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite)
                     .ifPresent(r -> net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.unlock(sp, ((net.ofatech.supernaturalbloodlines.core.raceform.FormRoute.Rite) r).routeId()));
             sp.setData(RaceFormSaved.STATE, sp.getData(RaceFormSaved.STATE).withCurrent(Form.HUMAN, 0L));
-            var species = kind.equals("hybrid") ? net.ofatech.supernaturalbloodlines.core.bloodline.Species.ORIGINAL_HYBRID : net.ofatech.supernaturalbloodlines.core.bloodline.Species.NONE;
+            var species = kind.equals("hybrid") ? net.ofatech.supernaturalbloodlines.core.bloodline.Species.ORIGINAL_HYBRID
+                    : kind.equals("witch") ? net.ofatech.supernaturalbloodlines.core.bloodline.Species.WITCH : net.ofatech.supernaturalbloodlines.core.bloodline.Species.NONE;
             // fed, so a calm shot is calm (a hybrid at 6 blood or less flares from hunger); "hungry" for the hungry shot
             net.ofatech.supernaturalbloodlines.core.BloodlineAccess.set(sp, net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(sp).toBuilder().species(species)
                     .thirst(flags.contains("hungry") ? 4 : 20).build());
-            if (kind.equals("vampire")) {
+            if (kind.equals("witch")) {
+                // a pure witch (owner 2026-12-14): no vampire or wolf side; "whiteeyes" picks White eyes, else Violet iris
+                handler.leaveFaction(false);
+                sp.setData(AppearanceSaved.WITCH_FLARE, flags.contains("whiteeyes") ? net.ofatech.supernaturalbloodlines.core.appearance.WitchFlare.WHITE
+                        : net.ofatech.supernaturalbloodlines.core.appearance.WitchFlare.VIOLET);
+            } else if (kind.equals("vampire")) {
                 handler.setFactionAndLevel(de.teamlapen.vampirism.api.VReference.VAMPIRE_FACTION, 1);
                 // fed, so a calm shot is calm (a vampire at 6 blood or less flares from hunger); "hungry" leaves a new vampire's low blood
                 if (!flags.contains("hungry")) {

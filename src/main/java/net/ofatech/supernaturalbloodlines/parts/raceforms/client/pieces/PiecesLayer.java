@@ -66,6 +66,8 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         }
         VampireHead.draw(getParentModel(), pose, buffers, light, player);
         WolfEyes.drawHuman(getParentModel(), pose, buffers, light, player);
+        net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WitchEyes.draw(getParentModel(), pose, buffers, light, player);
+        boolean witchFlare = net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.witchFlare(player).isPresent();
         HairPaint.draw(getParentModel(), pose, buffers, light, player);
         FormLooks.of(player.getUUID()).ifPresent(entry -> {
             boolean legless = PieceNames.replacesLegs(entry.pieces().stream().map(PieceRef::name).toList());
@@ -95,8 +97,8 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     }
                 }
                 if (PieceNames.FACE.contains(ref.name())) {
-                    // a werewolf-like whose eyes take the rank's colour now (angry, transformed, flaring): an eye colour mark would paint over them
-                    if (!(EyeLight.colourMark(ref.name()) && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.ranked(player))) {
+                    // a werewolf-like whose eyes take the rank's colour now (angry, transformed, flaring), or a flaring witch: an eye colour mark would paint over them
+                    if (!(EyeLight.colourMark(ref.name()) && (witchFlare || net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.ranked(player)))) {
                         drawFace(pose, buffers, light, ref, skin, fit, player, entry.choices());
                     }
                     continue;
