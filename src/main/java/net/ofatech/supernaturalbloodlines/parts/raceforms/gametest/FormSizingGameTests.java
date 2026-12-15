@@ -311,6 +311,45 @@ public final class FormSizingGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
+    public static void giantificationResizesAndRestoresNativeAndCustomBodies(GameTestHelper helper) {
+        ServerPlayer giant = playerOf(helper, "tensura:giant");
+        ServerPlayer slime = playerOf(helper, "tensura:slime");
+        chooseSlimeBody(helper, slime);
+        var skill = IntrinsicSkills.GIANTIFICATION.get();
+        for (ServerPlayer player : List.of(giant, slime)) {
+            player.refreshDimensions();
+            var instance = skill.createDefaultInstance();
+            float scale = player.getScale();
+            float width = player.getBbWidth();
+            float height = player.getBbHeight();
+            float eyes = player.getEyeHeight();
+
+            skill.onPressed(instance, player, 0, 0);
+            FormService.refresh(player);
+            player.refreshDimensions();
+            float ratio = player.getScale() / scale;
+            helper.assertTrue(ratio > 1f, "Giantification did not enlarge the player");
+            helper.assertTrue(near(player.getBbWidth(), width * ratio) && near(player.getBbHeight(), height * ratio)
+                    && near(player.getEyeHeight(), eyes * ratio), FormService.view(player).family() + " ratio " + ratio
+                    + ", width " + width + " -> " + player.getBbWidth() + ", height " + height + " -> " + player.getBbHeight()
+                    + ", eyes " + eyes + " -> " + player.getEyeHeight());
+            if (player == slime) {
+                helper.assertTrue(near(FormService.view(player).bodyScale(), ratio), "the custom renderer did not receive the enlarged scale");
+            }
+
+            player.setShiftKeyDown(true);
+            skill.onPressed(instance, player, 0, 0);
+            player.setShiftKeyDown(false);
+            FormService.refresh(player);
+            player.refreshDimensions();
+            helper.assertTrue(near(player.getScale(), scale) && near(player.getBbWidth(), width) && near(player.getBbHeight(), height)
+                    && near(player.getEyeHeight(), eyes) && near(FormService.view(player).bodyScale(), 1f),
+                    "deactivating Giantification did not restore the original size");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
     public static void insectBodiesFollowEachRaceStageHeight(GameTestHelper helper) {
         for (String race : List.of("ant", "fire_ant", "divine_fire_ant", "wasp", "army_wasp", "centipede")) {
             ResourceLocation id = ResourceLocation.parse("mysticism:" + race);

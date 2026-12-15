@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.2-beta (2026-12-15)
+
+**Minecraft 1.21.1, NeoForge 21.1.267 or newer.** Back up your worlds before updating. Install the same jar on the server and every client: the race-form network protocol is now version 3.
+
+- Fixed invisible Greater, God and Demon Slimes in true form, and fixed the same issue in Mimicry previews.
+- True-form collision and eye height now follow the body being drawn. Small slimes and starting insects fit through smaller gaps; larger bodies, such as the Phoenix, need more clearance.
+- Slime Core growth and Tensura scale changes now resize custom true-form bodies and their collision together. Giantification was tested growing and returning to normal on a Giant and a custom slime body. The Veldora drake keeps its fixed size; Human Form and Mimicry keep their existing sizing rules.
+- Live multiplayer rendering and doorway clearance have not been playtested in the full pack.
+
 ## 0.7.1-beta (2026-12-14)
 
 **For server owners:** the appearance channel is now version 13, so the server and every player need this jar. Back up your worlds before updating.
