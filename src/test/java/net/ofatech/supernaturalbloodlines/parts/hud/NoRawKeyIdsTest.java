@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 import net.ofatech.supernaturalbloodlines.SourceTree;
 import net.ofatech.supernaturalbloodlines.core.hud.CoveredKeyIds;
 import net.ofatech.supernaturalbloodlines.core.hud.HudKeyDefaults;
+import net.ofatech.supernaturalbloodlines.core.hud.KeyPlan;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -88,6 +89,16 @@ class NoRawKeyIdsTest {
             }
         }
         assertEquals(List.of(), unknown, "covered key ids that no mod has");
+    }
+
+    @Test
+    void everyIdOfTheKeyPlanIsARealKey() throws IOException {
+        Set<String> pack = packIds();
+        List<String> unknown = new ArrayList<>();
+        for (List<String> list : List.of(KeyPlan.MENU, KeyPlan.CONTEXT, KeyPlan.MODE, KeyPlan.DEBUG, KeyPlan.NO_REPLACEMENT, KeyPlan.LEFT_ALONE)) {
+            list.stream().filter(id -> !known(pack, id)).forEach(unknown::add);
+        }
+        assertEquals(List.of(), unknown, "key plan ids that no mod in the pack list has: add each to pack-key-ids.txt with its jar");
     }
 
     @Test
