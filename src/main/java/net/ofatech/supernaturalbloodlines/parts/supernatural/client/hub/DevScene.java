@@ -584,6 +584,7 @@ final class DevScene {
                 case "real_divine_dwarf" -> "tensura:divine_dwarf";
                 case "real_slime" -> "tensura:slime";
                 case "real_god_slime" -> "tensura:god_slime";
+                case "real_greater_slime" -> "tensurahorizons:greater_slime";
                 case "real_wolf" -> "mysticism:direwolf";
                 case "real_ant" -> "mysticism:ant";
                 case "real_beetle" -> "mysticism:beetle";
