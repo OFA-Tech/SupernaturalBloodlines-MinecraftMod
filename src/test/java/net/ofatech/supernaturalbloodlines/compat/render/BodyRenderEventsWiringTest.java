@@ -6,39 +6,36 @@ import net.ofatech.supernaturalbloodlines.SourceTree;
 import org.junit.jupiter.api.Test;
 
 /**
- * The wiring the render events do is in the order the pose needs it: the paddles are read before the body is drawn, the seat is taken before the draw and put
- * back after, and the gauntlet is drawn on the copy's arm after the draw (so the arm is posed) and only for a copy that has one. A reordering that breaks the
- * pose fails here rather than in game.
+ * The gauntlet wiring is in the order the draw needs: taken out of the copy's hands before the draw (or the copy draws it as a held item too), put back after,
+ * drawn on a humanoid copy's arm after the draw (so the arm is posed), and on a GeckoLib copy's hand bone from the hand layer. A reordering fails here rather
+ * than in game.
  */
 class BodyRenderEventsWiringTest {
     private static final String EVENTS = "src/main/java/net/ofatech/supernaturalbloodlines/parts/raceforms/client/body/BodyRenderEvents.java";
+    private static final String GEO = "src/main/java/net/ofatech/supernaturalbloodlines/parts/raceforms/client/body/CopyHandsGeo.java";
 
     @Test
-    void thePaddlesAreReadBeforeTheBodyIsDrawn() {
+    void theGauntletLeavesTheHandsBeforeTheDrawAndComesBackAfter() {
         String src = SourceTree.read(EVENTS);
-        int read = src.indexOf("BoatPaddles.read(");
+        int begin = src.indexOf("GauntletOnBody.begin(");
         int draw = src.indexOf("getEntityRenderDispatcher().render(copy");
-        assertTrue(read > 0, "the boat paddles are read in onRender");
-        assertTrue(read < draw, "the paddles are read before the copy is drawn");
+        int end = src.indexOf("GauntletOnBody.end(");
+        assertTrue(begin > 0 && begin < draw, "the gauntlet is taken out of the copy's hands before it is drawn");
+        assertTrue(end > draw, "the hands are put back after the draw");
     }
 
     @Test
-    void theSeatIsTakenBeforeTheDrawAndPutBackAfter() {
+    void aHumanoidCopyWearsItAfterTheDraw() {
         String src = SourceTree.read(EVENTS);
-        int take = src.indexOf("BoatSeatPose.take(");
         int draw = src.indexOf("getEntityRenderDispatcher().render(copy");
-        int restore = src.indexOf("BoatSeatPose.restore(");
-        assertTrue(take > 0, "the seat is taken in onRender");
-        assertTrue(take < draw, "the seat is taken before the copy is drawn");
-        assertTrue(restore > draw, "the seat is put back after the copy is drawn");
+        assertTrue(src.indexOf("GauntletOnBody.drawOnHumanoid(") > draw, "drawn after the copy, so its arm part is posed");
     }
 
     @Test
-    void theGauntletIsDrawnOnTheCopyAfterTheDraw() {
-        String src = SourceTree.read(EVENTS);
-        int draw = src.indexOf("getEntityRenderDispatcher().render(copy");
-        int gauntlet = src.indexOf("GauntletOnBody.draw(");
-        assertTrue(gauntlet > 0, "the gauntlet is drawn on the copy in onRender");
-        assertTrue(gauntlet > draw, "the gauntlet is drawn after the copy, so its arm part is posed");
+    void aGeckoLibCopyWearsItOnItsHandBone() {
+        String src = SourceTree.read(GEO);
+        int ring = src.indexOf("CopyHands.ringAtGeoHand(");
+        int gauntlet = src.indexOf("GauntletOnBody.drawAtGeoHand(");
+        assertTrue(ring > 0 && gauntlet > ring, "the hand layer draws the gauntlet on the hand bone where it draws the ring");
     }
 }

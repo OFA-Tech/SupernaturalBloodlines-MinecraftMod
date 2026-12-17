@@ -18,7 +18,7 @@ class GauntletAnchorsTest {
     void thePlacementIsInfinitesOwnOnTheArmPart() {
         GauntletAnchors.Placement right = GauntletAnchors.worn(false);
         // read off GauntletLayer.render: the offset to the wrist, the turn, the scale, the put-back
-        assertEquals(GauntletAnchors.SIDE, right.side());
+        assertEquals(-GauntletAnchors.SIDE, right.side());
         assertEquals(GauntletAnchors.DOWN, right.down());
         assertEquals(GauntletAnchors.FORWARD, right.forward());
         assertEquals(GauntletAnchors.SCALE_X, right.scaleX());
@@ -30,10 +30,32 @@ class GauntletAnchorsTest {
     }
 
     @Test
-    void bothArmsGetTheSamePlacementApartFromTheTurn() {
+    void theSideIsOutwardOnEitherArm() {
+        // GauntletLayer.render: translate((left ? 1 : -1) / 16F, 0.8625F, 0)
+        assertEquals(0.0625F, GauntletAnchors.worn(true).side());
+        assertEquals(-0.0625F, GauntletAnchors.worn(false).side());
+    }
+
+    @Test
+    void aGeckoLibArmIsFittedToThePlayersArmFrame() {
+        // a player-sized arm, 4 px wide: scale 1, the hand end of the arm frame (10 px below the pivot, 1 px outward) on the hand end of the box
+        GauntletAnchors.GeoFrame right = GauntletAnchors.geoHand(-5F, 12F, 0F, 4F, false);
+        assertEquals(-5F / 16F, right.x(), 1e-6);
+        assertEquals(12F / 16F, right.y(), 1e-6);
+        assertEquals(1F, right.scale(), 1e-6);
+        assertEquals(1F / 16F, right.shoulderX(), 1e-6);
+        assertEquals(-10F / 16F, right.shoulderY(), 1e-6);
+        assertEquals(-1F / 16F, GauntletAnchors.geoHand(5F, 12F, 0F, 4F, true).shoulderX(), 1e-6);
+        assertEquals(2F, GauntletAnchors.geoHand(0F, 0F, 0F, 8F, false).scale(), 1e-6, "an arm twice as wide wears it twice as big");
+        assertEquals(0.5F, GauntletAnchors.geoHand(0F, 0F, 0F, 0.5F, false).scale(), 1e-6, "a claw still shows it");
+        assertEquals(4F, GauntletAnchors.geoHand(0F, 0F, 0F, 40F, false).scale(), 1e-6, "a giant's fist is capped");
+    }
+
+    @Test
+    void bothArmsGetTheSamePlacementApartFromTheTurnAndSide() {
         GauntletAnchors.Placement left = GauntletAnchors.worn(true);
         GauntletAnchors.Placement right = GauntletAnchors.worn(false);
-        assertEquals(right.side(), left.side());
+        assertEquals(right.side(), -left.side());
         assertEquals(right.down(), left.down());
         assertEquals(right.scaleX(), left.scaleX());
         assertEquals(right.scaleY(), left.scaleY());

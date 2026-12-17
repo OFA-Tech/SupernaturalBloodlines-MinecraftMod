@@ -232,7 +232,9 @@ final class CopyHands {
     /** The item in this hand of a creature that has hands but draws no items itself: nothing for the off hand of a creature that carries one. */
     static ItemStack handItem(Frame f, boolean left) {
         boolean off = (f.player().getMainArm() == HumanoidArm.LEFT) != left;
-        return off && f.hidesOff() ? ItemStack.EMPTY : stackOf(f.player(), left);
+        ItemStack stack = stackOf(f.player(), left);
+        // Infinity's gauntlet is drawn worn on the hand (GauntletOnBody), not held as well
+        return off && f.hidesOff() || net.ofatech.supernaturalbloodlines.compat.render.GauntletOnBody.wornNow(stack) ? ItemStack.EMPTY : stack;
     }
 
     /** The layer of a vanilla-style creature with arms: its arm part is posed by now, so the ring and (when the creature draws none) the item go on it. */

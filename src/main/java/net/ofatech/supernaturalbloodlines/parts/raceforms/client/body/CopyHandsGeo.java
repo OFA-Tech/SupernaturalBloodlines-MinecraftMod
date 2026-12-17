@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.ofatech.supernaturalbloodlines.compat.render.GauntletOnBody;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmBox;
 import net.ofatech.supernaturalbloodlines.core.raceform.HandBones;
 import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -219,6 +220,7 @@ final class CopyHandsGeo {
                         continue;
                     }
                     CopyHands.ringAtGeoHand(f, left, box, poses, light);
+                    GauntletOnBody.drawAtGeoHand(f.copy(), left, box.cx(), box.handY(), box.cz(), box.width(), poses, f.plain(), light);
                     if (f.held() == CopyHands.Held.LAYER) {
                         CopyHands.itemAtGeoHand(f, left, box, poses, light);
                     }

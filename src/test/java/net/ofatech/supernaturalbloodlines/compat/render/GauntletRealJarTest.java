@@ -62,6 +62,27 @@ class GauntletRealJarTest {
     }
 
     @Test
+    void theBabyGauntletAndTheVeilHaveTheMethodsWeCall() throws Exception {
+        ClassLoader l = loader();
+        Class<?> worn = Class.forName("com.infinitystones.tensura.client.render.WornGauntlet", false, l);
+        assertDoesNotThrow(() -> worn.getMethod("isAny", net.minecraft.world.item.ItemStack.class));
+        assertDoesNotThrow(() -> worn.getMethod("isBaby", net.minecraft.world.item.ItemStack.class));
+        Class<?> renderer = Class.forName("com.infinitystones.tensura.client.render.GauntletRenderer", false, l);
+        assertDoesNotThrow(() -> renderer.getMethod("renderHolo", net.minecraft.world.item.ItemStack.class, com.mojang.blaze3d.vertex.PoseStack.class,
+                net.minecraft.client.renderer.MultiBufferSource.class, int.class, int.class,
+                net.minecraft.world.entity.player.Player.class, net.minecraft.world.item.ItemDisplayContext.class));
+        Class<?> pose = Class.forName("com.infinitystones.tensura.client.render.BodyPoseClient", false, l);
+        assertEquals(boolean.class, pose.getMethod("veiled", int.class).getReturnType());
+    }
+
+    @Test
+    void infinitysFirstPersonGauntletIsARenderHandHookOfItsOwn() throws Exception {
+        // GauntletHands.hand(RenderHandEvent) draws the gauntlet item in the first person itself; our arm is a RenderArmEvent, so the two never meet
+        Class<?> hands = Class.forName("com.infinitystones.tensura.client.render.GauntletHands", false, loader());
+        assertTrue(Modifier.isStatic(hands.getMethod("hand", net.neoforged.neoforge.client.event.RenderHandEvent.class).getModifiers()));
+    }
+
+    @Test
     void theGauntletLayerIsAPlayerRendererLayerSoItNeverRunsForABody() throws Exception {
         // GauntletLayer is a RenderLayer on the player renderer: a body drawn in a player's place never reaches it, which is why we draw it ourselves
         Class<?> layer = Class.forName("com.infinitystones.tensura.client.render.GauntletLayer", false, loader());
