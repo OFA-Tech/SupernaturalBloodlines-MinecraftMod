@@ -27,9 +27,8 @@ component or ritual reward is changed.
   gives back the Blessing and produces Vampirism's **normal holy water bottle**. Use
   that bottle for the Rite of Purification and holy blaster ammo. Using the Blessing
   directly would skip the bottle-producing step.
-- Create's organs and Bloody Mass produce `vampirism:blood`. The raw and compressed
-  cut-meat compacting recipes name the same fluid but fail to load in Create 6.0.10
-  (`fluid` instead of `id` in the result). Create's Blood Filling Station fills Vampirism's own
+- Create's organs, Bloody Mass and cut meat produce `vampirism:blood`. Create's
+  Blood Filling Station fills Vampirism's own
   `blood_bottle` using Vampirism's `BloodHelper`. That is the ordinary blood item
   Bloodlines already recognizes. The Blood Offering still tests the exact bottle
   and its blood component.
@@ -44,6 +43,25 @@ component or ritual reward is changed.
   do not provide a path from ordinary Create blood to the vampire/pure chain or
   a rotary pair for MekaVamp's vampire-blood fluid. No new upgrade or conversion
   recipe is introduced.
+
+### Recipe compatibility
+
+These optional overrides keep the original Create Vampirism recipe IDs and
+restore the inputs and outputs declared by the addon:
+
+| Recipe | Installed codec mismatch | Result |
+|---|---|---|
+| `cut_meat_to_blood`, `compressed_meat_to_blood` | Compacting fluid results require `id`, not `fluid`. | 150 mB and 680 mB of Vampirism blood, respectively. |
+| `cut_meat_to_processed_cut_meat` | Assembly requires `transitional_item`, with an item stack specified by `id`. | Three presses, preserving the 80:20 weights for processed cut meat and rotten flesh. |
+| `iron_ingot_to_blood_infused_ingot` | The exact mixing fluid needs the `neoforge:single` ingredient type. | Iron plus 250 mB of ordinary Vampirism blood yields one blood-infused iron ingot for the stock vampire blaster ammo recipe. |
+| `pure_salt_to_salty_water` | The exact mixing fluid needs the same `neoforge:single` type. | Pure salt plus 300 mB of water yields pure salt water for the normal holy-water bottle recipe. |
+| `salt_extraction` | The assembly's `transitional_item` stack requires `id`, not `item`. | Press a water bucket twice through the salty-bucket stage for one salt. |
+| `alchemical_cauldron/holy_pearl`, `alchemical_cauldron/holy_blessing` | Vampirism reads `cookTime`, `level`, and `skill`; it silently ignores the addon's `cook_time`, `req_level`, and `skills`. | Both take 1,200 ticks and require hunter level 1, plus Basic Alchemy for the Pearl and Multitask Brewing for the Blessing. The holy-water input stays the same. |
+
+`vampire/blood_feeder` remains unavailable: the installed addon ships a recipe
+and an item model but registers no `create_vampirism:blood_feeder` item or block.
+The loader reports `Unknown registry key` for the recipe output. The addon
+provides no registered replacement or feeder behavior to wire up.
 
 ## Weapons
 
@@ -69,12 +87,13 @@ scratch directory, then run:
 .\gradlew.bat --offline runGameTestServer '-PkeepOnly=geckolib,curios' "-PaddonJars=$jars" '-PgameTestDir=build/blood-addon-gametest-pack-jars'
 ```
 
-With those six jars matching the installed pack by SHA-256, all 2,096 required
-GameTests passed. The `blood_addon_interop` batch looked up the live compacting
-and sequenced-assembly recipes and checked their ingredients and the humanoid
-liver output. A separate `runGameTestServer -PkeepOnly=none` run passed all 81
-required tests.
-
-The isolated server also reports five other rejected stock Create Vampirism recipes:
-processed cut meat, blood-infused iron, salty water, salt extraction and the blood
-feeder. Those are separate addon-data defects; the liver and Bloody Mass recipes load.
+The `blood_addon_interop` batch uses live recipe lookups with those six jars
+matching the installed pack by SHA-256. It checks ingredient and result stacks,
+fluid quantities, assembly steps and the cauldron progression gates. In this
+configuration, 2,100 required GameTests passed and the feeder was the only
+Create Vampirism recipe still rejected. With Enchanted, Tensura and their
+dependencies also copied from the pack (16 jars total, `-PkeepOnly=none`),
+3,826 required GameTests passed, including the check that Create's normal
+holy-water output matches the live Purification rite slot. A separate
+`runGameTestServer -PkeepOnly=none` run passed all 81 required tests with no
+Create Vampirism recipe errors.

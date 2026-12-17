@@ -1,0 +1,13 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "create_vampirism" },
+    { "type": "neoforge:mod_loaded", "modid": "vampirism" }
+  ],
+  "type": "vampirism:alchemical_cauldron",
+  "cookTime": 1200,
+  "fluid": { "tag": "vampirism:holy_water" },
+  "ingredient": [{ "item": "minecraft:nautilus_shell" }],
+  "level": 1,
+  "result": { "id": "create_vampirism:holy_pearl", "count": 1 },
+  "skill": ["vampirism:basic_alchemy"]
+}

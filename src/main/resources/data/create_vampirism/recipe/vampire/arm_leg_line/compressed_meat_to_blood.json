@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "create" },
+    { "type": "neoforge:mod_loaded", "modid": "create_vampirism" },
+    { "type": "neoforge:mod_loaded", "modid": "vampirism" }
+  ],
+  "type": "create:compacting",
+  "ingredients": [
+    { "item": "create_vampirism:compressed_cut_meat" }
+  ],
+  "results": [
+    { "amount": 680, "id": "vampirism:blood" }
+  ]
+}

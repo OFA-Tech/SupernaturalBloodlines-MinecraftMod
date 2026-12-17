@@ -9,6 +9,7 @@ import net.favouriteless.enchanted.common.enchanted.altar.PowerProvider;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.RiteType;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.rites.Rite;
 import net.favouriteless.enchanted.common.init.EData;
+import net.favouriteless.enchanted.common.util.ItemUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -106,6 +107,13 @@ public final class EnchantedTensuraRiteGameTests {
             RiteType holy = type(helper, "purification_holy_water");
             helper.assertTrue(holy != null && holy.getPower() == 3000, "holy water purification rite missing or wrong power");
             helper.assertTrue(!holy.getItems().equals(purification.getItems()), "the two purification rites have the same items");
+            if (net.neoforged.fml.ModList.get().isLoaded("create_vampirism") && net.neoforged.fml.ModList.get().isLoaded("create")) {
+                var mixing = helper.getLevel().getRecipeManager().byKey(ResourceLocation.parse(
+                        "create_vampirism:hunter/holy_water_automation/pure_salt_water_to_holy_water")).orElseThrow().value();
+                var bottle = mixing.getResultItem(helper.getLevel().registryAccess());
+                helper.assertTrue(!bottle.isEmpty() && holy.getItems().stream().anyMatch(slot -> ItemUtils.isSameItemPartial(bottle, slot)),
+                        "Create's holy water output did not match the Purification rite");
+            }
         }
         helper.succeed();
     }
