@@ -264,7 +264,10 @@ public final class ModelBodies {
         float bodyYaw = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
         float headYaw = Mth.wrapDegrees(Mth.rotLerp(partial, p.yHeadRotO, p.yHeadRot) - bodyYaw);
         float pitch = Mth.lerp(partial, p.xRotO, p.getXRot());
-        BoneMotion.Inputs in = new BoneMotion.Inputs(p.walkAnimation.position(partial), Math.min(1f, p.walkAnimation.speed(partial)), p.tickCount + partial, headYaw, pitch, p.onGround());
+        // a rider's walk counts its vehicle's motion: seated (a boat, a horse) the body does not walk, as vanilla's player renderer drops it
+        boolean seated = p.getVehicle() != null && p.getVehicle().shouldRiderSit();
+        BoneMotion.Inputs in = new BoneMotion.Inputs(p.walkAnimation.position(partial), seated ? 0f : Math.min(1f, p.walkAnimation.speed(partial)), p.tickCount + partial, headYaw, pitch,
+                p.onGround() || seated);
         boolean drake = name.equals("storm_drake");
         boolean oneForm = ShowLooks.ONE_FORM.containsKey(name);
         // a block: a body with arms raises its guarding arm, one without braces as a whole ({@link #bodyFrame})

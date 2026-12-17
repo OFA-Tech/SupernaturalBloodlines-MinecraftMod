@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class PoseMirror {
     public static final List<String> FIELDS = List.of("position", "yRot", "yBodyRot", "yHeadRot", "xRot", "pose", "sneaking", "sprinting", "swimming", "onGround",
-            "walkAnimationPosition", "walkAnimationSpeed", "swingTime", "hurtTime", "deathTime", "tickCount", "deltaMovement", "inWater", "fallFlying");
+            "walkAnimationPosition", "walkAnimationSpeed", "swingTime", "hurtTime", "deathTime", "tickCount", "deltaMovement", "inWater", "fallFlying", "vehicle");
 
     private static final int FLAG_FALL_FLYING = 7;
 
@@ -25,8 +25,12 @@ public final class PoseMirror {
         }
     }
 
-    /** The copy is never added to the world, so it cannot ride a mount or carry a rider: both are left as they are. */
-    public static final List<String> NOT_MIRRORED = List.of("vehicle", "passengers");
+    /**
+     * The copy is never added to the world, so it carries no rider. Its vehicle is the player's, set on the field alone (the vehicle does not list the copy as a
+     * passenger): the renderer of a passenger whose vehicle seats it (a boat, a minecart, a horse) sits it and drops its walk, the way vanilla's own player
+     * renderer does; without it the copy ran on the spot, since a rider's walk animation counts the vehicle's motion.
+     */
+    public static final List<String> NOT_MIRRORED = List.of("passengers");
 
     private PoseMirror() {
     }
@@ -80,6 +84,7 @@ public final class PoseMirror {
         to.hurtDuration = from.hurtDuration;
         to.deathTime = from.deathTime;
         to.tickCount = from.tickCount;
+        to.vehicle = from.getVehicle();
         FormActions.state(from, to, partialTick);
     }
 }

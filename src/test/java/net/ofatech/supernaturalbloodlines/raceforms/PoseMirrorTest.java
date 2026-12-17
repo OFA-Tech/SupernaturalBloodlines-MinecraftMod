@@ -15,7 +15,7 @@ class PoseMirrorTest {
     void copiesExactlyTheDocumentedFields() {
         assertEquals(List.of("position", "yRot", "yBodyRot", "yHeadRot", "xRot", "pose", "sneaking", "sprinting", "swimming", "onGround",
                 "walkAnimationPosition", "walkAnimationSpeed", "swingTime", "hurtTime", "deathTime", "tickCount",
-                "deltaMovement", "inWater", "fallFlying"), PoseMirror.FIELDS);
+                "deltaMovement", "inWater", "fallFlying", "vehicle"), PoseMirror.FIELDS);
     }
 
     /** GeoEntityRenderer (4.9.6): isMoving = (|dx| + |dz|) / 2 >= getMotionAnimThreshold (0.015) && walkAnimation.speed(partial) != 0. */
@@ -66,7 +66,20 @@ class PoseMirrorTest {
     }
 
     @Test
-    void theCopyDoesNotRideAndHasNoPassengers() {
-        assertEquals(List.of("vehicle", "passengers"), PoseMirror.NOT_MIRRORED);
+    void theCopyRidesThePlayersVehicleButCarriesNoOne() {
+        assertEquals(List.of("passengers"), PoseMirror.NOT_MIRRORED);
+    }
+
+    /** LivingEntityRenderer and GeoEntityRenderer (1.21.1 / 4.9.6): a passenger of a vehicle that seats it is drawn with no limb swing at all. */
+    private static float limbSwingAmount(boolean passenger, boolean vehicleSeats, float walkSpeed) {
+        return passenger && vehicleSeats ? 0f : walkSpeed;
+    }
+
+    @Test
+    void aCopyInABoatStopsWalkingAndStandsStillForGeckoLib() {
+        // the boat moves the rider, so the rider's own walk speed rises: the copy ran on the spot until it rode the vehicle too
+        PoseMirror.Motion rowing = PoseMirror.Motion.between(10.3, 62, 5, 10.0, 62, 5);
+        assertFalse(geckoLibMoving(rowing, limbSwingAmount(true, true, 0.8f)));
+        assertTrue(geckoLibMoving(rowing, limbSwingAmount(false, true, 0.8f)), "on foot it still walks");
     }
 }
