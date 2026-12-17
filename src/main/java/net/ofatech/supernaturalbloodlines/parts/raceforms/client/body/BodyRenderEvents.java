@@ -14,6 +14,10 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.ofatech.supernaturalbloodlines.compat.render.BoatPaddles;
+import net.ofatech.supernaturalbloodlines.compat.render.BoatSeatPose;
+import net.ofatech.supernaturalbloodlines.compat.render.GauntletOnBody;
+import net.ofatech.supernaturalbloodlines.compat.render.SeatedArms;
 import net.ofatech.supernaturalbloodlines.core.mimicry.HeldSpotDefault;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
 import net.ofatech.supernaturalbloodlines.core.raceform.Dims;
@@ -71,6 +75,11 @@ public final class BodyRenderEvents {
         if (player.isSpectator() || greying || forcedIntoView(player) || RollFollow.fallBack(player)) {
             return;
         }
+        // the boat the player is in is read once per frame, so every body drawn this frame poses from the same paddles
+        AbstractClientPlayer seatedIn = player instanceof AbstractClientPlayer c ? c : null;
+        if (seatedIn != null) {
+            BoatPaddles.read(seatedIn, e.getPartialTick());
+        }
         FormLooks.Entry entry = FormLooks.of(player.getUUID()).orElse(null);
         if (entry != null && entry.model().isPresent() && entry.look() != null && player instanceof AbstractClientPlayer client) {
             try {
@@ -123,6 +132,9 @@ public final class BodyRenderEvents {
             CopyHands.begin(player, copy, hands, spot, e.getMultiBufferSource());
             // a vanilla humanoid copy holds its guarding arm in the block pose while blocking
             net.minecraft.client.model.HumanoidModel.ArmPose[] arms = humanoid == null ? null : BlockFollow.pose(humanoid, player);
+            // the seat of a boat the player is in: the copy's arms and lean follow the boat's paddles, taken for one draw and put back after
+            SeatedArms seated = seatedIn == null ? null : BoatPaddles.armsOf(seatedIn);
+            BoatSeatPose.Taken seat = BoatSeatPose.take(seatedIn, copy, seated);
             try {
                 if (net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.dummyIds().contains(player.getUUID())) {
                     // a screen model's copy: past the dispatcher's hooks, as the model itself (a pack's entity culling hid it)
@@ -134,9 +146,12 @@ public final class BodyRenderEvents {
                 if (arms != null) {
                     BlockFollow.restore(humanoid, arms);
                 }
+                BoatSeatPose.restore(seat);
                 CopyHands.end();
             }
             e.setCanceled(true);
+            // Infinity's worn gauntlet on the copy's own arm: the player renderer's layer never runs for a body drawn instead of the player
+            GauntletOnBody.draw(player, copy, own, e.getMultiBufferSource(), e.getPackedLight());
             Form form = player.getData(RaceFormSaved.VIEW).form();
             if (hands != CopyHands.Held.SPOT) {
                 return;
