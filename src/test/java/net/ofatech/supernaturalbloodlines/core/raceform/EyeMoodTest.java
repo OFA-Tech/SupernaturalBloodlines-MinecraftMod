@@ -96,6 +96,20 @@ class EyeMoodTest {
         assertFalse(e.glow());
     }
 
+    /** Owner 2026-12-16: a pure werewolf's calm eyes follow the Rank swatch (EyeMood passes it for its own eyes, no tile): the rank iris glows calm; off, nothing changes. */
+    @Test
+    void aRankSwatchIsTheRankIrisGlowingForAPureWerewolfOnly() {
+        EyeLight.Eyes on = EyeLight.now(Kind.WOLF, -1, -1, true, false, false, false, true);
+        assertTrue(EyeLight.rankGlow(Kind.WOLF, on), "calm, Glow on, the Rank swatch: the rank iris glows");
+        EyeLight.Eyes off = EyeLight.now(Kind.WOLF, -1, -1, false, false, false, false, true);
+        assertEquals(new EyeLight.Eyes(-1, -1, false), off, "Glow off: the calm rank colour, no glow");
+        // a hybrid kind does not go through this: EyeMood passes rank now only for a pure werewolf's own eyes
+        assertFalse(EyeLight.rankGlow(Kind.HYBRID, EyeLight.now(Kind.HYBRID, -1, -1, false, false, false, false, true)), "calm, Glow off: a hybrid kind's eyes stay its own picks");
+        assertFalse(EyeLight.rankGlow(Kind.WITCH, EyeLight.now(Kind.WITCH, -1, -1, true, false, false, false, true)), "a witch's glow is her flare's");
+        assertEquals(PINK, EyeLight.now(Kind.WOLF, TEAL, PINK, false, false, false, false, true).sclera(), "a chosen sclera stays");
+        assertEquals(new EyeLight.Eyes(-1, -1, true), EyeLight.now(Kind.WOLF, -1, -1, false, false, false, true, false), "a flare is as before");
+    }
+
     @Test
     void theFlareHoldsFiveSecondsAndHungerHoldsWhileTheBarIsLow() {
         assertFalse(Flare.on(100, Flare.NEVER, -1));

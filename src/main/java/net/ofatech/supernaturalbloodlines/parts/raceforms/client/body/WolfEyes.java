@@ -90,8 +90,8 @@ public final class WolfEyes {
             return;
         }
         if (!EyeMood.ranked(player) && EyeMood.picks(player).pieces().map(l -> l.contains(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL)).orElse(false)
-                && !net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.rank(EyeMood.picks(player))) {
-            // calm on the Natural tile (#1925): the skin's own eyes in the picked colours, drawn by the piece; on the Rank swatch the rank iris is drawn below
+                && EyeMood.picks(player).tint() == net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.RANK && !VampireHead.drawsEyes(player)) {
+            // calm on the Natural tile with the Rank swatch (#1925): the skin's own eyes in the picked colours, drawn by the piece; without it the rank iris is drawn below
             return;
         }
         net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Eyes mood = EyeMood.eyes(player, glowsInHuman(player));
@@ -112,14 +112,21 @@ public final class WolfEyes {
         int core = mood.iris() >= 0 ? mood.iris() : colour.get().core();
         var none = net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.NO_RANK;
         int iris = net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle.IRIS.store(false);
+        var layer = rankGlow ? net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.FLAT : net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.ALL;
         // the head, or the hat when it covers the eyes; both when Skin Layers 3D's voxels are on the hat (VampireMasks carries the paint on both)
         java.util.List<ModelPart> parts = net.ofatech.supernaturalbloodlines.compat.skinlayers.SkinLayers3D.faceParts(model, onHat);
-        VampireMasks.of(skin, iris, fit, onHat, core, none, rankGlow ? net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.FLAT : net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.ALL,
-                none, none, mood.sclera()).ifPresent(mask -> {
-                    RenderType type = lit == 0xF000F0 ? RenderType.entityTranslucentEmissive(mask) : RenderType.entityTranslucent(mask);
-                    parts.forEach(part -> part.render(pose, buffers.getBuffer(type), lit, OverlayTexture.NO_OVERLAY));
-                });
-        if (rankGlow) {
+        // Vampirism's own eye draw paints eyes here: ours would be lost under it, and a pure vampire's flare already glows a step below the rank's
+        if (VampireHead.drawsEyes(player) && !rankGlow) {
+            return;
+        }
+        VampireMasks.of(skin, iris, fit, onHat, core, none, layer, none, none, mood.sclera())
+                .ifPresent(mask -> parts.forEach(part -> part.render(pose, buffers.getBuffer(lit == 0xF000F0 ? RenderType.entityTranslucentEmissive(mask) : RenderType.entityTranslucent(mask)),
+                        lit, OverlayTexture.NO_OVERLAY)));
+        // a calm, chosen iris on a rank iris (owner 2026-12-17): a Custom colour shows with the full bright rank iris over it
+        if (rankGlow && mood.iris() >= 0) {
+            VampireMasks.of(skin, iris, fit, onHat, colour.get().core(), colour.get().rim(), net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.BRIGHT, none, none)
+                    .ifPresent(bright -> parts.forEach(part -> part.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, OverlayTexture.NO_OVERLAY)));
+        } else if (rankGlow) {
             VampireMasks.of(skin, iris, fit, onHat, core, none, net.ofatech.supernaturalbloodlines.core.raceform.VampireEyes.Layer.BRIGHT, none, none)
                     .ifPresent(bright -> parts.forEach(part -> part.render(pose, buffers.getBuffer(RenderType.eyes(bright)), 0xF000F0, OverlayTexture.NO_OVERLAY)));
         }

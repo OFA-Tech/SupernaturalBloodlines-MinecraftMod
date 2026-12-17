@@ -367,7 +367,7 @@ final class DevScene {
                 sp.setData(AppearanceSaved.LOOKS, net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.pickBody(LookChoices.EMPTY, "tensura:true_dragonewt",
                         net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.choice("dnewt_draconic")));
             }
-            if (flags.contains("pick") || flags.contains("natural") || flags.contains("supernatural")) {
+            if (flags.contains("pick") || flags.contains("natural") || flags.contains("supernatural") || flags.contains("rank_glow")) {
                 // the player's own picks (owner 2026-12-13): a teal Custom iris and a pink Custom sclera, shown when calm; set again after the race change has settled.
                 // "natural" / "supernatural": the Natural or Supernatural eye tile worn (#1925), with those picks when "pick" is there too
                 Runnable pick = () -> {
@@ -380,11 +380,25 @@ final class DevScene {
                     if (flags.contains("pick")) {
                         eyesNow = eyesNow.withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0));
                     }
-                    if (flags.contains("rank")) {
-                        // "rank": Natural's Rank swatch (owner 2026-12-14)
+                    if (flags.contains("rank") || flags.contains("rank_glow")) {
+                        // "rank": Natural's Rank swatch (owner 2026-12-14); "rank_glow": the Eyes slot's Rank glow box on while calm (owner 2026-12-16)
                         eyesNow = eyesNow.withTint(SlotChoice.RANK);
                     }
                     sp.setData(AppearanceSaved.LOOKS, looks.with(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES, eyesNow));
+                    if (flags.contains("rank_glow")) {
+                        net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.read(sp, "HUMAN").ifPresent(w -> net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook
+                                .write(sp, "HUMAN", new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Wolf(w.skin(), w.eye(), true)));
+                    }
+                    if (flags.contains("gallery")) {
+                        // "gallery": the gallery's big preview on the Eyes slot (no tiles), as the owner sees it
+                        net.ofatech.supernaturalbloodlines.parts.raceforms.client.RaceFormsClient.installRaceHook();
+                        net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.clearAll();
+                        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = false;
+                        net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolf = false;
+                        var gallery = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.get();
+                        gallery.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN, ""));
+                        gallery.devSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES);
+                    }
                 };
                 pick.run();
                 for (int later : new int[] {40, 80, 120}) {

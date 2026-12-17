@@ -109,9 +109,17 @@ public final class EyeLight {
      * colour, and a hybrid kind's sclera goes dark too; a pure werewolf keeps its sclera and a pure vampire its own iris. Calm again, the picks come back.
      */
     public static Eyes now(Kind kind, int pickIris, int pickSclera, boolean glowChosen, boolean angry, boolean transformed, boolean flare) {
+        return now(kind, pickIris, pickSclera, glowChosen, angry, transformed, flare, false);
+    }
+
+    /**
+     * The same, {@code rankIris} for a wolf-side iris of the Rank swatch ({@link SlotChoice#RANK}), which reads as no iris of its own (owner 2026-12-16: with the Rank glow
+     * box on, calm, it glows in the rank's colour).
+     */
+    public static Eyes now(Kind kind, int pickIris, int pickSclera, boolean glowChosen, boolean angry, boolean transformed, boolean flare, boolean rankIris) {
         boolean out = kind != Kind.NONE && (angry || transformed || flare);
         boolean wolfSide = kind == Kind.WOLF || kind == Kind.HYBRID;
-        int iris = out && wolfSide ? -1 : pickIris;
+        int iris = out && wolfSide ? -1 : rankIris && wolfSide ? -1 : pickIris;
         int sclera = out && kind == Kind.HYBRID ? -1 : pickSclera;
         return new Eyes(iris, sclera, glowChosen || out);
     }

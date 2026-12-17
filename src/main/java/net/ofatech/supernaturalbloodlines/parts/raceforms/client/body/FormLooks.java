@@ -82,6 +82,14 @@ public final class FormLooks {
         return d != null && d.player().equals(player) && d.slot() == Slot.EYES ? Optional.of(d.choice()) : Optional.empty();
     }
 
+    /**
+     * Whether Vampirism's own eye draw paints a supernatural kind's eyes on the head here: it does whenever {@code VampireHead.draw} runs (its {@code takesOver}), even
+     * when it has no look of its own to draw (a pure werewolf's calm eyes are WolfEyes'); a thumbnail never goes through it.
+     */
+    public static boolean vampireEyes(Player player) {
+        return eyeThumbnail(player.getUUID()).isEmpty() && VampireHead.takesOver(player);
+    }
+
     public static void clear(UUID player) {
         ENTRIES.remove(player);
     }
