@@ -1,0 +1,20 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "create" },
+    { "type": "neoforge:mod_loaded", "modid": "create_vampirism" }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": { "item": "minecraft:water_bucket" },
+  "loops": 2,
+  "results": [
+    { "count": 1, "id": "create_vampirism:salt" }
+  ],
+  "sequence": [
+    {
+      "type": "create:pressing",
+      "ingredients": [{ "item": "create_vampirism:salty_bucket" }],
+      "results": [{ "count": 1, "id": "create_vampirism:salty_bucket" }]
+    }
+  ],
+  "transitional_item": { "id": "create_vampirism:salty_bucket" }
+}

@@ -21,6 +21,9 @@ compat/backpacks/BackpacksCuriosGameTests.java | curios | compat/CompatGameTests
 compat/backpacks/BackpacksAccessoriesGameTests.java | sophisticatedbackpacks | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("sophisticatedbackpacks")
 compat/backpacks/BackpacksAccessoriesGameTests.java | accessories | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("accessories")
 compat/backpacks/BackpacksGameTests.java | sophisticatedbackpacks | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("sophisticatedbackpacks")
+compat/bloodaddons/BloodAddonGameTests.java | vampirism | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("vampirism")
+compat/bloodaddons/RawFoodGameTests.java | vampirism | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("vampirism")
+compat/bloodaddons/RawFoodGameTests.java | werewolves | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("werewolves")
 compat/burnt/BurntGameTests.java | burnt | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("burnt")
 compat/jade/BloodClientProvider.java | jade | compat/jade/SbJadePlugin.java#registerClient | registered by SbJadePlugin.registerClient only after isLoaded("jade") (and "vampirism"); Jade finds the plugin by annotation, so none of these classes loads without Jade
 compat/jade/BloodServerProvider.java | jade | compat/jade/SbJadePlugin.java#register | registered by SbJadePlugin.register only after isLoaded("jade") (and "vampirism")

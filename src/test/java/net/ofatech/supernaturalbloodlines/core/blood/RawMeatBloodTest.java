@@ -59,6 +59,14 @@ class RawMeatBloodTest {
         assertEquals(1, RawMeatBlood.drops("minecraft:beef"));
     }
 
+    /** Owner 2026-12-17: Vampirism's hearts give what they give a vampire (vampire food 20 and 10 in Vampirism 1.10.13, same 0-20 scale), not a liver's 3. */
+    @Test
+    void heartsGiveTheVampireAmount() {
+        assertEquals(20, RawMeatBlood.drops("vampirism:human_heart", true, false));
+        assertEquals(10, RawMeatBlood.drops("vampirism:weak_human_heart", true, false));
+        assertEquals(20, net.ofatech.supernaturalbloodlines.shared.supernatural.HybridFeed.MAX_THIRST, "the hybrid bar changed scale: convert the heart share");
+    }
+
     @Test
     void aSingleRawMeatNeverFillsMoreThanABottleDoes() {
         // a bottle gives 5 (BloodThirst.GAIN); the owner wants a raw bite to be small and short

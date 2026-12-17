@@ -22,6 +22,8 @@ public final class OurTags {
     public static final TagKey<Item> VERVAIN = item("vervain");
     /** The Werewolves liver and any other mod's: the best raw meat for a hybrid type's blood. */
     public static final TagKey<Item> LIVERS = item("livers");
+    /** Raw meats and organs no common tag names (Create Vampirism's organs, Quark's crab leg...): one drop of a hybrid type's blood, like vanilla raw meat. */
+    public static final TagKey<Item> RAW_MEATS = item("raw_meats");
     /** Enchanted's garlic crop (and any other mod's) in whose last growth stages a vampire is hurt. */
     public static final TagKey<Block> GARLIC_CROPS = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "garlic_crops"));
 

@@ -13,8 +13,16 @@ public final class RawMeatBlood {
     public static final String LIVER_ID = "werewolves:liver";
     public static final List<String> RAW_MEATS = List.of("minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit");
 
+    /**
+     * Vampirism's hearts give a hybrid type the blood they give a vampire (owner 2026-12-17): their vampire food nutrition, 20 and 10 in Vampirism 1.10.13.
+     * Vampirism's blood bar and our thirst both run 0 to 20, so the share of a full bar is the same number of points.
+     */
+    public static final Map<String, Integer> HEARTS = Map.of("vampirism:human_heart", 20, "vampirism:weak_human_heart", 10);
+
     private static final Map<String, Integer> TABLE = Map.of(
             LIVER_ID, LIVER,
+            "vampirism:human_heart", HEARTS.get("vampirism:human_heart"),
+            "vampirism:weak_human_heart", HEARTS.get("vampirism:weak_human_heart"),
             "minecraft:beef", RAW_MEAT,
             "minecraft:porkchop", RAW_MEAT,
             "minecraft:mutton", RAW_MEAT,
