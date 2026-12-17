@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "tensura:raw_armorsaurus_meat", "required": false },
+    { "id": "tensura:raw_blade_tiger_meat", "required": false },
+    { "id": "tensura:cattledeer_beef", "required": false },
+    { "id": "tensura:raw_giant_bat_meat", "required": false },
+    { "id": "tensura:raw_serpent_meat", "required": false },
+    { "id": "tensura:giant_ant_leg", "required": false },
+    { "id": "tensura:knight_spider_leg", "required": false },
+    { "id": "alexscaves:vesper_wing", "required": false },
+    { "id": "alexscaves:dinosaur_chop", "required": false },
+    { "id": "deep_aether:raw_quail", "required": false },
+    { "id": "born_in_chaos_v1:monster_flesh", "required": false },
+    { "id": "cataclysm:amethyst_crab_meat", "required": false },
+    { "id": "create_vampirism:brain", "required": false },
+    { "id": "create_vampirism:guts", "required": false },
+    { "id": "create_vampirism:liver", "required": false },
+    { "id": "create_vampirism:lungs", "required": false },
+    { "id": "create_vampirism:stomach", "required": false },
+    { "id": "create_vampirism:animal_brain", "required": false },
+    { "id": "create_vampirism:animal_guts", "required": false },
+    { "id": "create_vampirism:animal_liver", "required": false },
+    { "id": "create_vampirism:animal_lungs", "required": false },
+    { "id": "create_vampirism:animal_stomach", "required": false }
+  ]
+}
