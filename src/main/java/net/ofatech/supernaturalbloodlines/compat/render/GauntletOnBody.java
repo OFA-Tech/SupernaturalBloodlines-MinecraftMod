@@ -3,12 +3,7 @@ package net.ofatech.supernaturalbloodlines.compat.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.lang.reflect.Method;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.ArmedModel;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -124,27 +119,21 @@ public final class GauntletOnBody {
     }
 
     /**
-     * After a vanilla humanoid copy is drawn: the gauntlet on its arm part, at {@code pose} (the body's pose stack at the player's feet). False for a copy with no
-     * humanoid model (a GeckoLib copy wears it from its hand layer instead).
+     * From a vanilla-model copy's hand layer, with {@code poses} already turned to the arm part's frame ({@code translateToHand}, as Infinity's
+     * {@code GauntletLayer} does on the player): the gauntlet on that arm when it is the arm the gauntlet is on.
      */
-    public static boolean drawOnHumanoid(Worn worn, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (worn == null) {
-            return false;
+    public static void drawAtArmPart(LivingEntity copy, boolean left, PoseStack poses, MultiBufferSource buffers, int light) {
+        Worn worn = current;
+        if (worn == null || worn.copy() != copy || (worn.arm() == HumanoidArm.LEFT) != left) {
+            return;
         }
-        EntityRenderer<?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(worn.copy());
-        if (!(renderer instanceof LivingEntityRenderer<?, ?> living) || !(living.getModel() instanceof HumanoidModel<?> humanoid)) {
-            return false;
-        }
-        pose.pushPose();
+        poses.pushPose();
         try {
-            ((ArmedModel) humanoid).translateToHand(worn.arm(), pose);
-            place(worn, pose, buffers, light);
-            return true;
+            place(worn, poses, buffers, light);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            fail(worn.copy(), e);
-            return false;
+            fail(copy, e);
         } finally {
-            pose.popPose();
+            poses.popPose();
         }
     }
 

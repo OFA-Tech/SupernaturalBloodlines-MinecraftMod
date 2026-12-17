@@ -260,6 +260,7 @@ final class CopyHands {
                     poses.pushPose();
                     ((ArmedModel) model).translateToHand(left ? HumanoidArm.LEFT : HumanoidArm.RIGHT, poses);
                     ringAtPart(f.player, left, use, f.armored, poses, f.plain, light);
+                    net.ofatech.supernaturalbloodlines.compat.render.GauntletOnBody.drawAtArmPart(f.copy, left, poses, f.plain, light);
                     if (f.held == Held.LAYER) {
                         itemInArmFrame(f.player, handItem(f, left), left, use.maxY(), f.handScale(), poses, f.plain, light);
                     }

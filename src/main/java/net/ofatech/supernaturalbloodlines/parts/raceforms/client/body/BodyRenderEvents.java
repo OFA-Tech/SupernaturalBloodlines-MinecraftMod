@@ -124,7 +124,7 @@ public final class BodyRenderEvents {
             CopyHands.begin(player, copy, hands, spot, e.getMultiBufferSource());
             // a vanilla humanoid copy holds its guarding arm in the block pose while blocking
             net.minecraft.client.model.HumanoidModel.ArmPose[] arms = humanoid == null ? null : BlockFollow.pose(humanoid, player);
-            // Infinity's worn gauntlet: out of the copy's hands for the draw, worn on its hand bone (GeckoLib) during it or on its arm part after it
+            // Infinity's worn gauntlet: out of the copy's hands for the draw, worn from the copy's hand layer (its arm part or GeckoLib hand bone) during it
             GauntletOnBody.Worn gauntlet = GauntletOnBody.begin(player, copy);
             try {
                 if (net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.dummyIds().contains(player.getUUID())) {
@@ -141,8 +141,6 @@ public final class BodyRenderEvents {
                 GauntletOnBody.end(gauntlet);
             }
             e.setCanceled(true);
-            // the player renderer's layer never runs for a body drawn instead of the player: a humanoid copy wears it on its posed arm part
-            GauntletOnBody.drawOnHumanoid(gauntlet, own, e.getMultiBufferSource(), e.getPackedLight());
             Form form = player.getData(RaceFormSaved.VIEW).form();
             if (hands != CopyHands.Held.SPOT) {
                 return;

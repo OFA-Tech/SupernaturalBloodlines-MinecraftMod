@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The gauntlet wiring is in the order the draw needs: taken out of the copy's hands before the draw (or the copy draws it as a held item too), put back after,
- * drawn on a humanoid copy's arm after the draw (so the arm is posed), and on a GeckoLib copy's hand bone from the hand layer. A reordering fails here rather
+ * drawn from the copy's hand layer on its arm part or on a GeckoLib copy's hand bone from the hand layer. A reordering fails here rather
  * than in game.
  */
 class BodyRenderEventsWiringTest {
@@ -25,10 +25,10 @@ class BodyRenderEventsWiringTest {
     }
 
     @Test
-    void aHumanoidCopyWearsItAfterTheDraw() {
-        String src = SourceTree.read(EVENTS);
-        int draw = src.indexOf("getEntityRenderDispatcher().render(copy");
-        assertTrue(src.indexOf("GauntletOnBody.drawOnHumanoid(") > draw, "drawn after the copy, so its arm part is posed");
+    void aHumanoidCopyWearsItOnItsArmPartFromItsHandLayer() {
+        String src = SourceTree.read("src/main/java/net/ofatech/supernaturalbloodlines/parts/raceforms/client/body/CopyHands.java");
+        int hand = src.indexOf("translateToHand(");
+        assertTrue(hand > 0 && src.indexOf("GauntletOnBody.drawAtArmPart(") > hand, "drawn in the arm part's frame, as Infinity's GauntletLayer does");
     }
 
     @Test
