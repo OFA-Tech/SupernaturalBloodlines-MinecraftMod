@@ -4,7 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import java.util.Optional;
 import net.ofatech.supernaturalbloodlines.core.appearance.Flare;
+import net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind;
 import org.junit.jupiter.api.Test;
 
@@ -94,6 +98,68 @@ class EyeMoodTest {
         EyeLight.Eyes e = EyeLight.now(Kind.NONE, TEAL, -1, false, true, true, true);
         assertEquals(TEAL, e.iris());
         assertFalse(e.glow());
+    }
+
+    @Test
+    void calmRankSwatchUsesTheCheckboxOnNoneAndNatural() {
+        for (var pieces : List.of(List.<String>of(), List.of(NaturalEyes.NATURAL))) {
+            var rank = new SlotChoice(Optional.of(pieces), SlotChoice.RANK, 0, 0, 100, false, SlotChoice.custom(PINK));
+            assertEquals(new EyeLight.Eyes(-1, PINK, true), EyeLight.wolfFace(rank, true, false, false).orElseThrow());
+            assertEquals(new EyeLight.Eyes(-1, PINK, false), EyeLight.wolfFace(rank, false, false, false).orElseThrow());
+        }
+    }
+
+    @Test
+    void checkboxOffPreservesCalmPicksAndStillLetsTheRankFlare() {
+        var bare = new SlotChoice(Optional.of(List.of()), SlotChoice.custom(TEAL), 0, 0, 100, false, SlotChoice.custom(PINK));
+        assertEquals(new EyeLight.Eyes(TEAL, PINK, false), EyeLight.wolfFace(bare, false, false, false).orElseThrow());
+        assertEquals(new EyeLight.Eyes(-1, PINK, true), EyeLight.wolfFace(bare, false, true, false).orElseThrow());
+        assertEquals(new EyeLight.Eyes(-2, PINK, false), EyeLight.wolfFace(bare.withTint(SlotChoice.SKIN_COLOUR), false, false, false).orElseThrow());
+        var natural = new SlotChoice(Optional.of(List.of(NaturalEyes.NATURAL)), bare.tint(), 0, 0, 100, false, bare.sclera());
+        assertTrue(EyeLight.wolfFace(natural, false, false, false).isEmpty(), "the Natural piece keeps its own colours");
+    }
+
+    @Test
+    void eyeShapeThumbnailDoesNotInheritLiveRankGlowOrFlare() {
+        var shape = new SlotChoice(Optional.of(List.of("gold_rim")), -1, 0, 0, 100, false);
+        assertTrue(EyeLight.wolfFace(shape, true, true, true).isEmpty());
+        var naturalRank = new SlotChoice(Optional.of(List.of(NaturalEyes.NATURAL)), SlotChoice.RANK, 0, 0, 100, false);
+        assertEquals(new EyeLight.Eyes(-1, -1, false), EyeLight.wolfFace(naturalRank, true, true, true).orElseThrow());
+    }
+
+    /** Owner 2026-12-16: pure werewolf, Eyes None, Rank swatch, Rank glow box on, calm: the rank iris glows (EyeLight.rankGlow is what WolfEyes draws full bright). */
+    @Test
+    void ownersSetupNoneRankGlowGlowsTheRankIrisAndOffDoesNot() {
+        var none = new SlotChoice(Optional.of(List.of()), SlotChoice.RANK, 0, 0, 100, false);
+        assertTrue(EyeLight.rankGlow(Kind.WOLF, EyeLight.wolfFace(none, true, false, false).orElseThrow()), "None + Rank + glow on");
+        assertFalse(EyeLight.rankGlow(Kind.WOLF, EyeLight.wolfFace(none, false, false, false).orElseThrow()), "None + Rank + glow off: calm rank colour only");
+        var natural = new SlotChoice(Optional.of(List.of(NaturalEyes.NATURAL)), SlotChoice.RANK, 0, 0, 100, false);
+        assertTrue(EyeLight.rankGlow(Kind.WOLF, EyeLight.wolfFace(natural, true, false, false).orElseThrow()), "Natural + Rank + glow on");
+        assertFalse(EyeLight.rankGlow(Kind.WOLF, EyeLight.wolfFace(natural, false, false, false).orElseThrow()), "Natural + Rank + glow off");
+        // a None thumbnail draws its own design, never the live glow
+        assertTrue(EyeLight.wolfFace(none, true, true, true).isEmpty());
+    }
+
+    /** The box off keeps calm picks; a custom iris with the box on glows its own colour, not the rank's; a flare still takes the rank iris. */
+    @Test
+    void glowBoxNeverOverridesACustomCalmIris() {
+        var custom = new SlotChoice(Optional.of(List.of()), SlotChoice.custom(TEAL), 0, 0, 100, false);
+        EyeLight.Eyes on = EyeLight.wolfFace(custom, true, false, false).orElseThrow();
+        assertEquals(TEAL, on.iris());
+        assertFalse(EyeLight.rankGlow(Kind.WOLF, on), "a picked iris that glows is not the rank's");
+        assertTrue(EyeLight.rankGlow(Kind.WOLF, EyeLight.wolfFace(custom, false, true, false).orElseThrow()), "flaring: the rank iris");
+    }
+
+    /** Hybrids are not drawn through wolfFace: their calm None + Rank stays bare skin with no glow, and their flare is unchanged. */
+    @Test
+    void hybridCalmRankPickIsUnchanged() {
+        var none = new SlotChoice(Optional.of(List.of()), SlotChoice.RANK, 0, 0, 100, false);
+        assertTrue(EyeLight.hybridUsesGalleryEyes(none, false), "a calm hybrid on None shows bare skin");
+        assertFalse(EyeLight.hybridUsesGalleryEyes(none, true), "flaring: the hybrid's own eye draw");
+        EyeLight.Eyes calm = EyeLight.now(Kind.HYBRID, NaturalEyes.calmIris(none), -1, false, false, false, false);
+        assertFalse(EyeLight.rankGlow(Kind.HYBRID, calm), "calm, glow off: no rank glow");
+        EyeLight.Eyes flare = EyeLight.now(Kind.HYBRID, TEAL, PINK, false, false, false, true);
+        assertEquals(new EyeLight.Eyes(-1, -1, true), flare);
     }
 
     @Test

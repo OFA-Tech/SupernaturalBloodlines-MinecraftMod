@@ -22,7 +22,7 @@ public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int fo
     /** The mark of a Custom colour: {@code CUSTOM | 0xrrggbb}. */
     public static final int CUSTOM = 0x1000000;
     public static final int SKIN_COLOUR = -2;
-    /** The Eyes iris value of the Rank swatch on Natural: the rank's colour while calm (owner 2026-12-14). */
+    /** The Eyes iris value of the Rank swatch: the rank's colour while calm, without changing the selected eye tile. */
     public static final int RANK = -3;
     public static final SlotChoice DEFAULT = new SlotChoice(Optional.empty(), -1, 0, 0, 100, false, -1);
 

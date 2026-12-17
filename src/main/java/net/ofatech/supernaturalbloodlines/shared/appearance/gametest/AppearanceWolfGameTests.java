@@ -35,6 +35,7 @@ public final class AppearanceWolfGameTests {
     public static void aNewWerewolfOwnsTheHumanFormOnly(GameTestHelper helper) {
         ServerPlayer p = wolf(helper);
         helper.assertTrue(WolfLook.owned(p).equals(Set.of("HUMAN")), "the owned forms are " + WolfLook.owned(p));
+        helper.assertTrue(WolfLook.current(p).isEmpty() && WolfLook.isWerewolf(p), "an untransformed werewolf must still have a rank");
         helper.succeed();
     }
 
@@ -53,7 +54,8 @@ public final class AppearanceWolfGameTests {
     public static void aPlayerWhoIsNoWerewolfIsRefused(GameTestHelper helper) {
         helper.assertTrue(ModList.get().isLoaded("werewolves"), "the test needs Werewolves");
         ServerPlayer p = TestPlayers.create(helper);
-        helper.assertTrue(WolfLook.owned(p).isEmpty() && !AppearanceService.setWolf(p, "HUMAN", new LookPreset.Wolf(0, 0, true)), "a human got a werewolf's look");
+        helper.assertTrue(!WolfLook.isWerewolf(p) && WolfLook.owned(p).isEmpty() && !AppearanceService.setWolf(p, "HUMAN", new LookPreset.Wolf(0, 0, true)),
+                "a human got a werewolf's look");
         helper.succeed();
     }
 

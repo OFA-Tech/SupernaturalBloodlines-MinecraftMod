@@ -400,6 +400,14 @@ public final class DevShots {
         }
         // the pointer in the screen's corner, so no stray tooltip is in the picture
         parkCursor(mc, 0, 0);
+        boolean toggleRankGlow = s.variant() != null && s.variant().startsWith("appearance_real_eyes_") && s.variant().contains("@race_form-toggle");
+        if (toggleRankGlow && mc.screen instanceof HubScreen hs) {
+            if (wait == 2) {
+                hs.focusOn("gallery:glow");
+            } else if (wait == 7) {
+                hs.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+            }
+        }
         // Dev only: the bottom (.scroll=true), a percent down (.scrollAt=50), or a focused target.
         if (wait == SETTLE_TICKS - 6 && mc.screen instanceof HubScreen hs) {
             int defaultScroll = Boolean.getBoolean(PROPERTY + ".scroll") ? 100 : 0;
@@ -414,7 +422,7 @@ public final class DevShots {
         }
         // a world scene needs the form to sync (every ten ticks), the copy to be made and the weather to clear
         boolean scene = s.variant() != null && s.variant().startsWith("scene_");
-        int settle = scene ? (index == 0 ? 400 : s.variant().contains("restart_cmd") ? 500 : s.variant().matches("scene_(storm|ogre|kijin|wicked|gabiru|souka|daemon|milim|bug_).*") ? 8 : 80) : 0;
+        int settle = scene ? (index == 0 ? 400 : s.variant().contains("restart_cmd") ? 500 : s.variant().matches("scene_(storm|ogre|kijin|wicked|gabiru|souka|daemon|milim|bug_).*") ? 8 : 80) : toggleRankGlow ? 30 : 0;
         if (++wait < SETTLE_TICKS + settle) {
             return;
         }
@@ -423,6 +431,17 @@ public final class DevShots {
         String tag = (demo() == null || demo().equals("true") ? "" : "-" + demo()) + (Boolean.getBoolean(PROPERTY + ".scroll") ? "-scrolled" : "") + (Integer.getInteger(PROPERTY + ".scrollAt", 0) > 0 ? "-at" + Integer.getInteger(PROPERTY + ".scrollAt", 0) : "") + (System.getProperty(PROPERTY + ".focus") != null ? "-focus" : "");
         String name = "devshots/" + (s.hud() != null ? "hud-" : "") + s.theme() + "-" + (s.hud() != null ? s.hud() : s.menu() ? "menu" : s.variant() != null ? s.variant() : s.page().name().toLowerCase(Locale.ROOT)) + tag + "-s" + mc.options.guiScale().get() + ".png";
         Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), c -> { });
+        if (mc.player != null && s.variant() != null && s.variant().contains("race_form")) {
+            var p = mc.player;
+            SupernaturalBloodlines.LOGGER.warn("DEVSHOTS race-form eyes: race={} view={} form={} toggle={} picks={} kind={} ranked={}",
+                    net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.racePieces().raceId(),
+                    p.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW),
+                    net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(p),
+                    net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.read(p, "HUMAN"),
+                    net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.picks(p),
+                    net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(p),
+                    net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.ranked(p));
+        }
         SupernaturalBloodlines.LOGGER.warn("DEVSHOTS {}", name);
         if (mc.player != null && mc.player.isUsingItem()) {
             SupernaturalBloodlines.LOGGER.warn("DEVSHOTS using {} ({}), blocking for the bodies: {}", mc.player.getUseItem().getItem(), mc.player.getUseItem().getUseAnimation(),

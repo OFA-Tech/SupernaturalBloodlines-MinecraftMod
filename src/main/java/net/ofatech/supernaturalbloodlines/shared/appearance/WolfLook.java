@@ -28,6 +28,11 @@ public final class WolfLook {
         return ModList.get().isLoaded("werewolves");
     }
 
+    /** Faction membership includes Werewolves' untransformed NONE form. */
+    public static boolean isWerewolf(Player p) {
+        return loaded() && Impl.wolf(p).isPresent();
+    }
+
     /** The form names (of {@link StudioTabs#WOLF_FORMS}) this player has a tab for; empty when Werewolves is absent or they are no werewolf. */
     public static Set<String> owned(Player p) {
         return loaded() ? Impl.owned(p) : Set.of();

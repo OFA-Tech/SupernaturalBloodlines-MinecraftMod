@@ -54,13 +54,14 @@ public final class EyeMood {
 
     public static EyeLight.Eyes eyes(Player p, boolean glowChosen) {
         SlotChoice eyes = picks(p);
-        int iris = SlotChoice.isCustom(eyes.tint()) ? eyes.tint() & 0xFFFFFF : -1;
+        int iris = NaturalEyes.calmIris(eyes);
         int sclera = SlotChoice.isCustom(eyes.sclera()) ? eyes.sclera() & 0xFFFFFF : -1;
         if (FormLooks.eyeThumbnail(p.getUUID()).isPresent()) {
             // a tile's picture: its own design only (Supernatural is the flare's look, never the live one)
             return NaturalEyes.supernatural(eyes) ? EyeLight.now(kind(p), iris, sclera, false, false, false, true) : new EyeLight.Eyes(iris, sclera, false);
         }
-        return EyeLight.now(kind(p), iris, sclera, glowChosen, EyeColorClient.angry(p), EyeColorClient.inWerewolfForm(p), NaturalEyes.out(eyes, FlareState.on(p.getId())));
+        return EyeLight.now(kind(p), iris, sclera, glowChosen, EyeColorClient.angry(p), EyeColorClient.inWerewolfForm(p),
+                NaturalEyes.out(eyes, FlareState.on(p.getId())));
     }
 
     /** A werewolf-like whose iris takes the rank's colour now: angry, in a Werewolves form, flaring or wearing Supernatural (#1925). */
