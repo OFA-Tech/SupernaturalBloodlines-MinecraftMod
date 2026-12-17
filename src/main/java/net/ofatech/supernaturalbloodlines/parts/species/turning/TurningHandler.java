@@ -5,8 +5,8 @@ import de.teamlapen.vampirism.api.VampirismAPI;
 import de.teamlapen.vampirism.api.entity.factions.IFaction;
 import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
 import java.util.UUID;
-import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.minecraft.core.registries.Registries;
+import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,6 +34,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.original.Downed;
 import net.ofatech.supernaturalbloodlines.parts.species.original.OriginalRules;
 import net.ofatech.supernaturalbloodlines.parts.species.hybrid.TransitionHandler;
 import net.ofatech.supernaturalbloodlines.parts.species.hybrid.TransitionTimer;
+import net.ofatech.supernaturalbloodlines.shared.tags.OurTags;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -52,8 +53,7 @@ public final class TurningHandler {
      * Items that put vampire blood in the system when drunk (a datapack can add more): the tag {@code supernaturalbloodlines:vampire_blood} holds Vampirism's bottle.
      * Our own {@code vampire_blood} item must stay out of it: it drinks through its own use, and a click on it would be taken twice.
      */
-    public static final TagKey<Item> VAMPIRISM_VAMPIRE_BLOOD = TagKey.create(Registries.ITEM,
-            ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "vampire_blood"));
+    public static final TagKey<Item> VAMPIRISM_VAMPIRE_BLOOD = OurTags.VAMPIRE_BLOOD;
 
     public static final ResourceLocation WEREWOLF_ID = ResourceLocation.parse("werewolves:werewolf");
 

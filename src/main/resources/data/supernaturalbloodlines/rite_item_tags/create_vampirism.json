@@ -1,0 +1,6 @@
+{
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "create_vampirism" } ],
+  "items": {
+    "create_vampirism:holy_blessing": "supernaturalbloodlines:holy_water"
+  }
+}

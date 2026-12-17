@@ -1,7 +1,9 @@
 {
+    "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "vampirism" } ],
     "replace": false,
     "values": [
         { "id": "vampirism:vampire_blood_bottle", "required": false },
-        { "id": "#vampirism:pure_blood", "required": false }
+        { "id": "#vampirism:pure_blood", "required": false },
+        { "id": "create_vampirism:curse_of_vampire", "required": false }
     ]
 }
