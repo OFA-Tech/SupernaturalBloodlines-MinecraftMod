@@ -61,6 +61,9 @@ public final class SupernaturalBloodlines {
         if (mods.isLoaded("bookofdragons")) {
             net.ofatech.supernaturalbloodlines.compat.bookofdragons.DragonBlood.register(modBus);
         }
+        if (mods.isLoaded("create_vampirism")) {
+            net.ofatech.supernaturalbloodlines.compat.bloodaddons.CreateOrganFoods.register(modBus);
+        }
         StalePartModifiers.register();
         net.ofatech.supernaturalbloodlines.core.rite.RiteUnlockFallback.register();
         net.ofatech.supernaturalbloodlines.core.death.FinalDeath.register();
