@@ -1,66 +1,80 @@
-# Create Vampirism 1.0 and MekaVamp 1.0 against our systems (2026-12-17)
+# Create Vampirism 1.0 and MekaVamp 1.0 interoperability
 
-Read-only audit of the two pack addons (`create_vampirism-1.0.jar`, `MekaVamp-1.0.jar` in OFA - Holy Packs
-(Client)), their jars read in `C:\Users\caiom\AppData\Local\Temp\opencode\cv-mekavamp`, never inside the repo.
-The pack itself was not touched.
+Audited the installed OFA - Holy Packs (Client) jars read-only: Create Vampirism 1.0,
+Create 6.0.10, MekaVamp 1.0, Mekanism 10.7.19.85, Vampirism 1.10.13, Werewolves
+2.0.3.4, Tensura 2.0.1.5 and Enchanted 4.2.7. The recipes below refer to the shipped
+jar data; this audit does not change the instance or its saves.
 
-## What the addons contain
+## Organs and processing
 
-**Create Vampirism** (modid `create_vampirism`, by JoGamer207):
-- Organs (player `brain`, `guts`, `liver`, `lungs`, `stomach` and `animal_*` from cow/pig/chicken/sheep loot), `bloody_mass`,
-  `arm`/`leg`, `cut_meat` line, `salt`/`salty_bucket`, `holy_pearl`, `holy_blessing`, `curse_of_vampire` (loot from
-  `vampirism:entities/vampire_baron`).
-- Recipes (Create `compacting`/`cutting`/`pressing`/`mechanical_crafting`): every organ and the cut meat compact into
-  **`vampirism:blood` fluid** (175-750 mB); `blood_generator`, `blood_filling_station`, `blood_feeder`, `blood_infused_iron_ingot`.
-- Weapons: `vampire_blaster_item` (crafted with `vampirism:human_heart`, drinks from `IVampirePlayer.drinkBlood`),
-  `holy_blaster_item` (crafted with `vampirism:holy_water_bottle_ultimate`, `magic` damage, resistance on vampires).
-  Ammo from `vampirism:blood_infused_iron_ingot` / `vampirism:holy_water_bottle_normal`.
-- It has **no blood bottle item and no pure blood item**.
+| Input | Evidence and treatment |
+|---|---|
+| `create_vampirism:liver` and `werewolves:liver` | The former is Create Vampirism's non-animal liver, with its own 180 mB compacting recipe. The latter comes from hunters, villagers and humanoid werewolves (also available as chest loot). They share `#supernaturalbloodlines:organs/humanoid_liver` for processing. The original Create recipe ID still yields 180 mB of `vampirism:blood`; the existing `#create_vampirism:organs` sequenced assembly now accepts both for Bloody Mass. |
+| `create_vampirism:animal_liver` | Cow and sheep loot. Still uses the separate 190 mB compacting recipe and is still accepted by Create's Bloody Mass assembly. |
+| Brain, guts, lungs and stomach | Create has separate animal and non-animal items and recipes. The shipped data has animal loot from cow/pig/chicken/sheep, varying by organ. No corresponding items were identified in the reviewed mods. The shipped data does not show a player loot source for Create's non-animal organs. |
+| Hearts | The blood generator's item handler and vampire blaster recipe require `vampirism:human_heart`. The immortality and Augustine rites also name that item. Vampirism's generic heart tag includes the weak heart; adopting that tag here would widen these inputs. Enchanted creeper heart and Tensura marionette heart have different identities. |
 
-**MekaVamp** (modid `mekavamp`, by World_Savior; needs Vampirism >= 1.10.12 and Mekanism):
-- Chemicals `mekavamp:blood`, `mekavamp:impure_blood`, `mekavamp:vampire_blood`, `mekavamp:pure_blood_0..3`, fluid
-  `mekavamp:pure_blood_N` (purity component copied from Vampirism's).
-- Chain: `vampirism:blood` fluid --rotary--> chemical `blood` --washing--> `blood` --centrifuge (10)--> `vampire_blood`
-  --activate--> `impure_blood` --rotary--> `vampirism:impure_blood` fluid --rotary--> chemical `blood`... and
-  `pure_blood_N+1` + `vampire_blood` --infuse--> 2x `pure_blood_N`; electrolysis of `mekavamp:pure_blood_N` fluid -> `vampire_blood`.
-- Bottle capability: `vampirism:vampire_blood_bottle` and `vampirism:pure_blood_0..4` hold their fluids (250 mB), a glass
-  bottle can be filled from the pure blood and vampire blood fluids.
-- Result: **MekaVamp produces Vampirism's own `vampire_blood_bottle` and `pure_blood_N` items**, which our code already reads.
+Werewolves' `LiverItem`, the raw-meat tags and Bloodlines' `#supernaturalbloodlines:livers`
+feeding tag retain their original behavior. Werewolves tasks that name liver and its
+consume-item advancement also keep their own requirements. No loot, stack, food
+component or ritual reward is changed.
 
-## Equivalences wired (commit dba7fd28e)
+## Blood and holy water
 
-| Addon item | Stands in for | How |
-|---|---|---|
-| `create_vampirism:curse_of_vampire` | vampire blood (Vampirism's `vampire_blood_bottle`), not a pure blood | `tags/item/vampire_blood.json` entry behind `mod_loaded vampirism`; read by `TurningHandler` (marks in turning) and `BloodBottles.held` |
-| `create_vampirism:holy_blessing` | Vampirism's `holy_water_bottle_normal` | `tags/item/holy_water.json` + `rite_item_tags/create_vampirism.json` (new file, `mod_loaded create_vampirism`) fill the Rite of Purification slot |
+- Curse of Vampires is a non-drinkable Baron drop used to build the blood generator
+  and blood feeder. It supplies neither drinkable vampire blood nor any purity tier.
+- Holy Blessing is a reusable Create mixing input: pure salt water plus Holy Blessing
+  gives back the Blessing and produces Vampirism's **normal holy water bottle**. Use
+  that bottle for the Rite of Purification and holy blaster ammo. Using the Blessing
+  directly would skip the bottle-producing step.
+- Create's organs and Bloody Mass produce `vampirism:blood`. The raw and compressed
+  cut-meat compacting recipes name the same fluid but fail to load in Create 6.0.10
+  (`fluid` instead of `id` in the result). Create's Blood Filling Station fills Vampirism's own
+  `blood_bottle` using Vampirism's `BloodHelper`. That is the ordinary blood item
+  Bloodlines already recognizes. The Blood Offering still tests the exact bottle
+  and its blood component.
+- MekaVamp's rotary recipe converts `vampirism:blood` to/from `mekavamp:blood`.
+  Washing `impure_blood` gives `blood`; it does not upgrade ordinary blood.
+  Centrifuging **ten units of `mekavamp:vampire_blood`** gives one unit of
+  `pure_blood_0`. Electrolysis of lower-purity fluid yields higher-purity chemical
+  plus vampire-blood chemical; infusion combines those chemicals in the reverse
+  direction. The 0–4 tiers have their own fluid/chemical rotary recipes. The jar
+  registers a 250 mB glass-bottle capability mapping its vampire-blood fluid and
+  the five pure fluids to Vampirism's existing bottle items. The shipped recipes
+  do not provide a path from ordinary Create blood to the vampire/pure chain or
+  a rotary pair for MekaVamp's vampire-blood fluid. No new upgrade or conversion
+  recipe is introduced.
 
-Kept exact on purpose: `vampirism:blood_bottle` (the Blood Offering carries the `vampirism:bottle_blood` component),
-`vampirism:vampire_blood_bottle` and `vampirism:pure_blood_0..4` (purity). No item id, drop table or purity was changed.
+## Weapons
 
-The two tag ids are now public constants `OurTags.VAMPIRE_BLOOD` / `OurTags.BLOOD_DRINKS` (+ new `OurTags.HOLY_WATER`);
-`TurningHandler.VAMPIRISM_VAMPIRE_BLOOD` and `TransitionHandler.BLOOD_DRINKS` are the same keys as before.
+`VampireBlaster.use` and `HolyBlaster.use` first require the active Vampirism
+vampire and hunter factions respectively, then apply their own ammo/reload
+checks. They spawn owner-tracked `ThrowableItemProjectile` subclasses; on impact
+the damage uses the level's `magic()` source without attacker attribution.
+Vampire shots can feed the owner through `IVampirePlayer.drinkBlood`; holy shots
+buff the shooter with resistance and have their own blindness/confusion and
+extra-damage logic. These are not silver, white oak, or sword-blocking routes.
 
-Tests: `RiteItemDataTest.theBloodAddonsFillTheTagsOfTheBottlesTheyStandInFor` (unit), `RiteItemScanTest` (scan, green),
-`RiteItemTagGameTests.theBloodAddonsBloodFillsTheTagsTheBottlesFill` (in game, real pack only). 67 unit tests of the
-rite table, scan, unlock and book suites passed on `dba7fd28e`.
+The active-faction check means Werewolves-faction hybrids cannot fire the vampire
+blaster. Extending that permission and deciding what meter a shot feeds would be
+a separate balance decision. Attributing the magic damage would also affect
+downstream combat hooks, so the projectile route stays as shipped.
 
-## Left as is, with reason
+## Reproducing the recipe check
 
-- **Weapons** (`vampire_blaster_item`, `holy_blaster_item`): they go through Vampirism's own `IVampirePlayer` API and
-  `magic` damage, the same route our silver weapons already use; they are not in any of our weapon restrictions
-  (`silver_blades`, SBM exempt tag). Tagging them holy water or silver would break the owner's weapon restrictions.
-- **Organs / `livers` tag**: Vampirism's own `human_heart` is worth 200 blood in Vampirism's data map, a cow liver 7.
-  The liver tag would let a raw animal organ feed a hybrid type; purity and balance say no.
-- **MekaVamp fluids/chemicals**: they only ever give Vampirism's items or `vampirism:blood` fluid; no new item of ours
-  maps to them.
-- **`create_vampirism:holy_water_bottle_normal` (ammo recipe)**: our rite takes the normal bottle only, as before;
-  the ultimate bottle would add a stronger holy water to the rite, which the owner has not approved.
-- **`create_vampirism:bloody_mass` / `cut_meat` -> `blood_drinks`**: the compacted fluid is human blood in Vampirism's
-  model too (Vampirism's own `blood_bottle` is rotten flesh + glass), so a datapack can add them; not done because
-  it would let a hybrid in transition drink them, which changes the transition.
+Copy Create Vampirism, Create, MekaVamp, Mekanism, Vampirism and Werewolves to a
+scratch directory, then run:
 
-## Not verified
+```powershell
+.\gradlew.bat --offline runGameTestServer '-PkeepOnly=geckolib,curios' "-PaddonJars=$jars" '-PgameTestDir=build/blood-addon-gametest-pack-jars'
+```
 
-- The new GameTest runs only in a production client, i.e. in the owner's pack; it has not been run.
-- The mod's own tag files are not reloaded by the test harness, so the unit tests check the files, not a live reload.
-- The curse's effect when drunk by a mortal player (turning) was reasoned from the tag, not played.
+With those six jars matching the installed pack by SHA-256, all 2,096 required
+GameTests passed. The `blood_addon_interop` batch looked up the live compacting
+and sequenced-assembly recipes and checked their ingredients and the humanoid
+liver output. A separate `runGameTestServer -PkeepOnly=none` run passed all 81
+required tests.
+
+The isolated server also reports five other rejected stock Create Vampirism recipes:
+processed cut meat, blood-infused iron, salty water, salt extraction and the blood
+feeder. Those are separate addon-data defects; the liver and Bloody Mass recipes load.
