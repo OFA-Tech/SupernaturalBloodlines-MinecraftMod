@@ -1,5 +1,7 @@
 package net.ofatech.supernaturalbloodlines.core.raceform;
 
+import java.util.Optional;
+import net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 
 /**
@@ -96,10 +98,11 @@ public final class EyeLight {
     /**
      * What the eyes show now. {@code iris} and {@code sclera} are the colours to paint (0xrrggbb), or -1 for the kind's default: the rank's colour as the iris of a
      * werewolf-like (the "Rank" swatch) and the skin's own for anyone else; the dark sclera of a hybrid kind and the skin's own for anyone else.
+     * A wolf's explicit {@link SlotChoice#SKIN_COLOUR} leaves the iris pixels alone.
      */
     public record Eyes(int iris, int sclera, boolean glow) {
         public boolean rankIris(Kind kind) {
-            return iris < 0 && (kind == Kind.WOLF || kind == Kind.HYBRID);
+            return iris == -1 && (kind == Kind.WOLF || kind == Kind.HYBRID);
         }
     }
 
@@ -109,19 +112,22 @@ public final class EyeLight {
      * colour, and a hybrid kind's sclera goes dark too; a pure werewolf keeps its sclera and a pure vampire its own iris. Calm again, the picks come back.
      */
     public static Eyes now(Kind kind, int pickIris, int pickSclera, boolean glowChosen, boolean angry, boolean transformed, boolean flare) {
-        return now(kind, pickIris, pickSclera, glowChosen, angry, transformed, flare, false);
-    }
-
-    /**
-     * The same, {@code rankIris} for a wolf-side iris of the Rank swatch ({@link SlotChoice#RANK}), which reads as no iris of its own (owner 2026-12-16: with the Rank glow
-     * box on, calm, it glows in the rank's colour).
-     */
-    public static Eyes now(Kind kind, int pickIris, int pickSclera, boolean glowChosen, boolean angry, boolean transformed, boolean flare, boolean rankIris) {
         boolean out = kind != Kind.NONE && (angry || transformed || flare);
         boolean wolfSide = kind == Kind.WOLF || kind == Kind.HYBRID;
-        int iris = out && wolfSide ? -1 : rankIris && wolfSide ? -1 : pickIris;
+        int iris = out && wolfSide ? -1 : pickIris;
         int sclera = out && kind == Kind.HYBRID ? -1 : pickSclera;
         return new Eyes(iris, sclera, glowChosen || out);
+    }
+
+    /** Pure werewolf on a player head. Empty leaves the eyes to the chosen piece; thumbnails show the tile's own design. */
+    public static Optional<Eyes> wolfFace(SlotChoice pick, boolean glowChosen, boolean flaring, boolean thumbnail) {
+        boolean out = NaturalEyes.supernatural(pick) || !thumbnail && flaring;
+        if (!out && !NaturalEyes.rank(pick) && (thumbnail || pick.pieces().filter(pieces -> !pieces.isEmpty()).isPresent())) {
+            return Optional.empty();
+        }
+        int iris = pick.tint() == SlotChoice.SKIN_COLOUR ? SlotChoice.SKIN_COLOUR : NaturalEyes.calmIris(pick);
+        int sclera = SlotChoice.isCustom(pick.sclera()) ? pick.sclera() & 0xFFFFFF : -1;
+        return Optional.of(now(Kind.WOLF, iris, sclera, !thumbnail && glowChosen && iris != SlotChoice.SKIN_COLOUR, false, false, out));
     }
 
     /**
@@ -129,7 +135,7 @@ public final class EyeLight {
      * rank colour added full bright over the eyes, the brighter step over a vampire's glow (#1821, #1883). A picked iris that glows is not the rank's.
      */
     public static boolean rankGlow(Kind kind, Eyes eyes) {
-        return (kind == Kind.WOLF || kind == Kind.HYBRID) && eyes.glow() && eyes.iris() < 0;
+        return eyes.rankIris(kind) && eyes.glow();
     }
 
     /** A face mark of the Eyes slot: it paints the eyes' colour, so a werewolf-like is neither offered it nor has it drawn over its rank eyes. */

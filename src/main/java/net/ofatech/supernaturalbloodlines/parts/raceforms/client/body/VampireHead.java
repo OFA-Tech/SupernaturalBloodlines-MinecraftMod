@@ -17,7 +17,6 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.appearance.FaceFit;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
-import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfEyeColour;
 import net.ofatech.supernaturalbloodlines.core.raceform.EyeLight;
 import net.ofatech.supernaturalbloodlines.core.raceform.EyeStyle;
@@ -130,7 +129,7 @@ public final class VampireHead {
 
     /** Whether the eyes of this player are drawn here, in the style they chose: a piece that paints eyes of its own (Luminous' odd eyes) leaves them to this draw. */
     public static boolean drawsEyes(Player player) {
-        return takesOver(player) && !pickedType(player);
+        return takesOver(player) && current(player).isPresent() && !pickedType(player);
     }
 
     private static boolean pickedType(Player player) {
@@ -165,9 +164,8 @@ public final class VampireHead {
         // glowing, lit like the skin when not
         boolean wolfHuman = VampireLook.isHybrid(player) && WolfLook.current(player).filter("HUMAN"::equals).isPresent();
         // owner 2026-12-13: calm, the Eyes picks (a Custom iris and sclera; the Rank swatch is the default); angry, transformed or flaring, the rank iris (and a hybrid
-        // kind's dark sclera) and the glow (EyeLight.now); a Rank swatch is the rank's iris whether a tile is worn or not (owner 2026-12-16)
-        EyeLight.Eyes mood = EyeMood.eyes(player, look.glowing() || wolfHuman && WolfEyes.glowsInHuman(player)
-                || EyeMood.picks(player).tint() == SlotChoice.RANK && !FormLooks.vampireEyes(player));
+        // kind's dark sclera) and the glow (EyeLight.now)
+        EyeLight.Eyes mood = EyeMood.eyes(player, look.glowing() || wolfHuman && WolfEyes.glowsInHuman(player));
         EyeLight.Decision how = EyeLight.decide(VampireLook.isHybrid(player), mood.glow(), EyeStyle.dark(look.eye()), wolfHuman);
         Optional<WolfEyeColour.Colour> rank = how.source() == EyeLight.Source.RANK && mood.iris() < 0 ? WolfEyes.colourOf(player) : Optional.empty();
         int rankCore = mood.iris() >= 0 ? mood.iris() : rank.map(WolfEyeColour.Colour::core).orElse(VampireEyes.NO_RANK);

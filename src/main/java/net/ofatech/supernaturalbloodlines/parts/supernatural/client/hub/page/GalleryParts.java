@@ -1059,6 +1059,7 @@ final class GalleryParts {
         SlotChoice cur = st.choice(c.p());
         String worn = cur.pieces().map(pieces -> pieces.stream().findFirst().orElse("")).orElseGet(() -> st.star(c));
         boolean ownEyes = worn.isEmpty();
+        boolean wolfOwnEyes = ownEyes && c.werewolf();
         if (ownEyes && !c.rankEyes()) {
             // no eye piece: a pure vampire's eyes are the Vampire eyes pickers'; anyone else has nothing to colour
             return y;
@@ -1081,7 +1082,13 @@ final class GalleryParts {
             int value = irisRow ? cur.tint() : cur.sclera();
             boolean custom = SlotChoice.isCustom(value);
             List<Swatch> row = new ArrayList<>();
-            if (ownEyes) {
+            if (wolfOwnEyes) {
+                if (irisRow) {
+                    // Keep None (or the race default) selected when only its iris colour changes.
+                    boolean rank = value == SlotChoice.RANK || value == -1;
+                    row.add(new Swatch(rankRgb(c), rank, false, Component.translatable(KEY + "eyes.rank"), cur.withTint(SlotChoice.RANK)));
+                }
+            } else if (ownEyes) {
                 // the default: the Rank swatch (the rank's colour now) for the iris, the kind's own sclera (a hybrid kind's dark one)
                 int rgb = irisRow ? rankRgb(c) : VampireLook.isHybrid(c.p()) ? 0x0A0A0A : 0xEBEBEB;
                 boolean bareHybrid = VampireLook.isHybrid(c.p()) && net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.hybridUsesGalleryEyes(cur, false);
@@ -1120,7 +1127,7 @@ final class GalleryParts {
                 // None on a hybrid already shows the bare skin, so its skin swatch reads as chosen
                 boolean bare = ownEyes && VampireLook.isHybrid(c.p()) && !custom && cur.pieces().isPresent();
                 // Natural with no colour of its own (-1) is the skin's too
-                row.addFirst(new Swatch(-1, value == skin || bare || natural && value == -1, false, Component.translatable(KEY + "colour.skin"), picked));
+                row.addFirst(new Swatch(-1, value == skin || bare || (natural || wolfOwnEyes && !irisRow) && value == -1, false, Component.translatable(KEY + "colour.skin"), picked));
             }
             if (!drake) {
                 // the slot's palette and Custom: any colour, as a Custom value (drawn by the eye's mask, the body's ramps or the skin's own eyes)

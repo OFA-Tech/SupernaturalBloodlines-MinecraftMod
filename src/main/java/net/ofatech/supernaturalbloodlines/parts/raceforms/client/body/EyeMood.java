@@ -54,23 +54,14 @@ public final class EyeMood {
 
     public static EyeLight.Eyes eyes(Player p, boolean glowChosen) {
         SlotChoice eyes = picks(p);
-        int tint = eyes.tint();
-        int iris = SlotChoice.isCustom(tint) ? tint & 0xFFFFFF : -1;
+        int iris = NaturalEyes.calmIris(eyes);
         int sclera = SlotChoice.isCustom(eyes.sclera()) ? eyes.sclera() & 0xFFFFFF : -1;
-        boolean rank = tint == SlotChoice.RANK;
         if (FormLooks.eyeThumbnail(p.getUUID()).isPresent()) {
             // a tile's picture: its own design only (Supernatural is the flare's look, never the live one)
-            if (NaturalEyes.supernatural(eyes)) {
-                return EyeLight.now(kind(p), iris, sclera, false, false, false, true);
-            }
-            // the Rank swatch on a Natural tile: its iris in the rank's colour, calm (#1925)
-            return rank && NaturalEyes.rank(eyes) ? new EyeLight.Eyes(-1, sclera, false) : new EyeLight.Eyes(iris, sclera, false);
+            return NaturalEyes.supernatural(eyes) ? EyeLight.now(kind(p), iris, sclera, false, false, false, true) : new EyeLight.Eyes(iris, sclera, false);
         }
-        EyeLight.Kind k = kind(p);
-        // a pure werewolf's calm eyes follow the Rank swatch even with no tile on it (owner 2026-12-16)
-        boolean rankNow = rank && k == EyeLight.Kind.WOLF && !FormLooks.vampireEyes(p);
-        return EyeLight.now(k, iris, sclera, glowChosen || rankNow, EyeColorClient.angry(p), EyeColorClient.inWerewolfForm(p),
-                NaturalEyes.out(eyes, FlareState.on(p.getId())), rankNow);
+        return EyeLight.now(kind(p), iris, sclera, glowChosen, EyeColorClient.angry(p), EyeColorClient.inWerewolfForm(p),
+                NaturalEyes.out(eyes, FlareState.on(p.getId())));
     }
 
     /** A werewolf-like whose iris takes the rank's colour now: angry, in a Werewolves form, flaring or wearing Supernatural (#1925). */

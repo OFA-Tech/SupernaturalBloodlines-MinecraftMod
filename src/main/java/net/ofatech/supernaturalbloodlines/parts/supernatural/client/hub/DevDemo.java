@@ -105,6 +105,10 @@ final class DevDemo {
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = false;
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolf = false;
         var gallery = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.get();
+        if (arg.equals("face")) {
+            gallery.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, ""));
+            return;
+        }
         boolean human = arg.endsWith("_human");
         String slot = arg.substring(0, arg.lastIndexOf('_'));
         var kind = human ? net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN : net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.TRUE;
