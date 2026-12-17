@@ -70,6 +70,8 @@ final class DevScene {
     private static String pickRace;
     private static Float pitchNow;
     private static boolean airNow;
+    private static boolean rowNow;
+    private static net.ofatech.supernaturalbloodlines.core.mimicry.MimicView mimicNow;
     private static boolean listening;
     private static boolean showing;
     /** A slime body faces the camera square on (its body otherwise keeps whatever yaw it last had, and the front view is a corner). */
@@ -430,10 +432,11 @@ final class DevScene {
                 }
             });
         }
-        mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        // "fp": the first person, with the GUI on (a hidden GUI hides the hand too); "rear": the third person from behind
+        mc.options.setCameraType(flags.contains("fp") ? CameraType.FIRST_PERSON : flags.contains("rear") ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
         // "hitbox": the boxes F3+B draws (the hitbox and the eye line), to check what you see is what you hit
         mc.getEntityRenderDispatcher().setRenderHitBoxes(flags.contains("hitbox"));
-        mc.options.hideGui = !flags.contains("skin_cmd") && !flags.contains("restart_cmd") && !flags.contains("reset_cmd");
+        mc.options.hideGui = !flags.contains("fp") && !flags.contains("skin_cmd") && !flags.contains("restart_cmd") && !flags.contains("reset_cmd");
         mc.options.keyShift.setDown(name.startsWith("crouch") || flags.contains("crouch"));
         showing = HORIZONS.containsKey(name) || name.startsWith("bug_") || name.startsWith("storm") || name.startsWith("milim") || List.of("ogre", "kijin", "wicked", "luminous", "daemon", "ranga", "gabiru", "souka", "goblin", "hobgoblin", "orc", "orclord", "harpy", "carrion", "elf", "merfolk", "giant", "skeleton", "adalmann", "dryad",
                 "dwarf", "motes", "salamander", "elemental", "ifrit", "sylphide", "undine", "war_gnome", "hinata", "seraph", "saint").contains(name.replace("_human", "")) || ADDON_SPIRITS.contains(name)
@@ -493,6 +496,12 @@ final class DevScene {
                         net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE Great Sage's carousel could not be opened: {}", ex.toString());
                     }
                 }
+                if (p != null && mimicNow != null) {
+                    p.setData(net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved.VIEW, mimicNow);
+                }
+                if (p != null && rowNow && p.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat boat) {
+                    boat.setPaddleState(true, true);
+                }
                 if (p != null && airNow) {
                     p.setOnGround(false); // off the ground: the winged bodies fly
                 }
@@ -521,7 +530,35 @@ final class DevScene {
         mc.player.setItemSlot(EquipmentSlot.CHEST, flags.contains("armour") ? new ItemStack(Items.IRON_CHESTPLATE) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.LEGS, flags.contains("armour") ? new ItemStack(Items.IRON_LEGGINGS) : ItemStack.EMPTY);
         mc.player.setItemSlot(EquipmentSlot.FEET, flags.contains("armour") ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
-        mc.player.setItemSlot(EquipmentSlot.OFFHAND, flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
+        // "off_<namespace>.<path>": that item in the off hand (the first person shows the race's own arm in the empty main hand beside it)
+        ItemStack off = flags.stream().filter(fl -> fl.startsWith("off_")).findFirst()
+                .flatMap(fl -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.parse(fl.substring(4).replaceFirst("\\.", ":"))))
+                .map(ItemStack::new).orElseGet(() -> flags.contains("armour") ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
+        mc.player.setItemSlot(EquipmentSlot.OFFHAND, off.copy());
+        if (server != null) {
+            server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemSlot(EquipmentSlot.OFFHAND, off.copy()));
+        }
+        // "mimic_<namespace>.<path>": the player drawn as that mob's copy through Mimicry's view (a vanilla humanoid copy: mimic_minecraft.zombie), set each tick
+        mimicNow = flags.stream().filter(fl -> fl.startsWith("mimic_")).findFirst()
+                .map(fl -> new net.ofatech.supernaturalbloodlines.core.mimicry.MimicView(java.util.Optional.of(new net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey(
+                        net.minecraft.resources.ResourceLocation.parse(fl.substring(6).replaceFirst("\\.", ":")), "")), java.util.Optional.empty(), false)).orElse(null);
+        if (mimicNow == null) {
+            mc.player.setData(net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved.VIEW, net.ofatech.supernaturalbloodlines.core.mimicry.MimicView.NONE);
+        }
+        // "boat": the player sits in an oak boat (both paddles pulled each tick, so it rows); without it, the player gets off any vehicle
+        rowNow = flags.contains("boat");
+        if (server != null) {
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayers().get(0);
+                sp.stopRiding();
+                if (rowNow) {
+                    var boat = new net.minecraft.world.entity.vehicle.Boat(sp.level(), sp.getX(), sp.getY(), sp.getZ());
+                    boat.setYRot(sp.getYRot());
+                    sp.level().addFreshEntity(boat);
+                    sp.startRiding(boat, true);
+                }
+            });
+        }
         // a show scene's stand-in race outlives the scene otherwise, and the next scene (a slime body) is drawn as that race's human body
         PreviewOverride.clear(mc.player.getUUID());
         if (name.equals("eyes")) {
