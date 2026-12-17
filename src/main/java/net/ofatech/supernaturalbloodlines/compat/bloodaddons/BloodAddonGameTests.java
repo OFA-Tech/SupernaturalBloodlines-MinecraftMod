@@ -25,7 +25,7 @@ public final class BloodAddonGameTests {
     }
 
     @GameTest(batch = "blood_addon_interop", template = "empty", templateNamespace = SupernaturalBloodlines.MODID)
-    public static void createProcessesHumanoidLiversWithoutChangingTheirFoodTags(GameTestHelper helper) throws ReflectiveOperationException {
+    public static void createProcessesHumanoidLiversAndTheyStayLivers(GameTestHelper helper) throws ReflectiveOperationException {
         var recipes = helper.getLevel().getRecipeManager();
         var compacting = recipes.byKey(ResourceLocation.parse(ORGANS + "liver_to_blood")).orElseThrow().value();
         var animalCompacting = recipes.byKey(ResourceLocation.parse(ORGANS + "animal_liver_to_blood")).orElseThrow().value();
@@ -38,7 +38,7 @@ public final class BloodAddonGameTests {
         helper.assertTrue(humanoid.test(createLiver) && organs.test(createLiver), "Create liver no longer processes");
         helper.assertTrue(!humanoid.test(animalLiver) && animal.test(animalLiver) && organs.test(animalLiver), "animal liver has the wrong recipe");
         helper.assertTrue(!humanoid.test(item("vampirism:human_heart")), "human heart matched the humanoid liver recipe");
-        helper.assertTrue(!createLiver.is(OurTags.LIVERS) && !animalLiver.is(OurTags.LIVERS), "a Create liver gained hybrid feeding privileges");
+        helper.assertTrue(createLiver.is(OurTags.LIVERS) && animalLiver.is(OurTags.LIVERS), "a Create liver is not a liver for a hybrid type (owner 2026-12-17)");
         if (ModList.get().isLoaded("werewolves")) {
             ItemStack werewolfLiver = item("werewolves:liver");
             helper.assertTrue(humanoid.test(werewolfLiver) && organs.test(werewolfLiver), "Werewolves liver did not match both Create processing inputs");

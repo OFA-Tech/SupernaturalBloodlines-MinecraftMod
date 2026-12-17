@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    { "id": "werewolves:liver", "required": false }
+    { "id": "werewolves:liver", "required": false },
+    { "id": "create_vampirism:liver", "required": false },
+    { "id": "create_vampirism:animal_liver", "required": false }
   ]
 }

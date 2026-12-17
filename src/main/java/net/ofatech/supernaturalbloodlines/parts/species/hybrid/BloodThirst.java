@@ -75,15 +75,16 @@ public final class BloodThirst {
 
     /** The blood a food fills: our raw meats, and any item another mod tags as raw meat (R705). */
     private static int drops(ItemStack food) {
-        return RawMeatBlood.drops(BuiltInRegistries.ITEM.getKey(food.getItem()).toString(), food.is(Tags.Items.FOODS_RAW_MEAT) || food.is(LEGACY_RAW_MEAT),
+        return RawMeatBlood.drops(BuiltInRegistries.ITEM.getKey(food.getItem()).toString(),
+                food.is(Tags.Items.FOODS_RAW_MEAT) || food.is(LEGACY_RAW_MEAT) || food.is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.RAW_MEATS),
                 food.is(net.ofatech.supernaturalbloodlines.shared.tags.OurTags.LIVERS));
     }
 
-    /** A hybrid type finished eating this food: a raw meat (the liver best) adds a little blood on top of its food value, anything else adds none (R545). */
+    /** A hybrid type finished eating this food: a raw meat (the liver best) adds a little blood on top of its food value, a heart a vampire's share, anything else none (R545). */
     public static void eatRaw(ServerPlayer p, ItemStack food) {
         int drops = drops(food);
         if (drops > 0 && applies(p)) {
-            addThirst(p, drops, false);
+            addThirst(p, drops, RawMeatBlood.HEARTS.containsKey(BuiltInRegistries.ITEM.getKey(food.getItem()).toString()));
         }
     }
 

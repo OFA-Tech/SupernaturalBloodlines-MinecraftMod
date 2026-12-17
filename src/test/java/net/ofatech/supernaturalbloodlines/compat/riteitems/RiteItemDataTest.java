@@ -112,9 +112,10 @@ class RiteItemDataTest {
     }
 
     @Test
-    void humanoidLiverInterchangeIsForProcessingOnly() throws IOException {
+    void humanoidLiverInterchangeKeepsTheAnimalLiverOutOfProcessing() throws IOException {
         String items = NS + "/tags/item/";
-        assertEquals(Set.of("werewolves:liver"), values(items + "livers.json"));
+        // owner 2026-12-17: both Create livers feed a hybrid type like Werewolves' liver; processing still tells them apart
+        assertEquals(Set.of("werewolves:liver", "create_vampirism:liver", "create_vampirism:animal_liver"), values(items + "livers.json"));
         assertEquals(Set.of("werewolves:liver", "create_vampirism:liver"), values(items + "organs/humanoid_liver.json"));
         assertEquals(Set.of("#" + NS + ":organs/humanoid_liver"), values("create_vampirism/tags/item/organs.json"));
         String path = "create_vampirism/recipe/vampire/organs_to_blood_line/liver_to_blood.json";
