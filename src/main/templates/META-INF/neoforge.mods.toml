@@ -166,6 +166,14 @@ config="${mod_id}.devshots.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
+# The humanoid liver compacting recipe extends Create Vampirism's original recipe ID.
+[[dependencies.${mod_id}]]
+    modId="create_vampirism"
+    type="optional"
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"
+
 # Open Parties and Claims (and its Team Claims fork, same id): the pack mirrors to a party. Reached by reflection, so it is not a build dependency;
 # any version loads (an out-of-range optional mod stops FML), and an API this mod does not know only turns the link off with a warning.
 [[dependencies.${mod_id}]]

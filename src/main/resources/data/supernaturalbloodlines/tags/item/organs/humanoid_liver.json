@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "create_vampirism:liver", "required": false },
+    { "id": "werewolves:liver", "required": false }
+  ]
+}

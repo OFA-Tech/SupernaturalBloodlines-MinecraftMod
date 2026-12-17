@@ -98,19 +98,31 @@ class RiteItemDataTest {
     }
 
     @Test
-    void theBloodAddonsFillTheTagsOfTheBottlesTheyStandInFor() throws IOException {
-        // owner 2026-12-17: Create Vampirism's Holy Blessing stands in for Vampirism's holy water in the Rite of Purification
+    void addonCatalystsCannotReplaceBloodOrHolyWaterBottles() throws IOException {
         RiteItemTable t = table();
-        assertEquals(List.of(id(NS + ":holy_water")), t.tagsOf(id("create_vampirism:holy_blessing")));
-        // purity is kept: the curse is a whole vampire's blood, not a pure_blood_1; a rite that asks for a pure blood takes Vampirism's own
-        assertTrue(t.tagsOf(id("vampirism:pure_blood_1")).isEmpty(), "pure_blood_1 must stay exact, not be filled by a curse");
+        assertTrue(t.tagsOf(id("create_vampirism:holy_blessing")).isEmpty());
+        assertTrue(t.tagsOf(id("vampirism:pure_blood_1")).isEmpty(), "pure_blood_1 must stay exact");
         String items = NS + "/tags/item/";
         Set<String> vampireBlood = values(items + "vampire_blood.json");
-        assertTrue(vampireBlood.containsAll(Set.of("create_vampirism:curse_of_vampire", "#vampirism:pure_blood", "vampirism:vampire_blood_bottle")), vampireBlood.toString());
-        assertTrue(values(items + "holy_water.json").contains("create_vampirism:holy_blessing"));
+        assertEquals(Set.of("#vampirism:pure_blood", "vampirism:vampire_blood_bottle"), vampireBlood);
+        assertEquals(Set.of("vampirism:holy_water_bottle_normal"), values(items + "holy_water.json"));
         // the Blood Offering names Vampirism's bottle with a component, so only that bottle stays exact (the unit test has no Vampirism items)
         String offering = Files.readString(data().resolve(NS + "/enchanted/circle_magic/rite/blood_offering.json"));
         assertTrue(offering.contains("\"vampirism:blood_bottle\"") && offering.contains("\"components\""), "blood_offering no longer names the bottle with its blood");
+    }
+
+    @Test
+    void humanoidLiverInterchangeIsForProcessingOnly() throws IOException {
+        String items = NS + "/tags/item/";
+        assertEquals(Set.of("werewolves:liver"), values(items + "livers.json"));
+        assertEquals(Set.of("werewolves:liver", "create_vampirism:liver"), values(items + "organs/humanoid_liver.json"));
+        assertEquals(Set.of("#" + NS + ":organs/humanoid_liver"), values("create_vampirism/tags/item/organs.json"));
+        String path = "create_vampirism/recipe/vampire/organs_to_blood_line/liver_to_blood.json";
+        JsonObject recipe = JsonParser.parseString(Files.readString(data().resolve(path))).getAsJsonObject();
+        assertEquals(NS + ":organs/humanoid_liver", recipe.getAsJsonArray("ingredients").get(0).getAsJsonObject().get("tag").getAsString());
+        JsonObject result = recipe.getAsJsonArray("results").get(0).getAsJsonObject();
+        assertEquals("vampirism:blood", result.get("id").getAsString());
+        assertEquals(180, result.get("amount").getAsInt());
     }
 
     @Test

@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#supernaturalbloodlines:organs/humanoid_liver", "required": false }
+  ]
+}

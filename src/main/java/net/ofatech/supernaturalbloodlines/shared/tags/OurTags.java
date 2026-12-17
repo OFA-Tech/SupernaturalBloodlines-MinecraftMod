@@ -20,12 +20,6 @@ public final class OurTags {
     public static final TagKey<Item> WHITE_OAK_ASH_DAGGERS = item("white_oak_ash_daggers");
     /** Our vervain and any other mod's. */
     public static final TagKey<Item> VERVAIN = item("vervain");
-    /** Vampire blood that turns a player who drinks it (TurningHandler) and marks them in the turning (BloodBottles); Vampirism's bottles, and any other mod's. */
-    public static final TagKey<Item> VAMPIRE_BLOOD = item("vampire_blood");
-    /** Human blood that is drunk (a hybrid in transition, BloodBottles' human blood); Vampirism's blood bottle, and any other mod's. */
-    public static final TagKey<Item> BLOOD_DRINKS = item("blood_drinks");
-    /** Holy water (the Rite of Purification's slot through rite_item_tags); Vampirism's normal bottle, and any other mod's. */
-    public static final TagKey<Item> HOLY_WATER = item("holy_water");
     /** The Werewolves liver and any other mod's: the best raw meat for a hybrid type's blood. */
     public static final TagKey<Item> LIVERS = item("livers");
     /** Enchanted's garlic crop (and any other mod's) in whose last growth stages a vampire is hurt. */

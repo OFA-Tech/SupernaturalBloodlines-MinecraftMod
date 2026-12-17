@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    { "id": "vampirism:holy_water_bottle_normal", "required": false },
-    { "id": "create_vampirism:holy_blessing", "required": false }
+    { "id": "vampirism:holy_water_bottle_normal", "required": false }
   ]
 }

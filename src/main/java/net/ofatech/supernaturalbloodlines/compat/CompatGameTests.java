@@ -19,6 +19,9 @@ public final class CompatGameTests {
         boolean artifacts = net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("artifacts");
         // the drink itself names no Book of Dragons class, so it is checked in every set
         e.register(net.ofatech.supernaturalbloodlines.compat.bookofdragons.DragonBloodGameTests.class);
+        if (mods.isLoaded("create_vampirism") && mods.isLoaded("create") && mods.isLoaded("vampirism")) {
+            e.register(net.ofatech.supernaturalbloodlines.compat.bloodaddons.BloodAddonGameTests.class);
+        }
         if (mods.isLoaded("enchanted")) {
             e.register(net.ofatech.supernaturalbloodlines.compat.riteitems.RiteItemTagGameTests.class);
         }

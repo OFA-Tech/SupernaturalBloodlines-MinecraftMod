@@ -2,7 +2,9 @@ package net.ofatech.supernaturalbloodlines.parts.species.hybrid;
 
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,7 +25,6 @@ import net.ofatech.supernaturalbloodlines.parts.species.OutcomeExecutor;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesContext;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesRegistries;
 import net.ofatech.supernaturalbloodlines.parts.species.item.UnstableEffect;
-import net.ofatech.supernaturalbloodlines.shared.tags.OurTags;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -35,8 +36,9 @@ import org.jetbrains.annotations.Nullable;
  * decremented from the player tick, so a relog resumes it and the state survives death (copyOnDeath).
  */
 public final class TransitionHandler {
-    /** Drinks that count as "other blood" for a player in transition (Vampirism's blood bottle, and anything tagged blood_drinks). */
-    public static final TagKey<Item> BLOOD_DRINKS = OurTags.BLOOD_DRINKS;
+    /** Drinks that count as "other blood" for a player in transition (Vampirism's blood bottle). */
+    public static final TagKey<Item> BLOOD_DRINKS = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "blood_drinks"));
 
     private TransitionHandler() {
     }

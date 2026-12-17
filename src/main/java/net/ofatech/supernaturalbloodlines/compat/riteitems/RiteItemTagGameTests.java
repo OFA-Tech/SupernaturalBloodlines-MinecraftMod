@@ -127,27 +127,6 @@ public final class RiteItemTagGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
-    public static void theBloodAddonsBloodFillsTheTagsTheBottlesFill(GameTestHelper helper) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.production) {
-            // a data pack of the mod itself: it is not read in the test harness, which reloads only the data of the run
-            helper.succeed();
-            return;
-        }
-        ItemStack curse = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("create_vampirism:curse_of_vampire")));
-        ItemStack blessing = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("create_vampirism:holy_blessing")));
-        // the Rite of Purification's slot (it names Vampirism's normal holy water bottle) through the rite_item_tags table
-        RiteItemTable table = RiteItemTable.current();
-        ResourceLocation normal = ResourceLocation.parse("vampirism:holy_water_bottle_normal");
-        helper.assertTrue(table.accepts(normal, false, id -> curse.is(TagKey.create(Registries.ITEM, id))), "the Curse of Vampires is not holy water");
-        helper.assertTrue(table.accepts(normal, false, id -> blessing.is(TagKey.create(Registries.ITEM, id))), "the Holy Blessing is not holy water");
-        // drinking: Create Vampirism's curse is vampire blood, Vampirism's pure blood bottles stay so, a plain glass bottle stays out
-        helper.assertTrue(curse.is(OurTags.VAMPIRE_BLOOD), "the Curse of Vampires is not in vampire_blood");
-        helper.assertTrue(blessing.is(OurTags.HOLY_WATER), "the Holy Blessing is not in holy_water");
-        helper.assertTrue(!new ItemStack(Items.GLASS_BOTTLE).is(OurTags.VAMPIRE_BLOOD), "an empty glass bottle is vampire blood");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", templateNamespace = NS)
     public static void theSilverPoppetGuardsAgainstAnyAmmoOfTheSilverAmmoTag(GameTestHelper helper) {
         ServerPlayer attacker = TestPlayers.createDuelist(helper);
         ServerPlayer victim = TestPlayers.createDuelist(helper);
