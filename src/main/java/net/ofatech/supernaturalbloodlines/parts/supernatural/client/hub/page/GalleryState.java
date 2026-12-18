@@ -361,9 +361,14 @@ public final class GalleryState {
         hoverVamp = null;
         hoverWolf = null;
         previewBox = null;
-        return new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed, vampire, werewolf,
+        Ctx ctx = new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed, vampire, werewolf,
                 GalleryModel.rankEyes(vampire, VampireLook.isHybrid(p) && !devVampire, werewolf));
+        raceEyes = slot == Slot.EYES ? raceIn(ctx) : List.of();
+        return ctx;
     }
+
+    /** The race's own eye pieces in the open Eyes slot: what the race tile stands for when the Glow (flare) box is added to it. */
+    private List<String> raceEyes = List.of();
 
     private static Form previewForm(Section section, GalleryModel.Group group, Form form) {
         return GalleryModel.previewForm(section == Section.FACE, section == Section.GALLERY, group, form).orElse(null);
@@ -506,8 +511,30 @@ public final class GalleryState {
         return draconic && s != Slot.BODY ? Form.TRUE : form;
     }
 
+    /** The open slot's choice: in Eyes the tile and the calm picks, without the Glow (flare) box ({@link #flareOn}). */
     SlotChoice choice(LocalPlayer p) {
-        return slot == null ? SlotChoice.DEFAULT : p.getData(AppearanceSaved.LOOKS).of(choiceForm(slot)).of(slot).cleaned(slot);
+        return slot == null ? SlotChoice.DEFAULT : net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.calm(rawChoice(p));
+    }
+
+    private SlotChoice rawChoice(LocalPlayer p) {
+        return p.getData(AppearanceSaved.LOOKS).of(choiceForm(slot)).of(slot).cleaned(slot);
+    }
+
+    /** Whether the open Eyes slot has the Glow (flare) box ticked in its choice. */
+    boolean flareOn(LocalPlayer p) {
+        return slot == Slot.EYES && net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.flare(rawChoice(p));
+    }
+
+    /** The Eyes choice with the Glow (flare) box as it is now (tiles keep it); any other choice as it is. */
+    SlotChoice keepFlare(LocalPlayer p, SlotChoice choice) {
+        return flareOn(p) ? net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.withFlare(choice, true, raceEyes) : choice;
+    }
+
+    /** Ticks or unticks the Glow (flare) box of the open Eyes slot, the tile and the calm picks kept (owner 2026-12-18). */
+    void setFlare(LocalPlayer p, boolean on) {
+        if (slot == Slot.EYES) {
+            send(new AppearanceNet.Choose(choiceForm(slot).key(), slot.key(), net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.withFlare(rawChoice(p), on, raceEyes)));
+        }
     }
 
     List<String> raceIn(Ctx c) {
@@ -576,9 +603,8 @@ public final class GalleryState {
                     .filter(net.ofatech.supernaturalbloodlines.core.raceform.PieceNames.BODY_NAMES::contains).toList();
         }
         if (slot == Slot.EYES) {
-            // #1925: Natural for everyone, Supernatural for a supernatural kind (never a plain human or a hunter), in place of the old colour-only types
-            return net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.offer(SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot)),
-                    net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(c.p()) != net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.NONE);
+            // #1925: Natural for everyone, in place of the old colour-only types; the flare is the Glow (flare) box under the tiles (owner 2026-12-18)
+            return net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.offer(SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot)));
         }
         return slot == null ? List.of() : SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot));
     }

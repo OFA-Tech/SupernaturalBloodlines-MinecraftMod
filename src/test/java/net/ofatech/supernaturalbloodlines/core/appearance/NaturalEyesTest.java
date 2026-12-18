@@ -35,7 +35,7 @@ class NaturalEyesTest {
             assertEquals(!old.startsWith("diablo_"), NaturalEyes.replaced(old), old);
         }
         assertTrue(NaturalEyes.replaced("gold_eyes"));
-        for (String kept : List.of("gold_rim", "diablo_eyes", "diablo_slit", "gold_bright", "milim_eyes_slit", "extra_eyes", "wolf_eyes", "kakugan", NaturalEyes.NATURAL, NaturalEyes.SUPERNATURAL)) {
+        for (String kept : List.of("gold_rim", "diablo_eyes", "diablo_slit", "gold_bright", "milim_eyes_slit", "extra_eyes", "wolf_eyes", "kakugan", NaturalEyes.NATURAL, NaturalEyes.FLARE)) {
             assertFalse(NaturalEyes.replaced(kept), kept);
         }
     }
@@ -64,7 +64,7 @@ class NaturalEyesTest {
     @Test
     void anythingElseIsLeftAlone() {
         for (SlotChoice c : List.of(SlotChoice.DEFAULT, eyes(), eyes("wolf_eyes"), eyes("extra_eyes", "kakugan"), eyes(NaturalEyes.NATURAL).withTint(SlotChoice.custom(1)),
-                eyes(NaturalEyes.SUPERNATURAL))) {
+                eyes(NaturalEyes.NATURAL, NaturalEyes.FLARE), eyes(NaturalEyes.FLARE))) {
             assertEquals(c, NaturalEyes.migrate(c));
         }
     }
@@ -110,7 +110,7 @@ class NaturalEyesTest {
         for (int value : new int[] {-1, SlotChoice.SKIN_COLOUR}) {
             assertArrayEquals(new int[64 * 64], FaceMask.recolour(NaturalEyes.NATURAL, FaceMap.STEVE, false, value, value, -1));
         }
-        assertArrayEquals(new int[64 * 64], FaceMask.paint(NaturalEyes.SUPERNATURAL, FaceMap.STEVE, false));
+        assertArrayEquals(new int[64 * 64], FaceMask.paint(NaturalEyes.FLARE, FaceMap.STEVE, false));
     }
 
     /** The migration runs where every look is read (disk, presets and the wire clean what they read), and a second read changes nothing. */
@@ -160,23 +160,72 @@ class NaturalEyesTest {
     }
 
     @Test
-    void theEyesTilesOfferNaturalToAllAndSupernaturalOnlyToASupernaturalKind() {
-        List<String> line = List.of("crimson_eyes", "souka_eyes", "milim_eyes_slit", "gold_eyes", "extra_eyes");
-        assertEquals(List.of(NaturalEyes.NATURAL, NaturalEyes.SUPERNATURAL, "milim_eyes_slit", "extra_eyes"), NaturalEyes.offer(line, true));
-        assertEquals(List.of(NaturalEyes.NATURAL, "milim_eyes_slit", "extra_eyes"), NaturalEyes.offer(line, false));
-        assertEquals(List.of(NaturalEyes.NATURAL), NaturalEyes.offer(List.of(), false));
+    void theEyesTilesOfferNaturalToAllAndNoSupernaturalTile() {
+        List<String> line = List.of("crimson_eyes", "souka_eyes", "milim_eyes_slit", "gold_eyes", "extra_eyes", NaturalEyes.SUPERNATURAL, NaturalEyes.FLARE);
+        assertEquals(List.of(NaturalEyes.NATURAL, "milim_eyes_slit", "extra_eyes"), NaturalEyes.offer(line), "owner 2026-12-18: no Supernatural tile, the box is no tile");
+        assertEquals(List.of(NaturalEyes.NATURAL), NaturalEyes.offer(List.of()));
         // Lined eyes and Diablo's eyes stay tiles where the tree offers them; Diablo's carry the show character's star
-        assertEquals(List.of(NaturalEyes.NATURAL, "diablo_eyes", "gold_rim"), NaturalEyes.offer(List.of("crimson_eyes", "diablo_eyes", "gold_rim"), false));
+        assertEquals(List.of(NaturalEyes.NATURAL, "diablo_eyes", "gold_rim"), NaturalEyes.offer(List.of("crimson_eyes", "diablo_eyes", "gold_rim")));
         assertTrue(ShowLooks.starred("diablo_eyes") && ShowLooks.starred("diablo_slit"));
         assertFalse(ShowLooks.starred("gold_rim") || ShowLooks.starred(NaturalEyes.NATURAL));
     }
 
-    /** The Supernatural tile is the flare's look worn always (#1925); the flare overrides every tile (#1883), and calm gives the tile back. */
+    /** Owner 2026-12-18: the Supernatural tile is gone; a saved look, preset or wire choice wearing it reads as Natural with the Glow (flare) box, its colours kept. */
     @Test
-    void supernaturalIsTheFlareLookWornAlways() {
-        SlotChoice worn = eyes(NaturalEyes.SUPERNATURAL).withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0));
-        assertTrue(NaturalEyes.supernatural(worn));
-        assertFalse(NaturalEyes.supernatural(eyes(NaturalEyes.NATURAL)) || NaturalEyes.supernatural(SlotChoice.DEFAULT));
+    void supernaturalMigratesToNaturalWithTheGlowBoxColoursKept() {
+        SlotChoice old = eyes(NaturalEyes.SUPERNATURAL).withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0));
+        SlotChoice want = eyes(NaturalEyes.NATURAL, NaturalEyes.FLARE).withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0));
+        assertEquals(want, old.cleaned(Slot.EYES));
+        assertEquals(eyes(NaturalEyes.NATURAL, NaturalEyes.FLARE).withTint(SlotChoice.RANK), eyes(NaturalEyes.SUPERNATURAL).withTint(SlotChoice.RANK).cleaned(Slot.EYES), "Rank kept");
+        assertEquals(eyes(NaturalEyes.NATURAL, "extra_eyes", NaturalEyes.FLARE), eyes(NaturalEyes.SUPERNATURAL, "extra_eyes").cleaned(Slot.EYES), "other pieces kept in place");
+        assertEquals(want, want.cleaned(Slot.EYES), "a second read changes nothing");
+        // the disk and preset codec and the wire (same shape, protocol 13)
+        LookChoices saved = LookChoices.EMPTY.with(Form.HUMAN, Slot.EYES, old);
+        LookChoices read = LookChoices.CODEC.parse(JsonOps.INSTANCE, LookChoices.CODEC.encodeStart(JsonOps.INSTANCE, saved).getOrThrow()).getOrThrow();
+        assertEquals(want, read.of(Form.HUMAN).of(Slot.EYES));
+        var preset = new LookPreset("Old", java.util.Set.of(), Optional.empty(), java.util.Map.of(), Optional.empty(), FaceFit.AUTO, saved, Optional.empty());
+        assertEquals(want, LookPreset.CODEC.parse(JsonOps.INSTANCE, LookPreset.CODEC.encodeStart(JsonOps.INSTANCE, preset).getOrThrow()).getOrThrow().looks().of(Form.HUMAN).of(Slot.EYES));
+        var buf = io.netty.buffer.Unpooled.buffer();
+        SlotChoice.STREAM.encode(buf, old);
+        assertEquals(want, SlotChoice.STREAM.decode(buf).cleaned(Slot.EYES));
+    }
+
+    /** The box rides in the Eyes choice: kept by the server's clean, on any tile (None too), and off again gives the same tile and calm picks back. */
+    @Test
+    void theGlowBoxKeepsTheTileAndTheCalmPicks() {
+        SlotChoice calm = eyes(NaturalEyes.NATURAL).withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0));
+        SlotChoice on = NaturalEyes.withFlare(calm, true, List.of());
+        assertTrue(NaturalEyes.flare(on) && !NaturalEyes.flare(calm));
+        assertEquals(on, on.cleaned(Slot.EYES));
+        assertEquals(calm, NaturalEyes.calm(on), "unticked: the calm picks come back");
+        assertEquals(calm, NaturalEyes.withFlare(on, false, List.of()));
+        assertEquals(on, NaturalEyes.withFlare(on, true, List.of()), "ticking twice adds one box");
+        SlotChoice none = NaturalEyes.withFlare(eyes(), true, List.of());
+        assertEquals(eyes(NaturalEyes.FLARE), none, "None with the box: the flare on the skin's own eyes");
+        assertEquals(eyes(), NaturalEyes.calm(none));
+        assertEquals(eyes("wolf_eyes", NaturalEyes.FLARE), NaturalEyes.withFlare(SlotChoice.DEFAULT, true, List.of("wolf_eyes")), "the race's own look written out");
+        // four tiles and the box still fit the wire's list
+        SlotChoice full = eyes("extra_eyes", "kakugan", "wolf_eyes", "gold_rim", NaturalEyes.FLARE).cleaned(Slot.EYES);
+        assertTrue(NaturalEyes.flare(full) && full.pieces().orElseThrow().size() <= SlotCatalog.MAX_PIECES);
+        assertEquals(Optional.of(List.of("horns_small")), eyes("horns_small", NaturalEyes.FLARE).cleaned(Slot.HORNS).pieces(), "the box is an Eyes value only");
+    }
+
+    /** Checking the box shows the flare's colours as chosen in the Iris and Sclera rows (display only): Rank for werewolf-likes, dark sclera for hybrids, the Witch flare. */
+    @Test
+    void theRowsShowTheFlareColoursWhileTheBoxIsTicked() {
+        SlotChoice calm = eyes(NaturalEyes.NATURAL).withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0));
+        assertEquals(calm.withTint(SlotChoice.RANK), NaturalEyes.flareSwatches(EyeLight.Kind.WOLF, calm, false, WitchFlare.VIOLET));
+        assertEquals(calm.withTint(SlotChoice.RANK).withSclera(SlotChoice.custom(NaturalEyes.HYBRID_SCLERA)), NaturalEyes.flareSwatches(EyeLight.Kind.HYBRID, calm, false, WitchFlare.VIOLET));
+        assertEquals(calm.withTint(SlotChoice.RANK).withSclera(-1), NaturalEyes.flareSwatches(EyeLight.Kind.HYBRID, calm, true, WitchFlare.VIOLET), "own eyes: the dark default");
+        assertEquals(calm, NaturalEyes.flareSwatches(EyeLight.Kind.VAMPIRE, calm, false, WitchFlare.VIOLET), "a pure vampire flares in its own pick");
+        assertEquals(calm.withTint(SlotChoice.custom(WitchFlare.VIOLET.iris())), NaturalEyes.flareSwatches(EyeLight.Kind.WITCH, calm, false, WitchFlare.VIOLET));
+        assertEquals(SlotChoice.custom(WitchFlare.WHITE.sclera()), NaturalEyes.flareSwatches(EyeLight.Kind.WITCH, calm, false, WitchFlare.WHITE).sclera());
+    }
+
+    /** The box is the flare worn always (#1883 look): per kind, on any tile; off, the calm picks. */
+    @Test
+    void theGlowBoxIsTheFlareWornAlways() {
+        SlotChoice worn = eyes(NaturalEyes.NATURAL, NaturalEyes.FLARE).withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0));
         EyeLight.Eyes hybrid = EyeLight.now(EyeLight.Kind.HYBRID, 0x2FA8A0, 0xF0A0C0, false, false, false, NaturalEyes.out(worn, false));
         assertEquals(new EyeLight.Eyes(-1, -1, true), hybrid, "a hybrid: rank iris, dark sclera, glowing");
         EyeLight.Eyes wolf = EyeLight.now(EyeLight.Kind.WOLF, 0x2FA8A0, 0xF0A0C0, false, false, false, NaturalEyes.out(worn, false));

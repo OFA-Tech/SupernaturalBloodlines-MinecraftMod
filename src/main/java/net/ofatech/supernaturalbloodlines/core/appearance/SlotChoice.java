@@ -100,7 +100,15 @@ public record SlotChoice(Optional<List<String>> pieces, int tint, int up, int fo
         boolean eyes = slot == Slot.EYES;
         boolean tintOk = tint >= 0 && tint < (slot.colourOnly() ? 0x1000000 : SlotCatalog.PALETTE.size())
                 || !slot.colourOnly() && isCustom(tint) || eyes && (tint == SKIN_COLOUR || tint == RANK);
-        return new SlotChoice(pieces.map(l -> l.stream().filter(allowed::contains).distinct().limit(SlotCatalog.MAX_PIECES).toList()),
+        // the Glow (flare) box is the Eyes slot's last piece (owner 2026-12-18); with it the wire's list of MAX_PIECES still fits
+        boolean flare = eyes && NaturalEyes.flare(this);
+        return new SlotChoice(pieces.map(l -> {
+                    List<String> kept = new java.util.ArrayList<>(l.stream().filter(p -> allowed.contains(p) && !NaturalEyes.FLARE.equals(p)).distinct().limit(SlotCatalog.MAX_PIECES - (flare ? 1 : 0)).toList());
+                    if (flare) {
+                        kept.add(NaturalEyes.FLARE);
+                    }
+                    return List.copyOf(kept);
+                }),
                 tintOk ? tint : -1, clamp(up, -MAX_SHIFT, MAX_SHIFT), clamp(forward, -MAX_SHIFT, MAX_SHIFT),
                 clamp(size, MIN_SIZE, MAX_SIZE), hideArmour && slot.armour().isPresent(), eyes && (isCustom(sclera) || sclera == SKIN_COLOUR) ? sclera : -1);
     }

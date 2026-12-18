@@ -45,8 +45,10 @@ class RaceChangeTest {
      * colours and Rank. The werewolf's calm Natural+Rank shot lost it entering Werewolves' human form (a race change).
      */
     @Test
-    void aWipeKeepsNaturalAndSupernatural() {
-        for (SlotChoice eyes : List.of(wear(NaturalEyes.NATURAL).withTint(SlotChoice.RANK).withSclera(SlotChoice.custom(0xF0A0C0)), wear(NaturalEyes.SUPERNATURAL))) {
+    void aWipeKeepsNaturalAndTheGlowBox() {
+        SlotChoice boxed = new SlotChoice(Optional.of(List.of(NaturalEyes.NATURAL, NaturalEyes.FLARE)), SlotChoice.RANK, 0, 0, 100, false);
+        SlotChoice noneBoxed = new SlotChoice(Optional.of(List.of(NaturalEyes.FLARE)), -1, 0, 0, 100, false);
+        for (SlotChoice eyes : List.of(wear(NaturalEyes.NATURAL).withTint(SlotChoice.RANK).withSclera(SlotChoice.custom(0xF0A0C0)), boxed, noneBoxed)) {
             LookChoices kept = RaceChange.kept(LookChoices.EMPTY.with(Form.HUMAN, Slot.EYES, eyes).with(Form.HUMAN, Slot.HORNS, wear("horns_large")), List.of());
             assertEquals(eyes, kept.of(Form.HUMAN).of(Slot.EYES));
             assertTrue(kept.of(Form.HUMAN).of(Slot.HORNS).isDefault(), "a piece the new tree lacks still goes");

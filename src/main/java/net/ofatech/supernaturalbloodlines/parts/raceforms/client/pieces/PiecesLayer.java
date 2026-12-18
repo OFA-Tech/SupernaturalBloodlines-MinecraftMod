@@ -123,8 +123,8 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
      */
     private void drawFace(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, ResourceLocation skin, FaceFit fit, AbstractClientPlayer player,
                           net.ofatech.supernaturalbloodlines.core.appearance.FormChoices choices) {
-        if (ref.name().equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.SUPERNATURAL)) {
-            // Supernatural paints nothing itself: it is the flare's look, drawn by the eye draws (EyeMood)
+        if (ref.name().equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.FLARE)) {
+            // the Glow (flare) box paints nothing itself: it is the flare's look, drawn by the eye draws (EyeMood)
             return;
         }
         if (FaceMask.oddEyes(ref.name()) != null && VampireHead.drawsEyes(player)) {

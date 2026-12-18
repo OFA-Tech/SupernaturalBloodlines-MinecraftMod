@@ -31,8 +31,11 @@ public final class RaceChange {
             Map<Slot, SlotChoice> slots = new HashMap<>();
             choices.slots().forEach((slot, choice) -> {
                 List<String> pieces = choice.pieces().orElse(List.of());
-                // Natural and Supernatural (#1925) belong to no race: every tree offers them
-                List<String> tree = slot == Slot.EYES ? NaturalEyes.offer(SlotOffer.variants(slot, offered, List.of()), true) : SlotOffer.variants(slot, offered, List.of());
+                // Natural (#1925) and the Glow (flare) box belong to no race: every tree offers them
+                List<String> tree = new java.util.ArrayList<>(slot == Slot.EYES ? NaturalEyes.offer(SlotOffer.variants(slot, offered, List.of())) : SlotOffer.variants(slot, offered, List.of()));
+                if (slot == Slot.EYES) {
+                    tree.add(NaturalEyes.FLARE);
+                }
                 if (!pieces.isEmpty() && tree.containsAll(pieces)) {
                     slots.put(slot, choice);
                 } else if (ownEyeColours(slot, choice)) {
