@@ -47,7 +47,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
  */
 final class FirstPersonGeoArm {
     /** An arm chain with where it hangs from: the root bone's pivot and the height of its cubes, in px of the baked frame. */
-    private record Arm(ArmChain.Chain chain, float px, float py, float pz, float length, String parent) {
+    /** {@code above}: the bones the arm hangs from, up to the top; {@code restFrame}: all of them are baked at rest, so their frame at rest is the model's. */
+    private record Arm(ArmChain.Chain chain, float px, float py, float pz, float length, Set<String> above, boolean restFrame) {
     }
 
     private record Arms(Arm left, Arm right) {
@@ -66,6 +67,7 @@ final class FirstPersonGeoArm {
         final Matrix4f rest;
         final Matrix3f restNormal;
         final List<Runnable> undo = new ArrayList<>();
+        final Set<GeoBone> rested = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
         Pass(LivingEntity copy, Arm arm, Matrix4f pose, Matrix3f normal, Matrix4f rest, Matrix3f restNormal) {
             this.copy = copy;
@@ -138,6 +140,9 @@ final class FirstPersonGeoArm {
             float k = copy.getScale();
             poses.translate(0f, -0.01f, 0f);
             poses.scale(1f / k, 1f / k, 1f / k);
+            if (DEBUG) {
+                logClips(copy, animatable, e.getArm());
+            }
             pass = new Pass(copy, arm, new Matrix4f(poses.last().pose()), new Matrix3f(poses.last().normal()), rest, restNormal);
             CopyHands.begin(player, copy, CopyHands.Held.OWN, null, e.getMultiBufferSource());
             try {
@@ -177,17 +182,76 @@ final class FirstPersonGeoArm {
     }
 
     /**
-     * From the hand layer, as GeckoLib draws {@code bone}, before its children: when it is the bone the arm hangs from, the frame its children are drawn in is
-     * put back to the shoulder frame at rest. A clip that moves the whole body (swimming, sitting, flying, the walk's bob) then no longer carries the arm away
-     * from the shoulder; the arm's own bones still take the clip (the attack lifts the arm).
+     * From the hand layer, as GeckoLib draws {@code bone} (after the creature's clip has set every bone, before its children): the bones the arm hangs from and
+     * the arm's own are put back at their baked rest, and the frame of a bone above the arm to the shoulder frame at rest. Whatever clip plays on the copy (a
+     * swim, a seat, a flight, the clip a third-person or HUD draw of the same copy left on it), the arm hangs from the player's shoulder. The bones' values are
+     * set, not only this pass's frame, so the creature's own re-rendering layers (Tensura's lizardman shirt, pants, hair) draw the same arm; they are put back
+     * after the draw.
      */
     static void atBone(PoseStack poses, GeoAnimatable animatable, GeoBone bone) {
         Pass p = pass;
-        if (p == null || p.copy != animatable || p.arm.parent == null || !bone.getName().equals(p.arm.parent)) {
+        if (p == null || p.copy != animatable) {
             return;
         }
-        poses.last().pose().set(p.rest);
-        poses.last().normal().set(p.restNormal);
+        boolean above = p.arm.above.contains(bone.getName());
+        if (!above && !p.arm.chain.bones().contains(bone.getName())) {
+            return;
+        }
+        if (above) {
+            if (p.arm.restFrame) {
+                poses.last().pose().set(p.rest);
+                poses.last().normal().set(p.restNormal);
+            }
+            rest(bone, p);
+        }
+        for (GeoBone child : bone.getChildBones()) {
+            if (p.arm.above.contains(child.getName()) || p.arm.chain.bones().contains(child.getName())) {
+                rest(child, p);
+            }
+        }
+    }
+
+    private static String lastClips = "";
+
+    /** debugArm: the clips playing on the copy as its first-person arm is drawn (put back to rest whatever they are), logged when they change. */
+    private static void logClips(LivingEntity copy, GeoAnimatable animatable, HumanoidArm side) {
+        StringBuilder clips = new StringBuilder();
+        animatable.getAnimatableInstanceCache().getManagerForId(copy.getId()).getAnimationControllers().forEach((name, c) -> clips.append(name).append('=')
+                .append(c.getCurrentAnimation() == null ? "none" : c.getCurrentAnimation().animation().name()).append(' '));
+        String now = clips + "pose=" + copy.getPose() + " swim=" + copy.isSwimming() + " water=" + copy.isInWater() + " ground=" + copy.onGround();
+        if (!now.equals(lastClips)) {
+            lastClips = now;
+            SupernaturalBloodlines.LOGGER.info("Race forms debugArm: {} {} arm drawn at rest over {}", copy.getType(), side, now);
+        }
+    }
+
+    /** One bone at its baked rest for this pass, put back after it. */
+    private static void rest(GeoBone b, Pass p) {
+        if (!p.rested.add(b)) {
+            return;
+        }
+        float[] was = {b.getRotX(), b.getRotY(), b.getRotZ(), b.getPosX(), b.getPosY(), b.getPosZ(), b.getScaleX(), b.getScaleY(), b.getScaleZ()};
+        var s = b.getInitialSnapshot();
+        b.setRotX(s.getRotX());
+        b.setRotY(s.getRotY());
+        b.setRotZ(s.getRotZ());
+        b.setPosX(s.getOffsetX());
+        b.setPosY(s.getOffsetY());
+        b.setPosZ(s.getOffsetZ());
+        b.setScaleX(s.getScaleX());
+        b.setScaleY(s.getScaleY());
+        b.setScaleZ(s.getScaleZ());
+        p.undo.add(() -> {
+            b.setRotX(was[0]);
+            b.setRotY(was[1]);
+            b.setRotZ(was[2]);
+            b.setPosX(was[3]);
+            b.setPosY(was[4]);
+            b.setPosZ(was[5]);
+            b.setScaleX(was[6]);
+            b.setScaleY(was[7]);
+            b.setScaleZ(was[8]);
+        });
     }
 
     private static void hide(GeoBone bone, Pass p) {
@@ -262,17 +326,14 @@ final class FirstPersonGeoArm {
                 }
             }
         }
-        // the bone the arm hangs from, when every bone above the arm stands at rest as baked (no turn, no offset, no scale): the arm can then be hung from the
-        // shoulder frame there, whatever the body's clip does (null: it hangs where the body's animation puts it)
-        String parent = parents.get(chain.root());
-        for (String at = parent; at != null; at = parents.get(at)) {
+        Set<String> above = new HashSet<>();
+        boolean restFrame = true;
+        for (String at = parents.get(chain.root()); at != null; at = parents.get(at)) {
+            above.add(at);
             var rest = bones.get(at).getInitialSnapshot();
-            if (rest.getRotX() != 0f || rest.getRotY() != 0f || rest.getRotZ() != 0f || rest.getOffsetX() != 0f || rest.getOffsetY() != 0f || rest.getOffsetZ() != 0f
-                    || rest.getScaleX() != 1f || rest.getScaleY() != 1f || rest.getScaleZ() != 1f) {
-                parent = null;
-                break;
-            }
+            restFrame &= rest.getRotX() == 0f && rest.getRotY() == 0f && rest.getRotZ() == 0f && rest.getOffsetX() == 0f && rest.getOffsetY() == 0f
+                    && rest.getOffsetZ() == 0f && rest.getScaleX() == 1f && rest.getScaleY() == 1f && rest.getScaleZ() == 1f;
         }
-        return new Arm(chain, root.getPivotX(), root.getPivotY(), root.getPivotZ(), high >= low ? high - low : 0f, parent);
+        return new Arm(chain, root.getPivotX(), root.getPivotY(), root.getPivotZ(), high >= low ? high - low : 0f, Set.copyOf(above), restFrame);
     }
 }
