@@ -1147,7 +1147,8 @@ final class GalleryParts {
                 continue;
             }
             y = swatchRow(f, st, c, "gallery:eye:" + (irisRow ? "iris:" : "sclera:"), Component.translatable(KEY + "type." + (irisRow ? "iris" : "sclera")), row, x, y, w);
-            if (custom && !c.greyed()) {
+            // the flare's colours shown while the box is ticked are not for editing: no bars for them
+            if (custom && !c.greyed() && !(box && flareOwnsIris(c))) {
                 y = colourBars(f, st, x, y, w, value & 0xFFFFFF, rgb -> eyeColourPicked(st, c, irisRow ? cur.withTint(SlotChoice.custom(rgb)) : cur.withSclera(SlotChoice.custom(rgb))));
             }
         }
