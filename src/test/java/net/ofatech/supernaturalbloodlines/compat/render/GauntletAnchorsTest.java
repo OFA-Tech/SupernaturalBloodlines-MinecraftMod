@@ -10,23 +10,25 @@ import org.junit.jupiter.api.Test;
 class GauntletAnchorsTest {
     @Test
     void theRightArmGetsTheHalfTurnAndTheLeftTheQuarter() {
-        assertEquals(GauntletAnchors.RIGHT_DEGREES, GauntletAnchors.worn(false).turnDegrees(), "the right hand turns a half");
-        assertEquals(GauntletAnchors.LEFT_DEGREES, GauntletAnchors.worn(true).turnDegrees(), "the left hand turns a quarter");
+        // GauntletLayer.render (Infinity 1.3.4, javap): rotationDegrees(left ? 90F : 180F)
+        assertEquals(180.0F, GauntletAnchors.worn(false).turnDegrees(), "the right hand turns a half");
+        assertEquals(90.0F, GauntletAnchors.worn(true).turnDegrees(), "the left hand turns a quarter");
     }
 
     @Test
     void thePlacementIsInfinitesOwnOnTheArmPart() {
         GauntletAnchors.Placement right = GauntletAnchors.worn(false);
-        // read off GauntletLayer.render: the offset to the wrist, the turn, the scale, the put-back
-        assertEquals(-GauntletAnchors.SIDE, right.side());
-        assertEquals(GauntletAnchors.DOWN, right.down());
-        assertEquals(GauntletAnchors.FORWARD, right.forward());
-        assertEquals(GauntletAnchors.SCALE_X, right.scaleX());
-        assertEquals(GauntletAnchors.SCALE_Y, right.scaleY());
-        assertEquals(GauntletAnchors.SCALE_Z, right.scaleZ());
-        assertEquals(GauntletAnchors.SETTLE_X, right.settleX());
-        assertEquals(GauntletAnchors.SETTLE_Y, right.settleY());
-        assertEquals(GauntletAnchors.SETTLE_Z, right.settleZ());
+        // the literals of GauntletLayer.render in Infinity 1.3.4 (javap): translate((left ? 1 : -1) / 16F, 0.8625F, 0F), scale(0.55F, 0.44F, 1.05F),
+        // translate(-0.5F, -1.08125F, -0.5078125F)
+        assertEquals(-0.0625F, right.side());
+        assertEquals(0.8625F, right.down());
+        assertEquals(0.0F, right.forward());
+        assertEquals(0.55F, right.scaleX());
+        assertEquals(0.44F, right.scaleY());
+        assertEquals(1.05F, right.scaleZ());
+        assertEquals(-0.5F, right.settleX());
+        assertEquals(-1.08125F, right.settleY());
+        assertEquals(-0.5078125F, right.settleZ());
     }
 
     @Test
