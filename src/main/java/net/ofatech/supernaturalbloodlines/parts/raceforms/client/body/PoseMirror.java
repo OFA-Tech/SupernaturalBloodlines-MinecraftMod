@@ -84,7 +84,16 @@ public final class PoseMirror {
         to.hurtDuration = from.hurtDuration;
         to.deathTime = from.deathTime;
         to.tickCount = from.tickCount;
-        to.vehicle = from.getVehicle();
+        // the arm seen from the first person is never seated
+        to.vehicle = firstPersonArm ? null : from.getVehicle();
         FormActions.state(from, to, partialTick);
+    }
+
+    /**
+     * After the copy is drawn: its vehicle let go again. The field alone was set (the vehicle never listed the copy), so a copy discarded or dismounted while
+     * still holding it would have the real boat drop a passenger it never had ({@code removeVehicle}). Call in a finally after every draw.
+     */
+    public static void release(net.minecraft.world.entity.Entity copy) {
+        copy.vehicle = null;
     }
 }

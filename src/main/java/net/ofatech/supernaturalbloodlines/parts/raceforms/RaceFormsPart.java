@@ -68,6 +68,7 @@ public final class RaceFormsPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.WolfHumanFormGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.ShowLooksGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.WolfBodyGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.CopyVehicleGameTests.class);
             if (net.neoforged.fml.ModList.get().isLoaded("skinrestorer")) {
                 e.register(net.ofatech.supernaturalbloodlines.parts.raceforms.gametest.SkinRestorerGameTests.class);
             }

@@ -139,6 +139,7 @@ public final class BodyRenderEvents {
                 }
                 CopyHands.end();
                 GauntletOnBody.end(gauntlet);
+                PoseMirror.release(copy);
             }
             e.setCanceled(true);
             Form form = player.getData(RaceFormSaved.VIEW).form();
@@ -153,6 +154,7 @@ public final class BodyRenderEvents {
                 drawHeld(player, entry, e, null, uncrouched(e, player));
             }
         } catch (RuntimeException | LinkageError ex) {
+            PoseMirror.release(copy);
             BodyRender.drawFailed(player.getUUID(), ex);
         }
     }
