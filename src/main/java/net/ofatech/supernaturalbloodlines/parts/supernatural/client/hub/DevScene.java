@@ -71,6 +71,8 @@ final class DevScene {
     private static Float pitchNow;
     private static boolean airNow;
     private static boolean rowNow;
+    private static Double diveY;
+    private static boolean swimNow;
     private static net.ofatech.supernaturalbloodlines.core.mimicry.MimicView mimicNow;
     private static boolean listening;
     private static boolean showing;
@@ -504,6 +506,17 @@ final class DevScene {
                 if (p != null && rowNow && p.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat boat) {
                     boat.setPaddleState(true, true);
                 }
+                if (p != null && diveY != null) {
+                    // "dive": held under the water (a boat floats up, a player sinks); the client moves a boat its player steers
+                    var under = p.getVehicle() != null ? p.getVehicle() : p;
+                    under.setPos(under.getX(), diveY, under.getZ());
+                    under.setDeltaMovement(0, 0, 0);
+                    if (swimNow && p.getVehicle() == null) {
+                        // "swim": swimming under the water (the sprint-swim pose)
+                        p.setSwimming(true);
+                        p.setPose(net.minecraft.world.entity.Pose.SWIMMING);
+                    }
+                }
                 if (p != null && airNow) {
                     p.setOnGround(false); // off the ground: the winged bodies fly
                 }
@@ -512,7 +525,12 @@ final class DevScene {
                     p.oAttackAnim = 0.5f;
                     p.swingingArm = strikeOff ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND; // "strike_off": the off hand's swing
                 }
-                if (p != null && (bodyOffset != 0 || showing || bodyFront)) {
+                if (p != null && bodyOffset != 0 && p.getVehicle() != null) {
+                    // a rider faces its boat (mounting turns it so, and its body follows the boat): the view is turned from the boat instead
+                    p.setYRot(p.getVehicle().getYRot() - bodyOffset);
+                    p.yRotO = p.getYRot();
+                    p.yHeadRotO = p.yHeadRot = p.getVehicle().getYRot();
+                } else if (p != null && (bodyOffset != 0 || showing || bodyFront)) {
                     p.yBodyRot = p.getYRot() + bodyOffset;
                     p.yBodyRotO = p.yBodyRot;
                     p.yHeadRotO = p.yHeadRot = p.yBodyRot;
@@ -540,6 +558,14 @@ final class DevScene {
         if (server != null) {
             server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemSlot(EquipmentSlot.OFFHAND, off.copy()));
         }
+        // "curio_<namespace>.<path>": that item worn in Curios' hands slot (Infinity's worn gauntlet); without it, the hands slot is emptied
+        ItemStack curio = flags.stream().filter(fl -> fl.startsWith("curio_")).findFirst()
+                .flatMap(fl -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.parse(fl.substring(6).replaceFirst("\\.", ":"))))
+                .map(ItemStack::new).orElse(ItemStack.EMPTY);
+        if (server != null && ModList.get().isLoaded("curios")) {
+            server.execute(() -> top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(server.getPlayerList().getPlayers().get(0))
+                    .flatMap(inv -> inv.getStacksHandler("hands")).ifPresent(h -> h.getStacks().setStackInSlot(0, curio.copy())));
+        }
         // "mimic_<namespace>.<path>": the player drawn as that mob's copy through Mimicry's view (a vanilla humanoid copy: mimic_minecraft.zombie), set each tick
         mimicNow = flags.stream().filter(fl -> fl.startsWith("mimic_")).findFirst()
                 .map(fl -> new net.ofatech.supernaturalbloodlines.core.mimicry.MimicView(java.util.Optional.of(new net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey(
@@ -549,12 +575,38 @@ final class DevScene {
         }
         // "boat": the player sits in an oak boat (both paddles pulled each tick, so it rows); without it, the player gets off any vehicle
         rowNow = flags.contains("boat");
+        swimNow = flags.contains("swim");
+        diveY = null;
         if (server != null) {
             server.execute(() -> {
                 var sp = server.getPlayerList().getPlayers().get(0);
                 sp.stopRiding();
+                double y = sp.getY();
+                boolean dive = flags.contains("dive");
+                if (flags.contains("water") || dive) {
+                    // "water": the top block under the player and around it turned to water (the same blocks every scene: the top of the column, water
+                    // included), so the boat floats as in the owner's pack; "dive": water four deep over it, the player (and the boat, held there) under it
+                    int top = sp.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sp.getBlockX(), sp.getBlockZ()) - 1;
+                    var c = new net.minecraft.core.BlockPos(sp.getBlockX(), top, sp.getBlockZ());
+                    int deep = dive ? 4 : 0;
+                    for (int dx = -6; dx <= 6; dx++) {
+                        for (int dz = -6; dz <= 6; dz++) {
+                            for (int dy = 0; dy <= deep + 3; dy++) {
+                                sp.level().setBlock(c.offset(dx, dy, dz), (dy <= deep ? net.minecraft.world.level.block.Blocks.WATER : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 3);
+                            }
+                        }
+                    }
+                    y = dive ? top + 1.0 : top + 0.6;
+                    if (dive) {
+                        double at = y;
+                        mc.execute(() -> diveY = at);
+                        if (!rowNow) {
+                            sp.teleportTo(sp.getX(), y, sp.getZ());
+                        }
+                    }
+                }
                 if (rowNow) {
-                    var boat = new net.minecraft.world.entity.vehicle.Boat(sp.level(), sp.getX(), sp.getY(), sp.getZ());
+                    var boat = new net.minecraft.world.entity.vehicle.Boat(sp.level(), sp.getX(), y, sp.getZ());
                     boat.setYRot(sp.getYRot());
                     sp.level().addFreshEntity(boat);
                     sp.startRiding(boat, true);
