@@ -11,7 +11,6 @@
     { "id": "create_vampirism:animal_stomach", "required": false },
     { "id": "quark:crab_leg", "required": false },
     { "id": "born_in_chaos_v1:monster_flesh", "required": false },
-    { "id": "alexscaves:dinosaur_chop", "required": false },
     { "id": "cataclysm:amethyst_crab_meat", "required": false }
   ]
 }

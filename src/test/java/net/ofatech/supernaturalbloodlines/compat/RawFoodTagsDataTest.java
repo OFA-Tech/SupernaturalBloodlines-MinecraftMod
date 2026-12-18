@@ -54,14 +54,14 @@ class RawFoodTagsDataTest {
     void theTagsHoldExactlyTheApprovedItems() throws IOException {
         Set<String> rawmeats = new LinkedHashSet<>(List.of("tensura:raw_armorsaurus_meat", "tensura:raw_blade_tiger_meat", "tensura:cattledeer_beef",
                 "tensura:raw_giant_bat_meat", "tensura:raw_serpent_meat", "tensura:giant_ant_leg", "tensura:knight_spider_leg", "alexscaves:vesper_wing",
-                "alexscaves:dinosaur_chop", "deep_aether:raw_quail", "born_in_chaos_v1:monster_flesh", "cataclysm:amethyst_crab_meat"));
+                "deep_aether:raw_quail", "born_in_chaos_v1:monster_flesh", "cataclysm:amethyst_crab_meat"));
         ORGANS.forEach(o -> rawmeats.add("create_vampirism:" + o));
         assertEquals(rawmeats, values("c/tags/item/rawmeats.json"));
         assertEquals(Set.of("#c:foods/raw_fish", "#c:raw_fish"), values("werewolves/tags/item/raw_fish.json"));
         assertEquals(Set.of("werewolves:liver", "create_vampirism:liver", "create_vampirism:animal_liver"), values("supernaturalbloodlines/tags/item/livers.json"));
         Set<String> oneDrop = new LinkedHashSet<>();
         ORGANS.stream().filter(o -> !o.endsWith("liver")).forEach(o -> oneDrop.add("create_vampirism:" + o));
-        oneDrop.addAll(List.of("quark:crab_leg", "born_in_chaos_v1:monster_flesh", "alexscaves:dinosaur_chop", "cataclysm:amethyst_crab_meat"));
+        oneDrop.addAll(List.of("quark:crab_leg", "born_in_chaos_v1:monster_flesh", "cataclysm:amethyst_crab_meat"));
         assertEquals(oneDrop, values("supernaturalbloodlines/tags/item/raw_meats.json"));
     }
 

@@ -23,7 +23,7 @@ Vampires are unchanged. Everything below is optional tag data or a hook that run
 | item | mod |
 |---|---|
 | `tensura:raw_armorsaurus_meat`, `raw_blade_tiger_meat`, `cattledeer_beef`, `raw_giant_bat_meat`, `raw_serpent_meat`, `giant_ant_leg`, `knight_spider_leg` | Tensura |
-| `alexscaves:vesper_wing`, `alexscaves:dinosaur_chop` | Alex's Caves |
+| `alexscaves:vesper_wing` | Alex's Caves |
 | `deep_aether:raw_quail` | Deep Aether |
 | `born_in_chaos_v1:monster_flesh` | Born in Chaos |
 | `cataclysm:amethyst_crab_meat` | L_Ender's Cataclysm |
@@ -64,7 +64,8 @@ A hybrid type's blood from food comes only from `BloodThirst.eatRaw` -> `RawMeat
 1. `#supernaturalbloodlines:livers` = 3: `werewolves:liver`, `create_vampirism:liver`, `create_vampirism:animal_liver`.
 2. 1 drop: vanilla raw meat, `#c:foods/raw_meat`, `#c:raw_meat`, and the new `#supernaturalbloodlines:raw_meats`,
    which holds the eight non-liver Create organs, `quark:crab_leg`, `born_in_chaos_v1:monster_flesh`,
-   `alexscaves:dinosaur_chop` and `cataclysm:amethyst_crab_meat`. `artifacts:everlasting_beef` is left out
+   and `cataclysm:amethyst_crab_meat`. `alexscaves:dinosaur_chop` is left out: it is a placed block eaten by
+   right-clicking it, so a held-item food tag never applies. `artifacts:everlasting_beef` is left out
    because it is infinite food.
 3. Hearts: their own explicit mapping, `RawMeatBlood.HEARTS`, not the livers tag (see below). Heart blood
    counts as human blood for saturation.
