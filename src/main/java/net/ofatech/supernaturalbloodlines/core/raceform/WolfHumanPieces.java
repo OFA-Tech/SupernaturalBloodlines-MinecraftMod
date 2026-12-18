@@ -57,6 +57,16 @@ public final class WolfHumanPieces {
         return vampireKind ? out.stream().filter(n -> !n.equals(FANGS)).toList() : out;
     }
 
+    /** The werewolf default worn in a slot (the ears, the claws), or empty for a slot whose default is nothing. */
+    public static String defaultIn(Slot slot) {
+        return slot == Slot.EARS ? EARS : slot == Slot.CLAWS ? CLAWS : "";
+    }
+
+    /** Whether a choice names a werewolf piece: a thumbnail of it shows the wolf's human form. */
+    public static boolean namesWolf(SlotChoice c) {
+        return c.pieces().filter(l -> l.stream().anyMatch(ALL::contains)).isPresent();
+    }
+
     /**
      * The pieces to draw. {@code skin} is Werewolves' ears skin number, {@code earsRgb} the Ears colour ({@link WolfFur#UNSET}: none), {@code human} the Human Form
      * choices; a slot whose choice names no werewolf piece is the werewolf default.

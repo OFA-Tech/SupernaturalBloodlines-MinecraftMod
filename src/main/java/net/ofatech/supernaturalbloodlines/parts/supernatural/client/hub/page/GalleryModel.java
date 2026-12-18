@@ -63,6 +63,16 @@ public final class GalleryModel {
     }
 
     /**
+     * The Human Form slots a player with Werewolves' human form gets for it (we draw that form): ears, claws, the Teen Wolf brow and sideburns, and the fangs unless the
+     * player is a vampire kind, whose fangs are Vampirism's (one fang set).
+     */
+    public static Set<Slot> wolfHumanSlots(boolean vampire) {
+        return net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.SLOTS.stream()
+                .filter(s -> !net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.offered(s, vampire).isEmpty())
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    /**
      * The Vampirism tiles a race slot shows a vampire kind: the eye styles in Eyes, the fangs in Mouth, none elsewhere. {@code rankEyes}: a hybrid kind, whose eyes are
      * always its rank's (a dark sclera round the rank iris), has no eye style tiles.
      */

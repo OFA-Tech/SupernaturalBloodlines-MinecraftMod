@@ -56,6 +56,36 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         super(parent);
         this.models = models;
         this.slim = slim;
+        if (slim) {
+            slimLayer = this;
+        } else {
+            wideLayer = this;
+        }
+    }
+
+    private static PiecesLayer wideLayer;
+    private static PiecesLayer slimLayer;
+
+    /**
+     * The pieces worn on one arm, for the first-person arm (the event's pose stack, the arm already posed the vanilla way): only that arm's mounts, so the other arm's claws
+     * are not drawn floating in front of the camera.
+     */
+    public static void drawArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, boolean right) {
+        PiecesLayer layer = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slimLayer : wideLayer;
+        if (layer == null || player.isInvisible()) {
+            return;
+        }
+        String attach = right ? "right_arm" : "left_arm";
+        ResourceLocation skin = player.getSkin().texture();
+        FormLooks.of(player.getUUID()).ifPresent(entry -> {
+            for (PieceRef ref : entry.pieces()) {
+                List<PieceModels.Mounted> mounts = layer.models.get(ref.name());
+                if (mounts != null && mounts.stream().anyMatch(m -> m.attach().equals(attach))) {
+                    layer.draw(pose, buffers, light, ref, mounts, false, () -> FaceOffsets.NONE, entry.choices(), WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())), false, skin,
+                            attach);
+                }
+            }
+        });
     }
 
     @Override
@@ -109,9 +139,9 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 List<PieceModels.Mounted> mounts = models.get(ref.name());
                 if (mounts != null) {
                     if (bases[at]) {
-                        draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), SKIN_BASE, true, skin);
+                        draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), SKIN_BASE, true, skin, null);
                     }
-                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())), false, skin);
+                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())), false, skin, null);
                 }
             }
         });
@@ -191,7 +221,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     private static final float BASE_DARKNESS = 0.55f;
 
     private void draw(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, List<PieceModels.Mounted> mounts, boolean legless, Supplier<FaceOffsets> where,
-                      FormChoices choices, ResourceLocation texture, boolean solid, ResourceLocation skin) {
+                      FormChoices choices, ResourceLocation texture, boolean solid, ResourceLocation skin, String only) {
         String name = ref.name();
         SlotChoice slotFit = SlotCatalog.slotOf(name).map(choices::of).orElse(SlotChoice.DEFAULT);
         if (Tint.custom(ref.tint())) {
@@ -212,7 +242,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         List<Object[]> moved = new java.util.ArrayList<>();
         for (int i = 0; i < mounts.size(); i++) {
             PieceModels.Mounted m = mounts.get(i);
-            if (legless && m.attach().endsWith("_leg")) {
+            if (legless && m.attach().endsWith("_leg") || only != null && !only.equals(m.attach())) {
                 continue;
             }
             Geometry.Mount gm = i < geometry.mounts().size() ? geometry.mounts().get(i) : null;

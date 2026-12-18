@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfFurSkin;
+import net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfHumanDraw;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Werewolves draws the ears and claws of a werewolf in human form from the numbered texture it keeps ({@code HumanWerewolfLayer}, inside the lambda that
- * {@code render} hands to the werewolf). When the player has a custom ears colour this gives back our recoloured texture in its place ({@link WolfFurSkin}); with none,
+ * {@code render} hands to the werewolf). A player whose human form we draw ({@link WolfHumanDraw}) skips it; otherwise (the race forms part off), when the player has a custom ears colour this gives back our recoloured texture in its place ({@link WolfFurSkin}); with none,
  * or on any failure, the draw is Werewolves' own. {@code @Pseudo}, string target, {@code require = 0}: without Werewolves, or with a renamed lambda, nothing happens;
  * {@code RaceFormsMixinPlugin#postApply} logs when the hook did not land.
  */
@@ -29,10 +30,14 @@ public abstract class WerewolfEarsMixin {
     @Unique
     private LivingEntity supernaturalbloodlines$drawn;
 
-    @Inject(method = LAMBDA, at = @At("HEAD"), require = 0)
+    @Inject(method = LAMBDA, at = @At("HEAD"), cancellable = true, require = 0)
     private void supernaturalbloodlines$who(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity entity, float a, float b, float c, float d, float e, float f,
                                             @Coerce Object werewolf, CallbackInfo ci) {
         supernaturalbloodlines$drawn = entity;
+        // a player's human form is drawn by us on their own bones (WolfHumanDraw); Werewolves' mobs keep this layer
+        if (entity instanceof AbstractClientPlayer player && WolfHumanDraw.active(player)) {
+            ci.cancel();
+        }
     }
 
     @ModifyArg(method = LAMBDA, at = @At(value = "INVOKE", target = "Lde/teamlapen/werewolves/client/render/layer/HumanWerewolfLayer;coloredCutoutModelCopyLayerRender("

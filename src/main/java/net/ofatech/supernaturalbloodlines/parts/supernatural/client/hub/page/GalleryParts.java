@@ -692,7 +692,7 @@ final class GalleryParts {
 
     /** Whether the race's own tree offers this slot (or the player still wears a piece there): its tiles are drawn. */
     static boolean raceOpen(GalleryState st, GalleryState.Ctx c, Slot s) {
-        return SlotOffer.open(s, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(st.form), s));
+        return st.wolfSlot(c, s) || SlotOffer.open(s, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(st.form), s));
     }
 
     /** A tile's name, without the star (that is the corner badge): the race's pieces, None, or the piece. */

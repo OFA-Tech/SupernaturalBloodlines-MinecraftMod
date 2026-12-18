@@ -195,6 +195,13 @@ public final class BodyRenderEvents {
         if (!greying && copyArm(e, player, entry)) {
             return;
         }
+        if (!greying && entry != null && WolfHumanDraw.active(player) && Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer own) {
+            // Werewolves' human form: the claws on the arm the vanilla draw is about to show, posed as it poses it
+            FirstPersonHand.prepare(own.getModel(), player);
+            net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PiecesLayer.drawArm(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), player,
+                    e.getArm() == HumanoidArm.RIGHT);
+            return;
+        }
         if (entry == null || entry.grey() <= 0f || greying || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
             return;
         }
