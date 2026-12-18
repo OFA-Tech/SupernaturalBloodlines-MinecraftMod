@@ -50,10 +50,22 @@ public final class RawFoodGameTests {
         return stack;
     }
 
-    private static void eat(ServerPlayer p, ItemStack food) {
+    /**
+     * Eats {@code food} as a player does: the start-eating event first (where Werewolves refuses food outside {@code werewolves:werewolf_food}), then
+     * finishUsingItem and the use-finish event. False when the start was refused (nothing eaten).
+     */
+    private static boolean eat(ServerPlayer p, ItemStack food) {
         p.setItemInHand(InteractionHand.MAIN_HAND, food);
+        if (EventHooks.onItemUseStart(p, food, InteractionHand.MAIN_HAND, food.getUseDuration(p)) < 0) {
+            return false;
+        }
         ItemStack copy = food.copy();
         EventHooks.onItemUseFinish(p, copy, 0, food.finishUsingItem(p.level(), p));
+        return true;
+    }
+
+    private static void eatOrFail(GameTestHelper helper, ServerPlayer p, String id) {
+        helper.assertTrue(eat(p, item(id)), "eating " + id + " was refused at its start");
     }
 
     /** The food level a werewolf at 0 food has after eating this. */
@@ -62,7 +74,7 @@ public final class RawFoodGameTests {
         helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not make a werewolf");
         p.getFoodData().setFoodLevel(0);
         p.getFoodData().setSaturation(0f);
-        eat(p, item(id));
+        eatOrFail(helper, p, id);
         return p.getFoodData().getFoodLevel();
     }
 
@@ -76,13 +88,15 @@ public final class RawFoodGameTests {
 
     private static ServerPlayer hybrid(GameTestHelper helper, Species s, int thirst) {
         ServerPlayer p = TestPlayers.createDuelist(helper);
+        // a hybrid type is in the Werewolves faction, so Werewolves' own food check runs on what it eats, as in the game
+        helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(WReference.WEREWOLF_FACTION, 1), "could not put the hybrid in the werewolf faction");
         BloodlineAccess.set(p, BloodlineState.NONE.toBuilder().species(s).turnedAt(1).thirst(thirst).build());
         return p;
     }
 
     private static int hybridGain(GameTestHelper helper, Species s, int thirst, String id) {
         ServerPlayer p = hybrid(helper, s, thirst);
-        eat(p, item(id));
+        eatOrFail(helper, p, id);
         return BloodlineAccess.get(p).thirst() - thirst;
     }
 
@@ -106,7 +120,36 @@ public final class RawFoodGameTests {
         helper.assertTrue(!item(cooked).is(WEREWOLF_RAW), cooked + " counts as raw for Werewolves");
         int gain = werewolfGain(helper, cooked);
         helper.assertTrue(gain <= scaled(helper, cooked), cooked + " fed a werewolf " + gain + ", more than its normal " + scaled(helper, cooked));
-        helper.assertTrue(hybridGain(helper, Species.HYBRID, 5, cooked) == 0, "cooked meat gave a hybrid blood");
+        ServerPlayer h = hybrid(helper, Species.HYBRID, 5);
+        // refused or eaten, cooked meat gives no blood
+        eat(h, item(cooked));
+        helper.assertTrue(BloodlineAccess.get(h).thirst() == 5, "cooked meat gave a hybrid blood");
+        helper.succeed();
+    }
+
+    /** The other mods' raw meats in {@code #c:rawmeats}, then one raw fish of each mod: what a werewolf can be handed in the pack. */
+    private static final List<String> OTHER_RAW = List.of("alexscaves:vesper_wing", "deep_aether:raw_quail", "born_in_chaos_v1:monster_flesh",
+            "cataclysm:amethyst_crab_meat");
+    private static final List<String> RAW_FISH = List.of("minecraft:cod", "tensura:raw_megalodon_meat", "alexscaves:radgill", "deep_aether:raw_aerglow_fish",
+            "deeperdarker:angler_fish", "alexsmobs:cosmic_cod");
+
+    /**
+     * Owner 2026-12-17: every other mod's raw meat and raw fish feeds a werewolf as raw food. A werewolf really eats each one (refused at the start: a
+     * failure); an id whose mod is not loaded is skipped, but the loaded ones must be at least vanilla's and Tensura's fish.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aWerewolfEatsEveryLoadedModsRawMeatAndRawFishAsRaw(GameTestHelper helper) {
+        int eaten = 0;
+        for (String id : java.util.stream.Stream.concat(OTHER_RAW.stream(), RAW_FISH.stream()).toList()) {
+            if (!net.neoforged.fml.ModList.get().isLoaded(ResourceLocation.parse(id).getNamespace()) && !id.startsWith("minecraft:")) {
+                continue;
+            }
+            helper.assertTrue(item(id).is(WEREWOLF_RAW), id + " is not raw food for Werewolves");
+            int gain = werewolfGain(helper, id);
+            helper.assertTrue(gain == Math.min(20, 2 * scaled(helper, id)) && gain > 0, id + " fed a werewolf " + gain + ", raw is twice " + scaled(helper, id));
+            eaten++;
+        }
+        helper.assertTrue(eaten >= 2, "only " + eaten + " raw foods were loaded to eat");
         helper.succeed();
     }
 
@@ -138,7 +181,7 @@ public final class RawFoodGameTests {
             helper.assertTrue(VampirismAPI.factionPlayerHandler(vampire).setFactionAndLevel(VReference.VAMPIRE_FACTION, 1), "could not make a vampire");
             var stats = VampirismAPI.vampirePlayer(vampire).getBloodStats();
             helper.assertTrue(VampirismAPI.vampirePlayer(vampire).useBlood(stats.getBloodLevel(), true) && stats.getBloodLevel() == 0, "could not empty the vampire");
-            eat(vampire, item(heart));
+            eatOrFail(helper, vampire, heart);
             int vampireGain = stats.getBloodLevel();
             helper.assertTrue(vampireGain > 0, "a vampire got no blood from " + heart);
             for (Species s : HYBRIDS) {
