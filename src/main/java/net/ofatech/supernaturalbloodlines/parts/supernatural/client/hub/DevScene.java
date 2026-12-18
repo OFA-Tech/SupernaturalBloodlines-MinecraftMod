@@ -72,7 +72,9 @@ final class DevScene {
     private static boolean airNow;
     private static boolean rowNow;
     private static Double diveY;
+    private static net.minecraft.core.BlockPos pool;
     private static boolean swimNow;
+    private static Float strokeNow;
     private static net.ofatech.supernaturalbloodlines.core.mimicry.MimicView mimicNow;
     private static boolean listening;
     private static boolean showing;
@@ -505,16 +507,33 @@ final class DevScene {
                 }
                 if (p != null && rowNow && p.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat boat) {
                     boat.setPaddleState(true, true);
+                    if (strokeNow != null) {
+                        // "stroke_<degrees>": both oars held at that point of the stroke (Boat.paddlePositions, read by getRowingTime), so a shot shows one phase
+                        try {
+                            var f = net.minecraft.world.entity.vehicle.Boat.class.getDeclaredField("paddlePositions");
+                            f.setAccessible(true);
+                            float[] at = (float[]) f.get(boat);
+                            at[0] = at[1] = strokeNow;
+                        } catch (ReflectiveOperationException ex) {
+                            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE could not hold the oars: {}", ex.toString());
+                        }
+                    }
                 }
                 if (p != null && diveY != null) {
                     // "dive": held under the water (a boat floats up, a player sinks); the client moves a boat its player steers
                     var under = p.getVehicle() != null ? p.getVehicle() : p;
-                    under.setPos(under.getX(), diveY, under.getZ());
+                    under.setPos(pool.getX() + 0.5, diveY, pool.getZ() + 0.5);
                     under.setDeltaMovement(0, 0, 0);
                     if (swimNow && p.getVehicle() == null) {
-                        // "swim": swimming under the water (the sprint-swim pose)
+                        // "swim": sprint-swimming under the water, moving forward (held in place, but a quarter block behind a tick ago: the copy reads that as
+                        // its motion, which Tensura's shouldSwim needs)
+                        p.setSprinting(true);
                         p.setSwimming(true);
                         p.setPose(net.minecraft.world.entity.Pose.SWIMMING);
+                        var ahead = p.getLookAngle().multiply(1, 0, 1).normalize().scale(0.25);
+                        p.xo = p.xOld = p.getX() - ahead.x;
+                        p.zo = p.zOld = p.getZ() - ahead.z;
+                        p.setDeltaMovement(ahead);
                     }
                 }
                 if (p != null && airNow) {
@@ -576,6 +595,7 @@ final class DevScene {
         // "boat": the player sits in an oak boat (both paddles pulled each tick, so it rows); without it, the player gets off any vehicle
         rowNow = flags.contains("boat");
         swimNow = flags.contains("swim");
+        strokeNow = flags.stream().filter(fl -> fl.startsWith("stroke_")).findFirst().map(fl -> (float) Math.toRadians(Float.parseFloat(fl.substring(7)))).orElse(null);
         diveY = null;
         if (server != null) {
             server.execute(() -> {
@@ -584,25 +604,24 @@ final class DevScene {
                 double y = sp.getY();
                 boolean dive = flags.contains("dive");
                 if (flags.contains("water") || dive) {
-                    // "water": the top block under the player and around it turned to water (the same blocks every scene: the top of the column, water
-                    // included), so the boat floats as in the owner's pack; "dive": water four deep over it, the player (and the boat, held there) under it
-                    int top = sp.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sp.getBlockX(), sp.getBlockZ()) - 1;
-                    var c = new net.minecraft.core.BlockPos(sp.getBlockX(), top, sp.getBlockZ());
-                    int deep = dive ? 4 : 0;
-                    for (int dx = -6; dx <= 6; dx++) {
-                        for (int dz = -6; dz <= 6; dz++) {
-                            for (int dy = 0; dy <= deep + 3; dy++) {
-                                sp.level().setBlock(c.offset(dx, dy, dz), (dy <= deep ? net.minecraft.world.level.block.Blocks.WATER : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 3);
+                    // "water"/"dive": one pool, dug once where the first water scene stood (its surface the old ground, five deep, 25 across), the player put
+                    // back in its middle each scene: on the surface for a boat, held two under it for "dive"
+                    if (pool == null) {
+                        int top = sp.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sp.getBlockX(), sp.getBlockZ()) - 1;
+                        pool = new net.minecraft.core.BlockPos(sp.getBlockX(), top, sp.getBlockZ());
+                        for (int dx = -12; dx <= 12; dx++) {
+                            for (int dz = -12; dz <= 12; dz++) {
+                                for (int dy = -4; dy <= 4; dy++) {
+                                    sp.level().setBlock(pool.offset(dx, dy, dz), (dy <= 0 ? net.minecraft.world.level.block.Blocks.WATER : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 3);
+                                }
                             }
                         }
                     }
-                    y = dive ? top + 1.0 : top + 0.6;
+                    y = dive ? pool.getY() - 2.0 : pool.getY() + 0.6;
+                    sp.teleportTo(pool.getX() + 0.5, y, pool.getZ() + 0.5);
                     if (dive) {
                         double at = y;
                         mc.execute(() -> diveY = at);
-                        if (!rowNow) {
-                            sp.teleportTo(sp.getX(), y, sp.getZ());
-                        }
                     }
                 }
                 if (rowNow) {
