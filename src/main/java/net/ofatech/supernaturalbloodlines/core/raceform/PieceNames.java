@@ -88,7 +88,7 @@ public final class PieceNames {
     public static final Set<String> ON_TOP = with(Set.of("horns_small", "horns_large", "horns_curved", "horn_single", "crown", "halo", "beast_ears", "fox_ears", "leaf_crown", "antennae", "carrion_circlet", "carrion_band"), p -> p.onTop());
 
     /** Worn at the eyes: moved to the rows the skin's eyes are on. */
-    public static final Set<String> AT_EYES = Set.of("extra_eyes");
+    public static final Set<String> AT_EYES = Set.of("extra_eyes", "werewolf_brow");
 
     /** Worn at the mouth: moved to the row the skin's mouth is on. */
     /** Pieces drawn in the colour of the player's own skin unless the player picks a colour: a goblin's ears on a skin that is not green. */
@@ -96,7 +96,7 @@ public final class PieceNames {
     public static final Set<String> SCALED_BY_CHOICE = Set.of("dnewt_fins_swept", "dnewt_fins_frilled", "dnewt_fins_short", "dnewt_skirt");
 
     public static final Set<String> SKIN_TONED = Set.of("goblin_ears", "goblin_ears_long", "goblin_ears_short", "elf_ears", "elf_ears_swept", "elf_ears_long",
-            "ifrit_ears", "ifrit_ears_long", "ifrit_ears_small");
+            "ifrit_ears", "ifrit_ears_long", "ifrit_ears_small", "werewolf_brow");
 
     /** Pieces painted in several real colours (a harpy's white and pink feathers with gold tips): a Colour swatch would multiply over all of them, so the row is not offered. */
     public static final Set<String> PAINTED_PIECES = with(Set.of("harpy_wings", "harpy_wings_folded", "harpy_wings_raised", "carrion_wings", "carrion_wings_folded", "carrion_wings_raised",
@@ -109,7 +109,7 @@ public final class PieceNames {
     /** Bodies of ours painted in their own colours (an elemental's lights, the Salamander, the War Gnome): the race's tint, a spirit's pale glow, is not laid over them. */
     public static final Set<String> OWN_COLOUR_BODIES = Set.copyOf(BODY_VARIANTS.getOrDefault("spirit", List.of()));
 
-    public static final Set<String> AT_MOUTH = Set.of("tusks", "mandibles", "tentacles_face", "orc_tusks", "orc_tusks_long", "orc_tusks_boar");
+    public static final Set<String> AT_MOUTH = Set.of("tusks", "mandibles", "tentacles_face", "orc_tusks", "orc_tusks_long", "orc_tusks_boar", "werewolf_fangs");
 
     /** The right and left bones of a mouth piece, moved outward or inward with the width of the skin's mouth (tusks stand at its corners). */
     public static final java.util.Map<String, List<String>> MOUTH_CORNERS = java.util.Map.of("tusks", List.of("tusk_r", "tusk_l"), "mandibles", List.of("mandible_r", "mandible_l"), "orc_tusks", List.of("tusk_r", "tusk_l"),
