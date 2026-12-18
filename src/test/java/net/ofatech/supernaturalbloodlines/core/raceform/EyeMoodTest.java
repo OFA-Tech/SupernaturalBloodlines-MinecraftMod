@@ -124,7 +124,11 @@ class EyeMoodTest {
         var shape = new SlotChoice(Optional.of(List.of("gold_rim")), -1, 0, 0, 100, false);
         assertTrue(EyeLight.wolfFace(shape, true, true, true).isEmpty());
         var naturalRank = new SlotChoice(Optional.of(List.of(NaturalEyes.NATURAL)), SlotChoice.RANK, 0, 0, 100, false);
-        assertEquals(new EyeLight.Eyes(-1, -1, false), EyeLight.wolfFace(naturalRank, true, true, true).orElseThrow());
+        assertTrue(EyeLight.wolfFace(naturalRank, true, true, true).isEmpty(), "a Natural tile with the Rank swatch draws its own design");
+        // Supernatural's own design is the glowing rank iris, whatever the live glow box and flare are
+        var supernatural = new SlotChoice(Optional.of(List.of(NaturalEyes.SUPERNATURAL)), -1, 0, 0, 100, false);
+        assertEquals(new EyeLight.Eyes(-1, -1, true), EyeLight.wolfFace(supernatural, false, false, true).orElseThrow());
+        assertEquals(EyeLight.wolfFace(supernatural, false, false, true), EyeLight.wolfFace(supernatural, true, true, true));
     }
 
     /** Owner 2026-12-16: pure werewolf, Eyes None, Rank swatch, Rank glow box on, calm: the rank iris glows (EyeLight.rankGlow is what WolfEyes draws full bright). */

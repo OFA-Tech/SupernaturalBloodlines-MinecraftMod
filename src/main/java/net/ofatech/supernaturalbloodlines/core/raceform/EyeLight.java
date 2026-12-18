@@ -121,6 +121,10 @@ public final class EyeLight {
 
     /** Pure werewolf on a player head. Empty leaves the eyes to the chosen piece; thumbnails show the tile's own design. */
     public static Optional<Eyes> wolfFace(SlotChoice pick, boolean glowChosen, boolean flaring, boolean thumbnail) {
+        if (thumbnail && !NaturalEyes.supernatural(pick)) {
+            // a tile draws its own design: only Supernatural's design is the glowing rank iris
+            return Optional.empty();
+        }
         boolean out = NaturalEyes.supernatural(pick) || !thumbnail && flaring;
         if (!out && !NaturalEyes.rank(pick) && (thumbnail || pick.pieces().filter(pieces -> !pieces.isEmpty()).isPresent())) {
             return Optional.empty();
