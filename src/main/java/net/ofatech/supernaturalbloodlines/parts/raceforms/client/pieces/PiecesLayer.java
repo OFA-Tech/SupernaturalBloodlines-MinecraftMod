@@ -98,7 +98,10 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 }
                 if (PieceNames.FACE.contains(ref.name())) {
                     // a werewolf-like whose eyes take the rank's colour now (angry, transformed, flaring), or a flaring witch: an eye colour mark would paint over them
-                    if (!(EyeLight.colourMark(ref.name()) && (witchFlare || net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.ranked(player)))) {
+                    // a pure vampire's flare (the Glow (flare) box too) is its own eyes glowing, drawn by VampireHead: Natural's flat paint steps aside; other shapes stay
+                    boolean vampireNatural = ref.name().equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL)
+                            && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.vampireOut(player);
+                    if (!vampireNatural && !(EyeLight.colourMark(ref.name()) && (witchFlare || net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.ranked(player)))) {
                         drawFace(pose, buffers, light, ref, skin, fit, player, entry.choices());
                     }
                     continue;
@@ -123,8 +126,8 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
      */
     private void drawFace(PoseStack pose, MultiBufferSource buffers, int light, PieceRef ref, ResourceLocation skin, FaceFit fit, AbstractClientPlayer player,
                           net.ofatech.supernaturalbloodlines.core.appearance.FormChoices choices) {
-        if (ref.name().equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.SUPERNATURAL)) {
-            // Supernatural paints nothing itself: it is the flare's look, drawn by the eye draws (EyeMood)
+        if (ref.name().equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.FLARE)) {
+            // the Glow (flare) box paints nothing itself: it is the flare's look, drawn by the eye draws (EyeMood)
             return;
         }
         if (FaceMask.oddEyes(ref.name()) != null && VampireHead.drawsEyes(player)) {

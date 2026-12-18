@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Eyes: one "Glow (flare)" box instead of the Supernatural tile (owner 2026-12-18).** Ticked, your eyes always show your kind's flare: a werewolf's rank iris glowing with its own sclera; a hybrid, tribrid or Original kind's rank iris glowing in a dark sclera; a pure vampire's own iris glowing; a witch's chosen Witch flare. It works on Natural, on None (the skin's own eyes) and on the other eye tiles; on Solid, Slit, Extra and Lined eyes the flare look replaces the shape, as an action flare already did (a pure vampire keeps its shape). While ticked, the Iris and Sclera rows show the flare colours as chosen; untick it and your calm picks come back. Picking an iris or sclera colour unticks it for werewolf-likes and witches. Hunters and plain humans get no box. Saved looks, presets and older clients that wear Supernatural read as Natural with the box ticked, colours kept; no network change (appearance protocol stays 13). Tile pictures stay neutral.
+
 ## 0.7.2-beta (2026-12-15)
 
 **Minecraft 1.21.1, NeoForge 21.1.267 or newer.** Back up your worlds before updating. Install the same jar on the server and every client: the race-form network protocol is now version 3.

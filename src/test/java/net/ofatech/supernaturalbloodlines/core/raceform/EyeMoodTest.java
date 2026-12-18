@@ -125,10 +125,8 @@ class EyeMoodTest {
         assertTrue(EyeLight.wolfFace(shape, true, true, true).isEmpty());
         var naturalRank = new SlotChoice(Optional.of(List.of(NaturalEyes.NATURAL)), SlotChoice.RANK, 0, 0, 100, false);
         assertTrue(EyeLight.wolfFace(naturalRank, true, true, true).isEmpty(), "a Natural tile with the Rank swatch draws its own design");
-        // Supernatural's own design is the glowing rank iris, whatever the live glow box and flare are
-        var supernatural = new SlotChoice(Optional.of(List.of(NaturalEyes.SUPERNATURAL)), -1, 0, 0, 100, false);
-        assertEquals(new EyeLight.Eyes(-1, -1, true), EyeLight.wolfFace(supernatural, false, false, true).orElseThrow());
-        assertEquals(EyeLight.wolfFace(supernatural, false, false, true), EyeLight.wolfFace(supernatural, true, true, true));
+        // #1930: no tile picture shows the Glow (flare) box, the gallery strips it before drawing
+        assertTrue(EyeLight.wolfFace(new SlotChoice(Optional.of(List.of()), -1, 0, 0, 100, false), true, true, true).isEmpty());
     }
 
     /** Owner 2026-12-16: pure werewolf, Eyes None, Rank swatch, Rank glow box on, calm: the rank iris glows (EyeLight.rankGlow is what WolfEyes draws full bright). */
@@ -144,14 +142,31 @@ class EyeMoodTest {
         assertTrue(EyeLight.wolfFace(none, true, true, true).isEmpty());
     }
 
-    /** The box off keeps calm picks; a custom iris with the box on glows its own colour, not the rank's; a flare still takes the rank iris. */
+    /** Owner 2026-12-18: the Glow (flare) box is the flare worn always, so a custom calm iris shows the rank iris glowing while it is on, and comes back when it is off. */
     @Test
-    void glowBoxNeverOverridesACustomCalmIris() {
-        var custom = new SlotChoice(Optional.of(List.of()), SlotChoice.custom(TEAL), 0, 0, 100, false);
+    void glowBoxOnAWerewolfIsTheRankFlareOverACustomCalmIris() {
+        var custom = new SlotChoice(Optional.of(List.of()), SlotChoice.custom(TEAL), 0, 0, 100, false, SlotChoice.custom(PINK));
         EyeLight.Eyes on = EyeLight.wolfFace(custom, true, false, false).orElseThrow();
-        assertEquals(TEAL, on.iris());
-        assertFalse(EyeLight.rankGlow(Kind.WOLF, on), "a picked iris that glows is not the rank's");
-        assertTrue(EyeLight.rankGlow(Kind.WOLF, EyeLight.wolfFace(custom, false, true, false).orElseThrow()), "flaring: the rank iris");
+        assertEquals(new EyeLight.Eyes(-1, PINK, true), on, "rank iris glowing, its own sclera");
+        assertTrue(EyeLight.rankGlow(Kind.WOLF, on));
+        assertEquals(new EyeLight.Eyes(TEAL, PINK, false), EyeLight.wolfFace(custom, false, false, false).orElseThrow(), "off: the calm pick");
+        var shape = new SlotChoice(Optional.of(List.of("gold_rim")), SlotChoice.custom(TEAL), 0, 0, 100, false);
+        assertEquals(new EyeLight.Eyes(-1, -1, true), EyeLight.wolfFace(shape, true, false, false).orElseThrow(), "on a shape tile too (the flare look replaces the shape)");
+        assertTrue(EyeLight.wolfFace(shape, false, false, false).isEmpty(), "off: the shape draws itself");
+    }
+
+    /** The box per kind gives exactly the kind's flare (#1883), calm or not; off, the calm picks; no box effect for a plain human or a hunter. */
+    @Test
+    void glowBoxPerKindIsTheKindsFlare() {
+        for (Kind k : Kind.values()) {
+            assertEquals(EyeLight.now(k, TEAL, PINK, false, false, false, true), EyeLight.now(k, TEAL, PINK, true, false, false, false), k + ": box = flare");
+            assertEquals(new EyeLight.Eyes(TEAL, PINK, false), EyeLight.now(k, TEAL, PINK, false, false, false, false), k + ": off = calm picks");
+        }
+        assertEquals(new EyeLight.Eyes(-1, -1, true), EyeLight.now(Kind.HYBRID, TEAL, PINK, true, false, false, false), "hybrid kinds: dark sclera, rank iris glowing");
+        assertEquals(new EyeLight.Eyes(-1, PINK, true), EyeLight.now(Kind.WOLF, TEAL, PINK, true, false, false, false), "pure werewolf: rank iris glowing, own sclera");
+        assertEquals(new EyeLight.Eyes(TEAL, PINK, true), EyeLight.now(Kind.VAMPIRE, TEAL, PINK, true, false, false, false), "pure vampire: own iris glowing");
+        assertTrue(EyeLight.now(Kind.WITCH, -1, -1, true, false, false, false).glow(), "witch: her flare (WitchEyes draws its colours)");
+        assertEquals(new EyeLight.Eyes(TEAL, PINK, false), EyeLight.now(Kind.NONE, TEAL, PINK, true, false, false, false), "a hunter or human: no glow box effect");
     }
 
     /** Hybrids are not drawn through wolfFace: their calm None + Rank stays bare skin with no glow, and their flare is unchanged. */

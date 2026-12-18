@@ -100,6 +100,11 @@ public final class PreviewOverride {
         }
     }
 
+    /** Whether a Vampirism tile's picture of this player is being drawn now ({@link #thumbVampire}): a tile shows its own design only. */
+    public static boolean inVampireThumb(UUID id) {
+        return id.equals(thumbId) && thumbLook != null;
+    }
+
     /** The fangs, eyes and glow to draw on this player instead of their own: the tile being drawn, else the tile under the pointer. */
     public static Optional<LookPreset.Vampire> vampireFor(UUID id) {
         if (id.equals(thumbId) && thumbLook != null) {

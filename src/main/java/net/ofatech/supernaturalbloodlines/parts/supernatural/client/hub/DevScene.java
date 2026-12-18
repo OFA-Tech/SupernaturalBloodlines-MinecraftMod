@@ -374,16 +374,20 @@ final class DevScene {
                 sp.setData(AppearanceSaved.LOOKS, net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.pickBody(LookChoices.EMPTY, "tensura:true_dragonewt",
                         net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks.choice("dnewt_draconic")));
             }
-            if (raceForm || flags.contains("pick") || flags.contains("natural") || flags.contains("supernatural") || flags.contains("rank_glow")) {
+            boolean glowBox = flags.contains("glowbox");
+            if (raceForm || glowBox || flags.contains("pick") || flags.contains("natural") || flags.contains("supernatural") || flags.contains("rank_glow")) {
                 // the player's own picks (owner 2026-12-13): a teal Custom iris and a pink Custom sclera, shown when calm; set again after the race change has settled.
-                // "natural" / "supernatural": the Natural or Supernatural eye tile worn (#1925), with those picks when "pick" is there too
+                // "natural": the Natural eye tile worn (#1925), with those picks when "pick" is there too; "supernatural": the old Supernatural tile, read as Natural with
+                // the Glow (flare) box (owner 2026-12-18); "glowbox": the Glow (flare) box ticked on whatever tile the scene wears
                 Runnable pick = () -> {
                     var looks = sp.getData(AppearanceSaved.LOOKS);
                     var eyesNow = raceForm ? new SlotChoice(java.util.Optional.of(List.of()), -1, 0, 0, 100, false)
-                            : looks.of(Form.HUMAN).of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES);
+                            : net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.calm(looks.of(Form.HUMAN).of(net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES));
                     if (flags.contains("natural") || flags.contains("supernatural")) {
                         eyesNow = new SlotChoice(java.util.Optional.of(java.util.List.of(flags.contains("natural") ? net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL
                                 : net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.SUPERNATURAL)), -1, 0, 0, 100, false, -1);
+                    } else if (glowBox && !raceForm) {
+                        eyesNow = new SlotChoice(java.util.Optional.of(java.util.List.of()), -1, 0, 0, 100, false, -1);
                     }
                     if (flags.contains("pick")) {
                         eyesNow = eyesNow.withTint(SlotChoice.custom(0x2FA8A0)).withSclera(SlotChoice.custom(0xF0A0C0));
@@ -392,6 +396,7 @@ final class DevScene {
                         // "rank": Natural's Rank swatch (owner 2026-12-14); "rank_glow": the Eyes slot's Rank glow box on while calm (owner 2026-12-16)
                         eyesNow = eyesNow.withTint(SlotChoice.RANK);
                     }
+                    eyesNow = net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.withFlare(eyesNow, glowBox, List.of());
                     net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService.choose(sp, Form.HUMAN, Slot.EYES, eyesNow);
                 };
                 pick.run();

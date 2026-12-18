@@ -107,31 +107,34 @@ public final class EyeLight {
     }
 
     /**
-     * Owner rules 2026-12-13. Calm, everyone wears the iris and sclera they picked ({@code pickIris}, {@code pickSclera}, -1 for the default) and glows as their Glow box
-     * says. Angry, in a Werewolves form, or flaring (a supernatural action, feeding, a fight, hunger: {@code flare}), the eyes glow; a werewolf-like's iris takes the rank's
-     * colour, and a hybrid kind's sclera goes dark too; a pure werewolf keeps its sclera and a pure vampire its own iris. Calm again, the picks come back.
+     * Owner rules 2026-12-13 and 2026-12-18. Calm, everyone wears the iris and sclera they picked ({@code pickIris}, {@code pickSclera}, -1 for the default), unlit.
+     * Angry, in a Werewolves form, flaring (a supernatural action, feeding, a fight, hunger: {@code flare}) or with the Glow (flare) box ticked ({@code glowBox}: the
+     * flare worn always), the eyes show the kind's flare: they glow, a werewolf-like's iris takes the rank's colour and a hybrid kind's sclera goes dark too; a pure
+     * werewolf keeps its sclera and a pure vampire its own iris. Calm again with the box off, the picks come back. No supernatural kind: no change.
      */
-    public static Eyes now(Kind kind, int pickIris, int pickSclera, boolean glowChosen, boolean angry, boolean transformed, boolean flare) {
-        boolean out = kind != Kind.NONE && (angry || transformed || flare);
+    public static Eyes now(Kind kind, int pickIris, int pickSclera, boolean glowBox, boolean angry, boolean transformed, boolean flare) {
+        boolean out = kind != Kind.NONE && (glowBox || angry || transformed || flare);
         boolean wolfSide = kind == Kind.WOLF || kind == Kind.HYBRID;
         int iris = out && wolfSide ? -1 : pickIris;
         int sclera = out && kind == Kind.HYBRID ? -1 : pickSclera;
-        return new Eyes(iris, sclera, glowChosen || out);
+        return new Eyes(iris, sclera, out);
     }
 
-    /** Pure werewolf on a player head. Empty leaves the eyes to the chosen piece; thumbnails show the tile's own design. */
-    public static Optional<Eyes> wolfFace(SlotChoice pick, boolean glowChosen, boolean flaring, boolean thumbnail) {
-        if (thumbnail && !NaturalEyes.supernatural(pick)) {
-            // a tile draws its own design: only Supernatural's design is the glowing rank iris
+    /**
+     * Pure werewolf on a player head ({@code glowBox}: the Glow (flare) box or anger; {@code flaring}: the flare now). Empty leaves the eyes to the chosen piece;
+     * a thumbnail always shows the tile's own design (#1930).
+     */
+    public static Optional<Eyes> wolfFace(SlotChoice pick, boolean glowBox, boolean flaring, boolean thumbnail) {
+        if (thumbnail) {
             return Optional.empty();
         }
-        boolean out = NaturalEyes.supernatural(pick) || !thumbnail && flaring;
-        if (!out && !NaturalEyes.rank(pick) && (thumbnail || pick.pieces().filter(pieces -> !pieces.isEmpty()).isPresent())) {
+        boolean out = glowBox || flaring;
+        if (!out && !NaturalEyes.rank(pick) && pick.pieces().filter(pieces -> !pieces.isEmpty()).isPresent()) {
             return Optional.empty();
         }
         int iris = pick.tint() == SlotChoice.SKIN_COLOUR ? SlotChoice.SKIN_COLOUR : NaturalEyes.calmIris(pick);
         int sclera = SlotChoice.isCustom(pick.sclera()) ? pick.sclera() & 0xFFFFFF : -1;
-        return Optional.of(now(Kind.WOLF, iris, sclera, !thumbnail && glowChosen && iris != SlotChoice.SKIN_COLOUR, false, false, out));
+        return Optional.of(now(Kind.WOLF, iris, sclera, out, false, false, false));
     }
 
     /**

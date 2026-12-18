@@ -422,7 +422,8 @@ public final class DevShots {
         }
         // a world scene needs the form to sync (every ten ticks), the copy to be made and the weather to clear
         boolean scene = s.variant() != null && s.variant().startsWith("scene_");
-        int settle = scene ? (index == 0 ? 400 : s.variant().contains("restart_cmd") ? 500 : s.variant().matches("scene_(storm|ogre|kijin|wicked|gabiru|souka|daemon|milim|bug_).*") ? 8 : 80) : toggleRankGlow ? 30 : 0;
+        // an eyes scene waits out its picks (set again up to 120 ticks in) and the 5-second flare the scene's own Werewolves form action lights
+        int settle = scene ? (index == 0 ? 400 : s.variant().contains("restart_cmd") ? 500 : s.variant().startsWith("scene_eyes-") ? 220 : s.variant().matches("scene_(storm|ogre|kijin|wicked|gabiru|souka|daemon|milim|bug_).*") ? 8 : 80) : toggleRankGlow ? 30 : 0;
         if (++wait < SETTLE_TICKS + settle) {
             return;
         }
@@ -433,6 +434,9 @@ public final class DevShots {
         Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), c -> { });
         if (mc.player != null && s.variant() != null && s.variant().contains("race_form")) {
             var p = mc.player;
+            SupernaturalBloodlines.LOGGER.warn("DEVSHOTS race-form eyes: angry={} wolfForm={} flare={} glowBox={}", net.ofatech.supernaturalbloodlines.client.EyeColorClient.angry(p),
+                    net.ofatech.supernaturalbloodlines.client.EyeColorClient.inWerewolfForm(p), net.ofatech.supernaturalbloodlines.shared.appearance.FlareState.on(p.getId()),
+                    net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.glowBox(p));
             SupernaturalBloodlines.LOGGER.warn("DEVSHOTS race-form eyes: race={} view={} form={} toggle={} picks={} kind={} ranked={}",
                     net.ofatech.supernaturalbloodlines.shared.appearance.StudioHooks.racePieces().raceId(),
                     p.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.VIEW),

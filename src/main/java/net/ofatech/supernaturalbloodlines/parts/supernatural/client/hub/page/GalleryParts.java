@@ -752,7 +752,8 @@ final class GalleryParts {
             Component sub = raceTile ? Component.translatable(KEY + "value.race") : Component.empty();
             SlotChoice baseChoice = st.slot.colourOnly() && (tile.piece().equals("teal_true") || !star.isEmpty() && tile.piece().equals(star))
                     ? ShowLooks.choice(tile.piece()) : SlotLooks.choiceFor(tile, cur);
-            SlotChoice picked = st.slot == Slot.EYES && tile.kind() == SlotLooks.Kind.NONE ? baseChoice.withTint(-1).withSclera(-1) : baseChoice;
+            // a tile keeps the Glow (flare) box as it is (owner 2026-12-18); its picture does not show it (GalleryThumbs)
+            SlotChoice picked = st.keepFlare(c.p(), st.slot == Slot.EYES && tile.kind() == SlotLooks.Kind.NONE ? baseChoice.withTint(-1).withSclera(-1) : baseChoice);
             boolean on = worn(tile, cur, noneIsLook, raceIn);
             boolean drawn = f.visible(tr);
             if (drawn) {
@@ -999,7 +1000,13 @@ final class GalleryParts {
                 }
             }
             String id = idBase + i;
-            f.target(id, sw, List.of(label, s.name()), live ? () -> st.choose(s.picked()) : null);
+            f.target(id, sw, List.of(label, s.name()), live ? () -> {
+                if (idBase.startsWith("gallery:eye:")) {
+                    eyeColourPicked(st, c, s.picked());
+                } else {
+                    st.choose(s.picked());
+                }
+            } : null);
             if (f.focused(id)) {
                 t.drawFocus(f.g, sw);
             }
@@ -1064,22 +1071,16 @@ final class GalleryParts {
             // no eye piece: a pure vampire's eyes are the Vampire eyes pickers'; anyone else has nothing to colour
             return y;
         }
-        if (worn.equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.SUPERNATURAL) && c.rankEyes()) {
-            // Supernatural on a werewolf-like is the rank's iris always (#1925): nothing to colour
-            return PageKit.wrapped(f, Component.translatable(KEY + "eyes.supernatural_rank"), x, y + 1, w, t.muted()) + 3;
-        }
-        if (worn.equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.SUPERNATURAL)
-                && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(c.p()) == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WITCH) {
-            // a witch's Supernatural is her flare always: its colours are the Witch flare row's (glow)
-            return y;
-        }
+        // the Glow (flare) box ticked: the rows show the flare's colours as chosen (owner 2026-12-18); the calm picks are kept underneath and come back unticked
+        boolean box = glowBoxOn(st, c);
+        SlotChoice shown = flareShown(c, cur, box, ownEyes);
         boolean natural = worn.equals(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL);
         boolean drake = GalleryState.drakeTree(st.form, c.race());
         var group = ColourGroups.of(worn);
         List<String> offered = group.map(g -> st.members(c).stream().filter(g.members()::contains).toList()).orElse(List.of());
         int[] own = ownEyeColours(worn);
         for (boolean irisRow : new boolean[] {true, false}) {
-            int value = irisRow ? cur.tint() : cur.sclera();
+            int value = irisRow ? shown.tint() : shown.sclera();
             boolean custom = SlotChoice.isCustom(value);
             List<Swatch> row = new ArrayList<>();
             if (wolfOwnEyes) {
@@ -1091,7 +1092,7 @@ final class GalleryParts {
             } else if (ownEyes) {
                 // the default: the Rank swatch (the rank's colour now) for the iris, the kind's own sclera (a hybrid kind's dark one)
                 int rgb = irisRow ? rankRgb(c) : VampireLook.isHybrid(c.p()) ? 0x0A0A0A : 0xEBEBEB;
-                boolean bareHybrid = VampireLook.isHybrid(c.p()) && net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.hybridUsesGalleryEyes(cur, false);
+                boolean bareHybrid = VampireLook.isHybrid(c.p()) && net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.hybridUsesGalleryEyes(cur, box);
                 SlotChoice picked = irisRow ? SlotLooks.choiceFor(new SlotLooks.Tile(SlotLooks.Kind.RACE, ""), cur).withTint(-1) : cur.withSclera(-1);
                 row.add(new Swatch(rgb, !custom && !bareHybrid, false, Component.translatable(KEY + (irisRow ? "eyes.rank" : "eyes.default_sclera")), picked));
             } else if (group.isPresent()) {
@@ -1099,7 +1100,7 @@ final class GalleryParts {
                 if (irisRow && c.rankEyes()) {
                     // a werewolf-like's Iris row always starts with Rank (owner 2026-12-13): back to its own eyes in the rank's colour, the race's look
                     SlotChoice rank = new SlotChoice(java.util.Optional.empty(), -1, cur.up(), cur.forward(), cur.size(), cur.hideArmour(), cur.sclera());
-                    row.add(new Swatch(rankRgb(c), !custom && cur.pieces().isEmpty(), false, Component.translatable(KEY + "eyes.rank"), rank));
+                    row.add(new Swatch(rankRgb(c), value == SlotChoice.RANK || !custom && cur.pieces().isEmpty(), false, Component.translatable(KEY + "eyes.rank"), rank));
                 }
                 int at = g.members().indexOf(worn);
                 for (String m : offered) {
@@ -1125,7 +1126,7 @@ final class GalleryParts {
                 int skin = SlotChoice.SKIN_COLOUR;
                 SlotChoice picked = irisRow ? cur.withTint(skin) : cur.withSclera(skin);
                 // None on a hybrid already shows the bare skin, so its skin swatch reads as chosen
-                boolean bare = ownEyes && VampireLook.isHybrid(c.p()) && !custom && cur.pieces().isPresent();
+                boolean bare = ownEyes && VampireLook.isHybrid(c.p()) && !custom && cur.pieces().isPresent() && !box;
                 // Natural with no colour of its own (-1) is the skin's too
                 row.addFirst(new Swatch(-1, value == skin || bare || (natural || wolfOwnEyes && !irisRow) && value == -1, false, Component.translatable(KEY + "colour.skin"), picked));
             }
@@ -1146,8 +1147,9 @@ final class GalleryParts {
                 continue;
             }
             y = swatchRow(f, st, c, "gallery:eye:" + (irisRow ? "iris:" : "sclera:"), Component.translatable(KEY + "type." + (irisRow ? "iris" : "sclera")), row, x, y, w);
-            if (custom && !c.greyed()) {
-                y = colourBars(f, st, x, y, w, value & 0xFFFFFF, rgb -> st.choose(irisRow ? cur.withTint(SlotChoice.custom(rgb)) : cur.withSclera(SlotChoice.custom(rgb))));
+            // the flare's colours shown while the box is ticked are not for editing: no bars for them
+            if (custom && !c.greyed() && !(box && flareOwnsIris(c))) {
+                y = colourBars(f, st, x, y, w, value & 0xFFFFFF, rgb -> eyeColourPicked(st, c, irisRow ? cur.withTint(SlotChoice.custom(rgb)) : cur.withSclera(SlotChoice.custom(rgb))));
             }
         }
         if (c.rankEyes()) {
@@ -1390,7 +1392,8 @@ final class GalleryParts {
                 BookKit.card(f, tr, on ? t.accent() : 0);
                 Rect thumb = new Rect(tr.x() + 3, tr.y() + 3, tr.w() - 6, thumbH);
                 BookKit.inset(f, thumb);
-                GalleryThumbs.drawVampire(f.g, thumb.x() + 1, thumb.y() + 1, thumb.right() - 1, thumb.bottom() - 1, c.p(), picked);
+                // a tile's picture is neutral (#1930): never lit by the Glow (flare) box
+                GalleryThumbs.drawVampire(f.g, thumb.x() + 1, thumb.y() + 1, thumb.right() - 1, thumb.bottom() - 1, c.p(), new LookPreset.Vampire(picked.fang(), picked.eye(), false));
                 int ly = thumb.bottom() + 3;
                 for (String line : LabelFit.wrap(label.getString(), tr.w() - 4, maxLines, f.font()::width)) {
                     f.g.drawString(f.font(), line, tr.x() + (tr.w() - f.font().width(line)) / 2, ly, on ? t.accent() : ink, false);
@@ -1418,33 +1421,26 @@ final class GalleryParts {
      * that glows shows its rank's colour), or a werewolf's rank glow in its human form. Nothing for anyone else or another slot.
      */
     static int glow(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w) {
-        if (st.slot == Slot.EYES && net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(c.p()) == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WITCH) {
-            return witchFlare(f, c, x, y, w);
+        if (st.slot != Slot.EYES) {
+            return y;
         }
-        if (st.slot != Slot.EYES || !(c.vampire() || c.werewolf())) {
+        var kind = net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(c.p());
+        boolean witch = kind == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WITCH;
+        if (witch) {
+            y = witchFlare(f, c, x, y, w);
+        } else if (!(c.vampire() || c.werewolf())) {
+            // a plain human or a hunter has no flare, so no box
             return y;
         }
         HubTheme t = f.theme();
         if (c.vampire() && !c.rankEyes()) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "eyes.flare_vampire"), x, y, w, t.muted()) + 3;
         }
-        boolean on;
-        Runnable flip;
-        if (c.vampire()) {
-            LookPreset.Vampire now = vampireNow(c.p());
-            on = now.glowing();
-            LookPreset.Vampire picked = GalleryModel.vampireWith(GalleryModel.VampireTab.GLOW, on ? 1 : 0, now);
-            flip = () -> GalleryState.send(new AppearanceNet.Vampire(picked.fang(), picked.eye(), picked.glowing()));
-            if (f.hovered(new Rect(x, y - 2, w, ROW + 2))) {
-                st.hoverVamp = picked;
-            }
-        } else {
-            LookPreset.Wolf now = GalleryState.wolfNow(c.p(), "HUMAN");
-            on = now.glowing();
-            LookPreset.Wolf picked = GalleryModel.wolfWith(GalleryModel.WolfTab.GLOW, on ? 1 : 0, GalleryState.wolfSkins("HUMAN"), now);
-            flip = () -> GalleryState.send(new AppearanceNet.Wolf("HUMAN", picked.skin(), picked.eye(), picked.glowing()));
-        }
-        Component label = Component.translatable(KEY + (c.vampire() ? "vampire.glow" : "wolf.rank_glow"));
+        // owner 2026-12-18: one box, the flare worn always (a werewolf-like's rank iris glowing, a hybrid kind's dark sclera, a pure vampire's own colour, the Witch flare)
+        boolean on = glowBoxOn(st, c);
+        Runnable flip = () -> setGlowBox(st, c, !on);
+        Component label = Component.translatable(KEY + "eyes.glow");
+        Component tip = Component.translatable(KEY + "eyes.glow." + (witch ? "tip_witch" : c.rankEyes() ? "tip_rank" : "tip_vampire"));
         int lw = f.font().width(label) + 6;
         Rect box = new Rect(x + lw, y, SWATCH, SWATCH);
         if (f.whole(y, 10)) {
@@ -1456,16 +1452,71 @@ final class GalleryParts {
             }
         }
         Rect hit = new Rect(x, y - 2, lw + SWATCH + 2, ROW + 2);
-        f.target("gallery:glow", hit, List.of(PageWidgets.toggleName(label, on)), flip);
+        f.target("gallery:glow", hit, List.of(PageWidgets.toggleName(label, on), tip), c.greyed() ? null : flip);
         if (f.focused("gallery:glow")) {
             t.drawFocus(f.g, hit);
         }
         return y + SWATCH + 4;
     }
 
+    /** Whether the Glow (flare) box is ticked: in the Eyes choice, or a glow kept from before (Vampirism's Glowing, a hybrid's glow, Werewolves' human-form glow). */
+    static boolean glowBoxOn(GalleryState st, GalleryState.Ctx c) {
+        return st.flareOn(c.p()) || oldGlow(c);
+    }
+
+    private static boolean oldGlow(GalleryState.Ctx c) {
+        return c.vampire() ? vampireNow(c.p()).glowing() : c.werewolf() && GalleryState.wolfNow(c.p(), "HUMAN").glowing();
+    }
+
+    /** Ticks or unticks the Glow (flare) box: the Eyes choice, and the old glow choice of the kind too so every draw agrees; the tile and the calm picks stay. */
+    static void setGlowBox(GalleryState st, GalleryState.Ctx c, boolean on) {
+        st.setFlare(c.p(), on);
+        setOldGlow(c, on);
+    }
+
+    private static void setOldGlow(GalleryState.Ctx c, boolean on) {
+        if (c.vampire() && vampireNow(c.p()).glowing() != on) {
+            LookPreset.Vampire picked = GalleryModel.vampireWith(GalleryModel.VampireTab.GLOW, on ? 0 : 1, vampireNow(c.p()));
+            GalleryState.send(new AppearanceNet.Vampire(picked.fang(), picked.eye(), picked.glowing()));
+        } else if (!c.vampire() && c.werewolf() && GalleryState.wolfNow(c.p(), "HUMAN").glowing() != on) {
+            LookPreset.Wolf picked = GalleryModel.wolfWith(GalleryModel.WolfTab.GLOW, on ? 0 : 1, GalleryState.wolfSkins("HUMAN"), GalleryState.wolfNow(c.p(), "HUMAN"));
+            GalleryState.send(new AppearanceNet.Wolf("HUMAN", picked.skin(), picked.eye(), picked.glowing()));
+        }
+    }
+
+    /** Whether the kind's flare paints over the iris (a werewolf-like's rank, a witch's flare): a pure vampire's flare is its own colour. */
+    static boolean flareOwnsIris(GalleryState.Ctx c) {
+        var kind = net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(c.p());
+        return kind == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WOLF || kind == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.HYBRID
+                || kind == net.ofatech.supernaturalbloodlines.core.raceform.EyeLight.Kind.WITCH;
+    }
+
+    /**
+     * An Iris or Sclera swatch picked: a calm colour. Where the flare paints over the iris, picking one unticks the Glow (flare) box (otherwise the pick would not show);
+     * a pure vampire's flare is its own colour, so its box stays.
+     */
+    static void eyeColourPicked(GalleryState st, GalleryState.Ctx c, SlotChoice calm) {
+        if (flareOwnsIris(c) && glowBoxOn(st, c)) {
+            setOldGlow(c, false);
+            st.choose(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.calm(calm));
+        } else {
+            st.choose(st.keepFlare(c.p(), calm));
+        }
+    }
+
+    /**
+     * What the Iris and Sclera rows show as chosen (owner 2026-12-18): with the box ticked, the flare's colours, the Rank swatch for a werewolf-like (a hybrid kind's dark
+     * sclera too: its default on its own eyes, a dark Custom on a tile) and the Witch flare's colours for a witch; a pure vampire's flare is its own pick. Display only:
+     * the calm picks stay saved underneath.
+     */
+    static SlotChoice flareShown(GalleryState.Ctx c, SlotChoice cur, boolean box, boolean ownEyes) {
+        return box ? net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.flareSwatches(net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.kind(c.p()),
+                cur, ownEyes, c.p().getData(AppearanceSaved.WITCH_FLARE)) : cur;
+    }
+
     /**
      * A pure witch's flare (owner 2026-12-14), at the bottom of the Eyes slot: "Witch flare" and two swatches, Violet iris (the default) and White eyes; the note says when
-     * it shows. Her Supernatural tile wears the same choice. Returns the y under it.
+     * it shows. Her Glow (flare) box wears the same choice. Returns the y under it.
      */
     private static int witchFlare(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w) {
         HubTheme t = f.theme();
@@ -1526,7 +1577,7 @@ final class GalleryParts {
                 PageWidgets.button(f, id, chip, label, true, !custom && worn[iris ? 0 : 1] == shade, null, () -> {
                     GalleryState.send(new AppearanceNet.Vampire(picked.fang(), picked.eye(), picked.glowing()));
                     if (custom) {
-                        st.choose(iris ? eyes.withTint(-1) : eyes.withSclera(-1));
+                        st.choose(st.keepFlare(c.p(), iris ? eyes.withTint(-1) : eyes.withSclera(-1)));
                     }
                 });
                 if (f.hovered(chip) || f.focused(id)) {
@@ -1545,10 +1596,10 @@ final class GalleryParts {
             f.g.renderOutline(sw.x(), sw.y(), sw.w(), sw.h(), custom || f.hovered(sw) ? t.accent() : t.muted());
             String cid = "gallery:v" + (iris ? "iris:" : "sclera:") + "custom";
             SlotChoice picked = iris ? eyes.withTint(SlotChoice.custom(start)) : eyes.withSclera(SlotChoice.custom(start));
-            f.target(cid, sw, List.of(Component.translatable(KEY + "colour.custom")), () -> st.choose(picked));
+            f.target(cid, sw, List.of(Component.translatable(KEY + "colour.custom")), () -> st.choose(st.keepFlare(c.p(), picked)));
             y += PageWidgets.H + 4;
             if (custom) {
-                y = colourBars(f, st, x, y, w, start, rgb -> st.choose(iris ? eyes.withTint(SlotChoice.custom(rgb)) : eyes.withSclera(SlotChoice.custom(rgb))));
+                y = colourBars(f, st, x, y, w, start, rgb -> st.choose(st.keepFlare(c.p(), iris ? eyes.withTint(SlotChoice.custom(rgb)) : eyes.withSclera(SlotChoice.custom(rgb)))));
             }
         }
         return y;

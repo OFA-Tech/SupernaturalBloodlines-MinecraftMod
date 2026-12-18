@@ -67,6 +67,35 @@ public final class RaceChangeResetGameTests {
         helper.succeed();
     }
 
+    /**
+     * Owner 2026-12-18: a client still sending the old Supernatural tile is stored as Natural with the Glow (flare) box, its colours kept; the box and the calm picks
+     * survive a jump to a race outside the tree, and unticking it leaves Natural with the same picks.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theOldSupernaturalTileIsStoredAsNaturalWithTheGlowBox(GameTestHelper helper) {
+        if (!EnabledParts.isEnabled("raceForms")) {
+            helper.succeed();
+            return;
+        }
+        RaceChangeReset.clear();
+        ServerPlayer p = TestPlayers.create(helper);
+        setRace(p, "tensura:lizardman");
+        RaceChangeReset.settle(p);
+        var natural = net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL;
+        var flare = net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.FLARE;
+        AppearanceService.choose(p, Form.HUMAN, Slot.EYES, wear(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.SUPERNATURAL).withTint(SlotChoice.RANK)
+                .withSclera(SlotChoice.custom(0xF0A0C0)));
+        SlotChoice want = new SlotChoice(Optional.of(List.of(natural, flare)), SlotChoice.RANK, 0, 0, 100, false, SlotChoice.custom(0xF0A0C0));
+        helper.assertTrue(p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN).of(Slot.EYES).equals(want), "stored " + p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN).of(Slot.EYES));
+        setRace(p, "tensura:goblin");
+        RaceChangeReset.settle(p);
+        helper.assertTrue(p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN).of(Slot.EYES).equals(want), "lost on a race change: " + p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN).of(Slot.EYES));
+        AppearanceService.choose(p, Form.HUMAN, Slot.EYES, net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.withFlare(want, false, List.of()));
+        helper.assertTrue(p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN).of(Slot.EYES).equals(wear(natural).withTint(SlotChoice.RANK).withSclera(SlotChoice.custom(0xF0A0C0))),
+                "unticked: " + p.getData(AppearanceSaved.LOOKS).of(Form.HUMAN).of(Slot.EYES));
+        helper.succeed();
+    }
+
     /** A jump to a race outside the tree starts from the new race but keeps each choice the new tree still offers, and always the Face fit and the saved looks. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aJumpOutsideTheTreeKeepsOnlyWhatTheNewTreeOffers(GameTestHelper helper) {
