@@ -190,7 +190,7 @@ final class CopyHandsGeo {
      * overwrite anything set earlier.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void seat(LivingEntity copy, GeoAnimatable animatable, GeoBone bone) {
+    private static void seat(LivingEntity copy, GeoAnimatable animatable, GeoBone bone, float partialTick) {
         if (copy.getVehicle() == null || !copy.getVehicle().shouldRiderSit() || bone.getChildBones().isEmpty()) {
             return;
         }
@@ -206,11 +206,23 @@ final class CopyHandsGeo {
             }
             return SeatPose.of(parents);
         });
+        net.minecraft.world.entity.vehicle.Boat boat = copy.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat b ? b : null;
         for (GeoBone child : bone.getChildBones()) {
-            boolean leg = seat.legs().contains(child.getName());
-            if ((leg || seat.arms().contains(child.getName())) && !BENT.containsKey(child)) {
-                BENT.put(child, new float[] {child.getRotX()});
-                child.setRotX(leg ? child.getInitialSnapshot().getRotX() + SeatPose.LEG : child.getRotX() + SeatPose.ARM);
+            String name = child.getName();
+            boolean leg = seat.legs().contains(name);
+            boolean left = name.equals(seat.leftArm());
+            if (!(leg || left || name.equals(seat.rightArm())) || BENT.containsKey(child)) {
+                continue;
+            }
+            BENT.put(child, new float[] {child.getRotX()});
+            float rest = child.getInitialSnapshot().getRotX();
+            if (leg) {
+                child.setRotX(rest + SeatPose.LEG);
+            } else if (boat != null) {
+                // each arm on its own oar (Boat.PADDLE_LEFT is 0), following it through the stroke
+                child.setRotX(rest + SeatPose.rowArm(boat.getRowingTime(left ? 0 : 1, partialTick)));
+            } else {
+                child.setRotX(child.getRotX() + SeatPose.ARM);
             }
         }
     }
@@ -256,7 +268,7 @@ final class CopyHandsGeo {
                 return;
             }
             try {
-                seat(f.copy(), animatable, bone);
+                seat(f.copy(), animatable, bone, partialTick);
                 Hands hands = handsOf(getRenderer(), animatable);
                 if (f.held() == CopyHands.Held.HEAD) {
                     if (bone.getName().equals(hands.head) && f.spot() != null) {

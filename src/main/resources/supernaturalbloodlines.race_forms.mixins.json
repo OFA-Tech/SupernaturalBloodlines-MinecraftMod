@@ -6,6 +6,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "HideArmourMixin",
+    "RowingArmsMixin",
     "VampireHeadLayerMixin",
     "WerewolfEarsMixin",
     "WerewolfEyesLayerMixin",

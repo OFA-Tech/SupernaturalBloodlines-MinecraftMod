@@ -126,6 +126,9 @@ public final class BodyRenderEvents {
             net.minecraft.client.model.HumanoidModel.ArmPose[] arms = humanoid == null ? null : BlockFollow.pose(humanoid, player);
             // Infinity's worn gauntlet: out of the copy's hands for the draw, worn from the copy's hand layer (its arm part or GeckoLib hand bone) during it
             GauntletOnBody.Worn gauntlet = GauntletOnBody.begin(player, copy);
+            if (humanoid != null) {
+                RowingCopy.begin(player, e.getPartialTick());
+            }
             try {
                 if (net.ofatech.supernaturalbloodlines.shared.appearance.PreviewOverride.dummyIds().contains(player.getUUID())) {
                     // a screen model's copy: past the dispatcher's hooks, as the model itself (a pack's entity culling hid it)
@@ -139,6 +142,7 @@ public final class BodyRenderEvents {
                 }
                 CopyHands.end();
                 GauntletOnBody.end(gauntlet);
+                RowingCopy.end();
                 PoseMirror.release(copy);
             }
             e.setCanceled(true);

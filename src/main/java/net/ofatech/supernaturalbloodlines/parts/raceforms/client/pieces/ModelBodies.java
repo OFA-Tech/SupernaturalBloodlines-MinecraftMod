@@ -208,6 +208,15 @@ public final class ModelBodies {
 
     private static final Map<String, Float> SINKS = new java.util.HashMap<>();
 
+    /** A seated bone's turn: a two-legged body in a boat rows, each arm on its own oar (forward is negative here); otherwise {@link SeatPose#ours}. */
+    private static float seatX(String bone, boolean fourLegged, AbstractClientPlayer p, float partial) {
+        boolean arm = bone.equals("arm_l") || bone.equals("arm_r");
+        if (arm && !fourLegged && p.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat boat) {
+            return -SeatPose.rowArm(boat.getRowingTime(bone.equals("arm_l") ? 0 : 1, partial));
+        }
+        return SeatPose.ours(bone, fourLegged).rx();
+    }
+
     public static boolean has(String name) {
         return BAKED.containsKey(name);
     }
@@ -289,7 +298,7 @@ public final class ModelBodies {
             part.resetPose();
             BoneMotion.Delta d = b.clawSwing() ? BoneMotion.drake(e.getKey(), in, attack, mainHand) : BoneMotion.of(e.getKey(), in, attack);
             BoneMotion.Delta g = guard ? BoneMotion.guard(e.getKey(), rightGuards) : null;
-            part.xRot += d.rx() + (g == null ? 0f : g.rx()) + (seated ? SeatPose.ours(e.getKey(), fourLegged).rx() : 0f);
+            part.xRot += d.rx() + (g == null ? 0f : g.rx()) + (seated ? seatX(e.getKey(), fourLegged, p, partial) : 0f);
             part.yRot += d.ry() + (g == null ? 0f : g.ry());
             part.zRot += d.rz();
             part.y += d.dy();

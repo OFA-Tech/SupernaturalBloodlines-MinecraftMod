@@ -39,6 +39,12 @@ public final class RaceFormsMixinPlugin extends PartMixinPlugin {
             } else {
                 log.warn("HideArmourMixin hook MISSING (a NeoForge or Minecraft update?): a slot's \"hide armour\" setting will not hide any armour");
             }
+        } else if (mixinClassName.endsWith(".RowingArmsMixin")) {
+            if (calls(targetClass, "renderToBuffer", "supernaturalbloodlines$row")) {
+                log.info("RowingArmsMixin hook in place");
+            } else {
+                log.warn("RowingArmsMixin hook MISSING (a Minecraft update?): a vanilla-model race body in a boat keeps its arms still");
+            }
         } else if (mixinClassName.endsWith(".VampireHeadLayerMixin")) {
             if (calls(targetClass, "render", "supernaturalbloodlines$fitted")) {
                 log.info("VampireHeadLayerMixin hook in place");
