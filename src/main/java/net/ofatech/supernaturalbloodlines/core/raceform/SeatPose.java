@@ -12,7 +12,8 @@ import java.util.Set;
  * other number of legs (a wolf, a slime) is left standing. Pure.
  */
 public final class SeatPose {
-    public record Bones(Set<String> legs, Set<String> arms) {
+    /** The two top leg bones, and the root bone of each arm (null when that side has none, or the body is not seated as a biped). */
+    public record Bones(Set<String> legs, String leftArm, String rightArm) {
     }
 
     /** Vanilla's riding leg ({@code HumanoidModel}: 1.4137167 forward). */
@@ -21,7 +22,36 @@ public final class SeatPose {
     /** Vanilla's riding arm ({@code HumanoidModel}: pi / 5 forward). */
     public static final float ARM = (float) (Math.PI / 5.0);
 
+    /** A rowing arm's reach forward, radians: pulled in to the chest (20 degrees) to reaching out over the knees (75). */
+    public static final float ROW_IN = 0.35F;
+    public static final float ROW_OUT = 1.3F;
+
     private SeatPose() {
+    }
+
+    /**
+     * How far under its vehicle's seat a rider's feet go, in blocks, for a box {@code width} by {@code height}: an upright (two-legged) body as vanilla's player,
+     * whose {@code DEFAULT_VEHICLE_ATTACHMENT} is 0.6 for its 1.8 (a third of its height, so its hips are at the seat); any other shape rests on the seat (0).
+     */
+    public static float vehicleAttachment(float width, float height) {
+        return height >= 1.5F * width ? height / 3.0F : 0.0F;
+    }
+
+    /**
+     * Where an oar is in its sweep, 0 to 1, from {@code Boat.getRowingTime}: vanilla's {@code BoatModel.animatePaddle} turns the oar by
+     * {@code clampedLerp(-pi/4, pi/4, (sin(1 - f) + 1) / 2)}, so this is that lerp's amount.
+     */
+    public static float oarSweep(float rowingTime) {
+        return Math.max(0F, Math.min(1F, ((float) Math.sin(1F - rowingTime) + 1F) / 2F));
+    }
+
+    /**
+     * How far forward the arm on an oar reaches (radians, forward positive). An oar turns about its rowlock: as its blade sweeps forward its handle comes back
+     * to the chest, and the other way, so the arm goes against the sweep and the hand stays on the handle through the stroke (checked in shots at 147 and 327
+     * degrees of rowing time).
+     */
+    public static float rowArm(float rowingTime) {
+        return ROW_IN + (ROW_OUT - ROW_IN) * (1F - oarSweep(rowingTime));
     }
 
     /** @param parents bone name to its parent's name (null for a top bone) */
@@ -35,12 +65,11 @@ public final class SeatPose {
         if (legs.size() != 2) {
             legs.clear();
         }
-        Set<String> arms = new LinkedHashSet<>();
-        if (!legs.isEmpty()) {
-            ArmChain.select(parents, true).ifPresent(c -> arms.add(c.root()));
-            ArmChain.select(parents, false).ifPresent(c -> arms.add(c.root()));
+        if (legs.isEmpty()) {
+            return new Bones(Set.of(), null, null);
         }
-        return new Bones(Set.copyOf(legs), Set.copyOf(arms));
+        return new Bones(Set.copyOf(legs), ArmChain.select(parents, true).map(ArmChain.Chain::root).orElse(null),
+                ArmChain.select(parents, false).map(ArmChain.Chain::root).orElse(null));
     }
 
     /**

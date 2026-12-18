@@ -37,10 +37,44 @@ class SeatPoseTest {
     void aTwoLeggedCreatureBendsBothTopLegsForwardAndRaisesItsArms() {
         SeatPose.Bones b = SeatPose.of(lizardman());
         assertEquals(java.util.Set.of("leftLeg", "rightLeg"), b.legs());
-        assertEquals(java.util.Set.of("leftArm", "rightArm"), b.arms());
+        assertEquals("leftArm", b.leftArm());
+        assertEquals("rightArm", b.rightArm());
         // GeckoLib's x rotation is Bedrock's negated: forward is positive, as the lizardman's own sit clip (-90 in its file) is
         assertTrue(SeatPose.LEG > 1.3f && SeatPose.LEG < 1.6f, "a seated leg is near level: " + SeatPose.LEG);
         assertTrue(SeatPose.ARM > 0f && SeatPose.ARM < SeatPose.LEG);
+    }
+
+    @Test
+    void anUprightBodySitsItsFeetUnderTheSeatAsVanillasPlayerDoes() {
+        // vanilla: Player.DEFAULT_VEHICLE_ATTACHMENT is (0, 0.6, 0) for its 1.8 tall box
+        assertEquals(0.6f, SeatPose.vehicleAttachment(0.6f, 1.8f), 1e-5);
+        assertEquals(0.65f, SeatPose.vehicleAttachment(0.6f, 1.95f), 1e-5, "the owner's Lizardman box");
+        assertEquals(0f, SeatPose.vehicleAttachment(1.3f, 0.85f), "a wolf lies on the seat");
+        assertEquals(0f, SeatPose.vehicleAttachment(0.5f, 0.5f), "a slime sits on the seat");
+    }
+
+    /** BoatModel.animatePaddle (1.21.1, javap): yRot = clampedLerp(-pi/4, pi/4, (sin(1 - f) + 1) / 2). */
+    private static float vanillaOarYaw(float f) {
+        float t = ((float) Math.sin(1f - f) + 1f) / 2f;
+        return (float) (-Math.PI / 4 + Math.PI / 2 * Math.max(0f, Math.min(1f, t)));
+    }
+
+    @Test
+    void theArmFollowsItsOarThroughTheStroke() {
+        float lastYaw = Float.NaN, lastArm = Float.NaN;
+        for (float f = 0f; f < 2f * (float) Math.PI; f += (float) Math.PI / 8f) {
+            float arm = SeatPose.rowArm(f);
+            assertTrue(arm >= SeatPose.ROW_IN - 1e-5f && arm <= SeatPose.ROW_OUT + 1e-5f, "arm out of range at " + f + ": " + arm);
+            float yaw = vanillaOarYaw(f);
+            if (!Float.isNaN(lastYaw) && Math.abs(yaw - lastYaw) > 1e-4f) {
+                // the oar turns about its rowlock: its blade sweeps one way, its handle (and the hand on it) the other, every step
+                assertEquals(-Math.signum(yaw - lastYaw), Math.signum(arm - lastArm), "arm and handle part at " + f);
+            }
+            lastYaw = yaw;
+            lastArm = arm;
+        }
+        assertEquals(SeatPose.ROW_IN, SeatPose.rowArm(1f - (float) Math.PI / 2f), 1e-5, "blade swept fully forward: handle at the chest, arm in");
+        assertEquals(SeatPose.ROW_OUT, SeatPose.rowArm(1f + (float) Math.PI / 2f), 1e-5, "blade back: handle forward, arm out");
     }
 
     @Test

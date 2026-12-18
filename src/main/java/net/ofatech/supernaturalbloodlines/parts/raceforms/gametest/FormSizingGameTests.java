@@ -52,6 +52,27 @@ public final class FormSizingGameTests {
         return Math.abs(a - b) < 1e-3;
     }
 
+    /**
+     * Owner 2026-12-18: a Lizardman in a boat sat a good half block above where a player sits. Its true-form box had no vehicle attachment, so its feet were
+     * on the seat; an upright race box now sinks its feet under the seat by a third of its height, as vanilla's 0.6 does for 1.8, and a human-form box is
+     * vanilla's own.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aRaceRiderSitsInTheBoatAsAPlayerDoes(GameTestHelper helper) {
+        ServerPlayer lizard = playerOf(helper, "tensura:lizardman");
+        float h = lizard.getBbHeight(), w = lizard.getBbWidth();
+        helper.assertTrue(h >= 1.5f * w, "setup: the Lizardman's box is not upright: " + w + " x " + h);
+        var boat = helper.spawn(net.minecraft.world.entity.EntityType.BOAT, 1, 2, 1);
+        lizard.startRiding(boat, true);
+        double seat = boat.getPassengerRidingPosition(lizard).y;
+        helper.assertTrue(Math.abs((seat - lizard.getY()) - h / 3.0) < 1e-3, "the Lizardman's feet are " + (seat - lizard.getY()) + " under the seat, not " + h / 3.0);
+        ServerPlayer human = TestPlayers.create(helper);
+        var other = helper.spawn(net.minecraft.world.entity.EntityType.BOAT, 3, 2, 3);
+        human.startRiding(other, true);
+        helper.assertTrue(Math.abs((other.getPassengerRidingPosition(human).y - human.getY()) - 0.6) < 1e-3, "a plain player's feet are not 0.6 under the seat");
+        helper.succeed();
+    }
+
     /** A shaped family with no look the server can measure (the test family has none) falls back on its data dims, in blocks. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void familyDimsApplyInTrueForm(GameTestHelper helper) {

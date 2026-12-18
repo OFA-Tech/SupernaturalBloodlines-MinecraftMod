@@ -21,6 +21,7 @@ import net.ofatech.supernaturalbloodlines.core.raceform.Dims;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
+import net.ofatech.supernaturalbloodlines.core.raceform.SeatPose;
 import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
 import net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved;
 
@@ -57,7 +58,7 @@ public final class FormSizing {
         Optional<Dims> held = p.getData(MimicSaved.VIEW).dims();
         if (held.isPresent()) {
             // a Mimicry form is a whole other body: its own box, whatever the race's scale and shape
-            return upright ? Optional.of(EntityDimensions.scalable(held.get().width(), held.get().height()).withEyeHeight(held.get().eye())) : Optional.empty();
+            return upright ? Optional.of(box(held.get().width(), held.get().height(), held.get().eye())) : Optional.empty();
         }
         FormView view = p.getData(RaceFormSaved.VIEW);
         if (view.dims().isEmpty()) {
@@ -71,7 +72,17 @@ public final class FormSizing {
         }
         // The final box already includes any race growth; do not apply the incoming vanilla/Tensura scale again.
         Dims d = view.dims().get();
-        return Optional.of(EntityDimensions.scalable(d.width(), d.height()).withEyeHeight(d.eye()));
+        return Optional.of(box(d.width(), d.height(), d.eye()));
+    }
+
+    /**
+     * A form's box. Vanilla's player box carries a vehicle attachment (its feet 0.6 under a seat, so its hips are at the seat); a box made from size alone
+     * has none, and a rider in a race form sat with its feet on the seat, a good half block too high. An upright body keeps the same proportion
+     * ({@link SeatPose#vehicleAttachment}); scaled with the box.
+     */
+    static EntityDimensions box(float width, float height, float eye) {
+        return EntityDimensions.scalable(width, height).withEyeHeight(eye).withAttachments(net.minecraft.world.entity.EntityAttachments.builder()
+                .attach(net.minecraft.world.entity.EntityAttachment.VEHICLE, new net.minecraft.world.phys.Vec3(0, SeatPose.vehicleAttachment(width, height), 0)));
     }
 
     private static void onSize(EntityEvent.Size e) {
