@@ -328,6 +328,7 @@ parts/supernatural/vampireside/TaskLists.java | vampirism | parts/supernatural/n
 parts/raceforms/WolfHumanForm.java | vampirism | parts/raceforms/WolfHumanForm.java#register | the only use is the Impl inner class, called only after isLoaded("werewolves") and isLoaded("vampirism")
 parts/supernatural/client/hub/DevScene.java | tensura | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); apply returns unless tensura and vampirism are loaded
 parts/supernatural/client/hub/DevScene.java | vampirism | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); apply returns unless tensura and vampirism are loaded
+parts/supernatural/client/hub/DevScene.java | curios | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); the curio_<item> flag reaches Curios' API only inside apply's isLoaded("curios") branch
 parts/supernatural/client/hub/DollScenes.java | tensura | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); only DevScene.apply calls it, and apply returns unless tensura and vampirism are loaded
 parts/hud/bite/VampirismFlare.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("vampirism"); FlareService only holds the blood hook and names none of it
 parts/hud/gametest/FlareGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("vampirism") and isLoaded("werewolves")
