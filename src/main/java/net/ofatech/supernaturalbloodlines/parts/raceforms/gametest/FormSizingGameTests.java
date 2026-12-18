@@ -64,12 +64,13 @@ public final class FormSizingGameTests {
         helper.assertTrue(h >= 1.5f * w, "setup: the Lizardman's box is not upright: " + w + " x " + h);
         var boat = helper.spawn(net.minecraft.world.entity.EntityType.BOAT, 1, 2, 1);
         lizard.startRiding(boat, true);
-        double seat = boat.getPassengerRidingPosition(lizard).y;
-        helper.assertTrue(Math.abs((seat - lizard.getY()) - h / 3.0) < 1e-3, "the Lizardman's feet are " + (seat - lizard.getY()) + " under the seat, not " + h / 3.0);
+        // the rider is put at the seat less this (Entity.positionRider), the next tick
+        double under = lizard.getVehicleAttachmentPoint(boat).y;
+        helper.assertTrue(Math.abs(under - h / 3.0) < 1e-3, "the Lizardman's feet are " + under + " under the seat, not " + h / 3.0);
         ServerPlayer human = TestPlayers.create(helper);
         var other = helper.spawn(net.minecraft.world.entity.EntityType.BOAT, 3, 2, 3);
         human.startRiding(other, true);
-        helper.assertTrue(Math.abs((other.getPassengerRidingPosition(human).y - human.getY()) - 0.6) < 1e-3, "a plain player's feet are not 0.6 under the seat");
+        helper.assertTrue(Math.abs(human.getVehicleAttachmentPoint(other).y - 0.6) < 1e-3, "a plain player's feet are " + human.getVehicleAttachmentPoint(other).y + " under the seat, not 0.6");
         helper.succeed();
     }
 
