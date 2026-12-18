@@ -91,6 +91,14 @@ public final class EyeMood {
         return EyeLight.now(kind(p), iris, sclera, glowChosen || glowBox(p), EyeColorClient.angry(p), EyeColorClient.inWerewolfForm(p), FlareState.on(p.getId()));
     }
 
+    /**
+     * A pure vampire whose eyes flare now (an action, a feed, hunger, a fight, or the Glow (flare) box): its own eyes are drawn glowing by {@link VampireHead}, so the
+     * Natural tile's flat paint must not cover them. Never in a tile's picture.
+     */
+    public static boolean vampireOut(Player p) {
+        return kind(p) == EyeLight.Kind.VAMPIRE && !thumbnail(p) && (FlareState.on(p.getId()) || glowBox(p));
+    }
+
     /** A werewolf-like whose iris takes the rank's colour now: angry, in a Werewolves form, flaring or with the Glow (flare) box ticked. */
     public static boolean ranked(Player p) {
         EyeLight.Kind k = kind(p);
