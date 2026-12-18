@@ -24,6 +24,7 @@ import net.ofatech.supernaturalbloodlines.shared.appearance.WolfTextures;
 import net.ofatech.supernaturalbloodlines.core.raceform.Geometry;
 import net.ofatech.supernaturalbloodlines.core.raceform.HandBones;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
+import net.ofatech.supernaturalbloodlines.core.raceform.SeatPose;
 import net.ofatech.supernaturalbloodlines.core.raceform.Tint;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.HeldSpot;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets.RaceLook;
@@ -198,7 +199,14 @@ public final class ModelBodies {
         }
         pose.scale(-s, -s, s);
         pose.translate(0.0F, -1.501F, 0.0F);
+        Baked b = BAKED.get(name);
+        if (b != null && p.getVehicle() != null && p.getVehicle().shouldRiderSit() && b.bones().containsKey("leg_bl")) {
+            // a four-legged body lying down in its seat ({@link SeatPose#ours}) rests its belly where its feet were (y is down here)
+            pose.translate(0.0F, SINKS.computeIfAbsent(name, k -> SeatPose.sink(b.geometry().mounts().stream().flatMap(m -> m.bones().stream()).toList())) / 16f, 0.0F);
+        }
     }
+
+    private static final Map<String, Float> SINKS = new java.util.HashMap<>();
 
     public static boolean has(String name) {
         return BAKED.containsKey(name);
@@ -268,6 +276,7 @@ public final class ModelBodies {
         boolean seated = p.getVehicle() != null && p.getVehicle().shouldRiderSit();
         BoneMotion.Inputs in = new BoneMotion.Inputs(p.walkAnimation.position(partial), seated ? 0f : Math.min(1f, p.walkAnimation.speed(partial)), p.tickCount + partial, headYaw, pitch,
                 p.onGround() || seated);
+        boolean fourLegged = b.bones().containsKey("leg_bl");
         boolean drake = name.equals("storm_drake");
         boolean oneForm = ShowLooks.ONE_FORM.containsKey(name);
         // a block: a body with arms raises its guarding arm, one without braces as a whole ({@link #bodyFrame})
@@ -280,7 +289,7 @@ public final class ModelBodies {
             part.resetPose();
             BoneMotion.Delta d = b.clawSwing() ? BoneMotion.drake(e.getKey(), in, attack, mainHand) : BoneMotion.of(e.getKey(), in, attack);
             BoneMotion.Delta g = guard ? BoneMotion.guard(e.getKey(), rightGuards) : null;
-            part.xRot += d.rx() + (g == null ? 0f : g.rx());
+            part.xRot += d.rx() + (g == null ? 0f : g.rx()) + (seated ? SeatPose.ours(e.getKey(), fourLegged).rx() : 0f);
             part.yRot += d.ry() + (g == null ? 0f : g.ry());
             part.zRot += d.rz();
             part.y += d.dy();

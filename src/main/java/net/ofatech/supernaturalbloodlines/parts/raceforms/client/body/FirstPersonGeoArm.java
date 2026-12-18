@@ -47,7 +47,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
  */
 final class FirstPersonGeoArm {
     /** An arm chain with where it hangs from: the root bone's pivot and the height of its cubes, in px of the baked frame. */
-    private record Arm(ArmChain.Chain chain, float px, float py, float pz, float length) {
+    private record Arm(ArmChain.Chain chain, float px, float py, float pz, float length, String parent) {
     }
 
     private record Arms(Arm left, Arm right) {
@@ -62,13 +62,18 @@ final class FirstPersonGeoArm {
         final Arm arm;
         final Matrix4f pose;
         final Matrix3f normal;
+        /** The model frame the arm hangs in at rest, before the renderer's own lift and scale. */
+        final Matrix4f rest;
+        final Matrix3f restNormal;
         final List<Runnable> undo = new ArrayList<>();
 
-        Pass(LivingEntity copy, Arm arm, Matrix4f pose, Matrix3f normal) {
+        Pass(LivingEntity copy, Arm arm, Matrix4f pose, Matrix3f normal, Matrix4f rest, Matrix3f restNormal) {
             this.copy = copy;
             this.arm = arm;
             this.pose = pose;
             this.normal = normal;
+            this.rest = rest;
+            this.restNormal = restNormal;
         }
     }
 
@@ -127,11 +132,13 @@ final class FirstPersonGeoArm {
             ShoulderPose at = ShoulderPose.of(arm.px, arm.py, arm.pz, arm.length);
             poses.scale(-at.scale(), -at.scale(), at.scale());
             poses.translate(-at.px() / 16f, -at.py() / 16f, -at.pz() / 16f);
+            Matrix4f rest = new Matrix4f(poses.last().pose());
+            Matrix3f restNormal = new Matrix3f(poses.last().normal());
             // GeoEntityRenderer moves the model 0.01 up and scales it by the entity's scale after the layers' preRender: taken back here
             float k = copy.getScale();
             poses.translate(0f, -0.01f, 0f);
             poses.scale(1f / k, 1f / k, 1f / k);
-            pass = new Pass(copy, arm, new Matrix4f(poses.last().pose()), new Matrix3f(poses.last().normal()));
+            pass = new Pass(copy, arm, new Matrix4f(poses.last().pose()), new Matrix3f(poses.last().normal()), rest, restNormal);
             CopyHands.begin(player, copy, CopyHands.Held.OWN, null, e.getMultiBufferSource());
             try {
                 ((EntityRenderer) renderer).render(copy, 0.0F, partial, new PoseStack(), buffers, e.getPackedLight());
@@ -167,6 +174,20 @@ final class FirstPersonGeoArm {
         for (GeoBone top : baked.topLevelBones()) {
             hide(top, p);
         }
+    }
+
+    /**
+     * From the hand layer, as GeckoLib draws {@code bone}, before its children: when it is the bone the arm hangs from, the frame its children are drawn in is
+     * put back to the shoulder frame at rest. A clip that moves the whole body (swimming, sitting, flying, the walk's bob) then no longer carries the arm away
+     * from the shoulder; the arm's own bones still take the clip (the attack lifts the arm).
+     */
+    static void atBone(PoseStack poses, GeoAnimatable animatable, GeoBone bone) {
+        Pass p = pass;
+        if (p == null || p.copy != animatable || p.arm.parent == null || !bone.getName().equals(p.arm.parent)) {
+            return;
+        }
+        poses.last().pose().set(p.rest);
+        poses.last().normal().set(p.restNormal);
     }
 
     private static void hide(GeoBone bone, Pass p) {
@@ -241,6 +262,17 @@ final class FirstPersonGeoArm {
                 }
             }
         }
-        return new Arm(chain, root.getPivotX(), root.getPivotY(), root.getPivotZ(), high >= low ? high - low : 0f);
+        // the bone the arm hangs from, when every bone above the arm stands at rest as baked (no turn, no offset, no scale): the arm can then be hung from the
+        // shoulder frame there, whatever the body's clip does (null: it hangs where the body's animation puts it)
+        String parent = parents.get(chain.root());
+        for (String at = parent; at != null; at = parents.get(at)) {
+            var rest = bones.get(at).getInitialSnapshot();
+            if (rest.getRotX() != 0f || rest.getRotY() != 0f || rest.getRotZ() != 0f || rest.getOffsetX() != 0f || rest.getOffsetY() != 0f || rest.getOffsetZ() != 0f
+                    || rest.getScaleX() != 1f || rest.getScaleY() != 1f || rest.getScaleZ() != 1f) {
+                parent = null;
+                break;
+            }
+        }
+        return new Arm(chain, root.getPivotX(), root.getPivotY(), root.getPivotZ(), high >= low ? high - low : 0f, parent);
     }
 }

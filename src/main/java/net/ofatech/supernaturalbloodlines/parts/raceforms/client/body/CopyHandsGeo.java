@@ -17,6 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.ofatech.supernaturalbloodlines.compat.render.GauntletOnBody;
 import net.ofatech.supernaturalbloodlines.core.raceform.ArmBox;
 import net.ofatech.supernaturalbloodlines.core.raceform.HandBones;
+import net.ofatech.supernaturalbloodlines.core.raceform.SeatPose;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -179,6 +180,54 @@ final class CopyHandsGeo {
         }
     }
 
+    private static final Map<ResourceLocation, SeatPose.Bones> SEATS = new HashMap<>();
+    /** The bones bent for the draw in progress and their rotation before it, put back once the copy is drawn. */
+    private static final Map<GeoBone, float[]> BENT = new java.util.IdentityHashMap<>();
+
+    /**
+     * A seated copy (its player in a boat, a minecart, on a mount): as GeckoLib draws {@code bone}, the leg and arm bones under it are bent into vanilla's
+     * riding pose for this draw. Done here, after the creature's animation has set the bones and before the children are drawn, since the animation would
+     * overwrite anything set earlier.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void seat(LivingEntity copy, GeoAnimatable animatable, GeoBone bone) {
+        if (copy.getVehicle() == null || !copy.getVehicle().shouldRiderSit() || bone.getChildBones().isEmpty()) {
+            return;
+        }
+        EntityRenderer<?> renderer = net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(copy);
+        if (!(renderer instanceof GeoRenderer geo)) {
+            return;
+        }
+        GeoModel<GeoAnimatable> model = geo.getGeoModel();
+        SeatPose.Bones seat = SEATS.computeIfAbsent(model.getModelResource(animatable, geo), r -> {
+            Map<String, String> parents = new java.util.LinkedHashMap<>();
+            for (GeoBone top : model.getBakedModel(r).topLevelBones()) {
+                parents(top, parents);
+            }
+            return SeatPose.of(parents);
+        });
+        for (GeoBone child : bone.getChildBones()) {
+            boolean leg = seat.legs().contains(child.getName());
+            if ((leg || seat.arms().contains(child.getName())) && !BENT.containsKey(child)) {
+                BENT.put(child, new float[] {child.getRotX()});
+                child.setRotX(leg ? child.getInitialSnapshot().getRotX() + SeatPose.LEG : child.getRotX() + SeatPose.ARM);
+            }
+        }
+    }
+
+    private static void parents(GeoBone bone, Map<String, String> out) {
+        out.put(bone.getName(), bone.getParent() == null ? null : bone.getParent().getName());
+        for (GeoBone child : bone.getChildBones()) {
+            parents(child, out);
+        }
+    }
+
+    /** After the copy is drawn (glowing re-renders included): the bent bones as the animation left them. */
+    private static void unseat() {
+        BENT.forEach((bone, was) -> bone.setRotX(was[0]));
+        BENT.clear();
+    }
+
     /** Where the arm bone's own cubes are is the reference of a position the bone is drawn at. */
     private static final class HandLayer extends GeoRenderLayer<GeoAnimatable> {
         @SuppressWarnings({"unchecked", "rawtypes"})
@@ -193,13 +242,21 @@ final class CopyHandsGeo {
         }
 
         @Override
+        public void render(PoseStack poses, GeoAnimatable animatable, BakedGeoModel baked, RenderType renderType, MultiBufferSource buffers, VertexConsumer buffer,
+                float partialTick, int light, int overlay) {
+            unseat();
+        }
+
+        @Override
         public void renderForBone(PoseStack poses, GeoAnimatable animatable, GeoBone bone, RenderType renderType, MultiBufferSource buffers, VertexConsumer buffer,
                 float partialTick, int light, int overlay) {
+            FirstPersonGeoArm.atBone(poses, animatable, bone);
             CopyHands.Frame f = CopyHands.frameOf(animatable);
             if (f == null) {
                 return;
             }
             try {
+                seat(f.copy(), animatable, bone);
                 Hands hands = handsOf(getRenderer(), animatable);
                 if (f.held() == CopyHands.Held.HEAD) {
                     if (bone.getName().equals(hands.head) && f.spot() != null) {
