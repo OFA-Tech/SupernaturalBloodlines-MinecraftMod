@@ -4,6 +4,14 @@ Used by the starred werewolf options of Werewolves' human form (`werewolf_ears_p
 claws as a plain option). Shapes are our own from these traits; no character skin or addon model is copied. None of them is a default (rule 1869): the default
 stays Werewolves' ears and claws in the player's preset colour.
 
+## Werewolves' own ears and claws
+
+`werewolves_ears` and `werewolves_claws` copy the boxes of Werewolves 2.0.3.4's `WerewolfEarsModel` (ears 1x6x3 at the head's sides tilted 28 degrees back and 15 out;
+claws 4x3x4 under each hand, 3x3x4 on slim arms through our arm fit). In game they are drawn with Werewolves' own `werewolf_ear_claws_N.png`, read from the
+Werewolves jar at run time. Our shipped textures of the same name are a grey ramp of `werewolf_ear_claws_0.png`, used only if that file cannot be read.
+Licence: Werewolves' code is LGPL-3.0 (its mods.toml and README); its README says its textures and models 'may be used, remixed and distributed for
+anything related to Vampirism or Werewolves (fan art, addon mods, forks, reviews, ...) excluding resource packs'. Credit: the Werewolves project (TeamLapen).
+
 | Feature | Value | Citation | Status |
 |---|---|---|---|
 | Claws | Fingernails lengthen into hooked, pointed claws; one of the first shifts | [Teen Wolf Wiki (teenwolfwiki.com), Werewolf, Claws](http://www.teenwolfwiki.com/Werewolf) | canon |
