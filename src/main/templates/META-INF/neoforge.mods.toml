@@ -87,6 +87,10 @@ config="${mod_id}.backpacks.mixins.json"
 [[mixins]]
 config="${mod_id}.silver.mixins.json"
 
+# Tensura + Burnt Additions compat (not a part): applied by BlackFireMixinPlugin only when both are installed. Black fire spreads like Burnt's soul fire.
+[[mixins]]
+config="${mod_id}.blackfire.mixins.json"
+
 # Sword Blocking Mechanics compat: items with their own right-click keep it instead of being turned into a block. Applied only when SBM is installed.
 [[mixins]]
 config="${mod_id}.swordblocking.mixins.json"
