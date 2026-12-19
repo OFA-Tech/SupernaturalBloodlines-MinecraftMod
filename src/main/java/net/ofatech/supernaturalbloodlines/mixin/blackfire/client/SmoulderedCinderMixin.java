@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.mixin.blackfire.client;
 
+import net.ofatech.supernaturalbloodlines.compat.smouldered.BlackCinders;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.ofatech.supernaturalbloodlines.compat.smouldered.BlackFlameChar;

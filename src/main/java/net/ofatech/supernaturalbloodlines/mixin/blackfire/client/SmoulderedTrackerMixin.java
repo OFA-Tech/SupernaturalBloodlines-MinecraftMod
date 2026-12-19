@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.mixin.blackfire.client;
 
+import net.ofatech.supernaturalbloodlines.compat.smouldered.BlackCinders;
 import dev.vitral.smouldered.Tracker;
 import io.github.manasmods.tensura.storage.TensuraStorages;
 import net.minecraft.client.Minecraft;
