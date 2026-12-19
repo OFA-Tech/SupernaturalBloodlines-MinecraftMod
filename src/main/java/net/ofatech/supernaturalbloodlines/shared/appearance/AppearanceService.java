@@ -116,6 +116,9 @@ public final class AppearanceService {
         if (!piecesOn() || form == null || slot == null || choice == null) {
             return false;
         }
+        if (slot.wolf() && (form != Form.HUMAN || !WolfLook.isWerewolf(p) || slot == Slot.WOLF_MOUTH && VampireLook.wearsFace(p))) {
+            return false;
+        }
         if (slot == Slot.BODY && choice.pieces().orElse(List.of()).stream().anyMatch(n -> !bodyAllowed(p, n))) {
             return false;
         }

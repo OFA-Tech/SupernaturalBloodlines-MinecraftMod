@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfFur;
 
@@ -94,7 +95,12 @@ public final class WolfHumanPieces {
         boolean custom = earsRgb != WolfFur.UNSET;
         List<Piece> out = new ArrayList<>();
         for (Slot slot : TABS) {
-            worn(slot, human.of(slot), vampireKind).ifPresent(n -> out.add(new Piece(n, tint(n, slot, skin, custom, earsRgb))));
+            SlotChoice choice = human.of(slot);
+            worn(slot, choice, vampireKind).ifPresent(n -> {
+                int colour = SlotChoice.isCustom(choice.tint()) ? choice.tint()
+                        : SlotChoice.colourOf(choice.tint(), SlotCatalog.palette(n)).orElseGet(() -> tint(n, slot, skin, custom, earsRgb));
+                out.add(new Piece(n, colour));
+            });
         }
         return out;
     }
@@ -123,7 +129,8 @@ public final class WolfHumanPieces {
                 continue;
             }
             List<String> race = c.pieces().get().stream().filter(n -> !ALL.contains(n)).toList();
-            out.putIfAbsent(wolf.key(), new SlotChoice(Optional.of(c.pieces().get().stream().filter(ALL::contains).toList()), -1, 0, 0, 100, false, -1));
+            out.putIfAbsent(wolf.key(), new SlotChoice(Optional.of(c.pieces().get().stream().filter(ALL::contains).toList()), c.tint(), c.up(), c.forward(),
+                    c.size(), c.hideArmour(), -1));
             if (race.isEmpty()) {
                 out.remove(key);
             } else {

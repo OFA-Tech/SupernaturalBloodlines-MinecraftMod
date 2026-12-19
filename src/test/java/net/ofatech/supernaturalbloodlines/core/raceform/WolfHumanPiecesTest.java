@@ -92,9 +92,12 @@ class WolfHumanPiecesTest {
     /** Looks saved by this branch's first build (werewolf pieces in the race's slots) move to the wolf slots on load; the race slot goes back to the race's own. */
     @Test
     void savedPicksFromTheFirstBuildMoveToTheWolfSlots() {
-        String saved = "{\"ears\":{\"pieces\":[\"werewolf_ears_pointed\"]},\"claws\":{\"pieces\":[\"werewolf_claws_long\",\"wolf_claws\"]},\"horns\":{\"pieces\":[\"horns_small\"]}}";
+        int tint = SlotChoice.custom(0x886644);
+        String saved = "{\"ears\":{\"pieces\":[\"werewolf_ears_pointed\"],\"tint\":" + tint + ",\"up\":2},"
+                + "\"claws\":{\"pieces\":[\"werewolf_claws_long\",\"wolf_claws\"]},\"horns\":{\"pieces\":[\"horns_small\"]}}";
         FormChoices read = FormChoices.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(saved)).getOrThrow();
-        assertEquals(pick("werewolf_ears_pointed"), read.of(Slot.WOLF_EARS));
+        assertEquals(new SlotChoice(Optional.of(List.of("werewolf_ears_pointed")), tint, 2, 0, 100, false), read.of(Slot.WOLF_EARS));
+        assertEquals(new WolfHumanPieces.Piece("werewolf_ears_pointed", tint), WolfHumanPieces.pieces(0, WolfFur.UNSET, read, false).getFirst());
         assertEquals(SlotChoice.DEFAULT, read.of(Slot.EARS));
         assertEquals(pick("werewolf_claws_long"), read.of(Slot.WOLF_CLAWS));
         assertEquals(List.of("wolf_claws"), read.of(Slot.CLAWS).pieces().orElseThrow());

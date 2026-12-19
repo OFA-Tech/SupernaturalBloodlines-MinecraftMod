@@ -89,6 +89,11 @@ class RaceChangeTest {
         assertEquals(ears, kept.of(Form.HUMAN).of(Slot.WOLF_EARS));
         assertEquals(none, kept.of(Form.HUMAN).of(Slot.WOLF_CLAWS));
         assertTrue(kept.of(Form.HUMAN).of(Slot.HORNS).isDefault());
+        for (String race : List.of("tensura:human", "tensura:beastfolk")) {
+            LookChoices reset = ShowLooks.reset(now, race, Form.HUMAN);
+            assertEquals(ears, reset.of(Form.HUMAN).of(Slot.WOLF_EARS));
+            assertEquals(none, reset.of(Form.HUMAN).of(Slot.WOLF_CLAWS));
+        }
     }
 
     @Test
