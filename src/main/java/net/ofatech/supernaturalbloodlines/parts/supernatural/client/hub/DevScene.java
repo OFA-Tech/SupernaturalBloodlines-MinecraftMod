@@ -771,6 +771,10 @@ final class DevScene {
             eyes(mc, server, flags);
             return;
         }
+        if (FireScenes.is(name)) {
+            FireScenes.run(name, mc, server);
+            return;
+        }
         if (showing) {
             mc.options.fov().set(flags.contains("close") ? 40 : name.equals("war_gnome") ? 88 : HORIZONS.containsKey(name) ? 80 : name.equals("ranga") || name.equals("salamander") ? 70 : 57);
             show(name, flags, false);

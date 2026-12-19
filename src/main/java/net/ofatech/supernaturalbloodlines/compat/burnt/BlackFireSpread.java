@@ -84,7 +84,7 @@ public final class BlackFireSpread {
     }
 
     /** Burnt Additions' own config (AutoConfig, BurntAdditionsConfig), read by name: Burnt Additions is not on our compile classpath. */
-    static final class SoulConfig {
+    public static final class SoulConfig {
         private static Object config;
         private static boolean failed;
 
@@ -131,15 +131,15 @@ public final class BlackFireSpread {
         }
 
         /** For the GameTests: the three soul burn values, to put back afterwards. */
-        static Object[] snapshot() {
+        public static Object[] snapshot() {
             return new Object[] {get("soulBurnOn"), get("soulBurnSpreading"), get("soulBurnSpread")};
         }
 
-        static void set(boolean on, boolean spreading, double spread) {
+        public static void set(boolean on, boolean spreading, double spread) {
             restore(new Object[] {on, spreading, spread});
         }
 
-        static void restore(Object[] values) {
+        public static void restore(Object[] values) {
             Object c = config();
             String[] names = {"soulBurnOn", "soulBurnSpreading", "soulBurnSpread"};
             try {
