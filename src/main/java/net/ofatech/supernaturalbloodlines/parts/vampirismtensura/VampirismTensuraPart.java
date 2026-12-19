@@ -35,6 +35,7 @@ public final class VampirismTensuraPart {
         net.ofatech.supernaturalbloodlines.shared.vampirism.BloodlessPlayers.set(FactionRaceRules::isBloodless);
         VampireSync.register();
         HolyDamageBridge.register();
+        BlackFlameBridge.register();
         // Bump bloodline version on faction change so the Hub re-reads the latest rank
         NeoForge.EVENT_BUS.addListener((PlayerFactionEvent.FactionLevelChanged e) -> {
             if (e.getPlayer().getPlayer() instanceof ServerPlayer p && !p.level().isClientSide) {

@@ -535,6 +535,72 @@ public final class VampirismTensuraGameTests {
         helper.succeed();
     }
 
+    /** Health lost by {@code p} from one {@code hit}, starting from full health with no hurt cooldown. */
+    private static float loss(ServerPlayer p, Runnable hit) {
+        p.setHealth(p.getMaxHealth());
+        p.invulnerableTime = 0;
+        p.clearFire();
+        float before = p.getHealth();
+        hit.run();
+        return before - p.getHealth();
+    }
+
+    /**
+     * Owner 2026-12-19: the black fire block's hit and each Black Burn tick hurt a Vampirism vampire by Vampirism's own fire weakness (calculateFireDamage, so
+     * level scaling and Fire Protection apply); the vanilla burn is Vampirism's own and is not touched by us; a hunter and a fire-immune vampire are not changed.
+     */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void blackFlameHurtsAVampireByVampirismsFireWeakness(GameTestHelper helper) {
+        ServerPlayer vampire = TestPlayers.createVulnerable(helper);
+        handler(vampire).setFactionAndLevel(VReference.VAMPIRE_FACTION, 5);
+        ServerPlayer hunter = TestPlayers.createVulnerable(helper);
+        handler(hunter).setFactionAndLevel(VReference.HUNTER_FACTION, 2);
+        float factor = VampirismAPI.vampirePlayer(vampire).calculateFireDamage(1.0F);
+        helper.assertTrue(factor > 1.01F, "control: Vampirism's fire factor at level 5 is " + factor);
+
+        // the black fire block, through its own entityInside
+        var block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("tensura:black_fire"));
+        var pos = helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
+        float vBlock = loss(vampire, () -> block.defaultBlockState().entityInside(helper.getLevel(), pos, vampire));
+        float hBlock = loss(hunter, () -> block.defaultBlockState().entityInside(helper.getLevel(), pos, hunter));
+        helper.assertTrue(hBlock > 0, "control: the black fire block did not hurt a hunter");
+        helper.assertTrue(Math.abs(vBlock - hBlock * factor) < 0.1F * hBlock * factor + 0.01F,
+                "black fire block: vampire lost " + vBlock + ", hunter " + hBlock + " (want x" + factor + ")");
+
+        // the Black Burn effect, through its own tick
+        var burn = io.github.manasmods.tensura.registry.effect.TensuraMobEffects.getReference(io.github.manasmods.tensura.registry.effect.TensuraMobEffects.BLACK_BURN);
+        java.util.function.Consumer<ServerPlayer> tick = p -> {
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(burn, 200));
+            burn.value().applyEffectTick(p, 0);
+        };
+        float vBurn = loss(vampire, () -> tick.accept(vampire));
+        float hBurn = loss(hunter, () -> tick.accept(hunter));
+        helper.assertTrue(hBurn > 0, "control: Black Burn did not hurt a hunter");
+        helper.assertTrue(Math.abs(vBurn - hBurn * factor) < 0.1F * hBurn * factor + 0.01F,
+                "Black Burn: vampire lost " + vBurn + ", hunter " + hBurn + " (want x" + factor + ")");
+        vampire.removeEffect(burn);
+        hunter.removeEffect(burn);
+
+        // no double count: the vanilla burn is left to Vampirism, Fire Protection lowers ours, fire immunity stays
+        var sources = helper.getLevel().damageSources();
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.vampirismtensura.BlackFlameBridge.amount(vampire, sources.onFire(), 4.0F) == 4.0F,
+                "the bridge touched the vanilla burn");
+        var blackFlame = sources.source(TensuraDamageTypes.BLACK_FLAME);
+        float plain = net.ofatech.supernaturalbloodlines.parts.vampirismtensura.BlackFlameBridge.amount(vampire, blackFlame, 4.0F);
+        vampire.addEffect(new net.minecraft.world.effect.MobEffectInstance(BuiltInRegistries.MOB_EFFECT.getHolderOrThrow(
+                ResourceKey.create(Registries.MOB_EFFECT, ResourceLocation.parse("vampirism:fire_protection"))), 200, 5));
+        float protectedAmount = net.ofatech.supernaturalbloodlines.parts.vampirismtensura.BlackFlameBridge.amount(vampire, blackFlame, 4.0F);
+        helper.assertTrue(protectedAmount < plain, "Fire Protection did not lower black flame: " + protectedAmount + " vs " + plain);
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.vampirismtensura.BlackFlameBridge.amount(hunter, blackFlame, 4.0F) == 4.0F, "a hunter's black flame changed");
+
+        // a Vampirism vampire mob takes its own fire factor
+        @SuppressWarnings("unchecked")
+        EntityType<Mob> vampireMob = (EntityType<Mob>) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("vampirism:vampire"));
+        Mob mob = helper.spawnWithNoFreeWill(vampireMob, new net.minecraft.core.BlockPos(2, 2, 2));
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.parts.vampirismtensura.BlackFlameBridge.amount(mob, blackFlame, 4.0F) > 4.0F, "a Vampirism vampire mob took no fire factor");
+        helper.succeed();
+    }
+
     private static final String BLOODLESS_NS = "tensura";
 
     @GameTest(template = "empty", templateNamespace = NS)
