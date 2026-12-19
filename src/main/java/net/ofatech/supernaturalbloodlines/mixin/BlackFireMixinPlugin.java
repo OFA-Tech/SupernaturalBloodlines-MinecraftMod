@@ -12,26 +12,32 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 /** The black fire spread hook is applied only with Tensura (the black fire) and Burnt Additions (the soul fire it copies); {@link #postApply} checks it landed. */
 public final class BlackFireMixinPlugin implements IMixinConfigPlugin {
     private static final Logger LOG = LoggerFactory.getLogger(BlackFireMixinPlugin.class);
-    private boolean apply;
+    private boolean spread;
+    private boolean smouldered;
 
     @Override
     public void onLoad(String mixinPackage) {
         LoadingModList mods = LoadingModList.get();
-        apply = mods.getModFileById("tensura") != null && mods.getModFileById("burnt_additions") != null;
-        LOG.info("Black fire spread mixin {}", apply ? "applied" : "NOT applied (needs Tensura and Burnt Additions)");
+        boolean tensura = mods.getModFileById("tensura") != null;
+        spread = tensura && mods.getModFileById("burnt_additions") != null;
+        smouldered = tensura && mods.getModFileById("smouldered") != null;
+        LOG.info("Black fire spread mixin {}; Smouldered black fire mixins {}", spread ? "applied" : "NOT applied (needs Tensura and Burnt Additions)",
+                smouldered ? "applied" : "NOT applied (needs Tensura and Smouldered)");
     }
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return apply;
+        return mixinClassName.contains(".client.Smouldered") ? smouldered : spread;
     }
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-        if (PartMixinPlugin.calls(targetClass, "tick", "supernaturalbloodlines$")) {
-            LOG.info("BlackFireTickMixin hook in place");
+        String method = mixinClassName.endsWith("BlackFireTickMixin") ? "tick" : mixinClassName.endsWith("TrackerMixin") ? "hurt" : "colour";
+        String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+        if (PartMixinPlugin.calls(targetClass, method, "supernaturalbloodlines$")) {
+            LOG.info("{} hook in place", simple);
         } else {
-            LOG.warn("BlackFireTickMixin hook MISSING (a Tensura update?): black fire does not spread like soul fire");
+            LOG.warn("{} hook MISSING (a Tensura or Smouldered update?): black fire compat is off there", simple);
         }
     }
 

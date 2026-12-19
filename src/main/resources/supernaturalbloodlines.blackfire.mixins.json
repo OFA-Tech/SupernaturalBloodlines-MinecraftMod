@@ -7,6 +7,10 @@
   "mixins": [
     "BlackFireTickMixin"
   ],
+  "client": [
+    "client.SmoulderedTrackerMixin",
+    "client.SmoulderedCinderMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }
