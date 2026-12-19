@@ -17,6 +17,18 @@ class FurColoursTest {
         assertEquals(0x280303, FurColours.closestColour("SURVIVALIST", 3), "the survivalist's textures differ a little from the beast's");
     }
 
+    /** Owner bug (jar DEE52122): Custom on the human form started from a near-black average, so the ears looked unchanged after the click. */
+    @Test
+    void theHumanFormsCustomStartsFromTheColourItsSwatchShows() {
+        for (int skin = 0; skin < 3; skin++) {
+            int start = FurColours.customStart("HUMAN", skin);
+            assertEquals(FurColours.swatch(FurColours.closestColour("HUMAN", skin)), start, "skin " + skin);
+            assertTrue(FurColours.toHsb(start)[2] >= 0.33f, "skin " + skin + " starts too dark to see: " + Integer.toHexString(start));
+            assertTrue(FurColours.toHsb(FurColours.closestColour("HUMAN", skin))[2] < 0.12f, "the measured average is the near-black one");
+        }
+        assertEquals(FurColours.closestColour("BEAST", 3), FurColours.customStart("BEAST", 3), "a wolf's fur keeps the exact average");
+    }
+
     @Test
     void aNumberOutOfRangeIsTheNearestSkin() {
         assertEquals(FurColours.closestColour("BEAST", 10), FurColours.closestColour("BEAST", 99));

@@ -50,6 +50,17 @@ public final class AppearanceWolfGameTests {
         helper.succeed();
     }
 
+    /** The human page's colour row (owner bug, jar DEE52122): a preset swatch sends the ears skin and clears Custom, Custom sends a colour; both are kept. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theHumanFormsColourSwatchesAreKept(GameTestHelper helper) {
+        ServerPlayer p = wolf(helper);
+        helper.assertTrue(AppearanceService.setFur(p, "HUMAN", 0x3FA8E0) && p.getData(AppearanceSaved.FUR).of("HUMAN") == 0x3FA8E0, "Custom was refused");
+        helper.assertTrue(AppearanceService.setFur(p, "HUMAN", -1) && AppearanceService.setWolf(p, "HUMAN", new LookPreset.Wolf(2, 0, false)), "a preset was refused");
+        helper.assertTrue(p.getData(AppearanceSaved.FUR).of("HUMAN") < 0 && WolfLook.read(p, "HUMAN").equals(Optional.of(new LookPreset.Wolf(2, 0, false))),
+                "the preset was not kept: " + WolfLook.read(p, "HUMAN") + ", fur " + p.getData(AppearanceSaved.FUR));
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aPlayerWhoIsNoWerewolfIsRefused(GameTestHelper helper) {
         helper.assertTrue(ModList.get().isLoaded("werewolves"), "the test needs Werewolves");

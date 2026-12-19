@@ -1678,7 +1678,7 @@ final class GalleryParts {
         LookPreset.Wolf now = GalleryState.wolfNow(c.p(), form);
         int stored = GalleryState.furNow(c.p(), form);
         int presets = GalleryState.wolfSkins(form);
-        int start = FurColours.closestColour(form, now.skin());
+        int start = FurColours.customStart(form, now.skin());
         Component label = Component.translatable(KEY + ("HUMAN".equals(form) ? "wolf.fur.presets_ears" : "wolf.fur.presets"));
         y += 2;
         y = caps(f, label, x, y, t.accent());
@@ -1933,6 +1933,12 @@ final class GalleryParts {
         }
         y += ((shapes.size() + cols - 1) / cols) * (th + TILE_GAP);
         if (WolfHumanPieces.COLOURED.contains(slot)) {
+            // the colour row changes nothing you can see here when nothing is worn, or on claws (Werewolves' three presets have the same black claws): say so
+            if (worn.isEmpty()) {
+                y = PageKit.wrapped(f, Component.translatable(KEY + "wolf.fur.none_worn"), x, y + 3, w, t.muted());
+            } else if (slot == Slot.WOLF_CLAWS) {
+                y = PageKit.wrapped(f, Component.translatable(KEY + "wolf.fur.claws_note"), x, y + 3, w, t.muted());
+            }
             return furPicker(f, st, c, x, y, w);
         }
         return PageKit.wrapped(f, Component.translatable(KEY + "wolf.about_pieces"), x, y + 3, w, t.muted());

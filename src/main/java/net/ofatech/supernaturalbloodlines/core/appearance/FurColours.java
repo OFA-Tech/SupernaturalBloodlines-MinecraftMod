@@ -32,6 +32,15 @@ public final class FurColours {
     }
 
     /**
+     * Where Custom starts for a player on this preset. The human form starts from the colour its swatch shows: the three ears averages are all under 12% brightness,
+     * so starting there drew the same black ears and the click looked like it did nothing. A wolf's fur keeps the exact average (its pattern carries the look).
+     */
+    public static int customStart(String form, int skinIndex) {
+        int average = closestColour(form, skinIndex);
+        return "HUMAN".equals(form) ? swatch(average) : average;
+    }
+
+    /**
      * The colour a preset's swatch is drawn in: the preset's own average colour, lifted to a brightness a swatch can show (most of Werewolves' skins are near black, so
      * their true averages would be eight black squares); hue and saturation are kept.
      */

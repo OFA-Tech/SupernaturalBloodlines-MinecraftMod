@@ -3715,6 +3715,8 @@
   "supernaturalbloodlines.studio.gallery.wolf.fur.brightness": "Brightness",
   "supernaturalbloodlines.studio.gallery.wolf.fur.about": "Each square is one of the skins Werewolves has for this form, in its colour; pick one and your wolf wears that exact skin. The last square is Custom: one fur pattern in a colour of your own (click a bar where you want it). The dark and light of the fur stay. Everyone sees it.",
   "supernaturalbloodlines.studio.gallery.wolf.fur.about_ears": "Pick a shape above; the colour below goes on the ears, the claws and the sideburns, whichever you wear. Each square is one of the colours Werewolves has for its ears; the last square is Custom, a colour of your own (click a bar where you want it). Worn only in Werewolves' human form. Everyone sees it.",
+  "supernaturalbloodlines.studio.gallery.wolf.fur.none_worn": "Nothing is worn here, so the colour shows on the ears and claws only. Pick a shape above to see it here.",
+  "supernaturalbloodlines.studio.gallery.wolf.fur.claws_note": "Werewolves' claws are black in all three of its colours. Custom gives them a colour of your own.",
   "supernaturalbloodlines.studio.gallery.wolf.about_pieces": "Worn only in Werewolves' human form, on your own body, so it follows every move. Teen Wolf shapes are starred. Everyone sees it.",
   "supernaturalbloodlines.studio.gallery.wolf.tab.wolf_ears": "Ears",
   "supernaturalbloodlines.studio.gallery.wolf.tab.wolf_claws": "Claws",
