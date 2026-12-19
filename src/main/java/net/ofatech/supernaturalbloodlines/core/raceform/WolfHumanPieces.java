@@ -87,9 +87,9 @@ public final class WolfHumanPieces {
                 .filter(p -> ALL.contains(p.name()) && !(vampireKind && p.name().equals(FANGS))).toList();
     }
 
-    /** Ears and sideburns are fur: they take the ears' colour. */
+    /** The wolf ears and the sideburns are fur: they take the ears' colour (the Teen Wolf ears and brow are skin, drawn in the skin's colour). */
     private static boolean furred(String piece) {
-        return OFFER.get(Slot.EARS).contains(piece) || piece.equals("werewolf_sideburns");
+        return piece.equals(EARS) || piece.equals("werewolf_sideburns");
     }
 
     /** The Human Form choices as the race's own draw reads them: a slot holding only werewolf pieces is the race's default there. */
