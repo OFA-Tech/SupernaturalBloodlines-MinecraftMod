@@ -33,7 +33,8 @@ public final class BlackFireMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-        String method = mixinClassName.endsWith("BlackFireTickMixin") ? "tick" : mixinClassName.endsWith("TrackerMixin") ? "hurt" : "colour";
+        String method = mixinClassName.endsWith("BlackFireTickMixin") ? "tick" : mixinClassName.endsWith("TrackerMixin") ? "hurt"
+                : mixinClassName.endsWith("DrawMixin") ? "glow" : "colour";
         String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
         if (PartMixinPlugin.calls(targetClass, method, "supernaturalbloodlines$")) {
             LOG.info("{} hook in place", simple);

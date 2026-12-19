@@ -9,7 +9,8 @@
   ],
   "client": [
     "client.SmoulderedTrackerMixin",
-    "client.SmoulderedCinderMixin"
+    "client.SmoulderedCinderMixin",
+    "client.SmoulderedDrawMixin"
   ],
   "injectors": {
     "defaultRequire": 0
