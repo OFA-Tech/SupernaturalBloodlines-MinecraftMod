@@ -65,8 +65,9 @@ public final class WolfsbaneStrains {
     /** Any wolfsbane where any one fits (rites, the pouch, Werewolves' recipes): the common plants and our three strains. */
     public static final TagKey<Item> ANY_TAG = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "wolfsbane/any"));
+    /** Our bosses (and the pack's), the same tag the wards use for them; there is no supernaturalbloodlines:bosses entity tag. */
     public static final TagKey<net.minecraft.world.entity.EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE,
-            ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "bosses"));
+            ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "snap_immune"));
     private static final ResourceLocation WEREWOLVES_WOLFSBANE = ResourceLocation.fromNamespaceAndPath("werewolves", "wolfsbane");
     /** The two plants of {@link #COMMON_TAG}, by id, to make them edible (tags are not loaded when default components are built). */
     public static final List<ResourceLocation> COMMON_PLANTS = List.of(

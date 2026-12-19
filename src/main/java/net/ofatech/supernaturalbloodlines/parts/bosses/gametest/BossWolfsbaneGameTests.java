@@ -145,15 +145,18 @@ public final class BossWolfsbaneGameTests {
 
     @GameTest(template = "tall", templateNamespace = NS)
     public static void northernBlueDoesNotEndABossFight(GameTestHelper helper) {
+        int bosses = 0;
         for (Mob m : wolves(helper)) {
             if (!m.getType().is(WolfsbaneStrains.BOSSES)) {
                 continue;
             }
+            bosses++;
             m.setHealth(m.getMaxHealth());
             m.invulnerableTime = 0;
             WolfsbaneStrains.pulse(m, Strain.NORTHERN_BLUE, 1);
             helper.assertTrue(m.isAlive() && m.getHealth() >= m.getMaxHealth() - 1.01F, m.getType() + " was killed by northern blue's last pulse: " + m.getHealth());
         }
+        helper.assertTrue(bosses == 4, "the boss tag holds " + bosses + " of Peter Hale, Deucalion, Klaus and the Beast");
         helper.succeed();
     }
 }
