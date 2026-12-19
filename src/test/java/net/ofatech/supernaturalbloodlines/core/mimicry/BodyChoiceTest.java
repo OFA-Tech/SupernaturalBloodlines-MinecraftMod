@@ -13,19 +13,36 @@ class BodyChoiceTest {
 
     @Test
     void aHeldFormWinsOverTheRaceForm() {
-        assertEquals(Choice.MIMIC, BodyChoice.decide(HELD, false, false));
+        assertEquals(Choice.MIMIC, BodyChoice.decide(HELD, false, false, false));
     }
 
     @Test
     void noFormLeavesTheRaceFormToDecide() {
-        assertEquals(Choice.RACE, BodyChoice.decide(MimicView.NONE, false, false));
+        assertEquals(Choice.RACE, BodyChoice.decide(MimicView.NONE, false, false, false));
     }
 
     @Test
     void anInvisiblePlayerOrAnotherModsFormIsNotDrawnOver() {
-        assertEquals(Choice.NONE, BodyChoice.decide(HELD, true, false));
-        assertEquals(Choice.NONE, BodyChoice.decide(HELD, false, true));
-        assertEquals(Choice.NONE, BodyChoice.decide(MimicView.NONE, true, false), "an invisible player has no body of ours either");
+        assertEquals(Choice.NONE, BodyChoice.decide(HELD, false, true, false));
+        assertEquals(Choice.NONE, BodyChoice.decide(HELD, false, false, true));
+        assertEquals(Choice.NONE, BodyChoice.decide(MimicView.NONE, false, true, false), "an invisible player has no body of ours either");
+    }
+
+    @Test
+    void aPossessedBodyWinsOverTheRaceForm() {
+        assertEquals(Choice.POSSESSED, BodyChoice.decide(MimicView.NONE, true, false, false));
+    }
+
+    @Test
+    void aMimicryFormTakenInThePossessedBodyWins() {
+        assertEquals(Choice.MIMIC, BodyChoice.decide(HELD, true, false, false));
+    }
+
+    @Test
+    void aPossessedBodyIsNotDrawnOverAGhostOrAnotherModsForm() {
+        // Infinity Stones' SoulNet ghost is invisible and its mob draws itself
+        assertEquals(Choice.NONE, BodyChoice.decide(MimicView.NONE, true, true, false));
+        assertEquals(Choice.NONE, BodyChoice.decide(MimicView.NONE, true, false, true), "a Werewolves form or Vampirism's Disguise shows instead");
     }
 
     @Test

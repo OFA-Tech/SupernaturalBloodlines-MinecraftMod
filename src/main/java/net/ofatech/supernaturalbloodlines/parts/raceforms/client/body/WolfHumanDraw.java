@@ -33,7 +33,7 @@ public final class WolfHumanDraw {
     public static boolean active(Player p) {
         // development only: -Dsupernaturalbloodlines.devshots.werewolvesLayer=true leaves the form to Werewolves' own layer, for a side-by-side shot
         return on && !DEV_WEREWOLVES_LAYER && WolfLook.loaded() && WolfLook.current(p).filter("HUMAN"::equals).isPresent() && !DisguiseAside.active(p)
-                && BodyChoice.decide(p.getData(MimicSaved.VIEW), p.isInvisible(), false) == BodyChoice.Choice.RACE;
+                && BodyChoice.decide(p.getData(MimicSaved.VIEW), p.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.POSSESSED).active(), p.isInvisible(), false) == BodyChoice.Choice.RACE;
     }
 
     /**
