@@ -80,6 +80,18 @@ class RaceChangeTest {
     }
 
     @Test
+    void aWerewolfKeepsShiftPiecesWhenItsRaceChanges() {
+        SlotChoice ears = wear("werewolf_ears_pointed").withTint(SlotChoice.custom(0xC07F59));
+        LookChoices now = LookChoices.EMPTY.with(Form.HUMAN, Slot.EARS, ears).with(Form.HUMAN, Slot.HORNS, wear("horns_large"))
+                .with(Form.TRUE, Slot.EARS, ears);
+        LookChoices kept = RaceChange.kept(now, List.of(), true);
+        assertEquals(ears, kept.of(Form.HUMAN).of(Slot.EARS));
+        assertTrue(kept.of(Form.HUMAN).of(Slot.HORNS).isDefault());
+        assertTrue(kept.of(Form.TRUE).of(Slot.EARS).isDefault());
+        assertTrue(RaceChange.kept(now, List.of()).isEmpty(), "the werewolf no longer owns those pieces");
+    }
+
+    @Test
     void keptChoicesLieOverTheNewDefaults() {
         LookChoices base = LookChoices.EMPTY.with(Form.HUMAN, Slot.HORNS, wear("horns_small")).with(Form.HUMAN, Slot.EARS, wear("ears_pointed"));
         LookChoices out = RaceChange.over(base, LookChoices.EMPTY.with(Form.HUMAN, Slot.HORNS, wear("horns_large")));

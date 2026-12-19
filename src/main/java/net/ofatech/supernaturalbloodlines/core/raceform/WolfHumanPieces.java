@@ -3,6 +3,7 @@ package net.ofatech.supernaturalbloodlines.core.raceform;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.ofatech.supernaturalbloodlines.core.appearance.FormChoices;
@@ -92,21 +93,22 @@ public final class WolfHumanPieces {
         return piece.equals(EARS) || piece.equals("werewolf_sideburns");
     }
 
-    /** The Human Form choices as the race's own draw reads them: a slot holding only werewolf pieces is the race's default there. */
+    /** Only Werewolves' human form draws these pieces. A wolf-only choice becomes the race's default. */
     public static FormChoices withoutWolf(FormChoices human) {
-        if (human.slots().values().stream().noneMatch(WolfHumanPieces::wolfOnly)) {
+        if (human.slots().values().stream().noneMatch(WolfHumanPieces::namesWolf)) {
             return human;
         }
         Map<Slot, SlotChoice> out = new EnumMap<>(Slot.class);
         human.slots().forEach((slot, c) -> {
-            if (!wolfOnly(c)) {
+            if (!namesWolf(c)) {
                 out.put(slot, c);
+            } else {
+                List<String> race = c.pieces().orElseThrow().stream().filter(n -> !ALL.contains(n)).toList();
+                if (!race.isEmpty()) {
+                    out.put(slot, new SlotChoice(Optional.of(race), c.tint(), c.up(), c.forward(), c.size(), c.hideArmour(), c.sclera()));
+                }
             }
         });
         return new FormChoices(out);
-    }
-
-    private static boolean wolfOnly(SlotChoice c) {
-        return c.pieces().filter(l -> !l.isEmpty() && ALL.containsAll(l)).isPresent();
     }
 }

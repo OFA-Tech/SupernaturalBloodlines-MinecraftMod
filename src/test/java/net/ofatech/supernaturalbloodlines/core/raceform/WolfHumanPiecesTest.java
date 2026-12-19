@@ -26,14 +26,12 @@ class WolfHumanPiecesTest {
     /** Rule 1869: with no choice, a werewolf in human form wears ears and claws in the colours of the Werewolves preset it had (its ears-and-claws texture). */
     @Test
     void theDefaultIsEarsAndClawsInTheSkinsColours() {
-        for (int skin = 0; skin < 3; skin++) {
+        int[] ears = {0x301A10, 0x161A1A, 0x390202};
+        int[] claws = {0x131519, 0x0F1212, 0x131519};
+        for (int skin = 0; skin < ears.length; skin++) {
             List<WolfHumanPieces.Piece> drawn = WolfHumanPieces.pieces(skin, WolfFur.UNSET, FormChoices.EMPTY, false);
-            assertEquals(List.of("werewolf_ears", "werewolf_claws"), names(drawn), "skin " + skin);
-            assertEquals(WolfHumanPieces.earColour(skin), Tint.rgb(drawn.get(0).tint()));
-            assertEquals(WolfHumanPieces.clawColour(skin), Tint.rgb(drawn.get(1).tint()));
+            assertEquals(List.of(new WolfHumanPieces.Piece("werewolf_ears", ears[skin]), new WolfHumanPieces.Piece("werewolf_claws", claws[skin])), drawn, "skin " + skin);
         }
-        // the brown, black and dark red ears of Werewolves' three textures; the claws are near black on all three
-        assertEquals(List.of(0x301A10, 0x161A1A, 0x390202), List.of(WolfHumanPieces.earColour(0), WolfHumanPieces.earColour(1), WolfHumanPieces.earColour(2)));
         assertTrue(WolfHumanPieces.earColour(7) == WolfHumanPieces.earColour(2) && WolfHumanPieces.earColour(-1) == WolfHumanPieces.earColour(0), "an odd skin number is the nearest skin");
     }
 
@@ -80,6 +78,13 @@ class WolfHumanPiecesTest {
     }
 
     /** Every werewolf piece is in the show data with its slot; the Teen Wolf features are starred options, never a default (rule 1869, owner 2026-12-12). */
+    @Test
+    void aMixedChoiceDoesNotLeakWolfPiecesOntoTheRace() {
+        SlotChoice mixed = pick("werewolf_ears_pointed", "elf_ears_long").withTint(SlotChoice.custom(0x8D592B));
+        FormChoices human = new FormChoices(Map.of(Slot.EARS, mixed));
+        assertEquals(pick("elf_ears_long").withTint(mixed.tint()), WolfHumanPieces.withoutWolf(human).of(Slot.EARS));
+    }
+
     @Test
     void thePiecesAreSlottedAndTheShowFeaturesStarred() {
         for (Slot slot : WolfHumanPieces.SLOTS) {

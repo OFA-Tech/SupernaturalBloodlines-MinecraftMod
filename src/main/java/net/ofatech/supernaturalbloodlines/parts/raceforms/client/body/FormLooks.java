@@ -24,6 +24,7 @@ import net.ofatech.supernaturalbloodlines.core.mimicry.BodyChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
+import net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.DisguiseAside;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.WerewolfAside;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
@@ -58,7 +59,10 @@ public final class FormLooks {
         }
     }
 
-    private static final Map<UUID, Entry> ENTRIES = new ConcurrentHashMap<>();
+    private record Cached(boolean wolfHuman, Optional<Entry> entry) {
+    }
+
+    private static final Map<UUID, Cached> ENTRIES = new ConcurrentHashMap<>();
 
     private FormLooks() {
     }
@@ -68,7 +72,22 @@ public final class FormLooks {
         if (d != null && d.player().equals(player)) {
             return d.entry();
         }
-        return Optional.ofNullable(ENTRIES.get(player));
+        Cached cached = ENTRIES.get(player);
+        return cached == null ? Optional.empty() : cached.entry();
+    }
+
+    /** Match the live form used by Werewolves' layer, even between periodic updates. */
+    public static Optional<Entry> forRender(Player player) {
+        UUID id = player.getUUID();
+        Drawing d = drawing;
+        if (d != null && d.player().equals(id)) {
+            return d.entry();
+        }
+        Cached cached = ENTRIES.get(id);
+        if (WolfHumanDraw.active(player) != (cached != null && cached.wolfHuman())) {
+            FormLookSync.refresh(player);
+        }
+        return of(id);
     }
 
     /** Read the same synced view as collision and eyes, even between look-cache updates. */
@@ -98,14 +117,20 @@ public final class FormLooks {
     /** Called after {@link FormLookSync} has settled the creature copy of this player. */
     static void update(Player p) {
         UUID id = p.getUUID();
-        compute(p, (form, saved) -> PreviewOverride.choices(id, form, saved), false).ifPresentOrElse(entry -> ENTRIES.put(id, entry), () -> ENTRIES.remove(id));
+        boolean wolfHuman = WolfHumanDraw.active(p);
+        var entry = compute(p, (form, saved) -> PreviewOverride.choices(id, form, saved), wolfHuman);
+        if (wolfHuman || entry.isPresent()) {
+            ENTRIES.put(id, new Cached(wolfHuman, entry));
+        } else {
+            ENTRIES.remove(id);
+        }
     }
 
     /** What is drawn of this player now, with {@code choicesOf} giving the choices of each form; nothing is stored. */
-    private static Optional<Entry> compute(Player p, BiFunction<Form, LookChoices, FormChoices> wolfChoicesOf, boolean wolfThumb) {
+    private static Optional<Entry> compute(Player p, BiFunction<Form, LookChoices, FormChoices> wolfChoicesOf, boolean wolfHuman) {
         UUID id = p.getUUID();
         boolean hidden = p.isInvisible() && !io.github.manasmods.tensura.storage.TensuraStorages.getExistenceFrom(p).isSpiritualForm();
-        if (wolfThumb || WolfHumanDraw.active(p)) {
+        if (wolfHuman) {
             // Werewolves' human form: our ears, claws and shift pieces in place of Werewolves' layer, and nothing of the race (Werewolves shows the form)
             if (hidden) {
                 return Optional.empty();
@@ -114,9 +139,7 @@ public final class FormLooks {
             List<PieceRef> worn = WolfHumanDraw.pieces(p, choices);
             return Optional.of(new Entry(null, worn, Optional.empty(), 0f, drawn(choices, worn, SlotOffer.drawn())));
         }
-        // a werewolf piece chosen in Human Form is only worn in Werewolves' human form: the race's own draw reads that slot as its default
-        BiFunction<Form, LookChoices, FormChoices> choicesOf = (f, s) -> f == Form.HUMAN
-                ? net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.withoutWolf(wolfChoicesOf.apply(f, s)) : wolfChoicesOf.apply(f, s);
+        BiFunction<Form, LookChoices, FormChoices> choicesOf = (f, s) -> WolfHumanPieces.withoutWolf(wolfChoicesOf.apply(f, s));
         boolean aside = WerewolfAside.transformed(p) || DisguiseAside.active(p);
         if (BodyChoice.decide(p.getData(MimicSaved.VIEW), hidden, aside) != BodyChoice.Choice.RACE) {
             return Optional.empty();
@@ -131,7 +154,7 @@ public final class FormLooks {
             FormChoices choices = choicesOf.apply(Form.HUMAN, saved);
             if (!choices.of(Slot.BODY).equals(saved.of(Form.HUMAN).of(Slot.BODY)) && ShowLooks.hasOneFormBody(race)) {
                 saved = ShowLooks.pickBody(saved, race, choices.of(Slot.BODY));
-                choices = saved.of(Form.HUMAN);
+                choices = WolfHumanPieces.withoutWolf(saved.of(Form.HUMAN));
             }
             // a race with no forms whose one form has a body of ours chosen (the Dragonewt's draconic body): drawn from the race and the synced look only
             // the same decision as the server's (SkinShown), the model's presence aside (every one-form body ships one: SkinShownTest)
@@ -213,7 +236,7 @@ public final class FormLooks {
         Optional<Entry> entry = THUMBS.computeIfAbsent(new Thumb(p.getUUID(), form, slot, choice),
                 k -> compute(p, (f, saved) -> f == form ? saved.of(f).with(slot, choice.cleaned(slot)) : saved.of(f),
                         // a werewolf piece's tile shows the wolf's human form it is worn in, whatever form the player is in now
-                        form == Form.HUMAN && net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.namesWolf(choice)
+                        WolfHumanDraw.active(p) || form == Form.HUMAN && WolfHumanPieces.namesWolf(choice)
                                 && net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.isWerewolf(p)));
         Drawing previous = drawing;
         drawing = new Drawing(p.getUUID(), slot, choice, entry);

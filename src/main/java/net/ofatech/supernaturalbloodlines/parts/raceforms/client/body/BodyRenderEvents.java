@@ -72,7 +72,7 @@ public final class BodyRenderEvents {
         if (player.isSpectator() || greying || forcedIntoView(player) || RollFollow.fallBack(player)) {
             return;
         }
-        FormLooks.Entry entry = FormLooks.of(player.getUUID()).orElse(null);
+        FormLooks.Entry entry = FormLooks.forRender(player).orElse(null);
         if (entry != null && entry.model().isPresent() && entry.look() != null && player instanceof AbstractClientPlayer client) {
             try {
                 PoseStack upright = uncrouched(e, player);
@@ -191,7 +191,7 @@ public final class BodyRenderEvents {
     /** The arm seen from the first person: the same grey skin. */
     private static void onArm(RenderArmEvent e) {
         AbstractClientPlayer player = e.getPlayer();
-        FormLooks.Entry entry = FormLooks.of(player.getUUID()).orElse(null);
+        FormLooks.Entry entry = FormLooks.forRender(player).orElse(null);
         if (!greying && copyArm(e, player, entry)) {
             return;
         }

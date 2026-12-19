@@ -132,7 +132,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WitchEyes.draw(getParentModel(), pose, buffers, light, player);
         boolean witchFlare = net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.EyeMood.witchFlare(player).isPresent();
         HairPaint.draw(getParentModel(), pose, buffers, light, player);
-        FormLooks.of(player.getUUID()).ifPresent(entry -> {
+        FormLooks.forRender(player).ifPresent(entry -> {
             boolean legless = PieceNames.replacesLegs(entry.pieces().stream().map(PieceRef::name).toList());
             ResourceLocation skin = player.getSkin().texture();
             FaceFit fit = player.getData(AppearanceSaved.FACE_FIT);

@@ -20,6 +20,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved;
 import net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceService;
+import net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook;
 
 /**
  * Owner rule: an evolution inside the race's whole evolution tree (every branch, and the races merged into them) keeps every gallery choice. A change to a race outside
@@ -64,7 +65,7 @@ public final class RaceChangeReset {
         }
         if (raceId.equals(RaceAPI.getRaceFrom(p).getRace().map(r -> r.getRaceId().toString()).orElse(null))) {
             List<String> offered = RaceTreeSync.pieces(raceId);
-            var kept = RaceChange.kept(p.getData(AppearanceSaved.LOOKS), offered);
+            var kept = RaceChange.kept(p.getData(AppearanceSaved.LOOKS), offered, WolfLook.isWerewolf(p));
             var hidden = RaceChange.kept(p.getData(AppearanceSaved.HIDDEN), offered);
             var shown = RaceChange.kept(p.getData(AppearanceSaved.SHOWN), offered);
             AppearanceService.clearForNewRace(p);

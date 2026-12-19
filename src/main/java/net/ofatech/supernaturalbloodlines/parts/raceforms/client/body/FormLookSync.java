@@ -58,16 +58,19 @@ public final class FormLookSync {
         Set<UUID> present = new HashSet<>();
         for (Player p : level.players()) {
             present.add(p.getUUID());
-            apply(p);
-            FormLooks.update(p);
+            refresh(p);
         }
         for (Player dummy : PreviewOverride.dummies()) {
             present.add(dummy.getUUID());
-            apply(dummy);
-            FormLooks.update(dummy);
+            refresh(dummy);
         }
         BodyRender.retainOnly(present);
         FormLooks.retainOnly(present);
+    }
+
+    static void refresh(Player p) {
+        apply(p);
+        FormLooks.update(p);
     }
 
     private static void apply(Player p) {
