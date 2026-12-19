@@ -34,6 +34,21 @@ public final class WolfHumanDraw {
                 && BodyChoice.decide(p.getData(MimicSaved.VIEW), p.isInvisible(), false) == BodyChoice.Choice.RACE;
     }
 
+    /**
+     * The gallery's Werewolves preview of the human form with this ears skin and colour ({@code fur} below 0: none) drawn as the world draws it: our pieces on the preview's
+     * model. False when we do not draw the form (the race forms part off): the preview then draws Werewolves' own ears.
+     */
+    public static boolean drawPreview(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light,
+                                      net.minecraft.client.player.AbstractClientPlayer p, net.minecraft.client.model.PlayerModel<?> model, int skin, int fur) {
+        if (!on) {
+            return false;
+        }
+        List<PieceRef> refs = WolfHumanPieces.pieces(skin, fur < 0 ? net.ofatech.supernaturalbloodlines.core.appearance.WolfFur.UNSET : fur,
+                p.getData(AppearanceSaved.LOOKS).of(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN), VampireLook.wearsFace(p)).stream()
+                .map(w -> new PieceRef(w.name(), w.tint())).toList();
+        return net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PiecesLayer.drawOn(pose, buffers, light, p, model, refs);
+    }
+
     static List<PieceRef> pieces(Player p, FormChoices human) {
         int skin = WolfLook.read(p, "HUMAN").map(w -> w.skin()).orElse(0);
         int ears = p.getData(AppearanceSaved.FUR).of("HUMAN");

@@ -184,6 +184,10 @@ public final class WolfPreview {
             WolfTextures.skinEyes(skin.texture(), map, onHat, WolfEyeColour.of(BloodlineAccess.get(p).wolf())).ifPresent(mask -> (onHat ? body.hat : body.head)
                     .render(ps, g.bufferSource().getBuffer(RenderType.entityTranslucentEmissive(mask)), LIGHT, OverlayTexture.NO_OVERLAY));
         }
+        // the human form is drawn by us in the world (our ears and claws on the player's bones): the preview shows the same
+        if (net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfHumanDraw.drawPreview(ps, g.bufferSource(), LIGHT, p, body, look.skin(), fur)) {
+            return;
+        }
         body.copyPropertiesTo(claws);
         ResourceLocation overlay = (fur >= 0 ? WolfTextures.fur("HUMAN", fur) : java.util.Optional.<ResourceLocation>empty()).orElseGet(() -> earSkins.get(Math.floorMod(look.skin(), earSkins.size())));
         claws.renderToBuffer(ps, g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(overlay)), LIGHT, OverlayTexture.NO_OVERLAY, -1);

@@ -16,8 +16,8 @@
   const C = (x, y, z, w, h, d, mat) => ({ f: [x, y, z], s: [w, h, d], mat });
   // the upper canines, one either side of the middle two mouth pixels, standing just off the face at the mouth row (moved to the skin's own mouth row in game)
   RF.specs.werewolf_fangs = { name: 'werewolf_fangs', kind: 'piece', tex: [16, 16], tint: '#f2eee4',
-    mounts: { head: [B('fang_r', [-1.5, 25, -4], [C(-2, 24.4, -4.3, 1, 2, 1, 'apLight'), C(-2.5, 26, -4.2, 2, 1, 1, 'apDark')]),
-      B('fang_l', [1.5, 25, -4], [C(1, 24.4, -4.3, 1, 2, 1, 'apLight'), C(0.5, 26, -4.2, 2, 1, 1, 'apDark')])] } };
+    mounts: { head: [B('fang_r', [-1.5, 25, -4], [C(-2, 24.4, -4.3, 1, 2, 1, 'apLight'), C(-2.5, 26, -3.9, 2, 1, 1, 'apDark')]),
+      B('fang_l', [1.5, 25, -4], [C(1, 24.4, -4.3, 1, 2, 1, 'apLight'), C(0.5, 26, -3.9, 2, 1, 1, 'apDark')])] } };
   // the ridged brow: a heavy ledge over both eyes with a dip at the nose, the skin pushed out (skin-toned in game)
   RF.specs.werewolf_brow = { name: 'werewolf_brow', kind: 'piece', tex: [32, 16], tint: '#c8a080',
     mounts: { head: [B('brow', [0, 28, -4], [C(-4, 28, -4.6, 3, 1, 1, 'apMid'), C(1, 28, -4.6, 3, 1, 1, 'apMid'), C(-1, 27.6, -4.5, 2, 1, 1, 'apDark'),

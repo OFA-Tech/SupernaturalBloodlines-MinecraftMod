@@ -65,6 +65,10 @@ final class DevScene {
     private static boolean realScene;
     private static boolean restNow;
     private static boolean strikeNow;
+    private static boolean bcSwingNow;
+    private static boolean rollNow;
+    private static int moveTicks;
+    private static int twTicks;
     private static boolean strikeOff;
     private static boolean skipToRaces;
     private static String pickRace;
@@ -267,9 +271,11 @@ final class DevScene {
         String kind = flags.contains("witch") ? "witch" : flags.contains("hybrid") ? "hybrid" : flags.contains("werewolf") ? "werewolf" : "vampire";
         boolean raceForm = kind.equals("werewolf") && flags.contains("race_form");
         showing = true;
-        bodyOffset = 0;
+        // the werewolf's human form seen from the side, the back or a quarter turn ("side", "back", "quarter"); face on otherwise
+        bodyOffset = flags.contains("side") ? 90 : flags.contains("back") ? 145 : flags.contains("quarter") ? 38 : 0;
         // "claws": the Memory Claws worn, seen whole with the hands in the frame
-        mc.options.fov().set(flags.contains("claws") ? 60 : 30);
+        // "fov_<n>": a field of view of its own (the whole body of a werewolf in its human form)
+        mc.options.fov().set(flags.stream().filter(fl -> fl.startsWith("fov_")).findFirst().map(fl -> Integer.parseInt(fl.substring(4))).orElse(flags.contains("claws") ? 60 : 30));
         DevSkin.install();
         PreviewOverride.clearAll();
         var look = new net.ofatech.supernaturalbloodlines.core.appearance.LookPreset.Vampire(2, eye, glow);
@@ -304,7 +310,9 @@ final class DevScene {
             later.start();
         }
         // the owner's own Face fit: eyes two rows tall, the mouth two rows down and two left
-        var fit = new net.ofatech.supernaturalbloodlines.core.appearance.FaceFit(0, 0, 0, 0, 0, 2, -2, 0, 2, 0, 0);
+        // "autofit": the skin's own eyes and mouth as found (pieces at the mouth sit on this skin's mouth)
+        var fit = flags.contains("autofit") ? net.ofatech.supernaturalbloodlines.core.appearance.FaceFit.AUTO
+                : new net.ofatech.supernaturalbloodlines.core.appearance.FaceFit(0, 0, 0, 0, 0, 2, -2, 0, 2, 0, 0);
         mc.player.setData(AppearanceSaved.FACE_FIT, fit);
         server.execute(() -> {
             var sp = server.getPlayerList().getPlayers().get(0);
@@ -465,6 +473,11 @@ final class DevScene {
         pitchNow = flags.stream().filter(fl -> fl.startsWith("pitch_")).findFirst().map(fl -> Float.parseFloat(fl.substring(6).replace('m', '-'))).orElse(null);
         showing |= DollScenes.is(name);
         airNow = flags.contains("air");
+        // "bcswing": Better Combat's sword swing played over and over; "roll": Bosses'Rise's forward dodge roll played over and over (each replayed every ten ticks, so a shot
+        // lands within a move)
+        bcSwingNow = flags.contains("bcswing");
+        rollNow = flags.contains("roll");
+        twTicks = flags.contains("tw") ? 200 : 0;
         if (!listening) {
             listening = true;
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
@@ -540,6 +553,17 @@ final class DevScene {
                         p.zo = p.zOld = p.getZ() - ahead.z;
                         p.setDeltaMovement(ahead);
                     }
+                }
+                if (p != null && twTicks > 0 && twTicks-- % 20 == 0) {
+                    // "tw": the Teen Wolf shift worn in Werewolves' human form, sent as the gallery sends it, again each second while the race change settles
+                    for (String[] pick : new String[][] {{"ears", "werewolf_ears_pointed"}, {"claws", "werewolf_claws_long"}, {"mouth", "werewolf_fangs"}, {"head", "werewolf_brow"},
+                            {"marks", "werewolf_sideburns"}}) {
+                        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceNet.Choose(Form.HUMAN.key(), pick[0],
+                                new SlotChoice(java.util.Optional.of(List.of(pick[1])), -1, 0, 0, 100, false, -1)));
+                    }
+                }
+                if (p != null && (bcSwingNow || rollNow) && moveTicks++ % 10 == 0) {
+                    DevMoves.replay(p, bcSwingNow, rollNow);
                 }
                 if (p != null && airNow) {
                     p.setOnGround(false); // off the ground: the winged bodies fly

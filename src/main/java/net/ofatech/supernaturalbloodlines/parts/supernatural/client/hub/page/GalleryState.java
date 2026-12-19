@@ -612,12 +612,15 @@ public final class GalleryState {
         if (slot == null) {
             return List.of();
         }
-        List<String> race = SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot));
-        if (!wolfSlot(c, slot)) {
+        List<String> wolf = wolfSlot(c, slot) ? net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.offered(slot, c.vampire()) : List.of();
+        // a werewolf piece still chosen but not offered now (a hybrid's fangs are Vampirism's; no longer a werewolf) gets no tile: it is not drawn
+        List<String> race = SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot)).stream()
+                .filter(n -> !net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.ALL.contains(n) || wolf.contains(n)).toList();
+        if (wolf.isEmpty()) {
             return race;
         }
         // the race's own pieces first, then the werewolf's (worn only in Werewolves' human form); each once
-        return java.util.stream.Stream.concat(race.stream(), net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.offered(slot, c.vampire()).stream()).distinct().toList();
+        return java.util.stream.Stream.concat(race.stream(), wolf.stream()).distinct().toList();
     }
 
     /** Whether the player has Werewolves' human form, which we draw: their Human Form then offers its ears, claws and Teen Wolf shift. */

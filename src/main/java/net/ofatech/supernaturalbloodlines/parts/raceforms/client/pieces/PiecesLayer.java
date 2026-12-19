@@ -66,6 +66,39 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     private static PiecesLayer wideLayer;
     private static PiecesLayer slimLayer;
 
+    /** A model other than the renderer's that a draw is for (a gallery preview's own player model); null: the renderer's. */
+    private PlayerModel<AbstractClientPlayer> previewModel;
+
+    private PlayerModel<AbstractClientPlayer> model() {
+        return previewModel != null ? previewModel : getParentModel();
+    }
+
+    /**
+     * These pieces on a model of the caller's (already posed and placed, a preview's), as the world draws them on the player. False when the race forms client has made no
+     * layer (the caller then draws its own).
+     */
+    @SuppressWarnings("unchecked")
+    public static boolean drawOn(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, PlayerModel<?> model, List<PieceRef> pieces) {
+        PiecesLayer layer = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slimLayer : wideLayer;
+        if (layer == null) {
+            return false;
+        }
+        layer.previewModel = (PlayerModel<AbstractClientPlayer>) model;
+        try {
+            ResourceLocation skin = player.getSkin().texture();
+            for (PieceRef ref : pieces) {
+                List<PieceModels.Mounted> mounts = layer.models.get(ref.name());
+                if (mounts != null) {
+                    layer.draw(pose, buffers, light, ref, mounts, false, () -> FaceOffsets.NONE, net.ofatech.supernaturalbloodlines.core.appearance.FormChoices.EMPTY,
+                            WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())), false, skin, null);
+                }
+            }
+        } finally {
+            layer.previewModel = null;
+        }
+        return true;
+    }
+
     /**
      * The pieces worn on one arm, for the first-person arm (the event's pose stack, the arm already posed the vanilla way): only that arm's mounts, so the other arm's claws
      * are not drawn floating in front of the camera.
@@ -246,7 +279,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 continue;
             }
             Geometry.Mount gm = i < geometry.mounts().size() ? geometry.mounts().get(i) : null;
-            boolean shell = gm != null && SkinLayers3D.hasShell(SkinLayers3D.outerPart(getParentModel(), m.attach()));
+            boolean shell = gm != null && SkinLayers3D.hasShell(SkinLayers3D.outerPart(model(), m.attach()));
             ModelPart part = m.part();
             float x = part.x;
             float xScale = part.xScale;
@@ -256,7 +289,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             float leftX = 0f;
             pose.pushPose();
             try {
-                m.on(getParentModel()).translateAndRotate(pose);
+                m.on(model()).translateAndRotate(pose);
                 float lifted = 0f;
                 if (m.attach().equals("head")) {
                     float dy = headShift(name, where);
@@ -351,7 +384,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             SkinPixels.outer(name, geometry, texture, slim, skin).ifPresent(outer -> {
                 VertexConsumer through = buffers.getBuffer(RenderType.entityTranslucent(outer));
                 for (int i = 0; i < mounts.size() && i < geometry.mounts().size(); i++) {
-                    ModelPart part = SkinLayers3D.outerPart(getParentModel(), mounts.get(i).attach());
+                    ModelPart part = SkinLayers3D.outerPart(model(), mounts.get(i).attach());
                     if (SkinPixels.whole(geometry.mounts().get(i)) != null && SkinLayers3D.hasShell(part) && !(legless && mounts.get(i).attach().endsWith("_leg"))) {
                         // the same voxels Skin Layers has just drawn, a hair larger about the part's joint, so ours win the depth test instead of flickering against them
                         pose.pushPose();
