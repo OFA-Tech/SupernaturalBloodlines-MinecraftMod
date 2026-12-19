@@ -9,8 +9,9 @@ stays Werewolves' ears and claws in the player's preset colour.
 `werewolves_ears` and `werewolves_claws` copy the boxes of Werewolves 2.0.3.4's `WerewolfEarsModel` (ears 1x6x3 at the head's sides tilted 28 degrees back and 15 out;
 claws 4x3x4 under each hand, 3x3x4 on slim arms through our arm fit). In game they are drawn with Werewolves' own `werewolf_ear_claws_N.png`, read from the
 Werewolves jar at run time. Our shipped textures of the same name are a grey ramp of `werewolf_ear_claws_0.png`, used only if that file cannot be read.
-Licence: Werewolves' code is LGPL-3.0 (its mods.toml and README); its README says its textures and models 'may be used, remixed and distributed for
-anything related to Vampirism or Werewolves (fan art, addon mods, forks, reviews, ...) excluding resource packs'. Credit: the Werewolves project (TeamLapen).
+Licence: the [Werewolves 1.21 README](https://github.com/TeamLapen/Werewolves/blob/1.21/README.md#licence) lists LGPLv3 for the mod and separate terms for textures and models.
+Those assets may be used, remixed and distributed in Werewolves or Vampirism add-ons. Resource or texture packs have separate terms: credit is required and use must be noncommercial.
+Credit for the adapted ear/claw model and fallback texture: the Werewolves project (TeamLapen).
 
 | Feature | Value | Citation | Status |
 |---|---|---|---|

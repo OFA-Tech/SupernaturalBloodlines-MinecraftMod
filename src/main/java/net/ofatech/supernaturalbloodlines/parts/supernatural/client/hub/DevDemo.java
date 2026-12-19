@@ -105,6 +105,18 @@ final class DevDemo {
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devVampire = false;
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.devWolf = false;
         var gallery = net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.get();
+        if (arg.startsWith("wolf_") && arg.endsWith("_human")) {
+            var slot = net.ofatech.supernaturalbloodlines.core.appearance.Slot.valueOf(arg.substring(0, arg.lastIndexOf('_')).toUpperCase(java.util.Locale.ROOT));
+            gallery.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "HUMAN"));
+            gallery.devWolfSlot(slot);
+            var p = net.minecraft.client.Minecraft.getInstance().player;
+            if (p != null) {
+                net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.info("DEVSHOTS real wolf gallery: species={}, vampireFace={}, wolfForm={}",
+                        net.ofatech.supernaturalbloodlines.core.BloodlineAccess.get(p).species(),
+                        net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.wearsFace(p), net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(p));
+            }
+            return;
+        }
         if (arg.equals("face")) {
             gallery.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.FACE, ""));
             return;
