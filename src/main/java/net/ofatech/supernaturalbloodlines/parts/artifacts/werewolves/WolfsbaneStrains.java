@@ -62,6 +62,12 @@ public final class WolfsbaneStrains {
     /** Every common wolfsbane: Werewolves' and Enchanted's plant (the tag entries are optional). */
     public static final TagKey<Item> COMMON_TAG = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "wolfsbane/common"));
+    /** Any wolfsbane where any one fits (rites, the pouch, Werewolves' recipes): the common plants and our three strains. */
+    public static final TagKey<Item> ANY_TAG = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "wolfsbane/any"));
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "bosses"));
+    private static final ResourceLocation WEREWOLVES_WOLFSBANE = ResourceLocation.fromNamespaceAndPath("werewolves", "wolfsbane");
     /** The two plants of {@link #COMMON_TAG}, by id, to make them edible (tags are not loaded when default components are built). */
     public static final List<ResourceLocation> COMMON_PLANTS = List.of(
             ResourceLocation.parse("werewolves:wolfsbane"), ResourceLocation.parse("enchanted:wolfsbane_flower"));
@@ -294,10 +300,11 @@ public final class WolfsbaneStrains {
 
     static final int COMMON_TICKS = 600;
 
-    /** Removes the strain's effect (the common strain just wears off). */
+    /** Removes the strain's effect and the Werewolves wolfsbane effect it brought (the common strain just wears off). */
     public static void cure(LivingEntity target, Strain strain) {
         if (strain.effect() != null) {
             target.removeEffect(strain.effect());
+            net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(WEREWOLVES_WOLFSBANE).ifPresent(target::removeEffect);
         }
     }
 
@@ -317,7 +324,8 @@ public final class WolfsbaneStrains {
         if (strain == Strain.LICHEN || target instanceof Player p && (p.isCreative() || p.isSpectator())) {
             return;
         }
-        if (strain == Strain.NORTHERN_BLUE && remaining <= 1) {
+        // a boss takes the last pulse as any other, so a potion cannot end its fight
+        if (strain == Strain.NORTHERN_BLUE && remaining <= 1 && !target.getType().is(BOSSES)) {
             target.hurt(source(target), Float.MAX_VALUE);
         } else if (target.getHealth() > 1f) {
             target.hurt(source(target), 1f);

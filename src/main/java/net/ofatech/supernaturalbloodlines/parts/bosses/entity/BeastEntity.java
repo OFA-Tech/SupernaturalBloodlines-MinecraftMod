@@ -71,7 +71,8 @@ public final class BeastEntity extends BossNpc implements GeoEntity, ShiftBody {
     private static final ResourceLocation[] WOLFSBANE_EFFECTS = {
             ResourceLocation.fromNamespaceAndPath("supernaturalbloodlines", "wolfsbane_yellow"),
             ResourceLocation.fromNamespaceAndPath("supernaturalbloodlines", "wolfsbane_northern_blue"),
-            ResourceLocation.fromNamespaceAndPath("supernaturalbloodlines", "wolf_lichen")};
+            ResourceLocation.fromNamespaceAndPath("supernaturalbloodlines", "wolf_lichen"),
+            ResourceLocation.fromNamespaceAndPath("werewolves", "wolfsbane")};
 
     private static final RawAnimation COLLAPSE_CLIP = RawAnimation.begin().thenPlayAndHold("animation.beast_of_gevaudan.collapse");
     private static final RawAnimation DEATH_CLIP = RawAnimation.begin().thenPlayAndHold("animation.beast_of_gevaudan.death");

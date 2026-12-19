@@ -42,7 +42,8 @@ public final class BeastEvents {
     public static void register() {
         // the Beast is supernatural, prey of mountain ash and of wolfsbane, only while its switch says so (a Hearing Device stuns it either way)
         Supernatural.register(e -> e instanceof BeastEntity, e -> false, e -> e instanceof BeastEntity && BossesConfig.beastRespectsAsh());
-        Supernatural.registerWerewolfLike(e -> e instanceof BeastEntity);
+        // the Teen Wolf werewolves and Klaus the hybrid are werewolf types in both forms, so wolfsbane reaches them (owner 2026-12-19)
+        Supernatural.registerWerewolfLike(e -> e instanceof BeastEntity || e instanceof PeterHaleEntity || e instanceof DeucalionEntity || e instanceof KlausEntity);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, LivingIncomingDamageEvent.class, BeastEvents::onIncoming);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDamageEvent.Pre.class, BeastEvents::onPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, true, LivingDamageEvent.Post.class, BeastEvents::onDamaged);

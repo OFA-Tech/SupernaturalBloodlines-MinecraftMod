@@ -114,6 +114,10 @@ public final class BossesPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.BossFactionGameTests.class);
             if (net.neoforged.fml.ModList.get().isLoaded("werewolves")) {
                 e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.MemoryReadingGameTests.class);
+                if (net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("artifacts")
+                        && net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled(net.ofatech.supernaturalbloodlines.core.Part.SPECIES.configKey())) {
+                    e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.BossWolfsbaneGameTests.class);
+                }
             }
         });
         SupernaturalBloodlines.LOGGER.info("BossesPart enabled");

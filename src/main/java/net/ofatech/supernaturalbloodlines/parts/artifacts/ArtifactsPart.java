@@ -142,6 +142,7 @@ public final class ArtifactsPart {
                     e.register(CovenForgeGameTests.class);
                 }
                 e.register(WolfsbaneGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.artifacts.gametest.AnyWolfsbaneGameTests.class);
             }
         });
         SupernaturalBloodlines.LOGGER.info("ArtifactsPart enabled");

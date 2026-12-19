@@ -6,6 +6,8 @@ import de.teamlapen.werewolves.entities.player.werewolf.actions.WerewolfFormActi
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -51,6 +53,10 @@ public final class WolfsbaneRules {
         NeoForge.EVENT_BUS.addListener(WolfsbaneRules::onHeal);
         NeoForge.EVENT_BUS.addListener(WolfsbaneRules::onForm);
         NeoForge.EVENT_BUS.addListener(WolfsbaneRules::onApplicable);
+        NeoForge.EVENT_BUS.addListener(WolfsbaneRules::onAdded);
+        if (net.neoforged.fml.ModList.get().isLoaded("enchanted")) {
+            NeoForge.EVENT_BUS.addListener(WolfsbaneRules::onTick);
+        }
         NeoForge.EVENT_BUS.addListener((RegisterBrewingRecipesEvent e) -> {
             e.getBuilder().addMix(Potions.AWKWARD, WolfsbaneStrains.YELLOW_PLANT.get(), WolfsbaneStrains.YELLOW_POTION);
             e.getBuilder().addMix(Potions.AWKWARD, WolfsbaneStrains.NORTHERN_BLUE_PLANT.get(), WolfsbaneStrains.NORTHERN_BLUE_POTION);
@@ -155,6 +161,62 @@ public final class WolfsbaneRules {
     private static void onApplicable(MobEffectEvent.Applicable e) {
         if (e.getEffectInstance().getEffect().value() instanceof WolfsbaneStrains.WolfsbaneEffect && !WolfsbaneStrains.isWerewolfType(e.getEntity())) {
             e.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
+    }
+
+    private static final ResourceLocation ENCHANTED_CROP = ResourceLocation.parse("enchanted:wolfsbane");
+
+    /**
+     * Owner 2026-12-19: Enchanted's grown wolfsbane does to a werewolf type walking through it what Werewolves' flower does in its entityInside (45 ticks of
+     * Werewolves' effect, amplifier 1, not on peaceful). Checked every 10 ticks, so the effect never lapses while the werewolf stays in the crop.
+     */
+    static void onTick(EntityTickEvent.Post e) {
+        if (!(e.getEntity() instanceof LivingEntity target) || target.tickCount % 10 != 0 || target.level().isClientSide()
+                || target.level().getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL || !WolfsbaneStrains.isWerewolfType(target)) {
+            return;
+        }
+        if (BuiltInRegistries.BLOCK.getOptional(ENCHANTED_CROP).orElse(null) instanceof net.minecraft.world.level.block.CropBlock crop
+                && inGrown(target, crop)) {
+            target.addEffect(de.teamlapen.werewolves.effects.WolfsbaneEffect.createWolfsbaneEffect(target, 45, 1));
+        }
+    }
+
+    private static boolean inGrown(LivingEntity target, net.minecraft.world.level.block.CropBlock crop) {
+        var box = target.getBoundingBox().deflate(1.0E-7);
+        for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
+                net.minecraft.util.Mth.floor(box.minX), net.minecraft.util.Mth.floor(box.minY), net.minecraft.util.Mth.floor(box.minZ),
+                net.minecraft.util.Mth.floor(box.maxX), net.minecraft.util.Mth.floor(box.maxY), net.minecraft.util.Mth.floor(box.maxZ))) {
+            var state = target.level().getBlockState(pos);
+            if (state.is(crop) && crop.isMaxAge(state)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Set while a strain adds Werewolves' effect, so that effect does not also bring the common strain's pair. */
+    private static boolean fromStrain;
+
+    /**
+     * Owner 2026-12-19: a strain taking hold on a werewolf type also gives Werewolves' own wolfsbane effect for as long; and Werewolves' effect (its flower,
+     * diffusers, Enchanted's crop) on a werewolf type outside Werewolves' faction, which it does nothing to, acts as the common strain.
+     */
+    private static void onAdded(MobEffectEvent.Added e) {
+        LivingEntity target = e.getEntity();
+        if (target.level().isClientSide() || !WolfsbaneStrains.isWerewolfType(target)) {
+            return;
+        }
+        var effect = e.getEffectInstance().getEffect();
+        if (effect.value() instanceof WolfsbaneStrains.WolfsbaneEffect) {
+            fromStrain = true;
+            try {
+                target.addEffect(de.teamlapen.werewolves.effects.WolfsbaneEffect.createWolfsbaneEffect(target, e.getEffectInstance().getDuration()));
+            } finally {
+                fromStrain = false;
+            }
+        } else if (!fromStrain && effect.is(de.teamlapen.werewolves.core.ModEffects.WOLFSBANE.getKey())
+                && !net.ofatech.supernaturalbloodlines.parts.vampirismenchanted.VampirismSupernatural.isWerewolf(target)) {
+            WolfsbaneStrains.apply(target, Strain.COMMON);
         }
     }
 }

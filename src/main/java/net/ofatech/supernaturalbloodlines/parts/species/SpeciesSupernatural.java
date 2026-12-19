@@ -16,6 +16,9 @@ public final class SpeciesSupernatural {
                 e -> e instanceof Player p && isVampiric(BloodlineAccess.get(p).species()));
         // the Hybrid mob is no Vampirism or Werewolves creature, so the factions never name it: mountain ash holds it as it holds a hybrid player (R549)
         Supernatural.registerAshBound(e -> e instanceof net.ofatech.supernaturalbloodlines.parts.species.npc.HybridMob);
+        // a hybrid mob and a bitten villager are werewolf types, so wolfsbane reaches them (owner 2026-12-19)
+        Supernatural.registerWerewolfLike(e -> e instanceof net.ofatech.supernaturalbloodlines.parts.species.npc.HybridMob
+                || e instanceof net.ofatech.supernaturalbloodlines.parts.species.npc.WerewolfVillager);
     }
 
     static boolean isSupernatural(Species s) {
