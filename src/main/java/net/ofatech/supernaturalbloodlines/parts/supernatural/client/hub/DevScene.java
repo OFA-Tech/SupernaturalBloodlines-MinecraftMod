@@ -417,10 +417,114 @@ final class DevScene {
             }
             // "flare": the eyes flare (vamping out, a power used) for the whole shot; without it, calm
             net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.devFlare(sp, flags.contains("flare"));
+            realShifts = flags.contains("realshift");
+            if (flags.contains("shifted") || flags.contains("shiftback")) {
+                // Werewolves' beast form as its form action enters it (the activated event, then the form on both sides); "shiftback" leaves it again 40 ticks later,
+                // so the shot (well past the 100-tick hold) shows what the eyes go back to
+                shiftLater(server, sp, mc, 140, "BEAST", true);
+                if (flags.contains("shiftback")) {
+                    shiftLater(server, sp, mc, 180, "NONE", false);
+                }
+            }
             net.ofatech.supernaturalbloodlines.parts.raceforms.FormService.refresh(sp);
             net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE eyes kind={} eye={} glow={} read={} wolfForm={}", kind, eye, glow,
                     net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.read(sp), net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(sp));
         });
+    }
+
+    /** "realshift": the scene's shifts go through Werewolves' own action toggle instead of setting the form. */
+    private static volatile boolean realShifts;
+
+    private static void shiftLater(net.minecraft.server.MinecraftServer server, net.minecraft.server.level.ServerPlayer sp, Minecraft mc, int ticks, String form, boolean activated) {
+        // a TickTask runs as soon as the server has time, not at its tick: wait on a thread instead
+        Thread wait = new Thread(() -> {
+            try {
+                Thread.sleep(ticks * 50L);
+            } catch (InterruptedException e) {
+                return;
+            }
+            server.execute(() -> shiftNow(sp, mc, form, activated));
+        }, "devscene-shift");
+        wait.setDaemon(true);
+        wait.start();
+    }
+
+    /** Werewolves' own key: the beast form skill on, then Vampirism's toggle of the beast form action (on, and off again), the path a player's key press takes. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void realShift(net.minecraft.server.level.ServerPlayer sp) {
+        try {
+            Object action = ((java.util.function.Supplier<?>) Class.forName("de.teamlapen.werewolves.core.ModActions").getField("BEAST_FORM").get(null)).get();
+            Object skill = ((java.util.function.Supplier<?>) Class.forName("de.teamlapen.werewolves.core.ModSkills").getField("BEAST_FORM").get(null)).get();
+            var fp = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(sp).getCurrentFactionPlayer().orElseThrow();
+            var skills = (de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler) fp.getSkillHandler();
+            // Free Will: Werewolves' full-moon control, without which shifting at will is refused (R96)
+            for (Object s : new Object[] {skill, de.teamlapen.vampirism.api.VampirismRegistries.SKILL.get().get(net.minecraft.resources.ResourceLocation.parse("werewolves:free_will"))}) {
+                if (s != null && !skills.isSkillEnabled((de.teamlapen.vampirism.api.entity.player.skills.ISkill) s)) {
+                    skills.enableSkill((de.teamlapen.vampirism.api.entity.player.skills.ISkill) s);
+                }
+            }
+            var handler = (de.teamlapen.vampirism.api.entity.player.actions.IActionHandler) fp.getActionHandler();
+            if (!handler.isActionUnlocked((de.teamlapen.vampirism.api.entity.player.actions.IAction) action)) {
+                handler.unlockActions(List.of(action));
+            }
+            var perm = handler.toggleAction((de.teamlapen.vampirism.api.entity.player.actions.IAction) action, new de.teamlapen.vampirism.api.entity.player.actions.IAction.ActivationContext() {
+                @Override
+                public java.util.Optional<net.minecraft.core.BlockPos> targetBlock() {
+                    return java.util.Optional.empty();
+                }
+
+                @Override
+                public java.util.Optional<net.minecraft.world.entity.Entity> targetEntity() {
+                    return java.util.Optional.empty();
+                }
+            });
+            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE real shift: {} form={}", perm, net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(sp));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE real shift failed ({})", e.toString());
+        }
+    }
+
+    private static void shiftNow(net.minecraft.server.level.ServerPlayer sp, Minecraft mc, String form, boolean activated) {
+        if (realShifts) {
+            realShift(sp);
+            return;
+        }
+        {
+            try {
+                Class<?> forms = Class.forName("de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm");
+                Object action = Class.forName("de.teamlapen.werewolves.core.ModActions").getField("BEAST_FORM").get(null);
+                action = ((java.util.function.Supplier<?>) action).get();
+                Object wolf = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(sp).getCurrentFactionPlayer().orElseThrow();
+                if (activated) {
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new de.teamlapen.vampirism.api.event.ActionEvent.ActionActivatedEvent(
+                            (de.teamlapen.vampirism.api.entity.player.IFactionPlayer<?>) wolf, (de.teamlapen.vampirism.api.entity.player.actions.IAction<?>) action, 0, 0));
+                }
+                // a player with moon control is not refused (the dev player has none, so the event above is cancelled): the key press lights the eyes as ours does
+                net.ofatech.supernaturalbloodlines.shared.appearance.FlareService.used(sp);
+                Object target = forms.getField(form).get(null);
+                for (var m : wolf.getClass().getMethods()) {
+                    if (m.getName().equals("setForm") && m.getParameterCount() == 2) {
+                        m.invoke(wolf, action, target);
+                    }
+                }
+                Object act = action;
+                mc.execute(() -> {
+                    try {
+                        Object own = de.teamlapen.vampirism.api.VampirismAPI.factionPlayerHandler(mc.player).getCurrentFactionPlayer().orElseThrow();
+                        for (var m : own.getClass().getMethods()) {
+                            if (m.getName().equals("setForm") && m.getParameterCount() == 2) {
+                                m.invoke(own, act, target);
+                            }
+                        }
+                    } catch (ReflectiveOperationException | RuntimeException e) {
+                        net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE shift: client form not set ({})", e.toString());
+                    }
+                    net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE shift {} client form={}", form, net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(mc.player));
+                });
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.LOGGER.warn("DEVSCENE shift: no Werewolves form ({})", e.toString());
+            }
+        }
     }
 
     static void apply(String spec) {

@@ -58,6 +58,55 @@ public final class FlareGameTests {
         });
     }
 
+    /**
+     * Owner bug (jar 299DA365): with the Glow (flare) box off, a real shift into the beast and back must leave nothing on: after the hold the flare is off, and Werewolves'
+     * human-form glow and the saved Eyes choice are as they were (nothing the client reads as the box).
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    @GameTest(template = "empty", templateNamespace = NS, timeoutTicks = Flare.HOLD_TICKS + 200)
+    public static void aBeastShiftAndBackLeavesTheCalmEyes(GameTestHelper helper) {
+        ServerPlayer p = wolf(helper, Species.NONE);
+        // calm picks: Natural with a teal iris, the box off
+        var teal = new net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice(java.util.Optional.of(java.util.List.of(net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.NATURAL)),
+                net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice.custom(0x20B2AA), 0, 0, 100, false);
+        p.setData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.LOOKS, p.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.LOOKS)
+                .with(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN, net.ofatech.supernaturalbloodlines.core.appearance.Slot.EYES, teal));
+        var eyes = p.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.LOOKS);
+        var glowBefore = net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.read(p, "HUMAN");
+        // what Werewolves' beast form action does on the server: its activated event (the flare's trigger), then the form; leaving it sets NONE
+        var wolf = VampirismAPI.factionPlayerHandler(p).getCurrentFactionPlayer().orElseThrow();
+        NeoForge.EVENT_BUS.post(new ActionEvent.ActionActivatedEvent(wolf, (IAction) ModActions.BEAST_FORM.get(), 0, 0));
+        setForm(wolf, de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm.BEAST);
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(p).filter("BEAST"::equals).isPresent(), "the shift did not happen");
+        helper.runAfterDelay(20, () -> {
+            setForm(wolf, de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm.NONE);
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(p).isEmpty(), "still in a form: " + net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.current(p));
+        });
+        helper.runAfterDelay(Flare.HOLD_TICKS + 60, () -> {
+            helper.assertFalse(FlareService.flaring(p), "still flaring after the hold");
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.read(p, "HUMAN").equals(glowBefore),
+                    "Werewolves' human glow changed: " + glowBefore + " -> " + net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.read(p, "HUMAN"));
+            helper.assertTrue(p.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.LOOKS).equals(eyes), "the saved look changed");
+            VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
+            helper.succeed();
+        });
+    }
+
+    /** Werewolves' own form switch, as its form action calls it (WerewolfPlayer is reached by reflection: its base class is not on the compile path). */
+    private static void setForm(Object wolf, de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm form) {
+        try {
+            for (var m : wolf.getClass().getMethods()) {
+                if (m.getName().equals("setForm") && m.getParameterCount() == 2) {
+                    m.invoke(wolf, ModActions.BEAST_FORM.get(), form);
+                    return;
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        throw new IllegalStateException("no setForm on " + wolf.getClass());
+    }
+
     /** A hybrid's werewolf action flares its eyes (dark sclera and rank iris on the client). */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aHybridsWerewolfActionFlares(GameTestHelper helper) {
