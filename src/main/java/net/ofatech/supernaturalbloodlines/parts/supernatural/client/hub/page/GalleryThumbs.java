@@ -67,7 +67,7 @@ public final class GalleryThumbs {
         // the claws are the point of their tile: nothing is held over the hand
         net.minecraft.world.item.ItemStack main = p.getMainHandItem();
         net.minecraft.world.item.ItemStack off = p.getOffhandItem();
-        boolean handsFree = slot == Slot.CLAWS;
+        boolean handsFree = slot.base() == Slot.CLAWS;
         if (handsFree) {
             p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
             p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);

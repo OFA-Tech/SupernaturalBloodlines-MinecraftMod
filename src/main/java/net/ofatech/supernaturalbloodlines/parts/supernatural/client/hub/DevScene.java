@@ -556,8 +556,8 @@ final class DevScene {
                 }
                 if (p != null && twTicks > 0 && twTicks-- % 20 == 0) {
                     // "tw": the Teen Wolf shift worn in Werewolves' human form, sent as the gallery sends it, again each second while the race change settles
-                    for (String[] pick : new String[][] {{"ears", "werewolf_ears_pointed"}, {"claws", "werewolf_claws_long"}, {"mouth", "werewolf_fangs"}, {"head", "werewolf_brow"},
-                            {"marks", "werewolf_sideburns"}}) {
+                    for (String[] pick : new String[][] {{"wolf_ears", "werewolf_ears_pointed"}, {"wolf_claws", "werewolf_claws_long"}, {"wolf_mouth", "werewolf_fangs"}, {"wolf_head", "werewolf_brow"},
+                            {"wolf_marks", "werewolf_sideburns"}}) {
                         net.neoforged.neoforge.network.PacketDistributor.sendToServer(new net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceNet.Choose(Form.HUMAN.key(), pick[0],
                                 new SlotChoice(java.util.Optional.of(List.of(pick[1])), -1, 0, 0, 100, false, -1)));
                     }

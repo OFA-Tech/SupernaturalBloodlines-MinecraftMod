@@ -1341,35 +1341,42 @@
   "hybrid_claws_hooked": {
    "slot": "CLAWS"
   },
+  "werewolves_ears": {
+   "slot": "WOLF_EARS",
+   "onTop": true
+  },
+  "werewolves_claws": {
+   "slot": "WOLF_CLAWS"
+  },
   "werewolf_ears": {
-   "slot": "EARS",
+   "slot": "WOLF_EARS",
    "onTop": true
   },
   "werewolf_ears_pointed": {
-   "slot": "EARS",
+   "slot": "WOLF_EARS",
    "starred": true
   },
   "werewolf_claws": {
-   "slot": "CLAWS"
+   "slot": "WOLF_CLAWS"
   },
   "werewolf_claws_long": {
-   "slot": "CLAWS",
+   "slot": "WOLF_CLAWS",
    "option": true
   },
   "werewolf_claws_rough": {
-   "slot": "CLAWS",
+   "slot": "WOLF_CLAWS",
    "option": true
   },
   "werewolf_fangs": {
-   "slot": "MOUTH",
+   "slot": "WOLF_MOUTH",
    "starred": true
   },
   "werewolf_brow": {
-   "slot": "HEAD",
+   "slot": "WOLF_HEAD",
    "starred": true
   },
   "werewolf_sideburns": {
-   "slot": "MARKS",
+   "slot": "WOLF_MARKS",
    "starred": true
   },
   "moon_disc": {

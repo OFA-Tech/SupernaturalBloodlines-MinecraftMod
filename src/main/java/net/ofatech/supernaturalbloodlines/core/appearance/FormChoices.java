@@ -37,7 +37,7 @@ public record FormChoices(Map<Slot, SlotChoice> slots) {
 
     private static FormChoices fromKeys(Map<String, SlotChoice> raw) {
         Map<Slot, SlotChoice> out = new HashMap<>();
-        raw.forEach((key, choice) -> Arrays.stream(Slot.values()).filter(s -> s.key().equals(key)).findFirst().ifPresent(s -> out.put(s, choice.cleaned(s))));
+        net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.migrate(raw).forEach((key, choice) -> Arrays.stream(Slot.values()).filter(s -> s.key().equals(key)).findFirst().ifPresent(s -> out.put(s, choice.cleaned(s))));
         return new FormChoices(out);
     }
 

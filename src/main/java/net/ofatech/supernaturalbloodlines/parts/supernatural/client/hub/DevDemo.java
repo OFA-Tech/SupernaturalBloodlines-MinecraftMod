@@ -281,13 +281,17 @@ final class DevDemo {
             case "appearance_vampire", "appearance_vampire_eyes", "appearance_vampire_eyes_style", "appearance_vampire_eyes_slit", "appearance_vampire_eyes_empty", "appearance_vampire_horns", "appearance_vampire_glow", "appearance_vampire_lizard", "appearance_hybrid", "appearance_hybrid_eyes", "appearance_hybrid_eyes_dark", "appearance_hybrid_glow", "appearance_hybrid_fangs", "appearance_hybrid_fangs_low", "appearance_hybrid_fangs_far" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.VAMPIRE, "");
             case "appearance_wolf", "appearance_wolf_eyes", "appearance_wolf_glow", "appearance_wolf_fur" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "BEAST");
             case "appearance_wolf_survival", "appearance_wolf_survival_eyes", "appearance_wolf_survival_fur" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "SURVIVALIST");
-            case "appearance_wolf_human", "appearance_wolf_human_glow", "appearance_wolf_human_glow_fit" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "HUMAN");
+            case "appearance_wolf_human", "appearance_wolf_human_glow", "appearance_wolf_human_glow_fit", "appearance_wolf_human_wolf_ears", "appearance_wolf_human_wolf_claws", "appearance_wolf_human_wolf_mouth", "appearance_wolf_human_wolf_head", "appearance_wolf_human_wolf_marks" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.WEREWOLF, "HUMAN");
             case "appearance_mimicry" -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.MIMICRY, "");
             default -> new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN, "");
         };
         gallery.devSelect(new net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Tab(net.ofatech.supernaturalbloodlines.core.appearance.StudioTabs.Kind.HUMAN, ""));
         gallery.devSelect(tab);
         gallery.devLook(2);
+        if (variant.startsWith("appearance_wolf_human_wolf_")) {
+            // the Werewolves page's shape tabs of the human form: Ears, Claws, Fangs, Brow, Sideburns
+            gallery.devWolfSlot(net.ofatech.supernaturalbloodlines.core.appearance.Slot.valueOf(variant.substring("appearance_wolf_human_".length()).toUpperCase(java.util.Locale.ROOT)));
+        }
         if (variant.contains("fangs") && (variant.startsWith("appearance_vampire") || variant.startsWith("appearance_hybrid"))) {
             gallery.devVampireTab(net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryModel.VampireTab.FANGS); // Your race's Mouth
         }

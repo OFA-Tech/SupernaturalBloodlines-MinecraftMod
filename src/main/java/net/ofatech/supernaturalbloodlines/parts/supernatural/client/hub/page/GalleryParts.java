@@ -26,6 +26,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.FurColours;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfFur;
 import net.ofatech.supernaturalbloodlines.core.appearance.LookPreset;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
+import net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotLooks;
@@ -692,7 +693,7 @@ final class GalleryParts {
 
     /** Whether the race's own tree offers this slot (or the player still wears a piece there): its tiles are drawn. */
     static boolean raceOpen(GalleryState st, GalleryState.Ctx c, Slot s) {
-        return st.wolfSlot(c, s) || SlotOffer.open(s, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(st.form), s));
+        return SlotOffer.open(s, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(st.form), s));
     }
 
     /** A tile's name, without the star (that is the corner badge): the race's pieces, None, or the piece. */
@@ -1623,10 +1624,22 @@ final class GalleryParts {
         return Component.translatable(KEY + "wolf.tab." + ("HUMAN".equals(form) && tab == GalleryModel.WolfTab.SKIN ? "ears" : tab.key()));
     }
 
-    /** Skin, Eyes and Glow of the wolf form that is open (the human form has Ears and Glow). */
-    static List<Tab> wolfTabs(GalleryState st) {
+    /**
+     * Skin, Eyes and Glow of the wolf form that is open. The human form has a tab per shape slot instead of Skin (Ears, Claws, Fangs, Brow, Sideburns; no Fangs for a
+     * vampire kind, whose fangs are Vampirism's), then Glow.
+     */
+    static List<Tab> wolfTabs(GalleryState st, GalleryState.Ctx c) {
         List<Tab> out = new ArrayList<>();
         for (GalleryModel.WolfTab tab : GalleryModel.wolfTabs(st.wolf)) {
+            if ("HUMAN".equals(st.wolf) && tab == GalleryModel.WolfTab.SKIN) {
+                for (Slot s : WolfHumanPieces.tabs(wolfVampire(c))) {
+                    out.add(new Tab("gallery:wtab:" + s.key(), Component.translatable(KEY + "wolf.tab." + s.key()), st.wtab == tab && st.wslot == s, true, null, () -> {
+                        st.wtab = GalleryModel.WolfTab.SKIN;
+                        st.wslot = s;
+                    }));
+                }
+                continue;
+            }
             out.add(new Tab("gallery:wtab:" + tab.key(), wolfTabName(st.wolf, tab), st.wtab == tab, true, null, () -> st.wtab = tab));
         }
         return out;
@@ -1638,7 +1651,7 @@ final class GalleryParts {
         if (!forms.isEmpty()) {
             y = textTabs(f, forms, x, y, w, 12);
         }
-        return textTabs(f, wolfTabs(st), x, y, w, 10);
+        return textTabs(f, wolfTabs(st, c), x, y, w, 10);
     }
 
     private static void sendFur(String form, int rgb) {
@@ -1794,6 +1807,9 @@ final class GalleryParts {
         String form = st.wolf;
         LookPreset.Wolf now = GalleryState.wolfNow(c.p(), form);
         GalleryModel.WolfTab tab = st.wtab;
+        if (tab == GalleryModel.WolfTab.SKIN && "HUMAN".equals(form)) {
+            return wolfPieces(f, st, c, x, y, w, cols);
+        }
         if (tab == GalleryModel.WolfTab.SKIN && WolfFur.hasFur(form)) {
             return furPicker(f, st, c, x, y, w);
         }
@@ -1845,6 +1861,90 @@ final class GalleryParts {
         }
         y += ((count + cols - 1) / cols) * (th + TILE_GAP);
         return PageKit.wrapped(f, Component.translatable(KEY + ("HUMAN".equals(form) ? "wolf.about_human" : "wolf.about")), x, y + 1, w, t.muted());
+    }
+
+    /**
+     * The open shape slot of Werewolves' human form: one tile per shape (Werewolves' own ears and claws first, the default; ours and the starred Teen Wolf shift after),
+     * then None, each the player wearing it; then, for the ears, the claws and the sideburns, the colour row (Werewolves' presets and Custom) that colours whichever is
+     * worn. The picks are saved in Human Form's wolf slots, apart from the race's own.
+     */
+    static int wolfPieces(HubScreen.Frame f, GalleryState st, GalleryState.Ctx c, int x, int y, int w, int cols) {
+        HubTheme t = f.theme();
+        int ink = cardInk(t);
+        Slot slot = st.wslot;
+        SlotChoice cur = c.p().getData(AppearanceSaved.LOOKS).of(Form.HUMAN).of(slot);
+        Optional<String> worn = WolfHumanPieces.worn(slot, cur, wolfVampire(c));
+        List<String> shapes = new ArrayList<>(WolfHumanPieces.offered(slot, wolfVampire(c)));
+        shapes.add("");
+        int tw = (w - (cols - 1) * TILE_GAP) / cols;
+        int thumbH = Math.max(22, Math.min(tw - 6, 46));
+        int nameLines = 1;
+        for (String n : shapes) {
+            nameLines = Math.max(nameLines, LabelFit.wrap(wolfPieceName(n).getString(), tw - 4, 2, f.font()::width).size());
+        }
+        int th = thumbH + 8 + 10 * nameLines;
+        y += 2;
+        for (int i = 0; i < shapes.size(); i++) {
+            String piece = shapes.get(i);
+            Rect tr = new Rect(x + (i % cols) * (tw + TILE_GAP), y + (i / cols) * (th + TILE_GAP), tw, th);
+            // the default shape is saved as no choice at all, so an untouched look stays as it was
+            SlotChoice picked = piece.equals(WolfHumanPieces.defaultIn(slot)) ? SlotChoice.DEFAULT
+                    : new SlotChoice(Optional.of(piece.isEmpty() ? List.of() : List.of(piece)), -1, 0, 0, 100, false, -1);
+            boolean on = worn.orElse("").equals(piece);
+            boolean starred = !piece.isEmpty() && ShowLooks.starred(piece);
+            Component name = wolfPieceName(piece);
+            if (f.visible(tr)) {
+                BookKit.card(f, tr, on ? t.accent() : 0);
+                Rect thumb = new Rect(tr.x() + 3, tr.y() + 3, tr.w() - 6, thumbH);
+                BookKit.inset(f, thumb);
+                if (piece.isEmpty()) {
+                    int r = Math.max(4, Math.min(thumb.w(), thumb.h()) / 4);
+                    int cx = thumb.x() + thumb.w() / 2;
+                    int cy = thumb.y() + thumb.h() / 2;
+                    KitDraw.batch(f.g, () -> {
+                        for (int a = 0; a < 48; a++) {
+                            double ang = Math.PI * 2 * a / 48;
+                            f.g.fill(cx + (int) Math.round(r * Math.cos(ang)), cy + (int) Math.round(r * Math.sin(ang)), cx + (int) Math.round(r * Math.cos(ang)) + 1,
+                                    cy + (int) Math.round(r * Math.sin(ang)) + 1, ink);
+                        }
+                    });
+                    KitDraw.line(f.g, cx - r * 7 / 10, cy + r * 7 / 10, cx + r * 7 / 10, cy - r * 7 / 10, ink);
+                } else {
+                    GalleryThumbs.draw(f.g, thumb.x() + 1, thumb.y() + 1, thumb.right() - 1, thumb.bottom() - 1, c.p(), Form.HUMAN, slot, picked);
+                }
+                if (starred) {
+                    starBadge(f, tr.right() - STAR - 2, tr.y() + 2);
+                }
+                int ly = thumb.bottom() + 3;
+                for (String line : LabelFit.wrap(name.getString(), tr.w() - 4, 2, f.font()::width)) {
+                    f.g.drawString(f.font(), line, tr.x() + (tr.w() - f.font().width(line)) / 2, ly, on ? t.accent() : ink, false);
+                    ly += 10;
+                }
+            }
+            String id = "gallery:wpiece:" + slot.key() + ":" + i;
+            f.target(id, tr, starred ? List.of(name, Component.translatable(KEY + "badge.star")) : List.of(name),
+                    () -> GalleryState.send(new AppearanceNet.Choose(Form.HUMAN.key(), slot.key(), picked)));
+            if (f.visible(tr) && f.focused(id)) {
+                t.drawFocus(f.g, tr);
+            }
+            if (f.hovered(tr) || f.focused(id)) {
+                net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfHumanDraw.hover(slot, picked);
+            }
+        }
+        y += ((shapes.size() + cols - 1) / cols) * (th + TILE_GAP);
+        if (WolfHumanPieces.COLOURED.contains(slot)) {
+            return furPicker(f, st, c, x, y, w);
+        }
+        return PageKit.wrapped(f, Component.translatable(KEY + "wolf.about_pieces"), x, y + 3, w, t.muted());
+    }
+
+    /** A vampire kind for the werewolf's fangs: the same test the world draw makes (one fang set: Vampirism's). */
+    static boolean wolfVampire(GalleryState.Ctx c) {
+        return c.vampire() || net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.wearsFace(c.p());
+    }
+
+    private static Component wolfPieceName(String piece) {
+        return piece.isEmpty() ? Component.translatable(KEY + "wolf.none") : pieceName(piece);
     }
 
     // ---- Mimicry -------------------------------------------------------------------------------------------------------------------------------

@@ -15,7 +15,8 @@ class SlotIconsTest {
     @Test
     void everySlotHasItsOwnTwelveByTwelveIcon() {
         Set<List<String>> seen = new HashSet<>();
-        for (Slot s : Slot.values()) {
+        // the Werewolves page's wolf slots are text tabs: they borrow their race slot's icon, never shown as a tab of their own
+        for (Slot s : java.util.Arrays.stream(Slot.values()).filter(x -> !x.wolf()).toList()) {
             List<String> rows = SlotIcons.rows(s);
             assertEquals(SlotIcons.SIZE, rows.size(), s + " rows");
             for (String row : rows) {

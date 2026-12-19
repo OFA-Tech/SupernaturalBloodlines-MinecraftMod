@@ -63,6 +63,18 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         }
     }
 
+    /**
+     * A piece's texture. Werewolves' own ears and claws are drawn with Werewolves' own texture of the player's preset ({@code wolfSkin}, or the player's when below 0),
+     * read from Werewolves at run time, so the default is the exact original; a Custom colour is laid on its grey ramp in {@link #draw}.
+     */
+    private static ResourceLocation textureOf(String name, AbstractClientPlayer player, int wolfSkin) {
+        if (net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.ORIGINALS.contains(name)) {
+            return net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfHumanDraw.originalTexture(wolfSkin >= 0 ? wolfSkin
+                    : net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfHumanDraw.skinOf(player)).orElseGet(() -> PieceModels.texture(name));
+        }
+        return WolfTextures.piece(name, PieceModels.texture(name));
+    }
+
     private static PiecesLayer wideLayer;
     private static PiecesLayer slimLayer;
 
@@ -78,7 +90,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
      * layer (the caller then draws its own).
      */
     @SuppressWarnings("unchecked")
-    public static boolean drawOn(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, PlayerModel<?> model, List<PieceRef> pieces) {
+    public static boolean drawOn(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, PlayerModel<?> model, List<PieceRef> pieces, int wolfSkin) {
         PiecesLayer layer = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slimLayer : wideLayer;
         if (layer == null) {
             return false;
@@ -90,7 +102,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 List<PieceModels.Mounted> mounts = layer.models.get(ref.name());
                 if (mounts != null) {
                     layer.draw(pose, buffers, light, ref, mounts, false, () -> FaceOffsets.NONE, net.ofatech.supernaturalbloodlines.core.appearance.FormChoices.EMPTY,
-                            WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())), false, skin, null);
+                            textureOf(ref.name(), player, wolfSkin), false, skin, null);
                 }
             }
         } finally {
@@ -114,7 +126,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             for (PieceRef ref : entry.pieces()) {
                 List<PieceModels.Mounted> mounts = layer.models.get(ref.name());
                 if (mounts != null && mounts.stream().anyMatch(m -> m.attach().equals(attach))) {
-                    layer.draw(pose, buffers, light, ref, mounts, false, () -> FaceOffsets.NONE, entry.choices(), WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())), false, skin,
+                    layer.draw(pose, buffers, light, ref, mounts, false, () -> FaceOffsets.NONE, entry.choices(), textureOf(ref.name(), player, -1), false, skin,
                             attach);
                 }
             }
@@ -174,7 +186,7 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     if (bases[at]) {
                         draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), SKIN_BASE, true, skin, null);
                     }
-                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), WolfTextures.piece(ref.name(), PieceModels.texture(ref.name())), false, skin, null);
+                    draw(pose, buffers, light, ref, mounts, legless, where, entry.choices(), textureOf(ref.name(), player, -1), false, skin, null);
                 }
             }
         });

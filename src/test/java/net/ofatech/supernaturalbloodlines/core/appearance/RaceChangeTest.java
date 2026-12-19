@@ -80,15 +80,15 @@ class RaceChangeTest {
     }
 
     @Test
-    void aWerewolfKeepsShiftPiecesWhenItsRaceChanges() {
-        SlotChoice ears = wear("werewolf_ears_pointed").withTint(SlotChoice.custom(0xC07F59));
-        LookChoices now = LookChoices.EMPTY.with(Form.HUMAN, Slot.EARS, ears).with(Form.HUMAN, Slot.HORNS, wear("horns_large"))
-                .with(Form.TRUE, Slot.EARS, ears);
-        LookChoices kept = RaceChange.kept(now, List.of(), true);
-        assertEquals(ears, kept.of(Form.HUMAN).of(Slot.EARS));
+    void theWerewolfFormsPicksSurviveARaceChange() {
+        // Werewolves switches the player's race on entering or leaving a form: the Werewolves tab's picks (a None too) stay, the race's own go
+        SlotChoice ears = wear("werewolf_ears_pointed");
+        SlotChoice none = new SlotChoice(java.util.Optional.of(List.of()), -1, 0, 0, 100, false, -1);
+        LookChoices now = LookChoices.EMPTY.with(Form.HUMAN, Slot.WOLF_EARS, ears).with(Form.HUMAN, Slot.WOLF_CLAWS, none).with(Form.HUMAN, Slot.HORNS, wear("horns_large"));
+        LookChoices kept = RaceChange.kept(now, List.of());
+        assertEquals(ears, kept.of(Form.HUMAN).of(Slot.WOLF_EARS));
+        assertEquals(none, kept.of(Form.HUMAN).of(Slot.WOLF_CLAWS));
         assertTrue(kept.of(Form.HUMAN).of(Slot.HORNS).isDefault());
-        assertTrue(kept.of(Form.TRUE).of(Slot.EARS).isDefault());
-        assertTrue(RaceChange.kept(now, List.of()).isEmpty(), "the werewolf no longer owns those pieces");
     }
 
     @Test

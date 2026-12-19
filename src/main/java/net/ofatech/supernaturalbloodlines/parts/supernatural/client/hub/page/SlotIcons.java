@@ -74,17 +74,17 @@ final class SlotIcons {
 
     /** The rows of a slot's icon, top first; every slot has one. */
     static List<String> rows(Slot slot) {
-        return List.of(ICONS.getOrDefault(slot, ICONS.get(Slot.BODY)));
+        return List.of(ICONS.getOrDefault(slot.base(), ICONS.get(Slot.BODY)));
     }
 
     /** The slot's own colour (0xrrggbb), the body of its icon. */
     static int colour(Slot slot) {
-        return COLOURS.get(slot)[0];
+        return COLOURS.get(slot.base())[0];
     }
 
     /** The colour of the slot's {@code *} pixels (an eye's iris, a crown's gems). */
     static int accent(Slot slot) {
-        return COLOURS.get(slot)[1];
+        return COLOURS.get(slot.base())[1];
     }
 
     /**

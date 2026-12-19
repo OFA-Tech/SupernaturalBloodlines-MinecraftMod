@@ -3,6 +3,8 @@ package net.ofatech.supernaturalbloodlines.core.raceform;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,6 +13,7 @@ import net.ofatech.supernaturalbloodlines.core.appearance.ShowLooks;
 import net.ofatech.supernaturalbloodlines.core.appearance.Slot;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotCatalog;
 import net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice;
+import net.ofatech.supernaturalbloodlines.core.appearance.SlotOffer;
 import net.ofatech.supernaturalbloodlines.core.appearance.WolfFur;
 import org.junit.jupiter.api.Test;
 
@@ -23,71 +26,87 @@ class WolfHumanPiecesTest {
         return pieces.stream().map(WolfHumanPieces.Piece::name).toList();
     }
 
-    /** Rule 1869: with no choice, a werewolf in human form wears ears and claws in the colours of the Werewolves preset it had (its ears-and-claws texture). */
+    /** Rule 1869 and the owner (2026-12-18): with no choice a werewolf in human form wears Werewolves' own ears and claws, drawn with Werewolves' texture of its preset. */
     @Test
-    void theDefaultIsEarsAndClawsInTheSkinsColours() {
-        int[] ears = {0x301A10, 0x161A1A, 0x390202};
-        int[] claws = {0x131519, 0x0F1212, 0x131519};
-        for (int skin = 0; skin < ears.length; skin++) {
-            List<WolfHumanPieces.Piece> drawn = WolfHumanPieces.pieces(skin, WolfFur.UNSET, FormChoices.EMPTY, false);
-            assertEquals(List.of(new WolfHumanPieces.Piece("werewolf_ears", ears[skin]), new WolfHumanPieces.Piece("werewolf_claws", claws[skin])), drawn, "skin " + skin);
+    void theDefaultIsWerewolvesOwnEarsAndClaws() {
+        for (int skin = 0; skin < 3; skin++) {
+            assertEquals(List.of(new WolfHumanPieces.Piece("werewolves_ears", Tint.NONE), new WolfHumanPieces.Piece("werewolves_claws", Tint.NONE)),
+                    WolfHumanPieces.pieces(skin, WolfFur.UNSET, FormChoices.EMPTY, false), "skin " + skin);
         }
-        assertTrue(WolfHumanPieces.earColour(7) == WolfHumanPieces.earColour(2) && WolfHumanPieces.earColour(-1) == WolfHumanPieces.earColour(0), "an odd skin number is the nearest skin");
+        assertEquals(List.of("werewolves_ears", "werewolves_claws"), WolfHumanPieces.DEFAULTS);
+        assertTrue(WolfHumanPieces.skinIndex(7) == 2 && WolfHumanPieces.skinIndex(-1) == 0, "an odd skin number is the nearest skin");
     }
 
-    /** The Ears colour tab (a custom colour) recolours both, as it recoloured Werewolves' whole texture. */
+    /** The Ears colour (Werewolves' presets and Custom) colours whichever ears and claws are worn: a Custom colour all of them, a preset our shapes in its colours. */
     @Test
-    void theEarsColourRecoloursEarsAndClaws() {
-        List<WolfHumanPieces.Piece> drawn = WolfHumanPieces.pieces(1, 0x8844CC, FormChoices.EMPTY, false);
-        assertTrue(drawn.stream().allMatch(p -> Tint.rgb(p.tint()) == 0x8844CC && Tint.custom(p.tint())), drawn.toString());
+    void theColourGoesOnWhicheverShapeIsWorn() {
+        assertTrue(WolfHumanPieces.pieces(1, 0x8844CC, FormChoices.EMPTY, false).stream().allMatch(p -> Tint.rgb(p.tint()) == 0x8844CC && Tint.custom(p.tint())));
+        FormChoices ours = new FormChoices(Map.of(Slot.WOLF_EARS, pick("werewolf_ears"), Slot.WOLF_CLAWS, pick("werewolf_claws_long"), Slot.WOLF_MARKS, pick("werewolf_sideburns")));
+        assertEquals(List.of(new WolfHumanPieces.Piece("werewolf_ears", 0x390202), new WolfHumanPieces.Piece("werewolf_claws_long", 0x131519),
+                new WolfHumanPieces.Piece("werewolf_sideburns", 0x390202)), WolfHumanPieces.pieces(2, WolfFur.UNSET, ours, false));
+        assertTrue(WolfHumanPieces.pieces(0, 0x123456, ours, false).stream().allMatch(p -> Tint.custom(p.tint()) && Tint.rgb(p.tint()) == 0x123456));
     }
 
     @Test
-    void aWolfChoiceInASlotReplacesThatSlotOnly() {
-        FormChoices human = new FormChoices(Map.of(Slot.CLAWS, pick("werewolf_claws_long"), Slot.MOUTH, pick("werewolf_fangs"), Slot.HEAD, pick("werewolf_brow"),
-                Slot.MARKS, pick("werewolf_sideburns")));
-        List<String> drawn = names(WolfHumanPieces.pieces(0, WolfFur.UNSET, human, false));
-        assertEquals(List.of("werewolf_ears", "werewolf_claws_long", "werewolf_fangs", "werewolf_brow", "werewolf_sideburns").stream().sorted().toList(), drawn.stream().sorted().toList());
-        assertEquals(List.of(), names(WolfHumanPieces.pieces(0, WolfFur.UNSET, new FormChoices(Map.of(Slot.EARS, pick(), Slot.CLAWS, pick())), false)), "None hides them");
+    void eachWolfSlotIsItsOwnChoiceAndNoneHidesIt() {
+        FormChoices human = new FormChoices(Map.of(Slot.WOLF_CLAWS, pick("werewolf_claws_rough"), Slot.WOLF_MOUTH, pick("werewolf_fangs"), Slot.WOLF_HEAD, pick("werewolf_brow")));
+        assertEquals(List.of("werewolves_ears", "werewolf_claws_rough", "werewolf_fangs", "werewolf_brow"), names(WolfHumanPieces.pieces(0, WolfFur.UNSET, human, false)));
+        assertEquals(List.of(), names(WolfHumanPieces.pieces(0, WolfFur.UNSET, new FormChoices(Map.of(Slot.WOLF_EARS, pick(), Slot.WOLF_CLAWS, pick())), false)));
     }
 
-    /** The race's own pick in a shared slot (an elf's ears) is not a werewolf piece: the werewolf default stands there, and no race piece is drawn on the wolf. */
+    /** The race's own Ears, Claws, Mouth, Head and Marks never reach the wolf, and the wolf's never reach the race (the owner: wolf tiles on the Werewolves tab only). */
     @Test
-    void aRacePickInASharedSlotLeavesTheWolfDefault() {
-        FormChoices human = new FormChoices(Map.of(Slot.EARS, pick("elf_ears_long"), Slot.CLAWS, pick("wolf_claws_long")));
-        assertEquals(List.of("werewolf_ears", "werewolf_claws"), names(WolfHumanPieces.pieces(0, WolfFur.UNSET, human, false)));
+    void theRacesSlotsAndTheWolfsAreApart() {
+        FormChoices human = new FormChoices(Map.of(Slot.EARS, pick("elf_ears_long"), Slot.CLAWS, pick("wolf_claws_long"), Slot.MOUTH, pick()));
+        assertEquals(List.of("werewolves_ears", "werewolves_claws"), names(WolfHumanPieces.pieces(0, WolfFur.UNSET, human, false)));
+        assertTrue(SlotOffer.tabs().stream().noneMatch(Slot::wolf), "Your race has no wolf slot tab");
+        for (Slot s : Slot.values()) {
+            if (!s.wolf()) {
+                assertTrue(SlotCatalog.pieces(s).stream().noneMatch(WolfHumanPieces.ALL::contains), s + " offers a werewolf piece");
+            }
+        }
     }
 
-    /** One fang set: a vampire kind's fangs are Vampirism's, so ours are never drawn on it. */
+    /** One fang set: a vampire kind's fangs are Vampirism's, so ours are never offered or drawn on it, and it has no Fangs tab. */
     @Test
     void aVampireKindNeverWearsOurFangs() {
-        FormChoices human = new FormChoices(Map.of(Slot.MOUTH, pick("werewolf_fangs")));
+        FormChoices human = new FormChoices(Map.of(Slot.WOLF_MOUTH, pick("werewolf_fangs")));
         assertTrue(!names(WolfHumanPieces.pieces(0, WolfFur.UNSET, human, true)).contains("werewolf_fangs"));
-        assertTrue(!WolfHumanPieces.offered(Slot.MOUTH, true).contains("werewolf_fangs") && WolfHumanPieces.offered(Slot.MOUTH, false).contains("werewolf_fangs"));
+        assertEquals(List.of(Slot.WOLF_EARS, Slot.WOLF_CLAWS, Slot.WOLF_HEAD, Slot.WOLF_MARKS), WolfHumanPieces.tabs(true));
+        assertEquals(WolfHumanPieces.TABS, WolfHumanPieces.tabs(false));
     }
 
-    /** Out of Werewolves' human form a werewolf choice means nothing: the slot is the race's own again, every other choice is kept. */
+    /** The Werewolves tab's tiles per slot: Werewolves' originals first (the default), ours after, each once. */
     @Test
-    void outOfTheWolfFormAWolfChoiceIsTheRaceDefault() {
-        SlotChoice horns = pick("horns_small");
-        FormChoices human = new FormChoices(Map.of(Slot.EARS, pick("werewolf_ears_pointed"), Slot.HORNS, horns));
-        FormChoices race = WolfHumanPieces.withoutWolf(human);
-        assertEquals(SlotChoice.DEFAULT, race.of(Slot.EARS));
-        assertEquals(horns, race.of(Slot.HORNS));
-        assertEquals(FormChoices.EMPTY, WolfHumanPieces.withoutWolf(FormChoices.EMPTY));
+    void theTilesOfEachSlot() {
+        assertEquals(List.of("werewolves_ears", "werewolf_ears", "werewolf_ears_pointed"), WolfHumanPieces.offered(Slot.WOLF_EARS, false));
+        assertEquals(List.of("werewolves_claws", "werewolf_claws", "werewolf_claws_long", "werewolf_claws_rough"), WolfHumanPieces.offered(Slot.WOLF_CLAWS, false));
+        assertEquals(List.of("werewolf_fangs"), WolfHumanPieces.offered(Slot.WOLF_MOUTH, false));
+        assertEquals(List.of("werewolf_brow"), WolfHumanPieces.offered(Slot.WOLF_HEAD, false));
+        assertEquals(List.of("werewolf_sideburns"), WolfHumanPieces.offered(Slot.WOLF_MARKS, false));
+        assertEquals(List.of(), WolfHumanPieces.offered(Slot.EARS, false), "a race slot offers no werewolf piece");
+        assertEquals(Optional.of("werewolves_ears"), WolfHumanPieces.worn(Slot.WOLF_EARS, SlotChoice.DEFAULT, false));
+        assertEquals(Optional.empty(), WolfHumanPieces.worn(Slot.WOLF_HEAD, SlotChoice.DEFAULT, false));
     }
 
-    /** Every werewolf piece is in the show data with its slot; the Teen Wolf features are starred options, never a default (rule 1869, owner 2026-12-12). */
+    /** Looks saved by this branch's first build (werewolf pieces in the race's slots) move to the wolf slots on load; the race slot goes back to the race's own. */
     @Test
-    void aMixedChoiceDoesNotLeakWolfPiecesOntoTheRace() {
-        SlotChoice mixed = pick("werewolf_ears_pointed", "elf_ears_long").withTint(SlotChoice.custom(0x8D592B));
-        FormChoices human = new FormChoices(Map.of(Slot.EARS, mixed));
-        assertEquals(pick("elf_ears_long").withTint(mixed.tint()), WolfHumanPieces.withoutWolf(human).of(Slot.EARS));
+    void savedPicksFromTheFirstBuildMoveToTheWolfSlots() {
+        String saved = "{\"ears\":{\"pieces\":[\"werewolf_ears_pointed\"]},\"claws\":{\"pieces\":[\"werewolf_claws_long\",\"wolf_claws\"]},\"horns\":{\"pieces\":[\"horns_small\"]}}";
+        FormChoices read = FormChoices.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(saved)).getOrThrow();
+        assertEquals(pick("werewolf_ears_pointed"), read.of(Slot.WOLF_EARS));
+        assertEquals(SlotChoice.DEFAULT, read.of(Slot.EARS));
+        assertEquals(pick("werewolf_claws_long"), read.of(Slot.WOLF_CLAWS));
+        assertEquals(List.of("wolf_claws"), read.of(Slot.CLAWS).pieces().orElseThrow());
+        assertEquals(pick("horns_small"), read.of(Slot.HORNS));
+        FormChoices again = FormChoices.CODEC.parse(JsonOps.INSTANCE, FormChoices.CODEC.encodeStart(JsonOps.INSTANCE, read).getOrThrow()).getOrThrow();
+        assertEquals(read, again, "a saved look of the wolf slots reads back the same");
     }
 
     @Test
     void thePiecesAreSlottedAndTheShowFeaturesStarred() {
-        for (Slot slot : WolfHumanPieces.SLOTS) {
+        for (Slot slot : WolfHumanPieces.TABS) {
+            assertTrue(slot.wolf());
             for (String n : WolfHumanPieces.offered(slot, false)) {
                 assertEquals(Optional.of(slot), SlotCatalog.slotOf(n), n);
                 assertTrue(PieceNames.ALL.contains(n), n);
@@ -97,6 +116,6 @@ class WolfHumanPiecesTest {
             assertTrue(ShowLooks.starred(n), n + " is a Teen Wolf feature: starred");
             assertTrue(!WolfHumanPieces.DEFAULTS.contains(n), n + " is never a default");
         }
-        assertTrue(!ShowLooks.starred("werewolf_ears") && !ShowLooks.starred("werewolf_claws"));
+        assertTrue(WolfHumanPieces.DEFAULTS.stream().noneMatch(ShowLooks::starred));
     }
 }

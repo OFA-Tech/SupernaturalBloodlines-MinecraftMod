@@ -47,7 +47,7 @@ public record ThumbFraming(float yaw, float focus, float span) {
     }
 
     public static ThumbFraming of(Slot slot) {
-        return switch (slot) {
+        return switch (slot.base()) {
             case HAIR, HORNS, HEAD, EARS -> HEAD;
             case EYES, MOUTH -> FACE;
             case MARKS -> MARKS_FRAME;
@@ -55,6 +55,7 @@ public record ThumbFraming(float yaw, float focus, float span) {
             case WINGS, TAIL, LOWER, SPINES, MEMBRANE -> BACK;
             case SKIN, AURA, SCALES, UNDERSIDE -> BODY;
             case BODY -> BODY_SLOT;
+            case WOLF_EARS, WOLF_CLAWS, WOLF_MOUTH, WOLF_HEAD, WOLF_MARKS -> throw new IllegalStateException("base() is never a wolf slot");
         };
     }
 

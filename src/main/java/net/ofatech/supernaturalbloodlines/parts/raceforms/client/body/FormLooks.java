@@ -24,7 +24,6 @@ import net.ofatech.supernaturalbloodlines.core.mimicry.BodyChoice;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import net.ofatech.supernaturalbloodlines.core.raceform.PieceNames;
-import net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.DisguiseAside;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.aside.WerewolfAside;
 import net.ofatech.supernaturalbloodlines.parts.raceforms.client.look.LookAssets;
@@ -139,7 +138,7 @@ public final class FormLooks {
             List<PieceRef> worn = WolfHumanDraw.pieces(p, choices);
             return Optional.of(new Entry(null, worn, Optional.empty(), 0f, drawn(choices, worn, SlotOffer.drawn())));
         }
-        BiFunction<Form, LookChoices, FormChoices> choicesOf = (f, s) -> WolfHumanPieces.withoutWolf(wolfChoicesOf.apply(f, s));
+        BiFunction<Form, LookChoices, FormChoices> choicesOf = wolfChoicesOf;
         boolean aside = WerewolfAside.transformed(p) || DisguiseAside.active(p);
         if (BodyChoice.decide(p.getData(MimicSaved.VIEW), hidden, aside) != BodyChoice.Choice.RACE) {
             return Optional.empty();
@@ -154,7 +153,7 @@ public final class FormLooks {
             FormChoices choices = choicesOf.apply(Form.HUMAN, saved);
             if (!choices.of(Slot.BODY).equals(saved.of(Form.HUMAN).of(Slot.BODY)) && ShowLooks.hasOneFormBody(race)) {
                 saved = ShowLooks.pickBody(saved, race, choices.of(Slot.BODY));
-                choices = WolfHumanPieces.withoutWolf(saved.of(Form.HUMAN));
+                choices = saved.of(Form.HUMAN);
             }
             // a race with no forms whose one form has a body of ours chosen (the Dragonewt's draconic body): drawn from the race and the synced look only
             // the same decision as the server's (SkinShown), the model's presence aside (every one-form body ships one: SkinShownTest)
@@ -235,9 +234,8 @@ public final class FormLooks {
         }
         Optional<Entry> entry = THUMBS.computeIfAbsent(new Thumb(p.getUUID(), form, slot, choice),
                 k -> compute(p, (f, saved) -> f == form ? saved.of(f).with(slot, choice.cleaned(slot)) : saved.of(f),
-                        // a werewolf piece's tile shows the wolf's human form it is worn in, whatever form the player is in now
-                        WolfHumanDraw.active(p) || form == Form.HUMAN && WolfHumanPieces.namesWolf(choice)
-                                && net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.isWerewolf(p)));
+                        // a Werewolves tab tile shows the wolf's human form it is worn in, whatever form the player is in now; a race tile the race's look
+                        slot.wolf()));
         Drawing previous = drawing;
         drawing = new Drawing(p.getUUID(), slot, choice, entry);
         try {

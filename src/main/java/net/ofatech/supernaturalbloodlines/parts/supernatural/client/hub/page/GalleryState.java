@@ -90,6 +90,8 @@ public final class GalleryState {
     @Nullable
     private static LookPreset.Vampire shownVamp;
     GalleryModel.WolfTab wtab = GalleryModel.WolfTab.SKIN;
+    /** The open slot of the Werewolves human form's shapes (its Skin tab is a tab per slot: Ears, Claws, Fangs, Brow, Sideburns). */
+    Slot wslot = Slot.WOLF_EARS;
     /** The Werewolves tile under the pointer this frame, and the one the big picture shows (it follows a frame later). */
     @Nullable
     LookPreset.Wolf hoverWolf;
@@ -202,6 +204,12 @@ public final class GalleryState {
     /** Development only: the Werewolves tab (skin, eyes or glow) the gallery opens on. */
     public void devWolfTab(GalleryModel.WolfTab tab) {
         wtab = tab;
+    }
+
+    /** Development only: the Werewolves human form's shape slot the gallery opens on. */
+    public void devWolfSlot(Slot s) {
+        wtab = GalleryModel.WolfTab.SKIN;
+        wslot = s;
     }
 
     /** Development only: the race slot holding the Vampirism tiles the gallery opens on (Mouth for the fangs, Eyes for the eye styles and the glow). */
@@ -341,10 +349,7 @@ public final class GalleryState {
         boolean drake = dragon && SlotOffer.chosenIn(saved, Slot.BODY).stream().anyMatch(ShowLooks.DRAKE.get(Slot.BODY)::contains);
         boolean vampire = vampirismThere() && (devVampire || VampireLook.wearsFace(p));
         boolean werewolf = !vampire && tabs.stream().anyMatch(t -> t.kind() == StudioTabs.Kind.WEREWOLF && t.arg().equals("HUMAN"));
-        Set<Slot> kind = new java.util.HashSet<>(GalleryModel.kindSlots(vampire, werewolf));
-        if (form == Form.HUMAN && wolfHuman(tabs)) {
-            kind.addAll(GalleryModel.wolfHumanSlots(vampire));
-        }
+        Set<Slot> kind = GalleryModel.kindSlots(vampire, werewolf);
         List<Slot> open = dragon ? slots.stream().filter(s -> s == Slot.BODY || drake && ShowLooks.DRAKE.containsKey(s)).toList()
                 : worn.isPresent() ? slots.stream().filter(s -> !ShowLooks.oneFormParts(worn.get(), s).isEmpty()).toList()
                 : slots.stream().filter(s -> kind.contains(s) || SlotOffer.openTabs(race.tree(), saved).contains(s))
@@ -363,6 +368,10 @@ public final class GalleryState {
         hoverTile = null;
         hoverVamp = null;
         hoverWolf = null;
+        net.ofatech.supernaturalbloodlines.parts.raceforms.client.body.WolfHumanDraw.hover(null, null);
+        if (!net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.tabs(vampire || net.ofatech.supernaturalbloodlines.shared.appearance.VampireLook.wearsFace(p)).contains(wslot)) {
+            wslot = Slot.WOLF_EARS;
+        }
         previewBox = null;
         Ctx ctx = new Ctx(p, FormClientView.get(), tabs, forms, groups, race, slots, open, greyed, vampire, werewolf,
                 GalleryModel.rankEyes(vampire, VampireLook.isHybrid(p) && !devVampire, werewolf));
@@ -609,38 +618,13 @@ public final class GalleryState {
             // #1925: Natural for everyone, in place of the old colour-only types; the flare is the Glow (flare) box under the tiles (owner 2026-12-18)
             return net.ofatech.supernaturalbloodlines.core.appearance.NaturalEyes.offer(SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot)));
         }
-        if (slot == null) {
-            return List.of();
-        }
-        List<String> wolf = wolfSlot(c, slot) ? net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.offered(slot, c.vampire()) : List.of();
-        // a werewolf piece still chosen but not offered now (a hybrid's fangs are Vampirism's; no longer a werewolf) gets no tile: it is not drawn
-        List<String> race = SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot)).stream()
-                .filter(n -> !net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.ALL.contains(n) || wolf.contains(n)).toList();
-        if (wolf.isEmpty()) {
-            return race;
-        }
-        // the race's own pieces first, then the werewolf's (worn only in Werewolves' human form); each once
-        return java.util.stream.Stream.concat(race.stream(), wolf.stream()).distinct().toList();
-    }
-
-    /** Whether the player has Werewolves' human form, which we draw: their Human Form then offers its ears, claws and Teen Wolf shift. */
-    static boolean wolfHuman(List<StudioTabs.Tab> tabs) {
-        return tabs.stream().anyMatch(t -> t.kind() == StudioTabs.Kind.WEREWOLF && "HUMAN".equals(t.arg()));
-    }
-
-    /** A Human Form slot that offers werewolf pieces to this player. */
-    boolean wolfSlot(Ctx c, Slot s) {
-        return form == Form.HUMAN && s != null && wolfHuman(c.tabs()) && GalleryModel.wolfHumanSlots(c.vampire()).contains(s);
+        return slot == null ? List.of() : SlotOffer.variants(slot, c.race().tree(), SlotOffer.chosenIn(c.p().getData(AppearanceSaved.LOOKS).of(form), slot));
     }
 
     String star(Ctx c) {
         java.util.Optional<String> worn = bodyOn(c);
         String own = slot != null && worn.isPresent() && slot != Slot.BODY && !ShowLooks.oneFormParts(worn.get(), slot).isEmpty() ? ShowLooks.oneFormParts(worn.get(), slot).getFirst()
                 : slot == null ? "" : ShowLooks.star(c.race().raceId(), form, slot);
-        if (own.isEmpty() && wolfSlot(c, slot) && c.race().names().stream().noneMatch(n -> SlotCatalog.slotOf(n).filter(slot::equals).isPresent())) {
-            // a slot the race leaves bare: the werewolf's default there (its ears, its claws) is the look the first tile stands for
-            own = net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.defaultIn(slot);
-        }
         // the race's piece stands for its type: the tile of that type (in the colour worn) is the starred one, so no type has two tiles
         return net.ofatech.supernaturalbloodlines.core.appearance.ColourGroups.of(own)
                 .flatMap(g -> variants(c).stream().filter(g.members()::contains).findFirst()).orElse(own);

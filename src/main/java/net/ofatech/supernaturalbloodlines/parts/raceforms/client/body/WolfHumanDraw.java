@@ -19,6 +19,7 @@ import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
  */
 public final class WolfHumanDraw {
     private static volatile boolean on;
+    private static final boolean DEV_WEREWOLVES_LAYER = Boolean.getBoolean("supernaturalbloodlines.devshots.werewolvesLayer");
 
     private WolfHumanDraw() {
     }
@@ -30,7 +31,8 @@ public final class WolfHumanDraw {
 
     /** Whether we draw this player's Werewolves human form (and Werewolves' own layer must not). */
     public static boolean active(Player p) {
-        return on && WolfLook.loaded() && WolfLook.current(p).filter("HUMAN"::equals).isPresent() && !DisguiseAside.active(p)
+        // development only: -Dsupernaturalbloodlines.devshots.werewolvesLayer=true leaves the form to Werewolves' own layer, for a side-by-side shot
+        return on && !DEV_WEREWOLVES_LAYER && WolfLook.loaded() && WolfLook.current(p).filter("HUMAN"::equals).isPresent() && !DisguiseAside.active(p)
                 && BodyChoice.decide(p.getData(MimicSaved.VIEW), p.isInvisible(), false) == BodyChoice.Choice.RACE;
     }
 
@@ -43,14 +45,42 @@ public final class WolfHumanDraw {
         if (!on) {
             return false;
         }
-        List<PieceRef> refs = WolfHumanPieces.pieces(skin, fur < 0 ? net.ofatech.supernaturalbloodlines.core.appearance.WolfFur.UNSET : fur,
-                p.getData(AppearanceSaved.LOOKS).of(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN), VampireLook.wearsFace(p)).stream()
+        FormChoices human = p.getData(AppearanceSaved.LOOKS).of(net.ofatech.supernaturalbloodlines.core.raceform.Form.HUMAN);
+        if (hoverSlot != null) {
+            human = human.with(hoverSlot, hoverChoice);
+        }
+        List<PieceRef> refs = WolfHumanPieces.pieces(skin, fur < 0 ? net.ofatech.supernaturalbloodlines.core.appearance.WolfFur.UNSET : fur, human, VampireLook.wearsFace(p)).stream()
                 .map(w -> new PieceRef(w.name(), w.tint())).toList();
-        return net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PiecesLayer.drawOn(pose, buffers, light, p, model, refs);
+        return net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PiecesLayer.drawOn(pose, buffers, light, p, model, refs, skin);
+    }
+
+    private static net.ofatech.supernaturalbloodlines.core.appearance.Slot hoverSlot;
+    private static net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice hoverChoice;
+
+    /** The Werewolves tab's pointed-at tile, shown on its big preview until the next frame clears it ({@code slot} null). */
+    public static void hover(net.ofatech.supernaturalbloodlines.core.appearance.Slot slot, net.ofatech.supernaturalbloodlines.core.appearance.SlotChoice choice) {
+        hoverSlot = slot;
+        hoverChoice = choice;
+    }
+
+    /** Werewolves' ears skin number of this player's human form (0 when unknown). */
+    public static int skinOf(Player p) {
+        return WolfLook.read(p, "HUMAN").map(w -> w.skin()).orElse(0);
+    }
+
+    private static final java.util.Map<Integer, java.util.Optional<net.minecraft.resources.ResourceLocation>> ORIGINALS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Werewolves' own ears-and-claws texture of this preset, when Werewolves is there to give it (it is read at run time, never shipped). */
+    public static java.util.Optional<net.minecraft.resources.ResourceLocation> originalTexture(int skin) {
+        int index = WolfHumanPieces.skinIndex(skin);
+        return ORIGINALS.computeIfAbsent(index, i -> {
+            var rl = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("werewolves", "textures/entity/werewolf/human/werewolf_ear_claws_" + i + ".png");
+            return net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(rl).map(r -> rl);
+        });
     }
 
     static List<PieceRef> pieces(Player p, FormChoices human) {
-        int skin = WolfLook.read(p, "HUMAN").map(w -> w.skin()).orElse(0);
+        int skin = skinOf(p);
         int ears = p.getData(AppearanceSaved.FUR).of("HUMAN");
         return WolfHumanPieces.pieces(skin, ears, human, VampireLook.wearsFace(p)).stream().map(w -> new PieceRef(w.name(), w.tint())).toList();
     }

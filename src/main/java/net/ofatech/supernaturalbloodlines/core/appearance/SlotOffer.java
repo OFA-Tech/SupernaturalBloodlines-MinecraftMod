@@ -16,9 +16,9 @@ public final class SlotOffer {
     private SlotOffer() {
     }
 
-    /** The slots that have a tab: those with pieces in the catalog (Hair has none yet). */
+    /** The slots that have a tab: those with pieces in the catalog (Hair has none yet). Werewolves' human form has its own tabs on the Werewolves page. */
     public static List<Slot> tabs() {
-        return Arrays.stream(Slot.values()).filter(s -> !SlotCatalog.pieces(s).isEmpty()).toList();
+        return Arrays.stream(Slot.values()).filter(s -> !s.wolf() && !SlotCatalog.pieces(s).isEmpty()).toList();
     }
 
     /** A tree entry {@code race|family}: the race id. */

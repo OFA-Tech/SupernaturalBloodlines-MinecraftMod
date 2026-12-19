@@ -45,17 +45,6 @@ class GalleryModelTest {
         assertEquals(List.of(), GalleryModel.slotTabs(GalleryModel.Group.WEREWOLVES, Set.of(Slot.TAIL)));
     }
 
-    /** Werewolves' human form is ours to draw: its slots, and one fang set (a vampire kind's Mouth stays Vampirism's fangs only). */
-    @Test
-    void theWolfHumanFormOpensItsSlotsWithOneFangSet() {
-        assertEquals(Set.of(Slot.EARS, Slot.CLAWS, Slot.MOUTH, Slot.HEAD, Slot.MARKS), GalleryModel.wolfHumanSlots(false));
-        assertEquals(Set.of(Slot.EARS, Slot.CLAWS, Slot.HEAD, Slot.MARKS), GalleryModel.wolfHumanSlots(true));
-        for (Slot s : GalleryModel.wolfHumanSlots(false)) {
-            List<String> tiles = net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.offered(s, false);
-            assertEquals(tiles.size(), Set.copyOf(tiles).size(), "no duplicate tile in " + s);
-        }
-    }
-
     /** Owner rule: Vampirism's eye styles, glow and fangs live in Your race's Eyes and Mouth, only for a vampire kind; a werewolf gets Eyes for its rank glow. */
     @Test
     void theEyesAndMouthSlotsOpenOnlyForTheKindsThatHaveThem() {

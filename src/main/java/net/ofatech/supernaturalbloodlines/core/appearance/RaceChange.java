@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
-import net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces;
 
 /** When a change of race wipes the gallery's choices, and what survives a wipe. Pure. */
 public final class RaceChange {
@@ -27,23 +26,20 @@ public final class RaceChange {
      * any Hair colour always is). A choice of no piece (the race's own look, None) goes back to the new race's own, except the Custom colours of the player's own eyes.
      */
     public static LookChoices kept(LookChoices now, Collection<String> offered) {
-        return kept(now, offered, false);
-    }
-
-    public static LookChoices kept(LookChoices now, Collection<String> offered, boolean werewolf) {
         Map<Form, FormChoices> out = new HashMap<>();
         now.forms().forEach((form, choices) -> {
             Map<Slot, SlotChoice> slots = new HashMap<>();
             choices.slots().forEach((slot, choice) -> {
+                if (slot.wolf()) {
+                    // Werewolves' human form belongs to no race (Werewolves itself switches the race on entering or leaving a form): its picks always stay
+                    slots.put(slot, choice);
+                    return;
+                }
                 List<String> pieces = choice.pieces().orElse(List.of());
                 // Natural (#1925) and the Glow (flare) box belong to no race: every tree offers them
                 List<String> tree = new java.util.ArrayList<>(slot == Slot.EYES ? NaturalEyes.offer(SlotOffer.variants(slot, offered, List.of())) : SlotOffer.variants(slot, offered, List.of()));
                 if (slot == Slot.EYES) {
                     tree.add(NaturalEyes.FLARE);
-                }
-                if (werewolf && form == Form.HUMAN) {
-                    // Werewolves itself can switch the player's race on entering or leaving a form.
-                    tree.addAll(WolfHumanPieces.offered(slot, false));
                 }
                 if (!pieces.isEmpty() && tree.containsAll(pieces)) {
                     slots.put(slot, choice);

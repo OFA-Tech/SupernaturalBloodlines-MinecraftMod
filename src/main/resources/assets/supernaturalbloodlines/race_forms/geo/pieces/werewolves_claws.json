@@ -1,0 +1,81 @@
+{
+ "texture": [
+  64,
+  32
+ ],
+ "tint": "#ffffff",
+ "mounts": [
+  {
+   "attach": "right_arm",
+   "bones": [
+    {
+     "name": "claws_r",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -3,
+        10,
+        -2
+       ],
+       "size": [
+        4,
+        3,
+        4
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "attach": "left_arm",
+   "bones": [
+    {
+     "name": "claws_l",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        10,
+        -2
+       ],
+       "size": [
+        4,
+        3,
+        4
+       ],
+       "uv": [
+        0,
+        7
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

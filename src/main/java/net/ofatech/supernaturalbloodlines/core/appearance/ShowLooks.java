@@ -190,6 +190,12 @@ public final class ShowLooks {
 
     public static LookChoices reset(LookChoices saved, String race, Form form) {
         LookChoices out = saved.reset(form);
+        // the Werewolves tab's picks are not the race's look: a reset to the race's own keeps them
+        for (var kept : saved.of(form).slots().entrySet()) {
+            if (kept.getKey().wolf()) {
+                out = out.with(form, kept.getKey(), kept.getValue());
+            }
+        }
         // The Body selector lives on the only available tab. Keep the draconic rig's parts in the otherwise unused true-form bank.
         if (form == Form.HUMAN && hasOneFormBody(race)) {
             out = reset(out, race, Form.TRUE);
