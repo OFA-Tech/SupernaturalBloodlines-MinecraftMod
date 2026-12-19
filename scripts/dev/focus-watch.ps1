@@ -9,6 +9,7 @@
   Read-only toward the desktop: it never moves the cursor, focuses or sends keys.
 
   -Run '<command>'  start the command (for example '.\gradlew.bat runSafeShots') and guard it until it ends.
+  -IgnorePid <ids>  java processes that are not part of the run (someone's own game): never watched, never stopped.
   -JavaOnly         trip only when the foreground window is a java window or a java window becomes visible. Use this while someone
                     plays: their own alt-tabbing and mouse are then ignored. Without it any foreground or cursor change trips
                     (the AFK proof).
@@ -21,6 +22,7 @@ param(
     [int]$IntervalMs = 100,
     [int]$MaxSec = 3600,
     [switch]$JavaOnly,
+    [int[]]$IgnorePid = @(),
     [switch]$SelfTest,
     [long]$BaselineFg = 0
 )
@@ -115,7 +117,7 @@ public static class FocusWatchNative {
 '@
 }
 
-function Get-JavaPids { @(Get-Process -Name $Process -ErrorAction SilentlyContinue | ForEach-Object { $_.Id }) }
+function Get-JavaPids { @(Get-Process -Name $Process -ErrorAction SilentlyContinue | ForEach-Object { $_.Id } | Where-Object { $IgnorePid -notcontains $_ }) }
 
 function Get-Snapshot {
     $javaPids = Get-JavaPids

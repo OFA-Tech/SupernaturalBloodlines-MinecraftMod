@@ -23,6 +23,8 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
  * black fire block, the numbers in the subtitle and the log.
  */
 final class FireScenes {
+    private static double[] treeView;
+
     private FireScenes() {
     }
 
@@ -40,6 +42,30 @@ final class FireScenes {
 
     static void run(String name, Minecraft mc, MinecraftServer server) {
         if (server == null) {
+            return;
+        }
+        if (name.startsWith("fire_tree")) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.options.hideGui = true;
+            mc.options.fov().set(70);
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+                if (name.equals("fire_tree")) {
+                    tree(server, p);
+                } else if (treeView != null) { // fire_tree_30 / fire_tree_90: the same tree later (DevShots waits them out), only the view is put back
+                    p.teleportTo(p.serverLevel(), treeView[0], treeView[1], treeView[2], 0F, 28F);
+                    int burnt = 0, fires = 0, wood = 0;
+                    BlockPos base = BlockPos.containing(treeView[0], treeView[1] - 10, treeView[2] + 9.5);
+                    for (BlockPos q : BlockPos.betweenClosed(base.offset(-5, 0, -5), base.offset(5, 10, 5))) {
+                        var s = p.serverLevel().getBlockState(q);
+                        String ns = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
+                        burnt += ns.equals("burnt") || ns.equals("burnt_additions") ? 1 : 0;
+                        fires += s.is(blackFire()) ? 1 : 0;
+                        wood += s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(net.minecraft.tags.BlockTags.LOGS) ? 1 : 0;
+                    }
+                    SupernaturalBloodlines.LOGGER.warn("DEVSCENE {}: {} Burnt blocks, {} black fires, {} unburnt leaves/logs around the tree", name, burnt, fires, wood);
+                }
+            });
             return;
         }
         boolean spread = name.equals("fire_spread");
@@ -110,6 +136,53 @@ final class FireScenes {
             fires += level.getBlockState(pos).is(blackFire()) ? 1 : 0;
         }
         SupernaturalBloodlines.LOGGER.warn("DEVSCENE fire_spread: {} black fire blocks from 2 seeds", fires);
+    }
+
+    /**
+     * The owner's acacia: a real acacia tree (the worldgen feature) on a grass field, black fire put on its crown the way Tensura's lightning bolt puts it
+     * (BaseFireBlock.canBePlacedAt on the top block of each column, then setBlockAndUpdate), doFireTick on and the normal random tick speed; the player
+     * stands back and looks at it.
+     */
+    private static void tree(MinecraftServer server, ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        BlockPos at = p.blockPosition();
+        int floor = at.getY() - 1;
+        level.getGameRules().getRule(GameRules.RULE_DOFIRETICK).set(true, server);
+        level.getGameRules().getRule(GameRules.RULE_RANDOMTICKING).set(3, server);
+        command(server, p, "weather clear 6000");
+        command(server, p, "time set noon");
+        for (int dx = -8; dx <= 8; dx++) {
+            for (int dz = -4; dz <= 16; dz++) {
+                level.setBlock(new BlockPos(at.getX() + dx, floor, at.getZ() + dz), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+                for (int dy = 1; dy <= 14; dy++) {
+                    level.setBlock(new BlockPos(at.getX() + dx, floor + dy, at.getZ() + dz), Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+        BlockPos base = new BlockPos(at.getX(), floor + 1, at.getZ() + 8);
+        var feature = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE)
+                .getHolderOrThrow(net.minecraft.data.worldgen.features.TreeFeatures.ACACIA).value();
+        boolean grown = feature.place(level, level.getChunkSource().getGenerator(), level.random, base);
+        int fires = 0;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, base.offset(dx, 0, dz));
+                var under = level.getBlockState(top.below());
+                boolean crown = under.is(net.minecraft.tags.BlockTags.LEAVES) || under.is(net.minecraft.tags.BlockTags.LOGS);
+                if (crown && net.minecraft.world.level.block.BaseFireBlock.canBePlacedAt(level, top, net.minecraft.core.Direction.UP)) {
+                    level.setBlockAndUpdate(top, blackFire().defaultBlockState());
+                    fires++;
+                }
+            }
+        }
+        // from a stone post above and in front of the crown, looking down on it
+        level.setBlock(new BlockPos(at.getX(), floor + 10, at.getZ() - 2), Blocks.STONE.defaultBlockState(), 3);
+        treeView = new double[] {at.getX() + 0.5, floor + 11, at.getZ() - 1.5};
+        p.teleportTo(level, treeView[0], treeView[1], treeView[2], 0F, 28F);
+        p.clearFire();
+        p.removeAllEffects();
+        p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 600, 4, false, false));
+        SupernaturalBloodlines.LOGGER.warn("DEVSCENE fire_tree: acacia grown={} at {}, {} black fires on the crown", grown, base, fires);
     }
 
     private static void vampire(MinecraftServer server, ServerPlayer p, ServerLevel level, BlockPos at, int floor, boolean after) {

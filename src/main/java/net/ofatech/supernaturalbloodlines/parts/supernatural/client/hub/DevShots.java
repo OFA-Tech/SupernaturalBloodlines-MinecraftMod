@@ -436,7 +436,9 @@ public final class DevShots {
         // a world scene needs the form to sync (every ten ticks), the copy to be made and the weather to clear
         boolean scene = s.variant() != null && s.variant().startsWith("scene_");
         // an eyes scene waits out its picks (set again up to 120 ticks in) and the 5-second flare the scene's own Werewolves form action lights
-        int settle = scene ? (index == 0 ? 400 : s.variant().contains("restart_cmd") ? 500 : s.variant().contains("shiftback") ? 360 : s.variant().startsWith("scene_eyes-") ? 220 : s.variant().matches("scene_(storm|ogre|kijin|wicked|gabiru|souka|daemon|milim|bug_).*") ? 8 : 80) : toggleRankGlow ? 30 : click != null ? 40 : 0;
+        // the burning tree's later shots: about 30 s and 90 s after the fire was put on it
+        int settle = scene && s.variant().equals("scene_fire_tree_30") ? 600 : scene && s.variant().equals("scene_fire_tree_90") ? 1200
+                : scene && s.variant().equals("scene_fire_tree") ? 8 : scene ? (index == 0 ? 400 : s.variant().contains("restart_cmd") ? 500 : s.variant().contains("shiftback") ? 360 : s.variant().startsWith("scene_eyes-") ? 220 : s.variant().matches("scene_(storm|ogre|kijin|wicked|gabiru|souka|daemon|milim|bug_).*") ? 8 : 80) : toggleRankGlow ? 30 : click != null ? 40 : 0;
         if (++wait < SETTLE_TICKS + settle) {
             return;
         }
