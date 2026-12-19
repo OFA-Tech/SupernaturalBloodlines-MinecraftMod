@@ -96,6 +96,33 @@ public final class RiteItemTagGameTests {
         helper.succeed();
     }
 
+    /** Item 9 (owner 2026-12-19): the wolfsbane slot of Silver Moon and the Valet Pike takes every wolfsbane, ours included. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void theWolfsbaneRitesTakeAnyWolfsbaneOursIncluded(GameTestHelper helper) {
+        Item flower = BuiltInRegistries.ITEM.get(ResourceLocation.parse("werewolves:wolfsbane"));
+        var rites = helper.getLevel().registryAccess().registryOrThrow(EData.RITE_TYPES_REGISTRY);
+        int checked = 0;
+        for (String id : List.of("silver_moon", "rite_of_the_valet_pike")) {
+            RiteType type = rites.get(ResourceLocation.fromNamespaceAndPath(NS, id));
+            if (type == null) {
+                continue; // the rite's part or mod is off in this set
+            }
+            ItemStack need = type.getItems().stream().filter(s -> s.is(flower)).findFirst().orElse(null);
+            helper.assertTrue(need != null, id + " has no wolfsbane slot");
+            for (String have : List.of("supernaturalbloodlines:yellow_wolfsbane", "supernaturalbloodlines:northern_blue_wolfsbane", "supernaturalbloodlines:wolf_lichen",
+                    "enchanted:wolfsbane_flower", "werewolves:wolfsbane")) {
+                Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(have));
+                if (item != Items.AIR) {
+                    helper.assertTrue(takes(new ItemStack(item), need), id + " does not take " + have);
+                }
+            }
+            helper.assertTrue(!takes(new ItemStack(Items.POPPY), need), id + " takes a poppy as wolfsbane");
+            checked++;
+        }
+        helper.assertTrue(checked > 0 || !ModList.get().isLoaded("werewolves") || !ModList.get().isLoaded("vampirism"), "neither wolfsbane rite is loaded");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", templateNamespace = NS)
     public static void aSlotThatAsksForAComponentStaysExactAndTheTableIsOneWay(GameTestHelper helper) {
         ItemStack named = new ItemStack(Items.AMETHYST_SHARD);

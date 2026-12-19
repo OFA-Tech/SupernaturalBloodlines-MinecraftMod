@@ -1,0 +1,7 @@
+{
+    "replace": false,
+    "values": [
+        { "id": "supernaturalbloodlines:yellow_wolfsbane_seeds", "required": false },
+        { "id": "supernaturalbloodlines:northern_blue_wolfsbane_seeds", "required": false }
+    ]
+}

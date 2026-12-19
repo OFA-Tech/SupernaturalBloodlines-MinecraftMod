@@ -3,6 +3,6 @@
   "items": {
     "werewolves:silver_ingot": "supernaturalbloodlines:silver_ingots",
     "werewolves:silver_nugget": "supernaturalbloodlines:silver_nuggets",
-    "werewolves:wolfsbane": "supernaturalbloodlines:wolfsbane/common"
+    "werewolves:wolfsbane": "supernaturalbloodlines:wolfsbane/any"
   }
 }

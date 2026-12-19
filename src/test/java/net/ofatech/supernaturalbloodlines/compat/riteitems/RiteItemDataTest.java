@@ -83,7 +83,7 @@ class RiteItemDataTest {
                 {"minecraft:amethyst_shard", "c:gems/amethyst"}, {"minecraft:gold_ingot", "c:ingots/gold"}, {"minecraft:diamond", "c:gems/diamond"},
                 {"minecraft:diamond_block", "c:storage_blocks/diamond"}, {"minecraft:bone", "c:bones"}, {"minecraft:iron_ingot", "c:ingots/iron"},
                 {"minecraft:iron_nugget", "c:nuggets/iron"}, {"minecraft:iron_block", "c:storage_blocks/iron"}, {"minecraft:netherite_ingot", "c:ingots/netherite"},
-                {"vampirism:garlic", "c:crops/garlic"}, {"vampirism:holy_water_bottle_normal", NS + ":holy_water"}, {"werewolves:wolfsbane", NS + ":wolfsbane/common"},
+                {"vampirism:garlic", "c:crops/garlic"}, {"vampirism:holy_water_bottle_normal", NS + ":holy_water"}, {"werewolves:wolfsbane", NS + ":wolfsbane/any"},
                 {"tensura:low_quality_magic_crystal", NS + ":magic_crystals/low"}, {"tensura:medium_quality_magic_crystal", NS + ":magic_crystals/medium"},
                 {"tensura:high_quality_magic_crystal", NS + ":magic_crystals/high"}, {"minecraft:glass_bottle", NS + ":empty_bottles"},
                 {"minecraft:beef", "c:foods/raw_meat"}, {"minecraft:cooked_porkchop", "c:foods/cooked_meat"}, {"minecraft:wheat", "c:crops/wheat"},

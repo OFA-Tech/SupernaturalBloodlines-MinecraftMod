@@ -46,6 +46,15 @@
     {
       "components": [
         {
+          "template": "modopedia:page/headered_text",
+          "text": "Any wolfsbane fills the wolfsbane slot: Werewolves' flower, Enchanted's wolfsbane, or our yellow, northern blue or wolf lichen.",
+          "header": "The Valet Pike"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
           "template": "supernaturalbloodlines:page/rite",
           "rite": "supernaturalbloodlines:rite_of_the_valet_pike",
           "header": "The Valet Pike"

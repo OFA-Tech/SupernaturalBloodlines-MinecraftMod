@@ -37,6 +37,15 @@
     {
       "components": [
         {
+          "template": "modopedia:page/headered_text",
+          "text": "Any wolfsbane fills the wolfsbane slot: Werewolves' flower, Enchanted's wolfsbane, or our yellow, northern blue or wolf lichen.",
+          "header": "The Silver Moon"
+        }
+      ]
+    },
+    {
+      "components": [
+        {
           "template": "supernaturalbloodlines:page/rite",
           "rite": "supernaturalbloodlines:silver_moon",
           "header": "The Silver Moon"

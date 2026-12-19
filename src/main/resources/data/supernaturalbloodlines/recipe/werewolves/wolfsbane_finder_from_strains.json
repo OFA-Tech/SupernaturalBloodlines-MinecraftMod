@@ -1,0 +1,13 @@
+{
+  "neoforge:conditions": [ { "type": "supernaturalbloodlines:part_enabled", "part": "artifacts" }, { "type": "neoforge:mod_loaded", "modid": "werewolves" } ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": { "tag": "c:dusts/redstone" },
+    "X": { "tag": "c:ingots/silver" },
+    "Y": { "tag": "supernaturalbloodlines:wolfsbane/strains" },
+    "Z": { "tag": "minecraft:planks" }
+  },
+  "pattern": [ "XXX", "XYX", "ZAZ" ],
+  "result": { "count": 1, "id": "werewolves:wolfsbane_finder" }
+}
