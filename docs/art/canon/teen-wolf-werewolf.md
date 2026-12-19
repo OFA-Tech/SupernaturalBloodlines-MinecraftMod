@@ -17,6 +17,6 @@ stays Werewolves' ears and claws in the player's preset colour.
 ## Notes
 
 - A werewolf can shift only some features (claws and fangs alone, eyes alone), so each feature is its own slot choice, not one combined look.
-- Our pointed ears reuse the shape of `ears_pointed` (they stand out to the sides); the show's ears point up and back. Close enough for an option; a show-exact
-  shape is left for later.
+- The pointed ears are an original voxel approximation: they sweep up and back, with the tips flared outward enough to read from the front.
+- The fang piece depicts only the upper pair on a closed player head. Its short, tapered shape approximates the show makeup without adding a jaw model.
 - teenwolf.fandom.com refused automated fetching (403) on 2026-12-18; the values above come from search snippets of these pages and from teenwolfwiki.com.

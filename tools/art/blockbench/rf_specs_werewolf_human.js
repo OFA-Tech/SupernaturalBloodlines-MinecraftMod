@@ -16,15 +16,23 @@
   // the shift's ears: the player's own ears drawn out to a point that sweeps up and back (skin-toned in game)
   const ear = (s) => {
     const n = s < 0 ? 'r' : 'l';
-    const x = s < 0 ? -4.8 : 3.8;
-    return B('ear_' + n, [4 * s, 28, 0.5], [C(x, 26.8, -0.6, 1, 2, 2, 'skin')], [B('ear_tip_' + n, [4.3 * s, 28.8, 0.6], [C(x, 28.6, 0, 1, 2, 1, 'skin'), C(x, 30.4, 0.5, 1, 1, 1, 'skin')], [], [-28, 0, 0])],
-      [-12, 0, 8 * -s]);
+    const x = s < 0 ? -5.1 : 3.85;
+    const tipX = s < 0 ? -5.2 : 4.35;
+    return B('ear_' + n, [4 * s, 28, 0.5], [C(x, 26.8, -1.2, 1.25, 2.1, 2.2, 'skin')],
+      [B('ear_tip_' + n, [4.65 * s, 28.8, 0.3], [C(tipX, 28.4, -0.9, 0.85, 1.65, 1.3, 'skin'), C(tipX + (s < 0 ? 0 : 0.35), 29.9, -0.4, 0.5, 0.85, 0.75, 'skin')], [], [-24, 0, 0])],
+      [-8, 0, 19 * s]);
   };
   RF.specs.werewolf_ears_pointed = { name: 'werewolf_ears_pointed', kind: 'piece', tex: [32, 16], tint: '#f2d6b8', mounts: { head: [ear(-1), ear(1)] } };
   // the upper canines, one either side of the middle two mouth pixels, standing just off the face at the mouth row (moved to the skin's own mouth row in game)
+  const fangBase = (x) => ({
+    ...C(x, 25.25, -4.6, 0.5, 0.55, 0.65, 'apMid'),
+    faces: { front: 'apLight', top: 'apTip', bottom: 'fangShadow' },
+  });
+  const fangTip = (x) => ({ ...C(x, 24.98, -4.55, 0.25, 0.28, 0.55, 'apTip'), faces: { left: 'apDark', right: 'apDark' } });
   RF.specs.werewolf_fangs = { name: 'werewolf_fangs', kind: 'piece', tex: [16, 16], tint: '#f2eee4',
-    mounts: { head: [B('fang_r', [-1.1, 25, -4], [C(-1.6, 24.2, -4.2, 1, 2, 1, 'apLight'), C(-2.1, 26, -3.9, 2, 1, 1, 'apDark')]),
-      B('fang_l', [1.1, 25, -4], [C(0.6, 24.2, -4.2, 1, 2, 1, 'apLight'), C(0.1, 26, -3.9, 2, 1, 1, 'apDark')])] } };
+    materials: { fangShadow: () => [0, 255, [105, 105, 105]] },
+    mounts: { head: [B('fang_r', [-1.05, 25.8, -4.5], [fangBase(-1.3), fangTip(-1.17)], [], [0, 0, 10]),
+      B('fang_l', [1.05, 25.8, -4.5], [fangBase(0.8), fangTip(0.92)], [], [0, 0, -10])] } };
   // the ridged brow: a heavy ledge over both eyes with a dip at the nose, the skin pushed out (skin-toned in game)
   RF.specs.werewolf_brow = { name: 'werewolf_brow', kind: 'piece', tex: [32, 16], tint: '#c8a080',
     mounts: { head: [B('brow', [0, 28, -4], [C(-4, 28, -4.6, 3, 1, 1, 'apMid'), C(1, 28, -4.6, 3, 1, 1, 'apMid'), C(-1, 27.6, -4.5, 2, 1, 1, 'apDark'),
