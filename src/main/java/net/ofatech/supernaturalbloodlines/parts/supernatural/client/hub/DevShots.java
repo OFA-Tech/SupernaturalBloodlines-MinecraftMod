@@ -408,6 +408,19 @@ public final class DevShots {
                 hs.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
             }
         }
+        // "…~click=fur.swatch.2": the gallery target gallery:fur:swatch:2 clicked at its drawn place (the real click path), then left to settle before the shot
+        String click = s.variant() != null && s.variant().contains("~click=") ? "gallery:" + s.variant().substring(s.variant().indexOf("~click=") + 7).replace('.', ':') : null;
+        if (click != null && wait == 4 && mc.screen instanceof HubScreen hs && mc.player != null) {
+            var p = mc.player;
+            SupernaturalBloodlines.LOGGER.warn("DEVSHOTS click {} before: fur={} human={}", click, p.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FUR),
+                    net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.read(p, "HUMAN"));
+            SupernaturalBloodlines.LOGGER.warn("DEVSHOTS click {} hit={}", click, hs.devClick(click));
+        }
+        if (click != null && wait == SETTLE_TICKS + 38 && mc.player != null) {
+            var p = mc.player;
+            SupernaturalBloodlines.LOGGER.warn("DEVSHOTS click {} after: fur={} human={}", click, p.getData(net.ofatech.supernaturalbloodlines.shared.appearance.AppearanceSaved.FUR),
+                    net.ofatech.supernaturalbloodlines.shared.appearance.WolfLook.read(p, "HUMAN"));
+        }
         // Dev only: the bottom (.scroll=true), a percent down (.scrollAt=50), or a focused target.
         if (wait == SETTLE_TICKS - 6 && mc.screen instanceof HubScreen hs) {
             int defaultScroll = Boolean.getBoolean(PROPERTY + ".scroll") ? 100 : 0;
@@ -423,7 +436,7 @@ public final class DevShots {
         // a world scene needs the form to sync (every ten ticks), the copy to be made and the weather to clear
         boolean scene = s.variant() != null && s.variant().startsWith("scene_");
         // an eyes scene waits out its picks (set again up to 120 ticks in) and the 5-second flare the scene's own Werewolves form action lights
-        int settle = scene ? (index == 0 ? 400 : s.variant().contains("restart_cmd") ? 500 : s.variant().startsWith("scene_eyes-") ? 220 : s.variant().matches("scene_(storm|ogre|kijin|wicked|gabiru|souka|daemon|milim|bug_).*") ? 8 : 80) : toggleRankGlow ? 30 : 0;
+        int settle = scene ? (index == 0 ? 400 : s.variant().contains("restart_cmd") ? 500 : s.variant().startsWith("scene_eyes-") ? 220 : s.variant().matches("scene_(storm|ogre|kijin|wicked|gabiru|souka|daemon|milim|bug_).*") ? 8 : 80) : toggleRankGlow ? 30 : click != null ? 40 : 0;
         if (++wait < SETTLE_TICKS + settle) {
             return;
         }

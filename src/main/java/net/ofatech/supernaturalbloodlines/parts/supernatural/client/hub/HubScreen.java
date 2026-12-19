@@ -957,6 +957,16 @@ public final class HubScreen extends Screen {
         return focus;
     }
 
+    /** Development only: a left click at the centre of where this frame drew the target, through the real click path; false when the target is not there. */
+    public boolean devClick(String id) {
+        Target t = target(id);
+        if (t == null) {
+            return false;
+        }
+        Rect r = t.rect();
+        return mouseClicked(r.x() + r.w() / 2.0, r.y() + r.h() / 2.0, 0);
+    }
+
     /** Puts the keyboard focus on a target of this frame by id: a page that walks its own tree with the arrows moves it this way. */
     public void focusOn(String id) {
         keyboard = true;
