@@ -5,7 +5,8 @@
   "plugin": "net.ofatech.supernaturalbloodlines.mixin.BlackFireMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "BlackFireTickMixin"
+    "BlackFireTickMixin",
+    "BurntGrassKeepsBlackFireMixin"
   ],
   "client": [
     "client.SmoulderedTrackerMixin",

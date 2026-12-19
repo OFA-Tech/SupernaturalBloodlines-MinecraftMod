@@ -22,7 +22,8 @@ import org.slf4j.LoggerFactory;
  * Additions' soulBurnOn and soulBurnSpreading, Burnt's claim protection, the spread chance from soulBurnSpread and a player within half of
  * soulPlayerDistance; then the floor's faces (always), the block below (0.9), the lower diagonals (0.8) and the upper ones (always) catch when they are in
  * Burnt Additions' will_soul_burn tags. A caught block gets black fire on top of it, where Tensura's black fire can stand. A fire tries once while young
- * (age 0-1); after spreading it is marked age 2.
+ * (age 0-1); after spreading it is marked age 2. On every tick, young or not, it also runs Burnt's own fire step on the blocks around it (owner 2026-12-19:
+ * black fire burns logs, leaves and planks exactly like Burnt fire).
  * shortcut: soul fire's wind option is not followed (the still-air chances are used), and a black fire gets about 3-6 tries before Tensura ages it past 1;
  * follow Burnt Additions' wind procedure if the owner wants wind-blown black fire.
  */
@@ -46,7 +47,18 @@ public final class BlackFireSpread {
 
     public static void afterTick(BlockState tickedState, ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!state.is(tickedState.getBlock()) || state.getValue(BlockStateProperties.AGE_15) >= 2 || !level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)
+        if (!state.is(tickedState.getBlock())) {
+            return;
+        }
+        spreadYoung(tickedState, state, level, pos);
+        // Burnt only hooks vanilla fire (FireBlock.onPlace -> its firestarter), never Tensura's black fire: so each black fire tick runs Burnt's own
+        // fire step (WillitburnProcedure, what Burnt's firestarter runs) and the blocks around catch, smoulder, char, collapse and ash the Burnt way. It
+        // checks doFireTick, Burnt's on switch, dimensions, rain, water and claims itself. After the black fire spread, which needs the unburnt fuel.
+        net.pixelbank.burnt.procedures.WillitburnProcedure.execute(level, pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    private static void spreadYoung(BlockState tickedState, BlockState state, ServerLevel level, BlockPos pos) {
+        if (state.getValue(BlockStateProperties.AGE_15) >= 2 || !level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)
                 || !SoulConfig.spreads()) {
             return;
         }
