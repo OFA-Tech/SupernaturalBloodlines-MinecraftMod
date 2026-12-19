@@ -149,6 +149,50 @@ public final class BlackFireSpreadGameTests {
         helper.succeed();
     }
 
+    /**
+     * Owner 2026-12-19, black lightning on an acacia tree: the black fire sat on the leaves and nothing burned. A small acacia tree with black fire put on
+     * its crown the way Tensura's lightning bolt puts it (FireBlock.canBePlacedAt, then setBlockAndUpdate), left to the real block scheduler: the crown
+     * must start burning through Burnt's own burn (a burnt or burnt_additions block), and the fire stays black.
+     */
+    @GameTest(template = "tall", templateNamespace = NS, timeoutTicks = 600)
+    public static void blackFireOnATreeBurnsItTheBurntWay(GameTestHelper helper) {
+        helper.getLevel().getGameRules().getRule(GameRules.RULE_DOFIRETICK).set(true, helper.getLevel().getServer());
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 3; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK);
+                for (int y = 1; y <= 7; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                }
+                helper.setBlock(new BlockPos(x, 4, z), Blocks.ACACIA_LEAVES);
+                helper.setBlock(new BlockPos(x, 5, z), Blocks.ACACIA_LEAVES);
+            }
+        }
+        for (int y = 1; y <= 4; y++) {
+            helper.setBlock(new BlockPos(1, y, 1), Blocks.ACACIA_LOG);
+        }
+        int fires = 0;
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 3; z++) {
+                BlockPos abs = helper.absolutePos(new BlockPos(x, 6, z));
+                if (net.minecraft.world.level.block.BaseFireBlock.canBePlacedAt(helper.getLevel(), abs, net.minecraft.core.Direction.UP)) {
+                    helper.getLevel().setBlockAndUpdate(abs, blackFire().defaultBlockState());
+                    fires++;
+                }
+            }
+        }
+        helper.assertTrue(fires > 0, "no black fire could be put on the crown");
+        helper.succeedWhen(() -> {
+            String burning = null;
+            for (BlockPos p : BlockPos.betweenClosed(0, 1, 0, 2, 6, 2)) {
+                String ns = BuiltInRegistries.BLOCK.getKey(helper.getBlockState(p).getBlock()).getNamespace();
+                if (ns.equals("burnt") || ns.equals("burnt_additions")) {
+                    burning = ns;
+                }
+            }
+            helper.assertTrue(burning != null, "the tree under the black fire is not burning the Burnt way");
+        });
+    }
+
     @GameTest(template = "tall", templateNamespace = NS)
     public static void spreadBlackFireKeepsTensurasDamageAndEffect(GameTestHelper helper) {
         BlockPos fire = field(helper, Blocks.GRASS_BLOCK);
