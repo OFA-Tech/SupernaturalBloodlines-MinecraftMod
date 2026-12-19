@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#c:foods/cooked_fish", "required": false },
+    { "id": "born_in_chaos_v1:smoked_fish", "required": false },
+    { "id": "seadwellers:boiled_crab", "required": false }
+  ]
+}

@@ -26,6 +26,10 @@ public final class CompatGameTests {
                 e.register(net.ofatech.supernaturalbloodlines.compat.bloodaddons.RawFoodGameTests.class);
             }
         }
+        if (mods.isLoaded("vampirism") && mods.isLoaded("werewolves") && mods.isLoaded("tensura")
+                && net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled(net.ofatech.supernaturalbloodlines.core.Part.SPECIES.configKey())) {
+            e.register(net.ofatech.supernaturalbloodlines.compat.bloodaddons.PackFoodGameTests.class);
+        }
         if (mods.isLoaded("enchanted")) {
             e.register(net.ofatech.supernaturalbloodlines.compat.riteitems.RiteItemTagGameTests.class);
         }

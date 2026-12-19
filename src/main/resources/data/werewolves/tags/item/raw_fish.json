@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     { "id": "#c:foods/raw_fish", "required": false },
-    { "id": "#c:raw_fish", "required": false }
+    { "id": "#c:raw_fish", "required": false },
+    { "id": "seadwellers:mussel", "required": false },
+    { "id": "seadwellers:salmon_roe", "required": false },
+    { "id": "cataclysm:lionfish", "required": false }
   ]
 }

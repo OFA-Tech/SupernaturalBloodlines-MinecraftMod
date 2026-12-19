@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "tensura:zane_blood", "required": false },
+    { "id": "tensura:royal_blood", "required": false },
+    { "id": "tensura:cooked_giant_ant_leg", "required": false },
+    { "id": "tensura:cooked_knight_spider_leg", "required": false }
+  ]
+}
