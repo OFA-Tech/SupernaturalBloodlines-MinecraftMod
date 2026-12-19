@@ -90,7 +90,8 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
      * layer (the caller then draws its own).
      */
     @SuppressWarnings("unchecked")
-    public static boolean drawOn(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, PlayerModel<?> model, List<PieceRef> pieces, int wolfSkin) {
+    public static boolean drawOn(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, PlayerModel<?> model, List<PieceRef> pieces,
+                                 FormChoices choices, int wolfSkin) {
         PiecesLayer layer = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slimLayer : wideLayer;
         if (layer == null) {
             return false;
@@ -98,10 +99,14 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         layer.previewModel = (PlayerModel<AbstractClientPlayer>) model;
         try {
             ResourceLocation skin = player.getSkin().texture();
-            for (PieceRef ref : pieces) {
+            FaceFit fit = player.getData(AppearanceSaved.FACE_FIT);
+            FaceOffsets offsets = FaceOffsets.of(FaceMaps.of(skin).fitted(fit));
+            for (PieceRef piece : pieces) {
+                PieceRef ref = PieceNames.SKIN_TONED.contains(piece.name()) && piece.tint() == Tint.NONE
+                        ? new PieceRef(piece.name(), FaceMaps.of(skin).skin() & 0xFFFFFF) : piece;
                 List<PieceModels.Mounted> mounts = layer.models.get(ref.name());
                 if (mounts != null) {
-                    layer.draw(pose, buffers, light, ref, mounts, false, () -> FaceOffsets.NONE, net.ofatech.supernaturalbloodlines.core.appearance.FormChoices.EMPTY,
+                    layer.draw(pose, buffers, light, ref, mounts, false, () -> offsets, choices,
                             textureOf(ref.name(), player, wolfSkin), false, skin, null);
                 }
             }
@@ -124,6 +129,9 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         ResourceLocation skin = player.getSkin().texture();
         FormLooks.of(player.getUUID()).ifPresent(entry -> {
             for (PieceRef ref : entry.pieces()) {
+                if (!net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.ALL.contains(ref.name())) {
+                    continue;
+                }
                 List<PieceModels.Mounted> mounts = layer.models.get(ref.name());
                 if (mounts != null && mounts.stream().anyMatch(m -> m.attach().equals(attach))) {
                     layer.draw(pose, buffers, light, ref, mounts, false, () -> FaceOffsets.NONE, entry.choices(), textureOf(ref.name(), player, -1), false, skin,
@@ -269,11 +277,23 @@ public final class PiecesLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                       FormChoices choices, ResourceLocation texture, boolean solid, ResourceLocation skin, String only) {
         String name = ref.name();
         SlotChoice slotFit = SlotCatalog.slotOf(name).map(choices::of).orElse(SlotChoice.DEFAULT);
-        if (Tint.custom(ref.tint())) {
+        int tint = ref.tint();
+        if (net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.ORIGINALS.contains(name)) {
+            if (texture.getNamespace().equals("werewolves") && Tint.custom(tint)) {
+                var fur = WolfTextures.fur("HUMAN", Tint.rgb(tint));
+                if (fur.isPresent()) {
+                    texture = fur.orElseThrow();
+                    tint = 0xFFFFFF;
+                }
+            } else if (tint == Tint.NONE && texture.equals(PieceModels.texture(name))) {
+                tint = name.equals(net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.EARS) ? 0x301A10 : 0x131519;
+            }
+        }
+        if (Tint.custom(tint)) {
             // a Custom colour is drawn on the piece's grey ramp, not multiplied over its own colours
             texture = WolfTextures.grey(texture);
         }
-        int rgb = ref.tint() == Tint.NONE ? PieceModels.defaultTint(name) : Tint.rgb(ref.tint());
+        int rgb = tint == Tint.NONE ? PieceModels.defaultTint(name) : Tint.rgb(tint);
         if (solid) {
             rgb = (Math.round(((rgb >> 16) & 0xFF) * BASE_DARKNESS) << 16) | (Math.round(((rgb >> 8) & 0xFF) * BASE_DARKNESS) << 8) | Math.round((rgb & 0xFF) * BASE_DARKNESS);
         }

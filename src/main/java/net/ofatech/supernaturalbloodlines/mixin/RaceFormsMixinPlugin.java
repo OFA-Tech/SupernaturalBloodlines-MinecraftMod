@@ -4,7 +4,15 @@ import java.util.List;
 import java.util.Map;
 import net.neoforged.fml.loading.LoadingModList;
 import net.ofatech.supernaturalbloodlines.core.Part;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FrameNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.VarInsnNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
@@ -15,7 +23,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 public final class RaceFormsMixinPlugin extends PartMixinPlugin {
     /** A mixin that targets a mod other than Tensura is applied only when that mod is installed too (by the mixin's simple class name). */
     private static final Map<String, List<String>> REQUIRED_MODS = Map.of("VampireHeadLayerMixin", List.of("vampirism"),
-            "WerewolfEyesLayerMixin", List.of("werewolves"), "WerewolfSkinMixin", List.of("werewolves"), "WerewolfEarsMixin", List.of("werewolves"));
+            "WerewolfEyesLayerMixin", List.of("werewolves"), "WerewolfSkinMixin", List.of("werewolves"), "WerewolfEarsMixin", List.of("werewolves"),
+            "WerewolfHandMixin", List.of("werewolves"));
 
     public RaceFormsMixinPlugin() {
         super(Part.RACE_FORMS);
@@ -63,6 +72,12 @@ public final class RaceFormsMixinPlugin extends PartMixinPlugin {
             } else {
                 log.warn("WerewolfEarsMixin hook MISSING (a Werewolves update?): the custom ears colour of a werewolf in human form is not drawn");
             }
+        } else if (mixinClassName.endsWith(".WerewolfHandMixin")) {
+            if (guardWolfHand(targetClass)) {
+                log.info("WerewolfHandMixin hook in place");
+            } else {
+                log.warn("WerewolfHandMixin hook MISSING (a Werewolves update?): its first-person claws may draw over the chosen claws");
+            }
         } else if (mixinClassName.endsWith(".WerewolfEyesLayerMixin")) {
             if (calls(targetClass, "render", "supernaturalbloodlines$painted")) {
                 log.info("WerewolfEyesLayerMixin hook in place");
@@ -70,5 +85,29 @@ public final class RaceFormsMixinPlugin extends PartMixinPlugin {
                 log.warn("WerewolfEyesLayerMixin hook MISSING (a Werewolves update?): a werewolf's eyes are drawn by Werewolves, not in the rank's colour");
             }
         }
+    }
+
+    private static boolean guardWolfHand(ClassNode target) {
+        String descriptor = "(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;"
+                + "ILnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/model/geom/ModelPart;Lnet/minecraft/client/model/geom/ModelPart;"
+                + "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V";
+        for (var method : target.methods) {
+            if (!method.name.endsWith("$werewolves$renderWerewolfLeftHand") || !method.desc.equals(descriptor) || (method.access & Opcodes.ACC_STATIC) != 0) {
+                continue;
+            }
+            // Mixin excludes already-merged callbacks from regex injection. Guard Werewolves' callback alone, not PlayerRenderer.renderHand.
+            LabelNode addonDraw = new LabelNode();
+            InsnList guard = new InsnList();
+            guard.add(new VarInsnNode(Opcodes.ALOAD, 4));
+            guard.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/ofatech/supernaturalbloodlines/parts/raceforms/client/body/WolfHumanDraw",
+                    "active", "(Lnet/minecraft/world/entity/player/Player;)Z"));
+            guard.add(new JumpInsnNode(Opcodes.IFEQ, addonDraw));
+            guard.add(new InsnNode(Opcodes.RETURN));
+            guard.add(addonDraw);
+            guard.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+            method.instructions.insert(guard);
+            return true;
+        }
+        return false;
     }
 }

@@ -9,6 +9,7 @@
     "RowingArmsMixin",
     "VampireHeadLayerMixin",
     "WerewolfEarsMixin",
+    "WerewolfHandMixin",
     "WerewolfEyesLayerMixin",
     "WerewolfSkinMixin"
   ],

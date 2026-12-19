@@ -51,7 +51,7 @@ public final class WolfHumanDraw {
         }
         List<PieceRef> refs = WolfHumanPieces.pieces(skin, fur < 0 ? net.ofatech.supernaturalbloodlines.core.appearance.WolfFur.UNSET : fur, human, VampireLook.wearsFace(p)).stream()
                 .map(w -> new PieceRef(w.name(), w.tint())).toList();
-        return net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PiecesLayer.drawOn(pose, buffers, light, p, model, refs, skin);
+        return net.ofatech.supernaturalbloodlines.parts.raceforms.client.pieces.PiecesLayer.drawOn(pose, buffers, light, p, model, refs, human, skin);
     }
 
     private static net.ofatech.supernaturalbloodlines.core.appearance.Slot hoverSlot;
@@ -72,6 +72,9 @@ public final class WolfHumanDraw {
 
     /** Werewolves' own ears-and-claws texture of this preset, when Werewolves is there to give it (it is read at run time, never shipped). */
     public static java.util.Optional<net.minecraft.resources.ResourceLocation> originalTexture(int skin) {
+        if (!WolfLook.loaded()) {
+            return java.util.Optional.empty();
+        }
         int index = WolfHumanPieces.skinIndex(skin);
         return ORIGINALS.computeIfAbsent(index, i -> {
             var rl = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("werewolves", "textures/entity/werewolf/human/werewolf_ear_claws_" + i + ".png");

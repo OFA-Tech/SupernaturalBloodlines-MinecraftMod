@@ -127,18 +127,34 @@ public final class FormLooks {
 
     /** What is drawn of this player now, with {@code choicesOf} giving the choices of each form; nothing is stored. */
     private static Optional<Entry> compute(Player p, BiFunction<Form, LookChoices, FormChoices> wolfChoicesOf, boolean wolfHuman) {
-        UUID id = p.getUUID();
         boolean hidden = p.isInvisible() && !io.github.manasmods.tensura.storage.TensuraStorages.getExistenceFrom(p).isSpiritualForm();
-        if (wolfHuman) {
-            // Werewolves' human form: our ears, claws and shift pieces in place of Werewolves' layer, and nothing of the race (Werewolves shows the form)
-            if (hidden) {
-                return Optional.empty();
-            }
-            FormChoices choices = wolfChoicesOf.apply(Form.HUMAN, p.getData(AppearanceSaved.LOOKS));
-            List<PieceRef> worn = WolfHumanDraw.pieces(p, choices);
-            return Optional.of(new Entry(null, worn, Optional.empty(), 0f, drawn(choices, worn, SlotOffer.drawn())));
+        Optional<Entry> race = raceLook(p, wolfChoicesOf, hidden);
+        if (!wolfHuman || hidden) {
+            return race;
         }
-        BiFunction<Form, LookChoices, FormChoices> choicesOf = wolfChoicesOf;
+        FormChoices choices = wolfChoicesOf.apply(Form.HUMAN, p.getData(AppearanceSaved.LOOKS));
+        return withWolfPieces(race, WolfHumanDraw.pieces(p, choices), choices);
+    }
+
+    static Optional<Entry> withWolfPieces(Optional<Entry> race, List<PieceRef> wolf, FormChoices choices) {
+        if (wolf.isEmpty() || race.filter(e -> e.model().isPresent()).isPresent()) {
+            return race;
+        }
+        FormChoices wolfChoices = drawn(choices, wolf, Set.copyOf(net.ofatech.supernaturalbloodlines.core.raceform.WolfHumanPieces.TABS));
+        if (race.isEmpty()) {
+            return Optional.of(new Entry(null, wolf, Optional.empty(), 0f, wolfChoices));
+        }
+        Entry base = race.orElseThrow();
+        List<PieceRef> combined = new java.util.ArrayList<>(base.pieces());
+        combined.addAll(wolf);
+        Map<Slot, SlotChoice> combinedChoices = new EnumMap<>(Slot.class);
+        combinedChoices.putAll(base.choices().slots());
+        combinedChoices.putAll(wolfChoices.slots());
+        return Optional.of(new Entry(base.look(), List.copyOf(combined), base.model(), base.grey(), new FormChoices(combinedChoices)));
+    }
+
+    private static Optional<Entry> raceLook(Player p, BiFunction<Form, LookChoices, FormChoices> choicesOf, boolean hidden) {
+        UUID id = p.getUUID();
         boolean aside = WerewolfAside.transformed(p) || DisguiseAside.active(p);
         if (BodyChoice.decide(p.getData(MimicSaved.VIEW), hidden, aside) != BodyChoice.Choice.RACE) {
             return Optional.empty();
