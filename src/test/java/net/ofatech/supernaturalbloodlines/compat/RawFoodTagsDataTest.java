@@ -57,7 +57,9 @@ class RawFoodTagsDataTest {
                 "deep_aether:raw_quail", "born_in_chaos_v1:monster_flesh", "cataclysm:amethyst_crab_meat"));
         ORGANS.forEach(o -> rawmeats.add("create_vampirism:" + o));
         assertEquals(rawmeats, values("c/tags/item/rawmeats.json"));
-        assertEquals(Set.of("#c:foods/raw_fish", "#c:raw_fish"), values("werewolves/tags/item/raw_fish.json"));
+        // pack food audit 2026-12-19: Sea Dwellers' mussel and salmon roe and Cataclysm's lionfish are raw fish none of the shared tags hold
+        assertEquals(Set.of("#c:foods/raw_fish", "#c:raw_fish", "seadwellers:mussel", "seadwellers:salmon_roe", "cataclysm:lionfish"),
+                values("werewolves/tags/item/raw_fish.json"));
         assertEquals(Set.of("werewolves:liver", "create_vampirism:liver", "create_vampirism:animal_liver"), values("supernaturalbloodlines/tags/item/livers.json"));
         Set<String> oneDrop = new LinkedHashSet<>();
         ORGANS.stream().filter(o -> !o.endsWith("liver")).forEach(o -> oneDrop.add("create_vampirism:" + o));

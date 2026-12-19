@@ -333,3 +333,12 @@ parts/supernatural/client/hub/DollScenes.java | tensura | parts/supernatural/cli
 parts/hud/bite/VampirismFlare.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("vampirism"); FlareService only holds the blood hook and names none of it
 parts/hud/gametest/FlareGameTests.java | vampirism | parts/hud/HudPart.java#init | registered only after isLoaded("vampirism") and isLoaded("werewolves")
 parts/hud/gametest/FlareGameTests.java | werewolves | parts/hud/HudPart.java#init | as above
+compat/bloodaddons/PackFoodGameTests.java | tensura | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("tensura")
+compat/bloodaddons/PackFoodGameTests.java | vampirism | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("vampirism")
+compat/bloodaddons/PackFoodGameTests.java | werewolves | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("werewolves")
+compat/burnt/BlackFireSpread.java | burnt | mixin/blackfire/BlackFireTickMixin.java#supernaturalbloodlines$spread | its only caller outside GameTests, BlackFireTickMixin, is applied by BlackFireMixinPlugin only with Tensura and Burnt Additions
+compat/burnt/BlackFireSpread.java | tensura | mixin/blackfire/BlackFireTickMixin.java#supernaturalbloodlines$spread | its only caller outside GameTests, BlackFireTickMixin, is applied by BlackFireMixinPlugin only with Tensura and Burnt Additions
+compat/burnt/BlackFireSpreadGameTests.java | tensura | compat/CompatGameTests.java#register | registered as a GameTest only after isLoaded("tensura")
+parts/artifacts/gametest/AnyWolfsbaneGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set
+parts/bosses/gametest/BossWolfsbaneGameTests.java | werewolves | parts/bosses/BossesPart.java#init | registered as a GameTest only when the werewolves flag is set
+parts/supernatural/client/hub/FireScenes.java | vampirism | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); only DevScene.apply calls it, and apply returns unless tensura and vampirism are loaded

@@ -1,7 +1,7 @@
 {
     "replace": false,
     "values": [
-        "#supernaturalbloodlines:wolfsbane/common",
-        "#supernaturalbloodlines:wolfsbane/strains"
+        { "id": "#supernaturalbloodlines:wolfsbane/common", "required": false },
+        { "id": "#supernaturalbloodlines:wolfsbane/strains", "required": false }
     ]
 }

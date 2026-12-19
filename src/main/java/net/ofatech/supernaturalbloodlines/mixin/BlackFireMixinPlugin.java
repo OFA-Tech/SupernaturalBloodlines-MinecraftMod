@@ -19,7 +19,8 @@ public final class BlackFireMixinPlugin implements IMixinConfigPlugin {
     public void onLoad(String mixinPackage) {
         LoadingModList mods = LoadingModList.get();
         boolean tensura = mods.getModFileById("tensura") != null;
-        spread = tensura && mods.getModFileById("burnt_additions") != null;
+        // Burnt Additions ships inside Burnt and needs it; both are checked so the spread code's Burnt classes are always there
+        spread = tensura && mods.getModFileById("burnt") != null && mods.getModFileById("burnt_additions") != null;
         smouldered = tensura && mods.getModFileById("smouldered") != null;
         LOG.info("Black fire spread mixin {}; Smouldered black fire mixins {}", spread ? "applied" : "NOT applied (needs Tensura and Burnt Additions)",
                 smouldered ? "applied" : "NOT applied (needs Tensura and Smouldered)");
