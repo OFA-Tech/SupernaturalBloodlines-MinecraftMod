@@ -96,15 +96,25 @@ public final class ForcedShiftNightGameTests {
         SireCall.overridePlayerLookup(map::get);
     }
 
+    // the clock before the test: a full-moon night left behind doubles a witch's mana and ends the daylight of the tests after (they run on the same world)
+    private static Long clockBefore;
+
     private static void night(MinecraftServer server, long day) {
         LunarEclipse.stop(server);
         LunarEclipse.resetRoll();
+        if (clockBefore == null) {
+            clockBefore = server.overworld().getDayTime();
+        }
         server.overworld().setDayTime(day * 24_000 + NIGHT);
     }
 
     private static void clean(ServerPlayer... players) {
         SireCall.overridePlayerLookup(null);
         PackMoonGift.reset();
+        if (clockBefore != null && players.length > 0) {
+            players[0].server.overworld().setDayTime(clockBefore);
+            clockBefore = null;
+        }
         for (ServerPlayer p : players) {
             if (VampirismAPI.factionPlayerHandler(p).getCurrentFaction() != null) {
                 VampirismAPI.factionPlayerHandler(p).leaveFaction(false);
@@ -200,6 +210,47 @@ public final class ForcedShiftNightGameTests {
             night(helper.getLevel().getServer(), fullMoonDay(born.getUUID(), false));
             helper.assertTrue(ForcedShift.tonight(born) == MoonClock.State.WILL_SHIFT, "on a night the coin does not spare, the state is " + ForcedShift.tonight(born));
             helper.assertFalse(forcedShiftCancelled(born), "control: the forced shift was cancelled on a night the coin does not spare");
+        } finally {
+            clean(born);
+        }
+        helper.succeed();
+    }
+
+    /** An anchor halves a bitten wolf's forced shift with the born wolf's coin; fullMoonDay picks a night that coin spares. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aBittenWolfWithAnAnchorIsSparedButThatDoesNotCount(GameTestHelper helper) {
+        LineTestPlayer bitten = wolf(helper, Rank.OMEGA, Lineage.BITTEN, Species.NONE, null, 3, 1.5);
+        unlock(helper, bitten, "werewolves:human_form");
+        bitten.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COMPASS));
+        try {
+            night(helper.getLevel().getServer(), fullMoonDay(bitten.getUUID(), true));
+            helper.assertTrue(MoonControl.forcedShiftHalved(bitten), "setup: the compass does not anchor the wolf");
+            helper.assertTrue(ForcedShift.tonight(bitten) == MoonClock.State.SPARED_TONIGHT, "the HUD state of an anchored bitten wolf is " + ForcedShift.tonight(bitten));
+            helper.assertTrue(forcedShiftCancelled(bitten), "the anchor's coin spared the wolf but the shift was forced");
+            ForcedShift.watch(bitten);
+            helper.assertTrue(survived(bitten) == 0, "an anchor's spare counted as surviving the forced shift");
+            helper.assertTrue(!bitten.received(ForcedShift.HELD_MESSAGE), "the anchored wolf was told their own control held: " + bitten.heard());
+            helper.assertTrue(bitten.count(ForcedShift.SPARED_MESSAGE) == 1, "the spared message came " + bitten.count(ForcedShift.SPARED_MESSAGE) + " times");
+        } finally {
+            clean(bitten);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void aBornWolfsAnchorControlHoldsTheMoonAndCountsForControlledButNotForSurviving(GameTestHelper helper) {
+        LineTestPlayer born = wolf(helper, Rank.OMEGA, Lineage.BORN, Species.NONE, null, 3, 1.5);
+        unlock(helper, born, "werewolves:human_form");
+        born.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COMPASS));
+        try {
+            night(helper.getLevel().getServer(), fullMoonDay(born.getUUID(), false));
+            helper.assertTrue(MoonControl.earned(born) == MoonControl.Control.HALF, "the anchor's HALF no longer counts for the rung Controlled (L-WOL-3a): " + MoonControl.earned(born));
+            helper.assertFalse(MoonControl.holdsOwnMoon(born), "the anchor counts as the wolf's own hold on the moon");
+            helper.assertTrue(ForcedShift.tonight(born) == MoonClock.State.CONTROLLED, "the HUD state of an anchored born wolf is " + ForcedShift.tonight(born));
+            helper.assertTrue(forcedShiftCancelled(born), "the anchored born wolf was forced to shift");
+            ForcedShift.watch(born);
+            helper.assertTrue(survived(born) == 0, "the anchor's control counted as surviving the forced shift");
+            helper.assertTrue(!born.received(ForcedShift.HELD_MESSAGE), "the anchored wolf was told their own control held: " + born.heard());
         } finally {
             clean(born);
         }

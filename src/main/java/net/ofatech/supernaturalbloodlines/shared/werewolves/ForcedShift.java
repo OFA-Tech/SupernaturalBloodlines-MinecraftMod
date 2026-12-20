@@ -169,7 +169,7 @@ public final class ForcedShift {
         if (isForced(e)) {
             if (MoonControl.of(p) != MoonControl.Control.NONE) {
                 e.setCanceled(true);
-                if (MoonControl.earned(p) != MoonControl.Control.NONE) {
+                if (MoonControl.holdsOwnMoon(p)) {
                     creditHeld(p);
                 }
             } else if (halvedAndSpared(p)) {
