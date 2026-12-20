@@ -1,6 +1,7 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
 
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
@@ -16,27 +17,19 @@ import net.ofatech.supernaturalbloodlines.shared.species.PrestigeQuests;
 final class PrestigeRows {
     private static final String KEY = PageKit.HUB + "quests.";
     private static final String PRESTIGE_SCREEN = "org.crypticdev.stextras.client.screen.STPrestigeScreens";
-    /** How often the page asks stextras to resend the quests while it is shown, as stextras' own screen does when it opens. */
-    private static final long REFRESH_MS = 10_000;
-    private static long lastRefresh;
 
     private PrestigeRows() {
     }
 
-    /** True when there is a section to draw (stextras is loaded and readable). */
+    /** True when there is a section to draw: stextras is loaded and readable here, and the server has it too (else it sends no quests). */
     static boolean shown() {
-        return PrestigeQuests.available();
+        var type = PrestigeQuests.refreshType();
+        var connection = Minecraft.getInstance().getConnection();
+        return type != null && connection != null && connection.hasChannel(type);
     }
 
     static int render(HubScreen.Frame f, int x, int y, int w) {
-        if (!shown()) {
-            return y;
-        }
-        long now = System.currentTimeMillis();
-        if (now - lastRefresh > REFRESH_MS) {
-            lastRefresh = now;
-            PrestigeQuests.requestRefresh();
-        }
+        PrestigeQuests.requestRefresh(System.currentTimeMillis());
         HubTheme t = f.theme();
         y = BookKit.caps(f, Component.translatable(KEY + "prestige"), x, y + 2, w, t.muted());
         List<PrestigeQuests.Row> rows = PrestigeQuests.read();
@@ -61,8 +54,12 @@ final class PrestigeRows {
             }
             y += 18;
         }
+        Runnable opener = ForeignScreens.opener(PrestigeQuests.MOD, PRESTIGE_SCREEN);
+        if (opener == null) {
+            return y;
+        }
         Component open = Component.translatable(KEY + "prestige_open");
-        BookKit.link(f, "link:prestige", open, x, y + 1, List.of(open), ForeignScreens.opener(PrestigeQuests.MOD, PRESTIGE_SCREEN));
+        BookKit.link(f, "link:prestige", open, x, y + 1, List.of(open), opener);
         return y + 16;
     }
 }

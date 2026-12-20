@@ -23,8 +23,9 @@ public final class PrestigeQuestGameTests {
         Object daily = cat.getMethod("valueOf", String.class).invoke(null, "DAILY");
         Collection<?> quests = (Collection<?>) reg.getMethod("byCategory", cat).invoke(reg.getField("INSTANCE").get(null), daily);
         helper.assertTrue(!quests.isEmpty(), "stextras loaded no daily quests: the data the hub lists is gone");
+        helper.assertTrue(PrestigeQuests.refreshType() != null, "stextras' open prestige screen packet type is missing");
         // on the server the client copies are empty: the reader answers, it does not throw
-        helper.assertTrue(PrestigeQuests.read() != null, "read() gave null");
+        helper.assertTrue(PrestigeQuests.read().isEmpty(), "read() on a server should be empty");
         helper.succeed();
     }
 }

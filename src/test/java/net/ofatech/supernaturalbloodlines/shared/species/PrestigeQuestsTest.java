@@ -13,20 +13,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class PrestigeQuestsTest {
 
     private static final Map<String, PrestigeQuests.Def> DEFS = Map.of(
-            "stextras:daily/novice/kill_slime", new PrestigeQuests.Def("Kill Slime", 8),
-            "stextras:daily/novice/name_slime", new PrestigeQuests.Def("Name Slime", 1),
-            "stextras:weekly/adept/mine", new PrestigeQuests.Def("Mine Ore", 20),
-            "stextras:required/0/kill_ogre", new PrestigeQuests.Def("Kill Ogre", 3));
+            "stextras:daily_novice_kill_slime", new PrestigeQuests.Def("Kill Slime", 8),
+            "stextras:daily_novice_name_slime", new PrestigeQuests.Def("Name Slime", 1),
+            "stextras:weekly_adept_mine", new PrestigeQuests.Def("Mine Ore", 20),
+            "stextras:required_0_kill_ogre", new PrestigeQuests.Def("Kill Ogre", 3));
 
     @Test
     void rowsGoByStextrasCategoryOrderOpenBeforeDoneAndUnknownIdsAreSkipped() {
         Map<Category, Set<String>> active = new EnumMap<>(Category.class);
-        active.put(Category.REQUIRED, Set.of("stextras:required/0/kill_ogre"));
-        active.put(Category.DAILY, Set.of("stextras:daily/novice/kill_slime", "stextras:daily/novice/name_slime", "stextras:daily/gone"));
-        active.put(Category.WEEKLY, Set.of("stextras:weekly/adept/mine"));
+        active.put(Category.REQUIRED, Set.of("stextras:required_0_kill_ogre"));
+        active.put(Category.DAILY, Set.of("stextras:daily_novice_kill_slime", "stextras:daily_novice_name_slime", "stextras:daily_gone"));
+        active.put(Category.WEEKLY, Set.of("stextras:weekly_adept_mine"));
         Map<Category, Set<String>> completed = new EnumMap<>(Category.class);
-        completed.put(Category.DAILY, Set.of("stextras:daily/novice/name_slime"));
-        Map<String, Integer> progress = Map.of("stextras:daily/novice/kill_slime", 3, "stextras:weekly/adept/mine", 25);
+        completed.put(Category.DAILY, Set.of("stextras:daily_novice_name_slime"));
+        Map<String, Integer> progress = Map.of("stextras:daily_novice_kill_slime", 3, "stextras:weekly_adept_mine", 25);
 
         List<Row> rows = PrestigeQuests.assemble(active, completed, id -> progress.getOrDefault(id, 0), DEFS::get);
 
@@ -45,24 +45,27 @@ class PrestigeQuestsTest {
     @Test
     void aCompletedQuestNoLongerActiveIsStillListed() {
         Map<Category, Set<String>> completed = new EnumMap<>(Category.class);
-        completed.put(Category.REQUIRED, Set.of("stextras:required/0/kill_ogre"));
+        completed.put(Category.REQUIRED, Set.of("stextras:required_0_kill_ogre"));
         List<Row> rows = PrestigeQuests.assemble(Map.of(), completed, id -> 0, DEFS::get);
         assertEquals(1, rows.size());
         assertTrue(rows.get(0).done());
     }
 
     @Test
-    void categoriesUseStextrasOwnMenuKeysAndNamesTryAKeyFirst() {
-        assertEquals("stextras.prestige_menu.quest_category_1", Category.DAILY.key());
-        assertEquals("stextras.prestige_menu.quest_category_2", Category.WEEKLY.key());
-        assertEquals("stextras.prestige_menu.quest_category_3", Category.REPEATABLE.key());
-        assertEquals("stextras.prestige_menu.quest_category_4", Category.REQUIRED.key());
-        assertEquals("stextras.quest.daily.novice.kill_slime", PrestigeQuests.nameKey("stextras:daily/novice/kill_slime"));
+    void categoriesUseOurKeysAndNamesTryOurDataKeyFirst() {
+        assertEquals("supernaturalbloodlines.hub.quests.prestige.daily", Category.DAILY.key());
+        assertEquals("supernaturalbloodlines.hub.quests.prestige.weekly", Category.WEEKLY.key());
+        assertEquals("supernaturalbloodlines.hub.quests.prestige.repeatable", Category.REPEATABLE.key());
+        assertEquals("supernaturalbloodlines.hub.quests.prestige.required", Category.REQUIRED.key());
+        Row row = new Row(Category.DAILY, "stextras:daily_novice_kill_slime", "Kill Slime", 0, 8, false);
+        assertEquals(net.minecraft.network.chat.Component.translatableWithFallback("supernaturalbloodlines.prestige_quest.daily_novice_kill_slime.name", "Kill Slime"), row.title());
     }
 
     @Test
     void withoutStextrasThereIsNothingAndNoCrash() {
         assertEquals(List.of(), PrestigeQuests.read());
         assertFalse(PrestigeQuests.available());
+        assertNull(PrestigeQuests.refreshType(), "no packet type, so the client never checks or sends");
+        assertFalse(PrestigeQuests.requestRefresh(Long.MAX_VALUE / 2));
     }
 }

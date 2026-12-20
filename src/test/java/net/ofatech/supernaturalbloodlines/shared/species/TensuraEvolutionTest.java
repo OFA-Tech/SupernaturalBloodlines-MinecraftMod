@@ -28,9 +28,17 @@ class TensuraEvolutionTest {
         List<TensuraEvolution> none = TensuraEvolution.trackedOnly(java.util.Optional.empty(), byId, all);
         assertEquals(1, none.size());
         assertTrue(none.get(0).isUntracked() && !none.get(0).readable() && none.get(0).requirements().isEmpty());
-        assertEquals(none, TensuraEvolution.trackedOnly(java.util.Optional.of("tensura:gone"), byId, all), "a track that is no longer a target counts as none");
+        List<TensuraEvolution> read = List.of(a, b);
+        assertEquals(none, TensuraEvolution.trackedOnly(java.util.Optional.of("tensura:gone"), byId, read), "a track that is no longer a target counts as none");
+        assertEquals(all, TensuraEvolution.trackedOnly(java.util.Optional.of("tensura:gone"), byId, all), "the track may be the unread target: every row");
         assertFalse(a.isUntracked());
-        assertEquals("tensura.untracked", TensuraEvolution.labelKey(none.get(0)));
+    }
+
+    @Test
+    void aRaceWithNothingToEvolveIntoGetsNoNothingTrackedRow() {
+        assertEquals(List.of(), TensuraEvolution.trackedOnly(java.util.Optional.empty(), java.util.Map.of(), List.of()));
+        TensuraEvolution unread = new TensuraEvolution(TensuraEvolution.key("unread.next"), TensuraEvolution.UNREAD, List.of());
+        assertEquals(List.of(unread), TensuraEvolution.trackedOnly(java.util.Optional.empty(), java.util.Map.of(), List.of(unread)));
     }
 
     @Test

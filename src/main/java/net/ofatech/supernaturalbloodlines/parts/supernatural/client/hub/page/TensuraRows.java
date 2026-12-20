@@ -27,10 +27,13 @@ final class TensuraRows {
             int tw = KitDraw.sourceTag(f.g, f.font(), t, SourceTag.TEN, x, y + 1);
             if (evo.isUntracked()) {
                 // nothing tracked: say so, and open Tensura's own evolution screen to pick one
-                y = PageKit.wrapped(f, Component.translatable(KEY + "tensura.untracked"), x + tw + 4, y + 2, w - tw - 4, t.muted()) + 2;
-                Component open = Component.translatable(KEY + "tensura_open");
-                BookKit.link(f, "link:tensura_evolution", open, x + tw + 4, y, List.of(open), ForeignScreens.opener("tensura", EVOLUTION_SCREEN));
-                y += 16;
+                y = PageKit.wrapped(f, evo.targetName(), x + tw + 4, y + 2, w - tw - 4, t.muted()) + 2;
+                Runnable opener = ForeignScreens.opener("tensura", EVOLUTION_SCREEN);
+                if (opener != null) {
+                    Component open = Component.translatable(KEY + "tensura_open");
+                    BookKit.link(f, "link:tensura_evolution", open, x + tw + 4, y, List.of(open), opener);
+                    y += 16;
+                }
                 continue;
             }
             Component label = evo.isMore() ? text(evo.targetName())

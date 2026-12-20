@@ -163,7 +163,7 @@ public final class SupernaturalPart {
             if (ModList.get().isLoaded("tensura")) {
                 e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.TensuraEvolutionGameTests.class);
             }
-            if (ModList.get().isLoaded("stextras")) {
+            if (ModList.get().isLoaded(net.ofatech.supernaturalbloodlines.shared.species.PrestigeQuests.MOD)) {
                 e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.PrestigeQuestGameTests.class);
             }
             if (ModList.get().isLoaded("enchanted")) {

@@ -11,8 +11,10 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.shared.i18n.DataText;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -23,27 +25,24 @@ import org.jetbrains.annotations.Nullable;
 public final class PrestigeQuests {
     public static final String MOD = "stextras";
 
-    /** The four quest tabs of stextras' Prestige screen, in its order, each headed by stextras' own key. */
+    /** How often the hub asks stextras to resend the quests while the section is shown, as stextras' own screen does when it opens. */
+    static final long REFRESH_MS = 10_000;
+
+    /** The four quest tabs of stextras' Prestige screen, in its order, each headed by our own key (stextras ships its headings in English only). */
     public enum Category {
-        DAILY(1), WEEKLY(2), REPEATABLE(3), REQUIRED(4);
-
-        private final int tab;
-
-        Category(int tab) {
-            this.tab = tab;
-        }
+        DAILY, WEEKLY, REPEATABLE, REQUIRED;
 
         public String key() {
-            return "stextras.prestige_menu.quest_category_" + tab;
+            return "supernaturalbloodlines.hub.quests.prestige." + name().toLowerCase(java.util.Locale.ROOT);
         }
     }
 
     public record Def(String name, int amount) {}
 
     public record Row(Category category, String id, String name, int progress, int amount, boolean done) {
-        /** stextras has no key for a quest name (it is English in its data): a pack that adds {@link #nameKey} gets the player's language. */
+        /** stextras has no key for a quest name (it is English in its data): our {@code supernaturalbloodlines.prestige_quest.<id path>.name} line, else that English. */
         public Component title() {
-            return Component.translatableWithFallback(nameKey(id), name);
+            return DataText.of("prestige_quest", id.substring(id.indexOf(':') + 1), "name", name);
         }
     }
 
@@ -58,6 +57,8 @@ public final class PrestigeQuests {
     private static Field amount;
     private static Class<? extends Enum> questCategory;
     private static Method openScreenPacket;
+    private static CustomPacketPayload.Type<?> refreshType;
+    private static long lastRefresh = Long.MIN_VALUE / 2;
 
     private PrestigeQuests() {}
 
@@ -86,11 +87,24 @@ public final class PrestigeQuests {
         }
     }
 
-    /** Asks stextras' server to assign the day's quests and resend them: the packet its own Prestige screen sends when it opens. False when it cannot be sent. */
-    public static boolean requestRefresh() {
-        if (!available() || openScreenPacket == null) {
+    /**
+     * The type of stextras' "open prestige screen" packet, so the client can check the server has its channel (a server without stextras answers nothing). Null
+     * without stextras or when the packet was not found.
+     */
+    @Nullable
+    public static CustomPacketPayload.Type<?> refreshType() {
+        return available() ? refreshType : null;
+    }
+
+    /**
+     * At most once every {@link #REFRESH_MS}, asks stextras' server to assign the day's quests and resend them: the packet its own Prestige screen sends when it
+     * opens. The caller checks the server has {@link #refreshType()}'s channel. False when nothing was sent.
+     */
+    public static boolean requestRefresh(long nowMs) {
+        if (!available() || openScreenPacket == null || nowMs - lastRefresh <= REFRESH_MS) {
             return false;
         }
+        lastRefresh = nowMs;
         try {
             openScreenPacket.invoke(null);
             return true;
@@ -121,12 +135,6 @@ public final class PrestigeQuests {
             out.addAll(rows);
         }
         return out;
-    }
-
-    /** {@code stextras:daily/novice/kill_slime} to {@code stextras.quest.daily.novice.kill_slime}. */
-    static String nameKey(String id) {
-        int colon = id.indexOf(':');
-        return MOD + ".quest." + id.substring(colon + 1).replace('/', '.');
     }
 
     private static Set<String> ids(@Nullable Set<ResourceLocation> ids) {
@@ -164,7 +172,7 @@ public final class PrestigeQuests {
         }
     }
 
-    /** Finds every stextras member used here (only QuestRegistry's class init runs). Public for the GameTest that pins it against the real jar. */
+    /** Finds every stextras member used here (only QuestRegistry's and the packet's class init run). Public for the GameTest that pins it against the real jar. */
     @SuppressWarnings("unchecked")
     public static boolean resolve() {
         if (initialized) {
@@ -191,12 +199,10 @@ public final class PrestigeQuests {
                 for (Category c : Category.values()) {
                     Enum.valueOf(questCategory, c.name());
                 }
-                try {
-                    openScreenPacket = Class.forName("org.crypticdev.stextras.net.C2S.OpenPrestigeScreenPacket", false, cl).getMethod("sendToServer");
-                } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                    openScreenPacket = null; // the list still shows what was last synced
-                }
-                resolved = registry != null;
+                Class<?> packet = Class.forName("org.crypticdev.stextras.net.C2S.OpenPrestigeScreenPacket", false, cl);
+                openScreenPacket = packet.getMethod("sendToServer");
+                refreshType = (CustomPacketPayload.Type<?>) packet.getField("TYPE").get(null);
+                resolved = registry != null && refreshType != null;
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 resolved = false;
             }

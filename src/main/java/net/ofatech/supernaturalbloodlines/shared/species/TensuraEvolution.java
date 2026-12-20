@@ -57,19 +57,24 @@ public record TensuraEvolution(Component targetName, float progress, List<Requir
 
     /**
      * Only the evolution the player tracks in Tensura. {@code tracked} is null when the track could not be read (every row is kept, as before), empty when nothing
-     * is tracked; a track that is not among {@code byId}'s targets (left over after an evolution) counts as nothing tracked.
+     * is tracked; a track that is not among {@code byId}'s targets (left over after an evolution) counts as nothing tracked. {@code all} is {@code byId}'s rows plus
+     * the unread ones. Every row is kept when there is no target at all (a race with nothing to evolve into), or when the track is not among the read targets
+     * while some target could not be read (it may be that one).
      */
     public static <K> List<TensuraEvolution> trackedOnly(@org.jetbrains.annotations.Nullable java.util.Optional<K> tracked, java.util.Map<K, TensuraEvolution> byId, List<TensuraEvolution> all) {
-        if (tracked == null) {
+        if (tracked == null || byId.isEmpty()) {
             return all;
         }
         TensuraEvolution row = tracked.map(byId::get).orElse(null);
+        if (row == null && tracked.isPresent() && all.size() > byId.size()) {
+            return all;
+        }
         return List.of(row != null ? row : new TensuraEvolution(key("untracked"), UNREAD, List.of()));
     }
 
-    /** Which row label the client draws: a readable target, a "+N more" row, a "nothing tracked" row, or a "could not read" row. */
+    /** Which row label the client draws: a readable target, a "+N more" row, or a "could not read" row (a "nothing tracked" row draws its own name). */
     public static String labelKey(TensuraEvolution e) {
-        return e.isMore() ? "tensura.more" : e.isUntracked() ? "tensura.untracked" : e.readable() ? "tensura_row" : "tensura_unread";
+        return e.isMore() ? "tensura.more" : e.readable() ? "tensura_row" : "tensura_unread";
     }
 
     /** At most {@link #MAX_TARGETS}: past it the last place is a "+N more" row. */

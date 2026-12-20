@@ -85,11 +85,7 @@ public final class TensuraEvolutionBridge {
             byId.put(t.getKey(), row);
         }
         rows.addAll(out);
-        Optional<Object> tracked = tracked(p);
-        if (tracked != null && tracked.isPresent() && !byId.containsKey(tracked.get()) && !out.isEmpty()) {
-            tracked = null; // the tracked target may be one that could not be read: list what was read rather than say nothing is tracked
-        }
-        return TensuraEvolution.trackedOnly(tracked, byId, List.copyOf(rows));
+        return TensuraEvolution.trackedOnly(tracked(p), byId, List.copyOf(rows));
     }
 
     /** The id of the evolution the player tracks in Tensura's evolution screen: empty when none, null when it cannot be read. */
