@@ -17,4 +17,10 @@ public record RealTask(String side, String id, Component title, int status, int 
     public static final int DONE = 2;
     /** The most tasks one list carries. */
     public static final int MAX = 80;
+
+    /** The side of a faction's tasks, by faction id: Werewolves' are "werewolves", Vampirism's hunters "hunter", its vampires "vampirism". */
+    public static String sideOf(String faction) {
+        return faction.startsWith("werewolves:") ? "werewolves"
+                : net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace.HUNTER_FACTION.equals(faction) ? "hunter" : "vampirism";
+    }
 }

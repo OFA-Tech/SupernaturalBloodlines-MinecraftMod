@@ -195,9 +195,7 @@ public final class HubModel {
         return new TaskRow(race, t, state, progress, target, done || t.detector().counting(), source(t), text(t), List.of());
     }
 
-    /** The mod the task is about, for its tag: a level step is its faction's mod (Vampirism's hunter faction is "hunter"), a rite is Enchanted's, the apex tier Tensura's, anything else ours. */
-    static final String HUNTER_FACTION = "vampirism:hunter";
-
+    /** The mod the task is about, for its tag: a level step is its faction's side (Vampirism's hunter faction is "hunter"), a rite is Enchanted's, the apex tier Tensura's, anything else ours. */
     public static String source(TaskSpec t) {
         if (t.isGroup()) {
             List<String> sources = t.anyOf().stream().map(HubModel::source).distinct().toList();
@@ -206,10 +204,7 @@ public final class HubModel {
         return switch (t.detector()) {
             case RITE -> "enchanted";
             case TENSURA_TIER -> "tensura";
-            case LEVEL -> {
-                String faction = t.args().getOrDefault("faction", "");
-                yield faction.startsWith("werewolves:") ? "werewolves" : HUNTER_FACTION.equals(faction) ? "hunter" : "vampirism";
-            }
+            case LEVEL -> net.ofatech.supernaturalbloodlines.shared.hub.RealTask.sideOf(t.args().getOrDefault("faction", ""));
             default -> "species";
         };
     }

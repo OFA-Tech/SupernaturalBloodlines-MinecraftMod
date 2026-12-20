@@ -17,8 +17,9 @@ class BookGuidePageTest {
             int rule = BookGuidePage.ruleY(y);
             assertTrue(rule >= band.y() && rule + 1 <= y, "the group rule is inside the band, above its text");
             assertTrue(rule >= y - BookGuidePage.ROW + font, "and below the text of the row above");
-            // the ring is drawn 2 px outside the rect it gets: given the band less 2 px, its outer edge is the band
-            assertTrue(band.y() + 2 - 2 >= band.y() && band.bottom() - 2 + 2 <= next.y(), "the focus ring stays in its row");
+            var ring = BookGuidePage.ring(band);
+            assertTrue(ring.y() - BookGuidePage.RING_OUT >= band.y() && ring.bottom() + BookGuidePage.RING_OUT <= next.y(), "the focus ring stays in its row");
+            assertTrue(ring.h() > 0, "and still has a box to frame");
         }
     }
 

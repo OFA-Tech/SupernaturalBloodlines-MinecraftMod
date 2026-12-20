@@ -22,11 +22,6 @@ public final class ScrollHint {
         return y + h <= clipBottom;
     }
 
-    /** Whether a row is whole inside the clip, top and bottom: a row half above the clip is not drawn either (no half-cut line under a fixed header). */
-    public static boolean rowWhole(int y, int h, int clipTop, int clipBottom) {
-        return y >= clipTop && rowFits(y, h, clipBottom);
-    }
-
     /**
      * How far a region may scroll: its content ended at {@code bottom}, drawn moved up by {@code offset}, in a viewport ending at {@code clipBottom}. Never
      * negative, and never past the content's end.

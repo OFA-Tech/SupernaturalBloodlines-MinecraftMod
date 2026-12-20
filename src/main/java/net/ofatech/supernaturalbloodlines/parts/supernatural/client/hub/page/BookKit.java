@@ -345,8 +345,9 @@ public final class BookKit {
         for (int i = 0; i < labels.size(); i++) {
             String s = labels.get(i);
             int sw = f.font().width(s);
-            if (cx + sw > x + w) {
-                break;
+            if (cx > x && cx + sw > x + w) { // a tab that does not fit starts a second line, so none is lost on a narrow page
+                cx = x;
+                y += 12;
             }
             int color = i == chosen ? t.accent() : t.muted();
             f.g.drawString(f.font(), s, cx, y, color, false);

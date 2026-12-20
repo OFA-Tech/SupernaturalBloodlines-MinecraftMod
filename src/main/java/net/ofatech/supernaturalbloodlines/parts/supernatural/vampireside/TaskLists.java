@@ -46,18 +46,13 @@ public final class TaskLists {
                     add(out, "werewolves", current, p);
                 }
             } else if (current != null) {
-                add(out, sideOf(current.getFaction().getID().toString()), current, p);
+                add(out, RealTask.sideOf(current.getFaction().getID().toString()), current, p);
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOG.warn("Could not read the tasks of {}: {}", p.getGameProfile().getName(), e.toString());
             return List.of();
         }
         return out.size() > RealTask.MAX ? List.copyOf(out.subList(0, RealTask.MAX)) : List.copyOf(out);
-    }
-
-    /** The Quests tab of a faction's tasks: Werewolves' under WW, Vampirism's hunters under HNT, its vampires under VMP. */
-    static String sideOf(String faction) {
-        return faction.startsWith("werewolves:") ? "werewolves" : "vampirism:hunter".equals(faction) ? "hunter" : "vampirism";
     }
 
     @SuppressWarnings("unchecked")

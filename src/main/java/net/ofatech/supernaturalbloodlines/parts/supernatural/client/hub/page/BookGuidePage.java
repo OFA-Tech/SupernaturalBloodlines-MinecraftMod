@@ -41,6 +41,14 @@ public final class BookGuidePage implements HubPageView {
         return new Rect(x - 1, y - ROW_ABOVE, w + 2, ROW);
     }
 
+    /** How far outside its box a focus ring is drawn, at most: 2 px flat (KitDraw), 3 px with a kit picture (UiKit.focus). */
+    static final int RING_OUT = 3;
+
+    /** The box given to the focus ring of a row: the band less the ring's reach, so the ring stays inside the row and never crosses its neighbours. */
+    static Rect ring(Rect band) {
+        return new Rect(band.x() + RING_OUT, band.y() + RING_OUT, band.w() - 2 * RING_OUT, band.h() - 2 * RING_OUT);
+    }
+
     /** The y of the rule over a row that starts a group: the band's top pixel, clear of the text under it and of the row above. */
     static int ruleY(int y) {
         return y - ROW_ABOVE;
@@ -93,8 +101,7 @@ public final class BookGuidePage implements HubPageView {
             String target = "chapter:" + id;
             f.target(target, hit, List.of(name), () -> chapter = id);
             if (drawn && f.focused(target)) {
-                // the ring is drawn 2 px outside the box it is given: given the band less 2 px, it stays inside the row and never crosses its neighbours
-                KitDraw.focusRing(f.g, new Rect(hit.x() + 2, hit.y() + 2, hit.w() - 4, hit.h() - 4), t.focusColor());
+                KitDraw.focusRing(f.g, ring(hit), t.focusColor());
             }
             y += ROW;
         }

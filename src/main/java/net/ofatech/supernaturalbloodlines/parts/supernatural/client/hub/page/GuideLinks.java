@@ -33,12 +33,12 @@ public final class GuideLinks {
     private GuideLinks() {
     }
 
-    /** Draws the link below the chapter's text when the chapter has one; returns the y below it. */
     /** What the Guide's right page shows: the chapter, and inside Diaries the book open in it. */
     static String shown(String chapter) {
         return chapter + "|" + LoreView.openBook();
     }
 
+    /** Draws the link below the chapter's text when the chapter has one; returns the y below it. */
     static int after(HubScreen.Frame f, String chapter, Rect s, int y) {
         if (!CHAPTER.equals(chapter)) {
             return y;

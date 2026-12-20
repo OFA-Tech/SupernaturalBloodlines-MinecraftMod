@@ -125,6 +125,7 @@ public final class BloodMoonPathPage implements HubPageView {
     /** The right card: the next rung's name and its tasks as cards with a progress bar, then the reward. */
     private void card(HubScreen.Frame f, Rect col, HubModel.LadderView ladder) {
         HubTheme t = f.theme();
+        f.shows("right", ladder == null ? "" : ladder.race()); // another ladder starts at its top
         int y = f.begin("right");
         if (ladder == null || ladder.atTop()) {
             f.end(PageKit.wrapped(f, Component.translatable(KEY + "complete"), col.x(), y, col.w(), t.ink()));

@@ -81,10 +81,11 @@ final class QuestFilter {
 
     /**
      * A row is under a tab when its own source is that mod's: a "One of" step is whole under its own tab (SB) and All. The Hunter tab also holds every step of our
-     * hunter ladder, whatever mod a step counts in.
+     * hunter ladder, whatever mod a step counts in, and SB holds them too: the ladder is ours, even its Vampirism level steps.
      */
     static boolean matches(HubModel.TaskRow row, SourceTag tag) {
-        return SourceTag.of(row.source()) == tag || tag == SourceTag.HNT && row.race() == net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace.HUNTER;
+        boolean hunterLadder = row.race() == net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace.HUNTER;
+        return SourceTag.of(row.source()) == tag || hunterLadder && (tag == SourceTag.HNT || tag == SourceTag.SB);
     }
 
     /**

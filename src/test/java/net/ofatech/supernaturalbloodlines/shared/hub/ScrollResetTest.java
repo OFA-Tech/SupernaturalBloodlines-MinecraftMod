@@ -35,11 +35,4 @@ class ScrollResetTest {
         int pinned = Math.max(shortEnd, ScrollHint.floor(clipBottom, stale));
         assertEquals(0, ScrollHint.maxScroll(pinned, stale, clipBottom), "the fix: the floor in drawing coordinates keeps nothing");
     }
-
-    @Test
-    void aRowHalfAboveTheClipIsNotDrawn() {
-        assertTrue(ScrollHint.rowWhole(40, 12, 40, 200));
-        assertFalse(ScrollHint.rowWhole(34, 12, 40, 200), "half under the top edge");
-        assertFalse(ScrollHint.rowWhole(190, 12, 40, 200), "half under the bottom edge");
-    }
 }

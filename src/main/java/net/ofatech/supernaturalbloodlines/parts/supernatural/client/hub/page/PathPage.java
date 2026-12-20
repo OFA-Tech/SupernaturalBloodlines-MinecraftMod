@@ -244,6 +244,7 @@ public final class PathPage implements HubPageView {
         Rect r = f.region(HubLayout.SIDE);
         // the bookmarks hang in the right page's header band (the margin note is on the left page), so they never touch it
         LadderTabs.render(f, r.x(), r.y() - LadderTabs.BAND, r.w());
+        f.shows(HubLayout.SIDE, LadderTabs.shown(f).stream().map(HubModel.LadderView::race).toList()); // another ladder starts at its top
         int y = f.begin(HubLayout.SIDE);
         if (v.ghoul()) {
             f.end(turning(f, r, y));

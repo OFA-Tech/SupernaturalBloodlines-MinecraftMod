@@ -604,7 +604,7 @@ final class DevDemo {
     /** A vampire hunter at hunter level 4: our hunter ladder, and two of Vampirism's hunter tasks (one taken, one offered at a master). */
     private static HubView hunter(HubView v) {
         List<SupernaturalRace> races = List.of(SupernaturalRace.HUNTER);
-        String side = "hunter"; // what TaskLists.sideOf gives Vampirism's hunter faction
+        String side = net.ofatech.supernaturalbloodlines.shared.hub.RealTask.sideOf("vampirism:hunter");
         List<HubModel.TaskRow> real = HubModel.real(List.of(
                 new net.ofatech.supernaturalbloodlines.shared.hub.RealTask(side, "vampirism:hunter_minion_equipment", net.minecraft.network.chat.Component.translatable("task.vampirism.hunter_minion_equipment"),
                         net.ofatech.supernaturalbloodlines.shared.hub.RealTask.ACCEPTED, 1, 3),

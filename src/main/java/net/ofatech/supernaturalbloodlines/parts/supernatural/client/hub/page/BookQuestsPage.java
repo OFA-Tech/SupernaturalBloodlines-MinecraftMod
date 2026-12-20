@@ -36,6 +36,7 @@ public final class BookQuestsPage implements HubPageView {
         Optional<HubModel.TaskRow> chosen = quests.chosen(f, all);
 
         Rect r = f.region(BookKit.MAIN);
+        f.shows(BookKit.MAIN, quests.filter()); // another tab starts at the top of its list
         int y = BookKit.headNoRule(f, BookKit.MAIN, Component.translatable(KEY + "title"), null);
         y = BookKit.filterRow(f, quests.labels(), quests.filter(), r.x(), y + 1, r.w(), quests::filter);
         t.drawRule(f.g, r.x(), y, r.w());

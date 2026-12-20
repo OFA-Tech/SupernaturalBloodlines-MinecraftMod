@@ -131,6 +131,10 @@ class HubModelTest {
         assertEquals("hunter", HubModel.source(level.apply("vampirism:hunter")), "Vampirism's hunter faction has its own tag");
         assertEquals("vampirism", HubModel.source(level.apply("vampirism:vampire")));
         assertEquals("werewolves", HubModel.source(level.apply("werewolves:werewolf")));
+        // the real tasks' side (TaskLists) is the same rule
+        assertEquals("hunter", net.ofatech.supernaturalbloodlines.shared.hub.RealTask.sideOf("vampirism:hunter"));
+        assertEquals("vampirism", net.ofatech.supernaturalbloodlines.shared.hub.RealTask.sideOf("vampirism:vampire"));
+        assertEquals("werewolves", net.ofatech.supernaturalbloodlines.shared.hub.RealTask.sideOf("werewolves:werewolf"));
     }
 
     @Test

@@ -188,6 +188,7 @@ public final class StageGalleryPage implements HubPageView {
             top += PageWidgets.H + 3;
         }
         f.reserveTop(RIGHT, top - r.y());
+        f.shows(RIGHT, st.section + "|" + st.group + "|" + st.slot); // another tab or slot starts at its top
         int y = f.begin(RIGHT);
         if (st.section == GalleryState.Section.FACE) {
             y = GalleryParts.face(f, c, x, y, w, t.ink(), t.muted(), false);

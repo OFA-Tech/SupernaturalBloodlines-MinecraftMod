@@ -176,6 +176,7 @@ public final class BookGalleryPage implements HubPageView {
             }
         }
         f.reserveTop(HubLayout.SIDE, top - r.y());
+        f.shows(HubLayout.SIDE, st.section + "|" + st.group + "|" + st.slot); // another tab or slot starts at its top
         int y = f.begin(HubLayout.SIDE);
         if (raceGallery()) {
             if (st.slot != null) {

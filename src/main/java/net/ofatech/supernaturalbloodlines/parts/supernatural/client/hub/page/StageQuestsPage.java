@@ -40,6 +40,7 @@ public final class StageQuestsPage implements HubPageView {
 
         BookKit.moonHead(f, Component.translatable(KEY + "title"), Component.translatable(BOOK + "subtitle"));
         Rect s = f.region(BookKit.FULL);
+        f.shows(BookKit.FULL, quests.filter()); // another tab starts at the top of its list
         int y = f.begin(BookKit.FULL);
         int w = Math.min(s.w(), 480);
         int x = s.x() + (s.w() - w) / 2;
@@ -100,6 +101,10 @@ public final class StageQuestsPage implements HubPageView {
         for (int i = 0; i < labels.size(); i++) {
             int pw = SourceTag.width(f.font().width(labels.get(i)));
             int fill = i == 0 ? t.accent() : t.sourceColor(quests.filters().get(i - 1).source());
+            if (cx > x && cx + pw > x + w) { // a pill that does not fit starts a second line instead of running off the stage
+                cx = x;
+                y += 17;
+            }
             Rect pill = new Rect(cx, y, pw, 13);
             int text = BookKit.chip(f, pill, i == quests.filter(), f.hovered(pill));
             int dotY = pill.y() + (pill.h() - SourceTag.STRIPE_H) / 2;
