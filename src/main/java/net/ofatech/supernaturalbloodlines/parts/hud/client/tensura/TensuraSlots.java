@@ -80,7 +80,8 @@ public final class TensuraSlots {
         String detail = skill instanceof TensuraSkill ts && inst.getModes() > 1 ? ts.getModeName(inst, mode).getString() : null;
         return new SlotView(skill.getSkillIcon(), key, fraction, SkillCooldown.seconds(left), inst.isToggled(),
                 inst.canInteractSkill(p) ? null : GREY_BLOCKED, name, detail, mastery(p, skill, inst), skill.getSkillDescription().getString(), modes(skill, inst, mode))
-                .withKind(skill instanceof TensuraSkill ? TensuraProvider.kindOf(inst, p) : null);
+                .withKind(skill instanceof TensuraSkill ? TensuraProvider.kindOf(inst, p) : null)
+                .withOutput(net.ofatech.supernaturalbloodlines.parts.hud.tensura.SkillScroll.label(inst));
     }
 
     /** Every mode of a multi-mode skill by Tensura's own names, only while the mode key is held (the names are translated, so not every tick). */

@@ -25,6 +25,7 @@ public final class HudClient {
         BossBars.register();
         net.ofatech.supernaturalbloodlines.shared.hud.TrackerAccess.installHud();
         HudInput.register();
+        OutputKey.register();
         net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.WheelInput.register();
         net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.infinity.InfinityWheel.register();
         net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.DevWheel.install();

@@ -20,6 +20,8 @@ public final class HudKeys {
     public static final KeyMapping HUD_MODE = mapping(HudKeyDefaults.HUD_MODE);
     /** Held to open the skill wheel: a tap repeats the last power. */
     public static final KeyMapping WHEEL = mapping(HudKeyDefaults.WHEEL);
+    /** Held while scrolling: the wheel changes the output of the skill in the held or last-used slot ({@link OutputKey}). */
+    public static final KeyMapping SKILL_OUTPUT = mapping(HudKeyDefaults.SKILL_OUTPUT);
 
     private HudKeys() {
     }
@@ -35,5 +37,6 @@ public final class HudKeys {
         }
         e.register(HUD_MODE);
         e.register(WHEEL);
+        e.register(SKILL_OUTPUT);
     }
 }

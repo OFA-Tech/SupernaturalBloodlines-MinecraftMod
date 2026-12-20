@@ -25,7 +25,7 @@ class ForgematicaHotkeysTest {
     private static final Map<Integer, String> OUR_NAMES = Map.of(HudKeyDefaults.GLFW_R, "key.keyboard.r", HudKeyDefaults.GLFW_F, "key.keyboard.f",
             HudKeyDefaults.GLFW_V, "key.keyboard.v", HudKeyDefaults.GLFW_Z, "key.keyboard.z", HudKeyDefaults.GLFW_X, "key.keyboard.x",
             HudKeyDefaults.GLFW_C, "key.keyboard.c", HudKeyDefaults.GLFW_CAPS_LOCK, "key.keyboard.caps.lock", HudKeyDefaults.GLFW_HOME, "key.keyboard.home",
-            HudKeyDefaults.GLFW_G, "key.keyboard.g");
+            HudKeyDefaults.GLFW_G, "key.keyboard.g", HudKeyDefaults.GLFW_K, "key.keyboard.k");
 
     /** Hotkey name -> default, from the pack key list. */
     static Map<String, String> hotkeys() throws IOException {

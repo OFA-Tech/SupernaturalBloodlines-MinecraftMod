@@ -231,6 +231,19 @@ final class SlotArt {
         g.drawString(font, text, badge.x() + (badge.w() - w) / 2, badge.y() + 2, fade(UiKit.labelOver(kit, part, HudFaces.keyLetter(kit)), alpha), false);
     }
 
+    /**
+     * A skill's output beside its slot ({@link SlotBadge#output}): white on its own dark plate, so it reads the same over every theme and the world; gold with a gold rim for
+     * a moment after it was scrolled.
+     */
+    static void output(GuiGraphics g, Font font, HudLayout.Box slot, boolean leftColumn, String text, boolean scrolled, float alpha) {
+        HudLayout.Box at = SlotBadge.output(slot, leftColumn, font.width(text), g.guiWidth());
+        if (scrolled) {
+            g.renderOutline(at.x() - 1, at.y() - 1, at.w() + 2, at.h() + 2, fade(MasteryBar.GOLD, alpha));
+        }
+        g.fill(at.x(), at.y(), at.right(), at.bottom(), fade(0xC0101010, alpha));
+        g.drawString(font, text, at.x() + 1, at.y() + 1, fade(scrolled ? MasteryBar.GOLD : 0xFFF0F0F0, alpha), false);
+    }
+
     /** The segments of an outline: see {@link FrameStrip#outlineSegments}. */
     static List<int[]> segments(int w, int h, float share) {
         return FrameStrip.outlineSegments(w, h, share);

@@ -38,6 +38,7 @@ public final class TensuraInput {
         if (!HudSend.connected()) {
             return;
         }
+        net.ofatech.supernaturalbloodlines.parts.hud.client.OutputKey.used(hudSlot);
         AbilitySlot slot = TensuraSlots.slot(p, hudSlot);
         ResourceLocation skill = slot == null || slot.isEmpty() || slot.getSkill() == null ? null : slot.getSkill().getRegistryName();
         IAbility ab = TensuraStorages.getAbilityFrom(p);

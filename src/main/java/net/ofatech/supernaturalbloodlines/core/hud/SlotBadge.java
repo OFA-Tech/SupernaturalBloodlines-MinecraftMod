@@ -98,6 +98,20 @@ public final class SlotBadge {
         return new Box(slot.right() - 3, slot.y() - 5, MARK, MARK);
     }
 
+    /**
+     * The plate with a skill's output: beside the slot, on the column's outer side (left of the left column, right of the right one), centred on the slot, so it covers no
+     * badge, mark or seconds in any theme; on the inner side when the outer one would leave the screen. The box holds the text and a pixel of dark backing round it.
+     */
+    public static Box output(Box slot, boolean leftColumn, int textW, int screenW) {
+        int w = textW + 2;
+        int y = slot.y() + (HudLayout.SLOT - TEXT_H) / 2 - 1;
+        Box outer = new Box(leftColumn ? slot.x() - 3 - w : slot.right() + 3, y, w, TEXT_H + 2);
+        if (outer.x() >= 0 && outer.right() <= screenW) {
+            return outer;
+        }
+        return new Box(leftColumn ? slot.right() + 3 : slot.x() - 3 - w, y, w, TEXT_H + 2);
+    }
+
     /** A cooldown of 100 seconds or more is shown in minutes, so it never grows wider than two digits and a letter. */
     public static String timeLabel(int seconds) {
         return seconds < 100 ? seconds + "s" : Math.min(99, (seconds + 59) / 60) + "m";

@@ -345,3 +345,6 @@ parts/artifacts/gametest/AnyWolfsbaneGameTests.java | werewolves | parts/artifac
 parts/bosses/gametest/BossWolfsbaneGameTests.java | werewolves | parts/bosses/BossesPart.java#init | registered as a GameTest only when the werewolves flag is set
 parts/supernatural/client/hub/FireScenes.java | vampirism | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); only DevScene.apply calls it, and apply returns unless tensura and vampirism are loaded
 parts/supernatural/client/hub/DevPossession.java | tensura | parts/supernatural/client/hub/DevScene.java#apply | development only (DevScene possess_/release flags); its one caller sits behind isLoaded("tensura")
+parts/hud/gametest/SkillOutputGameTests.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura")
+parts/hud/client/tensura/TensuraOutput.java | tensura | parts/hud/client/OutputKey.java#onScroll | the scroll listener checks isLoaded("tensura") first (and is registered only with it)
+parts/hud/tensura/SkillScroll.java | tensura | parts/hud/client/tensura/TensuraOutput.java#scroll | reached from TensuraOutput and TensuraSlots (both allowed for Tensura) and from SkillOutputGameTests (registered only with Tensura)

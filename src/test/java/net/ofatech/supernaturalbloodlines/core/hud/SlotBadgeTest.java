@@ -39,6 +39,25 @@ class SlotBadgeTest {
     }
 
     @Test
+    void theOutputPlateCoversNothingOfItsSlotOrTheNextAndStaysOnScreen() {
+        int w = 4 * SlotBadge.CHAR_W; // "100%"
+        for (int screenW : new int[] {427, 480, 320, 240}) {
+            Box[] slots = HudLayout.slots(screenW, 240);
+            for (int i = 0; i < slots.length; i++) {
+                Box plate = SlotBadge.output(slots[i], !InputPlan.rightColumn(i), w, screenW);
+                assertTrue(plate.x() >= 0 && plate.right() <= screenW, screenW + " slot " + i + ": " + plate);
+                for (Box s : slots) {
+                    assertFalse(plate.overlaps(s), screenW + " slot " + i + ": " + plate + " on " + s);
+                }
+                for (Look look : Look.values()) {
+                    assertFalse(plate.overlaps(SlotBadge.key(look, slots[i], 2 * SlotBadge.CHAR_W)), look + " badge, slot " + i);
+                }
+                assertFalse(plate.overlaps(SlotBadge.tensuraMark(slots[i])), "mark, slot " + i);
+            }
+        }
+    }
+
+    @Test
     void aLongCooldownIsShownInMinutesSoItStaysNarrow() {
         assertEquals("4s", SlotBadge.timeLabel(4));
         assertEquals("99s", SlotBadge.timeLabel(99));

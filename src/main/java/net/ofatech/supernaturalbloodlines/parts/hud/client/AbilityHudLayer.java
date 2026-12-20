@@ -95,6 +95,11 @@ public final class AbilityHudLayer implements LayeredDraw.Layer {
                 SlotArt.draw(g, mc.font, style, SlotShape.of(src.mode()), boxes[i], views[i], alpha, bite ? blood : -1f, pulse, glow[i]);
                 if (alt) {
                     HudChrome.modePips(g, style, boxes[i], views[i], alpha);
+                } else if (views[i].output() != null) {
+                    // Alt's labels stand beside the slots: the output gives way to them
+                    boolean scrolled = OutputKey.recentlyScrolled() == i;
+                    SlotArt.output(g, mc.font, boxes[i], !net.ofatech.supernaturalbloodlines.core.hud.InputPlan.rightColumn(i), views[i].output(), scrolled,
+                            scrolled ? Math.max(alpha, 0.9f) : alpha);
                 }
             }
             SlotMode mode = src.mode();

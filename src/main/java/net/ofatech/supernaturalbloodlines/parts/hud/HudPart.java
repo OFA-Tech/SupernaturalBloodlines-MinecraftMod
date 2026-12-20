@@ -82,6 +82,7 @@ public final class HudPart {
                 e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.WheelModeGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.RaceSlotGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.RaceAbilitySkillGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.SkillOutputGameTests.class);
             }
             if (ModList.get().isLoaded("vampirism")) {
                 e.register(net.ofatech.supernaturalbloodlines.parts.hud.gametest.WheelCatalogueGameTests.class);
