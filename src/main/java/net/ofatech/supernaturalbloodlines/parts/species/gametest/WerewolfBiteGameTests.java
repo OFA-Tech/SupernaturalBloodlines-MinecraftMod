@@ -335,7 +335,7 @@ public final class WerewolfBiteGameTests {
             var profile = net.ofatech.supernaturalbloodlines.shared.supernatural.profile.ProfileService.of(me, thrall);
             helper.assertTrue(profile.npc() && profile.facts().keySet().equals(java.util.EnumSet.of(net.ofatech.supernaturalbloodlines.shared.supernatural.profile.Fact.NAME,
                     net.ofatech.supernaturalbloodlines.shared.supernatural.profile.Fact.SPECIES)), "an NPC of the line was told " + profile.facts().keySet() + " npc=" + profile.npc());
-            helper.assertTrue(profile.facts().get(net.ofatech.supernaturalbloodlines.shared.supernatural.profile.Fact.SPECIES).equals(List.of("advanced_vampire")), "the species is " + profile.facts());
+            helper.assertTrue(profile.facts().get(net.ofatech.supernaturalbloodlines.shared.supernatural.profile.Fact.SPECIES).equals(List.of("vampirism:advanced_vampire")), "the species (its entity type id, worded by the client) is " + profile.facts());
             var other = net.ofatech.supernaturalbloodlines.shared.supernatural.profile.ProfileService.of(stranger, thrall);
             helper.assertTrue(!other.npc() && other.facts().isEmpty(), "a stranger was told about the NPC: " + other.facts());
             helper.assertTrue(!net.ofatech.supernaturalbloodlines.shared.supernatural.profile.ProfileService.of(me, stranger.getUUID()).npc(), "a player was marked as an NPC");
@@ -435,8 +435,9 @@ public final class WerewolfBiteGameTests {
             index.setRoot(member.getUUID(), first, true);
             // the member discovers the root of their own line: the pack learns it
             BloodlineAccess.set(member, BloodlineAccess.get(member).toBuilder().knownLine(first).build());
-            String firstName = net.ofatech.supernaturalbloodlines.parts.species.line.Lines.rootName(helper.getLevel().getServer(), first).getString();
-            String secondName = net.ofatech.supernaturalbloodlines.parts.species.line.Lines.rootName(helper.getLevel().getServer(), second).getString();
+            // an NPC Original goes as npc:<id>, worded by the client in its language
+            String firstName = "npc:" + net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.values()[0].id();
+            String secondName = "npc:" + net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal.values()[1].id();
             var shown = net.ofatech.supernaturalbloodlines.shared.supernatural.profile.ProfileService.of(alpha, member.getUUID()).facts().get(line);
             helper.assertTrue(List.of(firstName).equals(shown), "the discovered root was shown as " + shown);
             // the root moves on (the Original fell, the line was reassigned): what the member has not discovered must not reach the pack

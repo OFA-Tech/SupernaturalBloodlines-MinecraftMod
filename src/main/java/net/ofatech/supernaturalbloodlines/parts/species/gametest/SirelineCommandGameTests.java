@@ -186,9 +186,10 @@ public final class SirelineCommandGameTests {
             String text = out.text();
             String c = child.getGameProfile().getName();
             String g = grandchild.getGameProfile().getName();
-            helper.assertTrue(text.contains(c) && text.contains(g) && text.contains("minecraft:cow"), "children missing: " + text);
+            String cowName = EntityType.COW.getDescriptionId(); // a mob's name goes as its lang key, worded by the client
+            helper.assertTrue(text.contains(c) && text.contains(g) && text.contains(cowName), "children missing: " + text);
             helper.assertTrue(text.indexOf(c) < text.indexOf(g), "the grandchild comes before the child: " + text);
-            helper.assertTrue(text.indexOf(g) < text.indexOf("minecraft:cow"), "depth-first order broken: " + text);
+            helper.assertTrue(text.indexOf(g) < text.indexOf(cowName), "depth-first order broken: " + text);
 
             Capture none = new Capture();
             helper.assertTrue(run(grandchild, 0, none, "bloodline tree") == 1, "an empty tree must still succeed: " + none.text());
