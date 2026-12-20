@@ -49,6 +49,10 @@ public final class FactionGuideSaved {
         }
         TreeSet<String> all = new TreeSet<>(now);
         all.addAll(ids);
+        if (all.size() > CAP) { // ids come from fixed sets (about 181); never save a list the sync cannot carry
+            SupernaturalBloodlines.LOGGER.warn("Faction guide: {} would hold {} ids, over the sync cap of {}; not saved", p.getScoreboardName(), all.size(), CAP);
+            return false;
+        }
         p.setData(FOUND, List.copyOf(all));
         return true;
     }

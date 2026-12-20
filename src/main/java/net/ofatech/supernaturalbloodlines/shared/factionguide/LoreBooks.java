@@ -28,9 +28,9 @@ public final class LoreBooks {
 
     /** Our books (the bosses part's loot), each with {@code supernaturalbloodlines.lore.<id>.title}, {@code .author} and {@code .page1}... keys. */
     public static final List<String> OURS_BOOKS = List.of("hale_fire");
-    /** Twilight Forest's structure hint books ({@code twilightforest.book.<id>}); its fallback "unknown" book says nothing of the world. */
     /** The prefix of Twilight Forest's book keys: {@code <prefix><id>} title, {@code <prefix><id>.<n>} pages, {@code <prefix>author}. */
     public static final String TWILIGHT_KEY = "twilightforest.book.";
+    /** Twilight Forest's structure hint books ({@code twilightforest.book.<id>}); its fallback "unknown" book says nothing of the world. */
     public static final List<String> TWILIGHT_BOOKS = List.of("lichtower", "labyrinth", "hydralair", "tfstronghold", "darktower", "yeticave", "icetower", "trollcave");
 
     public record Book(String title, String author, List<String> pages) {
@@ -104,7 +104,8 @@ public final class LoreBooks {
                 if (b.has("title") && !pages.isEmpty()) {
                     out.put(o.get("id").getAsString(), new Book(b.get("title").getAsString(), b.has("author") ? b.get("author").getAsString() : "", pages));
                 }
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException ex) {
+                com.mojang.logging.LogUtils.getLogger().warn("Diaries: skipped a Vampirism book of an unexpected shape: {}", ex.toString());
             }
         }
         return out;

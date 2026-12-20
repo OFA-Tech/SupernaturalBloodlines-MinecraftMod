@@ -80,12 +80,12 @@ final class LoreView {
             }
             case LoreBooks.GRAVEYARD -> {
                 Language lang = Language.getInstance();
-                String author = "chronicle.graveyard.title";
                 for (String p : LoreText.graveyardPages()) {
                     List<Component> pages = graveyardPages(p).stream().map(modText -> (Component) Component.literal(modText)).toList();
                     String title = "chronicle.graveyard.page." + p + ".title";
                     if (!pages.isEmpty() && lang.has(title)) {
-                        out.add(new Entry(LoreBooks.id(group, p), Component.translatable(title), lang.has(author) ? Component.translatable(author) : null, pages));
+                        // the pages are unsigned: Graveyard names no author, only its chronicle
+                        out.add(new Entry(LoreBooks.id(group, p), Component.translatable(title), null, pages));
                     }
                 }
             }
@@ -108,7 +108,8 @@ final class LoreView {
     }
 
     private static List<String> graveyardPages(String page) {
-        var res = Minecraft.getInstance().getResourceManager().getResource(ResourceLocation.fromNamespaceAndPath(LoreBooks.GRAVEYARD, "chronicle/" + page + ".json"));
+        ResourceLocation at = ResourceLocation.tryBuild(LoreBooks.GRAVEYARD, "chronicle/" + page + ".json"); // an id Graveyard lists may not be a valid path
+        var res = at == null ? java.util.Optional.<net.minecraft.server.packs.resources.Resource>empty() : Minecraft.getInstance().getResourceManager().getResource(at);
         if (res.isEmpty()) {
             return List.of();
         }
@@ -153,7 +154,10 @@ final class LoreView {
                     y = PageKit.wrapped(f, Component.translatable(FactionGuide.OURS + "locked"), x + 6, y, w - 6, t.muted()) + 2;
                     continue;
                 }
-                y = link(f, "lore:" + e.id(), e.title(), x + 6, y, w - 6, t.ink(), () -> open = e.id()) + 2;
+                y = link(f, "lore:" + e.id(), e.title(), x + 6, y, w - 6, t.ink(), () -> {
+                    open = e.id();
+                    f.screen().focusOn("lore:back"); // the list's targets are gone once the book is open
+                }) + 2;
             }
             y += 4;
         }
@@ -162,7 +166,10 @@ final class LoreView {
 
     private static int book(HubScreen.Frame f, Entry e, int x, int y, int w) {
         HubTheme t = f.theme();
-        y = link(f, "lore:back", Component.literal("\u2039 ").append(Component.translatable(K + ".back")), x, y, w, t.accent(), () -> open = null) + 4;
+        y = link(f, "lore:back", Component.literal("\u2039 ").append(Component.translatable(K + ".back")), x, y, w, t.accent(), () -> {
+            open = null;
+            f.screen().focusOn("lore:" + e.id());
+        }) + 4;
         y = PageKit.title(f, e.title(), x, y, w, t.ink());
         if (e.author() != null) {
             y = PageKit.wrapped(f, Component.translatable(K + ".author", e.author()), x, y, w, t.muted());
