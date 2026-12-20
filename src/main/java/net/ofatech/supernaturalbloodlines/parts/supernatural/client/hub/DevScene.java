@@ -556,6 +556,17 @@ final class DevScene {
             });
         }
         // "fp": the first person, with the GUI on (a hidden GUI hides the hand too); "rear": the third person from behind
+        // "emptyhand": the first empty hotbar slot is selected, so first person shows the bare arm
+        if (flags.contains("emptyhand") && mc.player != null && mc.getConnection() != null) {
+            var inv = mc.player.getInventory();
+            for (int slot = 0; slot < 9; slot++) {
+                if (inv.getItem(slot).isEmpty()) {
+                    inv.selected = slot;
+                    mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(slot));
+                    break;
+                }
+            }
+        }
         mc.options.setCameraType(flags.contains("fp") ? CameraType.FIRST_PERSON : flags.contains("rear") ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
         // "hitbox": the boxes F3+B draws (the hitbox and the eye line), to check what you see is what you hit
         mc.getEntityRenderDispatcher().setRenderHitBoxes(flags.contains("hitbox"));
@@ -724,6 +735,13 @@ final class DevScene {
                         net.minecraft.resources.ResourceLocation.parse(fl.substring(6).replaceFirst("\\.", ":")), "")), java.util.Optional.empty(), false)).orElse(null);
         if (mimicNow == null) {
             mc.player.setData(net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved.VIEW, net.ofatech.supernaturalbloodlines.core.mimicry.MimicView.NONE);
+        }
+        // "possess_<namespace>.<path>": that mob spawned beside the player (a zombie gets a helmet) and taken by Tensura's real Possession; "release": the player leaves
+        // the body as Tensura's Possession key does; neither: any body from an earlier scene is dropped
+        String possess = flags.stream().filter(fl -> fl.startsWith("possess_")).findFirst().map(fl -> fl.substring(8).replaceFirst("\\.", ":")).orElse(null);
+        boolean release = flags.contains("release");
+        if (server != null && net.neoforged.fml.ModList.get().isLoaded("tensura")) {
+            server.execute(() -> DevPossession.apply(server.getPlayerList().getPlayers().get(0), possess, release));
         }
         // "boat": the player sits in an oak boat (both paddles pulled each tick, so it rows); without it, the player gets off any vehicle
         rowNow = flags.contains("boat");

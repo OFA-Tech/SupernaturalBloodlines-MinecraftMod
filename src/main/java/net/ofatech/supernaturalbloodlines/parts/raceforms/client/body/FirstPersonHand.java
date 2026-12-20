@@ -56,6 +56,10 @@ final class FirstPersonHand {
         if (ModList.get().isLoaded("geckolib") && FirstPersonGeoArm.draw(e, player, copy, renderer, buffers)) {
             return true;
         }
+        if (player.getData(net.ofatech.supernaturalbloodlines.shared.raceform.RaceFormSaved.POSSESSED).active()) {
+            // a possessed mob with no arm (a wolf, a spider): no arm at all, not the player's arm in the mob's colour
+            return true;
+        }
         if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer own)) {
             return false;
         }

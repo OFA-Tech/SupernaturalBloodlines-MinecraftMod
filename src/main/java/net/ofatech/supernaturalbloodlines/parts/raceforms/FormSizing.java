@@ -39,6 +39,7 @@ public final class FormSizing {
     /** The view each client player was last sized for; client thread only. */
     private static final Map<Player, FormView> APPLIED = new WeakHashMap<>();
     private static final Map<Player, MimicView> APPLIED_MIMIC = new WeakHashMap<>();
+    private static final Map<Player, Optional<Dims>> APPLIED_POSSESSED = new WeakHashMap<>();
 
     private FormSizing() {
     }
@@ -59,6 +60,11 @@ public final class FormSizing {
         if (held.isPresent()) {
             // a Mimicry form is a whole other body: its own box, whatever the race's scale and shape
             return upright ? Optional.of(box(held.get().width(), held.get().height(), held.get().eye())) : Optional.empty();
+        }
+        Optional<Dims> possessed = p.getData(RaceFormSaved.POSSESSED).dims();
+        if (possessed.isPresent()) {
+            // a possessed mob: its own standing box and eye, as it had them (a baby zombie stays small)
+            return upright ? Optional.of(box(possessed.get().width(), possessed.get().height(), possessed.get().eye())) : Optional.empty();
         }
         FormView view = p.getData(RaceFormSaved.VIEW);
         if (view.dims().isEmpty()) {
@@ -102,9 +108,13 @@ public final class FormSizing {
         FormView before = APPLIED.put(p, now);
         MimicView heldNow = p.getData(MimicSaved.VIEW);
         MimicView heldBefore = APPLIED_MIMIC.put(p, heldNow);
+        Optional<Dims> possessedNow = p.getData(RaceFormSaved.POSSESSED).dims();
+        Optional<Dims> possessedBefore = APPLIED_POSSESSED.put(p, possessedNow);
         if (before == null ? !now.equals(FormView.NONE) : !before.equals(now)) {
             p.refreshDimensions();
         } else if (heldBefore == null ? !heldNow.equals(MimicView.NONE) : !heldBefore.dims().equals(heldNow.dims())) {
+            p.refreshDimensions();
+        } else if (!possessedNow.equals(possessedBefore == null ? Optional.empty() : possessedBefore)) {
             p.refreshDimensions();
         }
     }

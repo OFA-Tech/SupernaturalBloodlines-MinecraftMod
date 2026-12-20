@@ -4,6 +4,9 @@
   "package": "net.ofatech.supernaturalbloodlines.mixin.raceforms",
   "plugin": "net.ofatech.supernaturalbloodlines.mixin.RaceFormsMixinPlugin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "RezeroSpiritPossessionMixin"
+  ],
   "client": [
     "HideArmourMixin",
     "RowingArmsMixin",

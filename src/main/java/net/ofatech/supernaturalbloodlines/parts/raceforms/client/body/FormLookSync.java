@@ -16,6 +16,7 @@ import net.ofatech.supernaturalbloodlines.core.mimicry.MimicKey;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicVariants;
 import net.ofatech.supernaturalbloodlines.core.mimicry.MimicView;
 import net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved;
+import net.ofatech.supernaturalbloodlines.core.raceform.PossessedBody;
 import net.ofatech.supernaturalbloodlines.core.raceform.Form;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
 import net.ofatech.supernaturalbloodlines.core.raceform.ShouldDraw;
@@ -75,10 +76,16 @@ public final class FormLookSync {
 
     private static void apply(Player p) {
         MimicView held = p.getData(MimicSaved.VIEW);
-        switch (BodyChoice.decide(held, hidden(p), WerewolfAside.transformed(p) || DisguiseAside.active(p))) {
+        PossessedBody possessed = p.getData(RaceFormSaved.POSSESSED);
+        switch (BodyChoice.decide(held, possessed.active(), hidden(p), WerewolfAside.transformed(p) || DisguiseAside.active(p))) {
             case MIMIC -> {
                 MimicKey form = held.form().orElseThrow();
                 BodyRender.setBody(p.getUUID(), form.type(), MimicVariants.tag(form.variant()));
+                return;
+            }
+            case POSSESSED -> {
+                // the mob's own saved data merged over a fresh copy's (LookVariant), so its variant, size, colour and equipment show
+                BodyRender.setBody(p.getUUID(), possessed.type().orElseThrow(), possessed.data());
                 return;
             }
             case NONE -> {

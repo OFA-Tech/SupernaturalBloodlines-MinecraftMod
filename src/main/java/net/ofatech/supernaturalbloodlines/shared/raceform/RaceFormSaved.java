@@ -8,6 +8,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormState;
 import net.ofatech.supernaturalbloodlines.core.raceform.FormView;
+import net.ofatech.supernaturalbloodlines.core.raceform.PossessedBody;
 
 /**
  * What a player's race form saves: the public view (family, form, hitbox) and the private state (form, last switch, unlocks, Carved Body's
@@ -27,6 +28,12 @@ public final class RaceFormSaved {
     /** Private: never synced, saved, kept through death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<FormState>> STATE = ATTACHMENTS.register("race_form_state",
             () -> AttachmentType.builder(() -> FormState.NONE).serialize(FormState.CODEC, s -> !s.equals(FormState.NONE)).copyOnDeath().build());
+
+    /**
+     * The mob a possession put the player in. Synced to trackers (they draw it), saved (a relog stays in it), not kept through death (the body died with them).
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<PossessedBody>> POSSESSED = ATTACHMENTS.register("possessed_body",
+            () -> AttachmentType.builder(() -> PossessedBody.NONE).serialize(PossessedBody.CODEC, b -> b.active()).sync(PossessedBody.STREAM).build());
 
     private RaceFormSaved() {
     }

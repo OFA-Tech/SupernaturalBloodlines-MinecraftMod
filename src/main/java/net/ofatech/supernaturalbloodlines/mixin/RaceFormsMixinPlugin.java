@@ -24,7 +24,7 @@ public final class RaceFormsMixinPlugin extends PartMixinPlugin {
     /** A mixin that targets a mod other than Tensura is applied only when that mod is installed too (by the mixin's simple class name). */
     private static final Map<String, List<String>> REQUIRED_MODS = Map.of("VampireHeadLayerMixin", List.of("vampirism"),
             "WerewolfEyesLayerMixin", List.of("werewolves"), "WerewolfSkinMixin", List.of("werewolves"), "WerewolfEarsMixin", List.of("werewolves"),
-            "WerewolfHandMixin", List.of("werewolves"));
+            "WerewolfHandMixin", List.of("werewolves"), "RezeroSpiritPossessionMixin", List.of("rezero_tensura"));
 
     public RaceFormsMixinPlugin() {
         super(Part.RACE_FORMS);
@@ -77,6 +77,12 @@ public final class RaceFormsMixinPlugin extends PartMixinPlugin {
                 log.info("WerewolfHandMixin hook in place");
             } else {
                 log.warn("WerewolfHandMixin hook MISSING (a Werewolves update?): its first-person claws may draw over the chosen claws");
+            }
+        } else if (mixinClassName.endsWith(".RezeroSpiritPossessionMixin")) {
+            if (calls(targetClass, "onDeath", "supernaturalbloodlines$possessed")) {
+                log.info("RezeroSpiritPossessionMixin hook in place ({})", targetClassName);
+            } else {
+                log.warn("RezeroSpiritPossessionMixin hook MISSING on {} (a Re:Zero update?): a player who takes a mob by Spirit Possession keeps their race form", targetClassName);
             }
         } else if (mixinClassName.endsWith(".WerewolfEyesLayerMixin")) {
             if (calls(targetClass, "render", "supernaturalbloodlines$painted")) {

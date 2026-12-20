@@ -156,7 +156,7 @@ public final class FormLooks {
     private static Optional<Entry> raceLook(Player p, BiFunction<Form, LookChoices, FormChoices> choicesOf, boolean hidden) {
         UUID id = p.getUUID();
         boolean aside = WerewolfAside.transformed(p) || DisguiseAside.active(p);
-        if (BodyChoice.decide(p.getData(MimicSaved.VIEW), hidden, aside) != BodyChoice.Choice.RACE) {
+        if (BodyChoice.decide(p.getData(MimicSaved.VIEW), p.getData(RaceFormSaved.POSSESSED).active(), hidden, aside) != BodyChoice.Choice.RACE) {
             return Optional.empty();
         }
         String race = FormLookSync.raceOf(p);
