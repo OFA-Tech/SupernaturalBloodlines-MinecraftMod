@@ -17,6 +17,12 @@ public final class GuideLinks {
         LoreView.devOpen(book);
     }
 
+    /** Client only: a resource reload (F3+T, a resource pack, the language) drops the Diaries' cached book text so it is read again. */
+    public static void register(net.neoforged.bus.api.IEventBus modBus) {
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> LoreView.reload()));
+    }
+
     /** The chapter a dev screenshot asked for, once; otherwise the one the page has. */
     static String chapterOr(String current) {
         String dev = devChapter;

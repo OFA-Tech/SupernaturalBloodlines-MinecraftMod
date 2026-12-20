@@ -79,6 +79,7 @@ public final class SupernaturalPart {
             container.registerConfig(ModConfig.Type.CLIENT, HubClientConfig.SPEC, HubClientConfig.FILE);
             AdminSpecs.registerClient(HubClientConfig.FILE, HubClientConfig.SPEC);
             HubKeybinds.register(modBus);
+            net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GuideLinks.register(modBus);
             if (ModList.get().isLoaded("enchanted")) {
                 net.ofatech.supernaturalbloodlines.parts.supernatural.client.WitchBar.register();
             }

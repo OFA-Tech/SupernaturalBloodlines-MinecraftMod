@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.Reader;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +29,8 @@ public final class LoreBooks {
     /** Our books (the bosses part's loot), each with {@code supernaturalbloodlines.lore.<id>.title}, {@code .author} and {@code .page1}... keys. */
     public static final List<String> OURS_BOOKS = List.of("hale_fire");
     /** Twilight Forest's structure hint books ({@code twilightforest.book.<id>}); its fallback "unknown" book says nothing of the world. */
+    /** The prefix of Twilight Forest's book keys: {@code <prefix><id>} title, {@code <prefix><id>.<n>} pages, {@code <prefix>author}. */
+    public static final String TWILIGHT_KEY = "twilightforest.book.";
     public static final List<String> TWILIGHT_BOOKS = List.of("lichtower", "labyrinth", "hydralair", "tfstronghold", "darktower", "yeticave", "icetower", "trollcave");
 
     public record Book(String title, String author, List<String> pages) {
@@ -46,15 +47,6 @@ public final class LoreBooks {
     public static String group(String id) {
         int slash = id.indexOf('/');
         return id.startsWith(PREFIX) && slash > PREFIX.length() ? id.substring(PREFIX.length(), slash) : null;
-    }
-
-    public static String book(String id) {
-        return id.substring(id.indexOf('/') + 1);
-    }
-
-    /** How many of {@code found} are books of {@code group}. */
-    public static int count(Collection<String> found, String group) {
-        return (int) found.stream().filter(id -> group.equals(group(id))).count();
     }
 
     /** The groups to show: ours while the bosses part (which places our books) is on, the others while their mod is loaded. */
@@ -80,21 +72,29 @@ public final class LoreBooks {
         return OURS_BOOKS.stream().filter(b -> ourKey(b, "page1").equals(firstPageKey)).findFirst().map(b -> id(OURS, b)).orElse(null);
     }
 
-    /** The id of the Twilight Forest book whose title (a lang key, as the mod writes it) is {@code title}; null for any other book. */
-    public static String twilight(String title) {
-        String p = "twilightforest.book.";
-        if (title == null || !title.startsWith(p)) {
+    /**
+     * The id of the Twilight Forest book whose title and author are the lang keys the mod writes; null for any other book. The author check keeps out a book a
+     * player signed with such a title: signing sets the author to the player's name, which cannot hold a dot.
+     */
+    public static String twilight(String title, String author) {
+        if (title == null || !title.startsWith(TWILIGHT_KEY) || !(TWILIGHT_KEY + "author").equals(author)) {
             return null;
         }
-        String b = title.substring(p.length());
+        String b = title.substring(TWILIGHT_KEY.length());
         return TWILIGHT_BOOKS.contains(b) ? id(TWILIGHT, b) : null;
     }
 
     /** Vampirism's {@code vampireBooks.json}: id to book, in the file's order. A book without a title or pages is left out; an unreadable file is empty. */
     public static Map<String, Book> vampireBooks(Reader json) {
         Map<String, Book> out = new LinkedHashMap<>();
+        JsonArray all;
         try {
-            for (JsonElement e : JsonParser.parseReader(json).getAsJsonArray()) {
+            all = JsonParser.parseReader(json).getAsJsonArray();
+        } catch (RuntimeException e) {
+            return Map.of();
+        }
+        for (JsonElement e : all) {
+            try { // one entry of an unexpected shape is skipped, not the whole file
                 JsonObject o = e.getAsJsonObject();
                 if (!o.has("id") || !o.has("book")) {
                     continue;
@@ -104,9 +104,8 @@ public final class LoreBooks {
                 if (b.has("title") && !pages.isEmpty()) {
                     out.put(o.get("id").getAsString(), new Book(b.get("title").getAsString(), b.has("author") ? b.get("author").getAsString() : "", pages));
                 }
+            } catch (RuntimeException ignored) {
             }
-        } catch (RuntimeException e) {
-            return Map.of();
         }
         return out;
     }

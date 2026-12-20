@@ -14,7 +14,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 
 /**
- * What a player has discovered of the faction guides ({@link FactionGuide} ids). Registered whatever mods are loaded so a world keeps it while Vampirism is away;
+ * What a player has discovered of the faction guides ({@link FactionGuide} ids) and of the Diaries ({@link LoreBooks} {@code lore:} ids). Registered whatever mods are loaded so a world keeps it while Vampirism is away;
  * saved, kept through death, synced by NeoForge (no hub payload). Ids only grow.
  */
 public final class FactionGuideSaved {

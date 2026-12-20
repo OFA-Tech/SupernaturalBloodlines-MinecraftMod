@@ -49,8 +49,13 @@ final class LoreView {
         return LoreBooks.groups(EnabledParts.isEnabled("bosses"), ModList.get()::isLoaded);
     }
 
+    /** Whether any group has a book to list: a group whose text could not be read does not open an empty chapter. */
     static boolean shown() {
-        return !groups().isEmpty();
+        return groups().stream().anyMatch(g -> !entries(g).isEmpty());
+    }
+
+    static void reload() {
+        ENTRIES.clear();
     }
 
     private static List<Entry> entries(String group) {
@@ -66,18 +71,21 @@ final class LoreView {
                 }
             }
             case LoreBooks.VAMPIRISM -> LoreText.vampireBooks().forEach((id, b) -> out.add(new Entry(LoreBooks.id(group, id), Component.literal(b.title()),
-                    b.author().isEmpty() ? null : Component.literal(b.author()), b.pages().stream().map(p -> (Component) Component.literal(p)).toList())));
+                    b.author().isEmpty() ? null : Component.literal(b.author()), b.pages().stream().map(modText -> (Component) Component.literal(modText)).toList())));
             case LoreBooks.TWILIGHT -> {
+                String k = LoreBooks.TWILIGHT_KEY;
                 for (String b : LoreBooks.TWILIGHT_BOOKS) {
-                    keyed(out, LoreBooks.id(group, b), "twilightforest.book." + b, "twilightforest.book.author", "twilightforest.book." + b + ".");
+                    keyed(out, LoreBooks.id(group, b), k + b, k + "author", k + b + ".");
                 }
             }
             case LoreBooks.GRAVEYARD -> {
+                Language lang = Language.getInstance();
+                String author = "chronicle.graveyard.title";
                 for (String p : LoreText.graveyardPages()) {
-                    List<Component> pages = graveyardPages(p).stream().map(s -> (Component) Component.literal(s)).toList();
+                    List<Component> pages = graveyardPages(p).stream().map(modText -> (Component) Component.literal(modText)).toList();
                     String title = "chronicle.graveyard.page." + p + ".title";
-                    if (!pages.isEmpty() && Language.getInstance().has(title)) {
-                        out.add(new Entry(LoreBooks.id(group, p), Component.translatable(title), Component.translatable("chronicle.graveyard.title"), pages));
+                    if (!pages.isEmpty() && lang.has(title)) {
+                        out.add(new Entry(LoreBooks.id(group, p), Component.translatable(title), lang.has(author) ? Component.translatable(author) : null, pages));
                     }
                 }
             }

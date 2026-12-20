@@ -77,7 +77,7 @@ public final class LoreTracker {
         if (c == null) {
             return null;
         }
-        String twilight = ModList.get().isLoaded(LoreBooks.TWILIGHT) ? LoreBooks.twilight(c.title().raw()) : null;
+        String twilight = ModList.get().isLoaded(LoreBooks.TWILIGHT) ? LoreBooks.twilight(c.title().raw(), c.author()) : null;
         if (twilight != null) {
             return twilight;
         }

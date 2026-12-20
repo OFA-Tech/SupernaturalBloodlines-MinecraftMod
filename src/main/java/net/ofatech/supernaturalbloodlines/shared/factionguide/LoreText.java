@@ -36,7 +36,11 @@ public final class LoreText {
         try {
             Path p = file.getFile().findResource("vampireBooks.json");
             try (Reader r = Files.newBufferedReader(p, StandardCharsets.UTF_8)) {
-                return LoreBooks.vampireBooks(r);
+                Map<String, LoreBooks.Book> books = LoreBooks.vampireBooks(r);
+                if (books.isEmpty()) {
+                    SupernaturalBloodlines.LOGGER.warn("Diaries: Vampirism's vampireBooks.json has no book we can read (its layout changed?); its group stays empty");
+                }
+                return books;
             }
         } catch (Exception e) {
             SupernaturalBloodlines.LOGGER.warn("Diaries: could not read Vampirism's books ({}); its group stays empty", e.toString());
@@ -53,14 +57,15 @@ public final class LoreText {
         return g;
     }
 
-    @SuppressWarnings("unchecked")
     private static List<String> readGraveyardPages() {
         if (!ModList.get().isLoaded(LoreBooks.GRAVEYARD)) {
             return List.of();
         }
         try {
-            return List.copyOf((List<String>) Class.forName("com.lion.graveyard.chronicle.Chronicle").getMethod("allPages").invoke(null));
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            // only String elements: an update that changed the element type gives an empty group, not a crash while the Guide draws
+            List<?> all = (List<?>) Class.forName("com.lion.graveyard.chronicle.Chronicle").getMethod("allPages").invoke(null);
+            return all.stream().filter(String.class::isInstance).map(String.class::cast).toList();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             SupernaturalBloodlines.LOGGER.warn("Diaries: could not list Graveyard's chronicle pages ({}); its group stays empty", e.toString());
             return List.of();
         }

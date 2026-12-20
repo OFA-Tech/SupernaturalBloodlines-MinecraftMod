@@ -8,7 +8,7 @@ The Guide gets a **Diaries** chapter (pt_br "Diários") after the faction chapte
 - **Cap 256 to 512.** The faction guides write about 120 ids; the Diaries add one per book, 61 in the audited pack and more if a mod adds books. A list over the cap fails to decode on the client, so it is raised with room to spare (`FactionGuideSaved.CAP`).
 - **Discovery** (`LoreTracker`, beside `FactionGuideTracker`): every 40 ticks, offset 20 ticks from the faction scan, every inventory, armour and offhand stack is checked; and on `RightClickItem` (reading) the used stack counts at once. It runs whatever mods are loaded (our own book needs none), and each mod's item is only read while that mod is.
   - Vampirism: `vampirism:vampire_book` with the `vampirism:vampire_book` component; its `id` must be in the mod's `vampireBooks.json` (`VampireBookStack`, the only class that names Vampirism, called behind `isLoaded("vampirism")`).
-  - Twilight Forest: a `minecraft:written_book` whose title is `twilightforest.book.<name>` for one of the eight structure books.
+  - Twilight Forest: a `minecraft:written_book` whose title is `twilightforest.book.<name>` for one of the eight structure books and whose author is `twilightforest.book.author`, as the mod writes them (a book a player signs gets the player's name as author, so a copied title does not count).
   - Graveyard: `graveyard:diary_page` whose `custom_data.page` is in `Chronicle.allPages()`.
   - Ours: a written book whose first page is the key `supernaturalbloodlines.lore.<book>.page1`.
   - A book with no contents, an unknown id, or a player's own book is ignored.

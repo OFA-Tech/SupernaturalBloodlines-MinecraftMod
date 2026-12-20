@@ -1,7 +1,6 @@
 package net.ofatech.supernaturalbloodlines.shared.factionguide;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -20,9 +19,7 @@ class LoreBooksTest {
         String id = LoreBooks.id(LoreBooks.VAMPIRISM, "report1");
         assertEquals("lore:vampirism/report1", id);
         assertEquals(LoreBooks.VAMPIRISM, LoreBooks.group(id));
-        assertEquals("report1", LoreBooks.book(id));
         assertNull(LoreBooks.group("item:vampirism:vampire_book"), "a faction id is not a lore id");
-        assertEquals(2, LoreBooks.count(List.of(id, LoreBooks.id(LoreBooks.VAMPIRISM, "poem1"), LoreBooks.id(LoreBooks.GRAVEYARD, "fog"), "faction:x"), LoreBooks.VAMPIRISM));
     }
 
     @Test
@@ -34,11 +31,13 @@ class LoreBooksTest {
     }
 
     @Test
-    void twilightBooksAreKnownByTheirTitleKey() {
-        assertEquals(LoreBooks.id(LoreBooks.TWILIGHT, "lichtower"), LoreBooks.twilight("twilightforest.book.lichtower"));
-        assertNull(LoreBooks.twilight("twilightforest.book.unknown"), "the fallback book is not lore");
-        assertNull(LoreBooks.twilight("My own book"));
-        assertNull(LoreBooks.twilight(null));
+    void twilightBooksAreKnownByTheirTitleAndAuthorKeys() {
+        String author = "twilightforest.book.author";
+        assertEquals(LoreBooks.id(LoreBooks.TWILIGHT, "lichtower"), LoreBooks.twilight("twilightforest.book.lichtower", author));
+        assertNull(LoreBooks.twilight("twilightforest.book.lichtower", "Steve"), "a book a player signed with the title is not the mod's");
+        assertNull(LoreBooks.twilight("twilightforest.book.unknown", author), "the fallback book is not lore");
+        assertNull(LoreBooks.twilight("My own book", author));
+        assertNull(LoreBooks.twilight(null, author));
     }
 
     @Test
@@ -73,7 +72,16 @@ class LoreBooksTest {
         assertEquals("Unknown", b.author());
         assertEquals(List.of("\u00a7lDay one\u00a7r\n A", "two"), b.pages());
         assertTrue(LoreBooks.vampireBooks(new StringReader("not json")).isEmpty());
-        assertFalse(LoreBooks.vampireBooks(new StringReader("[]")).containsKey("x"));
+        assertTrue(LoreBooks.vampireBooks(new StringReader("{}")).isEmpty());
+    }
+
+    @Test
+    void oneVampireBookOfAnUnexpectedShapeDoesNotDropTheOthers() {
+        String good = "{\"id\":\"good\",\"book\":{\"title\":\"G\",\"author\":\"a\",\"content\":[\"p\"]}}";
+        for (String bad : List.of("{\"id\":\"bad\",\"book\":{\"title\":{},\"author\":\"x\",\"content\":[\"p\"]}}",
+                "{\"id\":\"bad\",\"book\":{\"title\":\"B\",\"author\":\"x\",\"content\":\"oops\"}}", "\"not an object\"")) {
+            assertEquals(List.of("good"), List.copyOf(LoreBooks.vampireBooks(new StringReader("[" + good + "," + bad + "]")).keySet()), bad);
+        }
     }
 
     @Test

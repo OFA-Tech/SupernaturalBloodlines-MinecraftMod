@@ -74,10 +74,9 @@ public final class LoreGameTests {
         p.getInventory().add(written("Notes", Component.translatable(LoreBooks.ourKey("hale_fire", "page2"))));
         p.getInventory().add(new ItemStack(Items.WRITTEN_BOOK)); // no contents at all
         p.getInventory().add(new ItemStack(Items.WRITABLE_BOOK));
-        boolean twilight = net.neoforged.fml.ModList.get().isLoaded(LoreBooks.TWILIGHT);
-        p.getInventory().add(written("twilightforest.book.lichtower", Component.literal("x")));
-        helper.assertTrue(LoreTracker.scan(p) == twilight, "wrote " + FactionGuideSaved.found(p));
-        helper.assertTrue(FactionGuideSaved.found(p).stream().noneMatch(id -> LoreBooks.group(id) != null && !LoreBooks.TWILIGHT.equals(LoreBooks.group(id))), "found " + FactionGuideSaved.found(p));
+        p.getInventory().add(written("twilightforest.book.lichtower", Component.literal("x"))); // a player's own book signed with a Twilight title
+        helper.assertTrue(!LoreTracker.scan(p), "wrote " + FactionGuideSaved.found(p));
+        helper.assertTrue(FactionGuideSaved.found(p).stream().noneMatch(id -> LoreBooks.group(id) != null), "found " + FactionGuideSaved.found(p));
         helper.succeed();
     }
 }
