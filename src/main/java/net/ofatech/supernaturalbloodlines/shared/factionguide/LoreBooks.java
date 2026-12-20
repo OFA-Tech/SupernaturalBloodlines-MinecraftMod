@@ -107,7 +107,8 @@ public final class LoreBooks {
             } catch (RuntimeException ex) {
                 why = ex.toString();
             }
-            com.mojang.logging.LogUtils.getLogger().warn("Diaries: skipped a Vampirism book of an unexpected shape ({}): {}", why, e);
+            com.mojang.logging.LogUtils.getLogger().warn("Diaries: skipped a Vampirism book of an unexpected shape ({}): {}", why,
+                    e.isJsonObject() && e.getAsJsonObject().has("id") ? e.getAsJsonObject().get("id") : "?");
         }
         return out;
     }
