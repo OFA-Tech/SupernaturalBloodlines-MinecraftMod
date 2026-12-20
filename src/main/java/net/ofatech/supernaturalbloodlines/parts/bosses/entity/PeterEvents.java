@@ -59,6 +59,7 @@ public final class PeterEvents {
         if (p.tally().isEmpty() && SparkHandler.killerOf(p, e.getSource()) instanceof ServerPlayer killer) {
             p.tally().add(killer.getUUID(), 1F);
         }
+        DeucalionEvents.credit(level, p, e.getSource(), p.tally());
         pay(level, p, p.topPlayer(level.getServer()));
         index.setDirty();
         BossIndex.flush(level.getServer());

@@ -7,12 +7,11 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** Every 40 ticks, writes what a player has met of the faction guides: their faction and level, watched items they hold, watched creatures within 16 blocks. Needs Vampirism. */
+/** Every 40 ticks, writes what a player has met of the faction guides: their faction and level, watched items they hold (creatures nearby: {@link BestiaryTracker}). Needs Vampirism. */
 public final class FactionGuideTracker {
     private FactionGuideTracker() {
     }
@@ -36,12 +35,6 @@ public final class FactionGuideTracker {
                 }
             }
         }
-        List<String> met = new ArrayList<>();
-        if (!FactionGuide.allMet(FactionGuideSaved.found(p), net.neoforged.fml.ModList.get()::isLoaded)) {
-            for (Entity en : p.level().getEntities(p, p.getBoundingBox().inflate(16))) {
-                met.add(BuiltInRegistries.ENTITY_TYPE.getKey(en.getType()).toString());
-            }
-        }
-        return FactionGuideSaved.add(p, FactionGuide.discovered(f == null ? null : f.getID().toString(), f == null ? 0 : h.getCurrentLevel(), items, met));
+        return FactionGuideSaved.add(p, FactionGuide.discovered(f == null ? null : f.getID().toString(), f == null ? 0 : h.getCurrentLevel(), items, List.of()));
     }
 }

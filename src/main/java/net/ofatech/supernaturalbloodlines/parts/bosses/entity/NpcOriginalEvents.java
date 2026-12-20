@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
+import net.ofatech.supernaturalbloodlines.core.KillCredit;
 import net.ofatech.supernaturalbloodlines.core.boss.BossRules;
 import net.ofatech.supernaturalbloodlines.core.boss.DefeatRules;
 import net.ofatech.supernaturalbloodlines.core.boss.NoticeRules;
@@ -27,6 +28,7 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineDeath;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineWarning;
 import net.ofatech.supernaturalbloodlines.parts.species.original.OriginalRules;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit;
 
 /** What a blow does to an NPC Original ({@link DefeatRules}), and what their death does to the world ({@link LineDeath}). */
 public final class NpcOriginalEvents {
@@ -84,6 +86,7 @@ public final class NpcOriginalEvents {
                 } else {
                     e.setCanceled(true);
                     boss.desiccate();
+                    credit(boss, source);
                 }
             }
         }
@@ -112,6 +115,14 @@ public final class NpcOriginalEvents {
     private static void afterDamage(LivingDamageEvent.Post e) {
         if (e.getEntity() instanceof NpcOriginalBoss boss && !boss.level().isClientSide && boss.takePendingDesiccation() && boss.isAlive()) {
             boss.desiccate();
+            credit(boss, e.getSource());
+        }
+    }
+
+    /** The Bestiary's defeat for whoever brought him down by a blow, and those near (spec 7.4); {@code desiccate()} itself credits nobody, so the command does not. */
+    private static void credit(NpcOriginalBoss boss, DamageSource source) {
+        if ((boss.isDesiccated() || !boss.isAlive()) && boss.level() instanceof ServerLevel level && BestiaryCredit.counts(source)) {
+            BestiaryCredit.defeated(level, BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).toString(), boss.blockPosition(), java.util.List.of(), KillCredit.playerOf(source, boss));
         }
     }
 
@@ -122,6 +133,9 @@ public final class NpcOriginalEvents {
         BossIndex.get(level.getServer()).apply(boss.boss(), BossRules.Event.KILLED);
         boss.pay(RewardRules.Defeat.DIED);
         LineWarning.closed(boss.original().uuid());
+        if (OriginalRules.isWhiteOakKill(e.getSource())) {
+            credit(boss, e.getSource());
+        }
         // permanent, and only for a white oak death the rules allow: a closed Original that the stake cannot reach (npc_original_stake_needs_open) takes none
         if (OriginalRules.isWhiteOakKill(e.getSource()) && SpeciesConfig.originalLineDeath() && (boss.isDesiccated() || !BossesConfig.stakeNeedsOpen())) {
             LineDeath.run(level.getServer(), boss.original().uuid());

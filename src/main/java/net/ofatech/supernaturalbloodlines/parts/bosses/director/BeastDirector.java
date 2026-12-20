@@ -250,6 +250,9 @@ public final class BeastDirector {
         return true;
     }
 
+    private static final String BEAST_ID = net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.MODID + ":beast_of_gevaudan";
+    private static final String SPIRIT_ID = net.ofatech.supernaturalbloodlines.SupernaturalBloodlines.MODID + ":gevaudan_spirit";
+
     // ---- the collapse ----
 
     /** Called by the Beast every second: it collapses at a quarter of its health, or when it stands inside a closed ring of mountain ash. */
@@ -289,6 +292,7 @@ public final class BeastDirector {
         entry.spiritUntil = level.getGameTime() + BossesConfig.beastSpiritSeconds() * 20L;
         level.addFreshEntity(spirit);
         dropNotes(level, beast);
+        net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.defeated(level, BEAST_ID, beast.blockPosition(), entry.tally.entries().keySet(), null);
         entry.witnesses.clear();
         for (ServerPlayer p : allPlayers(level.getServer())) {
             if (p.level() == level && p.blockPosition().distSqr(beast.blockPosition()) <= NEAR * NEAR) {
@@ -369,6 +373,7 @@ public final class BeastDirector {
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, spirit.getX(), spirit.getY(), spirit.getZ(), 50, 0.6, 0.6, 0.6, 0.08);
         level.playSound(null, spirit.getX(), spirit.getY(), spirit.getZ(), SoundEvents.WITHER_BREAK_BLOCK, SoundSource.HOSTILE, 2.0F, 1.2F);
         tellWitnesses(level, entry, spirit.blockPosition(), Component.translatable(ENDED));
+        net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.defeated(level, SPIRIT_ID, spirit.blockPosition(), entry.tally.entries().keySet(), killer);
         pay(level, killer, spirit.blockPosition());
         index.setDirty();
         BossIndex.flush(level.getServer());

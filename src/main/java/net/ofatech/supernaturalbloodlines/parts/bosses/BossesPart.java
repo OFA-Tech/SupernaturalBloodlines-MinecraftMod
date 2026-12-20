@@ -61,6 +61,7 @@ public final class BossesPart {
         net.ofatech.supernaturalbloodlines.parts.bosses.item.MemoryReading.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.deal.BossEvents17d.register();
         net.ofatech.supernaturalbloodlines.parts.bosses.RiteLoreBackfill.register();
+        BestiaryBackfill.register();
         modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent e) -> {
             var registrar = e.registrar("2").optional();
             registrar.playToClient(net.ofatech.supernaturalbloodlines.parts.bosses.director.BossBarInfoPayload.TYPE, net.ofatech.supernaturalbloodlines.parts.bosses.director.BossBarInfoPayload.STREAM_CODEC,
@@ -96,6 +97,7 @@ public final class BossesPart {
             e.register(NpcOriginalGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.DesiccatedHitboxGameTests.class);
             e.register(MikaelGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.BestiaryBossGameTests.class);
             e.register(BossReviewGameTests.class);
             e.register(KlausGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.bosses.gametest.DeucalionGameTests.class);
