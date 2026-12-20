@@ -34,8 +34,11 @@ interface HudSource {
     /** The share (0 to 1) of the blood ring round Bite, or a negative number for none. */
     float blood();
 
-    /** Ticks until the forced shift when it is near, else 0. */
+    /** Game ticks until the forced shift (0 during the night), -1 for none. */
     long moonTicks();
+
+    /** What tonight's full moon does to the player; the warning shows when {@link net.ofatech.supernaturalbloodlines.core.hud.MoonClock#shown} says so. */
+    net.ofatech.supernaturalbloodlines.core.hud.MoonClock.State moonState();
 
     Optional<TrackerAccess.Line> tracked();
 

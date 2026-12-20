@@ -111,8 +111,9 @@ public final class AbilityHudLayer implements LayeredDraw.Layer {
             }
         }
         long moon = src.moonTicks();
-        if (moon > 0) {
-            HudChrome.moon(g, mc.font, style, moon, g.guiWidth(), pulse);
+        net.ofatech.supernaturalbloodlines.core.hud.MoonClock.State moonState = src.moonState();
+        if (net.ofatech.supernaturalbloodlines.core.hud.MoonClock.shown(moonState, moon)) {
+            HudChrome.moon(g, mc.font, style, moonState, moon, g.guiWidth(), pulse);
         }
         src.tracked().ifPresent(l -> HudChrome.tracker(g, mc.font, style, l, Math.max(alpha, HudActivity.FADED), HudClientConfig.trackerAnchor(), src.bossBottom()));
         if (alt && alpha > 0.01f) {

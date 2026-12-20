@@ -19,6 +19,8 @@ public final class DevHud {
     public static volatile boolean glow;
     /** The request toast of the demo is on screen (over the Tensura status HUD, when it is installed). */
     public static volatile boolean toast;
+    /** The moon warning's state in the demo ({@code hud:<look>:moon_<state>}, a MoonClock.State in lower case); null for the countdown. */
+    public static volatile String moon;
 
     /** Installed by the HUD part's client: shows the demo wheel in a state (open, alt, page, picker, aim, closed). Null without it. */
     public static volatile java.util.function.Consumer<String> wheelShow;

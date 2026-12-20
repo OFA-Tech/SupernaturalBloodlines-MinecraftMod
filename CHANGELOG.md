@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **The full moon tells you what it does.** A werewolf whose own control holds back the forced shift (Alpha or True Alpha rank, a Moon Ring, a hybrid kind, Werewolves' Free Will) now completes "Survive a forced shift" and is told once a night ("Your control holds back the full moon."). A pack's gift still holds the moon back but does not count. A born wolf the moon spares (about half of full moons) is told once that night.
+- **Steady moon warning.** The top-right moon warning is timed by the server, so it no longer jumps with Better Days or a laggy connection. It counts down only when you will shift, and otherwise says "Moon controlled", "Spared tonight" or "Unlock a form to feel the moon" (the full moon forces only a Werewolves form you have unlocked; Human Form is the first). "Survive a forced shift" says the same in its tooltip. HUD protocol 6: install the same jar on the server and every client (a mismatched client connects without the HUD part).
+
 ## 0.7.3-beta (2026-12-19)
 
 **Minecraft 1.21.1, NeoForge 21.1.267 or newer.** Back up your worlds before updating. Install the same jar on the server and every client.

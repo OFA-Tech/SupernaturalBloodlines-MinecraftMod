@@ -312,15 +312,17 @@ final class HudChrome {
         return out.length() == 0 ? null : out.toString();
     }
 
-    /** The full moon's warning: the moon in a label box and the time to the forced shift under it, top right. */
-    static void moon(GuiGraphics g, Font font, HudStyle.Style style, long ticks, int screenW, float pulse) {
+    /** The full moon's warning: the moon in a label box and, under it, the time to the forced shift or why it will not come, top right. */
+    static void moon(GuiGraphics g, Font font, HudStyle.Style style, MoonClock.State state, long ticks, int screenW, float pulse) {
         HudKit kit = HudKit.of(style);
-        float a = ticks <= 1000 ? 0.65f + 0.35f * pulse : 1f;
+        boolean countdown = state == MoonClock.State.WILL_SHIFT;
+        float a = countdown && ticks <= 1000 ? 0.65f + 0.35f * pulse : 1f;
         int x = screenW - 36 - MOON_BOX; // left of the mods' own corner icon
         int y = 6;
         labelBox(g, kit, x, y, MOON_BOX, MOON_BOX, a);
         UiKit.icon(g, "moon_full", x + (MOON_BOX - 16) / 2, y + (MOON_BOX - 16) / 2, 16, SlotArt.fade(0xFFFFFFFF, a));
-        Component line = Component.translatable("supernaturalbloodlines.hud.moon", MoonClock.clock(ticks));
+        Component line = countdown ? Component.translatable("supernaturalbloodlines.hud.moon", MoonClock.clock(ticks))
+                : Component.translatable("supernaturalbloodlines.hud.moon." + state.name().toLowerCase(java.util.Locale.ROOT));
         g.drawString(font, line, x + MOON_BOX - font.width(line), y + MOON_BOX + 4, SlotArt.fade(0xFFFFFFFF, a), true);
     }
 

@@ -33,6 +33,41 @@ class MoonClockTest {
     }
 
     @Test
+    void dayTicksBecomeGameTicksAtTheServersDayClockSpeed() {
+        assertEquals(2_000, MoonClock.realTicks(2_000, 1f));
+        assertEquals(4_000, MoonClock.realTicks(2_000, 0.5f), "a slow night clock: each day tick takes two game ticks");
+        assertEquals(1_000, MoonClock.realTicks(2_000, 2f));
+        assertEquals(1_835, MoonClock.realTicks(2_000, 1.09f), "rounded up: the shift is never earlier than shown");
+        assertEquals(2_000, MoonClock.realTicks(2_000, -1f), "no speed set: vanilla's one tick a tick");
+        assertEquals(0, MoonClock.realTicks(0, 0.5f));
+        assertEquals(-1, MoonClock.realTicks(-1, 0.5f));
+    }
+
+    @Test
+    void theStateTellsWhyTheShiftWillOrWillNotCome() {
+        assertEquals(MoonClock.State.NONE, MoonClock.state(false, true, true, true, true));
+        assertEquals(MoonClock.State.NO_FORM, MoonClock.state(true, true, true, true, true), "no form: Werewolves has nothing to force, whatever else holds");
+        assertEquals(MoonClock.State.SPARED_TONIGHT, MoonClock.state(true, false, true, true, false), "the eclipse or Shocked cancels every form, control or not");
+        assertEquals(MoonClock.State.CONTROLLED, MoonClock.state(true, false, false, true, true));
+        assertEquals(MoonClock.State.SPARED_TONIGHT, MoonClock.state(true, false, false, false, true));
+        assertEquals(MoonClock.State.WILL_SHIFT, MoonClock.state(true, false, false, false, false));
+    }
+
+    @Test
+    void theCountdownShowsBeforeTheNightAndTheOtherStatesThroughItToo() {
+        assertEquals(true, MoonClock.shown(MoonClock.State.WILL_SHIFT, MoonClock.WARNING_TICKS));
+        assertEquals(false, MoonClock.shown(MoonClock.State.WILL_SHIFT, MoonClock.WARNING_TICKS + 1));
+        assertEquals(false, MoonClock.shown(MoonClock.State.WILL_SHIFT, 0), "during the night the wolf has shifted: no countdown");
+        for (MoonClock.State s : new MoonClock.State[] {MoonClock.State.CONTROLLED, MoonClock.State.SPARED_TONIGHT, MoonClock.State.NO_FORM}) {
+            assertEquals(true, MoonClock.shown(s, 0), s + " at night");
+            assertEquals(true, MoonClock.shown(s, 100), s.name());
+            assertEquals(false, MoonClock.shown(s, MoonClock.WARNING_TICKS + 1), s.name());
+            assertEquals(false, MoonClock.shown(s, -1), s + " on another day");
+        }
+        assertEquals(false, MoonClock.shown(MoonClock.State.NONE, 100));
+    }
+
+    @Test
     void theClockIsMinutesAndSeconds() {
         assertEquals("1:40", MoonClock.clock(2_000));
         assertEquals("0:05", MoonClock.clock(100));

@@ -32,7 +32,10 @@ public final class HudClient {
         // a language or resource pack change reloads resources: the descriptions, strings and measured text of the wheel are read again
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> net.ofatech.supernaturalbloodlines.parts.hud.client.wheel.WheelInput.resourcesReloaded()));
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> HudModeState.reset());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
+            HudModeState.reset();
+            LiveHud.reset();
+        });
         if (ModList.get().isLoaded("vampirism")) {
             net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampireBlood.registerSunVignetteHiding();
             net.ofatech.supernaturalbloodlines.parts.hud.bite.HybridBiteCrosshair.register();

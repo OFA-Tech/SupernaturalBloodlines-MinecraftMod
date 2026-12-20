@@ -24,7 +24,7 @@ public final class Anchors {
 
     public static void register() {
         ForcedShift.register();
-        MoonControl.addCap(p -> PackAccess.wolf(p).lineage() == Lineage.BORN && anchored(p) ? Control.HALF : Control.NONE);
+        MoonControl.addUncreditedCap(p -> PackAccess.wolf(p).lineage() == Lineage.BORN && anchored(p) ? Control.HALF : Control.NONE);
         MoonControl.addForcedShiftHalver(Anchors::anchored);
     }
 

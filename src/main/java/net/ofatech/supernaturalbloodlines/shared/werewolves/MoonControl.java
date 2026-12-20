@@ -30,6 +30,7 @@ public final class MoonControl {
     private static final List<Function<ServerPlayer, Control>> SOURCES = new CopyOnWriteArrayList<>();
     private static final List<Predicate<ServerPlayer>> HALVERS = new CopyOnWriteArrayList<>();
     private static final List<Predicate<ServerPlayer>> GIFTS = new CopyOnWriteArrayList<>();
+    private static final List<Function<ServerPlayer, Control>> UNCREDITED = new CopyOnWriteArrayList<>();
     private static volatile Boolean moonBoundOverride;
 
     private MoonControl() {
@@ -43,6 +44,20 @@ public final class MoonControl {
     /** A source that gives up to the returned control (NONE for nothing). The level cap still applies. */
     public static void addCap(Function<ServerPlayer, Control> source) {
         SOURCES.add(source);
+    }
+
+    /**
+     * An earned source that does not count as surviving the forced shift ({@link #holdsOwnMoon}): the anchor's HALF for a born wolf (owner, 2026-12-20).
+     * It still counts for {@link #of} and {@link #earned}.
+     */
+    public static void addUncreditedCap(Function<ServerPlayer, Control> source) {
+        SOURCES.add(source);
+        UNCREDITED.add(source);
+    }
+
+    /** Whether {@code p}'s own control, the anchor left out, holds back the forced shift: what counts as surviving it (L-WOL-1b). */
+    public static boolean holdsOwnMoon(ServerPlayer p) {
+        return control(p, false, false) != Control.NONE;
     }
 
     /**
@@ -67,17 +82,20 @@ public final class MoonControl {
 
     /** The control {@code p} has, gifts included: what the shift gate uses. */
     public static Control of(ServerPlayer p) {
-        return control(p, true);
+        return control(p, true, true);
     }
 
     /** The control {@code p} has of their own (no gift): a Moon Ring, Free Will, a hybrid, an Alpha, an anchor. What the ladder tasks ask. */
     public static Control earned(ServerPlayer p) {
-        return control(p, false);
+        return control(p, false, true);
     }
 
-    private static Control control(ServerPlayer p, boolean withGifts) {
+    private static Control control(ServerPlayer p, boolean withGifts, boolean withUncredited) {
         Control best = Control.NONE;
         for (Function<ServerPlayer, Control> s : SOURCES) {
+            if (!withUncredited && UNCREDITED.contains(s)) {
+                continue;
+            }
             Control c = s.apply(p);
             if (c.ordinal() > best.ordinal()) {
                 best = c;

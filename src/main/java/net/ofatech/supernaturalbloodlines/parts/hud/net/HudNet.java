@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * limit is dropped without an answer (a flood must not make the server talk back).
  */
 public final class HudNet {
-    private static final String VERSION = "5"; // 5: mob blood of creatures Vampirism keeps none for; 4: a wheel entry carries a note of what else it covers (rule C)
+    private static final String VERSION = "6"; // 6: the moon warning timed by the server (MoonWarningPayload); 5: mob blood of creatures Vampirism keeps none for; 4: a wheel entry carries a note of what else it covers (rule C)
     /** The refusal of a payload over the rate limit; never shown, since nothing is sent back. */
     public static final String RATE_LIMITED = "supernaturalbloodlines.hud.rate_limited";
 
@@ -37,6 +37,7 @@ public final class HudNet {
     public static void register(IEventBus modBus) {
         modBus.addListener(HudNet::onRegisterPayloads);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> sync(e.getEntity()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> MoonWarningPayload.tick(e.getServer()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
             sync(e.getEntity());
             if (e.getEntity() instanceof ServerPlayer sp) {
@@ -57,6 +58,7 @@ public final class HudNet {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             LIMITER.forget(e.getEntity().getUUID());
             if (e.getEntity() instanceof ServerPlayer sp) {
+                MoonWarningPayload.forget(sp);
                 WheelService.forget(sp);
                 net.ofatech.supernaturalbloodlines.parts.hud.wheel.WheelClocks.forget(sp);
             }
@@ -105,6 +107,8 @@ public final class HudNet {
                 mob.setData(ModAttachments.MOB_BLOOD, new net.ofatech.supernaturalbloodlines.core.attachment.MobBloodStorage(payload.blood(), payload.max()));
             }
         }));
+        registrar.playToClient(MoonWarningPayload.TYPE, MoonWarningPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientMoonWarning.accept(payload, ctx.player().level().getGameTime())));
         registrar.playToClient(ActionCooldownPayload.TYPE, ActionCooldownPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     long now = ctx.player().level().getGameTime();

@@ -8,36 +8,36 @@ import net.ofatech.supernaturalbloodlines.core.hud.MoonClock;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotMode;
 import net.ofatech.supernaturalbloodlines.core.hud.SlotView;
 import net.ofatech.supernaturalbloodlines.parts.hud.client.vampirism.VampireBlood;
-import net.ofatech.supernaturalbloodlines.parts.hud.client.werewolves.WerewolfCheck;
+import net.ofatech.supernaturalbloodlines.parts.hud.net.ClientMoonWarning;
 import net.ofatech.supernaturalbloodlines.shared.hud.TrackerAccess;
 
 /** The HUD's data from the running game. Bite's blood and the moon warning are worked out once a tick (by {@link HudSlots}), not once a frame. */
 final class LiveHud implements HudSource {
-    /** The warning shows from five minutes before the forced shift. */
-    static final long MOON_WARNING_TICKS = 6_000;
-
     private static float blood = -1f;
-    private static long moonTicks;
-    /** The day clock's speed (R703): the moon warning counts game ticks, and a seasonal day length makes a day-time tick longer or shorter. */
-    private static final net.ofatech.supernaturalbloodlines.core.hud.DayRate DAY_RATE = new net.ofatech.supernaturalbloodlines.core.hud.DayRate();
+    private static long moonTicks = -1;
+    private static MoonClock.State moonState = MoonClock.State.NONE;
 
     /** Called once a client tick, with the player (null outside a world). */
     static void tick(Minecraft mc) {
         Player p = mc.player;
         blood = -1f;
-        moonTicks = 0;
+        moonTicks = -1;
+        moonState = MoonClock.State.NONE;
         if (p == null || mc.level == null) {
             return;
         }
-        DAY_RATE.observe(mc.level.getDayTime(), mc.level.getGameTime());
         boolean vampirism = ModList.get().isLoaded("vampirism");
         if (vampirism && VampireBlood.isVampire(p)) {
             blood = Math.max(0f, Math.min(1f, VampireBlood.level(p) / 20f));
         }
-        if (vampirism && ModList.get().isLoaded("werewolves") && WerewolfCheck.isWerewolf(p)) {
-            long ticks = DAY_RATE.realTicks(MoonClock.ticksUntilForcedShift(mc.level.dimensionType().hasFixedTime(), mc.level.getMoonPhase(), mc.level.getDayTime()));
-            moonTicks = ticks > 0 && ticks <= MOON_WARNING_TICKS ? ticks : 0;
-        }
+        // the moon warning is the server's (it knows control, tonight's coin and the clock's speed); this only counts it down
+        long now = mc.level.getGameTime();
+        moonState = ClientMoonWarning.COUNTDOWN.state(now);
+        moonTicks = ClientMoonWarning.COUNTDOWN.left(now);
+    }
+
+    static void reset() {
+        ClientMoonWarning.COUNTDOWN.reset();
     }
 
     @Override
@@ -85,6 +85,11 @@ final class LiveHud implements HudSource {
     @Override
     public long moonTicks() {
         return moonTicks;
+    }
+
+    @Override
+    public MoonClock.State moonState() {
+        return moonState;
     }
 
     @Override
