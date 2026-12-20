@@ -16,6 +16,8 @@ import net.neoforged.fml.ModList;
  * RaceAPI.getRaceFrom(player).getRace() gives the instance; its race's getNextEvolutions, plus TensuraRace's awakening and harvest festival targets, are the
  * targets. The requirements of a target are the target's own getEvolutionRequirements (requirement to weight, the weights summing to 100), each with its
  * getProgress and getRequirementComponent. Whatever cannot be read is listed with {@link TensuraEvolution#UNREAD}, never guessed. Empty without Tensura or a race.
+ * Only the evolution tracked in Tensura's evolution screen is returned (TensuraStorages.getPlayerDataFrom(p).getTrackedEvolution()), or one "nothing tracked"
+ * row; when the track cannot be read, every target is.
  */
 public final class TensuraEvolutionBridge {
 
@@ -33,6 +35,8 @@ public final class TensuraEvolutionBridge {
     private static volatile Method getRequirementProgress;
     private static volatile Method getAwakeningEvolution;
     private static volatile Method getHarvestFestivalEvolution;
+    private static volatile Method getPlayerData;
+    private static volatile Method getTrackedEvolution;
 
     private TensuraEvolutionBridge() {}
 
@@ -74,11 +78,32 @@ public final class TensuraEvolutionBridge {
             extra(getHarvestFestivalEvolution, "harvest", current, instance, p, targets, out);
         }
         List<TensuraEvolution> rows = new ArrayList<>();
-        for (Object target : targets.values()) {
-            rows.add(row(target, instance, p));
+        Map<Object, TensuraEvolution> byId = new LinkedHashMap<>();
+        for (Map.Entry<Object, Object> t : targets.entrySet()) {
+            TensuraEvolution row = row(t.getValue(), instance, p);
+            rows.add(row);
+            byId.put(t.getKey(), row);
         }
         rows.addAll(out);
-        return List.copyOf(rows);
+        Optional<Object> tracked = tracked(p);
+        if (tracked != null && tracked.isPresent() && !byId.containsKey(tracked.get()) && !out.isEmpty()) {
+            tracked = null; // the tracked target may be one that could not be read: list what was read rather than say nothing is tracked
+        }
+        return TensuraEvolution.trackedOnly(tracked, byId, List.copyOf(rows));
+    }
+
+    /** The id of the evolution the player tracks in Tensura's evolution screen: empty when none, null when it cannot be read. */
+    @org.jetbrains.annotations.Nullable
+    private static Optional<Object> tracked(LivingEntity p) {
+        if (getPlayerData == null || getTrackedEvolution == null) {
+            return null;
+        }
+        try {
+            Object race = getTrackedEvolution.invoke(getPlayerData.invoke(null, p));
+            return race == null ? Optional.empty() : Optional.of(idOf(race));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     private static void extra(Method m, String what, Object current, Object instance, LivingEntity p, Map<Object, Object> targets, List<TensuraEvolution> out) {
@@ -188,6 +213,13 @@ public final class TensuraEvolutionBridge {
                 getHarvestFestivalEvolution = optional(tensura, "getHarvestFestivalEvolution", instanceClass);
                 getRequirementComponent = evoReq.getMethod("getRequirementComponent", instanceClass, LivingEntity.class);
                 getRequirementProgress = evoReq.getMethod("getProgress", instanceClass, LivingEntity.class);
+                try {
+                    getPlayerData = Class.forName("io.github.manasmods.tensura.storage.TensuraStorages").getMethod("getPlayerDataFrom", LivingEntity.class);
+                    getTrackedEvolution = Class.forName("io.github.manasmods.tensura.storage.player.ITensuraPlayer").getMethod("getTrackedEvolution");
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                    getPlayerData = null; // this Tensura has no tracked evolution: every target is listed, as before
+                    getTrackedEvolution = null;
+                }
                 tensuraRace = tensura;
                 available = true;
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {

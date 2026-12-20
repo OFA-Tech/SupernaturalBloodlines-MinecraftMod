@@ -57,7 +57,8 @@ class SnapshotIdsWireTest {
     // 29: show_accurate_skills (R560) rides in TweakSync.Payload; the hub snapshot's own bytes did not change
     // 33: hub snapshot carries Tensura evolution progress (tensuraProgress list appended to wire format)
     // 34: Tensura request/evolution lines ride as Components; unnamed NPC names are sent empty and worded by the client (i18n)
-    private static final String GOLDEN_PROTOCOL = "34";
+    // 35: tensuraProgress holds only the tracked evolution, or one hub.quests.tensura.untracked row; the snapshot's own bytes did not change
+    private static final String GOLDEN_PROTOCOL = "35";
     private static final String GOLDEN_HEX = "00000000000b4e4f545f56414d504952450000044e4f4e450000000000010100000000000100";
 
     @Test

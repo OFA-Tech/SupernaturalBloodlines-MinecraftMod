@@ -15,6 +15,25 @@ class TensuraEvolutionTest {
     }
 
     @Test
+    void onlyTheTrackedEvolutionIsKeptAndNothingTrackedIsOneRow() {
+        TensuraEvolution a = new TensuraEvolution(Component.literal("Dragonewt"), 0.5f, List.of());
+        TensuraEvolution b = new TensuraEvolution(Component.literal("Wyvern"), 0.2f, List.of());
+        TensuraEvolution unread = new TensuraEvolution(TensuraEvolution.key("unread.harvest"), TensuraEvolution.UNREAD, List.of());
+        java.util.Map<String, TensuraEvolution> byId = new java.util.LinkedHashMap<>();
+        byId.put("tensura:dragonewt", a);
+        byId.put("tensura:wyvern", b);
+        List<TensuraEvolution> all = List.of(a, b, unread);
+        assertEquals(all, TensuraEvolution.trackedOnly(null, byId, all), "tracking not read: every target, as before");
+        assertEquals(List.of(b), TensuraEvolution.trackedOnly(java.util.Optional.of("tensura:wyvern"), byId, all));
+        List<TensuraEvolution> none = TensuraEvolution.trackedOnly(java.util.Optional.empty(), byId, all);
+        assertEquals(1, none.size());
+        assertTrue(none.get(0).isUntracked() && !none.get(0).readable() && none.get(0).requirements().isEmpty());
+        assertEquals(none, TensuraEvolution.trackedOnly(java.util.Optional.of("tensura:gone"), byId, all), "a track that is no longer a target counts as none");
+        assertFalse(a.isUntracked());
+        assertEquals("tensura.untracked", TensuraEvolution.labelKey(none.get(0)));
+    }
+
+    @Test
     void overallIsWeightTimesCappedProgressOverOneHundredAsTensuraCountsIt() {
         // TensuraRace.getEvolutionProgress: min(100, sum(weight * min(1, progress))); the weights are shares summing to 100
         assertEquals(0.28f, TensuraEvolution.overall(List.of(100f), List.of(0.28f)), 1e-6f);

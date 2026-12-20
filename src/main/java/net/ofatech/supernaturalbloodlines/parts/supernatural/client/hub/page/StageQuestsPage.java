@@ -68,10 +68,14 @@ public final class StageQuestsPage implements HubPageView {
         if (!tensura.isEmpty()) {
             y = TensuraRows.render(f, tensura, x, y, w);
         }
+        boolean prestige = quests.showsTensura() && PrestigeRows.shown();
+        if (prestige) {
+            y = PrestigeRows.render(f, x, y, w);
+        }
         List<HubModel.QuestView> skillQuests = HubModel.quests(f.view.skills(), f.view.state(), f.view.races());
-        if (all.isEmpty() && skillQuests.isEmpty() && tensura.isEmpty() && quests.filter() == 0) {
+        if (all.isEmpty() && skillQuests.isEmpty() && tensura.isEmpty() && !prestige && quests.filter() == 0) {
             y = EmptyState.render(f, new Rect(x, y, w, 0), y + 14, "quests", HubPage.PATH);
-        } else if (all.isEmpty() && tensura.isEmpty()) {
+        } else if (all.isEmpty() && tensura.isEmpty() && !prestige) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "none"), x, y, w, t.muted()) + 4;
         }
         if (!skillQuests.isEmpty() && quests.filter() == 0) {

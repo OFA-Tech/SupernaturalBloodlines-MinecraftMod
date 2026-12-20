@@ -9,9 +9,13 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitDraw;
 import net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution;
 
-/** The TEN tab's Tensura evolution rows, read-only, in every theme: each next evolution with its progress bar, then its requirements; what was not read says so. */
+/**
+ * The TEN tab's Tensura evolution rows, read-only, in every theme: the tracked evolution with its progress bar, then its requirements (every target when the
+ * track could not be read); with nothing tracked, a line and a link to Tensura's evolution screen. What was not read says so.
+ */
 final class TensuraRows {
     private static final String KEY = PageKit.HUB + "quests.";
+    private static final String EVOLUTION_SCREEN = "io.github.manasmods.tensura.client.screen.EvolutionScreen";
 
     private TensuraRows() {
     }
@@ -21,6 +25,14 @@ final class TensuraRows {
         y = BookKit.caps(f, Component.translatable(KEY + "tensura"), x, y + 2, t.muted());
         for (TensuraEvolution evo : rows) {
             int tw = KitDraw.sourceTag(f.g, f.font(), t, SourceTag.TEN, x, y + 1);
+            if (evo.isUntracked()) {
+                // nothing tracked: say so, and open Tensura's own evolution screen to pick one
+                y = PageKit.wrapped(f, Component.translatable(KEY + "tensura.untracked"), x + tw + 4, y + 2, w - tw - 4, t.muted()) + 2;
+                Component open = Component.translatable(KEY + "tensura_open");
+                BookKit.link(f, "link:tensura_evolution", open, x + tw + 4, y, List.of(open), ForeignScreens.opener("tensura", EVOLUTION_SCREEN));
+                y += 16;
+                continue;
+            }
             Component label = evo.isMore() ? text(evo.targetName())
                     : Component.translatable(KEY + TensuraEvolution.labelKey(evo), text(evo.targetName()), percent(evo.progress()));
             y = PageKit.wrapped(f, label, x + tw + 4, y + 2, w - tw - 4, evo.readable() ? t.ink() : t.muted()) + 1;

@@ -50,9 +50,26 @@ public record TensuraEvolution(Component targetName, float progress, List<Requir
         return Component.translatable(KEY + key, java.util.Arrays.stream(args).map(String::valueOf).toArray());
     }
 
-    /** Which row label the client draws: a readable target, a "+N more" row, or a "could not read" row. */
+    /** The one row sent when the player tracks no evolution in Tensura: the client adds a link to Tensura's evolution screen. */
+    public boolean isUntracked() {
+        return targetName.getContents() instanceof TranslatableContents t && t.getKey().equals(KEY + "untracked");
+    }
+
+    /**
+     * Only the evolution the player tracks in Tensura. {@code tracked} is null when the track could not be read (every row is kept, as before), empty when nothing
+     * is tracked; a track that is not among {@code byId}'s targets (left over after an evolution) counts as nothing tracked.
+     */
+    public static <K> List<TensuraEvolution> trackedOnly(@org.jetbrains.annotations.Nullable java.util.Optional<K> tracked, java.util.Map<K, TensuraEvolution> byId, List<TensuraEvolution> all) {
+        if (tracked == null) {
+            return all;
+        }
+        TensuraEvolution row = tracked.map(byId::get).orElse(null);
+        return List.of(row != null ? row : new TensuraEvolution(key("untracked"), UNREAD, List.of()));
+    }
+
+    /** Which row label the client draws: a readable target, a "+N more" row, a "nothing tracked" row, or a "could not read" row. */
     public static String labelKey(TensuraEvolution e) {
-        return e.isMore() ? "tensura.more" : e.readable() ? "tensura_row" : "tensura_unread";
+        return e.isMore() ? "tensura.more" : e.isUntracked() ? "tensura.untracked" : e.readable() ? "tensura_row" : "tensura_unread";
     }
 
     /** At most {@link #MAX_TARGETS}: past it the last place is a "+N more" row. */

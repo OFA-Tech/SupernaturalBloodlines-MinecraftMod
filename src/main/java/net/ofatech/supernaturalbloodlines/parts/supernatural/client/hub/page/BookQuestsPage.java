@@ -69,7 +69,11 @@ public final class BookQuestsPage implements HubPageView {
         if (!tensura.isEmpty()) {
             y = TensuraRows.render(f, tensura, r.x(), y, r.w()) + 3;
         }
-        if (all.isEmpty() && tensura.isEmpty()) {
+        boolean prestige = quests.showsTensura() && PrestigeRows.shown();
+        if (prestige) {
+            y = PrestigeRows.render(f, r.x(), y, r.w()) + 3;
+        }
+        if (all.isEmpty() && tensura.isEmpty() && !prestige) {
             y = EmptyState.render(f, r, y + 10, "quests", HubPage.PATH);
         }
         List<HubModel.QuestView> skillQuests = HubModel.quests(f.view.skills(), f.view.state(), f.view.races());
