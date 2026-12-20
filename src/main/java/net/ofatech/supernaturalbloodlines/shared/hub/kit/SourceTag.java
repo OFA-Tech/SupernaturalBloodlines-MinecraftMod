@@ -2,9 +2,9 @@ package net.ofatech.supernaturalbloodlines.shared.hub.kit;
 
 import java.util.Locale;
 
-/** The short tag of the mod a task, skill or action comes from: SB, VMP, WW, ENC, TEN. Pure. */
+/** The short tag of the mod a task, skill or action comes from: SB, VMP, HNT (Vampirism's hunter faction), WW, ENC, TEN. Pure. */
 public enum SourceTag {
-    SB("species"), VMP("vampirism"), WW("werewolves"), ENC("enchanted"), TEN("tensura");
+    SB("species"), VMP("vampirism"), HNT("hunter"), WW("werewolves"), ENC("enchanted"), TEN("tensura");
 
     private final String source;
 
@@ -45,6 +45,7 @@ public enum SourceTag {
         }
         return switch (modOrSource.toLowerCase(Locale.ROOT)) {
             case "vampirism" -> VMP;
+            case "hunter" -> HNT;
             case "werewolves" -> WW;
             case "enchanted" -> ENC;
             case "tensura" -> TEN;

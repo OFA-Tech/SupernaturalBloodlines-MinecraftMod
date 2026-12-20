@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 /**
  * R609: one real task of Vampirism or Werewolves for the hub's Quests page, read-only (accepting and turning in stay at the task master).
  *
- * @param side     {@code vampirism} or {@code werewolves}: the mod the task belongs to, which is the page's filter tab
+ * @param side     {@code vampirism}, {@code hunter} (Vampirism's hunter faction, since protocol 36) or {@code werewolves}: the page's filter tab
  * @param id       the task's registry id
  * @param title    the task's own title
  * @param status   {@link #AVAILABLE} (offered at a master), {@link #ACCEPTED} (taken, with progress) or {@link #DONE}

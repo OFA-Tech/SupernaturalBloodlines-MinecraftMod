@@ -7,7 +7,7 @@ import java.util.List;
 
 /** The readability check every theme's test runs on the theme object itself: each text colour on what it is drawn on, 4.5:1 or more. */
 public final class ThemeContrast {
-    static final List<String> SOURCES = List.of("species", "vampirism", "werewolves", "enchanted", "tensura");
+    static final List<String> SOURCES = List.of("species", "vampirism", "hunter", "werewolves", "enchanted", "tensura");
 
     private ThemeContrast() {
     }

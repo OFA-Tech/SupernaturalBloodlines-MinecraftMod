@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
  * requirements of a task, but not which tasks are taken or offered at a master: those are read from the task manager's own saved lists
  * ({@code TaskManager.taskWrapperMap}) and its {@code getCompletedRequirements}, by reflection, and any failure gives an empty list (nothing shown, nothing
  * broken). A hybrid type's Vampire tab reads its {@code VampirePlayer}'s manager and its Werewolf tab the current faction's; every other player reads their own
- * faction's manager under the tab of the faction's mod. Needs Vampirism: loaded only after {@code isLoaded("vampirism")}.
+ * faction's manager under the tab of the faction's mod (a hunter's under the Hunter tab). Needs Vampirism: loaded only after {@code isLoaded("vampirism")}.
  */
 public final class TaskLists {
     private static final Logger LOG = LoggerFactory.getLogger(TaskLists.class);
@@ -46,13 +46,18 @@ public final class TaskLists {
                     add(out, "werewolves", current, p);
                 }
             } else if (current != null) {
-                add(out, "werewolves".equals(current.getFaction().getID().getNamespace()) ? "werewolves" : "vampirism", current, p);
+                add(out, sideOf(current.getFaction().getID().toString()), current, p);
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOG.warn("Could not read the tasks of {}: {}", p.getGameProfile().getName(), e.toString());
             return List.of();
         }
         return out.size() > RealTask.MAX ? List.copyOf(out.subList(0, RealTask.MAX)) : List.copyOf(out);
+    }
+
+    /** The Quests tab of a faction's tasks: Werewolves' under WW, Vampirism's hunters under HNT, its vampires under VMP. */
+    static String sideOf(String faction) {
+        return faction.startsWith("werewolves:") ? "werewolves" : "vampirism:hunter".equals(faction) ? "hunter" : "vampirism";
     }
 
     @SuppressWarnings("unchecked")

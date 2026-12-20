@@ -127,6 +127,10 @@ class HubModelTest {
         assertEquals("species", HubModel.source(T.find("W-1c").orElseThrow().task())); // a rite or our state: mixed, ours
         assertEquals("enchanted", HubModel.source(T.find("C-1a").orElseThrow().task()));
         assertEquals("tensura", HubModel.source(T.find("W-2a").orElseThrow().task()));
+        java.util.function.Function<String, net.ofatech.supernaturalbloodlines.core.supernatural.TaskSpec> level = f -> new net.ofatech.supernaturalbloodlines.core.supernatural.TaskSpec("l", net.ofatech.supernaturalbloodlines.core.supernatural.TaskSpec.Detector.LEVEL, Map.of("faction", f), 3, null, null, false, List.of());
+        assertEquals("hunter", HubModel.source(level.apply("vampirism:hunter")), "Vampirism's hunter faction has its own tag");
+        assertEquals("vampirism", HubModel.source(level.apply("vampirism:vampire")));
+        assertEquals("werewolves", HubModel.source(level.apply("werewolves:werewolf")));
     }
 
     @Test

@@ -27,7 +27,7 @@ public final class StageQuestsPage implements HubPageView {
     private static final String BOOK = PageKit.HUB + "book.quests.";
     private final QuestFilter quests = new QuestFilter();
 
-    /** Development only (the dev screenshots): the tab of the next Quests page drawn in any theme, "all" or a source tag name (sb, vmp, ww, enc, ten). */
+    /** Development only (the dev screenshots): the tab of the next Quests page drawn in any theme, "all" or a source tag name (sb, vmp, hnt, ww, enc, ten). */
     public static void devSetQuestFilter(String tab) {
         QuestFilter.devSetFilter(tab);
     }
@@ -99,7 +99,7 @@ public final class StageQuestsPage implements HubPageView {
         int cx = x;
         for (int i = 0; i < labels.size(); i++) {
             int pw = SourceTag.width(f.font().width(labels.get(i)));
-            int fill = i == 0 ? t.accent() : t.sourceColor(QuestFilter.FILTERS.get(i - 1).source());
+            int fill = i == 0 ? t.accent() : t.sourceColor(quests.filters().get(i - 1).source());
             Rect pill = new Rect(cx, y, pw, 13);
             int text = BookKit.chip(f, pill, i == quests.filter(), f.hovered(pill));
             int dotY = pill.y() + (pill.h() - SourceTag.STRIPE_H) / 2;

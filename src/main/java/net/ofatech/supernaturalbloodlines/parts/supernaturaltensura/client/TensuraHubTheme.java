@@ -534,6 +534,7 @@ public final class TensuraHubTheme implements HubTheme, HubThemeViews {
     public int sourceColor(String source) {
         return switch (source) {
             case "vampirism" -> 0xFFc9a0ff;
+            case "hunter" -> 0xFFb4cde6;
             case "werewolves" -> 0xFFffbe5c;
             case "enchanted" -> 0xFF7ee08f;
             case "tensura" -> 0xFF5fd3e6;

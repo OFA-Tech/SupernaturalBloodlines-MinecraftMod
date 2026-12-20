@@ -267,6 +267,7 @@ public final class GrimoireTheme implements HubTheme, HubThemeViews {
     public int sourceColor(String source) {
         return switch (source) {
             case "vampirism" -> 0xFF9a1820;
+            case "hunter" -> 0xFF2f4a66;
             case "werewolves" -> 0xFF7a4508;
             case "enchanted" -> 0xFF245a3a;
             case "tensura" -> 0xFF16566a;

@@ -15,17 +15,32 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.SourceTag;
  * that explains a task. The Grimoire draws the result as a book page, the Blood Moon and Tensura as cards; neither decides what is shown.
  */
 final class QuestFilter {
-    static final List<SourceTag> FILTERS = List.of(SourceTag.SB, SourceTag.VMP, SourceTag.WW, SourceTag.ENC, SourceTag.TEN);
+    /** Every tab after All; HNT only while Vampirism is loaded (see {@link #filters}). */
+    static final List<SourceTag> FILTERS = List.of(SourceTag.SB, SourceTag.VMP, SourceTag.HNT, SourceTag.WW, SourceTag.ENC, SourceTag.TEN);
     private static final String BOOK = PageKit.HUB + "book.quests.";
     /** Development only: the tab the dev screenshots ask for, taken by the next Quests page drawn (the pages live as long as the game). -1 when unset. */
     private static volatile int devFilterIndex = -1;
 
-    /** Development only (the dev screenshots): the tab of the next Quests page drawn, "all" or a source tag name (sb, vmp, ww, enc, ten). */
+    /** Development only (the dev screenshots): the tab of the next Quests page drawn, "all" or a source tag name (sb, vmp, hnt, ww, enc, ten). */
     static void devSetFilter(String tab) {
-        devFilterIndex = tab.equalsIgnoreCase("all") ? 0 : FILTERS.indexOf(SourceTag.valueOf(tab.toUpperCase(java.util.Locale.ROOT))) + 1;
+        devFilterIndex = tab.equalsIgnoreCase("all") ? 0 : new QuestFilter().filters.indexOf(SourceTag.valueOf(tab.toUpperCase(java.util.Locale.ROOT))) + 1;
     }
 
+    private final List<SourceTag> filters;
     private int filter;
+
+    QuestFilter() {
+        this(net.neoforged.fml.ModList.get() != null && net.neoforged.fml.ModList.get().isLoaded("vampirism"));
+    }
+
+    QuestFilter(boolean vampirism) {
+        filters = vampirism ? FILTERS : FILTERS.stream().filter(t -> t != SourceTag.HNT).toList();
+    }
+
+    /** The tabs after All, in order. */
+    List<SourceTag> filters() {
+        return filters;
+    }
     private boolean hideDone;
 
     int filter() {
@@ -52,7 +67,8 @@ final class QuestFilter {
     /** The labels of the filter row: All first, then each mod's. */
     List<String> labels() {
         List<String> labels = new ArrayList<>(List.of(Component.translatable(BOOK + "all").getString()));
-        FILTERS.forEach(s -> labels.add(s.label()));
+        // HNT is the one tab named in words: "Hunter" says more than three letters (the cards keep the HNT chip)
+        filters.forEach(s -> labels.add(s == SourceTag.HNT ? Component.translatable(BOOK + "hunter").getString() : s.label()));
         return labels;
     }
 
@@ -60,12 +76,15 @@ final class QuestFilter {
         if (hideDone && row.state() == TaskState.CLAIMED) {
             return false;
         }
-        return filter == 0 || matches(row, FILTERS.get(filter - 1));
+        return filter == 0 || matches(row, filters.get(filter - 1));
     }
 
-    /** A row is under a tab when its own source is that mod's: a "One of" step is whole under its own tab (SB) and All. */
+    /**
+     * A row is under a tab when its own source is that mod's: a "One of" step is whole under its own tab (SB) and All. The Hunter tab also holds every step of our
+     * hunter ladder, whatever mod a step counts in.
+     */
     static boolean matches(HubModel.TaskRow row, SourceTag tag) {
-        return SourceTag.of(row.source()) == tag;
+        return SourceTag.of(row.source()) == tag || tag == SourceTag.HNT && row.race() == net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace.HUNTER;
     }
 
     /**
@@ -79,7 +98,7 @@ final class QuestFilter {
     List<HubModel.TaskRow> rows(List<HubModel.TaskRow> tasks) {
         List<HubModel.TaskRow> out = new ArrayList<>();
         for (HubModel.TaskRow row : tasks) {
-            if (filter > 0 && !row.members().isEmpty() && !matches(row, FILTERS.get(filter - 1))) {
+            if (filter > 0 && !row.members().isEmpty() && !matches(row, filters.get(filter - 1))) {
                 row.members().stream().filter(this::shown).forEach(out::add);
             } else if (shown(row)) {
                 out.add(row);
@@ -102,7 +121,7 @@ final class QuestFilter {
 
     /** The Tensura evolution rows are under All and the TEN tab. */
     boolean showsTensura() {
-        return filter == 0 || filter == FILTERS.indexOf(SourceTag.TEN) + 1;
+        return filter == 0 || filter == filters.indexOf(SourceTag.TEN) + 1;
     }
 
     /** Every task of every ladder, then the real tasks of the mods (R609), that passes the filter. */

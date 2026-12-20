@@ -34,6 +34,7 @@ class SourceTagTest {
     @Test
     void everyModHasItsTag() {
         assertEquals(SourceTag.VMP, SourceTag.of("vampirism"));
+        assertEquals(SourceTag.HNT, SourceTag.of("hunter"));
         assertEquals(SourceTag.WW, SourceTag.of("werewolves"));
         assertEquals(SourceTag.ENC, SourceTag.of("enchanted"));
         assertEquals(SourceTag.TEN, SourceTag.of("Tensura"));
@@ -44,7 +45,7 @@ class SourceTagTest {
 
     @Test
     void theLabelsAreTheDesignsAndTheSourcesAreWhatThemesColour() {
-        assertEquals("SB VMP WW ENC TEN", String.join(" ", java.util.Arrays.stream(SourceTag.values()).map(SourceTag::label).toList()));
+        assertEquals("SB VMP HNT WW ENC TEN", String.join(" ", java.util.Arrays.stream(SourceTag.values()).map(SourceTag::label).toList()));
         for (SourceTag t : SourceTag.values()) {
             assertEquals(t, SourceTag.of(t.source()));
         }

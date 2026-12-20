@@ -461,6 +461,7 @@ public final class BloodMoonTheme implements HubTheme, HubThemeViews {
     public int sourceColor(String source) {
         return switch (source) {
             case "vampirism" -> 0xFFff8a8a;
+            case "hunter" -> 0xFF9cc0e8;
             case "werewolves" -> 0xFFf0a43a;
             case "enchanted" -> 0xFF6fe08a;
             case "tensura" -> 0xFF6fd6ea;
