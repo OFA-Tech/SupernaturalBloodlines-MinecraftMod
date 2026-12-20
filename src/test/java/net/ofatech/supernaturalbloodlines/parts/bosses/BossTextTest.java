@@ -18,6 +18,20 @@ class BossTextTest {
         }
     }
 
+    /** The Guide's boss and world-rule paragraphs, joined in the order of the old single chapter (guide codex spec 5.3). */
+    private static String guide(JsonObject lang) {
+        String[] keys = {"boss.intro.p1", "boss.mikael.p1", "boss.klaus.p1", "boss.klaus.p2", "boss.elijah.p1", "boss.elijah.p2", "boss.rebekah.p1", "boss.rebekah.p2",
+                "boss.kol.p1", "boss.kol.p2", "rule.cloaking.p1", "boss.finn.p1", "boss.finn.p2", "boss.finn.p3", "rule.linking_spell.p1", "rule.linking_spell.p2",
+                "rule.linking_spell.p3", "boss.deucalion.p1", "boss.deucalion.p2", "boss.deucalion.p3", "boss.deucalion.p4", "boss.peter_hale.p1", "boss.peter_hale.p2",
+                "boss.peter_hale.p3", "boss.peter_hale.p4", "boss.beast_of_gevaudan.p1", "boss.beast_of_gevaudan.p2", "boss.beast_of_gevaudan.p3", "rule.valet_pike.p1",
+                "boss.beast_of_gevaudan.p4", "rule.white_oak.p1", "rule.white_oak.p2", "boss.intro.p2"};
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        for (String k : keys) {
+            parts.add(lang.get("supernaturalbloodlines.hub.guide." + k).getAsString());
+        }
+        return String.join("\n\n", parts);
+    }
+
     private static String label(String key) {
         return "supernaturalbloodlines.hub.admin.key." + BossesConfig.FILE + ":" + key;
     }
@@ -60,7 +74,7 @@ class BossTextTest {
 
     @Test
     void theGuideExplainsPeterTheHouseTheOnePeterTheFeralWolfTheRewardAndTheClawsConsent() throws Exception {
-        String guide = lang().get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
+        String guide = guide(lang());
         assertTrue(guide.contains("Peter Hale waits in a burned Hale house") && guide.contains("only one Peter"), "the Guide does not say there are many houses and one Peter");
         assertTrue(guide.contains("/locate structure supernaturalbloodlines:hale_house") && guide.contains("book about the fire"), "the Guide does not say how to find a house");
         assertTrue(guide.contains("feral") && guide.contains("not a boss") && guide.contains("3 to 4 blocks") && guide.contains("only at what he can see"), "the Guide does not say what feral means or how far he pounces");
@@ -118,7 +132,7 @@ class BossTextTest {
         for (String k : new String[] {"supernaturalbloodlines.refusal.link_wont_hold"}) {
             assertTrue(!lang.get(k).getAsString().toLowerCase().contains("original"), k + " says Original");
         }
-        String guide = lang.get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
+        String guide = guide(lang);
         assertTrue(guide.contains("Kol comes by night") && guide.contains("Finn comes on a lunar eclipse") && guide.contains("Mountain ash holds"), "the Guide does not explain Kol and Finn");
         assertTrue(guide.contains("Left alone, the ritual hurts no one"), "the Guide does not say the ritual is harmless");
         assertTrue(guide.contains("more than a fifth of his health"), "the Guide does not give the threshold that breaks the ritual");
@@ -164,7 +178,7 @@ class BossTextTest {
 
     @Test
     void theGuideChapterSaysPlainlyThatYourOriginalsDeathIsYours() throws Exception {
-        String body = lang().get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
+        String body = guide(lang());
         assertTrue(body.contains("If your Original dies to white oak, you die too"), body);
         assertTrue(body.contains("rung 3"), "the rung is not given");
         assertTrue(body.contains("\n\n"), "the chapter is not split into short paragraphs");
@@ -183,7 +197,7 @@ class BossTextTest {
         assertTrue(hint.contains("Mountain ash will hold"), "the hint claims more of mountain ash than is true: " + hint);
         assertEquals("Klaus", lang.get("entity.supernaturalbloodlines.klaus").getAsString());
         assertEquals("Vampire Blood", lang.get("item.supernaturalbloodlines.klaus_blood").getAsString(), "a legacy bottle does not tell what it is");
-        String body = lang.get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
+        String body = guide(lang);
         assertTrue(body.contains("Klaus comes on a full moon") && body.contains("Werewolves must be installed") && body.contains("His Blood cures it"), body);
         assertTrue(!body.contains("90"), "the Guide names a number a server can change: " + body);
         assertTrue(body.contains("only works on vampires"), "the Guide does not say who the venom is for");
@@ -278,7 +292,7 @@ class BossTextTest {
 
     @Test
     void theGuideSaysWhatTheyDoAndOnlyWhatIsTrue() throws Exception {
-        String body = lang().get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
+        String body = guide(lang());
         assertTrue(body.contains("Elijah is calm") && body.contains("the Elixir") && body.contains("any but himself"), "the Elijah paragraph");
         assertTrue(body.contains("NPC Original") && body.contains("in-game days"), "the Guide says NPC Original and in-game days");
         assertTrue(body.contains("anything you tame") && body.contains("turning into something, or the void"), "the Guide leaves out the tame and the Elixir's exceptions");
@@ -314,7 +328,7 @@ class BossTextTest {
         for (net.ofatech.supernaturalbloodlines.core.boss.FrequencyRules.Result r : net.ofatech.supernaturalbloodlines.core.boss.FrequencyRules.Result.values()) {
             assertTrue(lang.has(net.ofatech.supernaturalbloodlines.core.boss.FrequencyRules.messageKey(r)), "no words for the frequency answer " + r);
         }
-        String guide = lang.get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
+        String guide = guide(lang);
         for (String needle : new String[] {"Valet Pike", "Mantle", "Roar", "Rite of the Frequency", "quarter of its health", "mountain ash", "plain player"}) {
             assertTrue(guide.contains(needle), "the Guide chapter does not say \"" + needle + "\"");
         }
@@ -375,7 +389,7 @@ class BossTextTest {
     @Test
     void theBeastsTextsSayWhatTheCodeDoesAndTheGuideNamesTheSettings() throws Exception {
         JsonObject lang = lang();
-        String pike = lang.get("supernaturalbloodlines.hub.rites.desc.rite_of_the_valet_pike.2").getAsString() + " " + lang.get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
+        String pike = lang.get("supernaturalbloodlines.hub.rites.desc.rite_of_the_valet_pike.2").getAsString() + " " + guide(lang);
         assertTrue(pike.contains("rung 4 or higher") && pike.contains("Hunter of the Five") && pike.contains("an Alpha") && pike.contains("an Original, a hybrid or a tribrid") && pike.contains("NPC Original"),
                 "the pike's blood is not described the way the code checks it");
         assertTrue(lang.get("supernaturalbloodlines.hub.rites.desc.rite_of_the_valet_pike.3").getAsString().contains("always reads the same and spends everything")
@@ -384,7 +398,7 @@ class BossTextTest {
         String tip = lang.get("item.supernaturalbloodlines.valet_pike.tooltip").getAsString() + lang.get("item.supernaturalbloodlines.valet_pike.key").getAsString();
         assertTrue(tip.contains("direct blow") && tip.contains("never breaks") && tip.contains("Rite of the Frequency") && tip.contains("key"), "the pike's tooltip: " + tip);
         assertEquals("Makes the waiting Host become the Beast now", lang.get("supernaturalbloodlines.hub.admin.act.boss_change.tip").getAsString());
-        String guide = lang.get("supernaturalbloodlines.hub.guide.bosses.body").getAsString();
+        String guide = guide(lang);
         String beast = guide.substring(guide.indexOf("has a man to wear") - 20, guide.indexOf("Nothing but white oak kills"));
         for (String clause : new String[] {"a server can change the chance", "a server can change the range", "a server can let it walk through ash", "a server can change how long", "a server can make the first escape final",
                 "direct blow", "even if they are away", "it waits for them until they log in"}) {
