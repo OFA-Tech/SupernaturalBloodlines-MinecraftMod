@@ -36,11 +36,16 @@ public final class MimicryModel {
 
     /** The type's name and, in brackets, the variant's words ({@code baby}, the profession's path). */
     public static String label(MimicKey key, Function<ResourceLocation, String> typeName) {
+        return label(key, typeName, Function.identity(), Function.identity());
+    }
+
+    /** As {@link #label(MimicKey, Function)}, with the words in the player's language: {@code baby} the "baby" word, {@code profession} a profession's path. */
+    public static String label(MimicKey key, Function<ResourceLocation, String> typeName, Function<String, String> baby, Function<String, String> profession) {
         List<String> words = new ArrayList<>();
         if (MimicVariants.isBaby(key.variant())) {
-            words.add("baby");
+            words.add(baby.apply("baby"));
         }
-        MimicVariants.professionPath(key.variant()).ifPresent(words::add);
+        MimicVariants.professionPath(key.variant()).map(profession).ifPresent(words::add);
         return typeName.apply(key.type()) + (words.isEmpty() ? "" : " (" + String.join(", ", words) + ")");
     }
 

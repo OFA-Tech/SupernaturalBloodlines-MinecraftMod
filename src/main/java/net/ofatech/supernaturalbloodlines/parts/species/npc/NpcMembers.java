@@ -89,7 +89,7 @@ public final class NpcMembers {
         if (!bond.bonded() || !(mob.level() instanceof ServerLevel level)) {
             return;
         }
-        String name = mob.hasCustomName() ? mob.getCustomName().getString() : mob.getType().getDescription().getString();
+        String name = mob.hasCustomName() ? mob.getCustomName().getString() : ""; // unnamed: the type's name, worded in each reader's language (NpcIndex.Entry.shown)
         String type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
         NpcIndex.get(level).put(mob.getUUID(), bond.owner(), bond.source(), name, type, level.dimension().location().toString(), mob.blockPosition().getX(),
                 mob.blockPosition().getY(), mob.blockPosition().getZ(), level.getGameTime());

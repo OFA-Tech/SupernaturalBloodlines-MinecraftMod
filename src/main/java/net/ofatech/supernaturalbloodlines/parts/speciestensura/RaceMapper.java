@@ -156,7 +156,8 @@ public final class RaceMapper {
     }
 
     private static Component raceName(String raceId) {
-        return Component.literal(raceId.substring(raceId.indexOf(':') + 1).replace('_', ' '));
+        String path = raceId.substring(raceId.indexOf(':') + 1);
+        return Component.translatableWithFallback(raceId.substring(0, Math.max(0, raceId.indexOf(':'))) + ".race." + path, path.replace('_', ' ')); // Tensura's own key for the race
     }
 
     private static Map<String, Integer> parseFloors() {

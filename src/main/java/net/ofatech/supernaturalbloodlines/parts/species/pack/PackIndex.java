@@ -185,7 +185,7 @@ public final class PackIndex extends SavedData {
         if (index.inPack(p.getUUID())) {
             index.setLastSeen(p.getUUID(), now());
         }
-        index.takeNotices(p.getUUID()).forEach(n -> p.sendSystemMessage(net.minecraft.network.chat.Component.translatable(n[0], n[1])));
+        index.takeNotices(p.getUUID()).forEach(n -> p.sendSystemMessage(net.minecraft.network.chat.Component.translatable(n[0], net.ofatech.supernaturalbloodlines.parts.species.npc.HubSocialNames.arg(n[1]))));
         if (index.takeDissolved(p.getUUID())) {
             PackAccess.applyPack(p, PackEvent.LEFT_PACK, PackContext.defaults());
         }

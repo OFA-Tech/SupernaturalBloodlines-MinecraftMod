@@ -81,8 +81,10 @@ public final class BloodlineCommand {
             out.append("\n").append(Component.translatable(KEY + "tree.none"));
         }
         for (SirelineTree.Line l : lines) {
-            String type = "minecraft:player".equals(l.entityType()) ? "" : " (" + l.entityType() + ")";
-            out.append("\n").append(Component.literal("  ".repeat(l.depth()) + "- " + l.name() + type));
+            out.append("\n").append(Component.literal("  ".repeat(l.depth()) + "- " + l.name()));
+            if (!"minecraft:player".equals(l.entityType())) {
+                out.append(" (").append(net.minecraft.world.entity.EntityType.byString(l.entityType()).map(net.minecraft.world.entity.EntityType::getDescription).orElse(Component.literal(l.entityType()))).append(")");
+            }
         }
         source.sendSuccess(() -> out, false);
         return 1;

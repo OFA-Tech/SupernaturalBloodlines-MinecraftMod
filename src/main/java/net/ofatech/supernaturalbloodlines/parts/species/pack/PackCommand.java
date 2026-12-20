@@ -631,7 +631,7 @@ public final class PackCommand {
             return 0;
         }
         MutableComponent out = Component.translatable(KEY + "info.header", name(p))
-                .append("\n").append(Component.translatable(KEY + "info.rank", w.rank().name()));
+                .append("\n").append(Component.translatable(KEY + "info.rank", Component.translatable("supernaturalbloodlines.hub.profile.value.rank." + w.rank().name().toLowerCase(java.util.Locale.ROOT))));
         UUID leader = index.leaderOf(p.getUUID());
         if (leader.equals(p.getUUID())) {
             out.append("\n").append(Component.translatable(KEY + "info.betas", names(p, index.betasOf(p.getUUID()))));

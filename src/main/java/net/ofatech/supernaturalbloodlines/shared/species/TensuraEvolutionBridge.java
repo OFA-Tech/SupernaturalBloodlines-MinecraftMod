@@ -97,11 +97,11 @@ public final class TensuraEvolutionBridge {
     }
 
     private static TensuraEvolution row(Object target, Object instance, LivingEntity p) {
-        String name;
+        Component name;
         try {
-            name = ((Component) getRaceName.invoke(target)).getString();
+            name = (Component) getRaceName.invoke(target);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            name = String.valueOf(idOf(target));
+            name = Component.literal(String.valueOf(idOf(target)));
         }
         if (!tensuraRace.isInstance(target)) {
             return new TensuraEvolution(name, TensuraEvolution.UNREAD, List.of(new TensuraEvolution.RequirementLine(TensuraEvolution.key("not_tensura", target.getClass().getSimpleName()), TensuraEvolution.UNREAD)));
@@ -118,11 +118,11 @@ public final class TensuraEvolutionBridge {
         boolean allRead = true;
         for (Map.Entry<?, ?> e : reqs.entrySet()) {
             Object req = e.getKey();
-            String text;
+            Component text;
             try {
-                text = ((Component) getRequirementComponent.invoke(req, instance, p)).getString();
+                text = (Component) getRequirementComponent.invoke(req, instance, p);
             } catch (ReflectiveOperationException | RuntimeException ex) {
-                text = req.getClass().getSimpleName();
+                text = Component.literal(req.getClass().getSimpleName());
             }
             float done;
             try {

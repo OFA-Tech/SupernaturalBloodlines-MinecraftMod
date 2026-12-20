@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.net;
 
+import net.minecraft.network.chat.Component;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -20,9 +21,9 @@ class TensuraProgressWireTest {
         for (int t = 0; t < 12; t++) {
             List<TensuraEvolution.RequirementLine> reqs = new ArrayList<>();
             for (int r = 0; r < 20; r++) {
-                reqs.add(new TensuraEvolution.RequirementLine("target " + t + " requirement " + r, r / 20f));
+                reqs.add(new TensuraEvolution.RequirementLine(Component.literal("target " + t + " requirement " + r), r / 20f));
             }
-            rows.add(new TensuraEvolution("Target " + t, t / 12f, reqs));
+            rows.add(new TensuraEvolution(Component.literal("Target " + t), t / 12f, reqs));
         }
         HubSnapshotPayload s = new HubSnapshotPayload(HubSnapshotPayload.Family.NONE, List.of(), 0, new LinkedHashMap<>(), List.of(),
                 WorldNowHook.Flags.NONE, List.of(), false, true, rows);

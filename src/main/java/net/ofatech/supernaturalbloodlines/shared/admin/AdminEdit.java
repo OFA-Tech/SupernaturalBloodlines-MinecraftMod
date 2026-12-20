@@ -77,6 +77,16 @@ public final class AdminEdit {
         }).toList();
     }
 
+    /**
+     * The lang keys that may name a setting, first found wins: the hub's own {@code hub.admin.key.<id>}, else the config screen's
+     * {@code configuration.<last path part>} (NeoForge's key for the same value), else {@link #humanize} is the fallback.
+     */
+    public static List<String> nameKeys(String id) {
+        String last = id.substring(Math.max(id.lastIndexOf('.'), id.lastIndexOf(':')) + 1);
+        String dotted = id.substring(id.indexOf(':') + 1);
+        return List.of("supernaturalbloodlines.hub.admin.key." + id, "supernaturalbloodlines.configuration." + dotted, "supernaturalbloodlines.configuration." + last);
+    }
+
     /** The label of a key's last path part when no lang entry exists: {@code full_form_level} reads "Full form level". */
     public static String humanize(String id) {
         String last = id.substring(Math.max(id.lastIndexOf('.'), id.lastIndexOf(':')) + 1).replace('_', ' ').replaceAll("([a-z])([A-Z])", "$1 $2").toLowerCase(Locale.ROOT);

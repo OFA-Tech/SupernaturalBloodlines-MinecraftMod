@@ -132,16 +132,20 @@ public final class Charters {
     }
 
     private static Component costWords(List<CharterCost.Entry> cost) {
-        return Component.literal(cost.stream().map(e -> e.count() + " " + nameOf(e)).collect(java.util.stream.Collectors.joining(", ")));
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        for (int i = 0; i < cost.size(); i++) {
+            out.append(i == 0 ? "" : ", ").append(Component.translatable("supernaturalbloodlines.group.charter.cost_line", cost.get(i).count(), nameOf(cost.get(i))));
+        }
+        return out;
     }
 
     /** The item's name; for a tag the name of its first item (the vanilla one comes first in the common tags), or the tag id when it holds none. */
-    private static String nameOf(CharterCost.Entry e) {
+    private static Component nameOf(CharterCost.Entry e) {
         if (!e.isTag()) {
-            return item(e.item()).getDescription().getString();
+            return item(e.item()).getDescription();
         }
         return BuiltInRegistries.ITEM.getTag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.parse(e.id())))
-                .flatMap(set -> set.stream().findFirst()).map(h -> h.value().getDescription().getString()).orElse(e.item());
+                .flatMap(set -> set.stream().findFirst()).map(h -> h.value().getDescription()).orElse(Component.literal(e.item()));
     }
 
     private static void give(ServerPlayer p, ItemStack stack) {

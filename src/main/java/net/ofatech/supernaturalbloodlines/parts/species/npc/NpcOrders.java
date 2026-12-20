@@ -173,12 +173,12 @@ public final class NpcOrders {
         if (!bond.bonded()) {
             return;
         }
-        String name = m.getDisplayName().getString();
         ServerPlayer owner = SireCall.player(level.getServer(), bond.owner());
         if (owner != null) {
-            owner.sendSystemMessage(Component.translatable(KEY + "fell", name));
+            owner.sendSystemMessage(Component.translatable(KEY + "fell", m.getDisplayName()));
         } else {
-            PackIndex.get(level).addNotice(bond.owner(), KEY + "fell", name);
+            PackIndex.get(level).addNotice(bond.owner(), KEY + "fell", m.hasCustomName() ? m.getCustomName().getString()
+                    : net.ofatech.supernaturalbloodlines.parts.species.npc.HubSocialNames.TYPE + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));
         }
     }
 

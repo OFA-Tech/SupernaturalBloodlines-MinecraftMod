@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 class RankBonusTextTest {
     @Test
     void theBonusIsWordedLikeTheMockup() {
-        assertEquals("+20% attack, +4 max health", RankEffects.bonusText(0.20, 4));
-        assertEquals("+24% attack, +4.8 max health", RankEffects.bonusText(0.24, 4.8));
+        assertEquals(java.util.List.of("20", "4"), RankEffects.bonusNumbers(0.20, 4));
+        assertEquals(java.util.List.of("24", "4.8"), RankEffects.bonusNumbers(0.24, 4.8));
     }
 
     @Test

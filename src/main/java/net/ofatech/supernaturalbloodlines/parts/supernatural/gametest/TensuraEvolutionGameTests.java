@@ -33,9 +33,9 @@ public final class TensuraEvolutionGameTests {
         for (int i = 0; i < next.size(); i++) {
             TensuraEvolution row = rows.get(i);
             ManasRace target = next.get(i);
-            helper.assertTrue(row.targetName().equals(target.getName().getString()), "row " + i + " is not " + target.getName().getString() + ": " + row.targetName());
+            helper.assertTrue(row.targetName().getString().equals(target.getName().getString()), "row " + i + " is not " + target.getName().getString() + ": " + row.targetName());
             helper.assertTrue(row.readable() && !row.requirements().isEmpty(), "row " + i + " is not read: " + row);
-            row.requirements().forEach(l -> helper.assertTrue(l.readable() && l.progress() <= 1f && !l.text().isBlank(), "a requirement line is not read: " + l));
+            row.requirements().forEach(l -> helper.assertTrue(l.readable() && l.progress() <= 1f && !l.text().getString().isBlank(), "a requirement line is not read: " + l));
             // the same number Tensura's own menu shows: getEvolutionProgress is a percent
             float tensura = instance.getEvolutionProgress(p, target) / 100f;
             helper.assertTrue(Math.abs(row.progress() - tensura) < 1e-4f, "row " + i + " says " + row.progress() + ", Tensura " + tensura);

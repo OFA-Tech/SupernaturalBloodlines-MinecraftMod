@@ -106,7 +106,7 @@ public final class BossCommand {
         c.getSource().sendSuccess(() -> Component.translatable("supernaturalbloodlines.boss.cmd.state", name(boss),
                 Component.translatable("supernaturalbloodlines.boss.state." + e.state.name().toLowerCase(java.util.Locale.ROOT)), left, e.rewarded, e.appearances), false);
         if (boss == BossId.BEAST_OF_GEVAUDAN) {
-            c.getSource().sendSuccess(() -> Component.translatable("supernaturalbloodlines.boss.cmd.beast_phase", e.phase.name().toLowerCase(java.util.Locale.ROOT), e.hostsMade, e.returned), false);
+            c.getSource().sendSuccess(() -> Component.translatable("supernaturalbloodlines.boss.cmd.beast_phase", Component.translatableWithFallback("supernaturalbloodlines.boss.cmd.phase." + e.phase.name().toLowerCase(java.util.Locale.ROOT), e.phase.name().toLowerCase(java.util.Locale.ROOT)), e.hostsMade, e.returned), false);
         }
         return 1;
     }

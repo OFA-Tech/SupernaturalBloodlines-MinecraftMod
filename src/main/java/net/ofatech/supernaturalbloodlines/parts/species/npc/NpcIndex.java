@@ -26,6 +26,11 @@ public final class NpcIndex extends SavedData {
 
     /** @param token the short id of the hub and the commands; @param type the entity type id; @param dim the dimension id; @param seen the game time it was last seen */
     public record Entry(int token, UUID npc, UUID owner, Source source, String name, String type, String dim, int x, int y, int z, long seen) {
+        /** Its custom name, else its type's name as a component the reader's client words. */
+        public net.minecraft.network.chat.Component shown() {
+            return HubSocialNames.of(name, type);
+        }
+
     }
 
     private final Map<UUID, Entry> byNpc = new LinkedHashMap<>();

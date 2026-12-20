@@ -91,7 +91,7 @@ public final class RankEffects {
     }
 
     /** The pack bonus a wolf's rank gives, as the hub words it ("+20% attack, +4 max health"); empty when the rank gives none. The same numbers {@link #apply} sets. */
-    public static java.util.Optional<String> bonusText(ServerPlayer p) {
+    public static java.util.Optional<java.util.List<String>> bonusNumbers(ServerPlayer p) {
         boolean werewolf = VampirismSupernatural.isWerewolf(p);
         var wolf = PackAccess.wolf(p);
         Rank rank = effectiveRank(p, werewolf, wolf); // the eclipse takes the perks away, so it takes the bonus line too
@@ -99,12 +99,12 @@ public final class RankEffects {
             return java.util.Optional.empty();
         }
         double scale = alphaScale(rank, PackAccess.effectiveSparks(wolf, werewolf), SpeciesConfig.maxStackedSparks());
-        return java.util.Optional.of(bonusText(round(ALPHA_ATTACK * scale), round(ALPHA_HEALTH * scale)));
+        return java.util.Optional.of(bonusNumbers(round(ALPHA_ATTACK * scale), round(ALPHA_HEALTH * scale)));
     }
 
-    /** {@code attack} is a fraction (0.24), {@code health} hearts-points (4.8): "+24% attack, +4.8 max health". */
-    public static String bonusText(double attack, double health) {
-        return "+" + trim(Math.round(attack * 1000) / 10.0) + "% attack, +" + trim(health) + " max health";
+    /** {@code attack} is a fraction (0.24), {@code health} hearts-points (4.8): ["24", "4.8"], which the profile words as "+24% attack, +4.8 max health". */
+    public static java.util.List<String> bonusNumbers(double attack, double health) {
+        return java.util.List.of(trim(Math.round(attack * 1000) / 10.0), trim(health));
     }
 
     private static String trim(double v) {

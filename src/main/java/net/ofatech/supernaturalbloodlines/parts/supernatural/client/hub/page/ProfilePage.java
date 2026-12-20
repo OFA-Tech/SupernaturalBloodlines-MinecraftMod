@@ -52,6 +52,17 @@ public final class ProfilePage implements HubPageView {
         GROUPS.put("contribution", List.of(Fact.BONUS));
     }
 
+    /** A line fact: {@code same_line}, an NPC Original ({@code npc:<id>}) or a player's name. */
+    private static Component line(String v) {
+        return v.equals("same_line") ? Component.translatable(KEY + "value.line.same_line")
+                : v.startsWith("npc:") ? Component.translatable("supernaturalbloodlines.original." + v.substring(4)) : Component.literal(v);
+    }
+
+    /** A creature's species, sent as its entity type id: the game's own name for it. */
+    private static Component creature(String typeId) {
+        return net.minecraft.world.entity.EntityType.byString(typeId).map(net.minecraft.world.entity.EntityType::getDescription).orElseGet(() -> Component.literal(HubModel.pretty(typeId.substring(typeId.indexOf(':') + 1))));
+    }
+
     /** How a known value is worded: a translation when one exists for the fact, else the value as sent. */
     static Component value(Fact fact, List<String> values) {
         if (values.isEmpty()) {
@@ -66,7 +77,7 @@ public final class ProfilePage implements HubPageView {
         }
         List<Component> parts = new ArrayList<>();
         for (String v : values) {
-            parts.add(fact == Fact.SPECIES || fact == Fact.RANK || fact == Fact.GENES || fact == Fact.PRESENCE
+            parts.add(fact == Fact.LINE ? line(v) : fact == Fact.SPECIES && v.indexOf(':') > 0 ? creature(v) : fact == Fact.SPECIES || fact == Fact.RANK || fact == Fact.GENES || fact == Fact.PRESENCE
                     ? Component.translatableWithFallback(KEY + "value." + fact.name().toLowerCase(Locale.ROOT) + "." + v, HubModel.pretty(v)) : Component.literal(v));
         }
         Component out = parts.get(0);
@@ -119,7 +130,7 @@ public final class ProfilePage implements HubPageView {
             y = grid(f, r, y + 4, payload);
             List<String> bonus = payload.facts().get(Fact.BONUS);
             if (bonus != null && !bonus.isEmpty() && groupTypeOf(payload) == GroupType.PACK) {
-                y = bonusCard(f, r, y + 2, bonus.get(0));
+                y = bonusCard(f, r, y + 2, bonus.size() == 2 ? Component.translatable(KEY + "bonus_line", bonus.get(0), bonus.get(1)) : Component.literal(bonus.get(0)));
             }
         }
         f.end(y);
@@ -231,10 +242,10 @@ public final class ProfilePage implements HubPageView {
         return col == 0 ? rowTop : rowTop + rowH;
     }
 
-    private int bonusCard(HubScreen.Frame f, Rect r, int y, String text) {
+    private int bonusCard(HubScreen.Frame f, Rect r, int y, Component text) {
         HubTheme t = f.theme();
         Component title = Component.translatable(KEY + "bonus_title");
-        var lines = f.font().split(Component.literal(text), r.w() - 10);
+        var lines = f.font().split(text, r.w() - 10);
         int h = 14 + lines.size() * PageKit.LINE + 4;
         BookKit.card(f, new Rect(r.x(), y, r.w(), h), t.accent());
         f.g.drawString(f.font(), title, r.x() + 5, y + 4, t.accent(), false);
@@ -243,7 +254,7 @@ public final class ProfilePage implements HubPageView {
             f.g.drawString(f.font(), line, r.x() + 5, ly, t.ink(), false);
             ly += PageKit.LINE;
         }
-        f.target("panel:fact:BONUS", new Rect(r.x(), y, r.w(), h), List.of(title, Component.literal(text)), null);
+        f.target("panel:fact:BONUS", new Rect(r.x(), y, r.w(), h), List.of(title, text), null);
         return y + h + 2;
     }
 

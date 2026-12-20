@@ -81,7 +81,7 @@ public final class PackWolves {
                 int textX = r.x() + 21;
                 int barW = 34;
                 int room = r.w() - 22 - barW - 4;
-                f.g.drawString(f.font(), TextCache.cut(f.font(), n.name(), room, f.font()::width), textX, ry, t.ink(), false);
+                f.g.drawString(f.font(), TextCache.cut(f.font(), n.shownName(), room, f.font()::width), textX, ry, t.ink(), false);
                 f.g.drawString(f.font(), TextCache.cut(f.font(), sub(n).getString(), room, f.font()::width), textX, ry + 10, t.muted(), false);
                 bar(f, r.right() - barW, ry + 4, barW, n);
             }
@@ -128,7 +128,7 @@ public final class PackWolves {
     }
 
     private static List<Component> tooltip(HubSocial.Npc n) {
-        return List.of(Component.literal(n.name()), Component.translatable(KEY + "of", sourceName(n), n.owner()), orderName(n),
+        return List.of(Component.literal(n.shownName()), Component.translatable(KEY + "of", sourceName(n), n.owner()), orderName(n),
                 Component.translatable(KEY + (n.loaded() ? "loaded" : "not_loaded")), Component.translatable(KEY + "open_profile"));
     }
 
@@ -143,7 +143,7 @@ public final class PackWolves {
     /** The NPC profile: what the viewer may know about it. Sire, line, genes and anchor are "?" (an NPC has none a player can learn), each with its how-to. */
     int profile(HubScreen.Frame f, Rect r, int y, HubSocial.Npc n) {
         HubTheme t = f.theme();
-        y = PageKit.title(f, Component.translatable(KEY + "profile", n.name()), r.x(), y, r.w(), t.ink());
+        y = PageKit.title(f, Component.translatable(KEY + "profile", n.shownName()), r.x(), y, r.w(), t.ink());
         t.drawRule(f.g, r.x(), y, r.w());
         y += 3;
         for (Component line : lines(n)) {
@@ -196,13 +196,13 @@ public final class PackWolves {
 
     /** The same profile and orders for a theme's info pane (the Blood Moon's bar, Tensura's pane). */
     public Detail detail(HubSocial.Npc n, boolean floatingBar) {
-        Detail.Builder d = Detail.of(Component.literal(n.name())).subtitle(Component.translatable(KEY + "rank_of", sourceName(n), n.owner()));
+        Detail.Builder d = Detail.of(Component.literal(n.shownName())).subtitle(Component.translatable(KEY + "rank_of", sourceName(n), n.owner()));
         for (Component line : lines(n)) {
             d.body(line);
         }
         d.field(Component.translatable(KEY + "unknown.all"), Component.translatable(KEY + "unknown.how"));
         for (NpcActions.Act a : floatingBar ? NpcActions.forBar(n) : NpcActions.of(n)) {
-            Detail.Confirm confirm = a.confirm() ? new Detail.Confirm(Component.translatable(KEY + "release_title", n.name()), Component.translatable(KEY + "release_body")) : null;
+            Detail.Confirm confirm = a.confirm() ? new Detail.Confirm(Component.translatable(KEY + "release_title", n.shownName()), Component.translatable(KEY + "release_body")) : null;
             boolean order = a.id().equals("follow") || a.id().equals("guard") || a.id().equals("rest");
             d.action(new Detail.Action("npc_" + a.id(), a.current() && order ? Component.literal("\u2022 ").append(label(a, n)) : label(a, n), false, a.enabled(),
                     a.enabled() ? null : Component.translatable(KEY + "why_" + a.why()), confirm, () -> HubClient.runCommand(a.rowId(), a.args())));
@@ -218,7 +218,7 @@ public final class PackWolves {
         for (int i = 0; i < acts.size(); i++) {
             NpcActions.Act a = acts.get(i);
             Runnable run = a.confirm()
-                    ? () -> f.confirm(Component.translatable(KEY + "release_title", n.name()), Component.translatable(KEY + "release_body"), Component.translatable(KEY + "release"),
+                    ? () -> f.confirm(Component.translatable(KEY + "release_title", n.shownName()), Component.translatable(KEY + "release_body"), Component.translatable(KEY + "release"),
                             () -> HubClient.runCommand(a.rowId(), a.args()))
                     : () -> HubClient.runCommand(a.rowId(), a.args());
             PageWidgets.button(f, "npc:" + n.token() + ":" + a.id(), flow.rects().get(i), labels.get(i), a.enabled(), a.current(),

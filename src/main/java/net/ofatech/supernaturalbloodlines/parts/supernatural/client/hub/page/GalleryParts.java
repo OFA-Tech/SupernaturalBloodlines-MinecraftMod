@@ -1955,6 +1955,11 @@ final class GalleryParts {
 
     // ---- Mimicry -------------------------------------------------------------------------------------------------------------------------------
 
+    private static String mimicLabel(MimicKey k) {
+        return MimicryModel.label(k, id -> typeName(k), w -> Component.translatable(HUB + "mimicry.baby").getString(),
+                p -> Component.translatableWithFallback("entity.minecraft.villager." + p, p).getString());
+    }
+
     private static String typeName(MimicKey key) {
         return BuiltInRegistries.ENTITY_TYPE.getOptional(key.type()).map(t -> t.getDescription().getString()).orElse(key.type().toString());
     }
@@ -1986,7 +1991,7 @@ final class GalleryParts {
         int cooldown = MimicClientView.cooldownLeftTicks();
         MimicryModel.Summary summary = MimicryModel.summary(m, cooldown);
         Component text = switch (summary) {
-            case HOLDING -> Component.translatable(HUB + "mimicry.holding", MimicKey.parse(m.current().orElse("")).map(k -> MimicryModel.label(k, id -> typeName(k))).orElse("?"), m.shield());
+            case HOLDING -> Component.translatable(HUB + "mimicry.holding", MimicKey.parse(m.current().orElse("")).map(k -> mimicLabel(k)).orElse("?"), m.shield());
             case COOLING -> Component.translatable(HUB + "mimicry.cooling", (cooldown + 19) / 20);
             case OWN -> Component.translatable(HUB + "mimicry.own");
             case EMPTY -> Component.translatable(HUB + "mimicry.empty");
@@ -2007,7 +2012,7 @@ final class GalleryParts {
                 () -> st.searching = true);
         y = box.bottom() + 4;
         Map<String, List<MimicryModel.Row>> byType = new LinkedHashMap<>();
-        for (MimicryModel.Row row : MimicryModel.rows(m, st.search, cooldown, k -> MimicryModel.label(k, id -> typeName(k)))) {
+        for (MimicryModel.Row row : MimicryModel.rows(m, st.search, cooldown, k -> mimicLabel(k))) {
             MimicKey.parse(row.key()).ifPresent(k -> byType.computeIfAbsent(k.type().toString(), tt -> new ArrayList<>()).add(row));
         }
         if (byType.isEmpty()) {

@@ -41,7 +41,7 @@ public final class NpcCommands {
         }
         Optional<Mob> mob = NpcMembers.live(sender.server, e.npc());
         if (needLoaded && mob.isEmpty()) {
-            return new Target(Component.translatable(KEY + "not_loaded", e.name()), e, null);
+            return new Target(Component.translatable(KEY + "not_loaded", e.shown()), e, null);
         }
         return new Target(null, e, mob.orElse(null));
     }
@@ -129,14 +129,14 @@ public final class NpcCommands {
     public static List<Component> list(ServerPlayer sender) {
         PackIndex packs = PackIndex.get(sender.serverLevel());
         return NpcMembers.ofPack(sender.serverLevel(), packs.pack(sender.getUUID())).stream()
-                .map(e -> (Component) Component.translatable(KEY + "list_row", e.token(), e.name(), Component.translatable(KEY + "source." + e.source().name().toLowerCase(java.util.Locale.ROOT)))).toList();
+                .map(e -> (Component) Component.translatable(KEY + "list_row", e.token(), e.shown(), Component.translatable(KEY + "source." + e.source().name().toLowerCase(java.util.Locale.ROOT)))).toList();
     }
 
     /** Every member of every pack, for an operator: one line each with its owner (the ledger's owner id when the player is not online). */
     public static List<Component> listAll(net.minecraft.server.MinecraftServer server) {
         return NpcIndex.get(server.overworld()).all().stream().map(e -> {
             ServerPlayer o = server.getPlayerList().getPlayer(e.owner());
-            return (Component) Component.translatable(KEY + "list_all_row", e.token(), e.name(), Component.translatable(KEY + "source." + e.source().name().toLowerCase(java.util.Locale.ROOT)),
+            return (Component) Component.translatable(KEY + "list_all_row", e.token(), e.shown(), Component.translatable(KEY + "source." + e.source().name().toLowerCase(java.util.Locale.ROOT)),
                     o != null ? o.getName().getString() : e.owner().toString());
         }).toList();
     }

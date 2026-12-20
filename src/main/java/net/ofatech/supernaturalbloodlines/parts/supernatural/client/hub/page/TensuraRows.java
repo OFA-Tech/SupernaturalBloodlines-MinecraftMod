@@ -1,6 +1,5 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
 
-import java.util.Arrays;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
@@ -39,13 +38,9 @@ final class TensuraRows {
         return y;
     }
 
-    /** Tensura's own text with its raw numbers tidied, or one of our keys ({@code #key:arg}) translated. */
-    static Component text(String s) {
-        if (!s.startsWith(TensuraEvolution.KEY)) {
-            return Component.literal(TensuraEvolution.prettyNumbers(s));
-        }
-        String[] parts = s.substring(TensuraEvolution.KEY.length()).split(":");
-        return Component.translatable(KEY + "tensura." + parts[0], (Object[]) Arrays.copyOfRange(parts, 1, parts.length));
+    /** Tensura's own text (or one of our keys) in the client's language, its raw numbers tidied. */
+    static Component text(Component c) {
+        return Component.literal(TensuraEvolution.prettyNumbers(c.getString()));
     }
 
     private static String percent(float p) {

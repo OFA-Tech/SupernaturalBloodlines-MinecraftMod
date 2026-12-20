@@ -241,7 +241,7 @@ public final class AdminPage implements HubPageView {
         HubTheme t = f.theme();
         List<AdminRows.Row> rows = snap.rows().stream().filter(row -> search.text().isEmpty()
                 ? AdminEntries.find(row.id()).map(e -> e.section().equals(section)).orElse(false) : true).toList();
-        rows = AdminEdit.filter(rows, search.text(), row -> row.id() + " " + AdminEdit.humanize(row.id()));
+        rows = AdminEdit.filter(rows, search.text(), row -> row.id() + " " + rowName(row.id()).getString());
         if (rows.isEmpty()) {
             return PageKit.wrapped(f, Component.translatable(KEY + "none"), r.x(), y, r.w(), t.muted());
         }
@@ -258,7 +258,7 @@ public final class AdminPage implements HubPageView {
     private int row(HubScreen.Frame f, Rect r, int y, AdminRows.Row row) {
         HubTheme t = f.theme();
         String id = "stage:admin:row:" + row.id();
-        Component label = Component.translatableWithFallback(KEY + "key." + row.id(), AdminEdit.humanize(row.id()));
+        Component label = rowName(row.id());
         Component idLine = Component.literal(row.id()).withStyle(ChatFormatting.GRAY);
         boolean inline = row.kind() == SettingKind.BOOL;
         int labelW = inline ? r.w() - 2 - 40 : r.w() - 2;
@@ -342,6 +342,12 @@ public final class AdminPage implements HubPageView {
     }
 
     /** A number, text or list: a box you click to type into, stepper arrows for numbers, and Apply. */
+    /** A setting's name in the player's language: the first of {@link AdminEdit#nameKeys} that exists, else its id in words. */
+    static Component rowName(String id) {
+        return AdminEdit.nameKeys(id).stream().filter(net.minecraft.client.resources.language.I18n::exists).findFirst().<Component>map(Component::translatable)
+                .orElseGet(() -> Component.literal(AdminEdit.humanize(id)));
+    }
+
     private int typed(HubScreen.Frame f, Rect r, int y, AdminRows.Row row, String id, Component label, List<Component> tip) {
         boolean number = row.kind() == SettingKind.INT || row.kind() == SettingKind.DOUBLE;
         boolean list = row.kind() == SettingKind.LIST;
@@ -466,7 +472,7 @@ public final class AdminPage implements HubPageView {
         for (AdminRows.Row row : snap.rows()) {
             if (row.id().contains(":parts.")) {
                 boolean on = Boolean.parseBoolean(AdminEdit.format(row.current()));
-                Component name = Component.literal(AdminEdit.humanize(row.id()));
+                Component name = rowName(row.id());
                 Component state = Component.translatable(PageKit.HUB + "switch." + (on ? "on" : "off"));
                 f.g.drawString(f.font(), name, r.x() + 4, y + 2, t.ink(), false);
                 f.g.drawString(f.font(), state, r.right() - f.font().width(state), y + 2, on ? t.good() : t.muted(), false);

@@ -25,10 +25,10 @@ public final class EclipseCommand {
     private static int run(CommandContext<CommandSourceStack> c, boolean start) {
         var server = c.getSource().getServer();
         if (start ? LunarEclipse.start(server) : LunarEclipse.stop(server)) {
-            c.getSource().sendSuccess(() -> Component.literal(start ? "The lunar eclipse starts and lasts until dawn." : "The lunar eclipse ends."), true);
+            c.getSource().sendSuccess(() -> Component.translatable(start ? "supernaturalbloodlines.eclipse.cmd.started" : "supernaturalbloodlines.eclipse.cmd.stopped"), true);
             return 1;
         }
-        c.getSource().sendFailure(Component.literal(start ? "An eclipse is already running." : "No eclipse is running."));
+        c.getSource().sendFailure(Component.translatable(start ? "supernaturalbloodlines.eclipse.cmd.already" : "supernaturalbloodlines.eclipse.cmd.none"));
         return 0;
     }
 }

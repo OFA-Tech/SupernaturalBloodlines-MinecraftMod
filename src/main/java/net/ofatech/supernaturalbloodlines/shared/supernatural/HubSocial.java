@@ -131,6 +131,11 @@ public final class HubSocial {
      */
     public record Npc(int token, String name, String type, String source, String order, boolean hunt, boolean sort, boolean loaded, int distance, int health,
                       int days, String owner, boolean canOrder, boolean mine, int weightPercent) {
+        /** Its custom name, else its type's name in the client's language (the server sends no name for an unnamed member). */
+        public String shownName() {
+            return !name.isEmpty() ? name : net.minecraft.world.entity.EntityType.byString(type).map(t -> t.getDescription().getString()).orElse(type);
+        }
+
         public boolean ours() {
             return source.equals("brother");
         }

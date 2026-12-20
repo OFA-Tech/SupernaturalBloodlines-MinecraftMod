@@ -169,11 +169,11 @@ public record HubSnapshotPayload(Family family, List<HubSocial.Member> pack, int
     private static final StreamCodec<ByteBuf, List<HubSocial.Person>> PEOPLE = PERSON.apply(ByteBufCodecs.list(MAX_NAMES));
 
     private static final StreamCodec<ByteBuf, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine> TEN_REQ_LINE = StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine::text,
+            net.minecraft.network.chat.ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine::text,
             ByteBufCodecs.FLOAT, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine::progress,
             net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine::new);
     private static final StreamCodec<ByteBuf, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution> TEN_EVO = StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::targetName,
+            net.minecraft.network.chat.ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::targetName,
             ByteBufCodecs.FLOAT, net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::progress,
             TEN_REQ_LINE.apply(ByteBufCodecs.list(net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.MAX_REQUIREMENTS)), net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::requirements,
             net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution::new);

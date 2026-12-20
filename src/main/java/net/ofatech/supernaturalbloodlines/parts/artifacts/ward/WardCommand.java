@@ -75,7 +75,7 @@ public final class WardCommand {
             return 1;
         }
         for (WardTable.Ward ward : wards) {
-            c.getSource().sendSuccess(() -> Component.translatable("supernaturalbloodlines.ward.info_line", ward.id(), ward.kind().name().toLowerCase(java.util.Locale.ROOT),
+            c.getSource().sendSuccess(() -> Component.translatable("supernaturalbloodlines.ward.info_line", ward.id(), Component.translatable("supernaturalbloodlines.ward.kind." + ward.kind().name().toLowerCase(java.util.Locale.ROOT)),
                     ward.cx(), ward.cy(), ward.cz(), ward.invited().size() - 1, ward.fallen() ? Component.translatable("supernaturalbloodlines.ward.fallen") : ""), false);
         }
         return wards.size();

@@ -5,22 +5,25 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 
 /**
  * A Tensura evolution target for the hub TEN tab: the race name, overall progress (0 to 1), and each requirement line with its own text and progress (0 to 1).
  * Built on the server from Tensura's own API (Tensura is optional) and sent in the hub snapshot. Empty list when Tensura is absent or the player has no race.
  * A progress of {@link #UNREAD} marks what could not be read: the row or line is listed with what it is, never a guessed number. A text that starts with
- * {@link #KEY} is a language key of ours ({@code #key:arg:arg}), translated on the client.
+ * Text travels as components (Tensura's own, or one of our {@code hub.quests.tensura.*} keys), so the client words it in its own language.
  */
-public record TensuraEvolution(String targetName, float progress, List<RequirementLine> requirements) {
+public record TensuraEvolution(Component targetName, float progress, List<RequirementLine> requirements) {
     public static final float UNREAD = -1f;
     /** The wire caps: more targets or requirements than this are cut, the last kept place saying how many more there are. */
     public static final int MAX_TARGETS = 8;
     public static final int MAX_REQUIREMENTS = 16;
-    public static final String KEY = "#";
+    /** Our keys: {@code supernaturalbloodlines.hub.quests.tensura.<name>}. */
+    public static final String KEY = "supernaturalbloodlines.hub.quests.tensura.";
     private static final Pattern RAW_NUMBER = Pattern.compile("(?<![\\d.,])(\\d{4,})(?:\\.0+)?(?![\\d.,])");
 
-    public record RequirementLine(String text, float progress) {
+    public record RequirementLine(Component text, float progress) {
         public boolean readable() {
             return progress >= 0;
         }
@@ -39,17 +42,13 @@ public record TensuraEvolution(String targetName, float progress, List<Requireme
         return isMore(targetName);
     }
 
-    public static boolean isMore(String text) {
-        return text.startsWith(KEY + "more:");
+    public static boolean isMore(Component text) {
+        return text.getContents() instanceof TranslatableContents t && t.getKey().equals(KEY + "more");
     }
 
-    /** A text that is one of our language keys with its arguments. */
-    public static String key(String key, Object... args) {
-        StringBuilder s = new StringBuilder(KEY).append(key);
-        for (Object a : args) {
-            s.append(':').append(a);
-        }
-        return s.toString();
+    /** One of our language keys with its arguments (each sent as text). */
+    public static Component key(String key, Object... args) {
+        return Component.translatable(KEY + key, java.util.Arrays.stream(args).map(String::valueOf).toArray());
     }
 
     /** Which row label the client draws: a readable target, a "+N more" row, or a "could not read" row. */

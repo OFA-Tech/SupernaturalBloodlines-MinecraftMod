@@ -1,0 +1,82 @@
+// Component.literal spots that may stay as they are. Format: <path> | <argument as written, or *> # <reason>. See NoBuiltInEnglishTest.
+src/main/java/net/ofatech/supernaturalbloodlines/core/command/DebugCommand.java | * # debug command, kept in English (plan Global Constraints)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/species/npc/NpcPackCommand.java | * # debug NPC pack command, kept in English (plan Global Constraints)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/DevDemo.java | * # dev demo data for shots, kept in English (plan Global Constraints)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/DevScene.java | * # dev scene for shots, kept in English (plan Global Constraints)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/DevWheel.java | * # dev wheel demo for shots, kept in English (same rule as DevDemo)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/bosses/client/BossBarDemo.java | * # dev boss bar demo for shots, kept in English (same rule as DevDemo)
+src/main/java/net/ofatech/supernaturalbloodlines/restart/gametest/ | * # GameTest code, kept in English
+src/main/java/net/ofatech/supernaturalbloodlines/gametest/ | * # GameTest code, kept in English
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/gametest/ | * # GameTest code, kept in English
+src/main/java/net/ofatech/supernaturalbloodlines/parts/species/gametest/ | * # GameTest code, kept in English
+src/main/java/net/ofatech/supernaturalbloodlines/parts/artifacts/gametest/ | * # GameTest code, kept in English
+src/main/java/net/ofatech/supernaturalbloodlines/compat/riteitems/RiteItemTagGameTests.java | * # GameTest code, kept in English
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/WheelScreen.java | WheelRenderer.text("group." + groups.get(h.index()).name().toLowerCase(Locale.ROOT)) # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/RequestToast.java | "Klaus: Sire's call" # dev HUD toast demo (DevHud), kept in English like DevDemo
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/RequestToast.java | "1:55 left" # dev HUD toast demo (DevHud), kept in English like DevDemo
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/RequestToast.java | "Press H to answer" # dev HUD toast demo (DevHud), kept in English like DevDemo
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/action/LoadoutService.java | id.toString() # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/WheelScreen.java | id.getPath().replace('_', ' ') # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/WheelScreen.java | WheelRenderer.reason(e.state().lock()) # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/WheelScreen.java | notice # text already resolved from lang keys before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/WheelScreen.java | WheelRenderer.modName(mods.get(h.index())) # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/WheelScreen.java | String.join(", ", lines) # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/WheelStrings.java | k # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/infinity/StoneEntries.java | n.name() # the Infinity Stones addon's own node names, read from its API (another mod's text)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/infinity/StoneEntries.java | node.name() + (node.levels() == null ? "" : " " + node.setting() + "/" + node.levels().max()) # the Infinity Stones addon's own node names, read from its API (another mod's text)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/AdminPage.java | row.id() # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/AdminPage.java | line.toString() # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/AdminPage.java | AdminEdit.humanize(id) # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/AdminPage.java | p.getProfile().getName() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/AdminPage.java | cycle(species, speciesAt).name() # Admin debug tools: species, event and race ids exactly as the debug command takes them
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/AdminPage.java | cycle(events, eventAt).name() # Admin debug tools: species, event and race ids exactly as the debug command takes them
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/AdminPage.java | cycle(races, raceAt).id() # Admin debug tools: species, event and race ids exactly as the debug command takes them
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/AdminPage.java | riteNow # Admin debug tools: species, event and race ids exactly as the debug command takes them
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/AdminPage.java | humanRaceNow # Admin debug tools: species, event and race ids exactly as the debug command takes them
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BloodMoonPathPage.java | text # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BloodMoonPathPage.java | count # a number
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BookGalleryPage.java | lookLine(c) # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BookKit.java | s # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BookPackPage.java | nameFor(f, m.name(), rank, r.w() - 8 - crown) # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BookPackPage.java | m.name() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BookPackPage.java | chosen.name() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BookPackPage.java | challengerName(pack) # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BookPackPage.java | n # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BookPackPage.java | slot.member().id() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/BookQuestsPage.java | parts[i] + (i == parts.length - 1 ? " *" : "") # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/CovenCards.java | String.join(", ", cv.circleNames()) # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/GalleryParts.java | row.label() # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/GalleryState.java | c.state().family() # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/GalleryState.java | saved.name() # a look preset's name, typed by the player
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/GrimoireBloodlinePage.java | fit(f, a.label(), s.w() - 14) + (a.enabled() ? " \u203a" : "") # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/GrimoireBloodlinePage.java | fit(f, a.label(), room - 8) # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/HomePage.java | name # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/HomePage.java | seconds / 60 + ":" + String.format("%02d", seconds % 60) # a number
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/HomePage.java | q.fromName() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/HomePage.java | m.name() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/LinePageSupport.java | raw # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/LoadoutTab.java | id.get().toString() # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/OtherModsPage.java | menus # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackInvite.java | p.name() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackPage.java | m.name() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackWolves.java | n.shownName() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackWolves.java | n.owner() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackWolves.java | n.health() + "%" # a number
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackWolves.java | String.format(java.util.Locale.ROOT, "%.2f", n.weightPercent() / 100.0) # a number
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PageKit.java | i.id() # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PageKit.java | s # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PageKit.java | words.get(i) # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/ProfilePage.java | v # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/ProfilePage.java | HubModel.pretty(typeId.substring(typeId.indexOf(':') + 1)) # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/ProfilePage.java | values.get(0) # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/ProfilePage.java | bonus.get(0) # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/ProfilePage.java | route.name() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/SkillsPage.java | i.node().title() # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/SkillsPage.java | i.description() # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/StageBloodlinePage.java | tag # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/StageGalleryPage.java | (st.look + 1) + "/10 \u25BC" # a number
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/StageLoadoutPage.java | id.get().toString() # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/StagePathPage.java | label.lines().get(k) # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/StageQuestsPage.java | labels.get(i) # text already resolved from lang keys or data keys (DataText) before this call
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/WardCard.java | m.name() # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/WardCard.java | String.join(", ", v.welcomedBy()) # a player's, creature's or group's own name

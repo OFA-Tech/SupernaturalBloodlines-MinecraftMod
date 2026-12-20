@@ -473,7 +473,7 @@ public final class WerewolfBiteGameTests {
             var attack = alpha.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).getModifier(net.ofatech.supernaturalbloodlines.parts.species.pack.RankEffects.MODIFIER_ID);
             var health = alpha.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getModifier(net.ofatech.supernaturalbloodlines.parts.species.pack.RankEffects.MODIFIER_ID);
             helper.assertTrue(attack != null && health != null && attack.amount() == 0.2 && health.amount() == 4.0, "the rank sets " + attack + " / " + health);
-            helper.assertTrue(List.of("+20% attack, +4 max health").equals(ofAlpha.get(bonus)), "the Alpha's bonus was " + ofAlpha.get(bonus));
+            helper.assertTrue(List.of("20", "4").equals(ofAlpha.get(bonus)), "the Alpha's bonus was " + ofAlpha.get(bonus));
             helper.assertTrue(!ofMember.containsKey(bonus), "an Omega was shown a bonus: " + ofMember.get(bonus));
         } finally {
             net.ofatech.supernaturalbloodlines.parts.species.pack.PackIndex.overrideClock(System::currentTimeMillis);

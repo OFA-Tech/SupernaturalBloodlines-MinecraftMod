@@ -582,7 +582,7 @@ public final class BookPackPage implements HubPageView {
         pack.stream().filter(m -> !m.name().equals(f.view.player().getName().getString()) && !m.base().equals("ally"))
                 .forEach(m -> members.add(new PackRing.Member(m.name(), grp ? GroupLabels.role(gv.type(), m.base()) : role(m.rank()))));
         if (!grp) {
-            f.view.snapshot().npcs().forEach(n -> members.add(new PackRing.Member(n.name(), role(n.source()))));
+            f.view.snapshot().npcs().forEach(n -> members.add(new PackRing.Member(n.shownName(), role(n.source()))));
         }
         int face = members.size() > 8 ? 12 : 16;
         // the faces sit on a ring; their names go outward (beside the side ones, over the top ones, under the bottom ones), small, inside the page

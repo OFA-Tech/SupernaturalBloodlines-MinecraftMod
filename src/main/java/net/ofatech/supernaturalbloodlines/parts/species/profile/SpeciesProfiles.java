@@ -145,12 +145,12 @@ public final class SpeciesProfiles implements ProfileService.Source {
         return switch (fact) {
             case NAME -> Optional.ofNullable(nameOf(server, subject)).map(List::of);
             case SPECIES -> relation == Relation.NPC_CREATURE
-                    ? SirelineIndex.get(observer.serverLevel()).entityTypeOf(subject).map(type -> List.of(type.substring(type.indexOf(':') + 1)))
+                    ? SirelineIndex.get(observer.serverLevel()).entityTypeOf(subject).map(List::of)
                     : Optional.ofNullable(who).map(w -> List.of(BloodlineAccess.get(w).species().name()));
             case RANK -> relation == Relation.ALLY_LEADER ? Optional.of(List.of("ally")) : Optional.ofNullable(who).map(w -> List.of(rank(w, packs)));
             case LEVEL -> Optional.ofNullable(who).map(w -> level(w, relation == Relation.SELF));
             case PACK_DAYS -> packs == null ? Optional.empty() : packs.inPackSince(subject).map(since -> List.of(Long.toString(daysSince(since))));
-            case BONUS -> who == null || inOtherGroup(observer, packs, subject) ? Optional.empty() : RankEffects.bonusText(who).map(List::of);
+            case BONUS -> who == null || inOtherGroup(observer, packs, subject) ? Optional.empty() : RankEffects.bonusNumbers(who);
             case PACK -> packs == null ? Optional.empty() : Optional.of(packs.inPack(subject) ? groupFact(observer, packs.leaderOf(subject)) : List.of());
             case PRESENCE -> Optional.of(List.of(who != null ? "online" : "offline"));
             case SIRE -> remembered(observer, subject, relation, Fact.SIRE, MemorySnapshots.Memory::sire).orElseGet(() -> sire(observer, subject));
@@ -244,7 +244,7 @@ public final class SpeciesProfiles implements ProfileService.Source {
             return mine.isPresent() && mine.equals(lines.rootOf(subject)) ? Optional.of(List.of("same_line")) : Optional.empty();
         }
         if (relation == Relation.SELF) {
-            return Optional.of(Lines.visibleRoot(observer).map(r -> List.of(Lines.rootName(server, r).getString())).orElse(List.of()));
+            return Optional.of(Lines.visibleRoot(observer).map(r -> List.of(lineName(server, r))).orElse(List.of()));
         }
         Optional<UUID> root = lines.rootOf(subject);
         if (root.isEmpty()) {
@@ -256,7 +256,12 @@ public final class SpeciesProfiles implements ProfileService.Source {
         // upgrade by reading it from a saved copy of knownLine kept in the profile knowledge when they log out
         ServerPlayer who = online(server, subject);
         boolean shown = who != null && LineRules.showsRoot(BloodlineAccess.get(who).knownLine(), root.get(), SpeciesConfig.originalVisibilityAlways());
-        return shown ? Optional.of(List.of(Lines.rootName(server, root.get()).getString())) : Optional.empty();
+        return shown ? Optional.of(List.of(lineName(server, root.get()))) : Optional.empty();
+    }
+
+    /** An NPC Original goes as {@code npc:<id>} (the client words it in its language); a player's name as it is. */
+    private static String lineName(MinecraftServer server, UUID root) {
+        return NpcOriginal.byUuid(root).map(o -> "npc:" + o.id()).orElseGet(() -> Lines.rootName(server, root).getString());
     }
 
     private static Optional<List<String>> genes(ServerPlayer observer, @Nullable ServerPlayer who, Relation relation) {

@@ -1,5 +1,6 @@
 package net.ofatech.supernaturalbloodlines.shared.species;
 
+import net.minecraft.network.chat.Component;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -9,8 +10,8 @@ class TensuraEvolutionTest {
 
     @Test
     void recordCopiesRequirementsDefensively() {
-        TensuraEvolution evo = new TensuraEvolution("Dragonewt", 0.62f, List.of(new TensuraEvolution.RequirementLine("Requires 40000.0 EP", 0.28f)));
-        assertThrows(UnsupportedOperationException.class, () -> evo.requirements().add(new TensuraEvolution.RequirementLine("extra", 0f)));
+        TensuraEvolution evo = new TensuraEvolution(Component.literal("Dragonewt"), 0.62f, List.of(new TensuraEvolution.RequirementLine(Component.literal("Requires 40000.0 EP"), 0.28f)));
+        assertThrows(UnsupportedOperationException.class, () -> evo.requirements().add(new TensuraEvolution.RequirementLine(Component.literal("extra"), 0f)));
     }
 
     @Test
@@ -26,15 +27,15 @@ class TensuraEvolutionTest {
     void longListsAreCutToTheWireCapsWithAMoreRow() {
         List<TensuraEvolution.RequirementLine> reqs = new java.util.ArrayList<>();
         for (int i = 0; i < 20; i++) {
-            reqs.add(new TensuraEvolution.RequirementLine("r" + i, 0.5f));
+            reqs.add(new TensuraEvolution.RequirementLine(Component.literal("r" + i), 0.5f));
         }
-        TensuraEvolution one = new TensuraEvolution("t", 0.5f, reqs);
+        TensuraEvolution one = new TensuraEvolution(Component.literal("t"), 0.5f, reqs);
         assertEquals(TensuraEvolution.MAX_REQUIREMENTS, one.requirements().size());
-        assertEquals("r14", one.requirements().get(14).text());
+        assertEquals("r14", one.requirements().get(14).text().getString());
         assertEquals(TensuraEvolution.key("more", 5), one.requirements().get(15).text(), "20 lines: 15 kept and +5 more");
         List<TensuraEvolution> rows = new java.util.ArrayList<>();
         for (int i = 0; i < 12; i++) {
-            rows.add(new TensuraEvolution("t" + i, 0.1f, List.of()));
+            rows.add(new TensuraEvolution(Component.literal("t" + i), 0.1f, List.of()));
         }
         List<TensuraEvolution> capped = TensuraEvolution.cap(rows);
         assertEquals(TensuraEvolution.MAX_TARGETS, capped.size());
@@ -47,7 +48,7 @@ class TensuraEvolutionTest {
     @Test
     void anUnreadRowTakesTheCouldNotReadLabel() {
         assertEquals("tensura_unread", TensuraEvolution.labelKey(new TensuraEvolution(TensuraEvolution.key("unread.harvest"), TensuraEvolution.UNREAD, List.of())));
-        assertEquals("tensura_row", TensuraEvolution.labelKey(new TensuraEvolution("Dragonewt", 0.6f, List.of())));
+        assertEquals("tensura_row", TensuraEvolution.labelKey(new TensuraEvolution(Component.literal("Dragonewt"), 0.6f, List.of())));
     }
 
     @Test
@@ -61,9 +62,9 @@ class TensuraEvolutionTest {
 
     @Test
     void whatCouldNotBeReadIsMarkedNotGuessed() {
-        TensuraEvolution unread = new TensuraEvolution("next evolutions", TensuraEvolution.UNREAD, List.of());
+        TensuraEvolution unread = new TensuraEvolution(Component.literal("next evolutions"), TensuraEvolution.UNREAD, List.of());
         assertFalse(unread.readable());
-        assertFalse(new TensuraEvolution.RequirementLine("requirements", TensuraEvolution.UNREAD).readable());
-        assertTrue(new TensuraEvolution.RequirementLine("Requires 40000.0 EP", 0f).readable());
+        assertFalse(new TensuraEvolution.RequirementLine(Component.literal("requirements"), TensuraEvolution.UNREAD).readable());
+        assertTrue(new TensuraEvolution.RequirementLine(Component.literal("Requires 40000.0 EP"), 0f).readable());
     }
 }

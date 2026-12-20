@@ -49,7 +49,7 @@ final class DevDemo {
         String me = v.player().getName().getString();
         var map = new java.util.HashMap<java.util.UUID, net.ofatech.supernaturalbloodlines.parts.supernatural.net.ProfilePayload>();
         map.put(id("Derek"), new net.ofatech.supernaturalbloodlines.parts.supernatural.net.ProfilePayload(id("Derek"), false, facts("NAME", "Derek", "SPECIES", "werewolf",
-                "RANK", "coalpha", "LEVEL", "9", "PACK", me, "PACK_DAYS", "12", "SIRE", "", "LINE", "", "GENES", "werewolf", "ANCHOR", me, "PRESENCE", "online", "BONUS", "+20% attack, +4 max health")));
+                "RANK", "coalpha", "LEVEL", "9", "PACK", me, "PACK_DAYS", "12", "SIRE", "", "LINE", "", "GENES", "werewolf", "ANCHOR", me, "PRESENCE", "online", "BONUS", "20|4")));
         map.put(id("Liam"), new net.ofatech.supernaturalbloodlines.parts.supernatural.net.ProfilePayload(id("Liam"), false, facts("NAME", "Liam", "SPECIES", "werewolf",
                 "RANK", "beta", "LEVEL", "4", "PACK", me, "PACK_DAYS", "3", "SIRE", "", "LINE", "", "ANCHOR", "Derek", "PRESENCE", "online", "BONUS", "")));
         map.put(id("Stranger"), new net.ofatech.supernaturalbloodlines.parts.supernatural.net.ProfilePayload(id("Stranger"), false, java.util.Map.of()));
@@ -68,7 +68,7 @@ final class DevDemo {
                 "LEVEL", "9", "PACK", me, "PACK_DAYS", "12", "SIRE", "", "LINE", "Mikael", "GENES", "werewolf|doppelganger", "ANCHOR", me, "PRESENCE", "online", "BONUS", "+20% attack")));
         // the pack seen as a second Alpha: Derek leads (his own id, so the Profile finds him in the ledger)
         map.put(id("Derek|lead"), new net.ofatech.supernaturalbloodlines.parts.supernatural.net.ProfilePayload(id("Derek|lead"), false, facts("NAME", "Derek", "SPECIES", "werewolf",
-                "RANK", "alpha", "LEVEL", "9", "PACK", "Derek", "PACK_DAYS", "21", "SIRE", "", "LINE", "", "GENES", "werewolf", "PRESENCE", "online", "BONUS", "+24% attack, +4.8 max health")));
+                "RANK", "alpha", "LEVEL", "9", "PACK", "Derek", "PACK_DAYS", "21", "SIRE", "", "LINE", "", "GENES", "werewolf", "PRESENCE", "online", "BONUS", "24|4.8")));
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.ProfileClient.demo(map);
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.RequestsClient.demo(List.of(
                 new net.ofatech.supernaturalbloodlines.shared.supernatural.HubRequests.Request(net.ofatech.supernaturalbloodlines.shared.supernatural.HubRequests.Kind.SIRE_CALL, id("Klaus"), "Klaus", "ab12cd34", 5000),
@@ -615,9 +615,9 @@ final class DevDemo {
         if ("true".equals(System.getProperty("supernaturalbloodlines.devshots.demo.tenUnread"))) {
             rows.add(new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution(net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.key("unread.harvest"),
                     net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.UNREAD, List.of()));
-            rows.add(new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution("Wyvern", net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.UNREAD, List.of(
-                    new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine("Reach Existence Points of 120000.0", 0.4f),
-                    new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine("Defeat [Charybdis]", net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.UNREAD))));
+            rows.add(new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution(net.minecraft.network.chat.Component.literal("Wyvern"), net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.UNREAD, List.of(
+                    new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine(net.minecraft.network.chat.Component.literal("Reach Existence Points of 120000.0"), 0.4f),
+                    new net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.RequirementLine(net.minecraft.network.chat.Component.literal("Defeat [Charybdis]"), net.ofatech.supernaturalbloodlines.shared.species.TensuraEvolution.UNREAD))));
         }
         return rows;
     }

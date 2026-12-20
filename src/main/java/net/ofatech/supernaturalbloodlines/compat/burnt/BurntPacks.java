@@ -28,7 +28,7 @@ public final class BurntPacks {
     public static void onPackFinders(AddPackFindersEvent e) {
         if (e.getPackType() == PackType.SERVER_DATA && ModList.get().isLoaded("burnt") && BuiltInRegistries.BLOCK.containsKey(WOLFSBANE)) {
             e.addPackFinders(ResourceLocation.fromNamespaceAndPath(SupernaturalBloodlines.MODID, "resourcepacks/burnt_wolfsbane"), PackType.SERVER_DATA,
-                    Component.literal("Supernatural Bloodlines: wolfsbane burns in Burnt"), PackSource.BUILT_IN, true, Pack.Position.BOTTOM);
+                    Component.translatable("pack.supernaturalbloodlines.burnt_wolfsbane.title"), PackSource.BUILT_IN, true, Pack.Position.BOTTOM);
         }
     }
 }
