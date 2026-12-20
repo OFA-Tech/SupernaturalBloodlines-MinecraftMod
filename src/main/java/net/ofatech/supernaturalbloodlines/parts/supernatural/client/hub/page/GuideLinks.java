@@ -11,8 +11,10 @@ public final class GuideLinks {
     /** Development only (the dev screenshots): the chapter to open, taken once. */
     private static volatile String devChapter;
 
-    public static void devChapter(String id) {
+    /** {@code book}: a Diaries book to open, or null. */
+    public static void devChapter(String id, String book) {
         devChapter = id;
+        LoreView.devOpen(book);
     }
 
     /** The chapter a dev screenshot asked for, once; otherwise the one the page has. */

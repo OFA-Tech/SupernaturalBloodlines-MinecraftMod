@@ -5314,5 +5314,13 @@
   "supernaturalbloodlines.hub.guide.faction.tip.stone_altar": "Quick build: one Stone Altar, four Stone Altar Fire Bowls within 3 blocks of it, and the bowls lit with flint and steel. The ritual only starts at night.",
   "supernaturalbloodlines.hub.guide.faction.tip.werewolf_totals": "To reach level %s you need %s %s and %s %s in all.",
   "supernaturalbloodlines.hub.guide.faction.tip.creatures": "Each kill adds a fifth of the creature's max health, rounded down: a cow gives 2, a zombie 4. The mod's own page says the whole health, but it counts a fifth.",
-  "supernaturalbloodlines.hub.guide.faction.tip.first_skill": "Level 1 gives no skill point. Your first point comes at level 2, and Human Form is the first skill after the root."
+  "supernaturalbloodlines.hub.guide.faction.tip.first_skill": "Level 1 gives no skill point. Your first point comes at level 2, and Human Form is the first skill after the root.",
+  "supernaturalbloodlines.hub.guide.diaries": "Diaries",
+  "supernaturalbloodlines.hub.guide.diaries.intro": "The books, diaries and notes you have found. Hold or read one and it stays here for good.",
+  "supernaturalbloodlines.hub.guide.diaries.found": "Found: %s/%s",
+  "supernaturalbloodlines.hub.guide.diaries.back": "Back to the Diaries",
+  "supernaturalbloodlines.hub.guide.diaries.author": "by %s",
+  "supernaturalbloodlines.hub.guide.diaries.page": "Page %s of %s",
+  "supernaturalbloodlines.lore.hale_fire.title": "The Hale Fire",
+  "supernaturalbloodlines.lore.hale_fire.author": "Unsigned"
 }

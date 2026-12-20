@@ -544,7 +544,9 @@ public final class HubScreen extends Screen {
                     // quests_all, quests_sb, quests_vmp, quests_ww, quests_enc, quests_ten: the tab the Quests page is drawn on
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.StageQuestsPage.devSetQuestFilter(variant.substring(7));
                 } else if (variant.startsWith("guide_")) {
-                    net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GuideLinks.devChapter(variant.substring(6));
+                    // guide_<chapter>, or guide_diaries.<group>.<book> with that book open
+                    String[] g = variant.substring(6).split("\\.", 3);
+                    net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GuideLinks.devChapter(g[0], g.length == 3 ? net.ofatech.supernaturalbloodlines.shared.factionguide.LoreBooks.id(g[1], g[2]) : null);
                 }
                 if (variant.startsWith("admin_")) {
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.AdminPage.devSection(variant.substring(6));

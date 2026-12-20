@@ -20,9 +20,15 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 public final class FactionGuideSaved {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, SupernaturalBloodlines.MODID);
 
+    /**
+     * The most ids the sync carries (a longer list fails to decode and drops the client). It was 256 for the faction guides alone; the Diaries add one id per
+     * book (61 in the audited pack, more when a mod adds books), so 512 keeps room for both.
+     */
+    public static final int CAP = 512;
+
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<String>>> FOUND = ATTACHMENTS.register("faction_guide",
             () -> AttachmentType.<List<String>>builder(() -> List.of()).serialize(Codec.STRING.listOf(), l -> !l.isEmpty()).copyOnDeath()
-                    .sync((holder, to) -> holder == to, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(256))).build());
+                    .sync((holder, to) -> holder == to, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(CAP))).build());
 
     private FactionGuideSaved() {
     }

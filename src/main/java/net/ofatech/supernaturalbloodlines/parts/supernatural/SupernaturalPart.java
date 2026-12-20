@@ -73,6 +73,7 @@ public final class SupernaturalPart {
             net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireTasks.register();
             net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideTracker.register();
         }
+        net.ofatech.supernaturalbloodlines.shared.factionguide.LoreTracker.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.TweakClient.register();
             container.registerConfig(ModConfig.Type.CLIENT, HubClientConfig.SPEC, HubClientConfig.FILE);
@@ -133,7 +134,9 @@ public final class SupernaturalPart {
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.HubGameTests.class);
         e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.WitchLineHubGameTests.class);
             e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.AdminGameTests.class);
+            e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.LoreGameTests.class);
             if (ModList.get().isLoaded("vampirism")) { // these test classes import Vampirism: linking them without it stops the GameTest server
+                e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.VampireLoreGameTests.class);
                 e.register(LadderDataGameTests.class);
                 e.register(DetectorGameTests.class);
                 e.register(HubKindGameTests.class);

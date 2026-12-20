@@ -351,3 +351,5 @@ parts/hud/tensura/SkillScroll.java | tensura | parts/hud/client/tensura/TensuraO
 shared/factionguide/FactionGuideTracker.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered (FactionGuideTracker.register) only inside the isLoaded("vampirism") block of init; its other caller is FactionGuideGameTests
 parts/supernatural/gametest/FactionGuideGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
 parts/supernatural/gametest/FactionGuideGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
+shared/factionguide/VampireBookStack.java | vampirism | shared/factionguide/LoreTracker.java#idOf | called (VampireBookStack.idOf) only after ModList isLoaded("vampirism") in LoreTracker.idOf
+parts/supernatural/gametest/VampireLoreGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered only after isLoaded("vampirism")
