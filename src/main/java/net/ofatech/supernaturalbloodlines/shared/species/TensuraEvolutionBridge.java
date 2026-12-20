@@ -17,7 +17,7 @@ import net.neoforged.fml.ModList;
  * targets. The requirements of a target are the target's own getEvolutionRequirements (requirement to weight, the weights summing to 100), each with its
  * getProgress and getRequirementComponent. Whatever cannot be read is listed with {@link TensuraEvolution#UNREAD}, never guessed. Empty without Tensura or a race.
  * Only the evolution tracked in Tensura's evolution screen is returned (TensuraStorages.getPlayerDataFrom(p).getTrackedEvolution()), or one "nothing tracked"
- * row; when the track cannot be read, every target is.
+ * row; when the track cannot be read, or may be a target that could not be read, every target is (see TensuraEvolution.trackedOnly).
  */
 public final class TensuraEvolutionBridge {
 
@@ -104,8 +104,7 @@ public final class TensuraEvolutionBridge {
 
     private static void extra(Method m, String what, Object current, Object instance, LivingEntity p, Map<Object, Object> targets, List<TensuraEvolution> out) {
         if (m == null) {
-            out.add(unread(what)); // this Tensura has no such method: only that target is unread
-            return;
+            return; // this Tensura has no such target
         }
         try {
             Object t = m.invoke(current, instance, p);
@@ -173,7 +172,7 @@ public final class TensuraEvolutionBridge {
         }
     }
 
-    /** A method only some Tensura versions have: null without it, so its target alone is listed as unread. */
+    /** A method only some Tensura versions have: null without it, so that Tensura has no such target. */
     @org.jetbrains.annotations.Nullable
     private static Method optional(Class<?> owner, String name, Class<?> instanceClass) {
         try {

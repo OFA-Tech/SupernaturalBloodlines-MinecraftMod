@@ -52,13 +52,21 @@ class PrestigeQuestsTest {
     }
 
     @Test
-    void categoriesUseOurKeysAndNamesTryOurDataKeyFirst() {
+    void categoriesUseOurKeysAndNamesTryAStextrasKeyFirst() {
         assertEquals("supernaturalbloodlines.hub.quests.prestige.daily", Category.DAILY.key());
         assertEquals("supernaturalbloodlines.hub.quests.prestige.weekly", Category.WEEKLY.key());
         assertEquals("supernaturalbloodlines.hub.quests.prestige.repeatable", Category.REPEATABLE.key());
         assertEquals("supernaturalbloodlines.hub.quests.prestige.required", Category.REQUIRED.key());
         Row row = new Row(Category.DAILY, "stextras:daily_novice_kill_slime", "Kill Slime", 0, 8, false);
-        assertEquals(net.minecraft.network.chat.Component.translatableWithFallback("supernaturalbloodlines.prestige_quest.daily_novice_kill_slime.name", "Kill Slime"), row.title());
+        assertEquals(net.minecraft.network.chat.Component.translatableWithFallback("stextras.quest.daily_novice_kill_slime", "Kill Slime"), row.title());
+    }
+
+    @Test
+    void theRefreshIsDueOnlyAfterTenSeconds() {
+        assertFalse(PrestigeQuests.due(9_000, 0));
+        assertFalse(PrestigeQuests.due(10_000, 0));
+        assertTrue(PrestigeQuests.due(10_001, 0));
+        assertTrue(PrestigeQuests.due(0, Long.MIN_VALUE / 2), "the first call is due");
     }
 
     @Test

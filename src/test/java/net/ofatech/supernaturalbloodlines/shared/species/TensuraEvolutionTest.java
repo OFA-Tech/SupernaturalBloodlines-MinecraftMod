@@ -35,10 +35,12 @@ class TensuraEvolutionTest {
     }
 
     @Test
-    void aRaceWithNothingToEvolveIntoGetsNoNothingTrackedRow() {
+    void aRaceWithNothingToEvolveIntoGetsNoRowAndOnlyUnreadTargetsStillSayNothingTracked() {
         assertEquals(List.of(), TensuraEvolution.trackedOnly(java.util.Optional.empty(), java.util.Map.of(), List.of()));
         TensuraEvolution unread = new TensuraEvolution(TensuraEvolution.key("unread.next"), TensuraEvolution.UNREAD, List.of());
-        assertEquals(List.of(unread), TensuraEvolution.trackedOnly(java.util.Optional.empty(), java.util.Map.of(), List.of(unread)));
+        List<TensuraEvolution> none = TensuraEvolution.trackedOnly(java.util.Optional.empty(), java.util.Map.of(), List.of(unread));
+        assertTrue(none.size() == 1 && none.get(0).isUntracked(), "nothing tracked is read: the untracked line, as with readable targets");
+        assertEquals(List.of(unread), TensuraEvolution.trackedOnly(java.util.Optional.of("tensura:x"), java.util.Map.of(), List.of(unread)), "the track may be the unread target");
     }
 
     @Test

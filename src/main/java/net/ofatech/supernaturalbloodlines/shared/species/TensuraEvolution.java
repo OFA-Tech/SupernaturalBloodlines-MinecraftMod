@@ -58,11 +58,11 @@ public record TensuraEvolution(Component targetName, float progress, List<Requir
     /**
      * Only the evolution the player tracks in Tensura. {@code tracked} is null when the track could not be read (every row is kept, as before), empty when nothing
      * is tracked; a track that is not among {@code byId}'s targets (left over after an evolution) counts as nothing tracked. {@code all} is {@code byId}'s rows plus
-     * the unread ones. Every row is kept when there is no target at all (a race with nothing to evolve into), or when the track is not among the read targets
+     * the unread ones. There is no row at all for a race with nothing to evolve into, and every row is kept when the track is not among the read targets
      * while some target could not be read (it may be that one).
      */
     public static <K> List<TensuraEvolution> trackedOnly(@org.jetbrains.annotations.Nullable java.util.Optional<K> tracked, java.util.Map<K, TensuraEvolution> byId, List<TensuraEvolution> all) {
-        if (tracked == null || byId.isEmpty()) {
+        if (tracked == null || all.isEmpty()) {
             return all;
         }
         TensuraEvolution row = tracked.map(byId::get).orElse(null);

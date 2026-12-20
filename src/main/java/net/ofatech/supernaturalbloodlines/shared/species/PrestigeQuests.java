@@ -14,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
-import net.ofatech.supernaturalbloodlines.shared.i18n.DataText;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -40,9 +39,12 @@ public final class PrestigeQuests {
     public record Def(String name, int amount) {}
 
     public record Row(Category category, String id, String name, int progress, int amount, boolean done) {
-        /** stextras has no key for a quest name (it is English in its data): our {@code supernaturalbloodlines.prestige_quest.<id path>.name} line, else that English. */
+        /**
+         * stextras has no key for a quest name (it is English in its data, and addon text is translated only where the addon ships a translation): a resource pack
+         * that adds {@code stextras.quest.<id path>} gets the player's language, else that English.
+         */
         public Component title() {
-            return DataText.of("prestige_quest", id.substring(id.indexOf(':') + 1), "name", name);
+            return Component.translatableWithFallback(MOD + ".quest." + id.substring(id.indexOf(':') + 1), name);
         }
     }
 
@@ -89,7 +91,7 @@ public final class PrestigeQuests {
 
     /**
      * The type of stextras' "open prestige screen" packet, so the client can check the server has its channel (a server without stextras answers nothing). Null
-     * without stextras or when the packet was not found.
+     * without stextras or when the packet was not found; then nothing is ever sent.
      */
     @Nullable
     public static CustomPacketPayload.Type<?> refreshType() {
@@ -101,7 +103,7 @@ public final class PrestigeQuests {
      * opens. The caller checks the server has {@link #refreshType()}'s channel. False when nothing was sent.
      */
     public static boolean requestRefresh(long nowMs) {
-        if (!available() || openScreenPacket == null || nowMs - lastRefresh <= REFRESH_MS) {
+        if (!available() || openScreenPacket == null || !due(nowMs, lastRefresh)) {
             return false;
         }
         lastRefresh = nowMs;
@@ -111,6 +113,10 @@ public final class PrestigeQuests {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             return false;
         }
+    }
+
+    static boolean due(long nowMs, long lastMs) {
+        return nowMs - lastMs > REFRESH_MS;
     }
 
     /** Pure: rows by stextras' tab order; within a tab, open quests before done ones, then by name. Ids with no definition are skipped. */
@@ -199,12 +205,18 @@ public final class PrestigeQuests {
                 for (Category c : Category.values()) {
                     Enum.valueOf(questCategory, c.name());
                 }
-                Class<?> packet = Class.forName("org.crypticdev.stextras.net.C2S.OpenPrestigeScreenPacket", false, cl);
-                openScreenPacket = packet.getMethod("sendToServer");
-                refreshType = (CustomPacketPayload.Type<?>) packet.getField("TYPE").get(null);
-                resolved = registry != null && refreshType != null;
+                resolved = registry != null;
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 resolved = false;
+            }
+            try {
+                Class<?> packet = Class.forName("org.crypticdev.stextras.net.C2S.OpenPrestigeScreenPacket", false, PrestigeQuests.class.getClassLoader());
+                Method send = packet.getMethod("sendToServer");
+                refreshType = (CustomPacketPayload.Type<?>) packet.getField("TYPE").get(null);
+                openScreenPacket = refreshType != null ? send : null;
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                openScreenPacket = null; // no refresh: the list still shows what stextras last synced
+                refreshType = null;
             }
             initialized = true;
             return resolved;

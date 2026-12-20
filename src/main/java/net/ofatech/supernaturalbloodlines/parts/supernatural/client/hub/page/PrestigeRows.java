@@ -21,15 +21,24 @@ final class PrestigeRows {
     private PrestigeRows() {
     }
 
-    /** True when there is a section to draw: stextras is loaded and readable here, and the server has it too (else it sends no quests). */
+    /**
+     * True when there is a section to draw: stextras is loaded and readable here, and the server has it too (else it sends no quests). When stextras' packet
+     * cannot be found the server cannot be checked: the list is shown as last synced, and nothing is sent.
+     */
     static boolean shown() {
+        if (!PrestigeQuests.available()) {
+            return false;
+        }
         var type = PrestigeQuests.refreshType();
         var connection = Minecraft.getInstance().getConnection();
-        return type != null && connection != null && connection.hasChannel(type);
+        return type == null || connection != null && connection.hasChannel(type);
     }
 
     static int render(HubScreen.Frame f, int x, int y, int w) {
-        PrestigeQuests.requestRefresh(System.currentTimeMillis());
+        if (!shown()) {
+            return y;
+        }
+        PrestigeQuests.requestRefresh(System.nanoTime() / 1_000_000L);
         HubTheme t = f.theme();
         y = BookKit.caps(f, Component.translatable(KEY + "prestige"), x, y + 2, w, t.muted());
         List<PrestigeQuests.Row> rows = PrestigeQuests.read();
@@ -42,11 +51,11 @@ final class PrestigeRows {
                 heading = row.category();
                 y = PageKit.wrapped(f, Component.translatable(heading.key()), x, y + 1, w, t.accent()) + 1;
             }
-            String count = Component.translatable(KEY + "prestige_count", NumberText.grouped(row.progress()), NumberText.grouped(row.amount())).getString();
-            int cw = f.font().width(count);
-            int ix = x + 4;
-            int iw = w - 4;
             if (f.whole(y, 15)) {
+                String count = Component.translatable(KEY + "prestige_count", NumberText.grouped(row.progress()), NumberText.grouped(row.amount())).getString();
+                int cw = f.font().width(count);
+                int ix = x + 4;
+                int iw = w - 4;
                 String title = LabelFit.cut(row.title().getString(), iw - cw - 8, f.font()::width);
                 f.g.drawString(f.font(), title, ix, y, row.done() ? t.good() : t.ink(), false);
                 f.g.drawString(f.font(), count, ix + iw - cw, y, row.done() ? t.good() : t.muted(), false);
