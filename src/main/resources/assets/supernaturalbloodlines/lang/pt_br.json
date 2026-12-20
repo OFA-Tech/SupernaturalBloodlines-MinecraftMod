@@ -2255,6 +2255,7 @@
   "supernaturalbloodlines.hub.guide.bookmarks.empty": "Nenhum marcador ainda. Use a estrela numa entrada.",
   "supernaturalbloodlines.hub.guide.bookmark.add": "Marcar esta entrada",
   "supernaturalbloodlines.hub.guide.bookmark.remove": "Remover marcador",
+  "supernaturalbloodlines.hub.guide.progress": "Progresso",
   "supernaturalbloodlines.hub.guide.bookmark.full": "Marcadores cheios (%s): remova um antes",
   "supernaturalbloodlines.hub.guide.bookmark.add_drop": "Marcar esta entrada (a lista está cheia: descarta o marcador \"%s\", que não aparece aqui)",
   "supernaturalbloodlines.hub.guide.search.short": "Digite pelo menos %s letras para buscar",

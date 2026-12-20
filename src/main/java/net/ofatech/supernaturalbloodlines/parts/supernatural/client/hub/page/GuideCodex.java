@@ -37,6 +37,8 @@ final class GuideCodex {
     private static List<GuideSearch.Doc> lastIndex;
     private static String lastQuery = "";
     private static List<GuideSearch.Doc> lastFound = List.of();
+    /** The landing page's section last under the mouse or the keyboard: the panel tells about it. */
+    private static String pointed;
 
     private GuideCodex() {
     }
@@ -320,7 +322,65 @@ final class GuideCodex {
             if (drawn && f.focused(r.target())) {
                 KitDraw.focusRing(f.g, BookGuidePage.ring(band), t.focusColor());
             }
+            if (r.entry() == null && r.section() != null && (hot || f.focused(r.target()))) {
+                point(r.section());
+            }
             y += style.pitch;
+        }
+        return y;
+    }
+
+    /** The landing page's section {@code s} is under the mouse or the keyboard. */
+    static void point(Section s) {
+        pointed = s.id();
+    }
+
+    /** The section the panel tells about: the one last pointed at, else the first shown. */
+    @Nullable
+    static Section pointed(View v) {
+        Section s = pointed == null ? null : GuideModel.section(v.sections(), pointed);
+        return s != null || v.sections().isEmpty() ? s : v.sections().get(0);
+    }
+
+    private static final int BAR_ROW = 22;
+
+    /**
+     * The landing page's panel (under the contents, or the theme's info pane): the pointed section's name, counter and intro, then a progress bar for each
+     * section that can be locked, each a row that opens its section. Returns the y under it.
+     */
+    static int panel(HubScreen.Frame f, View v, int x, int y, int w, Style style) {
+        HubTheme t = f.theme();
+        Section s = pointed(v);
+        if (s != null) {
+            y = rows(f, List.of(Row.heading(GuideModel.sectionTitle(s.id()), GuideModel.counter(s))), x, y, w, style, false);
+            y = PageKit.wrapped(f, Component.translatable(s.introKey()), x + 2, y + 1, w - 4, t.ink()) + 6;
+        }
+        List<Section> counted = v.sections().stream().filter(GuideModel::counted).toList();
+        if (counted.isEmpty()) {
+            return y;
+        }
+        y = rows(f, List.of(Row.heading(Component.translatable(KEY + "progress"), null)), x, y, w, style, false);
+        for (Section c : counted) {
+            String id = "guide:progress:" + c.id();
+            Rect band = new Rect(x, y, w, BAR_ROW - 2);
+            boolean drawn = f.whole(y, band.h()) && y >= f.clipTop();
+            boolean hot = f.hovered(band) || f.focused(id);
+            Component title = GuideModel.sectionTitle(c.id());
+            if (drawn) {
+                if (hot) {
+                    f.g.fill(band.x(), band.y(), band.right(), band.bottom(), (t.accent() & 0xFFFFFF) | 0x22000000);
+                }
+                String n = GuideModel.counter(c);
+                int nw = f.font().width(n);
+                f.g.drawString(f.font(), TextCache.cut(f.font(), title.getString(), w - 10 - nw, f.font()::width), x + 2, y + 2, hot ? t.accent() : t.ink(), false);
+                f.g.drawString(f.font(), n, x + w - 2 - nw, y + 2, t.muted(), false);
+                net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitWidgets.bar(f.g, t, new Rect(x + 2, y + 12, w - 4, 6), GuideModel.progress(c));
+            }
+            f.row(id, band, title.copy().append(", ").append(GuideModel.counterNarration(c)), drawn, false, () -> GuideNav.openSection(c.id()));
+            if (drawn && f.focused(id)) {
+                KitDraw.focusRing(f.g, BookGuidePage.ring(band), t.focusColor());
+            }
+            y += BAR_ROW;
         }
         return y;
     }

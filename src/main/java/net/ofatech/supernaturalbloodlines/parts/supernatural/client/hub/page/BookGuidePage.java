@@ -82,7 +82,8 @@ public final class BookGuidePage implements HubPageView {
             int sy = f.begin(BookKit.SIDE);
             Component head = Component.translatable(v.searching() ? KEY + "search" : BOOK + "contents");
             sy = BookKit.caps(f, head, r.x(), sy, r.w(), t.muted()) + ROW_ABOVE;
-            f.end(GuideCodex.rows(f, v.searching() ? GuideCodex.resultRows(v) : GuideCodex.sectionRows(v), r.x() - 1, sy - ROW_ABOVE, r.w() + 2, GuideCodex.Style.BOOK, false));
+            sy = GuideCodex.rows(f, v.searching() ? GuideCodex.resultRows(v) : GuideCodex.sectionRows(v), r.x() - 1, sy - ROW_ABOVE, r.w() + 2, GuideCodex.Style.BOOK, false);
+            f.end(v.searching() ? sy : GuideCodex.panel(f, v, r.x() - 1, sy + 8, r.w() + 2, GuideCodex.Style.BOOK));
             return;
         }
         int y = f.begin(BookKit.MAIN);

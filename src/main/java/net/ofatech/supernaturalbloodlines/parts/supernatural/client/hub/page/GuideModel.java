@@ -151,6 +151,16 @@ final class GuideModel {
         return count(s, "count.narrate");
     }
 
+    /** Whether the section's entries can be locked, so it has a found / total progress. */
+    static boolean counted(Section s) {
+        return COUNTED.contains(s.id());
+    }
+
+    /** The share of the section's entries found, 0 to 1. */
+    static float progress(Section s) {
+        return s.entries().isEmpty() ? 0f : s.entries().stream().filter(GuideModel::unlocked).count() / (float) s.entries().size();
+    }
+
     private static Component count(Section s, String key) {
         String all = NumberText.grouped(s.entries().size());
         if (!COUNTED.contains(s.id())) {

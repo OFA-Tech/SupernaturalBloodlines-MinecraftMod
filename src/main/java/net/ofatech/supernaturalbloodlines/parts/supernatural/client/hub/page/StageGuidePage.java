@@ -60,10 +60,9 @@ public final class StageGuidePage implements HubPageView {
             int ly = f.begin(list);
             if (v.searching()) {
                 ly = GuideCodex.rows(f, GuideCodex.resultRows(v), l.x(), ly, l.w(), style, false);
-            } else if (tensura) {
-                ly = GuideCodex.rows(f, GuideCodex.sectionRows(v), l.x(), ly, l.w(), style, false);
             } else {
-                ly = cards(f, v, l, ly);
+                // Tensura tells about the pointed section in its info pane (detail); the Blood Moon under its cards
+                ly = tensura ? GuideCodex.rows(f, GuideCodex.sectionRows(v), l.x(), ly, l.w(), style, false) : GuideCodex.panel(f, v, l.x(), cards(f, v, l, ly) + 8, l.w(), style);
             }
             f.end(ly);
             detail(f, v);
@@ -126,6 +125,9 @@ public final class StageGuidePage implements HubPageView {
             String id = "guide:section:" + s.id();
             boolean drawn = f.whole(c.y(), c.h()) && c.y() >= f.clipTop();
             Component title = GuideModel.sectionTitle(s.id());
+            if (f.hovered(c) || f.focused(id)) {
+                GuideCodex.point(s);
+            }
             if (drawn) {
                 boolean hot = f.hovered(c) || f.focused(id);
                 BookKit.card(f, c, hot ? t.accent() : 0);
@@ -147,9 +149,19 @@ public final class StageGuidePage implements HubPageView {
 
     /** The theme's detail: where the Guide is (on the landing page, its intro), Back (off on the landing page) and, on an entry, Previous and Next (off at the section's ends). */
     private static void detail(HubScreen.Frame f, GuideCodex.View v) {
-        Component title = v.entry() != null ? GuideModel.title(v.entry()) : v.section() != null ? GuideModel.sectionTitle(v.section().id()) : Component.translatable(KEY + "title");
+        // Tensura's info pane on the landing page: the pointed section (its intro) and each lockable section's progress, what the others draw under their list
+        GuideSections.Section pointed = v.landing() && tensura(f) && !v.searching() ? GuideCodex.pointed(v) : null;
+        Component title = v.entry() != null ? GuideModel.title(v.entry()) : v.section() != null ? GuideModel.sectionTitle(v.section().id())
+                : pointed != null ? GuideModel.sectionTitle(pointed.id()) : Component.translatable(KEY + "title");
         Detail.Builder d = Detail.of(title);
-        if (v.landing()) {
+        if (pointed != null) {
+            if (GuideModel.counted(pointed)) {
+                d.subtitle(GuideModel.counterNarration(pointed)); // "2 of 9"; a bare count says nothing here
+            }
+            d.body(Component.translatable(pointed.introKey()));
+            v.sections().stream().filter(GuideModel::counted).forEach(s -> d.row(GuideModel.sectionTitle(s.id()), null,
+                    s.entries().stream().filter(GuideModel::unlocked).count(), s.entries().size()));
+        } else if (v.landing()) {
             d.body(Component.translatable(KEY + "landing.intro")); // what the Grimoire and the plain Guide say on their landing page too
         }
         if (v.entry() != null) {

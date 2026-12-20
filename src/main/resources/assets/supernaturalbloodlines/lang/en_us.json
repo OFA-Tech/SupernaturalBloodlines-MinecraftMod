@@ -2256,6 +2256,7 @@
   "supernaturalbloodlines.hub.guide.bookmarks.empty": "No bookmarks yet. Use the star on an entry.",
   "supernaturalbloodlines.hub.guide.bookmark.add": "Bookmark this entry",
   "supernaturalbloodlines.hub.guide.bookmark.remove": "Remove bookmark",
+  "supernaturalbloodlines.hub.guide.progress": "Progress",
   "supernaturalbloodlines.hub.guide.bookmark.full": "Bookmarks full (%s): remove one first",
   "supernaturalbloodlines.hub.guide.bookmark.add_drop": "Bookmark this entry (the list is full: drops the bookmark \"%s\", not shown here)",
   "supernaturalbloodlines.hub.guide.search.short": "Type at least %s letters to search",
