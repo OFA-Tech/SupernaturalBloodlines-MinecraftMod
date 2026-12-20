@@ -725,6 +725,13 @@ final class DevScene {
         if (mimicNow == null) {
             mc.player.setData(net.ofatech.supernaturalbloodlines.shared.mimicry.MimicSaved.VIEW, net.ofatech.supernaturalbloodlines.core.mimicry.MimicView.NONE);
         }
+        // "possess_<namespace>.<path>": that mob spawned beside the player (a zombie gets a helmet) and taken by Tensura's real Possession; "release": the player leaves
+        // the body as Tensura's Possession key does; neither: any body from an earlier scene is dropped
+        String possess = flags.stream().filter(fl -> fl.startsWith("possess_")).findFirst().map(fl -> fl.substring(8).replaceFirst("\\.", ":")).orElse(null);
+        boolean release = flags.contains("release");
+        if (server != null && net.neoforged.fml.ModList.get().isLoaded("tensura")) {
+            server.execute(() -> DevPossession.apply(server.getPlayerList().getPlayers().get(0), possess, release));
+        }
         // "boat": the player sits in an oak boat (both paddles pulled each tick, so it rows); without it, the player gets off any vehicle
         rowNow = flags.contains("boat");
         swimNow = flags.contains("swim");

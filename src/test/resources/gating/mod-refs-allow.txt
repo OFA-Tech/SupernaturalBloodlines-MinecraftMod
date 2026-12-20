@@ -342,3 +342,4 @@ compat/burnt/BlackFireSpreadGameTests.java | tensura | compat/CompatGameTests.ja
 parts/artifacts/gametest/AnyWolfsbaneGameTests.java | werewolves | parts/artifacts/ArtifactsPart.java#init | registered as a GameTest only when the werewolves flag is set
 parts/bosses/gametest/BossWolfsbaneGameTests.java | werewolves | parts/bosses/BossesPart.java#init | registered as a GameTest only when the werewolves flag is set
 parts/supernatural/client/hub/FireScenes.java | vampirism | parts/supernatural/client/hub/DevScene.java#apply | development only (DevShots); only DevScene.apply calls it, and apply returns unless tensura and vampirism are loaded
+parts/supernatural/client/hub/DevPossession.java | tensura | parts/supernatural/client/hub/DevScene.java#apply | development only (DevScene possess_/release flags); its one caller sits behind isLoaded("tensura")
