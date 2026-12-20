@@ -242,6 +242,7 @@ final class GuideCodex {
             boolean drawn = f.whole(y, style.band) && y >= f.clipTop();
             int ty = y + style.text;
             if (!r.item()) {
+                n = 0; // each group numbers its own rows
                 if (drawn) {
                     heading(f, r, x, y, ty, w, style, first);
                 }
@@ -263,11 +264,12 @@ final class GuideCodex {
                 case TENSURA -> "\u25c6 ";
             };
             int labelX = x + 2 + switch (style) {
-                case BOOK -> 30;
+                case BOOK -> Math.max(30, f.font().width(prefix) + 4);
                 case STAGE -> 22;
                 default -> f.font().width(prefix);
             };
-            boolean iconRoom = style != Style.PLAIN && r.entry() != null && r.entry().kind() == GuideSections.Kind.BOSS;
+            // a boss its portrait, a section (the landing page's list) its item; the plain list has no pictures
+            boolean iconRoom = style != Style.PLAIN && (r.entry() == null ? r.section() != null : r.entry().kind() == GuideSections.Kind.BOSS);
             if (iconRoom) {
                 if (drawn) {
                     GuideModel.icon(f, r.section(), r.entry(), labelX, y + (style.band - 12) / 2, 12);

@@ -2263,6 +2263,7 @@
   "supernaturalbloodlines.hub.guide.back": "Voltar",
   "supernaturalbloodlines.hub.guide.prev": "Anterior",
   "supernaturalbloodlines.hub.guide.next": "Próximo",
+  "supernaturalbloodlines.hub.guide.entries": "Entradas",
   "supernaturalbloodlines.hub.guide.count": "%s / %s",
   "supernaturalbloodlines.hub.guide.count.narrate": "%s de %s",
   "supernaturalbloodlines.hub.guide.result.section": "%s",

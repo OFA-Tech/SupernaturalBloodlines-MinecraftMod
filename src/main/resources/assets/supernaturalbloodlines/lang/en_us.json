@@ -2264,6 +2264,7 @@
   "supernaturalbloodlines.hub.guide.back": "Back",
   "supernaturalbloodlines.hub.guide.prev": "Previous",
   "supernaturalbloodlines.hub.guide.next": "Next",
+  "supernaturalbloodlines.hub.guide.entries": "Entries",
   "supernaturalbloodlines.hub.guide.count": "%s / %s",
   "supernaturalbloodlines.hub.guide.count.narrate": "%s of %s",
   "supernaturalbloodlines.hub.guide.result.section": "%s",

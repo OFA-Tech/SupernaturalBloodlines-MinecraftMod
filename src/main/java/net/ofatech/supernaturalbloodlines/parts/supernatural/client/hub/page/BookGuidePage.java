@@ -1,13 +1,25 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
 
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.network.chat.Component;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideNav;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSections;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubPageView;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
+import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiKit;
 
-/** The Grimoire's Guide. */
+/**
+ * The Grimoire's Guide (design doc §10.1), an open book. Landing: the head, the intro with a drop cap, the search field and the personal rows on the left,
+ * the Contents (roman numerals, the section's item, dotted leaders to its counter) or the search results on the right. A section: the crumb, its intro and
+ * Back on the left, its entries on the right. An entry: the crumb, the star, its picture, Previous / Next and its section's entries on the left, the text
+ * with a drop cap on the right.
+ */
 public final class BookGuidePage implements HubPageView {
-    private final GuidePage plain = new GuidePage();
+    private static final String KEY = GuideModel.KEY;
+    private static final String BOOK = PageKit.HUB + "book.guide.";
 
     static boolean marksOpen(int row, int open) {
         return row == open;
@@ -39,8 +51,8 @@ public final class BookGuidePage implements HubPageView {
     }
 
     static String roman(int n) {
-        int[] v = {10, 9, 5, 4, 1};
-        String[] s = {"X", "IX", "V", "IV", "I"};
+        int[] v = {50, 40, 10, 9, 5, 4, 1};
+        String[] s = {"L", "XL", "X", "IX", "V", "IV", "I"};
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < v.length; i++) {
             while (n >= v[i]) {
@@ -53,7 +65,64 @@ public final class BookGuidePage implements HubPageView {
 
     @Override
     public void render(HubScreen.Frame f) {
-        plain.render(f);
+        GuideCodex.View v = GuideCodex.prepare(f);
+        HubTheme t = f.theme();
+        Rect l = f.region(BookKit.MAIN);
+        Rect r = f.region(BookKit.SIDE);
+        // the left page holds the search field on the landing page: typing must not move it, so its key leaves the query out
+        f.shows(BookKit.MAIN, v.landing() ? "landing" : GuideNav.key());
+        f.shows(BookKit.SIDE, GuideNav.key());
+        if (v.landing()) {
+            int y = BookKit.head(f, BookKit.MAIN, Component.translatable(KEY + "title"), Component.translatable(KEY + "subtitle"));
+            y = BookKit.dropCap(f, Component.translatable(KEY + "landing.intro"), l.x(), y, l.w(), t.ink()) + 4;
+            GuideCodex.searchField(f, new Rect(l.x(), y, l.w(), PageWidgets.H));
+            y += PageWidgets.H + 6 + ROW_ABOVE;
+            f.end(GuideCodex.rows(f, GuideCodex.personalRows(v), l.x() - 1, y - ROW_ABOVE, l.w() + 2, GuideCodex.Style.BOOK, false));
+
+            int sy = f.begin(BookKit.SIDE);
+            Component head = Component.translatable(v.searching() ? KEY + "search" : BOOK + "contents");
+            sy = BookKit.caps(f, head, r.x(), sy, r.w(), t.muted()) + ROW_ABOVE;
+            f.end(GuideCodex.rows(f, v.searching() ? GuideCodex.resultRows(v) : GuideCodex.sectionRows(v), r.x() - 1, sy - ROW_ABOVE, r.w() + 2, GuideCodex.Style.BOOK, false));
+            return;
+        }
+        int y = f.begin(BookKit.MAIN);
+        y = GuideCodex.crumbs(f, v, l.x(), y, l.w() - (v.entry() != null ? 14 : 0)) + 2;
+        if (v.entry() == null) {
+            y = PageKit.title(f, GuideModel.sectionTitle(v.section().id()), l.x(), y, l.w(), t.ink());
+            t.drawRule(f.g, l.x(), y + 2, l.w());
+            y = GuideModel.intro(f, v.section(), l.x(), y + 8, l.w(), true);
+            Component back = Component.translatable(KEY + "back");
+            BookKit.link(f, "guide:back", back, l.right() - f.font().width(back), y + 6, List.of(back), () -> GuideCodex.back(v));
+            f.end(y + 6 + 12);
+
+            int sy = f.begin(BookKit.SIDE);
+            sy = BookKit.caps(f, Component.translatable(KEY + "entries"), r.x(), sy, r.w(), t.muted()) + ROW_ABOVE;
+            f.end(GuideCodex.rows(f, GuideCodex.entryRows(v), r.x() - 1, sy - ROW_ABOVE, r.w() + 2, GuideCodex.Style.BOOK, true));
+            return;
+        }
+        GuideCodex.star(f, v.entry(), l.right() - 9, y - 13);
+        // the portrait or the section's item, whole or not at all
+        if (f.whole(y, 24) && y >= f.clipTop() && GuideModel.icon(f, v.section(), v.entry(), l.x(), y, 24)) {
+            y += 28;
+        }
+        y = stepLinks(f, v, l, y);
+        t.drawRule(f.g, l.x(), y + 2, l.w());
+        y += 8 + ROW_ABOVE;
+        f.end(GuideCodex.rows(f, GuideCodex.entryRows(v), l.x() - 1, y - ROW_ABOVE, l.w() + 2, GuideCodex.Style.BOOK, true));
+
+        int sy = BookKit.head(f, BookKit.SIDE, GuideModel.title(v.entry()), null);
+        f.end(GuideModel.drawBody(f, v.entry(), r.x(), sy, r.w(), true));
+    }
+
+    /** "‹ Previous" at the left and "Next ›" at the right, a muted word at the section's ends. Returns the y under them. */
+    private static int stepLinks(HubScreen.Frame f, GuideCodex.View v, Rect l, int y) {
+        Optional<GuideSections.Entry> prev = v.neighbour(-1);
+        Optional<GuideSections.Entry> next = v.neighbour(1);
+        Component p = Component.translatable(KEY + "prev");
+        Component n = Component.translatable(KEY + "next");
+        BookKit.link(f, "guide:prev", p, l.x(), y, List.of(prev.map(GuideModel::title).orElse(p)), prev.<Runnable>map(e -> () -> GuideCodex.step(e)).orElse(null));
+        BookKit.link(f, "guide:next", n, l.right() - f.font().width(n), y, List.of(next.map(GuideModel::title).orElse(n)), next.<Runnable>map(e -> () -> GuideCodex.step(e)).orElse(null));
+        return y + 11;
     }
 
     @Override

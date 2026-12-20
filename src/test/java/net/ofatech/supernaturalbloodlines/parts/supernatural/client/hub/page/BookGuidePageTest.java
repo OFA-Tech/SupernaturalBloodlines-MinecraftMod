@@ -63,5 +63,12 @@ class BookGuidePageTest {
         assertEquals("IX", BookGuidePage.roman(9));
         assertEquals("X", BookGuidePage.roman(10));
         assertEquals("XII", BookGuidePage.roman(12));
+        assertEquals("XLIX", BookGuidePage.roman(49));
+    }
+
+    @Test
+    void romanLower() {
+        assertEquals("iv", GuideCodex.roman(4, true));
+        assertEquals("IV", GuideCodex.roman(4, false));
     }
 }
