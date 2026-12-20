@@ -15,6 +15,11 @@ public final class HubSocialNames {
         return customName.isEmpty() ? typeName(typeId) : Component.literal(customName);
     }
 
+    /** A creature's name as a saved notice argument: its custom name, else its type id marked with {@link #TYPE}, read back by {@link #arg}. */
+    public static String saved(String customName, String typeId) {
+        return customName.isEmpty() ? TYPE + typeId : customName;
+    }
+
     /** A saved notice argument as a component: a type id becomes the type's name, anything else stays as it is. */
     public static Object arg(String saved) {
         return saved.startsWith(TYPE) ? typeName(saved.substring(TYPE.length())) : saved;

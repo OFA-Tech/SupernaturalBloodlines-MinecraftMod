@@ -353,7 +353,7 @@ public final class HubScreen extends Screen {
             views.drawOverlay(f, page);
         }
         viewOf(page, view).render(f);
-        if (views != null) {
+        if (views != null && dialog == null && !menu) { // a flag above the page would show through the scrim and the menu
             views.drawAfterPage(g);
         }
         targets = f.targets;

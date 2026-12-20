@@ -1,7 +1,6 @@
 package net.ofatech.supernaturalbloodlines.core.hud;
 
 import java.util.List;
-import java.util.Locale;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -62,6 +61,6 @@ public final class OutputScroll {
     }
 
     private static String number(double v) {
-        return v == Math.rint(v) ? Long.toString((long) v) : String.format(Locale.ROOT, "%.1f", v);
+        return v == Math.rint(v) ? Long.toString((long) v) : net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText.decimal(v, 1);
     }
 }

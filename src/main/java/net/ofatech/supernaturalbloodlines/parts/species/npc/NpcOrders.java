@@ -177,8 +177,8 @@ public final class NpcOrders {
         if (owner != null) {
             owner.sendSystemMessage(Component.translatable(KEY + "fell", m.getDisplayName()));
         } else {
-            PackIndex.get(level).addNotice(bond.owner(), KEY + "fell", m.hasCustomName() ? m.getCustomName().getString()
-                    : net.ofatech.supernaturalbloodlines.parts.species.npc.HubSocialNames.TYPE + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));
+            PackIndex.get(level).addNotice(bond.owner(), KEY + "fell", HubSocialNames.saved(m.hasCustomName() ? m.getCustomName().getString() : "",
+                    net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString()));
         }
     }
 

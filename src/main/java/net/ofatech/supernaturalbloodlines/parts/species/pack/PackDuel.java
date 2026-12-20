@@ -353,7 +353,7 @@ public final class PackDuel {
             check(server); // the wait may have run out a moment ago: settle it before anything else
             // the login already delivered the notices: what that settled would wait for the next one
             for (String[] n : PackIndex.get(server.overworld()).takeNotices(back.getUUID())) {
-                back.sendSystemMessage(Component.translatable(n[0], n[1]));
+                back.sendSystemMessage(Component.translatable(n[0], net.ofatech.supernaturalbloodlines.parts.species.npc.HubSocialNames.arg(n[1])));
             }
             // a late return into a duel that still waits for the other one: it is not over for either of them yet
             BOARD.on(back.getUUID()).filter(x -> x.isAway(back.getUUID())).ifPresent(x -> back.sendSystemMessage(

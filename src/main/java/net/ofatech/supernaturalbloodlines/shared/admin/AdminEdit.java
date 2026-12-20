@@ -77,8 +77,10 @@ public final class AdminEdit {
         }).toList();
     }
 
+    private static final java.util.regex.Pattern MARK = java.util.regex.Pattern.compile("\\p{M}");
+
     private static String plain(String s) {
-        return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        return MARK.matcher(java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)).replaceAll("").toLowerCase(Locale.ROOT);
     }
 
     /**

@@ -90,7 +90,7 @@ public final class NpcLedger {
             if (owner != null) {
                 owner.sendSystemMessage(Component.translatable(KEY + "lost", entry.shown()));
             } else {
-                PackIndex.get(level).addNotice(bond.owner(), KEY + "lost", entry.name().isEmpty() ? HubSocialNames.TYPE + entry.type() : entry.name());
+                PackIndex.get(level).addNotice(bond.owner(), KEY + "lost", HubSocialNames.saved(entry.name(), entry.type()));
             }
         }
     }

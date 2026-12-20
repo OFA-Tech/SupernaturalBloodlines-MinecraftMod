@@ -350,6 +350,9 @@ public final class BloodMoonTheme implements HubTheme, HubThemeViews {
 
     /** The page's name in English: the flag keeps the room the English name takes, so English looks as it always did. */
     private static String englishName(HubPage page) {
+        if ("en_us".equals(Minecraft.getInstance().options.languageCode)) {
+            return Component.translatable(page.langKey()).getString(); // the game is in English: no second load
+        }
         if (english == null) {
             english = net.minecraft.client.resources.language.ClientLanguage.loadFrom(Minecraft.getInstance().getResourceManager(), List.of("en_us"), false);
         }

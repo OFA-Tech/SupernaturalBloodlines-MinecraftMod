@@ -4,7 +4,7 @@ import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-/** A whole number for display, grouped the way the game's language writes it: 1,028 in en_us, 1.028 in pt_br. */
+/** Numbers for display, written the way the game's language writes them: grouped whole numbers (1,028 in en_us, 1.028 in pt_br), fixed-place decimals, and numbers the server sent as text. */
 public final class NumberText {
     /** The game's selected language code; the client sets it ({@code HubClient}), and without it the grouping is the plain 1,028. */
     public static volatile Supplier<String> language = () -> null;
