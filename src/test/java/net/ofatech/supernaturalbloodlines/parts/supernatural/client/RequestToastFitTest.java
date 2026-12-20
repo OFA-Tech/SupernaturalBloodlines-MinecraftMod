@@ -15,5 +15,13 @@ class RequestToastFitTest {
         assertTrue(shown.get(1).endsWith("\u2026") && shown.get(1).length() <= 30, shown.get(1));
         assertTrue(shown.get(1).length() < "A very long request name that cannot fit".length());
     }
+
+    @Test
+    void theBoxGrowsToItsLongestLineUpToTheCap() {
+        int pad = 2 * RequestToast.PAD + 4;
+        assertEquals(RequestToast.W, RequestToast.width(List.of(Component.literal("short")), 220, s -> s.length() * 6));
+        assertEquals(30 * 6 + pad, RequestToast.width(List.of(Component.literal("a".repeat(30))), 220, s -> s.length() * 6));
+        assertEquals(220, RequestToast.width(List.of(Component.literal("a".repeat(80))), 220, s -> s.length() * 6));
+    }
 }
 

@@ -82,6 +82,29 @@ public final class StageGalleryPage implements HubPageView {
     private int pills(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w) {
         HubTheme t = f.theme();
         List<String> labels = new ArrayList<>();
+        int n = c.forms().size();
+        String[] names = new String[n];
+        String[] values = new String[n];
+        int[] full = new int[n];
+        int[] min = new int[n];
+        for (int k = 0; k < n; k++) {
+            names[k] = st.formLabel(c.forms().get(k)).getString();
+            values[k] = st.formValue(c, c.forms().get(k)).getString();
+            full[k] = Math.min(w, f.font().width(GalleryParts.tabText(f.font(), names[k], values[k], Integer.MAX_VALUE)) + 14);
+            min[k] = Math.min(full[k], f.font().width(names[k]) + 14);
+        }
+        // one centred row when the values can be shortened (cut with an ellipsis) to make it fit; else the values go and the pills wrap
+        int[] fit = LabelFit.fitRow(full, min, w, 4);
+        if (fit != null) {
+            int rowW = java.util.Arrays.stream(fit).sum() + 4 * (n - 1);
+            int cx = x + Math.max(0, (w - rowW) / 2);
+            for (int k = 0; k < n; k++) {
+                String label = GalleryParts.tabText(f.font(), names[k], values[k], fit[k] - 14);
+                pill(f, t, c, k, new Rect(cx, y, fit[k], 14), label);
+                cx += fit[k] + 4;
+            }
+            return y + 17;
+        }
         for (boolean withValue : new boolean[] {true, false}) {
             labels.clear();
             int total = 0;
@@ -107,22 +130,25 @@ public final class StageGalleryPage implements HubPageView {
             for (int k = i; k < j; k++) {
                 String label = labels.get(k);
                 int pw = Math.min(w, f.font().width(label) + 14);
-                Rect pill = new Rect(cx, y, pw, 14);
-                int ink = BookKit.chip(f, pill, st.selected(c.forms().get(k)), f.hovered(pill));
-                String shown = LabelFit.cut(label, pw - 6, f.font()::width);
-                f.g.drawString(f.font(), shown, pill.x() + (pw - f.font().width(shown)) / 2, pill.y() + 3, ink, false);
-                GalleryModel.FormRow row = c.forms().get(k);
-                String id = "gallery:form:" + row.key();
-                f.target(id, pill, List.of(st.formLabel(row)), () -> st.pick(row));
-                if (f.focused(id)) {
-                    t.drawFocus(f.g, pill);
-                }
+                pill(f, t, c, k, new Rect(cx, y, pw, 14), label);
                 cx += pw + 4;
             }
             y += 17;
             i = j;
         }
         return y;
+    }
+
+    private void pill(HubScreen.Frame f, HubTheme t, GalleryState.Ctx c, int k, Rect pill, String label) {
+        int ink = BookKit.chip(f, pill, st.selected(c.forms().get(k)), f.hovered(pill));
+        String shown = LabelFit.cut(label, pill.w() - 6, f.font()::width);
+        f.g.drawString(f.font(), shown, pill.x() + (pill.w() - f.font().width(shown)) / 2, pill.y() + 3, ink, false);
+        GalleryModel.FormRow row = c.forms().get(k);
+        String id = "gallery:form:" + row.key();
+        f.target(id, pill, List.of(st.formLabel(row)), () -> st.pick(row));
+        if (f.focused(id)) {
+            t.drawFocus(f.g, pill);
+        }
     }
 
     /** The player in front of a moon: a soft disc and the ring of ticks in the theme's accent, then the live model. */

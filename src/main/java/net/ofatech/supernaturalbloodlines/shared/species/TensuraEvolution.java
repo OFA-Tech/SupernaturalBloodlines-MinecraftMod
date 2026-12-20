@@ -2,7 +2,6 @@ package net.ofatech.supernaturalbloodlines.shared.species;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
@@ -90,7 +89,7 @@ public record TensuraEvolution(Component targetName, float progress, List<Requir
         StringBuilder out = new StringBuilder();
         while (m.find()) {
             String digits = m.group(1);
-            m.appendReplacement(out, digits.length() > 18 ? digits : String.format(Locale.ROOT, "%,d", Long.parseLong(digits)));
+            m.appendReplacement(out, digits.length() > 18 ? digits : net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText.grouped(Long.parseLong(digits)));
         }
         return m.appendTail(out).toString();
     }

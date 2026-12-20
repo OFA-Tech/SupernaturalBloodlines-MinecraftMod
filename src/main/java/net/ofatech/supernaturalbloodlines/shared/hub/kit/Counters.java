@@ -1,6 +1,5 @@
 package net.ofatech.supernaturalbloodlines.shared.hub.kit;
 
-import java.util.Locale;
 import org.jetbrains.annotations.Nullable;
 
 /** The SP and EP a theme shows as a margin note, a top-right pair or a stats line. EP is Tensura's and absent without it. */
@@ -10,9 +9,9 @@ public record Counters(int sp, @Nullable Long ep) {
         return sp + " SP";
     }
 
-    /** "1,038 EP", or null without Tensura. */
+    /** "1,038 EP" (grouped in the game language), or null without Tensura. */
     @Nullable
     public String epText() {
-        return ep == null ? null : String.format(Locale.ROOT, "%,d EP", ep);
+        return ep == null ? null : NumberText.grouped(ep) + " EP";
     }
 }

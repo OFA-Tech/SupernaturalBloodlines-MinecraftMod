@@ -23,6 +23,14 @@ class LabelFitTest {
     private static final List<String> RUNGS = List.of("Awakened", "Unbound", "Thirst Mastered", "Venom", "Packbound", "Moonblood", "Alpha of Alphas", "True Alpha");
 
     @Test
+    void fitRowShrinksTheWidestTabsFirstAndGivesUpBelowTheMinimum() {
+        assertEquals(List.of(50, 60), java.util.Arrays.stream(LabelFit.fitRow(new int[] {50, 60}, new int[] {30, 30}, 200, 4)).boxed().toList());
+        // 50 + 120 + 4 = 174 > 150: the long tab gives way to 96, the short one keeps its 50
+        assertEquals(List.of(50, 96), java.util.Arrays.stream(LabelFit.fitRow(new int[] {50, 120}, new int[] {30, 40}, 150, 4)).boxed().toList());
+        assertEquals(null, LabelFit.fitRow(new int[] {50, 120}, new int[] {50, 100}, 150, 4));
+    }
+
+    @Test
     void cutFindsTheSameLongestPrefixAsAStepByStepScanButInLogarithmicMeasures() {
         String text = "Endure thirst of 15 or more (days) and then some more words after";
         for (int width = 0; width <= text.length() * 6 + 6; width++) {

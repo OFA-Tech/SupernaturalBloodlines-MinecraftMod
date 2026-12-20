@@ -5267,5 +5267,7 @@
   "supernaturalbloodlines.boss.cmd.phase.return_pending": "Return pending",
   "supernaturalbloodlines.boss.cmd.phase.gone": "Gone",
   "supernaturalbloodlines.boss.cmd.phase.killed": "Killed",
-  "supernaturalbloodlines.boss.cmd.phase.failed": "Failed"
+  "supernaturalbloodlines.boss.cmd.phase.failed": "Failed",
+  "supernaturalbloodlines.hub.moon.days": "%s days",
+  "supernaturalbloodlines.hub.moon.days.one": "%s day"
 }

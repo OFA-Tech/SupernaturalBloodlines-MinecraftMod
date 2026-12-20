@@ -12,9 +12,6 @@ src/main/java/net/ofatech/supernaturalbloodlines/parts/species/gametest/ | * # G
 src/main/java/net/ofatech/supernaturalbloodlines/parts/artifacts/gametest/ | * # GameTest code, kept in English
 src/main/java/net/ofatech/supernaturalbloodlines/compat/riteitems/RiteItemTagGameTests.java | * # GameTest code, kept in English
 src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/WheelScreen.java | WheelRenderer.text("group." + groups.get(h.index()).name().toLowerCase(Locale.ROOT)) # text already resolved from lang keys or data keys (DataText) before this call
-src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/RequestToast.java | "Klaus: Sire's call" # dev HUD toast demo (DevHud), kept in English like DevDemo
-src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/RequestToast.java | "1:55 left" # dev HUD toast demo (DevHud), kept in English like DevDemo
-src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/RequestToast.java | "Press H to answer" # dev HUD toast demo (DevHud), kept in English like DevDemo
 src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/action/LoadoutService.java | id.toString() # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
 src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/WheelScreen.java | id.getPath().replace('_', ' ') # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
 src/main/java/net/ofatech/supernaturalbloodlines/parts/hud/client/wheel/WheelScreen.java | WheelRenderer.reason(e.state().lock()) # text already resolved from lang keys or data keys (DataText) before this call
@@ -80,3 +77,5 @@ src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/p
 src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/StageQuestsPage.java | labels.get(i) # text already resolved from lang keys or data keys (DataText) before this call
 src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/WardCard.java | m.name() # a player's, creature's or group's own name
 src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/WardCard.java | String.join(", ", v.welcomedBy()) # a player's, creature's or group's own name
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/ProfilePage.java | HubModel.pretty(v) # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/SettingsPage.java | AdminEdit.humanize(e.id()) # fallback id or words when no lang name exists (an unknown item, action, skill or setting)

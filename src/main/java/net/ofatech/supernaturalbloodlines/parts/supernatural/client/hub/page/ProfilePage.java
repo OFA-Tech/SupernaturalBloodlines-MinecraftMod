@@ -63,6 +63,13 @@ public final class ProfilePage implements HubPageView {
         return net.minecraft.world.entity.EntityType.byString(typeId).map(net.minecraft.world.entity.EntityType::getDescription).orElseGet(() -> Component.literal(HubModel.pretty(typeId.substring(typeId.indexOf(':') + 1))));
     }
 
+    /** A player's species id ("werewolf", "elder_vampire"): its own profile key, else the race name the rest of the hub uses, else the id in words. */
+    private static Component species(String v) {
+        return java.util.stream.Stream.of(KEY + "value.species." + v, "supernaturalbloodlines.supernatural.race." + v, "supernaturalbloodlines.race." + v)
+                .filter(net.minecraft.client.resources.language.I18n::exists).findFirst().<Component>map(Component::translatable)
+                .orElseGet(() -> Component.literal(HubModel.pretty(v)));
+    }
+
     /** How a known value is worded: a translation when one exists for the fact, else the value as sent. */
     static Component value(Fact fact, List<String> values) {
         if (values.isEmpty()) {
@@ -77,7 +84,8 @@ public final class ProfilePage implements HubPageView {
         }
         List<Component> parts = new ArrayList<>();
         for (String v : values) {
-            parts.add(fact == Fact.LINE ? line(v) : fact == Fact.SPECIES && v.indexOf(':') > 0 ? creature(v) : fact == Fact.SPECIES || fact == Fact.RANK || fact == Fact.GENES || fact == Fact.PRESENCE
+            parts.add(fact == Fact.LINE ? line(v) : fact == Fact.SPECIES && v.indexOf(':') > 0 ? creature(v) : fact == Fact.SPECIES ? species(v)
+                    : fact == Fact.RANK || fact == Fact.GENES || fact == Fact.PRESENCE
                     ? Component.translatableWithFallback(KEY + "value." + fact.name().toLowerCase(Locale.ROOT) + "." + v, HubModel.pretty(v)) : Component.literal(v));
         }
         Component out = parts.get(0);

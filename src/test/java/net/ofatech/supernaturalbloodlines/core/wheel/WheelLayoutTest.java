@@ -138,9 +138,29 @@ class WheelLayoutTest {
         Cell a = middle.get(1);
         Cell b = middle.get(2);
         assertFalse(a.x() < b.x() + b.w() && b.x() < a.x() + a.w() && a.y() < b.y() + b.h() && b.y() < a.y() + a.h(), a + " overlaps " + b);
-        // a width outside 36 to 54 is brought into it
-        assertEquals(54, open(10).withLabelWidths(new int[] {99, 99, 99}).ring(Ring.MIDDLE).get(0).w());
+        // a narrow width is brought up to 36; a long label grows past 54 (to at most 96) only while it touches no other cell
         assertEquals(36, open(10).withLabelWidths(new int[] {1, 1, 1}).ring(Ring.MIDDLE).get(0).w());
+        for (int mods : new int[] {2, 3, 6}) {
+            for (int openMod = 0; openMod < mods; openMod++) {
+                for (int entries : new int[] {6, 12}) {
+                    Layout wide = WheelLayout.compute(480, 270, 4, Look.GRIMOIRE, mods, openMod, 3, entries, 0).withLabelWidths(new int[] {99, 99, 99});
+                    List<Cell> mid = wide.ring(Ring.MIDDLE);
+                    for (Cell m : mid) {
+                        assertTrue(m.w() >= 54 && m.w() <= WheelLayout.MIDDLE_FIT_W, "width " + m.w());
+                        if (m.w() == 54) {
+                            continue;
+                        }
+                        for (Ring r : Ring.values()) {
+                            for (Cell c : wide.ring(r)) {
+                                if (c != m) {
+                                    assertFalse(m.x() < c.x() + c.w() && c.x() < m.x() + m.w() && m.y() < c.y() + c.h() && c.y() < m.y() + m.h(), m + " overlaps " + c);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     @Test

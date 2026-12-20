@@ -49,6 +49,7 @@ public final class HubClient {
 
     public static void register() {
         net.ofatech.supernaturalbloodlines.shared.hub.TrialWarnHook.set(HubClient::onTrialWarning);
+        net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText.language = () -> Minecraft.getInstance().getLanguageManager().getSelected();
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.TrackHud.register();
         net.ofatech.supernaturalbloodlines.shared.hud.HudStyle.install(() -> switch (HubClientConfig.theme()) {
             case BLOOD_MOON -> net.ofatech.supernaturalbloodlines.shared.hud.HudStyle.Style.BLOOD_MOON;

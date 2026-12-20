@@ -152,7 +152,7 @@ public final class PathPage implements HubPageView {
 
     /** "Tensura: race, EP" with Tensura and its part on. */
     static Optional<Component> tensuraLine() {
-        return HubHooks.tensura().map(info -> Component.translatable(KEY + "tensura", info.race(), String.format("%,d", (long) info.ep())));
+        return HubHooks.tensura().map(info -> Component.translatable(KEY + "tensura", info.race(), net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText.grouped((long) info.ep())));
     }
 
     private static int rung(HubScreen.Frame f, HubModel.LadderView ladder, HubModel.RungRow row, Rect r, int y) {
@@ -212,7 +212,7 @@ public final class PathPage implements HubPageView {
     /** "Reward: +N skill points" (and EP with Tensura). Shared with the themes' own Path views. */
     public static Component reward(HubModel.RungRow row) {
         return row.ep() > 0 && ModList.get().isLoaded("tensura")
-                ? Component.translatable(Plural.key(KEY + "reward_ep", row.sp()), row.sp(), String.format("%,d", row.ep()))
+                ? Component.translatable(Plural.key(KEY + "reward_ep", row.sp()), row.sp(), net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText.grouped(row.ep()))
                 : Component.translatable(Plural.key(KEY + "reward", row.sp()), row.sp());
     }
 

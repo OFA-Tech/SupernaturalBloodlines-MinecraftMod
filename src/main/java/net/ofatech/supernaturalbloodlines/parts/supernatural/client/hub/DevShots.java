@@ -133,6 +133,13 @@ public final class DevShots {
                 }
                 continue;
             }
+            if (parts[0].equalsIgnoreCase("relang")) {
+                // relang:<look>:<page>:<lang>: the hub page open, then the game language switched under it (a resource reload), then the shot
+                for (int scale : scales) {
+                    shots.add(new Shot(parts[1].toLowerCase(Locale.ROOT), HubPage.valueOf(parts[2].toUpperCase(Locale.ROOT)), scale, false, null, "relang_" + parts[3]));
+                }
+                continue;
+            }
             if (parts[0].equalsIgnoreCase("book")) {
                 // book:<rite path>[:last]: Enchanted's book on that rite's entry (its first spread, or the last one with the circle)
                 for (int scale : scales) {
@@ -388,7 +395,7 @@ public final class DevShots {
             if (s.menu() && mc.screen instanceof HubScreen hs) {
                 hs.devOpenMenu();
             }
-            if (s.variant() != null && mc.screen instanceof HubScreen hs) {
+            if (s.variant() != null && !s.variant().startsWith("relang_") && mc.screen instanceof HubScreen hs) {
                 hs.devVariant(s.variant());
             }
             wait = 1;
@@ -402,6 +409,13 @@ public final class DevShots {
         }
         // the pointer in the screen's corner, so no stray tooltip is in the picture
         parkCursor(mc, 0, 0);
+        boolean relang = s.variant() != null && s.variant().startsWith("relang_");
+        if (relang && wait == 4) {
+            String lang = s.variant().substring(7);
+            mc.getLanguageManager().setSelected(lang);
+            mc.options.languageCode = lang;
+            mc.reloadResourcePacks();
+        }
         boolean toggleRankGlow = s.variant() != null && s.variant().startsWith("appearance_real_eyes_") && s.variant().contains("@race_form-toggle");
         if (toggleRankGlow && mc.screen instanceof HubScreen hs) {
             if (wait == 2) {
@@ -452,7 +466,7 @@ public final class DevShots {
         // an eyes scene waits out its picks (set again up to 120 ticks in) and the 5-second flare the scene's own Werewolves form action lights
         // the burning tree's later shots: about 30 s and 90 s after the fire was put on it
         int settle = scene && s.variant().equals("scene_fire_tree_30") ? 600 : scene && s.variant().equals("scene_fire_tree_90") ? 1200
-                : scene && s.variant().equals("scene_fire_tree") ? 8 : scene ? (index == 0 ? 400 : s.variant().contains("restart_cmd") ? 500 : s.variant().contains("shiftback") ? 360 : s.variant().startsWith("scene_eyes-") ? 220 : s.variant().matches("scene_(storm|ogre|kijin|wicked|gabiru|souka|daemon|milim|bug_).*") ? 8 : 80) : toggleRankGlow ? 30 : click != null ? 40 : 0;
+                : relang ? 400 : scene && s.variant().equals("scene_fire_tree") ? 8 : scene ? (index == 0 ? 400 : s.variant().contains("restart_cmd") ? 500 : s.variant().contains("shiftback") ? 360 : s.variant().startsWith("scene_eyes-") ? 220 : s.variant().matches("scene_(storm|ogre|kijin|wicked|gabiru|souka|daemon|milim|bug_).*") ? 8 : 80) : toggleRankGlow ? 30 : click != null ? 40 : 0;
         if (++wait < SETTLE_TICKS + settle) {
             return;
         }

@@ -514,7 +514,9 @@ tasks.register('prepareSafeShots') {
         new File(dir, 'config').mkdirs()
         new File(dir, 'config/fml.toml').text = 'earlyWindowControl = false\n'
         // onboardAccessibility: a fresh game dir would stop on the accessibility screen and never reach the title screen the shots wait for
-        def want = [enableVsync: 'false', pauseOnLostFocus: 'false', fullscreen: 'false', maxFps: '60', onboardAccessibility: 'false']
+        // -PshotLang=pt_br: the shots in another game language (default en_us)
+        def want = [enableVsync: 'false', pauseOnLostFocus: 'false', fullscreen: 'false', maxFps: '60', onboardAccessibility: 'false',
+                    lang: (project.findProperty('shotLang') ?: 'en_us').toString()]
         def options = new File(dir, 'options.txt')
         def kept = options.exists() ? options.readLines().findAll { l -> !want.keySet().any { l.startsWith(it + ':') } } : []
         options.text = (kept + want.collect { k, v -> "$k:$v".toString() }).join('\n') + '\n'

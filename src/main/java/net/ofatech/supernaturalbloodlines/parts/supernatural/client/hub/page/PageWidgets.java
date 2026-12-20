@@ -84,10 +84,17 @@ final class PageWidgets {
         }
     }
 
-    /** A switch with its state in words ("On" / "Off"): one press flips it. */
+    /** The width a switch needs for the wider of its two words, at least 36 (the English size) and at most 64. */
+    static int toggleWidth(Font font) {
+        int words = Math.max(font.width(Component.translatable("supernaturalbloodlines.hub.switch.on")), font.width(Component.translatable("supernaturalbloodlines.hub.switch.off")));
+        return Math.max(36, Math.min(64, words + 8));
+    }
+
+    /** A switch with its state in words ("On" / "Off"): one press flips it. A box narrower than {@link #toggleWidth} grows to the left, its right edge kept. */
     static void toggle(HubScreen.Frame f, String id, Rect r, boolean on, Component setting, Runnable flip) {
         Component word = Component.translatable("supernaturalbloodlines.hub.switch." + (on ? "on" : "off"));
-        draw(f, id, r, word, true, on, toggleName(setting, on), Tip.NAME, flip);
+        int w = Math.max(r.w(), toggleWidth(f.font()));
+        draw(f, id, new Rect(r.right() - w, r.y(), w, r.h()), word, true, on, toggleName(setting, on), Tip.NAME, flip);
     }
 
     /** What a switch is called in the tooltip and the narration: the setting and its state ("Protect my True Alpha path: On"), not a bare "On". */

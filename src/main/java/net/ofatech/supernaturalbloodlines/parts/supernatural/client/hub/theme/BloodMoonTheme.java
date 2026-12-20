@@ -336,7 +336,9 @@ public final class BloodMoonTheme implements HubTheme, HubThemeViews {
         }
         if (selected && g.guiWidth() >= BloodMoonLayout.FLAG_MIN_WIDTH) {
             Font font = Minecraft.getInstance().font;
-            String label = Component.translatable(page.langKey()).getString();
+            // the flag stays in the gap the layout leaves between the rail and the page (BloodMoonLayout's left edge), cut when the name is longer
+            int room = BloodMoonLayout.EDGE + BloodMoonLayout.RAIL + 12 + 40 - (r.right() + 3) - 2;
+            String label = net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(Component.translatable(page.langKey()).getString(), room - 12, font::width);
             int w = font.width(label) + 12;
             UiKit.draw(g, this, Part.PLATE, r.right() + 3, r.y() + 3, w, r.h() - 6);
             g.drawString(font, label, r.right() + 9, r.y() + (r.h() - 8) / 2, ink(), false);

@@ -20,12 +20,12 @@ final class HudDemo implements HudSource {
             return humanViews();
         }
         return new SlotView[] {
-                new SlotView(ClientLoadout.BITE_ICON, "R", 0.35f, 7, false, null, "Bite", "Vampire feed (human form), blood 62%"),
-                new SlotView(icon("diamond_sword"), "F", 0f, 0, true, null, "Predator's Thirst", "toggled on"),
-                new SlotView(icon("stick"), "V", 0.6f, 4, false, null, "Venom Fang", null),
+                new SlotView(ClientLoadout.BITE_ICON, "R", 0.35f, 7, false, null, net.minecraft.client.resources.language.I18n.get("supernaturalbloodlines.hud.bite.name"), "Vampire feed (human form), blood 62%"),
+                new SlotView(icon("diamond_sword"), "F", 0f, 0, true, null, net.minecraft.client.resources.language.I18n.get("supernaturalbloodlines.skill.s-vam-6.name"), "toggled on"),
+                new SlotView(icon("stick"), "V", 0.6f, 4, false, null, net.minecraft.client.resources.language.I18n.get("supernaturalbloodlines.skill.s-hyb-2.name"), null),
                 new SlotView(icon("golden_apple"), "Z", 0f, 0, false, null, "Regeneration", null),
                 new SlotView(icon("ender_eye"), "X", 0f, 0, false, "supernaturalbloodlines.hud.slot.locked", "Moon Howl", null),
-                new SlotView(ResourceLocation.fromNamespaceAndPath("supernaturalbloodlines", "textures/gui/hud/alpha_roar.png"), "C", 0.5f, 30, false, null, "Alpha Roar", "Your pack gets Strength and Speed")};
+                new SlotView(ResourceLocation.fromNamespaceAndPath("supernaturalbloodlines", "textures/gui/hud/alpha_roar.png"), "C", 0.5f, 30, false, null, net.minecraft.client.resources.language.I18n.get("supernaturalbloodlines.hud.action.alpha_roar"), "Your pack gets Strength and Speed")};
     }
 
     /** A plain human with Tensura: Tensura skills only; the third skill is cooling down, the seconds counting down from 30 as the game runs. */

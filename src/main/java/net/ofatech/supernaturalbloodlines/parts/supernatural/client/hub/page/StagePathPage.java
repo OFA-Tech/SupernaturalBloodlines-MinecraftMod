@@ -45,7 +45,7 @@ public final class StagePathPage implements HubPageView {
         int top = f.begin(BookKit.MOON);
         top += LadderTabs.render(f, stage.x(), top, stage.w());
         int almanacH = almanacHeight(f, stage.w() - 12);
-        int ladderH = ladder == null ? 0 : HEX + 22 + (staggered(f, ladder, stage) ? 18 : 0);
+        int ladderH = ladder == null ? 0 : HEX + 22 + (staggered(f, ladder, stage) ? 18 : 0) + (twoLines(f, ladder, stage) ? 8 : 0);
         int size = Math.max(50, Math.min(stage.w() - 20, stage.bottom() - top - almanacH - ladderH - 8));
         Rect circle = new Rect(stage.x() + (stage.w() - size) / 2, top + 2, size, size);
         f.emblem(circle);
@@ -87,6 +87,11 @@ public final class StagePathPage implements HubPageView {
             Rect hit = new Rect(x - 2, y, Math.max(HEX + 4, tw + 4), HEX + 4 + 8 * label.lines().size());
             PathActions.rungTarget(f, ladder, row, hit);
         }
+    }
+
+    /** Whether a rung name wraps to two lines (a longer name in another language): the strip then keeps room for its second line above the almanac. */
+    private static boolean twoLines(HubScreen.Frame f, HubModel.LadderView ladder, Rect stage) {
+        return LadderLabels.place(ladder.rungs().stream().map(r -> PageKit.rung(r).getString()).toList(), stage, HEX, 0, s -> BookKit.smallWidth(f, s)).stream().anyMatch(p -> p.lines().size() > 1);
     }
 
     /** Whether the rung names need two alternating rows to stay apart (a name's longest word does not fit the gap between rungs). */

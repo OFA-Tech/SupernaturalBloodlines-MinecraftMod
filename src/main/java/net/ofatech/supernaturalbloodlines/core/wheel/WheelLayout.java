@@ -24,6 +24,8 @@ public final class WheelLayout {
     public static final int MIDDLE_H = 14;
     public static final int MIDDLE_MIN_W = 36;
     public static final int MIDDLE_MAX_W = 54;
+    /** The widest a group label grows to fit a long name (another language), where the cells beside it leave room. */
+    public static final int MIDDLE_FIT_W = 96;
     public static final int OUTER_R = 107;
     public static final int OUTER_CELL = 36;
     public static final double ARC_START = 204;
@@ -117,14 +119,6 @@ public final class WheelLayout {
                 innerBearing[i] = norm(first + step * i);
                 inner.add(centred(innerBearing[i], INNER_R, INNER_CELL, INNER_CELL, cx, cy, i));
             }
-            int groupCount = p.groups >= 2 ? p.groups : 0;
-            middleBearing = new double[groupCount];
-            double fanCentre = p.mods == 0 ? 180 : innerBearing[Math.max(0, Math.min(p.mods - 1, p.openMod))];
-            for (int i = 0; i < groupCount; i++) {
-                middleBearing[i] = norm(fanCentre + FAN_STEP * (i - (groupCount - 1) / 2.0));
-                int w = labelWidths == null || i >= labelWidths.length ? MIDDLE_MIN_W : Math.max(MIDDLE_MIN_W, Math.min(MIDDLE_MAX_W, labelWidths[i]));
-                middle.add(centred(middleBearing[i], MIDDLE_R, w, MIDDLE_H, cx, cy, i));
-            }
             int onPage = Math.max(0, Math.min(PAGE_SIZE, p.entries - page * PAGE_SIZE));
             outerBearing = new double[onPage];
             double segment = Math.min(MAX_SEGMENT, ARC_SPAN / Math.max(1, Math.min(p.entries, PAGE_SIZE)));
@@ -135,10 +129,44 @@ public final class WheelLayout {
                 outerBearing[i] = norm(start + segment * (i + 0.5));
                 outer.add(centred(outerBearing[i], OUTER_R, OUTER_CELL, OUTER_CELL, cx, cy, i));
             }
+            int groupCount = p.groups >= 2 ? p.groups : 0;
+            middleBearing = new double[groupCount];
+            double fanCentre = p.mods == 0 ? 180 : innerBearing[Math.max(0, Math.min(p.mods - 1, p.openMod))];
+            for (int i = 0; i < groupCount; i++) {
+                middleBearing[i] = norm(fanCentre + FAN_STEP * (i - (groupCount - 1) / 2.0));
+                int w = labelWidths == null || i >= labelWidths.length ? MIDDLE_MIN_W : Math.max(MIDDLE_MIN_W, Math.min(MIDDLE_MAX_W, labelWidths[i]));
+                middle.add(centred(middleBearing[i], MIDDLE_R, w, MIDDLE_H, cx, cy, i));
+            }
+            // a label longer than the usual chip grows to its text only while it stays clear of every cell beside it
+            for (int i = 0; labelWidths != null && i < Math.min(groupCount, labelWidths.length); i++) {
+                for (int w = Math.min(MIDDLE_FIT_W, labelWidths[i]); w > MIDDLE_MAX_W; w -= 2) {
+                    Cell chip = centred(middleBearing[i], MIDDLE_R, w, MIDDLE_H, cx, cy, i);
+                    if (!crowds(chip, middle.get(i))) {
+                        middle.set(i, chip);
+                        break;
+                    }
+                }
+            }
             if (pageCount > 1) {
                 arrows.add(centred(197, ARROW_R, ARROW_W, ARROW_H, cx, cy, 0));
                 arrows.add(centred(163, ARROW_R, ARROW_W, ARROW_H, cx, cy, 1));
             }
+        }
+
+        private boolean crowds(Cell chip, Cell self) {
+            for (List<Cell> ring : List.of(inner, middle, outer)) {
+                for (Cell c : ring) {
+                    if (c == self) {
+                        continue;
+                    }
+                    int ox = Math.min(chip.x() + chip.w(), c.x() + c.w()) - Math.max(chip.x(), c.x());
+                    int oy = Math.min(chip.y() + chip.h(), c.y() + c.h()) - Math.max(chip.y(), c.y());
+                    if (ox > 0 && oy > 0) {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         public int centreX() {
@@ -205,7 +233,7 @@ public final class WheelLayout {
             return new Layout(new Params(p.screenW, p.screenH, p.guiScale, p.look, p.mods, p.openMod, p.groups, p.entries, newPage), labelWidths);
         }
 
-        /** The same layout with the middle labels as wide as their text (36 to 54): the hit boxes then follow what is drawn. */
+        /** The same layout with the middle labels as wide as their text (36 to 54, up to 96 where the cells beside leave room): the hit boxes then follow what is drawn. */
         public Layout withLabelWidths(int[] widths) {
             return new Layout(p, widths.clone());
         }
@@ -246,13 +274,19 @@ public final class WheelLayout {
 
         /** The slot picker under (or, at the bottom of the screen, above) the {@code index}-th cell of the outer ring. */
         public Cell pickerAnchor(int index) {
+            return pickerAnchor(index, PICKER_W);
+        }
+
+        /** The same, at least {@code minW} wide (a longer footer line in another language), never wider than the screen less a margin. */
+        public Cell pickerAnchor(int index, int minW) {
+            int pw = Math.max(PICKER_W, Math.min(p.screenW - 8, minW));
             Cell c = outer.get(index);
-            int x = Math.max(4, Math.min(p.screenW - 4 - PICKER_W, c.x + c.w() / 2 - PICKER_W / 2));
+            int x = Math.max(4, Math.min(p.screenW - 4 - pw, c.x + c.w() / 2 - pw / 2));
             int y = c.y + c.h() + 7;
             if (y + PICKER_H > p.screenH - 4) {
                 y = c.y - 7 - PICKER_H;
             }
-            return new Cell(x, Math.max(0, y), PICKER_W, PICKER_H, index);
+            return new Cell(x, Math.max(0, y), pw, PICKER_H, index);
         }
 
         /** The list of a power's modes beside its cell: to the left of a cell on the left half of the wheel, to the right of one on the right half. */

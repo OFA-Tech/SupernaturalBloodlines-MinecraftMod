@@ -150,9 +150,15 @@ public final class BookKit {
         KitDraw.shape(f.g, Shapes.Shape.ROUND, r.x(), r.y(), SEAL, enabled ? dark : t.muted());
         KitDraw.shape(f.g, Shapes.Shape.ROUND, r.x() + 2, r.y() + 2, SEAL - 4, fill);
         String text = label.getString().toUpperCase(java.util.Locale.ROOT);
-        // the label is at the normal size; the disc is wide enough for the longest of them, and one that is not is cut with an ellipsis
-        text = net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(text, SEAL - 6, f.font()::width);
-        f.g.drawString(f.font(), text, r.x() + (SEAL - f.font().width(text)) / 2, r.y() + (SEAL - 8) / 2, Contrast.bestText(fill), false);
+        // a label wider than the disc is drawn smaller (down to 2/3) to fit, and only cut with an ellipsis past that
+        float s = Math.max(2f / 3f, Math.min(1f, (SEAL - 6f) / Math.max(1, f.font().width(text))));
+        text = net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(text, (int) ((SEAL - 6) / s), f.font()::width);
+        int tw = Math.round(f.font().width(text) * s);
+        f.g.pose().pushPose();
+        f.g.pose().translate(r.x() + (SEAL - tw) / 2, r.y() + (int) ((SEAL - 8 * s) / 2), 0);
+        f.g.pose().scale(s, s, 1);
+        f.g.drawString(f.font(), text, 0, 0, Contrast.bestText(fill), false);
+        f.g.pose().popPose();
         f.target(id, r, tooltip, enabled ? action : null);
         if (f.focused(id)) {
             KitDraw.focusRing(f.g, r, t.focusColor());

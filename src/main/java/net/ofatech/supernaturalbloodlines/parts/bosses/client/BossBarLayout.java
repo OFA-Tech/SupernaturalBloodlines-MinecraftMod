@@ -115,7 +115,7 @@ public final class BossBarLayout {
 
     /** The locale of a Minecraft language code ({@code pt_br} is Brazilian Portuguese): the grouping of the health follows the player's language. */
     public static Locale localeOf(String code) {
-        return code == null || code.isBlank() ? Locale.ROOT : Locale.forLanguageTag(code.replace('_', '-'));
+        return net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText.localeOf(code);
     }
 
     public static Health health(int hp, int max, Locale locale) {

@@ -39,8 +39,11 @@ public final class SettingsPage implements HubPageView {
         return e.isAvailable(SettingEntry::modLoaded);
     }
 
+    /** The page's own {@code settings.key.<path>}, else the names the Admin page uses ({@link AdminEdit#nameKeys}), else the id in words. */
     static Component label(SettingEntry e) {
-        return Component.translatableWithFallback(KEY + "key." + e.dottedPath(), AdminEdit.humanize(e.id()));
+        return java.util.stream.Stream.concat(java.util.stream.Stream.of(KEY + "key." + e.dottedPath()), AdminEdit.nameKeys(e.id()).stream())
+                .filter(net.minecraft.client.resources.language.I18n::exists).findFirst().<Component>map(Component::translatable)
+                .orElseGet(() -> Component.literal(AdminEdit.humanize(e.id())));
     }
 
     @Override

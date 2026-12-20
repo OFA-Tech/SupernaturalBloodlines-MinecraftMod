@@ -85,6 +85,15 @@ final class WheelRenderer {
         return TextCache.cut(font, s, width, font::width);
     }
 
+    /** The cache key of text measured bold: the plain and the bold width of a text differ, so they are never one entry. */
+    private static Object boldKey(Font font) {
+        return List.of(font, "bold");
+    }
+
+    private static String cutBold(Font font, String s, int width) {
+        return TextCache.cut(boldKey(font), s, width, k -> font.width(WheelStrings.bold(k)));
+    }
+
     private static List<String> wrap(Font font, String s, int width, int lines) {
         return TextCache.wrap(font, s, width, lines, font::width);
     }
@@ -235,10 +244,17 @@ final class WheelRenderer {
                 KitDraw.icon(g, Icons.LOCK, c.x() + 21, c.y() + 21, 14, 0xFFFFFFFF); // the sprite keeps its own gold: WheelContrastTest checks it on every cell
             }
             if (on) {
-                String t = text("on");
-                int w = w(font, t) + 6;
+                // the pill stays in the cell's top right corner: a longer word than "ON" is drawn smaller (down to 3/4), then cut
+                float s = Math.max(0.75f, Math.min(1f, 22f / Math.max(1, w(font, text("on")))));
+                String t = cut(font, text("on"), (int) (22 / s));
+                int tw = Math.round(w(font, t) * s);
+                int w = tw + 6;
                 UiKit.draw(g, f.kit(), Part.CHIP_ON, c.x() + 36 - w + 2, c.y() - 7, w, 11);
-                g.drawString(font, t, c.x() + 36 - w + 5, c.y() - 4, f.pal().onPill(), false);
+                g.pose().pushPose();
+                g.pose().translate(c.x() + 36 - w + 5, c.y() - 4 + (1 - s) * 4, 0);
+                g.pose().scale(s, s, 1);
+                g.drawString(font, t, 0, 0, f.pal().onPill(), false);
+                g.pose().popPose();
             }
             if (cooling) {
                 String t = (left + 19) / 20 + " s";
@@ -305,7 +321,7 @@ final class WheelRenderer {
         PowerSource source = e != null ? e.ref().source() : mods.isEmpty() ? null : mods.get(Math.max(0, Math.min(f.open().mod(), mods.size() - 1)));
         if (e == null) {
             String head = source == null ? text("hint.open") : modName(source);
-            g.drawString(font, WheelStrings.bold(cut(font, head, w)), x, y, pal.ink(), false);
+            g.drawString(font, WheelStrings.bold(cutBold(font, head, w)), x, y, pal.ink(), false);
             if (source == PowerSource.INFINITY) {
                 int ty = y + 14;
                 for (String line : wrap(font, text("infinity.open_hint"), w, 5)) {
@@ -321,14 +337,18 @@ final class WheelRenderer {
         boolean modes = e.modeNames().size() > 1;
         String where = modName(source) + (e.group() == net.ofatech.supernaturalbloodlines.core.wheel.PowerGroup.MAIN || f.model().groups(source).isEmpty() ? ""
                 : " · " + text("group." + e.group().name().toLowerCase(Locale.ROOT)));
-        WheelPanelText.Lines t = WheelPanelText.lines(font, font::width, w, p.y() + 49, rows - (hl + 2) * 10, WheelStrings.of(e.name()), where, WheelStrings.of(e.coverNote()), text("kind." + e.kind().name().toLowerCase(Locale.ROOT)),
+        // the name and the kind are drawn bold, so they are fitted with the bold width; a kind longer than the panel takes a second line
+        String name = cutBold(font, WheelStrings.of(e.name()), w);
+        List<String> kind = TextCache.wrap(boldKey(font), text("kind." + e.kind().name().toLowerCase(Locale.ROOT)), w, 2, s -> font.width(WheelStrings.bold(s)));
+        int top = p.y() + 49 + (kind.size() - 1) * WheelPanelText.LINE;
+        WheelPanelText.Lines t = WheelPanelText.lines(font, font::width, w, top, rows - (hl + 2) * 10, name, where, WheelStrings.of(e.coverNote()), kind.get(0),
                 WheelDescriptions.of(e), modes ? text("panel.mode", e.state().mode() + 1, e.modeNames().size(), WheelStrings.of(e.modeName())) : "",
                 e.state().locked() ? reason(e.state().lock()) : "");
-        int fit = WheelPanelText.helpRows(hl, rows, p.y() + 49 + t.cover().size() * WheelPanelText.LINE, t.mode().size(), t.lock().size());
+        int fit = WheelPanelText.helpRows(hl, rows, top + t.cover().size() * WheelPanelText.LINE, t.mode().size(), t.lock().size());
         if (fit < hl) { // a locked power with modes and the most extra rows would run the lock box into the slot row: the lowest priority rows go
             help = help.first(fit);
             hl = fit;
-            t = WheelPanelText.lines(font, font::width, w, p.y() + 49, rows - (hl + 2) * 10, WheelStrings.of(e.name()), where, WheelStrings.of(e.coverNote()), text("kind." + e.kind().name().toLowerCase(Locale.ROOT)),
+            t = WheelPanelText.lines(font, font::width, w, top, rows - (hl + 2) * 10, name, where, WheelStrings.of(e.coverNote()), kind.get(0),
                     WheelDescriptions.of(e), modes ? text("panel.mode", e.state().mode() + 1, e.modeNames().size(), WheelStrings.of(e.modeName())) : "",
                     e.state().locked() ? reason(e.state().lock()) : "");
         }
@@ -342,8 +362,11 @@ final class WheelRenderer {
         }
         UiKit.draw(g, f.kit(), Part.DIVIDER, x, y, w, 3);
         y += 6;
-        g.drawString(font, WheelStrings.bold(t.kind()), x, y, pal.ink(), false);
-        y += 11;
+        for (String line : kind) {
+            g.drawString(font, WheelStrings.bold(line), x, y, pal.ink(), false);
+            y += WheelPanelText.LINE;
+        }
+        y += 1;
         for (String line : t.description()) {
             g.drawString(font, line, x, y, pal.ink(), false);
             y += 10;
@@ -443,10 +466,16 @@ final class WheelRenderer {
     }
 
     private static void chip(GuiGraphics g, Font font, Frame f, Cell c, String key, String label) {
-        UiKit.draw(g, f.kit(), Part.HUD_PILL, c.x(), c.y(), c.w(), c.h());
+        // the tag grows to its text up to the wheel's rim beside it (126 from the centre, at the tag's lower edge); a longer label is cut
+        int dy = f.layout().centreY() - (c.y() + c.h());
+        int clear = f.layout().centreX() - (int) Math.ceil(Math.sqrt(Math.max(0, 127 * 127 - dy * dy))) - 2 - c.x();
+        int lead = 8 + w(font, key) + 6;
+        int width = Math.max(c.w(), Math.min(clear, lead + w(font, label) + 8));
+        String shown = cut(font, label, width - lead - 8);
+        UiKit.draw(g, f.kit(), Part.HUD_PILL, c.x(), c.y(), width, c.h());
         int ink = UiKit.labelOver(f.kit(), Part.HUD_PILL, f.pal().hintInk());
         g.drawString(font, key, c.x() + 8, c.y() + 3, ink, false);
-        g.drawString(font, label, c.x() + 8 + w(font, key) + 6, c.y() + 3, ink, false);
+        g.drawString(font, shown, c.x() + lead, c.y() + 3, ink, false);
     }
 
     private static void modeLists(GuiGraphics g, Font font, Frame f) {
@@ -497,7 +526,7 @@ final class WheelRenderer {
         }
         String bottom = p.hoverSlot() < 0 ? "" : p.holds().get(p.hoverSlot()) == null ? text("picker.empty") : text("picker.replaces", WheelStrings.of(p.holds().get(p.hoverSlot()).name()));
         g.drawString(font, cut(font, bottom, a.w() - 80), a.x() + 8, a.y() + a.h() - 12, ink, false);
-        String esc = text("picker.cancel");
+        String esc = cut(font, text("picker.cancel"), a.w() - 16);
         g.drawString(font, esc, a.x() + a.w() - 8 - w(font, esc), a.y() + a.h() - 12, ink, false);
     }
 

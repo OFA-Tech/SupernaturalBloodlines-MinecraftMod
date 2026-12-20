@@ -35,6 +35,8 @@ public final class RequestToast {
     static final int X = 4;
     static final int Y = 4;
     static final int W = 150;
+    /** The widest the box grows to hold a longer line (another language), before a line is cut. */
+    static final int MAX_W = 220;
     static final int PAD = 4;
 
     private RequestToast() {}
@@ -51,6 +53,12 @@ public final class RequestToast {
         return lines.stream().map(c -> net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(c.getString(), width, measure)).toList();
     }
 
+    /** The box's width: {@link #W}, or wide enough for its longest line up to {@code max}. */
+    public static int width(List<Component> lines, int max, java.util.function.ToIntFunction<String> measure) {
+        int widest = lines.stream().mapToInt(c -> measure.applyAsInt(c.getString())).max().orElse(0);
+        return Math.max(W, Math.min(max, widest + 2 * PAD + 4));
+    }
+
     /** Whether Tensura or Vampirism is installed (their status stands top left): asked once. */
     private static Boolean statusCorner;
 
@@ -61,9 +69,10 @@ public final class RequestToast {
         if (statusCorner == null) {
             statusCorner = ModList.get().isLoaded("tensura") || ModList.get().isLoaded("vampirism");
         }
-        HudLayout.Box at = ToastPlace.place(g.guiWidth(), g.guiHeight(), W, h, statusCorner, HudPlacement.toastAnchor(), HudPlacement.trackerBox(), HudPlacement.bossBottom());
+        int w = width(lines, Math.min(MAX_W, g.guiWidth() - 8), font::width);
+        HudLayout.Box at = ToastPlace.place(g.guiWidth(), g.guiHeight(), w, h, statusCorner, HudPlacement.toastAnchor(), HudPlacement.trackerBox(), HudPlacement.bossBottom());
         UiKit.draw(g, kit, Part.HUD_LABEL, at.x(), at.y(), at.w(), at.h());
-        List<String> shown = fitted(lines, W - 2 * PAD - 4, font::width);
+        List<String> shown = fitted(lines, w - 2 * PAD - 4, font::width);
         for (int i = 0; i < shown.size(); i++) {
             int color = UiKit.labelOver(kit, Part.HUD_LABEL, i == 0 ? HudFaces.labelName(kit) : HudFaces.labelBody(kit));
             g.drawString(font, shown.get(i), at.x() + PAD + 2, at.y() + PAD + 2 + i * 10, color, false);
@@ -74,7 +83,8 @@ public final class RequestToast {
     public static void onRender(RenderGuiEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         if (DevHud.on && DevHud.toast && mc.player != null && mc.screen == null) {
-            draw(e.getGuiGraphics(), mc.font, List.of(Component.literal("Klaus: Sire's call"), Component.literal("1:55 left"), Component.literal("Press H to answer")));
+            draw(e.getGuiGraphics(), mc.font, List.of(Component.translatable("supernaturalbloodlines.hub.toast.from", "Klaus", Component.translatable("supernaturalbloodlines.hub.request.kind.sire_call")),
+                    Component.translatable("supernaturalbloodlines.hub.toast.left", 115), Component.translatable("supernaturalbloodlines.hub.toast.key", "H")));
             return;
         }
         List<HubRequests.Request> open = RequestsClient.requests();

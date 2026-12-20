@@ -51,7 +51,7 @@ public final class StageLoadoutPage implements HubPageView {
         int rows = 0;
         for (int i = 0; i < Loadout.SLOTS && i < slots.size(); i++) {
             Rect box = new Rect(r.x() + (i % perRow) * (tile + gap), y + 2 + (i / perRow) * (tile + 22), tile, tile);
-            slot(f, box, i, slots.get(i), byId);
+            slot(f, box, i, slots.get(i), byId, r);
             rows = i / perRow + 1;
         }
         y += rows * (tile + 22);
@@ -62,7 +62,7 @@ public final class StageLoadoutPage implements HubPageView {
         int rowTop = y + 2;
         for (LoadoutAccess.Entry e : entries) {
             Rect box = new Rect(r.x() + col * (tile + gap + 12), rowTop, tile, tile);
-            known(f, box, e);
+            known(f, box, e, r);
             if (++col == cols) {
                 col = 0;
                 rowTop += tile + 22;
@@ -77,7 +77,7 @@ public final class StageLoadoutPage implements HubPageView {
         detail(f, entries, byId, slots);
     }
 
-    private void slot(HubScreen.Frame f, Rect box, int i, Optional<ResourceLocation> id, Map<ResourceLocation, LoadoutAccess.Entry> byId) {
+    private void slot(HubScreen.Frame f, Rect box, int i, Optional<ResourceLocation> id, Map<ResourceLocation, LoadoutAccess.Entry> byId, Rect r) {
         HubTheme t = f.theme();
         boolean picked = Integer.valueOf(i).equals(model.pickedSlot());
         boolean drawn = f.whole(box.y(), box.h() + 12);
@@ -95,8 +95,8 @@ public final class StageLoadoutPage implements HubPageView {
             f.g.drawString(f.font(), "+", box.x() + box.w() / 2 - 2, box.y() + box.h() / 2 - 4, t.muted(), false);
         }
         f.g.drawString(f.font(), LoadoutAccess.keyLabel(i), box.x() + 3, box.y() + 3, t.accent(), false);
-        String name = LabelFit.cut(label.getString(), box.w() + 6, f.font()::width);
-        f.g.drawString(f.font(), name, box.x() + (box.w() - f.font().width(name)) / 2, box.bottom() + 3, picked ? t.accent() : t.ink(), false);
+        String name = LabelFit.cut(label.getString(), Math.min(box.w() + 6, r.w()), f.font()::width);
+        f.g.drawString(f.font(), name, nameX(r, box, f.font().width(name)), box.bottom() + 3, picked ? t.accent() : t.ink(), false);
         String target = "loadout:slot:" + i;
         f.target(target, box, List.of(label), () -> apply(model.pickSlot(i)));
         if (f.focused(target)) {
@@ -104,7 +104,12 @@ public final class StageLoadoutPage implements HubPageView {
         }
     }
 
-    private void known(HubScreen.Frame f, Rect box, LoadoutAccess.Entry e) {
+    /** A name centred under its tile, a name wider than the tile kept inside the column (the first tile's name lost its first letter at the edge). */
+    private static int nameX(Rect r, Rect box, int w) {
+        return Math.max(r.x(), Math.min(r.right() - w, box.x() + (box.w() - w) / 2));
+    }
+
+    private void known(HubScreen.Frame f, Rect box, LoadoutAccess.Entry e, Rect r) {
         HubTheme t = f.theme();
         boolean picked = e.id().equals(model.pickedAction());
         boolean grey = e.greyedReason() != null;
@@ -114,8 +119,8 @@ public final class StageLoadoutPage implements HubPageView {
         }
         BookKit.card(f, box, picked ? t.accent() : 0);
         ClientIcons.draw(f.g, e.icon(), box.x() + (box.w() - 16) / 2, box.y() + (box.h() - 16) / 2, 16, grey ? 0.4f : 1f);
-        String name = LabelFit.cut(e.name().getString(), box.w() + 10, f.font()::width);
-        f.g.drawString(f.font(), name, box.x() + (box.w() - f.font().width(name)) / 2, box.bottom() + 3, grey ? t.muted() : t.ink(), false);
+        String name = LabelFit.cut(e.name().getString(), Math.min(box.w() + 10, r.w()), f.font()::width);
+        f.g.drawString(f.font(), name, nameX(r, box, f.font().width(name)), box.bottom() + 3, grey ? t.muted() : t.ink(), false);
         List<Component> tip = new java.util.ArrayList<>(List.of(e.name()));
         if (e.note() != null) {
             tip.add(e.note());

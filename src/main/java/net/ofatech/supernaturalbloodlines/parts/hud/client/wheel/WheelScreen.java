@@ -280,7 +280,7 @@ public final class WheelScreen extends Screen {
 
     private WheelRenderer.Picker picker(WheelEntry entry, int mx, int my) {
         WheelRules.SlotTarget target = WheelActions.target(entry);
-        Cell anchor = layout.pickerAnchor(indexOfRef(page, entry.ref()));
+        Cell anchor = layout.pickerAnchor(indexOfRef(page, entry.ref()), WheelPanelText.width(font, WheelRenderer.text("picker.cancel"), font::width) + 16);
         if (target == WheelRules.SlotTarget.NONE) {
             return new WheelRenderer.Picker(entry, anchor, List.of(), List.of(), -1, true);
         }

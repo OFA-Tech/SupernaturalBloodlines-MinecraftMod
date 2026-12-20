@@ -76,7 +76,7 @@ public final class BloodlinePage implements HubPageView {
         if (info != null) {
             t.drawRule(f.g, s.x(), sy + 3, s.w());
             sy = PageKit.wrapped(f, Component.translatable(KEY + "tensura", info.race()), s.x(), sy + 7, s.w(), t.ink());
-            sy = PageKit.wrapped(f, Component.translatable(KEY + "ep", String.format("%,d", (long) info.ep()), String.format("%,d", (long) info.magicule())),
+            sy = PageKit.wrapped(f, Component.translatable(KEY + "ep", net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText.grouped((long) info.ep()), net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText.grouped((long) info.magicule())),
                     s.x(), sy, s.w(), t.ink());
         }
         f.end(sy);

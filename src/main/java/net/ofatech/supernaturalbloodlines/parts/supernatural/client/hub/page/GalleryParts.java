@@ -118,10 +118,14 @@ final class GalleryParts {
 
     /** "Label ...... value", the value on the right: with dotted leaders in the book, plain in the others. */
     static int valueRow(HubScreen.Frame f, Component label, Component value, int x, int y, int w, int ink, int valueColor, boolean dots) {
+        return valueRow(f, label.getString(), value, x, y, w, ink, valueColor, dots);
+    }
+
+    private static int valueRow(HubScreen.Frame f, String label, Component value, int x, int y, int w, int ink, int valueColor, boolean dots) {
         Font font = f.font();
         String v = LabelFit.cut(value.getString(), Math.max(w / 3, w - font.width(label) - 8), font::width);
         int room = w - font.width(v) - 8;
-        String l = font.width(label) > room ? LabelFit.cut(label.getString(), Math.max(8, room), font::width) : label.getString();
+        String l = font.width(label) > room ? LabelFit.cut(label, Math.max(8, room), font::width) : label;
         if (f.whole(y, 10)) {
             f.g.drawString(font, l, x, y, ink, false);
             f.g.drawString(font, v, x + w - font.width(v), y, valueColor, false);
@@ -164,17 +168,39 @@ final class GalleryParts {
         return y + ROW;
     }
 
-    /** "Label ...... yes/no": one press flips it. */
+    /** A form tab's text in {@code room}: "Name · value", the value cut with an ellipsis when it does not fit, the name alone when no part of the value does. */
+    static String tabText(Font font, String name, String value, int room) {
+        if (value.isEmpty()) {
+            return name;
+        }
+        String whole = name + " \u00b7 " + value;
+        if (font.width(whole) <= room) {
+            return whole;
+        }
+        String v = LabelFit.cut(value, room - font.width(name + " \u00b7 "), font::width);
+        return v.length() <= 1 ? name : name + " \u00b7 " + v;
+    }
+
+    /** "Label ...... yes/no": one press flips it. A label too long for its row goes on two lines, the value beside the second. */
     static int toggleRow(HubScreen.Frame f, String id, Component label, boolean on, int x, int y, int w, int ink, boolean dots, Runnable flip) {
         HubTheme t = f.theme();
+        Font font = f.font();
         Component value = Component.translatable(KEY + (on ? "yes" : "no"));
-        valueRow(f, label, value, x, y, w, ink, on ? t.accent() : t.muted(), dots);
-        Rect r = new Rect(x, y - 2, w, ROW + 1);
+        int room = w - font.width(value) - 8;
+        List<String> lines = font.width(label) > room ? LabelFit.wrap(label.getString(), room, 2, font::width) : List.of(label.getString());
+        int extra = (lines.size() - 1) * 10;
+        if (lines.size() == 1) {
+            valueRow(f, label, value, x, y, w, ink, on ? t.accent() : t.muted(), dots);
+        } else if (f.whole(y, 10 + extra)) {
+            f.g.drawString(font, lines.get(0), x, y, ink, false);
+            valueRow(f, lines.get(1), value, x, y + extra, w, ink, on ? t.accent() : t.muted(), dots);
+        }
+        Rect r = new Rect(x, y - 2, w, ROW + 1 + extra);
         f.target(id, r, List.of(PageWidgets.toggleName(label, on)), flip);
         if (f.focused(id)) {
             t.drawFocus(f.g, r);
         }
-        return y + ROW;
+        return y + ROW + extra;
     }
 
     /** A small box that is ticked and a label: the preview's armour. */

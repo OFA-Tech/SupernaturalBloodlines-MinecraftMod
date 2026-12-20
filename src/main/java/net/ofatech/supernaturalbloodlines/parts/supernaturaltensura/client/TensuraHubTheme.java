@@ -211,7 +211,8 @@ public final class TensuraHubTheme implements HubTheme, HubThemeViews {
         String ep = counters.epText();
         var level = Minecraft.getInstance().level;
         int days = level == null ? -1 : HubAlmanac.daysToFull(HubDev.moonPhase(level));
-        String moon = days < 0 ? null : "\u0001" + (days == 0 ? "tonight" : days + (days == 1 ? " day" : " days"));
+        String moon = days < 0 ? null : "\u0001" + (days == 0 ? net.minecraft.network.chat.Component.translatable("supernaturalbloodlines.hub.moon.tonight").getString().toLowerCase(java.util.Locale.ROOT)
+                : net.minecraft.network.chat.Component.translatable(net.ofatech.supernaturalbloodlines.shared.hub.kit.Plural.key("supernaturalbloodlines.hub.moon.days", days), days).getString());
         String base = counters.spText() + (ep == null ? "" : " \u00b7 " + ep);
         String front = race == null ? "" : race + " \u00b7 ";
         List<String> out = new ArrayList<>();
