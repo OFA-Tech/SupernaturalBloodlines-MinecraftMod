@@ -185,6 +185,45 @@ class PackScreensRealJarTest {
         assertEquals(hotkeyFields(cls(l, "me.aleksilassila.litematica.printer.config.Hotkeys"), hotkey), printer, "the printer's hotkeys and the pack key list differ");
     }
 
+    /**
+     * The turn-off runs on the real hotkeys of both jars, against the keys the owner's pack binds and ours: the main menu and every clashing default end
+     * up empty, everything else keeps its default, and the set is the one the audit names (a new clash in a later Forgematica fails here).
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void forgematicaClashesAreTurnedOffThroughMafgLibAndTheRestKeepTheirDefaults() throws Exception {
+        ClassLoader l = loader("forgematica-", "mafglib-", "NeoForgematicaPrinter-");
+        java.util.Set<String> bound = new java.util.HashSet<>();
+        for (String line : SourceTree.read("src/test/resources/plan23/pack-bound-keys.txt").split("\n")) {
+            if (!line.isBlank() && !line.startsWith("#")) {
+                bound.add(line.trim().split(" ")[1].split(":")[0]);
+            }
+        }
+        for (var k : net.ofatech.supernaturalbloodlines.core.hud.HudKeyDefaults.ALL) {
+            bound.add(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(k.glfwKey()).getName());
+        }
+        List<Object> hotkeys = ForgematicaHotkeys.all(l);
+        assertEquals(80, hotkeys.size(), "Forgematica's 78 hotkeys and the printer's 2");
+        java.util.Set<String> off = new java.util.TreeSet<>(ForgematicaHotkeys.turnOff(l, bound));
+        assertEquals(new java.util.TreeSet<>(List.of("openGuiMainMenu", "addSelectionBox", "layerModeNext", "layerModePrevious", "openGuiMaterialList",
+                "openGuiSchematicPlacements", "openGuiSchematicVerifier", "openGuiSelectionManager", "openGuiSettings", "pickBlockToggle", "rerenderSchematic",
+                "selectionModeCycle", "toggleAllRendering", "toggleSchematicRendering", "toolEnabledToggle", "saveAreaAsSchematicToFile", "print",
+                "togglePrintingMode")), off, "turned off: a new clash? check it against the audit, section C");
+        for (Object h : hotkeys) {
+            String name = (String) h.getClass().getMethod("getName").invoke(h);
+            String value = (String) h.getClass().getMethod("getStringValue").invoke(h);
+            Object keybind = h.getClass().getMethod("getKeybind").invoke(h);
+            List<Integer> keys = (List<Integer>) keybind.getClass().getMethod("getKeys").invoke(keybind);
+            if (off.contains(name)) {
+                assertEquals("", value, name + " still has a bind");
+                assertTrue(keys.isEmpty(), name + "'s keybind still holds keys");
+            } else {
+                assertEquals(h.getClass().getMethod("getDefaultStringValue").invoke(h), value, name + " lost its default");
+            }
+        }
+        assertEquals(List.of(), ForgematicaHotkeys.turnOff(l, bound), "a second start turns off nothing more");
+    }
+
     private static long hotkeyFields(Class<?> owner, Class<?> type) {
         return Arrays.stream(owner.getDeclaredFields()).filter(f -> Modifier.isStatic(f.getModifiers()) && f.getType() == type).count();
     }

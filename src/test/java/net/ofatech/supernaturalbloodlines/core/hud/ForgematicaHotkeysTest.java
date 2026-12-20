@@ -1,42 +1,75 @@
 package net.ofatech.supernaturalbloodlines.core.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 
 /**
- * Forgematica's and its printer's hotkeys live in MaFgLib's own config, not in Key Binds, so our cover cannot free them (docs/compat/other-mods-audit.md,
- * section C). This pins which of their single-key defaults land on one of our keys: a new clash fails here by name, and the two known ones stay
- * written down until the owner moves them.
+ * Forgematica's and its printer's hotkeys (MaFgLib configs, docs/compat/other-mods-audit.md section C) and which of them we turn off: the main menu,
+ * and every hotkey whose default lands on a key the owner's pack or we bind (owner decision 2026-12-20).
  */
 class ForgematicaHotkeysTest {
-    /** malilib key names (fi.dy.masa.malilib.hotkeys.KeyCodes) of the single-key defaults in the list, as GLFW codes. */
-    private static final Map<String, Integer> GLFW = Map.ofEntries(Map.entry("M", 77), Map.entry("I", 73), Map.entry("V", 86), Map.entry("CAPS_LOCK", 280),
-            Map.entry("PAGE_UP", 266), Map.entry("PAGE_DOWN", 267), Map.entry("KP_MULTIPLY", 332), Map.entry("KP_SUBTRACT", 333), Map.entry("RIGHT_CONTROL", 345),
-            Map.entry("LEFT_CONTROL", 341), Map.entry("LEFT_ALT", 342), Map.entry("LEFT_SHIFT", 340));
+    /** Our keys' default names, by GLFW code (HudKeyDefaults has the codes, the pack snapshot has names). */
+    private static final Map<Integer, String> OUR_NAMES = Map.of(HudKeyDefaults.GLFW_R, "key.keyboard.r", HudKeyDefaults.GLFW_F, "key.keyboard.f",
+            HudKeyDefaults.GLFW_V, "key.keyboard.v", HudKeyDefaults.GLFW_Z, "key.keyboard.z", HudKeyDefaults.GLFW_X, "key.keyboard.x",
+            HudKeyDefaults.GLFW_C, "key.keyboard.c", HudKeyDefaults.GLFW_CAPS_LOCK, "key.keyboard.caps.lock", HudKeyDefaults.GLFW_HOME, "key.keyboard.home",
+            HudKeyDefaults.GLFW_G, "key.keyboard.g");
 
     /** Hotkey name -> default, from the pack key list. */
     static Map<String, String> hotkeys() throws IOException {
         Map<String, String> out = new LinkedHashMap<>();
-        try (InputStream in = ForgematicaHotkeysTest.class.getResourceAsStream("/plan23/pack-key-ids.txt")) {
-            assertTrue(in != null, "the pack key list is missing");
-            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
-                if (line.startsWith("malilib:litematica.")) {
-                    String[] p = line.trim().split(" ");
-                    assertEquals(3, p.length, "a malilib row is: id, jar, default: " + line);
-                    out.put(p[0].substring("malilib:litematica.".length()), p[2]);
-                }
+        for (String line : read("/plan23/pack-key-ids.txt")) {
+            if (line.startsWith("malilib:litematica.")) {
+                String[] p = line.trim().split(" ");
+                assertEquals(3, p.length, "a malilib row is: id, jar, default: " + line);
+                out.put(p[0].substring("malilib:litematica.".length()), p[2]);
             }
         }
         return out;
+    }
+
+    /** The keys bound in the owner's pack (pack-bound-keys.txt) plus our defaults, as vanilla key names. */
+    static Set<String> bound() throws IOException {
+        Set<String> out = new HashSet<>();
+        for (String line : read("/plan23/pack-bound-keys.txt")) {
+            if (!line.isBlank() && !line.startsWith("#")) {
+                out.add(line.trim().split(" ")[1].split(":")[0]);
+            }
+        }
+        assertTrue(out.size() > 50, "the pack's bound keys did not load");
+        for (HudKeyDefaults.Key k : HudKeyDefaults.ALL) {
+            assertTrue(OUR_NAMES.containsKey(k.glfwKey()), k.id() + " has a default this test cannot name: add it");
+            out.add(OUR_NAMES.get(k.glfwKey()));
+        }
+        return out;
+    }
+
+    /** A MaFgLib storage string (M,PAGE_UP) as vanilla key names (key.keyboard.m, key.keyboard.page.up); mouse buttons as key.mouse.*. */
+    static List<String> vanillaNames(String malilib) {
+        if (malilib.equals("-")) {
+            return List.of();
+        }
+        return Arrays.stream(malilib.split(",")).map(n -> n.startsWith("BUTTON_") ? "key.mouse." + n.substring(7)
+                : "key.keyboard." + n.toLowerCase().replace("kp_", "keypad_").replace('_', '.')).toList();
+    }
+
+    private static List<String> read(String resource) throws IOException {
+        try (InputStream in = ForgematicaHotkeysTest.class.getResourceAsStream(resource)) {
+            assertTrue(in != null, resource + " is missing");
+            return List.of(new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n"));
+        }
     }
 
     @Test
@@ -50,21 +83,38 @@ class ForgematicaHotkeysTest {
     }
 
     @Test
-    void onlyThePrintersTwoKeysLandOnOneOfOurs() throws IOException {
-        Set<String> clash = new TreeSet<>();
+    void theClearedDefaultsAreTheMainMenuAndTheClashesWithThePackAndOurs() throws IOException {
+        Set<String> bound = bound();
+        Set<String> cleared = new TreeSet<>();
         hotkeys().forEach((name, def) -> {
-            if (def.equals("-") || def.contains(",") || def.startsWith("BUTTON_")) {
-                return; // unbound, a combo (needs its first key held) or a mouse button
-            }
-            Integer code = GLFW.get(def);
-            assertTrue(code != null, name + " has the default " + def + ", which this test cannot read: add its GLFW code");
-            for (HudKeyDefaults.Key ours : HudKeyDefaults.ALL) {
-                if (ours.glfwKey() == code && ours.modifier().equals("NONE")) {
-                    clash.add(name + " vs " + ours.id());
-                }
+            if (ForgematicaClashes.turnOff(name, vanillaNames(def), bound)) {
+                cleared.add(name);
             }
         });
-        // known and left as they are: they are MaFgLib hotkeys, which we neither hide nor rewrite (owner question in the audit)
-        assertEquals(Set.of("print vs key.supernaturalbloodlines.slot_3", "togglePrintingMode vs key.supernaturalbloodlines.hud_mode"), clash);
+        // a new clash (a new default, or a pack key moved) fails here: check it against the audit, section C, and update both
+        assertEquals(new TreeSet<>(Set.of("openGuiMainMenu",
+                // M is Xaero's World Map
+                "addSelectionBox", "layerModeNext", "layerModePrevious", "openGuiMaterialList", "openGuiSchematicPlacements", "openGuiSchematicVerifier",
+                "openGuiSelectionManager", "openGuiSettings", "pickBlockToggle", "rerenderSchematic", "selectionModeCycle", "toggleAllRendering",
+                "toggleSchematicRendering", "toolEnabledToggle",
+                // S is walk back
+                "saveAreaAsSchematicToFile",
+                // V is our slot 3, Caps Lock our HUD mode key
+                "print", "togglePrintingMode")), cleared);
+    }
+
+    @Test
+    void theKeptDefaultsAreFreeKeysHeldModifiersAndMouseButtons() throws IOException {
+        Set<String> bound = bound();
+        Map<String, String> freeKeys = new LinkedHashMap<>();
+        hotkeys().forEach((name, def) -> {
+            if (!def.equals("-") && !ForgematicaClashes.turnOff(name, vanillaNames(def), bound)
+                    && !def.startsWith("BUTTON_") && !def.matches("(LEFT|RIGHT)_(CONTROL|ALT|SHIFT)")) {
+                freeKeys.put(name, def);
+            }
+        });
+        // kept besides these: the tool's mouse buttons and the modifiers held with it (they act only while the tool is held)
+        assertEquals(Map.of("renderInfoOverlay", "I", "layerNext", "PAGE_UP", "layerPrevious", "PAGE_DOWN", "openGuiAreaSettings", "KP_MULTIPLY",
+                "openGuiPlacementSettings", "KP_SUBTRACT"), freeKeys, "free keys kept");
     }
 }

@@ -82,7 +82,21 @@ Read with `javap` from `fi.dy.masa.litematica.config.Hotkeys` (78 hotkeys), `me.
 key callbacks. **No hotkey is a vanilla KeyMapping**: neither jar registers a key (`RegisterKeyMappingsEvent` is in neither); they only read vanilla
 use/attack/screenshot to match them. Every hotkey is a MaFgLib `ConfigHotkey`, saved in `config/litematica.json` (the printer's two are added to
 Forgematica's Hotkeys list by a mixin). So nothing of theirs is in Key Binds, our cover cannot free it, and hiding one would mean rewriting
-`litematica.json`, which our pattern never does for another mod's own config. **Decision: no Forgematica key is hidden; all stay where they are.**
+`litematica.json`, which our pattern never does for another mod's own config.
+
+**Owner decision (2026-12-20): turn off the main menu key and the clashing keys, through MaFgLib.** At the first client tick of every start (MaFgLib
+loads `litematica.json` at the end of Minecraft's constructor, before it) and after each world join (MaFgLib loads the file again there, in
+`WorldLoadHandler.onWorldLoadPost`, before its post listeners; ours is one), `ForgematicaHotkeys` clears through MaFgLib's own
+`ConfigHotkey.setValueFromString("")`, then calls `updateUsedKeys()`. The bound keys are the client's live key mappings, so what is turned off follows
+the player's own Controls (the dev client, with no Xaero and JEI on Page Up/Down, turns off a different set than the pack does):
+- `openGuiMainMenu`, always: the Schematics badge is the only way into the main menu;
+- every hotkey whose current bind has a key that a bound key mapping (the pack's or ours) is on (`ForgematicaClashes`). The modifiers held with the
+  tool (Ctrl, Alt, Shift) and mouse buttons never count, so a tool's mouse button or a held modifier alone is never turned off.
+
+We never write the file. MaFgLib saves the empty binds on quit; a restored file is turned off again at the next start. A key the player later binds
+to a free key stays. No Forgematica key gets a mapping of ours (the takeover was dropped the same day), so there is no Forgematica category in Controls.
+The clash list is derived from the real defaults and the pack's bound keys (`src/test/resources/plan23/pack-bound-keys.txt`, read from the owner's
+`options.txt`, since the pack key list has ids, not binds): `ForgematicaHotkeysTest` and the real-jar test pin it, so a new clash fails a test.
 
 All 80 hotkeys, with their defaults, are in `src/test/resources/plan23/pack-key-ids.txt` (rows `malilib:litematica.<name>`); the real-jar test checks
 each row against the jar and that the count matches. `ForgematicaHotkeysTest` checks their single-key defaults against ours.
@@ -109,7 +123,7 @@ buttons of the main menu.
 added to Forgematica's `GuiConfigs` by `GuiConfigsMixin`). So no printer badge; its settings are main menu, Configuration. The real-jar test fails if
 a later printer adds a screen.
 
-### Quick toggles, hold keys and tool keys (left alone)
+### Quick toggles, hold keys and tool keys (no badge; which are turned off is below)
 
 | Hotkeys | Defaults | Kind |
 | --- | --- | --- |
@@ -121,15 +135,25 @@ a later printer adds a screen.
 | `toolPlaceCorner1/2`, `toolSelectElements`, `easyPlaceUseKey`, `pickBlockFirst/Last`, `easyPlaceFirst` | left/right/middle click | tool keys (with the tool item or easy place) |
 | `operationModeChangeModifier`, `selectionNudgeModifier`, `toolSelectModifierBlock1/2`, `selectionGrab/GrowModifier`, `schematicEdit*`, `schematicPlacementRotation/Mirror`, `schematicVersionCycleModifier` | Left Ctrl, Left Alt, Left Shift, others none | modifiers held with the tool |
 
-### Clashes with our keys (left visible; owner question)
+### Turned off at each start (2026-12-20)
 
-`ForgematicaHotkeysTest` pins them:
-- printer `print` (V) is our slot 3 (V);
-- printer `togglePrintingMode` (Caps Lock) is our HUD mode key (Caps Lock). One press of Caps both cycles our HUD and turns printing mode on,
-  and with a schematic placed the printer then places blocks by itself.
+| Hotkey | Default | Why |
+| --- | --- | --- |
+| `openGuiMainMenu` | M | the hub badge is the only way in (and M is Xaero's World Map) |
+| `addSelectionBox`, `layerModeNext`, `layerModePrevious`, `openGuiMaterialList`, `openGuiSchematicPlacements`, `openGuiSchematicVerifier`, `openGuiSelectionManager`, `openGuiSettings`, `pickBlockToggle`, `rerenderSchematic`, `selectionModeCycle`, `toggleAllRendering`, `toggleSchematicRendering`, `toolEnabledToggle` | M+A, M+Page Up/Down, M+L, M+P, M+V, M+S, M+C, M+middle click, F3+M, Ctrl+M, M+R, M+G, M+T | M is Xaero's World Map (some second keys clash too: A, S, T, V, C, R, G) |
+| `saveAreaAsSchematicToFile` | Ctrl+Alt+S | S is walk back (found by the rule; not in the owner's list) |
+| printer `print` | V | our slot 3 |
+| printer `togglePrintingMode` | Caps Lock | our HUD mode key |
 
-Outside our keys: Forgematica's main menu (M, on release) shares M with Xaero's World Map (`gui.xaero_open_map`, left alone above), so one press of
-M opens the map and, on release, may also open the main menu. Both stay; the badge now gives the main menu another way in.
+### Kept (checked, no clash)
+
+| Hotkey | Default | Why kept |
+| --- | --- | --- |
+| `renderInfoOverlay` | I | I is free in the pack |
+| `layerNext`, `layerPrevious` | Page Up, Page Down | free in the pack |
+| `openGuiAreaSettings`, `openGuiPlacementSettings` | numpad *, numpad - | free in the pack |
+| `renderOverlayThroughBlocks`, `operationModeChangeModifier`, `selectionNudgeModifier`, `toolSelectModifierBlock1/2` | Right Ctrl, Left Ctrl, Left Alt, Left Alt, Left Shift | held modifiers: act only while held with the tool |
+| `toolPlaceCorner1/2`, `toolSelectElements`, `easyPlaceUseKey`, `pickBlockFirst` | left/right/middle click | the tool's mouse buttons |
 
 ## Not checked in game
 
