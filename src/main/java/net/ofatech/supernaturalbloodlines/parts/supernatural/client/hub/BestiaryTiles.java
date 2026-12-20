@@ -22,6 +22,24 @@ public final class BestiaryTiles {
     }
 
     /**
+     * The tiles a row holds in a region {@code w} wide and {@code clipH} tall: as many as fit, or fewer and wider when that many would make the rows'
+     * pitch (stretched so at most {@link #MAX_SHOWN} are in view) far taller than a tile is wide. A row of 8 in a tall region is one row at half its
+     * height; 4 wider tiles in 3 rows keep the models a sane shape. {@code label} is the name line under the model.
+     */
+    public static int fit(int w, int clipH, int tile, int base, int gap, int label) {
+        int per = perRow(w, tile, gap);
+        while (per > 1 && pitch(clipH, per, base, gap) - gap - label > 3 * width(w, per, gap) / 2) {
+            per--;
+        }
+        return per;
+    }
+
+    /** The width of each of {@code per} tiles sharing a row {@code w} wide. */
+    public static int width(int w, int per, int gap) {
+        return (w + gap) / per - gap;
+    }
+
+    /**
      * The pitch of the rows in a clip {@code clipH} tall: {@code base} or more, so that at most {@code MAX_SHOWN / perRow} whole rows of tiles
      * ({@code pitch - gap} tall) fit at any scroll.
      */

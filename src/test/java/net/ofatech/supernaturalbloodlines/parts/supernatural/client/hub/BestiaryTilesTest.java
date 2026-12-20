@@ -26,6 +26,15 @@ class BestiaryTilesTest {
     }
 
     @Test
+    void fewerWiderTilesInATallRegion() {
+        // the Blood Moon's side region: 8 in a row would be one row 223 tall; 4 in 3 rows are 100 wide, 112 apart
+        assertEquals(4, BestiaryTiles.fit(412, 440, 48, 58, 4, 12));
+        assertEquals(100, BestiaryTiles.width(412, 4, 4));
+        // the Grimoire's page keeps its 4 tiles
+        assertEquals(4, BestiaryTiles.fit(230, 255, 44, 56, 4, 12));
+    }
+
+    @Test
     void baseTileKeptWhenItFits() {
         assertEquals(54, BestiaryTiles.pitch(150, 4, 54, 4));
     }

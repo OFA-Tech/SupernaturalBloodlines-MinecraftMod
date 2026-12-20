@@ -65,9 +65,12 @@ final class BestiaryView {
 
     /** The open section's grid: each group's heading (the Bosses with their note), then its tiles, only whole ones drawn. Returns the y under it. */
     static int grid(HubScreen.Frame f, GuideCodex.View v, int x, int y, int w, Look look, GuideCodex.Style style) {
-        int per = BestiaryTiles.perRow(w, look.tile, GAP);
-        int pitch = BestiaryTiles.pitch(f.clipBottom() - f.clipTop(), per, look.base, GAP);
-        int ox = x + Math.max(0, w - (per * (look.tile + GAP) - GAP)) / 2;
+        int clipH = f.clipBottom() - f.clipTop();
+        int per = BestiaryTiles.fit(w, clipH, look.tile, look.base, GAP, 12);
+        // fewer than fit at the theme's width: they share the row's width instead
+        int tw = per < BestiaryTiles.perRow(w, look.tile, GAP) ? BestiaryTiles.width(w, per, GAP) : look.tile;
+        int pitch = BestiaryTiles.pitch(clipH, per, look.base, GAP);
+        int ox = x + Math.max(0, w - (per * (tw + GAP) - GAP)) / 2;
         String group = null;
         int col = 0;
         for (Entry e : v.section().entries()) {
@@ -82,7 +85,7 @@ final class BestiaryView {
                         : List.of(GuideCodex.Row.heading(GuideCodex.groupTitle(group), null));
                 y = GuideCodex.rows(f, head, x, y, w, style, false) + 2;
             }
-            tile(f, e, new Rect(ox + col * (look.tile + GAP), y, look.tile, pitch - GAP), look);
+            tile(f, e, new Rect(ox + col * (tw + GAP), y, tw, pitch - GAP), look);
             if (++col == per) {
                 col = 0;
                 y += pitch;
