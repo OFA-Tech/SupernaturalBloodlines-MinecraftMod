@@ -396,6 +396,7 @@ public final class SpeciesPart {
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.PackDuelGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.FreeWillGameTests.class);
                 e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.PackMoonGiftGameTests.class);
+                e.register(net.ofatech.supernaturalbloodlines.parts.species.gametest.ForcedShiftNightGameTests.class);
                 e.register(EclipseElectricityGameTests.class);
             }
         });

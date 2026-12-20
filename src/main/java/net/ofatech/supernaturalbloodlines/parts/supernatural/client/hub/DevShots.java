@@ -344,6 +344,7 @@ public final class DevShots {
             net.ofatech.supernaturalbloodlines.shared.hud.DevHud.switched = "switched".equals(s.hud());
             net.ofatech.supernaturalbloodlines.shared.hud.DevHud.human = s.hud() != null && (s.hud().startsWith("human") || "cooldown".equals(s.hud()));
             net.ofatech.supernaturalbloodlines.shared.hud.DevHud.cooldown = "cooldown".equals(s.hud());
+            net.ofatech.supernaturalbloodlines.shared.hud.DevHud.moon = s.hud() != null && s.hud().startsWith("moon_") ? s.hud().substring(5) : null;
             boolean bossShot = s.variant() != null && s.variant().startsWith("boss_");
             net.ofatech.supernaturalbloodlines.shared.hud.DevBossBars.demo = bossShot ? s.variant().substring(5) : null;
             if (s.variant() != null && s.variant().startsWith("wheel_") && net.ofatech.supernaturalbloodlines.shared.hud.DevHud.wheelShow != null) {

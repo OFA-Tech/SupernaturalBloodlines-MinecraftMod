@@ -89,6 +89,13 @@ final class HudDemo implements HudSource {
     }
 
     @Override
+    public net.ofatech.supernaturalbloodlines.core.hud.MoonClock.State moonState() {
+        String s = DevHud.moon;
+        return s == null ? net.ofatech.supernaturalbloodlines.core.hud.MoonClock.State.WILL_SHIFT
+                : net.ofatech.supernaturalbloodlines.core.hud.MoonClock.State.valueOf(s.toUpperCase(java.util.Locale.ROOT));
+    }
+
+    @Override
     public Optional<TrackerAccess.Line> tracked() {
         return Optional.of(new TrackerAccess.Line("Endure thirst of 15 or more", 1, 3));
     }

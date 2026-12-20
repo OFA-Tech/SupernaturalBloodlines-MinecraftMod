@@ -173,6 +173,15 @@ final class PageKit {
         return y + 14;
     }
 
+    private static final String FORCED_SHIFT = "forced_shift_survived";
+
+    /** The full moon forces only a form Werewolves has unlocked: with none (or before joining the werewolves), "survive a forced shift" cannot happen yet. */
+    private static boolean noWolfForm() {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        return player != null && net.neoforged.fml.ModList.get().isLoaded("vampirism") && net.neoforged.fml.ModList.get().isLoaded("werewolves")
+                && !net.ofatech.supernaturalbloodlines.shared.werewolves.WolfForms.any(player);
+    }
+
     static List<Component> tooltip(HubModel.TaskRow row) {
         List<Component> out = new ArrayList<>();
         out.add(text(row.text()));
@@ -186,6 +195,9 @@ final class PageKit {
         String hint = row.text().hint();
         if (hint != null && I18n.exists(hint)) {
             out.add(Component.translatable(hint).withStyle(ChatFormatting.DARK_AQUA));
+        }
+        if (FORCED_SHIFT.equals(row.task().args().get("signal")) && row.state() != TaskState.CLAIMED && noWolfForm()) {
+            out.add(Component.translatable(HUB + "hint.signal." + FORCED_SHIFT).withStyle(ChatFormatting.DARK_AQUA));
         }
         out.add(Component.translatable(HUB + "task.state." + row.state().name().toLowerCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.GOLD));
         return out;

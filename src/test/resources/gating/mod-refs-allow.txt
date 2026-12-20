@@ -121,7 +121,6 @@ parts/hud/client/vampirism/ClientActions.java | vampirism | parts/hud/client/Cli
 parts/hud/client/vampirism/VampireBlood.java | vampirism | parts/hud/client/LiveHud.java#tick | tick reads it only after isLoaded("vampirism"); HudStanding behind its VAMPIRISM flag, ProfilePage behind isLoaded("vampirism"), BloodInFoodSpot registered only with Vampirism
 parts/hud/client/werewolves/SprintLeapClient.java | vampirism | parts/hud/client/HudClient.java#register | registered only after isLoaded("vampirism") && isLoaded("werewolves")
 parts/hud/client/werewolves/SprintLeapClient.java | werewolves | parts/hud/client/HudClient.java#register | as above
-parts/hud/client/werewolves/WerewolfCheck.java | vampirism | parts/hud/client/LiveHud.java#tick | called only when isLoaded("vampirism") && isLoaded("werewolves")
 parts/hud/client/wheel/TensuraHudHold.java | tensura | parts/hud/client/wheel/WheelInput.java#reset | WheelInput.reset and WheelScreen (open/close) call it only after isLoaded("tensura")
 parts/hud/client/wheel/TensuraWheelLink.java | tensura | parts/hud/client/wheel/WheelActions.java#readHolds | every call in WheelActions and WheelDescriptions.lookup sits after isLoaded("tensura")
 parts/hud/tensura/FeedContext.java | vampirism | mixin/hud/VampireRaceFeedMixin.java#supernaturalbloodlines$needsFood | its only caller, VampireRaceFeedMixin, is applied by HudMixinPlugin only with Tensura and Vampirism
@@ -189,6 +188,7 @@ parts/species/gametest/CovenRingGameTests.java | werewolves | parts/species/game
 parts/species/gametest/CovenRiteGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/DoppelgangerRiteGameTests.java | enchanted | parts/speciesrites/SpeciesRitesPart.java#init | registered by the species rites part only (it needs Enchanted); the suite starts rites or reads Enchanted's rite data
 parts/species/gametest/EclipseElectricityGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
+parts/species/gametest/ForcedShiftNightGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/FreeWillGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
 parts/species/gametest/GiveBloodWerewolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests; GiveBloodGameTests names it in comments only
 parts/species/gametest/GroupWolfGameTests.java | werewolves | parts/species/SpeciesPart.java#init | as AlphaPackGameTests
@@ -275,6 +275,8 @@ shared/tensura/SkillOwners.java | tensura | parts/speciestensura/RankSkills.java
 shared/vampirism/Ghouls.java | vampirism | parts/species/turning/GhoulGates.java#isGhoul | every caller sits in a part that needs Vampirism (species, speciesTensura) or is ModSkillService.unlock (refuses without Vampirism first); BloodlineRules names it in a comment only
 shared/werewolves/ForcedShift.java | vampirism | parts/species/pack/AlphaRoar.java#register | as the werewolves line: AlphaRoar is allowed for Werewolves, which needs Vampirism
 shared/werewolves/ForcedShift.java | werewolves | parts/species/pack/AlphaRoar.java#register | AlphaRoar.register (itself allowed) is one of the callers; register()/registerSparesOnly(), which add the listeners that reach Werewolves, run only after isLoaded("werewolves") (SpeciesPart, ArtifactsPart MoonRing, CelestialsPart SuperBlueMoon); the add* hooks only store predicates; enterTick/leaveTick/hasFreeWill/moonCalmSpares come from those listeners and Werewolves-only GameTests
+shared/werewolves/WolfForms.java | vampirism | parts/supernatural/client/hub/page/PageKit.java#noWolfForm | as the werewolves line
+shared/werewolves/WolfForms.java | werewolves | parts/supernatural/client/hub/page/PageKit.java#noWolfForm | called only after isLoaded("vampirism") && isLoaded("werewolves"); the other caller is ForcedShift.tonight, from the gate's listeners (gated as ForcedShift)
 shared/werewolves/MoonControl.java | vampirism | parts/supernatural/task/TaskTracker.java#earnedMoonControl | the one caller outside a Vampirism part (TaskTracker.earnedMoonControl) checks isLoaded("werewolves") first; the rest are species and artifacts code, ForcedShift (gated as above) and moonBound/fullFormLevel, which read config only
 shared/enchanted/DormantCurse.java | enchanted | AlwaysRegistered.java#register | registered only after isLoaded("enchanted") with the part off; the GameTests that name it run only with Enchanted (BloodlineGameTests checks isLoaded("enchanted") first)
 parts/raceforms/aside/WerewolfAside.java | vampirism | parts/raceforms/aside/WerewolfAside.java#transformed | the only use is the Impl inner class, called only after isLoaded("werewolves") (Werewolves needs Vampirism)
