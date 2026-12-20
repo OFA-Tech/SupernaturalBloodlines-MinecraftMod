@@ -159,8 +159,9 @@ public final class WheelLayout {
                     if (c == self) {
                         continue;
                     }
-                    int ox = Math.min(chip.x() + chip.w(), c.x() + c.w()) - Math.max(chip.x(), c.x());
-                    int oy = Math.min(chip.y() + chip.h(), c.y() + c.h()) - Math.max(chip.y(), c.y());
+                    int in = ring == inner ? 3 : 0; // an inner cell draws its 22 slot inside the 28 cell
+                    int ox = Math.min(chip.x() + chip.w(), c.x() + c.w() - in) - Math.max(chip.x(), c.x() + in);
+                    int oy = Math.min(chip.y() + chip.h(), c.y() + c.h() - in) - Math.max(chip.y(), c.y() + in);
                     if (ox > 0 && oy > 0) {
                         return true;
                     }

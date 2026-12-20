@@ -96,7 +96,7 @@ public final class DevWheel {
         for (int i = 0; i < out.size(); i++) {
             String id = out.get(i).ref().id().getPath();
             if (id.equals("heat_wave") || id.equals("predator")) {
-                out.set(i, out.get(i).withCoverNote(Component.literal("Also covers: Vampirism Night Vision")));
+                out.set(i, out.get(i).withCoverNote(Component.translatable("supernaturalbloodlines.wheel.also_covers", "Vampirism " + net.minecraft.client.resources.language.I18n.get("effect.minecraft.night_vision"))));
             }
         }
         return out;

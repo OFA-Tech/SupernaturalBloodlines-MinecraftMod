@@ -152,8 +152,9 @@ class WheelLayoutTest {
                         }
                         for (Ring r : Ring.values()) {
                             for (Cell c : wide.ring(r)) {
+                                int in = r == Ring.INNER ? 3 : 0; // the inner cell's drawn slot
                                 if (c != m) {
-                                    assertFalse(m.x() < c.x() + c.w() && c.x() < m.x() + m.w() && m.y() < c.y() + c.h() && c.y() < m.y() + m.h(), m + " overlaps " + c);
+                                    assertFalse(m.x() < c.x() + c.w() - in && c.x() + in < m.x() + m.w() && m.y() < c.y() + c.h() - in && c.y() + in < m.y() + m.h(), m + " overlaps " + c);
                                 }
                             }
                         }

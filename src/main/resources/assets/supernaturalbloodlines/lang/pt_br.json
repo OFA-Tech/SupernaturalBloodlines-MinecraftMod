@@ -5270,5 +5270,13 @@
   "supernaturalbloodlines.boss.cmd.phase.killed": "Morta",
   "supernaturalbloodlines.boss.cmd.phase.failed": "Falha",
   "supernaturalbloodlines.hub.moon.days": "%s dias",
-  "supernaturalbloodlines.hub.moon.days.one": "%s dia"
+  "supernaturalbloodlines.hub.moon.days.one": "%s dia",
+  "supernaturalbloodlines.hub.settings.choice.tracker_anchor.top_center": "Topo, centro",
+  "supernaturalbloodlines.hub.settings.choice.tracker_anchor.top_right": "Topo, direita",
+  "supernaturalbloodlines.hub.settings.choice.tracker_anchor.top_left": "Topo, esquerda",
+  "supernaturalbloodlines.hub.settings.choice.tracker_anchor.above_mode_pill": "Acima do modo",
+  "supernaturalbloodlines.hub.settings.choice.toast_anchor.top_center": "Topo, centro",
+  "supernaturalbloodlines.hub.settings.choice.toast_anchor.top_right": "Topo, direita",
+  "supernaturalbloodlines.hub.settings.choice.toast_anchor.top_left": "Topo, esquerda",
+  "supernaturalbloodlines.hub.settings.choice.toast_anchor.above_mode_pill": "Acima do modo"
 }

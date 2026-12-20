@@ -215,8 +215,16 @@ final class WheelRenderer {
         for (Cell c : middle) {
             boolean on = c.index() == open;
             UiKit.draw(g, f.kit(), on ? Part.CHIP_ON : Part.CHIP, c.x(), c.y(), c.w(), c.h());
-            String label = cut(font, text("group." + groups.get(c.index()).name().toLowerCase(Locale.ROOT)), c.w() - 4);
-            g.drawString(font, label, c.x() + (c.w() - w(font, label)) / 2, c.y() + 3, on ? f.pal().onPill() : f.pal().ink(), false);
+            // a label wider than its chip (no room to grow beside the cells) is drawn smaller, down to 3/4, and only then cut
+            String full = text("group." + groups.get(c.index()).name().toLowerCase(Locale.ROOT));
+            float s = Math.max(0.75f, Math.min(1f, (c.w() - 4f) / Math.max(1, w(font, full))));
+            String label = cut(font, full, (int) ((c.w() - 4) / s));
+            int lw = Math.round(w(font, label) * s);
+            g.pose().pushPose();
+            g.pose().translate(c.x() + (c.w() - lw) / 2, c.y() + 3 + (1 - s) * 4, 0);
+            g.pose().scale(s, s, 1);
+            g.drawString(font, label, 0, 0, on ? f.pal().onPill() : f.pal().ink(), false);
+            g.pose().popPose();
         }
     }
 
@@ -311,12 +319,15 @@ final class WheelRenderer {
     private static void panel(GuiGraphics g, Font font, Frame f) {
         Cell p = f.layout().sidePanel();
         WheelPalette pal = f.pal();
-        UiKit.draw(g, f.kit(), Part.PANEL, p.x(), p.y(), p.w(), p.h());
         int x = p.x() + 9;
         int w = p.w() - 18;
         int y = p.y() + 9;
-        int rows = p.y() + p.h() - 9;
         WheelEntry e = f.power();
+        // the name and the kind are drawn bold, so they are fitted with the bold width; a kind longer than the panel takes a second line, and the panel grows by it
+        List<String> kind = e == null ? List.of("") : TextCache.wrap(boldKey(font), text("kind." + e.kind().name().toLowerCase(Locale.ROOT)), w, 2, s -> font.width(WheelStrings.bold(s)));
+        int extra = (kind.size() - 1) * WheelPanelText.LINE;
+        UiKit.draw(g, f.kit(), Part.PANEL, p.x(), p.y(), p.w(), p.h() + extra);
+        int rows = p.y() + p.h() + extra - 9;
         var mods = f.model().mods();
         PowerSource source = e != null ? e.ref().source() : mods.isEmpty() ? null : mods.get(Math.max(0, Math.min(f.open().mod(), mods.size() - 1)));
         if (e == null) {
@@ -337,10 +348,8 @@ final class WheelRenderer {
         boolean modes = e.modeNames().size() > 1;
         String where = modName(source) + (e.group() == net.ofatech.supernaturalbloodlines.core.wheel.PowerGroup.MAIN || f.model().groups(source).isEmpty() ? ""
                 : " · " + text("group." + e.group().name().toLowerCase(Locale.ROOT)));
-        // the name and the kind are drawn bold, so they are fitted with the bold width; a kind longer than the panel takes a second line
         String name = cutBold(font, WheelStrings.of(e.name()), w);
-        List<String> kind = TextCache.wrap(boldKey(font), text("kind." + e.kind().name().toLowerCase(Locale.ROOT)), w, 2, s -> font.width(WheelStrings.bold(s)));
-        int top = p.y() + 49 + (kind.size() - 1) * WheelPanelText.LINE;
+        int top = p.y() + 49 + extra;
         WheelPanelText.Lines t = WheelPanelText.lines(font, font::width, w, top, rows - (hl + 2) * 10, name, where, WheelStrings.of(e.coverNote()), kind.get(0),
                 WheelDescriptions.of(e), modes ? text("panel.mode", e.state().mode() + 1, e.modeNames().size(), WheelStrings.of(e.modeName())) : "",
                 e.state().locked() ? reason(e.state().lock()) : "");
@@ -466,16 +475,18 @@ final class WheelRenderer {
     }
 
     private static void chip(GuiGraphics g, Font font, Frame f, Cell c, String key, String label) {
-        // the tag grows to its text up to the wheel's rim beside it (126 from the centre, at the tag's lower edge); a longer label is cut
+        // the tag grows to its text: right up to the wheel's rim (126 from the centre, at the tag's lower edge), then left towards the screen edge; only then is it cut
         int dy = f.layout().centreY() - (c.y() + c.h());
         int clear = f.layout().centreX() - (int) Math.ceil(Math.sqrt(Math.max(0, 127 * 127 - dy * dy))) - 2 - c.x();
         int lead = 8 + w(font, key) + 6;
-        int width = Math.max(c.w(), Math.min(clear, lead + w(font, label) + 8));
-        String shown = cut(font, label, width - lead - 8);
-        UiKit.draw(g, f.kit(), Part.HUD_PILL, c.x(), c.y(), width, c.h());
+        int need = lead + w(font, label) + 8;
+        int right = c.x() + Math.max(c.w(), Math.min(clear, need));
+        int x = Math.max(2, Math.min(c.x(), right - need));
+        String shown = cut(font, label, right - x - lead - 8);
+        UiKit.draw(g, f.kit(), Part.HUD_PILL, x, c.y(), right - x, c.h());
         int ink = UiKit.labelOver(f.kit(), Part.HUD_PILL, f.pal().hintInk());
-        g.drawString(font, key, c.x() + 8, c.y() + 3, ink, false);
-        g.drawString(font, shown, c.x() + lead, c.y() + 3, ink, false);
+        g.drawString(font, key, x + 8, c.y() + 3, ink, false);
+        g.drawString(font, shown, x + lead, c.y() + 3, ink, false);
     }
 
     private static void modeLists(GuiGraphics g, Font font, Frame f) {

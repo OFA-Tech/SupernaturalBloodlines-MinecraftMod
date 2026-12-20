@@ -261,7 +261,7 @@ public final class AdminPage implements HubPageView {
         Component label = rowName(row.id());
         Component idLine = Component.literal(row.id()).withStyle(ChatFormatting.GRAY);
         boolean inline = row.kind() == SettingKind.BOOL;
-        int labelW = inline ? r.w() - 6 - PageWidgets.toggleWidth(f.font()) : r.w() - 2;
+        int labelW = inline ? PageWidgets.labelRoom(r, r.x() + 2, f.font()) : r.w() - 2;
         int labelTop = y;
         y = PageKit.wrapped(f, label, r.x() + 2, y, labelW, t.ink());
         List<Component> badges = new ArrayList<>();

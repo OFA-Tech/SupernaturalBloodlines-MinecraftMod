@@ -90,6 +90,11 @@ final class PageWidgets {
         return Math.max(36, Math.min(64, words + 8));
     }
 
+    /** The room a label starting at {@code labelX} has beside a {@link #rightBox} switch of {@code region}: it shrinks as the switch grows (the English 36 keeps the old room). */
+    static int labelRoom(Rect region, int labelX, Font font) {
+        return region.right() - 4 - toggleWidth(font) - labelX;
+    }
+
     /** A switch with its state in words ("On" / "Off"): one press flips it. A box narrower than {@link #toggleWidth} grows to the left, its right edge kept. */
     static void toggle(HubScreen.Frame f, String id, Rect r, boolean on, Component setting, Runnable flip) {
         Component word = Component.translatable("supernaturalbloodlines.hub.switch." + (on ? "on" : "off"));

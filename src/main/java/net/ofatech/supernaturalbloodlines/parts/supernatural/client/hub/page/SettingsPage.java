@@ -59,7 +59,7 @@ public final class SettingsPage implements HubPageView {
             // a server-side choice of the player's own (not a config key): the command is the server's, the toggle only sends it
             Component label = Component.translatable(KEY + "protect");
             int top = y + 4;
-            y = PageKit.wrapped(f, label, r.x() + 4, top, r.w() - 44, t.ink());
+            y = PageKit.wrapped(f, label, r.x() + 4, top, PageWidgets.labelRoom(r, r.x() + 4, f.font()), t.ink());
             Rect b = PageWidgets.rightBox(r, top - 1, 36);
             boolean on = wolf.protectPath();
             PageWidgets.toggle(f, "stage:settings:protect", b, on, label, () -> {
@@ -121,7 +121,7 @@ public final class SettingsPage implements HubPageView {
         ModConfigSpec.ConfigValue cv = AdminSpecs.value(e).orElseThrow();
         Component label = label(e);
         int top = y + 1;
-        int column = e.kind() == SettingKind.BOOL ? r.w() - 44 : r.w() - 4;
+        int column = e.kind() == SettingKind.BOOL ? PageWidgets.labelRoom(r, r.x() + 4, f.font()) : r.w() - 4;
         y = PageKit.wrapped(f, label, r.x() + 4, top, column, t.ink());
         String noteKey = KEY + "note." + e.dottedPath();
         Component note = I18n.exists(noteKey) ? Component.translatable(noteKey) : null;

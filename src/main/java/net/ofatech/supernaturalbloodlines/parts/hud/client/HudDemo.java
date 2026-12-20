@@ -23,7 +23,7 @@ final class HudDemo implements HudSource {
                 new SlotView(ClientLoadout.BITE_ICON, "R", 0.35f, 7, false, null, net.minecraft.client.resources.language.I18n.get("supernaturalbloodlines.hud.bite.name"), "Vampire feed (human form), blood 62%"),
                 new SlotView(icon("diamond_sword"), "F", 0f, 0, true, null, net.minecraft.client.resources.language.I18n.get("supernaturalbloodlines.skill.s-vam-6.name"), "toggled on"),
                 new SlotView(icon("stick"), "V", 0.6f, 4, false, null, net.minecraft.client.resources.language.I18n.get("supernaturalbloodlines.skill.s-hyb-2.name"), null),
-                new SlotView(icon("golden_apple"), "Z", 0f, 0, false, null, "Regeneration", null),
+                new SlotView(icon("golden_apple"), "Z", 0f, 0, false, null, net.minecraft.client.resources.language.I18n.get("effect.minecraft.regeneration"), null),
                 new SlotView(icon("ender_eye"), "X", 0f, 0, false, "supernaturalbloodlines.hud.slot.locked", "Moon Howl", null),
                 new SlotView(ResourceLocation.fromNamespaceAndPath("supernaturalbloodlines", "textures/gui/hud/alpha_roar.png"), "C", 0.5f, 30, false, null, net.minecraft.client.resources.language.I18n.get("supernaturalbloodlines.hud.action.alpha_roar"), "Your pack gets Strength and Speed")};
     }
@@ -100,7 +100,7 @@ final class HudDemo implements HudSource {
 
     @Override
     public Optional<TrackerAccess.Line> tracked() {
-        return Optional.of(new TrackerAccess.Line("Endure thirst of 15 or more", 1, 3));
+        return Optional.of(new TrackerAccess.Line(net.minecraft.client.resources.language.I18n.get("supernaturalbloodlines.hub.task.thirst_days", 15), 1, 3));
     }
 
     @Override
