@@ -15,7 +15,6 @@ import java.util.Set;
 import java.util.function.Predicate;
 import net.ofatech.supernaturalbloodlines.core.Part;
 import net.ofatech.supernaturalbloodlines.core.boss.BossId;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 class BestiaryTest {
@@ -170,7 +169,6 @@ class BestiaryTest {
     }
 
     @Test
-    @Disabled("lang keys merged after the UI task")
     void everyKeyInBothLanguages() throws Exception {
         JsonObject en = lang("en_us");
         JsonObject pt = lang("pt_br");
