@@ -458,6 +458,20 @@ def oreexcavation_shapes():
     return compose(0x5a4a7a, [g, o])
 
 
+def litematica_menu():
+    # a blueprint sheet with the ghost cube a placed schematic draws
+    p = Layer()
+    p.rect(5, 5, 18, 18, rgb(0x2a5aa0))
+    for i in (8, 12, 16):
+        p.line(i, 5, i, 18, rgb(0x3a6ab8))
+        p.line(5, i, 18, i, rgb(0x3a6ab8))
+    c = Layer()
+    c.poly([(12, 7), (17, 9.5), (12, 12), (7, 9.5)], rgb(0xb8f4ff))
+    c.poly([(7, 9.5), (12, 12), (12, 18), (7, 15.5)], rgb(0x5ad0f0))
+    c.poly([(12, 12), (17, 9.5), (17, 15.5), (12, 18)], rgb(0x2aa0d0))
+    return compose(0x1a3a6a, [p.plain(), c])
+
+
 BADGES = {
     "voicechat_menu": voicechat_menu,
     "voicechat_groups": voicechat_groups,
@@ -485,6 +499,7 @@ BADGES = {
     "opac_menu": opac_menu,
     "opac_party": opac_party,
     "oreexcavation_shapes": oreexcavation_shapes,
+    "litematica_menu": litematica_menu,
 }
 
 

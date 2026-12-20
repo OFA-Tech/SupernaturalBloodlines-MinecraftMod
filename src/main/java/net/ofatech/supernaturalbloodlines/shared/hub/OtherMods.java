@@ -47,7 +47,7 @@ public final class OtherMods {
     private static final Set<String> ART = Set.of("enchanted_book", "tensura_status", "vampirism_skills", "ascension_codex", "horizons_journal",
             "voicechat_menu", "voicechat_groups", "voicechat_settings", "infinity_codex", "infinity_panel", "infinity_fear", "jade_config", "jes_browser", "pingwheel_settings",
             "voicephysics_settings", "iris_shaders", "modernfix_config", "configured_mods", "modmenu_mods", "chunkloaders_map", "xaero_minimap_settings",
-            "xaero_waypoints", "xaero_worldmap_settings", "opac_menu", "opac_party", "oreexcavation_shapes");
+            "xaero_waypoints", "xaero_worldmap_settings", "opac_menu", "opac_party", "oreexcavation_shapes", "litematica_menu");
 
     public static final String ICON_DIR = "textures/gui/other_mods/";
 
