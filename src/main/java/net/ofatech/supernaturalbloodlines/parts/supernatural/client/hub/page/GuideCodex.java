@@ -1,12 +1,18 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideFilter;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideFolds;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideMarks;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideNav;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSearch;
@@ -80,17 +86,17 @@ final class GuideCodex {
 
     /** One line of a list: a heading ({@code open} null and no note), a wrapped note, or a row that opens something. */
     record Row(@Nullable String target, Component label, @Nullable String right, @Nullable Component narration, @Nullable Section section,
-               @Nullable Entry entry, boolean muted, boolean on, boolean note, @Nullable Runnable open) {
+               @Nullable Entry entry, boolean muted, boolean on, boolean note, @Nullable Runnable open, boolean fold) {
         static Row heading(Component label, @Nullable String right) {
-            return new Row(null, label, right, null, null, null, true, false, false, null);
+            return new Row(null, label, right, null, null, null, true, false, false, null, false);
         }
 
         static Row note(Component text) {
-            return new Row(null, text, null, null, null, null, true, false, true, null);
+            return new Row(null, text, null, null, null, null, true, false, true, null, false);
         }
 
         boolean item() {
-            return open != null;
+            return open != null && !fold;
         }
     }
 
@@ -118,38 +124,219 @@ final class GuideCodex {
         List<Row> out = new ArrayList<>();
         for (Section s : v.sections()) {
             out.add(new Row("guide:section:" + s.id(), GuideModel.sectionTitle(s.id()), GuideModel.counter(s), GuideModel.counterNarration(s),
-                    s, null, false, false, false, () -> GuideNav.openSection(s.id())));
+                    s, null, false, false, false, () -> GuideNav.openSection(s.id()), false));
         }
         return out;
     }
 
-    /** The open section's entries under their group headings; the Diaries books under their mod with its found count, and the Bosses' second intro paragraph (B16). */
+    /** One line of an open section's list: a group's heading ({@code entry} null) or an entry. */
+    record Line(@Nullable String group, @Nullable Entry entry) {
+    }
+
+    private static final Map<String, GuideFilter.State> FILTERS = new HashMap<>();
+    private static List<Entry> keptCache = List.of();
+    private static Integer keptKey;
+
+    /** Whether the section has the filter header and the paged list (the Bestiary and the Lore). */
+    static boolean filterable(Section s) {
+        return s.id().equals("bestiary") || s.id().equals("lore");
+    }
+
+    /** The section's filters, kept for the session; a section without them always shows everything. */
+    static GuideFilter.State filter(Section s) {
+        return filterable(s) ? FILTERS.getOrDefault(s.id(), GuideFilter.State.ALL) : GuideFilter.State.ALL;
+    }
+
+    static void filter(Section s, GuideFilter.State st) {
+        FILTERS.put(s.id(), st);
+    }
+
+    /** What a list region's scroll follows, after {@code base}: the filters of a filtered section, so a new filter starts at the top and a fold does not move it. */
+    static String listKey(View v, String base) {
+        return base + (v.section() != null && filterable(v.section()) ? "|" + filter(v.section()).key() : "");
+    }
+
+    /** The mod picker under the header is open. */
+    private static boolean picking;
+
+    /**
+     * A filtered section's own header and foot in {@code region} (the Appearance gallery's pattern): the chip rows reserved at the top (Found / Unknown / All,
+     * Bosses / Creatures in the Bestiary, the sort and the mod picker), and the bar reserved at the foot, {@code cutBelow} over the region's bottom, with the
+     * count and Previous / Next page. Nothing on other sections or on an entry page. Call before {@link HubScreen.Frame#begin}.
+     */
+    static void filterChrome(HubScreen.Frame f, View v, String region, int cutBelow) {
+        if (v.section() == null || v.entry() != null || !filterable(v.section())) {
+            return;
+        }
+        Section s = v.section();
+        GuideFilter.State st = filter(s);
+        Rect r = f.region(region);
+        List<GalleryParts.Tab> shown = new ArrayList<>();
+        for (GuideFilter.Found fo : GuideFilter.Found.values()) {
+            String n = fo.name().toLowerCase(Locale.ROOT);
+            shown.add(tab("guide:filter:" + n, Component.translatable(KEY + "filter." + n), st.found() == fo, () -> filter(s, st.found(fo))));
+        }
+        if (s.id().equals("bestiary")) {
+            for (GuideFilter.Kind k : List.of(GuideFilter.Kind.BOSSES, GuideFilter.Kind.CREATURES)) {
+                String n = k.name().toLowerCase(Locale.ROOT);
+                // a second click on the chosen kind shows both again
+                shown.add(tab("guide:filter:" + n, Component.translatable(KEY + "group." + n), st.kind() == k, () -> filter(s, st.kind(st.kind() == k ? GuideFilter.Kind.ALL : k))));
+            }
+        }
+        int y = GalleryParts.textTabs(f, shown, r.x() + 2, r.y() + 2, r.w() - 4, 10);
+        Component mod = Component.translatable(KEY + "filter.mod", st.mod() == null ? Component.translatable(KEY + "filter.mod.all") : groupTitle(st.mod()))
+                .append(picking ? " \u25b4" : " \u25be");
+        List<GalleryParts.Tab> order = List.of(
+                tab("guide:filter:sort_mod", Component.translatable(KEY + "filter.sort.mod"), st.sort() == GuideFilter.Sort.MOD, () -> filter(s, st.sort(GuideFilter.Sort.MOD))),
+                tab("guide:filter:sort_az", Component.translatable(KEY + "filter.sort.az"), st.sort() == GuideFilter.Sort.AZ, () -> filter(s, st.sort(GuideFilter.Sort.AZ))),
+                tab("guide:filter:mod", fit(f, mod, r.w() - 4), picking || st.mod() != null, () -> picking = !picking));
+        y = GalleryParts.textTabs(f, order, r.x() + 2, y, r.w() - 4, 10);
+        if (picking) {
+            // only the mods that have entries here
+            List<GalleryParts.Tab> mods = new ArrayList<>(List.of(tab("guide:filter:mod:all", Component.translatable(KEY + "filter.mod.all"), st.mod() == null, () -> filter(s, st.mod(null)))));
+            for (String g : GuideFilter.mods(s.entries().stream().map(Entry::group).filter(Objects::nonNull).toList())) {
+                mods.add(tab("guide:filter:mod:" + g, fit(f, groupTitle(g), r.w() - 4), g.equals(st.mod()), () -> filter(s, st.mod(g))));
+            }
+            y = GalleryParts.textTabs(f, mods, r.x() + 2, y, r.w() - 4, 10);
+        }
+        f.g.fill(r.x(), y, r.right(), y + 1, (f.theme().muted() & 0xFFFFFF) | 0x80000000);
+        f.reserveTop(region, y + 3 - r.y());
+        f.reserve(region, cutBelow + PageWidgets.H + 4);
+        pageBar(f, v, r.x(), r.bottom() - cutBelow - PageWidgets.H, r.w());
+    }
+
+    private static GalleryParts.Tab tab(String id, Component label, boolean on, Runnable pick) {
+        return new GalleryParts.Tab(id, label, on, true, null, pick);
+    }
+
+    private static Component fit(HubScreen.Frame f, Component c, int w) {
+        return Component.literal(LabelFit.cut(c.getString(), w, f.font()::width));
+    }
+
+    /** The foot bar: "12 of 812" (and the page when there is more than one) at the left, Previous / Next page at the right. */
+    private static void pageBar(HubScreen.Frame f, View v, int x, int y, int w) {
+        Section s = v.section();
+        GuideFilter.State st = filter(s);
+        int lines = allLines(v).size();
+        int pages = GuideFilter.pages(lines);
+        int page = GuideFilter.clamp(st.page(), lines);
+        Component prev = Component.translatable(KEY + "prev");
+        Component next = Component.translatable(KEY + "next");
+        int pw = PageWidgets.widthOf(f.font(), prev);
+        int nw = PageWidgets.widthOf(f.font(), next);
+        PageWidgets.button(f, "guide:page:prev", new Rect(x + w - pw - nw - 4, y, pw, PageWidgets.H), prev, page > 0, false, null, () -> filter(s, st.page(page - 1)));
+        PageWidgets.button(f, "guide:page:next", new Rect(x + w - nw, y, nw, PageWidgets.H), next, page < pages - 1, false, null, () -> filter(s, st.page(page + 1)));
+        Component count = Component.translatable(KEY + "filter.count", NumberText.grouped(kept(s).size()), NumberText.grouped(s.entries().size()));
+        if (pages > 1) {
+            count = count.copy().append(" \u00b7 ").append(Component.translatable(KEY + "filter.page", NumberText.grouped(page + 1), NumberText.grouped(pages)));
+        }
+        int room = w - pw - nw - 10;
+        String shown = LabelFit.cut(count.getString(), room, f.font()::width);
+        f.g.drawString(f.font(), shown, x + 2, y + (PageWidgets.H - 8) / 2, f.theme().muted(), false);
+        f.target("guide:page:count", new Rect(x, y, Math.min(room, f.font().width(shown) + 4), PageWidgets.H), List.of(count), null);
+    }
+
+    /** The section's entries the filters keep, in the section's order or A-Z (unknown ones last); worked out again only when something it reads changes. */
+    static List<Entry> kept(Section s) {
+        GuideFilter.State st = filter(s);
+        int key = Objects.hash(System.identityHashCode(s.entries()), st.found(), st.mod(), st.kind(), st.sort(), FactionGuideView.found().size(),
+                FactionGuideView.bestiary().size(), GuideModel.lang());
+        if (keptKey == null || key != keptKey) {
+            List<Entry> out = new ArrayList<>(s.entries().stream()
+                    .filter(e -> GuideFilter.keep(st, e.group(), GuideModel.unlocked(e), e.kind() == GuideSections.Kind.BOSS)).toList());
+            if (st.sort() == GuideFilter.Sort.AZ) {
+                out.sort(Comparator.<Entry, Boolean>comparing(e -> !GuideModel.unlocked(e))
+                        .thenComparing(e -> GuideModel.title(e).getString(), String.CASE_INSENSITIVE_ORDER).thenComparing(Entry::id));
+            }
+            keptCache = List.copyOf(out);
+            keptKey = key;
+        }
+        return keptCache;
+    }
+
+    /**
+     * The open section's list before paging: each group's heading and, while the group is open (or holds the open entry), its kept entries; one flat list when
+     * sorted A-Z or when the section has no groups.
+     */
+    static List<Line> allLines(View v) {
+        Section s = v.section();
+        List<Entry> kept = kept(s);
+        boolean grouped = filter(s).sort() == GuideFilter.Sort.MOD && s.entries().stream().anyMatch(e -> e.group() != null);
+        if (!grouped) {
+            return kept.stream().map(e -> new Line(null, e)).toList();
+        }
+        List<String> open = HubClientConfig.guideOpenGroups();
+        List<Line> out = new ArrayList<>();
+        String group = null;
+        boolean shown = false;
+        for (Entry e : kept) {
+            if (out.isEmpty() || !Objects.equals(e.group(), group)) {
+                group = e.group();
+                shown = group == null || expanded(v, s, group, open);
+                if (group != null) {
+                    out.add(new Line(group, null));
+                }
+            }
+            if (shown) {
+                out.add(new Line(group, e));
+            }
+        }
+        return out;
+    }
+
+    /** A group is open when the player opened it, or while it holds the open entry. */
+    static boolean expanded(View v, Section s, String group, List<String> open) {
+        return GuideFolds.open(open, s.id(), group) || v.entry() != null && group.equals(v.entry().group());
+    }
+
+    /** The page of the list shown (only a filtered section pages). */
+    static List<Line> lines(View v) {
+        List<Line> all = allLines(v);
+        return filterable(v.section()) ? GuideFilter.page(all, filter(v.section()).page()) : all;
+    }
+
+    /** "found / total" of a group, over the whole section (filters change the list, not the counts). */
+    static int[] groupCount(Section s, String group) {
+        int[] n = new int[2];
+        for (Entry e : s.entries()) {
+            if (group.equals(e.group())) {
+                n[1]++;
+                n[0] += GuideModel.unlocked(e) ? 1 : 0;
+            }
+        }
+        return n;
+    }
+
+    /** A group's heading as a row that opens or closes it: "Vampirism 0 / 16 ▸", read as "Vampirism, 0 of 16, collapsed". */
+    static Row foldRow(View v, String group) {
+        Section s = v.section();
+        int[] n = groupCount(s, group);
+        boolean open = expanded(v, s, group, HubClientConfig.guideOpenGroups());
+        String count = Component.translatable(KEY + "count", NumberText.grouped(n[0]), NumberText.grouped(n[1])).getString();
+        Component said = Component.translatable(KEY + "group.narrate." + (open ? "open" : "closed"), groupTitle(group),
+                Component.translatable(KEY + "count.narrate", NumberText.grouped(n[0]), NumberText.grouped(n[1])));
+        Runnable flip = () -> HubClientConfig.setGuideOpenGroups(GuideFolds.toggle(HubClientConfig.guideOpenGroups(), s.id(), group));
+        return new Row("guide:group:" + group, groupTitle(group), count + (open ? " \u25be" : " \u25b8"), said, s, null, false, open, false, flip, true);
+    }
+
+    /** The open section's list as rows: the group headings that fold, their entries, the open entry marked. */
     static List<Row> entryRows(View v) {
         List<Row> out = new ArrayList<>();
-        String group = null;
-        String mod = null;
-        for (Entry e : v.section().entries()) {
-            if (e.group() != null && !e.group().equals(group)) {
-                group = e.group();
-                out.add(Row.heading(groupTitle(group), null));
-                if (group.equals("bosses")) {
-                    out.add(Row.note(Component.translatable(KEY + "boss.intro.p2")));
-                }
+        for (Line l : lines(v)) {
+            if (l.entry() == null) {
+                out.add(foldRow(v, l.group()));
+                continue;
             }
-            if (e.kind() == GuideSections.Kind.BOOK) {
-                String g = LoreBooks.group(GuideSections.loreId(e.id()));
-                if (!g.equals(mod)) {
-                    mod = g;
-                    out.add(Row.heading(FactionGuideView.modName(g), found(v.section(), g)));
-                }
-            }
+            Entry e = l.entry();
             Row row = entryRow("guide:entry:" + e.id(), v.section(), e, null, () -> GuideNav.openEntry(e.section(), e.id()));
             boolean on = v.entry() != null && v.entry().id().equals(e.id());
-            out.add(on ? new Row(row.target(), row.label(), null, null, row.section(), e, row.muted(), true, false, () -> { }) : row);
+            out.add(on ? new Row(row.target(), row.label(), null, null, row.section(), e, row.muted(), true, false, () -> { }, false) : row);
+        }
+        if (out.isEmpty()) {
+            out.add(Row.note(Component.translatable(KEY + "filter.none")));
         }
         return out;
     }
-
     /** The search results (title matches first), each with its section's name; a note when nothing matches. */
     static List<Row> resultRows(View v) {
         List<Row> out = new ArrayList<>();
@@ -213,7 +400,7 @@ final class GuideCodex {
         if (hint != null) {
             said = said == null ? hint.copy() : said.append(", ").append(hint);
         }
-        return new Row(target, GuideModel.title(e), right, said, s, e, locked, false, false, open);
+        return new Row(target, GuideModel.title(e), right, said, s, e, locked, false, false, open, false);
     }
 
     static Component groupTitle(String group) {
@@ -221,13 +408,6 @@ final class GuideCodex {
             case "bosses", "creatures", "rules", "diaries" -> Component.translatable(KEY + "group." + group);
             default -> FactionGuideView.modName(group);
         };
-    }
-
-    /** "Found: n/m" of one Diaries mod group, as the Diaries said it. */
-    private static String found(Section lore, String group) {
-        List<Entry> books = lore.entries().stream().filter(e -> e.kind() == GuideSections.Kind.BOOK && group.equals(LoreBooks.group(GuideSections.loreId(e.id())))).toList();
-        long open = books.stream().filter(GuideModel::unlocked).count();
-        return Component.translatable(LoreBooks.KEY + ".found", NumberText.grouped(open), NumberText.grouped(books.size())).getString();
     }
 
     // ---- drawing
@@ -258,8 +438,20 @@ final class GuideCodex {
             int ty = y + style.text;
             if (!r.item()) {
                 n = 0; // each group numbers its own rows
+                Rect band = new Rect(x, y, w, style.band);
+                boolean hot = r.fold() && f.hovered(band);
                 if (drawn) {
+                    if (hot) {
+                        f.g.fill(band.x(), band.y(), band.right(), band.bottom(), (t.accent() & 0xFFFFFF) | 0x22000000);
+                    }
                     heading(f, r, x, y, ty, w, style, first);
+                }
+                if (r.fold()) {
+                    // a group that folds: the mouse, Enter or Space opens or closes it, and the narrator says its count and state
+                    f.row(r.target(), band, r.narration(), drawn, true, r.open());
+                    if (drawn && f.focused(r.target())) {
+                        KitDraw.focusRing(f.g, BookGuidePage.ring(band), t.focusColor());
+                    }
                 }
                 y += style.pitch;
                 first = false;

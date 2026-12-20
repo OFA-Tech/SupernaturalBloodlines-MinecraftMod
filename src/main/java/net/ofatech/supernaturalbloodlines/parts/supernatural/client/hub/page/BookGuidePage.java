@@ -71,7 +71,7 @@ public final class BookGuidePage implements HubPageView {
         Rect r = f.region(BookKit.SIDE);
         // the left page holds the search field on the landing page: typing must not move it, so its key leaves the query out
         f.shows(BookKit.MAIN, v.landing() ? "landing" : GuideNav.key());
-        f.shows(BookKit.SIDE, GuideNav.key());
+        f.shows(BookKit.SIDE, GuideCodex.listKey(v, GuideNav.key()));
         if (v.landing()) {
             int y = BookKit.head(f, BookKit.MAIN, Component.translatable(KEY + "title"), Component.translatable(KEY + "subtitle"));
             y = BookKit.dropCap(f, Component.translatable(KEY + "landing.intro"), l.x(), y, l.w(), t.ink()) + 4;
@@ -96,6 +96,7 @@ public final class BookGuidePage implements HubPageView {
             BookKit.link(f, "guide:back", back, l.right() - f.font().width(back), y + 6, List.of(back), () -> GuideCodex.back(v));
             f.end(y + 6 + 12);
 
+            GuideCodex.filterChrome(f, v, BookKit.SIDE, 0);
             int sy = f.begin(BookKit.SIDE);
             sy = BookKit.caps(f, Component.translatable(KEY + "entries"), r.x(), sy, r.w(), t.muted()) + ROW_ABOVE;
             if (BestiaryView.isBestiary(v)) {

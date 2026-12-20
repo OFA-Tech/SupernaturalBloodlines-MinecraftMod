@@ -71,20 +71,22 @@ final class BestiaryView {
         int tw = per < BestiaryTiles.perRow(w, look.tile, GAP) ? BestiaryTiles.width(w, per, GAP) : look.tile;
         int pitch = BestiaryTiles.pitch(clipH, per, look.base, GAP);
         int ox = x + Math.max(0, w - (per * (tw + GAP) - GAP)) / 2;
-        String group = null;
         int col = 0;
-        for (Entry e : v.section().entries()) {
-            if (!e.group().equals(group)) {
+        List<GuideCodex.Line> lines = GuideCodex.lines(v);
+        if (lines.isEmpty()) {
+            return GuideCodex.rows(f, List.of(GuideCodex.Row.note(Component.translatable(KEY + "filter.none"))), x, y, w, style, false);
+        }
+        for (GuideCodex.Line l : lines) {
+            if (l.entry() == null) {
+                // a mod's heading, which folds its tiles away
                 if (col > 0) {
                     y += pitch;
                     col = 0;
                 }
-                group = e.group();
-                List<GuideCodex.Row> head = group.equals("bosses")
-                        ? List.of(GuideCodex.Row.heading(GuideCodex.groupTitle(group), null), GuideCodex.Row.note(Component.translatable(KEY + "boss.intro.p2")))
-                        : List.of(GuideCodex.Row.heading(GuideCodex.groupTitle(group), null));
-                y = GuideCodex.rows(f, head, x, y, w, style, false) + 2;
+                y = GuideCodex.rows(f, List.of(GuideCodex.foldRow(v, l.group())), x, y, w, style, false) + 2;
+                continue;
             }
+            Entry e = l.entry();
             tile(f, e, new Rect(ox + col * (tw + GAP), y, tw, pitch - GAP), look);
             if (++col == per) {
                 col = 0;
@@ -169,6 +171,11 @@ final class BestiaryView {
         if (tier == Bestiary.Tier.UNKNOWN) {
             return y;
         }
+        if (!b.curated()) {
+            // another mod's creature: its kind at Seen, its stats once Defeated; no "where" (spawn biomes are not sent to the client)
+            y = fact(f, KEY + "facts.kind", kind(b).getString(), x, y, w);
+            return Bestiary.complete(b, tier) ? facts(f, b, x, y, w) : y + 2;
+        }
         if (Bestiary.complete(b, tier)) {
             y = facts(f, b, x, y, w);
         }
@@ -218,6 +225,9 @@ final class BestiaryView {
         if (a != null && a.hasAttribute(Attributes.ATTACK_DAMAGE)) {
             y = fact(f, KEY + "facts.attack", stat(a, Attributes.ATTACK_DAMAGE), x, y, w);
         }
+        if (a != null && a.hasAttribute(Attributes.ARMOR) && a.getBaseValue(Attributes.ARMOR) > 0) {
+            y = fact(f, KEY + "facts.armor", stat(a, Attributes.ARMOR), x, y, w);
+        }
         List<ItemStack> drops = b.drops().stream().map(ResourceLocation::tryParse)
                 .filter(id -> id != null && BuiltInRegistries.ITEM.containsKey(id)).map(id -> new ItemStack(BuiltInRegistries.ITEM.get(id))).toList();
         if (drops.isEmpty()) {
@@ -237,6 +247,17 @@ final class BestiaryView {
             y += 13;
         }
         return y + 2;
+    }
+
+    /** A registry-made entry's kind: a boss, else its spawn category (monster, creature, water creature, ambient...). */
+    static Component kind(Bestiary.Entry b) {
+        if (b.boss()) {
+            return Component.translatable(KEY + "group.bosses");
+        }
+        ResourceLocation rl = ResourceLocation.tryParse(b.id());
+        String cat = rl == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(rl) ? "misc"
+                : BuiltInRegistries.ENTITY_TYPE.get(rl).getCategory().getName();
+        return Component.translatable(KEY + "kind." + cat);
     }
 
     private static AttributeSupplier attributes(String id) {

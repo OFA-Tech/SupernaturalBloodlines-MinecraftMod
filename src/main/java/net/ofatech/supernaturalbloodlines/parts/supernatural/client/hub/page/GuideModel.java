@@ -24,6 +24,7 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSec
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClientConfig;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.Bestiary;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCatalog;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.LoreBooks;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
@@ -67,11 +68,28 @@ final class GuideModel {
 
     static GuideSections.Inputs inputs(HubPage.Context c) {
         return new GuideSections.Inputs(c.creature(), c.magic(), c.werewolves(), c.enchanted(), c.loadout(), EnabledParts.isEnabled("bosses"),
-                ModList.get().isLoaded("vampirism"), LoreView.books(), ModList.get()::isLoaded, EnabledParts::isEnabled);
+                ModList.get().isLoaded("vampirism"), LoreView.books(), ModList.get()::isLoaded, EnabledParts::isEnabled, BestiaryCatalog.auto());
     }
 
+    private static List<Section> sections = List.of();
+    private static Integer sectionsKey;
+
+    /** The shown sections; built again only when what decides them changes (the Bestiary alone can hold hundreds of entries, so not every frame). */
     static List<Section> sections(HubPage.Context c) {
-        return GuideSections.visible(inputs(c));
+        GuideSections.Inputs in = inputs(c);
+        int parts = Bestiary.ENTRIES.stream().map(Bestiary.Entry::part).distinct().map(EnabledParts::isEnabled).toList().hashCode();
+        int key = Objects.hash(in.creature(), in.magic(), in.werewolves(), in.enchanted(), in.loadout(), in.bosses(), in.books(), in.vampirism(),
+                System.identityHashCode(in.others()), parts);
+        if (sectionsKey == null || key != sectionsKey) {
+            sections = GuideSections.visible(in);
+            sectionsKey = key;
+        }
+        return sections;
+    }
+
+    /** Bumped with the language: what sorts by name sorts again. */
+    static int lang() {
+        return lang;
     }
 
     static void reload() {
@@ -93,7 +111,9 @@ final class GuideModel {
         return switch (e.kind()) {
             case FACTION -> Component.translatable(FactionGuide.hintKey(FactionGuide.chapter(e.id()).orElseThrow().unlock()));
             case BOOK -> Component.translatable(LoreBooks.KEY + ".intro"); // says how a book is found
-            case BOSS, CREATURE -> Component.translatable(Bestiary.key(e.id(), "hint"));
+            case BOSS, CREATURE -> beast(e) != null && !beast(e).curated()
+                    ? Component.translatable(Bestiary.KEYS + "auto.hint", FactionGuideView.modName(FactionGuide.modOf(e.id())))
+                    : Component.translatable(Bestiary.key(e.id(), "hint"));
             default -> null;
         };
     }
@@ -105,7 +125,7 @@ final class GuideModel {
         return switch (e.kind()) {
             case FACTION -> FactionGuideView.title(e.id());
             // the entity type's own name; a group's is its first member's
-            case BOSS, CREATURE -> Component.translatable("entity." + beast(e).members().get(0).replace(':', '.'));
+            case BOSS, CREATURE -> typeName(beast(e).members().get(0));
             case RULE -> Component.translatable(KEY + "rule." + name(e));
             case BOOK -> {
                 LoreView.Entry b = LoreView.entry(GuideSections.loreId(e.id()));
@@ -115,6 +135,13 @@ final class GuideModel {
         };
     }
 
+    /** An entity type's own name (its mod's lang file, so its pt_br too), by its registered description key. */
+    static Component typeName(String typeId) {
+        ResourceLocation id = ResourceLocation.tryParse(typeId);
+        return id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id) ? BuiltInRegistries.ENTITY_TYPE.get(id).getDescription()
+                : Component.translatable("entity." + typeId.replace(':', '.'));
+    }
+
     /** A bookmark's name even when its entry is not shown here (a mod or race gone); the id itself when nothing names it. */
     static Component markTitle(String id) {
         if (id.startsWith("book:")) {
@@ -122,7 +149,7 @@ final class GuideModel {
             return b == null ? Component.literal(id) : b.title();
         }
         String key = GuideSections.RULES.contains(id) ? KEY + "rule." + id.substring(id.indexOf(':') + 1)
-                : Bestiary.ENTRIES.stream().filter(b -> b.id().equals(id)).findFirst().map(b -> "entity." + b.members().get(0).replace(':', '.'))
+                : java.util.Optional.ofNullable(BestiaryCatalog.byId(id)).map(b -> "entity." + b.members().get(0).replace(':', '.'))
                         .orElseGet(() -> FactionGuide.chapter(id).map(FactionGuide.Chapter::title).orElse(GuideChapters.titleKey(id)));
         return Language.getInstance().has(key) ? Component.translatable(key) : Component.literal(id);
     }
@@ -174,7 +201,7 @@ final class GuideModel {
     static List<GuideSearch.Doc> index(List<Section> shown) {
         List<Entry> all = shown.stream().flatMap(s -> s.entries().stream()).toList();
         List<String> found = FactionGuideView.found();
-        int key = Objects.hash(all.stream().map(Entry::id).toList(), found.size(), found.hashCode(), lang);
+        int key = Objects.hash(all.stream().map(Entry::id).toList(), found.size(), found.hashCode(), FactionGuideView.bestiary().size(), lang);
         if (indexKey == null || key != indexKey) {
             Map<String, Entry> byId = all.stream().collect(Collectors.toMap(Entry::id, Function.identity(), (a, b) -> a));
             index = GuideSearch.index(all, id -> unlocked(byId.get(id)), e -> title(e).getString(), GuideModel::body);
@@ -206,13 +233,13 @@ final class GuideModel {
         if (e.kind() != GuideSections.Kind.BOSS && e.kind() != GuideSections.Kind.CREATURE) {
             return null;
         }
-        return Bestiary.ENTRIES.stream().filter(b -> b.id().equals(e.id())).findFirst().orElse(null);
+        return BestiaryCatalog.byId(e.id());
     }
 
     /** The player's tier of a creature entry, from the found ids. */
     static Bestiary.Tier tier(Entry e) {
         Bestiary.Entry b = beast(e);
-        return b == null ? Bestiary.Tier.UNKNOWN : Bestiary.tier(b, FactionGuideView.found());
+        return b == null ? Bestiary.Tier.UNKNOWN : Bestiary.tier(b, FactionGuideView.bestiary());
     }
 
     /** The tier's word ("Seen"). */
@@ -241,6 +268,10 @@ final class GuideModel {
         Bestiary.Entry b = beast(e);
         if (b != null) {
             Bestiary.Tier t = tier(e);
+            if (!b.curated()) {
+                // another mod's creature has no lore of ours: say whose it is
+                return t == Bestiary.Tier.UNKNOWN ? List.of() : List.of(Component.translatable(Bestiary.KEYS + "auto.from", FactionGuideView.modName(FactionGuide.modOf(b.id()))));
+            }
             List<Component> out = new ArrayList<>(Bestiary.shown(b, t).stream().<Component>map(p -> Component.translatable(p.key())).toList());
             if (b.modText() != null && t != Bestiary.Tier.UNKNOWN) {
                 FactionGuide.Text tx = new FactionGuide.Text(b.modText(),
@@ -267,6 +298,8 @@ final class GuideModel {
         y = text(f, Component.translatable(s.introKey()), x, y, w, book) + 4;
         if (s.entries().stream().anyMatch(e -> e.kind() == GuideSections.Kind.BOSS)) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "boss.intro.p1"), x, y, w, f.theme().ink()) + 4;
+            // the bosses are under their mods now, so their second paragraph joins the first
+            y = PageKit.wrapped(f, Component.translatable(KEY + "boss.intro.p2"), x, y, w, f.theme().muted()) + 4;
         }
         return y;
     }

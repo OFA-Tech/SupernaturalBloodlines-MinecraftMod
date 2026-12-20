@@ -180,3 +180,4 @@ supernaturalbloodlines.skill.s-spl-5.name # an incantation or proper name in the
 supernaturalbloodlines.skill.s-spl-6.name # an incantation or proper name in the show's invented Latin/French
 supernaturalbloodlines.skill.s-spl-7.name # an incantation or proper name in the show's invented Latin/French
 supernaturalbloodlines.skill.s-spl-8.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.hub.guide.filter.mod # "Mod: %s": pt uses "mod" as players say it (glossary)

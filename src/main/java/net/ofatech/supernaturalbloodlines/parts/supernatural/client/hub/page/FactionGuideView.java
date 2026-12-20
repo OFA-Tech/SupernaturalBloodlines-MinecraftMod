@@ -12,6 +12,7 @@ import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.DevShots;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideChapters;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.BestiarySaved;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionLevels;
@@ -43,6 +44,22 @@ final class FactionGuideView {
         }
         var p = Minecraft.getInstance().player;
         return p == null ? List.of() : FactionGuideSaved.found(p);
+    }
+
+    private static List<String> lastBestiary;
+    private static java.util.Set<String> bestiarySet = java.util.Set.of();
+
+    /**
+     * The Bestiary ids the player has found ({@link BestiarySaved}, or the dev shots' {@link #SEED}), as a set: hundreds of tiles each look up two ids a frame.
+     * Rebuilt only when the synced list is replaced.
+     */
+    static java.util.Set<String> bestiary() {
+        List<String> now = SEED != null ? SEED : Minecraft.getInstance().player == null ? List.of() : BestiarySaved.found(Minecraft.getInstance().player);
+        if (now != lastBestiary) {
+            lastBestiary = now;
+            bestiarySet = java.util.Set.copyOf(now);
+        }
+        return bestiarySet;
     }
 
     static boolean open(String id) {

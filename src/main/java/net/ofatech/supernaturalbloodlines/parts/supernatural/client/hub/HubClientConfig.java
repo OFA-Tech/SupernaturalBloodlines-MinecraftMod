@@ -25,6 +25,7 @@ public final class HubClientConfig {
     private static final ModConfigSpec.BooleanValue REDUCE_MOTION;
     private static final ModConfigSpec.ConfigValue<String> GUIDE_LAST_ENTRY;
     private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> GUIDE_BOOKMARKS;
+    private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> GUIDE_OPEN_GROUPS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -41,6 +42,8 @@ public final class HubClientConfig {
                 .translation("supernaturalbloodlines.hub.guide.continue").define("guide_last_entry", "");
         GUIDE_BOOKMARKS = b.comment("The Guide's bookmarks (entry ids, in the order added, at most " + GuideMarks.MAX + "). Written by the Guide.")
                 .translation("supernaturalbloodlines.hub.guide.bookmarks").defineListAllowEmpty("guide_bookmarks", java.util.List.of(), () -> "", o -> o instanceof String);
+        GUIDE_OPEN_GROUPS = b.comment("The Guide's open groups (section/group keys; every other group is closed). Written by the Guide.")
+                .translation("supernaturalbloodlines.hub.guide.groups").defineListAllowEmpty("guide_open_groups", java.util.List.of(), () -> "", o -> o instanceof String);
         SPEC = b.build();
         // the HUD and the boss bars read it too, and may be built without the hub part
         ReduceMotion.install(HubClientConfig::reduceMotion);
@@ -150,6 +153,26 @@ public final class HubClientConfig {
             if (!GUIDE_BOOKMARKS.get().equals(next)) { // get() first: set() on an unloaded config throws a NullPointerException, not IllegalStateException
                 GUIDE_BOOKMARKS.set(next);
                 GUIDE_BOOKMARKS.save();
+            }
+        } catch (IllegalStateException notLoaded) {
+            // not loaded: no change
+        }
+    }
+
+    /** The Guide's open groups ({@link GuideFolds} keys); empty when not loaded. */
+    public static java.util.List<String> guideOpenGroups() {
+        try {
+            return GUIDE_OPEN_GROUPS.get().stream().map(String::valueOf).distinct().limit(GuideFolds.MAX).toList();
+        } catch (IllegalStateException notLoaded) {
+            return java.util.List.of();
+        }
+    }
+
+    public static void setGuideOpenGroups(java.util.List<String> keys) {
+        try {
+            if (!GUIDE_OPEN_GROUPS.get().equals(keys)) { // get() first: set() on an unloaded config throws a NullPointerException
+                GUIDE_OPEN_GROUPS.set(java.util.List.copyOf(keys));
+                GUIDE_OPEN_GROUPS.save();
             }
         } catch (IllegalStateException notLoaded) {
             // not loaded: no change

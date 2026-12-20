@@ -67,8 +67,8 @@ class GuideSectionsTest {
         GuideSections.Inputs in = all();
         assertEquals(new GuideSections.Entry("hub", "start", null, GuideSections.Kind.TEXT), GuideSections.find(in, "hub").orElseThrow());
         assertEquals(new GuideSections.Entry("werewolves_cure", "factions", "werewolves", GuideSections.Kind.FACTION), GuideSections.find(in, "werewolves_cure").orElseThrow());
-        assertEquals(new GuideSections.Entry("supernaturalbloodlines:klaus", "bestiary", "bosses", GuideSections.Kind.BOSS), GuideSections.find(in, "supernaturalbloodlines:klaus").orElseThrow());
-        assertEquals(new GuideSections.Entry("book:vampirism/hunterdiary1", "lore", "diaries", GuideSections.Kind.BOOK), GuideSections.find(in, "book:vampirism/hunterdiary1").orElseThrow());
+        assertEquals(new GuideSections.Entry("supernaturalbloodlines:klaus", "bestiary", "supernaturalbloodlines", GuideSections.Kind.BOSS), GuideSections.find(in, "supernaturalbloodlines:klaus").orElseThrow());
+        assertEquals(new GuideSections.Entry("book:vampirism/hunterdiary1", "lore", "vampirism", GuideSections.Kind.BOOK), GuideSections.find(in, "book:vampirism/hunterdiary1").orElseThrow());
         assertEquals(new GuideSections.Entry("rule:white_oak", "lore", "rules", GuideSections.Kind.RULE), GuideSections.find(in, "rule:white_oak").orElseThrow());
         assertTrue(GuideSections.find(in, "bosses").isEmpty());
         GuideSections.Section start = GuideSections.visible(in).get(0);
@@ -84,7 +84,8 @@ class GuideSectionsTest {
     }
 
     private static List<String> group(GuideSections.Inputs in, String group) {
-        return GuideSections.visible(in).stream().flatMap(s -> s.entries().stream()).filter(e -> group.equals(e.group())).map(GuideSections.Entry::id).toList();
+        // the Bestiary's own groups (its Guide groups are the mods)
+        return GuideSections.beasts(in).stream().filter(b -> group.equals(b.group())).map(Bestiary.Entry::id).toList();
     }
 
     @Test
@@ -103,15 +104,20 @@ class GuideSectionsTest {
     }
 
     @Test
-    void bestiaryBossesFirstThenCreatures() {
-        List<GuideSections.Entry> all = GuideSections.visible(all()).stream().filter(s -> s.id().equals("bestiary")).findFirst().orElseThrow().entries();
-        int firstCreature = all.indexOf(all.stream().filter(e -> e.group().equals("creatures")).findFirst().orElseThrow());
-        assertTrue(all.subList(0, firstCreature).stream().allMatch(e -> e.group().equals("bosses")));
-        assertTrue(all.subList(firstCreature, all.size()).stream().allMatch(e -> e.group().equals("creatures")));
-        assertEquals(GuideSections.Kind.BOSS, GuideSections.find(all(), "supernaturalbloodlines:klaus").orElseThrow().kind());
-        assertEquals(new GuideSections.Entry("supernaturalbloodlines:gevaudan_host", "bestiary", "bosses", GuideSections.Kind.CREATURE),
-                GuideSections.find(all(), "supernaturalbloodlines:gevaudan_host").orElseThrow());
-        assertEquals(new GuideSections.Entry("vampirism:vampire", "bestiary", "creatures", GuideSections.Kind.CREATURE), GuideSections.find(all(), "vampirism:vampire").orElseThrow());
+    void bestiaryByModOursFirstAndBossesFirstInEach() {
+        GuideSections.Inputs in = new GuideSections.Inputs(SupernaturalRace.TRIBRID, Optional.of(SupernaturalRace.WITCH), true, true, true, true, true, BOOKS, m -> true, p -> true,
+                List.of(Bestiary.auto("minecraft:zombie", false), Bestiary.auto("minecraft:wither", true), Bestiary.auto("alexsmobs:bear", false)));
+        List<GuideSections.Entry> all = GuideSections.visible(in).stream().filter(s -> s.id().equals("bestiary")).findFirst().orElseThrow().entries();
+        List<String> mods = all.stream().map(GuideSections.Entry::group).distinct().toList();
+        assertEquals("supernaturalbloodlines", mods.get(0));
+        assertTrue(mods.indexOf("alexsmobs") < mods.indexOf("minecraft") && mods.contains("vampirism"), mods.toString());
+        List<String> vanilla = all.stream().filter(e -> e.group().equals("minecraft")).map(GuideSections.Entry::id).toList();
+        assertEquals(List.of("minecraft:wither", "minecraft:zombie"), vanilla, "a mod's bosses come first");
+        assertEquals(GuideSections.Kind.BOSS, GuideSections.find(in, "minecraft:wither").orElseThrow().kind());
+        int firstCreature = all.indexOf(all.stream().filter(e -> e.group().equals("supernaturalbloodlines") && e.kind() != GuideSections.Kind.BOSS
+                && !e.id().startsWith("supernaturalbloodlines:gevaudan")).findFirst().orElseThrow());
+        assertTrue(all.subList(0, firstCreature).stream().allMatch(e -> e.kind() == GuideSections.Kind.BOSS || e.id().startsWith("supernaturalbloodlines:gevaudan")));
+        assertEquals(new GuideSections.Entry("vampirism:vampire", "bestiary", "vampirism", GuideSections.Kind.CREATURE), GuideSections.find(all(), "vampirism:vampire").orElseThrow());
     }
 
     @Test

@@ -48,7 +48,7 @@ public final class StageGuidePage implements HubPageView {
         }
         Rect l = f.region(list);
         Rect in = f.region(info);
-        f.shows(list, GuideNav.key());
+        f.shows(list, GuideCodex.listKey(v, GuideNav.key()));
         f.shows(info, v.landing() ? "landing" : GuideNav.key()); // the search field's side: typing must not move it
 
         if (v.landing()) {
@@ -75,6 +75,7 @@ public final class StageGuidePage implements HubPageView {
             y = PageKit.title(f, GuideModel.sectionTitle(v.section().id()), in.x(), y, in.w(), t.ink());
             t.drawRule(f.g, in.x(), y + 2, in.w());
             f.end(GuideModel.intro(f, v.section(), in.x(), y + 8, in.w(), false));
+            GuideCodex.filterChrome(f, v, list, BloodMoonLayout.cardCut(l, f.layout().chrome().detail()));
             int ly = f.begin(list);
             f.end(BestiaryView.isBestiary(v) ? BestiaryView.grid(f, v, l.x(), ly, l.w(), tensura ? BestiaryView.Look.TENSURA : BestiaryView.Look.STAGE, style)
                     : GuideCodex.rows(f, GuideCodex.entryRows(v), l.x(), ly, l.w(), style, false));

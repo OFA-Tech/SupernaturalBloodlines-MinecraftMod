@@ -21,7 +21,8 @@ public final class GuidePage implements HubPageView {
         HubTheme t = f.theme();
         String at = GuideNav.key();
         Rect r = f.region(HubLayout.MAIN);
-        f.shows(HubLayout.MAIN, v.landing() ? "landing|" + GuideNav.query() : v.section().id());
+        f.shows(HubLayout.MAIN, v.landing() ? "landing|" + GuideNav.query() : GuideCodex.listKey(v, v.section().id()));
+        GuideCodex.filterChrome(f, v, HubLayout.MAIN, 0);
         int y = f.begin(HubLayout.MAIN);
         y = PageKit.title(f, Component.translatable(KEY + "title"), r.x(), y, r.w(), t.ink());
         y = PageKit.wrapped(f, Component.translatable(KEY + "subtitle"), r.x(), y, r.w(), t.muted());

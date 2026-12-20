@@ -93,7 +93,7 @@ class AdminCoverageTest {
         Set<String> player = new HashSet<>(PlayerSettings.ALL);
         player.addAll(PlayerSettings.LEGACY);
         // the Guide's own state, not settings: a new STATE key would skip this check, so the list is pinned here on purpose
-        assertEquals(List.of("guide_last_entry", "guide_bookmarks"), PlayerSettings.STATE.stream().map(k -> k.substring(k.indexOf(':') + 1)).toList());
+        assertEquals(List.of("guide_last_entry", "guide_bookmarks", "guide_open_groups"), PlayerSettings.STATE.stream().map(k -> k.substring(k.indexOf(':') + 1)).toList());
         player.addAll(PlayerSettings.STATE);
         List<String> missing = new ArrayList<>();
         for (Known k : CONFIGS) {

@@ -35,7 +35,7 @@ public final class PlayerSettings {
     public static final List<String> LEGACY = List.of(SettingEntry.of(HUD_FILE, "hud", "infinity_compat_enabled", SettingKind.BOOL).id());
 
     /** Client keys the hub writes itself to remember the player's place (the Guide's last entry and bookmarks); not settings, so not on the Settings page. */
-    public static final List<String> STATE = List.of(HUB_FILE + ":guide_last_entry", HUB_FILE + ":guide_bookmarks");
+    public static final List<String> STATE = List.of(HUB_FILE + ":guide_last_entry", HUB_FILE + ":guide_bookmarks", HUB_FILE + ":guide_open_groups");
 
     public static final List<String> ALL = ENTRIES.stream().map(SettingEntry::id).toList();
 
