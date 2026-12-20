@@ -36,6 +36,17 @@ public final class Bestiary {
     private static final String OURS = "supernaturalbloodlines:";
     private static final String SLAIN = "slain:";
     private static final String MOD_TEXT = "guide.vampirism.entity.";
+    /** The items Vampirism's guide fills into the {@code %s} of its creature texts, in order (its GuideBook passes them; the lang file only has the holes). */
+    private static final java.util.Map<String, List<String>> MOD_TEXT_ITEMS = java.util.Map.of(
+            MOD_TEXT + "vampire.text", List.of("vampirism:vampire_fang", "vampirism:vampire_blood_bottle", "vampirism:stake"),
+            MOD_TEXT + "advanced_vampire.text", List.of("vampirism:vampire_blood_bottle", "vampirism:vampire_book"),
+            MOD_TEXT + "vampire_baron.text", List.of("vampirism:pure_blood_0"),
+            MOD_TEXT + "hunter.text", List.of("vampirism:human_heart"));
+
+    /** The item ids a Vampirism creature text names in its {@code %s} holes; empty for a text with none. */
+    public static List<String> modTextItems(String key) {
+        return MOD_TEXT_ITEMS.getOrDefault(key, List.of());
+    }
 
     private static final List<String> BOSS_MODS = List.of("vampirism", "enchanted", "geckolib");
     private static final List<String> WOLF_BOSS_MODS = List.of("vampirism", "enchanted", "geckolib", "werewolves");

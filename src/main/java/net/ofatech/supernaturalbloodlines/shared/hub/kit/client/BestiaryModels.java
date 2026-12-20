@@ -24,6 +24,13 @@ public final class BestiaryModels {
     public static final String FAIL_PROPERTY = "supernaturalbloodlines.devshots.bestiaryfail";
     private static final Map<String, Optional<LivingEntity>> MODELS = new HashMap<>();
     private static final Set<String> LOGGED = new HashSet<>();
+    /** Types drawn as another: Vampirism's converted creature is a shell that draws the animal it holds, and a fresh one holds none. */
+    private static final Map<String, String> STAND_IN = Map.of("vampirism:converted_creature", "vampirism:converted_cow");
+    /**
+     * Types whose renderer ignores the silhouette tint (the shots showed Vampirism's ghost in full colour): unseen, they show their darkened icon.
+     * shortcut: found by looking at the screenshots, add a type here when a shot shows a coloured silhouette.
+     */
+    private static final Set<String> NO_SILHOUETTE = Set.of("vampirism:ghost");
     private static Level level;
 
     private BestiaryModels() {
@@ -45,7 +52,7 @@ public final class BestiaryModels {
     }
 
     private static Optional<LivingEntity> create(String id) {
-        ResourceLocation rl = ResourceLocation.tryParse(id);
+        ResourceLocation rl = ResourceLocation.tryParse(STAND_IN.getOrDefault(id, id));
         if (rl == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) {
             return Optional.empty();
         }
@@ -53,10 +60,21 @@ public final class BestiaryModels {
             if (System.getProperty("supernaturalbloodlines.devshots") != null && id.equals(System.getProperty(FAIL_PROPERTY))) {
                 throw new IllegalStateException("forced by -D" + FAIL_PROPERTY);
             }
-            return BuiltInRegistries.ENTITY_TYPE.get(rl).create(level) instanceof LivingEntity e ? Optional.of(e) : Optional.empty();
+            return BuiltInRegistries.ENTITY_TYPE.get(rl).create(level) instanceof LivingEntity e && !bodiless(e) ? Optional.of(e) : Optional.empty();
         } catch (RuntimeException | LinkageError bad) {
             failed(id, bad);
             return Optional.empty();
+        }
+    }
+
+    /** A renderer that keeps the base {@code render} draws only a name tag (the Spirit of Gevaudan is smoke): the icon shows instead of an empty box. */
+    private static boolean bodiless(LivingEntity e) {
+        Class<?> r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e).getClass();
+        try {
+            return r.getMethod("render", net.minecraft.world.entity.Entity.class, float.class, float.class, com.mojang.blaze3d.vertex.PoseStack.class,
+                    net.minecraft.client.renderer.MultiBufferSource.class, int.class).getDeclaringClass() == net.minecraft.client.renderer.entity.EntityRenderer.class;
+        } catch (NoSuchMethodException renamed) {
+            return false;
         }
     }
 
@@ -73,7 +91,7 @@ public final class BestiaryModels {
      */
     public static boolean draw(GuiGraphics g, String id, Rect box, float lookX, float lookY, boolean dark) {
         Optional<LivingEntity> model = get(id);
-        if (model.isEmpty()) {
+        if (model.isEmpty() || dark && NO_SILHOUETTE.contains(id)) {
             return false;
         }
         LivingEntity e = model.get();

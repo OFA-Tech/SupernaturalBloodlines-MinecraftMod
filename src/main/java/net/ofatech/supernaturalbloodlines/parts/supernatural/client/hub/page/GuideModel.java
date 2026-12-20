@@ -44,7 +44,7 @@ final class GuideModel {
     private static final Set<String> COUNTED = Set.of("factions", "bestiary", "lore");
     /** A boss's default portrait ({@code textures/gui/boss/<name>.png}) where it is not the boss's own name. */
     private static final Map<String, String> PORTRAIT = Map.of("klaus", "klaus_human", "deucalion", "deucalion_human", "peter_hale", "peter_human",
-            "beast_of_gevaudan", "beast_beast");
+            "beast_of_gevaudan", "beast_beast", "gevaudan_host", "beast_host", "gevaudan_spirit", "beast_spirit");
     private static final Map<String, ItemStack> STACKS = new HashMap<>();
     private static List<GuideSearch.Doc> index = List.of();
     private static Integer indexKey;
@@ -212,7 +212,8 @@ final class GuideModel {
             Bestiary.Tier t = tier(e);
             List<Component> out = new ArrayList<>(Bestiary.shown(b, t).stream().<Component>map(p -> Component.translatable(p.key())).toList());
             if (b.modText() != null && t != Bestiary.Tier.UNKNOWN) {
-                FactionGuide.Text tx = new FactionGuide.Text(b.modText(), List.of(), List.of());
+                FactionGuide.Text tx = new FactionGuide.Text(b.modText(),
+                        Bestiary.modTextItems(b.modText()).stream().<FactionGuide.Arg>map(FactionGuide.ItemName::new).toList(), List.of());
                 String own = Bestiary.key(b.id(), "p1");
                 if (FactionGuideView.present(tx)) {
                     out.add(FactionGuideView.modText(tx));
@@ -288,7 +289,7 @@ final class GuideModel {
     }
 
     /**
-     * The entry's icon in a {@code size} square: a boss's portrait, a creature's spawn egg (both darkened while Unknown), or else its section's item; false
+     * The entry's icon in a {@code size} square: a boss's portrait, a creature's spawn egg or a spawner (all darkened while Unknown), or else its section's item; false
      * when there is none to draw.
      */
     static boolean icon(HubScreen.Frame f, Section s, Entry e, int x, int y, int size) {
@@ -299,8 +300,10 @@ final class GuideModel {
             }
             try {
                 String n = name(e);
-                boolean drawn = e.kind() == GuideSections.Kind.BOSS ? NpcFaceTex.draw(f.g, PORTRAIT.getOrDefault(n, n), x, y, size)
-                        : item(f, beast(e).members().get(0) + "_spawn_egg", x, y, size);
+                // ours try a portrait first (the Gevaudan host and spirit have one but are not bosses), then the spawn egg
+                boolean drawn = e.id().startsWith(OURS) && NpcFaceTex.draw(f.g, PORTRAIT.getOrDefault(n, n), x, y, size)
+                        || e.kind() != GuideSections.Kind.BOSS && item(f, beast(e).members().get(0) + "_spawn_egg", x, y, size)
+                        || item(f, "minecraft:spawner", x, y, size); // a type with neither (Vampirism's ghost has no egg): a cage, not an empty tile
                 f.g.flush();
                 return drawn;
             } finally {

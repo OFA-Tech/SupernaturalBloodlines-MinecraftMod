@@ -31,6 +31,14 @@ class BestiaryTest {
     }
 
     @Test
+    void vampirismTextsFillTheirHoles() {
+        // Vampirism's lang has "drops %s. Also drops %s if killed with a %s." for the vampire: three items, in order
+        assertEquals(List.of("vampirism:vampire_fang", "vampirism:vampire_blood_bottle", "vampirism:stake"),
+                Bestiary.modTextItems("guide.vampirism.entity.vampire.text"));
+        assertEquals(List.of(), Bestiary.modTextItems("guide.vampirism.entity.minion.text"));
+    }
+
+    @Test
     void idsUnique() {
         List<String> members = Bestiary.ENTRIES.stream().flatMap(e -> e.members().stream()).toList();
         assertEquals(members.size(), new HashSet<>(members).size());
