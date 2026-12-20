@@ -44,12 +44,13 @@ public final class BestiaryCredit {
             return;
         }
         String type = BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).toString();
-        if (!Bestiary.creditsKill(type, ModList.get()::isLoaded, EnabledParts::isEnabled)) {
+        // another mod's creature is one hash lookup; ours the curated rule (no boss, no peaceful)
+        if (!BestiaryCatalog.autoIds().contains(type) && !Bestiary.creditsKill(type, ModList.get()::isLoaded, EnabledParts::isEnabled)) {
             return;
         }
         ServerPlayer killer = KillCredit.playerOf(e.getSource(), dead);
         if (killer != null) {
-            FactionGuideSaved.add(killer, List.of(Bestiary.slain(type), FactionGuide.met(type)));
+            BestiarySaved.credit(killer, List.of(Bestiary.slain(type), FactionGuide.met(type)));
         }
     }
 
@@ -71,6 +72,6 @@ public final class BestiaryCredit {
             }
         }
         List<String> batch = List.of(Bestiary.slain(entityId), FactionGuide.met(entityId));
-        to.stream().filter(p -> !p.isSpectator()).forEach(p -> FactionGuideSaved.add(p, batch));
+        to.stream().filter(p -> !p.isSpectator()).forEach(p -> BestiarySaved.credit(p, batch));
     }
 }

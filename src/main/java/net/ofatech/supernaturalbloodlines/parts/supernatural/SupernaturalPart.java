@@ -74,6 +74,7 @@ public final class SupernaturalPart {
             net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideTracker.register();
         }
         net.ofatech.supernaturalbloodlines.shared.factionguide.LoreTracker.register();
+        net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCatalog.register();
         net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryTracker.register();
         net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {

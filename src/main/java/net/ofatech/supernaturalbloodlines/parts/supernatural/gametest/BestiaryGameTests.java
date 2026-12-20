@@ -23,9 +23,10 @@ import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.core.KillCredit;
 import net.ofatech.supernaturalbloodlines.gametest.TestPlayers;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.Bestiary;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCatalog;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryTracker;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
-import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.BestiarySaved;
 
 /** The Bestiary's discovery and kill credit on a real server. Names no class of an optional mod: creatures are made from their ids. */
 @PrefixGameTestTemplate(false)
@@ -88,7 +89,7 @@ public final class BestiaryGameTests {
             helper.assertTrue(!BestiaryTracker.tick(p), "a spectator met something");
             p.setGameMode(GameType.SURVIVAL);
             helper.assertTrue(BestiaryTracker.tick(p), "nothing was written near a vampire");
-            helper.assertTrue(FactionGuideSaved.found(p).contains(FactionGuide.met("vampirism:vampire")), "not met: " + FactionGuideSaved.found(p));
+            helper.assertTrue(BestiarySaved.found(p).contains(FactionGuide.met("vampirism:vampire")), "not met: " + BestiarySaved.found(p));
             helper.assertTrue(!BestiaryTracker.tick(p), "a second look wrote again");
         } finally {
             vampire.discard();
@@ -106,7 +107,7 @@ public final class BestiaryGameTests {
         LivingEntity hybrid = make(helper, id).orElseThrow(() -> new AssertionError("the Hybrid is credited but cannot be made"));
         ServerPlayer p = TestPlayers.create(helper);
         die(hybrid, p.damageSources().playerAttack(p));
-        helper.assertTrue(FactionGuideSaved.found(p).containsAll(List.of(Bestiary.slain(id), FactionGuide.met(id))), "no slain and met: " + FactionGuideSaved.found(p));
+        helper.assertTrue(BestiarySaved.found(p).containsAll(List.of(Bestiary.slain(id), FactionGuide.met(id))), "no slain and met: " + BestiarySaved.found(p));
         helper.succeed();
     }
 
@@ -129,7 +130,7 @@ public final class BestiaryGameTests {
             wolf.discard();
         }
         String id = idOf(v.get());
-        helper.assertTrue(FactionGuideSaved.found(owner).contains(Bestiary.slain(id)), "the owner got no credit for " + id + ": " + FactionGuideSaved.found(owner));
+        helper.assertTrue(BestiarySaved.found(owner).contains(Bestiary.slain(id)), "the owner got no credit for " + id + ": " + BestiarySaved.found(owner));
         helper.succeed();
     }
 
@@ -151,12 +152,12 @@ public final class BestiaryGameTests {
         LivingEntity fourth = victim(helper).orElseThrow();
         fourth.setLastHurtByPlayer(p);
         die(fourth, helper.getLevel().damageSources().generic());
-        helper.assertTrue(FactionGuideSaved.found(p).stream().noneMatch(s -> s.startsWith("slain:")), "a void, /kill or /damage death gave credit: " + FactionGuideSaved.found(p));
+        helper.assertTrue(BestiarySaved.found(p).stream().noneMatch(s -> s.startsWith("slain:")), "a void, /kill or /damage death gave credit: " + BestiarySaved.found(p));
         // control: the same kill credit with a real blow counts
         LivingEntity third = victim(helper).orElseThrow();
         third.setLastHurtByPlayer(p);
         die(third, helper.getLevel().damageSources().magic());
-        helper.assertTrue(FactionGuideSaved.found(p).contains(Bestiary.slain(idOf(third))), "control: the kill credit gave nothing");
+        helper.assertTrue(BestiarySaved.found(p).contains(Bestiary.slain(idOf(third))), "control: the kill credit gave nothing");
         helper.succeed();
     }
 
@@ -170,7 +171,49 @@ public final class BestiaryGameTests {
         LivingEntity villager = make(helper, id).orElseThrow(() -> new AssertionError("the werewolf villager is shown but cannot be made"));
         ServerPlayer p = TestPlayers.create(helper);
         die(villager, p.damageSources().playerAttack(p));
-        helper.assertTrue(!FactionGuideSaved.found(p).contains(Bestiary.slain(id)), "a peaceful kill gave slain");
+        helper.assertTrue(!BestiarySaved.found(p).contains(Bestiary.slain(id)), "a peaceful kill gave slain");
+        helper.succeed();
+    }
+
+    /** Any mod's creature (a vanilla zombie here) is met and slain with no optional mod, and only into the Bestiary list, not the faction guide's. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void vanillaCreatureIsMetAndSlain(GameTestHelper helper) {
+        helper.assertTrue(BestiaryCatalog.autoIds().contains("minecraft:zombie"), "the zombie is not in the Bestiary");
+        helper.assertTrue(!BestiaryCatalog.autoIds().contains("minecraft:arrow") && !BestiaryCatalog.autoIds().contains("minecraft:player"),
+                "a projectile or the player is in the Bestiary");
+        ServerPlayer p = TestPlayers.create(helper);
+        LivingEntity zombie = make(helper, "minecraft:zombie").orElseThrow();
+        try {
+            helper.assertTrue(BestiaryTracker.tick(p), "nothing was written near a zombie");
+            helper.assertTrue(BestiarySaved.has(p, FactionGuide.met("minecraft:zombie")), "not met: " + BestiarySaved.found(p));
+            helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved.found(p).isEmpty(), "the faction guide got a Bestiary id");
+        } finally {
+            die(zombie, p.damageSources().playerAttack(p));
+        }
+        helper.assertTrue(BestiarySaved.has(p, Bestiary.slain("minecraft:zombie")), "not slain: " + BestiarySaved.found(p));
+        helper.succeed();
+    }
+
+    /** An older save's Bestiary ids move out of the faction guide at login; a faction-watched met stays there too. Kept on death, synced to its owner only. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void oldIdsMoveAtLoginAndStayPrivate(GameTestHelper helper) throws ReflectiveOperationException {
+        ServerPlayer old = TestPlayers.createDuelist(helper);
+        String watched = FactionGuide.met("vampirism:vampire");
+        old.setData(net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved.FOUND,
+                List.of("item:werewolves:liver", watched, "met:minecraft:zombie", "slain:minecraft:zombie"));
+        helper.assertTrue(BestiarySaved.migrate(old), "nothing moved");
+        helper.assertTrue(!BestiarySaved.migrate(old), "moved twice");
+        helper.assertTrue(BestiarySaved.found(old).equals(List.of("met:minecraft:zombie", watched, "slain:minecraft:zombie")), "moved: " + BestiarySaved.found(old));
+        helper.assertTrue(net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved.found(old).equals(List.of("item:werewolves:liver", watched)),
+                "kept: " + net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved.found(old));
+        ServerPlayer respawned = TestPlayers.createDuelist(helper);
+        respawned.copyAttachmentsFrom(old, true);
+        helper.assertTrue(BestiarySaved.found(respawned).equals(BestiarySaved.found(old)), "lost on death");
+        java.lang.reflect.Field sync = net.neoforged.neoforge.attachment.AttachmentType.class.getDeclaredField("syncHandler");
+        sync.setAccessible(true);
+        var handler = (net.neoforged.neoforge.attachment.AttachmentSyncHandler<?>) sync.get(BestiarySaved.FOUND.get());
+        helper.assertTrue(handler != null && handler.sendToPlayer(respawned, respawned), "not synced to its owner");
+        helper.assertTrue(!handler.sendToPlayer(respawned, old), "sent to another player");
         helper.succeed();
     }
 }

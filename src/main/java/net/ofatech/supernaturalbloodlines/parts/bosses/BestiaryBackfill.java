@@ -14,7 +14,7 @@ import net.ofatech.supernaturalbloodlines.core.boss.BossState;
 import net.ofatech.supernaturalbloodlines.parts.bosses.director.BossIndex;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.Bestiary;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
-import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.BestiarySaved;
 
 /** D1: a world where a boss already showed up gives every player who logs in its {@code met:} (never {@code slain:}); only a boss the Bestiary shows (its part on, its mods loaded). */
 public final class BestiaryBackfill {
@@ -39,6 +39,6 @@ public final class BestiaryBackfill {
                 met.add(FactionGuide.met(id));
             }
         }
-        return !met.isEmpty() && FactionGuideSaved.add(p, met);
+        return !met.isEmpty() && BestiarySaved.credit(p, met);
     }
 }

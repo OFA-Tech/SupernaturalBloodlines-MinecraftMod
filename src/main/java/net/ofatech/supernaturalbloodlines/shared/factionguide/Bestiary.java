@@ -29,9 +29,14 @@ public final class Bestiary {
      */
     public record Entry(String id, List<String> members, String group, String part, List<String> mods, boolean peaceful, boolean boss, List<Para> paras,
             List<String> drops, String modText) {
-        /** Whether this entry is in the run: its part on and all its mods loaded. */
+        /** Whether this entry is in the run: its part on (none for another mod's creature) and all its mods loaded. */
         public boolean shown(Predicate<String> modLoaded, Predicate<String> partOn) {
-            return partOn.test(part) && mods.stream().allMatch(modLoaded);
+            return (part.isEmpty() || partOn.test(part)) && mods.stream().allMatch(modLoaded);
+        }
+
+        /** Whether this is one of our hand-written entries (else another mod's creature, added from the registry). */
+        public boolean curated() {
+            return !paras.isEmpty() || modText != null;
         }
     }
 
@@ -198,14 +203,38 @@ public final class Bestiary {
         return !BOSS_IDS.contains(typeId) && byMember(typeId).filter(e -> !e.peaceful() && e.shown(modLoaded, partOn)).isPresent();
     }
 
-    /** The most ids the discovery list can hold with every mod present (spec 7.5), every lore book ({@link LoreBooks#worstCaseIds()}) included. */
+    /**
+     * The most ids the faction guide's list can hold with every mod present (spec 7.5), every lore book ({@link LoreBooks#worstCaseIds()}) included. The Bestiary's
+     * {@code met:} / {@code slain:} ids live in {@link BestiarySaved}; only the creatures a faction chapter unlocks on keep a {@code met:} here.
+     */
     public static int worstCaseIds() {
-        Set<String> met = new LinkedHashSet<>(FactionGuide.WATCHED_CREATURES);
-        int slain = 0;
-        for (Entry e : ENTRIES) {
-            met.addAll(e.members());
-            slain += e.peaceful() ? 0 : e.members().size();
-        }
-        return FACTION_IDS + LEVEL_IDS + FactionGuide.WATCHED_ITEMS.size() + met.size() + slain + LoreBooks.worstCaseIds();
+        return FACTION_IDS + LEVEL_IDS + FactionGuide.WATCHED_ITEMS.size() + FactionGuide.WATCHED_CREATURES.size() + LoreBooks.worstCaseIds();
     }
+
+    /** Every member of a curated entry: never added again from the registry, so a gated entry stays absent (D5). */
+    public static final Set<String> CURATED_MEMBERS = ENTRIES.stream().flatMap(e -> e.members().stream()).collect(java.util.stream.Collectors.toUnmodifiableSet());
+
+    /** Living types that are not creatures to meet. shortcut: a fixed list, grow it when a pack shows another statue-like living type in the Bestiary. */
+    static final Set<String> SKIP = Set.of("minecraft:armor_stand");
+
+    /**
+     * Whether a registered entity type gets a registry-made entry: living (has default attributes, which every living type needs), summonable (the player and
+     * internal types are not), not skipped and not already one of ours. Projectiles, boats, minecarts, items, displays, markers and parts are not living.
+     */
+    public static boolean includes(String id, boolean living, boolean summonable) {
+        return living && summonable && !SKIP.contains(id) && !CURATED_MEMBERS.contains(id);
+    }
+
+    /** Another mod's creature: its name, model and stats come from the game; no lore, no drops, no part (always shown while its mod is loaded). */
+    public static Entry auto(String id, boolean boss) {
+        return new Entry(id, List.of(id), boss ? "bosses" : "creatures", "", List.of(), false, boss, List.of(), List.of(), null);
+    }
+
+    private static final java.util.Map<String, Integer> CURATED_ORDER = java.util.stream.IntStream.range(0, ENTRIES.size()).boxed()
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(i -> ENTRIES.get(i).id(), i -> i));
+
+    /** The grid order: by mod (ours first, then by namespace), bosses first in each, ours in their written order, then the rest by id. */
+    public static final java.util.Comparator<Entry> ORDER = java.util.Comparator.<Entry, Boolean>comparing(e -> !e.id().startsWith(OURS))
+            .thenComparing(e -> FactionGuide.modOf(e.id())).thenComparing(e -> !e.boss())
+            .thenComparingInt(e -> CURATED_ORDER.getOrDefault(e.id(), Integer.MAX_VALUE)).thenComparing(Entry::id);
 }

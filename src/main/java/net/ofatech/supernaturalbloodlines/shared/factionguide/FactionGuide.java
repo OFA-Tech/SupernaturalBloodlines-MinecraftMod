@@ -260,14 +260,6 @@ public final class FactionGuide {
         return WATCHED_CREATURES.stream().filter(id -> watchedHere(id, modLoaded)).allMatch(id -> found.contains(met(id)));
     }
 
-    /**
-     * {@link #allMet(Collection, java.util.function.Predicate)} and every Bestiary creature of an enabled part and loaded mods too. Rare in play, as it needs
-     * every member (each converted creature too): most players are scanned every 40 ticks for good, which is one small entity query.
-     */
-    public static boolean allMet(Collection<String> found, java.util.function.Predicate<String> modLoaded, java.util.function.Predicate<String> partOn) {
-        return allMet(found, modLoaded) && Bestiary.watched(modLoaded, partOn).stream().allMatch(id -> found.contains(met(id)));
-    }
-
     /** A levelling row is readable once its level is reached or is the next one. */
     public static boolean rowShown(int level, int reached) {
         return level <= reached + 1;

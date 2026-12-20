@@ -24,7 +24,7 @@ public final class FactionGuideSaved {
      * book (61 in the audited pack, more when a mod adds books), so 512 keeps room for both.
      */
     public static final int CAP = 512;
-    private static volatile boolean warnedOverCap;
+    private static final java.util.Set<String> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<String>>> FOUND = ATTACHMENTS.register("faction_guide",
             () -> AttachmentType.<List<String>>builder(() -> List.of()).serialize(Codec.STRING.listOf(), l -> !l.isEmpty()).copyOnDeath()
@@ -43,19 +43,24 @@ public final class FactionGuideSaved {
 
     /** Adds {@code ids}; writes (and so syncs) only when something is new. @return whether anything was new */
     public static boolean add(Player p, Collection<String> ids) {
-        List<String> now = p.getData(FOUND);
+        return addTo(p, FOUND.get(), ids, CAP, "Faction guide");
+    }
+
+    /** Adds {@code ids} to a sorted id-list attachment held under {@code cap}; writes only when something is new. Shared with {@link BestiarySaved}. */
+    static boolean addTo(Player p, AttachmentType<List<String>> type, Collection<String> ids, int cap, String name) {
+        List<String> now = p.getData(type);
         if (now.containsAll(ids)) {
             return false;
         }
-        List<String> merged = FactionGuide.merge(now, ids, CAP);
-        if (!merged.containsAll(ids) && !warnedOverCap) {
-            warnedOverCap = true; // the scan retries every 2 s: warn once
-            SupernaturalBloodlines.LOGGER.warn("Faction guide: {} is at the sync cap of {} ids; new ids are not saved", p.getScoreboardName(), CAP);
+        List<String> merged = FactionGuide.merge(now, ids, cap);
+        if (!merged.containsAll(ids) && WARNED.add(name)) {
+            // the scan retries every 2 s: warn once
+            SupernaturalBloodlines.LOGGER.warn("{}: {} is at the sync cap of {} ids; new ids are not saved", name, p.getScoreboardName(), cap);
         }
         if (merged.size() == now.size()) {
             return false;
         }
-        p.setData(FOUND, merged);
+        p.setData(type, merged);
         return true;
     }
 }

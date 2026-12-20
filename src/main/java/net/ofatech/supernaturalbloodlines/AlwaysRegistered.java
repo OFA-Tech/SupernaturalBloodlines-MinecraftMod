@@ -40,6 +40,7 @@ public final class AlwaysRegistered {
         // after the parts: the wolfsbane coating's ids come after the artifacts part's
         WolfsbaneStrains.registerSaved(modBus);
         net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved.register(modBus);
+        net.ofatech.supernaturalbloodlines.shared.factionguide.BestiarySaved.register(modBus);
         if (mods.isLoaded("tensura") && !parts.contains(Part.SPECIES_TENSURA)) {
             ApexRaces.register();
             SupernaturalBloodlines.LOGGER.info("Apex races registered without species_tensura (a saved player may still hold one)");

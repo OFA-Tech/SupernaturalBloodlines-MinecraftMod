@@ -13,8 +13,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 
 /**
- * Every 40 ticks (offset 10), writes {@code met:} for the watched creatures within 16 blocks of a player: the faction guides' and the Bestiary's. Ids of a mod
- * that is not loaded never match, so it needs no optional mod.
+ * Every 40 ticks (offset 10), writes {@code met:} for the creatures within 16 blocks of a player: every Bestiary type into {@link BestiarySaved}, and the ones
+ * a faction chapter unlocks on into the faction guide too. Each nearby entity is one hash lookup; nothing loops over the types. Needs no optional mod.
  */
 public final class BestiaryTracker {
     private BestiaryTracker() {
@@ -29,20 +29,19 @@ public final class BestiaryTracker {
     }
 
     public static boolean tick(ServerPlayer p) {
-        Predicate<String> mods = ModList.get()::isLoaded;
-        Predicate<String> parts = EnabledParts::isEnabled;
-        List<String> found = FactionGuideSaved.found(p);
-        if (p.isSpectator() || FactionGuide.allMet(found, mods, parts)) {
+        if (p.isSpectator()) {
             return false;
         }
-        Set<String> watched = Bestiary.watched(mods, parts);
+        Predicate<String> mods = ModList.get()::isLoaded;
+        Set<String> curated = Bestiary.watched(mods, EnabledParts::isEnabled);
+        Set<String> auto = BestiaryCatalog.autoIds();
         List<String> met = new ArrayList<>();
         for (Entity en : p.level().getEntities(p, p.getBoundingBox().inflate(16))) {
             String id = BuiltInRegistries.ENTITY_TYPE.getKey(en.getType()).toString();
-            if (watched.contains(id) || FactionGuide.watchedHere(id, mods)) {
+            if ((curated.contains(id) || auto.contains(id) || FactionGuide.watchedHere(id, mods)) && !met.contains(FactionGuide.met(id))) {
                 met.add(FactionGuide.met(id));
             }
         }
-        return !met.isEmpty() && FactionGuideSaved.add(p, met);
+        return !met.isEmpty() && BestiarySaved.credit(p, met);
     }
 }

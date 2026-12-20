@@ -23,7 +23,7 @@ import net.ofatech.supernaturalbloodlines.parts.bosses.entity.MikaelEntity;
 import net.ofatech.supernaturalbloodlines.parts.species.gametest.LineTestPlayer;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.Bestiary;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
-import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.BestiarySaved;
 
 /** The Bestiary's boss defeat credit (spec 7.4) and the seen-boss backfill (D1). */
 @PrefixGameTestTemplate(false)
@@ -41,7 +41,7 @@ public final class BestiaryBossGameTests {
     }
 
     private static boolean slain(ServerPlayer p, String id) {
-        return FactionGuideSaved.found(p).contains(Bestiary.slain(id));
+        return BestiarySaved.found(p).contains(Bestiary.slain(id));
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
@@ -52,7 +52,7 @@ public final class BestiaryBossGameTests {
         try (BossTestRig rig = new BossTestRig(helper)) {
             MikaelEntity m = rig.spawn();
             helper.assertTrue(m.hurt(rig.plainBlow(), 10000F) && m.isDesiccated(), "control: the blow did not desiccate him");
-            helper.assertTrue(slain(near, MIKAEL) && FactionGuideSaved.found(near).contains(FactionGuide.met(MIKAEL)), "the player 10 blocks off got nothing: " + FactionGuideSaved.found(near));
+            helper.assertTrue(slain(near, MIKAEL) && BestiarySaved.found(near).contains(FactionGuide.met(MIKAEL)), "the player 10 blocks off got nothing: " + BestiarySaved.found(near));
             helper.assertTrue(!slain(far, MIKAEL), "the player 40 blocks off was credited");
         } finally {
             KillCredit.overridePlayers(null);
@@ -108,7 +108,7 @@ public final class BestiaryBossGameTests {
             DeucalionEntity d = BossDirector.spawnDeucalion(helper.getLevel(), null, helper.absolutePos(new BlockPos(2, 1, 2))).orElseThrow();
             d.tally().add(fighter.getUUID(), 30F);
             NeoForge.EVENT_BUS.post(new LivingDeathEvent(d, killer.damageSources().playerAttack(killer)));
-            helper.assertTrue(slain(fighter, id) && slain(killer, id), "the tally or the killer got nothing: " + FactionGuideSaved.found(fighter) + " / " + FactionGuideSaved.found(killer));
+            helper.assertTrue(slain(fighter, id) && slain(killer, id), "the tally or the killer got nothing: " + BestiarySaved.found(fighter) + " / " + BestiarySaved.found(killer));
             helper.assertTrue(!slain(bystander, id), "a far player outside the tally was credited");
             d.dismissPack();
             d.discard();
@@ -189,7 +189,7 @@ public final class BestiaryBossGameTests {
             rig.index.of(BossId.MIKAEL).state = BossState.DEAD;
             rig.index.of(BossId.KLAUS).state = BossState.ACTIVE;
             helper.assertTrue(BestiaryBackfill.backfill(p), "nothing was written");
-            List<String> found = FactionGuideSaved.found(p);
+            List<String> found = BestiarySaved.found(p);
             helper.assertTrue(found.contains(FactionGuide.met(MIKAEL)), "a seen Mikael was not backfilled: " + found);
             helper.assertTrue(found.contains(FactionGuide.met(NS + ":klaus")) == ModList.get().isLoaded("werewolves"), "Klaus followed the wrong rule: " + found);
             helper.assertTrue(!found.contains(FactionGuide.met(NS + ":elijah")), "an unseen boss was backfilled");
