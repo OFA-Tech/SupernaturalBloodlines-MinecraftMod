@@ -59,4 +59,11 @@ class NumberTextTest {
         NumberText.language = () -> "en_us";
         assertEquals("4.8", NumberText.sent("4.8"));
     }
+
+    /** Same rounding as the String.format("%.1f") it replaced, so English x2.25 still reads x2.3. */
+    @Test
+    void decimalsRoundHalfUp() {
+        assertEquals("2.3", NumberText.decimal(2.25, 1, NumberText.localeOf("en_us")));
+        assertEquals("2,3", NumberText.decimal(2.25, 1, NumberText.localeOf("pt_br")));
+    }
 }

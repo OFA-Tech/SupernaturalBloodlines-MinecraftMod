@@ -30,6 +30,7 @@ public final class NumberText {
         NumberFormat f = NumberFormat.getNumberInstance(locale);
         f.setMinimumFractionDigits(digits);
         f.setMaximumFractionDigits(digits);
+        f.setRoundingMode(java.math.RoundingMode.HALF_UP); // same rounding as the String.format("%.Nf") it replaced
         return f.format(v);
     }
 
