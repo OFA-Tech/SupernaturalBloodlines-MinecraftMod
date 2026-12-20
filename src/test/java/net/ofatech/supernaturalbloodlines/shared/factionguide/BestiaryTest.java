@@ -156,10 +156,11 @@ class BestiaryTest {
     }
 
     @Test
-    void worstCaseAtMost400() {
+    void worstCaseFitsTheSyncCap() {
         int worst = Bestiary.worstCaseIds();
-        assertTrue(worst <= 400, "worst case " + worst);
-        assertTrue(worst > Bestiary.LORE_ALLOWANCE + Bestiary.ENTRIES.size(), "worst case " + worst);
+        assertTrue(worst <= FactionGuideSaved.CAP, "worst case " + worst + " of " + FactionGuideSaved.CAP);
+        assertTrue(worst > LoreBooks.worstCaseIds() + Bestiary.ENTRIES.size(), "worst case " + worst);
+        assertEquals(61, LoreBooks.worstCaseIds(), "ours 1, Vampirism 16, Twilight 8, Graveyard 36 (docs/compat/lore-library-audit.md)");
     }
 
     @Test

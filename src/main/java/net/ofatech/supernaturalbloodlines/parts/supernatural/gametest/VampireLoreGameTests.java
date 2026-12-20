@@ -20,8 +20,6 @@ import net.ofatech.supernaturalbloodlines.shared.factionguide.LoreTracker;
 @PrefixGameTestTemplate(false)
 public final class VampireLoreGameTests {
     private static final String NS = SupernaturalBloodlines.MODID;
-    private static final List<String> IDS = List.of("hunterdiary1", "thevampire", "poem1", "report1", "report2", "piklach", "report3", "everything", "report4", "report5",
-            "s_olace", "martha1", "volqonah", "vampirediary1", "missingperson1", "missingperson2");
 
     private VampireLoreGameTests() {}
 
@@ -42,7 +40,7 @@ public final class VampireLoreGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void theSixteenBooksAreReadFromTheJar(GameTestHelper helper) {
         Map<String, LoreBooks.Book> books = LoreText.vampireBooks();
-        helper.assertTrue(List.copyOf(books.keySet()).equals(IDS), "books: " + books.keySet());
+        helper.assertTrue(List.copyOf(books.keySet()).equals(LoreBooks.VAMPIRISM_BOOKS), "books (the Guide's id cap counts LoreBooks.VAMPIRISM_BOOKS): " + books.keySet());
         books.forEach((id, b) -> helper.assertTrue(!b.title().isBlank() && b.pages().stream().noneMatch(String::isBlank), "empty text in " + id));
         helper.succeed();
     }

@@ -32,6 +32,11 @@ public final class LoreBooks {
     public static final String TWILIGHT_KEY = "twilightforest.book.";
     /** Twilight Forest's structure hint books ({@code twilightforest.book.<id>}); its fallback "unknown" book says nothing of the world. */
     public static final List<String> TWILIGHT_BOOKS = List.of("lichtower", "labyrinth", "hydralair", "tfstronghold", "darktower", "yeticave", "icetower", "trollcave");
+    /** Vampirism 1.10.13's books in its json's order (read from the jar at run time; a GameTest checks the jar still holds exactly these). */
+    public static final List<String> VAMPIRISM_BOOKS = List.of("hunterdiary1", "thevampire", "poem1", "report1", "report2", "piklach", "report3", "everything", "report4",
+            "report5", "s_olace", "martha1", "volqonah", "vampirediary1", "missingperson1", "missingperson2");
+    // shortcut: Graveyard 4.0.1's chronicle pages (act 1: 17, act 2: 19) counted by hand: Graveyard is on neither our classpath nor CI. Recount on a Graveyard bump.
+    public static final int GRAVEYARD_PAGES = 36;
 
     public record Book(String title, String author, List<String> pages) {
     }
@@ -61,6 +66,11 @@ public final class LoreBooks {
             }
         }
         return out;
+    }
+
+    /** The most lore ids a player can find, with every lore mod present: the discovery list's cap must hold them (spec 7.5). */
+    public static int worstCaseIds() {
+        return OURS_BOOKS.size() + VAMPIRISM_BOOKS.size() + TWILIGHT_BOOKS.size() + GRAVEYARD_PAGES;
     }
 
     public static String ourKey(String book, String part) {

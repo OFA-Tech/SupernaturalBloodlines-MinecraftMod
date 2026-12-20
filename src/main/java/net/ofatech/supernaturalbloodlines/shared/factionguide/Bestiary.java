@@ -111,10 +111,6 @@ public final class Bestiary {
     public static final Set<String> BOSS_IDS = ENTRIES.stream().filter(e -> e.group().equals("bosses")).flatMap(e -> e.members().stream())
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
-    /** The worst-case lore allowance of the cap check (spec 7.5). */
-    // shortcut: counted by hand, not read at run time: Vampirism 1.10.13 has 16 books, Twilight 8, ours 1, Graveyard a handful of chronicles,
-    // so about 35 of 120. Recount when a lore source is added or a lore mod's version is bumped.
-    public static final int LORE_ALLOWANCE = 120;
     /** {@code faction:} ids: the three factions. */
     private static final int FACTION_IDS = 3;
     /** {@code level:} ids: vampire 14, werewolf 14, hunter up to its last level (spec 7.5). */
@@ -202,7 +198,7 @@ public final class Bestiary {
         return !BOSS_IDS.contains(typeId) && byMember(typeId).filter(e -> !e.peaceful() && e.shown(modLoaded, partOn)).isPresent();
     }
 
-    /** The most ids the discovery list can hold with every mod present (spec 7.5), with {@link #LORE_ALLOWANCE} lore ids. */
+    /** The most ids the discovery list can hold with every mod present (spec 7.5), every lore book ({@link LoreBooks#worstCaseIds()}) included. */
     public static int worstCaseIds() {
         Set<String> met = new LinkedHashSet<>(FactionGuide.WATCHED_CREATURES);
         int slain = 0;
@@ -210,6 +206,6 @@ public final class Bestiary {
             met.addAll(e.members());
             slain += e.peaceful() ? 0 : e.members().size();
         }
-        return FACTION_IDS + LEVEL_IDS + FactionGuide.WATCHED_ITEMS.size() + met.size() + slain + LORE_ALLOWANCE;
+        return FACTION_IDS + LEVEL_IDS + FactionGuide.WATCHED_ITEMS.size() + met.size() + slain + LoreBooks.worstCaseIds();
     }
 }

@@ -233,7 +233,7 @@ public final class FactionGuide {
 
     /**
      * {@code now} and {@code ids}, sorted, at most {@code cap}: the new ids that would pass it are left out, so the list never outgrows its sync. The ids come
-     * from fixed sets (worst case {@link Bestiary#worstCaseIds()}), but a pack can add more lore books than its allowance.
+     * from fixed sets (worst case {@link Bestiary#worstCaseIds()}), but a lore mod's update can add books the count does not know.
      */
     public static List<String> merge(List<String> now, Collection<String> ids, int cap) {
         java.util.TreeSet<String> all = new java.util.TreeSet<>(now);
