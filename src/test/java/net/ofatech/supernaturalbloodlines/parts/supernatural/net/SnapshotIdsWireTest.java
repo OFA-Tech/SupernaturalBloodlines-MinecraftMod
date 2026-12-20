@@ -59,7 +59,8 @@ class SnapshotIdsWireTest {
     // 34: Tensura request/evolution lines ride as Components; unnamed NPC names are sent empty and worded by the client (i18n)
     // 35: tensuraProgress holds only the tracked evolution, or one hub.quests.tensura.untracked row; the snapshot's own bytes did not change
     // 36: a real task's side may be "hunter" (Vampirism's hunter faction, the Quests page's Hunter tab); the snapshot's own bytes did not change
-    private static final String GOLDEN_PROTOCOL = "36";
+    // 37: the Bestiary's met:/slain: ids ride in their own synced attachment (supernaturalbloodlines:bestiary), not in faction_guide; the snapshot's own bytes did not change
+    private static final String GOLDEN_PROTOCOL = "37";
     private static final String GOLDEN_HEX = "00000000000b4e4f545f56414d504952450000044e4f4e450000000000010100000000000100";
 
     @Test
