@@ -149,6 +149,7 @@ public final class StageGalleryPage implements HubPageView {
     private void leftCard(HubScreen.Frame f, GalleryState.Ctx c) {
         HubTheme t = f.theme();
         Rect r = f.region(LEFT);
+        f.shows(LEFT, st.section + "|" + st.group + "|" + st.slot); // another tab or slot starts at its top
         int y = f.begin(LEFT);
         int ink = t.ink();
         y = GalleryParts.greyNote(f, c, r.x(), y, r.w(), t.muted());

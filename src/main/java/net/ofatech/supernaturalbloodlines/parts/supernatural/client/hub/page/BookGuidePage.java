@@ -9,6 +9,7 @@ import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitDraw;
+import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiKit;
 
 /**
  * The Grimoire's Guide: contents on the left (roman numerals, dotted leaders to the page), the chapter on the right with a drop cap, and a dog-ear
@@ -41,12 +42,10 @@ public final class BookGuidePage implements HubPageView {
         return new Rect(x - 1, y - ROW_ABOVE, w + 2, ROW);
     }
 
-    /** How far outside its box a focus ring is drawn, at most: 2 px flat (KitDraw), 3 px with a kit picture (UiKit.focus). */
-    static final int RING_OUT = 3;
-
     /** The box given to the focus ring of a row: the band less the ring's reach, so the ring stays inside the row and never crosses its neighbours. */
     static Rect ring(Rect band) {
-        return new Rect(band.x() + RING_OUT, band.y() + RING_OUT, band.w() - 2 * RING_OUT, band.h() - 2 * RING_OUT);
+        int out = UiKit.FOCUS_OUT;
+        return new Rect(band.x() + out, band.y() + out, band.w() - 2 * out, band.h() - 2 * out);
     }
 
     /** The y of the rule over a row that starts a group: the band's top pixel, clear of the text under it and of the row above. */
@@ -92,14 +91,15 @@ public final class BookGuidePage implements HubPageView {
             if (drawn) {
                 f.g.drawString(f.font(), roman(i + 1) + ".", r.x(), y, on ? t.accent() : t.muted(), false);
             }
+            Component mark = marksOpen(i, ids.indexOf(chapter)) ? Component.translatable(BOOK + "reading") : Component.empty();
             if (drawn) {
-                BookKit.leader(f, name, marksOpen(i, ids.indexOf(chapter)) ? Component.translatable(BOOK + "reading") : Component.empty(), r.x() + 30, y, r.w() - 30, on ? t.accent() : t.muted());
+                BookKit.leader(f, name, mark, r.x() + 30, y, r.w() - 30, on ? t.accent() : t.muted());
             }
             if (drawn && i > 0 && FactionGuideView.is(id) && !FactionGuideView.is(ids.get(i - 1))) {
                 f.g.fill(r.x(), ruleY(y), r.right(), ruleY(y) + 1, t.muted());
             }
             String target = "chapter:" + id;
-            f.target(target, hit, List.of(name), () -> chapter = id);
+            f.row(target, hit, name, drawn, BookKit.leaderFits(f.font(), name, mark, r.w() - 30), () -> chapter = id);
             if (drawn && f.focused(target)) {
                 KitDraw.focusRing(f.g, ring(hit), t.focusColor());
             }

@@ -43,8 +43,12 @@ public final class HubScreen extends Screen {
     /**
      * Something on screen that has a tooltip and may be pressed. {@code region} is where it scrolls (null for fixed ones like tabs);
      * {@code shown} is false while it is scrolled out of view: it can still take the keyboard focus, which scrolls it back.
+     * {@code tipOnScreen}: the tooltip only repeats the label the target draws whole, so it is narrated but no box is drawn over its neighbours.
      */
-    public record Target(String id, Rect rect, @Nullable String region, boolean shown, List<Component> tooltip, @Nullable Runnable action) {
+    public record Target(String id, Rect rect, @Nullable String region, boolean shown, List<Component> tooltip, @Nullable Runnable action, boolean tipOnScreen) {
+        public Target(String id, Rect rect, @Nullable String region, boolean shown, List<Component> tooltip, @Nullable Runnable action) {
+            this(id, rect, region, shown, tooltip, action, false);
+        }
     }
 
     /** A person's Profile is a route, not a page: the origin page stays lit in the nav and Esc or Backspace goes back to it. */
@@ -676,11 +680,13 @@ public final class HubScreen extends Screen {
             }
         }
         if (hovered != null) {
-            g.renderComponentTooltip(font, hovered.tooltip(), mouseX, mouseY);
+            if (!hovered.tipOnScreen()) {
+                g.renderComponentTooltip(font, hovered.tooltip(), mouseX, mouseY);
+            }
             return;
         }
         Target focused = keyboard ? target(focus) : null;
-        if (focused != null && focused.shown()) {
+        if (focused != null && focused.shown() && !focused.tipOnScreen()) {
             g.renderComponentTooltip(font, focused.tooltip(), focused.rect().x(), focused.rect().bottom() + 12);
         }
     }
@@ -1227,6 +1233,14 @@ public final class HubScreen extends Screen {
         @Override
         public void target(String id, Rect r, List<Component> tooltip, @Nullable Runnable action) {
             targets.add(new Target(id, r, region, clip == null || r.overlaps(clip), tooltip, action));
+        }
+
+        /**
+         * A list row's target: one not {@code drawn} (half under an edge) takes the focus, which scrolls it in, but not the mouse; with {@code labelWhole}
+         * its tooltip, the label it draws uncut, is narrated but not drawn over the rows beside it.
+         */
+        public void row(String id, Rect r, Component label, boolean drawn, boolean labelWhole, @Nullable Runnable action) {
+            targets.add(new Target(id, r, region, drawn && (clip == null || r.overlaps(clip)), List.of(label), action, labelWhole));
         }
 
         @Override

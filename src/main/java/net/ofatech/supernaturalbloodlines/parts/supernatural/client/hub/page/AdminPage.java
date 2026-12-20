@@ -173,6 +173,7 @@ public final class AdminPage implements HubPageView {
             absorb(snap);
         }
         Rect r = f.region(HubLayout.MAIN);
+        f.shows(HubLayout.MAIN, section); // another section starts at its top
         int y = f.begin(HubLayout.MAIN);
         y = PageKit.title(f, Component.translatable(KEY + "title"), r.x(), y, r.w(), t.accent());
         t.drawRule(f.g, r.x(), y + 2, r.w());

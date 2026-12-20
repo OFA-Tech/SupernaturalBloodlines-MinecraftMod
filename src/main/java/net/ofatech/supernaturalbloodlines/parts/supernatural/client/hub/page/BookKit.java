@@ -115,13 +115,22 @@ public final class BookKit {
     /** The capital is as tall as this many lines of text (twice the font's 8 px, in 9 px lines). */
     private static final int CAP_LINES = 2;
     /** "Label ........ value": dotted leaders between a label and a value. Returns the y under it. */
+    /** The value of a {@link #leader} as drawn: both end in an ellipsis when they do not fit, like every other label in the hub. */
+    private static String leaderValue(Font font, Component label, Component value, int w) {
+        int vw = Math.min(font.width(value), Math.max(w / 3, w - font.width(label) - 8));
+        return net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(value.getString(), vw, font::width);
+    }
+
+    /** Whether a {@link #leader} draws its label whole, not cut. */
+    static boolean leaderFits(Font font, Component label, Component value, int w) {
+        return font.width(label) <= w - font.width(leaderValue(font, label, value, w)) - 8;
+    }
+
     static int leader(HubScreen.Frame f, Component label, Component value, int x, int y, int w, int valueColor) {
         HubTheme t = f.theme();
         Font font = f.font();
         int lw = font.width(label);
-        int vw = Math.min(font.width(value), Math.max(w / 3, w - lw - 8));
-        // both end in an ellipsis when they do not fit, like every other label in the hub
-        String v = net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(value.getString(), vw, font::width);
+        String v = leaderValue(font, label, value, w);
         int room = w - font.width(v) - 8;
         String l = lw > room ? net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(label.getString(), Math.max(8, room), font::width) : label.getString();
         if (!f.whole(y, 10)) {
@@ -338,7 +347,7 @@ public final class BookKit {
         return y + 20;
     }
 
-    /** A row of filters (All, SB, VMP...): the chosen one underlined. Returns the chosen index, and the y under the row. */
+    /** A row of filters (All, SB, VMP...): the chosen one underlined. A tab that does not fit starts a second line. Returns the y under the last line. */
     static int filterRow(HubScreen.Frame f, List<String> labels, int chosen, int x, int y, int w, java.util.function.IntConsumer pick) {
         HubTheme t = f.theme();
         int cx = x;

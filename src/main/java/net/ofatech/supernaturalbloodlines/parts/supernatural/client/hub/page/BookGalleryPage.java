@@ -81,6 +81,7 @@ public final class BookGalleryPage implements HubPageView {
         t.drawRule(f.g, x, y + 2, w);
         y += 8;
         f.reserveTop(HubLayout.MAIN, y - r.y());
+        f.shows(HubLayout.MAIN, st.section + "|" + st.group + "|" + st.slot); // another tab or slot starts at its top
         y = f.begin(HubLayout.MAIN);
 
         boolean fit = raceGallery() && st.slot != null;

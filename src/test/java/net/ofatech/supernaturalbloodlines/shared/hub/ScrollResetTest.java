@@ -21,6 +21,19 @@ class ScrollResetTest {
     }
 
     @Test
+    void anotherLadderOrTabStartsAtTheTop() {
+        // the Path pages key on the races of the ladders shown (a fresh list each frame), Skills and Admin on their tab or section
+        ScrollKeys keys = new ScrollKeys();
+        var vampire = net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace.VAMPIRE;
+        var werewolf = net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace.WEREWOLF;
+        assertFalse(keys.opened("main", java.util.List.of(vampire)));
+        assertFalse(keys.opened("main", new java.util.ArrayList<>(java.util.List.of(vampire))), "the same ladder in a new list keeps its scroll");
+        assertTrue(keys.opened("main", java.util.List.of(werewolf)), "the hybrid's other ladder starts at the top");
+        assertFalse(keys.opened("tabs", "MAP"));
+        assertTrue(keys.opened("tabs", "MASTERY"), "another Skills tab starts at the top");
+    }
+
+    @Test
     void theScrollNeverPassesTheEndOfTheContent() {
         // a viewport from 40 to 200 scrolled 500 down a long chapter; a short chapter (40 px of text) is drawn with that stale offset
         int clipTop = 40;

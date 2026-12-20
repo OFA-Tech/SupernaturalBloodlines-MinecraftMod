@@ -69,6 +69,7 @@ public final class PathPage implements HubPageView {
         if (pin) {
             f.reserve(HubLayout.MAIN, pinH + 4);
         }
+        f.shows(HubLayout.MAIN, LadderTabs.shown(f).stream().map(HubModel.LadderView::race).toList()); // another ladder starts at its top
         int y = f.begin(HubLayout.MAIN);
         f.g.drawString(f.font(), Component.translatable(KEY + "book_of"), r.x(), y, t.muted(), false);
         y = PageKit.title(f, v.player().getName(), r.x(), y + PageKit.LINE, r.w(), t.accent());

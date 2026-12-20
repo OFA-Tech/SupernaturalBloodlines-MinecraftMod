@@ -228,10 +228,13 @@ public final class UiKit {
         return KitFaces.resolveFace(KitFaces.face(theme.kit(), part), s == null ? null : s.middle());
     }
 
-    /** The focus ring round {@code r}: the kit's picture (two pixels outside it), or the theme's focus colour in a two pixel frame when the picture is gone. */
+    /** How far outside its box the focus ring reaches, at most: the kit's picture; the flat frame reaches 2 px. */
+    public static final int FOCUS_OUT = 3;
+
+    /** The focus ring round {@code r}: the kit's picture ({@link #FOCUS_OUT} pixels outside it), or the theme's focus colour in a two pixel frame when the picture is gone. */
     public static void focus(GuiGraphics g, KitColors theme, Rect r) {
         if (entry(theme.kit(), Part.FOCUS).present()) {
-            draw(g, theme, Part.FOCUS, r.x() - 3, r.y() - 3, r.w() + 6, r.h() + 6);
+            draw(g, theme, Part.FOCUS, r.x() - FOCUS_OUT, r.y() - FOCUS_OUT, r.w() + 2 * FOCUS_OUT, r.h() + 2 * FOCUS_OUT);
         } else {
             flat(g, theme, Flat.RING, r.x() - 2, r.y() - 2, r.w() + 4, r.h() + 4);
         }

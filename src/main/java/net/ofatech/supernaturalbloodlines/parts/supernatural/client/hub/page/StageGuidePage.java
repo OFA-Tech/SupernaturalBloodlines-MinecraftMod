@@ -55,7 +55,7 @@ public final class StageGuidePage implements HubPageView {
                 }
             }
             String target = "chapter:" + id;
-            f.target(target, hit, List.of(name), () -> chapter = id);
+            f.row(target, hit, name, drawn, f.font().width(name) <= r.w() - 34, () -> chapter = id);
             if (drawn && f.focused(target)) {
                 KitDraw.focusRing(f.g, hit, t.focusColor());
             }

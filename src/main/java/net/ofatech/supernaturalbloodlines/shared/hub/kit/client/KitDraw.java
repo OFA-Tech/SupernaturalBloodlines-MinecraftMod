@@ -216,7 +216,7 @@ public final class KitDraw {
         });
     }
 
-    /** The focus ring: a 2 px frame drawn 2 px outside {@code r}, in {@code color} (the theme's focus colour). */
+    /** The focus ring round {@code r}, reaching at most {@link UiKit#FOCUS_OUT} px outside it: the kit's picture, else a 2 px frame in {@code color} (the theme's focus colour). */
     public static void focusRing(GuiGraphics g, Rect r, int color) {
         if (active != null) {
             UiKit.focus(g, active, r);

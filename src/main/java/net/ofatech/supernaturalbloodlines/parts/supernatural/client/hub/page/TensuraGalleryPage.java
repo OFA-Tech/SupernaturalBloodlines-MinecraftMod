@@ -51,6 +51,7 @@ public final class TensuraGalleryPage implements HubPageView {
         int gw = r.right() - gx;
         int headBottom = head(f, c, gx + 6, y + 2, gw - 12);
         f.reserveTop(FULL, headBottom - r.y());
+        f.shows(FULL, st.section + "|" + st.group + "|" + st.slot); // another tab or slot starts at its top
         y = f.begin(FULL);
         int left = left(f, c, x, y + 2, leftW, r);
         int right = right(f, c, gx, y + 2, gw, left - 16);

@@ -18,7 +18,8 @@ class BookGuidePageTest {
             assertTrue(rule >= band.y() && rule + 1 <= y, "the group rule is inside the band, above its text");
             assertTrue(rule >= y - BookGuidePage.ROW + font, "and below the text of the row above");
             var ring = BookGuidePage.ring(band);
-            assertTrue(ring.y() - BookGuidePage.RING_OUT >= band.y() && ring.bottom() + BookGuidePage.RING_OUT <= next.y(), "the focus ring stays in its row");
+            int out = net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiKit.FOCUS_OUT;
+            assertTrue(ring.y() - out >= band.y() && ring.bottom() + out <= next.y(), "the focus ring stays in its row");
             assertTrue(ring.h() > 0, "and still has a box to frame");
         }
     }

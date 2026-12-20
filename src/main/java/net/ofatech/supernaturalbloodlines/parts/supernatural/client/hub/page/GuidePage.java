@@ -39,7 +39,7 @@ public final class GuidePage implements HubPageView {
                 f.g.drawString(f.font(), on ? Component.literal("\u203a ").append(name) : name, r.x() + (on ? 0 : 6), y, on ? t.accent() : FactionGuideView.color(id, t.ink(), t), false);
             }
             String target = "chapter:" + id;
-            f.target(target, hit, List.of(name), () -> chapter = id);
+            f.row(target, hit, name, drawn, f.font().width(Component.literal("\u203a ").append(name)) <= r.w(), () -> chapter = id);
             if (drawn && f.focused(target)) {
                 t.drawFocus(f.g, hit);
             }

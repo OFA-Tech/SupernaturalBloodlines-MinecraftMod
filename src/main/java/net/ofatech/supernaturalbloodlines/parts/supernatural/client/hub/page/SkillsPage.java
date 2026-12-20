@@ -57,6 +57,7 @@ public final class SkillsPage implements HubPageView {
             tab = Tab.MAP;
         }
         Rect r = f.region(HubLayout.MAIN);
+        f.shows(HubLayout.MAIN, tab); // another tab starts at its top
         int y = f.begin(HubLayout.MAIN);
         y = tabs(f, r, y);
         switch (tab) {
