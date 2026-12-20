@@ -14,7 +14,7 @@ public final class GuideMarks {
     /** A new list: {@code id} removed if there, else added at the end unless the list is full. */
     public static List<String> toggle(List<String> marks, String id) {
         List<String> out = new ArrayList<>(marks);
-        if (!out.remove(id) && !full(marks)) {
+        if (!out.removeIf(id::equals) && !full(marks)) {
             out.add(id);
         }
         return List.copyOf(out);

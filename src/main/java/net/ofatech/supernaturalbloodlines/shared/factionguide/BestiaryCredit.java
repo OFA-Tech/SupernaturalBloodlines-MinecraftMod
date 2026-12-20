@@ -33,9 +33,9 @@ public final class BestiaryCredit {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, BestiaryCredit::onDeath);
     }
 
-    /** A {@code /kill} or the void is no fight: it credits nobody. */
+    /** A {@code /kill}, the void or a bare {@code /damage} (generic, from nobody) is no fight: it credits nobody. */
     public static boolean counts(DamageSource s) {
-        return !s.is(DamageTypes.GENERIC_KILL) && !s.is(DamageTypes.FELL_OUT_OF_WORLD);
+        return !s.is(DamageTypes.GENERIC_KILL) && !s.is(DamageTypes.FELL_OUT_OF_WORLD) && !(s.is(DamageTypes.GENERIC) && s.getEntity() == null);
     }
 
     private static void onDeath(LivingDeathEvent e) {

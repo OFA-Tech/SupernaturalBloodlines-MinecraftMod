@@ -138,7 +138,7 @@ public final class HubClientConfig {
     /** The bookmarks, oldest first; a hand-edited file is cut to {@link GuideMarks#MAX}. */
     public static java.util.List<String> guideBookmarks() {
         try {
-            return GUIDE_BOOKMARKS.get().stream().limit(GuideMarks.MAX).map(String::valueOf).toList();
+            return GUIDE_BOOKMARKS.get().stream().map(String::valueOf).distinct().limit(GuideMarks.MAX).toList(); // a hand-edited twin would jam the star
         } catch (IllegalStateException notLoaded) {
             return java.util.List.of();
         }

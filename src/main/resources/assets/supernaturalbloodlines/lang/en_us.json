@@ -2257,6 +2257,8 @@
   "supernaturalbloodlines.hub.guide.bookmark.add": "Bookmark this entry",
   "supernaturalbloodlines.hub.guide.bookmark.remove": "Remove bookmark",
   "supernaturalbloodlines.hub.guide.bookmark.full": "Bookmarks full (%s): remove one first",
+  "supernaturalbloodlines.hub.guide.bookmark.add_drop": "Bookmark this entry (drops %s bookmarks of entries not shown here)",
+  "supernaturalbloodlines.hub.guide.search.short": "Type at least %s letters to search",
   "supernaturalbloodlines.hub.guide.search": "Search the Guide",
   "supernaturalbloodlines.hub.guide.search.hint": "Type to search the entries you have unlocked",
   "supernaturalbloodlines.hub.guide.search.empty": "No entry matches.",

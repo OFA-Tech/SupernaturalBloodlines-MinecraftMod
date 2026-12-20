@@ -21,11 +21,13 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSea
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSections;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSections.Entry;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSections.Section;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClientConfig;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.Bestiary;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.LoreBooks;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
+import net.ofatech.supernaturalbloodlines.shared.hub.HubHooks;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText;
@@ -50,8 +52,15 @@ final class GuideModel {
     private static Integer indexKey;
     /** Bumped by a resource reload (the language), so the index is built again. */
     private static int lang;
-    /** The Tensura look is drawing this frame: a Bestiary entry not yet seen is "Unidentified" (set by {@link GuideCodex#prepare}). */
-    static boolean tensura;
+    /** The Tensura look, where a Bestiary entry not yet seen is "Unidentified". */
+    static boolean tensura(HubTheme t) {
+        return "tensura".equals(t.kit());
+    }
+
+    /** {@link #tensura(HubTheme)} for the theme the hub draws with, read where no frame is at hand (titles, narration). */
+    static boolean tensura() {
+        return HubClientConfig.resolve(HubClientConfig.theme(), id -> HubHooks.theme(id).isPresent()) == HubClientConfig.ThemeId.TENSURA;
+    }
 
     private GuideModel() {
     }
@@ -91,7 +100,7 @@ final class GuideModel {
 
     static Component title(Entry e) {
         if (!unlocked(e)) {
-            return Component.translatable(tensura && beast(e) != null ? Bestiary.KEYS + "tensura.unknown" : FactionGuide.OURS + "locked");
+            return Component.translatable(tensura() && beast(e) != null ? Bestiary.KEYS + "tensura.unknown" : FactionGuide.OURS + "locked");
         }
         return switch (e.kind()) {
             case FACTION -> FactionGuideView.title(e.id());
@@ -250,7 +259,7 @@ final class GuideModel {
             return FactionGuideView.draw(f, e.id(), x, y, w);
         }
         if (!unlocked(e)) {
-            if (tensura && beast(e) != null) {
+            if (tensura(t) && beast(e) != null) {
                 y = PageKit.wrapped(f, Component.translatable(Bestiary.KEYS + "tensura.failed"), x, y, w, t.accent()) + 4;
             }
             return PageKit.wrapped(f, hint(e), x, y, w, t.muted());

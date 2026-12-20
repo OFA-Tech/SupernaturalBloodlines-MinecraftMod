@@ -95,19 +95,12 @@ public final class DeucalionEvents {
         if (d.tally().isEmpty() && SparkHandler.killerOf(d, e.getSource()) instanceof ServerPlayer killer) {
             d.tally().add(killer.getUUID(), 1F);
         }
-        credit(level, d, e.getSource(), d.tally());
+        // the Bestiary's defeat: never for a /kill or the void, though the reward below still pays then
+        BossCredit.defeated(level, d, e.getSource(), d.tally().entries().keySet());
         ServerPlayer top = d.tally().top().map(id -> SireCall.player(level.getServer(), id)).orElse(null);
         payReward(level, top);
         index.setDirty();
         BossIndex.flush(level.getServer());
-    }
-
-    /** The Bestiary's defeat (spec 7.4): never for a {@code /kill} or the void, though the reward above still pays then. Public for Peter. */
-    public static void credit(ServerLevel level, net.minecraft.world.entity.LivingEntity boss, net.minecraft.world.damagesource.DamageSource source, net.ofatech.supernaturalbloodlines.core.boss.DamageTally tally) {
-        if (net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.counts(source)) {
-            net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.defeated(level, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).toString(), boss.blockPosition(),
-                    tally.entries().keySet(), Deals.playerBehind(level.getServer(), source.getEntity())); // the resolver the tally uses: it follows a minion's lord too
-        }
     }
 
     /** The reward, once: the sparks and the Roar for {@code recipient}, who may be null (nobody to pay). Whether it was paid. */

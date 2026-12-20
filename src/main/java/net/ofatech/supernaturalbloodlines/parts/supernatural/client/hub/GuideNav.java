@@ -20,6 +20,8 @@ public final class GuideNav {
     private static final Deque<Location> STACK = new ArrayDeque<>();
     private static Location at = Location.LANDING;
     private static String query = "";
+    /** Whether the landing page's search field has the keyboard; cleared on logout and when the hub leaves the Guide. */
+    private static boolean typing;
 
     private GuideNav() {
     }
@@ -68,6 +70,15 @@ public final class GuideNav {
         STACK.clear();
         at = Location.LANDING;
         query = "";
+        typing = false;
+    }
+
+    public static boolean typing() {
+        return typing;
+    }
+
+    public static void typing(boolean on) {
+        typing = on;
     }
 
     public static String query() {

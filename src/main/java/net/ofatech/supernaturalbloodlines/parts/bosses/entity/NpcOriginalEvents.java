@@ -3,7 +3,6 @@ package net.ofatech.supernaturalbloodlines.parts.bosses.entity;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +27,6 @@ import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineDeath;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineWarning;
 import net.ofatech.supernaturalbloodlines.parts.species.original.OriginalRules;
-import net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit;
 
 /** What a blow does to an NPC Original ({@link DefeatRules}), and what their death does to the world ({@link LineDeath}). */
 public final class NpcOriginalEvents {
@@ -121,9 +119,8 @@ public final class NpcOriginalEvents {
 
     /** The Bestiary's defeat for whoever brought him down by a blow, and those near (spec 7.4); {@code desiccate()} itself credits nobody, so the command does not. */
     private static void credit(NpcOriginalBoss boss, DamageSource source) {
-        if ((boss.isDesiccated() || !boss.isAlive()) && boss.level() instanceof ServerLevel level && BestiaryCredit.counts(source)) {
-            BestiaryCredit.defeated(level, BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).toString(), boss.blockPosition(), java.util.List.of(),
-                    Deals.playerBehind(level.getServer(), source.getEntity()));
+        if ((boss.isDesiccated() || !boss.isAlive()) && boss.level() instanceof ServerLevel level) {
+            BossCredit.defeated(level, boss, source, java.util.List.of());
         }
     }
 

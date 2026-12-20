@@ -281,6 +281,7 @@ public final class HubScreen extends Screen {
             moon = false;
             leaveAppearance();
             page = p;
+            GuideNav.typing(false); // the Guide's search field lets go of the keyboard when the page changes
             resetScroll();
             HubClient.remember(p);
             triggerImmediateNarration(true);

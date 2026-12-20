@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The player behind an ordinary creature's death: the attacker, the victim's kill credit when the blow names nobody, or a pet's owner (by uuid, server-wide).
  * Vanilla only, as it runs without Vampirism: a minion's kill credits nobody here. The bosses (Vampirism present) use {@code Deals.playerBehind}, which also
- * follows a minion to its lord.
+ * follows a minion to its lord. A change to the pet-owner rule goes in both.
  */
 public final class KillCredit {
     /** GameTests: the players to look in instead of the server's (fake players are in no player list). */

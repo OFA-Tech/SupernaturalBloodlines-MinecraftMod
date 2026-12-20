@@ -44,4 +44,9 @@ class GuideMarksTest {
         List<String> notFull = marks.subList(0, 10);
         assertEquals(notFull, GuideMarks.makeRoom(notFull, id -> false), "a list with room keeps what it does not show");
     }
+
+    @Test
+    void aTwinIsRemovedWithItsMark() {
+        assertEquals(List.of("moon"), GuideMarks.toggle(List.of("hub", "moon", "hub"), "hub"), "a hand-edited twin must not leave the star stuck on");
+    }
 }

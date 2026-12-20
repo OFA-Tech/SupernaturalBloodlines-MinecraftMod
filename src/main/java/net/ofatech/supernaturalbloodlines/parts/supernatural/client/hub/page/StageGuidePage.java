@@ -27,7 +27,7 @@ public final class StageGuidePage implements HubPageView {
 
     /** The Tensura look: the list on the left, the info on the right, diamonds and capitals. */
     private static boolean tensura(HubScreen.Frame f) {
-        return "tensura".equals(f.theme().kit());
+        return GuideModel.tensura(f.theme());
     }
 
     @Override

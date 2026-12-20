@@ -34,7 +34,6 @@ final class GuideCodex {
     private static final String KEY = GuideModel.KEY;
     private static final int MAX_QUERY = 32;
     /** The search field has the keyboard (every key goes to it). */
-    private static boolean typing;
     private static List<GuideSearch.Doc> lastIndex;
     private static String lastQuery = "";
     private static List<GuideSearch.Doc> lastFound = List.of();
@@ -96,7 +95,6 @@ final class GuideCodex {
     /** Works out the location: the Guide falls back to its landing page when what it showed is gone, and Continue reading remembers an open entry. */
     static View prepare(HubScreen.Frame f) {
         BestiaryView.noHead();
-        GuideModel.tensura = "tensura".equals(f.theme().kit());
         List<Section> shown = GuideModel.sections(f.view.context());
         GuideNav.keepIn(shown.stream().flatMap(s -> s.entries().stream()).map(Entry::id).toList(), shown.stream().map(Section::id).collect(Collectors.toSet()));
         GuideNav.Location at = GuideNav.at();
@@ -106,7 +104,7 @@ final class GuideCodex {
             HubClientConfig.setGuideLastEntry(entry.id()); // writes only when it changes (B18)
         }
         if (section != null) {
-            typing = false; // the field is only on the landing page
+            GuideNav.typing(false); // the field is only on the landing page
         }
         return new View(shown, section, entry);
     }
@@ -174,9 +172,13 @@ final class GuideCodex {
         return out;
     }
 
-    /** Continue reading (when its entry is shown here) and the bookmarks that are shown here; a bookmark of a mod or race not here is kept but not drawn. */
+    /** Continue reading (when its entry is shown here) and the bookmarks that are shown here; a bookmark of a mod or race not here is kept but not drawn, until a full list needs its slot (see {@link #star}). */
     static List<Row> personalRows(View v) {
         List<Row> out = new ArrayList<>();
+        int typed = GuideSearch.fold(GuideNav.query()).strip().length();
+        if (typed > 0 && typed < GuideSearch.MIN) {
+            out.add(Row.note(Component.translatable(KEY + "search.short", GuideSearch.MIN))); // one letter searches nothing: say why
+        }
         Entry last = GuideModel.entry(v.sections(), HubClientConfig.guideLastEntry());
         if (last != null) {
             out.add(Row.heading(Component.translatable(KEY + "continue"), null));
@@ -356,10 +358,10 @@ final class GuideCodex {
         String q = GuideNav.query();
         Component hint = Component.translatable(KEY + "search.hint");
         Component name = Component.translatable(KEY + "search");
-        String text = q.isEmpty() && !typing ? LabelFit.cut(name.getString(), box.w() - 9, f.font()::width) : q;
+        String text = q.isEmpty() && !GuideNav.typing() ? LabelFit.cut(name.getString(), box.w() - 9, f.font()::width) : q;
         // the field's name first, then what is typed (or the hint), so a screen reader says what the field is
         Component tip = name.copy().append(q.isEmpty() ? Component.literal(". ").append(hint) : Component.literal(": " + q));
-        PageWidgets.field(f, SEARCH, box, text, q.length(), typing, false, tip, () -> typing = true);
+        PageWidgets.field(f, SEARCH, box, text, q.length(), GuideNav.typing(), false, tip, () -> GuideNav.typing(true));
     }
 
     /**
@@ -416,7 +418,10 @@ final class GuideCodex {
         List<String> marks = on ? stored : GuideMarks.makeRoom(stored, id -> GuideModel.entry(v.sections(), id) != null);
         boolean can = on || !GuideMarks.full(marks);
         Rect r = new Rect(x - 1, y, 10, 10);
-        Component name = Component.translatable(KEY + (on ? "bookmark.remove" : can ? "bookmark.add" : "bookmark.full"), GuideMarks.MAX);
+        int dropped = stored.size() - marks.size(); // bookmarks of entries not shown here, given up to make room: say so before the click
+        Component name = on ? Component.translatable(KEY + "bookmark.remove")
+                : !can ? Component.translatable(KEY + "bookmark.full", GuideMarks.MAX)
+                : dropped > 0 ? Component.translatable(KEY + "bookmark.add_drop", dropped) : Component.translatable(KEY + "bookmark.add");
         if (f.whole(r.y(), r.h()) && r.y() >= f.clipTop()) {
             HubTheme t = f.theme();
             f.g.drawString(f.font(), on ? "\u2605" : "\u2606", x, y, on || can && f.hovered(r) ? t.accent() : t.muted(), false);
@@ -443,13 +448,13 @@ final class GuideCodex {
     // ---- keys
 
     static boolean typing() {
-        return typing;
+        return GuideNav.typing();
     }
 
     /** Esc and Backspace: the field first while typing; otherwise Back, false when there is nothing to go back to (the hub then does its own Back). */
     static boolean keyPressed(int key, int modifiers) {
         String q = GuideNav.query();
-        if (typing) {
+        if (GuideNav.typing()) {
             switch (key) {
                 case GLFW.GLFW_KEY_BACKSPACE -> {
                     if (!q.isEmpty()) {
@@ -459,12 +464,12 @@ final class GuideCodex {
                 // the first Esc clears the query, the next leaves the field
                 case GLFW.GLFW_KEY_ESCAPE -> {
                     if (q.isEmpty()) {
-                        typing = false;
+                        GuideNav.typing(false);
                     } else {
                         GuideNav.query("");
                     }
                 }
-                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_TAB -> typing = false;
+                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_TAB -> GuideNav.typing(false);
                 default -> {
                 }
             }
@@ -486,9 +491,9 @@ final class GuideCodex {
 
     /** A typed character goes into the field while typing; otherwise {@code /} on the landing page opens the field and is not typed (B19). */
     static boolean charTyped(char c) {
-        if (!typing) {
+        if (!GuideNav.typing()) {
             if (c == '/' && GuideNav.at().section() == null) {
-                typing = true;
+                GuideNav.typing(true);
                 return true;
             }
             return false;

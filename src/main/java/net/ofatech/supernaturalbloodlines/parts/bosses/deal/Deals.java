@@ -115,7 +115,7 @@ public final class Deals {
         Entity who = attacker;
         for (int hops = 0; hops < 3 && who != null && !(who instanceof ServerPlayer); hops++) {
             if (who instanceof OwnableEntity ownable) {
-                // by uuid, server-wide: the owner may be in another dimension, where getOwner() would not find them
+                // the same pet-owner rule as KillCredit.playerOf (ordinary kills); change both. By uuid, server-wide: the owner may be in another dimension, where getOwner() would not find them
                 java.util.UUID id = ownable.getOwnerUUID();
                 who = id == null ? null : SireCall.player(server, id);
             } else if (who instanceof de.teamlapen.vampirism.api.entity.minion.IMinionEntity minion) {

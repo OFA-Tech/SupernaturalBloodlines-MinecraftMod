@@ -29,6 +29,10 @@ public final class Bestiary {
      */
     public record Entry(String id, List<String> members, String group, String part, List<String> mods, boolean peaceful, boolean boss, List<Para> paras,
             List<String> drops, String modText) {
+        /** Whether this entry is in the run: its part on and all its mods loaded. */
+        public boolean shown(Predicate<String> modLoaded, Predicate<String> partOn) {
+            return partOn.test(part) && mods.stream().allMatch(modLoaded);
+        }
     }
 
     public static final String KEYS = "supernaturalbloodlines.hub.guide.bestiary.";
@@ -108,6 +112,8 @@ public final class Bestiary {
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** The worst-case lore allowance of the cap check (spec 7.5). */
+    // shortcut: counted by hand, not read at run time: Vampirism 1.10.13 has 16 books, Twilight 8, ours 1, Graveyard a handful of chronicles,
+    // so about 35 of 120. Recount when a lore source is added or a lore mod's version is bumped.
     public static final int LORE_ALLOWANCE = 120;
     /** {@code faction:} ids: the three factions. */
     private static final int FACTION_IDS = 3;
@@ -154,7 +160,7 @@ public final class Bestiary {
 
     /** The entries whose part is on and whose mods are loaded (D5: gated entries are absent, not locked). */
     public static List<Entry> visible(Predicate<String> modLoaded, Predicate<String> partOn) {
-        return ENTRIES.stream().filter(e -> partOn.test(e.part()) && e.mods().stream().allMatch(modLoaded)).toList();
+        return ENTRIES.stream().filter(e -> e.shown(modLoaded, partOn)).toList();
     }
 
     /** Defeated by any {@code slain:} member id (peaceful entries have none), else Seen by any {@code met:} member id. */
@@ -193,7 +199,7 @@ public final class Bestiary {
     /** Whether a kill of {@code typeId} earns {@code slain:} through the ordinary death listener: a non-peaceful visible member that is not a boss id. */
     public static boolean creditsKill(String typeId, Predicate<String> modLoaded, Predicate<String> partOn) {
         // membership first: this runs for every death in the world
-        return !BOSS_IDS.contains(typeId) && byMember(typeId).filter(e -> !e.peaceful() && partOn.test(e.part()) && e.mods().stream().allMatch(modLoaded)).isPresent();
+        return !BOSS_IDS.contains(typeId) && byMember(typeId).filter(e -> !e.peaceful() && e.shown(modLoaded, partOn)).isPresent();
     }
 
     /** The most ids the discovery list can hold with every mod present (spec 7.5), with {@link #LORE_ALLOWANCE} lore ids. */

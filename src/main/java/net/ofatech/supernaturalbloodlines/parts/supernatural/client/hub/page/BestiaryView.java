@@ -176,7 +176,7 @@ final class BestiaryView {
         return PageKit.wrapped(f, Component.translatable(Bestiary.key(b.id(), "where")), x, y, w, t.ink()) + 2;
     }
 
-    /** A drag on the head's model turns it (with reduced motion too). */
+    /** A drag on the head's model turns it (with reduced motion too). Mouse only, by design: the model is decoration beside the facts, which the keyboard reaches. */
     static boolean mouseDragged(double mouseX, double mouseY, double dx, int button) {
         if (button != 0 || modelBox == null || !modelBox.contains((int) mouseX, (int) mouseY)) {
             return false;

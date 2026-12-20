@@ -99,13 +99,13 @@ public final class BestiaryGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void hybridKillGivesSlain(GameTestHelper helper) {
         String id = NS + ":hybrid_mob";
-        Optional<LivingEntity> hybrid = Bestiary.creditsKill(id, ModList.get()::isLoaded, EnabledParts::isEnabled) ? make(helper, id) : Optional.empty();
-        if (hybrid.isEmpty()) {
+        if (!Bestiary.creditsKill(id, ModList.get()::isLoaded, EnabledParts::isEnabled)) {
             helper.succeed(); // no species part, or no Werewolves: the Hybrid is not in this run
             return;
         }
+        LivingEntity hybrid = make(helper, id).orElseThrow(() -> new AssertionError("the Hybrid is credited but cannot be made"));
         ServerPlayer p = TestPlayers.create(helper);
-        die(hybrid.get(), p.damageSources().playerAttack(p));
+        die(hybrid, p.damageSources().playerAttack(p));
         helper.assertTrue(FactionGuideSaved.found(p).containsAll(List.of(Bestiary.slain(id), FactionGuide.met(id))), "no slain and met: " + FactionGuideSaved.found(p));
         helper.succeed();
     }
@@ -147,7 +147,11 @@ public final class BestiaryGameTests {
         LivingEntity second = victim(helper).orElseThrow();
         second.setLastHurtByPlayer(p);
         die(second, helper.getLevel().damageSources().genericKill());
-        helper.assertTrue(FactionGuideSaved.found(p).stream().noneMatch(s -> s.startsWith("slain:")), "a void or /kill death gave credit: " + FactionGuideSaved.found(p));
+        // a bare /damage: generic, from nobody
+        LivingEntity fourth = victim(helper).orElseThrow();
+        fourth.setLastHurtByPlayer(p);
+        die(fourth, helper.getLevel().damageSources().generic());
+        helper.assertTrue(FactionGuideSaved.found(p).stream().noneMatch(s -> s.startsWith("slain:")), "a void, /kill or /damage death gave credit: " + FactionGuideSaved.found(p));
         // control: the same kill credit with a real blow counts
         LivingEntity third = victim(helper).orElseThrow();
         third.setLastHurtByPlayer(p);
@@ -159,13 +163,13 @@ public final class BestiaryGameTests {
     @GameTest(template = "empty", templateNamespace = NS)
     public static void peacefulKillGivesNoSlain(GameTestHelper helper) {
         String id = NS + ":werewolf_villager";
-        Optional<LivingEntity> villager = Bestiary.visible(ModList.get()::isLoaded, EnabledParts::isEnabled).stream().anyMatch(e -> e.id().equals(id)) ? make(helper, id) : Optional.empty();
-        if (villager.isEmpty()) {
-            helper.succeed();
+        if (Bestiary.visible(ModList.get()::isLoaded, EnabledParts::isEnabled).stream().noneMatch(e -> e.id().equals(id))) {
+            helper.succeed(); // no Werewolves: no werewolf villager in this run
             return;
         }
+        LivingEntity villager = make(helper, id).orElseThrow(() -> new AssertionError("the werewolf villager is shown but cannot be made"));
         ServerPlayer p = TestPlayers.create(helper);
-        die(villager.get(), p.damageSources().playerAttack(p));
+        die(villager, p.damageSources().playerAttack(p));
         helper.assertTrue(!FactionGuideSaved.found(p).contains(Bestiary.slain(id)), "a peaceful kill gave slain");
         helper.succeed();
     }
