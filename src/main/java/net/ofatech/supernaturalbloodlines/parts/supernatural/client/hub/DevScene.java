@@ -556,6 +556,17 @@ final class DevScene {
             });
         }
         // "fp": the first person, with the GUI on (a hidden GUI hides the hand too); "rear": the third person from behind
+        // "emptyhand": the first empty hotbar slot is selected, so first person shows the bare arm
+        if (flags.contains("emptyhand") && mc.player != null && mc.getConnection() != null) {
+            var inv = mc.player.getInventory();
+            for (int slot = 0; slot < 9; slot++) {
+                if (inv.getItem(slot).isEmpty()) {
+                    inv.selected = slot;
+                    mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(slot));
+                    break;
+                }
+            }
+        }
         mc.options.setCameraType(flags.contains("fp") ? CameraType.FIRST_PERSON : flags.contains("rear") ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
         // "hitbox": the boxes F3+B draws (the hitbox and the eye line), to check what you see is what you hit
         mc.getEntityRenderDispatcher().setRenderHitBoxes(flags.contains("hitbox"));
