@@ -452,6 +452,20 @@ publishing {
     }
 }
 
+// Re:Zero Tensura's enableSharedInventory defaults to true and gives every player one inventory, so GameTest players
+// overwrite each other's items; the owner's pack turns it off, and so does the GameTest run when the jar is in -PaddonJars
+if (project.hasProperty('addonJars') && fileTree(dir: project.property('addonJars'), include: 'rezero_tensura*.jar').files) {
+    def cfg = file((project.findProperty('gameTestDir') ?: 'run').toString() + '/config/rezero_tensura-iseng.toml')
+    tasks.named('runGameTestServer') {
+        doFirst {
+            cfg.parentFile.mkdirs()
+            cfg.text = cfg.exists() && cfg.text.contains('enableSharedInventory')
+                    ? cfg.text.replaceAll(/enableSharedInventory\s*=\s*\w+/, 'enableSharedInventory = false')
+                    : '[gameplay]\n\tenableSharedInventory = false\n'
+        }
+    }
+}
+
 // -PpartsOff=enchantedTensura,vampirismTensura writes those part switches as false into the run config for
 // runGameTestServer, and restores the original file afterwards (also when the run fails).
 def partsOffConfig = file((project.findProperty('gameTestDir') ?: 'run').toString() + '/config/supernaturalbloodlines-common.toml')
