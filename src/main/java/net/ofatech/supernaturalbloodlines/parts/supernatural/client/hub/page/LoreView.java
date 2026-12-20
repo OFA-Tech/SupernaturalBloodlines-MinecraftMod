@@ -5,6 +5,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -14,49 +15,46 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
 import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
-import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
-import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.LoreBooks;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.LoreText;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
-import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText;
 
 /**
- * The Diaries chapter of the Guide, the same in every theme: the books found, grouped by mod with a found counter, "???" for the rest; a found book opens
- * in place with its title, author and every page. Each book's text is the mod's own, in the player's language when the mod ships one.
+ * The Diaries books of the Guide's Lore section, the same in every theme: which books each mod group has, and a found book's reader (author and every
+ * page). Each book's text is the mod's own, in the player's language when the mod ships one. Which book is open is {@code GuideNav}'s (B15).
  */
 final class LoreView {
-    static final String CHAPTER = "diaries";
     private static final String K = LoreBooks.KEY;
 
     record Entry(String id, Component title, Component author, List<Component> pages) {
     }
 
-    /** The open book's id, or null for the list; shared by the three Guide pages so a theme switch keeps the page. */
-    private static String open;
     private static final Map<String, List<Entry>> ENTRIES = new HashMap<>();
 
     private LoreView() {
-    }
-
-    /** The open book's id, or null for the list: the Guide's right page starts at its top whenever this changes. */
-    static String openBook() {
-        return open;
-    }
-
-    /** Development only (the dev screenshots): opens this book. */
-    static void devOpen(String id) {
-        open = id;
     }
 
     private static List<String> groups() {
         return LoreBooks.groups(EnabledParts.isEnabled("bosses"), ModList.get()::isLoaded);
     }
 
-    /** Whether any group has a book to list: a group whose text could not be read does not open an empty chapter. */
-    static boolean shown() {
-        return groups().stream().anyMatch(g -> !entries(g).isEmpty());
+    /** Group id to its readable books' lore ids, in group order; a group whose text could not be read is left out, so it opens no empty list. */
+    static Map<String, List<String>> books() {
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        for (String g : groups()) {
+            List<String> ids = entries(g).stream().map(Entry::id).toList();
+            if (!ids.isEmpty()) {
+                out.put(g, ids);
+            }
+        }
+        return out;
+    }
+
+    /** The book with this lore id, or null. */
+    static Entry entry(String loreId) {
+        String g = LoreBooks.group(loreId);
+        return g == null ? null : entries(g).stream().filter(e -> e.id().equals(loreId)).findFirst().orElse(null);
     }
 
     static void reload() {
@@ -129,57 +127,13 @@ final class LoreView {
         }
     }
 
-    private static List<String> found() {
-        var p = Minecraft.getInstance().player;
-        return p == null ? List.of() : FactionGuideSaved.found(p);
-    }
-
-    static int draw(HubScreen.Frame f, int x, int y, int w) {
-        List<String> found = found();
-        if (open != null && found.contains(open)) {
-            for (String g : groups()) {
-                for (Entry e : entries(g)) {
-                    if (e.id().equals(open)) {
-                        return book(f, e, x, y, w);
-                    }
-                }
-            }
+    /** The open book's author and every page, from {@code y} (the page draws its title); returns the y under them. */
+    static int book(HubScreen.Frame f, String loreId, int x, int y, int w) {
+        Entry e = entry(loreId);
+        if (e == null) {
+            return y;
         }
-        open = null;
         HubTheme t = f.theme();
-        y = PageKit.wrapped(f, Component.translatable(K + ".intro"), x, y, w, t.muted()) + 4;
-        for (String g : groups()) {
-            List<Entry> list = entries(g);
-            if (list.isEmpty()) {
-                continue;
-            }
-            y = PageKit.wrapped(f, FactionGuideView.modName(g), x, y + 2, w, t.accent());
-            t.drawRule(f.g, x, y, w);
-            y += 3;
-            int have = (int) list.stream().filter(e -> found.contains(e.id())).count();
-            y = PageKit.wrapped(f, Component.translatable(K + ".found", NumberText.grouped(have), NumberText.grouped(list.size())), x, y, w, t.muted()) + 2;
-            for (Entry e : list) {
-                if (!found.contains(e.id())) {
-                    y = PageKit.wrapped(f, Component.translatable(FactionGuide.OURS + "locked"), x + 6, y, w - 6, t.muted()) + 2;
-                    continue;
-                }
-                y = link(f, "lore:" + e.id(), e.title(), x + 6, y, w - 6, t.ink(), () -> {
-                    open = e.id();
-                    f.screen().focusOn("lore:back"); // the list's targets are gone once the book is open
-                }) + 2;
-            }
-            y += 4;
-        }
-        return y;
-    }
-
-    private static int book(HubScreen.Frame f, Entry e, int x, int y, int w) {
-        HubTheme t = f.theme();
-        y = link(f, "lore:back", Component.literal("\u2039 ").append(Component.translatable(K + ".back")), x, y, w, t.accent(), () -> {
-            open = null;
-            f.screen().focusOn("lore:" + e.id());
-        }) + 4;
-        y = PageKit.title(f, e.title(), x, y, w, t.ink());
         if (e.author() != null) {
             y = PageKit.wrapped(f, Component.translatable(K + ".author", e.author()), x, y, w, t.muted());
         }
@@ -193,16 +147,5 @@ final class LoreView {
             y = PageKit.wrapped(f, e.pages().get(i), x, y, w, t.ink()) + 8;
         }
         return y;
-    }
-
-    /** A line of text the player can click or focus; returns the y under it. */
-    private static int link(HubScreen.Frame f, String target, Component label, int x, int y, int w, int color, Runnable action) {
-        int end = PageKit.wrapped(f, label, x, y, w, color);
-        Rect hit = new Rect(x - 1, y - 1, w + 2, end - y + 1);
-        f.target(target, hit, List.of(label), action);
-        if (f.whole(hit.y(), hit.h()) && f.focused(target)) {
-            f.theme().drawFocus(f.g, hit);
-        }
-        return end;
     }
 }

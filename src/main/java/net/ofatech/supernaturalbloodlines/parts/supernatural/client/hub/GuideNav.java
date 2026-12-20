@@ -56,6 +56,14 @@ public final class GuideNav {
         return true;
     }
 
+    /** A breadcrumb or the Back button: pops until {@code to}; when the stack runs out first (an entry opened from search), goes there anyway. */
+    public static void up(Location to) {
+        while (!at.equals(to) && back()) {
+            // popped one level
+        }
+        at = to;
+    }
+
     public static void reset() {
         STACK.clear();
         at = Location.LANDING;

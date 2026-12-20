@@ -120,4 +120,19 @@ class GuideNavTest {
         assertEquals("", GuideNav.query());
         assertFalse(GuideNav.back());
     }
+
+    @Test
+    void upPopsToTheCrumbOrGoesThereWhenTheStackRunsOut() {
+        GuideNav.openSection("bestiary");
+        GuideNav.openEntry("bestiary", "supernaturalbloodlines:klaus");
+        GuideNav.up(new Location("bestiary", null));
+        assertEquals(new Location("bestiary", null), GuideNav.at());
+        GuideNav.up(Location.LANDING);
+        assertEquals(Location.LANDING, GuideNav.at());
+        assertFalse(GuideNav.back());
+        // from search: Landing is under the entry, so the section crumb is reached by going there
+        GuideNav.openFromLanding("lore", "rule:white_oak");
+        GuideNav.up(new Location("lore", null));
+        assertEquals(new Location("lore", null), GuideNav.at());
+    }
 }

@@ -28,26 +28,8 @@ final class FactionGuideView {
     private FactionGuideView() {
     }
 
-    /** Our chapters followed by the faction chapters the loaded mods have, then the Diaries when any of its groups is there. */
-    static List<String> withFactions(List<String> ours) {
-        List<String> extra = new java.util.ArrayList<>(FactionGuide.ids(ModList.get().isLoaded("vampirism"), ModList.get().isLoaded("werewolves")));
-        if (LoreView.shown()) {
-            extra.add(LoreView.CHAPTER);
-        }
-        if (extra.isEmpty()) {
-            return ours;
-        }
-        List<String> out = new java.util.ArrayList<>(ours);
-        out.addAll(extra);
-        return out;
-    }
-
-    /** A chapter drawn here (a faction chapter or the Diaries), not from a lang body. */
-    static boolean is(String id) {
-        return FactionGuide.chapter(id).isPresent() || LoreView.CHAPTER.equals(id);
-    }
-
-    private static List<String> found() {
+    /** The ids the player has found (the server's sync); empty before the player exists. */
+    static List<String> found() {
         var p = Minecraft.getInstance().player;
         return p == null ? List.of() : FactionGuideSaved.found(p);
     }
@@ -65,16 +47,8 @@ final class FactionGuideView {
         return open(id) && Language.getInstance().has(c.get().title()) ? Component.translatable(c.get().title()) : Component.translatable(K + "locked");
     }
 
-    /** The list color of a chapter: muted while locked. */
-    static int color(String id, int normal, HubTheme t) {
-        return open(id) ? normal : t.muted();
-    }
-
     /** Draws chapter {@code id}'s parts from {@code y}; returns the y under them. */
     static int draw(HubScreen.Frame f, String id, int x, int y, int w) {
-        if (LoreView.CHAPTER.equals(id)) {
-            return LoreView.draw(f, x, y, w);
-        }
         HubTheme t = f.theme();
         FactionGuide.Chapter c = FactionGuide.chapter(id).orElseThrow();
         List<String> found = found();

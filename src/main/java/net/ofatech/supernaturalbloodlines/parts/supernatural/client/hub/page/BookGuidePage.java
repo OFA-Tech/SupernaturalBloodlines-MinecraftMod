@@ -1,29 +1,14 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
 
-import java.util.List;
-import net.minecraft.network.chat.Component;
-import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideChapters;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubPageView;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
-import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
-import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
-import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.KitDraw;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiKit;
 
-/**
- * The Grimoire's Guide: contents on the left (roman numerals, dotted leaders to the page), the chapter on the right with a drop cap, and a dog-ear
- * that turns to the next chapter.
- */
+/** The Grimoire's Guide. */
 public final class BookGuidePage implements HubPageView {
-    private static final String KEY = PageKit.HUB + "guide.";
-    private static final String BOOK = PageKit.HUB + "book.guide.";
-    private String chapter;
+    private final GuidePage plain = new GuidePage();
 
-    /**
-     * What the right of a Contents row says. Every chapter is read on the same spread, so a page number would be the same for all of them ("p. 14" on every row);
-     * the one that is open says so, and the rest just lead to the edge.
-     */
     static boolean marksOpen(int row, int open) {
         return row == open;
     }
@@ -33,7 +18,7 @@ public final class BookGuidePage implements HubPageView {
         return textEnd + 6 + 12;
     }
 
-    /** A Contents row: the text 9 px tall from its y, with 3 px of air above it (where a group's rule goes) and 2 under it. Rows tile, so nothing of one is drawn over the next. */
+    /** A row: the text 9 px tall from its y, with 3 px of air above it (where a group's rule goes) and 2 under it. Rows tile, so nothing of one is drawn over the next. */
     static final int ROW = 14;
     static final int ROW_ABOVE = 3;
 
@@ -68,68 +53,21 @@ public final class BookGuidePage implements HubPageView {
 
     @Override
     public void render(HubScreen.Frame f) {
-        HubPage.Context c = f.view.context();
-        List<String> ids = FactionGuideView.withFactions(GuideChapters.forRaces(c.creature(), c.magic(), c.werewolves(), c.enchanted(), c.loadout(), net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("bosses")));
-        chapter = GuideLinks.chapterOr(chapter);
-        if (chapter == null || !ids.contains(chapter)) {
-            chapter = ids.get(0);
-        }
-        HubTheme t = f.theme();
-        Rect r = f.region(BookKit.MAIN);
-        int y = BookKit.head(f, BookKit.MAIN, Component.translatable(KEY + "title"), Component.translatable(KEY + "subtitle"));
-        y = BookKit.caps(f, Component.translatable(BOOK + "contents"), r.x(), y, t.muted()) + ROW_ABOVE;
-        for (int i = 0; i < ids.size(); i++) {
-            String id = ids.get(i);
-            boolean on = id.equals(chapter);
-            Rect hit = row(r.x(), y, r.w());
-            // a row half under either edge is not drawn (the scroll shows it), so no half line sits under the top of the page
-            boolean drawn = f.whole(hit.y(), hit.h()) && hit.y() >= f.clipTop();
-            if (drawn && on) {
-                f.g.fill(hit.x(), hit.y(), hit.right(), hit.bottom(), (t.accent() & 0xFFFFFF) | 0x22000000);
-            }
-            Component name = FactionGuideView.title(id);
-            if (drawn) {
-                f.g.drawString(f.font(), roman(i + 1) + ".", r.x(), y, on ? t.accent() : t.muted(), false);
-            }
-            Component mark = marksOpen(i, ids.indexOf(chapter)) ? Component.translatable(BOOK + "reading") : Component.empty();
-            if (drawn) {
-                BookKit.leader(f, name, mark, r.x() + 30, y, r.w() - 30, on ? t.accent() : t.muted());
-            }
-            if (drawn && i > 0 && FactionGuideView.is(id) && !FactionGuideView.is(ids.get(i - 1))) {
-                f.g.fill(r.x(), ruleY(y), r.right(), ruleY(y) + 1, t.muted());
-            }
-            String target = "chapter:" + id;
-            f.row(target, hit, name, drawn, BookKit.leaderFits(f.font(), name, mark, r.w() - 30), () -> chapter = id);
-            if (drawn && f.focused(target)) {
-                KitDraw.focusRing(f.g, ring(hit), t.focusColor());
-            }
-            y += ROW;
-        }
-        f.end(y);
+        plain.render(f);
+    }
 
-        Rect s = f.region(BookKit.SIDE);
-        f.shows(BookKit.SIDE, GuideLinks.shown(chapter));
-        int sy = BookKit.head(f, BookKit.SIDE, FactionGuideView.title(chapter), null);
-        if (FactionGuideView.is(chapter)) {
-            sy = FactionGuideView.draw(f, chapter, s.x(), sy, s.w());
-        } else {
-            sy = BookKit.dropCap(f, Component.translatable(GuideChapters.bodyKey(chapter)), s.x(), sy, s.w(), t.ink());
-        }
-        if (GuideLinks.CHAPTER.equals(chapter)) {
-            Component to = Component.translatable(KEY + "bosses.link");
-            // BookKit.link returns the link's width, not a y: taking it for one made the chapter look 90 pixels long and switched its scrolling off
-            BookKit.link(f, "guide:bloodline", to, s.x(), sy + 6, List.of(Component.translatable("supernaturalbloodlines.hub.page.bloodline")),
-                    () -> f.screen().setPage(net.ofatech.supernaturalbloodlines.shared.hub.HubPage.BLOODLINE));
-            sy = afterLink(sy);
-        }
-        int at = ids.indexOf(chapter);
-        if (at < ids.size() - 1) {
-            String next = ids.get(at + 1);
-            Component label = Component.translatable(BOOK + "turn");
-            BookKit.link(f, "guide:turn", label, s.right() - f.font().width(label), Math.max(sy + 6, f.floor() - 12), List.of(FactionGuideView.title(next)),
-                    () -> chapter = next);
-        }
-        // the foot in the page's own (scrolled) coordinates: the region's bottom on screen would count a stale scroll as content and keep it
-        f.end(Math.max(sy + 6, f.floor()));
+    @Override
+    public boolean keyPressed(int key, int modifiers) {
+        return GuideCodex.keyPressed(key, modifiers);
+    }
+
+    @Override
+    public boolean typing() {
+        return GuideCodex.typing();
+    }
+
+    @Override
+    public boolean charTyped(char c, int modifiers) {
+        return GuideCodex.charTyped(c);
     }
 }
