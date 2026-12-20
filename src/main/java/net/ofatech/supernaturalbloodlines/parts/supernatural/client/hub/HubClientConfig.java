@@ -23,6 +23,8 @@ public final class HubClientConfig {
     private static final ModConfigSpec.EnumValue<ThemeId> HUB_THEME;
     private static final ModConfigSpec.EnumValue<OpenOn> OPEN_ON;
     private static final ModConfigSpec.BooleanValue REDUCE_MOTION;
+    private static final ModConfigSpec.ConfigValue<String> GUIDE_LAST_ENTRY;
+    private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> GUIDE_BOOKMARKS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -34,6 +36,11 @@ public final class HubClientConfig {
         REDUCE_MOTION = b.comment("Turn off the interface's own motion: the hub's tab slide and the HUD's breathing halo (more as the interface gets it: flourishes, boss bars).",
                 "A change still lands at once. Cooldown sweeps stay (they are information); world animations (boss shifts, particles) are not touched.")
                 .define("reduce_motion", false);
+        // the Guide keeps its place here, not on the server: catalogue ids are the same on every world (design doc §6.2); the names reuse the Guide's own lines
+        GUIDE_LAST_ENTRY = b.comment("The Guide entry \"Continue reading\" opens (an entry id; empty for none). Written by the Guide.")
+                .translation("supernaturalbloodlines.hub.guide.continue").define("guide_last_entry", "");
+        GUIDE_BOOKMARKS = b.comment("The Guide's bookmarks (entry ids, in the order added, at most " + GuideMarks.MAX + "). Written by the Guide.")
+                .translation("supernaturalbloodlines.hub.guide.bookmarks").defineListAllowEmpty("guide_bookmarks", java.util.List.of(), () -> "", o -> o instanceof String);
         SPEC = b.build();
         // the HUD and the boss bars read it too, and may be built without the hub part
         ReduceMotion.install(HubClientConfig::reduceMotion);
@@ -104,6 +111,48 @@ public final class HubClientConfig {
             HUB_THEME.save();
         } catch (IllegalStateException notLoaded) {
             // the config is not loaded (a test, or too early): the screen keeps the look for this session only
+        }
+    }
+
+    /** The entry id "Continue reading" opens; empty for none. */
+    public static String guideLastEntry() {
+        try {
+            return GUIDE_LAST_ENTRY.get();
+        } catch (IllegalStateException notLoaded) {
+            return "";
+        }
+    }
+
+    /** Saves only a change (B18): it is called on every entry open. */
+    public static void setGuideLastEntry(String id) {
+        try {
+            if (!GUIDE_LAST_ENTRY.get().equals(id)) {
+                GUIDE_LAST_ENTRY.set(id);
+                GUIDE_LAST_ENTRY.save();
+            }
+        } catch (IllegalStateException notLoaded) {
+            // not loaded: no change
+        }
+    }
+
+    /** The bookmarks, oldest first; a hand-edited file is cut to {@link GuideMarks#MAX}. */
+    public static java.util.List<String> guideBookmarks() {
+        try {
+            return GUIDE_BOOKMARKS.get().stream().limit(GuideMarks.MAX).map(String::valueOf).toList();
+        } catch (IllegalStateException notLoaded) {
+            return java.util.List.of();
+        }
+    }
+
+    public static void setGuideBookmarks(java.util.List<String> ids) {
+        java.util.List<String> next = java.util.List.copyOf(ids.subList(0, Math.min(GuideMarks.MAX, ids.size())));
+        try {
+            if (!GUIDE_BOOKMARKS.get().equals(next)) { // get() first: set() on an unloaded config throws a NullPointerException, not IllegalStateException
+                GUIDE_BOOKMARKS.set(next);
+                GUIDE_BOOKMARKS.save();
+            }
+        } catch (IllegalStateException notLoaded) {
+            // not loaded: no change
         }
     }
 
