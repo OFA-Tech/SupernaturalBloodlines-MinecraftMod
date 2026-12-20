@@ -18,7 +18,7 @@ public final class GuidePage implements HubPageView {
     @Override
     public void render(HubScreen.Frame f) {
         HubPage.Context c = f.view.context();
-        List<String> ids = GuideChapters.forRaces(c.creature(), c.magic(), c.werewolves(), c.enchanted(), c.loadout(), net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("bosses"));
+        List<String> ids = FactionGuideView.withFactions(GuideChapters.forRaces(c.creature(), c.magic(), c.werewolves(), c.enchanted(), c.loadout(), net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("bosses")));
         chapter = GuideLinks.chapterOr(chapter);
         if (chapter == null || !ids.contains(chapter)) {
             chapter = ids.get(0);
@@ -31,12 +31,12 @@ public final class GuidePage implements HubPageView {
         t.drawRule(f.g, r.x(), y + 2, r.w());
         y += 8;
         for (String id : ids) {
-            Component name = Component.translatable(GuideChapters.titleKey(id));
+            Component name = FactionGuideView.title(id);
             boolean on = id.equals(chapter);
             Rect hit = new Rect(r.x(), y - 1, r.w(), PageKit.LINE + 1);
             boolean drawn = f.whole(y - 1, PageKit.LINE + 1);
             if (drawn) {
-                f.g.drawString(f.font(), on ? Component.literal("\u203a ").append(name) : name, r.x() + (on ? 0 : 6), y, on ? t.accent() : t.ink(), false);
+                f.g.drawString(f.font(), on ? Component.literal("\u203a ").append(name) : name, r.x() + (on ? 0 : 6), y, on ? t.accent() : FactionGuideView.color(id, t.ink(), t), false);
             }
             String target = "chapter:" + id;
             f.target(target, hit, List.of(name), () -> chapter = id);
@@ -49,10 +49,14 @@ public final class GuidePage implements HubPageView {
 
         Rect s = f.region(HubLayout.SIDE);
         int sy = f.begin(HubLayout.SIDE);
-        sy = PageKit.title(f, Component.translatable(GuideChapters.titleKey(chapter)), s.x(), sy, s.w(), t.accent());
+        sy = PageKit.title(f, FactionGuideView.title(chapter), s.x(), sy, s.w(), t.accent());
         t.drawRule(f.g, s.x(), sy + 2, s.w());
-        sy = PageKit.wrapped(f, Component.translatable(GuideChapters.bodyKey(chapter)), s.x(), sy + 6, s.w(), t.ink());
-        sy = GuideLinks.after(f, chapter, s, sy);
+        if (FactionGuideView.is(chapter)) {
+            sy = FactionGuideView.draw(f, chapter, s.x(), sy + 6, s.w());
+        } else {
+            sy = PageKit.wrapped(f, Component.translatable(GuideChapters.bodyKey(chapter)), s.x(), sy + 6, s.w(), t.ink());
+            sy = GuideLinks.after(f, chapter, s, sy);
+        }
         f.end(sy);
     }
 }

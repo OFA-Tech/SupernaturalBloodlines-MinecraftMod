@@ -1,0 +1,226 @@
+package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page;
+
+import java.util.List;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideChapters;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideSaved;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionLevels;
+import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
+import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
+import net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText;
+
+/**
+ * The Vampirism and Werewolves chapters inside the hub's Guide, drawn with the hub's own text in every theme. The mods' text comes from their own keys; ours
+ * (tips, labels) is marked. A part the player has not found yet is a greyed "???" line. Shows nothing without Vampirism.
+ */
+final class FactionGuideView {
+    private static final String K = FactionGuide.OURS;
+
+    private FactionGuideView() {
+    }
+
+    /** Our chapters followed by the faction chapters the loaded mods have. */
+    static List<String> withFactions(List<String> ours) {
+        List<String> extra = FactionGuide.ids(ModList.get().isLoaded("vampirism"), ModList.get().isLoaded("werewolves"));
+        if (extra.isEmpty()) {
+            return ours;
+        }
+        List<String> out = new java.util.ArrayList<>(ours);
+        out.addAll(extra);
+        return out;
+    }
+
+    static boolean is(String id) {
+        return FactionGuide.chapter(id).isPresent();
+    }
+
+    private static List<String> found() {
+        var p = Minecraft.getInstance().player;
+        return p == null ? List.of() : FactionGuideSaved.found(p);
+    }
+
+    static boolean open(String id) {
+        return FactionGuide.chapter(id).map(c -> FactionGuide.unlocked(c.unlock(), found())).orElse(true);
+    }
+
+    /** A chapter's name in the list and as its title: ours, the mod's, or "???" while locked. */
+    static Component title(String id) {
+        var c = FactionGuide.chapter(id);
+        if (c.isEmpty()) {
+            return Component.translatable(GuideChapters.titleKey(id));
+        }
+        return open(id) ? Component.translatable(c.get().title()) : Component.translatable(K + "locked");
+    }
+
+    /** The list color of a chapter: muted while locked. */
+    static int color(String id, int normal, HubTheme t) {
+        return open(id) ? normal : t.muted();
+    }
+
+    /** Draws chapter {@code id}'s parts from {@code y}; returns the y under them. */
+    static int draw(HubScreen.Frame f, String id, int x, int y, int w) {
+        HubTheme t = f.theme();
+        FactionGuide.Chapter c = FactionGuide.chapter(id).orElseThrow();
+        List<String> found = found();
+        y = PageKit.wrapped(f, Component.translatable(K + "from_mod", modName(c.mod())), x, y, w, t.muted()) + 2;
+        if (!FactionGuide.unlocked(c.unlock(), found)) {
+            return PageKit.wrapped(f, Component.translatable(K + "locked.hint"), x, y, w, t.muted());
+        }
+        for (FactionGuide.Part p : c.parts()) {
+            if (!FactionGuide.unlocked(p.unlock(), found)) {
+                y = PageKit.wrapped(f, Component.translatable(K + "locked"), x, y, w, t.muted()) + 4;
+                continue;
+            }
+            y = switch (p) {
+                case FactionGuide.Text tx -> PageKit.wrapped(f, Component.translatable(tx.key(), tx.args().stream().map(FactionGuideView::arg).toArray()), x, y, w, t.ink());
+                case FactionGuide.Tip tip -> tip(f, tip, x, y, w);
+                case FactionGuide.Levels lv -> levels(f, lv.table(), found, x, y, w);
+                case FactionGuide.Image im -> image(f, im, x, y, w);
+            } + 4;
+        }
+        return y;
+    }
+
+    private static Component modName(String mod) {
+        return Component.literal(ModList.get().getModContainerById(mod).map(m -> m.getModInfo().getDisplayName()).orElse(mod));
+    }
+
+    private static Object arg(FactionGuide.Arg a) {
+        return switch (a) {
+            case FactionGuide.ItemName i -> BuiltInRegistries.ITEM.get(ResourceLocation.parse(i.id())).getDescription();
+            case FactionGuide.EntityName e -> BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(e.id())).getDescription();
+            case FactionGuide.KeyName k -> key(k.mapping());
+        };
+    }
+
+    private static Component key(String mapping) {
+        for (KeyMapping m : Minecraft.getInstance().options.keyMappings) {
+            if (m.getName().equals(mapping)) {
+                return m.getTranslatedKeyMessage();
+            }
+        }
+        return Component.translatable(mapping);
+    }
+
+    private static Component itemName(String id) {
+        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)).getDescription();
+    }
+
+    private static int tip(HubScreen.Frame f, FactionGuide.Tip tip, int x, int y, int w) {
+        Object[] args = tipArgs(tip.args());
+        if (args == null) {
+            return y;
+        }
+        HubTheme t = f.theme();
+        if (f.whole(y, PageKit.LINE) && y >= f.clipTop()) {
+            f.g.drawString(f.font(), Component.translatable(K + "tip_label"), x, y, t.accent(), false);
+        }
+        f.g.fill(x, y + PageKit.LINE, x + 1, y + PageKit.LINE + 1, t.accent());
+        return PageKit.wrapped(f, Component.translatable(tip.key(), args), x + 4, y + PageKit.LINE, w - 4, t.ink());
+    }
+
+    /** The tip's arguments; null when a table it needs could not be read. */
+    private static Object[] tipArgs(FactionGuide.TipArgs a) {
+        if (a == FactionGuide.TipArgs.NONE) {
+            return new Object[0];
+        }
+        FactionGuide.Table table = switch (a) {
+            case VAMPIRE_TOTALS -> FactionGuide.Table.VAMPIRE;
+            case HUNTER_TOTALS -> FactionGuide.Table.HUNTER;
+            default -> FactionGuide.Table.WEREWOLF;
+        };
+        List<FactionLevels.Row> rows = FactionLevels.of(table);
+        if (rows.isEmpty()) {
+            return null;
+        }
+        String max = NumberText.grouped(rows.get(rows.size() - 1).level());
+        return switch (a) {
+            case VAMPIRE_TOTALS -> new Object[] {max, n(rows, "vampirism:human_heart"), itemName("vampirism:human_heart"), n(rows, "vampirism:vampire_book"),
+                    itemName("vampirism:vampire_book"), NumberText.grouped(FactionLevels.total(rows, null, FactionLevels.BLOOD))};
+            case HUNTER_TOTALS -> new Object[] {max, n(rows, "vampirism:vampire_blood_bottle"), itemName("vampirism:vampire_blood_bottle"), n(rows, "minecraft:iron_ingot"),
+                    itemName("minecraft:iron_ingot"), n(rows, "minecraft:gold_ingot"), itemName("minecraft:gold_ingot")};
+            default -> new Object[] {max, n(rows, "werewolves:liver"), itemName("werewolves:liver"), n(rows, "werewolves:cracked_bone"), itemName("werewolves:cracked_bone")};
+        };
+    }
+
+    private static String n(List<FactionLevels.Row> rows, String item) {
+        return NumberText.grouped(FactionLevels.total(rows, item, null));
+    }
+
+    private static final int CELL = 18;
+
+    private static int levels(HubScreen.Frame f, FactionGuide.Table table, List<String> found, int x, int y, int w) {
+        HubTheme t = f.theme();
+        y = PageKit.title(f, Component.translatable(K + "levels"), x, y, w, t.accent());
+        t.drawRule(f.g, x, y + 1, w);
+        y += 5;
+        List<FactionLevels.Row> rows = FactionLevels.of(table);
+        if (rows.isEmpty()) {
+            return PageKit.wrapped(f, Component.translatable(K + "unknown_table"), x, y, w, t.muted());
+        }
+        int reached = FactionGuide.reached(found, table.faction);
+        for (FactionLevels.Row r : rows) {
+            Component head = Component.translatable(K + "level", NumberText.grouped(r.level()));
+            boolean shown = FactionGuide.rowShown(r.level(), reached);
+            boolean done = r.level() <= reached;
+            int color = !shown || done ? t.muted() : t.ink();
+            if (f.whole(y, PageKit.LINE) && y >= f.clipTop()) {
+                f.g.drawString(f.font(), head, x, y, shown && !done ? t.accent() : color, false);
+            }
+            int cx = x + Math.min(w / 3, f.font().width(head) + 8);
+            if (!shown) {
+                if (f.whole(y, PageKit.LINE) && y >= f.clipTop()) {
+                    f.g.drawString(f.font(), Component.translatable(K + "locked"), cx, y, t.muted(), false);
+                }
+                y += PageKit.LINE + 2;
+                continue;
+            }
+            int cy = y - 4;
+            int left = cx;
+            for (FactionLevels.Cell cell : r.cells()) {
+                String count = NumberText.grouped(cell.count());
+                Component label = cell.label() == null ? null : Component.translatable(cell.label());
+                int cw = (cell.item() != null ? 17 : f.font().width(label) + 3) + f.font().width(count) + 6;
+                if (cx + cw > x + w && cx > left) {
+                    cx = left;
+                    cy += CELL;
+                }
+                Rect hit = new Rect(cx, cy, cw - 4, CELL - 2);
+                boolean draw = f.whole(cy, CELL) && cy >= f.clipTop();
+                if (cell.item() != null) {
+                    ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(cell.item())));
+                    if (draw) {
+                        f.g.renderItem(stack, cx, cy);
+                        f.g.drawString(f.font(), count, cx + 17, cy + 4, color, false);
+                    }
+                    f.target("fg:" + r.level() + ":" + cell.item(), hit, List.of(stack.getHoverName()), null);
+                } else {
+                    if (draw) {
+                        f.g.drawString(f.font(), label, cx, cy + 4, t.muted(), false);
+                        f.g.drawString(f.font(), count, cx + f.font().width(label) + 3, cy + 4, color, false);
+                    }
+                }
+                cx += cw;
+            }
+            y = cy + CELL + 1;
+        }
+        return y;
+    }
+
+    private static int image(HubScreen.Frame f, FactionGuide.Image im, int x, int y, int w) {
+        int h = w * im.h() / im.w();
+        if (f.visible(new Rect(x, y, w, h))) {
+            f.g.blit(ResourceLocation.parse(im.texture()), x, y, w, h, 0, 0, im.w(), im.h(), im.w(), im.h());
+        }
+        y += h + 2;
+        return im.caption() == null ? y : PageKit.wrapped(f, Component.translatable(im.caption()), x, y, w, f.theme().muted());
+    }
+}

@@ -71,6 +71,7 @@ public final class SupernaturalPart {
             net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.VampirismTweaks.register();
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireSide::register));
             net.ofatech.supernaturalbloodlines.parts.supernatural.vampireside.VampireTasks.register();
+            net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuideTracker.register();
         }
         if (FMLEnvironment.dist == Dist.CLIENT) {
             net.ofatech.supernaturalbloodlines.parts.supernatural.tweaks.TweakClient.register();
@@ -152,6 +153,7 @@ public final class SupernaturalPart {
                     e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.VampireTaskGameTests.class);
                     e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.SkillMapUnlockGameTests.class);
                     e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.ForeignSourceGameTests.class);
+                    e.register(net.ofatech.supernaturalbloodlines.parts.supernatural.gametest.FactionGuideGameTests.class);
                 }
             } else {
                 e.register(ModSkillNoVampirismGameTests.class);

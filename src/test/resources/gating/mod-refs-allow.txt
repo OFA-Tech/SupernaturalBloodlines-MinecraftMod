@@ -348,3 +348,6 @@ parts/supernatural/client/hub/DevPossession.java | tensura | parts/supernatural/
 parts/hud/gametest/SkillOutputGameTests.java | tensura | parts/hud/HudPart.java#init | registered only after isLoaded("tensura")
 parts/hud/client/tensura/TensuraOutput.java | tensura | parts/hud/client/OutputKey.java#onScroll | the scroll listener checks isLoaded("tensura") first (and is registered only with it)
 parts/hud/tensura/SkillScroll.java | tensura | parts/hud/client/tensura/TensuraOutput.java#scroll | reached from TensuraOutput and TensuraSlots (both allowed for Tensura) and from SkillOutputGameTests (registered only with Tensura)
+shared/factionguide/FactionGuideTracker.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered (FactionGuideTracker.register) only inside the isLoaded("vampirism") block of init; its other caller is FactionGuideGameTests
+parts/supernatural/gametest/FactionGuideGameTests.java | vampirism | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("vampirism") and isLoaded("werewolves")
+parts/supernatural/gametest/FactionGuideGameTests.java | werewolves | parts/supernatural/SupernaturalPart.java#init | registered as a GameTest only after isLoaded("werewolves")
