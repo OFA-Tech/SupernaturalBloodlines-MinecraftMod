@@ -34,11 +34,9 @@ class GuideChaptersTest {
     }
 
     @Test
-    void theBossesChapterIsThereOnlyWithThePartAndComesLast() {
-        List<String> on = GuideChapters.forRaces(SupernaturalRace.VAMPIRE, Optional.empty(), true, true, true, true);
-        assertEquals("bosses", on.get(on.size() - 1));
-        assertFalse(GuideChapters.forRaces(SupernaturalRace.VAMPIRE, Optional.empty(), true, true, true, false).contains("bosses"));
-        assertFalse(GuideChapters.forRaces(SupernaturalRace.VAMPIRE, Optional.empty(), true, true, true).contains("bosses"), "the old overload must not show it");
+    void theBossesChapterIsGoneItsTextLivesInTheBestiaryAndLore() {
+        assertFalse(GuideChapters.forRaces(SupernaturalRace.VAMPIRE, Optional.empty(), true, true, true, true).contains("bosses"));
+        assertFalse(GuideChapters.forRaces(SupernaturalRace.VAMPIRE, Optional.empty(), true, true, true).contains("bosses"));
     }
 
     @Test
