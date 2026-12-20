@@ -32,6 +32,20 @@ public final class BookGuidePage implements HubPageView {
         return textEnd + 6 + 12;
     }
 
+    /** A Contents row: the text 9 px tall from its y, with 3 px of air above it (where a group's rule goes) and 2 under it. Rows tile, so nothing of one is drawn over the next. */
+    static final int ROW = 14;
+    static final int ROW_ABOVE = 3;
+
+    /** The band of the row whose text stands at {@code y}: its highlight, its target and its focus ring, all inside it. */
+    static Rect row(int x, int y, int w) {
+        return new Rect(x - 1, y - ROW_ABOVE, w + 2, ROW);
+    }
+
+    /** The y of the rule over a row that starts a group: the band's top pixel, clear of the text under it and of the row above. */
+    static int ruleY(int y) {
+        return y - ROW_ABOVE;
+    }
+
     static String roman(int n) {
         int[] v = {10, 9, 5, 4, 1};
         String[] s = {"X", "IX", "V", "IV", "I"};
@@ -56,12 +70,13 @@ public final class BookGuidePage implements HubPageView {
         HubTheme t = f.theme();
         Rect r = f.region(BookKit.MAIN);
         int y = BookKit.head(f, BookKit.MAIN, Component.translatable(KEY + "title"), Component.translatable(KEY + "subtitle"));
-        y = BookKit.caps(f, Component.translatable(BOOK + "contents"), r.x(), y, t.muted());
+        y = BookKit.caps(f, Component.translatable(BOOK + "contents"), r.x(), y, t.muted()) + ROW_ABOVE;
         for (int i = 0; i < ids.size(); i++) {
             String id = ids.get(i);
             boolean on = id.equals(chapter);
-            Rect hit = new Rect(r.x() - 1, y - 1, r.w() + 2, 12);
-            boolean drawn = f.whole(y - 1, 12);
+            Rect hit = row(r.x(), y, r.w());
+            // a row half under either edge is not drawn (the scroll shows it), so no half line sits under the top of the page
+            boolean drawn = f.whole(hit.y(), hit.h()) && hit.y() >= f.clipTop();
             if (drawn && on) {
                 f.g.fill(hit.x(), hit.y(), hit.right(), hit.bottom(), (t.accent() & 0xFFFFFF) | 0x22000000);
             }
@@ -69,20 +84,24 @@ public final class BookGuidePage implements HubPageView {
             if (drawn) {
                 f.g.drawString(f.font(), roman(i + 1) + ".", r.x(), y, on ? t.accent() : t.muted(), false);
             }
-            BookKit.leader(f, name, marksOpen(i, ids.indexOf(chapter)) ? Component.translatable(BOOK + "reading") : Component.empty(), r.x() + 30, y, r.w() - 30, on ? t.accent() : t.muted());
+            if (drawn) {
+                BookKit.leader(f, name, marksOpen(i, ids.indexOf(chapter)) ? Component.translatable(BOOK + "reading") : Component.empty(), r.x() + 30, y, r.w() - 30, on ? t.accent() : t.muted());
+            }
             if (drawn && i > 0 && FactionGuideView.is(id) && !FactionGuideView.is(ids.get(i - 1))) {
-                f.g.fill(r.x(), y - 2, r.right(), y - 1, t.muted());
+                f.g.fill(r.x(), ruleY(y), r.right(), ruleY(y) + 1, t.muted());
             }
             String target = "chapter:" + id;
             f.target(target, hit, List.of(name), () -> chapter = id);
             if (drawn && f.focused(target)) {
-                KitDraw.focusRing(f.g, hit, t.focusColor());
+                // the ring is drawn 2 px outside the box it is given: given the band less 2 px, it stays inside the row and never crosses its neighbours
+                KitDraw.focusRing(f.g, new Rect(hit.x() + 2, hit.y() + 2, hit.w() - 4, hit.h() - 4), t.focusColor());
             }
-            y += 12;
+            y += ROW;
         }
         f.end(y);
 
         Rect s = f.region(BookKit.SIDE);
+        f.shows(BookKit.SIDE, GuideLinks.shown(chapter));
         int sy = BookKit.head(f, BookKit.SIDE, FactionGuideView.title(chapter), null);
         if (FactionGuideView.is(chapter)) {
             sy = FactionGuideView.draw(f, chapter, s.x(), sy, s.w());
@@ -100,9 +119,10 @@ public final class BookGuidePage implements HubPageView {
         if (at < ids.size() - 1) {
             String next = ids.get(at + 1);
             Component label = Component.translatable(BOOK + "turn");
-            BookKit.link(f, "guide:turn", label, s.right() - f.font().width(label), Math.max(sy + 6, s.bottom() - 12), List.of(FactionGuideView.title(next)),
+            BookKit.link(f, "guide:turn", label, s.right() - f.font().width(label), Math.max(sy + 6, f.floor() - 12), List.of(FactionGuideView.title(next)),
                     () -> chapter = next);
         }
-        f.end(Math.max(sy + 6, s.bottom()));
+        // the foot in the page's own (scrolled) coordinates: the region's bottom on screen would count a stale scroll as content and keep it
+        f.end(Math.max(sy + 6, f.floor()));
     }
 }

@@ -41,7 +41,7 @@ public final class StageGuidePage implements HubPageView {
             String id = ids.get(i);
             boolean on = id.equals(chapter);
             Rect hit = new Rect(r.x(), y, r.w(), 15);
-            boolean drawn = f.whole(y, 15);
+            boolean drawn = f.whole(y, 15) && y >= f.clipTop(); // a row half under the top edge is left to the scroll, like one at the foot
             if (drawn && on) {
                 f.g.fill(hit.x(), hit.y(), hit.right(), hit.bottom(), (t.accent() & 0xFFFFFF) | 0x22000000);
                 f.g.fill(hit.x(), hit.y(), hit.x() + 2, hit.bottom(), t.accent());
@@ -65,6 +65,7 @@ public final class StageGuidePage implements HubPageView {
 
         Rect s = f.region(BookKit.SIDE);
         int at = ids.indexOf(chapter);
+        f.shows(BookKit.SIDE, GuideLinks.shown(chapter));
         int sy = f.begin(BookKit.SIDE);
         sy = BookKit.caps(f, Component.translatable(BOOK + "chapter_of", at + 1, ids.size()), s.x(), sy, t.muted());
         sy = PageKit.title(f, FactionGuideView.title(chapter), s.x(), sy, s.w(), t.ink());

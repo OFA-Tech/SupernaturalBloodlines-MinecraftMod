@@ -77,6 +77,7 @@ public final class QuestsPage implements HubPageView {
     private static void detail(HubScreen.Frame f, Optional<HubModel.TaskRow> chosen) {
         HubTheme t = f.theme();
         Rect r = f.region(HubLayout.SIDE);
+        f.shows(HubLayout.SIDE, chosen.map(c -> c.task().id()).orElse(""));
         int y = f.begin(HubLayout.SIDE);
         if (chosen.isEmpty()) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "choose"), r.x(), y, r.w(), t.muted());

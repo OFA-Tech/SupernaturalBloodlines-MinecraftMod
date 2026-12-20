@@ -34,7 +34,7 @@ public final class GuidePage implements HubPageView {
             Component name = FactionGuideView.title(id);
             boolean on = id.equals(chapter);
             Rect hit = new Rect(r.x(), y - 1, r.w(), PageKit.LINE + 1);
-            boolean drawn = f.whole(y - 1, PageKit.LINE + 1);
+            boolean drawn = f.whole(y - 1, PageKit.LINE + 1) && y - 1 >= f.clipTop();
             if (drawn) {
                 f.g.drawString(f.font(), on ? Component.literal("\u203a ").append(name) : name, r.x() + (on ? 0 : 6), y, on ? t.accent() : FactionGuideView.color(id, t.ink(), t), false);
             }
@@ -48,6 +48,7 @@ public final class GuidePage implements HubPageView {
         f.end(y);
 
         Rect s = f.region(HubLayout.SIDE);
+        f.shows(HubLayout.SIDE, GuideLinks.shown(chapter));
         int sy = f.begin(HubLayout.SIDE);
         sy = PageKit.title(f, FactionGuideView.title(chapter), s.x(), sy, s.w(), t.accent());
         t.drawRule(f.g, s.x(), sy + 2, s.w());

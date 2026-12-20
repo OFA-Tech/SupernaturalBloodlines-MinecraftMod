@@ -40,6 +40,11 @@ final class LoreView {
     private LoreView() {
     }
 
+    /** The open book's id, or null for the list: the Guide's right page starts at its top whenever this changes. */
+    static String openBook() {
+        return open;
+    }
+
     /** Development only (the dev screenshots): opens this book. */
     static void devOpen(String id) {
         open = id;

@@ -266,6 +266,7 @@ public final class HubScreen extends Screen {
     /** A page's content changed: its scroll is not the old one's, and neither is whether it overflowed (that decides how much room its viewport keeps for the marker). */
     private void resetScroll() {
         scroll.clear();
+        scrollKeys.clear();
         overflowed.clear();
         dragBar = null;
     }
@@ -410,6 +411,9 @@ public final class HubScreen extends Screen {
         return new Rect(r.x(), r.y() + top, r.w(), net.ofatech.supernaturalbloodlines.shared.hub.ScrollHint.clipHeight(full, overflowed.getOrDefault(name, false)));
     }
 
+    /** What each region shows (a chapter, a book, a task): see {@link Frame#shows}. */
+    private final net.ofatech.supernaturalbloodlines.shared.hub.ScrollKeys scrollKeys = new net.ofatech.supernaturalbloodlines.shared.hub.ScrollKeys();
+
     /** The regions whose content did not fit last frame: each keeps a strip under it for the "more below" marker. */
     private final Map<String, Boolean> overflowed = new HashMap<>();
 
@@ -545,7 +549,7 @@ public final class HubScreen extends Screen {
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.StageQuestsPage.devSetQuestFilter(variant.substring(7));
                 } else if (variant.startsWith("guide_")) {
                     // guide_<chapter>, or guide_diaries.<group>.<book> with that book open
-                    String[] g = variant.substring(6).split("\\.", 3);
+                    String[] g = variant.substring(6).split("~")[0].split("\\.", 3);
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GuideLinks.devChapter(g[0], g.length == 3 ? net.ofatech.supernaturalbloodlines.shared.factionguide.LoreBooks.id(g[1], g[2]) : null);
                 }
                 if (variant.startsWith("admin_")) {
@@ -956,6 +960,11 @@ public final class HubScreen extends Screen {
         maxScroll.forEach((region, max) -> scroll.put(region, Math.round(max * percent / 100f)));
     }
 
+    /** Development screenshots only: scroll one region by a fraction of its travel. */
+    void devScrollRegion(String region, int percent) {
+        scroll.put(region, Math.round(maxScroll.getOrDefault(region, 0) * percent / 100f));
+    }
+
     /** The id of the target that has the keyboard focus, or null. */
     @Nullable
     public String focusId() {
@@ -1141,6 +1150,22 @@ public final class HubScreen extends Screen {
             reservedTop.put(name, pixels);
         }
 
+        /**
+         * Says what region {@code name} shows now (a chapter, an open book, the chosen task): when that changes, the region starts at its top, so a short chapter
+         * opened after a long one is not shown scrolled past its end. Call before {@link #begin}.
+         */
+        public void shows(String name, Object key) {
+            if (scrollKeys.opened(name, key)) {
+                scroll.put(name, 0);
+                overflowed.remove(name);
+            }
+        }
+
+        /** The foot of the region being drawn, in the coordinates the page draws in (moved by its scroll): where a short page pins its bottom and ends. */
+        public int floor() {
+            return net.ofatech.supernaturalbloodlines.shared.hub.ScrollHint.floor(clip.bottom(), scroll.getOrDefault(region, 0));
+        }
+
         /** Starts drawing into a region: clips to it and returns the top y, moved by its scroll. */
         public int begin(String name) {
             region = name;
@@ -1191,7 +1216,7 @@ public final class HubScreen extends Screen {
             int now = scroll.getOrDefault(region, 0);
             int full = layout.region(region).h() - Math.max(0, reservedTop.getOrDefault(region, 0)) - Math.max(0, reserved.getOrDefault(region, 0));
             overflowed.put(region, net.ofatech.supernaturalbloodlines.shared.hub.ScrollHint.overflows(bottom + now - clip.y(), full));
-            int max = Math.max(0, bottom + now - clip.bottom());
+            int max = net.ofatech.supernaturalbloodlines.shared.hub.ScrollHint.maxScroll(bottom, now, clip.bottom());
             maxScroll.put(region, max);
             scroll.put(region, Math.min(now, max));
             region = null;

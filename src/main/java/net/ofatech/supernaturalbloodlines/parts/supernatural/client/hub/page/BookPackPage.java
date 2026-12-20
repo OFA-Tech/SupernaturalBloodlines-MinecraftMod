@@ -554,8 +554,9 @@ public final class BookPackPage implements HubPageView {
     private void ring(HubScreen.Frame f, List<HubSocial.Member> pack, WolfState wolf) {
         HubTheme t = f.theme();
         Rect s = f.region(ringRegion);
-        int top = f.begin(ringRegion);
         HubSocial.Npc pickedWolf = grp ? null : wolves.chosen(f);
+        f.shows(ringRegion, pickedWolf == null ? -1 : pickedWolf.token()); // a wolf's profile, or the ring, starts at its top
+        int top = f.begin(ringRegion);
         if (style == Style.BOOK && pickedWolf != null) {
             // the Grimoire's ledger scrolls: the picked wolf's profile and orders are drawn on the right page, in full view, in place of the ring until it is closed
             int py = wolves.profile(f, new Rect(s.x(), top, s.w(), s.bottom() - top), top, pickedWolf);
@@ -569,7 +570,7 @@ public final class BookPackPage implements HubPageView {
             if (style == Style.BOOK) {
                 PackInvite.picker(f, new Rect(s.x(), top, s.w(), 0), top, true);
             }
-            f.end(Math.max(s.bottom(), emptyBottom));
+            f.end(Math.max(f.floor(), emptyBottom));
             return;
         }
         // on the Blood Moon stage the ledger card takes the right of it, so the ring is centred in what is left

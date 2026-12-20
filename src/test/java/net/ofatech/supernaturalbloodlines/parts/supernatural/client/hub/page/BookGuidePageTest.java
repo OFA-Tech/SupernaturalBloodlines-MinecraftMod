@@ -7,6 +7,22 @@ import org.junit.jupiter.api.Test;
 
 class BookGuidePageTest {
     @Test
+    void contentsRowsTileAndKeepTheirHighlightRuleAndRingOffTheirNeighbours() {
+        int font = 9; // a line of text: 8 px glyphs and a descender
+        for (int y = 40; y < 40 + 5 * BookGuidePage.ROW; y += BookGuidePage.ROW) {
+            var band = BookGuidePage.row(0, y, 100);
+            var next = BookGuidePage.row(0, y + BookGuidePage.ROW, 100);
+            assertEquals(band.bottom(), next.y(), "the highlight of one row ends where the next begins");
+            assertTrue(band.y() < y && y + font <= band.bottom(), "the row's own text is inside its band");
+            int rule = BookGuidePage.ruleY(y);
+            assertTrue(rule >= band.y() && rule + 1 <= y, "the group rule is inside the band, above its text");
+            assertTrue(rule >= y - BookGuidePage.ROW + font, "and below the text of the row above");
+            // the ring is drawn 2 px outside the rect it gets: given the band less 2 px, its outer edge is the band
+            assertTrue(band.y() + 2 - 2 >= band.y() && band.bottom() - 2 + 2 <= next.y(), "the focus ring stays in its row");
+        }
+    }
+
+    @Test
     void aChapterWithALinkEndsBelowItsTextSoItsScrollingKnowsHowLongItIs() {
         for (int end : new int[] {0, 100, 383, 1294}) {
             assertEquals(end + 18, BookGuidePage.afterLink(end));

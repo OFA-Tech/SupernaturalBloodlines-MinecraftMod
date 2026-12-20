@@ -22,6 +22,27 @@ public final class ScrollHint {
         return y + h <= clipBottom;
     }
 
+    /** Whether a row is whole inside the clip, top and bottom: a row half above the clip is not drawn either (no half-cut line under a fixed header). */
+    public static boolean rowWhole(int y, int h, int clipTop, int clipBottom) {
+        return y >= clipTop && rowFits(y, h, clipBottom);
+    }
+
+    /**
+     * How far a region may scroll: its content ended at {@code bottom}, drawn moved up by {@code offset}, in a viewport ending at {@code clipBottom}. Never
+     * negative, and never past the content's end.
+     */
+    public static int maxScroll(int bottom, int offset, int clipBottom) {
+        return Math.max(0, bottom + offset - clipBottom);
+    }
+
+    /**
+     * The viewport's bottom in the coordinates the page draws in (moved by {@code offset}): what a page pins to the foot of a short page and gives as its end.
+     * Giving the region's own bottom instead counts the offset as content, so the offset could never shrink.
+     */
+    public static int floor(int clipBottom, int offset) {
+        return clipBottom - offset;
+    }
+
     /** How many of the first lines of a block of {@code count} lines {@code h} tall, from {@code y}, are whole above {@code clipBottom}: the page draws only those. */
     public static int wholeLines(int y, int h, int count, int clipBottom) {
         int n = 0;

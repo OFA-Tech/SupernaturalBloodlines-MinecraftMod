@@ -158,6 +158,7 @@ public final class GrimoireBloodlinePage extends LinePageBase {
         Rect s = f.region(BookKit.SIDE);
         boolean none = m.state() == LineRules.State.NOT_VAMPIRE;
         Detail d = LinePageSupport.detail(f, m, selectedNode(m));
+        f.shows(BookKit.SIDE, selectedNode(m) == null ? "" : selectedNode(m).id());
         int y = none ? BookKit.head(f, BookKit.SIDE, Component.translatable(LinePageSupport.KEY + "genes"), Component.translatable(BOOK + "genes_sub"))
                 : BookKit.head(f, BookKit.SIDE, d.title(), d.subtitle());
         // a page too short for the seal and the tall vials (the 480 x 270 GUI) keeps every part by making each one smaller

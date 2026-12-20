@@ -99,6 +99,7 @@ public final class BookQuestsPage implements HubPageView {
         if (chosen.isPresent()) {
             f.reserve(BookKit.SIDE, BookKit.SEAL + 8); // the CLAIM seal is pinned at the foot of the page
         }
+        f.shows(BookKit.SIDE, chosen.map(c -> c.task().id()).orElse(""));
         int y = f.begin(BookKit.SIDE);
         if (chosen.isEmpty()) {
             f.end(PageKit.wrapped(f, Component.translatable(KEY + "choose"), s.x(), y, s.w(), t.muted()));
