@@ -125,6 +125,113 @@ class PackScreensRealJarTest {
         }
     }
 
+    /**
+     * Forgematica's main menu is {@code new GuiMainMenu()}, as its main menu hotkey makes it; neither jar registers a vanilla key, so every hotkey is
+     * MaFgLib's (left visible); the printer has no screen of its own (its options are a tab of Forgematica's config screen), so it gets no badge; and every
+     * hotkey row of the pack key list is in its jar with its default.
+     */
+    @Test
+    void forgematicaMenuItsMalilibHotkeysAndThePrinterWithoutAScreen() throws Exception {
+        ClassLoader l = loader("forgematica-", "mafglib-", "NeoForgematicaPrinter-");
+        Class<?> menu = cls(l, PackScreens.LITEMATICA_MENU);
+        assertTrue(Screen.class.isAssignableFrom(menu), "GuiMainMenu is not a screen");
+        menu.getConstructor();
+        try (ZipFile z = new ZipFile(jar("forgematica-"))) {
+            byte[] callbacks = z.getInputStream(z.getEntry("fi/dy/masa/litematica/event/KeyCallbacks$KeyCallbackHotkeys.class")).readAllBytes();
+            assertTrue(has(callbacks, "OPEN_GUI_MAIN_MENU") && has(callbacks, "fi/dy/masa/litematica/gui/GuiMainMenu"), "the main menu hotkey no longer makes GuiMainMenu");
+        }
+        for (String prefix : List.of("forgematica-", "mafglib-", "NeoForgematicaPrinter-")) {
+            try (ZipFile z = new ZipFile(jar(prefix))) {
+                // they read vanilla keys (use, attack) but register none: a key reaches Key Binds only through this event
+                assertTrue(!contains(z, "net/neoforged/neoforge/client/event/RegisterKeyMappingsEvent", true),
+                        prefix + " registers a vanilla key now: hide it through Key Binds like the others");
+            }
+        }
+        try (ZipFile z = new ZipFile(jar("NeoForgematicaPrinter-"))) {
+            for (ZipEntry en : java.util.Collections.list(z.entries())) {
+                String n = en.getName();
+                if (n.endsWith(".class") && !n.contains("/mixin/")) {
+                    Class<?> c = cls(l, n.substring(0, n.length() - 6).replace('/', '.'));
+                    assertTrue(!Screen.class.isAssignableFrom(c), n + " is a screen: the printer has its own settings screen now, give it a badge");
+                }
+            }
+        }
+        Map<String, String> rows = new java.util.LinkedHashMap<>();
+        for (String line : SourceTree.read("src/test/resources/plan23/pack-key-ids.txt").split("\n")) {
+            if (line.startsWith("malilib:litematica.")) {
+                rows.put(line.trim(), line.trim().split(" ")[1]);
+            }
+        }
+        int lite = 0;
+        int printer = 0;
+        for (var row : rows.entrySet()) {
+            String[] p = row.getKey().split(" ");
+            boolean isPrinter = row.getValue().startsWith("NeoForgematicaPrinter-");
+            String hotkeys = isPrinter ? "me/aleksilassila/litematica/printer/config/Hotkeys.class" : "fi/dy/masa/litematica/config/Hotkeys.class";
+            try (ZipFile z = new ZipFile(jar(isPrinter ? "NeoForgematicaPrinter-" : "forgematica-"))) {
+                byte[] data = z.getInputStream(z.getEntry(hotkeys)).readAllBytes();
+                // shortcut: the default is checked to be a string of the class, not tied to its own hotkey; a swap between two hotkeys would pass
+                assertTrue(has(data, p[0].substring("malilib:litematica.".length())), p[0] + " is not a hotkey of " + row.getValue());
+                assertTrue(p[2].equals("-") || has(data, p[2]), p[0] + "'s default " + p[2] + " is not in " + row.getValue());
+            }
+            if (isPrinter) {
+                printer++;
+            } else {
+                lite++;
+            }
+        }
+        Class<?> hotkey = cls(l, "fi.dy.masa.malilib.config.options.ConfigHotkey");
+        assertEquals(hotkeyFields(cls(l, "fi.dy.masa.litematica.config.Hotkeys"), hotkey), lite, "Forgematica's hotkeys and the pack key list differ");
+        assertEquals(hotkeyFields(cls(l, "me.aleksilassila.litematica.printer.config.Hotkeys"), hotkey), printer, "the printer's hotkeys and the pack key list differ");
+    }
+
+    /**
+     * The turn-off runs on the real hotkeys of both jars, against the keys the owner's pack binds and ours: the main menu and every clashing default end
+     * up empty, everything else keeps its default, and the set is the one the audit names (a new clash in a later Forgematica fails here).
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void forgematicaClashesAreTurnedOffThroughMafgLibAndTheRestKeepTheirDefaults() throws Exception {
+        ClassLoader l = loader("forgematica-", "mafglib-", "NeoForgematicaPrinter-");
+        java.util.Set<String> bound = new java.util.HashSet<>();
+        for (String line : SourceTree.read("src/test/resources/plan23/pack-bound-keys.txt").split("\n")) {
+            if (!line.isBlank() && !line.startsWith("#")) {
+                bound.add(line.trim().split(" ")[1].split(":")[0]);
+            }
+        }
+        for (var k : net.ofatech.supernaturalbloodlines.core.hud.HudKeyDefaults.ALL) {
+            bound.add(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(k.glfwKey()).getName());
+        }
+        List<Object> hotkeys = ForgematicaHotkeys.all(l);
+        assertEquals(80, hotkeys.size(), "Forgematica's 78 hotkeys and the printer's 2");
+        java.util.Set<String> off = new java.util.TreeSet<>(ForgematicaHotkeys.turnOff(l, bound));
+        assertEquals(new java.util.TreeSet<>(List.of("openGuiMainMenu", "addSelectionBox", "layerModeNext", "layerModePrevious", "openGuiMaterialList",
+                "openGuiSchematicPlacements", "openGuiSchematicVerifier", "openGuiSelectionManager", "openGuiSettings", "pickBlockToggle", "rerenderSchematic",
+                "selectionModeCycle", "toggleAllRendering", "toggleSchematicRendering", "toolEnabledToggle", "saveAreaAsSchematicToFile", "print",
+                "togglePrintingMode")), off, "turned off: a new clash? check it against the audit, section C");
+        for (Object h : hotkeys) {
+            String name = (String) h.getClass().getMethod("getName").invoke(h);
+            String value = (String) h.getClass().getMethod("getStringValue").invoke(h);
+            Object keybind = h.getClass().getMethod("getKeybind").invoke(h);
+            List<Integer> keys = (List<Integer>) keybind.getClass().getMethod("getKeys").invoke(keybind);
+            if (off.contains(name)) {
+                assertEquals("", value, name + " still has a bind");
+                assertTrue(keys.isEmpty(), name + "'s keybind still holds keys");
+            } else {
+                assertEquals(h.getClass().getMethod("getDefaultStringValue").invoke(h), value, name + " lost its default");
+            }
+        }
+        assertEquals(List.of(), ForgematicaHotkeys.turnOff(l, bound), "a second start turns off nothing more");
+    }
+
+    private static long hotkeyFields(Class<?> owner, Class<?> type) {
+        return Arrays.stream(owner.getDeclaredFields()).filter(f -> Modifier.isStatic(f.getModifiers()) && f.getType() == type).count();
+    }
+
+    private static boolean has(byte[] data, String text) {
+        return new String(data, StandardCharsets.ISO_8859_1).contains(text);
+    }
+
     /** The mods opened through NeoForge's config screen factory: their mod id is ours, and the jar registers a factory (whose screen is the one its key opens). */
     @Test
     void theConfigScreenModsRegisterAFactoryUnderTheModIdWeAsk() throws IOException {

@@ -37,7 +37,10 @@ class NoRawKeyIdsTest {
 
     /** A whole key id, or the prefix of ids built in a loop ({@code "...slot_" + i}). */
     /** Physical key names (InputConstants) the HUD code and its key test use: not key bindings, so not in any lang list. */
-    private static final Set<String> PHYSICAL_KEYS = Set.of("key.keyboard.unknown", "key.keyboard.b", "key.keyboard.g", "key.keyboard.h");
+    private static final Set<String> PHYSICAL_KEYS = Set.of("key.keyboard.unknown", "key.keyboard.b", "key.keyboard.g", "key.keyboard.h",
+            // ForgematicaClashes: the modifiers held with Forgematica's tool, which never count as a clash
+            "key.keyboard.left.control", "key.keyboard.right.control", "key.keyboard.left.alt", "key.keyboard.right.alt", "key.keyboard.left.shift",
+            "key.keyboard.right.shift");
 
     private static final Pattern KEY_LITERAL = Pattern.compile("\"((?:keys?\\.[a-z0-9_.]*|[a-z0-9_]+\\.keybinding\\.[a-z0-9_.]*)[a-z0-9_])\"");
     private static final Path HUD_CORE = SourceTree.root().resolve("src/main/java/net/ofatech/supernaturalbloodlines/core/hud");

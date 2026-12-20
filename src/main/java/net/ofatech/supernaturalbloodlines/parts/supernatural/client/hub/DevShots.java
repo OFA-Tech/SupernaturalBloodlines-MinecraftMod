@@ -434,6 +434,18 @@ public final class DevShots {
                 hs.focusOn(focusId);
             }
         }
+        // .key=<GLFW code>: that key pressed and released in the world (no screen), through the real keyboard handler, so other mods' key hooks see it
+        Integer key = Integer.getInteger(PROPERTY + ".key");
+        if (key != null && mc.screen == null && (wait == SETTLE_TICKS - 6 || wait == SETTLE_TICKS - 5)) {
+            mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key, 0, wait == SETTLE_TICKS - 6 ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE, 0);
+        }
+        if (key != null && wait == SETTLE_TICKS - 1) {
+            SupernaturalBloodlines.LOGGER.warn("DEVSHOTS key {} pressed and released; screen now: {}", key, mc.screen == null ? "none" : mc.screen.getClass().getName());
+        }
+        // .press=true: Enter on the focused target, so the shot is of what it opens (an Other mods badge's screen) through the real path
+        if (wait == SETTLE_TICKS - 4 && Boolean.getBoolean(PROPERTY + ".press") && mc.screen instanceof HubScreen hs) {
+            hs.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+        }
         // a world scene needs the form to sync (every ten ticks), the copy to be made and the weather to clear
         boolean scene = s.variant() != null && s.variant().startsWith("scene_");
         // an eyes scene waits out its picks (set again up to 120 ticks in) and the 5-second flare the scene's own Werewolves form action lights
@@ -445,7 +457,7 @@ public final class DevShots {
         }
         File dir = new File(mc.gameDirectory, "screenshots/devshots");
         dir.mkdirs();
-        String tag = (demo() == null || demo().equals("true") ? "" : "-" + demo()) + (Boolean.getBoolean(PROPERTY + ".scroll") ? "-scrolled" : "") + (Integer.getInteger(PROPERTY + ".scrollAt", 0) > 0 ? "-at" + Integer.getInteger(PROPERTY + ".scrollAt", 0) : "") + (System.getProperty(PROPERTY + ".focus") != null ? "-focus" : "");
+        String tag = (demo() == null || demo().equals("true") ? "" : "-" + demo()) + (Boolean.getBoolean(PROPERTY + ".scroll") ? "-scrolled" : "") + (Integer.getInteger(PROPERTY + ".scrollAt", 0) > 0 ? "-at" + Integer.getInteger(PROPERTY + ".scrollAt", 0) : "") + (System.getProperty(PROPERTY + ".focus") != null ? "-focus" : "") + (Boolean.getBoolean(PROPERTY + ".press") ? "-pressed" : "") + (Integer.getInteger(PROPERTY + ".key") != null ? "-key" + Integer.getInteger(PROPERTY + ".key") : "");
         String name = "devshots/" + (s.hud() != null ? "hud-" : "") + s.theme() + "-" + (s.hud() != null ? s.hud() : s.menu() ? "menu" : s.variant() != null ? s.variant() : s.page().name().toLowerCase(Locale.ROOT)) + tag + "-s" + mc.options.guiScale().get() + ".png";
         Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), c -> { });
         if (mc.player != null && s.variant() != null && s.variant().contains("race_form")) {

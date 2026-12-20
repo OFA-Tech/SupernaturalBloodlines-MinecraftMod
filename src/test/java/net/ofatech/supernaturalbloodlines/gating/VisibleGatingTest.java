@@ -162,7 +162,9 @@ class VisibleGatingTest {
             Map.entry("configured_mods", List.of("configured")), Map.entry("modmenu_mods", List.of("mod_menu")), Map.entry("chunkloaders_map", List.of("chunkloaders")),
             Map.entry("xaero_minimap_settings", List.of("xaerominimap")), Map.entry("xaero_waypoints", List.of("xaerominimap")),
             Map.entry("xaero_worldmap_settings", List.of("xaeroworldmap")), Map.entry("opac_menu", List.of("openpartiesandclaims")),
-            Map.entry("opac_party", List.of("openpartiesandclaims")), Map.entry("oreexcavation_shapes", List.of("oreexcavation")));
+            Map.entry("opac_party", List.of("openpartiesandclaims")), Map.entry("oreexcavation_shapes", List.of("oreexcavation")),
+            // Forgematica (section C of the audit): its menu only; the printer has no screen of its own
+            Map.entry("litematica_menu", List.of("forgematica")));
 
     /** Key bind id -> the mod whose feature it drives (empty: none). Every {@code new KeyMapping("key...")} must be here. */
     private static final Map<String, List<String>> KEYS = Map.of(
@@ -752,7 +754,7 @@ class VisibleGatingTest {
             installs += (int) INSTALL.matcher(src.text()).results().count();
             bookLinks += file.endsWith("/HubClient.java") || file.endsWith("/DevBook.java") ? 0 : (int) BOOK_LINK.matcher(src.code()).results().count();
         }
-        assertEquals(28, launchers, "Other mods entries seen (26 menus and 2 debug toggles): an entry moved or the pattern broke");
+        assertEquals(29, launchers, "Other mods entries seen (27 menus and 2 debug toggles): an entry moved or the pattern broke");
         assertEquals(3, keys, "KeyMapping literals seen");
         assertEquals(3, installs, "wheel providers installed");
         assertTrue(bookLinks > 0, "no book opener seen outside HubClient (RiteLinks has two): the scan looks in the wrong place");

@@ -178,5 +178,11 @@ public final class OtherModsOpeners {
             OtherMods.install(otherModsEntry("oreexcavation_shapes", "oreexcavation", "oreexcavation.key.shape_edit"),
                     menu("oreexcavation_shapes", PackScreens.noArgs(PackScreens.ORE_SHAPES), NEVER));
         }
+        if (mods.isLoaded("forgematica")) {
+            // its hotkeys are MaFgLib's, not Key Binds: its main menu key and the clashing ones are turned off in MaFgLib (audit section C);
+            // the printer's options are a tab of this menu's Configuration
+            OtherMods.install(otherModsEntry("litematica_menu", "forgematica", ""), menu("litematica_menu", PackScreens.noArgs(PackScreens.LITEMATICA_MENU), NEVER));
+            ForgematicaHotkeys.register();
+        }
     }
 }

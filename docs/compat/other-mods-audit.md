@@ -71,6 +71,90 @@ Infinity wheel and Fear Dimension panel (skill wheel), Tensura reload and magicu
 | SlimeThroneExtras, Tensura Trainer | config commands, trainer | Already hidden with no replacement (owner's choice). |
 | Great Sage | menu, assess, scan, magic sense, thought acceleration, voice, panic | Already on the skill wheel and slots. |
 
+## C: Forgematica and Forgematica Printer (2026-12-20)
+
+Owner request (2026-12-20): Forgematica compatibility in the hub and in our keybind controls. Jars in the owner's client pack:
+`forgematica-0.4.3+mc1.21.1.jar` (mod ids `forgematica` and a `litematica` stub), `NeoForgematicaPrinter-0.1.0+mc1.21.1.jar` (mod id
+`forgematica_printer`) and the library `mafglib-0.4.3+mc1.21.1.jar` (MaFgLib, the malilib port; mod ids `mafglib` and a `malilib` stub). MaFgLib is
+its own jar, not bundled in Forgematica (no jar-in-jar); both Forgematica and the printer require it.
+
+Read with `javap` from `fi.dy.masa.litematica.config.Hotkeys` (78 hotkeys), `me.aleksilassila.litematica.printer.config.Hotkeys` (2) and the
+key callbacks. **No hotkey is a vanilla KeyMapping**: neither jar registers a key (`RegisterKeyMappingsEvent` is in neither); they only read vanilla
+use/attack/screenshot to match them. Every hotkey is a MaFgLib `ConfigHotkey`, saved in `config/litematica.json` (the printer's two are added to
+Forgematica's Hotkeys list by a mixin). So nothing of theirs is in Key Binds, our cover cannot free it, and hiding one would mean rewriting
+`litematica.json`, which our pattern never does for another mod's own config.
+
+**Owner decision (2026-12-20): turn off the main menu key and the clashing keys, through MaFgLib.** At the first client tick of every start (MaFgLib
+loads `litematica.json` at the end of Minecraft's constructor, before it) and after each world join (MaFgLib loads the file again there, in
+`WorldLoadHandler.onWorldLoadPost`, before its post listeners; ours is one), `ForgematicaHotkeys` clears through MaFgLib's own
+`ConfigHotkey.setValueFromString("")`, then calls `updateUsedKeys()`. The bound keys are the client's live key mappings, so what is turned off follows
+the player's own Controls (the dev client, with no Xaero and JEI on Page Up/Down, turns off a different set than the pack does):
+- `openGuiMainMenu`, always: the Schematics badge is the only way into the main menu;
+- every hotkey whose current bind has a key that a bound key mapping (the pack's or ours) is on (`ForgematicaClashes`). The modifiers held with the
+  tool (Ctrl, Alt, Shift) and mouse buttons never count, so a tool's mouse button or a held modifier alone is never turned off.
+
+We never write the file. MaFgLib saves the empty binds on quit; a restored file is turned off again at the next start. A key the player later binds
+to a free key stays. No Forgematica key gets a mapping of ours (the takeover was dropped the same day), so there is no Forgematica category in Controls.
+The clash list is derived from the real defaults and the pack's bound keys (`src/test/resources/plan23/pack-bound-keys.txt`, read from the owner's
+`options.txt`, since the pack key list has ids, not binds): `ForgematicaHotkeysTest` and the real-jar test pin it, so a new clash fails a test.
+
+All 80 hotkeys, with their defaults, are in `src/test/resources/plan23/pack-key-ids.txt` (rows `malilib:litematica.<name>`); the real-jar test checks
+each row against the jar and that the count matches. `ForgematicaHotkeysTest` checks their single-key defaults against ours.
+
+### Menus (screens a hotkey opens)
+
+| Hotkey (config name) | Default | Vanilla KeyMapping | Opens | Kind | Done |
+| --- | --- | --- | --- | --- | --- |
+| `openGuiMainMenu` | M (on release, alone) | no | `GuiMainMenu` (the main menu: load, placements, area editor, configs, ...) | menu | **badge `litematica_menu` "Schematics"**: `new GuiMainMenu()`, as the hotkey does (`GuiBase.openGui`) |
+| `openGuiSettings` | M+C | no | `GuiConfigs` (Generic, Info overlays, Visuals, Colors, Hotkeys; the printer's options are in it) | menu | left: one click from the main menu's Configuration button |
+| `openGuiLoadedSchematics` | none | no | loaded schematics list | menu | left: a main menu button |
+| `openGuiSchematicPlacements` | M+P | no | schematic placements list | menu | left: a main menu button |
+| `openGuiSchematicProjects` | none | no | schematic projects (version control) | menu | left: a main menu button |
+| `openGuiSelectionManager` | M+S | no | area selection browser | menu | left: a main menu button |
+| `openGuiMaterialList` | M+L | no | material list of the selected placement | menu, needs a placement | left: situational |
+| `openGuiSchematicVerifier` | M+V | no | verifier of the selected placement | menu, needs a placement | left: situational |
+| `openGuiAreaSettings` | numpad * | no | area editor of the current selection | menu, needs a selection | left: situational |
+| `openGuiPlacementSettings` | numpad - | no | settings of the selected placement | menu, needs a placement | left: situational |
+
+One badge only, the owner's pick: the main menu reaches every menu above. Schematic browser, loaded schematics, placements and area editor are
+buttons of the main menu.
+
+**Printer:** it has **no screen of its own** (no `Screen` class in the jar; its options `printingMode`, `printingInterval`, `printingRange`, ... are
+added to Forgematica's `GuiConfigs` by `GuiConfigsMixin`). So no printer badge; its settings are main menu, Configuration. The real-jar test fails if
+a later printer adds a screen.
+
+### Quick toggles, hold keys and tool keys (no badge; which are turned off is below)
+
+| Hotkeys | Defaults | Kind |
+| --- | --- | --- |
+| printer `togglePrintingMode` | Caps Lock | quick toggle (printing mode on/off) |
+| printer `print` | V | hold to print |
+| `toggleAllRendering`, `toggleSchematicRendering`, `toolEnabledToggle`, `pickBlockToggle`, `easyPlaceToggle`, `togglePlacementRestriction`, `toggleSignTextPaste`, the other `toggle*` and `invert*` keys | M+R, M+G, M+T, M+middle click, others none | quick toggles |
+| `renderInfoOverlay`, `renderOverlayThroughBlocks` | I, Right Ctrl | hold to show |
+| `layerNext/Previous`, `layerModeNext/Previous`, `layerSetHere`, `selectionModeCycle`, `addSelectionBox`, `deleteSelectionBox`, `setSelectionBoxPosition1/2`, `setAreaOrigin`, `nudgeSelection*`, `moveEntireSelection`, `selectionGrow/Shrink`, `cloneSelection`, `executeOperation`, `saveAreaAs*`, `unloadCurrentSchematic`, `rerenderSchematic`, `schematicVersionCycle*`, `schematicVCSDeleteByPlacement` | Page Up/Down, M+Page Up/Down, Ctrl+M, M+A, Ctrl+Alt+S, F3+M, others none | tool and selection actions |
+| `toolPlaceCorner1/2`, `toolSelectElements`, `easyPlaceUseKey`, `pickBlockFirst/Last`, `easyPlaceFirst` | left/right/middle click | tool keys (with the tool item or easy place) |
+| `operationModeChangeModifier`, `selectionNudgeModifier`, `toolSelectModifierBlock1/2`, `selectionGrab/GrowModifier`, `schematicEdit*`, `schematicPlacementRotation/Mirror`, `schematicVersionCycleModifier` | Left Ctrl, Left Alt, Left Shift, others none | modifiers held with the tool |
+
+### Turned off at each start (2026-12-20)
+
+| Hotkey | Default | Why |
+| --- | --- | --- |
+| `openGuiMainMenu` | M | the hub badge is the only way in (and M is Xaero's World Map) |
+| `addSelectionBox`, `layerModeNext`, `layerModePrevious`, `openGuiMaterialList`, `openGuiSchematicPlacements`, `openGuiSchematicVerifier`, `openGuiSelectionManager`, `openGuiSettings`, `pickBlockToggle`, `rerenderSchematic`, `selectionModeCycle`, `toggleAllRendering`, `toggleSchematicRendering`, `toolEnabledToggle` | M+A, M+Page Up/Down, M+L, M+P, M+V, M+S, M+C, M+middle click, F3+M, Ctrl+M, M+R, M+G, M+T | M is Xaero's World Map (some second keys clash too: A, S, T, V, C, R, G) |
+| `saveAreaAsSchematicToFile` | Ctrl+Alt+S | S is walk back (found by the rule; not in the owner's list) |
+| printer `print` | V | our slot 3 |
+| printer `togglePrintingMode` | Caps Lock | our HUD mode key |
+
+### Kept (checked, no clash)
+
+| Hotkey | Default | Why kept |
+| --- | --- | --- |
+| `renderInfoOverlay` | I | I is free in the pack |
+| `layerNext`, `layerPrevious` | Page Up, Page Down | free in the pack |
+| `openGuiAreaSettings`, `openGuiPlacementSettings` | numpad *, numpad - | free in the pack |
+| `renderOverlayThroughBlocks`, `operationModeChangeModifier`, `selectionNudgeModifier`, `toolSelectModifierBlock1/2` | Right Ctrl, Left Ctrl, Left Alt, Left Alt, Left Shift | held modifiers: act only while held with the tool |
+| `toolPlaceCorner1/2`, `toolSelectElements`, `easyPlaceUseKey`, `pickBlockFirst` | left/right/middle click | the tool's mouse buttons |
+
 ## Not checked in game
 
 Every class, constructor, field and method above is checked against the real jars by `PackScreensRealJarTest`, and every hidden key id is found

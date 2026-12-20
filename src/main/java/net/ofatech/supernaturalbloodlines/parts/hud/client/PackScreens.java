@@ -35,6 +35,7 @@ final class PackScreens {
     static final String OPAC_HUB = "xaero.pac.client.gui.hub.HubTabs";
     static final String OPAC_MAIN = "xaero.pac.client.gui.MainMenu";
     static final String OPAC_PARTY = "xaero.pac.client.gui.party.PartyScreen";
+    static final String LITEMATICA_MENU = "fi.dy.masa.litematica.gui.GuiMainMenu";
 
     private static final String WHY = "supernaturalbloodlines.hub.other_mods.";
 
