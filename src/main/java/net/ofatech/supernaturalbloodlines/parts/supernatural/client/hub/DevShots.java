@@ -449,6 +449,18 @@ public final class DevShots {
                 hs.focusOn(focusId);
             }
         }
+        // guide_<a>~then=<b>: chapter a scrolled to its end, then b opened the way a click does; guide_<a>~list=<percent>: the contents list scrolled that far
+        String guide = s.variant() != null && s.variant().startsWith("guide_") ? s.variant() : "";
+        if (guide.contains("~then=") && mc.screen instanceof HubScreen hs) {
+            if (wait == SETTLE_TICKS - 6) {
+                hs.devScrollRegion(net.ofatech.supernaturalbloodlines.shared.hub.HubLayout.SIDE, 100);
+            } else if (wait == SETTLE_TICKS - 3) {
+                net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GuideLinks.devChapter(guide.substring(guide.indexOf("~then=") + 6), null);
+            }
+        }
+        if (guide.contains("~list=") && wait == SETTLE_TICKS - 6 && mc.screen instanceof HubScreen hs) {
+            hs.devScrollRegion(net.ofatech.supernaturalbloodlines.shared.hub.HubLayout.MAIN, Integer.parseInt(guide.substring(guide.indexOf("~list=") + 6)));
+        }
         // .key=<GLFW code>: that key pressed and released in the world (no screen), through the real keyboard handler, so other mods' key hooks see it
         Integer key = Integer.getInteger(PROPERTY + ".key");
         if (key != null && mc.screen == null && (wait == SETTLE_TICKS - 6 || wait == SETTLE_TICKS - 5)) {

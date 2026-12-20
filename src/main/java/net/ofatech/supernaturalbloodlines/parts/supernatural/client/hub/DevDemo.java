@@ -555,6 +555,9 @@ final class DevDemo {
         if ("ghoul".equals(mode)) {
             return ghoul(v);
         }
+        if ("hunter".equals(mode)) {
+            return hunter(v);
+        }
         HubView base = "empty".equals(mode) ? empty(v) : populated(v);
         if ("two".equals(mode)) {
             List<HubModel.LadderView> both = new ArrayList<>(base.ladders());
@@ -596,6 +599,19 @@ final class DevDemo {
         HubPage.Context ghoul = new HubPage.Context(SupernaturalRace.GHOUL, Optional.empty(), c.werewolves(), c.enchanted(), c.loadout(), false, false);
         return new HubView(v.player(), v.bloodline().toBuilder().ghoul(true).turningTicksLeft(17_200).build(), v.state(), races,
                 HubModel.ladders(LadderTable.clientCopy(), v.state(), races, Map.of()), v.skills(), v.snapshot(), ghoul);
+    }
+
+    /** A vampire hunter at hunter level 4: our hunter ladder, and two of Vampirism's hunter tasks (one taken, one offered at a master). */
+    private static HubView hunter(HubView v) {
+        List<SupernaturalRace> races = List.of(SupernaturalRace.HUNTER);
+        String side = "hunter"; // what TaskLists.sideOf gives Vampirism's hunter faction
+        List<HubModel.TaskRow> real = HubModel.real(List.of(
+                new net.ofatech.supernaturalbloodlines.shared.hub.RealTask(side, "vampirism:hunter_minion_equipment", net.minecraft.network.chat.Component.translatable("task.vampirism.hunter_minion_equipment"),
+                        net.ofatech.supernaturalbloodlines.shared.hub.RealTask.ACCEPTED, 1, 3),
+                new net.ofatech.supernaturalbloodlines.shared.hub.RealTask(side, "vampirism:hunter_lord1", net.minecraft.network.chat.Component.translatable("task.vampirism.hunter_lord1"),
+                        net.ofatech.supernaturalbloodlines.shared.hub.RealTask.AVAILABLE, 0, 1)));
+        return new HubView(v.player(), v.bloodline(), v.state(), races, HubModel.ladders(LadderTable.clientCopy(), v.state(), races, Map.of("vampirism:hunter", 4)),
+                v.skills(), v.snapshot(), v.context(), real);
     }
 
     /** Nothing yet: no pack, no sire or children, no open task (the three empty states). */
