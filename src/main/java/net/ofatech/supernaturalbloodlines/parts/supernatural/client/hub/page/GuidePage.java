@@ -58,6 +58,9 @@ public final class GuidePage implements HubPageView {
             }
             sy = PageKit.title(f, GuideModel.title(v.entry()), ix, sy, s.right() - ix - star - 4, t.accent());
             t.drawRule(f.g, s.x(), sy + 2, s.w());
+            if (GuideModel.beast(v.entry()) != null) {
+                sy = BestiaryView.head(f, v.entry(), s.x(), sy + 6, s.w()) - 6;
+            }
             sy = GuideModel.drawBody(f, v.entry(), s.x(), sy + 6, s.w(), false);
             sy = stepButtons(f, v, s, sy + 6);
         }
@@ -74,6 +77,11 @@ public final class GuidePage implements HubPageView {
         PageWidgets.button(f, "guide:next", new Rect(s.right() - w, y, w, PageWidgets.H), Component.translatable(KEY + "next"), next.isPresent(),
                 false, null, () -> next.ifPresent(GuideCodex::step));
         return y + PageWidgets.H + 2;
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, double dx, double dy, int button) {
+        return BestiaryView.mouseDragged(mouseX, mouseY, dx, button);
     }
 
     @Override

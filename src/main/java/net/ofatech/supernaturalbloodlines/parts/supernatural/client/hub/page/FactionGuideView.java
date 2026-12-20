@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
+import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.DevShots;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideChapters;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
@@ -28,8 +29,15 @@ final class FactionGuideView {
     private FactionGuideView() {
     }
 
-    /** The ids the player has found (the server's sync); empty before the player exists. */
+    /**
+     * The ids the player has found (the server's sync); empty before the player exists. Development only: with the dev shots on,
+     * {@code -Dsupernaturalbloodlines.devshots.found=<id>,<id>,...} stands in for it (the Bestiary's mixed tiers).
+     */
     static List<String> found() {
+        String seed = System.getProperty(DevShots.PROPERTY + ".found");
+        if (seed != null && System.getProperty(DevShots.PROPERTY) != null) {
+            return List.of(seed.split(","));
+        }
         var p = Minecraft.getInstance().player;
         return p == null ? List.of() : FactionGuideSaved.found(p);
     }

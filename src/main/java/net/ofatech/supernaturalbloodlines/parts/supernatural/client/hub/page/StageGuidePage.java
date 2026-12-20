@@ -77,18 +77,23 @@ public final class StageGuidePage implements HubPageView {
             t.drawRule(f.g, in.x(), y + 2, in.w());
             f.end(GuideModel.intro(f, v.section(), in.x(), y + 8, in.w(), false));
             int ly = f.begin(list);
-            f.end(GuideCodex.rows(f, GuideCodex.entryRows(v), l.x(), ly, l.w(), style, false));
+            f.end(BestiaryView.isBestiary(v) ? BestiaryView.grid(f, v, l.x(), ly, l.w(), tensura ? BestiaryView.Look.TENSURA : BestiaryView.Look.STAGE, style)
+                    : GuideCodex.rows(f, GuideCodex.entryRows(v), l.x(), ly, l.w(), style, false));
             detail(f, v);
             return;
         }
         int y = f.begin(list);
         y = GuideCodex.crumbs(f, v, l.x(), y, l.w() - 14) + 2;
         GuideCodex.star(f, v.entry(), l.right() - 9, y - 13);
-        if (f.whole(y, 24) && y >= f.clipTop() && GuideModel.icon(f, v.section(), v.entry(), l.x(), y, 24)) {
-            y += 28;
+        if (GuideModel.beast(v.entry()) != null) {
+            f.end(BestiaryView.head(f, v.entry(), l.x(), y, l.w())); // Previous / Next are the detail's
+        } else {
+            if (f.whole(y, 24) && y >= f.clipTop() && GuideModel.icon(f, v.section(), v.entry(), l.x(), y, 24)) {
+                y += 28;
+            }
+            t.drawRule(f.g, l.x(), y + 2, l.w());
+            f.end(GuideCodex.rows(f, GuideCodex.entryRows(v), l.x(), y + 6, l.w(), style, false));
         }
-        t.drawRule(f.g, l.x(), y + 2, l.w());
-        f.end(GuideCodex.rows(f, GuideCodex.entryRows(v), l.x(), y + 6, l.w(), style, false));
 
         int sy = f.begin(info);
         sy = caption(f, tensura, "tensura.report", in, sy);
@@ -154,6 +159,11 @@ public final class StageGuidePage implements HubPageView {
             d.action("next", Component.translatable(KEY + "next"), true, next.isPresent(), () -> next.ifPresent(GuideCodex::step));
         }
         f.detail(d.build());
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, double dx, double dy, int button) {
+        return BestiaryView.mouseDragged(mouseX, mouseY, dx, button);
     }
 
     @Override

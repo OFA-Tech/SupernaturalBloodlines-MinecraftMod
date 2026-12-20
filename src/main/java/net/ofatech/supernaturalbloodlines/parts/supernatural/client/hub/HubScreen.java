@@ -553,10 +553,12 @@ public final class HubScreen extends Screen {
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.StageQuestsPage.devSetQuestFilter(variant.substring(7));
                 } else if (variant.startsWith("guide_")) {
                     // guide_<section or entry>, guide_search=<text>, guide_diaries.<group>.<book> with that book open; a ':' splits the shot list and
-                    // names no file, so guide_boss.<boss> and guide_rule.<rule> stand for supernaturalbloodlines:<boss> and rule:<rule>
+                    // names no file, so guide_boss.<boss>, guide_rule.<rule> and guide_beast.<ns>.<path> stand for supernaturalbloodlines:<boss>, rule:<rule>
+                    // and the Bestiary entry <ns>:<path>
                     String[] g = variant.substring(6).split("~")[0].split("\\.", 3);
-                    String id = g.length == 2 && g[0].equals("boss") ? "supernaturalbloodlines:" + g[1] : g.length == 2 && g[0].equals("rule") ? "rule:" + g[1] : g[0];
-                    net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GuideLinks.devChapter(id, g.length == 3 ? net.ofatech.supernaturalbloodlines.shared.factionguide.LoreBooks.id(g[1], g[2]) : null);
+                    boolean beast = g.length == 3 && g[0].equals("beast");
+                    String id = beast ? g[1] + ":" + g[2] : g.length == 2 && g[0].equals("boss") ? "supernaturalbloodlines:" + g[1] : g.length == 2 && g[0].equals("rule") ? "rule:" + g[1] : g[0];
+                    net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GuideLinks.devChapter(id, g.length == 3 && !beast ? net.ofatech.supernaturalbloodlines.shared.factionguide.LoreBooks.id(g[1], g[2]) : null);
                 }
                 if (variant.startsWith("admin_")) {
                     net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.AdminPage.devSection(variant.substring(6));

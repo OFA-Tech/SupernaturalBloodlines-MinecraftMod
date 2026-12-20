@@ -97,10 +97,22 @@ public final class BookGuidePage implements HubPageView {
 
             int sy = f.begin(BookKit.SIDE);
             sy = BookKit.caps(f, Component.translatable(KEY + "entries"), r.x(), sy, r.w(), t.muted()) + ROW_ABOVE;
+            if (BestiaryView.isBestiary(v)) {
+                f.end(BestiaryView.grid(f, v, r.x() - 1, sy - ROW_ABOVE, r.w() + 2, BestiaryView.Look.BOOK, GuideCodex.Style.BOOK));
+                return;
+            }
             f.end(GuideCodex.rows(f, GuideCodex.entryRows(v), r.x() - 1, sy - ROW_ABOVE, r.w() + 2, GuideCodex.Style.BOOK, true));
             return;
         }
         GuideCodex.star(f, v.entry(), l.right() - 9, y - 13);
+        if (GuideModel.beast(v.entry()) != null) {
+            // a creature's head in place of the list: Previous / Next walk the Bestiary
+            y = BestiaryView.head(f, v.entry(), l.x(), y, l.w());
+            f.end(stepLinks(f, v, l, y + 2));
+            int sy = BookKit.head(f, BookKit.SIDE, GuideModel.title(v.entry()), null);
+            f.end(GuideModel.drawBody(f, v.entry(), r.x(), sy, r.w(), true));
+            return;
+        }
         // the portrait or the section's item, whole or not at all
         if (f.whole(y, 24) && y >= f.clipTop() && GuideModel.icon(f, v.section(), v.entry(), l.x(), y, 24)) {
             y += 28;
@@ -123,6 +135,11 @@ public final class BookGuidePage implements HubPageView {
         BookKit.link(f, "guide:prev", p, l.x(), y, List.of(prev.map(GuideModel::title).orElse(p)), prev.<Runnable>map(e -> () -> GuideCodex.step(e)).orElse(null));
         BookKit.link(f, "guide:next", n, l.right() - f.font().width(n), y, List.of(next.map(GuideModel::title).orElse(n)), next.<Runnable>map(e -> () -> GuideCodex.step(e)).orElse(null));
         return y + 11;
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, double dx, double dy, int button) {
+        return BestiaryView.mouseDragged(mouseX, mouseY, dx, button);
     }
 
     @Override

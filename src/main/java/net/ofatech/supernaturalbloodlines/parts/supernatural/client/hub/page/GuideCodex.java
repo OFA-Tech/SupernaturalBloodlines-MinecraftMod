@@ -94,6 +94,8 @@ final class GuideCodex {
 
     /** Works out the location: the Guide falls back to its landing page when what it showed is gone, and Continue reading remembers an open entry. */
     static View prepare(HubScreen.Frame f) {
+        BestiaryView.noHead();
+        GuideModel.tensura = "tensura".equals(f.theme().kit());
         List<Section> shown = GuideModel.sections(f.view.context());
         GuideNav.keepIn(shown.stream().flatMap(s -> s.entries().stream()).map(Entry::id).toList(), shown.stream().map(Section::id).collect(Collectors.toSet()));
         GuideNav.Location at = GuideNav.at();
@@ -202,7 +204,7 @@ final class GuideCodex {
         return new Row(target, GuideModel.title(e), right, null, s, e, !GuideModel.unlocked(e), false, false, open);
     }
 
-    private static Component groupTitle(String group) {
+    static Component groupTitle(String group) {
         return switch (group) {
             case "bosses", "rules", "diaries" -> Component.translatable(KEY + "group." + group);
             default -> FactionGuideView.modName(group);
@@ -269,7 +271,9 @@ final class GuideCodex {
                 default -> f.font().width(prefix);
             };
             // a boss its portrait, a section (the landing page's list) its item; the plain list has no pictures
-            boolean iconRoom = style != Style.PLAIN && (r.entry() == null ? r.section() != null : r.entry().kind() == GuideSections.Kind.BOSS);
+            // the plain Bestiary is an icon list (design doc 10.4)
+            boolean beast = r.entry() != null && GuideModel.beast(r.entry()) != null;
+            boolean iconRoom = beast || style != Style.PLAIN && r.entry() == null && r.section() != null;
             if (iconRoom) {
                 if (drawn) {
                     GuideModel.icon(f, r.section(), r.entry(), labelX, y + (style.band - 12) / 2, 12);
@@ -295,8 +299,13 @@ final class GuideCodex {
                     f.g.drawString(f.font(), rightShown, rx, ty, t.muted(), false);
                 }
             }
-            Component name = r.narration() == null ? r.label() : r.label().copy().append(Component.literal(", ")).append(r.narration());
-            f.row(r.target(), band, name, drawn, whole && r.narration() == null, r.open());
+            if (beast) {
+                // the tier word and the hint are not on the row, so the tooltip always shows
+                f.target(r.target(), band, GuideModel.beastTip(r.entry()), r.open());
+            } else {
+                Component name = r.narration() == null ? r.label() : r.label().copy().append(Component.literal(", ")).append(r.narration());
+                f.row(r.target(), band, name, drawn, whole && r.narration() == null, r.open());
+            }
             if (drawn && f.focused(r.target())) {
                 KitDraw.focusRing(f.g, BookGuidePage.ring(band), t.focusColor());
             }

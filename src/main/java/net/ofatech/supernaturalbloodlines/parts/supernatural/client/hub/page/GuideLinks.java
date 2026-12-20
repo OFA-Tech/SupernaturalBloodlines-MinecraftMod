@@ -38,6 +38,9 @@ public final class GuideLinks {
     public static void register(net.neoforged.bus.api.IEventBus modBus) {
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> GuideModel.reload()));
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> GuideNav.reset());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
+            GuideNav.reset();
+            net.ofatech.supernaturalbloodlines.shared.hub.kit.client.BestiaryModels.clear();
+        });
     }
 }

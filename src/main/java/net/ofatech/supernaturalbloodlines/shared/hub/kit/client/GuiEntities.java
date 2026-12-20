@@ -53,6 +53,15 @@ public final class GuiEntities {
 
     /** Vanilla's {@code InventoryScreen.renderEntityInInventoryFollowsMouse}, drawn through {@link #render} with the model in front of the player. */
     public static void drawFollowingMouse(GuiGraphics g, int x1, int y1, int x2, int y2, int scale, float yOffset, float mouseX, float mouseY, LivingEntity e) {
+        drawFollowingMouse(g, x1, y1, x2, y2, scale, yOffset, mouseX, mouseY, e, 1f, 1f, 1f);
+    }
+
+    /** The Bestiary's silhouette of a creature not yet seen (the colour of {@link #drawFollowingMouse} with a tint). */
+    public static final float[] SILHOUETTE = {0.08f, 0.06f, 0.14f};
+
+    /** As above, the model tinted {@code r, g, b} (a silhouette); the colour is reset after, whatever happens. */
+    public static void drawFollowingMouse(GuiGraphics g, int x1, int y1, int x2, int y2, int scale, float yOffset, float mouseX, float mouseY, LivingEntity e,
+            float r, float gr, float b) {
         inFront(e);
         float cx = (x1 + x2) / 2.0F;
         float cy = (y1 + y2) / 2.0F;
@@ -85,9 +94,12 @@ public final class GuiEntities {
             camera.conjugate();
             dispatcher.overrideCameraOrientation(camera);
             dispatcher.setRenderShadow(false);
+            g.flush(); // anything queued before is drawn untinted
+            RenderSystem.setShaderColor(r, gr, b, 1.0F);
             RenderSystem.runAsFancy(() -> render(e, 0.0F, 1.0F, g.pose(), g.bufferSource(), 15728880));
             g.flush();
         } finally {
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             dispatcher.setRenderShadow(true);
             g.pose().popPose();
             Lighting.setupFor3DItems();
