@@ -75,6 +75,11 @@ public final class FactionLevels {
         };
     }
 
+    /** The label totals a totals tip names after its items (each as one count). */
+    public static List<String> tipLabels(FactionGuide.TipArgs a) {
+        return a == FactionGuide.TipArgs.VAMPIRE_TOTALS ? List.of(BLOOD) : List.of();
+    }
+
     private static final String VL = "de.teamlapen.vampirism.entity.player.vampire.VampireLeveling";
     private static final String HL = "de.teamlapen.vampirism.entity.player.hunter.HunterLeveling";
     private static final String WL = "de.teamlapen.werewolves.entities.player.werewolf.WerewolfLevelConf";

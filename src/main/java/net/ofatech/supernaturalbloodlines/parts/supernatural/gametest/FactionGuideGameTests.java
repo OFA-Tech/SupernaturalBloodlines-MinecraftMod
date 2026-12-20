@@ -65,10 +65,13 @@ public final class FactionGuideGameTests {
         helper.assertTrue(FactionGuideSaved.found(p).isEmpty(), "a new player has found something");
         helper.assertTrue(VampirismAPI.factionPlayerHandler(p).setFactionAndLevel(WReference.WEREWOLF_FACTION, 3), "could not make a werewolf");
         p.getInventory().add(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("werewolves:liver"))));
+        // the offhand and armour slots count as held too
+        p.getInventory().offhand.set(0, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("werewolves:cracked_bone"))));
+        p.getInventory().armor.set(0, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("vampirism:vampire_fang"))));
         helper.assertTrue(FactionGuideTracker.scan(p), "nothing new was written");
         List<String> found = FactionGuideSaved.found(p);
         for (String id : List.of(FactionGuide.faction(FactionGuide.WEREWOLF), FactionGuide.level(FactionGuide.WEREWOLF, 1), FactionGuide.level(FactionGuide.WEREWOLF, 3),
-                FactionGuide.item("werewolves:liver"))) {
+                FactionGuide.item("werewolves:liver"), FactionGuide.item("werewolves:cracked_bone"), FactionGuide.item("vampirism:vampire_fang"))) {
             helper.assertTrue(found.contains(id), "missing " + id + " in " + found);
         }
         helper.assertTrue(!FactionGuideTracker.scan(p), "a second scan wrote again");
@@ -89,11 +92,14 @@ public final class FactionGuideGameTests {
         helper.assertTrue(FactionGuideSaved.found(respawned).contains(FactionGuide.item("werewolves:liver")), "lost on death: " + FactionGuideSaved.found(respawned));
         java.lang.reflect.Field sync = net.neoforged.neoforge.attachment.AttachmentType.class.getDeclaredField("syncHandler");
         sync.setAccessible(true);
-        helper.assertTrue(sync.get(FactionGuideSaved.FOUND.get()) != null, "not synced: the client Guide would show nothing found");
+        var handler = (net.neoforged.neoforge.attachment.AttachmentSyncHandler<?>) sync.get(FactionGuideSaved.FOUND.get());
+        helper.assertTrue(handler != null, "not synced: the client Guide would show nothing found");
+        helper.assertTrue(handler.sendToPlayer(respawned, respawned), "not sent to its owner");
+        helper.assertTrue(!handler.sendToPlayer(respawned, old), "sent to another player: they would see what this one has found");
         helper.succeed();
     }
 
-    /** Every key, item, creature and picture the chapters name exists in the loaded mods, so an update that renames one fails here, not on a player's page. */
+    /** Every key, item and creature the chapters name, and every picture caption, exists in the loaded mods, so an update that renames one fails here, not on a player's page. */
     @GameTest(template = "empty", templateNamespace = NS)
     public static void everyModKeyAndIdTheChaptersNameExists(GameTestHelper helper) {
         net.minecraft.locale.Language lang = net.minecraft.locale.Language.getInstance();

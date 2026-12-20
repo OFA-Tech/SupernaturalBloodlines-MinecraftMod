@@ -1,6 +1,7 @@
 package net.ofatech.supernaturalbloodlines.shared.factionguide;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -223,6 +224,18 @@ public final class FactionGuide {
         return best;
     }
 
+    /** The hint a locked chapter shows: what opens it, from the kinds of ids it unlocks on (a faction always opens its own chapters). */
+    public static String hintKey(List<String> unlock) {
+        boolean met = unlock.stream().anyMatch(s -> s.startsWith(MET));
+        boolean item = unlock.stream().anyMatch(s -> s.startsWith(ITEM));
+        return OURS + (met && item ? "locked.hint" : met ? "locked.hint.met" : item ? "locked.hint.item" : "locked.hint.faction");
+    }
+
+    /** Whether every watched creature of a loaded mod is already in {@code found}, so the server can skip looking around the player. */
+    public static boolean allMet(Collection<String> found, java.util.function.Predicate<String> modLoaded) {
+        return WATCHED_CREATURES.stream().filter(id -> modLoaded.test(id.substring(0, id.indexOf(':')))).allMatch(id -> found.contains(met(id)));
+    }
+
     /** A levelling row is readable once its level is reached or is the next one. */
     public static boolean rowShown(int level, int reached) {
         return level <= reached + 1;
@@ -252,7 +265,8 @@ public final class FactionGuide {
      */
     public static Set<String> discovered(String factionId, int level, Collection<String> items, Collection<String> entities) {
         Set<String> out = new LinkedHashSet<>();
-        if (factionId != null) {
+        // only the guide's own factions: another mod's faction with hundreds of levels would push the synced list past its cap
+        if (Arrays.stream(Table.values()).anyMatch(t -> t.faction.equals(factionId))) {
             out.add(faction(factionId));
             for (int l = 1; l <= level; l++) {
                 out.add(level(factionId, l));

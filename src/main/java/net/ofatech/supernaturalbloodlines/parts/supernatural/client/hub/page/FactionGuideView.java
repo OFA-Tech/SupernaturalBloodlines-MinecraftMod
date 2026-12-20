@@ -58,7 +58,7 @@ final class FactionGuideView {
         if (c.isEmpty()) {
             return Component.translatable(GuideChapters.titleKey(id));
         }
-        return open(id) ? Component.translatable(c.get().title()) : Component.translatable(K + "locked");
+        return open(id) && Language.getInstance().has(c.get().title()) ? Component.translatable(c.get().title()) : Component.translatable(K + "locked");
     }
 
     /** The list color of a chapter: muted while locked. */
@@ -73,7 +73,7 @@ final class FactionGuideView {
         List<String> found = found();
         y = PageKit.wrapped(f, Component.translatable(K + "from_mod", modName(c.mod())), x, y, w, t.muted()) + 2;
         if (!FactionGuide.unlocked(c.unlock(), found)) {
-            return PageKit.wrapped(f, Component.translatable(K + "locked.hint"), x, y, w, t.muted());
+            return PageKit.wrapped(f, Component.translatable(FactionGuide.hintKey(c.unlock())), x, y, w, t.muted());
         }
         for (FactionGuide.Part p : c.parts()) {
             // a key or id the installed mod no longer has (renamed in an update) reads as "???", not as a raw key or "Air"
@@ -131,8 +131,10 @@ final class FactionGuideView {
         return Component.translatable(mapping);
     }
 
+    /** An item's name, or "???" for one the installed mod no longer has (never "Air"). */
     private static Component itemName(String id) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)).getDescription();
+        ResourceLocation rl = ResourceLocation.parse(id);
+        return BuiltInRegistries.ITEM.containsKey(rl) ? BuiltInRegistries.ITEM.get(rl).getDescription() : Component.translatable(K + "locked");
     }
 
     private static int tip(HubScreen.Frame f, FactionGuide.Tip tip, int x, int y, int w) {
@@ -163,8 +165,8 @@ final class FactionGuideView {
             out.add(NumberText.grouped(FactionLevels.total(rows, item, null)));
             out.add(itemName(item));
         }
-        if (a == FactionGuide.TipArgs.VAMPIRE_TOTALS) {
-            out.add(NumberText.grouped(FactionLevels.total(rows, null, FactionLevels.BLOOD)));
+        for (String label : FactionLevels.tipLabels(a)) {
+            out.add(NumberText.grouped(FactionLevels.total(rows, null, label)));
         }
         return out.toArray();
     }
@@ -193,15 +195,18 @@ final class FactionGuideView {
             if (f.whole(y, PageKit.LINE) && y >= f.clipTop()) {
                 f.g.drawString(f.font(), head, x, y, shown && !done ? t.accent() : color, false);
             }
-            int cx = x + Math.min(w / 3, f.font().width(head) + 8);
+            int headW = f.font().width(head) + 8;
             if (!shown) {
                 if (f.whole(y, PageKit.LINE) && y >= f.clipTop()) {
-                    f.g.drawString(f.font(), Component.translatable(K + "locked"), cx, y, t.muted(), false);
+                    f.g.drawString(f.font(), Component.translatable(K + "locked"), x + headW, y, t.muted(), false);
                 }
                 y += PageKit.LINE + 2;
                 continue;
             }
-            int cy = y - 4;
+            // a heading wider than a third of the page ("Level 14 (reached)") puts its cells on the next line instead of under the text
+            boolean below = headW > w / 3;
+            int cx = below ? x + 8 : x + headW;
+            int cy = below ? y + PageKit.LINE - 2 : y - 4;
             int left = cx;
             for (FactionLevels.Cell cell : r.cells()) {
                 String count = NumberText.grouped(cell.count());
@@ -239,7 +244,7 @@ final class FactionGuideView {
         HubTheme t = f.theme();
         y = PageKit.wrapped(f, Component.translatable(K + "legend"), x, y + 2, w, t.muted());
         for (String id : items) {
-            if (f.whole(y, CELL) && y >= f.clipTop()) {
+            if (f.whole(y, CELL) && y >= f.clipTop() && BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(id))) {
                 f.g.renderItem(stack(id), x, y);
             }
             y = Math.max(y + CELL, PageKit.wrapped(f, itemName(id), x + 20, y + 4, w - 20, t.ink()));

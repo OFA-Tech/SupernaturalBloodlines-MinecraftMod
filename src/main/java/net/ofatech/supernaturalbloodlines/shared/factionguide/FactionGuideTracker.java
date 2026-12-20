@@ -37,8 +37,7 @@ public final class FactionGuideTracker {
             }
         }
         List<String> met = new ArrayList<>();
-        List<String> found = FactionGuideSaved.found(p);
-        if (!FactionGuide.WATCHED_CREATURES.stream().allMatch(id -> found.contains(FactionGuide.met(id)))) {
+        if (!FactionGuide.allMet(FactionGuideSaved.found(p), net.neoforged.fml.ModList.get()::isLoaded)) {
             for (Entity en : p.level().getEntities(p, p.getBoundingBox().inflate(16))) {
                 met.add(BuiltInRegistries.ENTITY_TYPE.getKey(en.getType()).toString());
             }
