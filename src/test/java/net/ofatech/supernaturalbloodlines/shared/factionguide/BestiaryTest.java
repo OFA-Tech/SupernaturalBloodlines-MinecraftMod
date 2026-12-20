@@ -134,6 +134,20 @@ class BestiaryTest {
     }
 
     @Test
+    void defeatedParagraphsAndFactsWaitForDefeat() {
+        Bestiary.Entry klaus = entry("supernaturalbloodlines:klaus");
+        assertEquals(List.of(), Bestiary.shown(klaus, Bestiary.Tier.UNKNOWN), "nothing of an Unknown entry is read or searched");
+        assertEquals(List.of("supernaturalbloodlines.hub.guide.boss.klaus.p1"), Bestiary.shown(klaus, Bestiary.Tier.SEEN).stream().map(Bestiary.Para::key).toList());
+        assertEquals(klaus.paras(), Bestiary.shown(klaus, Bestiary.Tier.DEFEATED));
+        assertFalse(Bestiary.complete(klaus, Bestiary.Tier.SEEN));
+        assertTrue(Bestiary.complete(klaus, Bestiary.Tier.DEFEATED));
+        Bestiary.Entry host = entry("supernaturalbloodlines:gevaudan_host");
+        assertTrue(Bestiary.complete(host, Bestiary.Tier.SEEN), "a peaceful entry is complete at Seen");
+        assertFalse(Bestiary.complete(host, Bestiary.Tier.UNKNOWN));
+        assertEquals(host.paras(), Bestiary.shown(host, Bestiary.Tier.SEEN));
+    }
+
+    @Test
     void worstCaseAtMost400() {
         int worst = Bestiary.worstCaseIds();
         assertTrue(worst <= 400, "worst case " + worst);

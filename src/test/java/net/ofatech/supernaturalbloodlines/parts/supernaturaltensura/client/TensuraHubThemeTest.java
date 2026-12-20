@@ -10,6 +10,9 @@ class TensuraHubThemeTest {
     @Test
     void tensuraTextIsReadableIncludingTheLabelsOnGrey() {
         ThemeContrast.assertReadable("tensura", new TensuraHubTheme());
+        // the Bestiary tiles' cyan frame
+        assertTrue(net.ofatech.supernaturalbloodlines.shared.hub.Contrast.ratio(net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.BestiaryTiles.CYAN_FRAME,
+                new TensuraHubTheme().paper()) >= 3);
     }
 
     @Test

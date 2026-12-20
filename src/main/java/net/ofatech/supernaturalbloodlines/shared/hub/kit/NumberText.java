@@ -38,6 +38,15 @@ public final class NumberText {
         return decimal(v, digits, localeOf(language.get()));
     }
 
+    /** A stat (health, attack): grouped when whole (20), else one place (2.5). */
+    public static String stat(double v, Locale locale) {
+        return v == Math.rint(v) ? grouped((long) v, locale) : decimal(v, 1, locale);
+    }
+
+    public static String stat(double v) {
+        return stat(v, localeOf(language.get()));
+    }
+
     /** A number the server sent as text ("4.8", "24"), re-written in the game's language with as many places as it was sent with; the text as sent if it is not a number. */
     public static String sent(String text) {
         try {

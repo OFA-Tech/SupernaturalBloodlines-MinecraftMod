@@ -25,6 +25,14 @@ class NumberTextTest {
     }
 
     @Test
+    void statsAreWholeOrOnePlace() {
+        assertEquals("1.200", NumberText.stat(1200.0, NumberText.localeOf("pt_br")));
+        assertEquals("20", NumberText.stat(20.0, NumberText.localeOf("en_us")));
+        assertEquals("2,5", NumberText.stat(2.5, NumberText.localeOf("pt_br")));
+        assertEquals("2.5", NumberText.stat(2.5, NumberText.localeOf("en_us")));
+    }
+
+    @Test
     void sharedHelpersUseTheSelectedLanguage() {
         NumberText.language = () -> "pt_br";
         assertEquals("3.000 EP", new Counters(6, 3000L).epText());

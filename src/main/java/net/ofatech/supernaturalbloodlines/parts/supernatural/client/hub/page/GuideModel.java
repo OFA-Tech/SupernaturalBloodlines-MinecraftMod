@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -21,6 +22,7 @@ import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSec
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSections.Entry;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSections.Section;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubScreen;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.Bestiary;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.LoreBooks;
 import net.ofatech.supernaturalbloodlines.shared.hub.HubPage;
@@ -48,13 +50,15 @@ final class GuideModel {
     private static Integer indexKey;
     /** Bumped by a resource reload (the language), so the index is built again. */
     private static int lang;
+    /** The Tensura look is drawing this frame: a Bestiary entry not yet seen is "Unidentified" (set by {@link GuideCodex#prepare}). */
+    static boolean tensura;
 
     private GuideModel() {
     }
 
     static GuideSections.Inputs inputs(HubPage.Context c) {
         return new GuideSections.Inputs(c.creature(), c.magic(), c.werewolves(), c.enchanted(), c.loadout(), EnabledParts.isEnabled("bosses"),
-                ModList.get().isLoaded("vampirism"), LoreView.books());
+                ModList.get().isLoaded("vampirism"), LoreView.books(), ModList.get()::isLoaded, EnabledParts::isEnabled);
     }
 
     static List<Section> sections(HubPage.Context c) {
@@ -69,6 +73,7 @@ final class GuideModel {
     static boolean unlocked(Entry e) {
         return switch (e.kind()) {
             case FACTION -> FactionGuideView.open(e.id());
+            case BOSS, CREATURE -> tier(e) != Bestiary.Tier.UNKNOWN; // Seen or better (design doc 5.5)
             case BOOK -> FactionGuideView.found().contains(GuideSections.loreId(e.id()));
             default -> true;
         };
@@ -79,17 +84,19 @@ final class GuideModel {
         return switch (e.kind()) {
             case FACTION -> Component.translatable(FactionGuide.hintKey(FactionGuide.chapter(e.id()).orElseThrow().unlock()));
             case BOOK -> Component.translatable(LoreBooks.KEY + ".intro"); // says how a book is found
+            case BOSS, CREATURE -> Component.translatable(Bestiary.key(e.id(), "hint"));
             default -> null;
         };
     }
 
     static Component title(Entry e) {
         if (!unlocked(e)) {
-            return Component.translatable(FactionGuide.OURS + "locked");
+            return Component.translatable(tensura && beast(e) != null ? Bestiary.KEYS + "tensura.unknown" : FactionGuide.OURS + "locked");
         }
         return switch (e.kind()) {
             case FACTION -> FactionGuideView.title(e.id());
-            case BOSS -> Component.translatable("entity.supernaturalbloodlines." + name(e));
+            // the entity type's own name; a group's is its first member's
+            case BOSS, CREATURE -> Component.translatable("entity." + beast(e).members().get(0).replace(':', '.'));
             case RULE -> Component.translatable(KEY + "rule." + name(e));
             case BOOK -> {
                 LoreView.Entry b = LoreView.entry(GuideSections.loreId(e.id()));
@@ -154,7 +161,7 @@ final class GuideModel {
                         .filter(p -> p instanceof FactionGuide.Text tx && FactionGuide.unlocked(tx.unlock(), found) && FactionGuideView.present(tx))
                         .map(p -> FactionGuideView.modText((FactionGuide.Text) p).getString()).collect(Collectors.joining("\n"));
             }
-            case BOSS, RULE -> paragraphs(e).stream().map(Component::getString).collect(Collectors.joining("\n"));
+            case BOSS, CREATURE, RULE -> paragraphs(e).stream().map(Component::getString).collect(Collectors.joining("\n"));
             case BOOK -> {
                 LoreView.Entry b = LoreView.entry(GuideSections.loreId(e.id()));
                 yield b == null || b.author() == null ? null : b.author().getString();
@@ -163,12 +170,58 @@ final class GuideModel {
         };
     }
 
+    /** The Bestiary entry of a Guide entry, or null for one that is not a creature. */
+    static Bestiary.Entry beast(Entry e) {
+        if (e.kind() != GuideSections.Kind.BOSS && e.kind() != GuideSections.Kind.CREATURE) {
+            return null;
+        }
+        return Bestiary.ENTRIES.stream().filter(b -> b.id().equals(e.id())).findFirst().orElse(null);
+    }
+
+    /** The player's tier of a creature entry, from the found ids. */
+    static Bestiary.Tier tier(Entry e) {
+        Bestiary.Entry b = beast(e);
+        return b == null ? Bestiary.Tier.UNKNOWN : Bestiary.tier(b, FactionGuideView.found());
+    }
+
+    /** The tier's word ("Seen"). */
+    static Component tierWord(Bestiary.Tier t) {
+        return Component.translatable(Bestiary.KEYS + "tier." + t.name().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /** What a creature's tile or row says to the narrator and in its tooltip: the name and tier, or "Unknown creature. Hint: …" (never "???"). */
+    static List<Component> beastTip(Entry e) {
+        Bestiary.Tier t = tier(e);
+        if (t == Bestiary.Tier.UNKNOWN) {
+            return List.of(Component.translatable(Bestiary.KEYS + "narrate.unknown", hint(e)));
+        }
+        return List.of(title(e), tierWord(t));
+    }
+
     private static String name(Entry e) {
         return e.id().substring(e.id().indexOf(':') + 1);
     }
 
-    /** A boss's or a world rule's paragraphs, {@code p1} on while the key exists (step 1 shows every one). */
+    /**
+     * A world rule's paragraphs ({@code p1} on while the key exists), or the Bestiary paragraphs the player's tier shows (design doc 7.1): the Seen ones, and
+     * the Defeated ones once complete; Vampirism's own text where the entry reuses it and the mod still has it, else ours if we have one.
+     */
     static List<Component> paragraphs(Entry e) {
+        Bestiary.Entry b = beast(e);
+        if (b != null) {
+            Bestiary.Tier t = tier(e);
+            List<Component> out = new ArrayList<>(Bestiary.shown(b, t).stream().<Component>map(p -> Component.translatable(p.key())).toList());
+            if (b.modText() != null && t != Bestiary.Tier.UNKNOWN) {
+                FactionGuide.Text tx = new FactionGuide.Text(b.modText(), List.of(), List.of());
+                String own = Bestiary.key(b.id(), "p1");
+                if (FactionGuideView.present(tx)) {
+                    out.add(FactionGuideView.modText(tx));
+                } else if (Language.getInstance().has(own)) {
+                    out.add(Component.translatable(own));
+                }
+            }
+            return out;
+        }
         String base = KEY + (e.kind() == GuideSections.Kind.BOSS ? "boss." : "rule.") + name(e) + ".p";
         List<Component> out = new ArrayList<>();
         for (int i = 1; Language.getInstance().has(base + i); i++) {
@@ -196,13 +249,16 @@ final class GuideModel {
             return FactionGuideView.draw(f, e.id(), x, y, w);
         }
         if (!unlocked(e)) {
+            if (tensura && beast(e) != null) {
+                y = PageKit.wrapped(f, Component.translatable(Bestiary.KEYS + "tensura.failed"), x, y, w, t.accent()) + 4;
+            }
             return PageKit.wrapped(f, hint(e), x, y, w, t.muted());
         }
         switch (e.kind()) {
             case BOOK -> {
                 return LoreView.book(f, GuideSections.loreId(e.id()), x, y, w);
             }
-            case BOSS, RULE -> {
+            case BOSS, CREATURE, RULE -> {
                 boolean first = book;
                 for (Component p : paragraphs(e)) {
                     y = text(f, p, x, y, w, first) + 4;
@@ -231,13 +287,32 @@ final class GuideModel {
         return b.bottom() + 2;
     }
 
-    /** The entry's icon, a boss's portrait or else its section's item, in a {@code size} square; false when there is none to draw. */
+    /**
+     * The entry's icon in a {@code size} square: a boss's portrait, a creature's spawn egg (both darkened while Unknown), or else its section's item; false
+     * when there is none to draw.
+     */
     static boolean icon(HubScreen.Frame f, Section s, Entry e, int x, int y, int size) {
-        if (e != null && e.kind() == GuideSections.Kind.BOSS) {
-            String n = name(e);
-            return NpcFaceTex.draw(f.g, PORTRAIT.getOrDefault(n, n), x, y, size);
+        if (e != null && beast(e) != null) {
+            f.g.flush();
+            if (tier(e) == Bestiary.Tier.UNKNOWN) {
+                RenderSystem.setShaderColor(0.25f, 0.22f, 0.3f, 1f);
+            }
+            try {
+                String n = name(e);
+                boolean drawn = e.kind() == GuideSections.Kind.BOSS ? NpcFaceTex.draw(f.g, PORTRAIT.getOrDefault(n, n), x, y, size)
+                        : item(f, beast(e).members().get(0) + "_spawn_egg", x, y, size);
+                f.g.flush();
+                return drawn;
+            } finally {
+                RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+            }
         }
-        ResourceLocation id = s.icon() == null ? null : ResourceLocation.tryParse(s.icon());
+        return s.icon() != null && item(f, s.icon(), x, y, size);
+    }
+
+    /** Item {@code itemId} in a {@code size} square; false when no such item is registered. */
+    private static boolean item(HubScreen.Frame f, String itemId, int x, int y, int size) {
+        ResourceLocation id = ResourceLocation.tryParse(itemId);
         if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
             return false;
         }
@@ -245,7 +320,7 @@ final class GuideModel {
         pose.pushPose();
         pose.translate(x, y, 0);
         pose.scale(size / 16f, size / 16f, 1f);
-        f.g.renderItem(STACKS.computeIfAbsent(s.icon(), i -> new ItemStack(BuiltInRegistries.ITEM.get(id))), 0, 0);
+        f.g.renderItem(STACKS.computeIfAbsent(itemId, i -> new ItemStack(BuiltInRegistries.ITEM.get(id))), 0, 0);
         pose.popPose();
         return true;
     }

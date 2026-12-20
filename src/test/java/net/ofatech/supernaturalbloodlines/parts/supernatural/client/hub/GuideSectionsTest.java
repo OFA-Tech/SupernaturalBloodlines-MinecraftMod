@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.ofatech.supernaturalbloodlines.core.boss.BossId;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.Bestiary;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.LoreBooks;
 import org.junit.jupiter.api.Test;
@@ -20,11 +21,17 @@ class GuideSectionsTest {
     private static final Map<String, List<String>> BOOKS = Map.of(LoreBooks.VAMPIRISM, List.of(LoreBooks.id(LoreBooks.VAMPIRISM, "hunterdiary1"), LoreBooks.id(LoreBooks.VAMPIRISM, "hunterdiary2")));
 
     private static GuideSections.Inputs all() {
-        return new GuideSections.Inputs(SupernaturalRace.TRIBRID, Optional.of(SupernaturalRace.WITCH), true, true, true, true, true, BOOKS);
+        return new GuideSections.Inputs(SupernaturalRace.TRIBRID, Optional.of(SupernaturalRace.WITCH), true, true, true, true, true, BOOKS, m -> true, p -> true);
     }
 
     private static GuideSections.Inputs with(SupernaturalRace creature, boolean werewolves, boolean enchanted, boolean loadout, boolean bosses, boolean vampirism, Map<String, List<String>> books) {
-        return new GuideSections.Inputs(creature, Optional.empty(), werewolves, enchanted, loadout, bosses, vampirism, books);
+        // the Bestiary's gates follow the same switches: the mods by id, and only the bosses part can be off
+        return new GuideSections.Inputs(creature, Optional.empty(), werewolves, enchanted, loadout, bosses, vampirism, books, m -> switch (m) {
+            case "vampirism" -> vampirism;
+            case "werewolves" -> werewolves;
+            case "enchanted" -> enchanted;
+            default -> true;
+        }, p -> bosses || !p.equals("bosses"));
     }
 
     private static List<String> sectionIds(GuideSections.Inputs in) {
@@ -53,7 +60,7 @@ class GuideSectionsTest {
         assertEquals(List.of("hub", "path", "out_cold", "moon", "loadout"), entries(all(), "start"));
         assertEquals(List.of("race_tribrid", "race_witch"), entries(all(), "kind"));
         assertEquals(List.of("skills", "quests", "rites", "bloodline", "pack", "trial"), entries(all(), "powers"));
-        assertEquals(GuideSections.BOSSES, entries(all(), "bestiary"));
+        assertEquals(Bestiary.ENTRIES.stream().map(Bestiary.Entry::id).toList(), entries(all(), "bestiary"));
         assertEquals(List.of("book:vampirism/hunterdiary1", "book:vampirism/hunterdiary2", "rule:cloaking", "rule:linking_spell", "rule:valet_pike", "rule:white_oak"), entries(all(), "lore"));
     }
 
@@ -84,17 +91,44 @@ class GuideSectionsTest {
         assertEquals(FactionGuide.ids(true, false), entries(with(SupernaturalRace.VAMPIRE, false, true, true, true, true, BOOKS), "factions"));
     }
 
-    @Test
-    void wolfBossesHiddenWithoutWerewolves() {
-        List<String> bosses = entries(with(SupernaturalRace.VAMPIRE, false, true, true, true, true, BOOKS), "bestiary");
-        assertEquals(List.of("supernaturalbloodlines:mikael", "supernaturalbloodlines:elijah", "supernaturalbloodlines:kol", "supernaturalbloodlines:rebekah", "supernaturalbloodlines:finn"), bosses);
+    private static List<String> group(GuideSections.Inputs in, String group) {
+        return GuideSections.visible(in).stream().flatMap(s -> s.entries().stream()).filter(e -> group.equals(e.group())).map(GuideSections.Entry::id).toList();
     }
 
     @Test
-    void bestiaryAndRulesHiddenWithoutBossesPart() {
+    void wolfBossesHiddenWithoutWerewolves() {
+        List<String> bosses = group(with(SupernaturalRace.VAMPIRE, false, true, true, true, true, BOOKS), "bosses");
+        assertEquals(List.of("supernaturalbloodlines:mikael", "supernaturalbloodlines:elijah", "supernaturalbloodlines:kol", "supernaturalbloodlines:rebekah", "supernaturalbloodlines:finn"), bosses);
+        assertFalse(entries(with(SupernaturalRace.VAMPIRE, false, true, true, true, true, BOOKS), "bestiary").stream().anyMatch(id -> id.startsWith("werewolves:")));
+    }
+
+    @Test
+    void bossesAndRulesHiddenWithoutBossesPart() {
         GuideSections.Inputs in = with(SupernaturalRace.VAMPIRE, true, true, true, false, true, BOOKS);
-        assertFalse(sectionIds(in).contains("bestiary"));
+        assertEquals(List.of(), group(in, "bosses"), "the Host and the Spirit go with the bosses");
+        assertTrue(entries(in, "bestiary").contains("vampirism:vampire"));
         assertEquals(List.of("book:vampirism/hunterdiary1", "book:vampirism/hunterdiary2"), entries(in, "lore"));
+    }
+
+    @Test
+    void bestiaryBossesFirstThenCreatures() {
+        List<GuideSections.Entry> all = GuideSections.visible(all()).stream().filter(s -> s.id().equals("bestiary")).findFirst().orElseThrow().entries();
+        int firstCreature = all.indexOf(all.stream().filter(e -> e.group().equals("creatures")).findFirst().orElseThrow());
+        assertTrue(all.subList(0, firstCreature).stream().allMatch(e -> e.group().equals("bosses")));
+        assertTrue(all.subList(firstCreature, all.size()).stream().allMatch(e -> e.group().equals("creatures")));
+        assertEquals(GuideSections.Kind.BOSS, GuideSections.find(all(), "supernaturalbloodlines:klaus").orElseThrow().kind());
+        assertEquals(new GuideSections.Entry("supernaturalbloodlines:gevaudan_host", "bestiary", "bosses", GuideSections.Kind.CREATURE),
+                GuideSections.find(all(), "supernaturalbloodlines:gevaudan_host").orElseThrow());
+        assertEquals(new GuideSections.Entry("vampirism:vampire", "bestiary", "creatures", GuideSections.Kind.CREATURE), GuideSections.find(all(), "vampirism:vampire").orElseThrow());
+    }
+
+    @Test
+    void bestiaryWithoutVampirismKeepsOnlySpirits() {
+        assertEquals(List.of("supernaturalbloodlines:light_spirit", "supernaturalbloodlines:darkness_spirit"),
+                entries(with(SupernaturalRace.WITCH, false, true, true, true, false, BOOKS), "bestiary"));
+        GuideSections.Inputs noPart = new GuideSections.Inputs(SupernaturalRace.WITCH, Optional.empty(), false, true, true, true, false, BOOKS,
+                m -> !m.equals("vampirism") && !m.equals("werewolves"), p -> !p.equals("enchantedTensura"));
+        assertFalse(sectionIds(noPart).contains("bestiary"), "nothing visible is no section");
     }
 
     @Test

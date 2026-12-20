@@ -154,6 +154,19 @@ public final class Bestiary {
         return e.members().stream().anyMatch(m -> found.contains(FactionGuide.met(m))) ? Tier.SEEN : Tier.UNKNOWN;
     }
 
+    /** Whether the Defeated facts (health, attack, drops) show at {@code t}: from Defeated, and from Seen for a peaceful entry, which has no Defeated tier. */
+    public static boolean complete(Entry e, Tier t) {
+        return t == Tier.DEFEATED || e.peaceful() && t == Tier.SEEN;
+    }
+
+    /** The paragraphs a player reads (and search indexes) at {@code t}: none while Unknown, the Seen ones, and every one once complete. */
+    public static List<Para> shown(Entry e, Tier t) {
+        if (t == Tier.UNKNOWN) {
+            return List.of();
+        }
+        return complete(e, t) ? e.paras() : e.paras().stream().filter(p -> !p.defeatedOnly()).toList();
+    }
+
     /** The member entity ids of the visible entries: what the tracker looks for. */
     public static Set<String> watched(Predicate<String> modLoaded, Predicate<String> partOn) {
         Set<String> out = new LinkedHashSet<>();
