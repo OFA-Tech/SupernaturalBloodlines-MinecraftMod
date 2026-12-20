@@ -250,7 +250,12 @@ public final class BookKit {
     }
 
     static int caps(HubScreen.Frame f, Component text, int x, int y, int color) {
-        return small(f, Component.literal(text.getString().toUpperCase(java.util.Locale.ROOT)), x, y, 1000, color) + 2;
+        return caps(f, text, x, y, 1000, color);
+    }
+
+    /** Wrapped at {@code w}: for a heading whose length depends on the language. */
+    static int caps(HubScreen.Frame f, Component text, int x, int y, int w, int color) {
+        return small(f, Component.literal(text.getString().toUpperCase(java.util.Locale.ROOT)), x, y, w, color) + 2;
     }
 
     /** The face of a player by name: their own skin when they are known to the client, the default skin otherwise. */

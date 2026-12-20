@@ -9,6 +9,7 @@ Read with `javap` and by unpacking the jars from the owner's pack (`OFA - Holy P
 - Quests are JSON under `data/stextras/st_quests/<category>/<rarity>/<id>.json`. The jar ships 1,182 files:
   daily 229, weekly 47, repeatable 18, required 688 (folders `0` to `20`, one per prestige level),
   race_prestige 20 and elemental_souls 180.
+- A quest's id is flattened from its path: `daily/expert/kill_carrion_boss.json` is `stextras:daily_expert_kill_carrion_boss` (seen in the GameTest log).
 - One quest, for example `daily/novice/kill_slime.json`: `{"name": "Kill Slime", "creator": "kill", "type": "tensura:slime", "amount": 8, "rewards": {"re": 11}}`.
 - **The quest name is a plain English string in the data.** There is no language key for a quest name or description.
   The jar's `en_us.json` has 259 keys and no `pt_br.json`. The quest-related keys are the menu titles:

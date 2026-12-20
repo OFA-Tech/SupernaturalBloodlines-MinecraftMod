@@ -38,7 +38,7 @@ final class PrestigeRows {
             PrestigeQuests.requestRefresh();
         }
         HubTheme t = f.theme();
-        y = BookKit.caps(f, Component.translatable(KEY + "prestige"), x, y + 2, t.muted());
+        y = BookKit.caps(f, Component.translatable(KEY + "prestige"), x, y + 2, w, t.muted());
         List<PrestigeQuests.Row> rows = PrestigeQuests.read();
         if (rows.isEmpty()) {
             y = PageKit.wrapped(f, Component.translatable(KEY + "prestige_none"), x, y, w, t.muted()) + 2;
