@@ -25,6 +25,7 @@ import net.ofatech.supernaturalbloodlines.core.EnabledParts;
 import net.ofatech.supernaturalbloodlines.core.spirit.CommunionRules;
 import net.ofatech.supernaturalbloodlines.core.spirit.Spirit;
 import net.ofatech.supernaturalbloodlines.parts.enchantedtensura.EnchantedTensuraConfig;
+import net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText;
 import net.ofatech.supernaturalbloodlines.shared.spirit.SpiritSaved;
 
 /**
@@ -94,11 +95,11 @@ public final class SpiritCommunion {
         }
         long ep = (long) TensuraStorages.getExistenceFrom(caster).getEP();
         if (ep < EnchantedTensuraConfig.epCost()) {
-            return Optional.of(Component.translatable(KEY + "no_ep", String.format("%,d", EnchantedTensuraConfig.epCost())));
+            return Optional.of(Component.translatable(KEY + "no_ep", NumberText.grouped(EnchantedTensuraConfig.epCost(), NumberText.localeOf(caster.clientInformation().language()))));
         }
         int left = CommunionRules.cooldownLeft(caster.getData(SpiritSaved.READY), spirit, level.getGameTime());
         if (left > 0) {
-            return Optional.of(Component.translatable(KEY + "cooldown", name(spirit), String.format("%.1f", left / (double) CommunionRules.DAY_TICKS)));
+            return Optional.of(Component.translatable(KEY + "cooldown", name(spirit), NumberText.decimal(left / (double) CommunionRules.DAY_TICKS, 1, NumberText.localeOf(caster.clientInformation().language()))));
         }
         Optional<String> why = CommunionRules.refusal(spirit, facts(level, centre, spirit), EnchantedTensuraConfig.requiredConditions());
         if (why.isPresent()) {

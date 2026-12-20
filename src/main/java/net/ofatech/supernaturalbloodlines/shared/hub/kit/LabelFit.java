@@ -113,46 +113,6 @@ public final class LabelFit {
         return lo == 0 ? (room >= 0 ? ELLIPSIS : "") : text.substring(0, lo).stripTrailing() + ELLIPSIS;
     }
 
-    /**
-     * The widths of a row of tabs that fits {@code width} on one line: each tab wants {@code full[i]} and can go down to {@code min[i]}; the widest give way first
-     * (to a common cap), so a short tab is never cut for a long one. Null when even the smallest widths do not fit: the row has to wrap.
-     */
-    public static int[] fitRow(int[] full, int[] min, int width, int gap) {
-        int room = width - gap * Math.max(0, full.length - 1);
-        int lo = 0;
-        int hi = 0;
-        for (int w : full) {
-            hi = Math.max(hi, w);
-        }
-        if (rowAt(full, min, hi) <= room) {
-            return full.clone();
-        }
-        if (rowAt(full, min, 0) > room) {
-            return null;
-        }
-        while (lo < hi) {
-            int mid = (lo + hi + 1) >>> 1;
-            if (rowAt(full, min, mid) <= room) {
-                lo = mid;
-            } else {
-                hi = mid - 1;
-            }
-        }
-        int[] out = new int[full.length];
-        for (int i = 0; i < full.length; i++) {
-            out[i] = Math.min(full[i], Math.max(min[i], lo));
-        }
-        return out;
-    }
-
-    private static int rowAt(int[] full, int[] min, int cap) {
-        int sum = 0;
-        for (int i = 0; i < full.length; i++) {
-            sum += Math.min(full[i], Math.max(min[i], cap));
-        }
-        return sum;
-    }
-
     /** The width a ladder label may use: the gap between two rungs, less a margin, never more than {@code max}. */
     public static int ladderWidth(int step, int max) {
         return Math.max(24, Math.min(max, step - 8));

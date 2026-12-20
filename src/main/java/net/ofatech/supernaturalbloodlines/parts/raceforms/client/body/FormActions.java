@@ -120,8 +120,8 @@ final class FormActions {
                 c.setAnimationSpeed(speed);
                 if (DEBUG) {
                     SupernaturalBloodlines.LOGGER.info("Swing {}: controller {} clip {} ticks, blend {} ticks, speed {}, {} ticks to the arm being up (a swing is {} ticks, copy tick {})",
-                            EntityType.getKey(to.getType()), c.getName(), String.format("%.2f", clip), ATTACK_BLEND_TICKS, String.format("%.2f", speed),
-                            String.format("%.2f", SwingTiming.ticksToPeak(clip / 2, ATTACK_BLEND_TICKS, speed)), swingTicks, to.tickCount);
+                            EntityType.getKey(to.getType()), c.getName(), String.format(java.util.Locale.ROOT, "%.2f", clip), ATTACK_BLEND_TICKS, String.format(java.util.Locale.ROOT, "%.2f", speed),
+                            String.format(java.util.Locale.ROOT, "%.2f", SwingTiming.ticksToPeak(clip / 2, ATTACK_BLEND_TICKS, speed)), swingTicks, to.tickCount);
                 }
             }
         }

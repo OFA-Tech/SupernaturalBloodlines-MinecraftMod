@@ -166,7 +166,7 @@ public final class SpeciesHub {
     }
 
     /** An NPC Original goes as {@code npc:<id>} (the client translates it); a player's name as it is. */
-    private static String rootName(MinecraftServer server, UUID root) {
+    public static String rootName(MinecraftServer server, UUID root) {
         return NpcOriginal.byUuid(root).map(o -> "npc:" + o.id()).orElseGet(() -> Lines.rootName(server, root).getString());
     }
 

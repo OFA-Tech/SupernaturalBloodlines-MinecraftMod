@@ -202,9 +202,9 @@ final class FireScenes {
             float hit = before - p.getHealth();
             p.clearFire();
             p.removeAllEffects();
-            text = String.format("Vampire level 5 after one black fire hit: %.1f -> %.1f HP (lost %.1f, fire x%.2f)", before, p.getHealth(), hit, factor);
+            text = String.format(java.util.Locale.ROOT, "Vampire level 5 after one black fire hit: %.1f -> %.1f HP (lost %.1f, fire x%.2f)", before, p.getHealth(), hit, factor);
         } else {
-            text = String.format("Vampire level 5 before black fire: %.1f HP (Vampirism fire x%.2f)", before, factor);
+            text = String.format(java.util.Locale.ROOT, "Vampire level 5 before black fire: %.1f HP (Vampirism fire x%.2f)", before, factor);
         }
         SupernaturalBloodlines.LOGGER.warn("DEVSCENE {}", text);
         command(server, p, "title @a times 0 600 0");

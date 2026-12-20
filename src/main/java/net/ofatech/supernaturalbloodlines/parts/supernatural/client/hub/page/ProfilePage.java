@@ -29,6 +29,7 @@ import net.ofatech.supernaturalbloodlines.shared.hub.HubTheme;
 import net.ofatech.supernaturalbloodlines.shared.hub.Rect;
 import net.ofatech.supernaturalbloodlines.shared.hub.Contrast;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.Detail;
+import net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText;
 import net.ofatech.supernaturalbloodlines.shared.hub.kit.PortraitGeometry;
 import net.ofatech.supernaturalbloodlines.shared.hub.profile.ProfileActions;
 import net.ofatech.supernaturalbloodlines.shared.supernatural.HubSocial;
@@ -64,7 +65,8 @@ public final class ProfilePage implements HubPageView {
     }
 
     /** A player's species id ("werewolf", "elder_vampire"): its own profile key, else the race name the rest of the hub uses, else the id in words. */
-    private static Component species(String v) {
+    private static Component species(String sent) {
+        String v = sent.toLowerCase(Locale.ROOT); // the server sends the enum name (HYBRID)
         return java.util.stream.Stream.of(KEY + "value.species." + v, "supernaturalbloodlines.supernatural.race." + v, "supernaturalbloodlines.race." + v)
                 .filter(net.minecraft.client.resources.language.I18n::exists).findFirst().<Component>map(Component::translatable)
                 .orElseGet(() -> Component.literal(HubModel.pretty(v)));
@@ -138,7 +140,7 @@ public final class ProfilePage implements HubPageView {
             y = grid(f, r, y + 4, payload);
             List<String> bonus = payload.facts().get(Fact.BONUS);
             if (bonus != null && !bonus.isEmpty() && groupTypeOf(payload) == GroupType.PACK) {
-                y = bonusCard(f, r, y + 2, bonus.size() == 2 ? Component.translatable(KEY + "bonus_line", bonus.get(0), bonus.get(1)) : Component.literal(bonus.get(0)));
+                y = bonusCard(f, r, y + 2, bonus.size() == 2 ? Component.translatable(KEY + "bonus_line", NumberText.sent(bonus.get(0)), NumberText.sent(bonus.get(1))) : Component.literal(bonus.get(0)));
             }
         }
         f.end(y);

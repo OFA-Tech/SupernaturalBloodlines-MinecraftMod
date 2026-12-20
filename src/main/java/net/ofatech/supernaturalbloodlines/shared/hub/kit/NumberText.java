@@ -24,4 +24,26 @@ public final class NumberText {
     public static String grouped(long n) {
         return grouped(n, localeOf(language.get()));
     }
+
+    /** A decimal with exactly {@code digits} places, in the language's marks: 12.50 in en_us, 12,50 in pt_br. */
+    public static String decimal(double v, int digits, Locale locale) {
+        NumberFormat f = NumberFormat.getNumberInstance(locale);
+        f.setMinimumFractionDigits(digits);
+        f.setMaximumFractionDigits(digits);
+        return f.format(v);
+    }
+
+    public static String decimal(double v, int digits) {
+        return decimal(v, digits, localeOf(language.get()));
+    }
+
+    /** A number the server sent as text ("4.8", "24"), re-written in the game's language with as many places as it was sent with; the text as sent if it is not a number. */
+    public static String sent(String text) {
+        try {
+            int dot = text.indexOf('.');
+            return decimal(Double.parseDouble(text), dot < 0 ? 0 : text.length() - dot - 1);
+        } catch (NumberFormatException e) {
+            return text;
+        }
+    }
 }

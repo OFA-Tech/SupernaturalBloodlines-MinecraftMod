@@ -341,13 +341,13 @@ public final class AdminPage implements HubPageView {
         return bar < 0 ? base : Component.empty().append(base).append(": ").append(w.substring(bar + 1));
     }
 
-    /** A number, text or list: a box you click to type into, stepper arrows for numbers, and Apply. */
     /** A setting's name in the player's language: the first of {@link AdminEdit#nameKeys} that exists, else its id in words. */
     static Component rowName(String id) {
         return AdminEdit.nameKeys(id).stream().filter(net.minecraft.client.resources.language.I18n::exists).findFirst().<Component>map(Component::translatable)
                 .orElseGet(() -> Component.literal(AdminEdit.humanize(id)));
     }
 
+    /** A number, text or list: a box you click to type into, stepper arrows for numbers, and Apply. */
     private int typed(HubScreen.Frame f, Rect r, int y, AdminRows.Row row, String id, Component label, List<Component> tip) {
         boolean number = row.kind() == SettingKind.INT || row.kind() == SettingKind.DOUBLE;
         boolean list = row.kind() == SettingKind.LIST;

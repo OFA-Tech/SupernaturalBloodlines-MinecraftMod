@@ -68,13 +68,17 @@ public final class AdminEdit {
         return justSaved ? State.SAVED : State.DEFAULT;
     }
 
-    /** The rows whose id or label contains every word of {@code query}, case-insensitively; an empty query keeps all. */
+    /** The rows whose id or label contains every word of {@code query}, ignoring case and accents ("acao" finds "Ação"); an empty query keeps all. */
     public static <T> List<T> filter(List<T> rows, String query, java.util.function.Function<T, String> haystack) {
-        List<String> words = Arrays.stream(query.toLowerCase(Locale.ROOT).split("\\s+")).filter(w -> !w.isEmpty()).collect(Collectors.toList());
+        List<String> words = Arrays.stream(plain(query).split("\\s+")).filter(w -> !w.isEmpty()).collect(Collectors.toList());
         return rows.stream().filter(r -> {
-            String h = haystack.apply(r).toLowerCase(Locale.ROOT);
+            String h = plain(haystack.apply(r));
             return words.stream().allMatch(h::contains);
         }).toList();
+    }
+
+    private static String plain(String s) {
+        return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
     /**

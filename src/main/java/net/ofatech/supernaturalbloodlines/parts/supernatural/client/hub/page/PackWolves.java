@@ -176,7 +176,7 @@ public final class PackWolves {
                 line(n.days() < 0 ? "bonds_unknown" : "bonds", Component.literal(n.owner()), Component.literal(String.valueOf(Math.max(0, n.days())))),
                 line(!n.loaded() ? "presence_away" : n.distance() >= 0 ? "presence_near" : "presence_far", Component.literal(String.valueOf(n.distance())), Component.literal(n.health() + "%")),
                 n.ours() && n.weightPercent() == 0 ? line("contribution_over")
-                        : line("contribution", Component.literal(String.format(java.util.Locale.ROOT, "%.2f", n.weightPercent() / 100.0))));
+                        : line("contribution", Component.literal(net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText.decimal(n.weightPercent() / 100.0, 2))));
     }
 
     private static Component line(String key, Component... args) {

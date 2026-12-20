@@ -168,19 +168,6 @@ final class GalleryParts {
         return y + ROW;
     }
 
-    /** A form tab's text in {@code room}: "Name · value", the value cut with an ellipsis when it does not fit, the name alone when no part of the value does. */
-    static String tabText(Font font, String name, String value, int room) {
-        if (value.isEmpty()) {
-            return name;
-        }
-        String whole = name + " \u00b7 " + value;
-        if (font.width(whole) <= room) {
-            return whole;
-        }
-        String v = LabelFit.cut(value, room - font.width(name + " \u00b7 "), font::width);
-        return v.length() <= 1 ? name : name + " \u00b7 " + v;
-    }
-
     /** "Label ...... yes/no": one press flips it. A label too long for its row goes on two lines, the value beside the second. */
     static int toggleRow(HubScreen.Frame f, String id, Component label, boolean on, int x, int y, int w, int ink, boolean dots, Runnable flip) {
         HubTheme t = f.theme();

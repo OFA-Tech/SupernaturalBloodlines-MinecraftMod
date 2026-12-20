@@ -31,4 +31,32 @@ class NumberTextTest {
         NumberText.language = () -> "en_us";
         assertEquals("3,000 EP", new Counters(6, 3000L).epText());
     }
+
+    /** String.format without a Locale uses the JVM's locale, not the game's language: shown numbers go through NumberText instead. */
+    @Test
+    void noGroupedOrDecimalFormatWithoutALocale() {
+        java.util.regex.Pattern format = java.util.regex.Pattern.compile("String\\.format\\(\"[^\"]*(%,d|%\\.\\d+f)");
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        for (String file : net.ofatech.supernaturalbloodlines.SourceTree.javaFiles("main")) {
+            String[] lines = net.ofatech.supernaturalbloodlines.SourceTree.read(file).split("\\R", -1);
+            for (int i = 0; i < lines.length; i++) {
+                if (format.matcher(lines[i]).find() && !lines[i].contains("Locale")) {
+                    bad.add(file + ":" + (i + 1) + " " + lines[i].trim());
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(bad.isEmpty(), "String.format of a grouped or decimal number without a Locale:\n" + String.join("\n", bad));
+    }
+
+    @Test
+    void decimalsFollowTheLanguage() {
+        assertEquals("12,50", NumberText.decimal(12.5, 2, NumberText.localeOf("pt_br")));
+        assertEquals("12.50", NumberText.decimal(12.5, 2, NumberText.localeOf("en_us")));
+        NumberText.language = () -> "pt_br";
+        assertEquals("4,8", NumberText.sent("4.8"));
+        assertEquals("24", NumberText.sent("24"));
+        assertEquals("?", NumberText.sent("?"), "not a number: as sent");
+        NumberText.language = () -> "en_us";
+        assertEquals("4.8", NumberText.sent("4.8"));
+    }
 }

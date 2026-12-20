@@ -18,6 +18,7 @@ import net.ofatech.supernaturalbloodlines.core.bloodline.BloodlineState;
 import net.ofatech.supernaturalbloodlines.core.bloodline.Genes;
 import net.ofatech.supernaturalbloodlines.core.bloodline.LineRules;
 import net.ofatech.supernaturalbloodlines.core.bloodline.NpcOriginal;
+import net.ofatech.supernaturalbloodlines.parts.species.SpeciesHub;
 import net.ofatech.supernaturalbloodlines.core.bloodline.WolfState;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineIndex;
@@ -244,7 +245,7 @@ public final class SpeciesProfiles implements ProfileService.Source {
             return mine.isPresent() && mine.equals(lines.rootOf(subject)) ? Optional.of(List.of("same_line")) : Optional.empty();
         }
         if (relation == Relation.SELF) {
-            return Optional.of(Lines.visibleRoot(observer).map(r -> List.of(lineName(server, r))).orElse(List.of()));
+            return Optional.of(Lines.visibleRoot(observer).map(r -> List.of(SpeciesHub.rootName(server, r))).orElse(List.of()));
         }
         Optional<UUID> root = lines.rootOf(subject);
         if (root.isEmpty()) {
@@ -256,12 +257,7 @@ public final class SpeciesProfiles implements ProfileService.Source {
         // upgrade by reading it from a saved copy of knownLine kept in the profile knowledge when they log out
         ServerPlayer who = online(server, subject);
         boolean shown = who != null && LineRules.showsRoot(BloodlineAccess.get(who).knownLine(), root.get(), SpeciesConfig.originalVisibilityAlways());
-        return shown ? Optional.of(List.of(lineName(server, root.get()))) : Optional.empty();
-    }
-
-    /** An NPC Original goes as {@code npc:<id>} (the client words it in its language); a player's name as it is. */
-    private static String lineName(MinecraftServer server, UUID root) {
-        return NpcOriginal.byUuid(root).map(o -> "npc:" + o.id()).orElseGet(() -> Lines.rootName(server, root).getString());
+        return shown ? Optional.of(List.of(SpeciesHub.rootName(server, root.get()))) : Optional.empty();
     }
 
     private static Optional<List<String>> genes(ServerPlayer observer, @Nullable ServerPlayer who, Relation relation) {

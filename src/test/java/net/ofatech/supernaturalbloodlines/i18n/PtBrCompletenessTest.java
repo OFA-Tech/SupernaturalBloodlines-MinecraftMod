@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -64,7 +63,6 @@ class PtBrCompletenessTest {
     void fileIsUtf8WithoutBom() throws IOException {
         byte[] b = Files.readAllBytes(SourceTree.root().resolve("src/main/resources/assets/supernaturalbloodlines/lang/pt_br.json"));
         assertTrue(b.length < 3 || !(b[0] == (byte) 0xEF && b[1] == (byte) 0xBB && b[2] == (byte) 0xBF), "pt_br.json starts with a BOM");
-        assertEquals(new String(b, StandardCharsets.UTF_8).length() > 0, true);
     }
 
     /** The slots a value fills: {@code %s %s} is slots 1 and 2, as is {@code %2$s %1$s}; {@code %%} counts on its own. */
@@ -97,8 +95,7 @@ class PtBrCompletenessTest {
         JsonObject en = DataTextKeysTest.lang("en_us");
         JsonObject pt = DataTextKeysTest.lang("pt_br");
         List<String> bad = pt.keySet().stream().filter(en::has)
-                .filter(k -> !slots(en.get(k).getAsString()).keySet().equals(slots(pt.get(k).getAsString()).keySet())
-                        || slots(en.get(k).getAsString()).containsKey("%%") != slots(pt.get(k).getAsString()).containsKey("%%"))
+                .filter(k -> !slots(en.get(k).getAsString()).equals(slots(pt.get(k).getAsString()))) // each slot used as often as in English
                 .map(k -> k + ": " + slots(en.get(k).getAsString()) + " vs " + slots(pt.get(k).getAsString())).toList();
         assertTrue(bad.isEmpty(), report("placeholder mismatches", bad).toString());
     }

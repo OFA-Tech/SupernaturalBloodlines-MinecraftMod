@@ -83,14 +83,14 @@ public final class NpcLedger {
             return;
         }
         NpcBond bond = m.getData(SpeciesRegistries.NPC_BOND);
-        String name = index.of(m.getUUID()).get().name();
+        NpcIndex.Entry entry = index.of(m.getUUID()).get();
         index.remove(m.getUUID());
         if (bond.source() == NpcBond.Source.BROTHER) {
             ServerPlayer owner = SireCall.player(level.getServer(), bond.owner());
             if (owner != null) {
-                owner.sendSystemMessage(Component.translatable(KEY + "lost", name));
+                owner.sendSystemMessage(Component.translatable(KEY + "lost", entry.shown()));
             } else {
-                PackIndex.get(level).addNotice(bond.owner(), KEY + "lost", name);
+                PackIndex.get(level).addNotice(bond.owner(), KEY + "lost", entry.name().isEmpty() ? HubSocialNames.TYPE + entry.type() : entry.name());
             }
         }
     }

@@ -59,7 +59,7 @@ src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/p
 src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackWolves.java | n.shownName() # a player's, creature's or group's own name
 src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackWolves.java | n.owner() # a player's, creature's or group's own name
 src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackWolves.java | n.health() + "%" # a number
-src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackWolves.java | String.format(java.util.Locale.ROOT, "%.2f", n.weightPercent() / 100.0) # a number
+src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PackWolves.java | net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText.decimal(n.weightPercent() / 100.0, 2) # a number
 src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PageKit.java | i.id() # fallback id or words when no lang name exists (an unknown item, action, skill or setting)
 src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PageKit.java | s # text already resolved from lang keys or data keys (DataText) before this call
 src/main/java/net/ofatech/supernaturalbloodlines/parts/supernatural/client/hub/page/PageKit.java | words.get(i) # text already resolved from lang keys or data keys (DataText) before this call

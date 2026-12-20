@@ -121,7 +121,7 @@ public final class NpcCommands {
             // out of reach: the bond is still on the wolf in its chunk, but with no ledger entry NpcLedger frees it when it next joins a level
             NpcIndex.get(sender.serverLevel()).remove(t.entry().npc());
         }
-        sender.sendSystemMessage(Component.translatable(KEY + "released", t.entry().name()));
+        sender.sendSystemMessage(Component.translatable(KEY + "released", t.entry().shown()));
         return null;
     }
 

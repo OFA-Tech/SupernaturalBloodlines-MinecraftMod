@@ -51,6 +51,20 @@ class HubLangCoverageTest {
         assertTrue(bad.isEmpty(), "text that sends the player to the command line, or prints a raw state: " + bad);
     }
 
+    /** The profile gets a player's species as the enum name (HYBRID) and looks it up lowercased in these three families (ProfilePage.species). */
+    @Test
+    void everySpeciesHasAProfileName() throws Exception {
+        JsonObject lang = lang();
+        List<String> missing = new ArrayList<>();
+        for (var s : net.ofatech.supernaturalbloodlines.core.bloodline.Species.values()) {
+            String v = lower(s);
+            if (!lang.has(H + "profile.value.species." + v) && !lang.has("supernaturalbloodlines.supernatural.race." + v) && !lang.has("supernaturalbloodlines.race." + v)) {
+                missing.add(v);
+            }
+        }
+        assertTrue(missing.isEmpty(), "species the profile would show in English: " + missing);
+    }
+
     @Test
     void everyControlOfTheNewPagesHasWords() throws Exception {
         JsonObject lang = lang();

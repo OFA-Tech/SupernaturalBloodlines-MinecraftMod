@@ -62,23 +62,10 @@ public final class TensuraGalleryPage implements HubPageView {
     /** The forms as tabs across the top of the stage; the chosen one lit. */
     private int tabs(HubScreen.Frame f, GalleryState.Ctx c, int x, int y, int w) {
         int cx = x;
-        List<GalleryModel.FormRow> forms = c.forms();
-        String[] names = new String[forms.size()];
-        String[] values = new String[forms.size()];
-        int[] full = new int[forms.size()];
-        int[] min = new int[forms.size()];
-        for (int i = 0; i < forms.size(); i++) {
-            names[i] = st.formLabel(forms.get(i)).getString();
-            values[i] = w < 300 ? "" : st.formValue(c, forms.get(i)).getString();
-            full[i] = Math.min(w, f.font().width(GalleryParts.tabText(f.font(), names[i], values[i], Integer.MAX_VALUE)) + 14);
-            min[i] = Math.min(full[i], f.font().width(names[i]) + 14);
-        }
-        // one row when the values can be shortened to make it fit; else the tabs wrap as before
-        int[] fit = LabelFit.fitRow(full, min, w, 4);
-        for (int i = 0; i < forms.size(); i++) {
-            GalleryModel.FormRow row = forms.get(i);
-            int tw = fit == null ? full[i] : fit[i];
-            String label = GalleryParts.tabText(f.font(), names[i], values[i], tw - 14);
+        for (GalleryModel.FormRow row : c.forms()) {
+            Component value = st.formValue(c, row);
+            String label = st.formLabel(row).getString() + (value.getString().isEmpty() || w < 300 ? "" : " \u00b7 " + value.getString());
+            int tw = Math.min(w, f.font().width(label) + 14);
             if (cx > x && cx + tw > x + w) {
                 cx = x;
                 y += PageWidgets.H + 3;

@@ -112,6 +112,7 @@ class FlowAndEditTest {
         assertEquals(List.of("species.max_five"), AdminEdit.filter(rows, "MAX five", s -> s));
         assertEquals(rows, AdminEdit.filter(rows, "  ", s -> s));
         assertEquals(List.of(), AdminEdit.filter(rows, "zzz", s -> s));
+        assertEquals(List.of("Ação rápida"), AdminEdit.filter(List.of("Ação rápida", "Sangue"), "acao RAPIDA", s -> s), "accents and case are ignored");
         assertEquals(10, AdminEdit.step(9, 5, 1, 10));
         assertEquals(1, AdminEdit.step(2, -5, 1, 10));
         assertEquals("Full form level", AdminEdit.humanize("core:werewolves.full_form_level"));
