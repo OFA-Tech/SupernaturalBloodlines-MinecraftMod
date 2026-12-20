@@ -95,12 +95,16 @@ final class LoreView {
         return out;
     }
 
-    /** A book whose text is lang keys: {@code page} followed by 1, 2... while the key exists. Left out when its title or first page is missing. */
+    /**
+     * A book whose text is lang keys: {@code page} followed by 1, 2... while the key exists. Left out when its title or first page is missing. The pages are
+     * resolved here, without their colour codes (Twilight's are black); a language change reloads them.
+     */
     private static void keyed(List<Entry> out, String id, String title, String author, String page) {
         Language lang = Language.getInstance();
         List<Component> pages = new ArrayList<>();
         for (int i = 1; lang.has(page + i); i++) {
-            pages.add(Component.translatable(page + i));
+            String modText = LoreBooks.noColour(lang.getOrDefault(page + i));
+            pages.add(Component.literal(modText));
         }
         if (lang.has(title) && !pages.isEmpty()) {
             out.add(new Entry(id, Component.translatable(title), lang.has(author) ? Component.translatable(author) : null, pages));

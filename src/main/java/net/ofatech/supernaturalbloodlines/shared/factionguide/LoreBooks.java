@@ -13,7 +13,7 @@ import java.util.function.Predicate;
 
 /**
  * The Diaries chapter's books: the story books, diaries and notes found in the world, grouped by the mod that ships them. A found book is the id
- * {@code lore:<group>/<book>} in {@link FactionGuideSaved}. The text stays in each mod (its json or its lang keys) and is read at run time. Pure.
+ * {@code lore:<group>/<book>} in {@link FactionGuideSaved}. The text stays in each mod (its json or its lang keys) and is read at run time. Pure but for a log line on a skipped Vampirism entry.
  * See docs/compat/lore-library-audit.md for why these groups and not others.
  */
 public final class LoreBooks {
@@ -94,21 +94,30 @@ public final class LoreBooks {
             return Map.of();
         }
         for (JsonElement e : all) {
+            String why;
             try { // one entry of an unexpected shape is skipped, not the whole file
                 JsonObject o = e.getAsJsonObject();
-                if (!o.has("id") || !o.has("book")) {
+                JsonObject b = o.has("id") && o.has("book") ? o.getAsJsonObject("book") : null;
+                List<String> pages = b == null ? List.of() : strings(b.getAsJsonArray("content"));
+                if (b != null && b.has("title") && !pages.isEmpty()) {
+                    out.put(o.get("id").getAsString(), new Book(noColour(b.get("title").getAsString()), b.has("author") ? noColour(b.get("author").getAsString()) : "", pages));
                     continue;
                 }
-                JsonObject b = o.getAsJsonObject("book");
-                List<String> pages = strings(b.getAsJsonArray("content"));
-                if (b.has("title") && !pages.isEmpty()) {
-                    out.put(o.get("id").getAsString(), new Book(b.get("title").getAsString(), b.has("author") ? b.get("author").getAsString() : "", pages));
-                }
+                why = "no id, book, title or pages";
             } catch (RuntimeException ex) {
-                com.mojang.logging.LogUtils.getLogger().warn("Diaries: skipped a Vampirism book of an unexpected shape: {}", ex.toString());
+                why = ex.toString();
             }
+            com.mojang.logging.LogUtils.getLogger().warn("Diaries: skipped a Vampirism book of an unexpected shape ({}): {}", why, e);
         }
         return out;
+    }
+
+    /**
+     * {@code text} without its colour codes ({@code §0}-{@code §f}): a mod's book colours are for its own page, and a black {@code §0} vanishes on a dark Guide
+     * theme. Bold, italic, obfuscated and reset stay.
+     */
+    public static String noColour(String text) {
+        return text.replaceAll("\u00a7[0-9a-fA-F]", "");
     }
 
     /** The pages of one of Graveyard's chronicle files ({@code assets/graveyard/chronicle/<id>.json}); none when it cannot be read. */
@@ -123,7 +132,7 @@ public final class LoreBooks {
     private static List<String> strings(JsonArray a) {
         List<String> out = new ArrayList<>();
         if (a != null) {
-            a.forEach(p -> out.add(p.getAsString()));
+            a.forEach(p -> out.add(noColour(p.getAsString())));
         }
         return out;
     }

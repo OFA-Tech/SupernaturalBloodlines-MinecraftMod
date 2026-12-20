@@ -25,6 +25,7 @@ public final class FactionGuideSaved {
      * book (61 in the audited pack, more when a mod adds books), so 512 keeps room for both.
      */
     public static final int CAP = 512;
+    private static volatile boolean warnedOverCap;
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<String>>> FOUND = ATTACHMENTS.register("faction_guide",
             () -> AttachmentType.<List<String>>builder(() -> List.of()).serialize(Codec.STRING.listOf(), l -> !l.isEmpty()).copyOnDeath()
@@ -50,6 +51,10 @@ public final class FactionGuideSaved {
         TreeSet<String> all = new TreeSet<>(now);
         all.addAll(ids);
         if (all.size() > CAP) { // ids come from fixed sets (about 181); never save a list the sync cannot carry
+            if (warnedOverCap) {
+                return false;
+            }
+            warnedOverCap = true; // the scan retries every 2 s: warn once
             SupernaturalBloodlines.LOGGER.warn("Faction guide: {} would hold {} ids, over the sync cap of {}; not saved", p.getScoreboardName(), all.size(), CAP);
             return false;
         }

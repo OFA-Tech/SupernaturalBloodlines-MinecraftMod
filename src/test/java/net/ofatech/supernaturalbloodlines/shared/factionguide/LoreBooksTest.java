@@ -76,6 +76,12 @@ class LoreBooksTest {
     }
 
     @Test
+    void colourCodesAreDroppedAndStylesKept() {
+        assertEquals("\u00a7l[note]\n\nbody\u00a7r", LoreBooks.noColour("\u00a78\u00a7l[note]\u00a70\n\nbody\u00a7r"));
+        assertEquals("Hi", LoreBooks.noColour("\u00a7AHi"));
+    }
+
+    @Test
     void oneVampireBookOfAnUnexpectedShapeDoesNotDropTheOthers() {
         String good = "{\"id\":\"good\",\"book\":{\"title\":\"G\",\"author\":\"a\",\"content\":[\"p\"]}}";
         for (String bad : List.of("{\"id\":\"bad\",\"book\":{\"title\":{},\"author\":\"x\",\"content\":[\"p\"]}}",

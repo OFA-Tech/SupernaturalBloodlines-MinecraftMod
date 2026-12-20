@@ -735,8 +735,8 @@ public final class HubScreen extends Screen {
             for (Target t : targets) {
                 if (t.action() != null && under(t, mouseX, mouseY)) {
                     focus = t.id();
-                    keyboard = false; // the mouse moved the focus: no tooltip pinned to it
                     t.action().run();
+                    keyboard = false; // the mouse moved the focus (an action may move it on with focusOn): no tooltip pinned to it
                     return true;
                 }
             }
