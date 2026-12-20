@@ -35,7 +35,6 @@ class GuideChaptersTest {
 
     @Test
     void theBossesChapterIsGoneItsTextLivesInTheBestiaryAndLore() {
-        assertFalse(GuideChapters.forRaces(SupernaturalRace.VAMPIRE, Optional.empty(), true, true, true, true).contains("bosses"));
         assertFalse(GuideChapters.forRaces(SupernaturalRace.VAMPIRE, Optional.empty(), true, true, true).contains("bosses"));
     }
 
@@ -47,7 +46,7 @@ class GuideChaptersTest {
         }
         for (SupernaturalRace r : SupernaturalRace.values()) {
             for (SupernaturalRace m : SupernaturalRace.values()) {
-                for (String id : GuideChapters.forRaces(r, Optional.of(m), true, true, true, true)) {
+                for (String id : GuideChapters.forRaces(r, Optional.of(m), true, true, true)) {
                     assertTrue(lang.has(GuideChapters.titleKey(id)), "no title for " + id);
                     assertTrue(lang.has(GuideChapters.bodyKey(id)), "no text for " + id);
                 }

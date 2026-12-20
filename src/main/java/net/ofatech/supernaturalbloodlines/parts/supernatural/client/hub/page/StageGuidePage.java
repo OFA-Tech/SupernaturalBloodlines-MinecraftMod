@@ -84,7 +84,7 @@ public final class StageGuidePage implements HubPageView {
         }
         int y = f.begin(list);
         y = GuideCodex.crumbs(f, v, l.x(), y, l.w() - 14) + 2;
-        GuideCodex.star(f, v.entry(), l.right() - 9, y - 13);
+        GuideCodex.star(f, v, l.right() - 9, y - 13);
         if (GuideModel.beast(v.entry()) != null) {
             f.end(BestiaryView.head(f, v.entry(), l.x(), y, l.w())); // Previous / Next are the detail's
         } else {
@@ -145,10 +145,13 @@ public final class StageGuidePage implements HubPageView {
         return y + (all.size() + 1) / 2 * (CARD_H + GAP);
     }
 
-    /** The theme's detail: where the Guide is, Back (off on the landing page) and, on an entry, Previous and Next (off at the section's ends). */
+    /** The theme's detail: where the Guide is (on the landing page, its intro), Back (off on the landing page) and, on an entry, Previous and Next (off at the section's ends). */
     private static void detail(HubScreen.Frame f, GuideCodex.View v) {
         Component title = v.entry() != null ? GuideModel.title(v.entry()) : v.section() != null ? GuideModel.sectionTitle(v.section().id()) : Component.translatable(KEY + "title");
         Detail.Builder d = Detail.of(title);
+        if (v.landing()) {
+            d.body(Component.translatable(KEY + "landing.intro")); // what the Grimoire and the plain Guide say on their landing page too
+        }
         if (v.entry() != null) {
             Optional<GuideSections.Entry> prev = v.neighbour(-1);
             d.action("prev", Component.translatable(KEY + "prev"), false, prev.isPresent(), () -> prev.ifPresent(GuideCodex::step));

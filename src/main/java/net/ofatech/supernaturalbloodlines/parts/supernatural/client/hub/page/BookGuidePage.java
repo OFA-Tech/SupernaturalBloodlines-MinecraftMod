@@ -104,7 +104,7 @@ public final class BookGuidePage implements HubPageView {
             f.end(GuideCodex.rows(f, GuideCodex.entryRows(v), r.x() - 1, sy - ROW_ABOVE, r.w() + 2, GuideCodex.Style.BOOK, true));
             return;
         }
-        GuideCodex.star(f, v.entry(), l.right() - 9, y - 13);
+        GuideCodex.star(f, v, l.right() - 9, y - 13);
         if (GuideModel.beast(v.entry()) != null) {
             // a creature's head in place of the list: Previous / Next walk the Bestiary
             y = BestiaryView.head(f, v.entry(), l.x(), y, l.w());

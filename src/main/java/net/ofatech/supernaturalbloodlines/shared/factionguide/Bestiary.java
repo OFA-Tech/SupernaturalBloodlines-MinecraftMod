@@ -103,9 +103,9 @@ public final class Bestiary {
             modded("werewolves:alpha_werewolf", WEREWOLVES, false, null, List.of("werewolves:werewolf_tooth", "werewolves:dark_pelt", "werewolves:white_pelt", "vampirism:vampire_book")),
             modded("werewolves:task_master_werewolf", WEREWOLVES, true, null, List.of()));
 
-    /** The ids the ordinary death listener never credits: the bosses' own call sites do (spec 7.4). */
-    public static final Set<String> BOSS_IDS = Set.of(OURS + "mikael", OURS + "klaus", OURS + "elijah", OURS + "kol", OURS + "rebekah", OURS + "finn",
-            OURS + "deucalion", OURS + "peter_hale", OURS + "beast_of_gevaudan", OURS + "gevaudan_host", OURS + "gevaudan_spirit");
+    /** The ids the ordinary death listener never credits, the bosses group's members: the bosses' own call sites do (spec 7.4). */
+    public static final Set<String> BOSS_IDS = ENTRIES.stream().filter(e -> e.group().equals("bosses")).flatMap(e -> e.members().stream())
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** The worst-case lore allowance of the cap check (spec 7.5). */
     public static final int LORE_ALLOWANCE = 120;
@@ -192,7 +192,8 @@ public final class Bestiary {
 
     /** Whether a kill of {@code typeId} earns {@code slain:} through the ordinary death listener: a non-peaceful visible member that is not a boss id. */
     public static boolean creditsKill(String typeId, Predicate<String> modLoaded, Predicate<String> partOn) {
-        return !BOSS_IDS.contains(typeId) && visible(modLoaded, partOn).stream().anyMatch(e -> !e.peaceful() && e.members().contains(typeId));
+        // membership first: this runs for every death in the world
+        return !BOSS_IDS.contains(typeId) && byMember(typeId).filter(e -> !e.peaceful() && partOn.test(e.part()) && e.mods().stream().allMatch(modLoaded)).isPresent();
     }
 
     /** The most ids the discovery list can hold with every mod present (spec 7.5), with {@link #LORE_ALLOWANCE} lore ids. */

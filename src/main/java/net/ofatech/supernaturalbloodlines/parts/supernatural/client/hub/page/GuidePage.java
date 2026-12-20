@@ -51,7 +51,7 @@ public final class GuidePage implements HubPageView {
             t.drawRule(f.g, s.x(), sy + 2, s.w());
             sy = GuideModel.intro(f, v.section(), s.x(), sy + 6, s.w(), false);
         } else {
-            int star = GuideCodex.star(f, v.entry(), s.right() - 9, sy + 2);
+            int star = GuideCodex.star(f, v, s.right() - 9, sy + 2);
             int ix = s.x();
             if (GuideModel.icon(f, v.section(), v.entry(), ix, sy, 16)) {
                 ix += 20;

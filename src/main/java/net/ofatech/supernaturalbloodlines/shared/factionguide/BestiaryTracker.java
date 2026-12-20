@@ -39,7 +39,7 @@ public final class BestiaryTracker {
         List<String> met = new ArrayList<>();
         for (Entity en : p.level().getEntities(p, p.getBoundingBox().inflate(16))) {
             String id = BuiltInRegistries.ENTITY_TYPE.getKey(en.getType()).toString();
-            if (watched.contains(id) || FactionGuide.WATCHED_CREATURES.contains(id) && mods.test(id.substring(0, id.indexOf(':')))) {
+            if (watched.contains(id) || FactionGuide.watchedHere(id, mods)) {
                 met.add(FactionGuide.met(id));
             }
         }

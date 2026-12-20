@@ -162,6 +162,14 @@ class BestiaryTest {
         assertTrue(worst > Bestiary.LORE_ALLOWANCE + Bestiary.ENTRIES.size(), "worst case " + worst);
     }
 
+    @Test
+    void aFullListKeepsWhatFitsAndNeverPassesTheCap() {
+        assertEquals(List.of("a", "b", "c"), FactionGuide.merge(List.of("b"), List.of("c", "a"), 5));
+        // one slot left: the first new id takes it, the rest wait; ids already held never count as new
+        assertEquals(List.of("a", "b", "x"), FactionGuide.merge(List.of("a", "b"), List.of("x", "a", "y", "z"), 3));
+        assertEquals(List.of("a", "b"), FactionGuide.merge(List.of("a", "b"), List.of("y"), 2));
+    }
+
     /** Every key the Bestiary draws: hint and where for each entry, our own p1, the boss paragraphs and the UI words. */
     static List<String> keys() {
         List<String> out = new ArrayList<>();

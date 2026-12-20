@@ -274,6 +274,11 @@ public final class BeastDirector {
 
     /** The Beast falls: the Host stands up where it fell (protected, and the index's now), the Spirit rises and runs for {@code beast_spirit_seconds}. */
     public static void collapse(ServerLevel level, BeastEntity beast) {
+        collapse(level, beast, true);
+    }
+
+    /** {@code credit}: whether the fall shares the Beast's defeat (a {@code /kill} or the void does not, spec 7.4). */
+    public static void collapse(ServerLevel level, BeastEntity beast, boolean credit) {
         BossIndex index = BossIndex.get(level.getServer());
         BossIndex.Entry entry = index.of(BossId.BEAST_OF_GEVAUDAN);
         if (entry.phase != BeastPhase.BEAST || beast.collapsing()) {
@@ -292,7 +297,9 @@ public final class BeastDirector {
         entry.spiritUntil = level.getGameTime() + BossesConfig.beastSpiritSeconds() * 20L;
         level.addFreshEntity(spirit);
         dropNotes(level, beast);
-        net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.defeated(level, BEAST_ID, beast.blockPosition(), entry.tally.entries().keySet(), null);
+        if (credit) {
+            net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.defeated(level, BEAST_ID, beast.blockPosition(), entry.tally.entries().keySet(), null);
+        }
         entry.witnesses.clear();
         for (ServerPlayer p : allPlayers(level.getServer())) {
             if (p.level() == level && p.blockPosition().distSqr(beast.blockPosition()) <= NEAR * NEAR) {
@@ -360,6 +367,11 @@ public final class BeastDirector {
 
     /** A blow of the Valet Pike ended the Spirit: the Beast is dead for good, the Host is let go, and the Mantle is paid. */
     public static void killed(ServerLevel level, GevaudanSpiritEntity spirit, @Nullable ServerPlayer killer) {
+        killed(level, spirit, killer, true);
+    }
+
+    /** {@code credit}: whether the end shares the Spirit's defeat (a {@code /kill} or the void after the pike's blow does not). */
+    public static void killed(ServerLevel level, GevaudanSpiritEntity spirit, @Nullable ServerPlayer killer, boolean credit) {
         BossIndex index = BossIndex.get(level.getServer());
         BossIndex.Entry entry = index.of(BossId.BEAST_OF_GEVAUDAN);
         if (!PikeRules.endsBeast(entry.phase, spirit.pikeHit()) || !spirit.getUUID().equals(entry.spirit)) {
@@ -373,7 +385,9 @@ public final class BeastDirector {
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, spirit.getX(), spirit.getY(), spirit.getZ(), 50, 0.6, 0.6, 0.6, 0.08);
         level.playSound(null, spirit.getX(), spirit.getY(), spirit.getZ(), SoundEvents.WITHER_BREAK_BLOCK, SoundSource.HOSTILE, 2.0F, 1.2F);
         tellWitnesses(level, entry, spirit.blockPosition(), Component.translatable(ENDED));
-        net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.defeated(level, SPIRIT_ID, spirit.blockPosition(), entry.tally.entries().keySet(), killer);
+        if (credit) {
+            net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.defeated(level, SPIRIT_ID, spirit.blockPosition(), entry.tally.entries().keySet(), killer);
+        }
         pay(level, killer, spirit.blockPosition());
         index.setDirty();
         BossIndex.flush(level.getServer());

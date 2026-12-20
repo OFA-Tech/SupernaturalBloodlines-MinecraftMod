@@ -25,18 +25,21 @@ import net.ofatech.supernaturalbloodlines.shared.hub.kit.NumberText;
  */
 final class FactionGuideView {
     private static final String K = FactionGuide.OURS;
+    /** Development only: with the dev shots on, {@code -Dsupernaturalbloodlines.devshots.found=<id>,<id>,...} stands in for the found ids (the Bestiary's mixed tiers). */
+    private static final List<String> SEED = seed();
 
     private FactionGuideView() {
     }
 
-    /**
-     * The ids the player has found (the server's sync); empty before the player exists. Development only: with the dev shots on,
-     * {@code -Dsupernaturalbloodlines.devshots.found=<id>,<id>,...} stands in for it (the Bestiary's mixed tiers).
-     */
-    static List<String> found() {
+    private static List<String> seed() {
         String seed = System.getProperty(DevShots.PROPERTY + ".found");
-        if (seed != null && System.getProperty(DevShots.PROPERTY) != null) {
-            return List.of(seed.split(","));
+        return seed != null && System.getProperty(DevShots.PROPERTY) != null ? List.of(seed.split(",")) : null;
+    }
+
+    /** The ids the player has found (the server's sync), or the dev shots' {@link #SEED}; empty before the player exists. */
+    static List<String> found() {
+        if (SEED != null) {
+            return SEED;
         }
         var p = Minecraft.getInstance().player;
         return p == null ? List.of() : FactionGuideSaved.found(p);

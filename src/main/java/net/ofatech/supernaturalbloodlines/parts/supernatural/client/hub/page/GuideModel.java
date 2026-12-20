@@ -39,11 +39,11 @@ final class GuideModel {
     static final String KEY = PageKit.HUB + "guide.";
     private static final String OURS = "supernaturalbloodlines:";
     /** The entries that end with the link to the Bloodline page, where the line and its Original are (design doc §5.3). */
-    private static final Set<String> LINKED = Set.of("rule:white_oak", OURS + "mikael", OURS + "elijah", OURS + "kol", OURS + "rebekah", OURS + "finn", OURS + "klaus");
+    static final Set<String> LINKED = Set.of("rule:white_oak", OURS + "mikael", OURS + "elijah", OURS + "kol", OURS + "rebekah", OURS + "finn", OURS + "klaus");
     /** Sections whose entries can be locked count "unlocked / shown" (§5.5). */
     private static final Set<String> COUNTED = Set.of("factions", "bestiary", "lore");
     /** A boss's default portrait ({@code textures/gui/boss/<name>.png}) where it is not the boss's own name. */
-    private static final Map<String, String> PORTRAIT = Map.of("klaus", "klaus_human", "deucalion", "deucalion_human", "peter_hale", "peter_human",
+    static final Map<String, String> PORTRAIT = Map.of("klaus", "klaus_human", "deucalion", "deucalion_human", "peter_hale", "peter_human",
             "beast_of_gevaudan", "beast_beast", "gevaudan_host", "beast_host", "gevaudan_spirit", "beast_spirit");
     private static final Map<String, ItemStack> STACKS = new HashMap<>();
     private static List<GuideSearch.Doc> index = List.of();
@@ -223,7 +223,7 @@ final class GuideModel {
             }
             return out;
         }
-        String base = KEY + (e.kind() == GuideSections.Kind.BOSS ? "boss." : "rule.") + name(e) + ".p";
+        String base = KEY + "rule." + name(e) + ".p"; // a boss is a Bestiary entry, handled above
         List<Component> out = new ArrayList<>();
         for (int i = 1; Language.getInstance().has(base + i); i++) {
             out.add(Component.translatable(base + i));

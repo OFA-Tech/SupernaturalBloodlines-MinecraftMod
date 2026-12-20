@@ -12,7 +12,7 @@ class FactionGuidePanelTest {
 
     @Test
     void aVampireDoesNotOpenHunterOrWerewolfChapters() {
-        Set<String> vampire = FactionGuide.discovered(FactionGuide.VAMPIRE, 1, List.of(), List.of());
+        Set<String> vampire = FactionGuide.discovered(FactionGuide.VAMPIRE, 1, List.of());
         for (FactionGuide.Chapter c : FactionGuide.CHAPTERS) {
             if (c.id().startsWith("vampirism_hunter") || c.mod().equals("werewolves")) {
                 assertFalse(FactionGuide.unlocked(c.unlock(), vampire), "a vampire opened " + c.id());
@@ -22,7 +22,7 @@ class FactionGuidePanelTest {
 
     @Test
     void aWerewolfDoesNotOpenVampireChapters() {
-        Set<String> wolf = FactionGuide.discovered(FactionGuide.WEREWOLF, 1, List.of(), List.of());
+        Set<String> wolf = FactionGuide.discovered(FactionGuide.WEREWOLF, 1, List.of());
         for (FactionGuide.Chapter c : FactionGuide.CHAPTERS) {
             if (c.mod().equals("vampirism") && !c.id().equals("vampirism_start")) {
                 assertFalse(FactionGuide.unlocked(c.unlock(), wolf), "a werewolf opened " + c.id());
@@ -34,7 +34,8 @@ class FactionGuidePanelTest {
     void everythingAPlayerCanFindFitsTheSyncCap() {
         Set<String> all = new java.util.HashSet<>();
         for (String faction : List.of(FactionGuide.VAMPIRE, FactionGuide.HUNTER, FactionGuide.WEREWOLF)) {
-            all.addAll(FactionGuide.discovered(faction, 14, FactionGuide.WATCHED_ITEMS, FactionGuide.WATCHED_CREATURES));
+            all.addAll(FactionGuide.discovered(faction, 14, FactionGuide.WATCHED_ITEMS));
+            FactionGuide.WATCHED_CREATURES.forEach(c -> all.add(FactionGuide.met(c)));
         }
         assertTrue(all.size() <= 256 / 2, "ids a player can hold: " + all.size() + " (FactionGuideSaved syncs at most 256)");
     }
@@ -48,7 +49,7 @@ class FactionGuidePanelTest {
 
     @Test
     void anotherModsFactionWritesNothing() {
-        assertTrue(FactionGuide.discovered("othermod:lich", 500, List.of(), List.of()).isEmpty());
+        assertTrue(FactionGuide.discovered("othermod:lich", 500, List.of()).isEmpty());
     }
 
     @Test
@@ -61,7 +62,7 @@ class FactionGuidePanelTest {
 
     @Test
     void levelZeroWritesTheFactionButNoLevelIds() {
-        Set<String> d = FactionGuide.discovered(FactionGuide.HUNTER, 0, List.of(), List.of());
+        Set<String> d = FactionGuide.discovered(FactionGuide.HUNTER, 0, List.of());
         assertTrue(d.contains(FactionGuide.faction(FactionGuide.HUNTER)), d.toString());
         assertTrue(d.stream().noneMatch(s -> s.startsWith("level:")), d.toString());
     }

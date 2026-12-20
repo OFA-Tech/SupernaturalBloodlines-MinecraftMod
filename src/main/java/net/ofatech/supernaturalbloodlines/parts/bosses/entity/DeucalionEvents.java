@@ -106,7 +106,7 @@ public final class DeucalionEvents {
     public static void credit(ServerLevel level, net.minecraft.world.entity.LivingEntity boss, net.minecraft.world.damagesource.DamageSource source, net.ofatech.supernaturalbloodlines.core.boss.DamageTally tally) {
         if (net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.counts(source)) {
             net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit.defeated(level, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).toString(), boss.blockPosition(),
-                    tally.entries().keySet(), net.ofatech.supernaturalbloodlines.core.KillCredit.playerOf(source, boss));
+                    tally.entries().keySet(), Deals.playerBehind(level.getServer(), source.getEntity())); // the resolver the tally uses: it follows a minion's lord too
         }
     }
 

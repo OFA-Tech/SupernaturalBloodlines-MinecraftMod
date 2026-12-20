@@ -231,9 +231,33 @@ public final class FactionGuide {
         return OURS + (met && item ? "locked.hint" : met ? "locked.hint.met" : item ? "locked.hint.item" : "locked.hint.faction");
     }
 
+    /**
+     * {@code now} and {@code ids}, sorted, at most {@code cap}: the new ids that would pass it are left out, so the list never outgrows its sync. The ids come
+     * from fixed sets (worst case {@link Bestiary#worstCaseIds()}), but a pack can add more lore books than its allowance.
+     */
+    public static List<String> merge(List<String> now, Collection<String> ids, int cap) {
+        java.util.TreeSet<String> all = new java.util.TreeSet<>(now);
+        for (String id : ids) {
+            if (all.size() < cap || all.contains(id)) {
+                all.add(id);
+            }
+        }
+        return List.copyOf(all);
+    }
+
+    /** The mod a namespaced id belongs to. */
+    public static String modOf(String id) {
+        return id.substring(0, id.indexOf(':'));
+    }
+
+    /** Whether a creature some chapter watches for counts here: its mod is loaded. */
+    public static boolean watchedHere(String id, java.util.function.Predicate<String> modLoaded) {
+        return WATCHED_CREATURES.contains(id) && modLoaded.test(modOf(id));
+    }
+
     /** Whether every watched creature of a loaded mod is already in {@code found}, so the server can skip looking around the player. */
     public static boolean allMet(Collection<String> found, java.util.function.Predicate<String> modLoaded) {
-        return WATCHED_CREATURES.stream().filter(id -> modLoaded.test(id.substring(0, id.indexOf(':')))).allMatch(id -> found.contains(met(id)));
+        return WATCHED_CREATURES.stream().filter(id -> watchedHere(id, modLoaded)).allMatch(id -> found.contains(met(id)));
     }
 
     /** {@link #allMet(Collection, java.util.function.Predicate)} and every Bestiary creature of an enabled part and loaded mods too. */
@@ -265,10 +289,10 @@ public final class FactionGuide {
     }
 
     /**
-     * The ids a player has now: their faction, every level up to theirs, and the watched items and creatures among {@code items} and {@code entities}.
+     * The ids a player has now: their faction, every level up to theirs, and the watched items among {@code items} (the creatures are the Bestiary tracker's).
      * @param factionId null without a faction
      */
-    public static Set<String> discovered(String factionId, int level, Collection<String> items, Collection<String> entities) {
+    public static Set<String> discovered(String factionId, int level, Collection<String> items) {
         Set<String> out = new LinkedHashSet<>();
         // only the guide's own factions: another mod's faction with hundreds of levels would push the synced list past its cap
         if (Arrays.stream(Table.values()).anyMatch(t -> t.faction.equals(factionId))) {
@@ -278,7 +302,6 @@ public final class FactionGuide {
             }
         }
         items.stream().filter(WATCHED_ITEMS::contains).forEach(i -> out.add(item(i)));
-        entities.stream().filter(WATCHED_CREATURES::contains).forEach(e -> out.add(met(e)));
         return out;
     }
 }

@@ -1,12 +1,10 @@
 package net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
-import net.ofatech.supernaturalbloodlines.core.boss.BossId;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.Bestiary;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
@@ -36,7 +34,6 @@ public final class GuideSections {
     }
 
     public static final List<String> SECTIONS = List.of("start", "kind", "powers", "factions", "bestiary", "lore");
-    public static final List<String> BOSSES = Arrays.stream(BossId.values()).map(b -> "supernaturalbloodlines:" + b.id()).toList();
     public static final List<String> RULES = List.of("rule:cloaking", "rule:linking_spell", "rule:valet_pike", "rule:white_oak");
     private static final List<String> START = List.of("hub", "path", "out_cold", "moon", "loadout");
     private static final List<String> POWERS = List.of("skills", "quests", "rites", "bloodline", "pack", "trial");

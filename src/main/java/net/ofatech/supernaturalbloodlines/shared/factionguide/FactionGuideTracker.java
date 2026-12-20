@@ -35,6 +35,6 @@ public final class FactionGuideTracker {
                 }
             }
         }
-        return FactionGuideSaved.add(p, FactionGuide.discovered(f == null ? null : f.getID().toString(), f == null ? 0 : h.getCurrentLevel(), items, List.of()));
+        return FactionGuideSaved.add(p, FactionGuide.discovered(f == null ? null : f.getID().toString(), f == null ? 0 : h.getCurrentLevel(), items));
     }
 }

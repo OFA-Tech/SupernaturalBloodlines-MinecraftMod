@@ -5,12 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.ofatech.supernaturalbloodlines.core.boss.BossId;
 import net.ofatech.supernaturalbloodlines.core.supernatural.SupernaturalRace;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.Bestiary;
 import net.ofatech.supernaturalbloodlines.shared.factionguide.FactionGuide;
@@ -44,7 +42,7 @@ class GuideSectionsTest {
 
     @Test
     void everyOldChapterInExactlyOneSection() {
-        List<String> old = new ArrayList<>(GuideChapters.forRaces(SupernaturalRace.TRIBRID, Optional.of(SupernaturalRace.WITCH), true, true, true, true));
+        List<String> old = new ArrayList<>(GuideChapters.forRaces(SupernaturalRace.TRIBRID, Optional.of(SupernaturalRace.WITCH), true, true, true));
         old.addAll(FactionGuide.ids(true, true));
         old.removeAll(List.of("bosses", "diaries"));
         List<String> ids = GuideSections.visibleIds(all());
@@ -76,12 +74,6 @@ class GuideSectionsTest {
         GuideSections.Section start = GuideSections.visible(in).get(0);
         assertEquals("supernaturalbloodlines.hub.guide.section.start", start.titleKey());
         assertEquals("supernaturalbloodlines.hub.guide.section.start.intro", start.introKey());
-    }
-
-    @Test
-    void bossesFollowBossIdOrder() {
-        assertEquals(Arrays.stream(BossId.values()).map(b -> "supernaturalbloodlines:" + b.id()).toList(), GuideSections.BOSSES);
-        assertEquals(9, GuideSections.BOSSES.size());
     }
 
     @Test

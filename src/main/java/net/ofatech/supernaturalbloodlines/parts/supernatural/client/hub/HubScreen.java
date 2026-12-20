@@ -691,7 +691,10 @@ public final class HubScreen extends Screen {
         }
         Target focused = keyboard ? target(focus) : null;
         if (focused != null && focused.shown() && !focused.tipRedundant()) {
-            g.renderComponentTooltip(font, focused.tooltip(), focused.rect().x(), focused.rect().bottom() + 12);
+            // above the row, so it never covers the row below (the next one keyboard focus moves to); below it only where no room is left above
+            int h = focused.tooltip().size() * 10 + 6;
+            int top = focused.rect().y() - 2 - h;
+            g.renderComponentTooltip(font, focused.tooltip(), focused.rect().x(), (top >= 4 ? top + 3 : focused.rect().bottom() + 3) + 12);
         }
     }
 

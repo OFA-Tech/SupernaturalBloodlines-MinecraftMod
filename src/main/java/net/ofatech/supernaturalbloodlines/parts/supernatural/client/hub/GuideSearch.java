@@ -6,11 +6,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 /** The Guide codex's search (design doc §9): case- and accent-free substring match over an index of unlocked entries. Pure. */
 public final class GuideSearch {
     public static final int MIN = 2;
     public static final int MAX = 50;
+    private static final Pattern MARKS = Pattern.compile("\\p{M}+");
 
     /** @param body may be null */
     public record Doc(String id, String section, String title, String body) {
@@ -21,7 +23,7 @@ public final class GuideSearch {
 
     /** Lower case without accents, so "gevaudan" finds "Gévaudan". */
     public static String fold(String s) {
-        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        return MARKS.matcher(Normalizer.normalize(s, Normalizer.Form.NFD)).replaceAll("").toLowerCase(Locale.ROOT);
     }
 
     /** The index: only the entries {@code unlocked} accepts, so a locked entry's text can never match. */

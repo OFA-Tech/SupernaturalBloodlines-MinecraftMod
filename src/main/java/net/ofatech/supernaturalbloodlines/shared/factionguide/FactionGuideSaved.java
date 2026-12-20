@@ -3,7 +3,6 @@ package net.ofatech.supernaturalbloodlines.shared.factionguide;
 import com.mojang.serialization.Codec;
 import java.util.Collection;
 import java.util.List;
-import java.util.TreeSet;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
@@ -48,17 +47,15 @@ public final class FactionGuideSaved {
         if (now.containsAll(ids)) {
             return false;
         }
-        TreeSet<String> all = new TreeSet<>(now);
-        all.addAll(ids);
-        if (all.size() > CAP) { // ids come from fixed sets (about 181); never save a list the sync cannot carry
-            if (warnedOverCap) {
-                return false;
-            }
+        List<String> merged = FactionGuide.merge(now, ids, CAP);
+        if (!merged.containsAll(ids) && !warnedOverCap) {
             warnedOverCap = true; // the scan retries every 2 s: warn once
-            SupernaturalBloodlines.LOGGER.warn("Faction guide: {} would hold {} ids, over the sync cap of {}; not saved", p.getScoreboardName(), all.size(), CAP);
+            SupernaturalBloodlines.LOGGER.warn("Faction guide: {} is at the sync cap of {} ids; new ids are not saved", p.getScoreboardName(), CAP);
+        }
+        if (merged.size() == now.size()) {
             return false;
         }
-        p.setData(FOUND, List.copyOf(all));
+        p.setData(FOUND, merged);
         return true;
     }
 }

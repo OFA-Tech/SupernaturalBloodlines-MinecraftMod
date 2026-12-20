@@ -24,6 +24,7 @@ import net.ofatech.supernaturalbloodlines.parts.bosses.BossesConfig;
 import net.ofatech.supernaturalbloodlines.parts.bosses.deal.Deals;
 import net.ofatech.supernaturalbloodlines.parts.bosses.director.BeastDirector;
 import net.ofatech.supernaturalbloodlines.parts.bosses.director.BossIndex;
+import net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCredit;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -113,10 +114,10 @@ public final class BeastEvents {
             // the void or /kill: the Beast falls instead, the way it does at a quarter of its health
             e.setCanceled(true);
             beast.setHealth(1F);
-            BeastDirector.collapse(level, beast);
+            BeastDirector.collapse(level, beast, BestiaryCredit.counts(e.getSource()));
         } else if (e.getEntity() instanceof GevaudanSpiritEntity spirit) {
             if (spirit.pikeHit()) {
-                BeastDirector.killed(level, spirit, striker(level, e.getSource()));
+                BeastDirector.killed(level, spirit, striker(level, e.getSource()), BestiaryCredit.counts(e.getSource()));
             } else {
                 BeastDirector.escape(level, spirit);
             }

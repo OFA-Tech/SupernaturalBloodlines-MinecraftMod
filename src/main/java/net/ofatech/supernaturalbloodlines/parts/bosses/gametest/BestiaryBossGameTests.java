@@ -153,6 +153,36 @@ public final class BestiaryBossGameTests {
     }
 
     @GameTest(template = "empty", templateNamespace = NS)
+    public static void beastKillCommandCreditsNobody(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("werewolves")) {
+            helper.succeed();
+            return;
+        }
+        String id = NS + ":beast_of_gevaudan";
+        LineTestPlayer fighter = at(helper, 200);
+        LineTestPlayer near = at(helper, 5);
+        KillCredit.overridePlayers(List.of(fighter, near));
+        try (BossTestRig rig = new BossTestRig(helper)) {
+            BossTestRig.fixedGround();
+            BossDirector.useMods(b -> true);
+            BossDirector.useMoon(l -> false);
+            BeastDirector.spawnHost(helper.getLevel(), null, helper.absolutePos(new BlockPos(4, 1, 4))).orElseThrow();
+            helper.assertTrue(BeastDirector.change(helper.getLevel()), "the Host did not change");
+            BeastEntity beast = (BeastEntity) BossDirector.anyBossBody(rig.server, BossId.BEAST_OF_GEVAUDAN);
+            beast.completeMorph();
+            rig.index.of(BossId.BEAST_OF_GEVAUDAN).tally.add(fighter.getUUID(), 40F);
+            NeoForge.EVENT_BUS.post(new LivingDeathEvent(beast, helper.getLevel().damageSources().genericKill()));
+            helper.assertTrue(beast.collapsing(), "control: /kill did not collapse the Beast");
+            helper.assertTrue(!slain(fighter, id) && !slain(near, id), "/kill credited the Beast's defeat");
+            BeastDirector.clear(rig.server);
+            beast.discard();
+        } finally {
+            KillCredit.overridePlayers(null);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
     public static void loginBackfillsSeenBosses(GameTestHelper helper) {
         LineTestPlayer p = at(helper, 0);
         try (BossTestRig rig = new BossTestRig(helper)) {

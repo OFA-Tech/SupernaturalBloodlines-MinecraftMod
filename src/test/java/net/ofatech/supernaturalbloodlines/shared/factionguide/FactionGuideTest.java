@@ -62,11 +62,11 @@ class FactionGuideTest {
 
     @Test
     void discoveredHoldsEveryLevelUpToTheCurrentAndOnlyWatchedThings() {
-        Set<String> d = FactionGuide.discovered(FactionGuide.WEREWOLF, 3, List.of("werewolves:liver", "minecraft:dirt"), List.of("vampirism:hunter_trainer", "minecraft:cow"));
+        Set<String> d = FactionGuide.discovered(FactionGuide.WEREWOLF, 3, List.of("werewolves:liver", "minecraft:dirt"));
         assertTrue(d.containsAll(List.of("faction:werewolves:werewolf", "level:werewolves:werewolf:1", "level:werewolves:werewolf:2", "level:werewolves:werewolf:3",
-                "item:werewolves:liver", "met:vampirism:hunter_trainer")), d.toString());
-        assertFalse(d.contains("item:minecraft:dirt") || d.contains("met:minecraft:cow") || d.contains("level:werewolves:werewolf:4"), d.toString());
-        assertTrue(FactionGuide.discovered(null, 0, List.of(), List.of()).isEmpty());
+                "item:werewolves:liver")), d.toString());
+        assertFalse(d.contains("item:minecraft:dirt") || d.contains("level:werewolves:werewolf:4"), d.toString());
+        assertTrue(FactionGuide.discovered(null, 0, List.of()).isEmpty());
     }
 
     @Test
@@ -83,7 +83,7 @@ class FactionGuideTest {
     void everyChapterOfAFactionOpensForItsMembers() {
         for (FactionGuide.Chapter c : FactionGuide.CHAPTERS) {
             String faction = c.mod().equals("werewolves") ? FactionGuide.WEREWOLF : c.id().contains("hunter") ? FactionGuide.HUNTER : FactionGuide.VAMPIRE;
-            assertTrue(FactionGuide.unlocked(c.unlock(), FactionGuide.discovered(faction, 1, List.of(), List.of())), c.id());
+            assertTrue(FactionGuide.unlocked(c.unlock(), FactionGuide.discovered(faction, 1, List.of())), c.id());
         }
     }
 

@@ -17,12 +17,12 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
-import net.ofatech.supernaturalbloodlines.core.KillCredit;
 import net.ofatech.supernaturalbloodlines.core.boss.BossRules;
 import net.ofatech.supernaturalbloodlines.core.boss.DefeatRules;
 import net.ofatech.supernaturalbloodlines.core.boss.NoticeRules;
 import net.ofatech.supernaturalbloodlines.core.boss.RewardRules;
 import net.ofatech.supernaturalbloodlines.parts.bosses.BossesConfig;
+import net.ofatech.supernaturalbloodlines.parts.bosses.deal.Deals;
 import net.ofatech.supernaturalbloodlines.parts.bosses.director.BossIndex;
 import net.ofatech.supernaturalbloodlines.parts.species.SpeciesConfig;
 import net.ofatech.supernaturalbloodlines.parts.species.line.LineDeath;
@@ -122,7 +122,8 @@ public final class NpcOriginalEvents {
     /** The Bestiary's defeat for whoever brought him down by a blow, and those near (spec 7.4); {@code desiccate()} itself credits nobody, so the command does not. */
     private static void credit(NpcOriginalBoss boss, DamageSource source) {
         if ((boss.isDesiccated() || !boss.isAlive()) && boss.level() instanceof ServerLevel level && BestiaryCredit.counts(source)) {
-            BestiaryCredit.defeated(level, BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).toString(), boss.blockPosition(), java.util.List.of(), KillCredit.playerOf(source, boss));
+            BestiaryCredit.defeated(level, BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).toString(), boss.blockPosition(), java.util.List.of(),
+                    Deals.playerBehind(level.getServer(), source.getEntity()));
         }
     }
 

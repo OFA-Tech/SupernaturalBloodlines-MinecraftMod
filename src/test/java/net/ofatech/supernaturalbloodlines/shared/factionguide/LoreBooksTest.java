@@ -56,8 +56,11 @@ class LoreBooksTest {
                 assertTrue(en.has(k) && pt.has(k), k);
             }
         }
-        for (String k : List.of("", ".intro", ".found", ".back", ".author", ".page")) {
+        for (String k : List.of(".intro", ".found", ".author", ".page")) {
             assertTrue(en.has(LoreBooks.KEY + k) && pt.has(LoreBooks.KEY + k), LoreBooks.KEY + k);
+        }
+        for (String k : List.of("", ".back")) { // the old Diaries chapter's title and back link: nothing draws them now
+            assertTrue(!en.has(LoreBooks.KEY + k) && !pt.has(LoreBooks.KEY + k), "dead key " + LoreBooks.KEY + k);
         }
     }
 

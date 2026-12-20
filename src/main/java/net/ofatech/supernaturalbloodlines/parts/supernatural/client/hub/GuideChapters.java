@@ -47,11 +47,6 @@ public final class GuideChapters {
         return out;
     }
 
-    /** @param bosses ignored: the bosses chapter is now Bestiary and Lore entries ({@link GuideSections}); kept for the pages that still call it */
-    public static List<String> forRaces(SupernaturalRace creature, Optional<SupernaturalRace> magic, boolean werewolves, boolean enchanted, boolean loadout, boolean bosses) {
-        return forRaces(creature, magic, werewolves, enchanted, loadout);
-    }
-
     private static boolean isWolf(SupernaturalRace r) {
         return r == SupernaturalRace.WEREWOLF || r == SupernaturalRace.HYBRID || r == SupernaturalRace.ORIGINAL_HYBRID || r == SupernaturalRace.TRIBRID;
     }

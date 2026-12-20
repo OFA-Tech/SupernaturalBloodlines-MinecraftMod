@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideMarks;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideNav;
 import net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.GuideSearch;
@@ -49,7 +50,7 @@ final class GuideCodex {
 
         /** Whether the landing page lists search results instead of the sections. */
         boolean searching() {
-            return landing() && GuideSearch.fold(GuideNav.query()).length() >= GuideSearch.MIN;
+            return landing() && GuideSearch.fold(GuideNav.query()).strip().length() >= GuideSearch.MIN;
         }
 
         /** The entry {@code dir} steps away in the same section, locked ones included; empty at either end. */
@@ -201,7 +202,14 @@ final class GuideCodex {
     }
 
     private static Row entryRow(String target, Section s, Entry e, @Nullable String right, Runnable open) {
-        return new Row(target, GuideModel.title(e), right, null, s, e, !GuideModel.unlocked(e), false, false, open);
+        boolean locked = !GuideModel.unlocked(e);
+        // read aloud what the row shows beside its name: the section, and for a locked entry how to find it ("???" alone says nothing)
+        MutableComponent said = right == null ? null : Component.literal(right);
+        Component hint = locked && GuideModel.beast(e) == null ? GuideModel.hint(e) : null;
+        if (hint != null) {
+            said = said == null ? hint.copy() : said.append(", ").append(hint);
+        }
+        return new Row(target, GuideModel.title(e), right, said, s, e, locked, false, false, open);
     }
 
     static Component groupTitle(String group) {
@@ -349,7 +357,9 @@ final class GuideCodex {
         Component hint = Component.translatable(KEY + "search.hint");
         Component name = Component.translatable(KEY + "search");
         String text = q.isEmpty() && !typing ? LabelFit.cut(name.getString(), box.w() - 9, f.font()::width) : q;
-        PageWidgets.field(f, SEARCH, box, text, q.length(), typing, false, hint, () -> typing = true);
+        // the field's name first, then what is typed (or the hint), so a screen reader says what the field is
+        Component tip = name.copy().append(q.isEmpty() ? Component.literal(". ").append(hint) : Component.literal(": " + q));
+        PageWidgets.field(f, SEARCH, box, text, q.length(), typing, false, tip, () -> typing = true);
     }
 
     /**
@@ -396,18 +406,20 @@ final class GuideCodex {
     }
 
     /** The bookmark star of an unlocked entry at ({@code x}, {@code y}), 10 px square; none on a locked one. Returns its width (0 when not drawn). */
-    static int star(HubScreen.Frame f, Entry e, int x, int y) {
+    static int star(HubScreen.Frame f, View v, int x, int y) {
+        Entry e = v.entry();
         if (!GuideModel.unlocked(e)) {
             return 0;
         }
-        List<String> marks = HubClientConfig.guideBookmarks();
-        boolean on = marks.contains(e.id());
-        Rect r = new Rect(x - 1, y, 10, 10);
-        Component name = Component.translatable(KEY + (on ? "bookmark.remove" : "bookmark.add"));
+        List<String> stored = HubClientConfig.guideBookmarks();
+        boolean on = stored.contains(e.id());
+        List<String> marks = on ? stored : GuideMarks.makeRoom(stored, id -> GuideModel.entry(v.sections(), id) != null);
         boolean can = on || !GuideMarks.full(marks);
+        Rect r = new Rect(x - 1, y, 10, 10);
+        Component name = Component.translatable(KEY + (on ? "bookmark.remove" : can ? "bookmark.add" : "bookmark.full"), GuideMarks.MAX);
         if (f.whole(r.y(), r.h()) && r.y() >= f.clipTop()) {
             HubTheme t = f.theme();
-            f.g.drawString(f.font(), on ? "\u2605" : "\u2606", x, y, on || f.hovered(r) ? t.accent() : t.muted(), false);
+            f.g.drawString(f.font(), on ? "\u2605" : "\u2606", x, y, on || can && f.hovered(r) ? t.accent() : t.muted(), false);
             if (f.focused("guide:star")) {
                 KitDraw.focusRing(f.g, BookGuidePage.ring(r), t.focusColor());
             }

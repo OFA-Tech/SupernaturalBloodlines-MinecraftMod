@@ -30,4 +30,18 @@ class GuideMarksTest {
         assertFalse(GuideMarks.full(less), "a full list can still drop a mark");
         assertEquals(31, less.size());
     }
+
+    @Test
+    void aFullListGivesUpMarksThatAreNotShownHere() {
+        List<String> marks = new ArrayList<>();
+        for (int i = 0; i < GuideMarks.MAX; i++) {
+            marks.add("e" + i);
+        }
+        List<String> room = GuideMarks.makeRoom(marks, id -> !id.equals("e5"));
+        assertEquals(31, room.size());
+        assertFalse(room.contains("e5"));
+        assertEquals(32, GuideMarks.toggle(room, "new").size());
+        List<String> notFull = marks.subList(0, 10);
+        assertEquals(notFull, GuideMarks.makeRoom(notFull, id -> false), "a list with room keeps what it does not show");
+    }
 }
