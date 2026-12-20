@@ -501,6 +501,24 @@ public final class MountainAshGameTests {
         helper.succeed();
     }
 
+    /** Enchanted's rowan is the European mountain ash: its logs cut into mountain ash dust like ours. */
+    @GameTest(template = "tall", templateNamespace = NS)
+    public static void rowanLogsAreMountainAsh(GameTestHelper helper) {
+        var tag = net.minecraft.tags.TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(NS, "mountain_ash_logs"));
+        var cut = helper.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(NS, "mountain_ash_dust")).orElseThrow().value().getIngredients().get(0);
+        ItemStack ours = new ItemStack(MountainAsh.LOG.get());
+        helper.assertTrue(ours.is(tag) && cut.test(ours), "our log is not mountain ash");
+        if (net.neoforged.fml.ModList.get().isLoaded("enchanted")) {
+            for (String id : List.of("rowan_log", "stripped_rowan_log")) {
+                ItemStack rowan = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("enchanted", id)));
+                helper.assertTrue(!rowan.isEmpty(), "Enchanted has no " + id);
+                helper.assertTrue(rowan.is(tag), id + " is not in mountain_ash_logs");
+                helper.assertTrue(cut.test(rowan), "the stonecutter does not cut " + id + " into mountain ash dust");
+            }
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "tall", templateNamespace = NS)
     public static void saplingGrowsMountainAshTree(GameTestHelper helper) {
         BlockPos base = new BlockPos(8, 1, 8);

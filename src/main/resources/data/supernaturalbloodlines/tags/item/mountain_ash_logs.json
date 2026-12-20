@@ -1,0 +1,7 @@
+{
+    "replace": false,
+    "values": [
+        { "id": "supernaturalbloodlines:mountain_ash_log", "required": false },
+        { "id": "#enchanted:rowan_logs", "required": false }
+    ]
+}
