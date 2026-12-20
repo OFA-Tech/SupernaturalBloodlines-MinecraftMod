@@ -20,9 +20,20 @@ public final class GuideMarks {
         return List.copyOf(out);
     }
 
-    /** {@code marks}, and when full without the ids {@code shown} rejects: a bookmark of a mod or race not here cannot be removed here, so it gives up its slot. */
+    /**
+     * {@code marks}, and when full without the oldest ids {@code shown} rejects, just enough of them to free one slot: a bookmark of a mod or race not here
+     * cannot be removed here, so the oldest gives up its slot.
+     */
     public static List<String> makeRoom(List<String> marks, Predicate<String> shown) {
-        return full(marks) ? marks.stream().filter(shown).toList() : marks;
+        List<String> out = new ArrayList<>(marks);
+        for (int i = 0; full(out) && i < out.size(); ) {
+            if (shown.test(out.get(i))) {
+                i++;
+            } else {
+                out.remove(i);
+            }
+        }
+        return full(out) ? marks : List.copyOf(out); // nothing hidden enough to free a slot: unchanged, and the star says the list is full
     }
 
     public static boolean full(List<String> marks) {

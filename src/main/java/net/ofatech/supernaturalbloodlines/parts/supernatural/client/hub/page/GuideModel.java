@@ -115,6 +115,18 @@ final class GuideModel {
         };
     }
 
+    /** A bookmark's name even when its entry is not shown here (a mod or race gone); the id itself when nothing names it. */
+    static Component markTitle(String id) {
+        if (id.startsWith("book:")) {
+            LoreView.Entry b = LoreView.entry(GuideSections.loreId(id));
+            return b == null ? Component.literal(id) : b.title();
+        }
+        String key = GuideSections.RULES.contains(id) ? KEY + "rule." + id.substring(id.indexOf(':') + 1)
+                : Bestiary.ENTRIES.stream().filter(b -> b.id().equals(id)).findFirst().map(b -> "entity." + b.members().get(0).replace(':', '.'))
+                        .orElseGet(() -> FactionGuide.chapter(id).map(FactionGuide.Chapter::title).orElse(GuideChapters.titleKey(id)));
+        return Language.getInstance().has(key) ? Component.translatable(key) : Component.literal(id);
+    }
+
     static Component sectionTitle(String id) {
         return Component.translatable(KEY + "section." + id);
     }

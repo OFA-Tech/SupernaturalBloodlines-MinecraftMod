@@ -46,6 +46,26 @@ class GuideMarksTest {
     }
 
     @Test
+    void onlyTheOldestHiddenMarkGivesUpItsSlot() {
+        List<String> marks = new ArrayList<>();
+        for (int i = 0; i < GuideMarks.MAX; i++) {
+            marks.add("e" + i);
+        }
+        List<String> room = GuideMarks.makeRoom(marks, id -> !id.equals("e3") && !id.equals("e7"));
+        assertEquals(31, room.size());
+        assertFalse(room.contains("e3"), "the oldest hidden one goes");
+        assertTrue(room.contains("e7"), "a newer hidden one stays");
+        assertEquals(marks, GuideMarks.makeRoom(marks, id -> true), "nothing hidden: unchanged, still full");
+        List<String> over = new ArrayList<>(marks);
+        over.add("e32");
+        over.add("e33");
+        List<String> trimmed = GuideMarks.makeRoom(over, id -> !id.endsWith("3") && !id.endsWith("7") && !id.endsWith("9"));
+        assertEquals(31, trimmed.size(), "a hand-edited list over the cap gives up as many of the oldest hidden as it takes");
+        assertFalse(trimmed.contains("e3") || trimmed.contains("e7") || trimmed.contains("e9"));
+        assertTrue(trimmed.contains("e13"));
+    }
+
+    @Test
     void aTwinIsRemovedWithItsMark() {
         assertEquals(List.of("moon"), GuideMarks.toggle(List.of("hub", "moon", "hub"), "hub"), "a hand-edited twin must not leave the star stuck on");
     }

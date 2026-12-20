@@ -418,10 +418,12 @@ final class GuideCodex {
         List<String> marks = on ? stored : GuideMarks.makeRoom(stored, id -> GuideModel.entry(v.sections(), id) != null);
         boolean can = on || !GuideMarks.full(marks);
         Rect r = new Rect(x - 1, y, 10, 10);
-        int dropped = stored.size() - marks.size(); // bookmarks of entries not shown here, given up to make room: say so before the click
+        // the bookmark of an entry not shown here given up to make room: say which before the click (one at most: the stored list is capped at MAX)
+        String dropped = stored.stream().filter(id -> !marks.contains(id)).findFirst().orElse(null);
         Component name = on ? Component.translatable(KEY + "bookmark.remove")
                 : !can ? Component.translatable(KEY + "bookmark.full", GuideMarks.MAX)
-                : dropped > 0 ? Component.translatable(KEY + "bookmark.add_drop", dropped) : Component.translatable(KEY + "bookmark.add");
+                : dropped != null ? Component.translatable(KEY + "bookmark.add_drop", GuideModel.markTitle(dropped))
+                : Component.translatable(KEY + "bookmark.add");
         if (f.whole(r.y(), r.h()) && r.y() >= f.clipTop()) {
             HubTheme t = f.theme();
             f.g.drawString(f.font(), on ? "\u2605" : "\u2606", x, y, on || can && f.hovered(r) ? t.accent() : t.muted(), false);

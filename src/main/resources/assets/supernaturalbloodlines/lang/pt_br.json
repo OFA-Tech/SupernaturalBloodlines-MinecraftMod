@@ -2256,7 +2256,7 @@
   "supernaturalbloodlines.hub.guide.bookmark.add": "Marcar esta entrada",
   "supernaturalbloodlines.hub.guide.bookmark.remove": "Remover marcador",
   "supernaturalbloodlines.hub.guide.bookmark.full": "Marcadores cheios (%s): remova um antes",
-  "supernaturalbloodlines.hub.guide.bookmark.add_drop": "Marcar esta entrada (descarta %s marcadores de entradas que não aparecem aqui)",
+  "supernaturalbloodlines.hub.guide.bookmark.add_drop": "Marcar esta entrada (a lista está cheia: descarta o marcador \"%s\", que não aparece aqui)",
   "supernaturalbloodlines.hub.guide.search.short": "Digite pelo menos %s letras para buscar",
   "supernaturalbloodlines.hub.guide.search": "Buscar no Guia",
   "supernaturalbloodlines.hub.guide.search.hint": "Digite para buscar nas entradas que você desbloqueou",
