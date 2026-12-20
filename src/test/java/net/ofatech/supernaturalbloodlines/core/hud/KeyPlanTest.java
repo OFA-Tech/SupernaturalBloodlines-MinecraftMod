@@ -135,6 +135,12 @@ class KeyPlanTest {
                 continue; // the wheel screen has its own scroll while it is open
             }
             String text = net.ofatech.supernaturalbloodlines.SourceTree.read(f);
+            if (f.endsWith("/OutputKey.java")) {
+                // the skill output key (2026-12-20) takes the wheel only while it is held: Tensura's Alt + scroll and the hotbar are untouched otherwise
+                int held = text.indexOf("physicallyDown(mc, HudKeys.SKILL_OUTPUT)");
+                assertTrue(held >= 0 && held < text.indexOf("setCanceled(true)"), f + " cancels the wheel without its key held");
+                continue;
+            }
             // the world's scroll (the hotbar, Tensura's presets) is nobody's but the game's and Tensura's
             assertFalse(text.contains("MouseScrollingEvent") || text.contains("mouseScrolled(Minecraft"), f + " intercepts the world's mouse wheel");
         }

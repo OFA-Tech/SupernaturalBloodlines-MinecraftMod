@@ -24,6 +24,7 @@ key.supernaturalbloodlines.alpha_roar supernaturalbloodlines-0.2.0.jar
 key.supernaturalbloodlines.answer_request supernaturalbloodlines-0.2.0.jar
 key.supernaturalbloodlines.hub supernaturalbloodlines-0.2.0.jar
 key.supernaturalbloodlines.hud_mode supernaturalbloodlines-0.2.0.jar
+key.supernaturalbloodlines.skill_output supernaturalbloodlines-0.2.0.jar
 key.supernaturalbloodlines.slot_1 supernaturalbloodlines-0.2.0.jar
 key.supernaturalbloodlines.slot_2 supernaturalbloodlines-0.2.0.jar
 key.supernaturalbloodlines.slot_3 supernaturalbloodlines-0.2.0.jar
