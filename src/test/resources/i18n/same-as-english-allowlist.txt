@@ -1,0 +1,1 @@
+// pt_br values that may equal the English. Format: <key, or prefix*> # <reason>. See PtBrCompletenessTest.
