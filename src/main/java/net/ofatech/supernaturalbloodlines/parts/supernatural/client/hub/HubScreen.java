@@ -1046,6 +1046,7 @@ public final class HubScreen extends Screen {
     public void removed() {
         super.removed();
         net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GalleryState.hubClosed();
+        GuideNav.hubClosed();
         net.ofatech.supernaturalbloodlines.shared.hub.kit.TextCache.clear();
         lastView = null;
         net.ofatech.supernaturalbloodlines.shared.hub.kit.client.UiMotion.clear();

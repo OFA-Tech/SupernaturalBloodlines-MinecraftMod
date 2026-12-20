@@ -122,6 +122,17 @@ class GuideNavTest {
     }
 
     @Test
+    void hubClosedLetsGoOfTheSearchFieldButKeepsThePlace() {
+        GuideNav.query("gev");
+        GuideNav.openSection("bestiary");
+        GuideNav.typing(true);
+        GuideNav.hubClosed();
+        assertFalse(GuideNav.typing());
+        assertEquals(new Location("bestiary", null), GuideNav.at());
+        assertEquals("gev", GuideNav.query());
+    }
+
+    @Test
     void upPopsToTheCrumbOrGoesThereWhenTheStackRunsOut() {
         GuideNav.openSection("bestiary");
         GuideNav.openEntry("bestiary", "supernaturalbloodlines:klaus");

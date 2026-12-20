@@ -20,7 +20,7 @@ public final class GuideNav {
     private static final Deque<Location> STACK = new ArrayDeque<>();
     private static Location at = Location.LANDING;
     private static String query = "";
-    /** Whether the landing page's search field has the keyboard; cleared on logout and when the hub leaves the Guide. */
+    /** Whether the landing page's search field has the keyboard; cleared on logout, when the hub leaves the Guide and when it closes. */
     private static boolean typing;
 
     private GuideNav() {
@@ -70,6 +70,11 @@ public final class GuideNav {
         STACK.clear();
         at = Location.LANDING;
         query = "";
+        typing = false;
+    }
+
+    /** The hub closed by any way (Esc, death, kick, another screen): the next hub must not open with the search field holding the keys. */
+    public static void hubClosed() {
         typing = false;
     }
 
