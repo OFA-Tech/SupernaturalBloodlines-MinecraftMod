@@ -176,7 +176,7 @@ public final class TaskTracker {
         for (String quest : s.quests()) {
             if (!before.quests().contains(quest)) {
                 p.sendSystemMessage(Component.translatable("supernaturalbloodlines.supernatural.quest.done",
-                        skills.quest(quest).map(q -> q.name()).orElse(quest)));
+                        net.ofatech.supernaturalbloodlines.shared.i18n.DataText.of("quest", quest, "name", skills.quest(quest).map(q -> q.name()).orElse(quest))));
             }
         }
         if (reachedRung >= 0) {

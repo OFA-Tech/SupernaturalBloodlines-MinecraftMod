@@ -77,7 +77,7 @@ public final class OursSource {
     }
 
     private static String title(HubSkills.Row row) {
-        return Component.translatableWithFallback(HUB + "skill." + row.id(), row.name()).getString();
+        return net.ofatech.supernaturalbloodlines.shared.i18n.DataText.of("skill", row.id(), "name", row.name()).getString();
     }
 
     private static String description(String id) {

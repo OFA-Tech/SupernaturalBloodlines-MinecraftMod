@@ -76,7 +76,7 @@ public final class BookQuestsPage implements HubPageView {
         if (!skillQuests.isEmpty() && quests.filter() == 0) {
             y = BookKit.caps(f, Component.translatable(BOOK + "other"), r.x(), y + 2, t.muted());
             for (HubModel.QuestView q : skillQuests) {
-                y = PageKit.wrapped(f, Component.translatableWithFallback(PageKit.HUB + "quest." + q.id(), q.name()), r.x(), y, r.w(), t.ink());
+                y = PageKit.wrapped(f, net.ofatech.supernaturalbloodlines.shared.i18n.DataText.of("quest", q.id(), "name", q.name()), r.x(), y, r.w(), t.ink());
                 for (HubModel.TaskRow row : q.tasks()) {
                     if (quests.shown(row)) {
                         String id = row.task().id();

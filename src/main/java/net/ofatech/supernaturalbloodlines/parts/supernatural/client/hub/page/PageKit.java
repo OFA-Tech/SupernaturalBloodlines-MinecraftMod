@@ -55,7 +55,7 @@ final class PageKit {
     }
 
     static Component rung(HubModel.RungRow r) {
-        return Component.translatableWithFallback(HUB + "rung." + r.id(), r.name());
+        return net.ofatech.supernaturalbloodlines.shared.i18n.DataText.of("rung", r.id(), "name", r.name());
     }
 
     static Component text(HubModel.TaskText t) {

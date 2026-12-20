@@ -1087,7 +1087,7 @@ public final class HubScreen extends Screen {
             List<HubModel.LadderView> ladders = view.ladders();
             float progress = ladders.isEmpty() ? 0f : HubModel.progress(ladders.get(ladderIndex(ladders.size())));
             List<EmblemData.Rung> rungs = ladders.isEmpty() ? List.of()
-                    : ladders.get(ladderIndex(ladders.size())).rungs().stream().map(rr -> new EmblemData.Rung(rr.name(), rr.status())).toList();
+                    : ladders.get(ladderIndex(ladders.size())).rungs().stream().map(rr -> new EmblemData.Rung(net.ofatech.supernaturalbloodlines.shared.i18n.DataText.of("rung", rr.id(), "name", rr.name()).getString(), rr.status())).toList();
             emblemRect = r;
             theme.drawEmblem(this, r, new EmblemData(progress, rungs, view.player(), modelDrag));
         }

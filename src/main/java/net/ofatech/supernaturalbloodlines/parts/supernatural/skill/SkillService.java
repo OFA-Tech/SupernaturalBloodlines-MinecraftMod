@@ -28,7 +28,7 @@ public final class SkillService {
         }
         SupernaturalAccess.set(p, r.state());
         p.sendSystemMessage(Component.translatable("supernaturalbloodlines.supernatural.skill.bought",
-                SkillTable.current().skill(skillId).map(s -> s.name()).orElse(skillId)));
+                net.ofatech.supernaturalbloodlines.shared.i18n.DataText.of("skill", skillId, "name", SkillTable.current().skill(skillId).map(s -> s.name()).orElse(skillId))));
         return r;
     }
 }

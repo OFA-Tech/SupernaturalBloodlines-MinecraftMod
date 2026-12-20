@@ -63,7 +63,7 @@ public final class QuestsPage implements HubPageView {
             t.drawRule(f.g, r.x(), y, r.w());
             y = PageKit.wrapped(f, Component.translatable(KEY + "skill_quests").withStyle(ChatFormatting.BOLD), r.x(), y + 4, r.w(), t.accent()) + 1;
             for (HubModel.QuestView q : quests) {
-                y = PageKit.wrapped(f, Component.translatableWithFallback(PageKit.HUB + "quest." + q.id(), q.name()), r.x(), y, r.w(), t.ink());
+                y = PageKit.wrapped(f, net.ofatech.supernaturalbloodlines.shared.i18n.DataText.of("quest", q.id(), "name", q.name()), r.x(), y, r.w(), t.ink());
                 for (HubModel.TaskRow row : q.tasks()) {
                     y = PageKit.taskRow(f, row, r.x() + 4, y, r.w() - 4, false, null, false);
                 }
