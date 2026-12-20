@@ -1,1 +1,182 @@
 // pt_br values that may equal the English. Format: <key, or prefix*> # <reason>. See PtBrCompletenessTest.
+item.supernaturalbloodlines.taser # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+key.categories.supernaturalbloodlines # a mod's name
+supernaturalbloodlines.pack.info.betas # same word in pt_BR (or an abbreviation/symbol kept as is): Betas: %s
+supernaturalbloodlines.original.mikael # a character's proper name
+supernaturalbloodlines.original.finn # a character's proper name
+supernaturalbloodlines.original.elijah # a character's proper name
+supernaturalbloodlines.original.kol # a character's proper name
+supernaturalbloodlines.original.rebekah # a character's proper name
+supernaturalbloodlines.original.klaus # a character's proper name
+supernaturalbloodlines.supernatural.race.ghoul # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.supernatural.race.original # same word in pt_BR (or an abbreviation/symbol kept as is): Original
+supernaturalbloodlines.supernatural.race.augustine # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.hub.title # a mod's name
+supernaturalbloodlines.hub.moon.sp # same word in pt_BR (or an abbreviation/symbol kept as is): %s SP
+supernaturalbloodlines.hub.moon.ep # same word in pt_BR (or an abbreviation/symbol kept as is): %s EP
+supernaturalbloodlines.hub.task.item_use # same word in pt_BR (or an abbreviation/symbol kept as is): Use %s
+supernaturalbloodlines.hub.source_tag.species # mod abbreviation tag
+supernaturalbloodlines.hub.source_tag.vampirism # mod abbreviation tag
+supernaturalbloodlines.hub.source_tag.werewolves # mod abbreviation tag
+supernaturalbloodlines.hub.source_tag.enchanted # mod abbreviation tag
+supernaturalbloodlines.hub.source_tag.tensura # mod abbreviation tag
+supernaturalbloodlines.hub.source.species # a mod's name
+supernaturalbloodlines.hub.source.vampirism # a mod's name
+supernaturalbloodlines.hub.source.werewolves # a mod's name
+supernaturalbloodlines.hub.source.enchanted # a mod's name
+supernaturalbloodlines.hub.source.tensura # a mod's name
+supernaturalbloodlines.hub.path.tensura # same word in pt_BR (or an abbreviation/symbol kept as is): Tensura: %s, %s EP
+supernaturalbloodlines.hub.theme.grimoire # hub theme name (proper noun, glossary)
+supernaturalbloodlines.hub.theme.blood_moon # hub theme name (proper noun, glossary)
+supernaturalbloodlines.hub.theme.tensura # a mod's name
+supernaturalbloodlines.hub.profile.value.presence.offline # same word in pt_BR (or an abbreviation/symbol kept as is): Offline
+supernaturalbloodlines.hub.profile.value.presence.online # same word in pt_BR (or an abbreviation/symbol kept as is): Online
+supernaturalbloodlines.hub.profile.value.rank.beta # same word in pt_BR (or an abbreviation/symbol kept as is): Beta
+supernaturalbloodlines.hub.page.admin # same word in pt_BR (or an abbreviation/symbol kept as is): Admin
+supernaturalbloodlines.hub.profile.fact.genes # same word in pt_BR (or an abbreviation/symbol kept as is): Genes
+supernaturalbloodlines.hub.settings.section.hud # same word in pt_BR (or an abbreviation/symbol kept as is): HUD
+supernaturalbloodlines.hub.admin.title # same word in pt_BR (or an abbreviation/symbol kept as is): Admin
+supernaturalbloodlines.hub.admin.section.vampirismTensura # a mod's name
+supernaturalbloodlines.hub.admin.section.hud # same word in pt_BR (or an abbreviation/symbol kept as is): HUD
+supernaturalbloodlines.hub.admin.section.debug # same word in pt_BR (or an abbreviation/symbol kept as is): Debug
+supernaturalbloodlines.hub.other_mods.mod.tensura # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.vampirism # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.enchanted # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.ascension # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.tensurahorizons # a mod's name
+supernaturalbloodlines.hub.other_mods.tensura_status # same word in pt_BR (or an abbreviation/symbol kept as is): Tensura: Status
+supernaturalbloodlines.hub.other_mods.tensura_status.short # same word in pt_BR (or an abbreviation/symbol kept as is): Status
+supernaturalbloodlines.hub.other_mods.mod.voicechat # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.infinity # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.jade # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.justenoughstructures # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.pingwheel # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.vc_audio_distance # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.iris # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.modernfix # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.configured # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.mod_menu # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.chunkloaders # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.xaerominimap # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.xaeroworldmap # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.openpartiesandclaims # a mod's name
+supernaturalbloodlines.hub.other_mods.mod.oreexcavation # a mod's name
+supernaturalbloodlines.hub.other_mods.iris_shaders.short # same word in pt_BR (or an abbreviation/symbol kept as is): Shaders
+supernaturalbloodlines.hub.other_mods.configured_mods.short # same word in pt_BR (or an abbreviation/symbol kept as is): Mods
+supernaturalbloodlines.hub.other_mods.modmenu_mods.short # same word in pt_BR (or an abbreviation/symbol kept as is): Mods
+supernaturalbloodlines.hub.other_mods.xaero_waypoints # same word in pt_BR (or an abbreviation/symbol kept as is): Xaero's Minimap: Waypoints
+supernaturalbloodlines.hub.other_mods.xaero_waypoints.short # same word in pt_BR (or an abbreviation/symbol kept as is): Waypoints
+supernaturalbloodlines.hub.other_mods.opac_menu.short # same word in pt_BR (or an abbreviation/symbol kept as is): Claims
+supernaturalbloodlines.hub.other_mods.mod.forgematica # a mod's name
+supernaturalbloodlines.hub.admin.side # same word in pt_BR (or an abbreviation/symbol kept as is): Editor
+supernaturalbloodlines.hub.guide.race_ghoul # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.hub.guide.race_original # same word in pt_BR (or an abbreviation/symbol kept as is): Original
+supernaturalbloodlines.hub.guide.race_augustine # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.hud.pill.tensura # a mod's name
+supernaturalbloodlines.hub.book.skills.source_sb # a mod's name
+supernaturalbloodlines.hub.book.bloodline.ep # same word in pt_BR (or an abbreviation/symbol kept as is): EP
+supernaturalbloodlines.hub.tensura.info # same word in pt_BR (or an abbreviation/symbol kept as is): Info
+supernaturalbloodlines.hub.ghoul.title # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.hub.skills.cost # same word in pt_BR (or an abbreviation/symbol kept as is): %s SP
+supernaturalbloodlines.hub.skills.cost_mod # same word in pt_BR (or an abbreviation/symbol kept as is): %s pt
+supernaturalbloodlines.hub.bloodline.genes # same word in pt_BR (or an abbreviation/symbol kept as is): Genes
+supernaturalbloodlines.hub.bloodline.cap.root_hidden.short # same word in pt_BR (or an abbreviation/symbol kept as is): Original · ?
+supernaturalbloodlines.hub.pack.rank.beta # same word in pt_BR (or an abbreviation/symbol kept as is): Beta
+supernaturalbloodlines.hub.pack.member.beta # same word in pt_BR (or an abbreviation/symbol kept as is): Beta
+supernaturalbloodlines.hub.pack.online # same word in pt_BR (or an abbreviation/symbol kept as is): Online
+supernaturalbloodlines.hub.pack.offline # same word in pt_BR (or an abbreviation/symbol kept as is): Offline
+supernaturalbloodlines.compass.mode.doppelgangers # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+entity.supernaturalbloodlines.mikael # a character's proper name
+supernaturalbloodlines.boss.name.mikael # a character's proper name
+supernaturalbloodlines.boss.name.klaus # a character's proper name
+supernaturalbloodlines.boss.name.elijah # a character's proper name
+supernaturalbloodlines.boss.name.kol # a character's proper name
+supernaturalbloodlines.boss.name.rebekah # a character's proper name
+supernaturalbloodlines.boss.name.finn # a character's proper name
+supernaturalbloodlines.boss.name.deucalion # a character's proper name
+supernaturalbloodlines.boss.name.peter_hale # a character's proper name
+supernaturalbloodlines.mastery.tier.extra # same word in pt_BR (or an abbreviation/symbol kept as is): Extra
+entity.supernaturalbloodlines.klaus # a character's proper name
+entity.supernaturalbloodlines.deucalion # a character's proper name
+entity.supernaturalbloodlines.peter_hale # a character's proper name
+entity.supernaturalbloodlines.elijah # a character's proper name
+entity.supernaturalbloodlines.rebekah # a character's proper name
+supernaturalbloodlines.boss.elijah.title # same word in pt_BR (or an abbreviation/symbol kept as is): Elijah
+entity.supernaturalbloodlines.kol # a character's proper name
+entity.supernaturalbloodlines.finn # a character's proper name
+supernaturalbloodlines.rites.kind_short.original # same word in pt_BR (or an abbreviation/symbol kept as is): Original
+supernaturalbloodlines.wheel.help.keys_both # same word in pt_BR (or an abbreviation/symbol kept as is): Shift/%s+Enter
+supernaturalbloodlines.wheel.help.keys_menu # same word in pt_BR (or an abbreviation/symbol kept as is): %s+Enter
+supernaturalbloodlines.wheel.mod.bloodline # a mod's name
+supernaturalbloodlines.wheel.mod.vampirism # a mod's name
+supernaturalbloodlines.wheel.mod.werewolves # a mod's name
+supernaturalbloodlines.wheel.mod.tensura # a mod's name
+supernaturalbloodlines.wheel.mod.infinity # a mod's name
+supernaturalbloodlines.wheel.source.bloodline # a mod's name
+supernaturalbloodlines.wheel.source.vampirism # a mod's name
+supernaturalbloodlines.wheel.source.werewolves # a mod's name
+supernaturalbloodlines.wheel.source.tensura # a mod's name
+supernaturalbloodlines.wheel.source.infinity # a mod's name
+supernaturalbloodlines.group.noun.coven # same word in pt_BR (or an abbreviation/symbol kept as is): coven
+supernaturalbloodlines.hub.group.title.coven # same word in pt_BR (or an abbreviation/symbol kept as is): Coven
+supernaturalbloodlines.hub.group.noun.coven # same word in pt_BR (or an abbreviation/symbol kept as is): Coven
+supernaturalbloodlines.hub.group.fact_pack.coven # same word in pt_BR (or an abbreviation/symbol kept as is): Coven
+rite.supernaturalbloodlines.fete_des_benedictions # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.spirit.fire # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.spirit.wind # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.raceform.family.slime # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.raceform.family.goblin # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.raceform.family.orc # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.raceform.family.kitsune # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.raceform.family.sculk # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.raceform.family.beholder # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.studio.face.iris_side.0 # same word in pt_BR (or an abbreviation/symbol kept as is): auto
+supernaturalbloodlines.studio.face.iris_width.0 # same word in pt_BR (or an abbreviation/symbol kept as is): auto
+supernaturalbloodlines.studio.wolf.skin # same word in pt_BR (or an abbreviation/symbol kept as is): Skin
+supernaturalbloodlines.studio.gallery.wolf.tab.skin # same word in pt_BR (or an abbreviation/symbol kept as is): Skin
+supernaturalbloodlines.studio.gallery.wolf.skin_n # same word in pt_BR (or an abbreviation/symbol kept as is): Skin %s
+supernaturalbloodlines.studio.gallery.slot.aura # same word in pt_BR (or an abbreviation/symbol kept as is): Aura
+supernaturalbloodlines.studio.gallery.form.auto # same word in pt_BR (or an abbreviation/symbol kept as is): auto
+supernaturalbloodlines.studio.gallery.group.vampirism # a mod's name
+supernaturalbloodlines.studio.gallery.group.werewolves # a mod's name
+supernaturalbloodlines.raceform.piece.kakugan # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.raceform.piece.natural_eyes # same word in pt_BR (or an abbreviation/symbol kept as is): Natural
+supernaturalbloodlines.raceform.piece.metal_overlay # same word in pt_BR (or an abbreviation/symbol kept as is): Metal
+supernaturalbloodlines.skillmap.source.vampirism # a mod's name
+supernaturalbloodlines.skillmap.source.werewolves # a mod's name
+supernaturalbloodlines.configuration.mixins # same word in pt_BR (or an abbreviation/symbol kept as is): Mixins
+supernaturalbloodlines.configuration.parts.enchantedTensura # a mod's name
+supernaturalbloodlines.configuration.parts.hud # same word in pt_BR (or an abbreviation/symbol kept as is): HUD
+supernaturalbloodlines.configuration.parts.vampirismEnchanted # a mod's name
+supernaturalbloodlines.configuration.parts.vampirismTensura # a mod's name
+supernaturalbloodlines.configuration.section.supernaturalbloodlines.vampirism.tensura.toml # a mod's name
+supernaturalbloodlines.configuration.section.supernaturalbloodlines.vampirism.tensura.toml.title # a mod's name
+supernaturalbloodlines.configuration.werewolves # a mod's name
+supernaturalbloodlines.witch.spell.incendia # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.spell.motus # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.spell.scutum # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.spell.ah_sha_lana # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.spell.phasmatos_somnus # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.spell.fluctus_inpulsa # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.spell.bulla # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.spell.vados # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.spell.phasmatos_tribum # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.spell.ostende_mihi # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.spell.revelio_lunaris # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.witch.bar.mana # same word in pt_BR (or an abbreviation/symbol kept as is): Mana
+supernaturalbloodlines.rung.l-gho-0.name # a creature, race or thing named the same in pt_BR (Tensura's own pt_br keeps it)
+supernaturalbloodlines.rung.l-ori-4.name # same word in pt_BR (or an abbreviation/symbol kept as is): Progenitor
+supernaturalbloodlines.rung.l-ori-5.name # same word in pt_BR (or an abbreviation/symbol kept as is): Primordial
+supernaturalbloodlines.rung.l-wol-2.name # same word in pt_BR (or an abbreviation/symbol kept as is): Beta
+supernaturalbloodlines.rung.l-wit-5.name # same word in pt_BR (or an abbreviation/symbol kept as is): Ancestral
+supernaturalbloodlines.skill.s-spl-1.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.skill.s-spl-13.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.skill.s-spl-14.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.skill.s-spl-16.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.skill.s-spl-17.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.skill.s-spl-2.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.skill.s-spl-3.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.skill.s-spl-5.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.skill.s-spl-6.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.skill.s-spl-7.name # an incantation or proper name in the show's invented Latin/French
+supernaturalbloodlines.skill.s-spl-8.name # an incantation or proper name in the show's invented Latin/French
