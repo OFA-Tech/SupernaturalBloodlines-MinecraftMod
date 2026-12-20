@@ -46,6 +46,9 @@ public final class OutputKey {
 
     /** The slot that was scrolled within the last {@link #SHOWN_MS}, -1 for none. */
     public static int recentlyScrolled() {
+        if (net.ofatech.supernaturalbloodlines.shared.hud.DevHud.on && net.ofatech.supernaturalbloodlines.shared.hud.DevHud.output == 2) {
+            return 1; // the screenshots: the demo's Reflector was just scrolled
+        }
         return scrolledSlot >= 0 && System.currentTimeMillis() - scrolledAt < SHOWN_MS ? scrolledSlot : -1;
     }
 

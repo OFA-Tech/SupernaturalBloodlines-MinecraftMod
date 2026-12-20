@@ -21,6 +21,8 @@ public final class DevHud {
     public static volatile boolean toast;
     /** The moon warning's state in the demo ({@code hud:<look>:moon_<state>}, a MoonClock.State in lower case); null for the countdown. */
     public static volatile String moon;
+    /** The human demo's scaling skills show their output: 0 not, 1 as set, 2 just scrolled up a step ({@code hud:<look>:humanoutput[scrolled]}). */
+    public static volatile int output;
 
     /** Installed by the HUD part's client: shows the demo wheel in a state (open, alt, page, picker, aim, closed). Null without it. */
     public static volatile java.util.function.Consumer<String> wheelShow;
