@@ -35,7 +35,7 @@ The Guide becomes a small codex with three levels: **Landing page → Section �
 **Non-goals (not in this work; they may come later)**
 - Other pack mods' bosses and creatures (Cataclysm, Mowzie's, Alex's Mobs and others).
 - An "Other kinds" list of all races. Your Kind shows only the player's own races, as today.
-- A "New" marker on entries, chat or toast unlock notices, a free mode or an op "reveal all" toggle (see owner question Q3), "See also" links beyond the existing Bloodline link, and epithets.
+- A "New" marker on entries, chat or toast unlock notices, a free mode or an op "reveal all" toggle (D3), "See also" links beyond the existing Bloodline link, and epithets.
 - Opening an entry from the world (a boss bar key, or using an item on a mob).
 - Per-boss world state on the page (Active, Desiccated, Dead for good). It would need a snapshot field.
 - New lore text. Step 1 only moves and splits existing text.
@@ -56,7 +56,7 @@ The Guide becomes a small codex with three levels: **Landing page → Section �
 |---|---|
 | Translation | Every shown string is a lang key in `en_us.json` and `pt_br.json`. `NoBuiltInEnglishTest` scans `Component.literal` in the hub packages. `HubLangCoverageTest` checks our keys exist in both languages. The server sends ids only. Numbers go through `NumberText` (`grouped`, `decimal`). Text read from Vampirism or Werewolves keys follows those mods' own translations, as the faction guides already do. |
 | Optional mods | Bosses part needs `vampirism`, `enchanted` and `geckolib` (`Part.BOSSES`). Species part (hybrid mob, werewolf villager and trader) needs `vampirism`. Enchanted-Tensura part (light and darkness spirits) needs `enchanted` and `tensura`, but **not** Vampirism. Klaus, Deucalion, Peter Hale and the Beast also need `werewolves`. The hub (Supernatural part) needs none of these. Every entry carries the parts and mods it needs and is hidden without them. Entity types, items and textures are looked up by id string through the registries, never by class, so the hub never loads a class from a missing part or mod. |
-| Protocol | `LadderNet.PROTOCOL` is 36 after `feature/guide-fixes`. **Neither step changes it.** Step 1 is client-only. Step 2 adds ids to the `faction_guide` attachment, which travels by NeoForge's attachment sync, not by a hub payload. It would go to 37 only if the owner picks server-scaled boss health (Q2). |
+| Protocol | `LadderNet.PROTOCOL` is 36 after `feature/guide-fixes`. **Neither step changes it.** Step 1 is client-only. Step 2 adds ids to the `faction_guide` attachment, which travels by NeoForge's attachment sync, not by a hub payload. The owner kept it at 36 (D2). |
 | Discovery storage | Attachment `supernaturalbloodlines:faction_guide` (`FactionGuideSaved.FOUND`): a sorted `List<String>`, grow-only, `copyOnDeath`, synced to its owner only (`holder == to`), `CAP = 512`. `add()` refuses a whole batch that would pass the cap and warns once. The cap check is in 7.5. |
 | Boss facts | `BossIndex` is per world, server-only and not synced. Per-player defeat credit is new (7.4). |
 | Configs | `BossesConfig` is a COMMON config, so on a dedicated server the client's copy is not the server's. The client must never show `healthFactor()`, `damageFactor()` or `enabled(boss)` as if they were the server's values. |
@@ -603,7 +603,7 @@ Done when:
 3. The tracker runs without Vampirism: the light and darkness spirits are tracked with only Enchanted and Tensura. No Vampirism or Werewolves entry or id appears without its mod.
 4. The cap test (7.5) passes. The attachment still syncs only to its owner.
 5. Models turn by drag, follow the mouse only when reduce motion is off, and fall back to an icon on a render failure without crashing.
-6. `LadderNet.PROTOCOL` is still 36, unless the owner picked Q2's other option.
+6. `LadderNet.PROTOCOL` is still 36, (D2).
 7. Tests and screenshots as in 13.
 
 ## 13. Testing and screenshots
@@ -700,19 +700,18 @@ A fresh builder read (2026-12-20) raised 24 points. Fixes to wrong claims (7.3 k
 - B19. **The `/` hotkey is read in `charTyped` when not typing**, not as `GLFW_KEY_SLASH`, so it works on ABNT2 keyboards. That `/` is swallowed and never typed into the field.
 - B20. **The Beast is Defeated at collapse** and the Spirit at the pike blow, as written in 7.4.
 
-**Owner-only:** Q4 (extended), Q1 (side effect noted) and Q5 below.
+**Owner-only:** answered; see section 16 (D1–D5).
 
-## 16. Owner-only questions
+## 16. Owner decisions (2026-12-20)
 
-- **Q1. Existing worlds.** Bosses that were already met or defeated before step 2 have no `met:` or `slain:` ids, so they show as silhouettes.
-  - *Pick:* on each login, grant `met:` for every boss whose `BossIndex` state is not `UNSEEN` (the world has seen it). Grant no defeated backfill.
-  - Side effect: a player who joins later also "has seen" those bosses. It needs a login hook in the bosses part, with the Werewolves check for the four wolf bosses. The alternative is no backfill: old worlds start with silhouettes.
-- **Q2. Boss health.** Show base health (no protocol change), or the server's scaled health (adds `healthFactor` and `damageFactor` to the hub snapshot, protocol 37)?
-  - *Pick:* base health with the "A server may scale boss health" note.
-- **Q3. Free mode.** Do you want a server or op option that makes every Bestiary entry readable (as Ascension does)?
-  - *Pick:* not now. Add it later as a COMMON config if a server asks.
-- **Q4. Hidden boss text.** Step 2 hides reward paragraphs (the D tier) that every player can read today.
-  - *Pick:* accept. It is what the tiers are for, and the Where and origin text stays readable from Seen.
-  - Note: the Lore world rules stay open and do reveal some of those facts. `rule.cloaking` says what Kol's Grimoire does, `rule.valet_pike` says how to end the Spirit, and `boss.intro.p2` says each boss pays one reward. *Pick:* accept that too. Lore is rules, not a spoiler gate.
-- **Q5. Bosses switched off on the server.** The client cannot read the server's `enabled(boss)`, so a disabled boss stays a silhouette forever and still counts in "n / 38".
-  - *Pick:* accept for now. If servers complain, send the list of enabled bosses with the existing hub snapshot later (protocol bump at that time).
+The owner answered the five open questions. These are now decisions, not questions.
+
+- **D1. Existing worlds (Q1).** On each login, the bosses part grants `met:` for every boss whose `BossIndex` state is not `UNSEEN`. The four wolf bosses are granted only while Werewolves is loaded. There is no backfill of `slain:`. A player who joins later also counts as having seen those bosses; this is accepted.
+- **D2. Boss health (Q2).** Show base health from the entity's default attributes, with the muted note "A server may scale boss health." (`…facts.scaled`). Nothing is added to the hub snapshot. **Protocol stays 36.**
+- **D3. Free mode (Q3).** None for now. Every entry follows the tiers in 7.1.
+- **D4. Hidden boss text (Q4).** Accepted. Reward paragraphs (the D tier) stay hidden until the boss is defeated. The Lore world rules (`rule.cloaking`, `rule.valet_pike`, `rule.white_oak`, `rule.linking_spell`) and `boss.intro.p2` stay readable to everyone, even where they mention a reward.
+- **D5. Gated bosses (Q5; the owner changed my pick).** Boss entries that are gated off are **hidden** from the Bestiary list, the grid, search and the section and landing totals, the same as any other gated content. They are **not** shown as silhouettes and do not count in "n / m". This covers:
+  - the bosses part off: every boss entry, the Host and the Spirit are hidden (already the rule in 5.1 and 7.2);
+  - Werewolves missing: the four wolf bosses, the Host and the Spirit are hidden (B12).
+  
+  The client cannot see the server's per-boss `enabled(boss)` switches without a hub snapshot change, and D2 keeps protocol 36. So a single boss switched off by config is still listed. Hiding those too is follow-up work that needs a protocol bump.
