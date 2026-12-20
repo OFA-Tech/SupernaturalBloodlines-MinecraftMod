@@ -80,13 +80,23 @@ final class FactionGuideView {
                 continue;
             }
             y = switch (p) {
-                case FactionGuide.Text tx -> PageKit.wrapped(f, Component.translatable(tx.key(), tx.args().stream().map(FactionGuideView::arg).toArray()), x, y, w, t.ink());
+                case FactionGuide.Text tx -> PageKit.wrapped(f, modText(tx), x, y, w, t.ink());
                 case FactionGuide.Tip tip -> tip(f, tip, x, y, w);
                 case FactionGuide.Levels lv -> levels(f, lv.table(), found, x, y, w);
                 case FactionGuide.Image im -> image(f, im, x, y, w);
             } + 4;
         }
         return y;
+    }
+
+    /** The mod's text in the player's language; its guide writes line breaks as a literal backslash-n that Guide-API splits on, so they are made real here. */
+    static Component modText(FactionGuide.Text tx) {
+        String resolved = Component.translatable(tx.key(), tx.args().stream().map(FactionGuideView::arg).toArray()).getString();
+        return Component.literal(breaks(resolved));
+    }
+
+    static String breaks(String s) {
+        return s.replace("\\n", "\n");
     }
 
     private static Component modName(String mod) {
