@@ -353,6 +353,9 @@ public final class HubScreen extends Screen {
             views.drawOverlay(f, page);
         }
         viewOf(page, view).render(f);
+        if (views != null) {
+            views.drawAfterPage(g);
+        }
         targets = f.targets;
         for (Map.Entry<String, Integer> e : maxScroll.entrySet()) {
             if (e.getValue() > 0 && layout.regions().containsKey(e.getKey())) {

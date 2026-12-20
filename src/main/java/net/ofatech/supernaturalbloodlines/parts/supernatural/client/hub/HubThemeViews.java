@@ -16,6 +16,10 @@ public interface HubThemeViews {
     default void drawOverlay(HubScreen.Frame f, HubPage page) {
     }
 
+    /** What the theme draws over the page once it is drawn (Blood Moon's name flag beside the chosen tab). */
+    default void drawAfterPage(net.minecraft.client.gui.GuiGraphics g) {
+    }
+
     /** The Appearance gallery in this theme: the shared Grimoire view unless the theme draws it its own way. */
     default HubPageView appearance() {
         return HubPages.appearance();

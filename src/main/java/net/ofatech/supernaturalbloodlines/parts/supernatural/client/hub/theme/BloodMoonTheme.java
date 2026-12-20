@@ -335,19 +335,51 @@ public final class BloodMoonTheme implements HubTheme, HubThemeViews {
             UiKit.draw(g, this, Part.GEM_GOLD, r.right() - 8, r.y() - 2, 11, 11);
         }
         if (selected && g.guiWidth() >= BloodMoonLayout.FLAG_MIN_WIDTH) {
-            Font font = Minecraft.getInstance().font;
-            // the flag may reach 20 past the page's left edge (BloodMoonLayout), the room every English name had; a longer name is cut there, before the page text
-            int room = BloodMoonLayout.EDGE + BloodMoonLayout.RAIL + 12 + 40 + 20 - (r.right() + 3);
-            String label = net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(Component.translatable(page.langKey()).getString(), room - 12, font::width);
-            int w = font.width(label) + 12;
-            UiKit.draw(g, this, Part.PLATE, r.right() + 3, r.y() + 3, w, r.h() - 6);
-            g.drawString(font, label, r.right() + 9, r.y() + (r.h() - 8) / 2, ink(), false);
+            flag = new Flag(r, page); // drawn after the page (drawAfterPage), so a page that paints its whole region (the skills map) does not cover it
         }
         if (focused) {
             KitDraw.focusRing(g, r, GOLD);
         }
     }
 
+    private record Flag(Rect r, HubPage page) {
+    }
+
+    private Flag flag;
+    private static net.minecraft.client.resources.language.ClientLanguage english;
+
+    /** The page's name in English: the flag keeps the room the English name takes, so English looks as it always did. */
+    private static String englishName(HubPage page) {
+        if (english == null) {
+            english = net.minecraft.client.resources.language.ClientLanguage.loadFrom(Minecraft.getInstance().getResourceManager(), List.of("en_us"), false);
+        }
+        return english.getOrDefault(page.langKey());
+    }
+
+    @Override
+    public void drawAfterPage(GuiGraphics g) {
+        Flag fl = flag;
+        flag = null;
+        if (fl == null) {
+            return;
+        }
+        Rect r = fl.r();
+        Font font = Minecraft.getInstance().font;
+        // the flag's text gets the gap between the rail and the page (BloodMoonLayout's left edge), or the width of the English name when that is wider;
+        // a longer name is drawn smaller (down to 3/4) to fit that room, and only cut below that
+        int room = Math.max(BloodMoonLayout.EDGE + BloodMoonLayout.RAIL + 12 + 40 - (r.right() + 3) - 2 - 12, font.width(englishName(fl.page())));
+        String name = Component.translatable(fl.page().langKey()).getString();
+        float s = Math.max(0.75f, Math.min(1f, (float) room / Math.max(1, font.width(name))));
+        String label = LabelFit.cut(name, (int) (room / s), font::width);
+        int tw = (int) Math.ceil(font.width(label) * s);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 150);
+        UiKit.draw(g, this, Part.PLATE, r.right() + 3, r.y() + 3, tw + 12, r.h() - 6);
+        g.pose().translate(r.right() + 9, r.y() + (int) ((r.h() - 8 * s) / 2), 0);
+        g.pose().scale(s, s, 1);
+        g.drawString(font, label, 0, 0, ink(), false);
+        g.pose().popPose();
+    }
     @Override
     public void drawRungMark(GuiGraphics g, int x, int y, RungStatus status) {
         KitWidgets.rungMark(g, this, x, y, status);
