@@ -11,10 +11,18 @@ public final class GuideLinks {
     /**
      * Development only (the dev screenshots): {@code id} a section id (that section), an entry id (that entry, Back to the landing page), the old
      * {@code bosses} / {@code diaries} (the Bestiary / Lore section) or {@code search=<text>} (the landing page searching it); {@code book} a Diaries
-     * book's lore id to open instead, or null.
+     * book's lore id to open instead, or null. {@code -Dsupernaturalbloodlines.devshots.guide=last:<id>;marks:<id>,<id>} seeds Continue reading and the
+     * bookmarks first (the landing page's shot; {@code guide_landing} opens it).
      */
     public static void devChapter(String id, String book) {
         GuideNav.reset();
+        for (String part : System.getProperty(net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.DevShots.PROPERTY + ".guide", "").split(";")) {
+            if (part.startsWith("last:")) {
+                net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClientConfig.setGuideLastEntry(part.substring(5));
+            } else if (part.startsWith("marks:")) {
+                net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.HubClientConfig.setGuideBookmarks(java.util.List.of(part.substring(6).split(",")));
+            }
+        }
         if (book != null) {
             GuideNav.openFromLanding("lore", GuideSections.bookEntry(book));
             return;

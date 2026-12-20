@@ -461,6 +461,10 @@ public final class DevShots {
         if (guide.contains("~list=") && wait == SETTLE_TICKS - 6 && mc.screen instanceof HubScreen hs) {
             hs.devScrollRegion(net.ofatech.supernaturalbloodlines.shared.hub.HubLayout.MAIN, Integer.parseInt(guide.substring(guide.indexOf("~list=") + 6)));
         }
+        // guide_<a>~side=<percent>: the side region scrolled that far (the Grimoire's right page, where its Bestiary grid is)
+        if (guide.contains("~side=") && wait == SETTLE_TICKS - 6 && mc.screen instanceof HubScreen hs) {
+            hs.devScrollRegion(net.ofatech.supernaturalbloodlines.shared.hub.HubLayout.SIDE, Integer.parseInt(guide.substring(guide.indexOf("~side=") + 6)));
+        }
         // .key=<GLFW code>: that key pressed and released in the world (no screen), through the real keyboard handler, so other mods' key hooks see it
         Integer key = Integer.getInteger(PROPERTY + ".key");
         if (key != null && mc.screen == null && (wait == SETTLE_TICKS - 6 || wait == SETTLE_TICKS - 5)) {
