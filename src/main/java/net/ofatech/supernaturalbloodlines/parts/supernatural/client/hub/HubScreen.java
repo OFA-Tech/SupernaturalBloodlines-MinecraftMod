@@ -43,9 +43,9 @@ public final class HubScreen extends Screen {
     /**
      * Something on screen that has a tooltip and may be pressed. {@code region} is where it scrolls (null for fixed ones like tabs);
      * {@code shown} is false while it is scrolled out of view: it can still take the keyboard focus, which scrolls it back.
-     * {@code tipOnScreen}: the tooltip only repeats the label the target draws whole, so it is narrated but no box is drawn over its neighbours.
+     * {@code tipRedundant}: the tooltip only repeats the label the target draws whole, so it is narrated but no box is drawn over its neighbours.
      */
-    public record Target(String id, Rect rect, @Nullable String region, boolean shown, List<Component> tooltip, @Nullable Runnable action, boolean tipOnScreen) {
+    public record Target(String id, Rect rect, @Nullable String region, boolean shown, List<Component> tooltip, @Nullable Runnable action, boolean tipRedundant) {
         public Target(String id, Rect rect, @Nullable String region, boolean shown, List<Component> tooltip, @Nullable Runnable action) {
             this(id, rect, region, shown, tooltip, action, false);
         }
@@ -680,13 +680,13 @@ public final class HubScreen extends Screen {
             }
         }
         if (hovered != null) {
-            if (!hovered.tipOnScreen()) {
+            if (!hovered.tipRedundant()) {
                 g.renderComponentTooltip(font, hovered.tooltip(), mouseX, mouseY);
             }
             return;
         }
         Target focused = keyboard ? target(focus) : null;
-        if (focused != null && focused.shown() && !focused.tipOnScreen()) {
+        if (focused != null && focused.shown() && !focused.tipRedundant()) {
             g.renderComponentTooltip(font, focused.tooltip(), focused.rect().x(), focused.rect().bottom() + 12);
         }
     }

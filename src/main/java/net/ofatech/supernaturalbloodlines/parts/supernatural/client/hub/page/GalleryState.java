@@ -92,6 +92,12 @@ public final class GalleryState {
     GalleryModel.WolfTab wtab = GalleryModel.WolfTab.SKIN;
     /** The open slot of the Werewolves human form's shapes (its Skin tab is a tab per slot: Ears, Claws, Fangs, Brow, Sideburns). */
     Slot wslot = Slot.WOLF_EARS;
+
+    /** What the gallery shows, for its scrolling regions: another form, tab, slot or wolf starts at the top. */
+    List<Object> scrollKey() {
+        return java.util.Arrays.asList(form, section, group, slot, wolf, wtab, wslot);
+    }
+
     /** The Werewolves tile under the pointer this frame, and the one the big picture shows (it follows a frame later). */
     @Nullable
     LookPreset.Wolf hoverWolf;

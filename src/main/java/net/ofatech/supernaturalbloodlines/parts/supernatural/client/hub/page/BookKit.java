@@ -114,7 +114,7 @@ public final class BookKit {
 
     /** The capital is as tall as this many lines of text (twice the font's 8 px, in 9 px lines). */
     private static final int CAP_LINES = 2;
-    /** "Label ........ value": dotted leaders between a label and a value. Returns the y under it. */
+
     /** The value of a {@link #leader} as drawn: both end in an ellipsis when they do not fit, like every other label in the hub. */
     private static String leaderValue(Font font, Component label, Component value, int w) {
         int vw = Math.min(font.width(value), Math.max(w / 3, w - font.width(label) - 8));
@@ -126,13 +126,13 @@ public final class BookKit {
         return font.width(label) <= w - font.width(leaderValue(font, label, value, w)) - 8;
     }
 
+    /** "Label ........ value": dotted leaders between a label and a value. Returns the y under it. */
     static int leader(HubScreen.Frame f, Component label, Component value, int x, int y, int w, int valueColor) {
         HubTheme t = f.theme();
         Font font = f.font();
-        int lw = font.width(label);
         String v = leaderValue(font, label, value, w);
         int room = w - font.width(v) - 8;
-        String l = lw > room ? net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(label.getString(), Math.max(8, room), font::width) : label.getString();
+        String l = leaderFits(font, label, value, w) ? label.getString() : net.ofatech.supernaturalbloodlines.shared.hub.kit.LabelFit.cut(label.getString(), Math.max(8, room), font::width);
         if (!f.whole(y, 10)) {
             return y + 11;
         }
