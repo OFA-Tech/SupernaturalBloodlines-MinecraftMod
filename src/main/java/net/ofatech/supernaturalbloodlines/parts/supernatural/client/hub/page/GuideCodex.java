@@ -206,7 +206,7 @@ final class GuideCodex {
 
     static Component groupTitle(String group) {
         return switch (group) {
-            case "bosses", "rules", "diaries" -> Component.translatable(KEY + "group." + group);
+            case "bosses", "creatures", "rules", "diaries" -> Component.translatable(KEY + "group." + group);
             default -> FactionGuideView.modName(group);
         };
     }
@@ -237,7 +237,8 @@ final class GuideCodex {
         boolean first = true;
         for (Row r : rows) {
             if (r.note()) {
-                y = PageKit.wrapped(f, r.label(), x, y + 1, w, t.muted()) + 3;
+                // in from the band's edge like the headings: the band is a pixel wider than the page, and the clip cuts at the page
+                y = PageKit.wrapped(f, r.label(), x + 2, y + 1, w - 4, t.muted()) + 3;
                 first = false;
                 continue;
             }
@@ -363,7 +364,8 @@ final class GuideCodex {
             names.add(GuideModel.title(v.entry()));
         }
         String sep = " \u203a ";
-        boolean drawn = f.whole(y - 1, 11) && y - 1 >= f.clipTop();
+        // the crumb is the region's first line: its band starts at y, or the clip top would always hide it
+        boolean drawn = f.whole(y, 10) && y >= f.clipTop();
         int cx = x;
         for (int i = 0; i < names.size(); i++) {
             boolean last = i == names.size() - 1;
@@ -371,7 +373,7 @@ final class GuideCodex {
             int left = x + w - cx;
             String shown = TextCache.cut(f.font(), s, Math.max(8, left), f.font()::width);
             int sw = f.font().width(shown);
-            Rect hit = new Rect(cx - 1, y - 1, sw + 2, 11);
+            Rect hit = new Rect(cx - 1, y, sw + 2, 10);
             boolean hot = !last && f.hovered(hit);
             if (drawn) {
                 f.g.drawString(f.font(), shown, cx, y, hot ? t.accent() : t.muted(), false);
@@ -381,7 +383,7 @@ final class GuideCodex {
                 String id = "guide:crumb:" + i;
                 f.target(id, hit, List.of(names.get(i)), () -> GuideNav.up(level));
                 if (drawn && f.focused(id)) {
-                    KitDraw.focusRing(f.g, hit, t.focusColor());
+                    KitDraw.focusRing(f.g, BookGuidePage.ring(hit), t.focusColor());
                 }
                 cx += sw;
                 if (drawn) {
@@ -400,14 +402,14 @@ final class GuideCodex {
         }
         List<String> marks = HubClientConfig.guideBookmarks();
         boolean on = marks.contains(e.id());
-        Rect r = new Rect(x - 1, y - 1, 10, 11);
+        Rect r = new Rect(x - 1, y, 10, 10);
         Component name = Component.translatable(KEY + (on ? "bookmark.remove" : "bookmark.add"));
         boolean can = on || !GuideMarks.full(marks);
         if (f.whole(r.y(), r.h()) && r.y() >= f.clipTop()) {
             HubTheme t = f.theme();
             f.g.drawString(f.font(), on ? "\u2605" : "\u2606", x, y, on || f.hovered(r) ? t.accent() : t.muted(), false);
             if (f.focused("guide:star")) {
-                KitDraw.focusRing(f.g, r, t.focusColor());
+                KitDraw.focusRing(f.g, BookGuidePage.ring(r), t.focusColor());
             }
         }
         f.target("guide:star", r, List.of(name), can ? () -> HubClientConfig.setGuideBookmarks(GuideMarks.toggle(marks, e.id())) : null);

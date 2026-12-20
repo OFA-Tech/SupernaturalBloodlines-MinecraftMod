@@ -119,6 +119,7 @@ public final class GuideSections {
     private static String icon(String section) {
         return switch (section) {
             case "start" -> "minecraft:book";
+            case "kind" -> "minecraft:player_head";
             case "powers" -> "minecraft:enchanted_book";
             case "factions" -> "vampirism:vampire_fang";
             case "bestiary" -> "minecraft:skeleton_skull";
