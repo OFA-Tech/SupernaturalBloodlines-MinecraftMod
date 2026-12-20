@@ -29,15 +29,19 @@ public final class FactionGuideTracker {
         IFactionPlayerHandler h = VampirismAPI.factionPlayerHandler(p);
         IPlayableFaction<?> f = h.getCurrentFaction();
         List<String> items = new ArrayList<>();
-        for (ItemStack s : p.getInventory().items) {
-            if (!s.isEmpty()) {
-                items.add(BuiltInRegistries.ITEM.getKey(s.getItem()).toString());
+        for (List<ItemStack> list : List.of(p.getInventory().items, p.getInventory().armor, p.getInventory().offhand)) {
+            for (ItemStack s : list) {
+                if (!s.isEmpty()) {
+                    items.add(BuiltInRegistries.ITEM.getKey(s.getItem()).toString());
+                }
             }
         }
-        items.add(BuiltInRegistries.ITEM.getKey(p.getOffhandItem().getItem()).toString());
         List<String> met = new ArrayList<>();
-        for (Entity en : p.level().getEntities(p, p.getBoundingBox().inflate(16))) {
-            met.add(BuiltInRegistries.ENTITY_TYPE.getKey(en.getType()).toString());
+        List<String> found = FactionGuideSaved.found(p);
+        if (!FactionGuide.WATCHED_CREATURES.stream().allMatch(id -> found.contains(FactionGuide.met(id)))) {
+            for (Entity en : p.level().getEntities(p, p.getBoundingBox().inflate(16))) {
+                met.add(BuiltInRegistries.ENTITY_TYPE.getKey(en.getType()).toString());
+            }
         }
         return FactionGuideSaved.add(p, FactionGuide.discovered(f == null ? null : f.getID().toString(), f == null ? 0 : h.getCurrentLevel(), items, met));
     }

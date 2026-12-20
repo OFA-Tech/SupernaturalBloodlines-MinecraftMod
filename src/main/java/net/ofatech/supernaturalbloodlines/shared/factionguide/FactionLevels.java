@@ -10,7 +10,7 @@ import net.ofatech.supernaturalbloodlines.SupernaturalBloodlines;
 
 /**
  * What every faction level needs, read by reflection from the mods' own levelling rules (the ones their guides print: audit section 3), so our Java never
- * names their classes. Read once per table and kept; a failure logs once and gives an empty table (the page shows "???").
+ * names their classes. Read once per table and kept; a failure logs once and gives an empty table (the page says it could not be read).
  */
 public final class FactionLevels {
     /** One requirement: an item and how many ({@code label} null), or a number with our label key (blood, structure points, creatures). */
@@ -57,6 +57,24 @@ public final class FactionLevels {
     public static final String STRUCTURE = FactionGuide.OURS + "structure";
     public static final String CREATURES = FactionGuide.OURS + "creatures";
 
+    private static final String HEART = "vampirism:human_heart";
+    private static final String BOOK = "vampirism:vampire_book";
+    private static final String BLOOD_BOTTLE = "vampirism:vampire_blood_bottle";
+    private static final String IRON = "minecraft:iron_ingot";
+    private static final String GOLD = "minecraft:gold_ingot";
+    private static final String LIVER = "werewolves:liver";
+    private static final String BONE = "werewolves:cracked_bone";
+
+    /** The items a totals tip sums, in the order its text names them (each as a count, then the item's name). */
+    public static List<String> tipItems(FactionGuide.TipArgs a) {
+        return switch (a) {
+            case NONE -> List.of();
+            case VAMPIRE_TOTALS -> List.of(HEART, BOOK);
+            case HUNTER_TOTALS -> List.of(BLOOD_BOTTLE, IRON, GOLD);
+            case WEREWOLF_TOTALS -> List.of(LIVER, BONE);
+        };
+    }
+
     private static final String VL = "de.teamlapen.vampirism.entity.player.vampire.VampireLeveling";
     private static final String HL = "de.teamlapen.vampirism.entity.player.hunter.HunterLeveling";
     private static final String WL = "de.teamlapen.werewolves.entities.player.werewolf.WerewolfLevelConf";
@@ -77,8 +95,8 @@ public final class FactionLevels {
             if (get(r, "pureBloodQuantity") > 0) {
                 cells.add(new Cell("vampirism:pure_blood_" + get(r, "pureBloodLevel"), get(r, "pureBloodQuantity"), null));
             }
-            cells.add(new Cell("vampirism:human_heart", get(r, "humanHeartQuantity"), null));
-            cells.add(new Cell("vampirism:vampire_book", get(r, "vampireBookQuantity"), null));
+            cells.add(new Cell(HEART, get(r, "humanHeartQuantity"), null));
+            cells.add(new Cell(BOOK, get(r, "vampireBookQuantity"), null));
             out.add(new Row(get(r, "targetLevel"), List.copyOf(cells)));
         }
         out.sort(java.util.Comparator.comparingInt(Row::level));
@@ -89,7 +107,7 @@ public final class FactionLevels {
         Class<?> c = Class.forName(HL);
         List<Row> out = new ArrayList<>();
         for (Object r : (Collection<?>) c.getMethod("getBasicHunterRequirements").invoke(null)) {
-            out.add(new Row(get(r, "targetLevel"), List.of(new Cell("vampirism:vampire_blood_bottle", get(r, "vampireBloodAmount"), null))));
+            out.add(new Row(get(r, "targetLevel"), List.of(new Cell(BLOOD_BOTTLE, get(r, "vampireBloodAmount"), null))));
         }
         for (Object r : (Collection<?>) c.getMethod("getTrainerRequirements").invoke(null)) {
             Object table = r.getClass().getMethod("tableRequirement").invoke(r);
@@ -97,15 +115,15 @@ public final class FactionLevels {
             List<Cell> cells = new ArrayList<>();
             var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey((net.minecraft.world.item.Item) intel);
             cells.add(new Cell(key.toString(), 1, null));
-            cells.add(new Cell("minecraft:iron_ingot", get(r, "ironQuantity"), null));
-            cells.add(new Cell("minecraft:gold_ingot", get(r, "goldQuantity"), null));
+            cells.add(new Cell(IRON, get(r, "ironQuantity"), null));
+            cells.add(new Cell(GOLD, get(r, "goldQuantity"), null));
             // what the research table takes to make that intel
             cells.add(new Cell("minecraft:book", get(table, "bookQuantity"), null));
             cells.add(new Cell("vampirism:vampire_fang", get(table, "vampireFangQuantity"), null));
             if (get(table, "pureBloodQuantity") > 0) {
                 cells.add(new Cell("vampirism:pure_blood_" + get(table, "pureBloodLevel"), get(table, "pureBloodQuantity"), null));
             }
-            cells.add(new Cell("vampirism:vampire_book", get(table, "vampireBookQuantity"), null));
+            cells.add(new Cell(BOOK, get(table, "vampireBookQuantity"), null));
             cells.removeIf(cell -> cell.count() <= 0);
             out.add(new Row(get(r, "targetLevel"), List.copyOf(cells)));
         }
@@ -127,8 +145,8 @@ public final class FactionLevels {
                 continue;
             }
             Class<?> rc = r.getClass();
-            out.add(new Row(level, List.of(new Cell("werewolves:liver", rc.getField("liverAmount").getInt(r), null),
-                    new Cell("werewolves:cracked_bone", rc.getField("bonesAmount").getInt(r), null),
+            out.add(new Row(level, List.of(new Cell(LIVER, rc.getField("liverAmount").getInt(r), null),
+                    new Cell(BONE, rc.getField("bonesAmount").getInt(r), null),
                     new Cell(null, rc.getField("xpAmount").getInt(r), CREATURES))));
         }
         return List.copyOf(out);

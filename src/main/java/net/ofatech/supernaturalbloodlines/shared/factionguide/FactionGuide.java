@@ -32,7 +32,16 @@ public final class FactionGuide {
     }
 
     /** What a tip's arguments are worked out from (totals over a levelling table), or nothing. */
-    public enum TipArgs { NONE, VAMPIRE_TOTALS, HUNTER_TOTALS, WEREWOLF_TOTALS }
+    public enum TipArgs {
+        NONE(null), VAMPIRE_TOTALS(Table.VAMPIRE), HUNTER_TOTALS(Table.HUNTER), WEREWOLF_TOTALS(Table.WEREWOLF);
+
+        /** Null for {@link #NONE}. */
+        public final Table table;
+
+        TipArgs(Table table) {
+            this.table = table;
+        }
+    }
 
     public sealed interface Arg permits ItemName, EntityName, KeyName {
     }
@@ -76,16 +85,20 @@ public final class FactionGuide {
         return "faction:" + factionId;
     }
 
+    private static final String LEVEL = "level:";
+    private static final String ITEM = "item:";
+    private static final String MET = "met:";
+
     public static String level(String factionId, int level) {
-        return "level:" + factionId + ":" + level;
+        return LEVEL + factionId + ":" + level;
     }
 
     public static String item(String id) {
-        return "item:" + id;
+        return ITEM + id;
     }
 
     public static String met(String id) {
-        return "met:" + id;
+        return MET + id;
     }
 
     private static Text text(String key, List<String> unlock, Arg... args) {
@@ -125,7 +138,7 @@ public final class FactionGuide {
             new Chapter("vampirism_hunter", "vampirism", V + "hunter.getting_started",
                     List.of(faction(HUNTER), met("vampirism:hunter"), met("vampirism:advanced_hunter"), met("vampirism:hunter_trainer"), item("vampirism:injection_garlic")), List.of(
                     text(V + "hunter.getting_started.become", ALWAYS, new EntityName("vampirism:hunter_trainer"), new ItemName("vampirism:injection_garlic")),
-                    new Image("vampirismguide:textures/images/hunter_trainer.png", 1135, 1169, null, List.of(met("vampirism:hunter_trainer"), faction(HUNTER))),
+                    new Image("vampirismguide:textures/images/hunter_trainer.png", 1135, 1169, OURS + "hunter_trainer", List.of(met("vampirism:hunter_trainer"), faction(HUNTER))),
                     text(V + "hunter.getting_started.as_hunter", IS_HUNTER))),
             new Chapter("vampirism_hunter_leveling", "vampirism", V + "hunter.leveling", IS_HUNTER, List.of(
                     text(V + "hunter.leveling.intro", ALWAYS),
@@ -197,7 +210,7 @@ public final class FactionGuide {
     /** The highest level of {@code factionId} in {@code found} (0: none). */
     public static int reached(Collection<String> found, String factionId) {
         int best = 0;
-        String head = "level:" + factionId + ":";
+        String head = LEVEL + factionId + ":";
         for (String s : found) {
             if (s.startsWith(head)) {
                 try {
@@ -215,8 +228,12 @@ public final class FactionGuide {
         return level <= reached + 1;
     }
 
-    /** Every {@code item:} or {@code met:} id some chapter or part names, without the prefix: what the server watches for. */
-    public static Set<String> watched(String prefix) {
+    /** The item and creature ids the server watches for (see {@link #watched}). */
+    public static final Set<String> WATCHED_ITEMS = Set.copyOf(watched(ITEM));
+    public static final Set<String> WATCHED_CREATURES = Set.copyOf(watched(MET));
+
+    /** Every {@code item:} or {@code met:} id some chapter or part names, without the prefix. */
+    private static Set<String> watched(String prefix) {
         Set<String> out = new LinkedHashSet<>();
         for (Chapter c : CHAPTERS) {
             add(out, c.unlock(), prefix);
@@ -241,10 +258,8 @@ public final class FactionGuide {
                 out.add(level(factionId, l));
             }
         }
-        Set<String> wantItems = watched("item:");
-        Set<String> wantMet = watched("met:");
-        items.stream().filter(wantItems::contains).forEach(i -> out.add(item(i)));
-        entities.stream().filter(wantMet::contains).forEach(e -> out.add(met(e)));
+        items.stream().filter(WATCHED_ITEMS::contains).forEach(i -> out.add(item(i)));
+        entities.stream().filter(WATCHED_CREATURES::contains).forEach(e -> out.add(met(e)));
         return out;
     }
 }

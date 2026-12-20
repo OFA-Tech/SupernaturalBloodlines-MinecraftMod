@@ -79,4 +79,65 @@ public final class FactionGuideGameTests {
         helper.assertTrue(FactionGuideSaved.found(p).containsAll(found) && FactionGuideSaved.found(p).contains(FactionGuide.faction(FactionGuide.HUNTER)), "lost ids: " + FactionGuideSaved.found(p));
         helper.succeed();
     }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void discoveryIsKeptOnDeathAndSynced(GameTestHelper helper) throws ReflectiveOperationException {
+        ServerPlayer old = TestPlayers.createDuelist(helper);
+        FactionGuideSaved.add(old, List.of(FactionGuide.item("werewolves:liver")));
+        ServerPlayer respawned = TestPlayers.createDuelist(helper);
+        respawned.copyAttachmentsFrom(old, true);
+        helper.assertTrue(FactionGuideSaved.found(respawned).contains(FactionGuide.item("werewolves:liver")), "lost on death: " + FactionGuideSaved.found(respawned));
+        java.lang.reflect.Field sync = net.neoforged.neoforge.attachment.AttachmentType.class.getDeclaredField("syncHandler");
+        sync.setAccessible(true);
+        helper.assertTrue(sync.get(FactionGuideSaved.FOUND.get()) != null, "not synced: the client Guide would show nothing found");
+        helper.succeed();
+    }
+
+    /** Every key, item, creature and picture the chapters name exists in the loaded mods, so an update that renames one fails here, not on a player's page. */
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void everyModKeyAndIdTheChaptersNameExists(GameTestHelper helper) {
+        net.minecraft.locale.Language lang = net.minecraft.locale.Language.getInstance();
+        for (FactionGuide.Chapter c : FactionGuide.CHAPTERS) {
+            helper.assertTrue(lang.has(c.title()), "no key " + c.title());
+            for (FactionGuide.Part p : c.parts()) {
+                if (p instanceof FactionGuide.Text tx) {
+                    helper.assertTrue(lang.has(tx.key()), "no key " + tx.key());
+                    String text = lang.getOrDefault(tx.key());
+                    int used = text.split("%(\\d+\\$)?s", -1).length - 1;
+                    helper.assertTrue(used <= tx.args().size(), tx.key() + " takes " + used + " arguments, we give " + tx.args().size());
+                    for (FactionGuide.Arg a : tx.args()) {
+                        switch (a) {
+                            case FactionGuide.ItemName i -> helper.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(i.id())), "no item " + i.id());
+                            case FactionGuide.EntityName e -> helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(e.id())), "no creature " + e.id());
+                            case FactionGuide.KeyName k -> helper.assertTrue(lang.has(k.mapping()), "no key binding name " + k.mapping());
+                        }
+                    }
+                } else if (p instanceof FactionGuide.Image im && im.caption() != null) {
+                    helper.assertTrue(lang.has(im.caption()), "no caption " + im.caption());
+                }
+            }
+        }
+        for (String id : FactionGuide.WATCHED_ITEMS) {
+            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(id)), "watched item unknown: " + id);
+        }
+        for (String id : FactionGuide.WATCHED_CREATURES) {
+            helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(id)), "watched creature unknown: " + id);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = NS)
+    public static void everyTotalsTipSumsSomething(GameTestHelper helper) {
+        for (FactionGuide.TipArgs a : FactionGuide.TipArgs.values()) {
+            if (a.table == null) {
+                continue;
+            }
+            List<FactionLevels.Row> rows = FactionLevels.of(a.table);
+            for (String item : FactionLevels.tipItems(a)) {
+                helper.assertTrue(FactionLevels.total(rows, item, null) > 0, a + ": no " + item + " in its table");
+            }
+        }
+        helper.assertTrue(FactionLevels.total(FactionLevels.of(FactionGuide.Table.VAMPIRE), null, FactionLevels.BLOOD) > 0, "no blood in the vampire table");
+        helper.succeed();
+    }
 }

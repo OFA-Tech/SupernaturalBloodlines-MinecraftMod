@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -75,7 +76,8 @@ final class FactionGuideView {
             return PageKit.wrapped(f, Component.translatable(K + "locked.hint"), x, y, w, t.muted());
         }
         for (FactionGuide.Part p : c.parts()) {
-            if (!FactionGuide.unlocked(p.unlock(), found)) {
+            // a key or id the installed mod no longer has (renamed in an update) reads as "???", not as a raw key or "Air"
+            if (!FactionGuide.unlocked(p.unlock(), found) || p instanceof FactionGuide.Text tx && !present(tx)) {
                 y = PageKit.wrapped(f, Component.translatable(K + "locked"), x, y, w, t.muted()) + 4;
                 continue;
             }
@@ -95,6 +97,15 @@ final class FactionGuideView {
         return Component.literal(breaks(resolved));
     }
 
+    /** Whether the loaded mods still have this text's key and every item or creature it names. */
+    static boolean present(FactionGuide.Text tx) {
+        return Language.getInstance().has(tx.key()) && tx.args().stream().allMatch(a -> switch (a) {
+            case FactionGuide.ItemName i -> BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(i.id()));
+            case FactionGuide.EntityName e -> BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(e.id()));
+            case FactionGuide.KeyName k -> true;
+        });
+    }
+
     static String breaks(String s) {
         return s.replace("\\n", "\n");
     }
@@ -105,7 +116,7 @@ final class FactionGuideView {
 
     private static Object arg(FactionGuide.Arg a) {
         return switch (a) {
-            case FactionGuide.ItemName i -> BuiltInRegistries.ITEM.get(ResourceLocation.parse(i.id())).getDescription();
+            case FactionGuide.ItemName i -> itemName(i.id());
             case FactionGuide.EntityName e -> BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(e.id())).getDescription();
             case FactionGuide.KeyName k -> key(k.mapping());
         };
@@ -126,10 +137,10 @@ final class FactionGuideView {
 
     private static int tip(HubScreen.Frame f, FactionGuide.Tip tip, int x, int y, int w) {
         Object[] args = tipArgs(tip.args());
-        if (args == null) {
-            return y;
-        }
         HubTheme t = f.theme();
+        if (args == null) {
+            return PageKit.wrapped(f, Component.translatable(K + "unknown_table"), x, y, w, t.muted());
+        }
         if (f.whole(y, PageKit.LINE) && y >= f.clipTop()) {
             f.g.drawString(f.font(), Component.translatable(K + "tip_label"), x, y, t.accent(), false);
         }
@@ -139,30 +150,23 @@ final class FactionGuideView {
 
     /** The tip's arguments; null when a table it needs could not be read. */
     private static Object[] tipArgs(FactionGuide.TipArgs a) {
-        if (a == FactionGuide.TipArgs.NONE) {
+        if (a.table == null) {
             return new Object[0];
         }
-        FactionGuide.Table table = switch (a) {
-            case VAMPIRE_TOTALS -> FactionGuide.Table.VAMPIRE;
-            case HUNTER_TOTALS -> FactionGuide.Table.HUNTER;
-            default -> FactionGuide.Table.WEREWOLF;
-        };
-        List<FactionLevels.Row> rows = FactionLevels.of(table);
+        List<FactionLevels.Row> rows = FactionLevels.of(a.table);
         if (rows.isEmpty()) {
             return null;
         }
-        String max = NumberText.grouped(rows.get(rows.size() - 1).level());
-        return switch (a) {
-            case VAMPIRE_TOTALS -> new Object[] {max, n(rows, "vampirism:human_heart"), itemName("vampirism:human_heart"), n(rows, "vampirism:vampire_book"),
-                    itemName("vampirism:vampire_book"), NumberText.grouped(FactionLevels.total(rows, null, FactionLevels.BLOOD))};
-            case HUNTER_TOTALS -> new Object[] {max, n(rows, "vampirism:vampire_blood_bottle"), itemName("vampirism:vampire_blood_bottle"), n(rows, "minecraft:iron_ingot"),
-                    itemName("minecraft:iron_ingot"), n(rows, "minecraft:gold_ingot"), itemName("minecraft:gold_ingot")};
-            default -> new Object[] {max, n(rows, "werewolves:liver"), itemName("werewolves:liver"), n(rows, "werewolves:cracked_bone"), itemName("werewolves:cracked_bone")};
-        };
-    }
-
-    private static String n(List<FactionLevels.Row> rows, String item) {
-        return NumberText.grouped(FactionLevels.total(rows, item, null));
+        List<Object> out = new java.util.ArrayList<>();
+        out.add(NumberText.grouped(rows.get(rows.size() - 1).level()));
+        for (String item : FactionLevels.tipItems(a)) {
+            out.add(NumberText.grouped(FactionLevels.total(rows, item, null)));
+            out.add(itemName(item));
+        }
+        if (a == FactionGuide.TipArgs.VAMPIRE_TOTALS) {
+            out.add(NumberText.grouped(FactionLevels.total(rows, null, FactionLevels.BLOOD)));
+        }
+        return out.toArray();
     }
 
     private static final int CELL = 18;
@@ -177,10 +181,14 @@ final class FactionGuideView {
             return PageKit.wrapped(f, Component.translatable(K + "unknown_table"), x, y, w, t.muted());
         }
         int reached = FactionGuide.reached(found, table.faction);
+        java.util.Set<String> legend = new java.util.LinkedHashSet<>();
         for (FactionLevels.Row r : rows) {
-            Component head = Component.translatable(K + "level", NumberText.grouped(r.level()));
             boolean shown = FactionGuide.rowShown(r.level(), reached);
             boolean done = r.level() <= reached;
+            Component head = Component.translatable(K + "level", NumberText.grouped(r.level()));
+            if (done) {
+                head = Component.translatable(K + "reached", head);
+            }
             int color = !shown || done ? t.muted() : t.ink();
             if (f.whole(y, PageKit.LINE) && y >= f.clipTop()) {
                 f.g.drawString(f.font(), head, x, y, shown && !done ? t.accent() : color, false);
@@ -203,15 +211,13 @@ final class FactionGuideView {
                     cx = left;
                     cy += CELL;
                 }
-                Rect hit = new Rect(cx, cy, cw - 4, CELL - 2);
                 boolean draw = f.whole(cy, CELL) && cy >= f.clipTop();
                 if (cell.item() != null) {
-                    ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(cell.item())));
+                    legend.add(cell.item());
                     if (draw) {
-                        f.g.renderItem(stack, cx, cy);
+                        f.g.renderItem(stack(cell.item()), cx, cy);
                         f.g.drawString(f.font(), count, cx + 17, cy + 4, color, false);
                     }
-                    f.target("fg:" + r.level() + ":" + cell.item(), hit, List.of(stack.getHoverName()), null);
                 } else {
                     if (draw) {
                         f.g.drawString(f.font(), label, cx, cy + 4, t.muted(), false);
@@ -222,7 +228,29 @@ final class FactionGuideView {
             }
             y = cy + CELL + 1;
         }
+        return legend(f, legend, x, y, w);
+    }
+
+    /** Each item of the shown rows with its name, so a table of icons can be read without hovering. */
+    private static int legend(HubScreen.Frame f, java.util.Set<String> items, int x, int y, int w) {
+        if (items.isEmpty()) {
+            return y;
+        }
+        HubTheme t = f.theme();
+        y = PageKit.wrapped(f, Component.translatable(K + "legend"), x, y + 2, w, t.muted());
+        for (String id : items) {
+            if (f.whole(y, CELL) && y >= f.clipTop()) {
+                f.g.renderItem(stack(id), x, y);
+            }
+            y = Math.max(y + CELL, PageKit.wrapped(f, itemName(id), x + 20, y + 4, w - 20, t.ink()));
+        }
         return y;
+    }
+
+    private static final java.util.Map<String, ItemStack> STACKS = new java.util.HashMap<>();
+
+    private static ItemStack stack(String id) {
+        return STACKS.computeIfAbsent(id, i -> new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(i))));
     }
 
     private static int image(HubScreen.Frame f, FactionGuide.Image im, int x, int y, int w) {

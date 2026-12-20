@@ -22,7 +22,7 @@ public final class FactionGuideSaved {
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<String>>> FOUND = ATTACHMENTS.register("faction_guide",
             () -> AttachmentType.<List<String>>builder(() -> List.of()).serialize(Codec.STRING.listOf(), l -> !l.isEmpty()).copyOnDeath()
-                    .sync(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
+                    .sync((holder, to) -> holder == to, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(256))).build());
 
     private FactionGuideSaved() {
     }

@@ -32,7 +32,8 @@ class FactionGuideTest {
     void ourKeysAreInBothLanguages() throws Exception {
         JsonObject en = lang("en_us");
         JsonObject pt = lang("pt_br");
-        for (String k : List.of("section", "locked", "locked.hint", "tip_label", "levels", "level", "blood", "structure", "creatures", "unknown_table", "from_mod")) {
+        for (String k : List.of("locked", "locked.hint", "reached", "legend", "hunter_trainer", "tip_label", "levels", "level", "blood", "structure", "creatures",
+                "unknown_table", "from_mod")) {
             assertTrue(en.has(FactionGuide.OURS + k) && pt.has(FactionGuide.OURS + k), k);
         }
         for (FactionGuide.Chapter c : FactionGuide.CHAPTERS) {
@@ -40,6 +41,9 @@ class FactionGuideTest {
                 if (p instanceof FactionGuide.Tip t) {
                     assertTrue(en.has(t.key()) && pt.has(t.key()), t.key());
                     assertEquals(count(en.get(t.key()).getAsString()), count(pt.get(t.key()).getAsString()), "argument count differs: " + t.key());
+                    // what FactionGuideView.tipArgs gives: the top level, a count and a name per item, and the vampire's blood total
+                    long given = t.args().table == null ? 0 : 1 + 2L * FactionLevels.tipItems(t.args()).size() + (t.args() == FactionGuide.TipArgs.VAMPIRE_TOTALS ? 1 : 0);
+                    assertEquals(given, count(en.get(t.key()).getAsString()), "the text and its arguments differ: " + t.key());
                 }
             }
         }
